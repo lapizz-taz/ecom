@@ -101,6 +101,9 @@ export async function shopifyClientToken(shop: string, clientId: string, clientS
     const why = `${body?.error ?? ''} ${body?.error_description ?? ''}`.trim()
     const hint = /not.?installed|installation/i.test(why)
       ? 'Install the app on this store first (Dev Dashboard → your app → Install app), then try again.'
+      // Shopify's "Missing or invalid client secret": the secret is not the one of this Client ID.
+      : /client.?secret/i.test(why)
+        ? 'The Client secret is not the one of this Client ID. In the Dev Dashboard open the same app → Settings and copy both again: the Client ID and its Client secret (if the secret was rotated, only the new one works).'
       : /client|credential|secret|invalid/i.test(why) || res.status === 400 || res.status === 401
         ? 'Check the Client ID and Client secret (Dev Dashboard → your app → Settings). The app must belong to the same organization as the store.'
         : `HTTP ${res.status}`

@@ -36,6 +36,9 @@ describe('Shopify client credentials', () => {
     await expect(shopifyClientToken('s.myshopify.com', 'a', 'b', notInstalled as never)).rejects.toThrow(/Install the app on this store first/)
     const wrong = vi.fn(async () => new Response(JSON.stringify({ error: 'invalid_client' }), { status: 401 }))
     await expect(shopifyClientToken('s.myshopify.com', 'a', 'b', wrong as never)).rejects.toThrow(/Check the Client ID and Client secret/)
+    // Shopify's answer to a secret of another app (Empty Pocket, 25 Nov 2026): say which one is wrong.
+    const secret = vi.fn(async () => new Response(JSON.stringify({ error: 'invalid_request', error_description: 'Missing or invalid client secret' }), { status: 400 }))
+    await expect(shopifyClientToken('s.myshopify.com', 'a', 'b', secret as never)).rejects.toThrow(/Client secret is not the one of this Client ID.*copy both again/)
   })
 })
 

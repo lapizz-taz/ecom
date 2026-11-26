@@ -847,7 +847,12 @@ export default (
           const clientSecret = input.client_secret || (old.client_id === input.client_id ? old.client_secret : undefined)
           if (!clientSecret) throw new HttpError(422, 'Enter the Client secret', 'VALIDATION')
           // Get a token first: wrong keys or an app not installed fail here, before anything is saved.
-          const t = await shopifyClientToken(shop, input.client_id, clientSecret)
+          // A store that was not connected goes back to Disconnected, so a failed try does not leave it
+          // "Pending" (counted as a store on the plan) with nothing connected.
+          const t = await shopifyClientToken(shop, input.client_id, clientSecret).catch(async (error) => {
+            if (!old.access_token) await rpc(admin, 'channel_update', { p_id: c.id, p_actor: actor, p: { status: 'DISCONNECTED', last_error: '' } }).catch(() => undefined)
+            throw error
+          })
           await storeSecret(admin, c.id, { mode: 'CLIENT', client_id: input.client_id, client_secret: clientSecret, access_token: t.accessToken, expires_at: t.expiresAt },
             actor, `App ${hint(input.client_id)}`)
           if (t.scopes.length) await rpc(admin, 'channel_update', { p_id: c.id, p: { scopes: t.scopes } })
