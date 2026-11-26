@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 10 Nov 2026.
+Last updated: 26 Nov 2026.
 
 ## What Fullfilio is
 
@@ -101,6 +101,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Shopify, two-way: orders, fulfilment, status, stock, cost, products, collections, returns.
   Every Shopify order imported into Fullfilio gets the tag "Fullfilio" in Shopify (since 30 Oct 2026; a
   switch per store, on by default), so Shopify's "Tagged with: Fullfilio" filter shows what came in.
+  A partly delivered order (since 26 Nov 2026): Shopify marks it Delivered, records the items sent back as a Shopify
+  return once they are received here (a refund of ৳0 when the app lacks read/write_returns; no money, no e-mail), and
+  marks it paid. Shopify restocks them only when Fullfilio does not set its stock (stock sync off, or a line sold before
+  stock was counted here), so stock changes once; what was returned by hand in Shopify is not sent again. Switch per
+  store, on by default.
 - WooCommerce, through our WordPress plugin "Fullfilio Connect": order sync, stock, a risk-based
   advance at checkout, first-party ad tracking.
 - Only one channel can be active at a time.

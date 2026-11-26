@@ -139,7 +139,9 @@ export interface SyncOverview {
     scopes: string[]; settings: { inventory_sync: boolean; location_id: string | null; external_changes: 'FLAG' | 'SAAS_WINS' | 'TWO_WAY'; fulfill_on_ship: boolean; notify_customer: boolean
       fulfill_without_tracking: boolean; auto_import_products: boolean; mark_delivered: boolean
       cancel_on_shopify: boolean; cancel_email?: boolean; mark_paid_on_delivery: boolean; status_tags: boolean; courier_events: boolean; update_products: boolean; status_sync?: boolean
-      import_tag?: boolean } }
+      import_tag?: boolean
+      /** Shopify: items sent back from a partly delivered order are recorded on Shopify once received here. */
+      partial_returns?: boolean } }
   items: SyncItem[]
   unmapped: Array<{ external_variant_id: string; sku: string | null; title: string; status: string | null; available: number | null
     reason: 'NO_SKU' | 'DUPLICATE_SKU_SHOPIFY' | 'DUPLICATE_SKU_HERE' | 'NO_MATCH' }>
@@ -207,7 +209,9 @@ export interface OrderChannelInfo {
     events: Record<string, string>; event_error: string | null; updated_at: string
     /** WooCommerce: the status last set on the store order, and items put back in its stock (per line, cumulative). */
     store_status?: string | null; store_status_error?: string | null; store_status_at?: string | null
-    store_restock?: Array<{ external_variant_id: string | null; sku: string | null; name: string | null; quantity: number }> | null } | null
+    store_restock?: Array<{ external_variant_id: string | null; sku: string | null; name: string | null; quantity: number }> | null
+    /** Shopify: what was recorded there as sent back from a partly delivered order (per Shopify variant: [good, damaged]). */
+    store_returned?: Record<string, [number, number]> | null; returned_at?: string | null; return_error?: string | null } | null
   job: { status: string; attempts: number; next_attempt_at: string; last_error: string | null } | null
 }
 export async function retryOrderSync(orderId: string) {

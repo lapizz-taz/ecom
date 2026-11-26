@@ -516,6 +516,7 @@ const SHOPIFY_FEATURES: Array<{ id: string; label: string; scopes: string[]; why
   { id: 'tracking', label: 'Fulfil with tracking when shipped', scopes: ['read_merchant_managed_fulfillment_orders', 'write_merchant_managed_fulfillment_orders'], why: 'Mark the order fulfilled on Shopify with the courier and tracking link.', off: { fulfill_on_ship: false } },
   { id: 'delivered', label: 'Mark delivered and courier updates', scopes: ['read_fulfillments', 'write_fulfillments'], why: 'Show Delivered, failed delivery and returned on the Shopify order.', off: { mark_delivered: false, courier_events: false } },
   { id: 'status', label: 'Update order status on Shopify', scopes: ['write_orders'], why: 'Tag imported orders "Fullfilio", add a "Fullfilio: …" status tag and mark cash-on-delivery orders paid when delivered.', off: { import_tag: false, status_tags: false, mark_paid_on_delivery: false } },
+  { id: 'returns', label: 'Record returned items as Shopify returns', scopes: ['read_returns', 'write_returns'], why: 'Items a customer sent back from a partly delivered order show as a return on the Shopify order. Without it they are taken off the order as a refund of ৳0 instead.' },
   { id: 'cancel', label: 'Cancel Shopify orders from here', scopes: ['write_orders'], why: 'Cancelling in Web Orders or Approved Orders cancels it on Shopify (stock never added twice).', off: { cancel_on_shopify: false } },
 ]
 const ALL_FEATURES = SHOPIFY_FEATURES.map((x) => x.id)
