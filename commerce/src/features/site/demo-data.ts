@@ -51,9 +51,9 @@ export const DEMO_ORDERS: DemoOrder[] = [
 ]
 
 export const DEMO_RANGES = {
-  today: { label: 'Today', sales: 18450, orders: 23, delivered: 91, profit: 4210, delta: 12, bars: [3, 5, 2, 6, 8, 4, 7, 9, 5, 6, 8, 10] },
-  week: { label: '7 days', sales: 142300, orders: 168, delivered: 88, profit: 31900, delta: 8, bars: [42, 55, 38, 61, 70, 52, 66] },
-  month: { label: '30 days', sales: 612800, orders: 731, delivered: 87, profit: 129400, delta: 15, bars: [42, 55, 38, 61, 70, 52, 66, 74, 58, 81, 77, 90, 72, 85, 69, 88, 94, 79, 83, 91] },
+  today: { label: 'Today', title: 'Today', vs: 'vs yesterday', sales: 18450, orders: 23, delivered: 91, profit: 4210, delta: 12, bars: [3, 5, 2, 6, 8, 4, 7, 9, 5, 6, 8, 10] },
+  week: { label: '7 days', title: 'This week', vs: 'vs last week', sales: 142300, orders: 168, delivered: 88, profit: 31900, delta: 8, bars: [42, 55, 38, 61, 70, 52, 66] },
+  month: { label: '30 days', title: 'Last 30 days', vs: 'vs the 30 days before', sales: 612800, orders: 731, delivered: 87, profit: 129400, delta: 15, bars: [42, 55, 38, 61, 70, 52, 66, 74, 58, 81, 77, 90, 72, 85, 69, 88, 94, 79, 83, 91] },
 } as const
 
 export type DemoRange = keyof typeof DEMO_RANGES

@@ -10,17 +10,23 @@ orders, fake-order (fraud) checks, courier booking, returns, stock and real prof
 own, or with the seller's Shopify or WooCommerce store.
 
 - Website: fullfilio.com. The admin and Super Admin live on the same site.
-- The admin's look (unslop, since 6 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own;
-  the website keeps its look): Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the
-  logo's blue (#2142e7, dark #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table
-  headings and labels in sentence case, the open status tab as a raised step on a grey track, selected filter chips in a quiet grey,
-  two weights (regular, medium), every group of figures on a page as one strip with hairline dividers (StatGroup in
-  `stat-card.tsx`), empty states with a plain icon instead of a framed tile, no gradients, glows or emoji in the interface. The
-  dashboard is titled with the business's name ("Figures for today"): one strip of four headline numbers with the change against
-  the period before, "Orders now" (every order's stage in one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered,
-  returns, cancelled, preorders and lost below it, each a link), "Needs your attention" beside it, the team's help picture, then the
-  same cards as before (Customize still moves and hides them). No row of quick-action buttons under the figures (since
-  6 Dec 2026): New order is in the top bar, the rest in the menu.
+- The website's look (redesigned 26 Nov 2026 with the unslop skill, `.claude/skills/unslop`): the packing table at dusk, a
+  warm near-black (and a warm paper white version), Instrument Sans with Geist Mono, the blue glow buttons kept, and the app
+  itself (the dashboard demo) as the hero's picture. The Steadfast parcel label drawn in code was removed from every page on
+  6 Dec 2026 (the home hero, sign-in, sign-up and the password pages). Since 5 Dec 2026 every page has that look: contact, blog and
+  posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
+  (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
+  jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
+- The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
+  Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark
+  #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table headings and labels in
+  sentence case, the open status tab as a raised step on a grey track, selected filter chips in a quiet grey, two weights (regular,
+  medium), every group of figures on a page as one strip with hairline dividers (StatGroup in `stat-card.tsx`), empty states with
+  a plain icon instead of a framed tile, no gradients, glows or emoji in the interface. The dashboard is titled with the business's name ("Figures
+  for today"): one strip of four headline numbers with the change against the period before, "Orders now" (every order's stage in
+  one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
+  link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
+  buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
 - The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`): 13 items instead of 19, every page kept with the
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
