@@ -3,7 +3,7 @@
 // can be tested with mocked Shopify answers. Every outcome is written back to
 // the database; nothing is reported as done until Shopify confirmed it.
 import { ChannelError, type SeenFulfillment } from './common.ts'
-import { type FulfillmentGroup, type FulfillmentState, planFulfillment } from './shopify.ts'
+import { type FulfillmentGroup, type FulfillmentState, type OpenReturn, planFulfillment, type ReturnState } from './shopify.ts'
 import type { PluginOrderStatusInput, PluginOrderStatusResult } from './woocommerce.ts'
 
 export interface Job { id: string; channel_id: string; kind: 'FULFILL' | 'INVENTORY'; ref_id: string; attempts: number; payload: Record<string, unknown> }
@@ -23,6 +23,10 @@ export interface ShopifyPort extends StockPort {
   cancelOrder(orderId: string, staffNote: string | null, restock?: boolean, notifyCustomer?: boolean): Promise<string>
   markPaid(orderId: string): Promise<string>
   updateTags(orderId: string, add: string[], remove: string[]): Promise<void>
+  returnState(orderId: string): Promise<ReturnState>
+  createReturn(orderId: string, lines: Array<{ fulfillment_line_id: string; quantity: number }>, note: string): Promise<OpenReturn>
+  processReturn(returnId: string, lines: Array<{ id: string; rfo_line_id: string; quantity: number; restock: number }>, locationId: string | null): Promise<void>
+  refundItems(orderId: string, lines: Array<{ line_id: string; quantity: number; restock: boolean }>, locationId: string | null, note: string): Promise<string>
 }
 /** What the worker needs from WooCommerce (WooClient implements it). */
 export interface WooPort {
@@ -37,6 +41,8 @@ export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>
 interface SyncState {
   cancel_status: string | null; paid_status: string | null; status_tag: string | null; events: Record<string, string>
   store_status?: string | null; store_restock?: RestockLine[] | null
+  /** What was recorded on Shopify as sent back, per Shopify variant: [good, damaged]. */
+  store_returned?: Record<string, [number, number]> | null
 }
 interface RestockLine { external_variant_id: string | null; sku: string | null; name: string; quantity: number }
 interface FulfillContext {
@@ -47,9 +53,15 @@ interface FulfillContext {
   sync?: SyncState | null
   settings?: { inventory_sync: boolean; mark_paid_on_delivery: boolean; status_tags: boolean; courier_events: boolean; status_sync?: boolean; fulfill_on_ship?: boolean
     /** The "Fullfilio" tag on every Shopify order imported here (on unless switched off). */
-    import_tag?: boolean }
+    import_tag?: boolean
+    /** Items sent back from a partly delivered order are recorded on Shopify once received here (on unless switched off). */
+    partial_returns?: boolean
+    /** The Shopify location this app keeps in step. */
+    location_id?: string | null }
   /** Items received back as good, per line (totals so far). */
   restock_lines?: RestockLine[]
+  /** Items received back from the customer (good and damaged), per line, and whether that line counts stock here. */
+  return_lines?: ReturnLine[]
   status_tag?: string | null
   merged_tag?: string | null
   fulfillment: { status: string; tracking_number: string | null; fulfillment_id?: string | null; delivered_status?: string | null } | null
@@ -61,6 +73,8 @@ interface FulfillContext {
 interface ChannelOpts { notify_customer: boolean; fulfill_without_tracking: boolean; /** Shopify e-mails the customer when an order is cancelled here. */ cancel_email?: boolean }
 
 const SHIPPED = ['SHIPPED', 'DELIVERED', 'PARTIALLY_DELIVERED']
+/** The parcel reached the customer: all of it, or the part they kept. */
+const DELIVERED = ['DELIVERED', 'PARTIALLY_DELIVERED']
 /** Shopify knows these carriers by name (others are sent as written). */
 const CARRIER: Record<string, string> = { pathao: 'Pathao', steadfast: 'Steadfast', redx: 'RedX' }
 
@@ -161,8 +175,16 @@ export async function fulfillJob(job: Job, rpc: Rpc, shopify: () => ShopifyPort,
     })
   }
 
-  // 4. Cash collected on delivery → paid on Shopify.
-  if (sync && set?.mark_paid_on_delivery && ctx.order.status === 'DELIVERED' && ['COD', 'ADVANCE'].includes(ctx.order.payment_method ?? 'COD')
+  // 4. Partly delivered: the items the customer sent back, once received here, are recorded on Shopify
+  //    (a return, or a refund of nothing without the returns permission). Shopify restocks them only when
+  //    this app does not set Shopify's count for them, so stock changes once.
+  if (sync && set?.partial_returns !== false && ctx.order.status === 'PARTIALLY_DELIVERED' && (ctx.return_lines?.length ?? 0) > 0
+      && !outs.some((o) => o.outcome === 'RETRY')) {
+    await step('Returned items', 'return_error', () => returnStep(ctx, shopify, saveSync))
+  }
+
+  // 5. Cash collected on delivery (the whole order, or the part the customer kept) → paid on Shopify.
+  if (sync && set?.mark_paid_on_delivery && DELIVERED.includes(ctx.order.status) && ['COD', 'ADVANCE'].includes(ctx.order.payment_method ?? 'COD')
       && sync.paid_status !== 'MARKED' && sync.paid_status !== 'FAILED') {
     await step('Mark paid', 'paid_error', async () => {
       const st = await shopState()
@@ -176,7 +198,7 @@ export async function fulfillJob(job: Job, rpc: Rpc, shopify: () => ShopifyPort,
     })
   }
 
-  // 5. Tags on the Shopify order — only when everything above went through.
+  // 6. Tags on the Shopify order — only when everything above went through.
   //    Still retrying → no tags yet (the next run writes them). "Fullfilio" marks an imported order and is
   //    never taken off; "Fullfilio: <status>" follows ours, or "needs attention" when a step failed.
   const retrying = outs.some((o) => o.outcome === 'RETRY')
@@ -202,7 +224,7 @@ export async function fulfillJob(job: Job, rpc: Rpc, shopify: () => ShopifyPort,
 async function fulfilStep(job: Job, ctx: FulfillContext, rpc: Rpc, shopify: () => ShopifyPort, opts: ChannelOpts): Promise<Outcome> {
   const f = ctx.fulfillment
   const save = (p: Record<string, unknown>) => rpc('channel_fulfillment_update', { p_order_id: job.ref_id, p })
-  const wantDelivered = f?.delivered_status === 'PENDING' && ctx.order.status === 'DELIVERED'
+  const wantDelivered = f?.delivered_status === 'PENDING' && DELIVERED.includes(ctx.order.status)
 
   const deliver = async (target: string | null | undefined, result: Record<string, unknown> = {}): Promise<Outcome> => {
     if (!target) {
@@ -292,6 +314,134 @@ async function fulfilStep(job: Job, ctx: FulfillContext, rpc: Rpc, shopify: () =
     await save({ status: 'FAILED', error: message })
     return { outcome: 'FAILED', error: message }
   }
+}
+
+export interface ReturnLine { external_variant_id: string | null; name: string; returned: number; damaged: number; tracked: boolean }
+type Wanted = Record<string, { good: number; damaged: number; restock: boolean; name: string }>
+
+/**
+ * What the customer sent back, per Shopify variant (good and damaged), and whether Shopify should put the
+ * good ones back in its own stock: only when this app does not set Shopify's count for them (stock sync is
+ * off, or the line never counted stock here because it was sold before stock was counted). Otherwise this
+ * app's own stock push changes Shopify's count, and a Shopify restock would add them a second time.
+ */
+export function wantedBack(lines: ReturnLine[], inventorySync: boolean): { want: Wanted; unlinked: string[] } {
+  const want: Wanted = {}
+  const unlinked: string[] = []
+  for (const l of lines) {
+    if (l.returned + l.damaged <= 0) continue
+    if (!l.external_variant_id) { unlinked.push(l.name); continue }
+    const w = (want[l.external_variant_id] ??= { good: 0, damaged: 0, restock: false, name: l.name })
+    w.good += l.returned
+    w.damaged += l.damaged
+    w.restock ||= !inventorySync || !l.tracked
+  }
+  return { want, unlinked }
+}
+
+/**
+ * Records on Shopify the items a customer sent back from a partly delivered order, once: what Shopify
+ * already took off the order (a return or refund made there by hand, or by an earlier run) is not sent
+ * again, and a return this app opened but did not finish is finished first.
+ */
+async function returnStep(ctx: FulfillContext, shopify: () => ShopifyPort, saveSync: (p: Record<string, unknown>) => Promise<unknown>): Promise<Outcome> {
+  const inventorySync = !!ctx.settings?.inventory_sync
+  const { want, unlinked } = wantedBack(ctx.return_lines ?? [], inventorySync)
+  const key = Object.fromEntries(Object.keys(want).sort().map((v) => [v, [want[v].good, want[v].damaged]]))
+  if (JSON.stringify(ctx.sync?.store_returned ?? null) === JSON.stringify(key)) return { outcome: 'DONE', result: { returned: 'already' } }
+  const skipped = unlinked.length ? ` Not linked to a Shopify product, so not recorded there: ${unlinked.join(', ')}.` : ''
+  if (!Object.keys(want).length) {
+    await saveSync({ store_returned: key, return_error: '', return_note: skipped.trim() })
+    return { outcome: 'DONE', result: { returned: 0 } }
+  }
+
+  const ext = ctx.order.external_order_id
+  const st = await shopify().returnState(ext)
+  const location = ctx.settings?.location_id ?? st.location_id
+  // Still to take off the Shopify order, per variant. What Shopify already took off counts against the good ones first.
+  const off: Record<string, number> = {}
+  for (const l of st.lines) if (l.variant) off[l.variant] = (off[l.variant] ?? 0) + Math.max(l.quantity - l.current, 0)
+  const need: Record<string, { n: number; restock: number }> = {}
+  for (const [v, w] of Object.entries(want)) {
+    const done = off[v] ?? 0
+    const good = Math.max(w.good - done, 0)
+    const damaged = Math.max(w.damaged - Math.max(done - w.good, 0), 0)
+    if (good + damaged > 0) need[v] = { n: good + damaged, restock: w.restock && location ? good : 0 }
+  }
+  const sent: Record<string, { q: number; r: number }> = {}
+  const take = (v: string, q: number) => {
+    const r = Math.min(need[v].restock, q)
+    need[v].restock -= r
+    need[v].n -= q
+    sent[v] = { q: (sent[v]?.q ?? 0) + q, r: (sent[v]?.r ?? 0) + r }
+    return r
+  }
+  const variantOf = (lineId: string) => st.lines.find((l) => l.id === lineId)?.variant ?? null
+  const open = (v: string | null): v is string => !!v && (need[v]?.n ?? 0) > 0
+  const note = `${ctx.order.order_number}: partly delivered, sent back by the customer`
+  const made: string[] = []
+
+  if (st.returnable) {
+    // A return this app opened on an earlier run but did not finish.
+    for (const ret of st.open) {
+      const items = ret.lines.flatMap((l) => {
+        const v = variantOf(l.line_id)
+        if (!open(v) || l.unprocessed <= 0 || !l.rfo_line_id) return []
+        const q = Math.min(l.unprocessed, need[v].n)
+        return [{ id: l.id, rfo_line_id: l.rfo_line_id, quantity: q, restock: take(v, q) }]
+      })
+      if (items.length) {
+        await shopify().processReturn(ret.id, items, location)
+        made.push(`return ${ret.name}`)
+      }
+    }
+    // A new return for the rest.
+    const lines = st.returnable.flatMap((f) => {
+      const v = variantOf(f.line_id)
+      if (!open(v)) return []
+      const q = Math.min(f.quantity, need[v].n)
+      return [{ fulfillment_line_id: f.id, quantity: q, restock: take(v, q) }]
+    })
+    if (lines.length) {
+      const ret = await shopify().createReturn(ext, lines.map(({ fulfillment_line_id, quantity }) => ({ fulfillment_line_id, quantity })), note)
+      const items = lines.map((l) => {
+        const rl = ret.lines.find((x) => x.fli_id === l.fulfillment_line_id)
+        if (!rl?.rfo_line_id) throw new ChannelError(`Shopify opened return ${ret.name} without its items; it is finished on the next try`)
+        return { id: rl.id, rfo_line_id: rl.rfo_line_id, quantity: l.quantity, restock: l.restock }
+      })
+      await shopify().processReturn(ret.id, items, location)
+      made.push(`return ${ret.name}`)
+    }
+  } else {
+    // No permission for Shopify returns: take the items off the order as a refund of nothing.
+    const lines = st.lines.flatMap((l) => {
+      if (!open(l.variant) || l.refundable <= 0) return []
+      const q = Math.min(l.refundable, need[l.variant].n)
+      const r = take(l.variant, q)
+      return [...(r > 0 ? [{ line_id: l.id, quantity: r, restock: true }] : []), ...(q - r > 0 ? [{ line_id: l.id, quantity: q - r, restock: false }] : [])]
+    })
+    if (lines.length) {
+      await shopify().refundItems(ext, lines, location, note)
+      made.push('a refund of 0 (no money moved; the app has no permission for Shopify returns)')
+    }
+  }
+
+  const what = (rows: Array<[string, number]>) => rows.map(([v, q]) => `${q} × ${want[v].name}`).join(', ')
+  const sentRows = Object.entries(sent).filter(([, x]) => x.q > 0)
+  const restocked = sentRows.reduce((n, [, x]) => n + x.r, 0)
+  const left = Object.entries(need).filter(([, x]) => x.n > 0)
+  const parts: string[] = []
+  if (sentRows.length) {
+    parts.push(`Shopify: ${what(sentRows.map(([v, x]) => [v, x.q]))} recorded as sent back (${made.join(', ')}).`)
+    parts.push(restocked > 0
+      ? `${restocked} put back in Shopify's stock there${inventorySync ? ' (not counted here when sold, so two-way stock brings it here)' : ' (Shopify keeps its own stock)'}.`
+      : inventorySync ? "Shopify's stock is set from here, so nothing is added twice." : 'Damaged items are not put back in stock.')
+  } else {
+    parts.push(`Shopify already has ${what(Object.entries(want).map(([v, w]) => [v, w.good + w.damaged]))} off the order (returned there by hand). Nothing sent.`)
+  }
+  if (left.length) parts.push(`Shopify had nothing left to return for ${what(left.map(([v, x]) => [v, x.n]))}.`)
+  await saveSync({ store_returned: key, return_error: '', return_note: parts.join(' ') + skipped })
+  return { outcome: 'DONE', result: { returned: sentRows.reduce((n, [, x]) => n + x.q, 0), restocked, recorded_as: made } }
 }
 
 interface InventoryContext {

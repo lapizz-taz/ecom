@@ -1012,10 +1012,12 @@ const STORE_STATUS_LABEL: Record<string, string> = {
 
 /** What this app has told the store about the order (besides the fulfilment). */
 function ShopifySyncRows({ s, store, canRetry, onRetry, busy }: { s: NonNullable<OrderChannelInfo['sync']>; store: string; canRetry: boolean; onRetry: () => void; busy: boolean }) {
-  const failed = s.cancel_status === 'FAILED' || s.paid_status === 'FAILED' || !!s.tag_error || !!s.event_error || !!s.store_status_error
-  const errors = [s.cancel_status === 'FAILED' && s.cancel_error, s.paid_status === 'FAILED' && s.paid_error, s.tag_error, s.event_error, s.store_status_error].filter(Boolean) as string[]
+  const failed = s.cancel_status === 'FAILED' || s.paid_status === 'FAILED' || !!s.tag_error || !!s.event_error || !!s.store_status_error || !!s.return_error
+  const errors = [s.cancel_status === 'FAILED' && s.cancel_error, s.paid_status === 'FAILED' && s.paid_error, s.tag_error, s.event_error, s.store_status_error,
+    s.return_error && `Returned items: ${s.return_error}`].filter(Boolean) as string[]
+  const returnedOnStore = Object.values(s.store_returned ?? {}).reduce((n, [good, damaged]) => n + good + damaged, 0)
   const restocked = (s.store_restock ?? []).filter((l) => l.quantity > 0)
-  if (!s.cancel_status && !s.paid_status && !s.status_tag && !Object.keys(s.events ?? {}).length && !s.store_status && !s.store_status_error) return null
+  if (!s.cancel_status && !s.paid_status && !s.status_tag && !Object.keys(s.events ?? {}).length && !s.store_status && !s.store_status_error && !returnedOnStore && !s.return_error) return null
   return (
     <div className="space-y-1.5 border-t pt-2">
       {s.store_status && <Row label={`${store} status`} value={<span title={s.store_status_at ? formatDateTime(s.store_status_at) : undefined}>{STORE_STATUS_LABEL[s.store_status] ?? titleCase(s.store_status)}</span>} />}
@@ -1024,6 +1026,7 @@ function ShopifySyncRows({ s, store, canRetry, onRetry, busy }: { s: NonNullable
       {s.cancel_status && <Row label="Cancel" value={<span title={s.cancel_error ?? undefined}>{CANCEL_LABEL[s.cancel_status] ?? s.cancel_status}{s.cancel_status !== 'FAILED' && s.restocked_in_store === false ? ' · stock handled here' : ''}</span>} />}
       {s.paid_status && <Row label="Paid on Shopify" value={s.paid_status === 'MARKED' ? <span className="inline-flex items-center gap-1"><Check className="size-3.5" /> {s.paid_at ? formatDateTime(s.paid_at) : 'Yes'}</span> : DELIVERED_LABEL[s.paid_status] ?? s.paid_status} />}
       {Object.keys(s.events ?? {}).length > 0 && <Row label="Courier updates" value={Object.keys(s.events).map((k) => SHOPIFY_EVENT_LABEL[k] ?? k).join(', ')} />}
+      {returnedOnStore > 0 && <Row label="Sent back, on Shopify" value={<span title={s.returned_at ? formatDateTime(s.returned_at) : undefined}>{returnedOnStore} item{returnedOnStore === 1 ? '' : 's'}</span>} />}
       {errors.map((e) => <p key={e} className="rounded-md bg-muted/60 p-2 text-xs">{e}</p>)}
       {failed && canRetry && <Button size="sm" variant="outline" onClick={onRetry} disabled={busy}>{busy ? <Spinner /> : <RefreshCw />} Send to {store} again</Button>}
     </div>

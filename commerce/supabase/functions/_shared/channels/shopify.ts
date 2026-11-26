@@ -406,6 +406,99 @@ export class ShopifyClient {
     return res.job.id
   }
 
+  // --- returned items (a partly delivered order) -------------------------------------------
+
+  /**
+   * The order's lines and, when the app may make Shopify returns (read/write_returns), what can still be
+   * returned and the returns this app opened but did not finish. Without that permission `returnable` is null
+   * and the items are recorded as a refund of nothing instead.
+   */
+  async returnState(orderId: string): Promise<ReturnState> {
+    const id = orderId.startsWith('gid://') ? orderId : `gid://shopify/Order/${orderId}`
+    type L = { id: string; quantity: number; currentQuantity: number; refundableQuantity: number; variant: { legacyResourceId: string } | null }
+    const d = await this.gql<{ order: { lineItems: { nodes: L[] }; fulfillments: Array<{ status: string; location: { id: string } | null }> } | null }>(
+      `query($id: ID!) { order(id: $id) {
+        lineItems(first: 100) { nodes { id quantity currentQuantity refundableQuantity variant { legacyResourceId } } }
+        fulfillments(first: 20) { status location { id } } } }`, { id })
+    if (!d.order) throw new ChannelError('This order no longer exists in Shopify', 404, 'NOT_FOUND')
+    const state: ReturnState = {
+      lines: d.order.lineItems.nodes.map((l) => ({ id: l.id, variant: l.variant?.legacyResourceId ? String(l.variant.legacyResourceId) : null,
+        quantity: l.quantity, current: l.currentQuantity, refundable: l.refundableQuantity })),
+      returnable: null, open: [],
+      location_id: d.order.fulfillments.find((f) => f.status === 'SUCCESS' && f.location)?.location?.id ?? null,
+    }
+    type RR = {
+      returnableFulfillments: { nodes: Array<{ returnableFulfillmentLineItems: { nodes: Array<{ quantity: number; fulfillmentLineItem: { id: string; lineItem: { id: string } } }> } }> } | null
+      order: { returns: { nodes: ReturnNode[] } } | null
+    }
+    const r = await this.raw<RR>(`query($id: ID!) {
+      returnableFulfillments(orderId: $id, first: 20) { nodes { returnableFulfillmentLineItems(first: 100) { nodes { quantity fulfillmentLineItem { id lineItem { id } } } } } }
+      order(id: $id) { returns(first: 20) { nodes { ${RETURN_FIELDS} } } } }`, { id })
+    if (r.errors.some((e) => e.extensions?.code === 'ACCESS_DENIED') || !r.data?.returnableFulfillments || !r.data.order) return state
+    state.returnable = r.data.returnableFulfillments.nodes.flatMap((f) => f.returnableFulfillmentLineItems.nodes
+      .filter((x) => x.quantity > 0).map((x) => ({ id: x.fulfillmentLineItem.id, line_id: x.fulfillmentLineItem.lineItem.id, quantity: x.quantity })))
+    state.open = r.data.order.returns.nodes.filter((x) => x.status === 'OPEN').map(openReturn)
+      .filter((x) => x.mine && x.lines.some((l) => l.unprocessed > 0))
+    return state
+  }
+
+  /** Opens a return for these fulfilment line items (marked as this app's, so a stopped run can finish it). */
+  async createReturn(orderId: string, lines: Array<{ fulfillment_line_id: string; quantity: number }>, note: string): Promise<OpenReturn> {
+    const id = orderId.startsWith('gid://') ? orderId : `gid://shopify/Order/${orderId}`
+    type R = { returnCreate: { return: ReturnNode | null; userErrors: Array<{ message: string }> } | null }
+    const { data, errors } = await this.raw<R>(`mutation($input: ReturnInput!) { returnCreate(returnInput: $input) {
+      return { ${RETURN_FIELDS} } userErrors { field message } } }`, {
+      input: { orderId: id, returnLineItems: lines.map((l) => ({ fulfillmentLineItemId: l.fulfillment_line_id, quantity: l.quantity, returnReasonNote: `${RETURN_MARK} ${note}`.slice(0, 255) })) },
+    })
+    if (errors.some((e) => e.extensions?.code === 'ACCESS_DENIED')) throw new ChannelError('Shopify refused: the app needs write_returns.', 403, 'ACCESS_DENIED')
+    const res = data?.returnCreate
+    if (!res) throw new ChannelError(`Shopify: ${errors.map((e) => e.message).join('; ') || 'no answer'}`)
+    if (!res.return) throw new ChannelError(`Shopify would not open the return: ${res.userErrors.map((e) => e.message).join('; ')}`, 422, 'USER_ERROR')
+    return openReturn({ ...res.return, status: 'OPEN' })
+  }
+
+  /**
+   * Finishes a return: each item put back in Shopify's stock (RESTOCKED, at the location) or not
+   * (NOT_RESTOCKED). No money is refunded and the customer is not e-mailed.
+   */
+  async processReturn(returnId: string, lines: Array<{ id: string; rfo_line_id: string; quantity: number; restock: number }>, locationId: string | null): Promise<void> {
+    type R = { returnProcess: { return: { id: string } | null; userErrors: Array<{ message: string }> } | null }
+    const returnLineItems = lines.map((l) => ({
+      id: l.id, quantity: l.quantity,
+      dispositions: [
+        ...(l.restock > 0 ? [{ reverseFulfillmentOrderLineItemId: l.rfo_line_id, quantity: l.restock, dispositionType: 'RESTOCKED', locationId }] : []),
+        ...(l.quantity - l.restock > 0 ? [{ reverseFulfillmentOrderLineItemId: l.rfo_line_id, quantity: l.quantity - l.restock, dispositionType: 'NOT_RESTOCKED' }] : []),
+      ],
+    }))
+    const { data, errors } = await this.raw<R>(`mutation($input: ReturnProcessInput!) { returnProcess(input: $input) {
+      return { id } userErrors { field message } } }`, { input: { returnId, returnLineItems, notifyCustomer: false } })
+    if (errors.some((e) => e.extensions?.code === 'ACCESS_DENIED')) throw new ChannelError('Shopify refused: the app needs write_returns.', 403, 'ACCESS_DENIED')
+    const res = data?.returnProcess
+    if (!res) throw new ChannelError(`Shopify: ${errors.map((e) => e.message).join('; ') || 'no answer'}`)
+    if (!res.return) throw new ChannelError(`Shopify would not finish the return: ${res.userErrors.map((e) => e.message).join('; ')}`, 422, 'USER_ERROR')
+  }
+
+  /**
+   * Takes items off the order as a refund of nothing (no money moves, no e-mail), restocked in Shopify or not:
+   * how returned items are recorded when the app may not make Shopify returns.
+   */
+  async refundItems(orderId: string, lines: Array<{ line_id: string; quantity: number; restock: boolean }>, locationId: string | null, note: string): Promise<string> {
+    const id = orderId.startsWith('gid://') ? orderId : `gid://shopify/Order/${orderId}`
+    type R = { refundCreate: { refund: { id: string } | null; userErrors: Array<{ message: string }> } | null }
+    const { data, errors } = await this.raw<R>(`mutation($input: RefundInput!) { refundCreate(input: $input) {
+      refund { id } userErrors { field message } } }`, {
+      input: { orderId: id, note: `${RETURN_MARK} ${note}`.slice(0, 255), notify: false,
+        refundLineItems: lines.map((l) => l.restock && locationId
+          ? { lineItemId: l.line_id, quantity: l.quantity, restockType: 'RETURN', locationId }
+          : { lineItemId: l.line_id, quantity: l.quantity, restockType: 'NO_RESTOCK' }) },
+    })
+    if (errors.some((e) => e.extensions?.code === 'ACCESS_DENIED')) throw new ChannelError('Shopify refused: the app needs write_orders.', 403, 'ACCESS_DENIED')
+    const res = data?.refundCreate
+    if (!res) throw new ChannelError(`Shopify: ${errors.map((e) => e.message).join('; ') || 'no answer'}`)
+    if (!res.refund) throw new ChannelError(`Shopify would not take the items off the order: ${res.userErrors.map((e) => e.message).join('; ')}`, 422, 'USER_ERROR')
+    return res.refund.id
+  }
+
   // --- inventory --------------------------------------------------------------------------
 
   async locations(): Promise<Array<{ id: string; name: string; active: boolean }>> {
@@ -648,6 +741,45 @@ export interface ShopifyFulfillment {
   id: string; status: string | null; displayStatus: string | null; createdAt: string | null
   trackingInfo: Array<{ company: string | null; number: string | null; url: string | null }> | null
 }
+/** What Shopify has for an order's items, to record the items a customer sent back once. */
+export interface ReturnState {
+  /** Order lines: ordered, still on the order (returned or refunded ones are off it), and refundable now. */
+  lines: Array<{ id: string; variant: string | null; quantity: number; current: number; refundable: number }>
+  /** Fulfilment line items that can still be returned; null when the app may not make Shopify returns. */
+  returnable: Array<{ id: string; line_id: string; quantity: number }> | null
+  /** Returns this app opened and did not finish (a run that stopped half way). */
+  open: OpenReturn[]
+  /** Where the order was fulfilled from. */
+  location_id: string | null
+}
+export interface OpenReturn {
+  id: string; name: string; mine: boolean
+  /** line_id: the order line; fli_id: the fulfilment line item it returns. */
+  lines: Array<{ id: string; line_id: string; fli_id: string; unprocessed: number; rfo_line_id: string | null }>
+}
+/** Notes on the returns and refunds this app makes on Shopify start with this. */
+export const RETURN_MARK = 'Fullfilio:'
+const RETURN_FIELDS = `id name status
+  returnLineItems(first: 50) { nodes { ... on ReturnLineItem { id unprocessedQuantity returnReasonNote fulfillmentLineItem { id lineItem { id } } } } }
+  reverseFulfillmentOrders(first: 5) { nodes { lineItems(first: 50) { nodes { id fulfillmentLineItem { id } } } } }`
+interface ReturnNode {
+  id: string; name: string; status: string
+  returnLineItems: { nodes: Array<{ id?: string; unprocessedQuantity?: number; returnReasonNote?: string; fulfillmentLineItem?: { id: string; lineItem: { id: string } } }> }
+  reverseFulfillmentOrders: { nodes: Array<{ lineItems: { nodes: Array<{ id: string; fulfillmentLineItem: { id: string } | null }> } }> }
+}
+export function openReturn(r: ReturnNode): OpenReturn {
+  const rfo = r.reverseFulfillmentOrders.nodes.flatMap((x) => x.lineItems.nodes)
+  const lines = r.returnLineItems.nodes.filter((l) => l.id && l.fulfillmentLineItem)
+  return {
+    id: r.id, name: r.name,
+    mine: lines.some((l) => (l.returnReasonNote ?? '').startsWith(RETURN_MARK)),
+    lines: lines.map((l) => ({
+      id: l.id!, line_id: l.fulfillmentLineItem!.lineItem.id, fli_id: l.fulfillmentLineItem!.id, unprocessed: l.unprocessedQuantity ?? 0,
+      rfo_line_id: rfo.find((x) => x.fulfillmentLineItem?.id === l.fulfillmentLineItem!.id)?.id ?? null,
+    })),
+  }
+}
+
 export interface FulfillmentGroup { fulfillmentOrderId: string; lines: Array<{ id: string; quantity: number; variant: string | null }> }
 export interface FulfillmentState {
   email: string | null
