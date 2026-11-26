@@ -160,8 +160,8 @@ function IconBtn({ label, disabled, onClick, children }: { label: string; disabl
 function Panel({ lit, title, icon, children }: { lit: boolean; title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className={cn('rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-300',
-      lit ? 'border-[#2142e7]/60 bg-[#2142e7]/[0.06] shadow-[0_0_0_3px_rgb(33_66_231/.12)]' : 'border-(--d-line)')}>
-      <p className="mb-2 flex items-center gap-2 text-[11px] tracking-wide text-(--d-fg2) uppercase">{icon}{title}</p>
+      lit ? 'border-(--d-bar-on)/60 bg-(--d-tint-2)' : 'border-(--d-line)')}>
+      <p className="mb-2 flex items-center gap-2 text-[12px] text-(--d-fg2)">{icon}{title}</p>
       {children}
     </div>
   )

@@ -10,6 +10,9 @@ orders, fake-order (fraud) checks, courier booking, returns, stock and real prof
 own, or with the seller's Shopify or WooCommerce store.
 
 - Website: fullfilio.com. The admin and Super Admin live on the same site.
+- The website's look (redesigned 26 Nov 2026 with the unslop skill, `.claude/skills/unslop`): the packing table at dusk, a
+  warm near-black (and a warm paper white version), Instrument Sans with Geist Mono, the blue glow buttons kept, and a
+  Steadfast parcel label drawn in code as the hero's one rich moment.
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.

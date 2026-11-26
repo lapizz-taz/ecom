@@ -142,7 +142,7 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
   return (
     <div className="p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[13px] font-medium text-(--d-strong)">Good evening, Nadia</p>
+        <p className="text-[13px] font-medium text-(--d-strong)">{r.title}</p>
         <div className="ml-auto flex rounded-md border border-(--d-line-strong) p-0.5" role="radiogroup" aria-label="Date range">
           {(Object.keys(DEMO_RANGES) as DemoRange[]).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={s.range === k} onClick={() => dispatch({ type: 'range', range: k })}
@@ -155,7 +155,7 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
           <div key={l} className="rounded-lg border border-(--d-line-2) p-2.5">
             <p className={muted}>{l}</p>
             <p key={`${s.range}-${v}`} className="mt-0.5 animate-[enter_.35s_ease-out] text-[15px] font-medium text-(--d-strong) tabular-nums">{v}</p>
-            <p className="text-[10px] text-(--d-ok)">+{r.delta}% vs before</p>
+            <p className="text-[10px] text-(--d-muted)"><span className="text-(--d-ok)">+{r.delta}%</span> {r.vs}</p>
           </div>
         ))}
       </div>
@@ -164,7 +164,7 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
         <div className="flex h-20 items-end gap-1">
           {r.bars.map((b, i) => (
             <div key={`${s.range}-${i}`} className="group relative flex-1">
-              <div className="rounded-t-sm bg-gradient-to-t from-[#2142e7]/30 to-[#7b8fff] transition-[height] duration-500 group-hover:to-(--d-bar-hi)" style={{ height: `${(b / max) * 76}px` }} />
+              <div className={cn('rounded-t-sm transition-[height,background-color] duration-500 group-hover:bg-(--d-fg2)', i === r.bars.length - 1 ? 'bg-(--d-bar-on)' : 'bg-(--d-bar)')} style={{ height: `${(b / max) * 76}px` }} />
               <span className="pointer-events-none absolute -top-5 left-1/2 hidden -translate-x-1/2 rounded bg-(--d-strong) px-1 text-[9px] text-(--d-panel) group-hover:block">{b}</span>
             </div>
           ))}
@@ -254,7 +254,7 @@ function Detail({ o, busy, act, onClose }: { o: DemoOrder; busy: boolean; act: A
       <p className={muted}>{o.phone} · {o.city}</p>
       <p className="mt-1 text-(--d-fg2)">{o.items} · <span className="tabular-nums">{taka(o.amount)}</span> COD</p>
       <div className="mt-3 space-y-1.5 rounded-lg border border-(--d-line) p-2.5">
-        <p className="flex text-[10px] tracking-wide uppercase">Courier history<span className={cn('ml-auto normal-case', risky ? 'text-(--d-bad)' : 'text-(--d-ok)')}>{rate}% · {risky ? 'high risk' : 'good'}</span></p>
+        <p className="flex text-[10px]">Courier history<span className={cn('ml-auto', risky ? 'text-(--d-bad)' : 'text-(--d-ok)')}>{rate}% · {risky ? 'high risk' : 'good'}</span></p>
         {o.history.map(([c, v]) => (
           <div key={c} className="flex items-center gap-2">
             <span className="w-14">{c}</span>

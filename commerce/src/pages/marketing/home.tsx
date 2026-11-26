@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, MessageCircle, PlayCircle, Rocket } from 'lucide-react'
+import { Check, MessageCircle, PlayCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
@@ -7,14 +7,17 @@ import { DashboardDemo } from '@/features/site/dashboard-demo'
 import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
 import { trackSite } from '@/features/site/site-pixel'
-import { CourierBooking, FraudCheck, InsightsMock, MoreLink, OrdersBoard } from '@/features/site/mockups'
+import { CourierBooking, FraudCheck, InsightsMock, OrdersBoard } from '@/features/site/mockups'
+import { LabelTag, ParcelLabel } from '@/features/site/parcel-label'
 import { ThemeEditorDemo } from '@/features/site/theme-editor-demo'
 import { TourVideo } from '@/features/site/tour-video'
 import { cn } from '@/lib/utils'
 import { offerPeriod, signupOptions } from '@/services/onboarding'
 
-// The Fullfilio product site: quiet and precise, black by default with a white
-// version, and the brand blue used sparingly. Every feature shown here exists in the app.
+// The Fullfilio product site, redesigned with unslop (by Damir Sokolovsky, CC BY 4.0): the packing
+// table at dusk. A warm near-black by default with a warm paper white version, quiet chrome, the
+// brand blue used rarely, and one rich moment: a courier parcel label in the hero. Every feature
+// shown here exists in the app.
 
 
 // Sections slide in as they scroll into view. Made as HTML at build time (src/site-prerender.tsx)
@@ -31,7 +34,7 @@ function useReveal<T extends HTMLElement>() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  return { ref, className: cn('transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0') }
+  return { ref, className: cn('transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0') }
 }
 
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
@@ -51,32 +54,26 @@ export default function MarketingHome() {
       <SiteHeader />
 
       <main id="top">
-        {/* Hero */}
+        {/* Hero: the headline on the left, a parcel ready to ship on the right, the app below. */}
         <section className="relative overflow-hidden" id="product">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] [background:var(--s-hero-bg)]" />
-          <div className="relative mx-auto max-w-6xl px-5 pt-24 pb-14 sm:pt-32">
-            <h1 className="max-w-4xl text-[40px] leading-[1.05] font-medium tracking-[-0.035em] text-balance sm:text-[64px]">
+          <div className="relative mx-auto max-w-6xl px-5 pt-14 sm:pt-24 lg:pt-28">
+            <h1 className="max-w-[720px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[1.04]">
               The order system for online sellers in Bangladesh
             </h1>
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-              <p className="max-w-md text-[15px] leading-relaxed text-(--s-muted) sm:text-[17px]">
-                Purpose-built for cash-on-delivery commerce in Bangladesh. Orders, calls, couriers, fraud checks and stock, in one calm place.
-              </p>
-              <a href="#store" className="flex items-center gap-2 text-[13px] text-(--s-muted) transition-colors hover:text-(--s-fg)">
-                <span className="font-medium text-(--s-fg)">New</span> Store theme editor <ArrowRight className="size-3.5" />
-              </a>
-            </div>
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-(--s-fg2) sm:text-[19px]">
+              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers, from the first message to a delivered parcel
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/start" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site"><Rocket className="size-4" />Start for free</Link>
-              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) px-5 text-sm font-medium text-(--s-fg2) hover:bg-(--s-tint) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4" />Watch the tour</a>
+              <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
+              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span>Steadfast, Pathao, RedX and Carrybee</span><span>Shopify and WooCommerce</span></p>
+            <ParcelLabel className="z-10 mt-8 -mb-36 ml-auto origin-top-right scale-[0.82] max-lg:block lg:absolute lg:top-[232px] lg:right-7 lg:m-0 lg:scale-100" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-5 pb-24 [perspective:2000px]">
-            {/* A working demo: it lies back until the visitor reaches for it. */}
-            <Reveal className="origin-top transition-transform duration-700 [transform:rotateX(14deg)] hover:[transform:none] focus-within:[transform:none] max-sm:[transform:none]">
+          <div className="relative mx-auto max-w-6xl px-5 pt-0 pb-24 lg:pt-16">
+            <Reveal>
               <DashboardDemo />
             </Reveal>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-(--s-bg) to-transparent" />
           </div>
         </section>
 
@@ -84,8 +81,8 @@ export default function MarketingHome() {
         <section id="tour" className="scroll-mt-20 border-t border-(--s-line)">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-[28px] leading-tight font-medium tracking-[-0.03em] sm:text-[40px]">See it in 30 seconds</h2>
-              <p className="max-w-sm text-[15px] text-(--s-muted)">From the first order to a delivered parcel: sync, fraud checks, courier booking and returns.</p>
+              <h2 className="text-[28px] leading-tight font-medium tracking-[-0.02em] sm:text-[40px]">One order, start to finish, in 38 seconds</h2>
+              <p className="max-w-sm text-[15px] text-(--s-fg2)">From the first order to a delivered parcel: sync, fraud checks, courier booking and returns.</p>
             </Reveal>
             <Reveal className="mt-10"><TourVideo /></Reveal>
           </div>
@@ -93,44 +90,43 @@ export default function MarketingHome() {
 
         {/* Statement + three pillars */}
         <section className="border-t border-(--s-line)">
-          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
             <Reveal>
-              <p className="max-w-4xl text-[26px] leading-[1.2] font-medium tracking-[-0.025em] sm:text-[40px]">
-                A new kind of back office. <span className="text-(--s-muted)">Built for teams that confirm, pack and ship every day, Fullfilio turns a messy inbox of orders into a pipeline you can trust.</span>
+              <p className="max-w-[860px] text-[26px] leading-[1.22] font-medium tracking-[-0.02em] text-balance sm:text-[36px]">
+                For teams that confirm, pack and ship every day: Fullfilio turns a messy inbox of orders into a pipeline you can trust
               </p>
             </Reveal>
-            <div className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-(--s-line) bg-(--s-tint-strong) md:grid-cols-3">
+            <div className="mt-16 grid overflow-hidden rounded-2xl border border-(--s-line) md:grid-cols-3">
               {[
-                { k: 'FIG 0.1', t: 'Built for cash on delivery', d: 'Calls, follow-ups, advance payments and duplicate checks are part of the flow, not an afterthought.', art: <Stack /> },
-                { k: 'FIG 0.2', t: 'Powered by courier data', d: 'Every phone number is checked against delivery history across couriers before you ship.', art: <Cubes /> },
-                { k: 'FIG 0.3', t: 'Designed for speed', d: 'Keyboard-fast lists, bulk booking and label printing keep a busy day moving.', art: <Steps /> },
+                { k: 'COD', t: 'Built for cash on delivery', d: 'Calls, follow-ups, advance payments and duplicate checks are part of the flow, not an afterthought.' },
+                { k: 'SF · PT · RX · CB', t: 'Powered by courier data', d: 'Every phone number is checked against delivery history across couriers before you ship.' },
+                { k: '100 parcels', t: 'Made for busy days', d: 'Fast lists, bulk courier booking and label printing keep the packing table moving.' },
               ].map((c) => (
-                <Reveal key={c.t} className="bg-(--s-bg) p-6">
-                  <p className="font-mono text-[11px] text-(--s-subtle)">{c.k}</p>
-                  <div className="my-8 grid h-40 place-items-center text-(--s-art)">{c.art}</div>
-                  <p className="text-[15px] font-medium">{c.t}</p>
-                  <p className="mt-2 text-[13px] leading-relaxed text-(--s-muted)">{c.d}</p>
+                <Reveal key={c.t} className="border-(--s-line) p-6 not-last:border-b md:not-last:border-r md:not-last:border-b-0">
+                  <LabelTag>{c.k}</LabelTag>
+                  <p className="mt-5 text-[16px] font-medium">{c.t}</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{c.d}</p>
                 </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        <Feature id="orders" n="1.0" tag="Orders" title={<>Make every order<br />count</>}
+        <Feature id="orders" n="01" tag="Orders" title={<>Every order<br />in one list</>}
           text="Website, Facebook, Shopify and WooCommerce orders land in one list. Call the customer, record what happened, merge duplicates and approve in a click."
-          subs={['1.1 Web orders', '1.2 Call queues', '1.3 Duplicate merge', '1.4 Abandoned carts']}><OrdersBoard /></Feature>
-        <Feature id="couriers" n="2.0" tag="Couriers" title={<>Ship with every courier<br />from one screen</>}
+          subs={['Web orders', 'Call queues', 'Duplicate merge', 'Abandoned carts']}><OrdersBoard /></Feature>
+        <Feature id="couriers" n="02" tag="Couriers" title={<>Ship with every courier<br />from one screen</>}
           text="Book Steadfast, Pathao, RedX and Carrybee parcels in bulk, print labels, scan at the packing table and follow every delivery to the end."
-          subs={['2.1 Bulk booking', '2.2 Labels and scanning', '2.3 Delivery tracking', '2.4 Invoice reconciliation']}><CourierBooking /></Feature>
-        <Feature id="fraud" n="3.0" tag="Fraud check" title={<>Stop fake orders<br />before they ship</>}
+          subs={['Bulk booking', 'Labels and scanning', 'Delivery tracking', 'Invoice reconciliation']}><CourierBooking /></Feature>
+        <Feature id="fraud" n="03" tag="Fraud check" title={<>Stop fake orders<br />before they ship</>}
           text="See how often a customer accepts their parcels before you send another one. Ask risky orders for an advance, block repeat offenders, keep good customers moving."
-          subs={['3.1 Courier success rate', '3.2 Advance payments', '3.3 Block list']}><FraudCheck /></Feature>
-        <Feature id="store" n="4.0" tag="Store" title={<>Your store,<br />your domain</>}
+          subs={['Courier success rate', 'Advance payments', 'Block list']}><FraudCheck /></Feature>
+        <Feature id="store" n="04" tag="Store" title={<>Your store,<br />your domain</>}
           text="Launch a fast storefront with a visual theme editor, connect your own domain with HTTPS, or keep selling on Shopify and WooCommerce with two-way sync."
-          subs={['4.1 Theme editor', '4.2 Custom domains', '4.3 Shopify and WooCommerce', '4.4 Website and External API']}><ThemeEditorDemo /></Feature>
-        <Feature id="insights" n="5.0" tag="Insights" title={<>Understand profit<br />at scale</>}
+          subs={['Theme editor', 'Custom domains', 'Shopify and WooCommerce', 'Website and External API']}><ThemeEditorDemo /></Feature>
+        <Feature id="insights" n="05" tag="Insights" title={<>See the real profit<br />of every order</>}
           text="Delivered, returned and paid, next to ad spend and courier costs. Know which products and campaigns actually make money."
-          subs={['5.1 Profit and loss', '5.2 Ads attribution', '5.3 Inventory insights']}><InsightsMock /></Feature>
+          subs={['Profit and loss', 'Ads attribution', 'Inventory insights']}><InsightsMock /></Feature>
 
         {/* Shopify and WooCommerce */}
         <section id="integrations" className="scroll-mt-20 border-t border-(--s-line)">
@@ -138,14 +134,14 @@ export default function MarketingHome() {
             <Reveal className="grid gap-6 md:grid-cols-2 md:items-end">
               <div>
                 <p className="flex items-center gap-2 font-mono text-[12px] text-(--s-muted)"><ShopifyLogo className="size-4" /><WooLogo className="h-3.5 w-5" /> Shopify · WooCommerce</p>
-                <h2 className="mt-4 text-[32px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[44px]">Keep your store.<br />Run the rest here.</h2>
+                <h2 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.02em] sm:text-[44px]">Keep your store,<br />run the rest here</h2>
               </div>
-              <p className="text-[15px] leading-relaxed text-(--s-muted)">Connect Shopify or WooCommerce in a minute. Orders come in, couriers get booked, and every status, refund and restock goes back to your store, including parcels that come back. Press play to follow one order.</p>
+              <p className="text-[15px] leading-relaxed text-(--s-fg2)">Connect Shopify or WooCommerce in a minute. Orders come in, couriers get booked, and every status, refund and restock goes back to your store, including parcels that come back. Press play to follow one order.</p>
             </Reveal>
             <Reveal className="mt-10"><IntegrationDemo /></Reveal>
             <p className="mt-12 text-center text-[13px] text-(--s-muted)">Also works with</p>
             <div className="mt-5 flex flex-wrap justify-center gap-x-10 gap-y-4 text-[15px] font-medium text-(--s-subtle)">
-              {['Steadfast', 'Pathao', 'RedX', 'Carrybee', 'bKash', 'PayStation', 'Meta Ads', 'TikTok Ads', 'Google Ads'].map((n) => <span key={n} className="transition-colors hover:text-(--s-fg2)">{n}</span>)}
+              {['Steadfast', 'Pathao', 'RedX', 'Carrybee', 'bKash', 'PayStation', 'Meta Ads', 'TikTok Ads', 'Google Ads'].map((n) => <span key={n}>{n}</span>)}
             </div>
           </div>
         </section>
@@ -155,7 +151,7 @@ export default function MarketingHome() {
         {/* Changelog */}
         <section id="changelog" className="border-t border-(--s-line)">
           <div className="mx-auto max-w-6xl px-5 py-24">
-            <h2 className="text-[32px] font-medium tracking-[-0.025em] sm:text-[40px]">Changelog</h2>
+            <h2 className="text-[32px] font-medium tracking-[-0.02em] sm:text-[40px]">Changelog</h2>
             <div className="relative mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
               <div className="absolute top-[5px] right-0 left-0 hidden h-px bg-(--s-tint-strong) lg:block" />
               {[
@@ -165,10 +161,10 @@ export default function MarketingHome() {
                 { t: 'Self-service sign-up', d: 'Open a business in minutes: pick a plan, add your details and start taking orders.' },
               ].map((c) => (
                 <Reveal key={c.t} className="relative">
-                  <span className={cn('relative z-10 block size-2.5 rounded-full border-2 border-(--s-bg)', c.first ? 'bg-[#2142e7] ring-4 ring-[#2142e7]/20' : 'bg-(--s-art)')} />
+                  <span className={cn('relative z-10 block size-2.5 rounded-full border-2 border-(--s-bg)', c.first ? 'bg-(--s-accent)' : 'bg-(--s-art)')} />
                   <p className="mt-6 text-[14px] font-medium">{c.t}</p>
-                  <p className="mt-2 text-[13px] leading-relaxed text-(--s-muted)">{c.d}</p>
-                  <p className="mt-3 font-mono text-[11px] text-(--s-subtle)">OCT 2026</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{c.d}</p>
+                  <p className="mt-3 font-mono text-[12px] text-(--s-muted)">Oct 2026</p>
                 </Reveal>
               ))}
             </div>
@@ -179,10 +175,10 @@ export default function MarketingHome() {
         <section className="border-t border-(--s-line) [background:var(--s-cta-band)]">
           <div className="mx-auto max-w-6xl px-5 py-28 text-center sm:py-36">
             <Reveal>
-              <h2 className="text-[36px] leading-[1.05] font-medium tracking-[-0.035em] sm:text-[56px]">Built for how you sell.<br />Available today.</h2>
+              <h2 className="mx-auto max-w-3xl text-[36px] leading-[1.06] font-medium tracking-[-0.03em] text-balance sm:text-[56px]">From the first order to a delivered parcel</h2>
               <div className="mt-8 flex justify-center gap-3">
-                <Link to="/start" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site"><Rocket className="size-4" />Get started</Link>
-                <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-tint) px-5 text-sm font-medium text-(--s-fg2) hover:bg-(--s-tint-strong) btn-3d btn-3d-site-ghost"><MessageCircle className="size-4" />Contact us</Link>
+                <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
+                <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><MessageCircle className="size-4 text-(--s-muted)" />Contact us</Link>
               </div>
             </Reveal>
           </div>
@@ -196,19 +192,19 @@ export default function MarketingHome() {
 
 function Feature({ id, n, tag, title, text, subs, children }: { id: string; n: string; tag: string; title: ReactNode; text: string; subs: string[]; children: ReactNode }) {
   return (
-    <section id={id} className="border-t border-(--s-line)">
+    <section id={id} className="scroll-mt-20 border-t border-(--s-line)">
       <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-        <Reveal className="grid gap-6 md:grid-cols-2 md:gap-16">
-          <h2 className="text-[30px] leading-[1.1] font-medium tracking-[-0.025em] sm:text-[40px]">{title}</h2>
+        <Reveal className="grid gap-6 md:grid-cols-2 md:items-end md:gap-16">
           <div>
-            <p className="text-[15px] leading-relaxed text-(--s-muted)">{text}</p>
-            <div className="mt-5"><MoreLink href={`#${id}`}><span className="font-mono text-[12px]">{n}</span> {tag}</MoreLink></div>
+            <LabelTag>{n} {tag}</LabelTag>
+            <h2 className="mt-4 text-[30px] leading-[1.1] font-medium tracking-[-0.02em] sm:text-[44px]">{title}</h2>
           </div>
+          <p className="max-w-[32rem] text-[16px] leading-relaxed text-(--s-fg2)">{text}</p>
         </Reveal>
-        <Reveal className="mt-14">{children}</Reveal>
-        <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-2 font-mono text-[12px] text-(--s-subtle) sm:grid-cols-4">
-          {subs.map((s) => <span key={s}>{s}</span>)}
-        </div>
+        <Reveal className="mt-12">{children}</Reveal>
+        <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-(--s-muted)">
+          {subs.map((s) => <li key={s} className="before:mr-2 before:text-(--s-art) before:content-['—']">{s}</li>)}
+        </ul>
       </div>
     </section>
   )
@@ -234,15 +230,15 @@ function Pricing() {
     <section ref={ref} id="pricing" className="border-t border-(--s-line)">
       <div className="mx-auto max-w-6xl px-5 py-24">
         <div className="grid gap-6 md:grid-cols-2 md:gap-16">
-          <h2 className="text-[30px] leading-[1.1] font-medium tracking-[-0.025em] sm:text-[40px]">Simple plans<br />that grow with you</h2>
-          <p className="text-[15px] leading-relaxed text-(--s-muted)">Start on a plan that fits today and change it any time from Plan &amp; Billing. Prices are in Bangladeshi taka.</p>
+          <h2 className="text-[30px] leading-[1.1] font-medium tracking-[-0.02em] sm:text-[44px]">Plans by orders<br />a month</h2>
+          <p className="text-[16px] leading-relaxed text-(--s-fg2)">Start on a plan that fits today and change it any time from Plan &amp; Billing. Prices are in Bangladeshi taka.</p>
         </div>
         <div className={cn('mt-14 grid gap-3', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
-          {q.isLoading && [0, 1, 2].map((i) => <div key={i} className="h-72 animate-pulse rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
+          {q.isLoading && [0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
           {plans.map((p) => {
             const highlight = p.code === q.data?.default_plan
             return (
-              <div key={p.code} className={cn('flex flex-col rounded-2xl border p-6', highlight ? 'border-[#2142e7]/60 bg-[#2142e7]/[0.06] shadow-(--s-card-shadow)' : 'border-(--s-line) bg-(--s-card) shadow-(--s-card-shadow)')}>
+              <div key={p.code} className={cn('flex flex-col rounded-2xl border p-6', highlight ? 'border-(--s-accent)/50 bg-(--s-card) shadow-(--s-card-shadow)' : 'border-(--s-line) bg-(--s-card) shadow-(--s-card-shadow)')}>
                 <div className="flex items-center justify-between">
                   <p className="text-[15px] font-medium">{p.name}</p>
                   {p.trial_days && !p.offer?.trial_price ? <span className="rounded-full border border-(--s-line-strong) px-2 py-0.5 text-[11px] text-(--s-fg2)">{p.trial_days}-day trial</span> : null}
@@ -258,7 +254,7 @@ function Pricing() {
                 )}
                 {p.description && <p className="mt-2 text-[13px] text-(--s-muted)">{p.description}</p>}
                 <ul className="mt-6 flex-1 space-y-2 text-[13px] text-(--s-fg2)">
-                  {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><span className="text-(--s-accent)">✓</span>{f}</li>)}
+                  {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} />{f}</li>)}
                 </ul>
                 <Link to={`/start?plan=${encodeURIComponent(p.code)}`}
                   className={cn('mt-6 rounded-[10px] px-4 py-2.5 text-center text-sm font-medium btn-3d', highlight ? 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d-site' : 'border border-(--s-line-strong) text-(--s-fg2) hover:bg-(--s-tint) btn-3d-site-ghost')}>Choose {p.name}</Link>
@@ -270,26 +266,5 @@ function Pricing() {
         {q.data?.order_fee && <p className="mt-6 text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
       </div>
     </section>
-  )
-}
-
-// Isometric line drawings for the three pillars.
-function Stack() {
-  return (
-    <svg viewBox="0 0 160 140" className="h-full" fill="none" stroke="currentColor" strokeWidth="1">
-      {[0, 14, 28, 42].map((y) => <path key={y} d={`M80 ${30 + y} L140 ${60 + y} L80 ${90 + y} L20 ${60 + y} Z`} />)}
-      <path d="M20 60v42M140 60v42M80 90v42" />
-    </svg>
-  )
-}
-function Cubes() {
-  const cube = (x: number, y: number) => <g key={`${x}${y}`} transform={`translate(${x} ${y})`}><path d="M0 12 L20 0 L40 12 L20 24 Z M0 12v24l20 12V24M40 12v24L20 48" /></g>
-  return <svg viewBox="0 0 160 140" className="h-full" fill="none" stroke="currentColor" strokeWidth="1">{[[60, 10], [30, 28], [90, 28], [60, 46], [30, 64], [90, 64], [60, 82]].map(([x, y]) => cube(x, y))}</svg>
-}
-function Steps() {
-  return (
-    <svg viewBox="0 0 160 140" className="h-full" fill="none" stroke="currentColor" strokeWidth="1">
-      {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${20 + i * 12} ${110 - i * 9} L${50 + i * 12} ${125 - i * 9} L${50 + i * 12} ${130} M${20 + i * 12} ${110 - i * 9} v${20 + i * 9}`} />)}
-    </svg>
   )
 }

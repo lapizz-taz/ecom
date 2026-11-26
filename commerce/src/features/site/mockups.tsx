@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Circle, Truck } from 'lucide-react'
+import { Check, Circle, Truck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // Product mock-ups for the marketing page, drawn in HTML so they stay sharp
@@ -52,7 +52,7 @@ export function CourierBooking() {
   return (
     <div className={cn(win, 'mx-auto max-w-2xl p-4 text-[11px]')}>
       <div className="flex items-center gap-2 text-(--d-fg)"><Truck className="size-4" /> Booking 5 parcels<span className={cn('ml-auto', muted)}>3 of 5</span></div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-(--d-tint-4)"><div className="h-full w-3/5 rounded-full bg-gradient-to-r from-[#2142e7] to-[#7b8fff]" /></div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-(--d-tint-4)"><div className="h-full w-3/5 rounded-full bg-(--d-bar-on)" /></div>
       <div className="mt-4 divide-y divide-(--d-line-3)">
         {rows.map(([o, c, t, s]) => (
           <div key={o} className="flex items-center gap-3 py-2.5">
@@ -109,13 +109,9 @@ export function InsightsMock() {
       <div className={cn(win, 'p-4 text-[11px]')}>
         <p className="mb-4 text-(--d-fg)">Profit per day</p>
         <div className="flex h-36 items-end gap-1.5">
-          {bars.map((b, i) => <div key={i} className="flex-1 rounded-t-sm bg-gradient-to-t from-[#2142e7]/30 to-[#7b8fff]" style={{ height: `${b}%` }} />)}
+          {bars.map((b, i) => <div key={i} className={cn('flex-1 rounded-t-sm', i === bars.length - 1 ? 'bg-(--d-bar-on)' : 'bg-(--d-bar)')} style={{ height: `${b}%` }} />)}
         </div>
       </div>
     </div>
   )
-}
-
-export function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} className="inline-flex items-center gap-1 text-[13px] text-(--s-muted) transition-colors hover:text-(--s-fg)">{children}<ChevronRight className="size-3.5" /></a>
 }
