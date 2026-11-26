@@ -1,5 +1,5 @@
 {
-  "migrations": 210,
-  "last": "20261216000100_list_item_returns.sql",
-  "sha256": "202658fdd6cbbe447100ca5e878f1656a67ad68b7ef21120c964f1ac8f757b89"
+  "migrations": 211,
+  "last": "20261217000100_shopify_partial_returns.sql",
+  "sha256": "fe9ea170fd021ea8618769c18fdb2e2a10773a8f41a067d2f825ded14575de57"
 }
