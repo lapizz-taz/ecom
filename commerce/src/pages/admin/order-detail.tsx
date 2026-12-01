@@ -4,7 +4,7 @@ import {
   PackageX, Pencil, Phone, PhoneCall, Printer, RefreshCw, Route, ShieldAlert, ShieldCheck, Tag, Truck, Undo2, Wallet, X,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AutoOrderBar, useAutoOrder } from '@/features/orders/auto-order'
 import { toast } from '@/lib/toast'
 import { Can } from '@/components/common/permission-gate'
@@ -102,6 +102,15 @@ export default function OrderDetailPage() {
   const related = useQuery({ queryKey: ['order-brief', duplicateOf], enabled: !!duplicateOf, queryFn: () => getOrderBrief(duplicateOf!) })
   // Exchanges made from this order, or the order this one replaces (only delivered orders and exchange orders have any).
   const exchanges = useQuery({ queryKey: ['order', id, 'exchanges'], enabled: !!order.data, queryFn: () => orderExchangeInfo(id) })
+
+  // Approved Orders → Exchange → Receive opens "Receive what came back" here.
+  const [params, setParams] = useSearchParams()
+  const comingBack = exchanges.data?.exchanges.some((x) => x.coming_back)
+  useEffect(() => {
+    if (params.get('receive') !== 'exchange' || !exchanges.data) return
+    if (comingBack && can('orders.status')) setDialog('exchange_return')
+    setParams((p) => { const next = new URLSearchParams(p); next.delete('receive'); return next }, { replace: true })
+  }, [params, exchanges.data, comingBack, can, setParams])
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['order', id] })

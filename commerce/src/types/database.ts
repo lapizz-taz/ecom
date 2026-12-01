@@ -16980,6 +16980,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      list_order_exchanges: {
+        Args: {
+          p?: Json
+        }
+        Returns: Json
+      }
       log_client_error: {
         Args: {
           p_message: string

@@ -19,7 +19,9 @@ const PROVIDER_TONE: Record<string, string> = {
 
 export function CourierDot({ provider, name, className }: { provider: string; name: string; className?: string }) {
   return (
-    <span aria-hidden className={cn('inline-grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white', PROVIDER_TONE[provider] ?? 'bg-zinc-500', className)}>
+    <span aria-hidden className={cn('inline-grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white',
+      // A courier added by hand keeps its colour when named after one ("Carrybee", "Carry Bee", "RedX").
+      PROVIDER_TONE[provider] ?? PROVIDER_TONE[name.toLowerCase().replace(/[^a-z]/g, '')] ?? 'bg-zinc-500', className)}>
       {name.trim().charAt(0).toUpperCase()}
     </span>
   )
@@ -153,7 +155,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
                 <p className="truncate text-xs text-muted-foreground">
                   {c.next_payout!.status === 'READY'
                     ? [day(c.next_payout!.at), c.next_payout!.method, c.next_payout!.external_id].filter(Boolean).join(' · ')
-                    : 'Delivered since the last payout'}
+                    : c.updates === 'STATEMENT' ? 'Delivered since the last statement' : 'Delivered since the last payout'}
                 </p>
               </div>
               <div className="text-right tabular-nums">

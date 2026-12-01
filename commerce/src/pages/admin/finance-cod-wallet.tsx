@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, ChevronDown, ChevronRight, Clock, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Clock, FileSpreadsheet, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
@@ -15,14 +15,16 @@ import { cn } from '@/lib/utils'
 import { listWalletPayouts, type WalletPayout, type WalletPayoutLine, walletPayoutLines } from '@/services/cod-wallet'
 
 // Finance → COD wallet: the cash the couriers collected, what they still owe and every payout, each checked
-// parcel by parcel against the orders (the payout is a courier invoice made by itself: no file to upload).
+// parcel by parcel against the orders. Steadfast's and Pathao's payouts become courier invoices by themselves;
+// couriers without a payments API (RedX, Carrybee, any courier added by hand) pay by the statement uploaded
+// under Courier invoices, which is listed here as their payout.
 
 const money = (v: unknown) => formatMoney(Number(v ?? 0)).replace(/\.00$/, '')
 const day = (v: string | null | undefined) => v ? new Date(v.length === 10 ? `${v}T00:00:00` : v).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '—'
 const UPDATES: Record<string, string> = {
   API: 'Balance and payments read from the courier every 30 minutes',
   WEBHOOK: 'The courier\'s "paid" message, the moment it comes',
-  STATEMENT: 'Upload the courier\'s statement under Courier invoices',
+  STATEMENT: 'The statement you upload (no payments API)',
 }
 
 export default function CodWalletPage() {
@@ -69,7 +71,10 @@ export default function CodWalletPage() {
                     ? c.next_payout.status === 'READY' ? `${money(c.next_payout.amount)} · ${day(c.next_payout.at)}${c.next_payout.method ? ` · ${c.next_payout.method}` : ''}` : `${money(c.next_payout.amount)} · expected`
                     : '—'}</td>
                   <td className="tabular-nums">{c.last_payout ? `${money(c.last_payout.amount)} · ${day(c.last_payout.paid_at)}` : '—'}</td>
-                  <td className="text-muted-foreground">{UPDATES[c.updates]}</td>
+                  <td className="text-muted-foreground">
+                    {UPDATES[c.updates]}
+                    {c.updates === 'STATEMENT' && can('couriers.manage') && <> · <Link to="/admin/courier-invoices" className="font-medium text-brand hover:underline">Upload statement</Link></>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -80,7 +85,10 @@ export default function CodWalletPage() {
       <div className="overflow-hidden rounded-xl border">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-3">
           <h2 className="font-semibold">Transactions</h2>
-          <p className="text-xs text-muted-foreground">Each payout is checked parcel by parcel against your orders. No file to upload.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs text-muted-foreground">Each payout is checked parcel by parcel against your orders. RedX, Carrybee and other couriers: their uploaded statements.</p>
+            {can('couriers.manage') && <Button size="sm" variant="outline" asChild><Link to="/admin/courier-invoices"><FileSpreadsheet /> Upload statement</Link></Button>}
+          </div>
         </div>
         {payouts.isLoading ? <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Spinner /> Loading payouts…</div>
           : payouts.error ? <ErrorState error={payouts.error} onRetry={() => payouts.refetch()} />
@@ -137,7 +145,10 @@ function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenIn
                 <td className="text-muted-foreground">{open === r.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</td>
                 <td className="tabular-nums">{day(r.day)}</td>
                 <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={r.provider} name={r.courier} />{r.courier}</span></td>
-                <td className="font-mono text-xs">{r.external_id}</td>
+                <td className="font-mono text-xs">
+                  {r.external_id}
+                  {r.kind === 'STATEMENT' && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground" title="Uploaded under Courier invoices">Statement</span>}
+                </td>
                 <td className="text-right tabular-nums">{r.parcels || '—'}</td>
                 <td className="text-right tabular-nums">{r.checked ? money(r.cod_collected) : '—'}</td>
                 <td className="text-right text-muted-foreground tabular-nums">{r.checked ? `−${money(r.fees)}` : '—'}</td>

@@ -103,7 +103,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   and books it on the chosen courier with a rider note (EXCHANGE for order 1046. Give … Take back … Collect Tk …). Neither
   Steadfast nor Pathao documents an exchange field for apps, so it is a normal parcel with that note. What comes back is
   received on the original order (scanner, either parcel, Returned mode; or Receive what came back): stock back, cost
-  reversed, the sale stands.
+  reversed, the sale stands. Approved Orders → Exchange (since 1 Dec 2026) lists every exchange (To book, On its way,
+  Coming back, Received, Not done) with New exchange, Book, Receive and copy note. A courier without an API (Carrybee,
+  any courier added by hand) gets the exchange with the note to paste into its own panel and its tracking number later.
+- COD wallet for RedX, Carrybee and couriers added by hand (since 1 Dec 2026): no payments API, so the statements uploaded
+  under Courier invoices are their payouts (transactions with the parcel check, next payout until marked paid, last payout).
 - Courier invoice upload and checking, courier charges, labels and invoices with a label builder, a barcode scanner.
   The check matches each parcel to the order and compares the payout with your records; since 30 Oct 2026 it also
   compares the money received (typed at Mark paid), expects cash paid at the door on a returned parcel (kept as income
