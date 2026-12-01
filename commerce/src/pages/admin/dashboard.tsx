@@ -372,7 +372,7 @@ function BusinessOverview({ d, c, can, onProfit }: Ctx) {
         : <Tile label="Today's profit" value={formatMoney(f.today_profit)} tone={toNumber(f.today_profit) < 0 ? 'negative' : 'positive'} hint="delivered today, after costs" to="/admin/finance/profit-loss" />)}
       <Tile label="COD with couriers" value={formatMoney(c.cod_in_transit)} hint={f ? `${formatMoney(f.cod_receivable)} delivered, not yet settled` : 'shipped, not yet delivered'} to={can('couriers.view') ? '/admin/couriers?tab=cod' : undefined} />
       {f && <Tile label="Courier fees" value={formatMoney(f.courier_fees)} hint="delivery, COD and return charges" to="/admin/couriers?tab=performance" />}
-      {c.ad_spend !== null && <Tile label="Ad spend" value={formatMoney(c.ad_spend)} hint="Meta (synced) and other campaigns" to="/admin/marketing" />}
+      {c.ad_spend !== null && <Tile label="Ad spend" value={formatMoney(c.ad_spend)} hint="Synced from your ad accounts, plus ad costs entered in Finance" to="/admin/marketing" />}
       {f && (est
         ? <Tile label="Profit" value={formatMoney(est.totals.profit)} tone={toNumber(est.totals.profit) < 0 ? 'negative' : 'positive'} hint={`${formatNumber(est.orders.approved)} approved orders, after all costs`} onClick={onProfit} />
         : <Tile label="Net profit" value={formatMoney(f.net_profit)} tone={toNumber(f.net_profit) < 0 ? 'negative' : 'positive'} hint={`gross profit ${formatMoney(f.gross_profit)}`} to="/admin/finance" />)}

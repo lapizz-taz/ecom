@@ -1,5 +1,5 @@
 {
-  "migrations": 214,
-  "last": "20261218000300_exchange_tab_statements.sql",
-  "sha256": "e1d22fba5cbb2f88d06230ed4763e2e77c2bceeb40fba96489b4349309091858"
+  "migrations": 215,
+  "last": "20261218000400_partial_value_ad_spend.sql",
+  "sha256": "d825af82e80a879a1dfd0ab8472c99f7d7595010e680ceccaf3b74021517057b"
 }

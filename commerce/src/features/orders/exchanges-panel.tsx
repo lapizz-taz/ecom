@@ -15,6 +15,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { CourierDot } from '@/features/finance/cod-wallet'
 import { CourierChoice, ExchangeDialog, NoteBox } from '@/features/orders/exchange-dialog'
 import { copyText } from '@/features/orders/phone-menu'
+import { useRealtimeInvalidate } from '@/hooks/use-realtime'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, formatMoney, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
@@ -23,8 +24,8 @@ import { type ExchangeFilter, type ExchangeRow, type ExchangeState, listExchange
 import { listCouriers } from '@/services/couriers'
 import { assignCourier, bookWithCourierApi, getOrder, searchOrders } from '@/services/orders'
 
-// Approved Orders → Exchange (asked for on 1 Dec 2026): every exchange and where it stands, and a New exchange
-// button that finds the delivered order. A courier with an API (Steadfast, Pathao, RedX) books it with the
+// Approved Orders → Exchanges (asked for on 1 Dec 2026, its own page in the menu): every exchange and where it
+// stands, and New exchange, which finds the delivered order. A courier with an API (Steadfast, Pathao, RedX) books it with the
 // rider note; a courier without one (Carrybee, any courier added by hand) gets the note to paste into its own
 // panel, and its tracking number when there is one.
 
@@ -47,12 +48,7 @@ const PAGE = 25
 const money = (v: number) => formatMoney(Number(v)).replace(/\.00$/, '')
 const items = (list: Array<{ name: string; quantity: number }>) => list.map((i) => `${i.quantity} × ${i.name}`).join(', ')
 
-/** The number of open exchanges, for the tab. */
-export function useOpenExchanges(enabled: boolean) {
-  return useQuery({ queryKey: ['exchanges', 'counts'], enabled, staleTime: 30_000, queryFn: async () => (await listExchanges({ limit: 0 })).counts.OPEN })
-}
-
-export function ExchangesPanel() {
+export function ExchangesPanel({ onNew }: { onNew: () => void }) {
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const [state, update] = useUrlState({ xstate: 'OPEN', xq: '', xpage: '1' })
@@ -62,9 +58,10 @@ export function ExchangesPanel() {
     queryKey: ['exchanges', 'list', filter, state.xq, page], placeholderData: keepPreviousData,
     queryFn: () => listExchanges({ state: filter, q: state.xq, limit: PAGE, offset: (page - 1) * PAGE }),
   })
-  const [creating, setCreating] = useState(false)
   const [booking, setBooking] = useState<ExchangeRow | null>(null)
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['exchanges'] })
+  // Bookings, deliveries and receipts change where an exchange stands: the list follows without a reload.
+  useRealtimeInvalidate('orders', [['exchanges']])
   const counts = list.data?.counts
 
   const actions = (x: ExchangeRow) => (
@@ -150,10 +147,7 @@ export function ExchangesPanel() {
             </button>
           ))}
         </div>
-        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-          <SearchInput value={state.xq} onChange={(xq) => update({ xq, xpage: '' })} placeholder="Order #, phone, name, tracking" className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
-          {can('orders.create') && <Button size="sm" onClick={() => setCreating(true)}><Plus /> New exchange</Button>}
-        </div>
+        <SearchInput value={state.xq} onChange={(xq) => update({ xq, xpage: '' })} placeholder="Order #, phone, name, tracking" className="w-full sm:ml-auto sm:w-80" />
       </div>
 
       <DataTable
@@ -187,21 +181,20 @@ export function ExchangesPanel() {
         empty={
           <EmptyState icon={<ArrowLeftRight />} title={state.xq ? 'No exchange matches' : filter === 'OPEN' ? 'No open exchanges' : 'Nothing here'}
             description={state.xq ? 'Try another order number, phone or tracking number.' : 'A customer wants another size or product? Press New exchange and find their delivered order.'}
-            action={!state.xq && can('orders.create') ? <Button size="sm" onClick={() => setCreating(true)}><Plus /> New exchange</Button> : undefined} />
+            action={!state.xq && can('orders.create') ? <Button size="sm" onClick={onNew}><Plus /> New exchange</Button> : undefined} />
         }
         footer={(list.data?.total ?? 0) > PAGE
           ? <Pagination page={page} pageSize={PAGE} total={list.data?.total ?? 0} onPage={(p) => update({ xpage: String(p) }, { resetPage: false })} />
           : undefined}
       />
 
-      {creating && <NewExchangeDialog open onOpenChange={setCreating} onDone={refresh} />}
       {booking && <BookExchangeDialog row={booking} open onOpenChange={(o) => !o && setBooking(null)} onDone={refresh} />}
     </div>
   )
 }
 
 /** Finds the delivered order, then opens the exchange form for it. */
-function NewExchangeDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (open: boolean) => void; onDone: () => void }) {
+export function NewExchangeDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (open: boolean) => void; onDone: () => void }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const results = useQuery({

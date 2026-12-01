@@ -77,6 +77,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - The dashboard's profit counts an order from the day it is approved (since 30 Oct 2026): its sale less product cost
   and courier charge. A returned order costs the courier's delivery and return charges, less what the customer paid
   (an advance, or cash at the door that the courier's webhook reports): a paid return charge is no loss, an unpaid one is. Finance → Profit & loss still counts a sale on delivery.
+  Since 2 Dec 2026, receiving the items sent back on a partly delivered order records their value when "Partial delivery…"
+  was not used (before, such an order counted at its full price), and the dashboard's Ad spend includes ad costs entered by
+  hand in Finance, as its profit does.
 
 **Fake-order protection**
 - A courier-history fraud check on every order, with a risk label, reasons and success % per courier.
@@ -103,8 +106,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   and books it on the chosen courier with a rider note (EXCHANGE for order 1046. Give … Take back … Collect Tk …). Neither
   Steadfast nor Pathao documents an exchange field for apps, so it is a normal parcel with that note. What comes back is
   received on the original order (scanner, either parcel, Returned mode; or Receive what came back): stock back, cost
-  reversed, the sale stands. Approved Orders → Exchange (since 1 Dec 2026) lists every exchange (To book, On its way,
-  Coming back, Received, Not done) with New exchange, Book, Receive and copy note. A courier without an API (Carrybee,
+  reversed, the sale stands. Approved Orders → Exchanges (its own page in the menu, since 1 Dec 2026) lists every exchange
+  (To book, On its way, Coming back, Received, Not done) with New exchange, Book, Receive and copy note; in Approved Orders
+  an exchange parcel has an Exchange label. A courier without an API (Carrybee,
   any courier added by hand) gets the exchange with the note to paste into its own panel and its tracking number later.
 - COD wallet for RedX, Carrybee and couriers added by hand (since 1 Dec 2026): no payments API, so the statements uploaded
   under Courier invoices are their payouts (transactions with the parcel check, next payout until marked paid, last payout).

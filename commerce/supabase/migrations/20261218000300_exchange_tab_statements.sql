@@ -190,6 +190,8 @@ select pg_temp.patch_many('public.cod_wallet_overview()', array[
 -- 3. Who may call what ----------------------------------------------------------------------------------------
 
 revoke all on function public._cod_wallet_statements() from public, anon, authenticated;
+-- The exchange an order replaces (added on 1 Dec 2026) is readable by staff like every other order column.
+grant select (exchange_of) on public.orders to authenticated;
 revoke all on function public.list_order_exchanges(jsonb) from public, anon;
 grant execute on function public.list_order_exchanges(jsonb) to authenticated, service_role;
 
