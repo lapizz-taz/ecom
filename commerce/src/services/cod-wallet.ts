@@ -68,6 +68,8 @@ export interface WalletPayout {
   /** Parcels still arriving (Pathao): checked 10 minutes after the last one. */
   waiting: boolean
   error: string | null
+  /** STATEMENT: a statement uploaded by hand under Courier invoices (RedX, Carrybee: no payments API). */
+  kind?: 'STATEMENT'
 }
 
 export interface WalletPayouts {
@@ -180,4 +182,49 @@ export async function orderExchangeInfo(orderId: string): Promise<OrderExchangeI
   const { data, error } = await supabase.rpc('order_exchange_info', { p_order_id: orderId })
   if (error) throw error
   return data as unknown as OrderExchangeInfo
+}
+
+// ---------------------------------------------------------------- Approved Orders → Exchange
+
+/** Where an exchange stands. TO_RECEIVE: the rider swapped the items; what came back is on its way to you. */
+export type ExchangeState = 'TO_BOOK' | 'ON_THE_WAY' | 'TO_RECEIVE' | 'RECEIVED' | 'CANCELLED'
+export type ExchangeFilter = 'OPEN' | ExchangeState | 'ALL'
+
+export interface ExchangeRow {
+  id: string
+  created_at: string
+  state: ExchangeState
+  order_id: string
+  order_number: string
+  exchange_order_id: string
+  exchange_number: string
+  exchange_status: string
+  customer_name: string
+  customer_phone: string
+  district: string | null
+  items_back: ExchangeBack[]
+  items_out: Array<{ name: string; quantity: number }>
+  collect: number
+  refund_due: number
+  courier_note: string | null
+  courier: { id: string; name: string; provider: string; api_enabled: boolean } | null
+  /** The courier that delivered the original order: the first choice to book the exchange. */
+  original_courier_id: string | null
+  tracking_number: string | null
+  shipment_status: string | null
+  received_at: string | null
+}
+
+export interface ExchangeList {
+  counts: Record<ExchangeFilter, number>
+  total: number
+  items: ExchangeRow[]
+}
+
+export async function listExchanges(p: { state?: ExchangeFilter; q?: string; limit?: number; offset?: number } = {}): Promise<ExchangeList> {
+  const { data, error } = await supabase.rpc('list_order_exchanges', {
+    p: { state: p.state ?? 'OPEN', q: p.q || null, limit: p.limit ?? 50, offset: p.offset ?? 0 } as never,
+  })
+  if (error) throw error
+  return data as unknown as ExchangeList
 }

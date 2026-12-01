@@ -33,6 +33,7 @@ import { itemOutcome, OutcomeTags, partialRecorded } from '@/features/orders/ite
 import { ApprovedActionsMenu, BulkTagDialog, DuplicateCheckDialog, DuplicatesPanel } from '@/features/orders/approved-actions'
 import { BookCourierDialog } from '@/features/orders/book-courier-dialog'
 import { CourierJourneyButton } from '@/features/orders/courier-journey'
+import { ExchangesPanel, useOpenExchanges } from '@/features/orders/exchanges-panel'
 import { EMPTY_FILTERS, type FilterValues, filtersFromValues, OrderFilterButton } from '@/features/orders/order-filter-panel'
 import { paidBadge } from '@/features/orders/order-source-card'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
@@ -149,6 +150,9 @@ export function OrdersPage({ view }: { view: View }) {
   const counts = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, staleTime: 15_000, enabled: view !== 'all' })
   const summary = useQuery({ queryKey: ['fulfillment-summary'], queryFn: fulfillmentSummary, staleTime: 15_000, refetchInterval: 60_000, enabled: view === 'approved' })
   const statusMeta = useMemo(() => new Map((reviewStatuses.data ?? []).map((s) => [s.code, s])), [reviewStatuses.data])
+  // Approved Orders → Exchange: its own list (exchanges made from delivered orders), counted by the open ones.
+  const showExchanges = view === 'approved' && state.tab === EXCHANGE_TAB
+  const openExchanges = useOpenExchanges(view === 'approved')
 
   const tabs = useMemo(() => {
     if (view === 'web') {
@@ -170,10 +174,11 @@ export function OrdersPage({ view }: { view: View }) {
         ...ORDER_STAGES.filter((s) => s.key !== 'PRE_ORDER').map((s) => ({ key: s.key, label: s.label, count: approved[s.key] ?? 0, hint: s.hint })),
         { key: 'all', label: 'All', count: Object.values(approved).reduce((a, b) => a + (b ?? 0), 0), hint: null },
         ...ORDER_STAGES.filter((s) => s.key === 'PRE_ORDER').map((s) => ({ key: s.key, label: s.label, count: approved[s.key] ?? 0, hint: s.hint })),
+        { key: EXCHANGE_TAB, label: 'Exchange', count: openExchanges.data ?? 0, hint: 'Exchanges of delivered orders: make one, book it, receive what comes back' },
       ]
     }
     return []
-  }, [view, reviewStatuses.data, counts.data])
+  }, [view, reviewStatuses.data, counts.data, openExchanges.data])
 
   const followUpTab = view === 'web' && statusMeta.get(state.tab)?.needs_follow_up
   const sort = followUpTab && state.sort === 'created_at' ? 'follow_up_at' : state.sort
@@ -183,7 +188,7 @@ export function OrdersPage({ view }: { view: View }) {
     // Web Orders → All lists approved orders too; its Duplicate shortcut stays on web orders.
     queue: view === 'all' || (view === 'web' && state.tab === 'all' && state.dupes !== '1') ? undefined : view,
     review_status: view === 'web' && !['all', 'incomplete', ADVANCE_TAB].includes(state.tab) ? state.tab : undefined,
-    stage: view === 'approved' && state.tab !== 'all' ? state.tab : undefined,
+    stage: view === 'approved' && state.tab !== 'all' && state.tab !== EXCHANGE_TAB ? state.tab : undefined,
     follow_up_due: state.due === '1' || undefined,
     duplicates: state.dupes === '1' || undefined,
     statuses: state.print === '1' ? ['CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP']
@@ -202,13 +207,13 @@ export function OrdersPage({ view }: { view: View }) {
   const orders = useQuery({
     queryKey: ['orders', 'list', view, filters, sort, dir, page, perPage],
     placeholderData: keepPreviousData,
-    enabled: !showLeads,
+    enabled: !showLeads && !showExchanges,
     queryFn: () => searchOrders(filters, sort, dir as 'asc' | 'desc', perPage, (page - 1) * perPage),
     // A new order's courier check lands a few seconds after the order: look again until it does.
     refetchInterval: (q) => (q.state.data?.items.some(awaitingCheck) ? 5_000 : false),
   })
   // New orders, status changes and finished courier checks show up without a reload.
-  useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts']], !showLeads)
+  useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts'], ['exchanges']], !showLeads)
   useEffect(() => { if (orders.data) noteApproved(orders.data.items) }, [orders.data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = () => {
@@ -305,7 +310,7 @@ export function OrdersPage({ view }: { view: View }) {
     setSelected(new Set())
     update({ tab, print: '', due: '', dupes: '', advance: '' })
   }
-  const stageMoves = view === 'approved' && state.tab !== 'all'
+  const stageMoves = view === 'approved' && state.tab !== 'all' && state.tab !== EXCHANGE_TAB
     ? ORDER_STAGES.find((s) => s.key === state.tab)?.moves ?? []
     : ALL_MOVES
 
@@ -448,7 +453,7 @@ export function OrdersPage({ view }: { view: View }) {
         actions={
           <>
             <Can permission="orders.export">
-              <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting || showLeads} aria-label={selected.size ? `Export ${selected.size}` : 'Export'}>
+              <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting || showLeads || showExchanges} aria-label={selected.size ? `Export ${selected.size}` : 'Export'}>
                 <Download /> <span className="hidden sm:inline">{selected.size ? `Export ${selected.size}` : 'Export'}</span>
               </Button>
             </Can>
@@ -490,7 +495,7 @@ export function OrdersPage({ view }: { view: View }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      {!showExchanges && <div className="flex flex-wrap items-center gap-2">
         <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96" />
         {!showLeads && (
           // On a phone: Filters, sort and Actions share one row under the search.
@@ -526,7 +531,7 @@ export function OrdersPage({ view }: { view: View }) {
             <Button variant="ghost" size="sm" className="h-7" onClick={() => setSelected(new Set())}>Clear</Button>
           </span>
         )}
-      </div>
+      </div>}
 
       {view !== 'approved' && (
         <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
@@ -574,7 +579,7 @@ export function OrdersPage({ view }: { view: View }) {
           onSelect={(ids) => { setSelected(new Set(ids)); toast.success(`${ids.length} order${ids.length === 1 ? '' : 's'} selected — use Actions`) }} />
       )}
 
-      {showLeads ? <IncompleteCheckouts q={state.q} /> : (
+      {showExchanges ? <ExchangesPanel /> : showLeads ? <IncompleteCheckouts q={state.q} /> : (
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
           columns={columns}
@@ -648,6 +653,8 @@ export default function AllOrdersPage() {
 
 /** Web Orders tab for orders waiting for the fraud-check advance. */
 const ADVANCE_TAB = 'advance_due'
+/** Approved Orders tab listing exchanges (not an order stage). */
+const EXCHANGE_TAB = 'EXCHANGE'
 const NOT_WAITING_FOR_ADVANCE = (Object.keys(ORDER_STATUS) as OrderStatus[]).filter((s) => s !== 'ADVANCE_REQUIRED')
 
 function emptyHint(view: View, tab: string) {

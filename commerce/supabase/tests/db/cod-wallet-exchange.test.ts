@@ -11,7 +11,7 @@ afterAll(closePool)
 
 const phone = () => `0171${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`
 
-async function courier(db: Db, provider: 'pathao' | 'steadfast') {
+async function courier(db: Db, provider: 'pathao' | 'steadfast' | 'redx' | 'manual') {
   await asSystem(db)
   return value<string>(db, `insert into public.couriers(name, provider) values ($1, $2) returning id`, [`${provider} ${Math.random().toString(36).slice(2, 7)}`, provider])
 }
@@ -387,5 +387,109 @@ describe('Exchange', () => {
       // Received: the next scan says delivered (final) again, and a new exchange can be made.
       await asUser(db, await createStaff(db, 'OWNER'))
       expect((await value<Record<string, any>>(db, `select public.scan_parcel('EX123', 'RETURNED')`)).result).toBe('ERROR')
+    }))
+})
+
+describe('COD wallet: RedX and Carrybee statements', () => {
+  it('a statement uploaded by hand is the payout of a courier without a payments API, checked parcel by parcel', () =>
+    inTx(async (db) => {
+      const redx = await courier(db, 'redx')
+      const a = await delivered(db, redx, { collected: 'cod' })
+      const b = await delivered(db, redx, { collected: 'cod' })
+      await owner(db)
+      const up = await value<Record<string, any>>(db, `select public.import_courier_invoice($1)`, [JSON.stringify({
+        courier_id: redx, invoice_number: 'RX-501', lines: [
+          { consignment_id: a.cid, cod_collected: num(a.order.cod_amount), delivery_fee: 70 },
+          { consignment_id: b.cid, cod_collected: num(b.order.cod_amount) - 100, delivery_fee: 70 }] })])
+
+      // Not marked paid yet: ready, listed whatever the dates, and the courier's next payout.
+      let list = await value<Record<string, any>>(db, `select public.cod_wallet_payouts('2020-01-01', '2020-01-31')`)
+      const st = list.payouts.find((p: any) => p.id === up.invoice_id)
+      expect(st).toMatchObject({ kind: 'STATEMENT', status: 'READY', external_id: 'RX-501', parcels: 2, checked: true, stated: true, mismatched: 1 })
+      let wallet = await value<Record<string, any>>(db, `select public.cod_wallet_overview()`)
+      const c = wallet.couriers.find((x: any) => x.id === redx)
+      expect(c).toMatchObject({ updates: 'STATEMENT', next_payout: { status: 'READY', external_id: 'RX-501', parcels: 2 } })
+      expect(num(c.next_payout.amount)).toBe(num(a.order.cod_amount) + num(b.order.cod_amount) - 100 - 140)
+      const lines = await value<any[]>(db, `select public.cod_wallet_payout_lines($1)`, [up.invoice_id])
+      expect(lines.map((l) => l.match_status).sort()).toEqual(['MATCHED', 'MISMATCH'])
+
+      // Paid: in the paid total, the courier's last payout and the wallet's last payout.
+      await db.query(`select public.set_courier_invoice_status($1, 'PAID', null, $2)`, [up.invoice_id, 2500])
+      list = await value<Record<string, any>>(db, `select public.cod_wallet_payouts(null, null)`)
+      expect(list.payouts.find((p: any) => p.id === up.invoice_id)).toMatchObject({ status: 'PAID', amount: 2500 })
+      expect(num(list.paid_total)).toBe(2500)
+      wallet = await value<Record<string, any>>(db, `select public.cod_wallet_overview()`)
+      expect(wallet.couriers.find((x: any) => x.id === redx).last_payout).toMatchObject({ external_id: 'RX-501', amount: 2500 })
+      expect(wallet.couriers.find((x: any) => x.id === redx).next_payout).toBeNull()
+      expect(wallet.last_payout).toMatchObject({ external_id: 'RX-501', amount: 2500, checked: true, issues: 1 })
+    }))
+
+  it('a courier added by hand (Carrybee) too; Steadfast and Pathao statements stay with their own payouts', () =>
+    inTx(async (db) => {
+      const carrybee = await courier(db, 'manual')
+      const pathao = await courier(db, 'pathao')
+      const a = await delivered(db, carrybee, { collected: 'cod' })
+      const b = await delivered(db, pathao, { collected: 'cod' })
+      await owner(db)
+      const cb = await value<Record<string, any>>(db, `select public.import_courier_invoice($1)`, [JSON.stringify({
+        courier_id: carrybee, invoice_number: 'CB-77', lines: [{ consignment_id: a.cid, cod_collected: num(a.order.cod_amount), delivery_fee: 60 }] })])
+      const pa = await value<Record<string, any>>(db, `select public.import_courier_invoice($1)`, [JSON.stringify({
+        courier_id: pathao, invoice_number: 'PA-HAND', lines: [{ consignment_id: b.cid, cod_collected: num(b.order.cod_amount), delivery_fee: 60 }] })])
+      const list = await value<Record<string, any>>(db, `select public.cod_wallet_payouts(null, null)`)
+      expect(list.payouts.map((p: any) => p.id)).toContain(cb.invoice_id)
+      expect(list.payouts.map((p: any) => p.id)).not.toContain(pa.invoice_id)
+      // Someone without finance.view sees none of it.
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.cod_wallet_payouts(null, null)`, [], /finance\.view/)
+    }))
+})
+
+describe('Approved Orders → Exchange', () => {
+  it('lists every exchange with where it stands: to book, on its way, to receive, received', () =>
+    inTx(async (db) => {
+      const c = await courier(db, 'manual')
+      const d = await delivered(db, c, { price: 1860 })
+      const item = await value<string>(db, `select id from public.order_items where order_id = $1`, [d.order.id])
+      await owner(db)
+      const x = await value<Record<string, any>>(db, `select public.create_exchange_order($1)`, [JSON.stringify({ order_id: d.order.id,
+        back: [{ order_item_id: item, quantity: 1 }], send: [{ variant_id: d.product.variantIds[1], quantity: 1 }], delivery_charge: 120 })])
+      const list = (p: Record<string, unknown> = {}) => value<Record<string, any>>(db, `select public.list_order_exchanges($1)`, [JSON.stringify(p)])
+
+      let r = await list()
+      expect(r.counts).toMatchObject({ OPEN: 1, TO_BOOK: 1, ON_THE_WAY: 0, TO_RECEIVE: 0, RECEIVED: 0, ALL: 1 })
+      expect(r.items[0]).toMatchObject({ state: 'TO_BOOK', order_number: d.order.order_number, exchange_number: x.order_number,
+        items_back: [{ quantity: 1, name: 'Sunset kurti · M' }], items_out: [{ quantity: 1, name: 'Sunset kurti · L' }], courier: null,
+        original_courier_id: c })
+      expect(num(r.items[0].collect)).toBe(120)
+
+      // Given to a courier without an API (Carrybee): still to book until its tracking number is entered.
+      await db.query(`select public.assign_courier($1, $2, null, 60, $3)`, [x.order_id, c, x.courier_note])
+      r = await list()
+      expect(r.items[0]).toMatchObject({ state: 'TO_BOOK', courier: { id: c, api_enabled: false }, tracking_number: null })
+      await advanceOrder(db, x.order_id, ['PROCESSING', 'READY_TO_SHIP'])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      await db.query(`select public.assign_courier($1, $2, 'CB-9911', 60)`, [x.order_id, c])
+      expect((await list()).items[0]).toMatchObject({ state: 'ON_THE_WAY', tracking_number: 'CB-9911' })
+
+      // Delivered: the swapped items are on their way back.
+      await asSystem(db)
+      const ship = await value<string>(db, `select id from public.shipments where order_id = $1 and is_active`, [x.order_id])
+      await db.query(`select public.apply_shipment_status($1, 'PICKED_UP', null, null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-p`])
+      await db.query(`select public.apply_shipment_status($1, 'DELIVERED', null, null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-d`])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      r = await list({ state: 'TO_RECEIVE' })
+      expect(r).toMatchObject({ total: 1, counts: { OPEN: 1, TO_RECEIVE: 1 } })
+
+      // Searched by order number, exchange number, phone or tracking.
+      expect((await list({ q: x.order_number, state: 'ALL' })).total).toBe(1)
+      expect((await list({ q: d.order.customer_phone.slice(-6), state: 'ALL' })).total).toBe(1)
+      expect((await list({ q: 'CB-9911', state: 'ALL' })).total).toBe(1)
+      expect((await list({ q: 'nobody-like-this', state: 'ALL' })).total).toBe(0)
+
+      await db.query(`select public.process_order_return($1, $2)`, [d.order.id, JSON.stringify([{ order_item_id: item, quantity: 1, condition: 'RESTOCK' }])])
+      r = await list({ state: 'RECEIVED' })
+      expect(r).toMatchObject({ total: 1, counts: { OPEN: 0, RECEIVED: 1 } })
+      expect(r.items[0].received_at).toBeTruthy()
+      await expectError(db, `select public.list_order_exchanges($1)`, [JSON.stringify({ state: 'BOGUS' })], /unknown exchange state/)
     }))
 })

@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
+import { Check, Copy, CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Field } from '@/components/common/field'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -10,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { CourierDot } from '@/features/finance/cod-wallet'
+import { copyText } from '@/features/orders/phone-menu'
 import { VariantPicker } from '@/features/products/variant-picker'
 import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
@@ -17,11 +19,12 @@ import { cn } from '@/lib/utils'
 import { searchVariants, type VariantSearchRow } from '@/services/catalog'
 import { createExchange } from '@/services/cod-wallet'
 import { listCouriers } from '@/services/couriers'
-import { bookWithCourierApi } from '@/services/orders'
+import { assignCourier, bookWithCourierApi } from '@/services/orders'
 
 // Exchange (asked for on 1 Dec 2026): from a delivered order, what comes back and what goes out. It makes a
 // new order numbered after this one (1046-E1) for the difference plus the delivery the customer pays, and
-// books it on the courier with a note telling the rider what to give and what to take back.
+// books it on the courier with a note telling the rider what to give and what to take back. A courier without
+// an API (Carrybee, any courier added by hand) gets the exchange and the note to paste into its own panel.
 
 interface Item {
   id: string
@@ -69,9 +72,12 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
   const [delivery, setDelivery] = useState('')
   const [courierId, setCourierId] = useState('')
   const [busy, setBusy] = useState(false)
+  // Made on a courier without an API: the note to paste into its panel, and its tracking number.
+  const [handBooked, setHandBooked] = useState<{ orderId: string; number: string; note: string; courier: string; courierId: string } | null>(null)
+  const [tracking, setTracking] = useState('')
 
   const couriers = useQuery({ queryKey: ['couriers', 'active'], enabled: open, queryFn: () => listCouriers(true) })
-  const apiCouriers = (couriers.data ?? []).filter((c) => c.api_enabled)
+  const allCouriers = couriers.data ?? []
   // Same product, another size: the other variants of what comes back.
   const firstBack = items.find((i) => back[i.id] > 0) ?? items[0]
   const siblings = useQuery({
@@ -86,20 +92,22 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
     setSend([])
     setCustomerPays(true)
     setDelivery(String(Number(order.delivery_charge) || 0))
+    setHandBooked(null)
+    setTracking('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, order.id])
   useEffect(() => {
-    if (!open || courierId || !apiCouriers.length) return
+    if (!open || courierId || !allCouriers.length) return
     const used = order.shipments?.find((s) => s.is_active)?.courier_id
-    setCourierId(apiCouriers.find((c) => c.id === used)?.id ?? apiCouriers[0].id)
-  }, [open, apiCouriers, courierId, order.shipments])
+    setCourierId(allCouriers.find((c) => c.id === used)?.id ?? (allCouriers.find((c) => c.api_enabled) ?? allCouriers[0]).id)
+  }, [open, allCouriers, courierId, order.shipments])
 
   const backValue = items.reduce((s, i) => s + (back[i.id] ?? 0) * (Number(i.line_total) / Math.max(i.quantity, 1)), 0)
   const sendValue = send.reduce((s, x) => s + x.qty * Number(x.v.unit_price ?? 0), 0)
   const fee = customerPays ? Math.max(0, Number(delivery) || 0) : 0
   const collect = Math.max(sendValue - backValue, 0) + fee
   const refund = Math.max(backValue - sendValue, 0)
-  const courier = apiCouriers.find((c) => c.id === courierId)
+  const courier = allCouriers.find((c) => c.id === courierId)
 
   const backText = items.filter((i) => back[i.id] > 0).map((i) => `${back[i.id]} × ${label(i.product_name, i.variant_title).replace(' · ', ' ')}`).join(', ')
   const sendText = send.map((x) => `${x.qty} × ${label(x.v.product_name, x.v.variant_title).replace(' · ', ' ')}`).join(', ')
@@ -122,6 +130,13 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
         send: send.map((x) => ({ variant_id: x.v.variant_id, quantity: x.qty })),
         deliveryCharge: fee,
       })
+      if (!courier.api_enabled) {
+        // No API: the exchange is given to the courier; it is booked in the courier's own panel with the note.
+        await assignCourier({ orderId: made.order_id, courierId: courier.id, note: made.courier_note })
+        setHandBooked({ orderId: made.order_id, number: made.order_number, note: made.courier_note, courier: courier.name, courierId: courier.id })
+        onDone()
+        return
+      }
       await bookWithCourierApi(made.order_id, courier.id, made.courier_note)
       toast.success(`Exchange ${made.order_number} booked on ${courier.name}`)
       onOpenChange(false)
@@ -131,7 +146,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
       const message = e instanceof Error ? e.message : String(e)
       if (made) {
         // The exchange order exists: it can be booked from its page.
-        toast.error(`Exchange ${made.order_number} was made, but ${courier.name} did not book it: ${message}. Book it from its page.`)
+        toast.error(`Exchange ${made.order_number} was made, but ${courier.name} did not ${courier.api_enabled ? 'book' : 'take'} it: ${message}. Book it from its page.`)
         onOpenChange(false)
         onDone()
         navigate(`/admin/orders/${made.order_id}`)
@@ -142,6 +157,45 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
       setBusy(false)
       void queryClient.invalidateQueries({ queryKey: ['order', order.id] })
     }
+  }
+
+  const saveTracking = async () => {
+    if (!handBooked) return
+    setBusy(true)
+    try {
+      if (tracking.trim()) {
+        await assignCourier({ orderId: handBooked.orderId, courierId: handBooked.courierId, trackingNumber: tracking.trim() })
+        toast.success(`Tracking saved for ${handBooked.number}`)
+      }
+      onOpenChange(false)
+      navigate(`/admin/orders/${handBooked.orderId}`)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+      void queryClient.invalidateQueries({ queryKey: ['order', handBooked.orderId] })
+    }
+  }
+
+  if (handBooked) {
+    return (
+      <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Check className="size-3.5" /></span> Exchange {handBooked.number} made</DialogTitle>
+            <DialogDescription>{handBooked.courier} has no API connection: book the parcel in {handBooked.courier}'s own panel with this note.</DialogDescription>
+          </DialogHeader>
+          <NoteBox note={handBooked.note} label={`Paste into ${handBooked.courier}'s panel as the parcel note`} />
+          <Field label={`${handBooked.courier} tracking or consignment ID`} htmlFor="hand-tracking" hint="Once booked. You can also add it later from the Exchange tab or the order.">
+            <Input id="hand-tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="Optional" />
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => void copyText(handBooked.note, 'Rider note')}><Copy /> Copy note</Button>
+            <Button disabled={busy} onClick={() => void saveTracking()}>{busy && <Spinner />} {tracking.trim() ? 'Save and open' : 'Open the exchange'}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    )
   }
 
   return (
@@ -222,26 +276,18 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
           <section className="space-y-2.5 border-t px-5 py-4 sm:border-t-0 sm:border-l">
             <h3 className="text-xs font-semibold text-muted-foreground">Courier</h3>
             {couriers.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Loading couriers…</p>
-              : !apiCouriers.length ? <p className="text-sm text-muted-foreground">Connect Steadfast or Pathao under Couriers to book exchanges from here.</p>
-                : (
-                  <div className="flex gap-1 rounded-lg bg-muted p-1">
-                    {apiCouriers.map((c) => (
-                      <button key={c.id} type="button" onClick={() => setCourierId(c.id)}
-                        className={cn('flex h-8 flex-1 items-center justify-center gap-2 rounded-md text-sm font-medium text-muted-foreground', c.id === courierId && 'bg-background text-foreground shadow-xs')}>
-                        <CourierDot provider={c.provider} name={c.name} />{c.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
+              : <CourierChoice couriers={allCouriers} value={courierId} onChange={setCourierId} />}
             <div className="rounded-lg border border-dashed bg-muted/40 p-2.5 text-xs leading-relaxed">
-              <span className="text-muted-foreground">Goes to {courier?.name ?? 'the courier'} as the parcel note:</span><br />
+              <span className="text-muted-foreground">{courier && !courier.api_enabled
+                ? `${courier.name} has no API: you paste this into its panel when you book it.`
+                : `Goes to ${courier?.name ?? 'the courier'} as the parcel note:`}</span><br />
               <b className="font-semibold">EXCHANGE for order {order.order_number}.</b>{note.slice(`EXCHANGE for order ${order.order_number}.`.length)}
             </div>
           </section>
         </div>
 
         <div className="flex flex-col gap-3 border-t bg-muted/40 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-muted-foreground">Makes order <b className="font-medium text-foreground">{order.order_number}-E…</b> linked to {order.order_number} and books it on {courier?.name ?? 'the courier'}. The new item is held for it now; what comes back shows as Coming back.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">Makes order <b className="font-medium text-foreground">{order.order_number}-E…</b> linked to {order.order_number} and {courier && !courier.api_enabled ? `gives it to ${courier.name} (booked in its own panel)` : `books it on ${courier?.name ?? 'the courier'}`}. The new item is held for it now; what comes back shows as Coming back.</p>
           <div className="flex shrink-0 gap-2">
             <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button className="bg-brand text-brand-foreground hover:bg-brand/90" disabled={!ready || busy} onClick={() => void submit()}>
@@ -260,6 +306,40 @@ function Stepper({ value, max, onChange }: { value: number; max: number; onChang
       <button type="button" className="grid size-7 place-items-center text-muted-foreground disabled:opacity-40" disabled={value <= 1} onClick={() => onChange(value - 1)} aria-label="One less"><Minus className="size-3.5" /></button>
       <span className="w-6 text-center text-sm tabular-nums">{value}</span>
       <button type="button" className="grid size-7 place-items-center text-muted-foreground disabled:opacity-40" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="One more"><Plus className="size-3.5" /></button>
+    </div>
+  )
+}
+
+/** The couriers as buttons: the ones with an API book by themselves, the others are booked in their own panel. */
+export function CourierChoice({ couriers, value, onChange }: {
+  couriers: Array<{ id: string; name: string; provider: string; api_enabled: boolean }>
+  value: string
+  onChange: (id: string) => void
+}) {
+  if (!couriers.length) return <p className="text-sm text-muted-foreground">Add a courier under Couriers first.</p>
+  return (
+    <div className={cn('gap-1 rounded-lg bg-muted p-1', couriers.length > 3 ? 'grid grid-cols-2' : 'flex')}>
+      {couriers.map((c) => (
+        <button key={c.id} type="button" onClick={() => onChange(c.id)} title={c.api_enabled ? 'Booked through its API' : 'No API: booked in its own panel'}
+          className={cn('flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted-foreground', couriers.length > 3 ? 'justify-start' : 'justify-center',
+            c.id === value && 'bg-background text-foreground shadow-xs')}>
+          <CourierDot provider={c.provider} name={c.name} /><span className="truncate">{c.name}</span>
+          {!c.api_enabled && <span className="shrink-0 text-[11px] font-normal text-muted-foreground">by hand</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The rider note with a copy button. */
+export function NoteBox({ note, label }: { note: string; label: string }) {
+  return (
+    <div className="rounded-lg border border-dashed bg-muted/40 p-2.5 text-xs leading-relaxed">
+      <div className="mb-0.5 flex items-center justify-between gap-2">
+        <span className="text-muted-foreground">{label}:</span>
+        <button type="button" onClick={() => void copyText(note, 'Rider note')} className="flex shrink-0 items-center gap-1 font-medium text-brand hover:underline"><Copy className="size-3" /> Copy</button>
+      </div>
+      <p className="font-medium select-all">{note}</p>
     </div>
   )
 }
