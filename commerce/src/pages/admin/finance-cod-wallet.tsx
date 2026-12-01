@@ -1,0 +1,197 @@
+import { useQuery } from '@tanstack/react-query'
+import { Check, ChevronDown, ChevronRight, Clock, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Fragment, useState } from 'react'
+import { Link } from 'react-router'
+import { DateRangeFilter } from '@/components/common/date-range-filter'
+import { PageHeader } from '@/components/common/page-header'
+import { StatCard } from '@/components/common/stat-card'
+import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth/auth-context'
+import { CourierDot, useWalletOverview, useWalletRefresh } from '@/features/finance/cod-wallet'
+import { useDateRange } from '@/hooks/use-date-range'
+import { formatMoney } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { listWalletPayouts, type WalletPayout, walletPayoutLines } from '@/services/cod-wallet'
+
+// Finance → COD wallet: the cash the couriers collected, what they still owe and every payout, each checked
+// parcel by parcel against the orders (the payout is a courier invoice made by itself: no file to upload).
+
+const money = (v: unknown) => formatMoney(Number(v ?? 0)).replace(/\.00$/, '')
+const day = (v: string | null | undefined) => v ? new Date(v.length === 10 ? `${v}T00:00:00` : v).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '—'
+const UPDATES: Record<string, string> = {
+  API: 'Balance and payments read from the courier every 30 minutes',
+  WEBHOOK: 'The courier\'s "paid" message, the moment it comes',
+  STATEMENT: 'Upload the courier\'s statement under Courier invoices',
+}
+
+export default function CodWalletPage() {
+  const { can } = useAuth()
+  const [range, setRange] = useDateRange('30d')
+  const wallet = useWalletOverview()
+  const refresh = useWalletRefresh()
+  const payouts = useQuery({ queryKey: ['cod-wallet', 'payouts', range.from, range.to], queryFn: () => listWalletPayouts(range.from, range.to) })
+  const w = wallet.data
+  const p = payouts.data
+  return (
+    <div className="space-y-4">
+      <PageHeader title="COD wallet" description="The cash your couriers collected for you, what they still owe, and every payout they made."
+        actions={<>
+          <DateRangeFilter value={range} onChange={setRange} align="end" />
+          <Button variant="outline" onClick={refresh.run} disabled={refresh.busy}><RefreshCw className={cn(refresh.busy && 'animate-spin')} /> Refresh</Button>
+        </>} />
+
+      {wallet.error ? <ErrorState error={wallet.error} onRetry={() => wallet.refetch()} /> : (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard label="Couriers owe you" value={w ? money(w.owed) : '…'} hint="Delivered, not paid yet" />
+          <StatCard label="On the way" value={w ? money(w.on_the_way.amount) : '…'} hint={w ? `${w.on_the_way.count} parcels with couriers` : undefined} />
+          <StatCard label="Paid to you" value={p ? money(p.paid_total) : '…'} hint={p ? `${p.paid_count} payout${p.paid_count === 1 ? '' : 's'} in these dates` : undefined} />
+          <StatCard label="Courier fees" value={p ? money(p.fees) : '…'}
+            hint={p && Number(p.collected) > 0 ? `${(100 * Number(p.fees) / Number(p.collected)).toFixed(1)}% of cash collected` : 'In these dates'} />
+        </div>
+      )}
+
+      {w && w.couriers.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border">
+          <table className="w-full text-sm">
+            <thead className="text-xs text-muted-foreground">
+              <tr className="border-b text-left [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <th>Courier</th><th className="text-right">Owe you</th><th className="text-right">On the way</th><th>Next payout</th><th>Last payout</th><th>How it updates</th>
+              </tr>
+            </thead>
+            <tbody className="[&>tr+tr]:border-t">
+              {w.couriers.map((c) => (
+                <tr key={c.id} className="[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap">
+                  <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={c.provider} name={c.name} />{c.name}</span></td>
+                  <td className="text-right font-semibold tabular-nums" title={c.owed_source === 'COURIER' ? `${c.name}'s own balance` : 'Delivered parcels not paid yet, less the fees'}>{money(c.owed)}</td>
+                  <td className="text-right tabular-nums">{money(c.on_the_way)}</td>
+                  <td className="tabular-nums">{c.next_payout
+                    ? c.next_payout.status === 'READY' ? `${money(c.next_payout.amount)} · ${day(c.next_payout.at)}${c.next_payout.method ? ` · ${c.next_payout.method}` : ''}` : `${money(c.next_payout.amount)} · expected`
+                    : '—'}</td>
+                  <td className="tabular-nums">{c.last_payout ? `${money(c.last_payout.amount)} · ${day(c.last_payout.paid_at)}` : '—'}</td>
+                  <td className="text-muted-foreground">{UPDATES[c.updates]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="overflow-hidden rounded-xl border">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-3">
+          <h2 className="font-semibold">Transactions</h2>
+          <p className="text-xs text-muted-foreground">Each payout is checked parcel by parcel against your orders. No file to upload.</p>
+        </div>
+        {payouts.isLoading ? <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Spinner /> Loading payouts…</div>
+          : payouts.error ? <ErrorState error={payouts.error} onRetry={() => payouts.refetch()} />
+            : !p?.payouts.length ? (
+              <EmptyState title="No payouts in these dates"
+                description="Steadfast's payments are read every 30 minutes (or press Refresh); Pathao's come with its &quot;paid&quot; message. Other couriers: upload their statement under Courier invoices." />
+            ) : <PayoutTable rows={p.payouts} canOpenInvoice={can('couriers.view')} />}
+      </div>
+    </div>
+  )
+}
+
+function CheckBadge({ r }: { r: WalletPayout }) {
+  if (r.waiting && !r.checked) return <Badge tone="muted"><Clock className="size-3" />Parcels arriving</Badge>
+  if (r.status === 'READY' && r.checked && r.mismatched + r.unmatched === 0 && Math.abs(r.difference) < 1) return <Badge tone="brand">Ready, not paid yet</Badge>
+  if (!r.checked) return <Badge tone="muted">{r.status === 'READY' ? 'Ready · parcels not listed' : 'Parcels not listed'}</Badge>
+  const off = r.mismatched + r.unmatched
+  if (off === 0 && Math.abs(r.difference) < 1) return <Badge tone="ok"><Check className="size-3" />Matches</Badge>
+  const parts = [Math.abs(r.difference) >= 1 ? `${money(Math.abs(r.difference))} ${r.difference < 0 ? 'less' : 'more'}` : null, off ? `${off} parcel${off === 1 ? '' : 's'}` : null]
+  return <Badge tone="warn"><TriangleAlert className="size-3" />{parts.filter(Boolean).join(' · ')}</Badge>
+}
+
+function Badge({ tone, children }: { tone: 'ok' | 'warn' | 'brand' | 'muted'; children: React.ReactNode }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', {
+      ok: 'bg-emerald-50 text-emerald-700',
+      warn: 'bg-amber-50 text-amber-800',
+      brand: 'bg-brand-soft text-brand',
+      muted: 'bg-muted text-muted-foreground',
+    }[tone])}>{children}</span>
+  )
+}
+
+function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenInvoice: boolean }) {
+  const [open, setOpen] = useState<string | null>(() => rows.find((r) => r.checked && (r.mismatched + r.unmatched > 0 || Math.abs(r.difference) >= 1))?.id ?? null)
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-xs text-muted-foreground">
+          <tr className="border-b text-left [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
+            <th className="w-6" /><th>Date</th><th>Courier</th><th>Payout</th><th className="text-right">Parcels</th><th className="text-right">Cash collected</th>
+            <th className="text-right">Fees</th><th className="text-right">Paid to you</th><th>Method</th><th>Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <Fragment key={r.id}>
+              <tr className={cn('cursor-pointer border-t hover:bg-muted/40 [&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap', open === r.id && 'bg-muted/40')}
+                onClick={() => setOpen(open === r.id ? null : r.id)}>
+                <td className="text-muted-foreground">{open === r.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</td>
+                <td className="tabular-nums">{day(r.day)}</td>
+                <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={r.provider} name={r.courier} />{r.courier}</span></td>
+                <td className="font-mono text-xs">{r.external_id}</td>
+                <td className="text-right tabular-nums">{r.parcels || '—'}</td>
+                <td className="text-right tabular-nums">{r.checked ? money(r.cod_collected) : '—'}</td>
+                <td className="text-right text-muted-foreground tabular-nums">{r.checked ? `−${money(r.fees)}` : '—'}</td>
+                <td className="text-right font-semibold tabular-nums">{money(r.amount)}</td>
+                <td>{r.method ?? '—'}</td>
+                <td><CheckBadge r={r} /></td>
+              </tr>
+              {open === r.id && (
+                <tr className="bg-muted/40"><td colSpan={10} className="px-3 pb-3"><PayoutLines payout={r} canOpenInvoice={canOpenInvoice} /></td></tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function PayoutLines({ payout, canOpenInvoice }: { payout: WalletPayout; canOpenInvoice: boolean }) {
+  const lines = useQuery({ queryKey: ['cod-wallet', 'lines', payout.id], queryFn: () => walletPayoutLines(payout.id) })
+  if (lines.isLoading) return <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground"><Spinner /> Loading parcels…</div>
+  if (lines.error) return <ErrorState error={lines.error} onRetry={() => lines.refetch()} />
+  const rows = lines.data ?? []
+  if (!rows.length) return <p className="p-3 text-sm text-muted-foreground">{payout.provider === 'steadfast' ? 'Steadfast did not list the parcels of this payment.' : 'No parcels recorded for this payout.'}{payout.error ? ` ${payout.error}` : ''}</p>
+  const off = rows.filter((l) => l.match_status !== 'MATCHED')
+  const shown = off.length ? [...off, ...rows.filter((l) => l.match_status === 'MATCHED').slice(0, 3)] : rows.slice(0, 8)
+  const hidden = rows.length - shown.length
+  return (
+    <div className="overflow-x-auto rounded-lg border bg-background">
+      <table className="w-full text-xs">
+        <thead className="text-muted-foreground">
+          <tr className="border-b text-left [&>th]:px-2.5 [&>th]:py-1.5 [&>th]:font-medium [&>th]:whitespace-nowrap">
+            <th>Order</th><th>Consignment</th><th>Courier status</th><th className="text-right">Cash</th><th className="text-right">Fee</th><th className="text-right">Paid</th><th>Check</th>
+          </tr>
+        </thead>
+        <tbody className="[&>tr+tr]:border-t">
+          {shown.map((l, i) => (
+            <tr key={`${l.consignment_id}-${i}`} className="[&>td]:px-2.5 [&>td]:py-1.5 [&>td]:whitespace-nowrap">
+              <td>{l.order_id ? <Link to={`/admin/orders/${l.order_id}`} className="font-medium hover:underline">{l.order_number}</Link> : (l.order_number ?? '—')}</td>
+              <td className="font-mono">{l.consignment_id ?? '—'}</td>
+              <td>{l.courier_status ?? '—'}</td>
+              <td className="text-right tabular-nums">{l.cod_collected === null ? '—' : money(l.cod_collected)}</td>
+              <td className="text-right tabular-nums">{l.fee === null ? '—' : money(l.fee)}</td>
+              <td className="text-right tabular-nums">{l.payout === null ? '—' : money(l.payout)}</td>
+              <td>{l.match_status === 'MATCHED' ? <Badge tone="ok">Matches</Badge>
+                : l.match_status === 'WAITING' ? <Badge tone="muted">Not checked yet</Badge>
+                  : <Badge tone="warn">{l.issues[0] ?? (l.match_status === 'UNMATCHED' ? 'Not one of your parcels' : 'Already paid on another statement')}</Badge>}</td>
+            </tr>
+          ))}
+          {(hidden > 0 || (canOpenInvoice && rows[0]?.invoice_id)) && (
+            <tr><td colSpan={7} className="px-2.5 py-1.5 text-muted-foreground">
+              {hidden > 0 ? `+ ${hidden} more parcel${hidden === 1 ? '' : 's'}${off.length ? ', all matching' : ''}` : ''}
+              {hidden > 0 && canOpenInvoice && rows[0]?.invoice_id ? ' · ' : ''}
+              {canOpenInvoice && rows[0]?.invoice_id && <Link to={`/admin/courier-invoices?statement=${rows[0].invoice_id}`} className="font-medium text-brand hover:underline">Open as courier invoice</Link>}
+            </td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}

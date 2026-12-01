@@ -52,6 +52,11 @@ export const JOBS: CronJob[] = [
     run: async (r) => (await r.exists('settings', 'key=eq.courier_sync&value->>auto=eq.true')) && r.call('courier', { action: 'sync_all' }),
   },
   {
+    // COD wallet: Steadfast's balance and payments (the function reads them for each business with Steadfast connected).
+    name: 'courier-wallet-sync', schedule: '23,53 * * * *',
+    run: async (r) => (await r.exists('couriers', 'provider=eq.steadfast&api_enabled=eq.true&is_active=eq.true')) && r.call('courier', { action: 'wallet_cron' }),
+  },
+  {
     name: 'meta-ads-sync', schedule: '17 */3 * * *',
     run: async (r) => ((await r.exists('settings', 'key=eq.meta_ads&value->>connected=eq.true')) || (await r.exists('meta_ad_accounts', 'id=not.is.null')))
       && r.call('meta-ads', { action: 'sync', days: 3 }),

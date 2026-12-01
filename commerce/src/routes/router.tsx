@@ -160,6 +160,7 @@ const shared: RouteObject[] = [
       admin('finance/refunds', () => import('@/pages/admin/finance-refunds'), 'finance.view'),
       admin('finance/profit-loss', () => import('@/pages/admin/finance-pnl'), 'finance.view'),
       admin('finance/cash-flow', () => import('@/pages/admin/finance-cash-flow'), 'finance.view'),
+      admin('finance/cod-wallet', () => import('@/pages/admin/finance-cod-wallet'), 'finance.view'),
       admin('reports', () => import('@/pages/admin/reports'), 'reports.view'),
       admin('ads', () => import('@/pages/admin/ads-hub'), 'marketing.view'),
       admin('channels', () => import('@/pages/admin/sales-channels'), 'settings.view'),

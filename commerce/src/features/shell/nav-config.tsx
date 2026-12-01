@@ -206,6 +206,7 @@ export const NAV: NavSection[] = [
         label: 'Finance', to: '/admin/finance', icon: <Wallet />, permission: 'finance.view',
         children: [
           { label: 'Finance Dashboard', to: '/admin/finance' },
+          { label: 'COD Wallet', to: '/admin/finance/cod-wallet' },
           { label: 'Income & Expense', to: '/admin/finance/income-expense' },
           { label: 'Accounts & Bank', to: '/admin/finance/accounts' },
           { label: 'Courier Settlement', to: '/admin/couriers?tab=cod', permission: 'couriers.view' },

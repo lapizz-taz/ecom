@@ -1,5 +1,5 @@
 {
-  "migrations": 211,
-  "last": "20261217000100_shopify_partial_returns.sql",
-  "sha256": "fe9ea170fd021ea8618769c18fdb2e2a10773a8f41a067d2f825ded14575de57"
+  "migrations": 212,
+  "last": "20261218000100_cod_wallet_exchange.sql",
+  "sha256": "c50ae25923b44eda9a17c7ebd0b71b98a3b9e1dd60cc378b0647cf443f5715dd"
 }

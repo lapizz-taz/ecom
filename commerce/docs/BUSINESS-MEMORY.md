@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 26 Nov 2026.
+Last updated: 1 Dec 2026.
 
 ## What Fullfilio is
 
@@ -92,6 +92,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (consignment id only; its API has just the status), RedX's from its tracking API; other couriers show the updates
   Fullfilio received. Anyone who can see orders can open it.
 - Delivered, RTS and return handling.
+- COD wallet (since 1 Dec 2026; top-bar button and Finance → COD wallet, permission finance.view): couriers owe you
+  (Steadfast's own balance, read every 30 minutes, else delivered parcels not paid yet less fees), collected today and in
+  7 days, on the way, next and last payouts, and every payout checked parcel by parcel as a courier invoice made by itself.
+  Steadfast: its payments API (which amount field is the payout is not documented: `total`, else `amount`); Pathao: its
+  "order.paid" webhook with invoice_id, one message per parcel, the invoice made 10 minutes after the last. A paid payout
+  marks the orders paid; a parcel paid on another statement is a duplicate, not paid twice.
+- Exchange (since 1 Dec 2026): ⋯ → Exchange… on a delivered order makes a confirmed order 1046-E1 (linked, priced at the
+  difference plus the delivery the customer pays; the returned items are a discount; a refund when cheaper is paid by hand)
+  and books it on the chosen courier with a rider note (EXCHANGE for order 1046. Give … Take back … Collect Tk …). Neither
+  Steadfast nor Pathao documents an exchange field for apps, so it is a normal parcel with that note. What comes back is
+  received on the original order (scanner, either parcel, Returned mode; or Receive what came back): stock back, cost
+  reversed, the sale stands.
 - Courier invoice upload and checking, courier charges, labels and invoices with a label builder, a barcode scanner.
   The check matches each parcel to the order and compares the payout with your records; since 30 Oct 2026 it also
   compares the money received (typed at Mark paid), expects cash paid at the door on a returned parcel (kept as income
