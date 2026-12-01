@@ -1,7 +1,8 @@
 // Staff courier operations through the CourierService abstraction:
 //   connect, save_options, courier_stores, disconnect, test_connection, set_webhook_secret, create_shipment,
 //   create_shipments, cancel_shipment, sync_status, sync_all, tracking, delivery_cost,
-//   force_check (a logged status check in batches, for the progress dialog)
+//   force_check (a logged status check in batches, for the progress dialog),
+//   wallet_sync (COD wallet: Steadfast's balance and payments; also scheduled as wallet_cron)
 // Credentials entered in "Connect courier" are tested against the courier,
 // then stored in Vault by the service role; they never come back to a browser.
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -12,7 +13,7 @@ import {
   missingCredentialFields,
 } from '../_shared/courier/registry.ts'
 import { withBookingClaim } from '../_shared/courier/booking.ts'
-import { PathaoProvider, type PathaoStore, RedxProvider } from '../_shared/courier/providers.ts'
+import { PathaoProvider, type PathaoStore, RedxProvider, SteadfastProvider } from '../_shared/courier/providers.ts'
 import { CourierNotSupportedError, type TrackingInfo, type TrackingStep } from '../_shared/courier/types.ts'
 import { isCronRequest } from '../_shared/cron.ts'
 import { handle, HttpError, json, readJson } from '../_shared/http.ts'
@@ -71,6 +72,8 @@ const schema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('test_connection'), courier_id: z.uuid() }),
   z.object({ action: z.literal('set_webhook_secret'), courier_id: z.uuid(), secret: z.string().trim().min(16).max(200) }),
+  z.object({ action: z.literal('wallet_sync') }),
+  z.object({ action: z.literal('wallet_cron') }),
 ])
 
 const COURIER_COLUMNS = 'id, name, provider, api_enabled, tracking_url_template, config'
@@ -81,6 +84,8 @@ const PERMISSION: Record<string, string> = {
   save_options: 'couriers.manage', courier_stores: 'couriers.manage',
   // Anyone who can see the order can follow its parcel (the journey shows no costs).
   tracking: 'orders.view',
+  // The COD wallet is money: Finance.
+  wallet_sync: 'finance.view',
 }
 
 /** Merges booking options (and the store list) into couriers.config; keys never go there. */
@@ -359,6 +364,59 @@ async function scheduledCheck(admin: SupabaseClient) {
   return { run_id: run.id, checked: run.checked, changed: run.changed, failed: run.failed }
 }
 
+/**
+ * COD wallet: each connected Steadfast account's balance and its payments. A payment not seen yet, or seen
+ * while it was only ready, is read with its parcels and recorded (cod_wallet_record_payout checks it as a
+ * courier invoice and, once paid, pays the orders). Pathao has no payments API: its "paid" webhook does this.
+ */
+async function walletSync(admin: SupabaseClient) {
+  const merchant = merchantOf(admin)
+  let query = admin.from('couriers').select(COURIER_COLUMNS).eq('provider', 'steadfast').eq('api_enabled', true).eq('is_active', true)
+  if (merchant) query = query.eq('merchant_id', merchant)
+  const { data, error } = await query
+  if (error) throw new HttpError(500, 'Could not load couriers', 'INTERNAL')
+  const out: Array<{ courier: string; balance: number | null; recorded: number; error?: string }> = []
+  for (const courier of (data ?? []) as CourierRow[]) {
+    let balance: number | null = null
+    let recorded = 0
+    try {
+      const provider = await courierProviderFor(admin, courier)
+      if (!(provider instanceof SteadfastProvider)) continue
+      balance = await provider.getBalance()
+      const { data: known } = await admin.from('courier_payouts').select('external_id, status, parcel_count, created_at').eq('courier_id', courier.id)
+      const seen = new Map((known ?? []).map((k) => [k.external_id as string, {
+        status: k.status as string,
+        // Parcels not read yet (the detail did not answer): tried again for two days.
+        settled: Number(k.parcel_count) > 0 || Date.parse(k.created_at as string) < Date.now() - 2 * 86_400_000,
+      }]))
+      // Newest first: stop at the first page where everything was already recorded (or a page repeats).
+      for (let page = 1; page <= 3; page++) {
+        const payments = await provider.listPayments(page)
+        if (!payments.length) break
+        let fresh = false
+        for (const p of payments) {
+          const was = seen.get(p.external_id)
+          if (was?.settled && (was.status === 'PAID' || p.status === 'READY')) continue
+          fresh = true
+          const detail = await provider.getPayment(p.external_id).catch(() => null)
+          const payout = { ...p, ...(detail ?? {}), status: detail?.status === 'PAID' || p.status === 'PAID' ? 'PAID' : 'READY' }
+          await rpc(admin, 'cod_wallet_record_payout', { p_courier_id: courier.id, p: payout })
+          seen.set(p.external_id, { status: payout.status, settled: true })
+          recorded++
+        }
+        if (!fresh) break
+      }
+      await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: null })
+      out.push({ courier: courier.name, balance, recorded })
+    } catch (e) {
+      const message = (e instanceof Error ? e.message : String(e)).slice(0, 300)
+      await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: message }).catch(() => undefined)
+      out.push({ courier: courier.name, balance, recorded, error: message })
+    }
+  }
+  return { couriers: out }
+}
+
 function notSupported(error: unknown): never {
   if (error instanceof CourierNotSupportedError) throw new HttpError(422, error.message, 'NOT_SUPPORTED')
   throw error
@@ -374,6 +432,10 @@ export default (
     if (input.action === 'sync_all' && await isCronRequest(req, adminClient())) {
       // Scheduled: only stores that turned the automatic check on, and only when it is due.
       return json(req, await forEachMerchant('courier', (admin) => scheduledCheck(admin)))
+    }
+    if (input.action === 'wallet_cron') {
+      if (!(await isCronRequest(req, adminClient()))) throw new HttpError(403, 'Scheduled calls only', 'FORBIDDEN')
+      return json(req, await forEachMerchant('courier-wallet', (admin) => walletSync(admin)))
     }
     const staff = await requireStaff(req, PERMISSION[input.action] ?? 'shipments.manage', { read: input.action === 'tracking' })
     const client = staff.client
@@ -521,6 +583,9 @@ export default (
           })
           return json(req, { ok: true, hint: `••••${input.secret.slice(-4)}` })
         }
+        case 'wallet_sync':
+          // Read as the service role for this merchant: recording payouts is the system's job.
+          return json(req, await walletSync(admin))
         case 'test_connection': {
           const courier = await loadCourier(client, input.courier_id)
           let result: { ok: boolean; message: string }

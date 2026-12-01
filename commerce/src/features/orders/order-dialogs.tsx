@@ -323,16 +323,23 @@ export function EditItemsDialog({ order, open, onOpenChange, onDone }: DialogPro
   )
 }
 
-export function ReturnDialog({ order, open, onOpenChange, onDone }: DialogProps) {
+export function ReturnDialog({ order, open, onOpenChange, onDone, exchange }: DialogProps & {
+  /** An exchange on its way: only its items come back (to this delivered order), as many as the customer gives the rider. */
+  exchange?: { number: string; items: Array<{ order_item_id: string; quantity: number }> }
+}) {
   const [rows, setRows] = useState<Record<string, { restock: number; damaged: number }>>({})
   const [note, setNote] = useState('')
   // On a partial delivery only the items the customer refused come back.
-  const partial = order.status === 'PARTIALLY_DELIVERED'
+  const partial = order.status === 'PARTIALLY_DELIVERED' || !!exchange
+  const backOf = (id: string) => exchange?.items.filter((b) => b.order_item_id === id).reduce((n, b) => n + b.quantity, 0) ?? null
+  const items = exchange ? order.order_items.filter((i) => (backOf(i.id) ?? 0) > 0) : order.order_items
   useEffect(() => {
     if (open) {
-      setRows(Object.fromEntries(order.order_items.map((i) => [i.id, { restock: partial ? 0 : i.quantity - i.returned_quantity - i.damaged_quantity, damaged: 0 }])))
+      setRows(Object.fromEntries(order.order_items.map((i) => [i.id, {
+        restock: exchange ? backOf(i.id) ?? 0 : partial ? 0 : i.quantity - i.returned_quantity - i.damaged_quantity, damaged: 0 }])))
     }
-  }, [open, order.order_items, partial])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, order.order_items, partial, exchange])
   const save = useMutation({
     mutationFn: () => processReturn(order.id, Object.entries(rows).flatMap(([id, r]) => [
       ...(r.restock > 0 ? [{ order_item_id: id, quantity: r.restock, condition: 'RESTOCK' as const }] : []),
@@ -341,16 +348,17 @@ export function ReturnDialog({ order, open, onOpenChange, onDone }: DialogProps)
     onSuccess: () => { toast.success('Return received and stock updated'); onOpenChange(false); onDone() },
   })
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={partial ? 'Receive the items sent back' : 'Receive returned parcel'}
+    <FormDialog open={open} onOpenChange={onOpenChange} title={exchange ? `Receive what came back (exchange ${exchange.number})` : partial ? 'Receive the items sent back' : 'Receive returned parcel'}
       submitLabel={partial ? 'Receive items' : 'Complete return'} wide
-      description={partial ? 'Enter only the items that came back. The order stays a partial delivery.'
+      description={exchange ? 'The items the customer gave the rider. Good ones go back to sellable stock, damaged ones to the damaged bucket; the order stays delivered.'
+        : partial ? 'Enter only the items that came back. The order stays a partial delivery.'
         : 'Good items go back to sellable stock; damaged items go to the damaged bucket.'}
       disabled={partial && !Object.values(rows).some((r) => r.restock + r.damaged > 0)}
       onSubmit={() => save.mutate()} busy={save.isPending}>
       <ul className="divide-y rounded-md border text-sm">
-        {order.order_items.map((i) => {
+        {items.map((i) => {
           const r = rows[i.id] ?? { restock: 0, damaged: 0 }
-          const max = i.quantity - i.returned_quantity - i.damaged_quantity
+          const max = Math.min(i.quantity - i.returned_quantity - i.damaged_quantity, backOf(i.id) ?? Infinity)
           return (
             <li key={i.id} className="flex flex-wrap items-center gap-3 p-2">
               <div className="min-w-40 flex-1">

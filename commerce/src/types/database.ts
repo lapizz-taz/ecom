@@ -1524,6 +1524,9 @@ export type Database = {
           store_status_at: string | null
           store_restock: Json | null
           merchant_id: string
+          store_returned: Json | null
+          return_error: string | null
+          returned_at: string | null
         }
         Insert: {
           order_id: string
@@ -1547,6 +1550,9 @@ export type Database = {
           store_status_at?: string | null
           store_restock?: Json | null
           merchant_id?: string
+          store_returned?: Json | null
+          return_error?: string | null
+          returned_at?: string | null
         }
         Update: {
           order_id?: string
@@ -1570,6 +1576,9 @@ export type Database = {
           store_status_at?: string | null
           store_restock?: Json | null
           merchant_id?: string
+          store_returned?: Json | null
+          return_error?: string | null
+          returned_at?: string | null
         }
         Relationships: [
           {
@@ -2428,6 +2437,170 @@ export type Database = {
           },
         ]
       }
+      courier_payout_parcels: {
+        Row: {
+          id: string
+          merchant_id: string
+          payout_id: string
+          line_key: string
+          shipment_id: string | null
+          consignment_id: string | null
+          order_ref: string | null
+          courier_status: string | null
+          cod_collected: number | null
+          delivery_fee: number | null
+          return_fee: number | null
+          cod_fee: number | null
+          other_fee: number | null
+          payout: number | null
+          invoice_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          merchant_id?: string
+          payout_id: string
+          line_key: string
+          shipment_id?: string | null
+          consignment_id?: string | null
+          order_ref?: string | null
+          courier_status?: string | null
+          cod_collected?: number | null
+          delivery_fee?: number | null
+          return_fee?: number | null
+          cod_fee?: number | null
+          other_fee?: number | null
+          payout?: number | null
+          invoice_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          merchant_id?: string
+          payout_id?: string
+          line_key?: string
+          shipment_id?: string | null
+          consignment_id?: string | null
+          order_ref?: string | null
+          courier_status?: string | null
+          cod_collected?: number | null
+          delivery_fee?: number | null
+          return_fee?: number | null
+          cod_fee?: number | null
+          other_fee?: number | null
+          payout?: number | null
+          invoice_id?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_payout_parcels_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "courier_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_payout_parcels_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_payout_parcels_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "courier_payouts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_payout_parcels_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courier_payouts: {
+        Row: {
+          id: string
+          merchant_id: string
+          courier_id: string
+          provider: string
+          external_id: string
+          status: string
+          amount: number | null
+          method: string | null
+          ready_at: string | null
+          paid_at: string | null
+          parcel_count: number
+          cod_collected: number
+          fees: number
+          last_parcel_at: string | null
+          last_error: string | null
+          payload: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          merchant_id?: string
+          courier_id: string
+          provider: string
+          external_id: string
+          status?: string
+          amount?: number | null
+          method?: string | null
+          ready_at?: string | null
+          paid_at?: string | null
+          parcel_count?: number
+          cod_collected?: number
+          fees?: number
+          last_parcel_at?: string | null
+          last_error?: string | null
+          payload?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          merchant_id?: string
+          courier_id?: string
+          provider?: string
+          external_id?: string
+          status?: string
+          amount?: number | null
+          method?: string | null
+          ready_at?: string | null
+          paid_at?: string | null
+          parcel_count?: number
+          cod_collected?: number
+          fees?: number
+          last_parcel_at?: string | null
+          last_error?: string | null
+          payload?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_payouts_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_payouts_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courier_sync_runs: {
         Row: {
           id: string
@@ -2494,6 +2667,48 @@ export type Database = {
             columns: ["started_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courier_wallets: {
+        Row: {
+          courier_id: string
+          merchant_id: string
+          balance: number | null
+          balance_at: string | null
+          synced_at: string | null
+          last_error: string | null
+        }
+        Insert: {
+          courier_id: string
+          merchant_id?: string
+          balance?: number | null
+          balance_at?: string | null
+          synced_at?: string | null
+          last_error?: string | null
+        }
+        Update: {
+          courier_id?: string
+          merchant_id?: string
+          balance?: number | null
+          balance_at?: string | null
+          synced_at?: string | null
+          last_error?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_wallets_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: true
+            referencedRelation: "couriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_wallets_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
             referencedColumns: ["id"]
           },
         ]
@@ -6677,6 +6892,90 @@ export type Database = {
           },
         ]
       }
+      order_exchanges: {
+        Row: {
+          id: string
+          merchant_id: string
+          order_id: string
+          exchange_order_id: string
+          items_back: Json
+          back_value: number
+          refund_due: number
+          courier_note: string | null
+          received_at: string | null
+          received_items: Json | null
+          received_by: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          merchant_id?: string
+          order_id: string
+          exchange_order_id: string
+          items_back: Json
+          back_value?: number
+          refund_due?: number
+          courier_note?: string | null
+          received_at?: string | null
+          received_items?: Json | null
+          received_by?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          merchant_id?: string
+          order_id?: string
+          exchange_order_id?: string
+          items_back?: Json
+          back_value?: number
+          refund_due?: number
+          courier_note?: string | null
+          received_at?: string | null
+          received_items?: Json | null
+          received_by?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_exchanges_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_exchanges_exchange_order_id_fkey"
+            columns: ["exchange_order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_exchanges_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_exchanges_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_exchanges_received_by_fkey"
+            columns: ["received_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_fee_charges: {
         Row: {
           id: number
@@ -7362,6 +7661,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
         Insert: {
           id?: string
@@ -7449,6 +7749,7 @@ export type Database = {
           tax_amount?: number
           branch_id?: string | null
           web_number?: string | null
+          exchange_of?: string | null
         }
         Update: {
           id?: string
@@ -7536,6 +7837,7 @@ export type Database = {
           tax_amount?: number
           branch_id?: string | null
           web_number?: string | null
+          exchange_of?: string | null
         }
         Relationships: [
           {
@@ -7576,6 +7878,13 @@ export type Database = {
           {
             foreignKeyName: "orders_duplicate_of_fkey"
             columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_exchange_of_fkey"
+            columns: ["exchange_of"]
             isOneToOne: false
             referencedRelation: "orders"
             referencedColumns: ["id"]
@@ -12014,6 +12323,7 @@ export type Database = {
           synced_at: string
           created_at: string
           merchant_id: string
+          order_id: string | null
         }
         Insert: {
           id?: string
@@ -12045,6 +12355,7 @@ export type Database = {
           synced_at?: string
           created_at?: string
           merchant_id?: string
+          order_id?: string | null
         }
         Update: {
           id?: string
@@ -12076,6 +12387,7 @@ export type Database = {
           synced_at?: string
           created_at?: string
           merchant_id?: string
+          order_id?: string | null
         }
         Relationships: [
           {
@@ -12090,6 +12402,13 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopify_abandoned_checkouts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -13252,6 +13571,76 @@ export type Database = {
           },
         ]
       }
+      system_log_daily: {
+        Row: {
+          log_id: number
+          day: string
+          n: number
+          merchant_id: string | null
+        }
+        Insert: {
+          log_id: number
+          day: string
+          n?: number
+          merchant_id?: string | null
+        }
+        Update: {
+          log_id?: number
+          day?: string
+          n?: number
+          merchant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_log_daily_log_id_fkey"
+            columns: ["log_id"]
+            isOneToOne: false
+            referencedRelation: "system_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      system_log_samples: {
+        Row: {
+          id: number
+          log_id: number
+          merchant_id: string | null
+          at: string
+          message: string
+          release: string | null
+          old_version: boolean
+          context: Json
+        }
+        Insert: {
+          id?: number
+          log_id: number
+          merchant_id?: string | null
+          at?: string
+          message: string
+          release?: string | null
+          old_version?: boolean
+          context?: Json
+        }
+        Update: {
+          id?: number
+          log_id?: number
+          merchant_id?: string | null
+          at?: string
+          message?: string
+          release?: string | null
+          old_version?: boolean
+          context?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_log_samples_log_id_fkey"
+            columns: ["log_id"]
+            isOneToOne: false
+            referencedRelation: "system_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_logs: {
         Row: {
           id: number
@@ -13267,6 +13656,17 @@ export type Database = {
           resolved_by: string | null
           created_at: string
           merchant_id: string | null
+          status: string
+          note: string | null
+          fixed_in: string | null
+          fixed_release: string | null
+          status_changed_at: string | null
+          status_by: string | null
+          regressed_at: string | null
+          regressions: number
+          last_release: string | null
+          old_version_hits: number
+          old_version_seen_at: string | null
         }
         Insert: {
           id?: number
@@ -13282,6 +13682,17 @@ export type Database = {
           resolved_by?: string | null
           created_at?: string
           merchant_id?: string | null
+          status?: string
+          note?: string | null
+          fixed_in?: string | null
+          fixed_release?: string | null
+          status_changed_at?: string | null
+          status_by?: string | null
+          regressed_at?: string | null
+          regressions?: number
+          last_release?: string | null
+          old_version_hits?: number
+          old_version_seen_at?: string | null
         }
         Update: {
           id?: number
@@ -13297,6 +13708,17 @@ export type Database = {
           resolved_by?: string | null
           created_at?: string
           merchant_id?: string | null
+          status?: string
+          note?: string | null
+          fixed_in?: string | null
+          fixed_release?: string | null
+          status_changed_at?: string | null
+          status_by?: string | null
+          regressed_at?: string | null
+          regressions?: number
+          last_release?: string | null
+          old_version_hits?: number
+          old_version_seen_at?: string | null
         }
         Relationships: [
           {
@@ -13701,6 +14123,12 @@ export type Database = {
           branch_id: string | null
         }
       }
+      admin_abandoned_checkout_draft: {
+        Args: {
+          p_id: string
+        }
+        Returns: Json
+      }
       admin_api_key_create: {
         Args: {
           p_name: string
@@ -13925,6 +14353,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_create_production_order: {
@@ -14044,6 +14473,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_duplicate_order: {
@@ -14136,6 +14566,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_duplicate_orders: {
@@ -14173,6 +14604,44 @@ export type Database = {
       admin_integration_status: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      admin_link_abandoned_checkout: {
+        Args: {
+          p_id: string
+          p_order_id: string
+        }
+        Returns: {
+          id: string
+          channel_id: string
+          external_id: string
+          legacy_id: string | null
+          name: string | null
+          recovery_url: string | null
+          customer_name: string | null
+          email: string | null
+          phone: string | null
+          address: string | null
+          city: string | null
+          province: string | null
+          country: string | null
+          items: Json
+          item_count: number
+          subtotal: number | null
+          total: number
+          currency: string | null
+          shop_created_at: string | null
+          shop_updated_at: string | null
+          completed_at: string | null
+          status: string
+          follow_up: string
+          contact_count: number
+          last_contacted_at: string | null
+          notes: string | null
+          synced_at: string
+          created_at: string
+          merchant_id: string
+          order_id: string | null
+        }
       }
       admin_link_checkout_lead: {
         Args: {
@@ -14327,6 +14796,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_online_store_answer: {
@@ -14671,6 +15141,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_set_order_source: {
@@ -14951,6 +15422,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       admin_update_setting: {
@@ -15005,6 +15477,7 @@ export type Database = {
           synced_at: string
           created_at: string
           merchant_id: string
+          order_id: string | null
         }
       }
       admin_update_store_cart: {
@@ -15145,6 +15618,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       apply_shipment_status: {
@@ -15500,6 +15974,23 @@ export type Database = {
         }
         Returns: Json
       }
+      cod_wallet_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      cod_wallet_payout_lines: {
+        Args: {
+          p_payout_id: string
+        }
+        Returns: Json
+      }
+      cod_wallet_payouts: {
+        Args: {
+          p_from?: string
+          p_to?: string
+        }
+        Returns: Json
+      }
       convert_checkout_lead: {
         Args: {
           p_visitor_id: string
@@ -15547,6 +16038,12 @@ export type Database = {
         Args: {
           p_auto: boolean
           p_every_minutes: number
+        }
+        Returns: Json
+      }
+      create_exchange_order: {
+        Args: {
+          p: Json
         }
         Returns: Json
       }
@@ -15944,6 +16441,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       get_my_access: {
@@ -16768,6 +17266,12 @@ export type Database = {
         }
         Returns: number
       }
+      order_exchange_info: {
+        Args: {
+          p_order_id: string
+        }
+        Returns: Json
+      }
       order_merge_info: {
         Args: {
           p_order_id: string
@@ -17432,6 +17936,27 @@ export type Database = {
         Args: {
           p_id: string
           p_confirm: string
+        }
+        Returns: Json
+      }
+      platform_error_get: {
+        Args: {
+          p_id: number
+        }
+        Returns: Json
+      }
+      platform_error_update: {
+        Args: {
+          p_ids: number[]
+          p: Json
+        }
+        Returns: number
+      }
+      platform_errors: {
+        Args: {
+          p?: Json
+          p_limit?: number
+          p_offset?: number
         }
         Returns: Json
       }
@@ -18309,6 +18834,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       production_action: {
@@ -18611,6 +19137,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       record_purchase_payment: {
@@ -18903,6 +19430,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       retry_courier_webhook: {
@@ -19546,6 +20074,7 @@ export type Database = {
           tax_amount: number
           branch_id: string | null
           web_number: string | null
+          exchange_of: string | null
         }
       }
       update_my_profile: {

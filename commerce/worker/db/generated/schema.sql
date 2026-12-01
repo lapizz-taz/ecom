@@ -923,6 +923,60 @@ CREATE TABLE courier_invoices (
 CREATE TRIGGER courier_invoices_updated_at AFTER UPDATE ON courier_invoices FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE courier_invoices SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
 
+CREATE TABLE courier_payout_parcels (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  payout_id TEXT NOT NULL CHECK (length(payout_id) = 36),
+  line_key TEXT NOT NULL,
+  shipment_id TEXT CHECK (shipment_id IS NULL OR length(shipment_id) = 36),
+  consignment_id TEXT,
+  order_ref TEXT,
+  courier_status TEXT,
+  cod_collected REAL,
+  delivery_fee REAL,
+  return_fee REAL,
+  cod_fee REAL,
+  other_fee REAL,
+  payout REAL,
+  invoice_id TEXT CHECK (invoice_id IS NULL OR length(invoice_id) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT courier_payout_parcels_line_key_check CHECK (length(line_key) >= 1 AND length(line_key) <= 120),
+  CONSTRAINT courier_payout_parcels_invoice_id_fkey FOREIGN KEY (invoice_id) REFERENCES courier_invoices (id) ON DELETE SET NULL,
+  CONSTRAINT courier_payout_parcels_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT courier_payout_parcels_payout_id_fkey FOREIGN KEY (payout_id) REFERENCES courier_payouts (id) ON DELETE CASCADE,
+  CONSTRAINT courier_payout_parcels_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE SET NULL,
+  CONSTRAINT courier_payout_parcels_payout_id_line_key_key UNIQUE (payout_id, line_key)
+) STRICT;
+
+CREATE TABLE courier_payouts (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  courier_id TEXT NOT NULL CHECK (length(courier_id) = 36),
+  provider TEXT NOT NULL,
+  external_id TEXT NOT NULL,
+  status TEXT DEFAULT 'READY' NOT NULL,
+  amount REAL,
+  method TEXT,
+  ready_at TEXT CHECK (ready_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', ready_at) = ready_at),
+  paid_at TEXT CHECK (paid_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', paid_at) = paid_at),
+  parcel_count INTEGER DEFAULT 0 NOT NULL,
+  cod_collected REAL DEFAULT 0 NOT NULL,
+  fees REAL DEFAULT 0 NOT NULL,
+  last_parcel_at TEXT CHECK (last_parcel_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_parcel_at) = last_parcel_at),
+  last_error TEXT,
+  payload TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(payload)),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT courier_payouts_external_id_check CHECK (length(external_id) >= 1 AND length(external_id) <= 80),
+  CONSTRAINT courier_payouts_method_check CHECK (length(method) <= 60),
+  CONSTRAINT courier_payouts_status_check CHECK (status IN ('READY', 'PAID')),
+  CONSTRAINT courier_payouts_courier_id_fkey FOREIGN KEY (courier_id) REFERENCES couriers (id) ON DELETE CASCADE,
+  CONSTRAINT courier_payouts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT courier_payouts_courier_id_external_id_key UNIQUE (courier_id, external_id)
+) STRICT;
+
 CREATE TABLE courier_sync_runs (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -943,6 +997,18 @@ CREATE TABLE courier_sync_runs (
   CONSTRAINT courier_sync_runs_courier_id_fkey FOREIGN KEY (courier_id) REFERENCES couriers (id) ON DELETE SET NULL,
   CONSTRAINT courier_sync_runs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT courier_sync_runs_started_by_fkey FOREIGN KEY (started_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE courier_wallets (
+  courier_id TEXT NOT NULL CHECK (length(courier_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  balance REAL,
+  balance_at TEXT CHECK (balance_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', balance_at) = balance_at),
+  synced_at TEXT CHECK (synced_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', synced_at) = synced_at),
+  last_error TEXT,
+  PRIMARY KEY (courier_id),
+  CONSTRAINT courier_wallets_courier_id_fkey FOREIGN KEY (courier_id) REFERENCES couriers (id) ON DELETE CASCADE,
+  CONSTRAINT courier_wallets_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE courier_webhook_events (
@@ -2487,6 +2553,29 @@ CREATE TABLE order_counters (
   CONSTRAINT order_counters_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id) ON DELETE CASCADE
 ) STRICT;
 
+CREATE TABLE order_exchanges (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  order_id TEXT NOT NULL CHECK (length(order_id) = 36),
+  exchange_order_id TEXT NOT NULL CHECK (length(exchange_order_id) = 36),
+  items_back TEXT NOT NULL CHECK (json_valid(items_back)),
+  back_value REAL DEFAULT 0 NOT NULL,
+  refund_due REAL DEFAULT 0 NOT NULL,
+  courier_note TEXT,
+  received_at TEXT CHECK (received_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', received_at) = received_at),
+  received_items TEXT CHECK (received_items IS NULL OR json_valid(received_items)),
+  received_by TEXT CHECK (received_by IS NULL OR length(received_by) = 36),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT order_exchanges_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT order_exchanges_exchange_order_id_fkey FOREIGN KEY (exchange_order_id) REFERENCES orders (id) ON DELETE CASCADE,
+  CONSTRAINT order_exchanges_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT order_exchanges_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+  CONSTRAINT order_exchanges_received_by_fkey FOREIGN KEY (received_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT order_exchanges_exchange_order_id_key UNIQUE (exchange_order_id)
+) STRICT;
+
 CREATE TABLE order_fee_charges (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -2813,6 +2902,7 @@ CREATE TABLE orders (
   tax_amount REAL DEFAULT 0 NOT NULL,
   branch_id TEXT CHECK (branch_id IS NULL OR length(branch_id) = 36),
   web_number TEXT,
+  exchange_of TEXT CHECK (exchange_of IS NULL OR length(exchange_of) = 36),
   PRIMARY KEY (id),
   CONSTRAINT orders_advance_required_check CHECK (advance_required >= 0),
   CONSTRAINT orders_amount_refunded_check CHECK (amount_refunded >= 0),
@@ -2845,6 +2935,7 @@ CREATE TABLE orders (
   CONSTRAINT orders_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers (id),
   CONSTRAINT orders_delivery_zone_id_fkey FOREIGN KEY (delivery_zone_id) REFERENCES delivery_zones (id) ON DELETE SET NULL,
   CONSTRAINT orders_duplicate_of_fkey FOREIGN KEY (duplicate_of) REFERENCES orders (id) ON DELETE SET NULL,
+  CONSTRAINT orders_exchange_of_fkey FOREIGN KEY (exchange_of) REFERENCES orders (id) ON DELETE SET NULL,
   CONSTRAINT orders_fraud_check_fk FOREIGN KEY (fraud_check_id) REFERENCES fraud_checks (id),
   CONSTRAINT orders_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT orders_merged_into_fkey FOREIGN KEY (merged_into) REFERENCES orders (id) ON DELETE SET NULL,
@@ -5252,6 +5343,12 @@ CREATE INDEX courier_invoices_merchant_idx ON courier_invoices (merchant_id);
 
 CREATE UNIQUE INDEX courier_invoices_number_uq ON courier_invoices (courier_id, lower(invoice_number)) WHERE (invoice_number is not null);
 
+CREATE INDEX courier_payout_parcels_shipment_idx ON courier_payout_parcels (shipment_id);
+
+CREATE INDEX courier_payout_parcels_unbilled_idx ON courier_payout_parcels (payout_id) WHERE (invoice_id is null);
+
+CREATE INDEX courier_payouts_time_idx ON courier_payouts (merchant_id, coalesce(paid_at, ready_at, created_at) desc);
+
 CREATE INDEX courier_sync_runs_recent_idx ON courier_sync_runs (merchant_id, started_at desc);
 
 CREATE INDEX courier_webhook_events_merchant_idx ON courier_webhook_events (merchant_id);
@@ -5492,6 +5589,8 @@ CREATE INDEX order_call_events_order_idx ON order_call_events (order_id, created
 
 CREATE INDEX order_call_events_time_idx ON order_call_events (merchant_id, created_at desc);
 
+CREATE INDEX order_exchanges_order_idx ON order_exchanges (order_id, created_at desc);
+
 CREATE INDEX order_fee_charges_merchant_idx ON order_fee_charges (merchant_id, created_at desc);
 
 CREATE INDEX order_items_merchant_idx ON order_items (merchant_id);
@@ -5557,6 +5656,8 @@ CREATE INDEX orders_district_idx ON orders (lower(shipping_district));
 CREATE INDEX orders_duplicate_of_idx ON orders (duplicate_of) WHERE (duplicate_of is not null);
 
 CREATE INDEX orders_duplicate_suspected_idx ON orders (created_at desc) WHERE (duplicate_status = 'SUSPECTED');
+
+CREATE INDEX orders_exchange_of_idx ON orders (exchange_of) WHERE (exchange_of is not null);
 
 CREATE INDEX orders_follow_up_idx ON orders (follow_up_at) WHERE ((confirmed_at is null) and (follow_up_at is not null));
 

@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { PhoneProvider } from '@/features/voicedrive/phone-context'
+import { CodWalletButton } from '@/features/finance/cod-wallet'
 import { PhoneWidget } from '@/features/voicedrive/phone-widget'
 import { WorkdayLayer, WorkGate } from '@/features/hr/workday'
 import { useAuth } from '@/features/auth/auth-context'
@@ -415,6 +416,7 @@ export default function AdminLayout() {
             {can('orders.create') && (
               <Button size="icon" variant="ghost" asChild className="lg:hidden" aria-label="New order"><Link to="/admin/orders/new"><Plus /></Link></Button>
             )}
+            {can('finance.view') && <CodWalletButton />}
             <AnnouncementsButton />
             <WhatsNew />
             <MajorUpdateNotice />

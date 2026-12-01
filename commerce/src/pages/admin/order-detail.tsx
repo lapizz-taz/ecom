@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft, ArrowRight, Ban, Check, Copy, CreditCard, ExternalLink, Factory, FileText, Layers, MoreHorizontal, Package, PackageMinus,
+  ArrowLeft, ArrowLeftRight, ArrowRight, Ban, Check, Copy, CreditCard, ExternalLink, Factory, FileText, Layers, MoreHorizontal, Package, PackageMinus,
   PackageX, Pencil, Phone, PhoneCall, Printer, RefreshCw, Route, ShieldAlert, ShieldCheck, Tag, Truck, Undo2, Wallet, X,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -31,6 +31,8 @@ import {
   RetainAdvanceDialog, ReturnDialog, ShipmentStatusDialog,
 } from '@/features/orders/order-dialogs'
 import { CourierJourney } from '@/features/orders/courier-journey'
+import { ExchangeDialog } from '@/features/orders/exchange-dialog'
+import { orderExchangeInfo } from '@/services/cod-wallet'
 import { CourierRecordCards } from '@/features/orders/courier-record-cards'
 import { PhoneMenu } from '@/features/orders/phone-menu'
 import { itemOutcome, OutcomeTags, recordedBack } from '@/features/orders/item-outcome'
@@ -57,7 +59,7 @@ import {
 import type { OrderStatus } from '@/types/domain'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 
-type DialogName = 'payment' | 'refund' | 'retain' | 'courier' | 'shipment' | 'edit' | 'items' | 'return' | 'partial' | null
+type DialogName = 'payment' | 'refund' | 'retain' | 'courier' | 'shipment' | 'edit' | 'items' | 'return' | 'partial' | 'exchange' | 'exchange_return' | null
 
 const GATEWAY_NAME: Record<string, string> = { bkash: 'bKash', paystation: 'PayStation' }
 
@@ -68,6 +70,8 @@ const EVENT_LABEL: Record<string, string> = {
   PARTIAL_RETURN_RECEIVED: 'Items sent back received',
   PARCEL_LOST: 'Parcel lost',
   PICKED_UP_DESPITE_CANCEL: 'Picked up before the cancel',
+  EXCHANGE_CREATED: 'Exchange made',
+  EXCHANGE_RECEIVED: 'Exchange: items received back',
 }
 type FraudAction = 'APPROVE' | 'REQUEST_ADVANCE' | 'REJECT'
 
@@ -96,6 +100,8 @@ export default function OrderDetailPage() {
   const [confirmMerge, setConfirmMerge] = useState(false)
   const duplicateOf = order.data?.duplicate_status === 'SUSPECTED' ? order.data.duplicate_of : order.data?.merged_into
   const related = useQuery({ queryKey: ['order-brief', duplicateOf], enabled: !!duplicateOf, queryFn: () => getOrderBrief(duplicateOf!) })
+  // Exchanges made from this order, or the order this one replaces (only delivered orders and exchange orders have any).
+  const exchanges = useQuery({ queryKey: ['order', id, 'exchanges'], enabled: !!order.data, queryFn: () => orderExchangeInfo(id) })
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['order', id] })
@@ -168,6 +174,7 @@ export default function OrderDetailPage() {
   const closed = ['CANCELLED', 'REJECTED_FRAUD'].includes(status)
   const canReceive = RECEIVABLE.includes(status) && (status !== 'PENDING_CANCEL' || !!o.shipped_at)
   const canPartial = ['SHIPPED', 'FAILED_DELIVERY'].includes(status) || (status === 'PARTIALLY_DELIVERED' && partialBack === 0)
+  const pendingExchange = exchanges.data?.exchanges.find((x) => x.coming_back)
   const courierHasIt = CANCEL_VIA_COURIER.includes(status) && !!shipment && (status === 'SHIPPED' || !!shipment.tracking_number)
   // Newest first. Events saved together (an order placed, its stock and risk check) share one time
   // and come oldest first, so they are turned around before the sort, which keeps ties in place.
@@ -244,6 +251,9 @@ export default function OrderDetailPage() {
               <DropdownMenuItem disabled={directPrint.busy} onClick={() => void directPrint.print([o.id], 'invoice')}><FileText /> Print invoice</DropdownMenuItem>
               <DropdownMenuItem asChild><Link to={`/admin/orders/${o.id}/packing-slip`}><Printer /> Packing slip</Link></DropdownMenuItem>
               {can('orders.create') && <DropdownMenuItem onClick={() => duplicate.mutate()}><Copy /> Duplicate order</DropdownMenuItem>}
+              {can('orders.create') && status === 'DELIVERED' && !pendingExchange && (
+                <DropdownMenuItem onClick={() => setDialog('exchange')}><ArrowLeftRight /> Exchange…</DropdownMenuItem>
+              )}
               {can('fraud.review') && inReview && <DropdownMenuItem onClick={() => fraudCheck.mutate()}><RefreshCw /> Re-run fraud check</DropdownMenuItem>}
               {can('orders.status') && (canPartial || status === 'SHIPPED' || LOSABLE.includes(status)) && <DropdownMenuSeparator />}
               {can('orders.status') && canPartial && (
@@ -297,6 +307,9 @@ export default function OrderDetailPage() {
         </Card>
       )}
       {(o.merged_count > 0 || o.merged_into) && <MergeInfoCard orderId={o.id} />}
+      {exchanges.data && (exchanges.data.exchanges.length > 0 || exchanges.data.exchange_for) && (
+        <ExchangeCard info={exchanges.data} canReceive={can('orders.status')} onReceive={() => setDialog('exchange_return')} />
+      )}
       {o.merged_into && related.data && (
         <Card className="border-sky-300 bg-sky-50/60">
           <CardContent className="flex items-center gap-3 text-sm">
@@ -686,6 +699,11 @@ export default function OrderDetailPage() {
       {dialog === 'items' && <EditItemsDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
       {dialog === 'return' && <ReturnDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
       {dialog === 'partial' && <PartialDeliveryDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
+      {dialog === 'exchange' && <ExchangeDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
+      {dialog === 'exchange_return' && pendingExchange && (
+        <ReturnDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh}
+          exchange={{ number: pendingExchange.exchange_number, items: pendingExchange.items_back }} />
+      )}
       {fraudAction && (
         <FraudDecisionDialog order={o} open action={fraudAction} onOpenChange={() => setFraudAction(null)}
           onConfirm={async (input) => {
@@ -1148,6 +1166,49 @@ function ChannelOrderCard({ orderId, status }: { orderId: string; status?: strin
         reasonLabel="Note for Shopify staff (optional)"
         onConfirm={(note) => action.mutateAsync({ op: confirm!, note: note || undefined })}
       />
+    </Card>
+  )
+}
+
+/** Exchanges made from this order (what comes back, receiving it), or the order this exchange replaces. */
+function ExchangeCard({ info, canReceive, onReceive }: {
+  info: Awaited<ReturnType<typeof orderExchangeInfo>>
+  canReceive: boolean
+  onReceive: () => void
+}) {
+  const f = info.exchange_for
+  return (
+    <Card className="border-violet-300 bg-violet-50/50">
+      <CardContent className="space-y-3 text-sm">
+        {f && (
+          <div className="flex items-start gap-3">
+            <ArrowLeftRight className="mt-0.5 size-5 shrink-0 text-violet-600" />
+            <div className="min-w-0 space-y-1">
+              <p>Exchange for order <Link to={`/admin/orders/${f.order_id}`} className="font-mono font-medium underline">{f.order_number}</Link>:
+                the customer gives back {f.items_back.map((b) => `${b.quantity} × ${b.name}`).join(', ')}.
+                {f.received_at ? ' Received.' : f.coming_back ? ' Not received yet.' : ''}</p>
+              {f.courier_note && <p className="text-xs text-muted-foreground">Parcel note: {f.courier_note}</p>}
+              {Number(f.refund_due) > 0 && <p className="text-xs text-amber-700">Pay {formatMoney(Number(f.refund_due))} back to the customer yourself: the new items cost less.</p>}
+            </div>
+          </div>
+        )}
+        {info.exchanges.map((x) => (
+          <div key={x.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <ArrowLeftRight className="mt-0.5 size-5 shrink-0 text-violet-600" />
+              <div className="min-w-0">
+                <p>Exchange <Link to={`/admin/orders/${x.exchange_order_id}`} className="font-mono font-medium underline">{x.exchange_number}</Link>
+                  {' '}<span className="text-muted-foreground">({ORDER_STATUS[x.exchange_status as OrderStatus]?.label ?? x.exchange_status}{x.booked ? '' : ', not booked yet'})</span></p>
+                <p className="text-xs text-muted-foreground">
+                  {x.received_at ? 'Received back: ' : x.coming_back ? 'Coming back: ' : 'Was to come back: '}
+                  {x.items_back.map((b) => `${b.quantity} × ${b.name}`).join(', ')}
+                </p>
+              </div>
+            </div>
+            {x.coming_back && canReceive && <Button size="sm" variant="outline" onClick={onReceive}><Undo2 /> Receive what came back</Button>}
+          </div>
+        ))}
+      </CardContent>
     </Card>
   )
 }

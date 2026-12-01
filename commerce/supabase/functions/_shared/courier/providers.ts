@@ -9,6 +9,7 @@ import {
   type TrackingInfo,
 } from './types.ts'
 import { fetchPathaoJourney, parseRedxJourney } from './journey.ts'
+import { normalizePayment, type Payout, paymentList, payoutParcels } from './payouts.ts'
 
 type FetchFn = typeof fetch
 
@@ -83,7 +84,8 @@ export class SteadfastProvider implements CourierProvider {
       },
     })
     const body = (await response.json().catch(() => null)) as T & { status?: number; message?: string; errors?: unknown }
-    if (!response.ok || !body || (typeof body.status === 'number' && body.status !== 200)) {
+    // Its panel-style answers (payments) say status 1 with "Fetched successfully!"; the others say 200.
+    if (!response.ok || !body || (typeof body.status === 'number' && body.status !== 200 && body.status !== 1)) {
       const detail = body?.errors ? JSON.stringify(body.errors) : body?.message ?? `HTTP ${response.status}`
       throw new Error(`Steadfast: ${detail}`)
     }
@@ -139,6 +141,26 @@ export class SteadfastProvider implements CourierProvider {
 
   getDeliveryCost(): Promise<number | null> {
     return Promise.resolve(null)
+  }
+
+  /** COD wallet: what Steadfast holds for the merchant ("current_balance"). */
+  async getBalance(): Promise<number | null> {
+    const body = await this.call<{ current_balance?: number | string }>('/get_balance')
+    const n = Number(body.current_balance)
+    return body.current_balance === undefined || body.current_balance === null || !Number.isFinite(n) ? null : n
+  }
+
+  /** COD wallet: one page of Steadfast's payments to the merchant, newest first. */
+  async listPayments(page = 1): Promise<Payout[]> {
+    const body = await this.call<unknown>(`/payments?page=${Math.max(1, Math.floor(page))}`)
+    return paymentList(body).map(normalizePayment).filter((p): p is Payout => !!p)
+  }
+
+  /** COD wallet: one payment with the parcels it paid. */
+  async getPayment(paymentId: string): Promise<Payout | null> {
+    const body = await this.call<unknown>(`/payments/${encodeURIComponent(paymentId)}`)
+    const payment = normalizePayment(body)
+    return payment ? { ...payment, parcels: payoutParcels(body) } : null
   }
 
   async testConnection(): Promise<{ ok: boolean; message: string }> {
