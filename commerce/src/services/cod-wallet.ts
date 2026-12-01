@@ -37,7 +37,7 @@ export interface WalletOverview {
   collected_week: { amount: number; count: number }
   fees_week: number
   couriers: WalletCourier[]
-  last_payout: { courier: string; provider: string; external_id: string; paid_at: string | null; amount: number; difference: number; issues: number; checked: boolean } | null
+  last_payout: { courier: string; provider: string; external_id: string; paid_at: string | null; amount: number; difference: number; issues: number; checked: boolean; stated?: boolean } | null
   updated_at: string | null
 }
 
@@ -57,6 +57,8 @@ export interface WalletPayout {
   fees: number
   amount: number
   checked: boolean
+  /** The courier states the amount (Steadfast); otherwise Fullfilio works it out from the parcels (Pathao). */
+  stated: boolean
   difference: number
   matched: number
   mismatched: number

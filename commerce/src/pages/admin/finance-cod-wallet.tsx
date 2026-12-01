@@ -12,7 +12,7 @@ import { CourierDot, useWalletOverview, useWalletRefresh } from '@/features/fina
 import { useDateRange } from '@/hooks/use-date-range'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { listWalletPayouts, type WalletPayout, walletPayoutLines } from '@/services/cod-wallet'
+import { listWalletPayouts, type WalletPayout, type WalletPayoutLine, walletPayoutLines } from '@/services/cod-wallet'
 
 // Finance → COD wallet: the cash the couriers collected, what they still owe and every payout, each checked
 // parcel by parcel against the orders (the payout is a courier invoice made by itself: no file to upload).
@@ -94,12 +94,16 @@ export default function CodWalletPage() {
 }
 
 function CheckBadge({ r }: { r: WalletPayout }) {
+  if (r.error && r.waiting) return <span title={r.error}><Badge tone="warn"><TriangleAlert className="size-3" />Could not check</Badge></span>
   if (r.waiting && !r.checked) return <Badge tone="muted"><Clock className="size-3" />Parcels arriving</Badge>
   if (r.status === 'READY' && r.checked && r.mismatched + r.unmatched === 0 && Math.abs(r.difference) < 1) return <Badge tone="brand">Ready, not paid yet</Badge>
   if (!r.checked) return <Badge tone="muted">{r.status === 'READY' ? 'Ready · parcels not listed' : 'Parcels not listed'}</Badge>
   const off = r.mismatched + r.unmatched
-  if (off === 0 && Math.abs(r.difference) < 1) return <Badge tone="ok"><Check className="size-3" />Matches</Badge>
-  const parts = [Math.abs(r.difference) >= 1 ? `${money(Math.abs(r.difference))} ${r.difference < 0 ? 'less' : 'more'}` : null, off ? `${off} parcel${off === 1 ? '' : 's'}` : null]
+  // A worked-out payout (Pathao states no amount) is judged by its parcels: its total is theirs, give or take
+  // the courier rounding each one; a parcel already on an earlier payout counts nothing here.
+  const gap = r.stated && Math.abs(r.difference) >= 1
+  if (off === 0 && !gap) return <Badge tone="ok"><Check className="size-3" />Matches</Badge>
+  const parts = [gap ? `${money(Math.abs(r.difference))} ${r.difference < 0 ? 'less' : 'more'}` : null, off ? `${off} parcel${off === 1 ? '' : 's'}` : null]
   return <Badge tone="warn"><TriangleAlert className="size-3" />{parts.filter(Boolean).join(' · ')}</Badge>
 }
 
@@ -115,7 +119,7 @@ function Badge({ tone, children }: { tone: 'ok' | 'warn' | 'brand' | 'muted'; ch
 }
 
 function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenInvoice: boolean }) {
-  const [open, setOpen] = useState<string | null>(() => rows.find((r) => r.checked && (r.mismatched + r.unmatched > 0 || Math.abs(r.difference) >= 1))?.id ?? null)
+  const [open, setOpen] = useState<string | null>(() => rows.find((r) => r.checked && (r.mismatched + r.unmatched > 0 || (r.stated && Math.abs(r.difference) >= 1)))?.id ?? null)
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -137,7 +141,7 @@ function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenIn
                 <td className="text-right tabular-nums">{r.parcels || '—'}</td>
                 <td className="text-right tabular-nums">{r.checked ? money(r.cod_collected) : '—'}</td>
                 <td className="text-right text-muted-foreground tabular-nums">{r.checked ? `−${money(r.fees)}` : '—'}</td>
-                <td className="text-right font-semibold tabular-nums">{money(r.amount)}</td>
+                <td className="text-right font-semibold tabular-nums" title={r.stated ? undefined : 'Worked out from the parcels: the courier does not send the amount'}>{money(r.amount)}</td>
                 <td>{r.method ?? '—'}</td>
                 <td><CheckBadge r={r} /></td>
               </tr>
@@ -158,8 +162,10 @@ function PayoutLines({ payout, canOpenInvoice }: { payout: WalletPayout; canOpen
   if (lines.error) return <ErrorState error={lines.error} onRetry={() => lines.refetch()} />
   const rows = lines.data ?? []
   if (!rows.length) return <p className="p-3 text-sm text-muted-foreground">{payout.provider === 'steadfast' ? 'Steadfast did not list the parcels of this payment.' : 'No parcels recorded for this payout.'}{payout.error ? ` ${payout.error}` : ''}</p>
-  const off = rows.filter((l) => l.match_status !== 'MATCHED')
-  const shown = off.length ? [...off, ...rows.filter((l) => l.match_status === 'MATCHED').slice(0, 3)] : rows.slice(0, 8)
+  // On a worked-out payout a parcel already on an earlier one is expected (its return), not a problem.
+  const fine = (l: WalletPayoutLine) => l.match_status === 'MATCHED' || (l.match_status === 'DUPLICATE' && !payout.stated)
+  const off = rows.filter((l) => !fine(l))
+  const shown = off.length ? [...off, ...rows.filter(fine).slice(0, 3)] : rows.slice(0, 8)
   const hidden = rows.length - shown.length
   return (
     <div className="overflow-x-auto rounded-lg border bg-background">
@@ -180,6 +186,7 @@ function PayoutLines({ payout, canOpenInvoice }: { payout: WalletPayout; canOpen
               <td className="text-right tabular-nums">{l.payout === null ? '—' : money(l.payout)}</td>
               <td>{l.match_status === 'MATCHED' ? <Badge tone="ok">Matches</Badge>
                 : l.match_status === 'WAITING' ? <Badge tone="muted">Not checked yet</Badge>
+                : l.match_status === 'DUPLICATE' && !payout.stated ? <Badge tone="muted">{l.issues[0]?.replace('Already billed on statement', 'Cash on payout') ?? 'On an earlier payout'}</Badge>
                   : <Badge tone="warn">{l.issues[0] ?? (l.match_status === 'UNMATCHED' ? 'Not one of your parcels' : 'Already paid on another statement')}</Badge>}</td>
             </tr>
           ))}

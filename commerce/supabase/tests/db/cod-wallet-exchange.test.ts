@@ -113,6 +113,110 @@ describe('COD wallet: Pathao payouts from its "paid" message', () => {
     }))
 })
 
+describe('COD wallet: partly delivered and returned parcels on Pathao payouts (#1016)', () => {
+  /** Two items, shipped; the customer keeps one and pays what the courier reports; the other comes back. */
+  async function partly(db: Db, c: string, collected: number) {
+    const p = await createProduct(db, { name: 'Sunset kurti', price: 1860, cost: 600, variants: [
+      { sku: `PM-${phone()}`, title: 'M', stock: 5 }, { sku: `PL-${phone()}`, title: 'L', stock: 5 }] })
+    const o = await createOrder(db, { phone: phone(), items: [{ variantId: p.variantIds[0], quantity: 1 }, { variantId: p.variantIds[1], quantity: 1 }] })
+    await advanceOrder(db, o.id, ['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
+    await asSystem(db)
+    const cid = `P${Math.floor(Math.random() * 1e9)}`
+    const ship = await value<string>(db, `select id from public.assign_courier($1, $2, $3, 60)`, [o.id, c, cid])
+    await db.query(`select public.apply_shipment_status($1, 'PICKED_UP', null, null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-p`])
+    await db.query(`select public.apply_shipment_status($1, 'PARTIALLY_DELIVERED', 'Customer kept part', null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-pd`])
+    await db.query(`update public.shipments set collected_amount = $2 where id = $1`, [ship, collected])
+    const order = await value<Record<string, any>>(db, `select to_jsonb(o) from public.orders o where id = $1`, [o.id])
+    return { order, ship, cid }
+  }
+  const paidAt = async (db: Db, c: string, consignment: string, invoice: string, at: string) => {
+    await asService(db)
+    return value<Record<string, any>>(db, `select public.record_courier_webhook($1, 'pathao', $2)`, [c, JSON.stringify({
+      event_key: `pathao:${consignment}:order.paid:${invoice}`, event_type: 'order.paid', consignment_id: consignment, order_ref: null,
+      provider_status: 'paid', status: null, occurred_at: at, charges: {}, payload: { event: 'order.paid', consignment_id: consignment, invoice_id: invoice } })])
+  }
+  const line = (db: Db, invoice: string, cid: string) =>
+    value<Record<string, any>>(db, `select to_jsonb(l) from public.courier_invoice_lines l join public.courier_invoices i on i.id = l.invoice_id
+      where i.invoice_number = $1 and l.consignment_id = $2`, [invoice, cid])
+  const inv = (db: Db, invoice: string) => value<Record<string, any>>(db, `select to_jsonb(i) from public.courier_invoices i where invoice_number = $1`, [invoice])
+
+  it('a partly delivered parcel is checked against what the courier collected at the door', () =>
+    inTx(async (db) => {
+      const c = await courier(db, 'pathao')
+      const pd = await partly(db, c, 1980)
+      expect(pd.order.status).toBe('PARTIALLY_DELIVERED')
+      expect(num(pd.order.total_amount)).toBeGreaterThan(3000)
+      await paidAt(db, c, pd.cid, 'PI-1', '2026-11-08T07:00:00Z')
+      await finalize(db)
+      expect(await line(db, 'PI-1', pd.cid)).toMatchObject({ match_status: 'MATCHED', issues: [] })
+      expect(num((await line(db, 'PI-1', pd.cid)).expected_cod)).toBe(1980)
+    }))
+
+  it('the parcel on two payouts: its cash on the first, nothing on the second; a payout of only a return charge is made (nothing paid)', () =>
+    inTx(async (db) => {
+      const c = await courier(db, 'pathao')
+      const pd = await partly(db, c, 1980)
+      await asSystem(db)
+      await db.query(`select public._set_shipment_charge($1, 'RETURN', 50, 'WEBHOOK', $2, 'Return charge', null, current_date)`, [pd.ship, `ret-${pd.ship}`])
+      // Paid on 8 Nov (the cash) and again on 10 Nov (the return), told in the other order.
+      await paidAt(db, c, pd.cid, 'PI-10', '2026-11-10T06:21:00Z')
+      await paidAt(db, c, pd.cid, 'PI-08', '2026-11-08T07:01:00Z')
+      expect(await finalize(db)).toBe(2)
+      expect(await line(db, 'PI-08', pd.cid)).toMatchObject({ match_status: 'MATCHED' })
+      expect(num((await line(db, 'PI-08', pd.cid)).cod_collected)).toBe(1980)
+      const again = await line(db, 'PI-10', pd.cid)
+      expect(again).toMatchObject({ match_status: 'DUPLICATE', courier_status: 'On an earlier payout' })
+      expect(num(again.cod_collected)).toBe(0)
+      expect(num((await inv(db, 'PI-08')).payout_reported)).toBe(1980 - 60 - 50)
+      expect(await inv(db, 'PI-10')).toMatchObject({ status: 'PAID' })
+      expect(num((await inv(db, 'PI-10')).payout_reported)).toBe(0)
+
+      // A returned parcel alone on a payout: below zero (the courier takes the charges off a later one).
+      const r = await delivered(db, c)
+      await asSystem(db)
+      await db.query(`update public.shipments set status = 'RETURNED', collected_amount = 0 where id = $1`, [r.ship])
+      await db.query(`select public._set_shipment_charge($1, 'RETURN', 50, 'WEBHOOK', $2, 'Return charge', null, current_date)`, [r.ship, `ret-${r.ship}`])
+      await paidAt(db, c, r.cid, 'PI-RET', '2026-11-23T06:49:00Z')
+      expect(await finalize(db)).toBe(1)
+      const ret = await inv(db, 'PI-RET')
+      expect(ret).toMatchObject({ status: 'PAID' })
+      expect(num(ret.payout_reported)).toBe(-120)
+      expect(num(ret.amount_paid)).toBe(0)
+      expect(await value(db, `select last_error from public.courier_payouts where external_id = 'PI-RET'`)).toBeNull()
+
+      await owner(db)
+      const list = await value<Record<string, any>>(db, `select public.cod_wallet_payouts(null, null)`)
+      expect(list.payouts.find((x: any) => x.external_id === 'PI-10')).toMatchObject({ stated: false, mismatched: 0, unmatched: 0, duplicates: 1 })
+    }))
+
+  it('putting right payouts made in the wrong order: the cash moves to the first one', () =>
+    inTx(async (db) => {
+      const c = await courier(db, 'pathao')
+      const pd = await partly(db, c, 1980)
+      await paidAt(db, c, pd.cid, 'PW-10', '2026-11-10T06:21:00Z')
+      await paidAt(db, c, pd.cid, 'PW-08', '2026-11-08T07:01:00Z')
+      await asSystem(db)
+      // The later one made first (as when Pathao's earlier messages were read again).
+      for (const x of ['PW-10', 'PW-08']) await db.query(`select public._bill_courier_payout(id) from public.courier_payouts where external_id = $1`, [x])
+      expect(num((await line(db, 'PW-10', pd.cid)).cod_collected)).toBe(1980)
+      expect((await line(db, 'PW-08', pd.cid)).match_status).toBe('DUPLICATE')
+
+      const fixed = await value<Record<string, any>>(db, `select public._cod_wallet_repair()`)
+      expect(fixed.moved).toBe(1)
+      expect(await line(db, 'PW-08', pd.cid)).toMatchObject({ match_status: 'MATCHED', issues: [] })
+      expect(num((await line(db, 'PW-08', pd.cid)).cod_collected)).toBe(1980)
+      expect(await line(db, 'PW-10', pd.cid)).toMatchObject({ match_status: 'DUPLICATE', issues: ['Already billed on statement PW-08'] })
+      expect(num((await line(db, 'PW-10', pd.cid)).cod_collected)).toBe(0)
+      expect(num((await inv(db, 'PW-08')).payout_reported)).toBe(1980 - 60)
+      expect(num((await inv(db, 'PW-10')).payout_reported)).toBe(0)
+      expect(num((await inv(db, 'PW-10')).amount_paid)).toBe(0)
+      // The order was paid once.
+      expect(num(await value(db, `select amount_paid from public.orders where id = $1`, [pd.order.id]))).toBe(1980)
+      // Again: nothing more to move.
+      expect((await value<Record<string, any>>(db, `select public._cod_wallet_repair()`)).moved).toBe(0)
+    }))
+})
+
 describe('COD wallet: Steadfast payouts read from its payments', () => {
   it('a ready payout is checked but not paid; once paid, the orders are; the balance is shown as Steadfast says', () =>
     inTx(async (db) => {
