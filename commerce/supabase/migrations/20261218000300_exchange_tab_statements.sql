@@ -133,6 +133,11 @@ begin
 end;
 $$;
 
+-- Approved Orders → Exchange (a tab after Pre-order): the exchange parcels, in the order list.
+select pg_temp.patch_fn('public.admin_search_orders(jsonb,text,text,integer,integer)',
+  $a$      and (not coalesce((p_filters ->> 'has_due')::boolean, false) or o.cod_amount > 0)$a$,
+  $b$      and (not coalesce((p_filters ->> 'has_due')::boolean, false) or o.cod_amount > 0) and (not coalesce((p_filters ->> 'exchange')::boolean, false) or o.exchange_of is not null)$b$);
+
 -- 2. Uploaded statements: the payouts of couriers without a payments API --------------------------------------
 
 -- A statement uploaded by hand (Courier invoices) for a courier whose payouts Fullfilio does not read itself

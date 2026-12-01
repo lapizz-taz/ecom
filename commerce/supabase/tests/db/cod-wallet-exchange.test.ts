@@ -462,6 +462,11 @@ describe('Approved Orders → Exchange', () => {
         original_courier_id: c })
       expect(num(r.items[0].collect)).toBe(120)
 
+      // Approved Orders → Exchange lists the exchange parcels only.
+      const tab = await value<Record<string, any>>(db, `select public.admin_search_orders($1)`, [JSON.stringify({ queue: 'approved', exchange: true })])
+      expect(tab.total).toBe(1)
+      expect(tab.items[0].id).toBe(x.order_id)
+
       // Given to a courier without an API (Carrybee): still to book until its tracking number is entered.
       await db.query(`select public.assign_courier($1, $2, null, 60, $3)`, [x.order_id, c, x.courier_note])
       r = await list()
