@@ -149,6 +149,9 @@ export function OrdersPage({ view }: { view: View }) {
   const counts = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, staleTime: 15_000, enabled: view !== 'all' })
   const summary = useQuery({ queryKey: ['fulfillment-summary'], queryFn: fulfillmentSummary, staleTime: 15_000, refetchInterval: 60_000, enabled: view === 'approved' })
   const statusMeta = useMemo(() => new Map((reviewStatuses.data ?? []).map((s) => [s.code, s])), [reviewStatuses.data])
+  // Approved Orders → Exchange: the exchange parcels (1046-E1) at every stage.
+  const exchangeCount = useQuery({ queryKey: ['orders', 'exchange-count'], staleTime: 15_000, enabled: view === 'approved',
+    queryFn: async () => (await searchOrders({ queue: 'approved', exchange: true }, 'created_at', 'desc', 1, 0)).total })
 
   const tabs = useMemo(() => {
     if (view === 'web') {
@@ -170,10 +173,11 @@ export function OrdersPage({ view }: { view: View }) {
         ...ORDER_STAGES.filter((s) => s.key !== 'PRE_ORDER').map((s) => ({ key: s.key, label: s.label, count: approved[s.key] ?? 0, hint: s.hint })),
         { key: 'all', label: 'All', count: Object.values(approved).reduce((a, b) => a + (b ?? 0), 0), hint: null },
         ...ORDER_STAGES.filter((s) => s.key === 'PRE_ORDER').map((s) => ({ key: s.key, label: s.label, count: approved[s.key] ?? 0, hint: s.hint })),
+        { key: EXCHANGE_TAB, label: 'Exchange', count: exchangeCount.data ?? 0, hint: 'Exchange parcels (1046-E1) at every stage. Make and receive exchanges under Approved Orders → Exchanges' },
       ]
     }
     return []
-  }, [view, reviewStatuses.data, counts.data])
+  }, [view, reviewStatuses.data, counts.data, exchangeCount.data])
 
   const followUpTab = view === 'web' && statusMeta.get(state.tab)?.needs_follow_up
   const sort = followUpTab && state.sort === 'created_at' ? 'follow_up_at' : state.sort
@@ -183,7 +187,8 @@ export function OrdersPage({ view }: { view: View }) {
     // Web Orders → All lists approved orders too; its Duplicate shortcut stays on web orders.
     queue: view === 'all' || (view === 'web' && state.tab === 'all' && state.dupes !== '1') ? undefined : view,
     review_status: view === 'web' && !['all', 'incomplete', ADVANCE_TAB].includes(state.tab) ? state.tab : undefined,
-    stage: view === 'approved' && state.tab !== 'all' ? state.tab : undefined,
+    stage: view === 'approved' && state.tab !== 'all' && state.tab !== EXCHANGE_TAB ? state.tab : undefined,
+    exchange: (view === 'approved' && state.tab === EXCHANGE_TAB) || undefined,
     follow_up_due: state.due === '1' || undefined,
     duplicates: state.dupes === '1' || undefined,
     statuses: state.print === '1' ? ['CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP']
@@ -208,7 +213,7 @@ export function OrdersPage({ view }: { view: View }) {
     refetchInterval: (q) => (q.state.data?.items.some(awaitingCheck) ? 5_000 : false),
   })
   // New orders, status changes and finished courier checks show up without a reload.
-  useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts']], !showLeads)
+  useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts'], ['orders', 'exchange-count']], !showLeads)
   useEffect(() => { if (orders.data) noteApproved(orders.data.items) }, [orders.data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = () => {
@@ -305,7 +310,7 @@ export function OrdersPage({ view }: { view: View }) {
     setSelected(new Set())
     update({ tab, print: '', due: '', dupes: '', advance: '' })
   }
-  const stageMoves = view === 'approved' && state.tab !== 'all'
+  const stageMoves = view === 'approved' && state.tab !== 'all' && state.tab !== EXCHANGE_TAB
     ? ORDER_STAGES.find((s) => s.key === state.tab)?.moves ?? []
     : ALL_MOVES
 
@@ -322,7 +327,7 @@ export function OrdersPage({ view }: { view: View }) {
     { key: 'order', header: 'Invoice', primary: true, cell: (o) => <InvoiceCell o={o} /> },
     { key: 'customer', header: 'Customer', cell: (o) => <CustomerCell o={o} /> },
     { key: 'note', header: 'Note', hideOnMobile: true, cell: (o) => <NoteCell o={o} /> },
-    { key: 'products', header: 'Products', cell: (o) => <ProductsCell o={o} showStage={state.tab === 'all'} /> },
+    { key: 'products', header: 'Products', cell: (o) => <ProductsCell o={o} showStage={state.tab === 'all' || state.tab === EXCHANGE_TAB} /> },
     { key: 'tags', header: 'Tags', hideOnMobile: true, cell: tagCell },
     {
       key: 'print', header: 'Print', align: 'center',
@@ -649,11 +654,14 @@ export default function AllOrdersPage() {
 
 /** Web Orders tab for orders waiting for the fraud-check advance. */
 const ADVANCE_TAB = 'advance_due'
+/** Approved Orders tab for exchange parcels (not an order stage: they are at every stage). */
+const EXCHANGE_TAB = 'EXCHANGE'
 const NOT_WAITING_FOR_ADVANCE = (Object.keys(ORDER_STATUS) as OrderStatus[]).filter((s) => s !== 'ADVANCE_REQUIRED')
 
 function emptyHint(view: View, tab: string) {
   if (view === 'web' && tab === ADVANCE_TAB) return 'Orders waiting for the customer to pay the advance show up here.'
   if (view === 'web') return tab === 'PROCESSING' ? 'New website orders land here.' : 'No orders with this call status.'
+  if (view === 'approved' && tab === EXCHANGE_TAB) return 'Exchange parcels show up here. Make one under Approved Orders → Exchanges.'
   if (view === 'approved') return 'Approved orders in this stage show up here.'
   return 'Orders will appear here as they come in.'
 }

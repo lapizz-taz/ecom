@@ -108,7 +108,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   received on the original order (scanner, either parcel, Returned mode; or Receive what came back): stock back, cost
   reversed, the sale stands. Approved Orders → Exchanges (its own page in the menu, since 1 Dec 2026) lists every exchange
   (To book, On its way, Coming back, Received, Not done) with New exchange, Book, Receive and copy note; in Approved Orders
-  an exchange parcel has an Exchange label. A courier without an API (Carrybee,
+  an Exchange tab (after Pre-order) lists the exchange parcels and each has an Exchange label. A courier without an API (Carrybee,
   any courier added by hand) gets the exchange with the note to paste into its own panel and its tracking number later.
 - COD wallet for RedX, Carrybee and couriers added by hand (since 1 Dec 2026): no payments API, so the statements uploaded
   under Courier invoices are their payouts (transactions with the parcel check, next payout until marked paid, last payout).

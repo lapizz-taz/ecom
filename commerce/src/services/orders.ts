@@ -23,6 +23,8 @@ export interface OrderFilters {
   duplicates?: boolean
   label?: 'printed' | 'not_printed'
   queue?: 'web' | 'approved'
+  /** Only exchange parcels (1046-E1): Approved Orders → Exchange. */
+  exchange?: boolean
   review_status?: string
   stage?: string
   follow_up_due?: boolean
