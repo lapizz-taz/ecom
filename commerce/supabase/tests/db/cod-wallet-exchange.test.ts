@@ -493,3 +493,65 @@ describe('Approved Orders → Exchange', () => {
       await expectError(db, `select public.list_order_exchanges($1)`, [JSON.stringify({ state: 'BOGUS' })], /unknown exchange state/)
     }))
 })
+
+describe('Partly delivered: the value of what came back (#1016, #1026)', () => {
+  async function partly(db: Db) {
+    const c = await courier(db, 'pathao')
+    const p = await createProduct(db, { name: 'Sunset kurti', price: 1860, cost: 600, variants: [
+      { sku: `QM-${phone()}`, title: 'M', stock: 5 }, { sku: `QL-${phone()}`, title: 'L', stock: 5 }] })
+    const o = await createOrder(db, { phone: phone(), items: [{ variantId: p.variantIds[0], quantity: 1 }, { variantId: p.variantIds[1], quantity: 1 }] })
+    await advanceOrder(db, o.id, ['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
+    await asSystem(db)
+    const ship = await value<string>(db, `select id from public.assign_courier($1, $2, $3, 60)`, [o.id, c, `Q${Math.floor(Math.random() * 1e9)}`])
+    await db.query(`select public.apply_shipment_status($1, 'PICKED_UP', null, null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-p`])
+    await db.query(`select public.apply_shipment_status($1, 'PARTIALLY_DELIVERED', 'Customer kept part', null, null, 'WEBHOOK', null, $2)`, [ship, `k-${ship}-pd`])
+    const items = await db.query<{ id: string }>(`select id from public.order_items where order_id = $1 order by created_at, id`, [o.id])
+    const order = await value<Record<string, any>>(db, `select to_jsonb(o) from public.orders o where id = $1`, [o.id])
+    return { order, back: items.rows[1].id }
+  }
+  const sales = (db: Db, id: string) =>
+    value<string>(db, `select sales from public._order_profit_rows(current_date - 1, current_date + 1) where order_id = $1`, [id])
+
+  it('receiving what came back records its value: the profit, the COD due and the books count only what was kept', () =>
+    inTx(async (db) => {
+      const pd = await partly(db)
+      const total = num(pd.order.total_amount)
+      await asSystem(db)
+      expect(num(await sales(db, pd.order.id))).toBe(total)
+      await owner(db)
+      await db.query(`select public.process_order_return($1, $2)`, [pd.order.id, JSON.stringify([{ order_item_id: pd.back, quantity: 1, condition: 'RESTOCK' }])])
+      await asSystem(db)
+      const o = await value<Record<string, any>>(db, `select to_jsonb(o) from public.orders o where id = $1`, [pd.order.id])
+      expect(num(o.partial_return_amount)).toBe(1860)
+      expect(num(o.cod_amount)).toBe(total - 1860)
+      expect(num(await sales(db, pd.order.id))).toBe(total - 1860)
+      expect(num(await value(db, `select coalesce(sum(amount), 0) from public.finance_transactions ft join public.finance_categories c on c.id = ft.category_id
+        where ft.order_id = $1 and c.code = 'PARTIAL_RETURNS'`, [pd.order.id]))).toBe(1860)
+    }))
+
+  it('a value already recorded with "Partial delivery…" stays as it was', () =>
+    inTx(async (db) => {
+      const pd = await partly(db)
+      await owner(db)
+      await db.query(`select public.record_partial_delivery($1, $2)`, [pd.order.id, JSON.stringify([{ order_item_id: pd.back, quantity: 1 }])])
+      const before = await value<string>(db, `select partial_return_amount from public.orders where id = $1`, [pd.order.id])
+      await db.query(`select public.process_order_return($1, $2)`, [pd.order.id, JSON.stringify([{ order_item_id: pd.back, quantity: 1, condition: 'DAMAGED' }])])
+      expect(await value<string>(db, `select partial_return_amount from public.orders where id = $1`, [pd.order.id])).toBe(before)
+      await asSystem(db)
+      expect(num(await value(db, `select count(*) from public.finance_transactions ft join public.finance_categories c on c.id = ft.category_id
+        where ft.order_id = $1 and c.code = 'PARTIAL_RETURNS'`, [pd.order.id]))).toBe(1)
+    }))
+
+  it('the dashboard\'s ad spend includes ad costs entered by hand, as its profit does', () =>
+    inTx(async (db) => {
+      await owner(db)
+      const before = await value<Record<string, any>>(db, `select public.dashboard_command_center(current_date - 1, current_date)`)
+      await asSystem(db)
+      const cat = await value<string>(db, `select id from public.finance_categories where code = 'ADVERTISING' limit 1`)
+      await db.query(`insert into public.finance_transactions (type, category_id, amount, txn_date, source) values ('EXPENSE', $1, 2500, current_date, 'MANUAL')`, [cat])
+      await owner(db)
+      const after = await value<Record<string, any>>(db, `select public.dashboard_command_center(current_date - 1, current_date)`)
+      expect(after.ad_spend).not.toBeNull()
+      expect(num(after.ad_spend) - num(before.ad_spend)).toBe(2500)
+    }))
+})

@@ -81,6 +81,7 @@ export const NAV: NavSection[] = [
           { label: 'Preorders', to: '/admin/orders/approved?tab=PRE_ORDER', badge: (c) => c.queue?.approved?.PRE_ORDER },
           { label: 'Super Edit', to: '/admin/orders/super-edit', permission: 'orders.override' },
           { label: 'Scan To Update', to: '/admin/scan', permission: 'orders.fulfill' },
+          { label: 'Exchanges', to: '/admin/orders/exchanges' },
           { label: 'Courier Invoice Upload', to: '/admin/courier-invoices', permission: 'couriers.view' },
           { label: 'Courier Management', to: '/admin/courier-management', permission: 'couriers.view' },
         ],
