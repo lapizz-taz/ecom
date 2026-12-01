@@ -167,7 +167,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
       {last && (
         <div className="flex items-center gap-2 border-t px-4 py-2.5 text-xs">
           {!last.checked ? <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground">Not checked</span>
-            : last.issues === 0 && Math.abs(Number(last.difference)) < 1
+            : last.issues === 0 && (last.stated === false || Math.abs(Number(last.difference)) < 1)
               ? <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700"><Check className="size-3" />Matches</span>
               : <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700"><TriangleAlert className="size-3" />Check it</span>}
           <span className="text-muted-foreground">Last payout: {last.courier} <b className="font-medium text-foreground tabular-nums">{plain(Number(last.amount))}</b>{last.paid_at ? `, ${day(last.paid_at)}` : ''}</span>

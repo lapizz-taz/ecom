@@ -1,5 +1,5 @@
 {
-  "migrations": 212,
-  "last": "20261218000100_cod_wallet_exchange.sql",
-  "sha256": "c50ae25923b44eda9a17c7ebd0b71b98a3b9e1dd60cc378b0647cf443f5715dd"
+  "migrations": 213,
+  "last": "20261218000200_cod_wallet_partial.sql",
+  "sha256": "1bfbec53575cdb69984e0c2d26f91e70a33ad421bf25a200365f4f71d4e9658b"
 }
