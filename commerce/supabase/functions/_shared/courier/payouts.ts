@@ -128,3 +128,116 @@ export function payoutParcels(detail: unknown): PayoutParcel[] {
   }
   return out
 }
+
+// Pathao's payment invoices, read from its merchant panel (its merchant API has no payments call). The panel's
+// own pages show what is read here:
+//   * the invoices: GET /api/v1/monetary/invoices/receivable → {data: {data: [{invoice_id, invoice_created_at,
+//     status, collected_amount, delivery_fee, cod_fee, …}], total}};
+//   * an invoice's parcels: GET /api/v1/monetary/invoices/{id}/breakdown → [{consignment_id, merchant_order_id,
+//     invoice_type, collectable_amount, collected_amount, delivery_fee, cash_on_delivery_fee, additional_charge,
+//     discount, compensation_cost, payout}]. The panel pays out per parcel: collected − (delivery fee + COD fee +
+//     additional charge − discount − compensation);
+//   * parcels not paid yet: GET /api/v1/monetary/preparing-for-invoice (parcels done but on no invoice yet, with
+//     their transfer status) and /payment-in-review; with the parcels of the invoices not paid yet. The panel counts
+//     a finished parcel (delivered, partly delivered, returned) as collected − its final fee; one still on the way
+//     is not owed yet.
+
+/** One Pathao invoice from its list (the amount comes from its parcels). */
+export function normalizePathaoInvoice(raw: unknown): Payout | null {
+  if (!isObj(raw)) return null
+  const id = text(first(raw, ['invoice_id', 'invoice_no', 'id']))
+  if (!id) return null
+  const label = (text(raw.status) ?? text(raw.transfer_status) ?? '').toLowerCase()
+  const paid = /\bpaid\b/.test(label) && !/\b(un|not)\s*paid\b/.test(label)
+  const made = courierTime(first(raw, ['invoice_created_at', 'created_at']))
+  return {
+    external_id: id.slice(0, 80),
+    status: paid ? 'PAID' : 'READY',
+    amount: null,
+    method: text(first(raw, ['payout_method', 'payment_method', 'transfer_method']))?.slice(0, 60) ?? null,
+    ready_at: made,
+    paid_at: paid ? courierTime(first(raw, ['paid_at', 'transferred_at', 'paid_out_at', 'updated_at'])) ?? made : null,
+    payload: Object.fromEntries(Object.entries(raw).filter(([, v]) => !Array.isArray(v) && !isObj(v))),
+  }
+}
+
+/** The rows of a panel list: a bare list, {data: [...]}, {data: {data: [...]}} or {data: {orders: [...]}}. */
+export function panelRows(body: unknown): Obj[] {
+  const pick = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : null)
+  if (Array.isArray(body)) return body.filter(isObj)
+  if (!isObj(body)) return []
+  const d = body.data
+  return pick(d) ?? (isObj(d) ? pick(d.data) ?? pick(d.orders) ?? pick(d.items) : null) ?? pick(body.orders) ?? []
+}
+
+const num = (o: Obj, k: string) => money(o[k]) ?? 0
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Pathao's fee on one parcel: delivery fee + COD fee + additional charge − discounts − compensation. */
+function pathaoFee(o: Obj): number {
+  return round2(num(o, 'delivery_fee') + num(o, 'cash_on_delivery_fee') + num(o, 'additional_charge')
+    - num(o, 'discount') - num(o, 'promo_discount') - num(o, 'compensation_cost'))
+}
+
+/**
+ * The parcels of a Pathao invoice, with Pathao's own figures. A returned parcel's delivery fee is its return
+ * charge; additional charges less discounts and compensation are its other fee; what it pays out is the panel's.
+ */
+export function pathaoInvoiceParcels(body: unknown): PayoutParcel[] {
+  const out: PayoutParcel[] = []
+  for (const o of panelRows(body)) {
+    const consignment = text(first(o, ['consignment_id', 'consignment']))
+    const ref = text(first(o, ['merchant_order_id', 'order_id']))
+    if (!consignment && !ref) continue
+    const type = text(first(o, ['invoice_type', 'order_type', 'type']))?.slice(0, 60) ?? null
+    const returned = !!type && /return/i.test(type) && !/partial/i.test(type)
+    const fee = pathaoFee(o)
+    out.push({
+      consignment_id: consignment,
+      order_ref: ref,
+      courier_status: type,
+      cod_collected: num(o, 'collected_amount'),
+      delivery_fee: returned ? 0 : num(o, 'delivery_fee'),
+      return_fee: returned ? num(o, 'delivery_fee') : 0,
+      cod_fee: num(o, 'cash_on_delivery_fee'),
+      other_fee: round2(num(o, 'additional_charge') - num(o, 'discount') - num(o, 'promo_discount') - num(o, 'compensation_cost')),
+      payout: money(o.payout) ?? round2(num(o, 'collected_amount') - fee),
+    })
+  }
+  return out
+}
+
+export interface PendingParcel {
+  consignment_id: string | null
+  order_ref: string | null
+  /** PREPARING: done, on no invoice yet. IN_REVIEW / INVOICED: on an invoice not paid yet. */
+  stage: 'PREPARING' | 'IN_REVIEW' | 'INVOICED'
+  amount: number
+}
+
+// Pathao's transfer statuses of a finished parcel: delivered 13, returned to the merchant 21, returned 25, partly delivered 26.
+const PATHAO_FINISHED = new Set([13, 21, 25, 26])
+
+/**
+ * What Pathao owes: the parcels of its invoices not paid yet, parcels whose payment is in review, and finished
+ * parcels on no invoice yet; a parcel is counted once, at its latest stage.
+ */
+export function pathaoPending(lists: { preparing: unknown; review: unknown; invoiced: PayoutParcel[] }): { amount: number; parcels: PendingParcel[] } {
+  const parcels: PendingParcel[] = []
+  const seen = new Set<string>()
+  const add = (o: Obj, stage: PendingParcel['stage'], amount: number) => {
+    const consignment = text(first(o, ['consignment_id', 'consignment']))
+    const ref = text(first(o, ['merchant_order_id', 'order_ref', 'order_id']))
+    const key = consignment ?? ref
+    if (!key || seen.has(key)) return
+    seen.add(key)
+    parcels.push({ consignment_id: consignment, order_ref: ref, stage, amount: round2(amount) })
+  }
+  for (const p of lists.invoiced) add(p as unknown as Obj, 'INVOICED', p.payout ?? 0)
+  for (const o of panelRows(lists.review)) add(o, 'IN_REVIEW', money(o.payout) ?? num(o, 'collected_amount') - (money(o.final_fee) ?? pathaoFee(o)))
+  for (const o of panelRows(lists.preparing)) {
+    if (!PATHAO_FINISHED.has(Number(o.transfer_status_id))) continue
+    add(o, 'PREPARING', num(o, 'collected_amount') - (money(o.final_fee) ?? pathaoFee(o)))
+  }
+  return { amount: round2(parcels.reduce((s, p) => s + p.amount, 0)), parcels }
+}

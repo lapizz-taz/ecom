@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 1 Dec 2026.
+Last updated: 2 Dec 2026.
 
 ## What Fullfilio is
 
@@ -115,6 +115,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   email and password and sends POST merchant.pathao.com/api/v1/order/exchange {consignment_id, collectable_amount,
   special_instruction} (header source: merchant_exchange). Pathao's messages about it reach the exchange order; its
   "Exchange" status counts as delivered.
+- Pathao in the COD wallet reads Pathao's merchant panel (since 2 Dec 2026), signed in with the Pathao connection's email and
+  password, every 30 minutes with Steadfast's payments: its invoices (GET /api/v1/monetary/invoices/receivable) with each parcel's
+  figures (/invoices/{id}/breakdown: collected, delivery fee, COD fee, additional charge, discount, compensation, payout; a return's
+  delivery fee is recorded as its return charge), and what it has not paid (unpaid invoices, /payment-in-review, finished parcels in
+  /preparing-for-invoice). Payouts made earlier from the "paid" webhook (estimated fees) take Pathao's figures: their statement, the
+  amount paid, the orders' courier charges, and cash paid at the door on a return. Couriers owe you is Pathao's own count; parcels
+  marked delivered here but on none of its lists are listed under "Check these parcels" and not counted.
 - COD wallet for RedX, Carrybee and couriers added by hand (since 1 Dec 2026): no payments API, so the statements uploaded
   under Courier invoices are their payouts (transactions with the parcel check, next payout until marked paid, last payout).
 - Courier invoice upload and checking, courier charges, labels and invoices with a label builder, a barcode scanner.

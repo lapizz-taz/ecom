@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { normalizePayment, paymentList, payoutParcels } from './courier/payouts.ts'
+import { normalizePathaoInvoice, normalizePayment, panelRows, pathaoInvoiceParcels, pathaoPending, paymentList, payoutParcels } from './courier/payouts.ts'
 import { exchangeConsignment, mapPathaoStatus, PathaoProvider, SteadfastProvider } from './courier/providers.ts'
 import { mapPathaoEvent } from './courier/webhooks.ts'
 
@@ -132,5 +132,91 @@ describe('Pathao exchange on the delivered consignment', () => {
     expect(mapPathaoEvent('order.exchanged')).toBe('DELIVERED')
     expect(exchangeConsignment({ data: { order: { consignment_id: 'DI1' }, new_consignment_id: 'DX2' } }, 'DI1')).toBe('DX2')
     expect(exchangeConsignment({ message: 'done' }, 'DI1')).toBeNull()
+  })
+})
+
+// Pathao's merchant panel, in the shapes its own Invoices pages read (its store and invoice pages).
+describe("COD wallet: Pathao's invoices from its merchant panel", () => {
+  const cfg = { clientId: 'c', clientSecret: 's', username: 'wallet@example.com', password: 'pw', storeId: '1' }
+  const invoice = { invoice_id: '231126APFQKHK', invoice_created_at: '2026-11-23 12:49:00', status: 'paid', collected_amount: 70,
+    delivery_fee: 60, cod_fee: 0.4, additional_charge: 0, discount: 0, receivable_amount: 9.6 }
+
+  it('reads an invoice: its number, paid or not, the day it was made (Dhaka time); the amount comes from its parcels', () => {
+    expect(normalizePathaoInvoice(invoice)).toMatchObject({ external_id: '231126APFQKHK', status: 'PAID', amount: null,
+      ready_at: '2026-11-23T06:49:00.000Z', paid_at: '2026-11-23T06:49:00.000Z' })
+    expect(normalizePathaoInvoice({ ...invoice, status: 'unpaid' })).toMatchObject({ status: 'READY', paid_at: null })
+    expect(normalizePathaoInvoice({ status: 'paid' })).toBeNull()
+    expect(panelRows({ data: { data: [invoice], total: 1 } })).toEqual([invoice])
+    expect(panelRows({ data: [invoice] })).toEqual([invoice])
+    expect(panelRows({ data: { orders: [invoice] } })).toEqual([invoice])
+    expect(panelRows(null)).toEqual([])
+  })
+
+  it("reads an invoice's parcels with Pathao's figures: delivery, return, partial delivery, exchange, discounts", () => {
+    const parcels = pathaoInvoiceParcels({ data: [
+      { consignment_id: 'DA1', merchant_order_id: '1031', invoice_type: 'Delivery', collectable_amount: 1714, collected_amount: 1714,
+        delivery_fee: 60, cash_on_delivery_fee: 8.57, additional_charge: 0, discount: 0, compensation_cost: 0 },
+      { consignment_id: 'DA2', merchant_order_id: '1029', invoice_type: 'Return', collectable_amount: 1980, collected_amount: 70,
+        delivery_fee: 60, cash_on_delivery_fee: 0, additional_charge: 0, discount: 0, compensation_cost: 0 },
+      { consignment_id: 'DA3', merchant_order_id: '1016', invoice_type: 'Partial Delivery', collected_amount: 1980,
+        delivery_fee: 60, cash_on_delivery_fee: 9.9, additional_charge: 10, discount: 5, compensation_cost: 0, payout: 1905.1 },
+      { consignment_id: 'DA4', merchant_order_id: '1046', invoice_type: 'Exchange', collected_amount: 120, delivery_fee: 60,
+        cash_on_delivery_fee: 0.6, additional_charge: 0, discount: 0, compensation_cost: 20 },
+      { invoice_type: 'Delivery', collected_amount: 5 },
+    ] })
+    expect(parcels).toHaveLength(4)
+    expect(parcels[0]).toEqual({ consignment_id: 'DA1', order_ref: '1031', courier_status: 'Delivery', cod_collected: 1714,
+      delivery_fee: 60, return_fee: 0, cod_fee: 8.57, other_fee: 0, payout: 1645.43 })
+    // A return: its delivery fee is the return charge; the cash the customer paid at the door is collected.
+    expect(parcels[1]).toMatchObject({ courier_status: 'Return', cod_collected: 70, delivery_fee: 0, return_fee: 60, payout: 10 })
+    // Pathao's own payout figure when it gives one; additional charge less discount is the other fee.
+    expect(parcels[2]).toMatchObject({ courier_status: 'Partial Delivery', delivery_fee: 60, return_fee: 0, other_fee: 5, payout: 1905.1 })
+    expect(parcels[3]).toMatchObject({ courier_status: 'Exchange', other_fee: -20, payout: 79.4 })
+  })
+
+  it('what Pathao has not paid: unpaid invoices, payments in review and finished parcels on no invoice; once each', () => {
+    const owed = pathaoPending({
+      invoiced: [{ consignment_id: 'DA9', order_ref: '1040', courier_status: 'Delivery', cod_collected: 500, delivery_fee: 60,
+        return_fee: 0, cod_fee: 2.5, other_fee: 0, payout: 437.5 }],
+      review: { data: [{ consignment_id: 'DA8', merchant_order_id: '1039', collected_amount: 900, final_fee: 64.5, payout: 835.5 },
+        { consignment_id: 'DA9', payout: 437.5 }] },
+      preparing: { data: [
+        { consignment_id: 'DA1', merchant_order_id: '1031', transfer_status_id: 13, collectable_amount: 1714, collected_amount: 1714, final_fee: 68.57 },
+        { consignment_id: 'DA5', transfer_status_id: 25, collectable_amount: 1500, collected_amount: 0, final_fee: 60 },
+        { consignment_id: 'DA6', transfer_status_id: 26, collected_amount: 1980, delivery_fee: 60, cash_on_delivery_fee: 9.9 },
+        // On hold / on the way: not owed yet.
+        { consignment_id: 'DA7', transfer_status_id: 12, collectable_amount: 2000, collected_amount: 0, final_fee: 70 },
+      ] },
+    })
+    expect(owed.parcels.map((p) => [p.consignment_id, p.stage, p.amount])).toEqual([
+      ['DA9', 'INVOICED', 437.5], ['DA8', 'IN_REVIEW', 835.5], ['DA1', 'PREPARING', 1645.43], ['DA5', 'PREPARING', -60], ['DA6', 'PREPARING', 1910.1]])
+    expect(owed.amount).toBe(4768.53)
+  })
+
+  it('the provider signs in to the panel and reads the invoices, one invoice and the parcels not paid yet', async () => {
+    const fetchFn = vi.fn(async (url: string) => {
+      if (url.endsWith('/api/v1/login')) return jsonResponse({ access_token: 'panel-token' })
+      if (url.includes('/invoices/receivable')) return jsonResponse({ data: { data: [invoice], total: 1 } })
+      if (url.includes('/breakdown')) return jsonResponse({ data: [{ consignment_id: 'DA1', invoice_type: 'Return', collected_amount: 70, delivery_fee: 60, cash_on_delivery_fee: 0.4 }] })
+      if (url.includes('preparing-for-invoice')) return jsonResponse({ data: [{ consignment_id: 'DA2', transfer_status_id: 13, collected_amount: 100, final_fee: 60 }] })
+      return jsonResponse({ message: 'Not found' }, 404)
+    })
+    const p = new PathaoProvider(cfg, fetchFn as unknown as typeof fetch)
+    expect((await p.listInvoices(2)).map((x) => x.external_id)).toEqual(['231126APFQKHK'])
+    expect(fetchFn.mock.calls.find((c) => String(c[0]).includes('receivable'))![0]).toBe('https://merchant.pathao.com/api/v1/monetary/invoices/receivable?page=2&limit=20')
+    const parcels = await p.getInvoiceParcels('231126APFQKHK')
+    expect(parcels[0]).toMatchObject({ consignment_id: 'DA1', return_fee: 60, payout: 9.6 })
+    // Payments in review could not be read (404): the rest still counts.
+    const owed = await p.pendingPayout(parcels)
+    expect(owed).toEqual({ amount: 49.6, parcels: [
+      { consignment_id: 'DA1', order_ref: null, stage: 'INVOICED', amount: 9.6 }, { consignment_id: 'DA2', order_ref: null, stage: 'PREPARING', amount: 40 }] })
+    const reads = fetchFn.mock.calls.filter((c) => !String(c[0]).endsWith('/login'))
+    for (const [, init] of reads) expect((init as RequestInit).headers).toMatchObject({ Authorization: 'Bearer panel-token' })
+    expect(fetchFn.mock.calls.filter((c) => String(c[0]).endsWith('/login'))).toHaveLength(1)
+  })
+
+  it('a sandbox account has no merchant panel', async () => {
+    const p = new PathaoProvider({ ...cfg, sandbox: true }, vi.fn())
+    await expect(p.listInvoices()).rejects.toThrow(/sandbox/)
   })
 })

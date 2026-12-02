@@ -9,7 +9,10 @@ import {
   type TrackingInfo,
 } from './types.ts'
 import { fetchPathaoJourney, parseRedxJourney } from './journey.ts'
-import { normalizePayment, type Payout, paymentList, payoutParcels } from './payouts.ts'
+import {
+  normalizePathaoInvoice, normalizePayment, panelRows, pathaoInvoiceParcels, pathaoPending, type PendingParcel, type Payout,
+  type PayoutParcel, paymentList, payoutParcels,
+} from './payouts.ts'
 
 type FetchFn = typeof fetch
 
@@ -408,6 +411,42 @@ export class PathaoProvider implements CourierProvider {
     const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
     if (!response.ok) throw new Error(`Pathao: ${pathaoProblem(body, response.status)}`)
     return { consignmentId: exchangeConsignment(body, request.consignmentId), raw: body }
+  }
+
+  /** A GET on the merchant panel, signed in again once if the sign-in has expired. */
+  private async panelGet(path: string): Promise<unknown> {
+    if (this.config.sandbox) throw new CourierNotSupportedError('Pathao invoices need the live Pathao account: the sandbox has no merchant panel.')
+    const send = async (token: string) => this.fetchFn(`${PATHAO_PANEL}${path}`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': PANEL_UA },
+    })
+    let response = await send(await this.panelToken())
+    if (response.status === 401) response = await send(await this.panelToken(true))
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
+    if (!response.ok) throw new Error(`Pathao: ${pathaoProblem(body, response.status)}`)
+    return body
+  }
+
+  /** Pathao's payment invoices, newest first (its merchant panel's Invoices page). */
+  async listInvoices(page = 1): Promise<Payout[]> {
+    const body = await this.panelGet(`/api/v1/monetary/invoices/receivable?page=${page}&limit=20`)
+    return panelRows(body).map(normalizePathaoInvoice).filter((p): p is Payout => p !== null)
+  }
+
+  /** The parcels of one invoice, with Pathao's own figures. */
+  async getInvoiceParcels(invoiceId: string): Promise<PayoutParcel[]> {
+    return pathaoInvoiceParcels(await this.panelGet(`/api/v1/monetary/invoices/${encodeURIComponent(invoiceId)}/breakdown`))
+  }
+
+  /**
+   * What Pathao owes and has not paid: finished parcels on no invoice yet, parcels whose payment is in review, and
+   * the parcels of its invoices not paid yet (read with the invoices, passed in).
+   */
+  async pendingPayout(invoiced: PayoutParcel[]): Promise<{ amount: number; parcels: PendingParcel[] }> {
+    const [preparing, review] = await Promise.all([
+      this.panelGet('/api/v1/monetary/preparing-for-invoice'),
+      this.panelGet('/api/v1/monetary/payment-in-review').catch(() => null),
+    ])
+    return pathaoPending({ preparing, review, invoiced })
   }
 
   async getShipmentStatus(ref: ShipmentRef): Promise<ShipmentStatusResult> {

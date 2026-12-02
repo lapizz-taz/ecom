@@ -8,11 +8,11 @@ import { StatCard } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
-import { CourierDot, useWalletOverview, useWalletRefresh } from '@/features/finance/cod-wallet'
+import { CourierDot, owedTitle, useWalletOverview, useWalletRefresh } from '@/features/finance/cod-wallet'
 import { useDateRange } from '@/hooks/use-date-range'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { listWalletPayouts, type WalletPayout, type WalletPayoutLine, walletPayoutLines } from '@/services/cod-wallet'
+import { listWalletPayouts, type WalletCourier, type WalletPayout, type WalletPayoutLine, walletPayoutLines } from '@/services/cod-wallet'
 
 // Finance → COD wallet: the cash the couriers collected, what they still owe and every payout, each checked
 // parcel by parcel against the orders. Steadfast's and Pathao's payouts become courier invoices by themselves;
@@ -26,6 +26,9 @@ const UPDATES: Record<string, string> = {
   WEBHOOK: 'The courier\'s "paid" message, the moment it comes',
   STATEMENT: 'The statement you upload (no payments API)',
 }
+const updates = (c: WalletCourier) => c.provider === 'pathao' && c.updates === 'API'
+  ? 'Invoices and unpaid parcels read from Pathao\'s merchant panel every 30 minutes'
+  : UPDATES[c.updates]
 
 export default function CodWalletPage() {
   const { can } = useAuth()
@@ -65,15 +68,16 @@ export default function CodWalletPage() {
               {w.couriers.map((c) => (
                 <tr key={c.id} className="[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap">
                   <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={c.provider} name={c.name} />{c.name}</span></td>
-                  <td className="text-right font-semibold tabular-nums" title={c.owed_source === 'COURIER' ? `${c.name}'s own balance` : 'Delivered parcels not paid yet, less the fees'}>{money(c.owed)}</td>
+                  <td className="text-right font-semibold tabular-nums" title={owedTitle(c)}>{money(c.owed)}</td>
                   <td className="text-right tabular-nums">{money(c.on_the_way)}</td>
                   <td className="tabular-nums">{c.next_payout
                     ? c.next_payout.status === 'READY' ? `${money(c.next_payout.amount)} · ${day(c.next_payout.at)}${c.next_payout.method ? ` · ${c.next_payout.method}` : ''}` : `${money(c.next_payout.amount)} · expected`
                     : '—'}</td>
                   <td className="tabular-nums">{c.last_payout ? `${money(c.last_payout.amount)} · ${day(c.last_payout.paid_at)}` : '—'}</td>
-                  <td className="text-muted-foreground">
-                    {UPDATES[c.updates]}
+                  <td className="min-w-[16rem] !whitespace-normal text-muted-foreground">
+                    {updates(c)}
                     {c.updates === 'STATEMENT' && can('couriers.manage') && <> · <Link to="/admin/courier-invoices" className="font-medium text-brand hover:underline">Upload statement</Link></>}
+                    {c.sync_error && <p className="mt-0.5 flex max-w-[28rem] items-center gap-1 whitespace-normal text-xs text-amber-800"><TriangleAlert className="size-3 shrink-0" />Could not read it last time: {c.sync_error}</p>}
                   </td>
                 </tr>
               ))}
@@ -81,6 +85,8 @@ export default function CodWalletPage() {
           </table>
         </div>
       )}
+
+      {w && <ToCheck couriers={w.couriers} />}
 
       <div className="overflow-hidden rounded-xl border">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-3">
@@ -94,8 +100,46 @@ export default function CodWalletPage() {
           : payouts.error ? <ErrorState error={payouts.error} onRetry={() => payouts.refetch()} />
             : !p?.payouts.length ? (
               <EmptyState title="No payouts in these dates"
-                description="Steadfast's payments are read every 30 minutes (or press Refresh); Pathao's come with its &quot;paid&quot; message. Other couriers: upload their statement under Courier invoices." />
+                description="Steadfast's payments and Pathao's invoices are read every 30 minutes (or press Refresh). Other couriers: upload their statement under Courier invoices." />
             ) : <PayoutTable rows={p.payouts} canOpenInvoice={can('couriers.view')} />}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Parcels marked delivered here, not paid, and on none of the courier's own lists of what it owes (its unpaid
+ * invoices, payments in review, finished parcels): marked delivered by hand, or the courier has not confirmed it.
+ */
+function ToCheck({ couriers }: { couriers: WalletCourier[] }) {
+  const rows = couriers.flatMap((c) => (c.to_check ?? []).map((p) => ({ ...p, courier: c })))
+  if (!rows.length) return null
+  return (
+    <div className="overflow-hidden rounded-xl border border-amber-200">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50/60 px-3.5 py-3">
+        <h2 className="flex items-center gap-1.5 font-semibold"><TriangleAlert className="size-4 text-amber-700" />Check these parcels</h2>
+        <p className="text-xs text-muted-foreground">Delivered in Fullfilio, but not on {rows[0].courier.name}'s list of parcels it owes you for. Not counted in what it owes. Look them up in the courier's panel.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-xs text-muted-foreground">
+            <tr className="border-b text-left [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
+              <th>Order</th><th>Courier</th><th>Consignment</th><th>Delivered</th><th className="text-right">Cash</th><th>Why</th>
+            </tr>
+          </thead>
+          <tbody className="[&>tr+tr]:border-t">
+            {rows.map((p) => (
+              <tr key={`${p.courier.id}-${p.order_id}`} className="[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap">
+                <td><Link to={`/admin/orders/${p.order_id}`} className="font-medium text-brand hover:underline">{p.order_number}</Link></td>
+                <td><span className="flex items-center gap-2"><CourierDot provider={p.courier.provider} name={p.courier.name} />{p.courier.name}</span></td>
+                <td className="font-mono text-xs">{p.consignment ?? '—'}</td>
+                <td>{day(p.delivered_at)}</td>
+                <td className="text-right tabular-nums">{money(p.cash)}</td>
+                <td className="text-muted-foreground">{p.by_hand ? 'Marked delivered by hand; the courier never said so' : 'The courier said delivered, but has not listed it for payment'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )
