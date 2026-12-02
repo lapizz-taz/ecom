@@ -2,7 +2,8 @@
 //   connect, save_options, courier_stores, disconnect, test_connection, set_webhook_secret, create_shipment,
 //   create_shipments, cancel_shipment, sync_status, sync_all, tracking, delivery_cost,
 //   force_check (a logged status check in batches, for the progress dialog),
-//   wallet_sync (COD wallet: Steadfast's balance and payments; also scheduled as wallet_cron)
+//   wallet_sync (COD wallet: Steadfast's balance and payments; also scheduled as wallet_cron),
+//   exchange_on_courier (Pathao's own exchange, made on the original order's delivered consignment)
 // Credentials entered in "Connect courier" are tested against the courier,
 // then stored in Vault by the service role; they never come back to a browser.
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -73,6 +74,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('test_connection'), courier_id: z.uuid() }),
   z.object({ action: z.literal('set_webhook_secret'), courier_id: z.uuid(), secret: z.string().trim().min(16).max(200) }),
   z.object({ action: z.literal('wallet_sync') }),
+  z.object({ action: z.literal('exchange_on_courier'), order_id: z.uuid() }),
   z.object({ action: z.literal('wallet_cron') }),
 ])
 
@@ -263,6 +265,55 @@ async function bookOrder(client: SupabaseClient, admin: SupabaseClient, orderId:
     p_note: parcelNote,
     p_consignment_id: created.consignmentId,
     p_provider_payload: created.raw as Record<string, unknown>,
+  })
+}
+
+/**
+ * Pathao's own exchange for an exchange order (1046-E1), as its merchant panel's "Exchange" button: made on
+ * the original order's delivered Pathao parcel, with the amount the rider collects and the exchange note.
+ * The exchange order's parcel remembers the consignment it was made on (exchange_of), so Pathao's messages
+ * about the exchange reach it, and takes the exchange's own consignment id when Pathao gives one.
+ */
+async function exchangeOnCourier(client: SupabaseClient, admin: SupabaseClient, orderId: string) {
+  const info = await rpc<{ exchange_for: { order_id: string; order_number: string; courier_note: string | null } | null }>(
+    client, 'order_exchange_info', { p_order_id: orderId })
+  const of = info?.exchange_for
+  if (!of) throw new HttpError(422, 'This order is not an exchange', 'VALIDATION')
+  const { data: order, error } = await client.from('orders')
+    .select('id, order_number, status, cod_amount, shipments(courier_id, tracking_number, consignment_id, is_active, provider_payload)')
+    .eq('id', orderId).maybeSingle()
+  if (error || !order) throw new HttpError(404, 'Order not found', 'NOT_FOUND')
+  if (!BOOKABLE.includes(order.status)) {
+    throw new HttpError(409, `${order.order_number} is ${order.status.toLowerCase().replace(/_/g, ' ')} and cannot be booked`, 'INVALID_STATE')
+  }
+  const active = (order.shipments as Array<{ tracking_number: string | null; consignment_id: string | null; is_active: boolean; provider_payload: Record<string, unknown> | null }>)
+    .find((s) => s.is_active)
+  if (active?.tracking_number || active?.consignment_id || active?.provider_payload?.exchange_of) {
+    throw new HttpError(409, `${order.order_number} is already booked`, 'ALREADY_BOOKED')
+  }
+  const { data: parcels, error: parcelError } = await client.from('shipments')
+    .select('courier_id, consignment_id, tracking_number, status, is_active')
+    .eq('order_id', of.order_id).order('is_active', { ascending: false }).order('created_at', { ascending: false })
+  if (parcelError) throw new HttpError(500, 'Could not load the original parcel', 'INTERNAL')
+  const original = (parcels ?? []).find((s) => ['DELIVERED', 'PARTIALLY_DELIVERED'].includes(s.status as string) && (s.consignment_id || s.tracking_number))
+  if (!original) throw new HttpError(422, `Order ${of.order_number} has no delivered parcel to exchange`, 'VALIDATION')
+  const courier = await loadCourier(client, original.courier_id as string)
+  const provider = courier.provider === 'pathao' && courier.api_enabled ? await courierProviderFor(admin, courier) : null
+  if (!(provider instanceof PathaoProvider)) {
+    throw new HttpError(422, `Order ${of.order_number} was not delivered by a connected Pathao account: book the exchange as a new parcel`, 'NOT_SUPPORTED')
+  }
+  const consignment = String(original.consignment_id ?? original.tracking_number)
+  const made = await withBookingClaim(client, order.id, courier.id, () => provider.createExchange({
+    consignmentId: consignment, collectAmount: Number(order.cod_amount), note: of.courier_note,
+  }))
+  return rpc(client, 'assign_courier', {
+    p_order_id: order.id,
+    p_courier_id: courier.id,
+    p_tracking_number: made.consignmentId,
+    p_shipping_cost: null,
+    p_note: of.courier_note,
+    p_consignment_id: made.consignmentId,
+    p_provider_payload: { exchange_of: consignment, pathao_exchange: made.raw },
   })
 }
 
@@ -522,6 +573,8 @@ export default (
           const courier = await loadCourier(client, input.courier_id)
           return json(req, { shipment: await bookOrder(client, admin, input.order_id, courier, input.note, input.store_id) })
         }
+        case 'exchange_on_courier':
+          return json(req, { shipment: await exchangeOnCourier(client, admin, input.order_id) })
         case 'create_shipments': {
           const courier = await loadCourier(client, input.courier_id)
           const results: Array<{ order_id: string; ok: boolean; tracking_number?: string | null; error?: string }> = []

@@ -210,6 +210,10 @@ export interface ExchangeRow {
   courier: { id: string; name: string; provider: string; api_enabled: boolean } | null
   /** The courier that delivered the original order: the first choice to book the exchange. */
   original_courier_id: string | null
+  /** The original order's consignment (Pathao's exchange is made on it). */
+  original_consignment: string | null
+  /** Made as Pathao's own exchange on this consignment (its own id comes with Pathao's first message). */
+  exchange_of: string | null
   tracking_number: string | null
   shipment_status: string | null
   received_at: string | null
@@ -227,4 +231,9 @@ export async function listExchanges(p: { state?: ExchangeFilter; q?: string; lim
   })
   if (error) throw error
   return data as unknown as ExchangeList
+}
+
+/** Pathao's own exchange (its panel's Exchange button) on the original order's delivered consignment. */
+export function exchangeOnCourier(exchangeOrderId: string) {
+  return invokeFunction<{ shipment: { consignment_id: string | null; provider_payload?: { exchange_of?: string } } }>('courier', { action: 'exchange_on_courier', order_id: exchangeOrderId })
 }

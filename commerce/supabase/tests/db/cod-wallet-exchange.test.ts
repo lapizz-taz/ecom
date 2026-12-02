@@ -560,3 +560,66 @@ describe('Partly delivered: the value of what came back (#1016, #1026)', () => {
       expect(num(after.ad_spend) - num(before.ad_spend)).toBe(2500)
     }))
 })
+
+describe('Pathao exchange on the original consignment', () => {
+  const event = (db: Db, courierId: string, e: { consignment: string | null; ref?: string | null; type: string; status: string | null; collected?: number; key?: string }) =>
+    asService(db).then(() => value<Record<string, any>>(db, `select public.record_courier_webhook($1, 'pathao', $2)`, [courierId, JSON.stringify({
+      event_key: e.key ?? `pathao:${e.consignment}:${e.type}:${Math.random()}`, event_type: e.type, consignment_id: e.consignment,
+      order_ref: e.ref ?? null, provider_status: e.type.replace(/^order\./, ''), status: e.status, occurred_at: '2026-12-02T10:00:00Z',
+      charges: e.collected === undefined ? {} : { collected: e.collected }, payload: { event: e.type, consignment_id: e.consignment } })]))
+
+  /** A delivered Pathao order, its exchange, and the exchange made on Pathao (as the courier function records it). */
+  async function made(db: Db) {
+    const c = await courier(db, 'pathao')
+    const d = await delivered(db, c, { price: 1860 })
+    const item = await value<string>(db, `select id from public.order_items where order_id = $1`, [d.order.id])
+    await owner(db)
+    const x = await value<Record<string, any>>(db, `select public.create_exchange_order($1)`, [JSON.stringify({ order_id: d.order.id,
+      back: [{ order_item_id: item, quantity: 1 }], send: [{ variant_id: d.product.variantIds[1], quantity: 1 }], delivery_charge: 120 })])
+    await db.query(`select public.assign_courier($1, $2, null, null, $3, null, $4)`, [x.order_id, c, x.courier_note,
+      JSON.stringify({ exchange_of: d.cid, pathao_exchange: { message: 'Exchange created' } })])
+    return { c, d, x, item }
+  }
+  const ship = (db: Db, orderId: string) => asSystem(db).then(() =>
+    value<Record<string, any>>(db, `select to_jsonb(s) from public.shipments s where order_id = $1 and is_active`, [orderId]))
+
+  it('the Exchanges list counts it as booked and shows the consignment it was made on', () =>
+    inTx(async (db) => {
+      const m = await made(db)
+      const r = await value<Record<string, any>>(db, `select public.list_order_exchanges('{}')`)
+      expect(r.items[0]).toMatchObject({ state: 'ON_THE_WAY', exchange_of: m.d.cid, original_consignment: m.d.cid, tracking_number: null })
+    }))
+
+  it("Pathao's messages about the exchange parcel reach the exchange order, which takes its consignment id; the original stays delivered", () =>
+    inTx(async (db) => {
+      const m = await made(db)
+      // Packed like any order (courier updates move an order once it is being processed).
+      await advanceOrder(db, m.x.order_id, ['PROCESSING', 'READY_TO_SHIP'])
+      // The exchange parcel's own messages carry the original order's number.
+      await event(db, m.c, { consignment: 'DX0212EX01', ref: m.d.order.order_number, type: 'order.created', status: 'BOOKED' })
+      let s = await ship(db, m.x.order_id)
+      expect(s).toMatchObject({ consignment_id: 'DX0212EX01', tracking_number: 'DX0212EX01', status: 'BOOKED' })
+      expect((await ship(db, m.d.order.id)).status).toBe('DELIVERED')
+      await event(db, m.c, { consignment: 'DX0212EX01', type: 'order.exchanged', status: 'DELIVERED', collected: 120 })
+      s = await ship(db, m.x.order_id)
+      expect(s.status).toBe('DELIVERED')
+      expect(num(s.collected_amount)).toBe(120)
+      expect((await ship(db, m.d.order.id)).status).toBe('DELIVERED')
+      await asSystem(db)
+      expect(await value<string>(db, `select status::text from public.orders where id = $1`, [m.x.order_id])).toBe('DELIVERED')
+      // Now the exchange is coming back.
+      await owner(db)
+      expect((await value<Record<string, any>>(db, `select public.list_order_exchanges('{}')`)).items[0].state).toBe('TO_RECEIVE')
+    }))
+
+  it('"Exchange" on the original consignment completes the exchange; the original\'s own payout stays on it', () =>
+    inTx(async (db) => {
+      const m = await made(db)
+      await event(db, m.c, { consignment: m.d.cid, type: 'order.exchanged', status: 'DELIVERED', collected: 120 })
+      expect((await ship(db, m.x.order_id)).status).toBe('DELIVERED')
+      await event(db, m.c, { consignment: m.d.cid, type: 'order.paid', status: null, key: `pathao:${m.d.cid}:order.paid:INV-77` })
+      await asSystem(db)
+      const where = await value<string>(db, `select shipment_id::text from public.courier_webhook_events where event_type = 'order.paid' order by received_at desc limit 1`)
+      expect(where).toBe((await ship(db, m.d.order.id)).id)
+    }))
+})

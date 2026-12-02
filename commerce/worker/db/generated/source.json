@@ -1,5 +1,5 @@
 {
-  "migrations": 215,
-  "last": "20261218000400_partial_value_ad_spend.sql",
-  "sha256": "28d9710dc253f2ad4e21e46253fe4fc8c7a7d65d476b3baa4bea1fa4e7157652"
+  "migrations": 216,
+  "last": "20261218000500_pathao_exchange.sql",
+  "sha256": "32995c7008b0af9a140bf72c7740a4b7cccdb7f8ccfda40a4664413a37f09139"
 }
