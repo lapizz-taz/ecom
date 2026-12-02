@@ -99,7 +99,9 @@ function SyncBody({ channelId, shops, tab, onTab, onChannel }: {
   const o = overview.data!
   const diffs = o.items.filter((i) => i.difference !== null && i.difference !== 0 && i.status !== 'UNTRACKED')
   const missingScopes = o.channel.platform !== 'SHOPIFY' ? []
-    : ['write_inventory', 'read_locations', 'write_merchant_managed_fulfillment_orders', 'read_products', 'write_fulfillments', 'write_orders'].filter((s) => !o.channel.scopes.includes(s))
+    : ['write_inventory', 'read_locations', 'write_merchant_managed_fulfillment_orders', 'read_products', 'write_fulfillments', 'write_orders',
+      // Prices changed here are set on Shopify (on unless switched off).
+      ...(o.channel.settings.price_sync !== false ? ['write_products'] : [])].filter((s) => !o.channel.scopes.includes(s))
   const firstDone = !!o.channel.first_sync_at
   const paused = !!address.data && address.data.mode !== o.channel.platform
   const health = connectionHealth(o, missingScopes, paused)
@@ -427,7 +429,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           {row(`Keep ${store} stock in step`, `Your available stock (on hand − reserved) is set on ${store} after every change`, 'inventory_sync')}
           {row(`Import new ${store} products automatically`, `A product added in ${store} comes here with its SKU, prices, cost, images and stock (after the first sync)`, 'auto_import_products')}
           {row(`Send price changes to ${store}`, o.channel.platform === 'SHOPIFY'
-            ? 'A price or compare-at price you change here is set on the Shopify variant'
+            ? `A price or compare-at price you change here is set on the Shopify variant${o.channel.scopes.includes('write_products') ? '' : '. Shopify has not given this app write_products yet: add it to the app version, release it, then connect again'}`
             : 'A price you change here is set on WooCommerce: the regular price, or on sale (regular = compare-at price, sale = your price) when the compare-at price is higher', 'price_sync')}
           {row(`Update products from ${store}`, `Price, cost, name, description, barcode, weight and images follow ${store}${s.price_sync ? ' (a price you change here goes to the store first and is kept)' : ''}`, 'update_products')}
           <Field label={`${store} location`}>
