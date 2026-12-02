@@ -214,6 +214,8 @@ $$;
 --       parcels: [{consignment_id, order_ref, courier_status, cod_collected, delivery_fee, return_fee, cod_fee, other_fee, payout}]}
 -- A parcel already on the payout (Pathao's "paid" message) takes the courier's figures, and so does the
 -- statement made from it.
+-- The same consignment twice on one invoice (an exchange Pathao does not label "Exchange"): the second is the exchange
+-- made on it, if there is one, else its own line; it never overwrites the first.
 create or replace function public.cod_wallet_record_payout(p_courier_id uuid, p jsonb)
 returns jsonb
 language plpgsql
@@ -234,7 +236,7 @@ declare
   v_figures boolean := false;
   v_inserted boolean;
   v_inv uuid;
-  v_restated int := 0;
+  v_restated int := 0; v_seen text[] := '{}';
   r record;
 begin
   if not public.is_system_context() then
@@ -269,7 +271,7 @@ begin
       -- An exchange Pathao made on a delivered parcel's consignment: its own line, for the exchange order.
       v_exchange := coalesce(v_line ->> 'courier_status', '') ~* 'exchang';
       v_key := coalesce(v_cons, v_ref) || case when v_exchange then '/exchange' else '' end;
-      continue when v_key is null;
+      continue when v_key is null; if v_key = any(v_seen) then if not v_exchange and v_cons is not null and exists (select 1 from public.shipments s where s.courier_id = v_courier.id and s.provider_payload ->> 'exchange_of' = v_cons) then v_exchange := true; v_key := v_cons || '/exchange'; end if; if v_key = any(v_seen) then v_key := v_key || '/' || (cardinality(v_seen) + 1); end if; end if; v_seen := v_seen || v_key;
       v_ship := null;
       if v_exchange and v_cons is not null then
         select s.id into v_ship from public.shipments s
