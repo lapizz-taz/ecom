@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { toast } from '@/lib/toast'
-import { getWalletOverview, refreshWallet, type WalletOverview } from '@/services/cod-wallet'
+import { getWalletOverview, refreshWallet, type WalletCourier, type WalletOverview } from '@/services/cod-wallet'
 
 // The COD wallet in the top bar: what the couriers owe, collected today and in 7 days, on the way, the next
 // payouts and the last one. A dropdown on a computer, a sheet from the bottom on a phone.
@@ -111,12 +111,13 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
   if (loading || !data) return <p className="p-6 text-sm text-muted-foreground">Loading the wallet…</p>
   const next = data.couriers.filter((c) => c.next_payout)
   const last = data.last_payout
+  const toCheck = data.couriers.reduce((n, c) => n + (c.to_check?.length ?? 0), 0)
   return (
     <div className="text-sm">
       <div className={cn('flex items-center justify-between px-4 pt-3.5', inSheet && 'pr-12')}>
         <span className="text-xs font-semibold text-muted-foreground">COD wallet</span>
         <button type="button" onClick={refresh.run} disabled={refresh.busy} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
-          title="Read Steadfast's balance and payments now">
+          title="Read Steadfast's payments and Pathao's invoices now">
           <RefreshCw className={cn('size-3.5', refresh.busy && 'animate-spin')} />
           {data.updated_at ? `Updated ${clock(data.updated_at)}` : 'Refresh'}
         </button>
@@ -128,11 +129,18 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
           <div className="mt-2 flex flex-wrap gap-1.5">
             {data.couriers.map((c) => (
               <span key={c.id} className="flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-2.5 pl-1 text-xs tabular-nums"
-                title={c.owed_source === 'COURIER' ? `${c.name}'s own balance` : `Delivered parcels not paid yet, less the courier's fees (${c.owed_parcels})`}>
+                title={owedTitle(c)}>
                 <CourierDot provider={c.provider} name={c.name} className="size-[18px]" />{c.name} {plain(c.owed)}
               </span>
             ))}
           </div>
+        )}
+        {toCheck > 0 && (
+          <Link to="/admin/finance/cod-wallet" onClick={onNavigate}
+            className="mt-2 flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-800 hover:bg-amber-100">
+            <TriangleAlert className="size-3.5 shrink-0" />
+            <span>{toCheck} parcel{toCheck === 1 ? '' : 's'} marked delivered here {toCheck === 1 ? 'is' : 'are'} not on the courier's list. Check {toCheck === 1 ? 'it' : 'them'}</span>
+          </Link>
         )}
       </div>
       <div className="divide-y border-t">
@@ -181,6 +189,14 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
       </div>
     </div>
   )
+}
+
+/** What a courier's "owes you" figure is. */
+export function owedTitle(c: WalletCourier): string {
+  if (c.owed_source !== 'COURIER') return `Delivered parcels not paid yet, less the courier's fees (${c.owed_parcels})`
+  return c.provider === 'pathao'
+    ? `Pathao's own count: invoices not paid, payments in review and delivered or returned parcels on no invoice yet (${c.owed_parcels} parcel${c.owed_parcels === 1 ? '' : 's'})`
+    : `${c.name}'s own balance`
 }
 
 function Row({ label, hint, value }: { label: string; hint: string; value: number }) {

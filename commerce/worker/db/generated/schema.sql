@@ -1006,6 +1006,8 @@ CREATE TABLE courier_wallets (
   balance_at TEXT CHECK (balance_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', balance_at) = balance_at),
   synced_at TEXT CHECK (synced_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', synced_at) = synced_at),
   last_error TEXT,
+  pending TEXT CHECK (pending IS NULL OR json_valid(pending)),
+  pending_at TEXT CHECK (pending_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', pending_at) = pending_at),
   PRIMARY KEY (courier_id),
   CONSTRAINT courier_wallets_courier_id_fkey FOREIGN KEY (courier_id) REFERENCES couriers (id) ON DELETE CASCADE,
   CONSTRAINT courier_wallets_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)

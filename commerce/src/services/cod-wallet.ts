@@ -13,12 +13,25 @@ export interface WalletPayoutBrief {
   status?: 'READY' | 'EXPECTED'
 }
 
+export interface WalletParcelToCheck {
+  order_id: string
+  order_number: string
+  consignment: string | null
+  delivered_at: string
+  cash: number
+  /** Marked delivered by hand: the courier never said so. */
+  by_hand: boolean
+}
+
 export interface WalletCourier {
   id: string
   name: string
   provider: string
   owed: number
-  /** COURIER: the courier's own balance (Steadfast). ESTIMATE: delivered parcels not paid yet, less their fees. */
+  /**
+   * COURIER: the courier's own count (Steadfast's balance; Pathao's invoices not paid, payments in review and finished
+   * parcels on no invoice yet). ESTIMATE: delivered parcels not paid yet, less their fees.
+   */
   owed_source: 'COURIER' | 'ESTIMATE'
   owed_parcels: number
   on_the_way: number
@@ -27,6 +40,10 @@ export interface WalletCourier {
   last_payout: WalletPayoutBrief | null
   /** API: read from the courier every 30 minutes. WEBHOOK: the courier's own message. STATEMENT: uploaded by hand. */
   updates: 'API' | 'WEBHOOK' | 'STATEMENT'
+  /** Marked delivered here, not paid, and on none of the courier's own lists of parcels it owes for. */
+  to_check?: WalletParcelToCheck[]
+  /** Why the courier could not be read last time (e.g. Pathao's panel refused the sign-in). */
+  sync_error?: string | null
   synced_at: string | null
 }
 

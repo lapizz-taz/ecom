@@ -15,6 +15,7 @@ import {
 } from '../_shared/courier/registry.ts'
 import { withBookingClaim } from '../_shared/courier/booking.ts'
 import { PathaoProvider, type PathaoStore, RedxProvider, SteadfastProvider } from '../_shared/courier/providers.ts'
+import type { PayoutParcel } from '../_shared/courier/payouts.ts'
 import { CourierNotSupportedError, type TrackingInfo, type TrackingStep } from '../_shared/courier/types.ts'
 import { isCronRequest } from '../_shared/cron.ts'
 import { handle, HttpError, json, readJson } from '../_shared/http.ts'
@@ -418,11 +419,14 @@ async function scheduledCheck(admin: SupabaseClient) {
 /**
  * COD wallet: each connected Steadfast account's balance and its payments. A payment not seen yet, or seen
  * while it was only ready, is read with its parcels and recorded (cod_wallet_record_payout checks it as a
- * courier invoice and, once paid, pays the orders). Pathao has no payments API: its "paid" webhook does this.
+ * courier invoice and, once paid, pays the orders).
+ * Pathao (its merchant API has no payments call): its merchant panel's invoices, each with its parcels and
+ * Pathao's own figures, and what it has not paid yet (pathaoWallet). Its "paid" webhook still records a payout
+ * the moment it comes; the figures follow here.
  */
 async function walletSync(admin: SupabaseClient) {
   const merchant = merchantOf(admin)
-  let query = admin.from('couriers').select(COURIER_COLUMNS).eq('provider', 'steadfast').eq('api_enabled', true).eq('is_active', true)
+  let query = admin.from('couriers').select(COURIER_COLUMNS).in('provider', ['steadfast', 'pathao']).eq('api_enabled', true).eq('is_active', true)
   if (merchant) query = query.eq('merchant_id', merchant)
   const { data, error } = await query
   if (error) throw new HttpError(500, 'Could not load couriers', 'INTERNAL')
@@ -430,34 +434,45 @@ async function walletSync(admin: SupabaseClient) {
   for (const courier of (data ?? []) as CourierRow[]) {
     let balance: number | null = null
     let recorded = 0
+    let pending: unknown = null
     try {
       const provider = await courierProviderFor(admin, courier)
-      if (!(provider instanceof SteadfastProvider)) continue
-      balance = await provider.getBalance()
-      const { data: known } = await admin.from('courier_payouts').select('external_id, status, parcel_count, created_at').eq('courier_id', courier.id)
-      const seen = new Map((known ?? []).map((k) => [k.external_id as string, {
-        status: k.status as string,
-        // Parcels not read yet (the detail did not answer): tried again for two days.
-        settled: Number(k.parcel_count) > 0 || Date.parse(k.created_at as string) < Date.now() - 2 * 86_400_000,
-      }]))
-      // Newest first: stop at the first page where everything was already recorded (or a page repeats).
-      for (let page = 1; page <= 3; page++) {
-        const payments = await provider.listPayments(page)
-        if (!payments.length) break
-        let fresh = false
-        for (const p of payments) {
-          const was = seen.get(p.external_id)
-          if (was?.settled && (was.status === 'PAID' || p.status === 'READY')) continue
-          fresh = true
-          const detail = await provider.getPayment(p.external_id).catch(() => null)
-          const payout = { ...p, ...(detail ?? {}), status: detail?.status === 'PAID' || p.status === 'PAID' ? 'PAID' : 'READY' }
-          await rpc(admin, 'cod_wallet_record_payout', { p_courier_id: courier.id, p: payout })
-          seen.set(p.external_id, { status: payout.status, settled: true })
-          recorded++
+      const { data: known } = await admin.from('courier_payouts').select('external_id, status, amount, parcel_count, created_at').eq('courier_id', courier.id)
+      if (provider instanceof PathaoProvider) {
+        const r = await pathaoWallet(admin, courier, provider, known ?? []).catch((e) => {
+          if (e instanceof CourierNotSupportedError) return null // a sandbox account: no merchant panel
+          throw e
+        })
+        if (!r) continue
+        ;({ balance, recorded, pending } = r)
+      } else if (provider instanceof SteadfastProvider) {
+        balance = await provider.getBalance()
+        const seen = new Map((known ?? []).map((k) => [k.external_id as string, {
+          status: k.status as string,
+          // Parcels not read yet (the detail did not answer): tried again for two days.
+          settled: Number(k.parcel_count) > 0 || Date.parse(k.created_at as string) < Date.now() - 2 * 86_400_000,
+        }]))
+        // Newest first: stop at the first page where everything was already recorded (or a page repeats).
+        for (let page = 1; page <= 3; page++) {
+          const payments = await provider.listPayments(page)
+          if (!payments.length) break
+          let fresh = false
+          for (const p of payments) {
+            const was = seen.get(p.external_id)
+            if (was?.settled && (was.status === 'PAID' || p.status === 'READY')) continue
+            fresh = true
+            const detail = await provider.getPayment(p.external_id).catch(() => null)
+            const payout = { ...p, ...(detail ?? {}), status: detail?.status === 'PAID' || p.status === 'PAID' ? 'PAID' : 'READY' }
+            await rpc(admin, 'cod_wallet_record_payout', { p_courier_id: courier.id, p: payout })
+            seen.set(p.external_id, { status: payout.status, settled: true })
+            recorded++
+          }
+          if (!fresh) break
         }
-        if (!fresh) break
+      } else {
+        continue
       }
-      await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: null })
+      await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: null, p_pending: pending })
       out.push({ courier: courier.name, balance, recorded })
     } catch (e) {
       const message = (e instanceof Error ? e.message : String(e)).slice(0, 300)
@@ -466,6 +481,46 @@ async function walletSync(admin: SupabaseClient) {
     }
   }
   return { couriers: out }
+}
+
+/**
+ * Pathao's invoices from its merchant panel, newest first. One not recorded with Pathao's figures yet (a payout
+ * its "paid" webhook made, worked out from our records), or recorded while it was not paid, is read with its
+ * parcels and recorded with Pathao's figures; the statement Fullfilio made from it takes them too. What Pathao
+ * owes is its own count: the invoices not paid, parcels in review and finished parcels on no invoice yet.
+ */
+async function pathaoWallet(admin: SupabaseClient, courier: CourierRow, provider: PathaoProvider,
+  known: Array<Record<string, unknown>>): Promise<{ balance: number; recorded: number; pending: unknown }> {
+  const seen = new Map(known.map((k) => [k.external_id as string, { status: k.status as string, stated: k.amount !== null && k.amount !== undefined }]))
+  const listed = new Set<string>()
+  const unpaid: PayoutParcel[] = []
+  let recorded = 0
+  // The last 60 days at most (Atheron: one invoice a day or so).
+  for (let page = 1; page <= 3; page++) {
+    const invoices = await provider.listInvoices(page)
+    if (!invoices.length) break
+    let fresh = false
+    for (const inv of invoices) {
+      const was = seen.get(inv.external_id)
+      if (listed.has(inv.external_id)) continue
+      listed.add(inv.external_id)
+      if (was?.stated && was.status === 'PAID' && inv.status === 'PAID') continue
+      fresh = true
+      const parcels = await provider.getInvoiceParcels(inv.external_id)
+      if (!parcels.length) continue
+      const amount = Math.round(parcels.reduce((s, p) => s + (p.payout ?? 0), 0) * 100) / 100
+      await rpc(admin, 'cod_wallet_record_payout', { p_courier_id: courier.id, p: { ...inv, amount, parcels } })
+      seen.set(inv.external_id, { status: inv.status, stated: true })
+      if (inv.status !== 'PAID') unpaid.push(...parcels)
+      recorded++
+    }
+    if (!fresh) break
+  }
+  // Invoices recorded earlier, still not paid and not on the pages read: their parcels are owed too.
+  const open = known.filter((k) => k.status !== 'PAID' && !listed.has(k.external_id as string)).map((k) => k.external_id as string)
+  for (const id of open.slice(0, 10)) unpaid.push(...await provider.getInvoiceParcels(id).catch(() => []))
+  const pending = await provider.pendingPayout(unpaid)
+  return { balance: pending.amount, recorded, pending: pending.parcels }
 }
 
 function notSupported(error: unknown): never {

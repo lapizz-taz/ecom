@@ -1,5 +1,5 @@
 {
-  "migrations": 216,
-  "last": "20261218000500_pathao_exchange.sql",
-  "sha256": "32995c7008b0af9a140bf72c7740a4b7cccdb7f8ccfda40a4664413a37f09139"
+  "migrations": 217,
+  "last": "20261218000600_pathao_invoices.sql",
+  "sha256": "88fa39081a1d1b506e17e6b60a3280b642a7755d9b9d0c6c12cc7825f58de805"
 }

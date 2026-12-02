@@ -2679,6 +2679,8 @@ export type Database = {
           balance_at: string | null
           synced_at: string | null
           last_error: string | null
+          pending: Json | null
+          pending_at: string | null
         }
         Insert: {
           courier_id: string
@@ -2687,6 +2689,8 @@ export type Database = {
           balance_at?: string | null
           synced_at?: string | null
           last_error?: string | null
+          pending?: Json | null
+          pending_at?: string | null
         }
         Update: {
           courier_id?: string
@@ -2695,6 +2699,8 @@ export type Database = {
           balance_at?: string | null
           synced_at?: string | null
           last_error?: string | null
+          pending?: Json | null
+          pending_at?: string | null
         }
         Relationships: [
           {
