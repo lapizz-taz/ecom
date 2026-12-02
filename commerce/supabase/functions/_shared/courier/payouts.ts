@@ -170,6 +170,21 @@ export function panelRows(body: unknown): Obj[] {
   return pick(d) ?? (isObj(d) ? pick(d.data) ?? pick(d.orders) ?? pick(d.items) : null) ?? pick(body.orders) ?? []
 }
 
+/** The panel said, in a known shape, that there is nothing (an empty list). */
+export function panelEmpty(body: unknown): boolean {
+  if (Array.isArray(body)) return body.length === 0
+  if (!isObj(body)) return false
+  const d = body.data
+  return (Array.isArray(d) && d.length === 0) || (isObj(d) && ['data', 'orders', 'items'].some((k) => Array.isArray(d[k]) && (d[k] as unknown[]).length === 0))
+}
+
+/** The shape of an answer by its field names only (never its values), for an error message. */
+export function panelShape(body: unknown): string {
+  const kind = (v: unknown) => (Array.isArray(v) ? `list of ${v.length}` : isObj(v) ? `{${Object.keys(v).slice(0, 12).join(', ')}}` : typeof v)
+  if (!isObj(body)) return kind(body)
+  return Object.entries(body).slice(0, 12).map(([k, v]) => `${k}: ${kind(v)}`).join('; ')
+}
+
 const num = (o: Obj, k: string) => money(o[k]) ?? 0
 const round2 = (n: number) => Math.round(n * 100) / 100
 

@@ -203,7 +203,7 @@ describe("COD wallet: Pathao's invoices from its merchant panel", () => {
     })
     const p = new PathaoProvider(cfg, fetchFn as unknown as typeof fetch)
     expect((await p.listInvoices(2)).map((x) => x.external_id)).toEqual(['231126APFQKHK'])
-    expect(fetchFn.mock.calls.find((c) => String(c[0]).includes('receivable'))![0]).toBe('https://merchant.pathao.com/api/v1/monetary/invoices/receivable?page=2&limit=20')
+    expect(fetchFn.mock.calls.find((c) => String(c[0]).includes('receivable'))![0]).toBe('https://merchant.pathao.com/api/v1/monetary/invoices/receivable?type=all&page=2&limit=20')
     const parcels = await p.getInvoiceParcels('231126APFQKHK')
     expect(parcels[0]).toMatchObject({ consignment_id: 'DA1', return_fee: 60, payout: 9.6 })
     // Payments in review could not be read (404): the rest still counts.
@@ -213,6 +213,19 @@ describe("COD wallet: Pathao's invoices from its merchant panel", () => {
     const reads = fetchFn.mock.calls.filter((c) => !String(c[0]).endsWith('/login'))
     for (const [, init] of reads) expect((init as RequestInit).headers).toMatchObject({ Authorization: 'Bearer panel-token' })
     expect(fetchFn.mock.calls.filter((c) => String(c[0]).endsWith('/login'))).toHaveLength(1)
+  })
+
+  it('never silently empty: a web page or an unknown shape is an error naming the fields; an empty list is fine', async () => {
+    const answer = (body: string, type = 'application/json') => vi.fn(async (url: string) => url.endsWith('/api/v1/login')
+      ? jsonResponse({ access_token: 'panel-token' }) : new Response(body, { status: 200, headers: { 'Content-Type': type } }))
+    const page = new PathaoProvider({ ...cfg, username: 'web@example.com' }, answer('<!doctype html><html></html>', 'text/html') as unknown as typeof fetch)
+    await expect(page.listInvoices()).rejects.toThrow(/web page instead of data \(HTTP 200\)/)
+    const odd = new PathaoProvider({ ...cfg, username: 'odd@example.com' }, answer(JSON.stringify({ data: { invoices: [{ id: 1 }], meta: { total: 1 } } })) as unknown as typeof fetch)
+    await expect(odd.listInvoices()).rejects.toThrow('shape Fullfilio does not know (data: {invoices, meta})')
+    const nameless = new PathaoProvider({ ...cfg, username: 'nameless@example.com' }, answer(JSON.stringify({ data: { data: [{ code: 'X1', amount: 5 }], total: 1 } })) as unknown as typeof fetch)
+    await expect(nameless.listInvoices()).rejects.toThrow('invoices without a number (fields: code, amount)')
+    const none = new PathaoProvider({ ...cfg, username: 'none@example.com' }, answer(JSON.stringify({ data: { data: [], total: 0 } })) as unknown as typeof fetch)
+    expect(await none.listInvoices()).toEqual([])
   })
 
   it('a sandbox account has no merchant panel', async () => {
