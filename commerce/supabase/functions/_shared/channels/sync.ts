@@ -6,7 +6,7 @@ import { ChannelError, type SeenFulfillment } from './common.ts'
 import { type FulfillmentGroup, type FulfillmentState, type OpenReturn, planFulfillment, type ReturnState } from './shopify.ts'
 import type { PluginOrderStatusInput, PluginOrderStatusResult } from './woocommerce.ts'
 
-export interface Job { id: string; channel_id: string; kind: 'FULFILL' | 'INVENTORY'; ref_id: string; attempts: number; payload: Record<string, unknown> }
+export interface Job { id: string; channel_id: string; kind: 'FULFILL' | 'INVENTORY' | 'PRICE'; ref_id: string; attempts: number; payload: Record<string, unknown> }
 export type Outcome = { outcome: 'DONE' | 'RETRY' | 'FAILED'; error?: string; result?: Record<string, unknown>; delay?: number }
 
 /** What the worker needs from Shopify (ShopifyClient implements it). */
@@ -609,6 +609,45 @@ async function wooFulfilStep(job: Job, ctx: FulfillContext, rpc: Rpc, woo: () =>
           : 'The order has no customer e-mail, so WooCommerce cannot send the note',
     })
     return { outcome: 'DONE', result: { note_id: noteId, adopted: !!earlier } }
+  } catch (error) {
+    const message = (error as Error).message
+    if (retryable(error)) {
+      await save({ status: 'PENDING', error: `${message} — will try again` })
+      return { outcome: 'RETRY', error: message }
+    }
+    await save({ status: 'FAILED', error: message })
+    return { outcome: 'FAILED', error: message }
+  }
+}
+
+export interface PricePort {
+  setPrice(target: { productId: string; variantId: string }, price: string, compareAt: string | null): Promise<{ price: string | null; compareAt: string | null }>
+}
+interface PriceContext {
+  variant_id: string; external_variant_id: string; external_product_id: string | null; platform: string; sync_on: boolean
+  price: number | string | null; compare_at: number | string | null; store_price: number | string | null; store_compare_at: number | string | null; sku: string | null
+}
+const amount = (v: number | string | null): string | null => (v === null || v === undefined || v === '' ? null : Number(v).toFixed(2))
+
+/** A price changed here: set on the store (Shopify: price and compare-at; WooCommerce: regular and sale price). */
+export async function priceJob(job: Job, rpc: Rpc, store: () => PricePort, name = 'Shopify'): Promise<Outcome> {
+  const ctx = await rpc<PriceContext | null>('channel_price_context', { p_channel_id: job.channel_id, p_variant_id: job.ref_id })
+  const save = (p: Record<string, unknown>) => rpc('channel_price_update', { p_channel_id: job.channel_id, p_variant_id: job.ref_id, p })
+  if (!ctx || !ctx.sync_on) return { outcome: 'DONE', result: { skipped: 'price sync is off' } }
+  const price = amount(ctx.price)
+  if (price === null) {
+    await save({ status: 'OK' })
+    return { outcome: 'DONE', result: { skipped: 'no price here' } }
+  }
+  if (!ctx.external_product_id) {
+    await save({ status: 'FAILED', error: `Not linked to a ${name} product; read the catalog again` })
+    return { outcome: 'FAILED', error: `not linked to a ${name} product` }
+  }
+  const compareAt = amount(ctx.compare_at)
+  try {
+    await store().setPrice({ productId: ctx.external_product_id, variantId: ctx.external_variant_id }, price, compareAt)
+    await save({ status: 'OK', price, compare_at: compareAt })
+    return { outcome: 'DONE', result: { price, compare_at: compareAt, was: amount(ctx.store_price), was_compare_at: amount(ctx.store_compare_at) } }
   } catch (error) {
     const message = (error as Error).message
     if (retryable(error)) {

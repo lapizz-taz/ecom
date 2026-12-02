@@ -376,7 +376,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
   const edit = can('settings.manage')
   type Key = 'fulfill_on_ship' | 'notify_customer' | 'fulfill_without_tracking' | 'inventory_sync' | 'auto_import_products' | 'mark_delivered'
     | 'cancel_on_shopify' | 'cancel_email' | 'mark_paid_on_delivery' | 'status_tags' | 'courier_events' | 'update_products' | 'status_sync' | 'import_tag'
-    | 'partial_returns'
+    | 'partial_returns' | 'price_sync'
   const row = (label: string, hint: string, key: Key) => (
     <label className="flex cursor-pointer items-start justify-between gap-3 rounded-lg border px-3 py-2.5">
       <span><span className="block text-sm font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
@@ -426,7 +426,10 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Stock</p>
           {row(`Keep ${store} stock in step`, `Your available stock (on hand − reserved) is set on ${store} after every change`, 'inventory_sync')}
           {row(`Import new ${store} products automatically`, `A product added in ${store} comes here with its SKU, prices, cost, images and stock (after the first sync)`, 'auto_import_products')}
-          {row(`Update products from ${store}`, `Price, cost, name, description, barcode, weight and images follow ${store}`, 'update_products')}
+          {row(`Send price changes to ${store}`, o.channel.platform === 'SHOPIFY'
+            ? 'A price or compare-at price you change here is set on the Shopify variant'
+            : 'A price you change here is set on WooCommerce: the regular price, or on sale (regular = compare-at price, sale = your price) when the compare-at price is higher', 'price_sync')}
+          {row(`Update products from ${store}`, `Price, cost, name, description, barcode, weight and images follow ${store}${s.price_sync ? ' (a price you change here goes to the store first and is kept)' : ''}`, 'update_products')}
           <Field label={`${store} location`}>
             <Select value={s.location_id ?? ''} onValueChange={(v) => { if (v) setS((x) => ({ ...x, location_id: v })) }} disabled={!edit || !o.channel.locations.length}>
               <SelectTrigger className="w-full"><SelectValue placeholder={o.channel.locations.length ? 'Choose a location' : 'Read the catalog to load locations'} /></SelectTrigger>
@@ -630,6 +633,10 @@ function FulfilmentsTab({ o, store }: { o: SyncOverview; store: string }) {
 /** What was sent, in plain words: one line per order or product. */
 function activityText(j: SyncOverview['recent_jobs'][number]): string {
   const r = (j.result ?? {}) as Record<string, unknown>
+  if (j.kind === 'PRICE') {
+    if (r.price !== undefined) return `Price set to ${r.price}${r.compare_at ? ` (compare-at ${r.compare_at})` : ''}${r.was ? `, was ${r.was}` : ''}`
+    return j.status === 'DONE' ? 'Checked' : 'Price update'
+  }
   if (j.kind === 'INVENTORY') {
     if (r.set !== undefined) return `Stock set to ${r.set}${r.from !== undefined && r.from !== null ? ` (was ${r.from})` : ''}`
     if (r.taken_from_store !== undefined) return `Changed in the store → ${r.taken_from_store} (applied here)`
@@ -655,7 +662,7 @@ function JobsTab({ o, onDone }: { o: SyncOverview; onDone: () => void }) {
     onSuccess: () => { toast.success('Sent again'); onDone() },
     onError: (e) => toast.error(toUserMessage(e)),
   })
-  if (!o.recent_jobs.length) return <EmptyState title="Nothing sent yet" description="Order and stock updates appear here as they go out." />
+  if (!o.recent_jobs.length) return <EmptyState title="Nothing sent yet" description="Order, stock and price updates appear here as they go out." />
   return (
     <Card className="gap-0 py-0">
       <ul className="divide-y text-sm">
@@ -674,7 +681,7 @@ function JobsTab({ o, onDone }: { o: SyncOverview; onDone: () => void }) {
             </span>
             <span className="hidden gap-1 sm:flex">
               <Pill tone={j.status === 'DONE' ? 'ok' : j.status === 'FAILED' ? 'warn' : 'muted'}>{j.status === 'DONE' ? 'success' : j.status === 'FAILED' ? 'failed' : j.status.toLowerCase()}</Pill>
-              <Pill tone="muted">{j.kind === 'FULFILL' ? 'order' : 'stock'}</Pill>
+              <Pill tone="muted">{j.kind === 'FULFILL' ? 'order' : j.kind === 'PRICE' ? 'price' : 'stock'}</Pill>
             </span>
             <span className="w-20 shrink-0 text-right text-xs text-muted-foreground">{timeAgo(j.updated_at)}</span>
             {j.status === 'FAILED' && can('settings.manage') && <Button size="sm" variant="outline" onClick={() => retry.mutate(j.id)} disabled={retry.isPending}><RotateCw /> Retry</Button>}

@@ -141,12 +141,14 @@ export interface SyncOverview {
       cancel_on_shopify: boolean; cancel_email?: boolean; mark_paid_on_delivery: boolean; status_tags: boolean; courier_events: boolean; update_products: boolean; status_sync?: boolean
       import_tag?: boolean
       /** Shopify: items sent back from a partly delivered order are recorded on Shopify once received here. */
-      partial_returns?: boolean } }
+      partial_returns?: boolean
+      /** A price or compare-at price changed here is set on the store (on unless switched off). */
+      price_sync?: boolean } }
   items: SyncItem[]
   unmapped: Array<{ external_variant_id: string; sku: string | null; title: string; status: string | null; available: number | null
     reason: 'NO_SKU' | 'DUPLICATE_SKU_SHOPIFY' | 'DUPLICATE_SKU_HERE' | 'NO_MATCH' }>
   jobs: { pending: number; processing: number; failed: number; completed: number; completed_today: number }
-  recent_jobs: Array<{ id: string; kind: 'FULFILL' | 'INVENTORY'; status: string; attempts: number; last_error: string | null; updated_at: string; ref_id: string; label: string | null
+  recent_jobs: Array<{ id: string; kind: 'FULFILL' | 'INVENTORY' | 'PRICE'; status: string; attempts: number; last_error: string | null; updated_at: string; ref_id: string; label: string | null
     sku?: string | null; result?: Record<string, unknown> | null; payload?: Record<string, unknown> | null }>
   fulfillments: Array<{ order_id: string; order_number: string; status: string; source: string; courier: string | null; tracking_number: string | null
     tracking_url: string | null; notification_status: string | null; last_error: string | null; created_at: string; fulfilled_at: string | null
