@@ -152,6 +152,13 @@ describe("COD wallet: Pathao's invoices from its merchant panel", () => {
     expect(panelRows(null)).toEqual([])
   })
 
+  it('reads an invoice in the shape Pathao\'s list really has (order_invoice_id; seen on Atheron\'s account, 2 Dec 2026)', () => {
+    const row = { additional_charge: 0, cod_fee: 8.57, collected_amount: 1714, compensation_cost: 0, delivery_fee: 60, discount: 0,
+      invoice_created_at: '2026-12-02 12:36:55', is_payable: false, order_invoice_id: '021226ARAWSHW', receivable_amount: 1645.43, status: 'paid', total_fee: 68.57 }
+    expect(normalizePathaoInvoice(row)).toMatchObject({ external_id: '021226ARAWSHW', status: 'PAID', ready_at: '2026-12-02T06:36:55.000Z' })
+    expect(panelRows({ data: { data: [row], total: 1 } }).map(normalizePathaoInvoice)[0]?.external_id).toBe('021226ARAWSHW')
+  })
+
   it("reads an invoice's parcels with Pathao's figures: delivery, return, partial delivery, exchange, discounts", () => {
     const parcels = pathaoInvoiceParcels({ data: [
       { consignment_id: 'DA1', merchant_order_id: '1031', invoice_type: 'Delivery', collectable_amount: 1714, collected_amount: 1714,
