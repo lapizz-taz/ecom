@@ -131,8 +131,8 @@ export function payoutParcels(detail: unknown): PayoutParcel[] {
 
 // Pathao's payment invoices, read from its merchant panel (its merchant API has no payments call). The panel's
 // own pages show what is read here:
-//   * the invoices: GET /api/v1/monetary/invoices/receivable → {data: {data: [{invoice_id, invoice_created_at,
-//     status, collected_amount, delivery_fee, cod_fee, …}], total}};
+//   * the invoices: GET /api/v1/monetary/invoices/receivable?type=all → {data: {data: [{order_invoice_id,
+//     invoice_created_at, status, is_payable, collected_amount, delivery_fee, cod_fee, total_fee, receivable_amount, …}], total}};
 //   * an invoice's parcels: GET /api/v1/monetary/invoices/{id}/breakdown → [{consignment_id, merchant_order_id,
 //     invoice_type, collectable_amount, collected_amount, delivery_fee, cash_on_delivery_fee, additional_charge,
 //     discount, compensation_cost, payout}]. The panel pays out per parcel: collected − (delivery fee + COD fee +
@@ -145,7 +145,8 @@ export function payoutParcels(detail: unknown): PayoutParcel[] {
 /** One Pathao invoice from its list (the amount comes from its parcels). */
 export function normalizePathaoInvoice(raw: unknown): Payout | null {
   if (!isObj(raw)) return null
-  const id = text(first(raw, ['invoice_id', 'invoice_no', 'id']))
+  // Pathao's invoice list calls the invoice number order_invoice_id (its panel opens an invoice by it).
+  const id = text(first(raw, ['order_invoice_id', 'invoice_id', 'invoice_no', 'id']))
   if (!id) return null
   const label = (text(raw.status) ?? text(raw.transfer_status) ?? '').toLowerCase()
   const paid = /\bpaid\b/.test(label) && !/\b(un|not)\s*paid\b/.test(label)
