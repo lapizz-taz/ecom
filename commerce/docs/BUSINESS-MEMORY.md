@@ -113,6 +113,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (To book, On its way, Coming back, Received, Not done) with New exchange, Book, Receive and copy note; in Approved Orders
   an Exchange tab (after Pre-order) lists the exchange parcels and each has an Exchange label. A courier without an API (Carrybee,
   any courier added by hand) gets the exchange with the note to paste into its own panel and its tracking number later.
+  Pathao exchange (since 2 Dec 2026): an order Pathao delivered is exchanged on the same consignment, as Pathao's own
+  Exchange button does (its merchant API has none): Fullfilio signs in to the merchant panel with the Pathao connection's
+  email and password and sends POST merchant.pathao.com/api/v1/order/exchange {consignment_id, collectable_amount,
+  special_instruction} (header source: merchant_exchange). Pathao's messages about it reach the exchange order; its
+  "Exchange" status counts as delivered.
 - COD wallet for RedX, Carrybee and couriers added by hand (since 1 Dec 2026): no payments API, so the statements uploaded
   under Courier invoices are their payouts (transactions with the parcel check, next payout until marked paid, last payout).
 - Courier invoice upload and checking, courier charges, labels and invoices with a label builder, a barcode scanner.

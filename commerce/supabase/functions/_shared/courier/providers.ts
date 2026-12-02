@@ -193,7 +193,9 @@ export const PATHAO_STATUS: Record<string, ShipmentStatus | null> = {
   on_hold: 'ON_HOLD',
   return: 'RETURNING',
   paid_return: 'RETURNED',
-  exchange: 'RETURNING',
+  // Pathao lists "Exchange" with Delivered and Partial Delivery: the rider handed over the new item and took back
+  // the old one. The exchange parcel is delivered; what came back is received on the original order.
+  exchange: 'DELIVERED',
 }
 
 export function mapPathaoStatus(value: string | null | undefined): ShipmentStatus | null {
@@ -232,6 +234,41 @@ export interface PathaoStore { id: string; name: string; address: string | null;
 class PathaoLocationError extends Error {}
 
 const pathaoTokens = new Map<string, { token: string; expiresAt: number }>()
+/** Pathao's merchant panel (its own sign-in, separate from the merchant API's). */
+const PATHAO_PANEL = 'https://merchant.pathao.com'
+const PANEL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
+const panelTokens = new Map<string, { token: string; expiresAt: number }>()
+
+/** The exchange parcel's own consignment id in Pathao's answer, if it gives one (not the original's). */
+export function exchangeConsignment(body: unknown, original: string): string | null {
+  const seen = new Set<unknown>()
+  const walk = (v: unknown, depth: number): string | null => {
+    if (!v || typeof v !== 'object' || depth > 4 || seen.has(v)) return null
+    seen.add(v)
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+      if (/consignment/i.test(k) && (typeof x === 'string' || typeof x === 'number')) {
+        const id = String(x).trim()
+        if (id && id.toUpperCase() !== original.trim().toUpperCase()) return id
+      }
+    }
+    for (const x of Object.values(v as Record<string, unknown>)) {
+      const found = walk(x, depth + 1)
+      if (found) return found
+    }
+    return null
+  }
+  return walk(body, 0)
+}
+
+/** A Pathao error answer as one line: its field errors, else its message. */
+function pathaoProblem(body: Record<string, unknown> | null, status: number): string {
+  const errors = body?.errors
+  if (errors && typeof errors === 'object') {
+    const lines = Object.values(errors as Record<string, unknown>).flat().map((x) => String(x)).filter(Boolean)
+    if (lines.length) return lines.join(' ')
+  }
+  return typeof body?.message === 'string' && body.message ? body.message : `HTTP ${status}`
+}
 
 export class PathaoProvider implements CourierProvider {
   readonly code = 'pathao'
@@ -326,6 +363,51 @@ export class PathaoProvider implements CourierProvider {
 
   cancelShipment(): Promise<void> {
     return Promise.reject(new CourierNotSupportedError('Cancel Pathao parcels from the Pathao merchant panel.'))
+  }
+
+  /** Signs in to the merchant panel with the account's email and password (kept for 50 minutes). */
+  private async panelToken(fresh = false): Promise<string> {
+    const key = this.config.username.trim().toLowerCase()
+    const cached = panelTokens.get(key)
+    if (!fresh && cached && cached.expiresAt > Date.now()) return cached.token
+    const response = await this.fetchFn(`${PATHAO_PANEL}/api/v1/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': PANEL_UA },
+      body: JSON.stringify({ username: this.config.username, password: this.config.password }),
+    })
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
+    const token = typeof body?.access_token === 'string' ? body.access_token : null
+    if (!response.ok || !token) {
+      throw new Error(`Pathao: ${response.status === 401 || response.status === 422 ? 'the merchant panel did not accept the email or password' : `could not sign in to the merchant panel (${pathaoProblem(body, response.status)})`}`)
+    }
+    panelTokens.set(key, { token, expiresAt: Date.now() + 50 * 60_000 })
+    return token
+  }
+
+  /**
+   * Pathao's own exchange, as its merchant panel's "Exchange" button on a delivered parcel: an exchange delivery
+   * made against the same consignment, with the amount to collect and the rider's instructions. Its merchant API
+   * has no call for it, so this signs in to the panel and sends what that button sends.
+   */
+  async createExchange(request: { consignmentId: string; collectAmount: number; note?: string | null }): Promise<{ consignmentId: string | null; raw: unknown }> {
+    if (this.config.sandbox) throw new CourierNotSupportedError('Pathao exchanges need the live Pathao account: the sandbox has no merchant panel.')
+    const send = async (token: string) => this.fetchFn(`${PATHAO_PANEL}/api/v1/order/exchange`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}`,
+        source: 'merchant_exchange', 'User-Agent': PANEL_UA,
+      },
+      body: JSON.stringify({
+        consignment_id: request.consignmentId,
+        collectable_amount: Math.max(0, Math.round(request.collectAmount)),
+        ...(request.note?.trim() ? { special_instruction: request.note.trim() } : {}),
+      }),
+    })
+    let response = await send(await this.panelToken())
+    if (response.status === 401) response = await send(await this.panelToken(true))
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
+    if (!response.ok) throw new Error(`Pathao: ${pathaoProblem(body, response.status)}`)
+    return { consignmentId: exchangeConsignment(body, request.consignmentId), raw: body }
   }
 
   async getShipmentStatus(ref: ShipmentRef): Promise<ShipmentStatusResult> {

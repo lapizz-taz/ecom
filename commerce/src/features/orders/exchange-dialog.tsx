@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
+import { ArrowLeftRight, Check, Copy, CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Field } from '@/components/common/field'
@@ -17,7 +17,7 @@ import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { searchVariants, type VariantSearchRow } from '@/services/catalog'
-import { createExchange } from '@/services/cod-wallet'
+import { createExchange, exchangeOnCourier } from '@/services/cod-wallet'
 import { listCouriers } from '@/services/couriers'
 import { assignCourier, bookWithCourierApi } from '@/services/orders'
 
@@ -49,7 +49,14 @@ interface Props {
     shipping_district: string | null
     delivery_charge: number
     order_items: Item[]
-    shipments?: Array<{ is_active: boolean; courier_id: string | null }>
+    shipments?: Array<{
+      is_active: boolean
+      courier_id: string | null
+      status?: string
+      consignment_id?: string | null
+      tracking_number?: string | null
+      couriers?: { name: string; provider: string; api_enabled: boolean } | null
+    }>
   }
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -61,6 +68,13 @@ const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4
 /** Clothing sizes in their usual order (S, M, L, XL); anything else after them, by name and number. */
 const sizeRank = (title: string | null) => { const i = SIZES.indexOf(String(title ?? '').trim().toUpperCase()); return i < 0 ? 100 : i }
 const label = (name: string, title: string | null | undefined) => `${name}${title && title !== 'Default' ? ` · ${title}` : ''}`
+
+/** The original order's delivered parcel with the connected Pathao account: Pathao's own exchange is made on it. */
+export function pathaoExchangeParcel(shipments: Props['order']['shipments']) {
+  const s = (shipments ?? []).find((x) => ['DELIVERED', 'PARTIALLY_DELIVERED'].includes(x.status ?? '') && (x.consignment_id || x.tracking_number))
+  if (!s || s.couriers?.provider !== 'pathao' || !s.couriers.api_enabled || !s.courier_id) return null
+  return { courierId: s.courier_id, consignment: String(s.consignment_id ?? s.tracking_number) }
+}
 
 export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
   const navigate = useNavigate()
@@ -75,6 +89,10 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
   // Made on a courier without an API: the note to paste into its panel, and its tracking number.
   const [handBooked, setHandBooked] = useState<{ orderId: string; number: string; note: string; courier: string; courierId: string } | null>(null)
   const [tracking, setTracking] = useState('')
+  // Delivered by Pathao: its own Exchange on the same consignment (the default), or a new parcel.
+  const pathaoParcel = pathaoExchangeParcel(order.shipments)
+  const [onPathao, setOnPathao] = useState(true)
+  const viaPathao = !!pathaoParcel && onPathao
 
   const couriers = useQuery({ queryKey: ['couriers', 'active'], enabled: open, queryFn: () => listCouriers(true) })
   const allCouriers = couriers.data ?? []
@@ -94,6 +112,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
     setDelivery(String(Number(order.delivery_charge) || 0))
     setHandBooked(null)
     setTracking('')
+    setOnPathao(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, order.id])
   useEffect(() => {
@@ -107,7 +126,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
   const fee = customerPays ? Math.max(0, Number(delivery) || 0) : 0
   const collect = Math.max(sendValue - backValue, 0) + fee
   const refund = Math.max(backValue - sendValue, 0)
-  const courier = allCouriers.find((c) => c.id === courierId)
+  const courier = allCouriers.find((c) => c.id === (viaPathao ? pathaoParcel!.courierId : courierId))
 
   const backText = items.filter((i) => back[i.id] > 0).map((i) => `${back[i.id]} × ${label(i.product_name, i.variant_title).replace(' · ', ' ')}`).join(', ')
   const sendText = send.map((x) => `${x.qty} × ${label(x.v.product_name, x.v.variant_title).replace(' · ', ' ')}`).join(', ')
@@ -130,6 +149,14 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
         send: send.map((x) => ({ variant_id: x.v.variant_id, quantity: x.qty })),
         deliveryCharge: fee,
       })
+      if (viaPathao) {
+        await exchangeOnCourier(made.order_id)
+        toast.success(`Exchange ${made.order_number} made on Pathao consignment ${pathaoParcel!.consignment}`)
+        onOpenChange(false)
+        onDone()
+        navigate(`/admin/orders/${made.order_id}`)
+        return
+      }
       if (!courier.api_enabled) {
         // No API: the exchange is given to the courier; it is booked in the courier's own panel with the note.
         await assignCourier({ orderId: made.order_id, courierId: courier.id, note: made.courier_note })
@@ -275,23 +302,26 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
           </section>
           <section className="space-y-2.5 border-t px-5 py-4 sm:border-t-0 sm:border-l">
             <h3 className="text-xs font-semibold text-muted-foreground">Courier</h3>
-            {couriers.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Loading couriers…</p>
+            {pathaoParcel && <PathaoExchangeChoice consignment={pathaoParcel.consignment} value={onPathao} onChange={setOnPathao} />}
+            {viaPathao ? null : couriers.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Loading couriers…</p>
               : <CourierChoice couriers={allCouriers} value={courierId} onChange={setCourierId} />}
             <div className="rounded-lg border border-dashed bg-muted/40 p-2.5 text-xs leading-relaxed">
-              <span className="text-muted-foreground">{courier && !courier.api_enabled
-                ? `${courier.name} has no API: you paste this into its panel when you book it.`
-                : `Goes to ${courier?.name ?? 'the courier'} as the parcel note:`}</span><br />
+              <span className="text-muted-foreground">{viaPathao
+                ? `Goes to Pathao as the exchange's special instructions, with ${money(collect)} to collect:`
+                : courier && !courier.api_enabled
+                  ? `${courier.name} has no API: you paste this into its panel when you book it.`
+                  : `Goes to ${courier?.name ?? 'the courier'} as the parcel note:`}</span><br />
               <b className="font-semibold">EXCHANGE for order {order.order_number}.</b>{note.slice(`EXCHANGE for order ${order.order_number}.`.length)}
             </div>
           </section>
         </div>
 
         <div className="flex flex-col gap-3 border-t bg-muted/40 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-muted-foreground">Makes order <b className="font-medium text-foreground">{order.order_number}-E…</b> linked to {order.order_number} and {courier && !courier.api_enabled ? `gives it to ${courier.name} (booked in its own panel)` : `books it on ${courier?.name ?? 'the courier'}`}. The new item is held for it now; what comes back shows as Coming back.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">Makes order <b className="font-medium text-foreground">{order.order_number}-E…</b> linked to {order.order_number} and {viaPathao ? `makes Pathao's exchange on consignment ${pathaoParcel!.consignment}` : courier && !courier.api_enabled ? `gives it to ${courier.name} (booked in its own panel)` : `books it on ${courier?.name ?? 'the courier'}`}. The new item is held for it now; what comes back shows as Coming back.</p>
           <div className="flex shrink-0 gap-2">
             <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button className="bg-brand text-brand-foreground hover:bg-brand/90" disabled={!ready || busy} onClick={() => void submit()}>
-              {busy && <Spinner />} Create exchange{courier ? ` on ${courier.name}` : ''}
+              {busy && <Spinner />} Create exchange{viaPathao ? ' on Pathao' : courier ? ` on ${courier.name}` : ''}
             </Button>
           </div>
         </div>
@@ -340,6 +370,24 @@ export function NoteBox({ note, label }: { note: string; label: string }) {
         <button type="button" onClick={() => void copyText(note, 'Rider note')} className="flex shrink-0 items-center gap-1 font-medium text-brand hover:underline"><Copy className="size-3" /> Copy</button>
       </div>
       <p className="font-medium select-all">{note}</p>
+    </div>
+  )
+}
+
+/** Delivered by Pathao: its own Exchange on the same consignment, or a new parcel with any courier. */
+export function PathaoExchangeChoice({ consignment, value, onChange }: { consignment: string; value: boolean; onChange: (onPathao: boolean) => void }) {
+  return (
+    <div className="grid gap-1 rounded-lg bg-muted p-1 sm:grid-cols-[1.4fr_1fr]">
+      <button type="button" onClick={() => onChange(true)} aria-pressed={value}
+        className={cn('flex min-w-0 flex-col items-start rounded-md px-2.5 py-1.5 text-left', value ? 'bg-background shadow-xs' : 'text-muted-foreground')}>
+        <span className="flex items-center gap-1.5 text-sm font-medium"><ArrowLeftRight className="size-3.5 text-red-500" /> Pathao exchange</span>
+        <span className="truncate font-mono text-[11px] text-muted-foreground">on {consignment}</span>
+      </button>
+      <button type="button" onClick={() => onChange(false)} aria-pressed={!value}
+        className={cn('flex min-w-0 flex-col items-start rounded-md px-2.5 py-1.5 text-left', !value ? 'bg-background shadow-xs' : 'text-muted-foreground')}>
+        <span className="text-sm font-medium">New parcel</span>
+        <span className="truncate text-[11px] text-muted-foreground">any courier, with a note</span>
+      </button>
     </div>
   )
 }

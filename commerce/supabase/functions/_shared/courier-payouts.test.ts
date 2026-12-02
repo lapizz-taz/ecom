@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { normalizePayment, paymentList, payoutParcels } from './courier/payouts.ts'
-import { SteadfastProvider } from './courier/providers.ts'
+import { exchangeConsignment, mapPathaoStatus, PathaoProvider, SteadfastProvider } from './courier/providers.ts'
+import { mapPathaoEvent } from './courier/webhooks.ts'
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -70,5 +71,66 @@ describe('COD wallet: Steadfast payments', () => {
   it('a refused call says so, with Steadfast named', async () => {
     const sf = new SteadfastProvider({ apiKey: 'k', secretKey: 's' }, vi.fn().mockResolvedValue(jsonResponse({ message: 'Unauthorized' }, 401)))
     await expect(sf.listPayments()).rejects.toThrow('Steadfast: Unauthorized')
+  })
+})
+
+// Pathao's own exchange (1 Dec 2026): its merchant panel's "Exchange" button on a delivered parcel sends
+// POST merchant.pathao.com/api/v1/order/exchange {consignment_id, collectable_amount, special_instruction} with the
+// header source: merchant_exchange, signed in to the panel (read from the panel's own code).
+describe('Pathao exchange on the delivered consignment', () => {
+  const cfg = { clientId: 'c', clientSecret: 's', username: 'shop@example.com', password: 'pw', storeId: '1' }
+
+  it('signs in to the merchant panel and sends what its Exchange button sends', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'panel-token', token_type: 'Bearer' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'Exchange order created', type: 'success', data: { consignment_id: 'DX021226ABC123' } }))
+    const p = new PathaoProvider({ ...cfg, username: 'one@example.com' }, fetchFn)
+    const made = await p.createExchange({ consignmentId: 'DI301126Z73DZ9', collectAmount: 120.4, note: 'EXCHANGE for order 1046. Collect Tk 120.' })
+    expect(made.consignmentId).toBe('DX021226ABC123')
+    expect(fetchFn.mock.calls[0][0]).toBe('https://merchant.pathao.com/api/v1/login')
+    expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ username: 'one@example.com', password: 'pw' })
+    const [url, init] = fetchFn.mock.calls[1]
+    expect(url).toBe('https://merchant.pathao.com/api/v1/order/exchange')
+    expect(init.method).toBe('POST')
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer panel-token', source: 'merchant_exchange', 'Content-Type': 'application/json' })
+    expect(JSON.parse(init.body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: 120, special_instruction: 'EXCHANGE for order 1046. Collect Tk 120.' })
+  })
+
+  it('no instruction is left out; an answer naming only the original gives no new id; Pathao\'s refusal is said', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't2' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'ok', data: { consignment_id: 'DI301126Z73DZ9' } }))
+    const p = new PathaoProvider({ ...cfg, username: 'two@example.com' }, fetchFn)
+    expect((await p.createExchange({ consignmentId: 'DI301126Z73DZ9', collectAmount: 0 })).consignmentId).toBeNull()
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: 0 })
+
+    const refused = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't3' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'The given data was invalid.', errors: { consignment_id: ['This order is not exchangeable'] } }, 422))
+    await expect(new PathaoProvider({ ...cfg, username: 'three@example.com' }, refused).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
+      .rejects.toThrow('Pathao: This order is not exchangeable')
+    const badLogin = vi.fn().mockResolvedValueOnce(jsonResponse({ message: 'Invalid credentials' }, 422))
+    await expect(new PathaoProvider({ ...cfg, username: 'four@example.com' }, badLogin).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
+      .rejects.toThrow(/did not accept the email or password/)
+    await expect(new PathaoProvider({ ...cfg, sandbox: true }, vi.fn()).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
+      .rejects.toThrow(/live Pathao account/)
+  })
+
+  it('a stale panel sign-in is renewed once', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'old' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'Unauthenticated.' }, 401))
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'new' }))
+      .mockResolvedValueOnce(jsonResponse({ data: { exchange_consignment_id: 'DX9' } }))
+    const p = new PathaoProvider({ ...cfg, username: 'five@example.com' }, fetchFn)
+    expect((await p.createExchange({ consignmentId: 'DI1', collectAmount: 5 })).consignmentId).toBe('DX9')
+    expect(fetchFn.mock.calls[3][1].headers.Authorization).toBe('Bearer new')
+  })
+
+  it('Pathao\'s "Exchange" status and event count as delivered (not returning)', () => {
+    expect(mapPathaoStatus('Exchange')).toBe('DELIVERED')
+    expect(mapPathaoEvent('order.exchanged')).toBe('DELIVERED')
+    expect(exchangeConsignment({ data: { order: { consignment_id: 'DI1' }, new_consignment_id: 'DX2' } }, 'DI1')).toBe('DX2')
+    expect(exchangeConsignment({ message: 'done' }, 'DI1')).toBeNull()
   })
 })

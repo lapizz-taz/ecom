@@ -52,7 +52,8 @@ const PATHAO_EVENTS: Record<string, ShipmentStatus | null> = {
   updated: null,
   returned: 'RETURNED',
   return_in_transit: 'RETURNING',
-  exchanged: 'RETURNING',
+  // The exchange parcel was handed over and the old item taken back (Pathao counts it as delivered).
+  exchanged: 'DELIVERED',
   paid: null,
 }
 
