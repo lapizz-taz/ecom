@@ -138,6 +138,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   marks it paid. Shopify restocks them only when Fullfilio does not set its stock (stock sync off, or a line sold before
   stock was counted here), so stock changes once; what was returned by hand in Shopify is not sent again. Switch per
   store, on by default.
+- Prices changed here go to the store (since 2 Dec 2026): a price or compare-at price changed in Fullfilio (on the variant, or
+  the product's price for variants that use it) is set on Shopify (variant price and compare-at, needs write_products) or
+  WooCommerce (regular price, or on sale with regular = compare-at and sale = the price). A PRICE job per linked variant, only
+  when it differs from the store's last known price, so a price that came from the store is not sent back; while ours is on its
+  way or could not be sent, the store's old price does not overwrite it. Switch per store ("Send price changes to …"), on by default.
 - WooCommerce, through our WordPress plugin "Fullfilio Connect": order sync, stock, a risk-based
   advance at checkout, first-party ad tracking.
 - Only one channel can be active at a time.

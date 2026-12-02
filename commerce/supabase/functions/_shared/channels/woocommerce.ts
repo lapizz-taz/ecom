@@ -264,6 +264,26 @@ export class WooClient {
     if (res.stock_quantity !== quantity) throw new ChannelError(`WooCommerce kept ${res.stock_quantity} instead of ${quantity}`, 422, 'USER_ERROR')
   }
 
+  /**
+   * Sets the price of a product (simple) or a variation: on sale (regular = the compare-at price, sale = the price)
+   * when there is a higher compare-at price, else the regular price with no sale. Returns what WooCommerce kept.
+   */
+  async setPrice(target: { productId: string; variantId: string }, price: string, compareAt: string | null): Promise<{ price: string | null; compareAt: string | null }> {
+    if (!/^\d+$/.test(target.productId) || !/^\d+$/.test(target.variantId)) throw new ChannelError('This WooCommerce product has no usable id', 422, 'USER_ERROR')
+    const path = target.variantId === target.productId ? `products/${target.productId}` : `products/${target.productId}/variations/${target.variantId}`
+    const body = compareAt ? { regular_price: compareAt, sale_price: price } : { regular_price: price, sale_price: '' }
+    let res: { price?: string; regular_price?: string; sale_price?: string }
+    try {
+      res = await this.call<{ price?: string; regular_price?: string; sale_price?: string }>('PUT', path, body)
+    } catch (error) {
+      if (error instanceof ChannelError && error.status === 404) throw new ChannelError('This product is no longer in WooCommerce', 404, 'NOT_FOUND')
+      throw error
+    }
+    const kept = res.sale_price || res.regular_price || res.price || null
+    if (kept !== null && Number(kept) !== Number(price)) throw new ChannelError(`WooCommerce kept ${kept} instead of ${price}`, 422, 'USER_ERROR')
+    return { price: kept, compareAt: res.sale_price ? res.regular_price ?? null : null }
+  }
+
   // --- fulfilment ---------------------------------------------------------------------
 
   async orderState(id: string): Promise<{ status: string; email: string | null; notes: Array<{ id: number; note: string }> }> {

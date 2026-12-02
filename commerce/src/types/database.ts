@@ -11621,6 +11621,9 @@ export type Database = {
           synced_at: string | null
           mismatch_since: string | null
           merchant_id: string
+          price_status: string | null
+          price_error: string | null
+          price_synced_at: string | null
         }
         Insert: {
           channel_id: string
@@ -11637,6 +11640,9 @@ export type Database = {
           synced_at?: string | null
           mismatch_since?: string | null
           merchant_id?: string
+          price_status?: string | null
+          price_error?: string | null
+          price_synced_at?: string | null
         }
         Update: {
           channel_id?: string
@@ -11653,6 +11659,9 @@ export type Database = {
           synced_at?: string | null
           mismatch_since?: string | null
           merchant_id?: string
+          price_status?: string | null
+          price_error?: string | null
+          price_synced_at?: string | null
         }
         Relationships: [
           {

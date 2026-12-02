@@ -30,7 +30,7 @@ import {
 } from '../_shared/channels/shopify.ts'
 import { touchFrom } from '../_shared/channels/common.ts'
 import { connectionCode, leadToAbandoned, PLUGIN_SLUG, pluginEventSchema, verifyPluginRequest } from '../_shared/channels/woo-plugin.ts'
-import { fulfillJob, inventoryJob, type Job, type Outcome, wooFulfillJob } from '../_shared/channels/sync.ts'
+import { fulfillJob, inventoryJob, type Job, type Outcome, priceJob, wooFulfillJob } from '../_shared/channels/sync.ts'
 import {
   normalizeWooOrder, siteUrl, verifyWooWebhook, WOO_CANCEL_STATUSES, WOO_IMPORT_STATUSES, WOO_LOCATION, WooClient, wooAuthUrl, type WooOrder, wooStockFromWebhook,
 } from '../_shared/channels/woocommerce.ts'
@@ -382,10 +382,11 @@ async function processJobs(admin: SupabaseClient, limit: number) {
           cancel_email: c.settings?.cancel_email !== false }
         if (c.platform === 'SHOPIFY') {
           const client = () => shopifyClient(c, secrets.get(c.id)!)
-          out = job.kind === 'FULFILL' ? await fulfillJob(job, call, client, opts) : await inventoryJob(job, call, client)
+          out = job.kind === 'FULFILL' ? await fulfillJob(job, call, client, opts) : job.kind === 'PRICE' ? await priceJob(job, call, client) : await inventoryJob(job, call, client)
         } else {
           const client = () => wooClient(c, secrets.get(c.id)!)
-          out = job.kind === 'FULFILL' ? await wooFulfillJob(job, call, client, opts) : await inventoryJob(job, call, client, Date.now(), 'WooCommerce')
+          out = job.kind === 'FULFILL' ? await wooFulfillJob(job, call, client, opts)
+            : job.kind === 'PRICE' ? await priceJob(job, call, client, 'WooCommerce') : await inventoryJob(job, call, client, Date.now(), 'WooCommerce')
         }
       }
     } catch (error) {

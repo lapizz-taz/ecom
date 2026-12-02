@@ -598,6 +598,30 @@ export class ShopifyClient {
     }
   }
 
+  /**
+   * Sets one variant's price and compare-at price (none: cleared). Needs write_products. Returns what Shopify kept.
+   */
+  async setPrice(target: { productId: string; variantId: string }, price: string, compareAt: string | null): Promise<{ price: string | null; compareAt: string | null }> {
+    const productId = target.productId.startsWith('gid://') ? target.productId : `gid://shopify/Product/${target.productId}`
+    const variantId = target.variantId.startsWith('gid://') ? target.variantId : `gid://shopify/ProductVariant/${target.variantId}`
+    type R = { productVariantsBulkUpdate: { productVariants: Array<{ id: string; price: string | null; compareAtPrice: string | null }> | null
+      userErrors: Array<{ field: string[] | null; message: string }> } | null }
+    const { data, errors } = await this.raw<R>(`mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+      productVariantsBulkUpdate(productId: $productId, variants: $variants) { productVariants { id price compareAtPrice } userErrors { field message } } }`,
+    { productId, variants: [{ id: variantId, price, compareAtPrice: compareAt }] })
+    if (errors.some((e) => e.extensions?.code === 'ACCESS_DENIED')) {
+      throw new ChannelError('Shopify refused: the app needs write_products to change prices. Update the app scopes and connect again.', 403, 'ACCESS_DENIED')
+    }
+    const res = data?.productVariantsBulkUpdate
+    if (!res) throw new ChannelError(`Shopify: ${errors.map((e) => e.message).join('; ') || 'no answer'}`)
+    if (res.userErrors.length) {
+      const gone = res.userErrors.some((e) => /not exist|not found/i.test(e.message))
+      throw new ChannelError(`Shopify would not set the price: ${res.userErrors.map((e) => e.message).join('; ')}`, gone ? 404 : 422, gone ? 'NOT_FOUND' : 'USER_ERROR')
+    }
+    const v = res.productVariants?.find((x) => x.id === variantId) ?? res.productVariants?.[0]
+    return { price: v?.price ?? null, compareAt: v?.compareAtPrice ?? null }
+  }
+
   private async createWebhook(topic: string, url: string): Promise<string> {
     const mutation = `mutation($topic: WebhookSubscriptionTopic!, $sub: WebhookSubscriptionInput!) {
       webhookSubscriptionCreate(topic: $topic, webhookSubscription: $sub) { webhookSubscription { id } userErrors { field message } } }`
