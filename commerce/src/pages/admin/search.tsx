@@ -13,7 +13,7 @@ import { OrderStatusMenu } from '@/features/orders/status-menu'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, timeAgo } from '@/lib/format'
-import { PAYMENT_METHOD, PAYMENT_STATUS, SHIPMENT_STATUS, STAGE, stageOf } from '@/lib/status'
+import { PAYMENT_METHOD, PAYMENT_STATUS, SHIPMENT_STATUS, STAGE, stageOf, statusBeyondStage } from '@/lib/status'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type OrderHit, type SearchField, searchOrders } from '@/services/order-search'
@@ -221,6 +221,8 @@ function OrderList({ title, description, icon, rows, web = false, onChanged, emp
 
 function OrderRow({ o, web, onChanged }: { o: OrderHit; web: boolean; onChanged: () => void }) {
   const stage = stageOf(o.status, o.confirmed_at)
+  // The stage only when it says more than the status shown just before it (Pending · Packing), not Delivered twice.
+  const showStage = !web && !!STAGE[stage] && statusBeyondStage(stage, o.status) !== null
   const directPrint = useDirectPrint()
   const copy = (text: string, what: string) => { void navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`), () => undefined) }
   return (
@@ -246,11 +248,11 @@ function OrderRow({ o, web, onChanged }: { o: OrderHit; web: boolean; onChanged:
       <div className="flex flex-wrap items-center gap-1.5">
         <OrderStatusMenu orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} reviewStatus={o.review_status} onChanged={onChanged} />
         <span className="hidden flex-wrap items-center gap-1.5 md:inline-flex">
-          {!web && STAGE[stage] && <StatusBadge value={stage} map={STAGE} />}
+          {showStage && <StatusBadge value={stage} map={STAGE} />}
           <StatusBadge value={o.payment_status} map={PAYMENT_STATUS} />
         </span>
         <span className="text-xs text-muted-foreground md:text-[11px]">
-          <span className="md:hidden">{[!web && STAGE[stage]?.label, PAYMENT_STATUS[o.payment_status]?.label].filter(Boolean).join(' · ')} · </span>
+          <span className="md:hidden">{[showStage && STAGE[stage]?.label, PAYMENT_STATUS[o.payment_status]?.label].filter(Boolean).join(' · ')} · </span>
           {PAYMENT_METHOD[o.payment_method] ?? o.payment_method}
         </span>
       </div>
