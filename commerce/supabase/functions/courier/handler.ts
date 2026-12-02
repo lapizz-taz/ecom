@@ -430,11 +430,12 @@ async function walletSync(admin: SupabaseClient) {
   if (merchant) query = query.eq('merchant_id', merchant)
   const { data, error } = await query
   if (error) throw new HttpError(500, 'Could not load couriers', 'INTERNAL')
-  const out: Array<{ courier: string; balance: number | null; recorded: number; error?: string }> = []
+  const out: Array<{ courier: string; balance: number | null; recorded: number; read?: Record<string, number>; error?: string }> = []
   for (const courier of (data ?? []) as CourierRow[]) {
     let balance: number | null = null
     let recorded = 0
     let pending: unknown = null
+    let read: Record<string, number> | undefined
     try {
       const provider = await courierProviderFor(admin, courier)
       const { data: known } = await admin.from('courier_payouts').select('external_id, status, amount, parcel_count, created_at').eq('courier_id', courier.id)
@@ -444,7 +445,7 @@ async function walletSync(admin: SupabaseClient) {
           throw e
         })
         if (!r) continue
-        ;({ balance, recorded, pending } = r)
+        ;({ balance, recorded, pending, read } = r)
       } else if (provider instanceof SteadfastProvider) {
         balance = await provider.getBalance()
         const seen = new Map((known ?? []).map((k) => [k.external_id as string, {
@@ -473,7 +474,7 @@ async function walletSync(admin: SupabaseClient) {
         continue
       }
       await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: null, p_pending: pending })
-      out.push({ courier: courier.name, balance, recorded })
+      out.push({ courier: courier.name, balance, recorded, ...(read ? { read } : {}) })
     } catch (e) {
       const message = (e instanceof Error ? e.message : String(e)).slice(0, 300)
       await rpc(admin, 'cod_wallet_balance_save', { p_courier_id: courier.id, p_balance: balance, p_error: message }).catch(() => undefined)
@@ -490,14 +491,17 @@ async function walletSync(admin: SupabaseClient) {
  * owes is its own count: the invoices not paid, parcels in review and finished parcels on no invoice yet.
  */
 async function pathaoWallet(admin: SupabaseClient, courier: CourierRow, provider: PathaoProvider,
-  known: Array<Record<string, unknown>>): Promise<{ balance: number; recorded: number; pending: unknown }> {
+  known: Array<Record<string, unknown>>): Promise<{ balance: number | null; recorded: number; pending: unknown; read: Record<string, number> }> {
   const seen = new Map(known.map((k) => [k.external_id as string, { status: k.status as string, stated: k.amount !== null && k.amount !== undefined }]))
   const listed = new Set<string>()
   const unpaid: PayoutParcel[] = []
   let recorded = 0
+  let listedTotal = 0
+  let parcelsRead = 0
   // The last 60 days at most (Atheron: one invoice a day or so).
   for (let page = 1; page <= 3; page++) {
     const invoices = await provider.listInvoices(page)
+    listedTotal += invoices.length
     if (!invoices.length) break
     let fresh = false
     for (const inv of invoices) {
@@ -507,6 +511,7 @@ async function pathaoWallet(admin: SupabaseClient, courier: CourierRow, provider
       if (was?.stated && was.status === 'PAID' && inv.status === 'PAID') continue
       fresh = true
       const parcels = await provider.getInvoiceParcels(inv.external_id)
+      parcelsRead += parcels.length
       if (!parcels.length) continue
       const amount = Math.round(parcels.reduce((s, p) => s + (p.payout ?? 0), 0) * 100) / 100
       await rpc(admin, 'cod_wallet_record_payout', { p_courier_id: courier.id, p: { ...inv, amount, parcels } })
@@ -519,8 +524,11 @@ async function pathaoWallet(admin: SupabaseClient, courier: CourierRow, provider
   // Invoices recorded earlier, still not paid and not on the pages read: their parcels are owed too.
   const open = known.filter((k) => k.status !== 'PAID' && !listed.has(k.external_id as string)).map((k) => k.external_id as string)
   for (const id of open.slice(0, 10)) unpaid.push(...await provider.getInvoiceParcels(id).catch(() => []))
+  // No invoice could be listed at all: Pathao's count is not trusted (the wallet keeps its own estimate).
+  if (!listedTotal && !known.length) return { balance: null, recorded, pending: null, read: { invoices: 0, parcels: 0 } }
+  if (!listedTotal) throw new Error('Pathao: its invoice list came back empty although invoices were recorded before; its count is not used')
   const pending = await provider.pendingPayout(unpaid)
-  return { balance: pending.amount, recorded, pending: pending.parcels }
+  return { balance: pending.amount, recorded, pending: pending.parcels, read: { invoices: listedTotal, parcels: parcelsRead, owed_parcels: pending.parcels.length } }
 }
 
 function notSupported(error: unknown): never {
