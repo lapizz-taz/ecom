@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Tap a product picture to see it large', to: '/admin/orders/approved',
+    body: 'In Approved Orders (computer and phone), Search, New order and the edit popup, a click on a product\'s small picture opens it large with its name; the order does not open. On a phone, Approved Orders now shows each item with its picture, and the ⋯ menu sits at the end of the status line.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Edit an approved order in a popup, from its ⋯ menu', to: '/admin/orders/approved',
     body: 'Every order in Approved Orders (and in Search) has a ⋯ menu: order details, print sticker or invoice, copy tracking for the customer, Edit order…, the next steps, cancel, add note and Super Edit. Edit order… opens one popup with the customer, address, products, delivery charge, extra discount and the COD to collect: type the COD and the discount follows. A booked parcel reminds you to change the COD with the courier too. After an order ships (delivered too) you can still correct the customer\'s name, phone, address and note, and owners and admins can change the delivery charge, discount and COD with a reason kept in the order\'s history; the products stay. Search now shows where each order is: Pending, RTS, Shipped, Delivered, Return pending and so on.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Search shows each order like the order list, with an Actions menu', to: '/admin/search',

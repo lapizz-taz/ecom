@@ -309,7 +309,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                 <ul className="divide-y rounded-md border">
                   {lines.map((l, idx) => (
                     <li key={l.variant_id} className="flex flex-wrap items-center gap-2 p-2 text-sm">
-                      <ProductThumb src={l.image} size={40} />
+                      <ProductThumb src={l.image} size={40} zoom name={l.label} />
                       <div className="min-w-40 flex-1">
                         <p className="font-medium">{l.label}</p>
                         <p className="text-xs text-muted-foreground">{l.sku}{l.available !== null ? ` · ${l.available} available` : ''}</p>

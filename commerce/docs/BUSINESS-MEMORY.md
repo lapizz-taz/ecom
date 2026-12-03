@@ -73,6 +73,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   for anyone with orders.update; delivery charge, discount and COD for owners and admins (orders.override) with a reason in the
   order's history and audit log; products, delivery and payment method stay (admin_update_order, since 3 Dec 2026).
   Search shows the stage (Pending, RTS, Shipped, Delivered, Partial, Return pending, Returned, Cancelled).
+- A product's small picture (Approved Orders on computer and phone, Search, New order, the edit popup) opens large in a popup
+  when clicked, without opening the order (since 3 Dec 2026).
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.

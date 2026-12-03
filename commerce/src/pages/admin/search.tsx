@@ -304,7 +304,7 @@ function ProductsCell({ o, d }: { o: OrderHit; d: OrderListItem | undefined }) {
         const outcome = partial && !recorded ? null : itemOutcome(l.quantity, l.returned, l.damaged, l.expected_back, partial)
         return (
           <div key={i} className="flex items-center gap-2.5">
-            <ProductThumb src={l.image_url} size={40} />
+            <ProductThumb src={l.image_url} size={40} zoom name={`${l.name}${l.variant && l.variant !== 'Default' ? ` · ${l.variant}` : ''}`} />
             <div className="min-w-0 text-xs leading-tight">
               <p className="line-clamp-2 font-medium" title={l.name}>{l.name}{l.variant && l.variant !== 'Default' ? ` · ${l.variant}` : ''}</p>
               <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-muted-foreground">
