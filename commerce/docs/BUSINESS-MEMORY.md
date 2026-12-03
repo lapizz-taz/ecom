@@ -82,6 +82,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.
 - Adding products to an order (New order, the order and exchange forms) shows each product's picture (its main image; a small copy
   from Shopify's CDN) with the name in full, price and stock; the lines on New order keep it (since 3 Dec 2026).
+- Selling on Shopify or WooCommerce (since 3 Dec 2026): Abandoned Carts shows only that store's checkouts (no Our store tab), and Web
+  Orders → Incomplete lists them (open, not dismissed) with Call, WhatsApp, Log call and Order; its count is the ones not called yet
+  (abandoned_counts, last 7 days).
 - The Auto-pick queue.
 - Order Financials (profit and loss per order).
 - Call Tracking (since 3 Nov 2026), for the Owner and Admins only (permission calls.view): every tap on Call for an
