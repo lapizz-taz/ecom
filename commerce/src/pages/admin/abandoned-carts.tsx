@@ -9,20 +9,20 @@ import { LogoMark } from '@/components/brand/logo'
 import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
+import { PhoneMenu } from '@/features/orders/phone-menu'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -198,12 +198,12 @@ function StoreSection() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Abandoned now" value={formatNumber(s?.abandoned ?? 0)} hint={s ? `${s.abandoned_with_phone} with a phone number` : undefined} tone={s?.abandoned ? 'warning' : 'default'} />
-        <StatCard label="Value left in carts" value={<Money value={s?.abandoned_value ?? 0} />} />
-        <StatCard label="Recovered (30 days)" value={formatNumber(s?.recovered ?? 0)} hint={<Money value={s?.recovered_value ?? 0} />} tone="positive" />
-        <StatCard label="Carts that ordered (30 days)" value={conversion === null ? '—' : `${conversion}%`} hint={s ? `${s.converted_30d} of ${s.carts_30d} carts` : undefined} />
-      </div>
+      <SummaryStrip items={[
+        { label: 'Abandoned now', value: formatNumber(s?.abandoned ?? 0), hint: s ? `${s.abandoned_with_phone} with a phone number` : undefined, tone: s?.abandoned ? 'warning' : undefined },
+        { label: 'Waiting in carts', value: <Money value={s?.abandoned_value ?? 0} /> },
+        { label: 'Recovered · 30 days', value: formatNumber(s?.recovered ?? 0), hint: <Money value={s?.recovered_value ?? 0} />, tone: s?.recovered ? 'positive' : undefined },
+        { label: 'Carts that ordered · 30 days', value: conversion === null ? '—' : `${conversion}%`, hint: s ? `${s.converted_30d} of ${s.carts_30d} carts` : undefined },
+      ]} />
 
       <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3">
@@ -289,16 +289,31 @@ function ContactDialog({ open, title, busy, onClose, onSave }: {
 
 const SHOPIFY_PAGE = 50
 const VIEWS: Array<{ value: ShopifyView; label: string }> = [
-  { value: 'all', label: 'All' }, { value: 'open', label: 'Not recovered' }, { value: 'recovered', label: 'Recovered' }, { value: 'dismissed', label: 'Dismissed' },
+  { value: 'open', label: 'Not recovered' }, { value: 'recovered', label: 'Recovered' }, { value: 'dismissed', label: 'Dismissed' }, { value: 'all', label: 'All' },
 ]
 
-/** Like Shopify's Abandoned checkouts list: checkout, created, customer, region, recovery status, total. */
+/** A few figures in one strip (instead of a row of big tiles). */
+function SummaryStrip({ items }: { items: Array<{ label: string; value: ReactNode; hint?: ReactNode; tone?: 'warning' | 'positive' }> }) {
+  return (
+    <div className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4">
+      {items.map((i, k) => (
+        <div key={i.label} className={cn('min-w-0 px-4 py-3', k % 2 === 1 && 'border-l', k >= 2 && 'border-t sm:border-t-0', k >= 1 && 'sm:border-l')}>
+          <p className="truncate text-xs text-muted-foreground">{i.label}</p>
+          <p className={cn('mt-0.5 text-xl font-semibold tracking-[-0.01em] tabular-nums', i.tone === 'warning' && 'text-amber-600 dark:text-amber-400', i.tone === 'positive' && 'text-emerald-600 dark:text-emerald-400')}>{i.value}</p>
+          {i.hint && <p className="truncate text-xs text-muted-foreground">{i.hint}</p>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Checkouts customers started on Shopify (or WooCommerce) and didn't finish: call them, send their cart back, or make the order. */
 /** `platform`: the store customers buy on, when it is Shopify or WooCommerce; null shows both. */
 function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | null }) {
   const storeName = platform === 'SHOPIFY' ? 'Shopify' : platform === 'WOOCOMMERCE' ? 'WooCommerce' : 'Shopify or WooCommerce'
   const { can } = useAuth()
   const queryClient = useQueryClient()
-  const [state, update] = useUrlState({ sview: 'all', sq: '' })
+  const [state, update] = useUrlState({ sview: 'open', sq: '' })
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [contact, setContact] = useState<ShopifyAbandoned | null>(null)
@@ -371,112 +386,135 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
     URL.revokeObjectURL(a.href)
   }
 
+  const name = (a: ShopifyAbandoned) => a.customer_name || a.email || 'No name'
+  const left = (a: ShopifyAbandoned) => a.shop_created_at
+  const shopLink = (a: ShopifyAbandoned) => (a.legacy_id ? `https://${a.shop_domain}/admin/checkouts/${a.legacy_id}` : null)
+  const cart = (a: ShopifyAbandoned, max = 2) => (
+    <div className="min-w-0 space-y-1.5">
+      {a.items.slice(0, max).map((i, k) => (
+        <div key={k} className="flex items-center gap-2.5">
+          <ProductThumb src={i.image} size={36} zoom name={itemName(i)} />
+          <div className="min-w-0 text-xs leading-tight">
+            <p className="line-clamp-2 font-medium" title={itemName(i)}>{itemName(i)}</p>
+            <p className="mt-0.5 text-muted-foreground">Qty {i.quantity}{i.price ? ` · ${formatMoney(i.price)}` : ''}</p>
+          </div>
+        </div>
+      ))}
+      {a.items.length > max && <p className="pl-[46px] text-[11px] text-muted-foreground">+ {a.items.length - max} more</p>}
+      {!a.items.length && <p className="text-xs text-muted-foreground">—</p>}
+    </div>
+  )
+  const status = (a: ShopifyAbandoned) => {
+    const [label, dot] = a.status === 'RECOVERED' ? ['Recovered', 'bg-emerald-500'] : a.follow_up === 'DISMISSED' ? ['Dismissed', 'bg-zinc-400'] : ['Not recovered', 'bg-amber-500']
+    return (
+      <div className="space-y-0.5 text-xs">
+        <p className="flex items-center gap-1.5 font-medium whitespace-nowrap"><span className={cn('size-1.5 rounded-full', dot)} />{label}</p>
+        {a.order_id
+          ? <Link to={`/admin/orders/${a.order_id}`} onClick={(e) => e.stopPropagation()} className="text-sky-600 underline-offset-2 hover:underline dark:text-sky-400">Order made here</Link>
+          : a.status === 'OPEN' && a.follow_up === 'CONTACTED' && <p className="truncate text-muted-foreground" title={a.notes ?? undefined}>Called {a.contact_count}×{a.notes ? ` · ${a.notes.split('\n').pop()?.replace(/^.*? — /, '')}` : ''}</p>}
+      </div>
+    )
+  }
+  const actions = (a: ShopifyAbandoned) => {
+    const wa = a.recovery_url && a.status === 'OPEN' ? waLink(a.phone, message(a)) : null
+    const link = shopLink(a)
+    return (
+      <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+        {!a.order_id && a.status === 'OPEN' && (a.phone || a.customer_name) && can('orders.create') && (
+          <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?checkout=${a.id}`} title="Make the order for them: their details and cart come with it"><ShoppingCart /> Order</Link></Button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={`More for ${name(a)}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {a.order_id && <DropdownMenuItem asChild><Link to={`/admin/orders/${a.order_id}`}><ExternalLink /> Open the order</Link></DropdownMenuItem>}
+            {wa && <DropdownMenuItem asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> Send cart link on WhatsApp</a></DropdownMenuItem>}
+            {a.recovery_url && <DropdownMenuItem onClick={() => copy(a.recovery_url!)}><Copy /> Copy checkout link</DropdownMenuItem>}
+            {link && <DropdownMenuItem asChild><a href={link} target="_blank" rel="noreferrer"><ExternalLink /> Open in Shopify</a></DropdownMenuItem>}
+            {can('orders.update') && a.status === 'OPEN' && <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setContact(a)}><Phone /> Log a call</DropdownMenuItem>
+              {a.follow_up === 'DISMISSED'
+                ? <DropdownMenuItem onClick={() => save.mutate({ id: a.id, status: 'OPEN' })}>Reopen</DropdownMenuItem>
+                : <DropdownMenuItem onClick={() => save.mutate({ id: a.id, status: 'DISMISSED' })}>Dismiss</DropdownMenuItem>}
+            </>}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    )
+  }
+
   const columns: Column<ShopifyAbandoned>[] = [
     {
-      key: 'checkout', header: 'Checkout', primary: true,
+      key: 'customer', header: 'Customer', primary: true,
       cell: (a) => (
-        <div className="max-w-64">
-          {a.legacy_id
-            ? <a href={`https://${a.shop_domain}/admin/checkouts/${a.legacy_id}`} target="_blank" rel="noreferrer" className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>{a.name ?? `#${a.legacy_id}`}</a>
-            : <span className="font-medium">{a.name ?? '—'}</span>}
-          <p className="truncate text-xs text-muted-foreground" title={a.items.map((i) => `${itemName(i)} ×${i.quantity}`).join(', ')}>{itemsText(a.items) || '—'}</p>
+        <div className="max-w-56 space-y-0.5 text-xs">
+          <p className="truncate text-sm font-medium">{name(a)}</p>
+          {a.phone ? <PhoneMenu orderId="" phone={a.phone} name={name(a)} kind="WEB_ORDER" className="font-normal" /> : a.customer_name && a.email ? <p className="truncate text-muted-foreground">{a.email}</p> : null}
+          {(a.city || a.province) && <p className="truncate text-muted-foreground">{a.city ?? a.province}</p>}
         </div>
       ),
     },
-    { key: 'created', header: 'Created', cell: (a) => <span className="text-sm whitespace-nowrap" title={formatDateTime(a.shop_created_at)}>{calendarTime(a.shop_created_at)}</span> },
+    { key: 'cart', header: 'Products', cell: (a) => <div className="max-w-72">{cart(a)}</div> },
     {
-      key: 'customer', header: 'Customer name',
-      cell: (a) => (
-        <div className="max-w-48">
-          <p className="truncate">{a.customer_name || a.email || <span className="text-muted-foreground">—</span>}</p>
-          {(a.phone || (a.customer_name && a.email)) && <p className="truncate text-xs text-muted-foreground">{a.phone ?? a.email}</p>}
+      key: 'left', header: 'Left',
+      cell: (a) => left(a) ? (
+        <div className="text-xs whitespace-nowrap">
+          <p className="font-medium">{calendarTime(left(a))}</p>
+          <p className="text-muted-foreground">{timeAgo(left(a)!)}{a.name ? ` · ${a.name}` : ''}</p>
         </div>
-      ),
+      ) : <span className="text-xs text-muted-foreground">—</span>,
     },
-    { key: 'region', header: 'Region', hideOnMobile: true, cell: (a) => <div className="text-sm"><p>{a.country ?? '—'}</p>{(a.city || a.province) && <p className="text-xs text-muted-foreground">{a.city ?? a.province}</p>}</div> },
-    {
-      key: 'status', header: 'Recovery status',
-      cell: (a) => (
-        <div className="flex flex-col items-start gap-1">
-          {a.status === 'RECOVERED' ? <Badge variant="success">Recovered</Badge> : <Badge className="border-transparent bg-orange-100 text-orange-800">Not recovered</Badge>}
-          {a.order_id && <span className="text-[11px] text-muted-foreground">Order made in Fullfilio</span>}
-          {a.status === 'OPEN' && a.follow_up !== 'NONE' && (
-            <span className="text-[11px] text-muted-foreground" title={a.notes ?? undefined}>{a.follow_up === 'DISMISSED' ? 'Dismissed' : `Called ${a.contact_count}×`}</span>
-          )}
-        </div>
-      ),
-    },
-    { key: 'total', header: 'Total', align: 'right', cell: (a) => <Money value={a.total} /> },
-    {
-      key: 'actions', header: '', align: 'right',
-      cell: (a) => {
-        const wa = a.recovery_url ? waLink(a.phone, message(a)) : null
-        return (
-          <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-            {a.phone && <Button size="icon-sm" variant="ghost" asChild><a href={`tel:${a.phone}`} aria-label="Call"><Phone /></a></Button>}
-            {wa && a.status === 'OPEN' && <Button size="icon-sm" variant="ghost" asChild><a href={wa} target="_blank" rel="noreferrer" aria-label="Send the checkout link on WhatsApp"><MessageCircle /></a></Button>}
-            {a.order_id
-              ? <Button size="sm" variant="outline" className="h-7" asChild><Link to={`/admin/orders/${a.order_id}`}><ExternalLink /> Open order</Link></Button>
-              : a.status === 'OPEN' && (a.phone || a.customer_name) && can('orders.create') && (
-                <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?checkout=${a.id}`} title="Create the order for them: their details and items come with it"><ShoppingCart /> Order</Link></Button>
-              )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="More"><MoreHorizontal /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {a.recovery_url && <DropdownMenuItem onClick={() => copy(a.recovery_url!)}><Copy /> Copy checkout link</DropdownMenuItem>}
-                {a.legacy_id && <DropdownMenuItem asChild><a href={`https://${a.shop_domain}/admin/checkouts/${a.legacy_id}`} target="_blank" rel="noreferrer"><ExternalLink /> Open in Shopify</a></DropdownMenuItem>}
-                {can('orders.update') && a.status === 'OPEN' && <>
-                  <DropdownMenuItem onClick={() => setContact(a)}><Phone /> Log a call</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  {a.follow_up === 'DISMISSED'
-                    ? <DropdownMenuItem onClick={() => save.mutate({ id: a.id, status: 'OPEN' })}>Reopen</DropdownMenuItem>
-                    : <DropdownMenuItem onClick={() => save.mutate({ id: a.id, status: 'DISMISSED' })}>Dismiss</DropdownMenuItem>}
-                </>}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )
-      },
-    },
+    { key: 'total', header: 'Total', align: 'right', cell: (a) => <Money value={a.total} className="font-medium" /> },
+    { key: 'status', header: 'Status', cell: status },
+    { key: 'actions', header: '', align: 'right', cell: actions },
   ]
+  const rate = s && s.all_30d ? Math.round((s.recovered_30d / s.all_30d) * 100) : null
+  const sync = channels[0]
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Not recovered" value={formatNumber(s?.open ?? 0)} hint={s ? `${formatNumber(s.with_contact)} with phone or email` : undefined} tone={s?.open ? 'warning' : 'default'} />
-        <StatCard label="Value not ordered" value={<Money value={s?.open_value ?? 0} />} />
-        <StatCard label="Recovered (30 days)" value={formatNumber(s?.recovered_30d ?? 0)} hint={<Money value={s?.recovered_value_30d ?? 0} />} tone="positive" />
-        <StatCard label="Abandoned (30 days)" value={formatNumber(s?.all_30d ?? 0)} />
-      </div>
+      <SummaryStrip items={[
+        { label: 'To recover', value: formatNumber(s?.open ?? 0), hint: s ? `${formatNumber(s.with_contact)} with phone or email` : undefined, tone: s?.open ? 'warning' : undefined },
+        { label: 'Waiting in carts', value: <Money value={s?.open_value ?? 0} /> },
+        { label: 'Recovered · 30 days', value: formatNumber(s?.recovered_30d ?? 0), hint: <Money value={s?.recovered_value_30d ?? 0} />, tone: s?.recovered_30d ? 'positive' : undefined },
+        { label: 'Recovery rate · 30 days', value: rate === null ? '—' : `${rate}%`, hint: s ? `of ${formatNumber(s.all_30d)} abandoned` : undefined },
+      ]} />
 
-      {/* On a phone the text gets the full width and the buttons go under it; with room they sit beside it. */}
-      <Card className="flex-col items-stretch gap-3 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="min-w-0 space-y-1 sm:flex-1 sm:basis-72">
-          {channels.slice(0, 3).map((c) => <SyncLine key={c.id} name={c.name || c.shop_domain} error={c.error} at={c.synced_at} />)}
-          {channels.length > 3 && <p className="text-xs text-muted-foreground">and {channels.length - 3} more store{channels.length > 4 ? 's' : ''}{channels.slice(3).some((c) => c.error) ? ' — some with errors' : ''}</p>}
-          <p className="text-xs text-muted-foreground">
-            {importing ? <>Importing from {importing.store}… <span className="font-medium text-foreground">{formatNumber(importing.done)}</span> saved so far — you can keep working.</>
-              : 'New ones are fetched every hour. Import full history once to bring in all older abandoned checkouts.'}
-          </p>
-        </div>
-        {importing ? (
-          <Button variant="outline" size="sm" onClick={() => { stop.current = true }}><Spinner /> Stop</Button>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => void runImport(30)}><RefreshCw /> Fetch latest</Button>
-            <Button variant="outline" size="sm" onClick={() => void runImport(null)}><Download /> Import full history</Button>
+      <Card className="gap-0 overflow-hidden py-0">
+        {/* Where the checkouts come from, and bringing in the latest or the whole history. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-muted/30 px-4 py-2.5">
+          <div className="min-w-0 flex-1 basis-64">
+            {importing
+              ? <p className="flex items-center gap-1.5 text-sm"><Spinner /> Importing from {importing.store}… <span className="font-medium tabular-nums">{formatNumber(importing.done)}</span> saved so far</p>
+              : <>
+                {channels.slice(0, 3).map((c) => <SyncLine key={c.id} name={c.name || c.shop_domain} error={c.error} at={c.synced_at} />)}
+                {channels.length > 3 && <p className="text-xs text-muted-foreground">and {channels.length - 3} more store{channels.length > 4 ? 's' : ''}</p>}
+              </>}
+            {!importing && <p className="text-xs text-muted-foreground">{sync?.synced_at ? 'New checkouts come every hour.' : 'Import the history once to bring in every older abandoned checkout.'}</p>}
           </div>
-        )}
-      </Card>
+          {importing ? (
+            <Button variant="outline" size="sm" onClick={() => { stop.current = true }}>Stop</Button>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="ghost" size="sm" onClick={() => void runImport(30)}><RefreshCw /> Fetch latest</Button>
+              <Button variant={sync?.synced_at ? 'ghost' : 'default'} size="sm" onClick={() => void runImport(null)}><Download /> Import full history</Button>
+            </div>
+          )}
+        </div>
 
-      <Card className="gap-0 py-0">
-        <div className="flex flex-wrap items-center gap-2 border-b p-3">
-          <Select value={view} onValueChange={(v) => { setPage(1); setSelected(new Set()); update({ sview: v }) }}>
-            <SelectTrigger className="h-9 w-36 shrink-0" aria-label="Recovery status"><SelectValue /></SelectTrigger>
-            <SelectContent>{VIEWS.map((v) => <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}</SelectContent>
-          </Select>
-          <SearchInput value={state.sq} onChange={(v) => { setPage(1); update({ sq: v }) }} placeholder="Search checkout, customer, phone, email or product" className="min-w-0 flex-1 basis-44" />
-          <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">{formatNumber(q.data?.total ?? 0)} checkouts</span>
+        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5">
+          <div className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto px-1" role="tablist" aria-label="Recovery status">
+            {VIEWS.map((v) => (
+              <button key={v.value} type="button" role="tab" aria-selected={view === v.value}
+                onClick={() => { setPage(1); setSelected(new Set()); update({ sview: v.value }) }}
+                className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors',
+                  view === v.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+                {v.label}
+                {v.value === 'open' && !!s?.open && <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', view === v.value ? 'bg-background/20' : 'bg-muted')}>{formatNumber(s.open)}</span>}
+              </button>
+            ))}
+          </div>
+          <SearchInput value={state.sq} onChange={(v) => { setPage(1); update({ sq: v }) }} placeholder="Name, phone, email or product" className="ml-auto w-full sm:w-72" />
         </div>
         {selected.size > 0 && (
           <div className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-3 py-2 text-sm">
@@ -491,8 +529,19 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
         )}
         <DataTable columns={columns} rows={rows} rowKey={(a) => a.id} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
           selected={selected} onSelectedChange={setSelected} className="rounded-none border-0"
-          empty={<EmptyState icon={<ShoppingBag />} title={view === 'all' || view === 'open' ? 'No abandoned checkouts yet' : 'Nothing here'}
-            description={view === 'all' || view === 'open' ? `A checkout counts as abandoned when the customer gave their contact details but didn't order. ${platform === 'SHOPIFY' ? 'Press Import full history to bring in older ones.' : platform === 'WOOCOMMERCE' ? 'They arrive live from the plugin.' : 'Shopify: press Import full history. WooCommerce: they arrive live from the plugin.'}` : undefined} />}
+          mobileRow={(a) => (
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 truncate"><span className="font-semibold">{name(a)}</span>{left(a) && <span className="ml-2 text-xs text-muted-foreground">{timeAgo(left(a)!)}</span>}</p>
+                <Money value={a.total} className="shrink-0 font-semibold tabular-nums" />
+              </div>
+              {a.phone && <PhoneMenu orderId="" phone={a.phone} name={name(a)} kind="WEB_ORDER" className="text-sm" />}
+              {cart(a)}
+              <div className="flex items-center justify-between gap-2">{status(a)}{actions(a)}</div>
+            </div>
+          )}
+          empty={<EmptyState icon={<ShoppingBag />} title={view === 'open' ? 'Nothing to recover' : view === 'all' ? 'No abandoned checkouts yet' : 'Nothing here'}
+            description={view === 'all' || view === 'open' ? `A checkout counts as abandoned when the customer gave their contact details but didn't order. ${platform === 'SHOPIFY' ? 'Import full history brings in older ones.' : platform === 'WOOCOMMERCE' ? 'They arrive live from the plugin.' : 'Shopify: Import full history. WooCommerce: they arrive live from the plugin.'}` : undefined} />}
           footer={<Pagination page={page} pageSize={SHOPIFY_PAGE} total={q.data?.total ?? 0} onPage={(p) => { setPage(p); setSelected(new Set()) }} />} />
       </Card>
 
