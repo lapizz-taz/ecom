@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Search shows each order like the order list, with an Actions menu', to: '/admin/search',
+    body: 'Search results now show, per order: the invoice with its status and date, the customer, each product with its picture (and on a partly delivered order which item was delivered and which is coming back or returned), the note, the courier\'s tracking link, the total and who handled it. The copy button next to the tracking ID copies a message for the customer: "Here is the tracking link for your order …". Each order has Print and a ⋯ Actions menu: order details, print sticker or invoice, copy tracking for the customer, the next steps (Mark delivered, Receive return…, Partial delivery…), cancel, and Add note.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Product pictures when you add products to an order', to: '/admin/orders/new',
     body: 'Searching for a product on New order (and in the order and exchange forms) now shows each product\'s picture next to its name, price and stock, so Black and White or Gold and Silver are told apart at a glance. Long names show in full on a phone. The products you add to a new order keep their picture too.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Store', title: 'Selling on Shopify or WooCommerce? Theme and SEO step aside', to: '/admin/channels',

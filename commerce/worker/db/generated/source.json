@@ -1,5 +1,5 @@
 {
-  "migrations": 218,
-  "last": "20261219000100_channel_price_push.sql",
-  "sha256": "f647f177ec8fd53ddc34c4af5e37ac00c843be2ce7c7c357314631037ba791aa"
+  "migrations": 219,
+  "last": "20261220000100_order_list_ids.sql",
+  "sha256": "80d5acc06305a2eecfb995b88e1c12a9c64186b9ba83643c0e937dc72a96a178"
 }

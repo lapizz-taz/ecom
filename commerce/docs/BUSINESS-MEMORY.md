@@ -66,6 +66,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - The order page on a phone (since 10 Nov 2026): the main action full width, the number next to the name (Call / WhatsApp /
   Copy), the Delivery record as one line per courier (no-parcel couriers on one line), then products, address and customer,
   and the activity log last. The computer layout is unchanged.
+- Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
+  invoice with status and date, customer, products with pictures and Delivered / Coming back / Returned per item, note, tracking link with a
+  copy button ("Here is the tracking link for your order …: <link>"), total, user, Print and a ⋯ Actions menu (order details, print sticker
+  or invoice, copy tracking, next steps, Receive return… / Partial delivery… on the order page via ?action=, cancel, Add note).
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.
