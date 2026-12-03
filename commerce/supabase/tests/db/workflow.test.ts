@@ -65,13 +65,17 @@ describe('order status transitions', () => {
       expect(r.failed).toHaveLength(1)
     }))
 
-  it('blocks edits after shipment', () =>
+  // Since 3 Dec 2026 the customer's details can be corrected after shipment; the products and the delivery stay.
+  it('after shipment: the customer\'s details only, not the products or the delivery', () =>
     inTx(async (db) => {
       const p = await createProduct(db, { price: 100 })
       const order = await createOrder(db, { items: [{ variantId: p.variantIds[0], quantity: 1 }] })
       await advanceOrder(db, order.id, ['FRAUD_CHECK', 'CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP', 'SHIPPED'])
       await asSystem(db)
-      await expectError(db, `select public.admin_update_order($1, '{"customer_name":"New"}')`, [order.id], /cannot be edited after they ship/)
+      await db.query(`select public.admin_update_order($1, '{"customer_name":"New"}')`, [order.id])
+      expect(await value<string>(db, `select customer_name from public.orders where id = $1`, [order.id])).toBe('New')
+      await expectError(db, `select public.admin_update_order($1, '{"delivery_method":"express"}')`, [order.id], /only the customer's details/)
+      await expectError(db, `select public.admin_set_order_items($1, $2)`, [order.id, JSON.stringify([{ variant_id: p.variantIds[0], quantity: 2 }])], /after the order ships/)
     }))
 
   it('lets staff without price permission edit addresses but not prices', () =>

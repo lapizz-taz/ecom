@@ -1,5 +1,5 @@
 {
-  "migrations": 219,
-  "last": "20261220000100_order_list_ids.sql",
-  "sha256": "80d5acc06305a2eecfb995b88e1c12a9c64186b9ba83643c0e937dc72a96a178"
+  "migrations": 220,
+  "last": "20261220000200_order_edit_after_ship.sql",
+  "sha256": "8df44d887fcc9b6140c7e7f497f41e6aa127ca0dd81b885fc885c53da5ab0c45"
 }
