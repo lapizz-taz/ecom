@@ -68,8 +68,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   copy button ("Here is the tracking link for your order …: <link>"), total, user, Print and a ⋯ Actions menu (order details, print sticker
   or invoice, copy tracking, next steps, Receive return… / Partial delivery… on the order page via ?action=, cancel, Add note).
 - Edit an order from the ⋯ menu (Approved Orders rows, computer and phone, and Search; since 3 Dec 2026): one popup for customer, address,
-  products, delivery charge, extra discount and the COD to collect (typing the COD sets the discount). Until the parcel ships
-  (order_is_editable); a booked parcel shows a reminder to change the COD with the courier; after shipping the popup points to Super Edit.
+  products, delivery charge, extra discount and the COD to collect (typing the COD sets the discount). Before it ships everything;
+  a booked parcel shows a reminder to change the COD with the courier. After it ships (Delivered too): name, phone, address and note
+  for anyone with orders.update; delivery charge, discount and COD for owners and admins (orders.override) with a reason in the
+  order's history and audit log; products, delivery and payment method stay (admin_update_order, since 3 Dec 2026).
   Search shows the stage (Pending, RTS, Shipped, Delivered, Partial, Return pending, Returned, Cancelled).
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
