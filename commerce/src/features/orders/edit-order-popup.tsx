@@ -158,7 +158,7 @@ function EditForm({ o, onOpenChange, onDone }: { o: OrderDetail; onOpenChange: (
         <ul className="divide-y rounded-lg border">
           {lines.map((l, i) => (
             <li key={l.variant_id} className="flex flex-wrap items-center gap-2.5 p-2.5 text-sm">
-              <ProductThumb src={l.image} size={40} />
+              <ProductThumb src={l.image} size={40} zoom name={l.label} />
               {/* On a phone the name takes the first line and the quantity, price and total the second. */}
               <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)]"><p className="line-clamp-2 text-[13px] leading-tight font-medium">{l.label}</p><p className="text-xs text-muted-foreground">{l.sku}</p></div>
               {shipped ? (

@@ -56,6 +56,7 @@ import type { DuplicateGroup } from '@/services/orders'
 import type { CheckoutLead, OrderListItem, OrderStatus, ReviewStatus } from '@/types/domain'
 import { isoDate } from '@/lib/dates'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 
 type View = 'all' | 'web' | 'approved'
@@ -835,8 +836,10 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
   // Partly delivered, or items already back: each item with what happened to it.
   const partialOrder = o.status === 'PARTIALLY_DELIVERED'
   const known = partialOrder && partialRecorded(o.lines ?? [])
-  const outcomes = (o.lines ?? []).length && (partialOrder || (o.lines ?? []).some((l) => (l.returned ?? 0) + (l.damaged ?? 0) > 0))
-    ? (o.lines ?? []).map((l) => ({ l, outcome: partialOrder && !known ? null : itemOutcome(l.quantity, l.returned, l.damaged, l.expected_back, partialOrder) }))
+  // Each item with its picture (tap it to see it large); on a partly delivered or returned order, what happened to it.
+  const showOutcome = partialOrder || (o.lines ?? []).some((l) => (l.returned ?? 0) + (l.damaged ?? 0) > 0)
+  const outcomes = (o.lines ?? []).length
+    ? (o.lines ?? []).map((l) => ({ l, outcome: !showOutcome || (partialOrder && !known) ? null : itemOutcome(l.quantity, l.returned, l.damaged, l.expected_back, partialOrder) }))
     : null
   const flag = o.duplicate_status === 'SUSPECTED' ? (o.duplicate_reason === 'APPROVED' ? `Already approved ${o.duplicate_of_number ?? ''}` : `Maybe duplicate ${o.duplicate_of_number ?? ''}`)
     : o.status === 'ADVANCE_REQUIRED' ? 'Advance due' : o.status === 'FRAUD_REVIEW' ? 'Fraud review' : o.status === 'PENDING_CANCEL' ? 'Cancelling' : null
@@ -858,14 +861,18 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
         <span className="text-muted-foreground">{o.shipping_district || <span className="text-amber-600 dark:text-amber-400">District needed</span>}</span>
       </div>
       {outcomes ? (
-        <ul className="space-y-0.5 text-xs">
+        <ul className="space-y-1 text-xs">
           {outcomes.map(({ l, outcome }, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="min-w-0 truncate text-muted-foreground">{l.name}{l.variant ? ` · ${l.variant}` : ''}{l.quantity > 1 ? ` ×${l.quantity}` : ''}</span>
-              {outcome && <OutcomeTags outcome={outcome} quantity={l.quantity} />}
+            <li key={i} className="flex items-center gap-2">
+              <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
+              <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="min-w-0 truncate text-muted-foreground">{l.name}{l.variant ? ` · ${l.variant}` : ''}{l.quantity > 1 ? ` ×${l.quantity}` : ''}</span>
+                {outcome && <OutcomeTags outcome={outcome} quantity={l.quantity} />}
+              </span>
             </li>
           ))}
           {o.status === 'PARTIALLY_DELIVERED' && !partialRecorded(o.lines ?? []) && <li className="text-[11px] text-amber-700">Not recorded yet which item came back</li>}
+          {o.item_count > (o.lines ?? []).reduce((a, l) => a + l.quantity, 0) && <li className="pl-10 text-[11px] text-muted-foreground">+ more items</li>}
         </ul>
       ) : (
         <p className="truncate text-xs text-muted-foreground">
@@ -881,8 +888,10 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
         {code && o.shipment && <span onClick={(e) => e.stopPropagation()}><CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={o.shipment.courier} /></span>}
         {web && o.follow_up_at && <span className={cn('text-muted-foreground', new Date(o.follow_up_at).getTime() <= Date.now() && 'font-medium text-red-600')}>Call {formatDateTime(o.follow_up_at)}</span>}
         {flag && <span className="font-medium text-amber-600 dark:text-amber-400">{flag.trim()}</span>}
+        {/* Approved Orders: the ⋯ menu at the end of the status line, not on a line of its own. */}
+        {actions && view !== 'web' && <span className="-my-1.5 ml-auto">{actions}</span>}
       </div>
-      {actions && <div className="flex justify-start pt-1 [&>div]:justify-start">{actions}</div>}
+      {actions && view === 'web' && <div className="flex justify-start pt-1 [&>div]:justify-start">{actions}</div>}
     </div>
   )
 }
@@ -1164,12 +1173,6 @@ const STAGE_DOT: Record<string, string> = {
   success: 'bg-emerald-500', info: 'bg-sky-500', warning: 'bg-amber-500', danger: 'bg-red-500', violet: 'bg-violet-500', neutral: 'bg-zinc-400',
 }
 
-function ProductThumb({ src }: { src: string | null | undefined }) {
-  const [broken, setBroken] = useState(false)
-  if (!src || broken) return <div className="size-8 shrink-0 rounded-md border bg-muted" />
-  return <img src={src} alt="" className="size-8 shrink-0 rounded-md border bg-muted object-cover" loading="lazy" onError={() => setBroken(true)} />
-}
-
 function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }) {
   const stage = o.stage !== 'WEB' ? STAGE[o.stage as OrderStage] : null
   const lines = o.lines ?? []
@@ -1191,7 +1194,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
         const outcome = partial && !recorded ? null : itemOutcome(l.quantity, l.returned, l.damaged, l.expected_back, partial)
         return (
           <div key={i} className="flex items-center gap-2">
-            <ProductThumb src={l.image_url} />
+            <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
             <div className="min-w-0 text-xs leading-tight">
               <p className="truncate font-medium" title={l.name}>{l.name}{l.variant ? ` · ${l.variant}` : ''}</p>
               <p className="truncate text-muted-foreground">{l.sku ? `${l.sku} · ` : ''}Qty: {l.quantity}</p>
