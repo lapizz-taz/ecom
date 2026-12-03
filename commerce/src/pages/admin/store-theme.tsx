@@ -24,6 +24,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { getCategories, listProducts } from '@/services/storefront'
 import { useStoreAddress } from '@/hooks/use-store-address'
+import { WebsiteGate } from '@/features/storefront/website-off'
 
 type Tab = 'sections' | 'settings'
 type Page = 'home' | 'collection' | 'product' | 'cart'
@@ -39,7 +40,12 @@ const PAGES: Array<{ value: Page; label: string; short?: string; icon: ReactNode
 ]
 
 /** The theme editor: sections and theme settings on the left, the live store in the middle, the selected item's settings on the right. */
+// Closed while customers buy on Shopify, WooCommerce or nowhere online: the notice says where to change the look instead.
 export default function StoreThemePage() {
+  return <WebsiteGate page="theme"><ThemeEditor /></WebsiteGate>
+}
+
+function ThemeEditor() {
   const s = useThemeDraft()
   const navigate = useNavigate()
   const location = useLocation()

@@ -156,7 +156,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Meta, TikTok and Google pixels plus server-side events.
 - Only while customers buy on it (Sales channels → Where do customers buy? = Our store; since 3 Dec 2026). A business selling on Shopify or
   WooCommerce, or with No website, has it closed: Theme and SEO leave the menu and search, the product and collection SEO parts are hidden,
-  and the pages opened from a link say where to change it instead (Shopify themes / SEO, WordPress), with "Open … anyway".
+  and the pages (and the theme editor) opened from a link fill the screen with where customers buy and where to change it instead
+  (Shopify themes / preferences / product listing, WordPress); no way to open them while the website is closed.
 
 **Marketing**
 - Meta, TikTok and Google Ads connections.
