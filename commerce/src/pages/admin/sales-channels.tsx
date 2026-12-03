@@ -83,7 +83,7 @@ export default function SalesChannelsPage() {
         <SourceCard mark={<LogoMark className="size-6" />} title="Your store" subtitle={store.url ? store.url.replace(/^https?:\/\//, '') : 'No store address'}
           status={!config.data ? null : storeOpen ? <Pill className="bg-foreground text-background">Online</Pill> : <Pill className="bg-muted text-muted-foreground">Off</Pill>}
           actions={<>
-            {manage && <Button size="sm" asChild><Link to="/admin/store/theme">Edit theme</Link></Button>}
+            {manage && storeOpen && <Button size="sm" asChild><Link to="/admin/store/theme">Edit theme</Link></Button>}
             {can('settings.view') && <Button size="sm" variant="outline" onClick={() => setDialog('ADS')}><Radar /> Ad tracking</Button>}
             {store.url && <Button size="sm" variant="outline" asChild><a href={store.url} target="_blank" rel="noreferrer"><ExternalLink /> View</a></Button>}
           </>}

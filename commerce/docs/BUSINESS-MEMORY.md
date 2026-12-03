@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 2 Dec 2026.
+Last updated: 3 Dec 2026.
 
 ## What Fullfilio is
 
@@ -154,6 +154,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Search engine features: titles, sitemap, structured data, redirects.
 - Custom domain, own favicon.
 - Meta, TikTok and Google pixels plus server-side events.
+- Only while customers buy on it (Sales channels → Where do customers buy? = Our store; since 3 Dec 2026). A business selling on Shopify or
+  WooCommerce, or with No website, has it closed: Theme and SEO leave the menu and search, the product and collection SEO parts are hidden,
+  and the pages opened from a link say where to change it instead (Shopify themes / SEO, WordPress), with "Open … anyway".
 
 **Marketing**
 - Meta, TikTok and Google Ads connections.

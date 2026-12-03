@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch'
 import { BLOCK_TYPES, PRODUCT_BLOCKS, toggleBlock, type ProductBlock } from '@/features/storefront/product-blocks'
 import { resolveTheme, type Storefront } from '@/features/storefront/theme'
 import { currentPresetId } from '@/features/storefront/theme-presets'
+import { WebsiteGate } from '@/features/storefront/website-off'
 import { BlockThumb } from '@/features/theme-editor/block-library'
 import { ThemeLibrary } from '@/features/theme-editor/theme-library'
 import { useThemeDraft } from '@/features/theme-editor/use-theme-draft'
@@ -21,6 +22,10 @@ import { cn } from '@/lib/utils'
 // live once published; the editor has the same switches and every setting).
 
 export default function StoreThemesPage() {
+  return <WebsiteGate page="theme"><ThemesPage /></WebsiteGate>
+}
+
+function ThemesPage() {
   const s = useThemeDraft()
   const store = useStoreAddress()
   const { data: config } = useStoreConfig()

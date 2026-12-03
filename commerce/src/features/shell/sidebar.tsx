@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/features/auth/auth-context'
 import { useMerchantFeatures } from '@/features/billing/use-features'
+import { useWebsiteMode } from '@/features/storefront/website-off'
 import { hasAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
 import { linkMatches, MORE_PAGES, NAV, type NavCounts, type NavItem } from './nav-config'
@@ -51,6 +52,8 @@ interface SidebarProps {
 export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }: SidebarProps) {
   const { can } = useAuth()
   const { isOff } = useMerchantFeatures()
+  // Theme and SEO only matter while customers buy on the website built here.
+  const { own } = useWebsiteMode()
   const current = useCurrentLink()
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [filter, setFilter] = useState('')
@@ -59,8 +62,8 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
     ...section,
     items: section.items
       .filter((item) => !item.permission || can(item.permission))
-      .map((item) => ({ ...item, children: item.children?.filter((c) => hasAccess(can, c.permission)) })),
-  })).filter((s) => s.items.length), [can])
+      .map((item) => ({ ...item, children: item.children?.filter((c) => hasAccess(can, c.permission) && (own || !c.website)) })),
+  })).filter((s) => s.items.length), [can, own])
 
   // Menu search: a flat list of every page whose name matches.
   const term = filter.trim().toLowerCase()
