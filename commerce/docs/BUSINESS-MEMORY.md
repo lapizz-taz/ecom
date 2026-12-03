@@ -86,8 +86,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Adding products to an order (New order, the order and exchange forms) shows each product's picture (its main image; a small copy
   from Shopify's CDN) with the name in full, price and stock; the lines on New order keep it (since 3 Dec 2026).
 - Selling on Shopify or WooCommerce (since 3 Dec 2026): Abandoned Carts shows only that store's checkouts (no Our store tab), and Web
-  Orders → Incomplete lists them (open, not dismissed) with Call, WhatsApp, Log call and Order; its count is the ones not called yet
-  (abandoned_counts, last 7 days).
+  Orders → Incomplete lists them (open, not dismissed) as rows like web orders: date, customer with the number to tap (Call, WhatsApp,
+  Copy), products with pictures, success rate, total; no buttons, opening a row starts New order with their details and cart. Its count
+  is the ones not called yet (abandoned_counts, last 7 days).
+- Abandoned Carts layout (3 Dec 2026): one strip of four figures (to recover, waiting in carts, recovered and recovery rate in 30 days;
+  our store: abandoned, value, recovered, carts that ordered) instead of big tiles. Shopify/WooCommerce list in one card: the store's
+  sync line with Fetch latest and Import full history, status tabs (Not recovered first, then Recovered, Dismissed, All) and search;
+  rows: customer with the tappable number, products with pictures (zoom), when they left with the checkout number, total, status (and
+  "Called n×" with the last note), an Order button and a ⋯ menu (WhatsApp cart link, copy checkout link, open in Shopify, log a call,
+  dismiss or reopen). The Region column is gone.
 - The Auto-pick queue.
 - Order Financials (profit and loss per order).
 - Call Tracking (since 3 Nov 2026), for the Owner and Admins only (permission calls.view): every tap on Call for an

@@ -59,7 +59,7 @@ import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
-import { abandonedCounts, type ShopifyAbandoned, shopifyAbandoned, updateShopifyAbandoned } from '@/services/abandoned'
+import { abandonedCounts, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -1082,13 +1082,12 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  * "Maybe duplicate #… · status", or "Already approved #…" when the customer has an order in Approved Orders.
  * When that other order is already delivered, returned or cancelled, it is a repeat order: shown as "Ordered before".
  */
-/** Incomplete for a business selling on Shopify or WooCommerce: that store's checkouts with contact details and no order. */
+/**
+ * Incomplete for a business selling on Shopify or WooCommerce: that store's checkouts with contact details and no order,
+ * shown like web orders. Tap the number to call; click the row to make the order (New order with their details and cart).
+ */
 function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
-  const queryClient = useQueryClient()
-  const { can } = useAuth()
   const [page, setPage] = useState(1)
-  const [contact, setContact] = useState<ShopifyAbandoned | null>(null)
-  const [note, setNote] = useState('')
   useEffect(() => setPage(1), [q])
   const carts = useQuery({
     queryKey: ['shopify-abandoned', 'open', q, page - 1, 'incomplete'],
@@ -1100,62 +1099,45 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
     queryKey: ['lead-courier-rates', phones], enabled: phones.length > 0, placeholderData: keepPreviousData,
     queryFn: () => phoneCourierSummaries(phones),
   })
-  const save = useMutation({
-    mutationFn: ({ id, status, text }: { id: string; status: 'CONTACTED' | 'DISMISSED'; text?: string }) => updateShopifyAbandoned(id, status, text),
-    onSuccess: (_d, v) => {
-      toast.success(v.status === 'DISMISSED' ? 'Removed from the list' : 'Call logged')
-      setContact(null)
-      setNote('')
-      void queryClient.invalidateQueries({ queryKey: ['shopify-abandoned'] })
-      void queryClient.invalidateQueries({ queryKey: ['abandoned-counts'] })
-    },
-  })
+  const rate = (c: ShopifyAbandoned) => c.phone ? <SuccessRateCell h={rates.data?.[normalizePhone(c.phone)] ?? null} orderId="" phone={c.phone} checking={rates.isLoading && !rates.data} /> : null
+  const when = (c: ShopifyAbandoned) => c.shop_created_at ?? ''
+  const name = (c: ShopifyAbandoned) => c.customer_name || 'No name yet'
+  const cart = (c: ShopifyAbandoned, max = 3) => (
+    <div className="min-w-0 space-y-1.5">
+      {c.items.slice(0, max).map((i, k) => (
+        <div key={k} className="flex items-center gap-2">
+          <ProductThumb src={i.image} size={32} zoom name={`${i.title}${i.variant ? ` · ${i.variant}` : ''}`} />
+          <div className="min-w-0 text-xs leading-tight">
+            <p className="truncate font-medium" title={i.title}>{i.title}{i.variant ? ` · ${i.variant}` : ''}</p>
+            <p className="text-muted-foreground">Qty: {i.quantity}</p>
+          </div>
+        </div>
+      ))}
+      {c.items.length > max && <p className="text-[11px] text-muted-foreground">+ {c.items.length - max} more</p>}
+    </div>
+  )
   const columns: Column<ShopifyAbandoned>[] = [
     {
+      key: 'date', header: 'Date',
+      cell: (c) => when(c) ? <div className="text-xs whitespace-nowrap"><p className="font-medium text-foreground">{formatDateTime(when(c))}</p><p className="text-muted-foreground">Left {timeAgo(when(c))}</p></div> : <span className="text-xs text-muted-foreground">—</span>,
+    },
+    {
       key: 'customer', header: 'Customer', primary: true,
-      cell: (c) => <div className="max-w-48"><p className="truncate font-medium">{c.customer_name || 'No name yet'}</p><p className="truncate text-xs text-muted-foreground">{c.phone ?? c.email ?? '—'}{c.city ? ` · ${c.city}` : ''}</p></div>,
-    },
-    {
-      key: 'items', header: 'Cart',
       cell: (c) => (
-        <div className="flex max-w-64 items-center gap-2">
-          {c.items[0] && <ProductThumb src={c.items[0].image} size={32} zoom name={`${c.items[0].title}${c.items[0].variant ? ` · ${c.items[0].variant}` : ''}`} />}
-          <p className="line-clamp-2 text-xs">{c.items.map((i) => `${i.title}${i.variant ? ` · ${i.variant}` : ''} ×${i.quantity}`).join(', ') || '—'}</p>
+        <div className="max-w-60 space-y-0.5 text-xs">
+          <p className="truncate text-sm font-medium">{name(c)}</p>
+          {c.phone ? <PhoneMenu orderId="" phone={c.phone} name={name(c)} kind="WEB_ORDER" className="font-normal" /> : <p className="text-muted-foreground">{c.email ?? 'No phone'}</p>}
+          {(c.address || c.city) && <p className="line-clamp-2 text-muted-foreground">{[c.address, c.city].filter(Boolean).join(', ')}</p>}
         </div>
       ),
     },
-    {
-      key: 'history', header: 'Success Rate',
-      cell: (c) => c.phone ? <SuccessRateCell h={rates.data?.[normalizePhone(c.phone)] ?? null} orderId="" phone={c.phone} checking={rates.isLoading && !rates.data} /> : <span className="text-xs text-muted-foreground">—</span>,
-    },
+    { key: 'items', header: 'Products', cell: (c) => <div className="max-w-64">{cart(c)}</div> },
+    { key: 'history', header: 'Success Rate', cell: (c) => rate(c) ?? <span className="text-xs text-muted-foreground">—</span> },
     { key: 'total', header: 'Total', align: 'right', cell: (c) => <Money value={c.total} className="font-medium" /> },
-    { key: 'when', header: 'Left', cell: (c) => c.shop_created_at ? <span className="text-muted-foreground" title={formatDateTime(c.shop_created_at)}>{timeAgo(c.shop_created_at)}</span> : '—' },
-    {
-      key: 'status', header: 'Follow-up',
-      cell: (c) => (
-        <div className="max-w-44 space-y-0.5 text-xs">
-          <Badge variant={c.follow_up === 'CONTACTED' ? 'info' : 'neutral'}>{c.follow_up === 'CONTACTED' ? `Called ${c.contact_count}×` : 'Not called'}</Badge>
-          {c.notes && <p className="truncate text-muted-foreground" title={c.notes}>{c.notes.split('\n').pop()}</p>}
-        </div>
-      ),
-    },
-    {
-      key: 'actions', header: '', align: 'right',
-      cell: (c) => {
-        const wa = c.phone ? waNumber(c.phone) : null
-        return (
-          <div className="flex flex-wrap items-center justify-end gap-1 max-md:justify-start" onClick={(e) => e.stopPropagation()}>
-            {c.phone && <Button size="icon-sm" variant="ghost" asChild><a href={`tel:${c.phone}`} aria-label="Call"><Phone /></a></Button>}
-            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle /></a></Button>}
-            {can('orders.update') && <Button size="sm" variant="outline" className="h-7" onClick={() => setContact(c)}>Log call</Button>}
-            {c.phone && can('orders.create') && <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?checkout=${c.id}`} title="Create the order for them: their details and cart come with it"><ShoppingBag /> Order</Link></Button>}
-          </div>
-        )
-      },
-    },
   ]
   return (
-    <>
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">Customers who gave their phone at your {platform} checkout but didn't order. Tap the number to call; open one to make the order with their details and cart.</p>
       <DataTable
         columns={columns}
         rows={carts.data?.items}
@@ -1163,24 +1145,26 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
         loading={carts.isFetching}
         error={carts.error}
         onRetry={() => carts.refetch()}
+        rowHref={(c) => (c.phone ? `/admin/orders/new?checkout=${c.id}` : '/admin/orders/abandoned')}
+        mobileRow={(c) => (
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="min-w-0 truncate"><span className="font-semibold">{name(c)}</span>{when(c) && <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(when(c))}>{timeAgo(when(c))}</span>}</p>
+              <Money value={c.total} className="shrink-0 font-semibold tabular-nums" />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              {c.phone ? <PhoneMenu orderId="" phone={c.phone} name={name(c)} kind="WEB_ORDER" className="py-1 text-sm" /> : <span className="text-muted-foreground">{c.email ?? 'No phone'}</span>}
+              {c.city && <span className="text-muted-foreground">{c.city}</span>}
+            </div>
+            {cart(c, 2)}
+            <div className="text-xs">{rate(c)}</div>
+          </div>
+        )}
         empty={<EmptyState title={`No incomplete checkouts on ${platform}`}
           description={`When a customer gives their phone at your ${platform} checkout but doesn't order, it shows up here so you can call them.${platform === 'Shopify' ? ' New ones come every hour; older ones with Abandoned Carts → Import full history.' : ''}`} />}
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={setPage} />}
       />
-      <Dialog open={contact !== null} onOpenChange={(o) => !o && setContact(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{contact?.customer_name || contact?.phone || contact?.email}</DialogTitle>
-            <DialogDescription>Log the call. If they want to order, use Create order: their details and cart come with it.</DialogDescription>
-          </DialogHeader>
-          <Textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What did they say?" aria-label="Call note" />
-          <DialogFooter className="gap-2 sm:justify-between">
-            <Button variant="ghost" onClick={() => contact && save.mutate({ id: contact.id, status: 'DISMISSED', text: note })} disabled={save.isPending}>Not interested</Button>
-            <Button onClick={() => contact && save.mutate({ id: contact.id, status: 'CONTACTED', text: note })} disabled={save.isPending}>{save.isPending && <Spinner />} Save call</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    </div>
   )
 }
 
