@@ -44,6 +44,8 @@ export interface OrderFilters {
   channel?: string
   reference?: string
   uploaded?: 'yes' | 'no'
+  /** Only these orders (the Search page reads the orders it found through the list). */
+  ids?: string[]
 }
 
 export interface OrderFilterOptions {

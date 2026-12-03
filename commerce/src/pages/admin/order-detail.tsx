@@ -111,6 +111,13 @@ export default function OrderDetailPage() {
     if (comingBack && can('orders.status')) setDialog('exchange_return')
     setParams((p) => { const next = new URLSearchParams(p); next.delete('receive'); return next }, { replace: true })
   }, [params, exchanges.data, comingBack, can, setParams])
+  // A list's ⋯ menu (Search) opens "Receive return…" or "Partial delivery…" here: ?action=return / partial.
+  useEffect(() => {
+    const action = params.get('action')
+    if (!action || !order.data) return
+    if ((action === 'return' || action === 'partial') && can('orders.status')) setDialog(action)
+    setParams((p) => { const next = new URLSearchParams(p); next.delete('action'); return next }, { replace: true })
+  }, [params, order.data, can, setParams])
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['order', id] })

@@ -3,20 +3,23 @@ import { ArrowRight, Camera, Clock, Copy, Globe, Loader2, PackageCheck, Printer,
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Money } from '@/components/common/money'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { PageHeader } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
-import { StatusBadge } from '@/components/common/status-badge'
 import { Button } from '@/components/ui/button'
 import { CameraScanner } from '@/features/fulfillment/camera-scanner'
 import { SearchCustomerPanel } from '@/features/orders/search-customer'
-import { OrderStatusMenu } from '@/features/orders/status-menu'
+import { OrderRowActions } from '@/features/orders/row-actions'
+import { itemOutcome, OutcomeTags, partialRecorded } from '@/features/orders/item-outcome'
+import { copyText, PhoneMenu } from '@/features/orders/phone-menu'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, timeAgo } from '@/lib/format'
-import { PAYMENT_METHOD, PAYMENT_STATUS, SHIPMENT_STATUS, STAGE, stageOf, statusBeyondStage } from '@/lib/status'
-import { toast } from '@/lib/toast'
+import { ORDER_STATUS } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { type OrderHit, type SearchField, searchOrders } from '@/services/order-search'
+import { searchOrders as listOrders } from '@/services/orders'
+import type { OrderListItem } from '@/types/domain'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 
 const FIELDS: Array<{ key: SearchField; label: string; placeholder: string }> = [
@@ -27,9 +30,6 @@ const FIELDS: Array<{ key: SearchField; label: string; placeholder: string }> = 
   { key: 'tracking', label: 'Tracking ID', placeholder: 'Courier tracking or consignment ID' },
   { key: 'transaction', label: 'Transaction', placeholder: 'bKash / Nagad transaction ID or payment reference' },
 ]
-const MATCH_LABEL: Record<Exclude<SearchField, 'all'>, string> = {
-  invoice: 'Invoice', phone: 'Mobile', name: 'Name', tracking: 'Tracking', transaction: 'Transaction',
-}
 type ListKey = 'all' | 'web' | 'approved'
 type SortKey = 'new' | 'old' | 'amount'
 
@@ -89,13 +89,23 @@ export default function SearchPage() {
     else if (sort === 'amount') rows.sort((a, b) => b.total_amount - a.total_amount)
     return rows
   }, [results.data, sort])
+  // The orders found, read through the order list: items with pictures, the parcel's tracking link, who handled it, the note.
+  const ids = useMemo(() => (results.data ?? []).map((o) => o.id), [results.data])
+  const rows = useQuery({
+    queryKey: ['order-search-rows', ids],
+    enabled: ids.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+    queryFn: () => listOrders({ ids }, 'created_at', 'desc', 50).then((p) => p.items),
+  })
+  const details = useMemo(() => new Map((rows.data ?? []).filter((d) => ids.includes(d.id)).map((d) => [d.id, d])), [rows.data, ids])
   const web = hits.filter((o) => !o.confirmed_at)
   const approved = hits.filter((o) => o.confirmed_at)
   const onePerson = hits.length > 0 && new Set(hits.map((o) => o.customer_phone)).size === 1
   const meta = FIELDS.find((f) => f.key === field)!
   const busy = results.isFetching && term.length >= 2
   const hint = field === 'all' && state.q.trim().length >= 2 ? guess(state.q.trim()) : null
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: ['order-search'] })
+  const refresh = () => { void queryClient.invalidateQueries({ queryKey: ['order-search'] }); void queryClient.invalidateQueries({ queryKey: ['order-search-rows'] }) }
 
   return (
     <div className="space-y-4">
@@ -174,11 +184,11 @@ export default function SearchPage() {
             {hits.length === 50 && <p className="text-xs text-muted-foreground">Showing the first 50 matches. Add more characters to narrow it down.</p>}
 
             {list !== 'approved' && (
-              <OrderList title="Web orders" description="Not approved yet: call, approve or cancel from here." icon={<Globe className="size-4" />} rows={web} web onChanged={refresh}
+              <OrderList title="Web orders" description="Not approved yet: call, approve or cancel from here." icon={<Globe className="size-4" />} rows={web} details={details} web onChanged={refresh}
                 empty="No web order matches." to="/admin/orders/web" />
             )}
             {list !== 'web' && (
-              <OrderList title="Approved orders" description="Confirmed orders on their way through packing, courier and delivery." icon={<PackageCheck className="size-4" />} rows={approved} onChanged={refresh}
+              <OrderList title="Approved orders" description="Confirmed orders on their way through packing, courier and delivery." icon={<PackageCheck className="size-4" />} rows={approved} details={details} onChanged={refresh}
                 empty="No approved order matches." to="/admin/orders/approved" />
             )}
           </>
@@ -198,91 +208,190 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   )
 }
 
-function OrderList({ title, description, icon, rows, web = false, onChanged, empty, to }: {
-  title: string; description: string; icon: ReactNode; rows: OrderHit[]; web?: boolean; onChanged: () => void; empty: string; to: string
+function OrderList({ title, description, icon, rows, details, web = false, onChanged, empty, to }: {
+  title: string; description: string; icon: ReactNode; rows: OrderHit[]; details: Map<string, OrderListItem>; web?: boolean; onChanged: () => void; empty: string; to: string
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border bg-card" aria-label={title}>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">{icon} {title} <span className="text-muted-foreground tabular-nums">{rows.length}</span></h2>
-          <p className="text-xs text-muted-foreground">{description}</p>
-        </div>
+      <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold" title={description}>{icon} {title} <span className="font-normal text-muted-foreground tabular-nums">{rows.length}</span></h2>
         <Link to={to} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Open list <ArrowRight className="size-3.5" /></Link>
       </header>
       {rows.length === 0 ? <p className="px-4 py-6 text-center text-sm text-muted-foreground">{empty}</p> : (
-        <ul className="divide-y">
-          {rows.map((o) => <OrderRow key={o.id} o={o} web={web} onChanged={onChanged} />)}
-        </ul>
+        <>
+          {/* A computer: one row per order. */}
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[960px] text-left text-sm">
+              <thead className="text-[11px] text-muted-foreground">
+                <tr className="border-b">
+                  <th className="px-4 py-2 font-normal">Invoice</th>
+                  <th className="px-3 py-2 font-normal">Customer</th>
+                  <th className="px-3 py-2 font-normal">Products</th>
+                  <th className="px-3 py-2 font-normal">Note</th>
+                  <th className="px-3 py-2 font-normal">Tracking</th>
+                  <th className="px-3 py-2 text-right font-normal">Total</th>
+                  <th className="px-3 py-2 font-normal">User</th>
+                  <th className="px-4 py-2 text-right font-normal">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {rows.map((o) => <OrderRow key={o.id} o={o} d={details.get(o.id)} web={web} onChanged={onChanged} />)}
+              </tbody>
+            </table>
+          </div>
+          {/* A phone: one card per order. */}
+          <ul className="divide-y lg:hidden">
+            {rows.map((o) => <OrderCard key={o.id} o={o} d={details.get(o.id)} web={web} onChanged={onChanged} />)}
+          </ul>
+        </>
       )}
     </section>
   )
 }
 
-function OrderRow({ o, web, onChanged }: { o: OrderHit; web: boolean; onChanged: () => void }) {
-  const stage = stageOf(o.status, o.confirmed_at)
-  // The stage only when it says more than the status shown just before it (Pending · Packing), not Delivered twice.
-  const showStage = !web && !!STAGE[stage] && statusBeyondStage(stage, o.status) !== null
-  const directPrint = useDirectPrint()
-  const copy = (text: string, what: string) => { void navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`), () => undefined) }
+/** The tracking link (or ID) as a message to paste to the customer. */
+function customerMessage(o: OrderHit, d: OrderListItem | undefined): string | null {
+  const s = d?.shipment
+  const code = s ? s.tracking_number ?? s.consignment_id : o.parcel?.tracking
+  if (s?.tracking_url) return `Here is the tracking link for your order ${o.order_number}: ${s.tracking_url}`
+  if (code) return `Your order ${o.order_number} is with ${s?.courier ?? o.parcel?.courier ?? 'the courier'}. Tracking ID: ${code}`
+  return null
+}
+
+const DOT: Record<string, string> = {
+  success: 'bg-emerald-500', info: 'bg-sky-500', warning: 'bg-amber-500', danger: 'bg-red-500', destructive: 'bg-red-500', violet: 'bg-violet-500',
+}
+
+/** The order number, its status as a dot and a word, and the date. */
+function InvoiceCell({ o }: { o: OrderHit }) {
+  const meta = ORDER_STATUS[o.status]
   return (
-    <li className="grid gap-x-4 gap-y-1.5 px-4 py-3 md:grid-cols-[minmax(0,10rem)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
-      {directPrint.dialog}
-      <div className="flex items-start justify-between gap-2 md:block">
-        <div className="flex items-baseline gap-2 md:block">
-          <Link to={`/admin/orders/${o.id}`} className="font-semibold hover:underline">{o.order_number}</Link>
-          <p className="text-xs text-muted-foreground" title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</p>
-        </div>
-        <p className="font-semibold tabular-nums md:hidden"><Money value={o.total_amount} /></p>
-      </div>
-      <div className="min-w-0">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 md:block">
-        <p className="truncate text-sm font-medium">{o.customer_name}</p>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-          {o.customer_phone}
-          <button type="button" aria-label="Copy mobile number" className="rounded p-0.5 hover:bg-muted hover:text-foreground" onClick={() => copy(o.customer_phone, 'Mobile number')}><Copy className="size-3" /></button>
-        </p>
-        </div>
-        <p className="truncate text-xs text-muted-foreground">{[o.shipping_address, o.shipping_district].filter(Boolean).join(', ')}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <OrderStatusMenu orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} reviewStatus={o.review_status} onChanged={onChanged} />
-        <span className="hidden flex-wrap items-center gap-1.5 md:inline-flex">
-          {showStage && <StatusBadge value={stage} map={STAGE} />}
-          <StatusBadge value={o.payment_status} map={PAYMENT_STATUS} />
-        </span>
-        <span className="text-xs text-muted-foreground md:text-[11px]">
-          <span className="md:hidden">{[showStage && STAGE[stage]?.label, PAYMENT_STATUS[o.payment_status]?.label].filter(Boolean).join(' · ')} · </span>
-          {PAYMENT_METHOD[o.payment_method] ?? o.payment_method}
-        </span>
-      </div>
-      <div className="min-w-0 text-xs">
-        {o.parcel ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium">{o.parcel.courier}</span>
-            {o.parcel.tracking && (
-              <button type="button" className="max-w-40 truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-muted/70" title="Copy tracking ID"
-                onClick={() => copy(o.parcel!.tracking!, 'Tracking ID')}>{o.parcel.tracking}</button>
-            )}
-            <span className="hidden md:inline-flex"><StatusBadge value={o.parcel.status} map={SHIPMENT_STATUS} /></span>
-            <span className="text-muted-foreground md:hidden">{SHIPMENT_STATUS[o.parcel.status]?.label ?? o.parcel.status}</span>
+    <div className="min-w-0">
+      <Link to={`/admin/orders/${o.id}`} className="font-semibold underline-offset-2 hover:underline">{o.order_number}</Link>
+      <p className="mt-0.5 flex items-center gap-1.5 text-xs whitespace-nowrap">
+        <span className={cn('size-1.5 shrink-0 rounded-full', DOT[meta?.variant ?? ''] ?? 'bg-zinc-400')} />{meta?.label ?? o.status}
+      </p>
+      <p className="mt-0.5 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums" title={timeAgo(o.created_at)}>{formatDateTime(o.created_at)}</p>
+    </div>
+  )
+}
+
+function CustomerCell({ o }: { o: OrderHit }) {
+  return (
+    <div className="min-w-0 text-xs">
+      <p className="truncate text-sm font-medium">{o.customer_name}</p>
+      <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={o.confirmed_at ? 'APPROVED_ORDER' : 'WEB_ORDER'} className="font-normal text-muted-foreground" />
+      <p className="truncate text-muted-foreground" title={o.shipping_address}>{o.shipping_address}</p>
+    </div>
+  )
+}
+
+/** Each item with its picture; on a partly delivered order, what the customer kept and what came back. */
+function ProductsCell({ o, d }: { o: OrderHit; d: OrderListItem | undefined }) {
+  if (!d) return <span className="text-xs text-muted-foreground">—</span>
+  const lines = d.lines ?? []
+  const partial = o.status === 'PARTIALLY_DELIVERED'
+  const recorded = partialRecorded(lines)
+  if (!lines.length) return <p className="text-xs text-muted-foreground">{d.items_preview ?? `${d.item_count} item(s)`}</p>
+  return (
+    <div className="min-w-0 space-y-2">
+      {lines.map((l, i) => {
+        const outcome = partial && !recorded ? null : itemOutcome(l.quantity, l.returned, l.damaged, l.expected_back, partial)
+        return (
+          <div key={i} className="flex items-center gap-2.5">
+            <ProductThumb src={l.image_url} size={40} />
+            <div className="min-w-0 text-xs leading-tight">
+              <p className="line-clamp-2 font-medium" title={l.name}>{l.name}{l.variant && l.variant !== 'Default' ? ` · ${l.variant}` : ''}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-muted-foreground">
+                Qty {l.quantity}
+                {outcome && <OutcomeTags outcome={outcome} quantity={l.quantity} />}
+              </p>
+            </div>
           </div>
-        ) : <span className="text-muted-foreground">{web ? 'Not approved yet' : 'No parcel yet'}</span>}
-        <div className="mt-1 flex flex-wrap gap-1">
-          {o.matched.map((m) => (
-            <span key={m.field} className="text-[10px] text-brand md:rounded md:bg-brand-soft md:px-1.5 md:py-0.5" title={m.value}>Matched {MATCH_LABEL[m.field].toLowerCase()}</span>
-          ))}
+        )
+      })}
+      {d.item_count > lines.reduce((a, l) => a + l.quantity, 0) && <p className="text-[11px] text-muted-foreground">+ more items</p>}
+    </div>
+  )
+}
+
+function noteOf(d: OrderListItem | undefined) { return d?.customer_note || d?.review_note || null }
+
+/** The courier and the tracking link; the copy button puts a message with the link on the clipboard. */
+function TrackingCell({ o, d, web }: { o: OrderHit; d: OrderListItem | undefined; web: boolean }) {
+  const s = d?.shipment
+  const courier = s?.courier ?? o.parcel?.courier
+  const code = s ? s.tracking_number ?? s.consignment_id : o.parcel?.tracking ?? null
+  const message = customerMessage(o, d)
+  if (!courier) return <span className="text-xs text-muted-foreground">{web ? '—' : 'Not booked'}</span>
+  return (
+    <div className="min-w-0 text-xs">
+      <p className="text-muted-foreground">{courier}</p>
+      {code && (
+        <p className="flex items-center gap-1">
+          {s?.tracking_url
+            ? <a href={s.tracking_url} target="_blank" rel="noreferrer" className="truncate font-mono text-[11px] text-sky-600 underline-offset-2 hover:underline dark:text-sky-400" title={`Track on ${courier}`}>{code}</a>
+            : <span className="truncate font-mono text-[11px]">{code}</span>}
+          {message && (
+            <button type="button" onClick={() => void copyText(message, 'Tracking message for the customer')} title={`Copy: ${message}`} aria-label="Copy tracking for the customer"
+              className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="size-3.5" /></button>
+          )}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function OrderRow({ o, d, web, onChanged }: { o: OrderHit; d: OrderListItem | undefined; web: boolean; onChanged: () => void }) {
+  const note = noteOf(d)
+  return (
+    <tr className="align-top transition-colors hover:bg-muted/30">
+      <td className="w-36 px-4 py-3"><InvoiceCell o={o} /></td>
+      <td className="w-52 max-w-52 px-3 py-3"><CustomerCell o={o} /></td>
+      <td className="min-w-64 px-3 py-3"><ProductsCell o={o} d={d} /></td>
+      <td className="w-40 max-w-40 px-3 py-3">{note ? <p className="line-clamp-3 text-xs" title={note}>{note}</p> : <span className="text-xs text-muted-foreground">—</span>}</td>
+      <td className="w-40 max-w-40 px-3 py-3"><TrackingCell o={o} d={d} web={web} /></td>
+      <td className="w-24 px-3 py-3 text-right font-medium tabular-nums"><Money value={o.total_amount} /></td>
+      <td className="w-28 px-3 py-3 text-xs whitespace-nowrap text-muted-foreground">{d?.handled_by ?? '—'}</td>
+      <td className="w-20 px-4 py-2.5">
+        <div className="flex items-center justify-end gap-0.5">
+          {!web && <PrintButton o={o} />}
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} onChanged={onChanged} />
+        </div>
+      </td>
+    </tr>
+  )
+}
+
+function PrintButton({ o }: { o: OrderHit }) {
+  const directPrint = useDirectPrint()
+  return (
+    <>
+      {directPrint.dialog}
+      <Button size="icon-sm" variant="ghost" aria-label={`Print sticker for ${o.order_number}`} title="Print sticker" disabled={directPrint.busy}
+        onClick={() => void directPrint.print([o.id], 'label')}><Printer /></Button>
+    </>
+  )
+}
+
+function OrderCard({ o, d, web, onChanged }: { o: OrderHit; d: OrderListItem | undefined; web: boolean; onChanged: () => void }) {
+  const note = noteOf(d)
+  return (
+    <li className="space-y-3 px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <InvoiceCell o={o} />
+        <div className="flex shrink-0 items-center gap-0.5">
+          <p className="mr-1.5 font-semibold tabular-nums"><Money value={o.total_amount} /></p>
+          {!web && <PrintButton o={o} />}
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} onChanged={onChanged} />
         </div>
       </div>
-      <div className="-mt-1 flex items-center justify-end gap-1 md:mt-0">
-        <p className="mr-2 hidden font-semibold tabular-nums md:block"><Money value={o.total_amount} /></p>
-        {!web && (
-          <Button size="icon-sm" variant="ghost" aria-label={`Print label for ${o.order_number}`} disabled={directPrint.busy}
-            onClick={() => void directPrint.print([o.id], 'label')}><Printer /></Button>
-        )}
-        <Button asChild size="sm" variant="outline">
-          <Link to={`/admin/orders/${o.id}`}>Open</Link>
-        </Button>
+      <CustomerCell o={o} />
+      <ProductsCell o={o} d={d} />
+      {note && <p className="text-xs text-muted-foreground">Note: <span className="text-foreground">{note}</span></p>}
+      <div className="flex items-end justify-between gap-3">
+        <TrackingCell o={o} d={d} web={web} />
+        {d?.handled_by && <span className="shrink-0 text-[11px] text-muted-foreground">{d.handled_by}</span>}
       </div>
     </li>
   )
