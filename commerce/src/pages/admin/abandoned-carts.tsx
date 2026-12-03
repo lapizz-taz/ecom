@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
+import { useWebsiteMode } from '@/features/storefront/website-off'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { useUrlState } from '@/hooks/use-url-state'
@@ -49,20 +50,24 @@ function waLink(phone: string | null, message: string) {
 
 export default function AbandonedCartsPage() {
   const { can } = useAuth()
-  const [state, update] = useUrlState({ src: 'store' })
+  const [state, update] = useUrlState({ src: '' })
   const counts = useQuery({ queryKey: ['abandoned-counts'], queryFn: abandonedCounts, refetchInterval: 60_000 })
+  // Selling on Shopify (or WooCommerce): only that store's checkouts, no "Our store". Our store or no website: both, ours first.
+  const { mode } = useWebsiteMode()
+  const away = mode === 'SHOPIFY' || mode === 'WOOCOMMERCE' ? mode : null
+  const src = away ? 'shopify' : state.src || 'store'
   return (
     <div className="space-y-4">
       <PageHeader title="Abandoned Carts"
         description="Customers who put products in their cart but didn't order. Call them, send a link that brings their cart back, or create the order for them." />
       {can('notifications.view') && <AutomaticReminders />}
-      <Tabs value={state.src} onValueChange={(v) => update({ src: v })}>
+      {!away && <Tabs value={src} onValueChange={(v) => update({ src: v })}>
         <TabsList>
           <TabsTrigger value="store"><LogoMark className="size-4 rounded-[4px]" /> Our store{counts.data?.store ? <Badge variant="warning" className="ml-1">{counts.data.store}</Badge> : null}</TabsTrigger>
           <TabsTrigger value="shopify"><ShopifyLogo className="size-4" /><WooLogo className="h-3 w-[18px]" /> Shopify &amp; WooCommerce{counts.data?.shopify ? <Badge variant="warning" className="ml-1">{counts.data.shopify}</Badge> : null}</TabsTrigger>
         </TabsList>
-      </Tabs>
-      {state.src === 'shopify' ? <ShopifySection /> : <StoreSection />}
+      </Tabs>}
+      {src === 'shopify' ? <ShopifySection platform={away} /> : <StoreSection />}
     </div>
   )
 }
@@ -288,7 +293,9 @@ const VIEWS: Array<{ value: ShopifyView; label: string }> = [
 ]
 
 /** Like Shopify's Abandoned checkouts list: checkout, created, customer, region, recovery status, total. */
-function ShopifySection() {
+/** `platform`: the store customers buy on, when it is Shopify or WooCommerce; null shows both. */
+function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | null }) {
+  const storeName = platform === 'SHOPIFY' ? 'Shopify' : platform === 'WOOCOMMERCE' ? 'WooCommerce' : 'Shopify or WooCommerce'
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const [state, update] = useUrlState({ sview: 'all', sq: '' })
@@ -345,8 +352,8 @@ function ShopifySection() {
 
   if (q.data && !channels.length) {
     return (
-      <EmptyState icon={<ShoppingBag />} title="No Shopify or WooCommerce store connected"
-        description="Connect your store to see the checkouts customers started there but didn't finish. WooCommerce stores need the Fullfilio Connect plugin."
+      <EmptyState icon={<ShoppingBag />} title={`No ${storeName} store connected`}
+        description={`Connect your store to see the checkouts customers started there but didn't finish.${platform !== 'SHOPIFY' ? ' WooCommerce stores need the Fullfilio Connect plugin.' : ''}`}
         action={can('settings.view') ? <Button asChild><Link to="/admin/channels">Connect a store</Link></Button> : undefined} />
     )
   }
@@ -485,7 +492,7 @@ function ShopifySection() {
         <DataTable columns={columns} rows={rows} rowKey={(a) => a.id} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
           selected={selected} onSelectedChange={setSelected} className="rounded-none border-0"
           empty={<EmptyState icon={<ShoppingBag />} title={view === 'all' || view === 'open' ? 'No abandoned checkouts yet' : 'Nothing here'}
-            description={view === 'all' || view === 'open' ? 'A checkout counts as abandoned when the customer gave their contact details but didn\'t order. Shopify: press Import full history. WooCommerce: they arrive live from the plugin.' : undefined} />}
+            description={view === 'all' || view === 'open' ? `A checkout counts as abandoned when the customer gave their contact details but didn't order. ${platform === 'SHOPIFY' ? 'Press Import full history to bring in older ones.' : platform === 'WOOCOMMERCE' ? 'They arrive live from the plugin.' : 'Shopify: press Import full history. WooCommerce: they arrive live from the plugin.'}` : undefined} />}
           footer={<Pagination page={page} pageSize={SHOPIFY_PAGE} total={q.data?.total ?? 0} onPage={(p) => { setPage(p); setSelected(new Set()) }} />} />
       </Card>
 

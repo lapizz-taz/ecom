@@ -58,6 +58,8 @@ import { isoDate } from '@/lib/dates'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
+import { useWebsiteMode } from '@/features/storefront/website-off'
+import { abandonedCounts, type ShopifyAbandoned, shopifyAbandoned, updateShopifyAbandoned } from '@/services/abandoned'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -149,6 +151,10 @@ export function OrdersPage({ view }: { view: View }) {
 
   const reviewStatuses = useQuery({ queryKey: ['review-statuses'], queryFn: () => listReviewStatuses(), staleTime: 60_000, enabled: view !== 'approved' })
   const counts = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, staleTime: 15_000, enabled: view !== 'all' })
+  // Selling on Shopify or WooCommerce: Incomplete lists that store's unfinished checkouts (this website is closed).
+  const { mode: storeMode } = useWebsiteMode()
+  const channelIncomplete = storeMode === 'SHOPIFY' || storeMode === 'WOOCOMMERCE'
+  const channelCounts = useQuery({ queryKey: ['abandoned-counts'], queryFn: abandonedCounts, staleTime: 60_000, enabled: view === 'web' && channelIncomplete })
   const summary = useQuery({ queryKey: ['fulfillment-summary'], queryFn: fulfillmentSummary, staleTime: 15_000, refetchInterval: 60_000, enabled: view === 'approved' })
   const statusMeta = useMemo(() => new Map((reviewStatuses.data ?? []).map((s) => [s.code, s])), [reviewStatuses.data])
   // Approved Orders → Exchange: the exchange parcels (1046-E1) at every stage.
@@ -161,7 +167,8 @@ export function OrdersPage({ view }: { view: View }) {
       const web = counts.data?.web ?? {}
       return [
         ...all.filter((s) => !s.closes_order).map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
-        { key: 'incomplete', label: 'Incomplete', count: counts.data?.incomplete ?? 0, hint: 'Typed a phone at checkout but did not order' },
+        { key: 'incomplete', label: 'Incomplete', count: (channelIncomplete ? channelCounts.data?.shopify : counts.data?.incomplete) ?? 0,
+          hint: channelIncomplete ? `Gave their phone at your ${storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} checkout but did not order` : 'Typed a phone at checkout but did not order' },
         { key: ADVANCE_TAB, label: 'Advance due', count: counts.data?.advance ?? 0, hint: 'The courier check asked for an advance; the order waits here until it is paid' },
         ...all.filter((s) => s.closes_order).map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
         // Every order, approved ones too (marked Approved), so a web order can still be found once it moved on.
@@ -573,7 +580,7 @@ export function OrdersPage({ view }: { view: View }) {
           onSelect={(ids) => { setSelected(new Set(ids)); toast.success(`${ids.length} order${ids.length === 1 ? '' : 's'} selected — use Actions`) }} />
       )}
 
-      {showLeads ? <IncompleteCheckouts q={state.q} /> : (
+      {showLeads ? (channelIncomplete ? <ChannelIncomplete q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} /> : <IncompleteCheckouts q={state.q} />) : (
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
           columns={columns}
@@ -1075,6 +1082,108 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  * "Maybe duplicate #… · status", or "Already approved #…" when the customer has an order in Approved Orders.
  * When that other order is already delivered, returned or cancelled, it is a repeat order: shown as "Ordered before".
  */
+/** Incomplete for a business selling on Shopify or WooCommerce: that store's checkouts with contact details and no order. */
+function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
+  const queryClient = useQueryClient()
+  const { can } = useAuth()
+  const [page, setPage] = useState(1)
+  const [contact, setContact] = useState<ShopifyAbandoned | null>(null)
+  const [note, setNote] = useState('')
+  useEffect(() => setPage(1), [q])
+  const carts = useQuery({
+    queryKey: ['shopify-abandoned', 'open', q, page - 1, 'incomplete'],
+    placeholderData: keepPreviousData,
+    queryFn: () => shopifyAbandoned('open', q, page - 1, PAGE_SIZE),
+  })
+  const phones = (carts.data?.items ?? []).map((c) => c.phone).filter((x): x is string => !!x)
+  const rates = useQuery({
+    queryKey: ['lead-courier-rates', phones], enabled: phones.length > 0, placeholderData: keepPreviousData,
+    queryFn: () => phoneCourierSummaries(phones),
+  })
+  const save = useMutation({
+    mutationFn: ({ id, status, text }: { id: string; status: 'CONTACTED' | 'DISMISSED'; text?: string }) => updateShopifyAbandoned(id, status, text),
+    onSuccess: (_d, v) => {
+      toast.success(v.status === 'DISMISSED' ? 'Removed from the list' : 'Call logged')
+      setContact(null)
+      setNote('')
+      void queryClient.invalidateQueries({ queryKey: ['shopify-abandoned'] })
+      void queryClient.invalidateQueries({ queryKey: ['abandoned-counts'] })
+    },
+  })
+  const columns: Column<ShopifyAbandoned>[] = [
+    {
+      key: 'customer', header: 'Customer', primary: true,
+      cell: (c) => <div className="max-w-48"><p className="truncate font-medium">{c.customer_name || 'No name yet'}</p><p className="truncate text-xs text-muted-foreground">{c.phone ?? c.email ?? '—'}{c.city ? ` · ${c.city}` : ''}</p></div>,
+    },
+    {
+      key: 'items', header: 'Cart',
+      cell: (c) => (
+        <div className="flex max-w-64 items-center gap-2">
+          {c.items[0] && <ProductThumb src={c.items[0].image} size={32} zoom name={`${c.items[0].title}${c.items[0].variant ? ` · ${c.items[0].variant}` : ''}`} />}
+          <p className="line-clamp-2 text-xs">{c.items.map((i) => `${i.title}${i.variant ? ` · ${i.variant}` : ''} ×${i.quantity}`).join(', ') || '—'}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'history', header: 'Success Rate',
+      cell: (c) => c.phone ? <SuccessRateCell h={rates.data?.[normalizePhone(c.phone)] ?? null} orderId="" phone={c.phone} checking={rates.isLoading && !rates.data} /> : <span className="text-xs text-muted-foreground">—</span>,
+    },
+    { key: 'total', header: 'Total', align: 'right', cell: (c) => <Money value={c.total} className="font-medium" /> },
+    { key: 'when', header: 'Left', cell: (c) => c.shop_created_at ? <span className="text-muted-foreground" title={formatDateTime(c.shop_created_at)}>{timeAgo(c.shop_created_at)}</span> : '—' },
+    {
+      key: 'status', header: 'Follow-up',
+      cell: (c) => (
+        <div className="max-w-44 space-y-0.5 text-xs">
+          <Badge variant={c.follow_up === 'CONTACTED' ? 'info' : 'neutral'}>{c.follow_up === 'CONTACTED' ? `Called ${c.contact_count}×` : 'Not called'}</Badge>
+          {c.notes && <p className="truncate text-muted-foreground" title={c.notes}>{c.notes.split('\n').pop()}</p>}
+        </div>
+      ),
+    },
+    {
+      key: 'actions', header: '', align: 'right',
+      cell: (c) => {
+        const wa = c.phone ? waNumber(c.phone) : null
+        return (
+          <div className="flex flex-wrap items-center justify-end gap-1 max-md:justify-start" onClick={(e) => e.stopPropagation()}>
+            {c.phone && <Button size="icon-sm" variant="ghost" asChild><a href={`tel:${c.phone}`} aria-label="Call"><Phone /></a></Button>}
+            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle /></a></Button>}
+            {can('orders.update') && <Button size="sm" variant="outline" className="h-7" onClick={() => setContact(c)}>Log call</Button>}
+            {c.phone && can('orders.create') && <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?checkout=${c.id}`} title="Create the order for them: their details and cart come with it"><ShoppingBag /> Order</Link></Button>}
+          </div>
+        )
+      },
+    },
+  ]
+  return (
+    <>
+      <DataTable
+        columns={columns}
+        rows={carts.data?.items}
+        rowKey={(c) => c.id}
+        loading={carts.isFetching}
+        error={carts.error}
+        onRetry={() => carts.refetch()}
+        empty={<EmptyState title={`No incomplete checkouts on ${platform}`}
+          description={`When a customer gives their phone at your ${platform} checkout but doesn't order, it shows up here so you can call them.${platform === 'Shopify' ? ' New ones come every hour; older ones with Abandoned Carts → Import full history.' : ''}`} />}
+        footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={setPage} />}
+      />
+      <Dialog open={contact !== null} onOpenChange={(o) => !o && setContact(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{contact?.customer_name || contact?.phone || contact?.email}</DialogTitle>
+            <DialogDescription>Log the call. If they want to order, use Create order: their details and cart come with it.</DialogDescription>
+          </DialogHeader>
+          <Textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What did they say?" aria-label="Call note" />
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button variant="ghost" onClick={() => contact && save.mutate({ id: contact.id, status: 'DISMISSED', text: note })} disabled={save.isPending}>Not interested</Button>
+            <Button onClick={() => contact && save.mutate({ id: contact.id, status: 'CONTACTED', text: note })} disabled={save.isPending}>{save.isPending && <Spinner />} Save call</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
 function DuplicateBadge({ o }: { o: OrderListItem }) {
   if (o.duplicate_status !== 'SUSPECTED') return null
   const approved = o.duplicate_reason === 'APPROVED'

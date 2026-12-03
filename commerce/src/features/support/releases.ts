@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Selling on Shopify: abandoned and incomplete checkouts from Shopify', to: '/admin/orders/web?tab=incomplete',
+    body: 'When customers buy on your Shopify (or WooCommerce) store, Abandoned Carts opens straight on that store\'s checkouts, without the Our store tab. Web Orders → Incomplete lists the checkouts where the customer gave their details but did not order, with their cart and picture, the courier success rate, Call, WhatsApp, Log call and Order (their details and cart come with it). The number next to Incomplete counts the ones nobody has called yet.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Search: approved orders first; web orders for a full mobile number', to: '/admin/search',
     body: 'Search lists Approved orders first and Web orders under them. Web orders (not approved yet) show only when you type a customer\'s full mobile number; an invoice, a name, a tracking ID or part of a number finds approved orders only. An approved order is only ever under Approved orders.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Tap a product picture to see it large', to: '/admin/orders/approved',
