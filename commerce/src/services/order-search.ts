@@ -42,6 +42,12 @@ function phoneDigits(q: string): string {
   return d
 }
 
+/** A whole Bangladeshi mobile number (01XXXXXXXXX, +880 / 880 accepted): Search then also shows web orders. */
+export function isFullPhone(q: string): boolean {
+  const t = q.trim()
+  return /^[+\d\s০-৯-]+$/.test(t) && /^01[3-9]\d{8}$/.test(phoneDigits(t))
+}
+
 type ParcelRow = { status: Enums<'shipment_status'>; tracking_number: string | null; consignment_id: string | null; is_active: boolean; couriers: { name: string } | null }
 type Row = Omit<OrderHit, 'matched' | 'parcel'> & { shipments?: ParcelRow[] | null }
 

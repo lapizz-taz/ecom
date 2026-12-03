@@ -17,7 +17,7 @@ import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { STAGE, stageOf, statusBeyondStage } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import { type OrderHit, type SearchField, searchOrders } from '@/services/order-search'
+import { isFullPhone, type OrderHit, type SearchField, searchOrders } from '@/services/order-search'
 import { searchOrders as listOrders } from '@/services/orders'
 import type { OrderListItem } from '@/types/domain'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
@@ -83,14 +83,16 @@ export default function SearchPage() {
     if (results.data && results.data.length > 0 && term.length >= 2) { saveRecent(term); setRecent(readRecent()) }
   }, [results.data, term])
 
+  // Web orders only for a customer's whole mobile number; any other search shows approved orders only.
+  const fullPhone = isFullPhone(term)
   const hits = useMemo(() => {
-    const rows = [...(results.data ?? [])]
+    const rows = (results.data ?? []).filter((o) => fullPhone || o.confirmed_at)
     if (sort === 'old') rows.sort((a, b) => a.created_at.localeCompare(b.created_at))
     else if (sort === 'amount') rows.sort((a, b) => b.total_amount - a.total_amount)
     return rows
-  }, [results.data, sort])
+  }, [results.data, sort, fullPhone])
   // The orders found, read through the order list: items with pictures, the parcel's tracking link, who handled it, the note.
-  const ids = useMemo(() => (results.data ?? []).map((o) => o.id), [results.data])
+  const ids = useMemo(() => hits.map((o) => o.id).sort(), [hits])
   const rows = useQuery({
     queryKey: ['order-search-rows', ids],
     enabled: ids.length > 0,
@@ -159,9 +161,11 @@ export default function SearchPage() {
       {term.length < 2 ? (
         <SearchTips />
       ) : results.error ? <ErrorState error={results.error} onRetry={() => results.refetch()} />
-        : results.data && results.data.length === 0 ? (
+        : results.data && hits.length === 0 ? (
           <EmptyState icon={<SearchIcon />} title="No orders found"
-            description={`Nothing matches “${term}”${field === 'all' ? '' : ` in ${meta.label.toLowerCase()}`}. Try another field, or fewer characters.`} />
+            description={results.data.length > 0
+              ? `No approved order matches “${term}”. Web orders show when you type the customer's full mobile number.`
+              : `Nothing matches “${term}”${field === 'all' ? '' : ` in ${meta.label.toLowerCase()}`}. Try another field, or fewer characters.`} />
         ) : results.data && (
           <>
             {onePerson && <SearchCustomerPanel hits={hits} />}
@@ -169,8 +173,9 @@ export default function SearchPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="no-scrollbar -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Which list">
                 <Chip on={list === 'all'} onClick={() => update({ list: 'all' })}>All <Count n={hits.length} /></Chip>
-                <Chip on={list === 'web'} onClick={() => update({ list: 'web' })}><Globe className="size-3.5" /> Web orders <Count n={web.length} /></Chip>
                 <Chip on={list === 'approved'} onClick={() => update({ list: 'approved' })}><PackageCheck className="size-3.5" /> Approved orders <Count n={approved.length} /></Chip>
+                {fullPhone && <Chip on={list === 'web'} onClick={() => update({ list: 'web' })}><Globe className="size-3.5" /> Web orders <Count n={web.length} /></Chip>}
+                {!fullPhone && <span className="hidden shrink-0 self-center text-xs text-muted-foreground sm:inline">Web orders show for a full mobile number</span>}
               </div>
               <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
                 Sort
@@ -183,13 +188,13 @@ export default function SearchPage() {
             </div>
             {hits.length === 50 && <p className="text-xs text-muted-foreground">Showing the first 50 matches. Add more characters to narrow it down.</p>}
 
-            {list !== 'approved' && (
-              <OrderList title="Web orders" description="Not approved yet: call, approve or cancel from here." icon={<Globe className="size-4" />} rows={web} details={details} web onChanged={refresh}
-                empty="No web order matches." to="/admin/orders/web" />
-            )}
-            {list !== 'web' && (
+            {(list !== 'web' || !fullPhone) && (
               <OrderList title="Approved orders" description="Confirmed orders on their way through packing, courier and delivery." icon={<PackageCheck className="size-4" />} rows={approved} details={details} onChanged={refresh}
                 empty="No approved order matches." to="/admin/orders/approved" />
+            )}
+            {list !== 'approved' && fullPhone && (
+              <OrderList title="Web orders" description="Not approved yet: call, approve or cancel from here." icon={<Globe className="size-4" />} rows={web} details={details} web onChanged={refresh}
+                empty="No web order matches." to="/admin/orders/web" />
             )}
           </>
         )}

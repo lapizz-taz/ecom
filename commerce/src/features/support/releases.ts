@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Search: approved orders first; web orders for a full mobile number', to: '/admin/search',
+    body: 'Search lists Approved orders first and Web orders under them. Web orders (not approved yet) show only when you type a customer\'s full mobile number; an invoice, a name, a tracking ID or part of a number finds approved orders only. An approved order is only ever under Approved orders.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Tap a product picture to see it large', to: '/admin/orders/approved',
     body: 'In Approved Orders (computer and phone), Search, New order and the edit popup, a click on a product\'s small picture opens it large with its name; the order does not open. On a phone, Approved Orders now shows each item with its picture, and the ⋯ menu sits at the end of the status line.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Edit an approved order in a popup, from its ⋯ menu', to: '/admin/orders/approved',
