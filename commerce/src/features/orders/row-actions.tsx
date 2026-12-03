@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Ban, Check, CircleCheck, Copy, ExternalLink, FileText, MoreVertical, NotebookPen, PackageMinus, Printer, Undo2 } from 'lucide-react'
+import { Ban, Check, CircleCheck, Copy, ExternalLink, FileText, MoreVertical, NotebookPen, PackageMinus, Pencil, Printer, ShieldAlert, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -11,6 +11,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
+import { EditOrderPopup } from '@/features/orders/edit-order-popup'
 import { copyText } from '@/features/orders/phone-menu'
 import { CANCEL_VIA_COURIER, CANCELLABLE, NEEDS_REASON, NEXT_ACTIONS, ORDER_STATUS, RECEIVABLE } from '@/lib/status'
 import { toast } from '@/lib/toast'
@@ -34,6 +35,7 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
   const directPrint = useDirectPrint()
   const [asking, setAsking] = useState<OrderStatus | null>(null)
   const [noting, setNoting] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [note, setNote] = useState('')
   const move = useMutation({
     mutationFn: ({ to, reason }: { to: OrderStatus; reason: string }) => transitionOrder(orderId, to, reason),
@@ -74,6 +76,7 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
             </>
           )}
           {message && <DropdownMenuItem onSelect={() => void copyText(message, 'Message for the customer')}><Copy /> Copy tracking for customer</DropdownMenuItem>}
+          {can('orders.update') && <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil /> Edit order…</DropdownMenuItem>}
 
           {working && <DropdownMenuSeparator />}
           {canApprove && <DropdownMenuItem onSelect={() => approve.mutate()}><CircleCheck /> Approve order</DropdownMenuItem>}
@@ -96,8 +99,13 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
               <DropdownMenuItem onSelect={() => setNoting(true)}><NotebookPen /> Add note…</DropdownMenuItem>
             </>
           )}
+          {!web && can('orders.override') && (
+            <DropdownMenuItem asChild><Link to={`/admin/orders/super-edit?order=${orderId}`}><ShieldAlert /> Super Edit</Link></DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <EditOrderPopup orderId={orderId} open={editing} onOpenChange={setEditing} onDone={onChanged} />
 
       <ConfirmDialog
         open={asking !== null}

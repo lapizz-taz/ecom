@@ -15,7 +15,7 @@ import { copyText, PhoneMenu } from '@/features/orders/phone-menu'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, timeAgo } from '@/lib/format'
-import { ORDER_STATUS } from '@/lib/status'
+import { STAGE, stageOf, statusBeyondStage } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { type OrderHit, type SearchField, searchOrders } from '@/services/order-search'
 import { searchOrders as listOrders } from '@/services/orders'
@@ -262,14 +262,19 @@ const DOT: Record<string, string> = {
   success: 'bg-emerald-500', info: 'bg-sky-500', warning: 'bg-amber-500', danger: 'bg-red-500', destructive: 'bg-red-500', violet: 'bg-violet-500',
 }
 
-/** The order number, its status as a dot and a word, and the date. */
+/** The order number, where it is now (Pending, RTS, Shipped, Delivered, Return pending…) and the date. */
 function InvoiceCell({ o }: { o: OrderHit }) {
-  const meta = ORDER_STATUS[o.status]
+  const stage = stageOf(o.status, o.confirmed_at)
+  const meta = STAGE[stage]
+  // The finer status only when it says more than the stage (Pending · Packing), not Shipped twice.
+  const detail = o.status === 'CONFIRMED' ? null : statusBeyondStage(stage, o.status)
   return (
     <div className="min-w-0">
       <Link to={`/admin/orders/${o.id}`} className="font-semibold underline-offset-2 hover:underline">{o.order_number}</Link>
       <p className="mt-0.5 flex items-center gap-1.5 text-xs whitespace-nowrap">
-        <span className={cn('size-1.5 shrink-0 rounded-full', DOT[meta?.variant ?? ''] ?? 'bg-zinc-400')} />{meta?.label ?? o.status}
+        <span className={cn('size-1.5 shrink-0 rounded-full', DOT[meta?.variant ?? ''] ?? 'bg-zinc-400')} />
+        <span className="font-medium">{meta?.label ?? o.status}</span>
+        {detail && <span className="text-muted-foreground">· {detail}</span>}
       </p>
       <p className="mt-0.5 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums" title={timeAgo(o.created_at)}>{formatDateTime(o.created_at)}</p>
     </div>

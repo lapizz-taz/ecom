@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Pencil, Phone, Plus, Printer,
-  ShieldAlert, ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
+  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
+  ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -56,6 +56,7 @@ import type { DuplicateGroup } from '@/services/orders'
 import type { CheckoutLead, OrderListItem, OrderStatus, ReviewStatus } from '@/types/domain'
 import { isoDate } from '@/lib/dates'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
+import { OrderRowActions } from '@/features/orders/row-actions'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -354,16 +355,7 @@ export function OrdersPage({ view }: { view: View }) {
           <Button size="sm" variant="outline" className="mr-1 h-7 gap-1 px-2 text-xs" asChild title="Open order: details and activity log">
             <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
           </Button>
-          {can('orders.update') && (
-            <Button size="icon" variant="ghost" className="size-7 text-muted-foreground" asChild title="Edit order">
-              <Link to={`/admin/orders/${o.id}/edit`} aria-label={`Edit ${o.order_number}`}><Pencil /></Link>
-            </Button>
-          )}
-          {can('orders.override') && (
-            <Button size="icon" variant="ghost" className="size-7 text-muted-foreground" asChild title="Super Edit — override status or courier details">
-              <Link to={`/admin/orders/super-edit?order=${o.id}`} aria-label={`Super Edit ${o.order_number}`}><ShieldAlert /></Link>
-            </Button>
-          )}
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} onChanged={refresh} />
         </div>
       ),
     },
@@ -596,7 +588,11 @@ export function OrdersPage({ view }: { view: View }) {
                 <WebRowActions o={o} statuses={reviewStatuses.data ?? []} canSet={can('orders.update')} canApprove={can('orders.status')}
                   busy={approve.isPending || quickStatus.isPending}
                   onStatus={(code) => chooseStatus([o.id], code)} onApprove={() => approve.mutate({ ids: [o.id] })} />
-              ) : null} />
+              ) : (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} onChanged={refresh} />
+                </div>
+              )} />
           )}
           selected={can('orders.status') || can('orders.export') || can('orders.fulfill') ? selected : undefined}
           onSelectedChange={setSelected}
@@ -1231,6 +1227,14 @@ function UploadCell({ o }: { o: OrderListItem }) {
       </div>
     </div>
   )
+}
+
+/** The tracking link (or ID) as a message to paste to the customer. */
+function trackingMessage(o: OrderListItem): string | null {
+  const s = o.shipment
+  const code = s ? s.tracking_number ?? s.consignment_id : null
+  if (s?.tracking_url) return `Here is the tracking link for your order ${o.order_number}: ${s.tracking_url}`
+  return code ? `Your order ${o.order_number} is with ${s?.courier ?? 'the courier'}. Tracking ID: ${code}` : null
 }
 
 const TAG_LIMIT = 40
