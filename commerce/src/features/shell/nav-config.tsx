@@ -22,6 +22,8 @@ export interface NavChild {
   permission?: Access
   /** Shown as "Soon" while this platform feature is off for the business. */
   feature?: string
+  /** Only for the website built here: left out while customers buy on Shopify, WooCommerce or nowhere online. */
+  website?: boolean
   badge?: (c: NavCounts) => number | undefined
 }
 
@@ -108,8 +110,8 @@ export const NAV: NavSection[] = [
           { label: 'Channel Imports', to: '/admin/channels?imports=FAILED', permission: 'orders.view' },
           { label: 'Store Sync', to: '/admin/store/sync', permission: 'inventory.view' },
           { label: 'Website & Domains', to: '/admin/store/website' },
-          { label: 'Theme', to: '/admin/store/theme', permission: 'settings.manage' },
-          { label: 'SEO', to: '/admin/store/seo' },
+          { label: 'Theme', to: '/admin/store/theme', permission: 'settings.manage', website: true },
+          { label: 'SEO', to: '/admin/store/seo', website: true },
         ],
       },
       {

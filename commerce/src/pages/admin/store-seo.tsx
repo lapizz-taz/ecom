@@ -18,6 +18,7 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/features/auth/auth-context'
 import { SeoEditorDialog } from '@/features/seo/seo-editor'
+import { WebsiteGate } from '@/features/storefront/website-off'
 import { useUrlState } from '@/hooks/use-url-state'
 import { toUserMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
@@ -36,6 +37,10 @@ import {
 type Target = { type: SeoItemType; key: string; name: string }
 
 export default function StoreSeoPage() {
+  return <WebsiteGate page="seo"><SeoPage /></WebsiteGate>
+}
+
+function SeoPage() {
   const [state, update] = useUrlState({ tab: 'overview' })
   const settings = useQuery({ queryKey: ['seo-settings'], queryFn: getSeoSettings })
   const audit = useQuery({ queryKey: ['seo-audit'], queryFn: getSeoAudit })

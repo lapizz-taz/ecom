@@ -21,6 +21,7 @@ import { toUserMessage } from '@/lib/errors'
 import { formatMoney, slugify, toNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { SeoFields, type SeoEditorState, useSeoEditor } from '@/features/seo/seo-editor'
+import { useWebsiteMode } from '@/features/storefront/website-off'
 import {
   type AdminProduct, addProductImageUrl, deleteProductImage, getAdminProduct, imageUrl, listCategories, reorderProductImages, saveCategory,
   saveProduct, uploadProductImage,
@@ -106,6 +107,8 @@ export default function ProductEditPage() {
   const [pending, setPending] = useState<Pending[]>([])
   // A saved product's SEO (title, description, address, …) is its own panel, saved with the product.
   const seo = useSeoEditor('product', id)
+  // The search listing is for the website built here; a business selling on Shopify sets it there.
+  const { own } = useWebsiteMode()
 
   const save = useMutation({
     mutationFn: async (v: Parsed) => {
@@ -252,14 +255,14 @@ export default function ProductEditPage() {
           <Field label="Internal admin note" htmlFor="p-admin" hint="Staff only — never shown to customers"><Textarea id="p-admin" rows={2} {...form.register('admin_note')} /></Field>
         </Section>
 
-        {isNew && (
+        {isNew && own && (
           <Section icon={<SearchIcon />} title="Search engine listing">
             <Field label="URL handle" htmlFor="p-slug" hint={`/product/${form.watch('slug') || slugify(form.watch('name') || '')}`}><Input id="p-slug" {...form.register('slug')} /></Field>
             <p className="text-xs text-muted-foreground">The SEO title and description follow your SEO settings. After the product is created you can preview and change them here.</p>
           </Section>
         )}
       </fieldset>
-      {!isNew && <SeoSection seo={seo} />}
+      {!isNew && own && <SeoSection seo={seo} />}
 
       {canEdit && (
         <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
