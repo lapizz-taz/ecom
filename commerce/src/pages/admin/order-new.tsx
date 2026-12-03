@@ -32,6 +32,7 @@ import { adminQuote, createManualOrder, getCheckoutLead, linkCheckoutLead, setOr
 import { inboxUpdate } from '@/services/inbox'
 import type { PastedOrder } from '@/lib/order-paste'
 import type { Enums } from '@/types/database'
+import { ProductThumb } from '@/components/common/product-thumb'
 
 interface Line {
   variant_id: string
@@ -40,6 +41,8 @@ interface Line {
   quantity: number
   unit_price: number
   available: number | null
+  /** The product's picture, shown next to the line. */
+  image?: string | null
 }
 
 /** A chat's order draft: opened from the Inbox, filled from the conversation, linked to it when created. */
@@ -90,6 +93,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
         quantity: Math.max(1, items.find((i) => i.variant_id === v.variant_id)?.quantity ?? 1),
         unit_price: toNumber(v.unit_price),
         available: v.track_inventory ? v.available : null,
+        image: v.image_url,
       })))
     }).catch(() => toast.warning('Could not load the cart from the checkout — add the products by hand'))
   }, [lead.data])
@@ -121,6 +125,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
         quantity: Math.max(1, c.items.find((i) => i.variant_id === v.variant_id)?.quantity ?? 1),
         unit_price: toNumber(v.unit_price),
         available: v.track_inventory ? v.available : null,
+        image: v.image_url,
       })))
     }).catch(() => toast.warning('Could not load the cart — add the products by hand'))
   }, [cart.data])
@@ -147,6 +152,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
         quantity: Math.max(1, matched.filter((i) => i.variant_id === v.variant_id).reduce((a, i) => a + i.quantity, 0)),
         unit_price: toNumber(v.unit_price),
         available: v.track_inventory ? v.available : null,
+        image: v.image_url,
       })))
     }).catch(() => toast.warning('Could not load the checkout\'s products — add them by hand'))
   }, [checkout.data])
@@ -298,11 +304,12 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
             <CardContent className="space-y-3">
               <VariantPicker onPick={(v) => setLines((ls) => ls.some((l) => l.variant_id === v.variant_id)
                 ? ls.map((l) => (l.variant_id === v.variant_id ? { ...l, quantity: l.quantity + 1 } : l))
-                : [...ls, { variant_id: v.variant_id!, label: `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`, sku: v.sku ?? '', quantity: 1, unit_price: toNumber(v.unit_price), available: v.track_inventory ? v.available : null }])} />
+                : [...ls, { variant_id: v.variant_id!, label: `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`, sku: v.sku ?? '', quantity: 1, unit_price: toNumber(v.unit_price), available: v.track_inventory ? v.available : null, image: v.image_url }])} />
               {lines.length === 0 ? <p className="text-sm text-muted-foreground">Search and add products.</p> : (
                 <ul className="divide-y rounded-md border">
                   {lines.map((l, idx) => (
                     <li key={l.variant_id} className="flex flex-wrap items-center gap-2 p-2 text-sm">
+                      <ProductThumb src={l.image} size={40} />
                       <div className="min-w-40 flex-1">
                         <p className="font-medium">{l.label}</p>
                         <p className="text-xs text-muted-foreground">{l.sku}{l.available !== null ? ` · ${l.available} available` : ''}</p>

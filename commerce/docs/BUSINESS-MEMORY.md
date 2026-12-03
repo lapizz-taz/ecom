@@ -69,6 +69,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.
+- Adding products to an order (New order, the order and exchange forms) shows each product's picture (its main image; a small copy
+  from Shopify's CDN) with the name in full, price and stock; the lines on New order keep it (since 3 Dec 2026).
 - The Auto-pick queue.
 - Order Financials (profit and loss per order).
 - Call Tracking (since 3 Nov 2026), for the Owner and Admins only (permission calls.view): every tap on Call for an
