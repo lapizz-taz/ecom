@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-03', tag: 'Improved', area: 'Orders', title: 'Product pictures when you add products to an order', to: '/admin/orders/new',
+    body: 'Searching for a product on New order (and in the order and exchange forms) now shows each product\'s picture next to its name, price and stock, so Black and White or Gold and Silver are told apart at a glance. Long names show in full on a phone. The products you add to a new order keep their picture too.' },
   { date: '2026-12-03', tag: 'Improved', area: 'Store', title: 'Selling on Shopify or WooCommerce? Theme and SEO step aside', to: '/admin/channels',
     body: 'When customers buy on your Shopify or WooCommerce store (Sales channels → Where do customers buy?), the website Fullfilio builds is closed and sends visitors to your store, so its Theme and SEO are not used. They now leave the menu, and the SEO parts of products and collections are hidden. Opened from an old link, each page says where your customers buy and where to change the look or the search listing instead (Shopify or WordPress), with a button straight there. The same with "No website". Choose Our store again and everything comes back.' },
   { date: '2026-12-02', tag: 'New', area: 'Sales channels', title: 'Prices you change here go to Shopify and WooCommerce', to: '/admin/store/sync?tab=settings',

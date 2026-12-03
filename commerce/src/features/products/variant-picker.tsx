@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { Spinner } from '@/components/common/states'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -33,13 +34,14 @@ export function VariantPicker({ onPick, placeholder = 'Add product by name or SK
         ) : !results.data?.length ? (
           <p className="p-3 text-sm text-muted-foreground">No products found.</p>
         ) : (
-          <ul className="max-h-72 overflow-y-auto">
+          <ul className="max-h-80 overflow-y-auto">
             {results.data.map((v) => (
               <li key={v.variant_id}>
-                <button type="button" className="flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2 text-left text-sm hover:bg-accent"
+                <button type="button" className="flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent"
                   onClick={() => { onPick(v); setQ(''); setOpen(false) }}>
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{v.product_name}{v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}</span>
+                  <ProductThumb src={v.image_url} size={40} />
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 leading-snug font-medium">{v.product_name}{v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}</span>
                     <span className="text-xs text-muted-foreground">
                       {v.sku}{v.product_status !== 'ACTIVE' ? ` · ${v.product_status?.toLowerCase()}` : ''}
                       {showCost ? ` · cost ${formatMoney(v.unit_cost)}` : ''}
