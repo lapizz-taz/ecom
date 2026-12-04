@@ -59,6 +59,21 @@ describe('Incomplete and Incomplete no response', () => {
       expect(ids(await page(db, 'open'))).toEqual(expect.arrayContaining([a, b, c]))
     }))
 
+  it('UNCALLED moves checkouts from Incomplete no response back to Incomplete, keeping their calls', () =>
+    inTx(async (db) => {
+      const [a, b] = await checkouts(db, 2)
+      await asUser(db, await createStaff(db, 'ORDER_MANAGER'))
+      await db.query(`select public.admin_bulk_shopify_abandoned($1::uuid[], 'CONTACTED')`, [[a, b]])
+      expect(ids(await page(db, 'no_response'))).toEqual(expect.arrayContaining([a, b]))
+      expect(await value<number>(db, `select public.admin_bulk_shopify_abandoned($1::uuid[], 'UNCALLED')`, [[a, b]])).toBe(2)
+      const back = await page(db, 'uncalled')
+      expect(back.items.find((x) => x.id === a)).toMatchObject({ follow_up: 'NONE', contact_count: 1 })
+      expect(ids(await page(db, 'no_response'))).not.toContain(b)
+      await db.query(`select public.admin_update_shopify_abandoned($1, 'CONTACTED', 'No response')`, [a])
+      await db.query(`select public.admin_update_shopify_abandoned($1, 'UNCALLED', null)`, [a])
+      expect((await page(db, 'uncalled')).items.find((x) => x.id === a)).toMatchObject({ follow_up: 'NONE', contact_count: 2 })
+    }))
+
   it('Cancel (dismiss) and an approved order take it out of both tabs', () =>
     inTx(async (db) => {
       const [a, b] = await checkouts(db, 2)

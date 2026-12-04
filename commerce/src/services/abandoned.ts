@@ -57,7 +57,8 @@ export type ShopifyView = 'open' | 'uncalled' | 'no_response' | 'recovered' | 'd
 
 export const shopifyAbandoned = (view: ShopifyView, search: string, page: number, pageSize: number) =>
   rpc<ShopifyAbandonedPage>('admin_shopify_abandoned', { p_view: view, p_search: search || undefined, p_limit: pageSize, p_offset: page * pageSize })
-export const updateShopifyAbandoned = (id: string, status: 'CONTACTED' | 'DISMISSED' | 'OPEN', note?: string) =>
+/** UNCALLED: back to Web Orders → Incomplete from Incomplete no response (the calls so far are kept). */
+export const updateShopifyAbandoned = (id: string, status: 'CONTACTED' | 'DISMISSED' | 'OPEN' | 'UNCALLED', note?: string) =>
   rpc('admin_update_shopify_abandoned', { p_id: id, p_status: status, p_note: note || undefined })
 export interface AbandonedSyncResult { ok: boolean; channels: Array<{ id: string; name: string; ok: boolean; fetched: number; cursor: string | null; error?: string }> }
 /** One batch: the last `days` days, or the whole history (days null). Pass the store and cursor to continue. */
@@ -75,7 +76,7 @@ export interface CheckoutDraft {
 }
 export const abandonedCheckoutDraft = (id: string) => rpc<CheckoutDraft>('admin_abandoned_checkout_draft', { p_id: id })
 export const linkAbandonedCheckout = (id: string, orderId: string) => rpc('admin_link_abandoned_checkout', { p_id: id, p_order_id: orderId })
-export const bulkShopifyAbandoned = (ids: string[], status: 'CONTACTED' | 'DISMISSED' | 'OPEN') => rpc<number>('admin_bulk_shopify_abandoned', { p_ids: ids, p_status: status })
+export const bulkShopifyAbandoned = (ids: string[], status: 'CONTACTED' | 'DISMISSED' | 'OPEN' | 'UNCALLED') => rpc<number>('admin_bulk_shopify_abandoned', { p_ids: ids, p_status: status })
 
 /** CSV of abandoned checkouts (opens in Excel / Google Sheets). The shopper typed most of these fields, so they go
  *  through the shared writer, which keeps a name like "=HYPERLINK(…)" from running as a formula. */

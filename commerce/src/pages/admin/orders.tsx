@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlarmClock, ArrowLeftRight, Ban, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
+  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
   ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { SuccessRateButton } from '@/features/orders/success-panel'
@@ -46,7 +46,7 @@ import {
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import {
-  approveOrders, bulkTransition, createManualOrder, exportOrders, fulfillmentSummary, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
+  approveOrders, bulkTransition, exportOrders, fulfillmentSummary, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
   phoneCourierSummaries, phoneCustomerRecord, queueCounts, searchOrders, setOrderTags, setWebOrderStatus, updateCheckoutLead,
 } from '@/services/orders'
 import { normalizePhone } from '@/lib/phone'
@@ -59,8 +59,7 @@ import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
-import { abandonedCheckoutDraft, abandonedCounts, bulkShopifyAbandoned, linkAbandonedCheckout, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
-import { invokeFunction } from '@/lib/functions'
+import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -585,8 +584,7 @@ export function OrdersPage({ view }: { view: View }) {
       )}
 
       {showLeads ? (channelIncomplete
-        ? <ChannelIncomplete key={state.tab} q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} view={state.tab === INCOMPLETE_NR_TAB ? 'no_response' : 'uncalled'}
-          statuses={(reviewStatuses.data ?? []).filter((x) => !x.closes_order)} />
+        ? <ChannelIncomplete key={state.tab} q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} view={state.tab === INCOMPLETE_NR_TAB ? 'no_response' : 'uncalled'} />
         : <IncompleteCheckouts q={state.q} />) : (
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
@@ -1099,13 +1097,11 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  * not answered. Open (or the row) opens the checkout on its own page, like a web order: call, then Approve, No response
  * or Cancel.
  */
-function ChannelIncomplete({ q, platform, view, statuses }: { q: string; platform: string; view: 'uncalled' | 'no_response'; statuses: ReviewStatus[] }) {
-  const NR = 'incomplete_no_response'
+function ChannelIncomplete({ q, platform, view }: { q: string; platform: string; view: 'uncalled' | 'no_response' }) {
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [cancelling, setCancelling] = useState(false)
   useEffect(() => { setPage(1); setSelected(new Set()) }, [q])
   const carts = useQuery({
     queryKey: ['shopify-abandoned', view, q, page - 1, 'incomplete'],
@@ -1183,56 +1179,19 @@ function ChannelIncomplete({ q, platform, view, statuses }: { q: string; platfor
     void queryClient.invalidateQueries({ queryKey: ['abandoned-counts'] })
   }
   const bulk = useMutation({
-    mutationFn: (status: 'CONTACTED' | 'DISMISSED') => bulkShopifyAbandoned([...selected], status),
+    mutationFn: (status: 'CONTACTED' | 'DISMISSED' | 'UNCALLED') => bulkShopifyAbandoned([...selected], status),
     onSuccess: (n, status) => {
-      toast.success(`${n} checkout${n === 1 ? '' : 's'} ${status === 'DISMISSED' ? 'cancelled' : 'moved to Incomplete no response'}`)
+      toast.success(`${n} checkout${n === 1 ? '' : 's'} ${status === 'DISMISSED' ? 'cancelled' : status === 'UNCALLED' ? 'moved to Incomplete' : 'moved to Incomplete no response'}`)
       refresh()
     },
   })
-  // Move to a web order status: each checkout becomes a web order (not approved) with that call status, and leaves Incomplete.
-  const toWeb = useMutation({
-    mutationFn: async (code: string) => {
-      const rows = (carts.data?.items ?? []).filter((c) => selected.has(c.id))
-      const moved: string[] = []
-      const failed: string[] = []
-      for (const c of rows) {
-        const who = c.customer_name || c.phone || c.name || 'Checkout'
-        try {
-          const d = await abandonedCheckoutDraft(c.id)
-          const qty = new Map<string, number>()
-          d.items.forEach((i) => { if (i.variant_id) qty.set(i.variant_id, (qty.get(i.variant_id) ?? 0) + i.quantity) })
-          const missing = d.items.filter((i) => !i.variant_id).map((i) => `${i.title}${i.variant ? ` · ${i.variant}` : ''} ×${i.quantity}`)
-          if (!qty.size) throw new Error('none of its products are in your products')
-          if (!d.phone) throw new Error('no phone number')
-          if (!d.district) throw new Error('no district')
-          if ((d.address ?? '').trim().length < 5) throw new Error('no address')
-          const order = await createManualOrder({
-            customer: { full_name: (d.customer_name || 'Customer').trim(), phone: normalizePhone(d.phone), email: d.email || null },
-            shipping: { address: d.address!.trim(), district: d.district, city: d.city || null },
-            items: [...qty].map(([variant_id, quantity]) => ({ variant_id, quantity })),
-            delivery_method: 'standard', payment_method: 'COD',
-            internal_note: [`From the ${platform} checkout ${d.name ?? ''}`.trim(), missing.length ? `Not found in your products: ${missing.join(', ')}` : ''].filter(Boolean).join('. '),
-          }, false)
-          if (!order?.id) throw new Error('the order was not made')
-          await linkAbandonedCheckout(c.id, order.id).catch(() => undefined)
-          if (code !== 'PROCESSING') await setWebOrderStatus([order.id], code).catch(() => undefined)
-          void invokeFunction('fraud-check', { order_id: order.id, reuse: true }).catch(() => undefined)
-          moved.push(who)
-        } catch (e) {
-          failed.push(`${who}: ${(e instanceof Error ? e.message : String(e)).replace(/^[A-Z_]+: /, '')}`)
-        }
-      }
-      return { moved, failed }
-    },
-    onSuccess: ({ moved, failed }, code) => {
-      const label = statuses.find((x) => x.code === code)?.label ?? code
-      if (moved.length) toast.success(`${moved.length} moved to Web orders → ${label}`)
-      if (failed.length) toast.error(`Not moved: ${failed.join('; ')}`)
-      refresh()
-      void queryClient.invalidateQueries({ queryKey: ['orders'] })
-    },
-  })
-  const moveTo = (v: string) => (v === NR ? bulk.mutate('CONTACTED') : toWeb.mutate(v))
+  // Where the selected checkouts can go (4 Dec 2026): between Incomplete and Incomplete no response, or cancelled. Only
+  // Approve, one checkout at a time on its page, makes a real order. Choosing asks once more (Move), so a slip of the
+  // finger moves nothing.
+  const MOVES = view === 'uncalled'
+    ? [{ value: 'CONTACTED', label: 'Incomplete no response' }, { value: 'DISMISSED', label: 'Cancelled' }] as const
+    : [{ value: 'UNCALLED', label: 'Incomplete' }, { value: 'DISMISSED', label: 'Cancelled' }] as const
+  const [moving, setMoving] = useState<(typeof MOVES)[number] | null>(null)
   const when = (c: ShopifyAbandoned) => c.shop_created_at ?? ''
   const name = (c: ShopifyAbandoned) => c.customer_name || 'No name yet'
   const called = (c: ShopifyAbandoned) => c.contact_count > 0 && (
@@ -1285,7 +1244,7 @@ function ChannelIncomplete({ q, platform, view, statuses }: { q: string; platfor
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
         {view === 'no_response'
-          ? `Incomplete ${platform} checkouts you called that did not answer. Open one to call again, then approve it, mark No response again, or cancel it if they are not interested.`
+          ? `Incomplete ${platform} checkouts you called that did not answer. Open one to call again, then approve it, move it back to Incomplete, or cancel it if they are not interested.`
           : `Customers who gave their phone at your ${platform} checkout but didn't order. Open one to call them, then approve the order, mark No response, or cancel it.`}
       </p>
       <DataTable
@@ -1322,26 +1281,20 @@ function ChannelIncomplete({ q, platform, view, statuses }: { q: string; platfor
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={(p) => { setPage(p); setSelected(new Set()) }} />}
       />
       <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
-        <Select value="" onValueChange={moveTo} disabled={bulk.isPending || toWeb.isPending}>
-          <SelectTrigger size="sm" className="w-44" aria-label="Move to another status">
-            {toWeb.isPending ? <span className="flex items-center gap-1.5"><Spinner /> Moving…</span> : <SelectValue placeholder="Move to…" />}
+        <Select value="" onValueChange={(v) => setMoving(MOVES.find((m) => m.value === v) ?? null)} disabled={bulk.isPending}>
+          <SelectTrigger size="sm" className="w-48" aria-label="Move to another status">
+            {bulk.isPending ? <span className="flex items-center gap-1.5"><Spinner /> Moving…</span> : <SelectValue placeholder="Move to…" />}
           </SelectTrigger>
-          <SelectContent>
-            {view === 'uncalled' && <SelectGroup><SelectLabel>Incomplete</SelectLabel><SelectItem value={NR}>Incomplete no response</SelectItem></SelectGroup>}
-            {can('orders.create') && statuses.length > 0 && (
-              <SelectGroup>
-                <SelectLabel>Web orders (not approved)</SelectLabel>
-                {statuses.map((x) => <SelectItem key={x.code} value={x.code}>{x.label}</SelectItem>)}
-              </SelectGroup>
-            )}
-          </SelectContent>
+          <SelectContent>{MOVES.map((m) => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
         </Select>
-        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={bulk.isPending || toWeb.isPending} onClick={() => setCancelling(true)}><Ban /> Cancel</Button>
       </BulkBar>
-      <ConfirmDialog open={cancelling} onOpenChange={setCancelling} destructive
-        title={`Cancel ${selected.size} checkout${selected.size === 1 ? '' : 's'}?`}
-        description="Not interested: they leave Incomplete. You can still find them, and reopen them, under Abandoned Carts → Dismissed."
-        confirmLabel="Cancel checkouts" onConfirm={() => bulk.mutateAsync('DISMISSED')} />
+      <ConfirmDialog open={moving !== null} onOpenChange={(o) => { if (!o) setMoving(null) }} destructive={moving?.value === 'DISMISSED'}
+        title={`Move ${selected.size} checkout${selected.size === 1 ? '' : 's'} to ${moving?.label ?? ''}?`}
+        description={moving?.value === 'DISMISSED'
+          ? 'Not interested: they leave Incomplete. You can still find them, and reopen them, under Abandoned Carts → Dismissed.'
+          : moving?.value === 'UNCALLED' ? 'They go back to Incomplete, to be called again. Their calls so far are kept.'
+            : 'For checkouts you called that did not answer. They wait in Incomplete no response until you approve or cancel them.'}
+        confirmLabel="Move" onConfirm={() => (moving ? bulk.mutateAsync(moving.value) : undefined)} />
     </div>
   )
 }
