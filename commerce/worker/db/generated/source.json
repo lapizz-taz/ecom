@@ -1,5 +1,5 @@
 {
-  "migrations": 224,
-  "last": "20261220000600_pbx_bill_within_limit.sql",
-  "sha256": "b9f9439c2a5d06f91e319c4a23a4b814b486120edc48854c87935699c533f774"
+  "migrations": 225,
+  "last": "20261220000700_advance_needed_tab.sql",
+  "sha256": "1470e701a19c320de2ed7bdc6b32983e7c3513b662bb2afea2ab67bb70290fc8"
 }
