@@ -5,11 +5,13 @@ import { CallManager, endpointOf } from './calls.ts'
 
 const chan = (id: string, name: string, state = 'Ring', number = ''): AriChannel => ({ id, name, state, caller: { number, name: '' } })
 
-function setup(api: Partial<VoiceDriveApi>) {
+function setup(api: Partial<VoiceDriveApi>, opts: { now?: () => number; bridgeMs?: number } = {}) {
   const calls: Array<{ method: string; path: string; query?: Record<string, unknown>; body?: unknown }> = []
   const ari: Ari = {
     request: async (method, path, query, body) => {
       calls.push({ method, path, query, body })
+      // Bridging takes time on a real gateway.
+      if (opts.bridgeMs && method === 'POST' && path === '/bridges') await new Promise((r) => setTimeout(r, opts.bridgeMs))
       if (path.endsWith('/variable')) return { value: '11111111-2222-3333-4444-555555555555' } as never
       return null as never
     },
@@ -24,7 +26,7 @@ function setup(api: Partial<VoiceDriveApi>) {
     ended: async (e) => { ended.push(e) },
     ...api,
   }
-  const m = new CallManager(ari, full, () => t)
+  const m = new CallManager(ari, full, opts.now ?? (() => t))
   return { m, calls, ended, answered, tick: (ms: number) => { t += ms } }
 }
 
@@ -108,6 +110,37 @@ describe('outgoing calls', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  // Found by the end-to-end test: with 0.095 tk (12 s) the call ran 12.3 s, was billed 13 s and overdrew the balance.
+  it('times the limit from the answer, not from the bridge, and never reports more than the allowed seconds', async () => {
+    vi.useFakeTimers()
+    try {
+      const { m, calls, ended } = setup({ outboundStart: async () => ({ allow: true, callId: 'c4', trunk: 'vdtrunk-1', dial: '019', maxSeconds: 12 }) },
+        { now: () => Date.now(), bridgeMs: 300 })
+      await m.onEvent({ type: 'StasisStart', args: ['outbound', '019'], channel: chan('a1', 'PJSIP/vd1x101-00000001') })
+      const dialedId = calls.find((c) => c.path === '/channels/create')!.query!.channelId as string
+      const answering = m.onEvent({ type: 'ChannelStateChange', channel: chan(dialedId, 'x', 'Up') })
+      await vi.advanceTimersByTimeAsync(300)
+      await answering
+      await vi.advanceTimersByTimeAsync(11_600) // 11.9 s since the answer
+      expect(ended).toEqual([])
+      await vi.advanceTimersByTimeAsync(200) // 12.1 s since the answer
+      expect(ended[0]).toMatchObject({ callId: 'c4', status: 'COMPLETED', hangupCause: 'max_seconds' })
+      expect(ended[0].billsec).toBeLessThanOrEqual(12)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('reports at most the allowed seconds even when the hang-up comes late', async () => {
+    const { m, calls, ended, tick } = setup({ outboundStart: async () => ({ allow: true, callId: 'c5', trunk: 'vdtrunk-1', dial: '019', maxSeconds: 12 }) })
+    await m.onEvent({ type: 'StasisStart', args: ['outbound', '019'], channel: chan('a1', 'PJSIP/vd1x101-00000001') })
+    const dialedId = calls.find((c) => c.path === '/channels/create')!.query!.channelId as string
+    await m.onEvent({ type: 'ChannelStateChange', channel: chan(dialedId, 'x', 'Up') })
+    tick(12_400)
+    await m.onEvent({ type: 'ChannelDestroyed', channel: chan(dialedId, 'x', 'Up'), cause: 16, cause_txt: 'Normal Clearing' })
+    expect(ended[0]).toMatchObject({ callId: 'c5', status: 'COMPLETED', billsec: 12 })
   })
 })
 

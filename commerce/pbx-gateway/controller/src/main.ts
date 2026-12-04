@@ -40,7 +40,10 @@ async function ping(): Promise<void> {
   try {
     const info = await ari.request<{ system?: { version?: string } }>('GET', '/asterisk/info')
     asteriskVersion = info?.system?.version ?? asteriskVersion
+    // Asterisk answers 404 while it has no PJSIP endpoint at all (a new gateway before its first trunk):
+    // that is an empty list, not a failed check, or the gateway would never show as online.
     const endpoints = await ari.request<Array<{ resource: string; state: string }>>('GET', '/endpoints/PJSIP')
+      .catch((error: Error) => { if (/ → 404 /.test(error.message)) return []; throw error })
     const trunks = endpoints.filter((e) => e.resource.startsWith('vdtrunk-')).map((e) => ({ name: e.resource, state: e.state }))
     const softphonesOnline = endpoints.filter((e) => /^vd\d+x\d+$/.test(e.resource) && e.state === 'online').length
     await api.ping(`Asterisk ${asteriskVersion}`, { trunks, softphonesOnline, activeCalls: calls.activeCalls, trunkSync: lastTrunkSync })

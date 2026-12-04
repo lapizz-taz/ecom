@@ -33,7 +33,8 @@ w.vdStart = async (c: Creds) => {
       onInvite: (inv) => {
         events.push(`invite:${inv.request.getHeader('X-VD-Call-Id') ?? ''}`)
         attach(inv, 'in')
-        void inv.accept({ sessionDescriptionHandlerOptions: media })
+        // vdAutoAnswer = false: let it ring (an agent who does not pick up).
+        if (w.vdAutoAnswer !== false) void inv.accept({ sessionDescriptionHandlerOptions: media })
       },
     },
   })
@@ -46,6 +47,11 @@ w.vdCall = async (number: string, domain: string, callId: string) => {
   const inv = new Inviter(ua, UserAgent.makeURI(`sip:${number}@${domain}`)!, { extraHeaders: [`X-VD-Call-Id: ${callId}`], sessionDescriptionHandlerOptions: media })
   attach(inv, 'out')
   await inv.invite()
+}
+/** The browser closes the phone (unregisters and disconnects) without telling the app. */
+w.vdStop = async () => {
+  await ua.stop()
+  events.push('stopped')
 }
 w.vdHangup = async () => {
   if (!session) return

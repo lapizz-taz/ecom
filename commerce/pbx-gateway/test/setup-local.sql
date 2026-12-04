@@ -1,32 +1,64 @@
--- Local end-to-end setup (dev database only): one line on a fake IPTSP at
--- 127.0.0.1:5070, the gateway token "vdgw-local-test-token-0123456789abcdef",
+-- Local end-to-end setup (dev database only, never production): one line on a fake IPTSP at
+-- 127.0.0.2:5070 for merchant 1, the gateway token "vdgw-local-test-token-0123456789abcdef",
 -- a package, 50 tk balance, and owner@example.com as extension 101.
+--
+-- Run as the database owner (psql -U postgres) after the migrations and seed.sql.
+-- VoiceDrive is a platform service (Super Admin → PBX Setup), so the line, package, balance and
+-- agent are set up the way platform PBX staff do it, as a local PBX admin.
 \set ON_ERROR_STOP on
+
+-- The platform's gateway addresses. Production refuses ws:// (browsers need wss://); this local
+-- setup writes it directly, since Asterisk here has no TLS certificate.
+update public.platform_settings
+set value = value || jsonb_build_object('sip_domain', '127.0.0.1', 'wss_url', 'ws://127.0.0.1:8088/ws',
+  'stun_urls', '[]'::jsonb, 'turn_urls', '[]'::jsonb)
+where key = 'voicedrive';
+
+-- Platform credentials the gateway API reads: the gateway token (as its SHA-256) and the trunk password.
+select public.platform_secret_store('voicedrive.gateway',
+  jsonb_build_object('token_sha256', encode(sha256('vdgw-local-test-token-0123456789abcdef'::bytea), 'hex')), 'vdgw_••••cdef', null);
+select public.platform_secret_store('voicedrive.trunk.' || replace(b.id::text, '-', ''), '{"password":"trunkpass"}'::jsonb, '••ss', null)
+from public.pbx_businesses b where b.merchant_id = '00000000-0000-4000-8000-000000000001' and b.is_primary;
+
+-- A local platform PBX admin.
+insert into auth.users (id, email, raw_user_meta_data)
+values ('00000000-0000-4000-8000-0000000000a1', 'pbx-admin@platform.example', '{"full_name":"Local PBX admin"}')
+on conflict (id) do nothing;
+insert into public.platform_staff (user_id, email, full_name, role_id, merchant_scope)
+values ('00000000-0000-4000-8000-0000000000a1', 'pbx-admin@platform.example', 'Local PBX admin',
+  (select id from public.platform_roles where code = 'PBX_ADMIN'), 'ALL')
+on conflict (user_id) do nothing;
+
+-- The gateway has checked in (Confirm bridge ready needs it online).
+select public.pbx_gw_ping('local setup', '{}');
+
+begin;
+-- Read as the owner first: a platform admin does not see a merchant's profiles or the package table.
+select set_config('vd.owner', (select id::text from public.profiles where email = 'owner@example.com'), true),
+  set_config('vd.package', (select id::text from public.pbx_packages where code = 'GROWTH'), true);
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated","email":"pbx-admin@platform.example"}', true);
 do $$
 declare
-  v_biz uuid := (select id from public.pbx_businesses where is_primary);
-  v_owner uuid := (select id from public.profiles where email = 'owner@example.com');
-  v_pkg uuid := (select id from public.pbx_packages where code = 'GROWTH');
+  m constant uuid := '00000000-0000-4000-8000-000000000001';
+  v_owner uuid := nullif(current_setting('vd.owner', true), '')::uuid;
+  v_pkg uuid := nullif(current_setting('vd.package', true), '')::uuid;
+  v_line jsonb;
 begin
-  perform public.pbx_admin_save_settings(jsonb_build_object('sip_domain', '127.0.0.1', 'wss_url', 'ws://127.0.0.1:8088/ws',
-    'stun_urls', '[]'::jsonb, 'turn_urls', '[]'::jsonb));
-  perform public.pbx_provision_business_did(jsonb_build_object('business_id', v_biz, 'did', '09639123456', 'trunk_host', '127.0.0.2',
-    'trunk_port', 5070, 'trunk_user', 'acct1', 'trunk_register', true, 'pbx_enabled', true));
-  perform public.integration_secret_store('voicedrive.trunk.' || replace(v_biz::text, '-', ''), '{"password":"trunkpass"}'::jsonb, '••ss', v_owner);
-  perform public.pbx_admin_mark_trunk_secret(v_biz, true);
-  perform public.integration_secret_store('voicedrive.gateway',
-    jsonb_build_object('token_sha256', encode(sha256('vdgw-local-test-token-0123456789abcdef'::bytea), 'hex')), 'vdgw_••••cdef', v_owner);
-  if not (public._vd_limits(v_biz) ->> 'active')::boolean then
-    perform public.pbx_admin_grant_package(jsonb_build_object('business_id', v_biz, 'package_id', v_pkg, 'months', 1));
+  perform public.platform_pbx_setup(m, jsonb_build_object('did', '09639123456', 'trunk_host', '127.0.0.2', 'trunk_port', 5070,
+    'trunk_transport', 'udp', 'trunk_user', 'acct1', 'trunk_register', true), 'Local end-to-end test line');
+  perform public.platform_pbx_trunk_secret_saved(m, true, '••ss');
+  perform public.platform_pbx_set_enabled(m, true, 'Local end-to-end test');
+  v_line := public.platform_pbx_check(m);
+  if not coalesce((v_line #>> '{package,active}')::boolean, false) and v_pkg is not null then
+    perform public.platform_pbx_grant_package(m, jsonb_build_object('package_id', v_pkg, 'months', 1), 'Local end-to-end test package');
   end if;
-  if public._vd_balance(v_biz) < 20 then
-    perform public.pbx_admin_adjust_balance(v_biz, 50, 'Local test credit');
-  end if;
-  if not exists (select 1 from public.pbx_agents where profile_id = v_owner) then
-    perform public.pbx_save_agent(jsonb_build_object('profile_id', v_owner, 'extension', '101'));
-  end if;
-  perform public.pbx_gw_ping('setup', '{}');
-  perform public.pbx_set_pbx_bridge_ready(v_biz, true);
+  perform public.platform_pbx_adjust_balance(m, 50, 'Local end-to-end test credit');
+  if v_owner is null or v_pkg is null then raise exception 'local setup: owner@example.com or the GROWTH package is missing'; end if;
+  perform public.platform_pbx_agent_save(m, jsonb_build_object('profile_id', v_owner, 'extension', '101'));
+  perform public.platform_pbx_bridge_ready(m, true, 'Local end-to-end test');
 end $$;
-select code, did, bridge_ready from public.pbx_businesses where is_primary;
-select sip_username from public.pbx_agents;
+commit;
+
+select code, did, pbx_enabled, bridge_ready, trunk_secret_set from public.pbx_businesses where is_primary and merchant_id = '00000000-0000-4000-8000-000000000001';
+select sip_username, extension from public.pbx_agents;
