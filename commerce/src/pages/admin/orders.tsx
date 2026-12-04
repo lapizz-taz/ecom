@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlarmClock, ArrowLeftRight, Ban, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
-  PhoneMissed, ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
+  ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
 import { Can } from '@/components/common/permission-gate'
@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { SuccessRateButton } from '@/features/orders/success-panel'
@@ -46,7 +46,7 @@ import {
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import {
-  approveOrders, bulkTransition, exportOrders, fulfillmentSummary, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
+  approveOrders, bulkTransition, createManualOrder, exportOrders, fulfillmentSummary, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
   phoneCourierSummaries, phoneCustomerRecord, queueCounts, searchOrders, setOrderTags, setWebOrderStatus, updateCheckoutLead,
 } from '@/services/orders'
 import { normalizePhone } from '@/lib/phone'
@@ -59,7 +59,8 @@ import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
-import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
+import { abandonedCheckoutDraft, abandonedCounts, bulkShopifyAbandoned, linkAbandonedCheckout, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
+import { invokeFunction } from '@/lib/functions'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -540,7 +541,8 @@ export function OrdersPage({ view }: { view: View }) {
         <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
           {view === 'web' ? (
             <>
-              {can('orders.status') && <Button size="sm" onClick={() => { const ids = webOnly([...selected]); if (ids.length) setApproveIds(ids) }}><Check /> Approve</Button>}
+              {/* Approving in bulk only from Processing; the other call statuses are moved on one by one or to another status. */}
+              {can('orders.status') && state.tab === 'PROCESSING' && <Button size="sm" onClick={() => { const ids = webOnly([...selected]); if (ids.length) setApproveIds(ids) }}><Check /> Approve</Button>}
               {can('orders.update') && (
                 <Select value="" onValueChange={(code) => { const ids = webOnly([...selected]); if (ids.length) setCallDialog({ ids, code }) }}>
                   <SelectTrigger size="sm" className="w-40" aria-label="Set call status"><SelectValue placeholder="Call status…" /></SelectTrigger>
@@ -583,7 +585,8 @@ export function OrdersPage({ view }: { view: View }) {
       )}
 
       {showLeads ? (channelIncomplete
-        ? <ChannelIncomplete key={state.tab} q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} view={state.tab === INCOMPLETE_NR_TAB ? 'no_response' : 'uncalled'} />
+        ? <ChannelIncomplete key={state.tab} q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} view={state.tab === INCOMPLETE_NR_TAB ? 'no_response' : 'uncalled'}
+          statuses={(reviewStatuses.data ?? []).filter((x) => !x.closes_order)} />
         : <IncompleteCheckouts q={state.q} />) : (
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
@@ -662,8 +665,8 @@ export default function AllOrdersPage() {
 
 /** Web Orders tab for orders waiting for the fraud-check advance. */
 const ADVANCE_TAB = 'advance_due'
-/** Numbers from Incomplete already sent for a courier check in this tab, so leaving and coming back does not check them again. */
-const LEAD_PHONES_CHECKED = new Set<string>()
+/** Numbers from Incomplete being looked up with the couriers right now (so a list opened again does not start them twice). */
+const LEAD_CHECKS_RUNNING = new Set<string>()
 /** Selling on Shopify or WooCommerce: incomplete checkouts called without an answer (next to Incomplete). */
 const INCOMPLETE_NR_TAB = 'incomplete_no_response'
 /** Approved Orders tab for exchange parcels (not an order stage: they are at every stage). */
@@ -1096,7 +1099,8 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  * not answered. Open (or the row) opens the checkout on its own page, like a web order: call, then Approve, No response
  * or Cancel.
  */
-function ChannelIncomplete({ q, platform, view }: { q: string; platform: string; view: 'uncalled' | 'no_response' }) {
+function ChannelIncomplete({ q, platform, view, statuses }: { q: string; platform: string; view: 'uncalled' | 'no_response'; statuses: ReviewStatus[] }) {
+  const NR = 'incomplete_no_response'
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
@@ -1114,49 +1118,63 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
     queryFn: () => phoneCourierSummaries(phones),
   })
 
-  // Every checkout's number is checked with the couriers (4 Dec 2026): the ones not checked yet are looked up as the
-  // list opens, three at a time (a check from the last half hour is reused; checks are free up to the monthly limit).
+  // Every checkout's number is checked with the couriers by itself (4 Dec 2026), and checked again until there is a
+  // result: three at a time, a check from the last half hour reused, a failed one tried again after 15 s, 30 s, 1 min,
+  // 2 min, then every 5 min while the list is open. Checks are free up to the monthly limit.
   const mayCheck = can('orders.create') || can('fraud.review')
   const [pending, setPending] = useState<Set<string>>(new Set())
-  const [failed, setFailed] = useState<Record<string, string>>({})
-  const runChecks = async (list: string[]) => {
-    if (!list.length) return
-    list.forEach((p) => LEAD_PHONES_CHECKED.add(p))
-    setPending((s) => new Set([...s, ...list]))
-    setFailed((f) => Object.fromEntries(Object.entries(f).filter(([k]) => !list.includes(k))))
-    for (let i = 0; i < list.length; i += 3) {
-      await Promise.all(list.slice(i, i + 3).map(async (p) => {
-        try {
-          const r = await phoneCustomerRecord(p)
-          if (r.lookup_error) setFailed((f) => ({ ...f, [p]: r.lookup_error! }))
-        } catch (e) {
-          setFailed((f) => ({ ...f, [p]: e instanceof Error ? e.message : 'The check could not run' }))
+  const alive = useRef(true)
+  const queue = useRef<Array<{ p: string; attempt: number }>>([])
+  const running = useRef(0)
+  useEffect(() => () => {
+    alive.current = false
+    queue.current.forEach((j) => LEAD_CHECKS_RUNNING.delete(j.p))
+  }, [])
+  const finish = (p: string) => {
+    LEAD_CHECKS_RUNNING.delete(p)
+    setPending((s) => { const n = new Set(s); n.delete(p); return n })
+  }
+  const pump = () => {
+    while (alive.current && running.current < 3 && queue.current.length) {
+      const job = queue.current.shift()!
+      running.current++
+      void (async () => {
+        let found = false
+        try { await phoneCustomerRecord(job.p) } catch { /* tried again below */ }
+        try { found = !!(await phoneCourierSummaries([job.p]))[job.p] } catch { /* not yet */ }
+        running.current--
+        if (found) {
+          finish(job.p)
+          void queryClient.invalidateQueries({ queryKey: ['lead-courier-rates'] })
+        } else if (alive.current) {
+          setTimeout(() => {
+            if (!alive.current) { LEAD_CHECKS_RUNNING.delete(job.p); return }
+            queue.current.push({ p: job.p, attempt: job.attempt + 1 })
+            pump()
+          }, [15_000, 30_000, 60_000, 120_000][job.attempt] ?? 300_000)
+        } else {
+          LEAD_CHECKS_RUNNING.delete(job.p)
         }
-        setPending((s) => { const n = new Set(s); n.delete(p); return n })
-      }))
-      void queryClient.invalidateQueries({ queryKey: ['lead-courier-rates'] })
+        pump()
+      })()
     }
   }
   useEffect(() => {
     if (!mayCheck || !rates.data) return
-    const todo = [...new Set(phones.map((x) => normalizePhone(x)))].filter((p) => /^01[3-9]\d{8}$/.test(p) && !rates.data![p] && !LEAD_PHONES_CHECKED.has(p))
-    void runChecks(todo)
+    const todo = [...new Set(phones.map((x) => normalizePhone(x)))]
+      .filter((p) => /^01[3-9]\d{8}$/.test(p) && !rates.data![p] && !LEAD_CHECKS_RUNNING.has(p))
+    if (!todo.length) return
+    todo.forEach((p) => LEAD_CHECKS_RUNNING.add(p))
+    setPending((s) => new Set([...s, ...todo]))
+    queue.current.push(...todo.map((p) => ({ p, attempt: 0 })))
+    pump()
   }, [rates.data, mayCheck]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rate = (c: ShopifyAbandoned) => {
     if (!c.phone) return null
     const p = normalizePhone(c.phone)
     const h = rates.data?.[p] ?? null
-    // Looked up and still nothing (the check failed, or no courier answered): offer to try again.
-    if (!h && mayCheck && rates.data && !pending.has(p) && (failed[p] || LEAD_PHONES_CHECKED.has(p))) {
-      return (
-        <Button size="sm" variant="outline" className="h-7 text-xs" title={failed[p] ?? 'The courier check returned nothing for this number'}
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); void runChecks([p]) }}>
-          <ShieldCheck /> Check again
-        </Button>
-      )
-    }
-    return <SuccessRateCell h={h} orderId="" phone={c.phone} checking={pending.has(p) || (rates.isLoading && !rates.data)} />
+    return <SuccessRateCell h={h} orderId="" phone={c.phone} checking={(!h && (pending.has(p) || LEAD_CHECKS_RUNNING.has(p))) || (rates.isLoading && !rates.data)} />
   }
 
   const refresh = () => {
@@ -1171,7 +1189,50 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
       refresh()
     },
   })
-  const selectedPhones = () => [...new Set((carts.data?.items ?? []).filter((c) => selected.has(c.id) && c.phone).map((c) => normalizePhone(c.phone!)))]
+  // Move to a web order status: each checkout becomes a web order (not approved) with that call status, and leaves Incomplete.
+  const toWeb = useMutation({
+    mutationFn: async (code: string) => {
+      const rows = (carts.data?.items ?? []).filter((c) => selected.has(c.id))
+      const moved: string[] = []
+      const failed: string[] = []
+      for (const c of rows) {
+        const who = c.customer_name || c.phone || c.name || 'Checkout'
+        try {
+          const d = await abandonedCheckoutDraft(c.id)
+          const qty = new Map<string, number>()
+          d.items.forEach((i) => { if (i.variant_id) qty.set(i.variant_id, (qty.get(i.variant_id) ?? 0) + i.quantity) })
+          const missing = d.items.filter((i) => !i.variant_id).map((i) => `${i.title}${i.variant ? ` · ${i.variant}` : ''} ×${i.quantity}`)
+          if (!qty.size) throw new Error('none of its products are in your products')
+          if (!d.phone) throw new Error('no phone number')
+          if (!d.district) throw new Error('no district')
+          if ((d.address ?? '').trim().length < 5) throw new Error('no address')
+          const order = await createManualOrder({
+            customer: { full_name: (d.customer_name || 'Customer').trim(), phone: normalizePhone(d.phone), email: d.email || null },
+            shipping: { address: d.address!.trim(), district: d.district, city: d.city || null },
+            items: [...qty].map(([variant_id, quantity]) => ({ variant_id, quantity })),
+            delivery_method: 'standard', payment_method: 'COD',
+            internal_note: [`From the ${platform} checkout ${d.name ?? ''}`.trim(), missing.length ? `Not found in your products: ${missing.join(', ')}` : ''].filter(Boolean).join('. '),
+          }, false)
+          if (!order?.id) throw new Error('the order was not made')
+          await linkAbandonedCheckout(c.id, order.id).catch(() => undefined)
+          if (code !== 'PROCESSING') await setWebOrderStatus([order.id], code).catch(() => undefined)
+          void invokeFunction('fraud-check', { order_id: order.id, reuse: true }).catch(() => undefined)
+          moved.push(who)
+        } catch (e) {
+          failed.push(`${who}: ${(e instanceof Error ? e.message : String(e)).replace(/^[A-Z_]+: /, '')}`)
+        }
+      }
+      return { moved, failed }
+    },
+    onSuccess: ({ moved, failed }, code) => {
+      const label = statuses.find((x) => x.code === code)?.label ?? code
+      if (moved.length) toast.success(`${moved.length} moved to Web orders → ${label}`)
+      if (failed.length) toast.error(`Not moved: ${failed.join('; ')}`)
+      refresh()
+      void queryClient.invalidateQueries({ queryKey: ['orders'] })
+    },
+  })
+  const moveTo = (v: string) => (v === NR ? bulk.mutate('CONTACTED') : toWeb.mutate(v))
   const when = (c: ShopifyAbandoned) => c.shop_created_at ?? ''
   const name = (c: ShopifyAbandoned) => c.customer_name || 'No name yet'
   const called = (c: ShopifyAbandoned) => c.contact_count > 0 && (
@@ -1261,11 +1322,21 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={(p) => { setPage(p); setSelected(new Set()) }} />}
       />
       <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
-        {view === 'uncalled' && (
-          <Button size="sm" variant="ghost" disabled={bulk.isPending} onClick={() => bulk.mutate('CONTACTED')}><PhoneMissed /> No response</Button>
-        )}
-        {mayCheck && <Button size="sm" variant="ghost" disabled={pending.size > 0} onClick={() => void runChecks(selectedPhones())}><ShieldCheck /> Check success rate</Button>}
-        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={bulk.isPending} onClick={() => setCancelling(true)}><Ban /> Cancel</Button>
+        <Select value="" onValueChange={moveTo} disabled={bulk.isPending || toWeb.isPending}>
+          <SelectTrigger size="sm" className="w-44" aria-label="Move to another status">
+            {toWeb.isPending ? <span className="flex items-center gap-1.5"><Spinner /> Moving…</span> : <SelectValue placeholder="Move to…" />}
+          </SelectTrigger>
+          <SelectContent>
+            {view === 'uncalled' && <SelectGroup><SelectLabel>Incomplete</SelectLabel><SelectItem value={NR}>Incomplete no response</SelectItem></SelectGroup>}
+            {can('orders.create') && statuses.length > 0 && (
+              <SelectGroup>
+                <SelectLabel>Web orders (not approved)</SelectLabel>
+                {statuses.map((x) => <SelectItem key={x.code} value={x.code}>{x.label}</SelectItem>)}
+              </SelectGroup>
+            )}
+          </SelectContent>
+        </Select>
+        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={bulk.isPending || toWeb.isPending} onClick={() => setCancelling(true)}><Ban /> Cancel</Button>
       </BulkBar>
       <ConfirmDialog open={cancelling} onOpenChange={setCancelling} destructive
         title={`Cancel ${selected.size} checkout${selected.size === 1 ? '' : 's'}?`}

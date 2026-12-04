@@ -91,8 +91,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   tab next to Incomplete, "Incomplete no response" (follow_up CONTACTED, count shopify_no_response), and Cancel (not interested) dismisses
   it (Abandoned Carts → Dismissed can reopen it). Views uncalled / no_response in admin_shopify_abandoned. A checkout already in
   Incomplete no response shows only Approve and Cancel. Both tabs look up every number not checked yet with the couriers as the list
-  opens (three at a time, once per tab; "Check again" when nothing came back) and have select all with No response (Incomplete only),
-  Check success rate and Cancel for the selected rows.
+  opens and keep trying until there is a result (three at a time; again after 15 s, 30 s, 1 min, 2 min, then every 5 min while open).
+  Select all (or rows) → Move to: Incomplete no response (from Incomplete), or a web order call status (Processing, No response, …):
+  each checkout becomes a web order, not approved, with that status (products not in the catalogue go in its internal note), and leaves
+  Incomplete; or Cancel. No bulk approve there. In Web Orders, bulk Approve shows only in the Processing tab (since 4 Dec 2026).
 - Abandoned Carts layout (3 Dec 2026): one strip of four figures (to recover, waiting in carts, recovered and recovery rate in 30 days;
   our store: abandoned, value, recovered, carts that ordered) instead of big tiles. Shopify/WooCommerce list in one card: the store's
   sync line with Fetch latest and Import full history, status tabs (Not recovered first, then Recovered, Dismissed, All) and search;
