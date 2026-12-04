@@ -255,6 +255,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 
 **Coming soon / in progress**
 - Cloud Calling (the built-in phone system; called VoiceDrive PBX in the code and database) is shown as "coming soon".
+  Built but never run live: no gateway server, no IPTSP line, no calls (checked 4 Dec 2026). Tested end to end on one machine
+  the same day with a fake IPTSP and a real browser phone (`pbx-gateway/test/run-local.sh`, 34 checks pass: calls in and out,
+  busy, missed, callback, billing, the balance running out). Going live needs a Linux server with a public IP, a subdomain
+  with a TLS certificate, and an IPTSP SIP trunk (09xxx number) per business; steps in `pbx-gateway/README.md`.
 - The move from Supabase to a Cloudflare-only database runs on staging only.
 
 ## Ideal customer

@@ -1,5 +1,5 @@
 {
-  "migrations": 223,
-  "last": "20261220000500_inbox_deleted_comments.sql",
-  "sha256": "a0880a382930a17cb2edcb0da302e912600fb214db39bd5ea33061f2beb80a62"
+  "migrations": 224,
+  "last": "20261220000600_pbx_bill_within_limit.sql",
+  "sha256": "b9f9439c2a5d06f91e319c4a23a4b814b486120edc48854c87935699c533f774"
 }

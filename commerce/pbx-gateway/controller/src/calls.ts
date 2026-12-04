@@ -188,20 +188,21 @@ export class CallManager {
     const s = this.session(ch.id)
     if (!s || s.ended) return
     if (s.kind === 'out' && ch.id === s.dialed && s.answeredAt === undefined) {
+      // The limit runs from the answer, like the billing clock: armed before bridging, which takes time.
       s.answeredAt = this.now()
+      this.armMax(s, s.maxSeconds)
       await this.ari.request('POST', `/channels/${s.agent}/answer`).catch(() => undefined)
       await this.bridge(s, [s.agent, ch.id])
       void this.api.answered(s.callId).catch((error) => log('warn', 'answered not delivered', { callId: s.callId, error: (error as Error).message }))
-      this.armMax(s, s.maxSeconds)
     } else if (s.kind === 'in' && s.legs.has(ch.id) && !s.winner) {
       s.winner = ch.id
       s.answeredAt = this.now()
+      this.armMax(s, s.maxSeconds)
       if (s.ringTimer) clearTimeout(s.ringTimer)
       for (const leg of s.legs.keys()) if (leg !== ch.id) await this.hangup(leg, 'answered_elsewhere')
       await this.ari.request('POST', `/channels/${s.caller}/answer`)
       await this.bridge(s, [s.caller, ch.id])
       void this.api.answered(s.callId, s.legs.get(ch.id)).catch((error) => log('warn', 'answered not delivered', { callId: s.callId, error: (error as Error).message }))
-      this.armMax(s, s.maxSeconds)
     }
   }
 
@@ -269,7 +270,9 @@ export class CallManager {
     for (const id of channels) if (id) await this.hangup(id, 'normal')
     if (s.bridgeId) await this.ari.request('DELETE', `/bridges/${s.bridgeId}`).catch(() => undefined)
     const answered = s.answeredAt !== undefined
-    const billsec = answered ? Math.max(0, (endedAt - s.answeredAt!) / 1000) : 0
+    // Never more than the app allowed: the money held for the call covers exactly maxSeconds, and a timer
+    // that fires late or a slow hang-up is not the customer's to pay (it would also overdraw the balance).
+    const billsec = answered ? Math.min(Math.max(0, (endedAt - s.answeredAt!) / 1000), s.maxSeconds) : 0
     const status: Status = answered ? 'COMPLETED' : s.failure ?? (s.kind === 'in' ? 'NO_ANSWER' : 'FAILED')
     this.sessions.delete(s.callId)
     for (const [ch, id] of this.byChannel) if (id === s.callId) this.byChannel.delete(ch)

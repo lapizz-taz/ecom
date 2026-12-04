@@ -102,7 +102,12 @@ docker compose exec asterisk asterisk -rx "pjsip show endpoint vdtrunk-1"
 ## Tests
 
 - Unit tests (controller): `npx vitest run pbx-gateway`
-- End-to-end (developer machine with the local Supabase stack): `test/` holds the fake IPTSP (a second Asterisk on 127.0.0.2:5070) and `setup-local.sql`. A real Chromium using SIP.js registers, makes an answered call (audio checked both ways), a busy call and a call nobody requested, and receives a call. The test then checks the charge and the ledger.
+- End-to-end, on one Linux machine with Docker, a local Postgres and Node 22.18+: `test/run-local.sh` (`start`, `test`, `stop`). It builds a fresh local database (migrations, seed, `setup-local.sql`), runs PostgREST, the real `voicedrive` function (`test/local-api.ts`), the gateway's Asterisk and controller, and a fake IPTSP (a second Asterisk on 127.0.0.2:5070). A real Chromium using SIP.js (`test/softphone-harness.ts`) then runs `test/e2e-local.mjs`, 34 checks:
+  - registers, makes an answered call (audio checked both ways), a busy call and a call nobody requested;
+  - receives a call; a call when nobody is available, and one nobody picks up, become missed calls; so does a call to an agent whose phone was closed without telling the app;
+  - calls back a missed caller;
+  - checks every charge, the ledger and the balance; the balance running out mid-call (the call is cut on time and never overdraws); and a call refused for an empty balance.
+  Last run 4 Dec 2026: 34 passed. It found and fixed: the time limit started late and billing rounded up past the money held (now timed from the answer, and the database bills at most the allowed seconds), and a new gateway with no trunk yet never showed as online.
 
 ## Not covered by this gateway
 

@@ -362,6 +362,27 @@ describe('VoiceDrive PBX: outgoing calls and billing on the gateway record', () 
       await expectError(db, `select public.pbx_start_manual_call('01811000222')`, [], /balance is empty/)
     }))
 
+  // Found by the gateway end-to-end test: a call cut a moment late was billed one second more than the money held.
+  it('never bills more seconds than the call was allowed, so the balance cannot go below zero', () =>
+    inTx(async (db) => {
+      const owner = await createStaff(db, 'OWNER')
+      await readyLine(db, owner, { channels: 5, balance: 1 })
+      const a = await addAgent(db, owner)
+      await issue(db, a.staff)
+      await asUser(db, a.staff)
+      const r = await value<J>(db, `select public.pbx_start_manual_call('01711000111')`)
+      await asService(db)
+      const s = await value<J>(db, `select public.pbx_gw_outbound_start($1, '01711000111', $2, 'g-cap')`, [a.agent.sip_username, r.id])
+      expect(s.maxSeconds).toBe(130)
+      await db.query(`select public.pbx_gw_call_answered($1)`, [r.id])
+      // The gateway reports a little over the limit (a late timer, a slow hang-up).
+      const end = await value<J>(db, `select public.pbx_gw_call_ended($1, 'COMPLETED', 131.4, 'max_seconds')`, [r.id])
+      expect(end).toMatchObject({ status: 'COMPLETED', billedSeconds: 130 })
+      expect(num(end.chargedTk)).toBeLessThanOrEqual(1)
+      await asUser(db, owner)
+      expect(num((await value<J>(db, `select public.pbx_overview()`)).balanceTk)).toBeGreaterThanOrEqual(0)
+    }))
+
   it('order calls are linked to the order and show in the list call state', () =>
     inTx(async (db) => {
       const owner = await createStaff(db, 'OWNER')
