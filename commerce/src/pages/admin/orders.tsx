@@ -397,7 +397,7 @@ export function OrdersPage({ view }: { view: View }) {
   ]
   if (view === 'web') {
     columns.push(
-      { key: 'items', header: 'Items', hideOnMobile: true, cell: (o) => <p className="line-clamp-2 max-w-44 text-xs" title={o.items_preview ?? ''}>{o.items_preview ?? `${o.item_count} item(s)`}</p> },
+      { key: 'items', header: 'Items', hideOnMobile: true, cell: (o) => <WebItemsCell o={o} /> },
       { key: 'history', header: 'Success Rate', cell: (o) => <SuccessRateCell h={o.courier_history} orderId={o.id} phone={o.customer_phone} checking={awaitingCheck(o)} /> },
       { key: 'source', header: 'Source', hideOnMobile: true, cell: (o) => <SourceCell a={o.attribution} /> },
       { key: 'tags', header: 'Tags', hideOnMobile: true, cell: tagCell },
@@ -1395,6 +1395,28 @@ function NoteCell({ o }: { o: OrderListItem }) {
 
 const STAGE_DOT: Record<string, string> = {
   success: 'bg-emerald-500', info: 'bg-sky-500', warning: 'bg-amber-500', danger: 'bg-red-500', violet: 'bg-violet-500', neutral: 'bg-zinc-400',
+}
+
+/** Web Orders → Items (4 Dec 2026): each product with its picture (click to see it large), name and quantity; two, then "+ more". */
+function WebItemsCell({ o }: { o: OrderListItem }) {
+  const lines = o.lines ?? []
+  if (!lines.length) return <p className="line-clamp-2 max-w-44 text-xs" title={o.items_preview ?? ''}>{o.items_preview ?? `${o.item_count} item(s)`}</p>
+  const shown = lines.slice(0, 2)
+  const rest = o.item_count - shown.reduce((a, l) => a + l.quantity, 0)
+  return (
+    <div className="w-52 max-w-56 space-y-1.5">
+      {shown.map((l, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
+          <div className="min-w-0 text-xs leading-tight">
+            <p className="line-clamp-2 font-medium break-words whitespace-normal" title={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`}>{l.name}{l.variant ? ` · ${l.variant}` : ''}</p>
+            <p className="text-muted-foreground">Qty: {l.quantity}</p>
+          </div>
+        </div>
+      ))}
+      {rest > 0 && <p className="pl-10 text-[11px] text-muted-foreground">+ {rest} more item{rest === 1 ? '' : 's'}</p>}
+    </div>
+  )
 }
 
 function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }) {
