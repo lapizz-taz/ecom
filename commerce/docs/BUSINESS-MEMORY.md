@@ -89,9 +89,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Selling on Shopify or WooCommerce (since 3 Dec 2026): Abandoned Carts shows only that store's checkouts (no Our store tab), and Web
   Orders → Incomplete lists the ones nobody has called (open, follow_up NONE) as rows like web orders: date, customer with the number to
   tap (Call, WhatsApp, Copy), products with pictures, success rate, total, and Open. Its count is the ones not called yet (abandoned_counts,
-  last 7 days). Since 4 Dec 2026 Open (or the row) opens the checkout on its own page like a web order (/admin/orders/incomplete/:id):
-  courier record, customer and delivery (editable), products matched to ours (add, remove, quantity), summary with the COD, and the calls
-  so far; Approve order makes and approves the order (admin_create_order confirm, then linked: recovered), No response moves it to a new
+  last 7 days). Since 4 Dec 2026 Open (or the row) opens the checkout on its own page laid out like a web order's
+  (/admin/orders/incomplete/:id): the call card (status Incomplete / Incomplete no response / Cancelled with a reason, "What did the
+  customer say?", Call through Cloud Calling or the phone, WhatsApp with the cart, Approve), the Delivery record, Products (matched to
+  ours; add, remove, quantity, price), Pricing (extra discount, delivery charge, COD), Financial summary (finance.view), Notes (for the
+  order, internal), Activity (the calls and notes, when they left), Customer (name, phone, their record with the shop, View), Shipping
+  (address, district, area) and Source (the checkout; "Where did this order come from?" saved on approve), with Cancel and ⋯ (WhatsApp
+  cart, copy checkout link) at the top; Approve order makes and approves the order (admin_create_order confirm, then linked: recovered), No response moves it to a new
   tab next to Incomplete, "Incomplete no response" (follow_up CONTACTED, count shopify_no_response), and Cancel (not interested) dismisses
   it (Abandoned Carts → Dismissed can reopen it). Views uncalled / no_response in admin_shopify_abandoned. A checkout already in
   Incomplete no response shows only Approve and Cancel. Both tabs look up every number not checked yet with the couriers as the list
