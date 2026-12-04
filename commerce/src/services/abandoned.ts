@@ -52,7 +52,8 @@ export interface ShopifyAbandonedPage {
   stats: { open: number; open_value: number; recovered_30d: number; recovered_value_30d: number; with_contact: number; all_30d: number }
   channels: Array<{ id: string; name: string; shop_domain: string; status: string; platform?: 'SHOPIFY' | 'WOOCOMMERCE'; synced_at: string | null; error: string | null }>
 }
-export type ShopifyView = 'open' | 'recovered' | 'dismissed' | 'all'
+/** open: not recovered (called or not); uncalled and no_response split it for Web Orders → Incomplete and Incomplete no response. */
+export type ShopifyView = 'open' | 'uncalled' | 'no_response' | 'recovered' | 'dismissed' | 'all'
 
 export const shopifyAbandoned = (view: ShopifyView, search: string, page: number, pageSize: number) =>
   rpc<ShopifyAbandonedPage>('admin_shopify_abandoned', { p_view: view, p_search: search || undefined, p_limit: pageSize, p_offset: page * pageSize })
@@ -68,6 +69,9 @@ export interface CheckoutDraft {
   customer_name: string | null; phone: string | null; email: string | null; address: string | null; city: string | null; province: string | null; country: string | null
   district: string | null
   items: Array<{ title: string; variant: string | null; sku: string | null; quantity: number; price: number | null; variant_id: string | null }>
+  /** Calls so far (follow_up CONTACTED: Incomplete no response), when the customer left, the total and the store (4 Dec 2026). */
+  follow_up?: 'NONE' | 'CONTACTED' | 'DISMISSED'; contact_count?: number; last_contacted_at?: string | null; notes?: string | null
+  shop_created_at?: string | null; total?: number; recovery_url?: string | null; platform?: 'SHOPIFY' | 'WOOCOMMERCE' | null
 }
 export const abandonedCheckoutDraft = (id: string) => rpc<CheckoutDraft>('admin_abandoned_checkout_draft', { p_id: id })
 export const linkAbandonedCheckout = (id: string, orderId: string) => rpc('admin_link_abandoned_checkout', { p_id: id, p_order_id: orderId })
@@ -91,4 +95,5 @@ export const abandonedCsv = (rows: ShopifyAbandoned[]): string => toCsv(rows, [
   { header: 'Checkout link', value: (r) => r.recovery_url },
 ])
 
-export const abandonedCounts = () => rpc<{ store: number; shopify: number }>('abandoned_counts')
+/** store: our store's carts; shopify: checkouts nobody has called yet (7 days); shopify_no_response: called, not answered or ordered. */
+export const abandonedCounts = () => rpc<{ store: number; shopify: number; shopify_no_response?: number }>('abandoned_counts')

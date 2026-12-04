@@ -168,7 +168,9 @@ export function OrdersPage({ view }: { view: View }) {
       return [
         ...all.filter((s) => !s.closes_order).map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
         { key: 'incomplete', label: 'Incomplete', count: (channelIncomplete ? channelCounts.data?.shopify : counts.data?.incomplete) ?? 0,
-          hint: channelIncomplete ? `Gave their phone at your ${storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} checkout but did not order` : 'Typed a phone at checkout but did not order' },
+          hint: channelIncomplete ? `Gave their phone at your ${storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} checkout but did not order; nobody has called yet` : 'Typed a phone at checkout but did not order' },
+        ...(channelIncomplete ? [{ key: INCOMPLETE_NR_TAB, label: 'Incomplete no response', count: channelCounts.data?.shopify_no_response ?? 0,
+          hint: 'Incomplete checkouts you called that did not answer: try again, approve or cancel' }] : []),
         { key: ADVANCE_TAB, label: 'Advance due', count: counts.data?.advance ?? 0, hint: 'The courier check asked for an advance; the order waits here until it is paid' },
         ...all.filter((s) => s.closes_order).map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
         // Every order, approved ones too (marked Approved), so a web order can still be found once it moved on.
@@ -186,7 +188,7 @@ export function OrdersPage({ view }: { view: View }) {
       ]
     }
     return []
-  }, [view, reviewStatuses.data, counts.data, exchangeCount.data])
+  }, [view, reviewStatuses.data, counts.data, exchangeCount.data, channelIncomplete, channelCounts.data, storeMode])
 
   const followUpTab = view === 'web' && statusMeta.get(state.tab)?.needs_follow_up
   const sort = followUpTab && state.sort === 'created_at' ? 'follow_up_at' : state.sort
@@ -195,7 +197,7 @@ export function OrdersPage({ view }: { view: View }) {
     q: state.q || undefined,
     // Web Orders → All lists approved orders too; its Duplicate shortcut stays on web orders.
     queue: view === 'all' || (view === 'web' && state.tab === 'all' && state.dupes !== '1') ? undefined : view,
-    review_status: view === 'web' && !['all', 'incomplete', ADVANCE_TAB].includes(state.tab) ? state.tab : undefined,
+    review_status: view === 'web' && !['all', 'incomplete', INCOMPLETE_NR_TAB, ADVANCE_TAB].includes(state.tab) ? state.tab : undefined,
     stage: view === 'approved' && state.tab !== 'all' && state.tab !== EXCHANGE_TAB ? state.tab : undefined,
     exchange: (view === 'approved' && state.tab === EXCHANGE_TAB) || undefined,
     follow_up_due: state.due === '1' || undefined,
@@ -212,7 +214,7 @@ export function OrdersPage({ view }: { view: View }) {
   }
   const filters = useMemo(() => withValues(filterValues), [baseFilters, filterValues]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const showLeads = view === 'web' && state.tab === 'incomplete'
+  const showLeads = view === 'web' && (state.tab === 'incomplete' || state.tab === INCOMPLETE_NR_TAB)
   const orders = useQuery({
     queryKey: ['orders', 'list', view, filters, sort, dir, page, perPage],
     placeholderData: keepPreviousData,
@@ -580,7 +582,9 @@ export function OrdersPage({ view }: { view: View }) {
           onSelect={(ids) => { setSelected(new Set(ids)); toast.success(`${ids.length} order${ids.length === 1 ? '' : 's'} selected — use Actions`) }} />
       )}
 
-      {showLeads ? (channelIncomplete ? <ChannelIncomplete q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} /> : <IncompleteCheckouts q={state.q} />) : (
+      {showLeads ? (channelIncomplete
+        ? <ChannelIncomplete key={state.tab} q={state.q} platform={storeMode === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'} view={state.tab === INCOMPLETE_NR_TAB ? 'no_response' : 'uncalled'} />
+        : <IncompleteCheckouts q={state.q} />) : (
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
           columns={columns}
@@ -658,6 +662,8 @@ export default function AllOrdersPage() {
 
 /** Web Orders tab for orders waiting for the fraud-check advance. */
 const ADVANCE_TAB = 'advance_due'
+/** Selling on Shopify or WooCommerce: incomplete checkouts called without an answer (next to Incomplete). */
+const INCOMPLETE_NR_TAB = 'incomplete_no_response'
 /** Approved Orders tab for exchange parcels (not an order stage: they are at every stage). */
 const EXCHANGE_TAB = 'EXCHANGE'
 const NOT_WAITING_FOR_ADVANCE = (Object.keys(ORDER_STATUS) as OrderStatus[]).filter((s) => s !== 'ADVANCE_REQUIRED')
@@ -1084,15 +1090,17 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  */
 /**
  * Incomplete for a business selling on Shopify or WooCommerce: that store's checkouts with contact details and no order,
- * shown like web orders. Tap the number to call; click the row to make the order (New order with their details and cart).
+ * shown like web orders. `uncalled` (Incomplete): nobody has called yet; `no_response` (Incomplete no response): called,
+ * not answered. Open (or the row) opens the checkout on its own page, like a web order: call, then Approve, No response
+ * or Cancel.
  */
-function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
+function ChannelIncomplete({ q, platform, view }: { q: string; platform: string; view: 'uncalled' | 'no_response' }) {
   const [page, setPage] = useState(1)
   useEffect(() => setPage(1), [q])
   const carts = useQuery({
-    queryKey: ['shopify-abandoned', 'open', q, page - 1, 'incomplete'],
+    queryKey: ['shopify-abandoned', view, q, page - 1, 'incomplete'],
     placeholderData: keepPreviousData,
-    queryFn: () => shopifyAbandoned('open', q, page - 1, PAGE_SIZE),
+    queryFn: () => shopifyAbandoned(view, q, page - 1, PAGE_SIZE),
   })
   const phones = (carts.data?.items ?? []).map((c) => c.phone).filter((x): x is string => !!x)
   const rates = useQuery({
@@ -1102,6 +1110,12 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
   const rate = (c: ShopifyAbandoned) => c.phone ? <SuccessRateCell h={rates.data?.[normalizePhone(c.phone)] ?? null} orderId="" phone={c.phone} checking={rates.isLoading && !rates.data} /> : null
   const when = (c: ShopifyAbandoned) => c.shop_created_at ?? ''
   const name = (c: ShopifyAbandoned) => c.customer_name || 'No name yet'
+  const called = (c: ShopifyAbandoned) => c.contact_count > 0 && (
+    <p className="text-amber-700 dark:text-amber-400">Called {c.contact_count}×{c.last_contacted_at ? `, last ${timeAgo(c.last_contacted_at)}` : ''}</p>
+  )
+  const openButton = (c: ShopifyAbandoned) => (
+    <Button size="sm" variant="outline" className="h-7" asChild><Link to={`/admin/orders/incomplete/${c.id}`} onClick={(e) => e.stopPropagation()}>Open</Link></Button>
+  )
   const cart = (c: ShopifyAbandoned, max = 3) => (
     <div className="min-w-0 space-y-1.5">
       {c.items.slice(0, max).map((i, k) => (
@@ -1119,7 +1133,13 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
   const columns: Column<ShopifyAbandoned>[] = [
     {
       key: 'date', header: 'Date',
-      cell: (c) => when(c) ? <div className="text-xs whitespace-nowrap"><p className="font-medium text-foreground">{formatDateTime(when(c))}</p><p className="text-muted-foreground">Left {timeAgo(when(c))}</p></div> : <span className="text-xs text-muted-foreground">—</span>,
+      cell: (c) => when(c) ? (
+        <div className="text-xs whitespace-nowrap">
+          <p className="font-medium text-foreground">{formatDateTime(when(c))}</p>
+          <p className="text-muted-foreground">Left {timeAgo(when(c))}</p>
+          {called(c)}
+        </div>
+      ) : <span className="text-xs text-muted-foreground">—</span>,
     },
     {
       key: 'customer', header: 'Customer', primary: true,
@@ -1134,10 +1154,15 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
     { key: 'items', header: 'Products', cell: (c) => <div className="max-w-64">{cart(c)}</div> },
     { key: 'history', header: 'Success Rate', cell: (c) => rate(c) ?? <span className="text-xs text-muted-foreground">—</span> },
     { key: 'total', header: 'Total', align: 'right', cell: (c) => <Money value={c.total} className="font-medium" /> },
+    { key: 'open', header: '', align: 'right', cell: openButton },
   ]
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">Customers who gave their phone at your {platform} checkout but didn't order. Tap the number to call; open one to make the order with their details and cart.</p>
+      <p className="text-xs text-muted-foreground">
+        {view === 'no_response'
+          ? `Incomplete ${platform} checkouts you called that did not answer. Open one to call again, then approve it, mark No response again, or cancel it if they are not interested.`
+          : `Customers who gave their phone at your ${platform} checkout but didn't order. Open one to call them, then approve the order, mark No response, or cancel it.`}
+      </p>
       <DataTable
         columns={columns}
         rows={carts.data?.items}
@@ -1145,7 +1170,7 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
         loading={carts.isFetching}
         error={carts.error}
         onRetry={() => carts.refetch()}
-        rowHref={(c) => (c.phone ? `/admin/orders/new?checkout=${c.id}` : '/admin/orders/abandoned')}
+        rowHref={(c) => `/admin/orders/incomplete/${c.id}`}
         mobileRow={(c) => (
           <div className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-3">
@@ -1157,11 +1182,16 @@ function ChannelIncomplete({ q, platform }: { q: string; platform: string }) {
               {c.city && <span className="text-muted-foreground">{c.city}</span>}
             </div>
             {cart(c, 2)}
-            <div className="text-xs">{rate(c)}</div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="min-w-0">{rate(c)}{called(c)}</div>
+              {openButton(c)}
+            </div>
           </div>
         )}
-        empty={<EmptyState title={`No incomplete checkouts on ${platform}`}
-          description={`When a customer gives their phone at your ${platform} checkout but doesn't order, it shows up here so you can call them.${platform === 'Shopify' ? ' New ones come every hour; older ones with Abandoned Carts → Import full history.' : ''}`} />}
+        empty={view === 'no_response'
+          ? <EmptyState title="No one waiting for a call back" description="When you mark an incomplete checkout No response, it waits here until you approve or cancel it." />
+          : <EmptyState title={`No incomplete checkouts on ${platform}`}
+            description={`When a customer gives their phone at your ${platform} checkout but doesn't order, it shows up here so you can call them.${platform === 'Shopify' ? ' New ones come every hour; older ones with Abandoned Carts → Import full history.' : ''}`} />}
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={setPage} />}
       />
     </div>
