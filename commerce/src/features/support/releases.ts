@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'Fewer popups, and the success rate at once for numbers seen before', to: '/admin/orders/web',
+    body: 'When you create or approve an order, only one message shows now: the extra "New order" popup no longer appears for orders you made yourself, and many orders arriving together update one popup instead of opening one each. A new order from a number that was checked before (a repeat or duplicate order) shows that number\'s success rate straight away in the order lists and on the order page, while the fresh courier check runs; it updates when the new check lands. On the order page, the customer\'s "High risk" label now says "High risk with your shop", because it comes from their orders with you, not from the couriers.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'Product pictures in Web Orders', to: '/admin/orders/web',
     body: 'In Web Orders (every tab) the Items column now shows each product with its picture, its name and the quantity, so you can see what the customer ordered before you call. Click a picture to see it large.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'Incomplete checkouts open like a web order, with Incomplete no response', to: '/admin/orders/web?tab=incomplete',

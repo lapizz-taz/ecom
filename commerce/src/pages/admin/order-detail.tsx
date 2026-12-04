@@ -611,7 +611,11 @@ export default function OrderDetailPage() {
               {o.customer && (
                 <>
                   <div className="flex flex-wrap gap-1.5">
-                    <StatusBadge value={o.customer.segment} map={SEGMENT} />
+                    {/* "High risk" here is this shop's own record with the customer, not the couriers' (the Delivery record):
+                        named so the two are not read as one label saying two things. */}
+                    {o.customer.segment === 'HIGH_RISK'
+                      ? <Badge variant="danger" title={`With your shop: ${o.customer.delivered_orders} delivered, ${o.customer.failed_deliveries + o.customer.returned_orders} failed or returned, ${o.customer.cancelled_orders} cancelled. The Delivery record above is what the couriers say.`}>High risk with your shop</Badge>
+                      : <StatusBadge value={o.customer.segment} map={SEGMENT} />}
                     {o.customer.status === 'BLOCKED' && <Badge variant="destructive">Blocked</Badge>}
                   </div>
                   <dl className="grid grid-cols-3 gap-2 text-center">
