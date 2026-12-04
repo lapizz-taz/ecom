@@ -116,6 +116,7 @@ const shared: RouteObject[] = [
       admin('orders/approved', () => import('@/pages/admin/approved-orders'), 'orders.view'),
       admin('orders/exchanges', () => import('@/pages/admin/exchanges'), 'orders.view'),
       admin('orders/new', () => import('@/pages/admin/order-new'), 'orders.create'),
+      admin('orders/incomplete/:id', () => import('@/pages/admin/incomplete-order'), 'orders.create'),
       admin('orders/fraud', () => import('@/pages/admin/fraud-review'), 'fraud.view'),
       admin('orders/super-edit', () => import('@/pages/admin/super-edit'), 'orders.override'),
       admin('orders/block-list', () => import('@/pages/admin/block-list'), 'orders.view'),

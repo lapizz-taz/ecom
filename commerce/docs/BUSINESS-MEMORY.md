@@ -83,9 +83,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Adding products to an order (New order, the order and exchange forms) shows each product's picture (its main image; a small copy
   from Shopify's CDN) with the name in full, price and stock; the lines on New order keep it (since 3 Dec 2026).
 - Selling on Shopify or WooCommerce (since 3 Dec 2026): Abandoned Carts shows only that store's checkouts (no Our store tab), and Web
-  Orders → Incomplete lists them (open, not dismissed) as rows like web orders: date, customer with the number to tap (Call, WhatsApp,
-  Copy), products with pictures, success rate, total; no buttons, opening a row starts New order with their details and cart. Its count
-  is the ones not called yet (abandoned_counts, last 7 days).
+  Orders → Incomplete lists the ones nobody has called (open, follow_up NONE) as rows like web orders: date, customer with the number to
+  tap (Call, WhatsApp, Copy), products with pictures, success rate, total, and Open. Its count is the ones not called yet (abandoned_counts,
+  last 7 days). Since 4 Dec 2026 Open (or the row) opens the checkout on its own page like a web order (/admin/orders/incomplete/:id):
+  courier record, customer and delivery (editable), products matched to ours (add, remove, quantity), summary with the COD, and the calls
+  so far; Approve order makes and approves the order (admin_create_order confirm, then linked: recovered), No response moves it to a new
+  tab next to Incomplete, "Incomplete no response" (follow_up CONTACTED, count shopify_no_response), and Cancel (not interested) dismisses
+  it (Abandoned Carts → Dismissed can reopen it). Views uncalled / no_response in admin_shopify_abandoned.
 - Abandoned Carts layout (3 Dec 2026): one strip of four figures (to recover, waiting in carts, recovered and recovery rate in 30 days;
   our store: abandoned, value, recovered, carts that ordered) instead of big tiles. Shopify/WooCommerce list in one card: the store's
   sync line with Fetch latest and Import full history, status tabs (Not recovered first, then Recovered, Dismissed, All) and search;
