@@ -69,6 +69,37 @@ describe('inbox v2: comments by post', () => {
       expect(t.post_detail.caption).toBe('Magnetic earrings')
       expect(t.history.map((h) => h.detail)).toContain('Liked')
     }))
+
+  it('a deleted comment shows only under Deleted, and leaves the counts and the post total', () =>
+    inTx(async (db) => {
+      const ch = await channel(db, 'FACEBOOK', '4440009')
+      const keep = await ingest(db, comment(ch, 'd1', 'post_D', 'price?'))
+      const gone = await ingest(db, comment(ch, 'd2', 'post_D', 'pp'))
+      const staff = await createStaff(db, 'ORDER_MANAGER')
+      await asService(db)
+      // Liked and hidden before it was deleted: still only under Deleted.
+      await db.query(`select public.inbox_message_flags($1, '{"liked": true, "hidden": true, "detail": "Liked"}', $2)`, [gone.message_id, staff])
+      await db.query(`select public.inbox_message_flags($1, '{"removed": true, "detail": "Deleted"}', $2)`, [gone.message_id, staff])
+
+      await asUser(db, staff)
+      const ids = async (state: string) => (await value<{ items: Array<{ id: string }> }>(db, `select public.inbox_comments($1::jsonb)`,
+        [JSON.stringify({ state, channel_id: ch })])).items.map((i) => i.id)
+      for (const state of ['all', '', 'awaiting', 'unread', 'liked', 'hidden']) expect(await ids(state)).not.toContain(gone.conversation_id)
+      expect(await ids('all')).toEqual([keep.conversation_id])
+      expect(await ids('deleted')).toEqual([gone.conversation_id])
+
+      const o = await value<{ counts: { all: number; unread: number }; posts: Array<{ post_id: string; total: number; matching: number }> }>(
+        db, `select public.inbox_comments_overview('{}')`)
+      const postD = o.posts.find((p) => p.post_id === 'post_D')!
+      expect(postD).toMatchObject({ total: 1, matching: 1 })
+      const deleted = await value<{ posts: Array<{ post_id: string; matching: number }> }>(db, `select public.inbox_comments_overview('{"state":"deleted"}')`)
+      expect(deleted.posts.find((p) => p.post_id === 'post_D')).toMatchObject({ matching: 1 })
+      const before = o.counts.all
+      await asService(db)
+      await db.query(`select public.inbox_message_flags($1, '{"removed": true, "detail": "Deleted"}', $2)`, [keep.message_id, staff])
+      await asUser(db, staff)
+      expect((await value<{ counts: { all: number } }>(db, `select public.inbox_comments_overview('{}')`)).counts.all).toBe(before - 1)
+    }))
 })
 
 describe('inbox v2: auto replies and moderation', () => {

@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-04', tag: 'Improved', area: 'Messaging', title: 'Deleted comments show only under Deleted', to: '/admin/inbox/comments?state=deleted',
+    body: 'A comment deleted on Facebook or Instagram (with Delete on Meta, or by the customer) no longer stays in All and the other tabs with a Deleted badge. It leaves All, Awaiting reply, Replied, No reply needed, Unread, Liked, Hidden and Filtered, and shows only under Deleted. The counts and each post\'s total count only the comments still there.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'An incomplete checkout\'s page now works like a web order\'s', to: '/admin/orders/web?tab=incomplete',
     body: 'Opening a checkout from Incomplete shows the same parts as a web order: the call card with Call, WhatsApp (their cart in the message) and Approve, the status (Incomplete, Incomplete no response or Cancelled with a reason) and "What did the customer say?"; the delivery record; the products, pricing with the delivery charge and the COD, and the profit; notes for the order and for your team; the activity so far; the customer with their orders with you; shipping; and where the order came from, saved when you approve.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'Fewer popups, and the success rate at once for numbers seen before', to: '/admin/orders/web',

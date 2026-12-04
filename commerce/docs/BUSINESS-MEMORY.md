@@ -215,6 +215,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Orders can be created from a chat.
 - Bring old chats (since 9 Nov 2026): a button on each connected Facebook Page / Instagram account copies its chats from Meta
   (30 days, 90 days or a year; the last 25 messages of each) into the inbox. Only when pressed; no duplicates; nobody is messaged. Not for WhatsApp.
+- Comments: a comment deleted on Facebook or Instagram (Delete on Meta, or by the customer) shows only under Deleted, not in All or the
+  other tabs; the counts and each post's total leave it out (since 4 Dec 2026).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
