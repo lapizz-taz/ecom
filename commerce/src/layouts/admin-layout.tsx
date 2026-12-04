@@ -105,7 +105,7 @@ const THEMES: Array<{ value: AdminTheme; label: string; icon: typeof Sun }> = [
 
 /** New storefront orders appear as they arrive (Supabase Realtime). A burst (a store import, a
  *  bulk approval, a courier sync) becomes one toast and one refetch instead of one per order, and
- *  one "ka-ching" (not for the orders this person made). */
+ *  one "ka-ching". Neither for the orders this person made. */
 function useNewOrderAlerts(enabled: boolean, me: string | undefined, sound: boolean) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -124,27 +124,38 @@ function useNewOrderAlerts(enabled: boolean, me: string | undefined, sound: bool
       }
       return { orders: arrived.map((o) => now.get(o.id) ?? o), complete: now.size === arrived.length }
     }
+    // One popup for a run of new orders: orders that keep arriving (an import, a burst) update the same popup
+    // for 20 seconds instead of adding one each. An order this person made shows no popup at all: the page they
+    // made it on already said so (4 Dec 2026).
+    let run: { orders: NewOrder[]; complete: boolean; at: number } = { orders: [], complete: true, at: 0 }
     const arrivals = batcher<NewOrder>((arrived) => {
-      setUnseen((n) => n + arrived.length)
-      if (sound) void chingForOrders(arrived.filter((o) => !me || o.created_by !== me).map((o) => o.id))
-      void current(arrived).then(({ orders, complete }) => {
-        if (orders.length === 1) {
-          const [order] = orders
+      void queryClient.invalidateQueries({ queryKey: ['orders'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      const others = arrived.filter((o) => !me || o.created_by !== me)
+      if (!others.length) return
+      setUnseen((n) => n + others.length)
+      if (sound) void chingForOrders(others.map((o) => o.id))
+      void current(others).then(({ orders, complete }) => {
+        if (Date.now() - run.at > 20_000) run = { orders: [], complete: true, at: 0 }
+        run = { orders: [...run.orders, ...orders], complete: run.complete && complete, at: Date.now() }
+        const list = run.orders
+        if (list.length === 1) {
+          const [order] = list
           toast.success(`New order ${order.order_number}`, {
-            description: complete ? `${order.customer_name} · ${formatMoney(order.total_amount)}` : order.customer_name,
+            id: 'new-orders',
+            description: run.complete ? `${order.customer_name} · ${formatMoney(order.total_amount)}` : order.customer_name,
             action: { label: 'Open', onClick: () => navigate(`/admin/orders/${order.id}`) },
           })
         } else {
-          const total = complete ? ` · ${formatMoney(orders.reduce((s, o) => s + Number(o.total_amount || 0), 0))}` : ''
-          toast.success(`${orders.length} new orders`, {
-            description: `${orders.slice(0, 3).map((o) => o.order_number).join(', ')}${orders.length > 3 ? ' and more' : ''}${total}`,
+          const total = run.complete ? ` · ${formatMoney(list.reduce((s, o) => s + Number(o.total_amount || 0), 0))}` : ''
+          toast.success(`${list.length} new orders`, {
+            id: 'new-orders',
+            description: `${list.slice(-3).reverse().map((o) => o.order_number).join(', ')}${list.length > 3 ? ' and more' : ''}${total}`,
             action: { label: 'Open', onClick: () => navigate('/admin/orders') },
           })
         }
       })
-      void queryClient.invalidateQueries({ queryKey: ['orders'] })
-      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    })
+    }, 1500)
     const changes = batcher<true>(() => { void queryClient.invalidateQueries({ queryKey: ['orders'] }) })
     const channel = supabase
       .channel('admin-new-orders')

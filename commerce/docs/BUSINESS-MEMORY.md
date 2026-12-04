@@ -119,7 +119,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   hand in Finance, as its profit does.
 
 **Fake-order protection**
-- A courier-history fraud check on every order, with a risk label, reasons and success % per courier.
+- A courier-history fraud check on every order, with a risk label, reasons and success % per courier. While a new order's own
+  check runs, a number checked before shows that earlier result at once (order lists: the phone's latest check; order page: the
+  Delivery record with "Updating… last checked …"), since 4 Dec 2026. On the order page the customer card's segment "High risk"
+  reads "High risk with your shop" (this shop's own record), so it is not taken for the couriers' label in the Delivery record.
 - A risk-based advance (for example ৳55) at checkout, paid by bKash or PayStation.
 - Duplicate-order and IP checks.
 
@@ -220,6 +223,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - New-order push notifications per device (My account → App and notifications): within about 15 seconds, one per order or
   one for a burst, never for an order the person made. Built-in web push, no outside service; its keys sit in Vault and
   were made by the server itself. On iPhone it needs the Home Screen app (iOS 16.4 or later).
+- The "New order" popup in the admin (since 4 Dec 2026): never for an order the person made (their own page already says it),
+  and orders that keep arriving update one popup for 20 seconds ("5 new orders") instead of one popup each.
 - A "ka-ching" for each new order while the admin is open (one per burst, not for the person's own orders, one across tabs;
   on by default, per device in My account → App and notifications). Our own synthesized sound, `public/media/new-order.mp3`
   (`scripts/make-order-sound.mjs`). With the app closed the notification uses the phone's own sound (a website cannot set

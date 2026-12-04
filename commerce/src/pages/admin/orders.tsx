@@ -223,6 +223,17 @@ export function OrdersPage({ view }: { view: View }) {
     // A new order's courier check lands a few seconds after the order: look again until it does.
     refetchInterval: (q) => (q.state.data?.items.some(awaitingCheck) ? 5_000 : false),
   })
+  // A new order's own courier check takes a little while; when the number was checked before (a repeat or duplicate
+  // order), that earlier result shows at once instead of "Checking…", and the order's own check replaces it when it lands.
+  const unchecked = (orders.data?.items ?? []).filter((o) => !o.courier_history).map((o) => o.customer_phone)
+  const knownRates = useQuery({
+    queryKey: ['order-phone-rates', unchecked], enabled: unchecked.length > 0, placeholderData: keepPreviousData, staleTime: 15_000,
+    queryFn: () => phoneCourierSummaries(unchecked),
+  })
+  const rows = useMemo(() => (orders.data?.items ?? []).map((o) => {
+    const known = !o.courier_history ? knownRates.data?.[normalizePhone(o.customer_phone)] : null
+    return known ? { ...o, courier_history: known } : o
+  }), [orders.data, knownRates.data])
   // New orders, status changes and finished courier checks show up without a reload.
   useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts'], ['orders', 'exchange-count']], !showLeads)
   useEffect(() => { if (orders.data) noteApproved(orders.data.items) }, [orders.data]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -589,7 +600,7 @@ export function OrdersPage({ view }: { view: View }) {
         <OrderCallStatesProvider orderIds={(orders.data?.items ?? []).map((o) => o.id)}>
         <DataTable
           columns={columns}
-          rows={orders.data?.items}
+          rows={orders.data ? rows : undefined}
           rowKey={(o) => o.id}
           loading={orders.isFetching}
           error={orders.error}

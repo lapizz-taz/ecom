@@ -272,7 +272,8 @@ function DeliveryRecordPanel({ data, waiting, className, countsCurrentOrder = fa
       <div className="relative flex items-center justify-between gap-3 border-b pb-3">
         <h3 className="text-base font-medium">Delivery record</h3>
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <span>{busy ? 'Checking…' : check ? `Checked ${timeAgo(check.checked_at)}` : 'Not checked yet'}</span>
+          {/* A number checked before shows that result at once; a fresh check runs over it ("Updating…"). */}
+          <span>{busy ? (check ? `Updating… last checked ${timeAgo(check.checked_at)}` : 'Checking…') : check ? `Checked ${timeAgo(check.checked_at)}` : 'Not checked yet'}</span>
           {onRecheck && (
             <button type="button" onClick={onRecheck} disabled={rechecking} aria-label="Check the delivery record again"
               className="rounded-md p-1 hover:bg-muted hover:text-foreground disabled:opacity-50">
@@ -288,7 +289,7 @@ function DeliveryRecordPanel({ data, waiting, className, countsCurrentOrder = fa
       </div>
 
       {notice && <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">{notice}</p>}
-      <Reveal open={!waiting && risk.level !== 'unchecked'} gap="">
+      <Reveal open={!(waiting && !check) && risk.level !== 'unchecked'} gap="">
         <div className="mt-3 flex flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
           <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium', RISK_TONE[risk.level])}>{risk.label}</span>
           {risk.reasons.length > 0 && (
