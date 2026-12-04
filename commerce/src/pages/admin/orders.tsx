@@ -172,7 +172,8 @@ export function OrdersPage({ view }: { view: View }) {
         ...(channelIncomplete ? [{ key: INCOMPLETE_NR_TAB, label: 'Incomplete no response', count: channelCounts.data?.shopify_no_response ?? 0,
           hint: 'Incomplete checkouts you called that did not answer: try again, approve or cancel' }] : []),
         { key: ADVANCE_TAB, label: 'Advance due', count: counts.data?.advance ?? 0, hint: 'The courier check asked for an advance; the order waits here until it is paid' },
-        ...all.filter((s) => s.closes_order).map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
+        // No Duplicate tab (4 Dec 2026): orders closed as Duplicate are listed under All only.
+        ...all.filter((s) => s.closes_order && s.code !== 'DUPLICATE').map((s) => ({ key: s.code, label: s.label, count: web[s.code] ?? 0, hint: s.description })),
         // Every order, approved ones too (marked Approved), so a web order can still be found once it moved on.
         { key: 'all', label: 'All', count: [...Object.values(web), ...Object.values(counts.data?.approved ?? {})].reduce((a, b) => a + (b ?? 0), counts.data?.advance ?? 0),
           hint: 'Every order, including the ones already approved' },
