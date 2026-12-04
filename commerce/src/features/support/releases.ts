@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-04', tag: 'New', area: 'Orders', title: 'Advance payment needed: a tab after Follow-up', to: '/admin/orders/web?tab=ADVANCE_NEEDED',
+    body: 'When you call a customer and agree that they pay an advance before you approve the order, set the call status to "Advance payment needed" (add a note: how much, by bKash, by when). The order moves to its own tab next to Follow-up, so it is not lost among new orders. Once the advance is in, approve it. You can rename or switch the status off in Settings → Call statuses.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Messaging', title: 'Deleted comments show only under Deleted', to: '/admin/inbox/comments?state=deleted',
     body: 'A comment deleted on Facebook or Instagram (with Delete on Meta, or by the customer) no longer stays in All and the other tabs with a Deleted badge. It leaves All, Awaiting reply, Replied, No reply needed, Unread, Liked, Hidden and Filtered, and shows only under Deleted. The counts and each post\'s total count only the comments still there.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Orders', title: 'An incomplete checkout\'s page now works like a web order\'s', to: '/admin/orders/web?tab=incomplete',

@@ -25,6 +25,36 @@ async function financeByCategory(db: Db, orderId: string) {
 }
 
 describe('web orders', () => {
+  it('Advance payment needed is a call status and a tab right after Follow-up, for every business and new ones', () =>
+    inTx(async (db) => {
+      const agent = await createStaff(db, 'ORDER_MANAGER')
+      await asUser(db, agent)
+      const { rows } = await db.query<{ code: string; label: string; closes_order: boolean; sort_order: number }>(
+        `select code, label, closes_order, sort_order from public.order_review_statuses where is_active and not closes_order order by sort_order`)
+      const codes = rows.map((r) => r.code)
+      expect(codes.indexOf('ADVANCE_NEEDED')).toBe(codes.indexOf('FOLLOW_UP') + 1)
+      expect(rows.find((r) => r.code === 'ADVANCE_NEEDED')).toMatchObject({ label: 'Advance payment needed', closes_order: false })
+
+      const p = await createProduct(db, { price: 500, stock: 10 })
+      const order = await placeOrder(db, { phone: '01711000561', items: [{ variantId: p.variantIds[0], quantity: 1 }] })
+      await asUser(db, agent)
+      await db.query(`select public.set_web_order_status($1, 'ADVANCE_NEEDED', 'Pays 200 tk by bKash tonight')`, [[order.id]])
+      expect(await row(db, order.id)).toMatchObject({ review_status: 'ADVANCE_NEEDED', review_note: 'Pays 200 tk by bKash tonight', contact_attempts: 1, stage: 'WEB' })
+      await asUser(db, agent)
+      expect((await value<{ web: Record<string, number> }>(db, `select public.admin_order_queue_counts()`)).web.ADVANCE_NEEDED).toBe(1)
+      const tab = await value<{ items: Array<{ id: string }> }>(db, `select public.admin_search_orders('{"queue": "web", "review_status": "ADVANCE_NEEDED"}'::jsonb)`)
+      expect(tab.items.map((o) => o.id)).toEqual([order.id])
+      // Once the advance is in, it is approved like any web order.
+      expect(await value<Batch>(db, `select public.approve_orders($1, 'Advance received')`, [[order.id]])).toEqual({ approved: 1, failed: [] })
+
+      // A new business starts with it too.
+      await asSystem(db, null)
+      const m = await value<string>(db, `insert into public.merchants (name) values ('Advance test shop') returning id`)
+      await asSystem(db, m)
+      await db.query(`select public._merchant_seed_defaults($1)`, [m])
+      expect(await value<number>(db, `select sort_order from public.order_review_statuses where merchant_id = $1 and code = 'ADVANCE_NEEDED' and is_active`, [m])).toBe(45)
+    }))
+
   it('records call outcomes, then approval moves the order to Approved Orders', () =>
     inTx(async (db) => {
       const p = await createProduct(db, { price: 500, stock: 10 })
