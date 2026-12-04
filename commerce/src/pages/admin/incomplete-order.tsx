@@ -95,12 +95,12 @@ function View({ d }: { d: CheckoutDraft }) {
     void queryClient.invalidateQueries({ queryKey: ['abandoned-checkout-draft', d.id] })
   }
   const followUp = useMutation({
-    mutationFn: (v: { status: 'CONTACTED' | 'DISMISSED' | 'OPEN'; note: string }) => updateShopifyAbandoned(d.id, v.status, v.note),
+    mutationFn: (v: { status: 'CONTACTED' | 'DISMISSED' | 'OPEN' | 'UNCALLED'; note: string }) => updateShopifyAbandoned(d.id, v.status, v.note),
     onSuccess: (_, v) => {
       const who = f.name || 'Checkout'
       refresh()
       if (v.status === 'OPEN') { toast.success(`${who}: back in Incomplete`); return }
-      toast.success(v.status === 'CONTACTED' ? `${who}: moved to Incomplete no response` : `${who}: cancelled`)
+      toast.success(v.status === 'CONTACTED' ? `${who}: moved to Incomplete no response` : v.status === 'UNCALLED' ? `${who}: moved to Incomplete` : `${who}: cancelled`)
       navigate(back.to)
     },
   })
@@ -175,6 +175,12 @@ function View({ d }: { d: CheckoutDraft }) {
             {can('orders.update') && !called && (
               <Button size="sm" variant="outline" className="max-sm:flex-1" disabled={busy} onClick={() => followUp.mutate({ status: 'CONTACTED', note: 'No response' })}>
                 {followUp.isPending && followUp.variables?.status === 'CONTACTED' ? <Spinner /> : <PhoneMissed />} No response
+              </Button>
+            )}
+            {/* Incomplete no response: back to Incomplete, to be called again (the calls so far are kept). */}
+            {can('orders.update') && called && (
+              <Button size="sm" variant="outline" className="max-sm:flex-1" disabled={busy} onClick={() => followUp.mutate({ status: 'UNCALLED', note: 'Moved back to Incomplete' })}>
+                {followUp.isPending && followUp.variables?.status === 'UNCALLED' ? <Spinner /> : <RotateCcw />} Move to Incomplete
               </Button>
             )}
             {can('orders.update') && <Button size="sm" variant="outline" className="max-sm:flex-1" disabled={busy} onClick={() => setCancelling(true)}><Ban /> Cancel</Button>}
