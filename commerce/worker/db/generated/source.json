@@ -1,5 +1,5 @@
 {
-  "migrations": 222,
-  "last": "20261220000400_incomplete_move_back.sql",
-  "sha256": "bff81b17ac08214cb01345f035581e1181d559894436b6a1c94eea11b4a36780"
+  "migrations": 223,
+  "last": "20261220000500_inbox_deleted_comments.sql",
+  "sha256": "a0880a382930a17cb2edcb0da302e912600fb214db39bd5ea33061f2beb80a62"
 }
