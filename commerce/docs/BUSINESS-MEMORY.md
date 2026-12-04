@@ -89,7 +89,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   courier record, customer and delivery (editable), products matched to ours (add, remove, quantity), summary with the COD, and the calls
   so far; Approve order makes and approves the order (admin_create_order confirm, then linked: recovered), No response moves it to a new
   tab next to Incomplete, "Incomplete no response" (follow_up CONTACTED, count shopify_no_response), and Cancel (not interested) dismisses
-  it (Abandoned Carts → Dismissed can reopen it). Views uncalled / no_response in admin_shopify_abandoned.
+  it (Abandoned Carts → Dismissed can reopen it). Views uncalled / no_response in admin_shopify_abandoned. A checkout already in
+  Incomplete no response shows only Approve and Cancel. Both tabs look up every number not checked yet with the couriers as the list
+  opens (three at a time, once per tab; "Check again" when nothing came back) and have select all with No response (Incomplete only),
+  Check success rate and Cancel for the selected rows.
 - Abandoned Carts layout (3 Dec 2026): one strip of four figures (to recover, waiting in carts, recovered and recovery rate in 30 days;
   our store: abandoned, value, recovered, carts that ordered) instead of big tiles. Shopify/WooCommerce list in one card: the store's
   sync line with Fetch latest and Import full history, status tabs (Not recovered first, then Recovered, Dismissed, All) and search;
