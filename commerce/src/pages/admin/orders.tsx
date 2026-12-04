@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
-  ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
+  AlarmClock, ArrowLeftRight, Ban, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
+  PhoneMissed, ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -59,7 +59,7 @@ import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
-import { abandonedCounts, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
+import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -662,6 +662,8 @@ export default function AllOrdersPage() {
 
 /** Web Orders tab for orders waiting for the fraud-check advance. */
 const ADVANCE_TAB = 'advance_due'
+/** Numbers from Incomplete already sent for a courier check in this tab, so leaving and coming back does not check them again. */
+const LEAD_PHONES_CHECKED = new Set<string>()
 /** Selling on Shopify or WooCommerce: incomplete checkouts called without an answer (next to Incomplete). */
 const INCOMPLETE_NR_TAB = 'incomplete_no_response'
 /** Approved Orders tab for exchange parcels (not an order stage: they are at every stage). */
@@ -1095,8 +1097,12 @@ const DUPLICATE_DONE = ['DELIVERED', 'PARTIALLY_DELIVERED', 'RETURN_REQUESTED', 
  * or Cancel.
  */
 function ChannelIncomplete({ q, platform, view }: { q: string; platform: string; view: 'uncalled' | 'no_response' }) {
+  const { can } = useAuth()
+  const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
-  useEffect(() => setPage(1), [q])
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [cancelling, setCancelling] = useState(false)
+  useEffect(() => { setPage(1); setSelected(new Set()) }, [q])
   const carts = useQuery({
     queryKey: ['shopify-abandoned', view, q, page - 1, 'incomplete'],
     placeholderData: keepPreviousData,
@@ -1107,7 +1113,65 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
     queryKey: ['lead-courier-rates', phones], enabled: phones.length > 0, placeholderData: keepPreviousData,
     queryFn: () => phoneCourierSummaries(phones),
   })
-  const rate = (c: ShopifyAbandoned) => c.phone ? <SuccessRateCell h={rates.data?.[normalizePhone(c.phone)] ?? null} orderId="" phone={c.phone} checking={rates.isLoading && !rates.data} /> : null
+
+  // Every checkout's number is checked with the couriers (4 Dec 2026): the ones not checked yet are looked up as the
+  // list opens, three at a time (a check from the last half hour is reused; checks are free up to the monthly limit).
+  const mayCheck = can('orders.create') || can('fraud.review')
+  const [pending, setPending] = useState<Set<string>>(new Set())
+  const [failed, setFailed] = useState<Record<string, string>>({})
+  const runChecks = async (list: string[]) => {
+    if (!list.length) return
+    list.forEach((p) => LEAD_PHONES_CHECKED.add(p))
+    setPending((s) => new Set([...s, ...list]))
+    setFailed((f) => Object.fromEntries(Object.entries(f).filter(([k]) => !list.includes(k))))
+    for (let i = 0; i < list.length; i += 3) {
+      await Promise.all(list.slice(i, i + 3).map(async (p) => {
+        try {
+          const r = await phoneCustomerRecord(p)
+          if (r.lookup_error) setFailed((f) => ({ ...f, [p]: r.lookup_error! }))
+        } catch (e) {
+          setFailed((f) => ({ ...f, [p]: e instanceof Error ? e.message : 'The check could not run' }))
+        }
+        setPending((s) => { const n = new Set(s); n.delete(p); return n })
+      }))
+      void queryClient.invalidateQueries({ queryKey: ['lead-courier-rates'] })
+    }
+  }
+  useEffect(() => {
+    if (!mayCheck || !rates.data) return
+    const todo = [...new Set(phones.map((x) => normalizePhone(x)))].filter((p) => /^01[3-9]\d{8}$/.test(p) && !rates.data![p] && !LEAD_PHONES_CHECKED.has(p))
+    void runChecks(todo)
+  }, [rates.data, mayCheck]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const rate = (c: ShopifyAbandoned) => {
+    if (!c.phone) return null
+    const p = normalizePhone(c.phone)
+    const h = rates.data?.[p] ?? null
+    // Looked up and still nothing (the check failed, or no courier answered): offer to try again.
+    if (!h && mayCheck && rates.data && !pending.has(p) && (failed[p] || LEAD_PHONES_CHECKED.has(p))) {
+      return (
+        <Button size="sm" variant="outline" className="h-7 text-xs" title={failed[p] ?? 'The courier check returned nothing for this number'}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); void runChecks([p]) }}>
+          <ShieldCheck /> Check again
+        </Button>
+      )
+    }
+    return <SuccessRateCell h={h} orderId="" phone={c.phone} checking={pending.has(p) || (rates.isLoading && !rates.data)} />
+  }
+
+  const refresh = () => {
+    setSelected(new Set())
+    void queryClient.invalidateQueries({ queryKey: ['shopify-abandoned'] })
+    void queryClient.invalidateQueries({ queryKey: ['abandoned-counts'] })
+  }
+  const bulk = useMutation({
+    mutationFn: (status: 'CONTACTED' | 'DISMISSED') => bulkShopifyAbandoned([...selected], status),
+    onSuccess: (n, status) => {
+      toast.success(`${n} checkout${n === 1 ? '' : 's'} ${status === 'DISMISSED' ? 'cancelled' : 'moved to Incomplete no response'}`)
+      refresh()
+    },
+  })
+  const selectedPhones = () => [...new Set((carts.data?.items ?? []).filter((c) => selected.has(c.id) && c.phone).map((c) => normalizePhone(c.phone!)))]
   const when = (c: ShopifyAbandoned) => c.shop_created_at ?? ''
   const name = (c: ShopifyAbandoned) => c.customer_name || 'No name yet'
   const called = (c: ShopifyAbandoned) => c.contact_count > 0 && (
@@ -1171,6 +1235,8 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
         error={carts.error}
         onRetry={() => carts.refetch()}
         rowHref={(c) => `/admin/orders/incomplete/${c.id}`}
+        selected={can('orders.update') ? selected : undefined}
+        onSelectedChange={can('orders.update') ? setSelected : undefined}
         mobileRow={(c) => (
           <div className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-3">
@@ -1192,8 +1258,19 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
           ? <EmptyState title="No one waiting for a call back" description="When you mark an incomplete checkout No response, it waits here until you approve or cancel it." />
           : <EmptyState title={`No incomplete checkouts on ${platform}`}
             description={`When a customer gives their phone at your ${platform} checkout but doesn't order, it shows up here so you can call them.${platform === 'Shopify' ? ' New ones come every hour; older ones with Abandoned Carts → Import full history.' : ''}`} />}
-        footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={setPage} />}
+        footer={<Pagination page={page} pageSize={PAGE_SIZE} total={carts.data?.total ?? 0} onPage={(p) => { setPage(p); setSelected(new Set()) }} />}
       />
+      <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
+        {view === 'uncalled' && (
+          <Button size="sm" variant="ghost" disabled={bulk.isPending} onClick={() => bulk.mutate('CONTACTED')}><PhoneMissed /> No response</Button>
+        )}
+        {mayCheck && <Button size="sm" variant="ghost" disabled={pending.size > 0} onClick={() => void runChecks(selectedPhones())}><ShieldCheck /> Check success rate</Button>}
+        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={bulk.isPending} onClick={() => setCancelling(true)}><Ban /> Cancel</Button>
+      </BulkBar>
+      <ConfirmDialog open={cancelling} onOpenChange={setCancelling} destructive
+        title={`Cancel ${selected.size} checkout${selected.size === 1 ? '' : 's'}?`}
+        description="Not interested: they leave Incomplete. You can still find them, and reopen them, under Abandoned Carts → Dismissed."
+        confirmLabel="Cancel checkouts" onConfirm={() => bulk.mutateAsync('DISMISSED')} />
     </div>
   )
 }

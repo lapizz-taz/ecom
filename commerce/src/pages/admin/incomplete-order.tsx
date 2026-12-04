@@ -171,7 +171,8 @@ function View({ d }: { d: CheckoutDraft }) {
                 {approve.isPending ? <Spinner /> : <CheckCircle2 />} Approve order
               </Button>
             )}
-            {can('orders.update') && (
+            {/* Already in Incomplete no response: what is left is Approve or Cancel. */}
+            {can('orders.update') && !called && (
               <Button size="sm" variant="outline" className="max-sm:flex-1" disabled={busy} onClick={() => followUp.mutate({ status: 'CONTACTED', note: 'No response' })}>
                 {followUp.isPending && followUp.variables?.status === 'CONTACTED' ? <Spinner /> : <PhoneMissed />} No response
               </Button>
