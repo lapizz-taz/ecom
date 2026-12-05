@@ -244,15 +244,17 @@ describe('store order import fixes', () => {
       await asSystem(db)
       expect(num(await value(db, `select delivery_charge from public.orders where id = $1`, [z.order_id]))).toBe(130)
 
-      // Only store imports: checkout and staff orders still need a district and an address.
+      // Checkout and website-API orders still need a district. Staff orders may leave it empty since 5 Dec 2026.
       const payload = JSON.stringify({ customer: { full_name: 'Rina Akter', phone: '01712000811' },
         shipping: { address: 'House 9, Road 2', district: '' }, items: [{ variant_id: v, quantity: 1 }] })
-      for (const [source, flag] of [['STOREFRONT', 'on'], ['API', ''], ['ADMIN', 'on']] as const) {
+      for (const [source, flag] of [['STOREFRONT', 'on'], ['API', '']] as const) {
         await db.query(`savepoint s`)
         await db.query(`select set_config('app.store_order_import', $1, true)`, [flag])
         await expect(db.query(`select public._create_order($1, $2)`, [payload, source])).rejects.toThrow(/district is required/)
         await db.query(`rollback to savepoint s`)
       }
+      await db.query(`select set_config('app.store_order_import', '', true)`)
+      expect(await value(db, `select (public._create_order($1, 'ADMIN')).shipping_district`, [payload])).toBe('')
     }))
 
   it('store orders from the same phone merge even when the district differs or cannot be read, keeping each store tax', () =>

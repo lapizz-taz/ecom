@@ -106,7 +106,7 @@ function View({ d }: { d: CheckoutDraft }) {
   const quoteInput = useDebounce({ lines: (lines ?? []).map((l) => ({ variant_id: l.variant_id, quantity: l.quantity, unit_price: priceOverride ? l.unit_price : undefined })), district: f.district, area: f.area }, 300)
   const quote = useQuery({
     queryKey: ['admin-quote', 'incomplete', quoteInput, phone],
-    enabled: quoteInput.lines.length > 0 && !!quoteInput.district,
+    enabled: quoteInput.lines.length > 0, // no district: the default delivery zone prices it
     placeholderData: keepPreviousData, retry: false,
     queryFn: () => adminQuote(quoteInput.lines, quoteInput.district, quoteInput.area, 'standard', undefined, phone),
   })
@@ -171,7 +171,6 @@ function View({ d }: { d: CheckoutDraft }) {
     f.name.trim().length < 2 && 'the name',
     phone.length < 11 && 'a mobile number',
     f.address.trim().length < 5 && 'the address',
-    !districts.includes(f.district) && 'the district',
     lines !== null && lines.length === 0 && 'a product',
   ].filter(Boolean) as string[]
   const busy = approve.isPending || followUp.isPending
@@ -297,7 +296,7 @@ function View({ d }: { d: CheckoutDraft }) {
                   <div className="flex justify-between"><dt className="text-muted-foreground">Products subtotal</dt><dd><Money value={subtotal} /></dd></div>
                   {discounts > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Discount</dt><dd><Money value={-discounts} /></dd></div>}
                   <div className="flex justify-between"><dt className="text-muted-foreground">Delivery{q?.delivery_zone ? ` (${q.delivery_zone.name})` : ''}</dt>
-                    <dd>{delivery === null ? <span className="text-xs text-muted-foreground">{f.district ? '…' : 'choose district'}</span> : <Money value={delivery} />}</dd></div>
+                    <dd>{delivery === null ? <span className="text-xs text-muted-foreground">…</span> : <Money value={delivery} />}</dd></div>
                   <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Order total</dt><dd><Money value={total} /></dd></div>
                   <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd><Money value={0} /></dd></div>
                   <div className="flex justify-between text-base font-semibold"><dt>COD to collect</dt><dd><Money value={total} /></dd></div>
@@ -310,7 +309,7 @@ function View({ d }: { d: CheckoutDraft }) {
               <Card>
                 <CardHeader><CardTitle className="text-sm">Financial summary</CardTitle></CardHeader>
                 <CardContent className="text-sm">
-                  {q?.cost_total === undefined ? <p className="text-muted-foreground">Choose the district and products to see the profit.</p> : (
+                  {q?.cost_total === undefined ? <p className="text-muted-foreground">Add products to see the profit.</p> : (
                     <dl className="space-y-1.5">
                       <div className="flex justify-between"><dt className="text-muted-foreground">Product revenue</dt><dd><Money value={subtotal - discounts} /></dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">Delivery income</dt><dd><Money value={delivery ?? 0} /></dd></div>
@@ -387,7 +386,7 @@ function View({ d }: { d: CheckoutDraft }) {
             <CardContent className="grid gap-3">
               <Field label="Address" htmlFor="io-address" required><Input id="io-address" value={f.address} onChange={set('address')} /></Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="District" required error={!districts.includes(f.district) ? 'Choose the district' : undefined}>
+                <Field label="District" hint={f.district ? undefined : 'Optional'}>
                   <Select value={f.district} onValueChange={(v) => setF((x) => ({ ...x, district: v }))}>
                     <SelectTrigger aria-label="District"><SelectValue placeholder="Choose" /></SelectTrigger>
                     <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>

@@ -170,7 +170,8 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
   const quoteInput = useDebounce({ lines: lines.map((l) => ({ variant_id: l.variant_id, quantity: l.quantity, unit_price: priceOverride ? l.unit_price : undefined })), district: shipping.district, area: shipping.area, method, coupon }, 300)
   const quote = useQuery({
     queryKey: ['admin-quote', quoteInput],
-    enabled: quoteInput.lines.length > 0 && Boolean(quoteInput.district),
+    // Without a district the default delivery zone prices it (the district is optional, 5 Dec 2026).
+    enabled: quoteInput.lines.length > 0,
     placeholderData: keepPreviousData,
     retry: false,
     queryFn: () => adminQuote(quoteInput.lines, quoteInput.district, quoteInput.area, quoteInput.method, quoteInput.coupon, phone),
@@ -245,13 +246,10 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
   }
 
   const q = quote.data
-  // Only a district from the list counts: one filled in from a saved customer, a checkout or a paste that is not one of its
-  // names would show the box empty while the order still went through.
-  const districtOk = districts.includes(shipping.district)
+  // The district is optional (5 Dec 2026); one filled in from elsewhere becomes the list's name or is left empty (above).
   const missing = [
     customer.full_name.trim().length < 2 && 'the name',
     phone.length < 8 && 'the phone',
-    !districtOk && 'the district',
     shipping.address.trim().length < 5 && 'the address',
     lines.length === 0 && 'a product',
   ].filter(Boolean) as string[]
@@ -290,7 +288,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                 </div>
               )}
               <Field label="Email" htmlFor="n-email"><Input id="n-email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} /></Field>
-              <Field label="District" required error={!districtOk && shipping.address.trim().length > 4 ? 'Choose the district' : undefined}>
+              <Field label="District" hint={shipping.district ? undefined : 'Optional. Pathao and RedX need it before booking.'}>
                 <Select value={shipping.district} onValueChange={(v) => setShipping({ ...shipping, district: v })}>
                   <SelectTrigger><SelectValue placeholder="Choose district" /></SelectTrigger>
                   <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
