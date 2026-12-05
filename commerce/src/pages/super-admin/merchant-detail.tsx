@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge } from '@/components/ui/badge'
@@ -176,14 +176,14 @@ export default function MerchantDetailPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Orders (30 days)" value={formatNumber(d.activity.orders_30d)} hint={`${formatNumber(d.activity.orders_total)} all time`} />
             <StatCard label="Order value (30 days)" value={formatMoney(d.activity.order_value_30d)} hint="The merchant's sales, not platform revenue" />
             <StatCard label="Returns (30 days)" value={formatNumber(d.activity.returns_30d)} hint={`${formatNumber(d.activity.shipments_30d)} parcels booked`} />
             <StatCard label="Last order" value={d.activity.last_order_at ? timeAgo(d.activity.last_order_at) : '—'} hint={`${formatNumber(d.activity.products)} products · ${formatNumber(d.activity.stock_units)} units in stock`} />
             <StatCard label="SMS sent (30 days)" value={formatNumber(d.activity.sms_sent_30d)} />
             <StatCard label="Courier checks (30 days)" value={formatNumber(d.activity.courier_checks_30d)} />
-          </div>
+          </StatGroup>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-sm">Profile</CardTitle></CardHeader>

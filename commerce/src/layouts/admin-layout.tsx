@@ -257,7 +257,7 @@ function DeviceGate({ status, email, onSignOut }: { status: string | null | unde
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
       <LogoMark className="mb-4 size-10" />
       <span className="flex size-12 items-center justify-center rounded-xl border bg-card shadow-xs"><MonitorSmartphone className="size-6 text-muted-foreground" /></span>
-      <h1 className="text-lg font-semibold">{blocked ? 'This device is blocked' : 'Waiting for approval'}</h1>
+      <h1 className="text-lg font-medium">{blocked ? 'This device is blocked' : 'Waiting for approval'}</h1>
       <p className="text-sm text-muted-foreground">
         {blocked
           ? 'An admin blocked this device for your account. Ask them to approve it again, or sign in from your approved device.'
@@ -277,7 +277,7 @@ function PermissionDenied() {
   return (
     <div className="mx-auto max-w-md py-20 text-center">
       <ShieldAlert className="mx-auto mb-3 size-8 text-muted-foreground" />
-      <h2 className="font-semibold">You don't have access to this page</h2>
+      <h2 className="font-medium">You don't have access to this page</h2>
       <p className="mt-1 text-sm text-muted-foreground">Ask an owner or admin to update your role if you need it.</p>
     </div>
   )
@@ -337,7 +337,7 @@ export default function AdminLayout() {
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
         <LogoMark className="mb-4 size-10" />
         <ShieldAlert className="size-7 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">No business on this account yet</h1>
+        <h1 className="text-lg font-medium">No business on this account yet</h1>
         <p className="text-sm text-muted-foreground">{session.user.email} is not part of a business, or the account was deactivated. Open your own business in a few steps, or ask your owner to invite you.</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button variant="outline" onClick={() => signOut()}>Sign out</Button>
@@ -375,7 +375,7 @@ export default function AdminLayout() {
       {!rail && (
         <div className="px-3 pb-1">
           <div className="flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-active px-2.5 py-2 shadow-xs">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold text-foreground">{initials(config?.store.name ?? 'S')}</span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-medium text-foreground">{initials(config?.store.name ?? 'S')}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[13px] font-medium">{config?.store.name ?? 'Store'}</span>
               <span className="block truncate text-[11px] text-sidebar-muted">{access.role_name}</span>
@@ -455,7 +455,7 @@ export default function AdminLayout() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="gap-2 pl-1.5">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background">{initials(access.full_name || access.email)}</span>
+                  <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-[11px] font-medium text-background">{initials(access.full_name || access.email)}</span>
                   <span className="hidden max-w-32 truncate lg:inline">{access.full_name || access.email}</span>
                 </Button>
               </DropdownMenuTrigger>

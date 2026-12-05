@@ -114,7 +114,7 @@ export function PnlStatement({ range }: { range: DateRange }) {
         <Card className="print:border-0 print:shadow-none">
           <CardContent>
             <div className="mb-4">
-              <p className="text-lg font-semibold">{config?.store?.name} — Profit &amp; loss statement</p>
+              <p className="text-lg font-medium">{config?.store?.name} — Profit &amp; loss statement</p>
               <p className="text-sm text-muted-foreground">{formatDate(range.from)} – {formatDate(range.to)}</p>
             </div>
             <div className="overflow-x-auto">
@@ -128,9 +128,9 @@ export function PnlStatement({ range }: { range: DateRange }) {
                 </thead>
                 <tbody>
                   {lines.map((l, i) => l.kind === 'heading' ? (
-                    <tr key={i}><td colSpan={showPrev ? 4 : 2} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">{l.label}</td></tr>
+                    <tr key={i}><td colSpan={showPrev ? 4 : 2} className="pt-4 pb-1 text-xs font-medium text-muted-foreground">{l.label}</td></tr>
                   ) : (
-                    <tr key={i} className={cn(l.kind === 'subtotal' && 'border-t font-medium', l.kind === 'total' && 'border-y-2 text-base font-semibold')}>
+                    <tr key={i} className={cn(l.kind === 'subtotal' && 'border-t font-medium', l.kind === 'total' && 'border-y-2 text-base font-medium')}>
                       <td className={cn('py-1.5', l.kind === 'line' && 'pl-4')}>
                         {l.label}
                         {l.note && <span className="block text-xs font-normal text-muted-foreground">{l.note}</span>}

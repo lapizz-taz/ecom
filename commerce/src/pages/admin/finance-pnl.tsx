@@ -6,7 +6,7 @@ import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -198,7 +198,7 @@ function Summary({ r }: { r: OrderFinancials }) {
   const profit = toNumber(t.profit)
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGroup>
         <StatCard label="Total sales" value={formatMoney(t.sales)}
           hint={`${formatNumber(t.orders)} order${t.orders === 1 ? '' : 's'}${t.sales_per_order !== null ? ` · ${formatMoney(t.sales_per_order)} per order` : ''}`} />
         <StatCard label="Estimated profit" value={formatMoney(profit)} tone={profit < 0 ? 'negative' : 'positive'}
@@ -206,7 +206,7 @@ function Summary({ r }: { r: OrderFinancials }) {
         <StatCard label="Total expense" value={formatMoney(t.total_expense)} hint="Product, delivery, ads, other and refunds" />
         <StatCard label={s.basis === 'created' ? 'Orders placed' : 'Orders approved'} value={formatNumber(s.total)}
           hint={`Delivered ${formatPercent(s.delivered_pct, 0)} · ${s.pending} pending · ${s.returned} returned · ${s.cancelled} cancelled`} />
-      </div>
+      </StatGroup>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Allocation r={r} />
@@ -300,7 +300,7 @@ function Calculation({ r }: { r: OrderFinancials }) {
             {(['Revenue', 'Expenses'] as const).map((name) => (
               <SectionRows key={name} name={name} rows={section(name)} />
             ))}
-            <tr className="border-y-2 text-base font-semibold">
+            <tr className="border-y-2 text-base font-medium">
               <td className="py-2">Estimated profit</td>
               <td className={cn('py-2 text-right tabular-nums', profit < 0 && 'text-red-600')}>{formatMoney(profit)}</td>
               <td className="py-2 text-right text-muted-foreground tabular-nums">{formatNumber(r.totals.orders)}</td>
@@ -316,7 +316,7 @@ function Calculation({ r }: { r: OrderFinancials }) {
 function SectionRows({ name, rows }: { name: string; rows: CalcRow[] }) {
   return (
     <>
-      <tr><td colSpan={4} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">{name}</td></tr>
+      <tr><td colSpan={4} className="pt-4 pb-1 text-xs font-medium text-muted-foreground">{name}</td></tr>
       {rows.map((x) => (
         <tr key={x.label} className="border-b border-dashed last:border-0">
           <td className="py-2 pl-3">{x.label}</td>
@@ -484,7 +484,7 @@ function Channels({ r }: { r: OrderFinancials }) {
               <td className="py-2 text-right tabular-nums">{formatMoney(unallocated)}</td>
               <td />
             </tr>
-            <tr className="border-b-2 font-semibold">
+            <tr className="border-b-2 font-medium">
               <td className="py-2" colSpan={6}>Estimated profit</td>
               <td className={cn('py-2 text-right tabular-nums', toNumber(r.totals.profit) < 0 && 'text-red-600')}>{formatMoney(r.totals.profit)}</td>
               <td className="py-2 text-right text-muted-foreground tabular-nums">{formatPercent(r.totals.margin_pct, 0)}</td>

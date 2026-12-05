@@ -77,7 +77,7 @@ function BuyForm({ type, pricing, billing, onStarted }: { type: BuyType; pricing
         <span className="text-muted-foreground">
           {money ? 'Balance added' : `${formatNumber(Number.isFinite(n) ? n : 0)} × ${formatMoney(pricing.unit_price)}`}
         </span>
-        <span className="text-base font-semibold tabular-nums">{formatMoney(Number.isFinite(total) ? total : 0)}</span>
+        <span className="text-base font-medium tabular-nums">{formatMoney(Number.isFinite(total) ? total : 0)}</span>
       </div>
       {(tooFew || tooMany) && Number.isFinite(n) && qty !== '' && (
         <p className="text-xs text-destructive">Choose between {formatNumber(pricing.min)} and {formatNumber(pricing.max)}.</p>
@@ -153,7 +153,7 @@ export function BuySection() {
   if (cards.length === 0) return null
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Buy credits</h2>
+      <h2 className="text-lg font-medium">Buy credits</h2>
       <div className={cn('grid gap-4', cards.length > 1 && 'lg:grid-cols-2', cards.length > 2 && 'xl:grid-cols-3')}>
         {cards.map((c) => <BuyCard key={c.type} type={c.type} pricing={c.pricing} billing={b} balance={c.balance} />)}
       </div>
@@ -170,7 +170,7 @@ export function PaymentHistory() {
   const rows = billing.data.payments
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Payments</h2>
+      <h2 className="text-lg font-medium">Payments</h2>
       <Card>
         <CardContent className="p-0">
           {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No payments yet.</p> : (
@@ -227,7 +227,7 @@ function ReceiptDialog({ paymentId, onClose }: { paymentId: string; onClose: () 
           <div className="space-y-4 text-sm" id="billing-receipt">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-base font-semibold">{r.data.issuer}</p>
+                <p className="text-base font-medium">{r.data.issuer}</p>
                 <p className="text-muted-foreground">Payment receipt</p>
               </div>
               <Badge variant={PAYMENT_STATUS[r.data.payment.status].variant}>{PAYMENT_STATUS[r.data.payment.status].label}</Badge>
@@ -245,7 +245,7 @@ function ReceiptDialog({ paymentId, onClose }: { paymentId: string; onClose: () 
               {r.data.invoice.lines.map((l, i) => (
                 <div key={i} className="flex justify-between gap-3 px-3 py-2"><span>{l.label}</span><span className="tabular-nums">{formatMoney(l.amount)}</span></div>
               ))}
-              <div className="flex justify-between gap-3 px-3 py-2 font-semibold"><span>Total paid</span><span className="tabular-nums">{formatMoney(r.data.payment.amount)}</span></div>
+              <div className="flex justify-between gap-3 px-3 py-2 font-medium"><span>Total paid</span><span className="tabular-nums">{formatMoney(r.data.payment.amount)}</span></div>
               {r.data.payment.refunded_amount > 0 && (
                 <div className="flex justify-between gap-3 px-3 py-2 text-muted-foreground"><span>Refunded</span><span className="tabular-nums">−{formatMoney(r.data.payment.refunded_amount)}</span></div>
               )}

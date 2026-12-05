@@ -229,9 +229,9 @@ export default function WhatsappTemplatePage() {
           {/* A phone-style preview with example values (WhatsApp's light chat colours). */}
           <div className="h-fit overflow-hidden rounded-2xl border">
             <div className="flex items-center gap-2.5 bg-[#008069] px-4 py-3 text-white">
-              <span className="flex size-8 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">{number?.name?.[0]?.toUpperCase() || 'S'}</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-white/20 text-sm font-medium">{number?.name?.[0]?.toUpperCase() || 'S'}</span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{number?.name || 'Your store'}</span>
+                <span className="block truncate text-sm font-medium">{number?.name || 'Your store'}</span>
                 <span className="block text-[11px] text-white/80">Business account</span>
               </span>
             </div>

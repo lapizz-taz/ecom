@@ -9,7 +9,7 @@ import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge } from '@/components/ui/badge'
@@ -117,7 +117,7 @@ function StatusStrip({ ov }: { ov: Overview }) {
       {items.map((i) => (
         <div key={i.label} className="min-w-0 px-4 py-3">
           <p className="text-xs text-muted-foreground">{i.label}</p>
-          <p className="text-lg font-semibold tabular-nums">{i.value}</p>
+          <p className="text-lg font-medium tabular-nums">{i.value}</p>
           {i.hint && <p className="truncate text-xs text-muted-foreground">{i.hint}</p>}
         </div>
       ))}
@@ -205,7 +205,7 @@ function PackageTab({ ov, list }: { ov: Overview; list: PackageList }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{tk(ov.balanceTk)}</span> ≈ {formatNumber(Math.floor(ov.balanceTk / list.effectivePerMinTk))} min</p>
+          <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{tk(ov.balanceTk)}</span> ≈ {formatNumber(Math.floor(ov.balanceTk / list.effectivePerMinTk))} min</p>
           <div className="flex flex-wrap items-center gap-2">
             {[100, 500, 1000].map((v) => <Button key={v} size="sm" variant={amountNum === v ? 'default' : 'outline'} onClick={() => setAmount(String(v))}>{v}</Button>)}
             <Input aria-label="Amount (tk)" className="h-8 w-24" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))} />
@@ -571,13 +571,13 @@ function ReportsTab() {
       <DateRangeFilter value={range} onChange={setRange} />
       {q.isLoading ? <LoadingState /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <StatGroup>
             <StatCard label="Calls" value={formatNumber(q.data!.totals.calls)} hint={`${q.data!.totals.outbound} out · ${q.data!.totals.inbound} in`} />
             <StatCard label="Answered" value={formatNumber(q.data!.totals.answered)} />
             <StatCard label="Missed" value={formatNumber(q.data!.totals.missed)} tone={q.data!.totals.missed ? 'warning' : 'default'} />
             <StatCard label="Talk time" value={durationLabel(q.data!.totals.talkSeconds)} hint={`${durationLabel(q.data!.totals.billedSeconds)} billed`} />
             <StatCard label="Call charges" value={tk(q.data!.totals.chargedTk)} hint="incl. VAT" />
-          </div>
+          </StatGroup>
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-base">By agent</CardTitle></CardHeader>

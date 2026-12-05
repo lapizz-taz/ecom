@@ -8,7 +8,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, TableSkeleton } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -73,7 +73,7 @@ function UsageTab() {
       {state.detail === 'sms' ? <UsageReportPanel service="SMS" /> : state.detail === 'bd' ? <UsageReportPanel service="BD_COURIER" /> : (
         q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data || !t ? <CardsSkeleton count={8} /> : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatGroup>
               <StatCard label="SMS sent" value={formatNumber(t.sms_sent)} hint={`${formatNumber(t.sms_attempted)} attempted · ${formatNumber(t.sms_refused)} refused by policy`} />
               <StatCard label="SMS delivered" value={pct(t.sms_delivered, t.sms_sent)} hint={`${formatNumber(t.sms_delivered)} confirmed · ${formatNumber(t.sms_failed)} failed or undelivered`}
                 tone={t.sms_failed > 0 ? 'warning' : 'default'} />
@@ -83,7 +83,7 @@ function UsageTab() {
               <StatCard label="BD Courier failed" value={formatNumber(t.bd_failed)} hint={`${pct(t.bd_failed, t.bd_attempted)} of attempts · refunded`} tone={t.bd_failed > 0 ? 'warning' : 'default'} />
               <StatCard label="BD Courier billable" value={formatNumber(t.bd_billable)} hint={`${formatNumber(t.bd_credits)} credits used`} />
               <StatCard label="Courier credits left" value={formatNumber(t.courier_credits_outstanding)} hint="All merchants' balances" />
-            </div>
+            </StatGroup>
             <Card>
               <CardHeader><CardTitle className="flex items-center gap-2 text-sm">Platform-wide trend <Kind kind="actual" /></CardTitle></CardHeader>
               <CardContent className="h-56">
@@ -259,7 +259,7 @@ function RevenueTab() {
       </div>
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !r ? <CardsSkeleton count={8} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="MRR" value={formatMoney(r.mrr.mrr)} hint={<span className="flex items-center gap-1"><Kind kind="calculated" /> {r.mrr.paying} paying · ARR {formatMoney(r.mrr.arr)}</span>} />
             <StatCard label="Money received" value={formatMoney(r.revenue.total)} hint={<span className="flex items-center gap-1"><Kind kind="actual" /> {formatMoney(r.revenue.subscriptions)} plans · {formatMoney(r.revenue.credits)} credits</span>} />
             <StatCard label="Churn" value={r.subscriptions.churn_rate == null ? '—' : `${r.subscriptions.churn_rate}%`}
@@ -270,7 +270,7 @@ function RevenueTab() {
             <StatCard label="Renewals" value={formatNumber(r.subscriptions.renewals)} hint={`${r.subscriptions.cancelled} cancelled · ${r.subscriptions.expired} expired`} />
             <StatCard label="MRR at risk" value={formatMoney(r.mrr.at_risk)} tone={r.mrr.at_risk ? 'warning' : 'default'} hint="Past due or cancelling at period end" />
             <StatCard label="Refunds" value={formatMoney(r.revenue.refunds)} hint={r.revenue.refunds_note} />
-          </div>
+          </StatGroup>
 
           <Card>
             <CardHeader>
@@ -282,7 +282,7 @@ function RevenueTab() {
                 <div className="flex justify-between"><dt>Money received</dt><dd className="tabular-nums">{formatMoney(r.margin.revenue)}</dd></div>
                 <div className="flex justify-between"><dt>Recorded costs</dt><dd className="tabular-nums">−{formatMoney(r.margin.known_costs)}</dd></div>
                 <div className="flex justify-between text-amber-600"><dt>Estimated costs</dt><dd className="tabular-nums">−{formatMoney(r.margin.estimated_costs)}</dd></div>
-                <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Contribution</dt><dd className={cn('tabular-nums', r.margin.contribution < 0 && 'text-red-500')}>{formatMoney(r.margin.contribution)}</dd></div>
+                <div className="flex justify-between border-t pt-1.5 font-medium"><dt>Contribution</dt><dd className={cn('tabular-nums', r.margin.contribution < 0 && 'text-red-500')}>{formatMoney(r.margin.contribution)}</dd></div>
               </dl>
               <div className="space-y-2 text-xs">
                 {r.margin.missing.length > 0 && (

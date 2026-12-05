@@ -176,7 +176,7 @@ function StoreModeCard({ manage, channels, known }: { manage: boolean; channels:
     <Card className="gap-3">
       <CardContent className="space-y-3">
         <div>
-          <p className="font-semibold">Where do customers buy?</p>
+          <p className="font-medium">Where do customers buy?</p>
           <p className="text-sm text-muted-foreground">Pick one. Only that one runs; the others pause until you pick them. Orders already placed are not affected.</p>
         </div>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -234,9 +234,9 @@ function SourceCard({ mark, title, subtitle, status, actions, children, flow, on
       onClick={onOpen ? (e) => { if (!(e.target as HTMLElement).closest('button, a')) onOpen() } : undefined}>
       <CardContent className="space-y-3">
         <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg border text-sm font-semibold">{mark}</span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border text-sm font-medium">{mark}</span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">{title}</p>
+            <p className="font-medium">{title}</p>
             <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
           </div>
           {status}
@@ -287,7 +287,7 @@ function Checklist({ checks }: { checks: ChannelCheck[] }) {
         <li key={c.key} className="flex gap-2 rounded-lg border px-3 py-2 text-sm">
           <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full',
             c.status === 'ok' ? 'bg-foreground text-background' : c.status === 'warn' ? 'bg-muted-foreground/30 text-foreground' : 'bg-red-600 text-white')}>
-            {c.status === 'ok' ? <Check className="size-3" /> : c.status === 'warn' ? <span className="text-[10px] font-bold">!</span> : <X className="size-3" />}
+            {c.status === 'ok' ? <Check className="size-3" /> : c.status === 'warn' ? <span className="text-[10px] font-semibold">!</span> : <X className="size-3" />}
           </span>
           <span className="min-w-0"><span className="font-medium">{c.label}</span><span className="block text-xs text-muted-foreground">{c.detail}</span></span>
         </li>
@@ -327,7 +327,7 @@ function ChannelCard({ c, manage }: { c: SalesChannel; manage: boolean }) {
         <div className="flex flex-wrap items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg border bg-card">{PLATFORM[c.platform].mark}</span>
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2 font-semibold">{c.name} {paused ? <Pill className="bg-muted text-muted-foreground">Paused</Pill> : <Pill className={STATUS[c.status].className}>{STATUS[c.status].label}</Pill>}</p>
+            <p className="flex flex-wrap items-center gap-2 font-medium">{c.name} {paused ? <Pill className="bg-muted text-muted-foreground">Paused</Pill> : <Pill className={STATUS[c.status].className}>{STATUS[c.status].label}</Pill>}</p>
             <p className="truncate text-xs text-muted-foreground">{PLATFORM[c.platform].name} · {c.shop_domain}{c.currency ? ` · ${c.currency}` : ''}</p>
             {c.platform === 'WOOCOMMERCE' && <PluginLine c={c} />}
           </div>
@@ -418,7 +418,7 @@ function PluginLine({ c }: { c: SalesChannel }) {
 }
 
 function Stat({ label, value, onClick }: { label: string; value: ReactNode; onClick?: () => void }) {
-  const inner = <><dt className="text-[10px] text-muted-foreground">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></>
+  const inner = <><dt className="text-[10px] text-muted-foreground">{label}</dt><dd className="font-medium tabular-nums">{value}</dd></>
   return onClick
     ? <button type="button" onClick={onClick} className="rounded-lg border px-3 py-2 text-left underline-offset-2 hover:underline">{inner}</button>
     : <div className="rounded-lg border px-3 py-2">{inner}</div>
@@ -555,7 +555,7 @@ function FeaturePicker({ features, onChange }: { features: string[]; onChange: (
 function ShopifySteps({ mode, features, onFeatures }: { mode: 'client' | 'oauth'; features: string[]; onFeatures: (f: string[]) => void }) {
   const step = (n: number, title: string, body: ReactNode) => (
     <li className="flex gap-3">
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">{n}</span>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-medium text-background">{n}</span>
       <div className="min-w-0 flex-1 space-y-1.5 pb-1"><p className="text-sm font-medium">{title}</p><div className="space-y-1.5 text-xs text-muted-foreground">{body}</div></div>
     </li>
   )
@@ -613,7 +613,7 @@ function WooDialog({ onClose }: { onClose: () => void }) {
       disabled={!f.url || (mode === 'keys' && (!f.consumer_key || !f.consumer_secret))}>
       <ol className="space-y-3 text-sm">
         <li className="flex gap-3 rounded-lg border p-3">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">1</span>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-medium text-background">1</span>
           <div className="min-w-0 flex-1 space-y-1.5">
             <p className="font-medium">Install the Fullfilio Connect plugin <span className="font-normal text-muted-foreground">(recommended)</span></p>
             <p className="text-muted-foreground">WordPress → Plugins → Add New → <b className="text-foreground">Upload Plugin</b> → choose the file → Install → <b className="text-foreground">Activate</b>. It adds unfinished checkouts, the order shield, ad attribution and instant order updates.</p>
@@ -621,7 +621,7 @@ function WooDialog({ onClose }: { onClose: () => void }) {
           </div>
         </li>
         <li className="flex gap-3 rounded-lg border p-3">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">2</span>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-medium text-background">2</span>
           <div className="min-w-0 flex-1 space-y-1.5">
             <p className="font-medium">Connect and approve</p>
             <p className="text-muted-foreground">Enter the store address. WordPress asks you to approve; then the plugin is connected by itself.</p>
@@ -670,7 +670,7 @@ function ImportsCard({ channels }: { channels: SalesChannel[] }) {
     <Card>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Orders received</h2>
+          <h2 className="font-medium">Orders received</h2>
           <div className="flex rounded-lg border p-0.5 text-xs" role="tablist">
             {IMPORT_TABS.map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={status === k} onClick={() => { setPage(0); setParams((p) => { if (k) p.set('imports', k); else p.delete('imports'); return p }) }}

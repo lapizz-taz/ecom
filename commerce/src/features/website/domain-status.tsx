@@ -46,7 +46,7 @@ export function DomainList({ domains, onOpen }: { domains: StoreDomain[]; onOpen
           <li key={d.id}>
             <button type="button" onClick={() => onOpen(d.domain)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40">
               <span className="flex min-w-0 items-center gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><Globe2 className="size-4" /></span>
+                <span className="flex shrink-0 items-center text-muted-foreground"><Globe2 className="size-4" /></span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{d.domain}</span>
                   <span className="block truncate text-xs text-muted-foreground">{d.is_primary ? 'Primary domain' : 'Redirects to primary'}{d.checked_at ? ` · checked ${timeAgo(d.checked_at)}` : ''}</span>
@@ -62,12 +62,12 @@ export function DomainList({ domains, onOpen }: { domains: StoreDomain[]; onOpen
   )
 }
 
-// The colour band behind the planet: red until connected, blue once it is.
+// The colour band behind the planet, one flat tone: red until connected, blue once it is.
 const BAND: Record<Tone, { band: string; ring: string; title: string }> = {
-  live: { band: 'from-blue-700 via-blue-500 to-blue-700', ring: 'text-blue-600', title: 'Connected' },
-  warn: { band: 'from-blue-700 via-blue-500 to-blue-700', ring: 'text-blue-600', title: 'Connected, with something to review' },
-  pending: { band: 'from-amber-600 via-amber-400 to-amber-600', ring: 'text-amber-600', title: 'Waiting for DNS' },
-  error: { band: 'from-red-700 via-red-500 to-red-700', ring: 'text-red-600', title: 'Not connected' },
+  live: { band: 'bg-[#1f3ad1]', ring: 'text-blue-600', title: 'Connected' },
+  warn: { band: 'bg-[#1f3ad1]', ring: 'text-blue-600', title: 'Connected, with something to review' },
+  pending: { band: 'bg-amber-600', ring: 'text-amber-600', title: 'Waiting for DNS' },
+  error: { band: 'bg-red-700', ring: 'text-red-600', title: 'Not connected' },
 }
 
 /** The status at a glance: a white globe with a pin for every region the DNS check asked,
@@ -79,8 +79,7 @@ function StatusHero({ tone, regions, pointed, left }: { tone: Tone; regions: Reg
     : BAND[tone]
   const ok = regions?.filter((r) => r.ok).length ?? 0
   return (
-    <div className={cn('relative overflow-hidden bg-gradient-to-r', b.band)}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgb(255_255_255/.22)_0,transparent_60%)]" />
+    <div className={cn('relative overflow-hidden', b.band)}>
       <div className="relative px-4 pt-4 pb-3">
         <DomainGlobe regions={regions} label={`${b.title}${regions ? `: ${ok} of ${regions.length} regions see the domain` : ''}`} />
         <p className="mt-1 text-center text-[11px] font-medium text-white/90">
@@ -321,7 +320,7 @@ export function DomainDetail({ d, primary, canEdit, canChangeType = canEdit, che
     <div className={cn('min-w-0', inDialog ? 'space-y-3.5' : 'space-y-6')}>
       {!inDialog && <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2"><ChevronRight className="rotate-180" /> Domains</Button>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">
+        <h2 className="min-w-0 flex-1 truncate text-lg font-medium tracking-tight">
           <a href={`https://${d.domain}`} target="_blank" rel="noreferrer" className="hover:underline">{d.domain}</a>
         </h2>
         <DomainChip d={d} />
@@ -329,7 +328,7 @@ export function DomainDetail({ d, primary, canEdit, canChangeType = canEdit, che
       {inDialog && <div className="flex items-center gap-2 px-5 pt-4 pr-12">
         <span className="text-xs text-muted-foreground">Domains</span>
         <ChevronRight className="size-3 text-muted-foreground" />
-        <a href={`https://${d.domain}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-semibold hover:underline">{d.domain}</a>
+        <a href={`https://${d.domain}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{d.domain}</a>
         <DomainChip d={d} />
       </div>}
 
@@ -412,7 +411,7 @@ export function DomainDetail({ d, primary, canEdit, canChangeType = canEdit, che
       </div>
 
       <div className={cn('space-y-2', inDialog && 'px-5 pb-5')}>
-        <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">Domain target and type</h3>
+        <h3 className="flex items-center gap-1.5 text-[13px] font-medium">Domain target and type</h3>
         <div className="divide-y rounded-xl border bg-card">
           <div className="flex items-center gap-3 px-4 py-3">
             <Store className="size-4 text-muted-foreground" />

@@ -59,7 +59,7 @@ export function CreditsSection() {
   const canBuy = d.can_pay && d.gateways.length > 0
   return (
     <section id="credits" className="space-y-4">
-      <h2 className="text-lg font-semibold">Credits</h2>
+      <h2 className="text-lg font-medium">Credits</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {d.balances.map((b) => {
           const u = usage[b.code as 'SMS' | 'COURIER']
@@ -69,7 +69,7 @@ export function CreditsSection() {
               <CardHeader><CardTitle className="text-sm">{b.name}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div>
-                  <p className="text-2xl font-semibold tabular-nums">{u?.unmetered ? 'Included' : formatCredits(b.code, b.available)}</p>
+                  <p className="text-2xl font-medium tabular-nums">{u?.unmetered ? 'Included' : formatCredits(b.code, b.available)}</p>
                   <p className="text-xs text-muted-foreground">{isMoneyCredit(b.code) ? 'Pays the fee for each order you approve.' : b.description}</p>
                   {isMoneyCredit(b.code) && d.order_fee && (
                     <div className="mt-2 space-y-0.5 text-sm">

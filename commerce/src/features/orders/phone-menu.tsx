@@ -49,7 +49,7 @@ export function PhoneMenu({ orderId, phone, name, kind, className }: {
         <DropdownMenuContent align="start" className="min-w-52" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuLabel className="space-y-0.5">
             <span className="block truncate text-xs font-normal text-muted-foreground">{name}</span>
-            <span className="block text-base font-semibold tabular-nums">{phone}</span>
+            <span className="block text-base font-medium tabular-nums">{phone}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {canCall ? (

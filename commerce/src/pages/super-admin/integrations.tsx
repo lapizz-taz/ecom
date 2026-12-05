@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -73,12 +73,12 @@ export default function OtherIntegrationsPage() {
       <PageHeader title="Other Integrations" description="Every merchant's stores, couriers, payment gateways and ad accounts, plus the platform's own services. Merchant credentials stay with the merchant; this shows state and errors, with safe retries." />
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <CardsSkeleton count={4} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Stores connected" value={formatNumber(d.stores.length)} hint={`${storeErrors} with errors or failed jobs`} tone={storeErrors ? 'negative' : 'default'} />
             <StatCard label="Courier accounts" value={formatNumber(d.couriers.length)} hint={`${courierErrors} with failures`} tone={courierErrors ? 'warning' : 'default'} />
             <StatCard label="Merchant payment gateways" value={formatNumber(d.payments.length)} hint={`${d.payments.filter((p) => p.errors_24h > 0).length} with errors in 24 h`} />
             <StatCard label="Ad accounts" value={formatNumber(d.ads.length)} hint={`${d.ads.filter((a) => /error/i.test(a.status)).length} with errors`} />
-          </div>
+          </StatGroup>
           <Platform p={d.platform} />
           <MetaAppCard />
           <EmailServiceCard />

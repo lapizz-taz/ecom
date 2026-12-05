@@ -30,9 +30,6 @@ export default function SuperAdminLoginPage() {
   return (
     // Always dark, whatever the admin theme is: the "dark" class gives this page the dark colours.
     <div className="dark relative flex min-h-dvh flex-col overflow-hidden bg-[#060608] px-4 text-zinc-100">
-      {/* Fine grid with a dim amber glow; no images to download. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-      <div aria-hidden className="pointer-events-none absolute top-[-18rem] left-1/2 size-[40rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(245_158_11/0.16),transparent)] blur-2xl" />
 
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between py-5">
         <span className="flex items-center gap-2.5">
@@ -50,7 +47,7 @@ export default function SuperAdminLoginPage() {
           <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
             <Lock className="size-5" />
           </span>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-white">Super Admin</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em] text-white">Super Admin</h1>
           <p className="mt-1.5 text-sm text-zinc-400">Restricted area. Sign in with your platform staff account.</p>
         </div>
 

@@ -56,7 +56,7 @@ export function MerchantCreditsTab({ detail }: { detail: MerchantDetail }) {
           {d.balances.map((b) => (
             <Card key={b.code} className="min-w-44 gap-1 px-4 py-3">
               <p className="text-xs text-muted-foreground">{b.name}</p>
-              <p className="text-xl font-semibold tabular-nums">{formatCredits(b.code, b.available)}</p>
+              <p className="text-xl font-medium tabular-nums">{formatCredits(b.code, b.available)}</p>
               {b.expiring_30d > 0 && <p className="text-xs text-amber-600">{formatCredits(b.code, b.expiring_30d)} expire within 30 days</p>}
             </Card>
           ))}

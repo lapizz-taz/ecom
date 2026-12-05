@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -74,12 +74,12 @@ export default function BranchesPage() {
 
       {o.enabled && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Total branches" value={formatNumber(o.stats.total)} />
             <StatCard label="Stores" value={formatNumber(o.stats.stores)} />
             <StatCard label="Warehouses" value={formatNumber(o.stats.warehouses)} />
             <StatCard label="Central branch" value={o.stats.central ?? '—'} />
-          </div>
+          </StatGroup>
 
           {o.branches.length === 0 ? (
             <Card><CardContent>
@@ -122,9 +122,9 @@ export default function BranchesPage() {
                     </CardHeader>
                     <CardContent className="grid gap-3 text-sm">
                       <dl className="grid grid-cols-3 gap-2 text-center tabular-nums">
-                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Units</dt><dd className="font-semibold">{formatNumber(b.units)}</dd></div>
-                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">To ship</dt><dd className="font-semibold">{formatNumber(b.open_orders)}</dd></div>
-                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Staff</dt><dd className="font-semibold">{formatNumber(b.staff.length)}</dd></div>
+                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Units</dt><dd className="font-medium">{formatNumber(b.units)}</dd></div>
+                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">To ship</dt><dd className="font-medium">{formatNumber(b.open_orders)}</dd></div>
+                        <div className="rounded-lg bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Staff</dt><dd className="font-medium">{formatNumber(b.staff.length)}</dd></div>
                       </dl>
                       {(b.address || b.manager) && <p className="text-xs text-muted-foreground">{[b.address, b.manager && `Manager: ${b.manager}`].filter(Boolean).join(' · ')}</p>}
                       {b.units < 0 && <p className="text-xs text-red-600">Below zero: more left this branch than it held. Move stock in or count it again.</p>}

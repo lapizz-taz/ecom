@@ -214,7 +214,7 @@ export default function ScanPage() {
                     <m.icon className="size-4" />
                   </span>
                   <span className="w-full min-w-0">
-                    <span className="block truncate text-xs leading-tight font-semibold sm:text-sm">
+                    <span className="block truncate text-xs leading-tight font-medium sm:text-sm">
                       {m.phone ? <><span className="sm:hidden">{m.phone}</span><span className="hidden sm:inline">{m.label}</span></> : m.label}
                     </span>
                     <span className={cn('mt-0.5 hidden text-xs leading-snug text-muted-foreground sm:line-clamp-2', on && 'text-sidebar-muted')}>{m.hint}</span>
@@ -272,11 +272,11 @@ export default function ScanPage() {
               <div className={cn('flex gap-3 rounded-xl border-2 p-4 sm:gap-4 sm:p-5', style.cls)} role="status" aria-live="assertive">
                 <style.icon className="mt-0.5 size-6 shrink-0 sm:size-8" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold opacity-70">{style.title} · {ACTION_LABEL[mode]}</p>
-                  <p className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{last.message}</p>
+                  <p className="text-xs font-medium opacity-70">{style.title} · {ACTION_LABEL[mode]}</p>
+                  <p className="text-xl font-medium tracking-tight break-words sm:text-2xl">{last.message}</p>
                   {last.order ? (
                     <div className="mt-3 grid gap-x-6 gap-y-1 text-sm @md:grid-cols-2">
-                      <p><Link to={`/admin/orders/${last.order.id}`} className="font-mono font-semibold underline-offset-2 hover:underline">{last.order.order_number}</Link>{' '}
+                      <p><Link to={`/admin/orders/${last.order.id}`} className="font-mono font-medium underline-offset-2 hover:underline">{last.order.order_number}</Link>{' '}
                         <StatusBadge value={last.order.status} map={ORDER_STATUS} /></p>
                       <p>{last.order.customer_name} · {last.order.shipping_district}</p>
                       <p>{last.order.item_count} item{last.order.item_count === 1 ? '' : 's'} · COD <Money value={last.order.cod_amount} /></p>
@@ -293,7 +293,7 @@ export default function ScanPage() {
               <div className="flex items-start gap-3 rounded-xl border border-dashed p-4 text-sm text-muted-foreground sm:p-5">
                 <current.icon className="mt-px size-5 shrink-0" />
                 <p className="min-w-0">
-                  Ready — scan a label to <strong className="font-semibold text-foreground">{current.does}</strong>.
+                  Ready — scan a label to <strong className="font-medium text-foreground">{current.does}</strong>.
                   <span className="mt-0.5 block text-xs sm:hidden">{current.hint}</span>
                 </p>
               </div>
@@ -313,7 +313,7 @@ export default function ScanPage() {
         <Card className="min-w-0 gap-0 overflow-hidden py-0">
           <div className="flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 font-semibold">Scan log {log.isFetching && <Spinner />}</p>
+              <p className="flex items-center gap-2 font-medium">Scan log {log.isFetching && <Spinner />}</p>
               <p className="text-xs text-muted-foreground">
                 {resetAt ? (
                   <>
@@ -401,7 +401,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: stri
   return (
     <div className="min-w-0 px-3 pt-1 pb-3 sm:px-4">
       <p className="truncate text-xs text-muted-foreground">{label}</p>
-      <p className={cn('text-2xl font-semibold tabular-nums', tone)}>{value}</p>
+      <p className={cn('text-2xl font-medium tabular-nums', tone)}>{value}</p>
     </div>
   )
 }
@@ -463,7 +463,7 @@ function PartialReturnDialog({ result, onClose, onDone }: { result: ScanResult; 
                   {on && <CircleCheck className="size-4" />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-base font-semibold">{i.product_name}{i.variant_title && <span className="text-primary"> · {i.variant_title}</span>}</span>
+                  <span className="block text-base font-medium">{i.product_name}{i.variant_title && <span className="text-primary"> · {i.variant_title}</span>}</span>
                   <span className="block text-xs text-muted-foreground">{i.sku ? `${i.sku} · ` : ''}shipped {i.quantity}{i.expected_back > 0 ? ` · recorded as sent back ${i.expected_back}` : ''}</span>
                 </span>
               </button>

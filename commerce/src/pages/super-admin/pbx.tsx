@@ -308,7 +308,7 @@ function MerchantSheet({ id, packages, onClose }: { id: string | null; packages:
             {line && <Checks merchant={d.merchant.id} />}
 
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold">Number and SIP trunk</h3>
+              <h3 className="text-sm font-medium">Number and SIP trunk</h3>
               {d.can.manage ? <LineForm key={line?.provisioned_at ?? 'new'} merchant={d.merchant.id} line={line} onSaved={refresh} /> : line ? (
                 <p className="text-sm">{line.did ?? 'No number'} via {line.trunk_host ?? '—'}:{line.trunk_port}/{line.trunk_transport}</p>
               ) : <p className="text-sm text-muted-foreground">No line set up.</p>}
@@ -328,14 +328,14 @@ function MerchantSheet({ id, packages, onClose }: { id: string | null; packages:
 
             {line && (
               <section className="space-y-2">
-                <h3 className="text-sm font-semibold">Extensions and routing</h3>
+                <h3 className="text-sm font-medium">Extensions and routing</h3>
                 <Extensions merchant={d.merchant.id} d={d} onChanged={refresh} />
               </section>
             )}
 
             {d.click_to_call && (
               <section className="space-y-1 text-sm">
-                <h3 className="text-sm font-semibold">Click-to-call with another PBX</h3>
+                <h3 className="text-sm font-medium">Click-to-call with another PBX</h3>
                 <p className="text-muted-foreground">
                   {d.click_to_call.enabled ? `On · ${d.click_to_call.provider ?? 'provider'} · ${d.click_to_call.mode === 'api' ? `API (${d.click_to_call.api_host ?? 'no address'})` : 'phone links'}` : 'Off'}
                   {' · '}{d.click_to_call.extensions} extensions · {d.click_to_call.calls_7d} calls logged in 7 days{d.click_to_call.has_secret && ' · API secret saved'}
@@ -346,7 +346,7 @@ function MerchantSheet({ id, packages, onClose }: { id: string | null; packages:
 
             {d.payments.length + d.ledger.length > 0 && (
               <section className="space-y-1">
-                <h3 className="text-sm font-semibold">Payments and balance changes</h3>
+                <h3 className="text-sm font-medium">Payments and balance changes</h3>
                 {d.payments.slice(0, 5).map((p) => (
                   <p key={p.reference} className="text-xs">{formatDateTime(p.created_at)} · {p.type.toLowerCase()} {formatMoney(p.amount_tk)} · <span className={p.status === 'COMPLETED' ? 'text-emerald-500' : 'text-muted-foreground'}>{p.status.toLowerCase()}</span>{p.trx_id && ` · ${p.trx_id}`}</p>
                 ))}
@@ -357,7 +357,7 @@ function MerchantSheet({ id, packages, onClose }: { id: string | null; packages:
             )}
             {d.history.length > 0 && (
               <section className="space-y-1">
-                <h3 className="text-sm font-semibold">Changes by the platform team</h3>
+                <h3 className="text-sm font-medium">Changes by the platform team</h3>
                 {d.history.map((h, i) => <p key={i} className="text-xs text-muted-foreground">{formatDateTime(h.created_at)} · {h.action} · {h.actor ?? 'system'}{h.reason && ` · ${h.reason}`}</p>)}
               </section>
             )}

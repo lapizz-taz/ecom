@@ -19,7 +19,7 @@ const PROVIDER_TONE: Record<string, string> = {
 
 export function CourierDot({ provider, name, className }: { provider: string; name: string; className?: string }) {
   return (
-    <span aria-hidden className={cn('inline-grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white',
+    <span aria-hidden className={cn('inline-grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-medium text-white',
       // A courier added by hand keeps its colour when named after one ("Carrybee", "Carry Bee", "RedX").
       PROVIDER_TONE[provider] ?? PROVIDER_TONE[name.toLowerCase().replace(/[^a-z]/g, '')] ?? 'bg-zinc-500', className)}>
       {name.trim().charAt(0).toUpperCase()}
@@ -115,7 +115,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
   return (
     <div className="text-sm">
       <div className={cn('flex items-center justify-between px-4 pt-3.5', inSheet && 'pr-12')}>
-        <span className="text-xs font-semibold text-muted-foreground">COD wallet</span>
+        <span className="text-xs font-medium text-muted-foreground">COD wallet</span>
         <button type="button" onClick={refresh.run} disabled={refresh.busy} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
           title="Read Steadfast's payments and Pathao's invoices now">
           <RefreshCw className={cn('size-3.5', refresh.busy && 'animate-spin')} />
@@ -124,7 +124,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
       </div>
       <div className="px-4 pt-1.5 pb-3.5">
         <p className="text-xs text-muted-foreground">Couriers owe you · delivered, not paid yet</p>
-        <p className="mt-0.5 text-[28px] leading-tight font-semibold tracking-tight tabular-nums">{plain(data.owed)}</p>
+        <p className="mt-0.5 text-[28px] leading-tight font-medium tracking-tight tabular-nums">{plain(data.owed)}</p>
         {data.couriers.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {data.couriers.map((c) => (
@@ -150,7 +150,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
       </div>
       {next.length > 0 && (
         <div className="border-t px-4 py-3">
-          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Next payouts</p>
+          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Next payouts</p>
           {next.map((c) => (
             <div key={c.id} className="flex items-center gap-2.5 py-1.5">
               <CourierDot provider={c.provider} name={c.name} className="size-[22px]" />
@@ -167,7 +167,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
                 </p>
               </div>
               <div className="text-right tabular-nums">
-                <p className="font-semibold">{plain(Number(c.next_payout!.amount))}</p>
+                <p className="font-medium">{plain(Number(c.next_payout!.amount))}</p>
                 {c.next_payout!.parcels > 0 && <p className="text-xs text-muted-foreground">{c.next_payout!.parcels} parcel{c.next_payout!.parcels === 1 ? '' : 's'}</p>}
               </div>
             </div>
@@ -203,7 +203,7 @@ function Row({ label, hint, value }: { label: string; hint: string; value: numbe
   return (
     <div className="flex items-baseline justify-between gap-3 px-4 py-2.5">
       <div><p className="font-medium">{label}</p><p className="text-xs text-muted-foreground">{hint}</p></div>
-      <p className="text-[15px] font-semibold tabular-nums">{plain(Number(value))}</p>
+      <p className="text-[15px] font-medium tabular-nums">{plain(Number(value))}</p>
     </div>
   )
 }

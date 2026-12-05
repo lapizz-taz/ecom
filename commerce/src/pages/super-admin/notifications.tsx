@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -77,9 +77,9 @@ function DetailSheet({ id, onClose }: { id: string | null; onClose: () => void }
             <p className="text-sm whitespace-pre-wrap">{d.body}</p>
             {d.link && <p className="text-xs text-muted-foreground">Link: {d.link}</p>}
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-md border p-2"><p className="text-lg font-semibold">{formatNumber(d.deliveries.filter((x) => x.status === 'DELIVERED').length)}</p>delivered</div>
-              <div className="rounded-md border p-2"><p className="text-lg font-semibold">{formatNumber(d.deliveries.filter((x) => x.first_read_at).length)}</p>merchants read it</div>
-              <div className="rounded-md border p-2"><p className="text-lg font-semibold">{formatNumber(d.deliveries.filter((x) => x.status === 'MUTED').length)}</p>turned off</div>
+              <div className="rounded-md border p-2"><p className="text-lg font-medium">{formatNumber(d.deliveries.filter((x) => x.status === 'DELIVERED').length)}</p>delivered</div>
+              <div className="rounded-md border p-2"><p className="text-lg font-medium">{formatNumber(d.deliveries.filter((x) => x.first_read_at).length)}</p>merchants read it</div>
+              <div className="rounded-md border p-2"><p className="text-lg font-medium">{formatNumber(d.deliveries.filter((x) => x.status === 'MUTED').length)}</p>turned off</div>
             </div>
             {d.deliveries.length === 0 ? <p className="text-sm text-muted-foreground">Not delivered yet.</p> : (
               <Table>
@@ -124,12 +124,12 @@ export default function NotificationsPage() {
       </p>
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <TableSkeleton rows={5} cols={6} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Sent in 30 days" value={formatNumber(sent30.length)} icon={<Megaphone />} />
             <StatCard label="Delivered in 30 days" value={formatNumber(delivered)} hint="merchant inboxes" />
             <StatCard label="Read rate (30 days)" value={delivered ? formatPercent((read / delivered) * 100) : '—'} hint="merchants with at least one reader" />
             <StatCard label="Waiting" value={formatNumber(d.rows.filter((a) => a.status === 'DRAFT' || a.status === 'SCHEDULED').length)} hint="drafts and scheduled" />
-          </div>
+          </StatGroup>
           <Card className="gap-0 overflow-hidden py-0">
             {d.rows.length === 0 ? <EmptyState icon={<Megaphone />} title="No announcements yet" description="Write one to tell merchants about maintenance, a new feature or a billing change." /> : (
               <div className="overflow-x-auto"><Table>

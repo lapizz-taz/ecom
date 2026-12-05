@@ -589,7 +589,7 @@ function WelcomeChecklist({ onClose }: { onClose: () => void }) {
         {steps.map((x, i) => (
           <li key={x.title}>
             <Link to={x.to} className="group flex h-full gap-3 rounded-xl border bg-background p-3 transition-colors hover:border-foreground/20">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">{x.icon}</span>
+              <span className="flex shrink-0 items-start pt-0.5 text-muted-foreground [&_svg]:size-4">{x.icon}</span>
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{i + 1}. {x.title}</span>
                 <span className="block text-xs text-muted-foreground">{x.text}</span>

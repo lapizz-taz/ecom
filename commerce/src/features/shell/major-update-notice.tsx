@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Megaphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -46,7 +46,7 @@ export function MajorUpdateNotice() {
     <Dialog open={open} onOpenChange={(o) => !o && dismiss()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <span className="mb-1 inline-flex size-10 items-center justify-center rounded-full bg-brand/12 text-brand"><Sparkles className="size-5" /></span>
+          <span className="mb-1 inline-flex items-center text-muted-foreground"><Megaphone className="size-5" /></span>
           <DialogTitle>We just updated Fullfilio</DialogTitle>
         </DialogHeader>
         <div className="rounded-xl border bg-muted/30 p-3">

@@ -46,7 +46,7 @@ function ThemesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Theme</h1>
+        <h1 className="text-xl font-medium">Theme</h1>
         <div className="flex gap-2">
           {store.url && <Button variant="outline" size="sm" asChild><a href={store.url} target="_blank" rel="noreferrer">View store <ExternalLink /></a></Button>}
         </div>
@@ -59,7 +59,7 @@ function ThemesPage() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-white/10 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <p className="truncate text-base font-semibold">{host ?? config?.store.name ?? 'Your store'}</p>
+            <p className="truncate text-base font-medium">{host ?? config?.store.name ?? 'Your store'}</p>
             <p className="flex flex-wrap items-center gap-x-1.5 text-[12px] text-white/70">
               <span className={cn('size-1.5 rounded-full', s.unpublished ? 'bg-[#60a5fa]' : 'bg-emerald-400')} />
               <span>{config?.store.name ?? 'Store'} · {s.unpublished ? 'Draft not published' : 'Live'}</span>
@@ -68,7 +68,7 @@ function ThemesPage() {
           </div>
           <div className="flex items-center gap-2 max-[420px]:w-full">
             <Link to="/admin/store/theme/editor"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-[13px] font-semibold whitespace-nowrap text-[#0b0b0c] shadow-sm transition-colors hover:bg-[#e4e4e7] max-[420px]:flex-1 [&_svg]:size-4">
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-[13px] font-medium whitespace-nowrap text-[#0b0b0c] shadow-sm transition-colors hover:bg-[#e4e4e7] max-[420px]:flex-1 [&_svg]:size-4">
               <Paintbrush /> Edit theme
             </Link>
             <DropdownMenu>
@@ -94,7 +94,7 @@ function ThemesPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold">Product page blocks</h2>
+            <h2 className="text-base font-medium">Product page blocks</h2>
             <p className="text-[13px] text-muted-foreground">{count} of {BLOCK_TYPES.length} on. Switch a block on here; change its text, colours and order in <Link to="/admin/store/theme/editor?page=product" className="underline underline-offset-2">Edit theme</Link>.</p>
           </div>
           <label className="flex h-9 w-full items-center gap-2 rounded-lg border bg-background px-3 text-sm sm:w-64">
@@ -111,7 +111,7 @@ function ThemesPage() {
                   <div className="grid h-28 place-items-center bg-[#fafafa] text-[#18181b]"><BlockThumb type={t} /></div>
                   <div className="flex flex-1 flex-col gap-1 p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[13px] font-semibold">{PRODUCT_BLOCKS[t].label}</h3>
+                      <h3 className="text-[13px] font-medium">{PRODUCT_BLOCKS[t].label}</h3>
                       <Switch checked={active} disabled={!s.canEdit} aria-label={`${PRODUCT_BLOCKS[t].label} ${active ? 'on' : 'off'}`}
                         onCheckedChange={(v) => setBlocks(toggleBlock(blocks, t, v))} />
                     </div>

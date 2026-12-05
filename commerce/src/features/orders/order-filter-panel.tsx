@@ -288,7 +288,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={cn('press rounded-full border px-2.5 py-0.5 text-xs transition-colors',
+      className={cn('press rounded-[6px] border px-2.5 py-0.5 text-xs transition-colors',
         on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground')}>
       {children}
     </button>

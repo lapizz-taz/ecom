@@ -55,8 +55,8 @@ export function AttendanceReview() {
     <div className="space-y-3">
       <Card className="gap-3 p-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><CalendarDays className="size-5" /></span>
-          <div><p className="font-semibold">Attendance review</p><p className="text-xs text-muted-foreground">{monthName(month)}</p></div>
+          <span className="flex items-center text-muted-foreground"><CalendarDays className="size-5" /></span>
+          <div><p className="font-medium">Attendance review</p><p className="text-xs text-muted-foreground">{monthName(month)}</p></div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center rounded-lg border">
@@ -87,7 +87,7 @@ export function AttendanceReview() {
                   ['Absent / leave', `${review.data.summary.absent} / ${review.data.summary.leave}`],
                   ['Net hours', (review.data.summary.worked_minutes / 60).toFixed(1)],
                 ].map(([l, v]) => (
-                  <Card key={l} className="gap-1 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-semibold tabular-nums">{v}</p></Card>
+                  <Card key={l} className="gap-1 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-medium tabular-nums">{v}</p></Card>
                 ))}
               </div>
               <Card className="gap-2 p-3">
@@ -97,7 +97,7 @@ export function AttendanceReview() {
                   {review.data.days.map((x) => (
                     <button key={x.date} type="button" disabled={x.state === 'UPCOMING'} onClick={() => setOpen(open?.date === x.date ? null : x)}
                       className={cn('flex aspect-square min-w-0 flex-col items-start justify-between rounded-lg border p-1 text-left text-[10px] sm:p-1.5 sm:text-xs',
-                        STATE[x.state].cell, open?.date === x.date && 'ring-2 ring-primary', x.date === today && 'font-semibold')}>
+                        STATE[x.state].cell, open?.date === x.date && 'ring-2 ring-primary', x.date === today && 'font-medium')}>
                       <span className={cn('tabular-nums', x.state !== 'UPCOMING' && 'font-medium text-foreground')}>{Number(x.date.slice(8))}</span>
                       <span className="hidden w-full truncate sm:block">{x.check_in_at ? zonedTime(x.check_in_at, tz) : x.holiday ?? STATE[x.state].label}</span>
                     </button>

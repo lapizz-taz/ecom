@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { Can } from '@/components/common/permission-gate'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -105,12 +105,12 @@ export default function InventoryPage() {
                 : <InsightsOverview data={insights.data} go={(v) => update({ view: v })} />
       ) : <InsightsState loading={insights.isLoading} error={insights.error} onRetry={() => insights.refetch()} />)}
       {view === 'stock' && <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Units on hand" value={formatNumber(totals?.units_on_hand)} hint={`${formatNumber(totals?.units_reserved)} reserved`} />
         <StatCard label="Stock value (cost)" value={formatMoney(totals?.value_at_cost)} hint={`Retail ${formatMoney(totals?.value_at_retail)}`} />
         <StatCard label="Low stock" value={formatNumber(totals?.low_stock_variants)} tone={totals?.low_stock_variants ? 'warning' : undefined} to="/admin/inventory?view=alerts" />
         <StatCard label="Out of stock" value={formatNumber(totals?.out_of_stock_variants)} tone={totals?.out_of_stock_variants ? 'negative' : undefined} to="/admin/inventory?view=stock&status=OUT_OF_STOCK" />
-      </div>
+      </StatGroup>
       <div className="flex flex-wrap items-center gap-2">
         <Tabs value={state.status || 'all'} onValueChange={(v) => update({ status: v === 'all' ? '' : v, view: 'stock' })}>
           <TabsList>

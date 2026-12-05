@@ -19,7 +19,7 @@ function Mark({ tone }: { tone: Tone }) {
   return (
     <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full',
       tone === 'ok' ? 'bg-foreground text-background' : tone === 'warn' ? 'bg-muted-foreground/30 text-foreground' : 'bg-red-600 text-white')}>
-      {tone === 'ok' ? <Check className="size-3" /> : tone === 'warn' ? <span className="text-[10px] font-bold">!</span> : <X className="size-3" />}
+      {tone === 'ok' ? <Check className="size-3" /> : tone === 'warn' ? <span className="text-[10px] font-semibold">!</span> : <X className="size-3" />}
     </span>
   )
 }
@@ -139,7 +139,7 @@ export function WooPluginPanel({ channelId }: { channelId: string }) {
           ].map(([label, value]) => (
             <div key={label as string} className="rounded-lg border px-3 py-2">
               <dt className="text-[10px] text-muted-foreground">{label}</dt>
-              <dd className="font-semibold tabular-nums">{formatNumber(value as number)}</dd>
+              <dd className="font-medium tabular-nums">{formatNumber(value as number)}</dd>
             </div>
           ))}
         </dl>

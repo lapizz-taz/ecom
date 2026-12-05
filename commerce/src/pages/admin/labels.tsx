@@ -75,7 +75,7 @@ export default function LabelsPage() {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" asChild><Link to="/admin/orders/approved?print=1"><ArrowLeft /> Orders</Link></Button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold tracking-tight">{kind === 'invoice' ? 'Invoices' : 'Shipping labels'}</h1>
+          <h1 className="text-xl font-medium tracking-tight">{kind === 'invoice' ? 'Invoices' : 'Shipping labels'}</h1>
           <p className="text-sm text-muted-foreground">
             {printable.length} {kind === 'invoice' ? 'invoice' : 'label'}{printable.length === 1 ? '' : 's'} on {sheets} {paper.sheet ? 'A4 sheet' : kind === 'invoice' ? 'page' : 'label'}{sheets === 1 ? '' : 's'}
             {kind === 'label' && already.length > 0 && <> · <span className="font-medium">{already.length} already printed</span></>}

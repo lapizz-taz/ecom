@@ -44,7 +44,7 @@ export function LiveDashboardView() {
       <Card className="gap-0 overflow-hidden p-0">
         <div className="flex flex-wrap items-start justify-between gap-3 p-4">
           <div className="min-w-0">
-            <p className="text-base font-semibold">Live dashboard</p>
+            <p className="text-base font-medium">Live dashboard</p>
             <p className="text-sm text-muted-foreground">Attendance, active work, breaks and recent activity in one view.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -53,9 +53,9 @@ export function LiveDashboardView() {
           </div>
         </div>
         <div className="grid grid-cols-3 divide-x border-t">
-          <div className="flex items-center gap-2 p-3"><ShieldCheck className="size-5 text-primary" /><div><p className="text-[11px] text-muted-foreground">Attendance</p><p className="font-semibold tabular-nums">{rate}%</p></div></div>
-          <div className="flex items-center gap-2 p-3"><Inbox className="size-5 text-emerald-600" /><div><p className="text-[11px] text-muted-foreground">Orders / present</p><p className="font-semibold tabular-nums">{t.present ? (t.open_orders / t.present).toFixed(1) : '0.0'}</p></div></div>
-          <div className="flex items-center gap-2 p-3"><RefreshCw className="size-5 text-amber-600" /><div><p className="text-[11px] text-muted-foreground">Updated</p><p className="font-semibold tabular-nums">{zonedTime(d.now, d.tz)}</p></div></div>
+          <div className="flex items-center gap-2 p-3"><ShieldCheck className="size-5 text-primary" /><div><p className="text-[11px] text-muted-foreground">Attendance</p><p className="font-medium tabular-nums">{rate}%</p></div></div>
+          <div className="flex items-center gap-2 p-3"><Inbox className="size-5 text-emerald-600" /><div><p className="text-[11px] text-muted-foreground">Orders / present</p><p className="font-medium tabular-nums">{t.present ? (t.open_orders / t.present).toFixed(1) : '0.0'}</p></div></div>
+          <div className="flex items-center gap-2 p-3"><RefreshCw className="size-5 text-amber-600" /><div><p className="text-[11px] text-muted-foreground">Updated</p><p className="font-medium tabular-nums">{zonedTime(d.now, d.tz)}</p></div></div>
         </div>
         <p className="flex items-center gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
           {date ? <>Showing {date}. <button type="button" className="underline" onClick={() => setDate('')}>Back to today</button></>
@@ -68,7 +68,7 @@ export function LiveDashboardView() {
         {tiles.map((x) => (
           <Card key={x.label} className="gap-1 p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">{x.label}<x.icon className="size-4" /></div>
-            <p className={cn('text-2xl font-semibold tabular-nums', x.tone)}>{x.value}</p>
+            <p className={cn('text-2xl font-medium tabular-nums', x.tone)}>{x.value}</p>
             {x.hint && <p className="text-[11px] text-muted-foreground">{x.hint}</p>}
           </Card>
         ))}

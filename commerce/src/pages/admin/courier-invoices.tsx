@@ -3,7 +3,7 @@ import { CheckCircle2, FileSpreadsheet, ScanSearch, TrendingDown, TrendingUp } f
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { CourierStatements, UploadStatementDialog } from '@/features/couriers/courier-statements'
@@ -48,12 +48,12 @@ export default function CourierInvoicesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Invoices checked" icon={<ScanSearch />} value={s ? formatNumber(s.statements) : '—'} hint={s ? `${formatMoney(s.received)} received` : undefined} />
         <StatCard label="Paid correctly" icon={<CheckCircle2 />} value={s ? formatNumber(s.correct) : '—'} hint={s?.flagged ? `${s.flagged} parcels flagged in total` : 'Every parcel matched'} />
         <StatCard label="Courier paid short" icon={<TrendingDown />} value={s ? formatMoney(s.short) : '—'} hint={s ? `${s.shortCount} invoice${s.shortCount === 1 ? '' : 's'}` : undefined} />
         <StatCard label="Courier paid over" icon={<TrendingUp />} value={s ? formatMoney(s.over) : '—'} hint={s ? `${s.overCount} invoice${s.overCount === 1 ? '' : 's'}` : undefined} />
-      </div>
+      </StatGroup>
 
       <CourierStatements hideUpload />
 

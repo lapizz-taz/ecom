@@ -1,13 +1,45 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Children, type CSSProperties, createContext, Fragment, isValidElement, type ReactNode, useContext } from 'react'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { Sparkline } from './sparkline'
 
+const InGroup = createContext(false)
+
+/**
+ * Several StatCards as one strip, like the dashboard's headline numbers: one card with the figures
+ * divided by hairlines, wrapping to two per row on a phone. Each figure keeps its link or action.
+ */
+export function StatGroup({ children, className }: { children: ReactNode; className?: string }) {
+  // Up to six figures share one row; seven or more split into two even rows (eight = four and four).
+  const n = countFigures(children)
+  const perRow = n <= 6 ? Math.max(1, n) : Math.ceil(n / 2)
+  return (
+    <InGroup.Provider value={true}>
+      <div className={cn('flex flex-wrap overflow-hidden rounded-xl border bg-card', className)}
+        style={{ '--stat-basis': `calc(${(100 / perRow).toFixed(4)}% - 1px)` } as CSSProperties}>{children}</div>
+    </InGroup.Provider>
+  )
+}
+
+/** The figures in a group, counting through fragments (a group of cards shown only with a permission). */
+function countFigures(children: ReactNode): number {
+  let n = 0
+  Children.forEach(children, (c) => {
+    if (!isValidElement(c)) return
+    n += c.type === Fragment ? countFigures((c.props as { children?: ReactNode }).children) : 1
+  })
+  return n
+}
+
+/** One figure in a StatGroup: its share of the row, never narrower than 150px (two to a row on a phone);
+ *  the hairlines come from its top and left edges (the outer ones are clipped). */
+const CELL = '-mt-px -ml-px min-w-[min(150px,100%)] flex-[1_1_var(--stat-basis,176px)] border-t border-l'
+
 /**
  * KPI card: label, value, an optional change against the previous period and
- * an optional sparkline of the recent trend.
+ * an optional sparkline of the recent trend. Inside a StatGroup it is one figure of the strip.
  */
 export function StatCard({ label, value, hint, icon, to, onClick, tone, className, trend, delta, invertDelta }: {
   label: string
@@ -27,8 +59,11 @@ export function StatCard({ label, value, hint, icon, to, onClick, tone, classNam
   invertDelta?: boolean
 }) {
   const good = delta == null ? null : invertDelta ? delta <= 0 : delta >= 0
+  const grouped = useContext(InGroup)
+  const Shell = grouped ? 'div' : Card
   const body = (
-    <Card className={cn('h-full gap-2 px-4 py-4 transition-[border-color,box-shadow]', (to || onClick) && 'hover:border-foreground/15 hover:shadow-sm', className)}>
+    <Shell className={cn(grouped ? 'flex h-full flex-col gap-2 px-4 py-4' : 'h-full gap-2 px-4 py-4 transition-[border-color,box-shadow]',
+      !grouped && (to || onClick) && 'hover:border-foreground/15 hover:shadow-sm', className)}>
       {/* min-h keeps the value on the same line in cards with and without an icon */}
       <div className="flex min-h-7 items-center justify-between gap-2">
         <span className="truncate text-[13px] text-muted-foreground">{label}</span>
@@ -57,8 +92,13 @@ export function StatCard({ label, value, hint, icon, to, onClick, tone, classNam
           <Sparkline values={trend} className="h-7 w-full shrink-0 sm:h-8 sm:w-24" tone={good === false ? 'negative' : 'brand'} />
         )}
       </div>
-    </Card>
+    </Shell>
   )
+  if (grouped) {
+    if (to) return <Link to={to} className={cn(CELL, 'block transition-colors hover:bg-muted/40')}>{body}</Link>
+    if (onClick) return <button type="button" onClick={onClick} className={cn(CELL, 'block text-left transition-colors hover:bg-muted/40')}>{body}</button>
+    return <div className={CELL}>{body}</div>
+  }
   if (to) return <Link to={to} className="block h-full">{body}</Link>
   return onClick ? <button type="button" onClick={onClick} className="block h-full w-full rounded-xl text-left">{body}</button> : body
 }

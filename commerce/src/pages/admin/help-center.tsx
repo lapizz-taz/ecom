@@ -69,7 +69,7 @@ export default function HelpCenterPage() {
         ].map((c) => (
           <Link key={c.to} to={c.to}>
             <Card className="h-full gap-1 p-4 transition-colors hover:bg-muted/40">
-              <span className="text-brand [&_svg]:size-5">{c.icon}</span>
+              <span className="text-muted-foreground [&_svg]:size-5">{c.icon}</span>
               <p className="font-medium">{c.title}</p>
               <p className="text-xs text-muted-foreground">{c.body}</p>
             </Card>

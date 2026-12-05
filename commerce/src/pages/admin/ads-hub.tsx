@@ -109,7 +109,7 @@ function Kpi({ label, value, hint, icon: Icon, tone }: { label: string; value: R
   return (
     <div className="min-w-0 rounded-xl border bg-card p-4">
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
-      <p className={cn('mt-1 truncate text-xl font-semibold tabular-nums', tone)}>{value}</p>
+      <p className={cn('mt-1 truncate text-xl font-medium tabular-nums', tone)}>{value}</p>
       {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
@@ -153,7 +153,7 @@ function Dashboard({ r, onTab }: { r: AdsReport; onTab: (t: Tab) => void }) {
                 <p className="flex items-center gap-2 font-medium"><span className={cn('size-2.5 rounded-full', s.dot)} />{s.label}</p>
                 {s.page && <Link to={s.page} className="text-xs text-muted-foreground hover:text-foreground">Open <ArrowRight className="inline size-3" /></Link>}
               </div>
-              <p className="mt-2 text-lg font-semibold tabular-nums"><Money value={p.spend} /></p>
+              <p className="mt-2 text-lg font-medium tabular-nums"><Money value={p.spend} /></p>
               <dl className="mt-1 grid grid-cols-3 gap-1 text-xs">
                 <div><dt className="text-muted-foreground">Orders</dt><dd className="font-medium tabular-nums">{p.orders}</dd></div>
                 <div><dt className="text-muted-foreground">Delivered</dt><dd className="font-medium tabular-nums">{pct(p.delivery_rate)}</dd></div>
@@ -206,14 +206,14 @@ function ShortList({ title, empty, campaigns, onMore }: { title: string; empty: 
 function Grade({ c }: { c: AdsCampaign }) {
   return (
     <span title={c.score !== null ? `Quality score ${c.score}/100` : 'Not enough settled orders yet'}
-      className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold', c.grade ? GRADE_STYLE[c.grade] : 'bg-muted text-muted-foreground')}>
+      className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-sm font-semibold', c.grade ? GRADE_STYLE[c.grade] : 'bg-muted text-muted-foreground')}>
       {c.grade ?? '·'}
     </span>
   )
 }
 
 function VerdictBadge({ v }: { v: CampaignVerdict }) {
-  return <span title={VERDICT[v].hint} className={cn('rounded-md px-2 py-0.5 text-[11px] font-semibold', VERDICT[v].className)}>{VERDICT[v].label}</span>
+  return <span title={VERDICT[v].hint} className={cn('rounded-md px-2 py-0.5 text-[11px] font-medium', VERDICT[v].className)}>{VERDICT[v].label}</span>
 }
 
 const SORTS: Record<string, { label: string; value: (c: AdsCampaign) => number }> = {
@@ -266,7 +266,7 @@ function Quality({ campaigns }: { campaigns: AdsCampaign[] }) {
         <div className="flex flex-wrap gap-1">
           {(['', 'SCALE', 'KEEP', 'FIX', 'STOP', 'WAIT'] as const).map((v) => (
             <button key={v || 'all'} type="button" onClick={() => setVerdict(v)} aria-pressed={verdict === v}
-              className={cn('press rounded-full border px-3 py-1 text-xs', verdict === v ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('press rounded-[6px] border px-3 py-1 text-xs', verdict === v ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {v ? `${VERDICT[v].label} · ${campaigns.filter((c) => c.verdict === v).length}` : `All · ${campaigns.length}`}
             </button>
           ))}
@@ -308,7 +308,7 @@ function Profit({ r }: { r: AdsReport }) {
               {steps.map((s) => (
                 <div key={s.label} className="flex justify-between"><dt className={s.tone}>{s.label}</dt><dd className="tabular-nums"><Money value={s.value} signed={s.value < 0} /></dd></div>
               ))}
-              <div className="flex justify-between border-t pt-2 font-semibold">
+              <div className="flex justify-between border-t pt-2 font-medium">
                 <dt>Profit from ads</dt><dd className={cn('tabular-nums', toNumber(t.profit) < 0 ? 'text-red-600' : 'text-emerald-600')}><Money value={t.profit} signed /></dd>
               </div>
             </dl>

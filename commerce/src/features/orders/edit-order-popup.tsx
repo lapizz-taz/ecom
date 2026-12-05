@@ -191,7 +191,7 @@ function EditForm({ o, onOpenChange, onDone }: { o: OrderDetail; onOpenChange: (
           <Field label="COD to collect" htmlFor="eo-cod" hint={prices ? 'Type the amount; the discount follows' : undefined}>
             <Input id="eo-cod" type="number" min={0} value={codText ?? String(Math.round(cod * 100) / 100)} disabled={!prices}
               onChange={(e) => setCodText(e.target.value)} onBlur={applyCod} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCod() } }}
-              className="font-semibold" />
+              className="font-medium" />
           </Field>
         </div>
         {codHint && <p className="text-xs text-amber-700 dark:text-amber-400">{codHint}</p>}
@@ -204,7 +204,7 @@ function EditForm({ o, onOpenChange, onDone }: { o: OrderDetail; onOpenChange: (
         <p className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
           <span>Total <span className="font-medium text-foreground">{formatMoney(total)}</span></span>
           {paid > 0 && <span>Paid <span className="font-medium text-foreground">{formatMoney(paid)}</span></span>}
-          <span>COD <span className="font-semibold text-foreground">{formatMoney(cod)}</span></span>
+          <span>COD <span className="font-medium text-foreground">{formatMoney(cod)}</span></span>
         </p>
       </section>
 

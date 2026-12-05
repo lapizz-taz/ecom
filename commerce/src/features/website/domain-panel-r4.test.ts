@@ -476,7 +476,7 @@ describe('panel r4: states that render right', () => {
   it('long names: the list and the popup header truncate the domain instead of widening', () => {
     const list = renderToStaticMarkup(createElement(DomainList, { domains: [FIX.longIdn, FIX.longApex], onOpen: noop }))
     expect(list).toContain(`<span class="block truncate text-sm font-medium">${LONG_IDN}</span>`)
-    expect(html(FIX.longApex)).toMatch(/class="min-w-0 flex-1 truncate text-sm font-semibold[^"]*">meinlieblings/)
+    expect(html(FIX.longApex)).toMatch(/class="min-w-0 flex-1 truncate text-sm font-medium[^"]*">meinlieblings/)
   })
 })
 

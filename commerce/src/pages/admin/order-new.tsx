@@ -368,7 +368,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                 {Number(discount) > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Discount</dt><dd><Money value={-Number(discount)} /></dd></div>}
                 <div className="flex justify-between"><dt className="text-muted-foreground">Delivery{q?.delivery_zone ? ` · ${q.delivery_zone.name}` : ''}</dt>
                   <dd><Money value={deliveryOverride !== '' ? Number(deliveryOverride) : toNumber(q?.delivery_charge) - toNumber(q?.delivery_discount)} /></dd></div>
-                <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Total</dt>
+                <div className="flex justify-between border-t pt-1.5 font-medium"><dt>Total</dt>
                   <dd><Money value={toNumber(q?.subtotal) - toNumber(q?.coupon_discount) - Number(discount || 0)
                     + (deliveryOverride !== '' ? Number(deliveryOverride) : toNumber(q?.delivery_charge) - toNumber(q?.delivery_discount))} /></dd></div>
                 {can('finance.view') && q?.cost_total !== undefined && <div className="flex justify-between text-xs text-muted-foreground"><dt>Cost of goods</dt><dd><Money value={q.cost_total} /></dd></div>}

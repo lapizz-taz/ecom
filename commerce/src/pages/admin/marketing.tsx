@@ -12,7 +12,7 @@ import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
 import { Can } from '@/components/common/permission-gate'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -114,13 +114,13 @@ export default function MarketingPage() {
             is connected. Spend is posted to Advertising expenses; the order and revenue figures below are what each platform reports.
           </p>
           {!performance.data ? <CardsSkeleton count={4} /> : (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatGroup>
               <StatCard label="Ad spend (all time)" value={<Money value={spend} />} />
               <StatCard label="Reported ROAS" value={spend > 0 ? ratio(total('reported_revenue') / spend) : '—'} hint={<>on <Money value={total('reported_revenue')} /> platform-reported revenue</>} />
               <StatCard label="Cost per reported order" value={reportedOrders > 0 ? <Money value={spend / reportedOrders} /> : '—'} hint={`${formatNumber(reportedOrders)} reported orders`} />
               <StatCard label="Profit after ad spend" value={<Money value={total('profit_after_ad_spend')} />} tone={total('profit_after_ad_spend') < 0 ? 'negative' : 'positive'}
                 hint="gross profit of attributed delivered orders − spend" />
-            </div>
+            </StatGroup>
           )}
           {rows.some((r) => toNumber(r.spend) > 0) && (
             <Card>

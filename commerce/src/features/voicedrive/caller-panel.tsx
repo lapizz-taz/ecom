@@ -48,7 +48,7 @@ export function CallerPanel({ phone, dark = false, compact = false }: { phone: s
       <div className={cn('rounded-lg border p-3', box)}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate font-semibold">{ctx.name ?? 'Customer'}</p>
+            <p className="truncate font-medium">{ctx.name ?? 'Customer'}</p>
             <p className={cn('text-xs', muted)}>{ctx.phone}{ctx.customer?.district ? ` · ${ctx.customer.district}` : ''}</p>
           </div>
           {ctx.customer && (
@@ -74,7 +74,7 @@ export function CallerPanel({ phone, dark = false, compact = false }: { phone: s
             <Link to={`/admin/orders/${order.id}`} className="inline-flex items-center gap-1 text-xs underline underline-offset-2">{order.orderNumber} <ExternalLink className="size-3" /></Link>
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="inline-flex items-center gap-1 font-semibold"><PackageCheck className="size-4" /> {statusLabel(order.status)}</span>
+            <span className="inline-flex items-center gap-1 font-medium"><PackageCheck className="size-4" /> {statusLabel(order.status)}</span>
             <span className={cn('text-xs', muted)}>{formatMoney(order.totalAmount)} · {order.paymentMethod} · {order.paymentStatus.toLowerCase()} · {formatShortDate(order.createdAt)}</span>
           </p>
           <ul className={cn('mt-1.5 space-y-0.5 text-xs', muted)}>

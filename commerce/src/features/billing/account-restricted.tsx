@@ -24,7 +24,7 @@ export function AccountRestricted({ email, onSignOut }: { email: string; onSignO
       <div className="flex items-start gap-3">
         <div className="rounded-full bg-red-50 p-2.5 text-red-600"><Lock className="size-5" /></div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-semibold">{plan.data?.subscription && trialEnded(plan.data.subscription)
+          <h1 className="text-lg font-medium">{plan.data?.subscription && trialEnded(plan.data.subscription)
             ? `Your ${!plan.data.subscription.current_period_end ? 'free trial' : plan.data.subscription.intro_trial ? `${formatMoney(plan.data.subscription.intro_price!)} offer` : 'introductory price'} has ended`
             : 'This account is restricted'}</h1>
           <p className="text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ function ActivationScreen({ plan, email, onSignOut }: { plan: MyPlan; email: str
         <Button variant="ghost" size="sm" onClick={onSignOut}>Sign out</Button>
       </div>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Almost there</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Almost there</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {plan.merchant.name}{plan.subscription ? ` · ${plan.subscription.plan.name} plan` : ''}
         </p>

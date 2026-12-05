@@ -8,7 +8,7 @@ import { type Column, DataTable } from '@/components/common/data-table'
 import { Field } from '@/components/common/field'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge } from '@/components/ui/badge'
@@ -68,14 +68,14 @@ export default function CustomerDetailPage() {
           </>
         } />
       {c.status === 'BLOCKED' && <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">Blocked: {c.blocked_reason ?? 'no reason recorded'}. Storefront orders from this phone are refused.</div>}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
+      <StatGroup>
         <StatCard label="Orders" value={formatNumber(c.total_orders)} />
         <StatCard label="Delivered" value={formatNumber(c.delivered_orders)} />
         <StatCard label="Cancelled" value={formatNumber(c.cancelled_orders)} hint={finished ? formatPercent((c.cancelled_orders / finished) * 100) : undefined} />
         <StatCard label="Failed / returned" value={`${c.failed_deliveries} / ${c.returned_orders}`} tone={c.failed_deliveries + c.returned_orders > 1 ? 'warning' : undefined} />
         <StatCard label="Total spent" value={formatMoney(c.total_spent)} />
         <StatCard label="Avg. order" value={formatMoney(c.average_order_value)} hint={`Last order ${formatDate(c.last_order_at)}`} />
-      </div>
+      </StatGroup>
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
           <DataTable columns={orderColumns} rows={orders.data?.items} rowKey={(o) => o.id} loading={orders.isLoading} error={orders.error} rowHref={(o) => `/admin/orders/${o.id}`} />

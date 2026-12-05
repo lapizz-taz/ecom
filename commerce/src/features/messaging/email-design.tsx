@@ -89,12 +89,12 @@ export function EmailDesign({ settings, canManage }: { settings: EmailSettings; 
       <div className="h-fit overflow-hidden rounded-xl border bg-[#f4f4f5] p-4">
         <div className="space-y-4 rounded-lg bg-white p-5 text-[#111827]">
           {logo ? <img src={logo} alt="" className="h-9 max-w-[180px] object-contain" />
-            : <span className="text-lg font-bold">{settings.store.name || 'Your store'}</span>}
+            : <span className="text-lg font-semibold">{settings.store.name || 'Your store'}</span>}
           <div className="space-y-1.5">
-            <p className="text-base font-semibold">Thank you for your order!</p>
+            <p className="text-base font-medium">Thank you for your order!</p>
             <p className="text-xs text-[#4b5563]">Hi Rahim, we have your order and will call you to confirm it soon.</p>
           </div>
-          <span className="inline-block rounded-md px-4 py-2 text-xs font-semibold text-white" style={{ background: colorOk ? design.accent_color : '#111827' }}>View your order</span>
+          <span className="inline-block rounded-md px-4 py-2 text-xs font-medium text-white" style={{ background: colorOk ? design.accent_color : '#111827' }}>View your order</span>
         </div>
       </div>
     </div>

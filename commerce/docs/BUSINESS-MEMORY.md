@@ -19,7 +19,9 @@ own, or with the seller's Shopify or WooCommerce store.
 - The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
   Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark
   #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table headings and labels in
-  sentence case, the open status tab as a raised step on a grey track. The dashboard is titled with the business's name ("Figures
+  sentence case, the open status tab as a raised step on a grey track, selected filter chips in a quiet grey, two weights (regular,
+  medium), every group of figures on a page as one strip with hairline dividers (StatGroup in `stat-card.tsx`), empty states with
+  a plain icon instead of a framed tile, no gradients, glows or emoji in the interface. The dashboard is titled with the business's name ("Figures
   for today"): one strip of four headline numbers with the change against the period before, "Orders now" (every order's stage in
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them).

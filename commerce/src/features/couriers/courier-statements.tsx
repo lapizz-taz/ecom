@@ -35,9 +35,9 @@ import {
 /** What the courier paid against what they should have: correct, short or over. */
 function Difference({ value, className }: { value: number | string; className?: string }) {
   const n = toNumber(value)
-  if (Math.abs(n) < 1) return <span className={cn('inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-xs font-medium text-background', className)}><CheckCircle2 className="size-3" />Correct</span>
+  if (Math.abs(n) < 1) return <span className={cn('inline-flex items-center gap-1 rounded-[6px] bg-foreground px-2 py-0.5 text-xs font-medium text-background', className)}><CheckCircle2 className="size-3" />Correct</span>
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-foreground/60 ring-inset', className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs font-medium ring-1 ring-foreground/60 ring-inset', className)}>
       <AlertTriangle className="size-3" />{n < 0 ? 'Short' : 'Over'} {formatMoney(Math.abs(n))}
     </span>
   )
@@ -57,7 +57,7 @@ function Verdict({ difference, flagged, courier, received }: {
         {ok ? <CheckCircle2 className="size-5" /> : <AlertTriangle className="size-5" />}
       </span>
       <div className="text-sm">
-        <p className="text-base font-semibold">
+        <p className="text-base font-medium">
           {ok ? `${who} paid you correctly` : n < 0 ? `${who} paid ${formatMoney(Math.abs(n))} less than it should` : `${who} paid ${formatMoney(n)} more than expected`}
         </p>
         <p className="text-muted-foreground">
@@ -377,7 +377,7 @@ function StatementDetail({ id, onClose }: { id: string; onClose: () => void }) {
               ].map(([label, v]) => (
                 <div key={label as string} className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className="mt-1 text-lg font-semibold">{v}</p>
+                  <p className="mt-1 text-lg font-medium">{v}</p>
                 </div>
               ))}
             </div>

@@ -47,7 +47,7 @@ export function CourierHistoryTable({ result, className }: { result: CourierHist
     <div className={cn('space-y-2', className)}>
       <div>
         <p className="text-sm">
-          <span className={cn('text-lg font-semibold tabular-nums', rateTone(rate))}>{rate === null ? 'No history' : pct(rate)}</span>
+          <span className={cn('text-lg font-medium tabular-nums', rateTone(rate))}>{rate === null ? 'No history' : pct(rate)}</span>
           {rate !== null && (
             <span className="text-muted-foreground">
               {' '}delivered · {result.total} parcel{result.total === 1 ? '' : 's'} · {result.delivered} delivered · {result.cancelled} cancelled

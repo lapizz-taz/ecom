@@ -78,7 +78,7 @@ type FraudAction = 'APPROVE' | 'REQUEST_ADVANCE' | 'REJECT'
 
 function Row({ label, value, strong, muted, className }: { label: ReactNode; value: ReactNode; strong?: boolean; muted?: boolean; className?: string }) {
   return (
-    <div className={cn('flex items-baseline justify-between gap-4 text-sm', strong && 'font-semibold', className)}>
+    <div className={cn('flex items-baseline justify-between gap-4 text-sm', strong && 'font-medium', className)}>
       <dt className={cn(!strong && 'text-muted-foreground')}>{label}</dt>
       <dd className={cn('text-right tabular-nums', muted && 'text-muted-foreground')}>{value}</dd>
     </div>
@@ -218,7 +218,7 @@ export default function OrderDetailPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{o.order_number}</h1>
+            <h1 className="text-2xl font-medium">{o.order_number}</h1>
             {isWeb ? <Badge variant="outline">Web order</Badge> : <StatusBadge value={stage} map={STAGE} />}
             {/* The status only when it says more than the stage ("RTS" already means Ready to ship). */}
             {statusBeyondStage(stage, status) && <StatusBadge value={status} map={ORDER_STATUS} />}
@@ -998,9 +998,9 @@ function MergeInfoCard({ orderId }: { orderId: string }) {
     <Card className="animate-in fade-in-0 slide-in-from-top-1 duration-300">
       <CardContent className="space-y-3 text-sm">
         <div className="flex items-start gap-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground text-background"><Layers className="size-4" /></span>
+          <span className="flex shrink-0 items-center text-muted-foreground"><Layers className="size-4" /></span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">Yes, this order has been merged.</p>
+            <p className="font-medium">Yes, this order has been merged.</p>
             <p className="text-muted-foreground">
               Primary order <Link to={`/admin/orders/${m.primary.id}`} className="font-mono font-medium text-foreground underline">{m.primary.order_number}</Link>
               {' · '}{ids.length} orders merged · {qty} item{qty === 1 ? '' : 's'} · <Money value={m.primary.total} /> · status {titleCase(m.primary.review_status.replace(/_/g, ' '))}

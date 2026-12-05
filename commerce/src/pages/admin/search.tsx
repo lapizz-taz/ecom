@@ -220,7 +220,7 @@ function OrderList({ title, description, icon, rows, details, web = false, onCha
   return (
     <section className="overflow-hidden rounded-2xl border bg-card" aria-label={title}>
       <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold" title={description}>{icon} {title} <span className="font-normal text-muted-foreground tabular-nums">{rows.length}</span></h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium" title={description}>{icon} {title} <span className="font-normal text-muted-foreground tabular-nums">{rows.length}</span></h2>
         <Link to={to} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Open list <ArrowRight className="size-3.5" /></Link>
       </header>
       {rows.length === 0 ? <p className="px-4 py-6 text-center text-sm text-muted-foreground">{empty}</p> : (
@@ -276,7 +276,7 @@ function InvoiceCell({ o }: { o: OrderHit }) {
   const detail = o.status === 'CONFIRMED' ? null : statusBeyondStage(stage, o.status)
   return (
     <div className="min-w-0">
-      <Link to={`/admin/orders/${o.id}`} className="font-semibold underline-offset-2 hover:underline">{o.order_number}</Link>
+      <Link to={`/admin/orders/${o.id}`} className="font-medium underline-offset-2 hover:underline">{o.order_number}</Link>
       <p className="mt-0.5 flex items-center gap-1.5 text-xs whitespace-nowrap">
         <span className={cn('size-1.5 shrink-0 rounded-full', DOT[meta?.variant ?? ''] ?? 'bg-zinc-400')} />
         <span className="font-medium">{meta?.label ?? o.status}</span>
@@ -392,7 +392,7 @@ function OrderCard({ o, d, web, onChanged }: { o: OrderHit; d: OrderListItem | u
       <div className="flex items-start justify-between gap-3">
         <InvoiceCell o={o} />
         <div className="flex shrink-0 items-center gap-0.5">
-          <p className="mr-1.5 font-semibold tabular-nums"><Money value={o.total_amount} /></p>
+          <p className="mr-1.5 font-medium tabular-nums"><Money value={o.total_amount} /></p>
           {!web && <PrintButton o={o} />}
           <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} onChanged={onChanged} />
         </div>

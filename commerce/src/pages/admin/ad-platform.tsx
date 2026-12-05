@@ -8,7 +8,7 @@ import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Field } from '@/components/common/field'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -407,12 +407,12 @@ function Report({ platform, tab, from, to }: { platform: AdPlatform; tab: 'overv
   if (tab === 'overview') {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatGroup>
           <StatCard label="Spend" value={<Money value={cost} />} hint={`${formatNumber(sum('clicks'))} clicks · ${formatNumber(sum('impressions'))} impressions`} />
           <StatCard label={`${INFO[platform].name.split(' ')[0]} conversions`} value={formatNumber(sum('conversions'), 1)} hint="As the platform reports them" />
           <StatCard label="Orders with its links" value={formatNumber(sum('orders'))} hint={`${formatNumber(sum('delivered'))} delivered`} />
           <StatCard label="Delivered revenue" value={<Money value={revenue} />} hint={cost > 0 ? `ROAS ${ratio(Math.round((revenue / cost) * 100) / 100)}` : undefined} tone={cost > 0 && revenue >= cost ? 'positive' : undefined} />
-        </div>
+        </StatGroup>
         <CampaignTable rows={campaigns.slice(0, 10)} mode="results" loading={report.isFetching} error={report.error} />
       </div>
     )

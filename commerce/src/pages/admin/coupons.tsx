@@ -210,8 +210,8 @@ function UsageSheet({ coupon, onClose }: { coupon: CouponRow | null; onClose: ()
         </SheetHeader>
         <div className="space-y-4 px-4 pb-6">
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Times used</p><p className="text-lg font-semibold">{formatNumber(coupon?.usage_count)}</p></div>
-            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Discount given</p><p className="text-lg font-semibold"><Money value={active.reduce((s, u) => s + toNumber(u.discount_amount), 0)} /></p></div>
+            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Times used</p><p className="text-lg font-medium">{formatNumber(coupon?.usage_count)}</p></div>
+            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Discount given</p><p className="text-lg font-medium"><Money value={active.reduce((s, u) => s + toNumber(u.discount_amount), 0)} /></p></div>
           </div>
           {usage.isLoading ? <LoadingState /> : (usage.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Not used yet.</p> : (
             <ul className="divide-y text-sm">

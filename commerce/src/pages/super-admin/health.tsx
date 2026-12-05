@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -210,13 +210,13 @@ export default function SystemHealthPage() {
         actions={<Button variant="outline" size="sm" onClick={() => q.refetch()} disabled={q.isFetching}>{q.isFetching ? <Spinner /> : <RefreshCw />} Refresh</Button>} />
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <CardsSkeleton count={4} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Down" value={counts[0]} tone={counts[0] ? 'negative' : 'default'} icon={<Gauge />} hint={`checked ${timeAgo(d.checked_at)}`} />
             <StatCard label="Degraded" value={counts[1]} tone={counts[1] ? 'warning' : 'default'} />
             <StatCard label="Healthy" value={counts[2]} tone="positive" hint={`of ${d.components.length} parts`} />
             <StatCard label="Open incidents" value={d.incidents.open} tone={d.incidents.critical ? 'negative' : d.incidents.open ? 'warning' : 'default'} icon={<Siren />}
               hint={d.incidents.critical ? `${d.incidents.critical} critical` : 'none critical'} to="/super-admin/incidents" />
-          </div>
+          </StatGroup>
           <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
             <TabsList>
               <TabsTrigger value="status">Status</TabsTrigger>

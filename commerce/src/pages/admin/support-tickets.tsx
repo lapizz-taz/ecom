@@ -6,7 +6,7 @@ import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -49,12 +49,12 @@ export default function SupportTicketsPage() {
         description={isBug ? 'Problems you reported and what happened to them. The team replies here.' : 'Ideas and suggestions you shared, with replies from the team.'}
         actions={<Button onClick={() => setParams({ new: '1' })}><Plus /> {isBug ? 'Report a bug' : 'Share feedback'}</Button>} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGroup>
         <StatCard label="Open" value={counts('OPEN')} />
         <StatCard label="In progress" value={counts('IN_PROGRESS')} />
         <StatCard label="Resolved" value={counts('RESOLVED')} tone="positive" />
         <StatCard label="Closed" value={counts('CLOSED')} />
-      </div>
+      </StatGroup>
 
       <div className="flex flex-wrap items-center gap-2">
         {support && (

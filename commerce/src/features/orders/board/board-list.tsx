@@ -45,7 +45,7 @@ export function BoardStatusBar({ board, options, picked, onPick }: {
     <section className="rounded-xl border bg-card p-3 shadow-xs sm:px-4" aria-label="Orders by status">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-sm">
-          <span className="font-semibold tabular-nums">{board ? formatNumber(board.total) : '…'}</span>{' '}
+          <span className="font-medium tabular-nums">{board ? formatNumber(board.total) : '…'}</span>{' '}
           <span className="text-muted-foreground">{board?.total === 1 ? 'order' : 'orders'}{chosen.size > 0 ? ' in the picked statuses' : ''}</span>
         </p>
         {board && <p className="text-[13px] text-muted-foreground tabular-nums">Value <span className="font-medium text-foreground">{formatMoney(board.value)}</span></p>}

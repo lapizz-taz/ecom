@@ -299,7 +299,7 @@ function SummaryStrip({ items }: { items: Array<{ label: string; value: ReactNod
       {items.map((i, k) => (
         <div key={i.label} className={cn('min-w-0 px-4 py-3', k % 2 === 1 && 'border-l', k >= 2 && 'border-t sm:border-t-0', k >= 1 && 'sm:border-l')}>
           <p className="truncate text-xs text-muted-foreground">{i.label}</p>
-          <p className={cn('mt-0.5 text-xl font-semibold tracking-[-0.01em] tabular-nums', i.tone === 'warning' && 'text-amber-600 dark:text-amber-400', i.tone === 'positive' && 'text-emerald-600 dark:text-emerald-400')}>{i.value}</p>
+          <p className={cn('mt-0.5 text-xl font-medium tracking-[-0.01em] tabular-nums', i.tone === 'warning' && 'text-amber-600 dark:text-amber-400', i.tone === 'positive' && 'text-emerald-600 dark:text-emerald-400')}>{i.value}</p>
           {i.hint && <p className="truncate text-xs text-muted-foreground">{i.hint}</p>}
         </div>
       ))}
@@ -532,8 +532,8 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
           mobileRow={(a) => (
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="min-w-0 truncate"><span className="font-semibold">{name(a)}</span>{left(a) && <span className="ml-2 text-xs text-muted-foreground">{timeAgo(left(a)!)}</span>}</p>
-                <Money value={a.total} className="shrink-0 font-semibold tabular-nums" />
+                <p className="min-w-0 truncate"><span className="font-medium">{name(a)}</span>{left(a) && <span className="ml-2 text-xs text-muted-foreground">{timeAgo(left(a)!)}</span>}</p>
+                <Money value={a.total} className="shrink-0 font-medium tabular-nums" />
               </div>
               {a.phone && <PhoneMenu orderId="" phone={a.phone} name={name(a)} kind="WEB_ORDER" className="text-sm" />}
               {cart(a)}

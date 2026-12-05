@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, CalendarOff, CheckCheck, ChevronRight, Clock, Coffee, FileText, FolderTree, ListChecks, Pencil, Plus, Save, Settings2, ShieldCheck, Sparkles, Timer, UserCog, Users } from 'lucide-react'
+import { CalendarDays, CalendarOff, CheckCheck, ChevronRight, Clock, Coffee, FileText, FolderTree, ListChecks, Pencil, Plus, Save, Settings2, ShieldCheck, Timer, UserCog, Users } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { DatePicker } from '@/components/ui/date-picker'
 import { toast } from '@/lib/toast'
@@ -70,10 +70,10 @@ export function ShiftManagement() {
           {shifts.data.map((s) => (
             <Card key={s.id} className={cn('gap-2 p-4', !s.is_active && 'opacity-60')}>
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2"><span className="size-3 rounded-full" style={{ background: s.color }} /><p className="font-semibold">{s.name}</p></div>
+                <div className="flex items-center gap-2"><span className="size-3 rounded-full" style={{ background: s.color }} /><p className="font-medium">{s.name}</p></div>
                 {can('hr.manage') && <Button size="icon" variant="ghost" className="size-7" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`}><Pencil /></Button>}
               </div>
-              <p className="text-2xl font-semibold tabular-nums">{timeLabel(s.start_time)} <span className="text-muted-foreground">–</span> {timeLabel(s.end_time)}</p>
+              <p className="text-2xl font-medium tabular-nums">{timeLabel(s.start_time)} <span className="text-muted-foreground">–</span> {timeLabel(s.end_time)}</p>
               <div className="flex flex-wrap gap-1">{WEEKDAYS.map((d, i) => <span key={d} className={cn('rounded px-1.5 py-0.5 text-[11px]', s.work_days.includes(i) ? 'bg-muted font-medium' : 'text-muted-foreground/50 line-through')}>{d}</span>)}</div>
               <p className="text-xs text-muted-foreground">{s.grace_minutes} min grace · {staffOn(s.id)} staff{!s.is_active ? ' · inactive' : ''}</p>
             </Card>
@@ -125,9 +125,9 @@ export function DepartmentsSop() {
   const manage = can('hr.manage')
   return (
     <div className="space-y-4">
-      <Card className="relative gap-3 overflow-hidden border-primary/20 bg-gradient-to-br from-primary/15 via-card to-card p-5">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs text-primary"><Sparkles className="size-3" /> Org structure & quality</span>
-        <p className="text-2xl font-semibold tracking-tight">Departments & SOP management</p>
+      <Card className="relative gap-3 overflow-hidden p-5">
+        <span className="inline-flex w-fit items-center rounded-[6px] border px-2 py-0.5 text-xs text-muted-foreground">Org structure & quality</span>
+        <p className="text-2xl font-medium tracking-tight">Departments & SOP management</p>
         <p className="max-w-xl text-sm text-muted-foreground">Define your team structure, who leads each department, and the standard steps and daily checklists everyone follows.</p>
         {manage && (
           <div className="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ function DepartmentCards({ departments, onEdit }: { departments: Department[]; o
               <div className="h-1.5" style={{ background: d.color }} />
               <div className="flex items-start justify-between gap-2 p-4 pb-2">
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-semibold">{d.name}</p>
+                  <p className="truncate text-lg font-medium">{d.name}</p>
                   <p className="line-clamp-2 text-sm text-muted-foreground">{d.description || 'No description provided.'}</p>
                 </div>
                 {can('hr.manage') && <Button size="icon" variant="ghost" className="size-8 shrink-0" onClick={() => onEdit(d)} aria-label={`Edit ${d.name}`}><Pencil /></Button>}

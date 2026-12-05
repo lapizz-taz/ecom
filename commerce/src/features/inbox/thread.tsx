@@ -91,7 +91,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         <Button size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack} aria-label="Back to conversations"><ArrowLeft /></Button>
         <ChatAvatar name={c.customer_name} src={c.customer_avatar} platform={c.platform} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{c.customer_name ?? c.customer_phone ?? 'Customer'}</p>
+          <p className="truncate text-sm font-medium">{c.customer_name ?? c.customer_phone ?? 'Customer'}</p>
           <p className="truncate text-xs text-muted-foreground">
             {c.kind === 'COMMENT' ? 'Comment' : PLATFORM[c.platform].label} · {c.channel_name}
             {c.assigned_name && <> · <UserRound className="inline size-3" /> {c.assigned_name}</>}

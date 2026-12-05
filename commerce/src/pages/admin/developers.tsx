@@ -235,7 +235,7 @@ function LogsTab() {
 }
 
 function Method({ m }: { m: string }) {
-  return <span className={cn('inline-block w-11 rounded px-1 text-center font-mono text-[10px] font-semibold', m === 'GET' ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/15' : 'bg-violet-100 text-violet-800 dark:bg-violet-500/15')}>{m}</span>
+  return <span className={cn('inline-block w-11 rounded px-1 text-center font-mono text-[10px] font-medium', m === 'GET' ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/15' : 'bg-violet-100 text-violet-800 dark:bg-violet-500/15')}>{m}</span>
 }
 
 function Code({ children }: { children: string }) {
@@ -326,7 +326,7 @@ for (const row of warehouseCounts) {
 function DocSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3 text-sm">
-      <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-base font-medium tracking-tight">{title}</h2>
       {children}
     </section>
   )

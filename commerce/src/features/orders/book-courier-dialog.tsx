@@ -209,7 +209,7 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
                       <tr key={r.id} className={cn('border-b last:border-0 transition-colors', r.status === 'UPLOADING' && 'bg-muted/60')}>
                         <td className="px-3 py-2 font-medium whitespace-nowrap">{names.current.get(r.id) ?? r.id.slice(0, 8)}</td>
                         <td className="px-3 py-2">
-                          <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold', STATUS[r.status].className)}>
+                          <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium', STATUS[r.status].className)}>
                             {r.status === 'UPLOADING' && <span className="size-1.5 animate-pulse rounded-full bg-current" />}{STATUS[r.status].label}
                           </span>
                         </td>

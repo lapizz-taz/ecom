@@ -34,7 +34,7 @@ function useInstallPrompt(): boolean {
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand/12 text-xs font-semibold text-brand tabular-nums">{n}</span>
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand/12 text-xs font-medium text-brand tabular-nums">{n}</span>
       <span className="pt-0.5 text-sm leading-relaxed">{children}</span>
     </li>
   )
@@ -138,7 +138,7 @@ function OrderSound() {
   return (
     <div className="space-y-2 border-t pt-3">
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand"><Volume2 className="size-4.5" /></span>
+        <span className="flex shrink-0 items-center text-muted-foreground"><Volume2 className="size-4.5" /></span>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="order-sound" className="text-sm font-medium">Ka-ching for new orders</Label>
@@ -188,7 +188,7 @@ export function InstallAppDialog({ open, onOpenChange, showNotifications = true 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <span className="mb-1 inline-flex size-10 items-center justify-center rounded-full bg-brand/12 text-brand"><Smartphone className="size-5" /></span>
+          <span className="mb-1 inline-flex items-center text-muted-foreground"><Smartphone className="size-5" /></span>
           <DialogTitle>{installed ? 'Fullfilio is on this device' : 'Get the Fullfilio app'}</DialogTitle>
           <DialogDescription>
             {installed ? 'You are using the app. It opens straight on your dashboard.'
@@ -255,7 +255,7 @@ function NotificationsAsk({ open, onClose }: { open: boolean; onClose: () => voi
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <span className="mb-1 inline-flex size-10 items-center justify-center rounded-full bg-brand/12 text-brand"><BellRing className="size-5" /></span>
+          <span className="mb-1 inline-flex items-center text-muted-foreground"><BellRing className="size-5" /></span>
           <DialogTitle>Know about every new order</DialogTitle>
           <DialogDescription>Turn on notifications and every new order shows up on this phone, even when Fullfilio is closed. You can turn them off any time in My account.</DialogDescription>
         </DialogHeader>

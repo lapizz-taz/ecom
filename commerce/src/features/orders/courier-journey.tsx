@@ -54,7 +54,7 @@ function Steps({ journey }: { journey: ParcelJourney }) {
               {g.stage && (
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className={cn('size-4 shrink-0', tone.text)} aria-hidden />
-                  <h4 className={cn('text-xs font-semibold', tone.text)}>{g.stage}</h4>
+                  <h4 className={cn('text-xs font-medium', tone.text)}>{g.stage}</h4>
                   <span className="h-px flex-1 bg-border" />
                 </div>
               )}

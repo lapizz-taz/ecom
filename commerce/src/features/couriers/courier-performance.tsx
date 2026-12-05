@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState } from '@/components/common/states'
 import { useUrlState } from '@/hooks/use-url-state'
 import { rangeFor } from '@/lib/dates'
@@ -51,14 +51,14 @@ export function CourierPerformance() {
   return (
     <div className="space-y-4">
       <DateRangeFilter value={{ from: state.from, to: state.to }} onChange={(r) => update(r)} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Shipped" value={formatNumber(shipped)} hint={`${formatNumber(sum('in_transit'))} still on the way`} />
         <StatCard label="Delivery rate" value={rate(delivered, delivered + returned) == null ? '—' : formatPercent(rate(delivered, delivered + returned)!)}
           hint={`${formatNumber(delivered)} delivered · ${formatNumber(returned)} returned`} />
         <StatCard label="Courier cost" value={formatMoney(totalCost)}
           hint={`Delivery ${formatMoney(sum('delivery_cost'))} · Returns ${formatMoney(sum('return_cost'))} · COD fees ${formatMoney(sum('cod_fees'))}`} />
         <StatCard label="Cost per order" value={shipped ? formatMoney(totalCost / shipped) : '—'} hint="Across shipped parcels" />
-      </div>
+      </StatGroup>
       <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} loading={metrics.isFetching} error={metrics.error} onRetry={() => metrics.refetch()}
         empty={<EmptyState title="No parcels in this period" description="Book parcels with a courier and they show up here." />} />
       <p className="text-xs text-muted-foreground">

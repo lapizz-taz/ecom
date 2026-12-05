@@ -54,7 +54,7 @@ export default function SystemStatusPage() {
               {STATE[worst].icon}
             </span>
             <div>
-              <p className="text-lg font-semibold">{worst === 'ok' ? 'All systems operational' : worst === 'warn' ? 'Working, with something to check' : 'Part of the system has a problem'}</p>
+              <p className="text-lg font-medium">{worst === 'ok' ? 'All systems operational' : worst === 'warn' ? 'Working, with something to check' : 'Part of the system has a problem'}</p>
               <p className="text-sm text-muted-foreground">Checked {status.data ? timeAgo(status.data.checked_at) : 'just now'} · refreshes every minute</p>
             </div>
           </Card>

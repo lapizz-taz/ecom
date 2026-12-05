@@ -32,11 +32,11 @@ export function SearchCustomerPanel({ hits }: { hits: OrderHit[] }) {
   return (
     <section aria-label="Customer" className="grid gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-base font-semibold text-background">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-base font-medium text-background">
           {(first.customer_name || '?').trim().charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-semibold">{first.customer_name}</p>
+          <p className="truncate font-medium">{first.customer_name}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <span className="tabular-nums">{first.customer_phone}</span>
             <button type="button" aria-label="Copy mobile number" className="rounded p-1 hover:bg-muted hover:text-foreground"
@@ -69,7 +69,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: string; hint
     <div className="rounded-xl bg-muted/50 px-3 py-2">
       <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd className="flex items-baseline gap-1.5">
-        <span className="font-semibold tabular-nums">{value}</span>
+        <span className="font-medium tabular-nums">{value}</span>
         {hint && <span className={cn('text-[11px]', tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>{hint}</span>}
       </dd>
     </div>

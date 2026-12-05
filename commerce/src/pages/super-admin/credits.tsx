@@ -7,7 +7,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -83,12 +83,12 @@ export default function CreditsPage() {
     <div className="space-y-4">
       <PageHeader title="Credits & Wallets" description="Prepaid credits for SMS and BD Courier checks. Every change is a ledger entry with who, why and the new balance; nothing is ever edited or deleted."
         actions={(can('credits', 'create') || can('credits', 'manage')) && <Button size="sm" onClick={() => setAdjust(true)}><Plus /> Change credits</Button>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         {types.map((t) => (
           <StatCard key={t.code} label={`${t.name} outstanding`} value={formatCredits(t.code, t.outstanding)}
             hint={`${formatNumber(t.merchants_with_balance)} merchants · +${formatCredits(t.code, t.added_30d)} added, ${formatCredits(t.code, t.used_30d)} used in 30 days`} />
         ))}
-      </div>
+      </StatGroup>
       <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
         <TabsList>
           <TabsTrigger value="balances">Balances</TabsTrigger>
@@ -156,7 +156,7 @@ export default function CreditsPage() {
                   <div><p className="font-medium">{k.name}</p><p className="text-xs text-muted-foreground">{k.credit_type === 'SMS' ? 'SMS credits' : k.credit_type === 'BALANCE' ? 'Store balance' : 'Courier check credits'}</p></div>
                   {k.status === 'ARCHIVED' && <Badge variant="neutral">archived</Badge>}
                 </div>
-                <p className="text-xl font-semibold">{formatMoney(k.price)}</p>
+                <p className="text-xl font-medium">{formatMoney(k.price)}</p>
                 {isMoneyCredit(k.credit_type)
                   ? <p className="text-sm">{formatCredits(k.credit_type, k.credits)} balance{k.bonus_credits > 0 && ` + ${formatCredits(k.credit_type, k.bonus_credits)} bonus`}</p>
                   : <p className="text-sm">{formatNumber(k.credits)} credits{k.bonus_credits > 0 && ` + ${formatNumber(k.bonus_credits)} bonus`} <span className="text-xs text-muted-foreground">· {formatMoney(k.price / (k.credits + k.bonus_credits))} each</span></p>}

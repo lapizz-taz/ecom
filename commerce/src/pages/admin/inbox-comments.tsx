@@ -143,7 +143,7 @@ export default function InboxCommentsPage() {
       <MessagingTabs unread={inbox.data?.counts.unread} comments={inbox.data?.comments?.awaiting} />
 
       <div className="flex items-center gap-2">
-        <h1 className="text-lg font-semibold">Comments</h1>
+        <h1 className="text-lg font-medium">Comments</h1>
         <span className="hidden size-1.5 animate-pulse rounded-full bg-emerald-500 sm:inline-block" title="Live: checked every 15 seconds" />
         <p className="truncate text-xs text-muted-foreground tabular-nums">
           <b className="text-amber-500">{formatNumber(counts.awaiting)}</b> waiting · {formatNumber(counts.unread)} unread
@@ -176,7 +176,7 @@ export default function InboxCommentsPage() {
       <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
         {STATES.map((t) => (
           <button key={t.value} type="button" onClick={() => update({ state: t.value, post: '', c: '' }, { resetPage: false })}
-            className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
+            className={cn('shrink-0 rounded-[6px] px-2.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
               s.state === t.value && 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent')}>
             {t.label}
           </button>
@@ -209,7 +209,7 @@ export default function InboxCommentsPage() {
         {/* Posts */}
         <aside className={cn('flex min-h-0 flex-col rounded-xl border bg-card', s.view === 'post' && s.post && 'hidden lg:flex')}>
           <div className="flex items-center justify-between border-b px-3 py-2.5">
-            <h2 className="text-sm font-semibold">{s.view === 'post' ? 'Posts' : 'Post'}</h2>
+            <h2 className="text-sm font-medium">{s.view === 'post' ? 'Posts' : 'Post'}</h2>
             <span className="text-[11px] text-muted-foreground">{s.view === 'post' ? 'Select a post to read and reply' : 'Where the selected comment is'}</span>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -247,7 +247,7 @@ export default function InboxCommentsPage() {
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {list.isLoading ? <div className="flex justify-center py-10"><Spinner /></div>
-              : items.length === 0 ? <Empty text={s.state === 'awaiting' ? 'Nothing is waiting for a reply. 🎉' : 'No comments match these filters.'} />
+              : items.length === 0 ? <Empty text={s.state === 'awaiting' ? 'Nothing is waiting for a reply.' : 'No comments match these filters.'} />
                 : (
                   <ul className="divide-y">
                     {items.map((i) => (
@@ -368,7 +368,7 @@ function PostHeader({ p, canManage }: { p: CommentPost; canManage: boolean }) {
         <div className="flex items-start gap-2">
           <PlatformIcon platform={p.platform} className="mt-0.5" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{p.channel_name}</p>
+            <p className="truncate text-sm font-medium">{p.channel_name}</p>
             <p className="truncate text-[11px] text-muted-foreground">{p.posted_at ? `Posted ${formatDate(p.posted_at)}` : p.is_ad ? 'Ad' : 'Post'}{p.media_type ? ` · ${p.media_type.toLowerCase().replace(/_/g, ' ')}` : ''}</p>
           </div>
           <div className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground [&_svg]:size-3.5">
@@ -423,7 +423,7 @@ function CommentRow({ i, on, selecting, picked, onPick, onOpen, replying, onRepl
         <ChatAvatar name={name} src={i.customer_avatar} platform={i.platform} size="sm" />
         <div className="min-w-0 flex-1">
           <div className={cn('inline-block max-w-full rounded-2xl bg-muted px-3 py-2 transition-opacity', busy && 'opacity-60')} aria-busy={!!busy}>
-            <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">{name} <StatusChip i={i} /></p>
+            <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">{name} <StatusChip i={i} /></p>
             <p className={cn('text-sm break-words whitespace-pre-wrap', i.comment.removed_at && 'text-muted-foreground line-through')}>{i.comment.body || (i.comment.attachments?.length ? '📷 Photo' : '…')}</p>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted-foreground">
@@ -494,7 +494,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
       <div className="flex items-center gap-2 border-b px-3 py-2.5">
         <ChatAvatar name={name} src={item.customer_avatar} platform={item.platform} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-sm font-medium">{name}</p>
           <p className="truncate text-[11px] text-muted-foreground">{item.comment.created_at && new Date(item.comment.created_at).toLocaleString()} · {item.channel_name}</p>
         </div>
         <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onNext}>Next</Button>
@@ -557,7 +557,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
               const on = labels.includes(l)
               return (
                 <button key={l} type="button" onClick={() => update.mutate({ labels: on ? labels.filter((x) => x !== l) : [...labels, l] })}
-                  className={cn('rounded-full border px-2.5 py-0.5 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground')}>{l}</button>
+                  className={cn('rounded-[6px] border px-2.5 py-0.5 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground')}>{l}</button>
               )
             })}
           </div>
