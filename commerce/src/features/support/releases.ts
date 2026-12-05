@@ -5,7 +5,7 @@ export interface Release { date: string; title: string; body: string; tag: Relea
 
 export const RELEASES: Release[] = [
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'See every product of an order in the list, and pictures when editing', to: '/admin/orders/approved',
-    body: 'In Approved Orders, Web Orders and Search, "+ 3 more items" under an order\'s products is now a button: it shows the order\'s other products right there, a little larger, without opening the order (Show less folds them again). Click any picture to see it large. On an order\'s edit page every product has its picture, also one you just added, and the product search shows pictures too; click a picture to see it large.' },
+    body: 'In Approved Orders, Web Orders and Search, "+ 3 more items" under an order\'s products is now a button: it shows the order\'s other products right there, the same size as the ones above, without opening the order (Show less folds them again). Click any picture to see it large. On an order\'s edit page every product has its picture, also one you just added, and the product search shows pictures too; click a picture to see it large.' },
   { date: '2026-12-05', tag: 'Fixed', area: 'Orders', title: 'The product search opens on the first click', to: '/admin/orders/new',
     body: 'Clicking "Add product by name or SKU…" (New order, editing an order, exchanges) opened the product list and closed it again at once, so you had to click twice. One click now opens it and it stays open until you pick a product, click elsewhere or press Esc.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'The district fills itself in from the address', to: '/admin/orders/new',

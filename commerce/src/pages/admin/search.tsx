@@ -321,7 +321,7 @@ function ProductsCell({ o, d }: { o: OrderHit; d: OrderListItem | undefined }) {
           </div>
         )
       })}
-      <MoreItems orderId={o.id} more={d.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} />
+      <MoreItems orderId={o.id} more={d.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} size={40} />
     </div>
   )
 }
