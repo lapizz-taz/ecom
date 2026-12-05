@@ -4,21 +4,35 @@ import { createProduct, createStaff, orderPayload } from '../support/fixtures'
 
 afterAll(closePool)
 
-// Found 5 Dec 2026: New order let an order through with a district that is not one of the store's list names (filled in from
-// a saved customer, a checkout or a paste); the District box looked empty. The database now refuses it for staff orders.
-describe('staff orders need a district from the store list', () => {
-  it('refuses a district that is not on the list, or none, and accepts the list’s name', () =>
+// 5 Dec 2026: staff may create an order without a district (optional), but a district that is given must be one of the
+// store's list names (text filled in from elsewhere that is not on the list never makes an order).
+describe('the district on an order made by staff', () => {
+  it('may be left empty; the default delivery zone prices it', () =>
     inTx(async (db) => {
       const p = await createProduct(db, { price: 500, stock: 10 })
       const staff = await createStaff(db, 'ORDER_MANAGER')
       await asUser(db, staff)
       const items = [{ variantId: p.variantIds[0], quantity: 1 }]
-      for (const district of ['Ashulia zirabo bns cng station', 'dhaka', '']) {
+      const quote = await value<{ delivery_charge: number | string }>(db, `select public.admin_quote_order($1::jsonb, '')`,
+        [JSON.stringify(orderPayload({ items }).items)])
+      expect(Number(quote.delivery_charge)).toBeGreaterThanOrEqual(0)
+      const o = await value<{ shipping_district: string; status: string }>(db, `select to_jsonb(public.admin_create_order($1, true))`,
+        [JSON.stringify(orderPayload({ items, phone: '01711000781', district: '' }))])
+      expect(o).toMatchObject({ shipping_district: '', status: 'CONFIRMED' })
+    }))
+
+  it('when given, must be one of the list names', () =>
+    inTx(async (db) => {
+      const p = await createProduct(db, { price: 500, stock: 10 })
+      const staff = await createStaff(db, 'ORDER_MANAGER')
+      await asUser(db, staff)
+      const items = [{ variantId: p.variantIds[0], quantity: 1 }]
+      for (const district of ['Ashulia zirabo bns cng station', 'dhaka']) {
         await expectError(db, `select public.admin_create_order($1, true)`,
-          [JSON.stringify(orderPayload({ items, phone: '01711000771', district }))], /choose the district from the list|district is required/)
+          [JSON.stringify(orderPayload({ items, phone: '01711000771', district }))], /choose the district from the list/)
       }
-      const ok = await value<{ shipping_district: string; status: string }>(db, `select to_jsonb(public.admin_create_order($1, true))`,
+      const ok = await value<{ shipping_district: string }>(db, `select to_jsonb(public.admin_create_order($1, false))`,
         [JSON.stringify(orderPayload({ items, phone: '01711000772', district: 'Dhaka' }))])
-      expect(ok).toMatchObject({ shipping_district: 'Dhaka', status: 'CONFIRMED' })
+      expect(ok.shipping_district).toBe('Dhaka')
     }))
 })
