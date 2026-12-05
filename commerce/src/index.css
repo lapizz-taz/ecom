@@ -22,12 +22,15 @@
 
 /*
  * Fullfilio design system.
- *  - One typeface (Poppins), an ink neutral ramp that matches the logo, and a
- *    single electric-blue accent for the current selection, focus and links.
+ *  - The admin (redesigned with unslop by Damir Sokolovsky, CC BY 4.0, like the website): the
+ *    packing table under the work lamp. Instrument Sans with Geist Mono for order numbers, tracking
+ *    codes and figures (html.admin below), a warm graphite neutral ramp, and one electric blue
+ *    (the logo's) for the primary action, the selection, focus and links.
  *  - Hairline borders and soft layered shadows instead of heavy fills.
- *  - Radii: 8px controls inside cards, 10–12px buttons and inputs, 16px cards.
- *  - The admin sits on a grey shell (sidebar) with the page on a white panel;
+ *  - Radii: 6px tags, 8px controls inside cards, 10–12px buttons and inputs, 16px cards.
+ *  - The admin sits on a warm grey shell (sidebar) with the page on a white panel;
  *    dark mode keeps the same structure in near-black.
+ *  - The storefront keeps Poppins and its own theme: only html.admin changes the admin.
  */
 :root {
   --radius: 0.75rem;
@@ -81,43 +84,43 @@
   --b3d-ink: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 18px -8px rgb(0 0 0 / 0.55);
   --b3d-ink-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.16), 0 12px 24px -10px rgb(0 0 0 / 0.6);
   --b3d-ink-press: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.18);
-  --b3d-brand: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -2.5px 0 rgb(12 26 120 / 0.5), 0 1px 2px rgb(37 99 235 / 0.3), 0 10px 22px -8px rgb(37 99 235 / 0.6);
-  --b3d-brand-hover: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -2.5px 0 rgb(12 26 120 / 0.5), 0 2px 4px rgb(37 99 235 / 0.3), 0 14px 28px -10px rgb(37 99 235 / 0.7);
-  --b3d-brand-press: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(12 26 120 / 0.45), 0 1px 2px rgb(37 99 235 / 0.3);
-  --b3d-paper: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(24 24 27 / 0.07), 0 1px 2px rgb(24 24 27 / 0.07), 0 6px 14px -8px rgb(24 24 27 / 0.22);
-  --b3d-paper-hover: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(24 24 27 / 0.08), 0 2px 4px rgb(24 24 27 / 0.08), 0 10px 20px -10px rgb(24 24 27 / 0.28);
-  --b3d-paper-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(24 24 27 / 0.06), 0 1px 1px rgb(24 24 27 / 0.06);
+  --b3d-brand: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -2.5px 0 rgb(12 26 120 / 0.5), 0 1px 2px rgb(33 66 231 / 0.3), 0 10px 22px -8px rgb(33 66 231 / 0.6);
+  --b3d-brand-hover: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -2.5px 0 rgb(12 26 120 / 0.5), 0 2px 4px rgb(33 66 231 / 0.3), 0 14px 28px -10px rgb(33 66 231 / 0.7);
+  --b3d-brand-press: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(12 26 120 / 0.45), 0 1px 2px rgb(33 66 231 / 0.3);
+  --b3d-paper: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(28 27 25 / 0.07), 0 1px 2px rgb(28 27 25 / 0.07), 0 6px 14px -8px rgb(28 27 25 / 0.22);
+  --b3d-paper-hover: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(28 27 25 / 0.08), 0 2px 4px rgb(28 27 25 / 0.08), 0 10px 20px -10px rgb(28 27 25 / 0.28);
+  --b3d-paper-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(28 27 25 / 0.06), 0 1px 1px rgb(28 27 25 / 0.06);
   --b3d-danger: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2.5px 0 rgb(110 10 10 / 0.5), 0 1px 2px rgb(220 38 38 / 0.25), 0 10px 20px -8px rgb(220 38 38 / 0.55);
   --b3d-danger-press: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(110 10 10 / 0.45), 0 1px 2px rgb(220 38 38 / 0.25);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0f0f11;
-  --foreground: #ededef;
-  --card: #141416;
-  --card-foreground: #ededef;
-  --popover: #18181b;
-  --popover-foreground: #ededef;
-  --primary: #ededef;
-  --primary-foreground: #0f0f11;
-  --secondary: #1c1c1f;
-  --secondary-foreground: #ededef;
-  --muted: #1a1a1d;
-  --muted-foreground: #8e8e97;
-  --accent: #1f1f23;
-  --accent-foreground: #ededef;
-  --destructive: #ef4444;
+  --background: #11100f;
+  --foreground: #ecebe7;
+  --card: #161514;
+  --card-foreground: #ecebe7;
+  --popover: #1b1a18;
+  --popover-foreground: #ecebe7;
+  --primary: #ecebe7;
+  --primary-foreground: #11100f;
+  --secondary: #1e1d1b;
+  --secondary-foreground: #ecebe7;
+  --muted: #1c1b19;
+  --muted-foreground: #95928b;
+  --accent: #22211e;
+  --accent-foreground: #ecebe7;
+  --destructive: #f05a4f;
   --destructive-foreground: #fafafa;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.11);
-  --ring: #6d84ff;
-  --brand: #7b8fff;
+  --success: #34c46e;
+  --warning: #e8a33a;
+  --border: rgb(255 250 240 / 0.08);
+  --input: rgb(255 250 240 / 0.11);
+  --ring: #8ea0ff;
+  --brand: #8ea0ff;
   --brand-foreground: #0b0f2a;
-  --brand-soft: rgb(123 143 255 / 0.14);
-  --shell: #09090b;
+  --brand-soft: rgb(142 160 255 / 0.14);
+  --shell: #0c0b0a;
   --shadow-color: 0 0 0;
   --chart-1: #3987e5;
   --chart-2: #d95926;
@@ -127,14 +130,14 @@
   --chart-6: #008300;
   --chart-7: #9085e9;
   --chart-8: #e66767;
-  --chart-grid: #232327;
-  --sidebar: #09090b;
-  --sidebar-foreground: #e6e6e9;
-  --sidebar-muted: #8b8b94;
-  --sidebar-accent: rgb(255 255 255 / 0.05);
-  --sidebar-active: #18181b;
-  --sidebar-border: rgb(255 255 255 / 0.07);
-  --selection: rgb(123 143 255 / 0.28);
+  --chart-grid: #262422;
+  --sidebar: #0c0b0a;
+  --sidebar-foreground: #e8e6e2;
+  --sidebar-muted: #8f8c85;
+  --sidebar-accent: rgb(255 250 240 / 0.05);
+  --sidebar-active: #1b1a18;
+  --sidebar-border: rgb(255 250 240 / 0.07);
+  --selection: rgb(142 160 255 / 0.28);
   /* Tinted status surfaces (badges, callouts) re-mapped for a dark ground:
      light shades become dark tints, dark shades become readable text. */
   --color-red-50: oklch(0.235 0.042 22.2);
@@ -470,10 +473,53 @@
   }
 }
 
-/* The admin and Super Admin shells: the grey shell holds the menu, pages sit on a white panel. */
+/* The admin and Super Admin shells: the warm grey shell holds the menu, pages sit on a white panel.
+   The warm graphite ramp and the logo's blue are the admin's own; stores and the website keep theirs. */
 .admin:not(.dark) {
   --background: #ffffff;
+  --foreground: #1c1b19;
   --card: #ffffff;
+  --card-foreground: #1c1b19;
+  --popover: #ffffff;
+  --popover-foreground: #1c1b19;
+  --primary: #1c1b19;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f2ef;
+  --secondary-foreground: #1c1b19;
+  --muted: #f3f2ef;
+  --muted-foreground: #6b6862;
+  --accent: #f1f0ec;
+  --accent-foreground: #1c1b19;
+  --destructive: #d42a20;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --border: #e8e6e1;
+  --input: #e0ded8;
+  --ring: #2142e7;
+  --brand: #2142e7;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgb(33 66 231 / 0.08);
+  --shell: #f4f3f0;
+  --shadow-color: 28 27 25;
+  --chart-grid: #ecebe7;
+  --sidebar: #f4f3f0;
+  --sidebar-foreground: #1c1b19;
+  --sidebar-muted: #6b6862;
+  --sidebar-accent: rgb(28 27 25 / 0.05);
+  --sidebar-active: #ffffff;
+  --sidebar-border: #e3e1dc;
+  --selection: rgb(33 66 231 / 0.14);
+}
+/* The admin's type: Instrument Sans (the website's face, narrower and calmer than Poppins at table
+   sizes) with Geist Mono for order numbers, tracking codes and figures; Bangla falls back to Noto. */
+html.admin {
+  --default-font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+/* One stroke for every line icon in the admin. */
+html.admin svg.lucide {
+  stroke-width: 1.75;
 }
 
 /* Two-handle range: two range inputs stacked; only the thumbs take pointer input. */
@@ -650,8 +696,8 @@
   --b3d-site: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 18px -8px rgb(0 0 0 / 0.55);
   --b3d-site-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.16), 0 12px 24px -10px rgb(0 0 0 / 0.6);
   --b3d-site-press: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.18);
-  --b3d-site-ghost: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(24 24 27 / 0.08), 0 1px 2px rgb(24 24 27 / 0.07), 0 6px 14px -8px rgb(24 24 27 / 0.22);
-  --b3d-site-ghost-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(24 24 27 / 0.06), 0 1px 1px rgb(24 24 27 / 0.06);
+  --b3d-site-ghost: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(28 27 25 / 0.08), 0 1px 2px rgb(28 27 25 / 0.07), 0 6px 14px -8px rgb(28 27 25 / 0.22);
+  --b3d-site-ghost-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(28 27 25 / 0.06), 0 1px 1px rgb(28 27 25 / 0.06);
   color-scheme: light;
 }
 

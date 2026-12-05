@@ -111,7 +111,7 @@ function CopyLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-lg border bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <Button size="sm" variant="ghost" className="h-7" onClick={() => { void navigator.clipboard.writeText(value); toast.success('Copied') }}><Copy /> Copy</Button>
       </div>
       <code className="mt-1 block font-mono text-xs break-all select-all">{value}</code>
@@ -233,9 +233,9 @@ function Connection({ platform, overview, loading, error }: {
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground uppercase">Status</p><p className="font-medium">{overview.connections.some((c) => c.status === 'CONNECTED') ? 'Connected' : overview.connections.length ? 'Needs attention' : 'Not connected'}</p></div>
-            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground uppercase">{platform === 'google' ? 'Connected Google emails' : 'Authorisations'}</p><p className="font-medium">{overview.connections.length}</p></div>
-            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground uppercase">Selected accounts</p><p className="font-medium">{selected.length}</p></div>
+            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Status</p><p className="font-medium">{overview.connections.some((c) => c.status === 'CONNECTED') ? 'Connected' : overview.connections.length ? 'Needs attention' : 'Not connected'}</p></div>
+            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">{platform === 'google' ? 'Connected Google emails' : 'Authorisations'}</p><p className="font-medium">{overview.connections.length}</p></div>
+            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Selected accounts</p><p className="font-medium">{selected.length}</p></div>
           </div>
           {overview.connections.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2">

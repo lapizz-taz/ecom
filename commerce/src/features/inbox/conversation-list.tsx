@@ -201,7 +201,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn('shrink-0 rounded-full border px-2.5 py-0.5 text-xs', on ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+    <button type="button" onClick={onClick} className={cn('shrink-0 rounded-full border px-2.5 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
       {children}
     </button>
   )

@@ -16,6 +16,13 @@ own, or with the seller's Shopify or WooCommerce store.
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
   (light or dark with the admin's theme, the dark panel on the right with the parcel label); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
+- The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
+  Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark
+  #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table headings and labels in
+  sentence case, the open status tab as a raised step on a grey track. The dashboard is titled with the business's name ("Figures
+  for today"): one strip of four headline numbers with the change against the period before, "Orders now" (every order's stage in
+  one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
+  link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them).
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.

@@ -265,7 +265,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
                     return (
                       <button key={v.variant_id} type="button" disabled={out} onClick={() => pickSize(v)}
                         title={out ? 'Out of stock' : v.available !== null ? `${v.available} in stock` : undefined}
-                        className={cn('h-7 min-w-9 rounded-md border px-2 text-xs font-medium', chosenSize === v.variant_id && 'border-foreground bg-foreground text-background',
+                        className={cn('h-7 min-w-9 rounded-md border px-2 text-xs font-medium', chosenSize === v.variant_id && 'border-foreground/40 bg-accent font-medium text-foreground',
                           out && 'cursor-not-allowed line-through opacity-40')}>
                         {v.variant_title && v.variant_title !== 'Default' ? v.variant_title : v.sku}
                       </button>

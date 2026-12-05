@@ -128,7 +128,7 @@ export function PnlStatement({ range }: { range: DateRange }) {
                 </thead>
                 <tbody>
                   {lines.map((l, i) => l.kind === 'heading' ? (
-                    <tr key={i}><td colSpan={showPrev ? 4 : 2} className="pt-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{l.label}</td></tr>
+                    <tr key={i}><td colSpan={showPrev ? 4 : 2} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">{l.label}</td></tr>
                   ) : (
                     <tr key={i} className={cn(l.kind === 'subtotal' && 'border-t font-medium', l.kind === 'total' && 'border-y-2 text-base font-semibold')}>
                       <td className={cn('py-1.5', l.kind === 'line' && 'pl-4')}>

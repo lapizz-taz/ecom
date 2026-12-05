@@ -508,7 +508,7 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
               <button key={v.value} type="button" role="tab" aria-selected={view === v.value}
                 onClick={() => { setPage(1); setSelected(new Set()); update({ sview: v.value }) }}
                 className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors',
-                  view === v.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+                  view === v.value ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
                 {v.label}
                 {v.value === 'open' && !!s?.open && <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', view === v.value ? 'bg-background/20' : 'bg-muted')}>{formatNumber(s.open)}</span>}
               </button>

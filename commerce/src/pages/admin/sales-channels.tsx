@@ -418,7 +418,7 @@ function PluginLine({ c }: { c: SalesChannel }) {
 }
 
 function Stat({ label, value, onClick }: { label: string; value: ReactNode; onClick?: () => void }) {
-  const inner = <><dt className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></>
+  const inner = <><dt className="text-[10px] text-muted-foreground">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></>
   return onClick
     ? <button type="button" onClick={onClick} className="rounded-lg border px-3 py-2 text-left underline-offset-2 hover:underline">{inner}</button>
     : <div className="rounded-lg border px-3 py-2">{inner}</div>
@@ -431,7 +431,7 @@ function Tabs<T extends string>({ value, onChange, options }: { value: T; onChan
     <div className="flex rounded-lg border p-0.5 text-sm" role="tablist">
       {options.map(([k, label]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={cn('flex-1 rounded-md px-3 py-1.5', value === k ? 'bg-foreground text-background' : 'text-muted-foreground')}>{label}</button>
+          className={cn('flex-1 rounded-md px-3 py-1.5', value === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')}>{label}</button>
       ))}
     </div>
   )
@@ -674,7 +674,7 @@ function ImportsCard({ channels }: { channels: SalesChannel[] }) {
           <div className="flex rounded-lg border p-0.5 text-xs" role="tablist">
             {IMPORT_TABS.map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={status === k} onClick={() => { setPage(0); setParams((p) => { if (k) p.set('imports', k); else p.delete('imports'); return p }) }}
-                className={cn('rounded-md px-2.5 py-1', status === k ? 'bg-foreground text-background' : 'text-muted-foreground')}>{label}</button>
+                className={cn('rounded-md px-2.5 py-1', status === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')}>{label}</button>
             ))}
           </div>
         </div>

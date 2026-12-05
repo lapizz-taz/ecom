@@ -172,7 +172,7 @@ export function AdTrackingDialog({ manage, onClose }: { manage: boolean; onClose
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="grid gap-2">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</p>
+      <p className="text-xs font-medium text-muted-foreground">{title}</p>
       {children}
     </div>
   )

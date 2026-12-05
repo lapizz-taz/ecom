@@ -1,14 +1,14 @@
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Boxes, ChevronRight, ClipboardList, CreditCard, Eye, EyeOff, Factory, GripVertical, LayoutGrid,
-  PackagePlus, Plug, RefreshCw, RotateCcw, ShieldAlert, ShoppingCart, Sparkles, Truck, TrendingDown, TrendingUp, UserPlus, Wallet, X,
+  ArrowDown, ArrowRight, ArrowUp, Boxes, ChevronRight, ClipboardList, Eye, EyeOff, GripVertical, LayoutGrid,
+  PackagePlus, Plug, RefreshCw, RotateCcw, Truck, TrendingDown, UserPlus, X,
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { percentChange, StatCard } from '@/components/common/stat-card'
+import { percentChange } from '@/components/common/stat-card'
 import { StatusBadge } from '@/components/common/status-badge'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -94,7 +94,7 @@ const WIDGETS: Widget[] = [
         ].map(([label, v, warn]) => (
           <div key={String(label)}>
             <dt className="text-xs text-muted-foreground">{String(label)}</dt>
-            <dd className={cn('text-lg font-semibold tabular-nums', warn ? 'text-amber-600' : undefined)}>{formatPercent(Number(v))}</dd>
+            <dd className={cn('text-lg font-medium tabular-nums', warn ? 'text-amber-700 dark:text-amber-400' : undefined)}>{formatPercent(Number(v))}</dd>
           </div>
         ))}
       </dl>
@@ -145,20 +145,16 @@ const WIDGETS: Widget[] = [
 const DEFAULT_ORDER = WIDGETS.map((w) => w.id)
 const SPAN = { full: 'lg:col-span-6', half: 'lg:col-span-3', third: 'lg:col-span-2' }
 
-function greeting(name: string | null | undefined) {
-  const h = new Date().getHours()
-  const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-  const first = name?.trim().split(/\s+/)[0]
-  return first ? `${part}, ${first}` : part
-}
-
+/** The period in words for the page's subtitle: "today", "the last 7 days", "1 Dec – 6 Dec 2026". */
 function rangeLabel(range: DateRange) {
   const preset = RANGE_PRESETS.find((p) => { const r = rangeFor(p.key); return r.from === range.from && r.to === range.to })
-  return preset ? preset.label.toLowerCase() : `${range.from} – ${range.to}`
+  if (preset) return preset.label.toLowerCase().replace(/^last (\d)/, 'the last $1')
+  const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  return range.from === range.to ? day(range.from) : `${day(range.from)} – ${day(range.to)}`
 }
 
 export default function DashboardPage() {
-  const { can, user, access } = useAuth()
+  const { can, user } = useAuth()
   const { data: config } = useStoreConfig()
   const [params, setParams] = useSearchParams()
   const [range, setRange] = useState<DateRange>(() => rangeFor('today'))
@@ -187,14 +183,13 @@ export default function DashboardPage() {
   const { layout, move, toggle, reset } = useDashboardLayout(user?.id, DEFAULT_ORDER)
 
   const d = overview.data
-  const actions = d?.action_items
   const widgets = layout.order
     .map((id) => WIDGETS.find((w) => w.id === id)!)
     .filter((w) => w && (!w.permission || can(w.permission)))
 
   return (
     <div className="space-y-6">
-      <PageHeader title={greeting(access?.full_name)} description={`${config?.store.name ?? 'Your store'} · ${rangeLabel(range)}`}
+      <PageHeader title={config?.store.name ?? 'Dashboard'} description={`Figures for ${rangeLabel(range)}`}
         actions={(
           // One row on phones too: the dates take the room the two buttons leave.
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -212,49 +207,30 @@ export default function DashboardPage() {
 
       {params.get('welcome') === '1' && <WelcomeChecklist onClose={() => { params.delete('welcome'); setParams(params, { replace: true }) }} />}
 
-      <KpiRow c={center.data} prev={before.data} series={series.data as Array<Record<string, unknown>> | undefined} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
+      <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
-      <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0 space-y-6">
-          {!editing && (
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-              {QUICK_ACTIONS.filter((a) => can(a.permission)).map((a) => (
-                <Button key={a.to} variant="outline" size="sm" className="shrink-0" asChild><Link to={a.to}>{a.icon} {a.label}</Link></Button>
-              ))}
-            </div>
-          )}
-          {can('orders.view') && <StatusTiles />}
+      {!editing && (
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {QUICK_ACTIONS.filter((a) => can(a.permission)).map((a) => (
+            <Button key={a.to} variant="outline" size="sm" className="shrink-0" asChild><Link to={a.to}>{a.icon} {a.label}</Link></Button>
+          ))}
         </div>
+      )}
+
+      {/* Where every order is, what is waiting, and the team's help: one row, equal heights. */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_260px_200px]">
+        {can('orders.view') && <OrdersNow />}
+        {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
         <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-          className="relative hidden w-56 overflow-hidden rounded-xl border transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:block">
+          className="relative hidden min-h-[200px] overflow-hidden rounded-xl border transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:block">
           <img src="/media/support-team.webp" alt="Our team, on your side: real people from the Fullfilio team help you set up, connect your couriers and fix any issue."
-            width={640} height={640} className="absolute inset-0 size-full object-cover" />
+            width={640} height={640} className="absolute inset-0 size-full object-cover object-left-top" />
         </Link>
       </div>
 
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
         <>
-          {actions && Object.values(actions).some((n) => n > 0) && !editing && (
-            <section aria-label="Needs your attention" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {[
-                { n: actions.fraud_review, label: 'Fraud review', to: '/admin/orders/fraud', icon: <ShieldAlert className="size-4 text-red-600" /> },
-                { n: actions.advance_pending, label: 'Awaiting advance', to: '/admin/orders/fraud?tab=advance', icon: <Wallet className="size-4 text-amber-600" /> },
-                { n: actions.payments_to_verify, label: 'Payments to verify', to: '/admin/orders/web?tab=all', icon: <CreditCard className="size-4 text-amber-600" /> },
-                { n: actions.confirmation_required, label: 'Web orders to call', to: '/admin/orders/web', icon: <ShoppingCart className="size-4" /> },
-                { n: actions.ready_to_ship, label: 'Ready to ship', to: '/admin/orders/approved?tab=RTS', icon: <Truck className="size-4" /> },
-                { n: actions.low_stock, label: 'Low stock', to: '/admin/inventory?view=alerts', icon: <AlertTriangle className="size-4 text-amber-600" /> },
-                { n: actions.production_overdue, label: 'Production overdue', to: '/admin/production', icon: <Factory className="size-4 text-red-600" /> },
-              ].filter((a) => a.n > 0).map((a) => (
-                <Link key={a.label} to={a.to} className="group flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-sm shadow-xs transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted">{a.icon}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{a.label}</span><span className="block text-xs text-muted-foreground">{formatNumber(a.n)} waiting</span></span>
-                  <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              ))}
-            </section>
-          )}
-
           {editing && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-4 py-2.5 text-sm text-muted-foreground">
               Drag cards to reorder (or use the arrows), hide what you don't need. Saved for you on this device.
@@ -304,42 +280,100 @@ export default function DashboardPage() {
   )
 }
 
-/** Where every order is right now (all time), one tap from its list. */
-function StatusTiles() {
+/**
+ * Where every order is right now (all time), drawn as the parcel's way: web orders to call, then
+ * packing, ready, shipped and delivered, each stage's share in one bar (delivered carries the colour).
+ * Off the main way (returns, cancelled, preorders, lost) below it. Every figure opens its list.
+ */
+function OrdersNow() {
   const { can } = useAuth()
   const queue = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, staleTime: 30_000 })
   const status = useQuery({ queryKey: ['orders', 'status-counts'], queryFn: statusCounts, staleTime: 30_000 })
   const a = queue.data?.approved ?? {}
   const total = Object.values(status.data ?? {}).reduce((s, n) => s + n, 0)
-  const tiles = [
-    { label: 'Total orders', n: total, to: '/admin/orders' },
-    { label: 'Pending (web)', n: queue.data?.web?.PROCESSING, to: '/admin/orders/web' },
-    { label: 'Pending', n: a.PENDING, to: '/admin/orders/approved?tab=PENDING' },
-    { label: 'Ready (RTS)', n: a.RTS, to: '/admin/orders/approved?tab=RTS' },
-    { label: 'Shipped', n: a.SHIPPED, to: '/admin/orders/approved?tab=SHIPPED' },
-    { label: 'Delivered', n: a.DELIVERED, to: '/admin/orders/approved?tab=DELIVERED', tone: 'text-emerald-600' },
-    { label: 'Return pending', n: a.RETURN_PENDING ?? 0, to: '/admin/orders/approved?tab=RETURN_PENDING', tone: 'text-amber-600' },
-    { label: 'Returned', n: a.RETURNED, to: '/admin/orders/approved?tab=RETURNED' },
-    { label: 'Partial', n: a.PARTIAL, to: '/admin/orders/approved?tab=PARTIAL' },
-    { label: 'Cancelled', n: a.CANCELLED, to: '/admin/orders/approved?tab=CANCELLED' },
-    { label: 'Preorder', n: a.PRE_ORDER, to: '/admin/orders/approved?tab=PRE_ORDER' },
-    { label: 'Lost', n: a.LOST, to: '/admin/orders/approved?tab=LOST', tone: 'text-red-600' },
+  const loaded = Boolean(queue.data || status.data)
+  const way = [
+    { label: 'Pending (web)', n: queue.data?.web?.PROCESSING ?? 0, to: '/admin/orders/web', fill: 'bg-foreground/15' },
+    { label: 'Pending', n: a.PENDING ?? 0, to: '/admin/orders/approved?tab=PENDING', fill: 'bg-foreground/25' },
+    { label: 'Ready (RTS)', n: a.RTS ?? 0, to: '/admin/orders/approved?tab=RTS', fill: 'bg-foreground/40' },
+    { label: 'Shipped', n: a.SHIPPED ?? 0, to: '/admin/orders/approved?tab=SHIPPED', fill: 'bg-foreground/60' },
+    { label: 'Delivered', n: a.DELIVERED ?? 0, to: '/admin/orders/approved?tab=DELIVERED', fill: 'bg-emerald-600 dark:bg-emerald-500' },
   ]
+  const aside = [
+    { label: 'Return pending', n: a.RETURN_PENDING ?? 0, to: '/admin/orders/approved?tab=RETURN_PENDING', tone: 'text-amber-700 dark:text-amber-400' },
+    { label: 'Returned', n: a.RETURNED ?? 0, to: '/admin/orders/approved?tab=RETURNED' },
+    { label: 'Partial', n: a.PARTIAL ?? 0, to: '/admin/orders/approved?tab=PARTIAL' },
+    { label: 'Cancelled', n: a.CANCELLED ?? 0, to: '/admin/orders/approved?tab=CANCELLED' },
+    { label: 'Preorder', n: a.PRE_ORDER ?? 0, to: '/admin/orders/approved?tab=PRE_ORDER' },
+    { label: 'Lost', n: a.LOST ?? 0, to: '/admin/orders/approved?tab=LOST', tone: 'text-red-700 dark:text-red-400' },
+  ]
+  const onTheWay = way.reduce((t, w) => t + w.n, 0)
   if (!can('orders.view')) return null
   return (
-    <section aria-label="Orders by status" className="rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-0.5">
-        <h2 className="text-[13px] font-semibold">Order pipeline</h2>
-        <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">All orders <ArrowRight className="size-3" /></Link>
+    <section aria-label="Orders by status" className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-medium">Orders now</h2>
+        <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <span className="font-mono text-foreground tabular-nums">{loaded ? formatNumber(total) : '—'}</span> total orders <ArrowRight className="size-3" />
+        </Link>
       </div>
-      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-b-2xl sm:grid-cols-4 lg:grid-cols-6">
-        {tiles.map((t) => (
-          <Link key={t.label} to={t.to} className="group px-4 py-2.5 transition-colors hover:bg-muted/50">
-            <p className="truncate text-[11px] text-muted-foreground group-hover:text-foreground">{t.label}</p>
-            <p className={cn('mt-0.5 text-[17px] font-semibold tabular-nums', (t.n ?? 0) > 0 && t.tone)}>{queue.data || status.data ? formatNumber(t.n ?? 0) : '—'}</p>
+      <div className="mt-4 flex h-2.5 gap-[3px] overflow-hidden rounded-full" aria-hidden>
+        {loaded && onTheWay > 0
+          ? way.filter((w) => w.n > 0).map((w) => <span key={w.label} className={cn('h-full min-w-1.5 rounded-[3px]', w.fill)} style={{ flexGrow: w.n }} />)
+          : <span className="h-full flex-1 rounded-full bg-muted" />}
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
+        {way.map((w) => (
+          <Link key={w.label} to={w.to} className="group min-w-0 rounded-lg py-1">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+              <span className={cn('size-2 shrink-0 rounded-[2px]', w.fill)} /><span className="truncate">{w.label}</span>
+            </span>
+            <span className="mt-1.5 block text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? formatNumber(w.n) : '—'}</span>
           </Link>
         ))}
       </div>
+      <div className="mt-auto pt-4">
+        <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-3 text-[13px]">
+          {aside.map((x) => (
+            <Link key={x.label} to={x.to} className="text-muted-foreground transition-colors hover:text-foreground">
+              {x.label} <span className={cn('ml-0.5 font-mono text-foreground tabular-nums', x.n > 0 && x.tone)}>{loaded ? formatNumber(x.n) : '—'}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** What is waiting for someone, beside the pipeline: a dot for how urgent, the count, one tap to the list. */
+function NeedsAttention({ actions, loading }: { actions: DashboardOverview['action_items'] | undefined; loading: boolean }) {
+  const items = actions ? [
+    { n: actions.fraud_review, label: 'Fraud review', to: '/admin/orders/fraud', dot: 'bg-red-500' },
+    { n: actions.advance_pending, label: 'Awaiting advance', to: '/admin/orders/fraud?tab=advance', dot: 'bg-amber-500' },
+    { n: actions.payments_to_verify, label: 'Payments to verify', to: '/admin/orders/web?tab=all', dot: 'bg-amber-500' },
+    { n: actions.confirmation_required, label: 'Web orders to call', to: '/admin/orders/web', dot: 'bg-foreground/35' },
+    { n: actions.ready_to_ship, label: 'Ready to ship', to: '/admin/orders/approved?tab=RTS', dot: 'bg-foreground/35' },
+    { n: actions.low_stock, label: 'Low stock', to: '/admin/inventory?view=alerts', dot: 'bg-amber-500' },
+    { n: actions.production_overdue, label: 'Production overdue', to: '/admin/production', dot: 'bg-red-500' },
+  ].filter((x) => x.n > 0) : []
+  if (!actions && !loading) return null
+  return (
+    <section aria-label="Needs your attention" className="min-w-0 rounded-xl border bg-card p-4">
+      <h2 className="text-[15px] font-medium">Needs your attention</h2>
+      {!actions ? <CardsSkeleton count={2} /> : items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is waiting.</p> : (
+        <ul className="-mx-2 mt-2">
+          {items.map((x) => (
+            <li key={x.label}>
+              <Link to={x.to} className="group flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-muted/60">
+                <span className={cn('size-1.5 shrink-0 rounded-full', x.dot)} aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{x.label}</span>
+                <span className="font-mono text-[13px] tabular-nums">{formatNumber(x.n)}</span>
+                <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -348,7 +382,7 @@ function Tile({ label, value, hint, tone, to, onClick }: { label: string; value:
   const body = (
     <>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn('mt-0.5 text-xl font-semibold tabular-nums', tone === 'positive' && 'text-emerald-600', tone === 'negative' && 'text-red-600')}>{value}</p>
+      <p className={cn('mt-1 text-xl font-medium tracking-[-0.01em] tabular-nums', tone === 'positive' && 'text-emerald-700 dark:text-emerald-400', tone === 'negative' && 'text-red-700 dark:text-red-400')}>{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
     </>
   )
@@ -414,7 +448,7 @@ function CourierOverview({ c }: { c: CommandCenter | undefined }) {
                 <td className="px-2 text-right">{formatNumber(x.total)}<span className="block text-[11px] text-muted-foreground">{total ? formatPercent((100 * x.total) / total, 0) : ''}</span></td>
                 <td className="px-2 text-right">{formatNumber(x.booked)}</td>
                 <td className="px-2 text-right">{formatNumber(x.in_transit)}</td>
-                <td className="px-2 text-right text-emerald-600">{formatNumber(x.delivered)}</td>
+                <td className="px-2 text-right text-emerald-700 dark:text-emerald-400">{formatNumber(x.delivered)}</td>
                 <td className="px-2 text-right">{formatNumber(x.returned)}</td>
                 <td className={cn('px-2 text-right', x.failed > 0 && 'text-red-600')}>{formatNumber(x.failed)}</td>
                 <td className={cn('px-2 text-right', x.stale > 0 && 'text-amber-600')}>{formatNumber(x.stale)}</td>
@@ -462,7 +496,7 @@ function RecentOrders({ c }: { c: CommandCenter | undefined }) {
       {c.recent_orders.map((o) => (
         <li key={o.id} className="flex items-center gap-3 py-2">
           <Link to={`/admin/orders/${o.id}`} className="min-w-0 flex-1">
-            <span className="block truncate font-medium hover:underline">{o.order_number} · {o.customer_name}</span>
+            <span className="block truncate hover:underline"><span className="font-mono text-[12px] text-muted-foreground">{o.order_number}</span> <span className="font-medium">{o.customer_name}</span></span>
             <span className="block text-xs text-muted-foreground">{o.customer_phone} · {timeAgo(o.created_at)}</span>
           </Link>
           <StatusBadge value={o.status} map={ORDER_STATUS} />
@@ -492,27 +526,47 @@ function RecentCustomers({ c }: { c: CommandCenter | undefined }) {
   )
 }
 
-/** Headline numbers for the period with their trend and the change against the period before. */
-function KpiRow({ c, prev, series, finance, onProfit }: { c: CommandCenter | undefined; prev: CommandCenter | undefined; series: Array<Record<string, unknown>> | undefined; finance: boolean; onProfit: () => void }) {
+/** The headline numbers for the period: one strip of four figures, each with its change against the period before. */
+function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined; prev: CommandCenter | undefined; finance: boolean; onProfit: () => void }) {
   if (!c) return <CardsSkeleton count={4} />
-  const line = (key: string) => series?.map((p) => toNumber(p[key])) ?? undefined
-  const vs = (delta: number | null) => (delta != null ? 'vs previous period' : undefined)
-  const cards = [
-    { label: 'Sales', value: formatMoney(c.period.sales), trend: line('gross_sales'), delta: prev ? percentChange(c.period.sales, prev.period.sales) : null, fallback: `${formatMoney(c.today.sales)} today`, icon: <Wallet />, to: '/admin/orders' },
-    { label: 'Orders', value: formatNumber(c.period.orders), trend: line('orders'), delta: prev ? percentChange(c.period.orders, prev.period.orders) : null, fallback: `${formatNumber(c.today.orders)} today`, icon: <ShoppingCart />, to: '/admin/orders/web' },
-    { label: 'Average order', value: formatMoney(c.period.average_order_value), trend: undefined, delta: prev ? percentChange(c.period.average_order_value, prev.period.average_order_value) : null, fallback: `${formatNumber(c.period.orders)} orders`, icon: <ClipboardList /> },
+  const cards: Array<{ label: string; value: string; delta: number | null; fallback: string; to?: string; onClick?: () => void }> = [
+    { label: 'Sales', value: formatMoney(c.period.sales), delta: prev ? percentChange(c.period.sales, prev.period.sales) : null, fallback: `${formatMoney(c.today.sales)} today`, to: '/admin/orders' },
+    { label: 'Orders', value: formatNumber(c.period.orders), delta: prev ? percentChange(c.period.orders, prev.period.orders) : null, fallback: `${formatNumber(c.today.orders)} today`, to: '/admin/orders/web' },
+    { label: 'Average order', value: formatMoney(c.period.average_order_value), delta: prev ? percentChange(c.period.average_order_value, prev.period.average_order_value) : null, fallback: `${formatNumber(c.period.orders)} orders` },
     finance && c.finance?.estimate
-      ? { label: 'Profit', value: formatMoney(c.finance.estimate.totals.profit), trend: c.finance.estimate.daily.map((x) => toNumber(x.profit)),
+      ? { label: 'Profit', value: formatMoney(c.finance.estimate.totals.profit),
           delta: prev?.finance?.estimate ? percentChange(toNumber(c.finance.estimate.totals.profit), toNumber(prev.finance.estimate.totals.profit)) : null,
-          fallback: 'approved orders, after all costs', icon: <TrendingUp />, onClick: onProfit }
+          fallback: 'approved orders, after all costs', onClick: onProfit }
       : finance && c.finance
-      ? { label: 'Net profit', value: formatMoney(c.finance.net_profit), trend: line('profit'), delta: prev?.finance ? percentChange(c.finance.net_profit, prev.finance.net_profit) : null, fallback: `gross ${formatMoney(c.finance.gross_profit)}`, icon: <TrendingUp />, to: '/admin/finance/profit-loss' }
-      : { label: 'COD with couriers', value: formatMoney(c.cod_in_transit), trend: undefined, delta: null, fallback: 'shipped, not yet delivered', icon: <Truck />, to: '/admin/couriers?tab=cod' },
-  ].map((k) => ({ ...k, hint: vs(k.delta) ?? k.fallback }))
+      ? { label: 'Net profit', value: formatMoney(c.finance.net_profit), delta: prev?.finance ? percentChange(c.finance.net_profit, prev.finance.net_profit) : null, fallback: `gross ${formatMoney(c.finance.gross_profit)}`, to: '/admin/finance/profit-loss' }
+      : { label: 'COD with couriers', value: formatMoney(c.cod_in_transit), delta: null, fallback: 'shipped, not yet delivered', to: '/admin/couriers?tab=cod' },
+  ]
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {cards.map((k) => <StatCard key={k.label} label={k.label} value={k.value} trend={k.trend} delta={k.delta} hint={k.hint} icon={k.icon}
-        to={'to' in k ? k.to : undefined} onClick={'onClick' in k ? k.onClick : undefined} />)}
+    <section aria-label="Key numbers" className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card xl:grid-cols-4">
+      {cards.map((k, i) => {
+        const shown = k.delta != null && Number.isFinite(k.delta)
+        const up = (k.delta ?? 0) >= 0
+        const body = (
+          <>
+            <span className="block text-[13px] text-muted-foreground">{k.label}</span>
+            <span className="mt-2 block truncate text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[28px]">{k.value}</span>
+            <span className="mt-2.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              {shown && (
+                <span className={cn('inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums', up ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
+                  {up ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
+                  {Math.abs(k.delta!) >= 1000 ? '999+' : Math.abs(k.delta!).toFixed(Math.abs(k.delta!) < 10 ? 1 : 0)}%
+                </span>
+              )}
+              <span className="truncate">{shown ? 'vs previous period' : k.fallback}</span>
+            </span>
+          </>
+        )
+        const cls = cn('block min-w-0 p-4 text-left transition-colors sm:p-5', i % 2 === 1 && 'border-l', i >= 2 && 'border-t xl:border-t-0', i === 2 && 'xl:border-l',
+          (k.to || k.onClick) && 'hover:bg-muted/40')
+        if (k.to) return <Link key={k.label} to={k.to} className={cls}>{body}</Link>
+        if (k.onClick) return <button key={k.label} type="button" onClick={k.onClick} className={cls}>{body}</button>
+        return <div key={k.label} className={cls}>{body}</div>
+      })}
     </section>
   )
 }
@@ -528,9 +582,8 @@ function WelcomeChecklist({ onClose }: { onClose: () => void }) {
   ].filter((x) => can(x.permission))
   return (
     <section aria-label="Get started" className="relative overflow-hidden rounded-xl border bg-card p-5 shadow-xs">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-[radial-gradient(closest-side,var(--brand-soft),transparent)]" />
       <button type="button" onClick={onClose} className="absolute top-3 right-3 rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide"><X className="size-4" /></button>
-      <p className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]"><Sparkles className="size-4 text-brand" /> Your business is open</p>
+      <p className="text-[15px] font-medium tracking-[-0.01em]">Your business is open</p>
       <p className="mt-1 text-sm text-muted-foreground">Four short steps and your first orders can flow in.</p>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map((x, i) => (

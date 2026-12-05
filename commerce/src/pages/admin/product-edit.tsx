@@ -346,7 +346,7 @@ function WeightInput({ value, onChange }: { value: Values['weight_grams']; onCha
       <div className="flex rounded-r-md border border-l-0 p-0.5">
         {(['kg', 'g'] as const).map((u) => (
           <button key={u} type="button" onClick={() => setUnit(u)}
-            className={cn('rounded px-3 text-sm transition-colors', unit === u ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>{u}</button>
+            className={cn('rounded px-3 text-sm transition-colors', unit === u ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>{u}</button>
         ))}
       </div>
     </div>

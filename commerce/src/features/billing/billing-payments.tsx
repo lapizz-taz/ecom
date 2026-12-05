@@ -65,7 +65,7 @@ function BuyForm({ type, pricing, billing, onStarted }: { type: BuyType; pricing
         {pricing.presets.map((p) => (
           <button key={p} type="button" onClick={() => setQty(String(p))}
             className={cn('rounded-[10px] border px-3 py-1 text-sm tabular-nums transition-colors',
-              Number(qty) === p ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted')}>
+              Number(qty) === p ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'hover:bg-muted')}>
             {money ? formatMoney(p) : formatNumber(p)}
           </button>
         ))}

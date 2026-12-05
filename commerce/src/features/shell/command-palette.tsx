@@ -153,7 +153,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             if (!items.length) return null
             return (
               <div key={group} className="mb-1">
-                <p className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{group}</p>
+                <p className="px-3 pt-2 pb-1 text-[11px] font-medium text-muted-foreground">{group}</p>
                 {items.map((row) => {
                   index += 1
                   const i = index

@@ -177,7 +177,7 @@ export default function InboxCommentsPage() {
         {STATES.map((t) => (
           <button key={t.value} type="button" onClick={() => update({ state: t.value, post: '', c: '' }, { resetPage: false })}
             className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
-              s.state === t.value && 'bg-foreground text-background hover:text-background')}>
+              s.state === t.value && 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent')}>
             {t.label}
           </button>
         ))}
@@ -519,7 +519,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
 
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Actions</h3>
+            <h3 className="text-[11px] font-medium text-muted-foreground">Actions</h3>
             {busy && <span className="text-xs"><BusyLabel op={busy} /></span>}
           </div>
           <div className="flex gap-2">
@@ -551,7 +551,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Labels</h3>
+          <h3 className="text-[11px] font-medium text-muted-foreground">Labels</h3>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_LABELS.map((l) => {
               const on = labels.includes(l)
@@ -565,7 +565,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
 
         {t && t.messages.length > 1 && (
           <section className="space-y-2">
-            <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Thread</h3>
+            <h3 className="text-[11px] font-medium text-muted-foreground">Thread</h3>
             <ul className="space-y-1.5">
               {t.messages.map((m) => (
                 <li key={m.id} className={cn('rounded-lg px-2.5 py-1.5 text-xs', m.direction === 'OUT' ? 'ml-6 bg-primary/10' : 'mr-6 bg-muted')}>

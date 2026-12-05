@@ -138,7 +138,7 @@ export function WooPluginPanel({ channelId }: { channelId: string }) {
             ['Problems · 24 h', o.counts.failed_24h],
           ].map(([label, value]) => (
             <div key={label as string} className="rounded-lg border px-3 py-2">
-              <dt className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</dt>
+              <dt className="text-[10px] text-muted-foreground">{label}</dt>
               <dd className="font-semibold tabular-nums">{formatNumber(value as number)}</dd>
             </div>
           ))}

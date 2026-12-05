@@ -85,7 +85,7 @@ export default function LabelsPage() {
         <div className="flex rounded-lg border p-0.5">
           {(['label', 'invoice'] as const).map((k) => (
             <button key={k} type="button" onClick={() => setParams((p) => { if (k === 'invoice') p.set('kind', 'invoice'); else p.delete('kind'); return p }, { replace: true })}
-              className={cn('flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors [&_svg]:size-3.5', kind === k ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors [&_svg]:size-3.5', kind === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {k === 'label' ? <><StickyNote /> Label</> : <><FileText /> Invoice</>}
             </button>
           ))}

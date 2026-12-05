@@ -393,7 +393,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
       </CardHeader>
       <CardContent className="grid gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-2">
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Fulfilment</p>
+          <p className="text-xs font-semibold text-muted-foreground">Fulfilment</p>
           {o.channel.platform === 'SHOPIFY'
             ? row('Fulfil on Shopify when shipped', 'Creates the fulfilment with courier, tracking number and tracking link', 'fulfill_on_ship')
             : row('Complete the WooCommerce order when shipped', 'Sets it to Completed and adds a note with courier, tracking number and tracking link (off by default)', 'fulfill_on_ship')}
@@ -403,7 +403,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           {row('Allow fulfilment without tracking', 'Off: an order without a tracking number waits until one is added', 'fulfill_without_tracking')}
           {o.channel.platform === 'SHOPIFY' && row('Mark delivered on Shopify', 'When the courier delivers it here, the order shows Delivered on Shopify too', 'mark_delivered')}
           {o.channel.platform === 'SHOPIFY' && <>
-            <p className="pt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Order status on Shopify</p>
+            <p className="pt-2 text-xs font-semibold text-muted-foreground">Order status on Shopify</p>
             {row('Cancel on Shopify when cancelled here', 'From Web Orders or Approved Orders. Stock is never put back twice.', 'cancel_on_shopify')}
             {s.cancel_on_shopify && row("Send Shopify's cancellation e-mail", 'Shopify e-mails the customer that the order was cancelled (when the order has an e-mail). Merging orders never sends it.', 'cancel_email')}
             {row('Mark paid when delivered', 'Cash-on-delivery orders show Paid on Shopify once the courier delivers (a partly delivered one too)', 'mark_paid_on_delivery')}
@@ -415,7 +415,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
             {row('Send courier updates', 'Failed delivery and returned parcels show on the Shopify fulfilment', 'courier_events')}
           </>}
           {o.channel.platform === 'WOOCOMMERCE' && <>
-            <p className="pt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Order status on WooCommerce</p>
+            <p className="pt-2 text-xs font-semibold text-muted-foreground">Order status on WooCommerce</p>
             {row('Order status follows this app', 'Confirmed, Shipped, Delivered, Partially delivered, Return in transit, Returned and Cancelled are set on the WooCommerce order (needs the Fullfilio Connect plugin 1.1 or later for the exact statuses)', 'status_sync')}
             <p className="px-1 text-xs text-muted-foreground">
               {s.inventory_sync
@@ -425,7 +425,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           </>}
         </div>
         <div className="grid content-start gap-2">
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Stock</p>
+          <p className="text-xs font-semibold text-muted-foreground">Stock</p>
           {row(`Keep ${store} stock in step`, `Your available stock (on hand − reserved) is set on ${store} after every change`, 'inventory_sync')}
           {row(`Import new ${store} products automatically`, `A product added in ${store} comes here with its SKU, prices, cost, images and stock (after the first sync)`, 'auto_import_products')}
           {row(`Send price changes to ${store}`, o.channel.platform === 'SHOPIFY'

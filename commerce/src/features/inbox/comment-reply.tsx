@@ -77,7 +77,7 @@ export function CommentReply({ conversationId, name, mode: asked = 'public', pri
       {privateSent && <p className="flex items-start gap-1.5 border-b bg-muted/40 px-3 py-1.5 text-[11px] text-muted-foreground"><Lock className="mt-0.5 size-3 shrink-0" /> {ONE_PRIVATE_MESSAGE}</p>}
       {mode !== 'private' && (
         <div className="px-3 pt-2">
-          {mode === 'both' && <p className="mb-1 flex items-center gap-1 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"><Globe className="size-3" /> Public reply</p>}
+          {mode === 'both' && <p className="mb-1 flex items-center gap-1 text-[10px] font-medium text-muted-foreground"><Globe className="size-3" /> Public reply</p>}
           <Textarea ref={first} value={text} onChange={(e) => setText(e.target.value.slice(0, 2000))} onKeyDown={keys} rows={2}
             placeholder={`Write a public reply to ${name}, or insert a saved comment…`}
             className="min-h-[52px] resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
@@ -85,7 +85,7 @@ export function CommentReply({ conversationId, name, mode: asked = 'public', pri
       )}
       {mode !== 'public' && (
         <div className={cn('px-3 pt-2', mode === 'both' && 'border-t')}>
-          {mode === 'both' && <p className="mb-1 flex items-center gap-1 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"><Lock className="size-3" /> Private message</p>}
+          {mode === 'both' && <p className="mb-1 flex items-center gap-1 text-[10px] font-medium text-muted-foreground"><Lock className="size-3" /> Private message</p>}
           <Textarea ref={mode === 'private' ? first : undefined} value={privateText} onChange={(e) => setPrivateText(e.target.value.slice(0, 2000))} onKeyDown={keys} rows={2}
             placeholder={`Write or paste the private message to ${name}, or insert a saved reply…`}
             className="min-h-[52px] resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />

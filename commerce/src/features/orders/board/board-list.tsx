@@ -54,7 +54,7 @@ export function BoardStatusBar({ board, options, picked, onPick }: {
         <Chip on={chosen.size === 0} onClick={() => onPick('')} label="All statuses" n={all.n} title={formatMoney(all.value)} />
         {(['approved', 'web'] as const).map((g) => group(g).length > 0 && (
           <div key={g} className="flex flex-wrap items-center gap-1.5">
-            <span className="w-full text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase sm:w-32 sm:shrink-0">
+            <span className="w-full text-[11px] font-medium whitespace-nowrap text-muted-foreground sm:w-32 sm:shrink-0">
               {g === 'approved' ? 'Approved orders' : 'Web orders'}
             </span>
             {group(g).map((s) => {
@@ -76,7 +76,7 @@ function Chip({ on, onClick, label, n, dot, title }: { on: boolean; onClick: () 
   return (
     <button type="button" onClick={onClick} aria-pressed={on} title={title}
       className={cn('press inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-[13px] transition-colors',
-        on ? 'border-foreground bg-foreground text-background' : 'bg-card hover:border-foreground/30')}>
+        on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'bg-card hover:border-foreground/30')}>
       {dot && <span className={cn('size-2 rounded-full', dot)} />}
       <span>{label}</span>
       <span className={cn('tabular-nums', on ? 'text-background/70' : 'text-muted-foreground')}>{formatNumber(n)}</span>

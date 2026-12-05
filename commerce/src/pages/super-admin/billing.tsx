@@ -263,7 +263,7 @@ function PaymentBody({ d, actions }: { d: BillingPaymentDetail; actions: React.R
 function Section({ title, empty, children }: { title: string; empty: string; children: React.ReactNode[] }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</p>
+      <p className="mb-1 text-xs font-medium text-muted-foreground">{title}</p>
       {children.length === 0 ? <p className="text-muted-foreground">{empty}</p> : <div className="divide-y">{children}</div>}
     </div>
   )

@@ -131,7 +131,7 @@ function StaffList() {
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="size-4" /></span>
           <div>
-            <p className="text-[11px] font-medium tracking-wide text-primary uppercase">A simpler way to manage staff access</p>
+            <p className="text-[11px] font-medium text-primary">A simpler way to manage staff access</p>
             <p className="font-semibold">The right access for every person on your team</p>
             <p className="text-sm text-muted-foreground">Give each person a role, then fine-tune what each role can see and do under Roles & permissions. Costs, profit and finance stay hidden unless a role is allowed to see them, and the database checks every request.</p>
           </div>
@@ -159,8 +159,8 @@ function StaffList() {
           <SelectContent><SelectItem value="all">All status</SelectItem><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent>
         </Select>
         <div className="flex rounded-lg border p-0.5">
-          <button type="button" onClick={() => setGrid(false)} className={cn('rounded-md p-1.5', !grid ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')} aria-label="List view"><List className="size-4" /></button>
-          <button type="button" onClick={() => setGrid(true)} className={cn('rounded-md p-1.5', grid ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')} aria-label="Grid view"><LayoutGrid className="size-4" /></button>
+          <button type="button" onClick={() => setGrid(false)} className={cn('rounded-md p-1.5', !grid ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')} aria-label="List view"><List className="size-4" /></button>
+          <button type="button" onClick={() => setGrid(true)} className={cn('rounded-md p-1.5', grid ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')} aria-label="Grid view"><LayoutGrid className="size-4" /></button>
         </div>
         <Button size="sm" className="ml-auto" onClick={() => setInviting(true)}><Plus /> Add staff member</Button>
       </div>
@@ -283,7 +283,7 @@ function ModuleRows({ module, roles, permissions, editable, busy, onToggle }: {
 }) {
   return (
     <>
-      <tr><td colSpan={roles.length + 1} className="bg-muted/40 py-1.5 pl-6 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{titleCase(module)}</td></tr>
+      <tr><td colSpan={roles.length + 1} className="bg-muted/40 py-1.5 pl-6 text-xs font-semibold text-muted-foreground">{titleCase(module)}</td></tr>
       {permissions.map((p) => (
         <tr key={p.id} className="border-b last:border-0">
           <td className="sticky left-0 bg-card py-1.5 pr-3 pl-6">

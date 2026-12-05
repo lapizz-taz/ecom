@@ -53,9 +53,9 @@ export function LiveDashboardView() {
           </div>
         </div>
         <div className="grid grid-cols-3 divide-x border-t">
-          <div className="flex items-center gap-2 p-3"><ShieldCheck className="size-5 text-primary" /><div><p className="text-[11px] text-muted-foreground uppercase">Attendance</p><p className="font-semibold tabular-nums">{rate}%</p></div></div>
-          <div className="flex items-center gap-2 p-3"><Inbox className="size-5 text-emerald-600" /><div><p className="text-[11px] text-muted-foreground uppercase">Orders / present</p><p className="font-semibold tabular-nums">{t.present ? (t.open_orders / t.present).toFixed(1) : '0.0'}</p></div></div>
-          <div className="flex items-center gap-2 p-3"><RefreshCw className="size-5 text-amber-600" /><div><p className="text-[11px] text-muted-foreground uppercase">Updated</p><p className="font-semibold tabular-nums">{zonedTime(d.now, d.tz)}</p></div></div>
+          <div className="flex items-center gap-2 p-3"><ShieldCheck className="size-5 text-primary" /><div><p className="text-[11px] text-muted-foreground">Attendance</p><p className="font-semibold tabular-nums">{rate}%</p></div></div>
+          <div className="flex items-center gap-2 p-3"><Inbox className="size-5 text-emerald-600" /><div><p className="text-[11px] text-muted-foreground">Orders / present</p><p className="font-semibold tabular-nums">{t.present ? (t.open_orders / t.present).toFixed(1) : '0.0'}</p></div></div>
+          <div className="flex items-center gap-2 p-3"><RefreshCw className="size-5 text-amber-600" /><div><p className="text-[11px] text-muted-foreground">Updated</p><p className="font-semibold tabular-nums">{zonedTime(d.now, d.tz)}</p></div></div>
         </div>
         <p className="flex items-center gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
           {date ? <>Showing {date}. <button type="button" className="underline" onClick={() => setDate('')}>Back to today</button></>
@@ -67,7 +67,7 @@ export function LiveDashboardView() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {tiles.map((x) => (
           <Card key={x.label} className="gap-1 p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase">{x.label}<x.icon className="size-4" /></div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">{x.label}<x.icon className="size-4" /></div>
             <p className={cn('text-2xl font-semibold tabular-nums', x.tone)}>{x.value}</p>
             {x.hint && <p className="text-[11px] text-muted-foreground">{x.hint}</p>}
           </Card>
@@ -78,7 +78,7 @@ export function LiveDashboardView() {
         <div className="grid grid-cols-3 gap-1 border-b p-1.5">
           {([['team', Users, 'Team'], ['timeline', BarChart3, 'Timeline'], ['activity', Activity, 'Activity']] as const).map(([k, Icon, label]) => (
             <button key={k} type="button" onClick={() => setTab(k)} aria-label={label} aria-pressed={tab === k}
-              className={cn('flex items-center justify-center gap-2 rounded-lg py-2 text-sm', tab === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted')}>
+              className={cn('flex items-center justify-center gap-2 rounded-lg py-2 text-sm', tab === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:bg-muted')}>
               <Icon className="size-4" /> <span className="hidden sm:inline">{label}</span>
             </button>
           ))}

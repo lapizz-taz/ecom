@@ -70,7 +70,7 @@ export function CallerPanel({ phone, dark = false, compact = false }: { phone: s
       {order && (
         <div className={cn('rounded-lg border p-3', box)}>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide opacity-80">Latest order</p>
+            <p className="text-xs font-medium opacity-80">Latest order</p>
             <Link to={`/admin/orders/${order.id}`} className="inline-flex items-center gap-1 text-xs underline underline-offset-2">{order.orderNumber} <ExternalLink className="size-3" /></Link>
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -97,7 +97,7 @@ export function CallerPanel({ phone, dark = false, compact = false }: { phone: s
 
       {ctx.orders.length > 1 && !compact && (
         <div className={cn('rounded-lg border p-3', box)}>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide opacity-80">Earlier orders</p>
+          <p className="mb-1 text-xs font-medium opacity-80">Earlier orders</p>
           <ul className="space-y-1 text-xs">
             {ctx.orders.slice(1, 6).map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-2">

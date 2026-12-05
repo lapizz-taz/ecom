@@ -32,19 +32,19 @@ export function StatCard({ label, value, hint, icon, to, onClick, tone, classNam
       {/* min-h keeps the value on the same line in cards with and without an icon */}
       <div className="flex min-h-7 items-center justify-between gap-2">
         <span className="truncate text-[13px] text-muted-foreground">{label}</span>
-        {icon && <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground [&_svg]:size-3.5">{icon}</span>}
+        {icon && <span className="flex shrink-0 items-center text-muted-foreground/80 [&_svg]:size-4">{icon}</span>}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
         <div className="min-w-0">
-          <div className={cn('truncate text-xl leading-none font-semibold tracking-[-0.02em] tabular-nums sm:text-[22px]',
+          <div className={cn('truncate text-xl leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[24px]',
             tone === 'positive' && 'text-emerald-600', tone === 'negative' && 'text-red-600', tone === 'warning' && 'text-amber-600')}>
             {value}
           </div>
           {(delta != null || hint) && (
             <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
               {delta != null && Number.isFinite(delta) && (
-                <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px font-medium tabular-nums',
-                  good ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700')}>
+                <span className={cn('inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums',
+                  good ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
                   {delta >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
                   {Math.abs(delta) >= 1000 ? '999+' : Math.abs(delta).toFixed(Math.abs(delta) < 10 ? 1 : 0)}%
                 </span>

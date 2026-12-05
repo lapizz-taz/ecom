@@ -136,7 +136,7 @@ function ParcelsView({ state, update, returnsOnly }: {
         {tabs.map((t) => (
           <button key={t.value} type="button" onClick={() => { setSelected(new Set()); update({ tab: t.value }) }}
             className={cn('flex shrink-0 items-center gap-2 rounded-[10px] border px-3 py-1.5 text-sm transition-all duration-200',
-              tab === t.value ? 'border-foreground bg-foreground text-background shadow-sm' : 'text-muted-foreground hover:border-foreground/40 hover:text-foreground')}>
+              tab === t.value ? 'border-transparent bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:border-foreground/40 hover:text-foreground')}>
             {t.label}
             <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', tab === t.value ? 'bg-background/20' : 'bg-muted')}>{counts ? counts[t.value] : '·'}</span>
           </button>

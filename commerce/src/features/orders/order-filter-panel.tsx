@@ -277,7 +277,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{title}</h3>
+        <h3 className="text-[11px] font-medium text-muted-foreground">{title}</h3>
         {hint && <p className="truncate text-[11px] text-muted-foreground/80">{hint}</p>}
       </div>
       {children}
@@ -289,7 +289,7 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
       className={cn('press rounded-full border px-2.5 py-0.5 text-xs transition-colors',
-        on ? 'border-foreground bg-foreground text-background' : 'bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground')}>
+        on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground')}>
       {children}
     </button>
   )

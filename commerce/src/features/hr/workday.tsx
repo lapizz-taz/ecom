@@ -89,7 +89,7 @@ function BreakOverlay({ day }: { day: MyDay }) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="break-title">
       <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <span className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <span className="size-1.5 animate-pulse rounded-full" style={{ background: tone }} /> {idle ? 'Auto break' : 'Break'} · since {zonedTime(b.started_at, day.tz)}
         </span>
         <Button variant="ghost" size="sm" onClick={() => setSmall(true)}><Minimize2 /> Minimize</Button>

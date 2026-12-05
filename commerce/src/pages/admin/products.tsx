@@ -339,7 +339,7 @@ function BulkStockDialog({ products, onClose, onDone }: { products: AdminProduct
           <div className="inline-flex rounded-lg border p-0.5">
             {(Object.keys(MODE_LABEL) as StockMode[]).map((m) => (
               <button key={m} type="button" onClick={() => setMode(m)}
-                className={cn('rounded-md px-3 py-1 text-sm transition-colors', mode === m ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>{MODE_LABEL[m]}</button>
+                className={cn('rounded-md px-3 py-1 text-sm transition-colors', mode === m ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>{MODE_LABEL[m]}</button>
             ))}
           </div>
           <Input type="number" min="0" inputMode="numeric" placeholder="Same for all" className="h-8 w-32" onChange={(e) => fillAll(e.target.value)} aria-label="Same number for every variant" />

@@ -25,8 +25,8 @@ export function PageHeader({ title, description, actions, className, back, icon 
           </Link>
         )}
         <div className="flex min-w-0 items-center gap-3">
-          {icon && <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground [&_svg]:size-4">{icon}</span>}
-          <h1 className="truncate text-xl leading-tight font-semibold tracking-[-0.02em] sm:text-[22px]">{title}</h1>
+          {icon && <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-5">{icon}</span>}
+          <h1 className="truncate text-xl leading-tight font-medium tracking-[-0.02em] sm:text-[24px]">{title}</h1>
         </div>
         {description && <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">{description}</p>}
       </div>
