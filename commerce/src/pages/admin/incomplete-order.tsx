@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { matchDistrict } from '@/lib/order-paste'
+import { useDistrictFromAddress } from '@/hooks/use-district-from-address'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
@@ -80,6 +81,8 @@ function View({ d }: { d: CheckoutDraft }) {
     if (!districts.length || !f.district || districts.includes(f.district)) return
     setF((x) => ({ ...x, district: matchDistrict(x.district, districts) }))
   }, [districts, f.district])
+  // No district: the one the address names fills the box (5 Dec 2026).
+  const districtFound = useDistrictFromAddress([f.address, f.area].join(', '), f.district, districts, (district) => setF((x) => ({ ...x, district })))
   const [lines, setLines] = useState<Line[] | null>(null)
   const [discount, setDiscount] = useState('')
   const [deliveryText, setDeliveryText] = useState('')
@@ -386,7 +389,7 @@ function View({ d }: { d: CheckoutDraft }) {
             <CardContent className="grid gap-3">
               <Field label="Address" htmlFor="io-address" required><Input id="io-address" value={f.address} onChange={set('address')} /></Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="District" hint={f.district ? undefined : 'Optional'}>
+                <Field label="District" hint={districtFound ? 'Found from the address' : f.district ? undefined : 'Optional'}>
                   <Select value={f.district} onValueChange={(v) => setF((x) => ({ ...x, district: v }))}>
                     <SelectTrigger aria-label="District"><SelectValue placeholder="Choose" /></SelectTrigger>
                     <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>

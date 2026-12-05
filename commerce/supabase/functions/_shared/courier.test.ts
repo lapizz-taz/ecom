@@ -115,6 +115,44 @@ describe('Pathao booking options', () => {
     expect(JSON.parse(fetchFn.mock.calls[3][1].body)).toMatchObject({ store_id: 55, item_type: 1, item_weight: 0.5, item_description: '2× Tote', recipient_zone: 10 })
   })
 
+  it('books an order without a district: the district and zone come from the address', async () => {
+    const cityList = () => jsonResponse({ data: { data: [{ city_id: 1, city_name: 'Dhaka' }, { city_id: 2, city_name: 'Chattogram' }] } })
+    const dhakaZones = () => jsonResponse({ data: { data: [{ zone_id: 10, zone_name: 'Dhanmondi' }, { zone_id: 31, zone_name: 'Savar' }] } })
+    const fetchFn = vi.fn().mockResolvedValueOnce(signIn()).mockResolvedValueOnce(cityList()).mockResolvedValueOnce(dhakaZones()).mockResolvedValueOnce(booked())
+    const pathao = new PathaoProvider({ clientId: 'opt-6', clientSecret: 's', username: 'u', password: 'p', storeId: '1' }, fetchFn)
+    await pathao.createShipment({ ...request, recipientAddress: 'Ashulia zirabo bns cng station', district: '', area: null })
+    expect(fetchFn.mock.calls[2][0]).toContain('/cities/1/zone-list')
+    expect(JSON.parse(fetchFn.mock.calls[3][1].body)).toMatchObject({
+      recipient_city: 1, recipient_zone: 31, recipient_address: 'Ashulia zirabo bns cng station, Savar, Dhaka' })
+  })
+
+  it('matches a courier city spelled the old way, and the zone written in the address', async () => {
+    const cityList = () => jsonResponse({ data: { data: [{ city_id: 2, city_name: 'Chittagong' }] } })
+    const ctgZones = () => jsonResponse({ data: { data: [{ zone_id: 40, zone_name: 'Agrabad' }, { zone_id: 41, zone_name: 'Halishahar' }] } })
+    const fetchFn = vi.fn().mockResolvedValueOnce(signIn()).mockResolvedValueOnce(cityList()).mockResolvedValueOnce(ctgZones()).mockResolvedValueOnce(booked())
+    const pathao = new PathaoProvider({ clientId: 'opt-7', clientSecret: 's', username: 'u', password: 'p', storeId: '1' }, fetchFn)
+    await pathao.createShipment({ ...request, recipientAddress: 'H block, Halishahar housing', district: 'Chattogram', area: null })
+    expect(JSON.parse(fetchFn.mock.calls[3][1].body)).toMatchObject({ recipient_city: 2, recipient_zone: 41 })
+  })
+
+  it('lets Pathao read the address when the address names no place we know, without asking', async () => {
+    const fetchFn = vi.fn().mockResolvedValueOnce(signIn()).mockResolvedValueOnce(booked())
+    const pathao = new PathaoProvider({ clientId: 'opt-8', clientSecret: 's', username: 'u', password: 'p', storeId: '1' }, fetchFn)
+    await pathao.createShipment({ ...request, recipientAddress: 'House 4, near the big mosque', district: '', area: null })
+    const sent = JSON.parse(fetchFn.mock.calls[1][1].body)
+    expect(sent).not.toHaveProperty('recipient_city')
+    expect(sent.recipient_address).toBe('House 4, near the big mosque')
+  })
+
+  it('books without a zone when the district came from the address and no zone matches', async () => {
+    const fetchFn = vi.fn().mockResolvedValueOnce(signIn()).mockResolvedValueOnce(cities()).mockResolvedValueOnce(zones()).mockResolvedValueOnce(booked())
+    const pathao = new PathaoProvider({ clientId: 'opt-9', clientSecret: 's', username: 'u', password: 'p', storeId: '1' }, fetchFn)
+    await pathao.createShipment({ ...request, recipientAddress: 'Road 3, Uttara sector 4', district: '', area: null })
+    const sent = JSON.parse(fetchFn.mock.calls[3][1].body)
+    expect(sent).not.toHaveProperty('recipient_zone')
+    expect(sent.recipient_address).toBe('Road 3, Uttara sector 4, Dhaka')
+  })
+
   it('asks for a pickup store before booking', async () => {
     const pathao = new PathaoProvider({ clientId: 'opt-4', clientSecret: 's', username: 'u', password: 'p', storeId: '' }, vi.fn())
     await expect(pathao.createShipment(request)).rejects.toThrow(/choose a pickup store/)
@@ -172,6 +210,24 @@ describe('RedX courier provider', () => {
     const loose = new RedxProvider({ accessToken: 'abc', storeId: '504839', allowWithoutArea: true }, fetchFn)
     await loose.createShipment({ ...request, area: 'Uttara', note: 'Call first', itemDescription: '2× Tote' })
     expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toMatchObject({ delivery_area_id: 1, pickup_store_id: 504839, instruction: 'Call first · 2× Tote' })
+  })
+
+  it('books an order without a district from the area written in the address', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ areas: [{ id: 1, name: 'Dhanmondi' }, { id: 7, name: 'Mirpur 10' }, { id: 8, name: 'Mirpur 1' }] }))
+      .mockResolvedValueOnce(jsonResponse({ tracking_id: 'T2' }))
+    await new RedxProvider({ accessToken: 'abc' }, fetchFn).createShipment({ ...request, recipientAddress: 'House 9, Mirpur-10', district: '', area: null })
+    expect(fetchFn.mock.calls[0][0]).toBe('https://openapi.redx.com.bd/v1.0.0-beta/areas?district_name=Dhaka')
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toMatchObject({ delivery_area_id: 7, customer_address: 'House 9, Mirpur-10, Dhaka' })
+  })
+
+  it('searches every RedX area when the address names no district', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ areas: [{ id: 1, name: 'Dhanmondi' }, { id: 90, name: 'Bypass Mor' }] }))
+      .mockResolvedValueOnce(jsonResponse({ tracking_id: 'T3' }))
+    await new RedxProvider({ accessToken: 'abc' }, fetchFn).createShipment({ ...request, recipientAddress: 'Shop 2, Bypass Mor', district: '', area: null })
+    expect(fetchFn.mock.calls[0][0]).toBe('https://openapi.redx.com.bd/v1.0.0-beta/areas')
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toMatchObject({ delivery_area_id: 90 })
   })
 
   it('lists pickup stores', async () => {
