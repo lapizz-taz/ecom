@@ -10,6 +10,7 @@ import { Can } from '@/components/common/permission-gate'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Field } from '@/components/common/field'
+import { AddressDistrict } from '@/features/orders/address-district'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
 import { BulkBar } from '@/components/common/bulk-bar'
@@ -404,7 +405,7 @@ export function OrdersPage({ view }: { view: View }) {
     ...(view === 'web' ? [] : [{ key: 'date', header: 'Date', cell: (o: OrderListItem) => <span title={formatDateTime(o.created_at)} className="text-muted-foreground">{timeAgo(o.created_at)}</span> }]),
     {
       key: 'customer', header: 'Customer',
-      cell: (o) => <div className="max-w-48"><p className="truncate">{o.customer_name}</p><p className="text-xs text-muted-foreground">{o.customer_phone} · {o.shipping_district || <span className="text-amber-600 dark:text-amber-400">District needed</span>}</p></div>,
+      cell: (o) => <div className="max-w-48"><p className="truncate">{o.customer_name}</p><p className="text-xs text-muted-foreground">{o.customer_phone}<AddressDistrict district={o.shipping_district} address={o.shipping_address} prefix=" · " /></p></div>,
     },
   ]
   if (view === 'web') {
@@ -886,7 +887,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
       {/* The full number, never cut off by a long name; tap it to call, WhatsApp or copy. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={view === 'web' ? 'WEB_ORDER' : 'APPROVED_ORDER'} className="py-1 text-sm" />
-        <span className="text-muted-foreground">{o.shipping_district || <span className="text-amber-600 dark:text-amber-400">District needed</span>}</span>
+        <span className="text-muted-foreground"><AddressDistrict district={o.shipping_district} address={o.shipping_address} /></span>
       </div>
       {outcomes ? (
         <ul className="space-y-1 text-xs">

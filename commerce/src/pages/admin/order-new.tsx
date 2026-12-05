@@ -20,6 +20,7 @@ import { PhoneRecordCards } from '@/features/orders/courier-record-cards'
 import { SmartPaste } from '@/features/orders/smart-paste'
 import { VariantPicker } from '@/features/products/variant-picker'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useDistrictFromAddress } from '@/hooks/use-district-from-address'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { invokeFunction } from '@/lib/functions'
 import { formatMoney, toNumber } from '@/lib/format'
@@ -229,6 +230,10 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
     setShipping((s) => ({ ...s, district: matchDistrict(s.district, districts) }))
   }, [districts, shipping.district])
 
+  // No district chosen: the one the address names fills the box (and prices the delivery).
+  const districtFound = useDistrictFromAddress([shipping.address, shipping.area, shipping.city].join(', '), shipping.district, districts,
+    (district) => setShipping((s) => ({ ...s, district })))
+
   const applyKnown = () => {
     if (!known.data) return
     setCustomer((c) => ({ ...c, full_name: c.full_name || known.data!.full_name, email: c.email || known.data!.email || '' }))
@@ -288,7 +293,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                 </div>
               )}
               <Field label="Email" htmlFor="n-email"><Input id="n-email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} /></Field>
-              <Field label="District" hint={shipping.district ? undefined : 'Optional. Pathao and RedX need it before booking.'}>
+              <Field label="District" hint={districtFound ? 'Found from the address. Change it if it is wrong.' : shipping.district ? undefined : 'Optional. Filled in from the address when it names a place.'}>
                 <Select value={shipping.district} onValueChange={(v) => setShipping({ ...shipping, district: v })}>
                   <SelectTrigger><SelectValue placeholder="Choose district" /></SelectTrigger>
                   <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>

@@ -6,6 +6,7 @@ import {
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AutoOrderBar, useAutoOrder } from '@/features/orders/auto-order'
+import { AddressDistrict } from '@/features/orders/address-district'
 import { toast } from '@/lib/toast'
 import { Can } from '@/components/common/permission-gate'
 import { ActivityTimeline } from '@/components/common/activity-timeline'
@@ -641,7 +642,7 @@ export default function OrderDetailPage() {
             <CardContent className="space-y-1 text-sm">
               <p>{o.shipping_address}</p>
               <p className="text-muted-foreground">{[o.shipping_area, o.shipping_city, o.shipping_district, o.shipping_postal_code].filter(Boolean).join(', ')}</p>
-              {!o.shipping_district && <p className="text-xs font-medium text-amber-600 dark:text-amber-400">District needed: edit the order and choose it before booking Pathao or RedX</p>}
+              {!o.shipping_district && <p className="text-xs text-muted-foreground"><AddressDistrict address={o.shipping_address} area={o.shipping_area} /></p>}
               <p className="text-muted-foreground">Method: {titleCase(o.delivery_method)}</p>
               {o.customer_note && <p className="mt-2 rounded-md bg-muted/60 p-2"><span className="font-medium">Customer note:</span> {o.customer_note}</p>}
               <OrderBranch orderId={o.id} branchId={o.branch_id} status={o.status} />

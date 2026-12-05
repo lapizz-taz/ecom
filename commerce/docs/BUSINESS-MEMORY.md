@@ -85,10 +85,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - A product's small picture (Approved Orders on computer and phone, Search, New order, the edit popup) opens large in a popup
   when clicked, without opening the order (since 3 Dec 2026). Web Orders' Items column (every tab, computer) shows each product
   with its picture, name and quantity too, two and then "+ N more items" (since 4 Dec 2026); phone rows already did.
-- The district is optional on New order and an incomplete checkout's Approve (since 5 Dec 2026): no district is priced by the
-  default delivery zone and can be chosen later (Pathao and RedX ask before booking). A district filled in from a saved customer,
-  a checkout or a paste becomes the list's name (matchDistrict: spellings, Bangla) or is left empty; admin_create_order refuses a
-  district that is given but not on the list. "To create the order, add …" under the button says what is missing.
+- The district is never asked for (since 5 Dec 2026). New order and an incomplete checkout's Approve fill the District box from
+  the address while nobody has chosen one (useDistrictFromAddress; "Found from the address", changeable); an order can also be
+  created with none (priced by the default delivery zone). The place list is `_shared/bd-places.ts` + `bd-places-data.ts`: all 64
+  districts, 495 upazilas and 3,890 unions in English and Bangla (nuhil/bangladesh-geocode, MIT; `scripts/make-bd-places.mjs`) plus
+  city areas (Mirpur, Uttara, Agrabad, Tongi …): the district written in the address wins, else areas, upazilas and unions vote.
+  Booking Pathao or RedX without a district works it out from the address (shipmentPlace): Pathao's city by the district's spellings,
+  the zone from the area, the address, then the upazila; with no district found Pathao reads the address itself (no city/zone); RedX
+  searches its areas in the address (all of RedX's areas when no district). Order lists and the order page show "Dhaka · from the
+  address" instead of "District needed". A district filled in from a saved customer, a checkout or a paste becomes the list's name
+  (matchDistrict) or is left empty; admin_create_order refuses a district that is given but not on the list.
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.

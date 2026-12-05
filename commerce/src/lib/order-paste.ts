@@ -3,6 +3,7 @@
 // ("Name: …, Phone: …") and on plain lines ("Rahim\n017…\nMirpur 10, Dhaka"),
 // in English or Bangla, with Bangla digits. Runs in the browser: nothing is
 // sent anywhere, and staff check the filled form before creating the order.
+import { DISTRICT_ALIASES, placeFromAddress } from '../../supabase/functions/_shared/bd-places.ts'
 
 export interface PastedOrder {
   name?: string
@@ -18,25 +19,7 @@ export interface PastedOrder {
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
 const toAsciiDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)))
 
-/** The 64 districts as used for delivery, with Bangla names and common spellings. */
-const DISTRICT_NAMES: Record<string, string[]> = {
-  Bagerhat: ['বাগেরহাট'], Bandarban: ['বান্দরবান'], Barguna: ['বরগুনা'], Barishal: ['বরিশাল', 'barisal'], Bhola: ['ভোলা'],
-  Bogura: ['বগুড়া', 'bogra'], Brahmanbaria: ['ব্রাহ্মণবাড়িয়া', 'bbaria'], Chandpur: ['চাঁদপুর'],
-  Chapainawabganj: ['চাঁপাইনবাবগঞ্জ', 'chapai nawabganj', 'chapainababganj'], Chattogram: ['চট্টগ্রাম', 'chittagong', 'ctg'],
-  Chuadanga: ['চুয়াডাঙ্গা'], "Cox's Bazar": ['কক্সবাজার', 'coxs bazar', 'cox bazar', 'coxsbazar'], Cumilla: ['কুমিল্লা', 'comilla'],
-  Dhaka: ['ঢাকা', 'dacca'], Dinajpur: ['দিনাজপুর'], Faridpur: ['ফরিদপুর'], Feni: ['ফেনী'], Gaibandha: ['গাইবান্ধা'],
-  Gazipur: ['গাজীপুর'], Gopalganj: ['গোপালগঞ্জ'], Habiganj: ['হবিগঞ্জ'], Jamalpur: ['জামালপুর'], Jashore: ['যশোর', 'jessore'],
-  Jhalokathi: ['ঝালকাঠি', 'jhalakati', 'jhalokati'], Jhenaidah: ['ঝিনাইদহ'], Joypurhat: ['জয়পুরহাট', 'jaipurhat'],
-  Khagrachhari: ['খাগড়াছড়ি', 'khagrachari'], Khulna: ['খুলনা'], Kishoreganj: ['কিশোরগঞ্জ', 'kishorganj'], Kurigram: ['কুড়িগ্রাম'],
-  Kushtia: ['কুষ্টিয়া'], Lakshmipur: ['লক্ষ্মীপুর', 'laxmipur', 'lakshmipur'], Lalmonirhat: ['লালমনিরহাট'], Madaripur: ['মাদারীপুর'],
-  Magura: ['মাগুরা'], Manikganj: ['মানিকগঞ্জ'], Meherpur: ['মেহেরপুর'], Moulvibazar: ['মৌলভীবাজার', 'maulvibazar'],
-  Munshiganj: ['মুন্সিগঞ্জ', 'munshigonj'], Mymensingh: ['ময়মনসিংহ', 'mymenshingh'], Naogaon: ['নওগাঁ'], Narail: ['নড়াইল'],
-  Narayanganj: ['নারায়ণগঞ্জ', 'narayangonj', 'narayangang'], Narsingdi: ['নরসিংদী', 'narshingdi'], Natore: ['নাটোর'],
-  Netrokona: ['নেত্রকোনা', 'netrakona'], Nilphamari: ['নীলফামারী'], Noakhali: ['নোয়াখালী'], Pabna: ['পাবনা'], Panchagarh: ['পঞ্চগড়'],
-  Patuakhali: ['পটুয়াখালী'], Pirojpur: ['পিরোজপুর'], Rajbari: ['রাজবাড়ী'], Rajshahi: ['রাজশাহী'], Rangamati: ['রাঙ্গামাটি', 'রাঙামাটি'],
-  Rangpur: ['রংপুর'], Satkhira: ['সাতক্ষীরা'], Shariatpur: ['শরীয়তপুর'], Sherpur: ['শেরপুর'], Sirajganj: ['সিরাজগঞ্জ'],
-  Sunamganj: ['সুনামগঞ্জ'], Sylhet: ['সিলেট'], Tangail: ['টাঙ্গাইল'], Thakurgaon: ['ঠাকুরগাঁও'],
-}
+const DISTRICT_NAMES = DISTRICT_ALIASES
 
 /** Well-known areas that name their district when the district is not written. */
 const AREAS: Record<string, string[]> = {
@@ -190,6 +173,8 @@ export function parseOrderText(input: string, districts: readonly string[] = Obj
   const labelledDistrict = values.district ? findDistrict(values.district, districts) : undefined
   const area = values.area ? { area: tidy(values.area), district: '' } : findArea(`${out.address ?? ''} ${values.area ?? ''}`)
   out.district = labelledDistrict ?? findDistrict(out.address ?? '', districts) ?? (area?.district && districts.includes(area.district) ? area.district : undefined)
+    // Otherwise the upazila, union or city area the address names (bd-places, 5 Dec 2026).
+    ?? (matchDistrict(placeFromAddress(`${out.address ?? ''}, ${values.area ?? ''}`)?.district, districts) || undefined)
   if (area?.area) out.area = area.area
   else if (out.address && out.district) {
     // "…, Mirpur 10, Dhaka": the part just before the district is the area.

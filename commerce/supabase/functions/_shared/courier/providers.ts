@@ -9,6 +9,7 @@ import {
   type TrackingInfo,
 } from './types.ts'
 import { fetchPathaoJourney, parseRedxJourney } from './journey.ts'
+import { districtAliases, findNameInText, placeFromAddress, type PlaceGuess } from '../bd-places.ts'
 import {
   normalizePathaoInvoice, normalizePayment, panelEmpty, panelRows, panelShape, pathaoInvoiceParcels, pathaoPending, type PendingParcel,
   type Payout, type PayoutParcel, paymentList, payoutParcels,
@@ -214,6 +215,20 @@ export function matchByName<T>(rows: T[], name: (row: T) => string, wanted: stri
     ?? rows.find((r) => { const n = name(r).trim().toLowerCase(); return n.includes(w) || w.includes(n) })
 }
 
+/**
+ * Where a parcel goes: the order's district, or the one its address names when none was chosen (bd-places), and the
+ * address with the area and district added, plus the upazila we found when the address does not say it already.
+ */
+export function shipmentPlace(request: Pick<ShipmentRequest, 'district' | 'area' | 'recipientAddress'>): { district: string; guess: PlaceGuess | null; address: string } {
+  const chosen = (request.district ?? '').trim()
+  const guess = chosen ? null : placeFromAddress([request.recipientAddress, request.area].filter(Boolean).join(', '))
+  const district = chosen || guess?.district || ''
+  const text = [request.recipientAddress, request.area].filter(Boolean).join(', ')
+  const upazila = guess?.place && !request.area && !findNameInText([guess.place], (p) => p, text) ? guess.place : null
+  const written = (name: string) => !!findNameInText([name], (p) => p, text)
+  return { district, guess, address: [request.recipientAddress, request.area, upazila, guess && written(district) ? null : district].filter(Boolean).join(', ') }
+}
+
 export interface PathaoConfig {
   clientId: string
   clientSecret: string
@@ -315,13 +330,17 @@ export class PathaoProvider implements CourierProvider {
     return body
   }
 
-  /** City and zone ids for a district / area name. */
-  async resolveLocation(district: string, area?: string | null): Promise<{ cityId: number; zoneId: number }> {
+  /**
+   * City and zone ids for a district: the zone named as the order's area, else the one written in the address
+   * ("Mirpur 10"), else the upazila or area the address names (Ashulia → Savar), else one named like the district.
+   */
+  async resolveLocation(district: string, area?: string | null, address?: string | null, place?: string | null): Promise<{ cityId: number; zoneId: number }> {
     const cities = await this.call<{ data: { data: Array<{ city_id: number; city_name: string }> } }>('/city-list')
-    const city = matchByName(cities.data.data, (c) => c.city_name, district)
+    const city = districtAliases(district).map((name) => matchByName(cities.data.data, (c) => c.city_name, name)).find(Boolean)
     if (!city) throw new PathaoLocationError(`Pathao: no city matches "${district}"`)
     const zones = await this.call<{ data: { data: Array<{ zone_id: number; zone_name: string }> } }>(`/cities/${city.city_id}/zone-list`)
-    const zone = matchByName(zones.data.data, (z) => z.zone_name, area) ?? matchByName(zones.data.data, (z) => z.zone_name, district)
+    const zone = matchByName(zones.data.data, (z) => z.zone_name, area) ?? findNameInText(zones.data.data, (z) => z.zone_name, address)
+      ?? matchByName(zones.data.data, (z) => z.zone_name, place) ?? matchByName(zones.data.data, (z) => z.zone_name, district)
     if (!zone) throw new PathaoLocationError(`Pathao: no zone in ${city.city_name} matches "${area ?? district}" — add the area (thana) to the order`)
     return { cityId: city.city_id, zoneId: zone.zone_id }
   }
@@ -329,13 +348,18 @@ export class PathaoProvider implements CourierProvider {
   async createShipment(request: ShipmentRequest): Promise<ShipmentCreated> {
     const storeId = request.storeId || this.config.storeId
     if (!storeId) throw new Error('Pathao: choose a pickup store under Couriers → Pathao')
+    const where = shipmentPlace(request)
     let location: { cityId: number; zoneId: number } | null = null
-    try {
-      location = await this.resolveLocation(request.district, request.area)
-    } catch (error) {
-      // Only an unmatched address may go without a zone; a failed request never does.
-      if (!(error instanceof PathaoLocationError) || !this.config.allowWithoutZone) throw error
+    if (where.district) {
+      try {
+        location = await this.resolveLocation(where.district, request.area, request.recipientAddress, where.guess?.place)
+      } catch (error) {
+        // Only an unmatched address may go without a zone; a failed request never does. Nobody is asked for a district
+        // (5 Dec 2026): when it was worked out from the address, an unmatched zone also goes without one.
+        if (!(error instanceof PathaoLocationError) || !(this.config.allowWithoutZone || where.guess)) throw error
+      }
     }
+    // Without a city and zone Pathao reads the address itself, so it carries the upazila and district we found.
     const weightKg = this.config.sendWeight === false ? 0.5 : Math.max((request.weightGrams ?? 500) / 1000, 0.5)
     const body = await this.call<{ data: { consignment_id: string; order_status: string; delivery_fee?: number } }>('/orders', {
       method: 'POST',
@@ -344,7 +368,7 @@ export class PathaoProvider implements CourierProvider {
         merchant_order_id: request.orderNumber,
         recipient_name: request.recipientName.slice(0, 100),
         recipient_phone: request.recipientPhone,
-        recipient_address: [request.recipientAddress, request.area, request.district].filter(Boolean).join(', ').slice(0, 220),
+        recipient_address: where.address.slice(0, 220),
         ...(location ? { recipient_city: location.cityId, recipient_zone: location.zoneId } : {}),
         delivery_type: 48,
         item_type: this.config.itemType ?? 2,
@@ -552,13 +576,27 @@ export class RedxProvider implements CourierProvider {
     return body
   }
 
-  async resolveArea(district: string, area?: string | null): Promise<{ id: number; name: string }> {
-    const body = await this.call<{ areas: Array<{ id: number; name: string }> }>(`/areas?district_name=${encodeURIComponent(district)}`)
-    const found = matchByName(body.areas, (a) => a.name, area) ?? matchByName(body.areas, (a) => a.name, district)
-      ?? (this.config.allowWithoutArea ? body.areas[0] : undefined)
+  /**
+   * The RedX delivery area: the one named as the order's area, else the one written in the address, else the upazila
+   * or area the address names, else one named like the district. With no district at all, every RedX area is searched
+   * for the one written in the address.
+   */
+  async resolveArea(district: string, area?: string | null, address?: string | null, place?: string | null): Promise<{ id: number; name: string }> {
+    let areas: Array<{ id: number; name: string }> = []
+    if (district) {
+      for (const name of districtAliases(district)) {
+        areas = (await this.call<{ areas: Array<{ id: number; name: string }> }>(`/areas?district_name=${encodeURIComponent(name)}`)).areas ?? []
+        if (areas.length) break
+      }
+    } else {
+      areas = (await this.call<{ areas: Array<{ id: number; name: string }> }>('/areas')).areas ?? []
+    }
+    const found = matchByName(areas, (a) => a.name, area) ?? findNameInText(areas, (a) => a.name, address)
+      ?? matchByName(areas, (a) => a.name, place) ?? matchByName(areas, (a) => a.name, district)
+      ?? (this.config.allowWithoutArea && district ? areas[0] : undefined)
     if (!found) {
-      throw new Error(body.areas.length
-        ? `RedX: no delivery area matches "${area ?? district}". Fix the area on the order, or turn on "Allow parcel creation without area".`
+      throw new Error(areas.length
+        ? `RedX: no delivery area matches "${area || place || district || address}". Fix the area on the order, or turn on "Allow parcel creation without area".`
         : `RedX: no delivery area found for "${district}"`)
     }
     return found
@@ -573,7 +611,8 @@ export class RedxProvider implements CourierProvider {
   }
 
   async createShipment(request: ShipmentRequest): Promise<ShipmentCreated> {
-    const area = await this.resolveArea(request.district, request.area)
+    const where = shipmentPlace(request)
+    const area = await this.resolveArea(where.district, request.area, request.recipientAddress, where.guess?.place)
     const body = await this.call<{ tracking_id: string }>('/parcel', {
       method: 'POST',
       body: JSON.stringify({
@@ -581,7 +620,7 @@ export class RedxProvider implements CourierProvider {
         customer_phone: request.recipientPhone,
         delivery_area: area.name,
         delivery_area_id: area.id,
-        customer_address: [request.recipientAddress, request.area, request.district].filter(Boolean).join(', ').slice(0, 250),
+        customer_address: where.address.slice(0, 250),
         merchant_invoice_id: request.orderNumber,
         cash_collection_amount: String(Math.max(0, Math.round(request.codAmount))),
         parcel_weight: Math.max(request.weightGrams ?? 500, 100),
