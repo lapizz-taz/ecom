@@ -3,7 +3,7 @@ import { Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -62,7 +62,7 @@ export function UsageReportPanel({ service, merchant }: { service: Service; merc
         const t = report.data.totals
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatGroup>
               <StatCard label={`Attempted ${unit}`} value={formatNumber(t.attempted ?? 0)} hint={`${formatNumber(t.denied ?? 0)} refused by policy (not attempted)`} />
               <StatCard label="Succeeded" value={formatNumber(t.succeeded ?? 0)} hint={`${formatNumber(t.failed ?? 0)} failed and refunded · ${formatNumber(t.in_progress ?? 0)} in progress`} />
               {sms
@@ -72,7 +72,7 @@ export function UsageReportPanel({ service, merchant }: { service: Service; merc
                 hint={`${formatNumber(t.free_units ?? 0)} free · ${formatNumber(t.plan_units ?? 0)} unmetered · ${formatNumber(t.credits_refunded ?? 0)} credits refunded`} />
               <StatCard label="Provider cost" value={formatMoney((t.provider_cost ?? 0) + (t.estimated_cost ?? 0))}
                 hint={`${formatMoney(t.provider_cost ?? 0)} reported by the provider + ${formatMoney(t.estimated_cost ?? 0)} estimated${sms ? ' (parts × cost per part)' : ''}`} />
-            </div>
+            </StatGroup>
             {Object.keys(report.data.denied_reasons).length > 0 && (
               <p className="text-xs text-muted-foreground">Refused: {Object.entries(report.data.denied_reasons).map(([k, v]) => `${REASON[k] ?? k} ${v}`).join(' · ')}</p>
             )}

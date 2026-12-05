@@ -151,7 +151,7 @@ export default function AutoOrderDashboardPage() {
                 <div key={q.key} className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border bg-card p-4">
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium"><q.icon className="size-4 shrink-0 text-muted-foreground" /> <span className="truncate">{q.label}</span></p>
-                    <p className={cn('mt-2 text-3xl font-semibold tabular-nums', n === 0 && 'text-muted-foreground')}>{formatNumber(n)}</p>
+                    <p className={cn('mt-2 text-3xl font-medium tabular-nums', n === 0 && 'text-muted-foreground')}>{formatNumber(n)}</p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{q.hint}</p>
                     {w && w.count > 0 && (
                       <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
@@ -190,7 +190,7 @@ function ReportTile({ icon, label, value, hint, tone }: { icon: ReactNode; label
   return (
     <div className="rounded-lg border px-3 py-2.5">
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{icon} {label}</p>
-      <p className={cn('mt-1 text-xl font-semibold tabular-nums', tone)}>{formatNumber(value)}</p>
+      <p className={cn('mt-1 text-xl font-medium tabular-nums', tone)}>{formatNumber(value)}</p>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   )

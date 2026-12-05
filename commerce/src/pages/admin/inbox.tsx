@@ -51,7 +51,7 @@ export default function InboxPage() {
         <MessagingTabs unread={overview.data!.counts.unread} comments={overview.data!.comments?.awaiting} />
         <div className="hidden items-center gap-2 md:flex">
           {channels.map((c) => (
-            <span key={c.id} className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs', c.status === 'FAILED' && 'border-destructive/50 text-destructive')} title={c.status_error ?? undefined}>
+            <span key={c.id} className={cn('inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs', c.status === 'FAILED' && 'border-destructive/50 text-destructive')} title={c.status_error ?? undefined}>
               <PlatformIcon platform={c.platform} className="size-3.5" /> {c.name}
             </span>
           ))}
@@ -63,7 +63,7 @@ export default function InboxPage() {
           <span className="flex gap-2">
             <PlatformIcon platform="FACEBOOK" className="size-7" /><PlatformIcon platform="INSTAGRAM" className="size-7" /><PlatformIcon platform="WHATSAPP" className="size-7" />
           </span>
-          <h2 className="text-base font-semibold">Bring every customer message into one inbox</h2>
+          <h2 className="text-base font-medium">Bring every customer message into one inbox</h2>
           <p className="max-w-md text-sm text-muted-foreground">
             Connect your Facebook Page, Instagram account and WhatsApp number. Messages, and comments on your posts and ads, arrive here; reply, send products and create orders without leaving the chat.
           </p>

@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -245,12 +245,12 @@ export default function IncidentsPage() {
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <>
           {d && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatGroup>
               <StatCard label="Open" value={formatNumber(d.summary.open)} icon={<Siren />} tone={d.summary.open ? 'warning' : 'default'} />
               <StatCard label="Critical open" value={formatNumber(d.summary.critical)} tone={d.summary.critical ? 'negative' : 'default'} />
               <StatCard label="Shown as unavailable" value={d.summary.unavailable.length ? d.summary.unavailable.map(integrationLabel).join(', ') : 'Nothing'} />
               <StatCard label="Resolved in 30 days" value={formatNumber(d.summary.resolved_30d)} hint={d.summary.avg_minutes_30d != null ? `average ${duration(d.summary.avg_minutes_30d)}` : undefined} />
-            </div>
+            </StatGroup>
           )}
           <Tabs value={state.view} onValueChange={(view) => setState({ view })}>
             <TabsList><TabsTrigger value="open">Open</TabsTrigger><TabsTrigger value="resolved">Resolved</TabsTrigger><TabsTrigger value="all">All</TabsTrigger></TabsList>

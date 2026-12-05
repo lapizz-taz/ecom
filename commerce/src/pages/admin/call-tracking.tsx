@@ -21,13 +21,11 @@ function bounds(r: DateRange) {
 
 function Stat({ label, value, hint, warn = false }: { label: string; value: number; hint: string; warn?: boolean }) {
   return (
-    <Card className={cn(warn && value > 0 && 'border-amber-400/60')}>
-      <CardContent className="space-y-1 p-4">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className={cn('text-2xl font-semibold tabular-nums', warn && value > 0 && 'text-amber-600 dark:text-amber-400')}>{formatNumber(value)}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </CardContent>
-    </Card>
+    <div className="-mt-px -ml-px min-w-0 flex-[1_1_176px] space-y-1 border-t border-l p-4">
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className={cn('text-2xl font-medium tabular-nums', warn && value > 0 && 'text-amber-700 dark:text-amber-400')}>{formatNumber(value)}</p>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+    </div>
   )
 }
 
@@ -55,7 +53,7 @@ export default function CallTrackingPage() {
 
       {q.isLoading ? <LoadingState /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : r && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-wrap overflow-hidden rounded-xl border bg-card">
             <Stat label="Taps on Call" value={totals.taps} hint="Call buttons tapped on orders" />
             <Stat label="Call statuses set" value={totals.statuses} hint="No response, Follow-up, Cancelled…" />
             <Stat label="Closed without a call" value={totals.without} hint="Approved or cancelled, Call never tapped" warn />

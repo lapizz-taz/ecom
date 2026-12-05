@@ -9,7 +9,7 @@ import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -419,12 +419,12 @@ function MetaPerformance() {
           {s.madset && (<><ChevronRight className="size-3.5 text-muted-foreground" /><Button size="sm" variant="secondary" className="h-7 px-2">{s.madsetName || 'Ad set'}</Button></>)}
         </nav>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Meta spend" value={<Money value={spend} />} hint={`${formatNumber(impressions)} impressions`} />
         <StatCard label="Clicks" value={formatNumber(clicks)} hint={`Link CTR ${impressions > 0 ? formatPercent((100 * linkClicks) / impressions, 2) : '—'} · CPC ${linkClicks >= 1 ? formatMoney(spend / linkClicks) : '—'}`} />
         <StatCard label="Our orders" value={formatNumber(sum('orders'))} hint={`${formatNumber(sum('delivered'))} delivered · Meta reports ${formatNumber(sum('meta_purchases'))} purchases`} />
         <StatCard label="ROAS (delivered)" value={spend > 0 ? ratio(revenue / spend) : '—'} hint={<>on <Money value={revenue} /> delivered revenue</>} />
-      </div>
+      </StatGroup>
       <DataTable columns={columns} rows={perf.data} rowKey={(r) => r.id} loading={perf.isFetching} error={perf.error} onRetry={() => perf.refetch()}
         onRowClick={level !== 'ad' ? drill : undefined}
         empty={<EmptyState icon={<Megaphone className="size-5" />} title="No Meta activity in this period"

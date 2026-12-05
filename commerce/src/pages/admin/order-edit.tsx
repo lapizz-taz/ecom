@@ -116,8 +116,8 @@ export default function OrderEditPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon-sm" onClick={leave} aria-label="Back"><ArrowLeft /></Button>
-        <h1 className="text-lg font-semibold">{o.order_number}</h1>
-        <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{ORDER_STATUS[o.status].label}</span>
+        <h1 className="text-lg font-medium">{o.order_number}</h1>
+        <span className="rounded-[6px] border px-2 py-0.5 text-xs text-muted-foreground">{ORDER_STATUS[o.status].label}</span>
         <Link to={`/admin/orders/${o.id}`} className="ml-auto text-xs text-muted-foreground hover:text-foreground">Open order</Link>
       </div>
 
@@ -202,7 +202,7 @@ export default function OrderEditPage() {
                 {toNumber(o.discount_total) > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Discount</dt><dd><Money value={-toNumber(o.discount_total)} /></dd></div>}
                 {toNumber(o.tax_amount) > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Tax &amp; fees</dt><dd><Money value={toNumber(o.tax_amount)} /></dd></div>}
                 {toNumber(o.amount_paid) > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd><Money value={-toNumber(o.amount_paid)} /></dd></div>}
-                <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>To collect</dt><dd><Money value={Math.max(total - toNumber(o.amount_paid), 0)} /></dd></div>
+                <div className="flex justify-between border-t pt-1.5 font-medium"><dt>To collect</dt><dd><Money value={Math.max(total - toNumber(o.amount_paid), 0)} /></dd></div>
               </dl>
               {editable && (
                 <div className="mt-4 grid gap-2">

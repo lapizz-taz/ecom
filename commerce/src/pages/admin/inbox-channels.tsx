@@ -103,7 +103,7 @@ export default function InboxChannelsPage() {
       <MessagingTabs unread={overview.data!.counts.unread} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold">Channels</h1>
+          <h1 className="text-lg font-medium">Channels</h1>
           <p className="text-sm text-muted-foreground">Connect Facebook Pages, Instagram and WhatsApp. Messages and comments arrive in the inbox; replies go out from the same Page, account or number.</p>
         </div>
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
@@ -128,7 +128,7 @@ export default function InboxChannelsPage() {
                 <Badge variant={c.status === 'OK' ? 'success' : c.status === 'FAILED' ? 'danger' : 'neutral'}>{c.status === 'OK' ? 'Connected' : c.status === 'FAILED' ? 'Needs reconnecting' : 'Disconnected'}</Badge>
               </div>
               <div>
-                <p className="flex items-center gap-1.5 text-sm font-semibold"><PlatformIcon platform={c.platform} className="size-3.5" /> {TITLE[c.platform]} {n}</p>
+                <p className="flex items-center gap-1.5 text-sm font-medium"><PlatformIcon platform={c.platform} className="size-3.5" /> {TITLE[c.platform]} {n}</p>
                 <p className="text-xs text-muted-foreground">{BLURB[c.platform]}</p>
               </div>
               <div className="rounded-[10px] bg-muted/50 px-3 py-2">
@@ -170,7 +170,7 @@ export default function InboxChannelsPage() {
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <PlatformIcon platform={p} className="size-9" />
               <div>
-                <p className="text-sm font-semibold">{channels.some((c) => c.platform === p) ? `Add another ${TITLE[p]}` : TITLE[p]}</p>
+                <p className="text-sm font-medium">{channels.some((c) => c.platform === p) ? `Add another ${TITLE[p]}` : TITLE[p]}</p>
                 <p className="text-xs text-muted-foreground">{BLURB[p]}</p>
                 {p === 'INSTAGRAM' && <p className="mt-1 text-xs text-muted-foreground">Instagram connects through the Facebook Page your professional account is linked to.</p>}
                 {p === 'WHATSAPP' && !whatsapp && <p className="mt-1 text-xs text-muted-foreground">Opens once Meta approves Fullfilio as a WhatsApp provider.</p>}

@@ -78,14 +78,14 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">Customer</h2>
+        <h2 className="text-sm font-medium">Customer</h2>
         {onClose && <Button size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close"><X /></Button>}
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         <div className="flex flex-col items-center gap-2 text-center">
           <ChatAvatar name={c.customer_name} src={c.customer_avatar} size="lg" />
           <div>
-            <p className="font-semibold">{c.customer_name ?? 'Customer'}</p>
+            <p className="font-medium">{c.customer_name ?? 'Customer'}</p>
             <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><PlatformIcon platform={c.platform} className="size-3.5" /> {PLATFORM[c.platform].label} · since {formatDate(c.created_at)}</p>
           </div>
           {customer && (
@@ -151,7 +151,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
             <h3 className="text-xs font-medium text-muted-foreground">Order record</h3>
             <div className="grid grid-cols-4 gap-1 text-center">
               {[['Orders', customer.total_orders], ['Delivered', customer.delivered_orders], ['Returned', customer.returned_orders], ['Cancelled', customer.cancelled_orders]].map(([l, v]) => (
-                <div key={l} className="rounded-md bg-muted/60 px-1 py-1.5"><p className="text-sm font-semibold tabular-nums">{v}</p><p className="text-[10px] text-muted-foreground">{l}</p></div>
+                <div key={l} className="rounded-md bg-muted/60 px-1 py-1.5"><p className="text-sm font-medium tabular-nums">{v}</p><p className="text-[10px] text-muted-foreground">{l}</p></div>
               ))}
             </div>
             {successRate != null && (

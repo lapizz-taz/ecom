@@ -188,7 +188,7 @@ function StatusCard({ o, store, health, paused }: { o: SyncOverview; store: stri
   const s = o.channel.settings
   const Icon = health.tone === 'ok' ? CircleCheck : health.tone === 'busy' ? RefreshCw : AlertTriangle
   const tile = (label: string, value: string) => (
-    <div className="rounded-lg bg-muted/50 px-3 py-2.5"><p className="text-xs text-muted-foreground">{label}</p><p className="truncate font-semibold">{value}</p></div>
+    <div className="rounded-lg bg-muted/50 px-3 py-2.5"><p className="text-xs text-muted-foreground">{label}</p><p className="truncate font-medium">{value}</p></div>
   )
   return (
     <Card className="gap-3">
@@ -215,7 +215,7 @@ function QueueCard({ o, onView, onRun, running, canRun, paused, store }: { o: Sy
   const box = (label: string, value: number, tone: string, icon: React.ReactNode) => (
     <div className={cn('rounded-xl border bg-background px-3.5 py-3', label === 'Failed' && value > 0 && 'border-red-300 dark:border-red-500/40')}>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={cn('size-1.5 rounded-full', tone)} />{icon}{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tracking-[-0.02em] tabular-nums', label === 'Failed' && value > 0 && 'text-red-600')}>{formatNumber(value)}</p>
+      <p className={cn('mt-1 text-2xl font-medium tracking-[-0.02em] tabular-nums', label === 'Failed' && value > 0 && 'text-red-600')}>{formatNumber(value)}</p>
     </div>
   )
   return (
@@ -270,7 +270,7 @@ function FirstSyncCard({ o, channelId, store, onDone }: { o: SyncOverview; chann
   })
   const step = (n: number, done: boolean, title: string, body: React.ReactNode) => (
     <li className="flex gap-3">
-      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold', done ? 'bg-foreground text-background' : 'border')}>{done ? <Check className="size-3.5" /> : n}</span>
+      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium', done ? 'bg-foreground text-background' : 'border')}>{done ? <Check className="size-3.5" /> : n}</span>
       <div className="min-w-0 flex-1 space-y-1.5 pb-1"><p className="text-sm font-medium">{title}</p><div className="text-xs text-muted-foreground">{body}</div></div>
     </li>
   )
@@ -318,12 +318,12 @@ function FirstSyncCard({ o, channelId, store, onDone }: { o: SyncOverview; chann
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {([['New products', `${plan.products}`, `${plan.create} variant${plan.create === 1 ? '' : 's'}`], ['Linked by SKU', `${plan.link + plan.already_linked}`, 'already here'],
                   ['Stock taken once', `${plan.stock_changes.length}`, `from ${store}`], ['Not counted', `${plan.untracked}`, `stock off in ${store}`]] as const).map(([l, v, h]) => (
-                  <div key={l} className="rounded-lg border p-2.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-semibold tabular-nums">{v}</p><p className="text-[11px] text-muted-foreground">{h}</p></div>
+                  <div key={l} className="rounded-lg border p-2.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-medium tabular-nums">{v}</p><p className="text-[11px] text-muted-foreground">{h}</p></div>
                 ))}
               </div>
               {plan.stock_changes.length > 0 && (
                 <div>
-                  <p className="mb-1 text-xs font-semibold">Stock here will match {store}</p>
+                  <p className="mb-1 text-xs font-medium">Stock here will match {store}</p>
                   <ul className="max-h-40 divide-y overflow-y-auto rounded-lg border text-sm">
                     {plan.stock_changes.map((c) => (
                       <li key={c.variant_id} className="flex items-center justify-between gap-3 px-3 py-1.5">
@@ -336,7 +336,7 @@ function FirstSyncCard({ o, channelId, store, onDone }: { o: SyncOverview; chann
               )}
               {plan.items.length > 0 && (
                 <div>
-                  <p className="mb-1 text-xs font-semibold">Coming here</p>
+                  <p className="mb-1 text-xs font-medium">Coming here</p>
                   <ul className="max-h-48 divide-y overflow-y-auto rounded-lg border text-sm">
                     {plan.items.map((p) => (
                       <li key={p.external_variant_id} className="flex items-center justify-between gap-3 px-3 py-1.5">
@@ -393,7 +393,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
       </CardHeader>
       <CardContent className="grid gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-2">
-          <p className="text-xs font-semibold text-muted-foreground">Fulfilment</p>
+          <p className="text-xs font-medium text-muted-foreground">Fulfilment</p>
           {o.channel.platform === 'SHOPIFY'
             ? row('Fulfil on Shopify when shipped', 'Creates the fulfilment with courier, tracking number and tracking link', 'fulfill_on_ship')
             : row('Complete the WooCommerce order when shipped', 'Sets it to Completed and adds a note with courier, tracking number and tracking link (off by default)', 'fulfill_on_ship')}
@@ -403,7 +403,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           {row('Allow fulfilment without tracking', 'Off: an order without a tracking number waits until one is added', 'fulfill_without_tracking')}
           {o.channel.platform === 'SHOPIFY' && row('Mark delivered on Shopify', 'When the courier delivers it here, the order shows Delivered on Shopify too', 'mark_delivered')}
           {o.channel.platform === 'SHOPIFY' && <>
-            <p className="pt-2 text-xs font-semibold text-muted-foreground">Order status on Shopify</p>
+            <p className="pt-2 text-xs font-medium text-muted-foreground">Order status on Shopify</p>
             {row('Cancel on Shopify when cancelled here', 'From Web Orders or Approved Orders. Stock is never put back twice.', 'cancel_on_shopify')}
             {s.cancel_on_shopify && row("Send Shopify's cancellation e-mail", 'Shopify e-mails the customer that the order was cancelled (when the order has an e-mail). Merging orders never sends it.', 'cancel_email')}
             {row('Mark paid when delivered', 'Cash-on-delivery orders show Paid on Shopify once the courier delivers (a partly delivered one too)', 'mark_paid_on_delivery')}
@@ -415,7 +415,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
             {row('Send courier updates', 'Failed delivery and returned parcels show on the Shopify fulfilment', 'courier_events')}
           </>}
           {o.channel.platform === 'WOOCOMMERCE' && <>
-            <p className="pt-2 text-xs font-semibold text-muted-foreground">Order status on WooCommerce</p>
+            <p className="pt-2 text-xs font-medium text-muted-foreground">Order status on WooCommerce</p>
             {row('Order status follows this app', 'Confirmed, Shipped, Delivered, Partially delivered, Return in transit, Returned and Cancelled are set on the WooCommerce order (needs the Fullfilio Connect plugin 1.1 or later for the exact statuses)', 'status_sync')}
             <p className="px-1 text-xs text-muted-foreground">
               {s.inventory_sync
@@ -425,7 +425,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
           </>}
         </div>
         <div className="grid content-start gap-2">
-          <p className="text-xs font-semibold text-muted-foreground">Stock</p>
+          <p className="text-xs font-medium text-muted-foreground">Stock</p>
           {row(`Keep ${store} stock in step`, `Your available stock (on hand − reserved) is set on ${store} after every change`, 'inventory_sync')}
           {row(`Import new ${store} products automatically`, `A product added in ${store} comes here with its SKU, prices, cost, images and stock (after the first sync)`, 'auto_import_products')}
           {row(`Send price changes to ${store}`, o.channel.platform === 'SHOPIFY'
@@ -513,7 +513,7 @@ function StockTab({ o, channelId, onDone, store }: { o: SyncOverview; channelId:
                 <td className="px-3 py-2 text-right tabular-nums">{r.on_hand}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{r.reserved}</td>
                 <td className="px-3 py-2 text-right font-medium tabular-nums">{r.available}</td>
-                <td className={cn('px-3 py-2 text-right tabular-nums', r.difference ? 'font-semibold underline decoration-foreground/40' : '')}>{r.shopify ?? '—'}</td>
+                <td className={cn('px-3 py-2 text-right tabular-nums', r.difference ? 'font-medium underline decoration-foreground/40' : '')}>{r.shopify ?? '—'}</td>
                 <td className="px-3 py-2"><Pill tone={STATUS[rowStatus(r)]?.tone ?? 'muted'}>{STATUS[rowStatus(r)]?.label ?? r.status}</Pill>
                   {r.error && <span className="block max-w-64 truncate text-[11px] text-muted-foreground" title={r.error}>{r.error}</span>}</td>
               </tr>
@@ -816,17 +816,17 @@ function CatalogCounts({ s, store }: { s: CatalogSummary; store: string }) {
       <div className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-3">
         <div className="bg-card px-4 py-3">
           <p className="text-xs text-muted-foreground">In {store}</p>
-          <p className="text-xl font-semibold tabular-nums">{formatNumber(s.store_products)} <span className="text-sm font-normal text-muted-foreground">products</span></p>
+          <p className="text-xl font-medium tabular-nums">{formatNumber(s.store_products)} <span className="text-sm font-normal text-muted-foreground">products</span></p>
           <p className="text-xs text-muted-foreground">{formatNumber(s.store_variants)} variants (sizes, colours){statuses.length ? ` · ${statuses.map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')}` : ''}</p>
         </div>
         <div className="bg-card px-4 py-3">
           <p className="text-xs text-muted-foreground">Imported here</p>
-          <p className="text-xl font-semibold tabular-nums">{formatNumber(s.imported_products)} <span className="text-sm font-normal text-muted-foreground">products</span></p>
+          <p className="text-xl font-medium tabular-nums">{formatNumber(s.imported_products)} <span className="text-sm font-normal text-muted-foreground">products</span></p>
           <p className="text-xs text-muted-foreground">{formatNumber(s.imported_variants)} variants · archived ones are under Inactive in Products</p>
         </div>
         <div className="bg-card px-4 py-3">
           <p className="text-xs text-muted-foreground">Not imported</p>
-          <p className={cn('text-xl font-semibold tabular-nums', !all && 'text-amber-600 dark:text-amber-400')}>{formatNumber(s.store_products - s.imported_products)}</p>
+          <p className={cn('text-xl font-medium tabular-nums', !all && 'text-amber-600 dark:text-amber-400')}>{formatNumber(s.store_products - s.imported_products)}</p>
           <p className="text-xs text-muted-foreground">{all ? `Everything in ${store} is here` : 'Listed below with the reason'}</p>
         </div>
       </div>

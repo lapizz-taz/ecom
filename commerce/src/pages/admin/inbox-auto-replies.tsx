@@ -60,7 +60,7 @@ export default function InboxAutoRepliesPage() {
       <MessagingTabs unread={inbox.data?.counts.unread} comments={inbox.data?.comments?.awaiting} />
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <h1 className="flex min-w-0 items-center gap-2 text-lg font-semibold"><Zap className="size-5 shrink-0" /> Auto Replies</h1>
+          <h1 className="flex min-w-0 items-center gap-2 text-lg font-medium"><Zap className="size-5 shrink-0" /> Auto Replies</h1>
           <div className="ml-auto flex items-center gap-1.5">
             <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setTrying(true)} aria-label="Try a message"><FlaskConical /> <span className="hidden sm:inline">Try a message</span></Button>
             {manage && <Button size="sm" className="gap-1.5" disabled={a.rules.length >= a.limit} onClick={() => { update({ tab: 'rules' }); setEditing(blank()) }}><Plus /> New<span className="hidden sm:inline"> Auto Reply</span></Button>}
@@ -138,7 +138,7 @@ function Rules({ a, manage, editing, setEditing, onChanged, onChannels }: {
                 editing && 'id' in editing && editing.id === r.id && 'ring-2 ring-primary/40')}>
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{r.name}</p>
+                  <p className="truncate text-sm font-medium">{r.name}</p>
                   <p className="line-clamp-2 text-xs text-muted-foreground">
                     {r.is_default ? 'Sent once to a first-time customer when no keyword matched.' : `When it ${r.match === 'EXACT' ? 'is' : 'contains'}: ${r.keywords.join(', ') || (r.post_ids.length ? 'any comment on the chosen post' : '—')}`}
                   </p>
@@ -179,7 +179,7 @@ function RuleEditor({ a, rule, manage, onClose, onSaved }: { a: InboxAutomation;
   return (
     <form className="space-y-4 p-4" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-sm font-semibold">{r.id ? 'Edit auto reply' : r.is_default ? 'Default first reply' : 'New auto reply'}</h2>
+        <h2 className="flex-1 text-sm font-medium">{r.id ? 'Edit auto reply' : r.is_default ? 'Default first reply' : 'New auto reply'}</h2>
         <label className="flex items-center gap-2 text-xs"><Switch checked={!!r.enabled} onCheckedChange={(v) => set({ enabled: v })} disabled={!manage} /> On</label>
         <Button type="button" size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close"><X /></Button>
       </div>
@@ -238,12 +238,12 @@ function RuleEditor({ a, rule, manage, onClose, onSaved }: { a: InboxAutomation;
         <Label>Channels</Label>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" disabled={!manage} onClick={() => set({ channel_ids: [] })}
-            className={cn('rounded-full border px-2.5 py-0.5 text-xs', !channels.length ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>All switched-on channels</button>
+            className={cn('rounded-[6px] border px-2.5 py-0.5 text-xs', !channels.length ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>All switched-on channels</button>
           {a.channels.map((c) => {
             const on = channels.includes(c.id)
             return (
               <button key={c.id} type="button" disabled={!manage} onClick={() => set({ channel_ids: on ? channels.filter((x) => x !== c.id) : [...channels, c.id] })}
-                className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>
+                className={cn('inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-0.5 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>
                 <PlatformIcon platform={c.platform} className="size-3" /> {c.name}{!c.auto_reply && ' (off)'}
               </button>
             )
@@ -323,7 +323,7 @@ function FollowUp({ a, manage, onChanged }: { a: InboxAutomation; manage: boolea
       <div className="flex items-start gap-3">
         <Clock className="mt-0.5 size-5 text-muted-foreground" />
         <div className="flex-1">
-          <p className="text-sm font-semibold">Follow up when a customer goes quiet</p>
+          <p className="text-sm font-medium">Follow up when a customer goes quiet</p>
           <p className="text-xs text-muted-foreground">After you reply in a chat, Fullfilio sends this message by itself if the customer has not answered. It is cancelled as soon as they write, and it is only sent inside Meta's 24-hour window.</p>
         </div>
         <Switch checked={enabled} onCheckedChange={setEnabled} disabled={!manage} />
@@ -362,7 +362,7 @@ function Moderation({ a, manage, onChanged }: { a: InboxAutomation; manage: bool
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-5 text-muted-foreground" />
         <div className="flex-1">
-          <p className="text-sm font-semibold">Hide spam comments by themselves</p>
+          <p className="text-sm font-medium">Hide spam comments by themselves</p>
           <p className="text-xs text-muted-foreground">Competitors posting their numbers or links, and words you choose, are hidden on your posts and ads as they arrive. Hidden comments stay visible to the person who wrote them and their friends. Find them under Comments → Filtered.</p>
         </div>
         <Switch checked={v.enabled} onCheckedChange={(enabled) => setV({ ...v, enabled })} disabled={!manage} />

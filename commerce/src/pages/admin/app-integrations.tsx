@@ -3,7 +3,7 @@ import { ArrowRight, CreditCard, Globe, Megaphone, MessageSquare, Phone, ShieldC
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -98,11 +98,11 @@ export default function AppIntegrationsPage() {
       <PageHeader title="App integrations" description="Every service connected to your store, in one place. Keys and passwords stay on the server — this page only shows whether each one works." />
       {q.isLoading ? <CardsSkeleton count={8} /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <>
-          <div className="grid grid-cols-3 gap-3">
+          <StatGroup>
             <StatCard label="Connected" value={n('connected')} tone="positive" />
             <StatCard label="Needs attention" value={n('error')} tone={n('error') ? 'negative' : 'default'} />
             <StatCard label="Available" value={n('off')} />
-          </div>
+          </StatGroup>
           {groups.map((g) => (
             <section key={g} className="space-y-2">
               <h2 className="text-sm font-medium text-muted-foreground">{g}</h2>

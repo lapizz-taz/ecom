@@ -6,7 +6,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -69,13 +69,13 @@ function Payments() {
   const t = d.data.totals
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <StatGroup>
         <StatCard label="Collected" value={formatMoney(t.collected)} hint={`${formatNumber(t.succeeded_count)} payments, after refunds`} tone="positive" />
         <StatCard label="Pending" value={formatMoney(t.pending)} hint={`${formatNumber(t.pending_count)} waiting for the gateway`} />
         <StatCard label="Failed" value={formatMoney(t.failed)} hint={`${formatNumber(t.failed_count)} failed · ${formatNumber(t.cancelled_count)} cancelled · ${formatNumber(t.expired_count)} expired`} />
         <StatCard label="Refunded" value={formatMoney(t.refunded)} hint={`${formatNumber(t.refunded_count)} payments`} />
         <StatCard label="Needs review" value={formatNumber(t.review_count)} hint="Amount, transaction or gateway disagreed" tone={t.review_count > 0 ? 'warning' : 'default'} />
-      </div>
+      </StatGroup>
       <Card>
         <CardContent className="flex flex-wrap gap-x-6 gap-y-2 py-3 text-sm">
           {(['SUBSCRIPTION', 'SMS', 'BALANCE', 'COURIER'] as PaymentPurpose[]).map((p) => (
@@ -201,7 +201,7 @@ function PaymentBody({ d, actions }: { d: BillingPaymentDetail; actions: React.R
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xl font-semibold tabular-nums">{formatMoney(p.amount)}</p>
+          <p className="text-xl font-medium tabular-nums">{formatMoney(p.amount)}</p>
           <p className="text-muted-foreground"><Link to={`/super-admin/merchants/${d.merchant.id}`} className="underline-offset-2 hover:underline">{d.merchant.name}</Link> · #{d.merchant.number}</p>
         </div>
         <div className="flex flex-wrap gap-1">

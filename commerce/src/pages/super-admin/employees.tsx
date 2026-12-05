@@ -175,7 +175,7 @@ export default function EmployeesPage() {
   }, [employees.data, state.focus])
 
   const columns: Column<PlatformEmployee>[] = [
-    { key: 'name', header: 'Employee', primary: true, cell: (e) => <div className={cn(e.user_id === state.focus && 'font-semibold')}>{e.full_name || e.email}<p className="text-xs text-muted-foreground">{e.email}{e.title && ` · ${e.title}`}</p></div> },
+    { key: 'name', header: 'Employee', primary: true, cell: (e) => <div className={cn(e.user_id === state.focus && 'font-medium')}>{e.full_name || e.email}<p className="text-xs text-muted-foreground">{e.email}{e.title && ` · ${e.title}`}</p></div> },
     { key: 'role', header: 'Role', cell: (e) => <Badge variant={e.role.is_super ? 'violet' : 'neutral'}>{e.role.is_super && <ShieldCheck className="size-3" />}{e.role.name}</Badge> },
     { key: 'scope', header: 'Merchants', cell: (e) => <span className="text-xs">{e.merchant_scope === 'ALL' ? 'All' : `${e.merchants.length} assigned`}{e.managed_merchants > 0 && ` · manages ${e.managed_merchants}`}</span> },
     { key: 'status', header: 'Status', cell: (e) => <Badge variant={e.is_active ? 'success' : 'neutral'}>{e.is_active ? 'Active' : 'Deactivated'}</Badge> },

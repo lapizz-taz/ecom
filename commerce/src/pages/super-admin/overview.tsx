@@ -4,7 +4,7 @@ import { AlertTriangle, CreditCard, Siren, LifeBuoy, MessageSquare, PhoneCall, S
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -59,7 +59,7 @@ export default function PlatformOverviewPage() {
       {can('incidents') && <OpenIncidents />}
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !o ? <CardsSkeleton count={8} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Merchants" value={formatNumber(o.merchants.total)} icon={<Store />} to={can('merchants') ? '/super-admin/merchants' : undefined}
               hint={`${formatNumber(status.ACTIVE ?? 0)} active · ${formatNumber(status.ONBOARDING ?? 0)} onboarding${o.merchants.demo ? ` · ${o.merchants.demo} demo` : ''}`} />
             <StatCard label="New in range" value={formatNumber(o.merchants.new)} icon={<UserPlus />} hint={`${formatNumber(o.merchants.onboarded)} finished onboarding`} />
@@ -75,7 +75,7 @@ export default function PlatformOverviewPage() {
             <StatCard label="Integration errors" value={formatNumber(o.integrations.errors)} icon={<AlertTriangle />}
               tone={o.integrations.errors ? 'negative' : 'positive'} to={can('health') ? '/super-admin/health' : undefined}
               hint={`${formatNumber(o.integrations.webhook_errors)} webhook · ${formatNumber(o.integrations.failed_jobs)} failed store jobs · ${formatNumber(o.courier.webhook_failures)} courier webhooks`} />
-          </div>
+          </StatGroup>
 
           {b && (
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

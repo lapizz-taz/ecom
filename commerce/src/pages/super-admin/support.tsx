@@ -5,7 +5,7 @@ import { Field } from '@/components/common/field'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { ErrorState, LoadingState, TableSkeleton } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -52,14 +52,14 @@ function Tickets() {
   const onTime = s && s.resolved_30d > 0 ? Math.round((s.resolved_on_time_30d / s.resolved_30d) * 100) : null
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <StatGroup>
         <StatCard label="Open" value={s ? formatNumber(s.active) : '…'} />
         <StatCard label="Overdue" value={s ? formatNumber(s.overdue) : '…'} tone={s && s.overdue > 0 ? 'negative' : 'default'} />
         <StatCard label="Unassigned" value={s ? formatNumber(s.unassigned) : '…'} tone={s && s.unassigned > 0 ? 'warning' : 'default'} />
         <StatCard label="Waiting on us" value={s ? formatNumber(s.waiting) : '…'} hint="Merchant wrote last" />
         <StatCard label="First reply (30 days)" value={s?.avg_first_response_hours_30d != null ? `${s.avg_first_response_hours_30d} h` : '—'} hint="Average" />
         <StatCard label="Resolved on time (30 days)" value={onTime != null ? `${onTime}%` : '—'} hint={s ? `${s.resolved_on_time_30d} of ${s.resolved_30d}` : undefined} />
-      </div>
+      </StatGroup>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1 rounded-lg border p-1">
           {VIEWS.map((v) => (

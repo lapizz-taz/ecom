@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -99,14 +99,14 @@ function ApprovedReport() {
       </div>
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d || !t || !aging ? <CardsSkeleton count={6} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <StatGroup>
             <StatCard label="Approved" value={formatNumber(t.approved)} hint={formatMoney(t.approved_value)} />
             <StatCard label="Shipped" value={formatNumber(t.shipped)} />
             <StatCard label="Delivered" value={formatNumber(t.delivered)} hint={formatMoney(t.delivered_value)} tone="positive" />
             <StatCard label="Returned" value={formatNumber(t.returned)} />
             <StatCard label="Cancelled after approval" value={formatNumber(t.cancelled)} />
             <StatCard label="Delivery rate" value={t.delivered + t.returned > 0 ? formatPercent((100 * t.delivered) / (t.delivered + t.returned)) : '—'} hint="delivered ÷ (delivered + returned)" />
-          </div>
+          </StatGroup>
 
           <section className="grid grid-cols-2 gap-2 md:grid-cols-5" aria-label="Waiting too long">
             {[
@@ -119,7 +119,7 @@ function ApprovedReport() {
               <Link key={a.label} to={a.to} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm hover:bg-muted/50">
                 <AlarmClock className={cn('size-4', a.n > 0 ? 'text-amber-600' : 'text-muted-foreground')} />
                 <span className="flex-1 truncate">{a.label}</span>
-                <span className={cn('font-semibold tabular-nums', a.n > 0 && 'text-amber-600')}>{formatNumber(a.n)}</span>
+                <span className={cn('font-medium tabular-nums', a.n > 0 && 'text-amber-600')}>{formatNumber(a.n)}</span>
               </Link>
             ))}
           </section>

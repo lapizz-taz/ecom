@@ -142,7 +142,7 @@ export function MerchantBillingTab({ detail }: { detail: MerchantDetail }) {
           <CardContent className="space-y-3">
             {!s ? <p className="text-sm text-muted-foreground">No current subscription. The account follows the "never had a subscription" or "expired/cancelled" access rule.</p> : (
               <div className="space-y-1 text-sm">
-                <p className="flex items-center gap-2 text-base font-semibold">{s.plan.name} <StatusBadge value={s.status} map={SUBSCRIPTION_STATUS} /></p>
+                <p className="flex items-center gap-2 text-base font-medium">{s.plan.name} <StatusBadge value={s.status} map={SUBSCRIPTION_STATUS} /></p>
                 <p>{formatMoney(s.price)} / {s.billing_interval === 'YEAR' ? 'year' : 'month'}{s.price !== s.plan.price && <span className="text-muted-foreground"> (plan price {formatMoney(s.plan.price)})</span>}</p>
                 {s.status === 'TRIALING' && <p className="text-muted-foreground">Trial ends {formatDateTime(s.trial_ends_at)}</p>}
                 {s.current_period_end && s.status !== 'TRIALING' && <p className="text-muted-foreground">Current period ends {formatDate(s.current_period_end)}</p>}

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Money } from '@/components/common/money'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -90,13 +90,13 @@ export function InsightsOverview({ data, go }: { data: Insights; go: (view: stri
           <Button size="sm" variant="outline" className="border-red-300 bg-transparent text-red-900" onClick={() => go('alerts')}>View alerts <ChevronRight /></Button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <StatGroup>
         <StatCard label="Products tracked" value={formatNumber(s.tracked)} icon={<Boxes />} />
         <StatCard label="Out of stock" value={formatNumber(s.out)} tone={s.out ? 'negative' : undefined} icon={<PackageX />} />
         <StatCard label="Low / critical" value={formatNumber(s.low + s.critical)} tone={s.low + s.critical ? 'warning' : undefined} icon={<AlertTriangle />} />
         <StatCard label="Dead stock" value={formatNumber(s.dead.length)} hint={`${formatMoney(deadValue)} tied up`} icon={<ArchiveX />} />
         <StatCard label="Stock value (cost)" value={formatMoney(s.value)} className="col-span-2 lg:col-span-1" />
-      </div>
+      </StatGroup>
       <div>
         <h2 className="mb-2 text-sm font-medium text-muted-foreground">Quick actions</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -163,7 +163,7 @@ export function LowStockAlerts({ data }: { data: Insights }) {
           <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}
             className={cn('press rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40', filter === k && 'border-foreground/40')}>
             <p className="text-xs font-medium text-muted-foreground">{l}</p>
-            <p className={cn('text-xl font-semibold tabular-nums', k === 'OUT' && n && 'text-red-600', k === 'CRITICAL' && n && 'text-red-600', k === 'LOW' && n && 'text-amber-600')}>{n}</p>
+            <p className={cn('text-xl font-medium tabular-nums', k === 'OUT' && n && 'text-red-600', k === 'CRITICAL' && n && 'text-red-600', k === 'LOW' && n && 'text-amber-600')}>{n}</p>
           </button>
         ))}
       </div>
@@ -190,10 +190,10 @@ export function LowStockAlerts({ data }: { data: Insights }) {
                 <p className="text-xs text-muted-foreground">{i.sku} · {i.daily > 0 ? `${i.daily.toFixed(1)}/day` : 'no recent sales'}{i.last_sale_at ? ` · last sold ${timeAgo(i.last_sale_at)}` : ''}</p>
               </div>
               <div className="grid grid-cols-4 gap-3 text-center text-xs sm:w-72">
-                <div><p className={cn('font-semibold tabular-nums', i.available <= 0 && 'text-red-600')}>{formatNumber(i.available)}</p><p className="text-muted-foreground">Stock</p></div>
-                <div><p className="font-semibold tabular-nums">{i.sold_30}</p><p className="text-muted-foreground">Sold 30d</p></div>
-                <div><p className="font-semibold tabular-nums">{days(i.cover_days)}</p><p className="text-muted-foreground">Left</p></div>
-                <div title={i.incoming_expected ? `Expected ${formatDate(i.incoming_expected)}` : undefined}><p className="font-semibold tabular-nums">{i.incoming}</p><p className="text-muted-foreground">On order</p></div>
+                <div><p className={cn('font-medium tabular-nums', i.available <= 0 && 'text-red-600')}>{formatNumber(i.available)}</p><p className="text-muted-foreground">Stock</p></div>
+                <div><p className="font-medium tabular-nums">{i.sold_30}</p><p className="text-muted-foreground">Sold 30d</p></div>
+                <div><p className="font-medium tabular-nums">{days(i.cover_days)}</p><p className="text-muted-foreground">Left</p></div>
+                <div title={i.incoming_expected ? `Expected ${formatDate(i.incoming_expected)}` : undefined}><p className="font-medium tabular-nums">{i.incoming}</p><p className="text-muted-foreground">On order</p></div>
               </div>
               <div className="flex items-center gap-1.5">
                 <Input type="number" min={0} value={want(i)} onChange={(e) => setQty({ ...qty, [i.variant_id]: Math.max(0, Number(e.target.value) || 0) })}
@@ -214,11 +214,11 @@ export function DeadStock({ data }: { data: Insights }) {
   const units = items.reduce((t, i) => t + i.on_hand, 0)
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatGroup>
         <StatCard label="Dead stock products" value={formatNumber(items.length)} />
         <StatCard label="Units sitting" value={formatNumber(units)} />
         <StatCard label="Money tied up (cost)" value={formatMoney(value)} tone={value ? 'warning' : undefined} className="col-span-2 sm:col-span-1" />
-      </div>
+      </StatGroup>
       <p className="text-xs text-muted-foreground">No sale for {data.dead_days}+ days while there is stock. Ideas: a discount or bundle, a boosted ad, or stop reordering.</p>
       {items.length === 0 ? <EmptyState title="No dead stock" description={`Everything in stock sold within the last ${data.dead_days} days.`} /> : (
         <Card className="gap-0 divide-y p-0">
@@ -229,8 +229,8 @@ export function DeadStock({ data }: { data: Insights }) {
                 <Link to={`/admin/products/${i.product_id}`} className="block truncate text-sm font-medium hover:underline">{name(i)}</Link>
                 <p className="text-xs text-muted-foreground">{i.sku} · {i.last_sale_at ? `last sold ${timeAgo(i.last_sale_at)}` : 'never sold'}</p>
               </div>
-              <div className="text-right text-xs"><p className="font-semibold tabular-nums">{formatNumber(i.on_hand)}</p><p className="text-muted-foreground">units</p></div>
-              <div className="w-24 text-right text-xs"><Money value={i.stock_value} className="font-semibold" /><p className="text-muted-foreground">at cost</p></div>
+              <div className="text-right text-xs"><p className="font-medium tabular-nums">{formatNumber(i.on_hand)}</p><p className="text-muted-foreground">units</p></div>
+              <div className="w-24 text-right text-xs"><Money value={i.stock_value} className="font-medium" /><p className="text-muted-foreground">at cost</p></div>
             </div>
           ))}
         </Card>
@@ -259,7 +259,7 @@ export function AbcAnalysis({ data }: { data: Insights }) {
           <button key={x.k} type="button" onClick={() => setCls(x.k)} aria-pressed={cls === x.k}
             className={cn('press rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40', cls === x.k && 'border-foreground/40')}>
             <p className="text-xs font-medium text-muted-foreground">{LABEL[x.k]}</p>
-            <p className="text-xl font-semibold tabular-nums">{x.items.length}</p>
+            <p className="text-xl font-medium tabular-nums">{x.items.length}</p>
             <p className="text-xs text-muted-foreground">{x.share.toFixed(0)}% of revenue · {formatMoney(x.value)} stock</p>
           </button>
         ))}
@@ -274,8 +274,8 @@ export function AbcAnalysis({ data }: { data: Insights }) {
                 <Link to={`/admin/products/${i.product_id}`} className="block truncate text-sm font-medium hover:underline">{name(i)}</Link>
                 <p className="text-xs text-muted-foreground">{i.sku} · {i.sold_90} sold in 90 days</p>
               </div>
-              <div className="w-24 text-right text-xs"><Money value={i.revenue_90} className="font-semibold" /><p className="text-muted-foreground">revenue</p></div>
-              <div className="hidden w-16 text-right text-xs sm:block"><p className="font-semibold tabular-nums">{formatNumber(i.available)}</p><p className="text-muted-foreground">in stock</p></div>
+              <div className="w-24 text-right text-xs"><Money value={i.revenue_90} className="font-medium" /><p className="text-muted-foreground">revenue</p></div>
+              <div className="hidden w-16 text-right text-xs sm:block"><p className="font-medium tabular-nums">{formatNumber(i.available)}</p><p className="text-muted-foreground">in stock</p></div>
             </div>
           ))}
         </Card>

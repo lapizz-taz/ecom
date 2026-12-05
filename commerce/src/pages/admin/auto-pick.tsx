@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { LoadingState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -50,13 +50,13 @@ export default function AutoPickPage() {
           </>
         )} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Auto Pick" value={o.settings.enabled ? 'On' : 'Off'} tone={o.settings.enabled ? 'positive' : undefined}
           hint={o.settings.enabled ? `${o.settings.mode === 'round_robin' ? 'Round robin' : 'Least busy first'} · ${o.settings.agent_ids.length} agents` : 'New orders stay unassigned'} />
         <StatCard label="Waiting, not assigned" value={formatNumber(o.unassigned)} tone={o.unassigned > 0 ? 'warning' : undefined} to="/admin/orders/web" />
         <StatCard label="Open with agents" value={formatNumber(o.agents.reduce((s, a) => s + a.open, 0))} />
         <StatCard label="Approved today" value={formatNumber(o.agents.reduce((s, a) => s + a.approved_today, 0))} />
-      </div>
+      </StatGroup>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card>

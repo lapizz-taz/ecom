@@ -142,7 +142,7 @@ export function BulkTagDialog({ open, onOpenChange, known, count, onAdd }: {
         </form>
         {known.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {known.map((t) => <button key={t} type="button" onClick={() => add(t)} className="press rounded-full border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{t}</button>)}
+            {known.map((t) => <button key={t} type="button" onClick={() => add(t)} className="press rounded-[6px] border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{t}</button>)}
           </div>
         )}
       </DialogContent>
@@ -209,7 +209,7 @@ export function DuplicatesPanel({ result, onSelect, onClose, onRecheck }: {
     <section className="enter space-y-3 rounded-xl border bg-card p-3 sm:p-4" aria-label="Duplicate orders">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 font-semibold"><Copy className="size-4" /> Duplicate orders</h2>
+          <h2 className="flex items-center gap-2 font-medium"><Copy className="size-4" /> Duplicate orders</h2>
           <p className="text-xs text-muted-foreground">
             {groups.length
               ? `${groups.length} customer${groups.length === 1 ? '' : 's'} with more than one order · ${result.orders} orders · in ${stageNames}`

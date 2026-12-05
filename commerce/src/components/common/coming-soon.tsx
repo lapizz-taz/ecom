@@ -7,8 +7,8 @@ export function ComingSoon({ title, description, icon, className }: { title: str
   return (
     <div className={cn('mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center', className)}>
       <span className="flex size-12 items-center justify-center rounded-2xl border bg-card text-muted-foreground shadow-xs [&_svg]:size-5">{icon ?? <Sparkles />}</span>
-      <span className="mt-5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">Coming soon</span>
-      <h1 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{title}</h1>
+      <span className="mt-5 rounded-[6px] bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">Coming soon</span>
+      <h1 className="mt-3 text-xl font-medium tracking-[-0.02em]">{title}</h1>
       {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
     </div>
   )

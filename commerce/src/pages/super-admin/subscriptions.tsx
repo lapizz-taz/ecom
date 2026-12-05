@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, TableSkeleton } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -45,12 +45,12 @@ function Plans() {
   const optional = features.filter((f) => !f.is_core)
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Monthly recurring revenue" value={formatMoney(mrr)} hint="Plan prices of active and past-due subscriptions (yearly ÷ 12). Billed, not necessarily collected." />
         <StatCard label="Merchants on a paid plan" value={formatNumber(paying)} />
         <StatCard label="Plans offered" value={formatNumber(plans.filter((p) => p.status === 'ACTIVE' && p.is_public).length)} />
         <StatCard label="Features you can sell" value={formatNumber(optional.length)} hint="Order handling, inventory, returns and fraud checks are in every plan" />
-      </div>
+      </StatGroup>
       <div className="flex justify-end">
         {can('subscriptions', 'create') && <Button size="sm" onClick={() => setEditing('new')}><Plus /> New plan</Button>}
       </div>
@@ -59,7 +59,7 @@ function Plans() {
           <Card key={p.id} className={cn('gap-3 px-4 py-4', p.status === 'ARCHIVED' && 'opacity-60')}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-semibold">{p.name}</p>
+                <p className="font-medium">{p.name}</p>
                 <p className="font-mono text-[11px] text-muted-foreground">{p.code}</p>
               </div>
               <div className="flex flex-wrap justify-end gap-1">
@@ -67,7 +67,7 @@ function Plans() {
                 {!p.is_public && p.status === 'ACTIVE' && <Badge variant="violet">hidden</Badge>}
               </div>
             </div>
-            <p className="text-2xl font-semibold tracking-tight">{formatMoney(p.price)}<span className="text-sm font-normal text-muted-foreground"> / {p.billing_interval === 'YEAR' ? 'year' : 'month'}</span></p>
+            <p className="text-2xl font-medium tracking-tight">{formatMoney(p.price)}<span className="text-sm font-normal text-muted-foreground"> / {p.billing_interval === 'YEAR' ? 'year' : 'month'}</span></p>
             <p className="text-xs text-muted-foreground">{p.trial_days ? `${p.trial_days}-day free trial` : 'No trial'} · {p.subscribers ?? 0} merchant{p.subscribers === 1 ? '' : 's'}</p>
             <div className="space-y-1 text-xs">
               {LIMIT_KEYS.map((k) => (

@@ -129,17 +129,17 @@ function StaffList() {
     <div className="space-y-3">
       <Card className="gap-3 p-4">
         <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="size-4" /></span>
+          <span className="flex shrink-0 items-center pt-0.5 text-muted-foreground"><ShieldCheck className="size-4" /></span>
           <div>
             <p className="text-[11px] font-medium text-primary">A simpler way to manage staff access</p>
-            <p className="font-semibold">The right access for every person on your team</p>
+            <p className="font-medium">The right access for every person on your team</p>
             <p className="text-sm text-muted-foreground">Give each person a role, then fine-tune what each role can see and do under Roles & permissions. Costs, profit and finance stay hidden unless a role is allowed to see them, and the database checks every request.</p>
           </div>
         </div>
       </Card>
-      <div className="grid grid-cols-3 gap-3">
-        {[['Total', all.length, ''], ['Active', active, 'text-emerald-600'], ['Inactive', all.length - active, all.length - active ? 'text-red-600' : '']].map(([l, v, c]) => (
-          <Card key={l as string} className="gap-1 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className={cn('text-2xl font-semibold tabular-nums', c as string)}>{v}</p></Card>
+      <div className="grid grid-cols-3 overflow-hidden rounded-xl border bg-card">
+        {[['Total', all.length, ''], ['Active', active, 'text-emerald-700 dark:text-emerald-400'], ['Inactive', all.length - active, all.length - active ? 'text-red-700 dark:text-red-400' : '']].map(([l, v, c], i) => (
+          <div key={l as string} className={cn('space-y-1 px-4 py-3', i > 0 && 'border-l')}><p className="text-[13px] text-muted-foreground">{l}</p><p className={cn('text-2xl font-medium tabular-nums', c as string)}>{v}</p></div>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -283,7 +283,7 @@ function ModuleRows({ module, roles, permissions, editable, busy, onToggle }: {
 }) {
   return (
     <>
-      <tr><td colSpan={roles.length + 1} className="bg-muted/40 py-1.5 pl-6 text-xs font-semibold text-muted-foreground">{titleCase(module)}</td></tr>
+      <tr><td colSpan={roles.length + 1} className="bg-muted/40 py-1.5 pl-6 text-xs font-medium text-muted-foreground">{titleCase(module)}</td></tr>
       {permissions.map((p) => (
         <tr key={p.id} className="border-b last:border-0">
           <td className="sticky left-0 bg-card py-1.5 pr-3 pl-6">

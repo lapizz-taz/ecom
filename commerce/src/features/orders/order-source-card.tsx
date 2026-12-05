@@ -68,7 +68,7 @@ export function OrderSourceCard({ orderId, attribution, orderStatus }: { orderId
       <CardHeader><CardTitle className="text-sm">Source</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-semibold">{a?.source ?? 'Unknown'}</span>
+          <span className="text-base font-medium">{a?.source ?? 'Unknown'}</span>
           {paidBadge({ is_paid: a?.is_paid ?? null, channel: a?.channel ?? 'unknown' })}
           {a?.recorded_by === 'STAFF' && <Badge variant="outline">Set by staff</Badge>}
         </div>
@@ -96,7 +96,7 @@ export function OrderSourceCard({ orderId, attribution, orderStatus }: { orderId
             <ol className="flex flex-wrap items-center gap-1.5 text-xs">
               {steps.map((s) => (
                 <li key={s.label} className="flex items-center gap-1.5">
-                  <span className="rounded-md bg-muted px-2 py-1"><span className="font-semibold tabular-nums">{s.value}</span> <span className="text-muted-foreground">{s.label}</span></span>
+                  <span className="rounded-md bg-muted px-2 py-1"><span className="font-medium tabular-nums">{s.value}</span> <span className="text-muted-foreground">{s.label}</span></span>
                   <ArrowRight className="size-3 text-muted-foreground" />
                 </li>
               ))}

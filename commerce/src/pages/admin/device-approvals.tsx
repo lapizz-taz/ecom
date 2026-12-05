@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -77,12 +77,12 @@ export default function DeviceApprovalsPage() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <StatGroup>
             <StatCard label="Waiting" value={counts.PENDING} tone={counts.PENDING ? 'warning' : 'default'} />
             <StatCard label="Approved" value={counts.APPROVED} />
             <StatCard label="Blocked" value={counts.BLOCKED} />
             <StatCard label="Staff with devices" value={new Set(devices.map((d) => d.profile_id)).size} />
-          </div>
+          </StatGroup>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
             <TabsList>

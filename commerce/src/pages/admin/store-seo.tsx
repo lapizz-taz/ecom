@@ -122,7 +122,7 @@ function Overview({ audit, onEdit, onSettings }: { audit: SeoAudit; onEdit: (t: 
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">SEO health</p>
-                <p className="text-4xl font-semibold tracking-tight tabular-nums">{h.score}<span className="text-lg text-muted-foreground">/100</span></p>
+                <p className="text-4xl font-medium tracking-tight tabular-nums">{h.score}<span className="text-lg text-muted-foreground">/100</span></p>
               </div>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <Badge variant="danger">{plural(h.errors, 'error')}</Badge>
@@ -158,7 +158,7 @@ function Overview({ audit, onEdit, onSettings }: { audit: SeoAudit; onEdit: (t: 
       <Card>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-sm font-semibold">Needs attention <span className="font-normal text-muted-foreground">({audit.issues.length})</span></p>
+            <p className="mr-auto text-sm font-medium">Needs attention <span className="font-normal text-muted-foreground">({audit.issues.length})</span></p>
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-8 w-full sm:w-48" aria-label="Search issues" />
             <Select value={severity} onValueChange={(v) => setSeverity(v as typeof severity)}>
               <SelectTrigger size="sm" className="w-32" aria-label="Severity"><SelectValue /></SelectTrigger>
@@ -468,7 +468,7 @@ function SettingsForm({ state }: { state: SeoSettingsState }) {
       <Card>
         <CardContent className="space-y-3">
           <div>
-            <p className="text-sm font-semibold">SEO mode</p>
+            <p className="text-sm font-medium">SEO mode</p>
             <p className="text-xs text-muted-foreground">Decides who writes each page's title and meta description. Changing it applies at once to the whole store.</p>
           </div>
           <div className="grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="SEO mode">
@@ -478,7 +478,7 @@ function SettingsForm({ state }: { state: SeoSettingsState }) {
                 <button key={m} type="button" role="radio" aria-checked={on} disabled={!canEdit || save.isPending}
                   onClick={() => !on && setModeAsk(m)}
                   className={cn('flex flex-col justify-start rounded-lg border p-3 text-left transition-colors disabled:opacity-60', on ? 'border-foreground bg-muted/40 ring-1 ring-foreground' : 'hover:bg-muted/40')}>
-                  <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+                  <span className="flex items-center justify-between gap-2 text-sm font-medium">
                     {SEO_MODES[m].label}{m === 'hybrid' && <Badge variant="neutral">Recommended</Badge>}
                   </span>
                   <span className="mt-1 block text-xs font-medium">{SEO_MODES[m].summary}</span>
@@ -615,7 +615,7 @@ function Section({ title, detail, children }: { title: string; detail?: ReactNod
     <Card>
       <CardContent className="space-y-3">
         <div>
-          <p className="text-sm font-semibold">{title}</p>
+          <p className="text-sm font-medium">{title}</p>
           {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
         </div>
         {children}
@@ -662,7 +662,7 @@ function Redirects() {
         <Card>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-sm font-semibold">Add a redirect</p>
+              <p className="text-sm font-medium">Add a redirect</p>
               <p className="text-xs text-muted-foreground">Send visitors (and search engines, with a permanent 301) from an old address to a page of your store. Chains are shortened and loops refused. Changing a product or collection address adds one by itself.</p>
             </div>
             <form className="grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); add.mutate() }}>

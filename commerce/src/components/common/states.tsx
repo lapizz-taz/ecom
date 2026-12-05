@@ -20,7 +20,7 @@ export function LoadingState({ label = 'Loading…', className }: { label?: stri
 export function EmptyState({ icon, title, description, action, className }: { icon?: ReactNode; title: string; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-2 px-4 py-14 text-center', className)}>
-      <div className="mb-1 flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground shadow-xs [&_svg]:size-5">{icon ?? <Inbox />}</div>
+      <div className="mb-1 flex items-center justify-center text-muted-foreground/70 [&_svg]:size-6 [&_svg]:stroke-[1.5]">{icon ?? <Inbox />}</div>
       <p className="font-medium tracking-[-0.01em]">{title}</p>
       {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -31,7 +31,7 @@ export function EmptyState({ icon, title, description, action, className }: { ic
 export function ErrorState({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-2 px-4 py-12 text-center', className)} role="alert">
-      <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600"><AlertTriangle className="size-5" /></div>
+      <div className="mb-1 flex items-center justify-center text-red-600 dark:text-red-400"><AlertTriangle className="size-6 stroke-[1.5]" /></div>
       <p className="font-medium">Could not load this</p>
       <p className="max-w-sm text-sm text-muted-foreground">{toUserMessage(error)}</p>
       {onRetry && (
@@ -60,7 +60,7 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
 export function CardsSkeleton({ count = 4, className }: { count?: number; className?: string }) {
   return (
     <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)}>
-      {Array.from({ length: count }).map((_, i) => <Skeleton key={i} className="h-[106px] rounded-2xl" />)}
+      {Array.from({ length: count }).map((_, i) => <Skeleton key={i} className="h-[106px] rounded-xl" />)}
     </div>
   )
 }

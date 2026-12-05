@@ -7,7 +7,7 @@ import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -523,7 +523,7 @@ function ReturnAnalysisView() {
                 <td className="px-3 py-2">{r.name}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.closed}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.returned}</td>
-                <td className={cn('px-3 py-2 text-right tabular-nums', (r.rate ?? 0) >= 25 && 'font-semibold text-red-600')}>{r.rate ?? 0}%</td>
+                <td className={cn('px-3 py-2 text-right tabular-nums', (r.rate ?? 0) >= 25 && 'font-medium text-red-600')}>{r.rate ?? 0}%</td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={4} className="px-3 py-6 text-center text-xs text-muted-foreground">No returns in this period</td></tr>}
@@ -540,13 +540,13 @@ function ReturnAnalysisView() {
       </div>
       {a.isLoading ? <LoadingState /> : a.error ? <ErrorState error={a.error} onRetry={() => a.refetch()} /> : a.data && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <StatGroup>
             <StatCard label="Parcels" value={formatNumber(s!.parcels)} hint={`${s!.open} still on the way`} />
             <StatCard label="Delivered" value={formatNumber(s!.delivered)} />
             <StatCard label="Returned" value={formatNumber(s!.returned)} tone={s!.returned ? 'negative' : 'default'} />
             <StatCard label="Return rate" value={rate === null ? '—' : `${rate}%`} />
             <StatCard label="Returned value" value={formatMoney(s!.return_value)} hint={s!.return_charges ? `${formatMoney(s!.return_charges)} return charges` : undefined} />
-          </div>
+          </StatGroup>
           <div className="grid gap-4 lg:grid-cols-2">
             {table('By courier', 'Courier', a.data.by_courier.map((r) => ({ name: r.courier, closed: r.closed, returned: r.returned, rate: r.rate })))}
             {table('By district', 'District', a.data.by_district.map((r) => ({ name: r.district, closed: r.closed, returned: r.returned, rate: r.rate })))}

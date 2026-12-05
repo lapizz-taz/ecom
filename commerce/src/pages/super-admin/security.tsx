@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { Card } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -210,12 +210,12 @@ export default function SecurityPage() {
     <div className="space-y-4">
       <PageHeader title="Security Center" description="Who has access and how they sign in, the platform's credentials, second-person approvals and refused attempts. Every entry is also in the Audit Logs." />
       {d && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatGroup>
           <StatCard label="Active staff" value={d.staff.filter((s) => s.active).length} hint={`${d.staff.filter((s) => s.active && s.privileged).length} privileged`} />
           <StatCard label="Privileged without a second factor" value={noSecond} tone={noSecond ? 'warning' : 'positive'} icon={<ShieldAlert />} />
           <StatCard label="Refused in 24 h" value={d.counts.denied_24h} tone={d.counts.denied_24h ? 'warning' : 'default'} />
           <StatCard label="Waiting for approval" value={d.counts.pending_approvals} hint={`${d.counts.support_sessions_open} customer-view session(s) open`} />
-        </div>
+        </StatGroup>
       )}
       <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
         <TabsList>

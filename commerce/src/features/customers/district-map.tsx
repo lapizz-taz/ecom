@@ -123,7 +123,7 @@ export function DistrictMap() {
           )}
           {sel && (
             <Card className="gap-1 p-3 text-sm">
-              <div className="flex items-center justify-between"><p className="font-semibold">{sel.district}</p><button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setPicked(null)}>Clear</button></div>
+              <div className="flex items-center justify-between"><p className="font-medium">{sel.district}</p><button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setPicked(null)}>Clear</button></div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                 <dt className="text-muted-foreground">Customers</dt><dd className="text-right tabular-nums">{formatNumber(sel.customers)}</dd>
                 <dt className="text-muted-foreground">Orders</dt><dd className="text-right tabular-nums">{formatNumber(sel.orders)}</dd>
@@ -161,7 +161,7 @@ function Tile({ label, value: v, tone }: { label: string; value: string; tone?: 
   return (
     <div className="rounded-xl border bg-card px-3 py-2.5">
       <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
-      <p className={cn('text-lg font-semibold tabular-nums', tone === 'warn' && 'text-amber-600')}>{v}</p>
+      <p className={cn('text-lg font-medium tabular-nums', tone === 'warn' && 'text-amber-600')}>{v}</p>
     </div>
   )
 }

@@ -235,7 +235,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
 
         <div className="grid sm:grid-cols-2">
           <section className="space-y-2 px-5 py-4">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Undo2 className="size-3.5" /> Coming back from the customer</h3>
+            <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Undo2 className="size-3.5" /> Coming back from the customer</h3>
             {items.map((i) => {
               const max = i.quantity - i.returned_quantity - i.damaged_quantity
               const q = back[i.id] ?? 0
@@ -254,7 +254,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
           </section>
 
           <section className="space-y-2 border-t px-5 py-4 sm:border-t-0 sm:border-l">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><CornerDownRight className="size-3.5" /> Sending to the customer</h3>
+            <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><CornerDownRight className="size-3.5" /> Sending to the customer</h3>
             {firstBack?.product_id && (siblings.data?.length ?? 0) > 1 && (
               <div className="rounded-lg border p-2.5">
                 <p className="text-sm font-medium">{firstBack.product_name}</p>
@@ -290,18 +290,18 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
 
         <div className="grid border-t sm:grid-cols-2">
           <section className="space-y-1.5 px-5 py-4 text-sm">
-            <h3 className="mb-2 text-xs font-semibold text-muted-foreground">Money</h3>
+            <h3 className="mb-2 text-xs font-medium text-muted-foreground">Money</h3>
             <div className="flex justify-between"><span className="text-muted-foreground">Sending</span><span className="tabular-nums">{money(sendValue)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Coming back</span><span className="tabular-nums">−{money(backValue)}</span></div>
             <div className="flex items-center justify-between gap-3">
               <Label className="flex items-center gap-2 font-normal"><Switch checked={customerPays} onCheckedChange={setCustomerPays} /> Customer pays the delivery</Label>
               <Input type="number" min="0" inputMode="numeric" value={delivery} disabled={!customerPays} onChange={(e) => setDelivery(e.target.value)} className="h-8 w-20 text-right tabular-nums" aria-label="Delivery charge" />
             </div>
-            <div className="mt-2 flex justify-between border-t pt-2.5 text-[15px] font-semibold"><span>Rider collects</span><span className="tabular-nums">{money(collect)}</span></div>
+            <div className="mt-2 flex justify-between border-t pt-2.5 text-[15px] font-medium"><span>Rider collects</span><span className="tabular-nums">{money(collect)}</span></div>
             {refund > 0 && <p className="text-xs text-amber-700">The new items cost {money(refund)} less: pay that back to the customer yourself (it is not taken off the courier's cash).</p>}
           </section>
           <section className="space-y-2.5 border-t px-5 py-4 sm:border-t-0 sm:border-l">
-            <h3 className="text-xs font-semibold text-muted-foreground">Courier</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Courier</h3>
             {pathaoParcel && <PathaoExchangeChoice consignment={pathaoParcel.consignment} value={onPathao} onChange={setOnPathao} />}
             {viaPathao ? null : couriers.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Loading couriers…</p>
               : <CourierChoice couriers={allCouriers} value={courierId} onChange={setCourierId} />}
@@ -311,7 +311,7 @@ export function ExchangeDialog({ order, open, onOpenChange, onDone }: Props) {
                 : courier && !courier.api_enabled
                   ? `${courier.name} has no API: you paste this into its panel when you book it.`
                   : `Goes to ${courier?.name ?? 'the courier'} as the parcel note:`}</span><br />
-              <b className="font-semibold">EXCHANGE for order {order.order_number}.</b>{note.slice(`EXCHANGE for order ${order.order_number}.`.length)}
+              <b className="font-medium">EXCHANGE for order {order.order_number}.</b>{note.slice(`EXCHANGE for order ${order.order_number}.`.length)}
             </div>
           </section>
         </div>

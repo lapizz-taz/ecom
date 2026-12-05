@@ -52,7 +52,7 @@ export function SuccessPanel({ orderId, phone, compact }: { orderId: string; pho
         <>
           <div>
             <p className="flex items-baseline gap-2">
-              <span className={cn('text-2xl font-semibold tabular-nums', tone.text)}>{check.rate === null ? '—' : `${Math.round(check.rate)}%`}</span>
+              <span className={cn('text-2xl font-medium tabular-nums', tone.text)}>{check.rate === null ? '—' : `${Math.round(check.rate)}%`}</span>
               <span className="text-xs text-muted-foreground">success rate</span>
             </p>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -100,7 +100,7 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="rounded-lg border px-2 py-1.5">
       <p className="text-[10px] text-muted-foreground">{label}</p>
-      <p className="font-semibold tabular-nums">{value}</p>
+      <p className="font-medium tabular-nums">{value}</p>
     </div>
   )
 }
@@ -111,7 +111,7 @@ export function SuccessRateButton({ orderId, phone, rate, className, children }:
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={cn('font-semibold tabular-nums underline decoration-dotted underline-offset-2 hover:opacity-80', rateColor(rate).text, className)}
+        <button type="button" className={cn('font-medium tabular-nums underline decoration-dotted underline-offset-2 hover:opacity-80', rateColor(rate).text, className)}
           aria-label={`Delivery success ${Math.round(rate)}%, show details`} onClick={(e) => e.stopPropagation()}>
           {children ?? `${Math.round(rate)}%`}
         </button>

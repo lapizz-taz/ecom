@@ -94,7 +94,7 @@ function Choice({ active, title, text, badge, note, disabled, onPick }: { active
     <button type="button" onClick={onPick} disabled={disabled || active}
       className={`flex flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors ${active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:bg-muted/50 disabled:opacity-60'}`}>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{title}</span>
+        <span className="text-sm font-medium">{title}</span>
         {active ? <CheckCircle2 className="size-4 text-primary" /> : <Badge variant="outline" className="font-normal">{badge}</Badge>}
       </span>
       <span className="text-xs text-muted-foreground">{text}</span>

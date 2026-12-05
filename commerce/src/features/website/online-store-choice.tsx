@@ -69,7 +69,7 @@ export function OnlineStoreChoice() {
 
   return (
     <section aria-label="Online store" className="rounded-xl border bg-card p-4">
-      <h2 className="text-[13px] font-semibold">Do you want a Fullfilio online store?</h2>
+      <h2 className="text-[13px] font-medium">Do you want a Fullfilio online store?</h2>
       <p className="mt-0.5 text-xs text-muted-foreground">Choose once; you can change it later under Sales channels.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup">
         {option(true, <LogoMark className="size-7" />, 'Yes, open my online store', 'A ready store with checkout, courier booking and its own address.')}

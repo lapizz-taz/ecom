@@ -23,7 +23,7 @@ export function SetupChecklist({ title, steps }: { title: string; steps: SetupSt
     <section className="overflow-hidden rounded-xl border bg-card">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-muted/40 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">{title}</h2>
+          <h2 className="text-sm font-medium">{title}</h2>
           <p className="text-xs text-muted-foreground tabular-nums">{done} of {counted.length} done</p>
         </div>
         <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={counted.length} aria-valuenow={done}>
@@ -72,7 +72,7 @@ export function ChannelNumbers({ stats, loading, figures }: { stats?: ChannelSta
   return (
     <section aria-label={`Last ${s.days} days`} className="space-y-2">
       <div className="flex items-baseline justify-between gap-3 px-0.5">
-        <h2 className="text-sm font-semibold">Last {s.days} days</h2>
+        <h2 className="text-sm font-medium">Last {s.days} days</h2>
         <span className="text-xs text-muted-foreground">
           {loading ? 'Counting…' : s.last_sent_at ? `Last sent ${timeAgo(s.last_sent_at)}` : 'Nothing sent yet'}
           {!loading && s.waiting > 0 && ` · ${formatNumber(s.waiting)} waiting to go`}
@@ -82,7 +82,7 @@ export function ChannelNumbers({ stats, loading, figures }: { stats?: ChannelSta
         {figures(s).map((f) => (
           <div key={f.label} className="bg-card px-4 py-3">
             <dt className="text-xs text-muted-foreground">{f.label}</dt>
-            <dd className={`mt-0.5 text-xl font-semibold tabular-nums tracking-tight ${loading ? 'text-muted-foreground/50'
+            <dd className={`mt-0.5 text-xl font-medium tabular-nums tracking-tight ${loading ? 'text-muted-foreground/50'
               : f.tone === 'bad' && f.value ? 'text-red-600 dark:text-red-400' : f.tone === 'ok' && f.value ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>
               {loading || f.value === null ? '—' : formatNumber(f.value)}
             </dd>

@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { PageHeader } from '@/components/common/page-header'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -52,7 +52,7 @@ export default function PlatformDomainsPage() {
       key: 'domain', header: 'Domain', primary: true,
       cell: (d) => (
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><Globe2 className="size-4" /></span>
+          <span className="flex shrink-0 items-center text-muted-foreground"><Globe2 className="size-4" /></span>
           <div className="min-w-0">
             <p className="truncate font-medium">{d.domain}</p>
             <p className="truncate text-xs text-muted-foreground">{d.status === 'REMOVED' ? 'Removed' : d.is_primary ? 'Primary domain' : 'Redirects to primary'}</p>
@@ -105,12 +105,12 @@ export default function PlatformDomainsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Domains" description="Every store's custom domain: where it stands, the last check and its issues. Domains are checked by themselves; check one again or remove it for a store here." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Live" value={formatNumber(counts?.LIVE ?? 0)} hint="Open the store with HTTPS" />
         <StatCard label="Waiting" value={formatNumber(counts?.WAITING ?? 0)} hint="For DNS, the TXT record or HTTPS" />
         <StatCard label="Issues" value={formatNumber(counts?.ISSUES ?? 0)} tone={counts?.ISSUES ? 'warning' : 'default'} hint="The last check found a problem" />
         <StatCard label="Stores with a domain" value={formatNumber(list.data?.stores ?? 0)} hint={`${formatNumber(counts?.MANUAL ?? 0)} connected by hand`} />
-      </div>
+      </StatGroup>
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
           <Button key={f.value || 'all'} size="sm" variant={state.bucket === f.value ? 'default' : 'outline'} onClick={() => update({ bucket: f.value })}>

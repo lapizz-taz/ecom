@@ -63,7 +63,7 @@ export default function FinanceAccountsPage() {
                       {KIND[a.kind]}{a.meta_accounts.length ? ` · pays ${a.meta_accounts.map((m) => m.name).join(', ')}` : ''}
                     </p>
                   </div>
-                  <Money value={a.balance ?? 0} className={cn('font-semibold tabular-nums', Number(a.balance) < 0 && 'text-red-600')} />
+                  <Money value={a.balance ?? 0} className={cn('font-medium tabular-nums', Number(a.balance) < 0 && 'text-red-600')} />
                 </button>
               </li>
             ))}

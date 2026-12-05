@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
 import { Sparkline } from '@/components/common/sparkline'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, LoadingState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -314,7 +314,7 @@ function ErrorRow({ r, selected, canManage, onSelect, onOpen }: { r: TrackedErro
         </span>
         <span className="hidden sm:block"><Sparkline values={r.trend} tone={r.status === 'FIXED' || r.status === 'IGNORED' ? 'muted' : 'negative'} /></span>
         <span className="flex items-baseline gap-2 text-xs text-muted-foreground tabular-nums sm:flex-col sm:items-end sm:gap-0">
-          <span className="text-sm font-semibold text-foreground">{formatNumber(r.occurrences)}×</span>
+          <span className="text-sm font-medium text-foreground">{formatNumber(r.occurrences)}×</span>
           <span>{timeAgo(r.last_seen_at)}</span>
         </span>
       </button>
@@ -346,14 +346,14 @@ export default function ErrorTrackerPage() {
         description="Every error from the admin, this panel, server functions, webhooks and scheduled tasks. Open one for its likely cause, the steps the person took before it, and a full report to paste to Claude."
         actions={<Button variant="outline" size="sm" onClick={() => q.refetch()} disabled={q.isFetching}>{q.isFetching ? <Spinner /> : <RefreshCw />} Refresh</Button>} />
       {!d && !q.error ? <CardsSkeleton count={4} /> : d && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <StatGroup>
           <StatCard label="Open" value={formatNumber(d.stats.open)} tone={d.stats.open ? 'negative' : 'positive'} onClick={() => set({ view: 'open' })} hint={`${formatNumber(d.stats.businesses)} ${d.stats.businesses === 1 ? 'business' : 'businesses'}`} />
           <StatCard label="New in 24 h" value={formatNumber(d.stats.new_24h)} tone={d.stats.new_24h ? 'warning' : 'default'} onClick={() => set({ view: 'new', period: '24h' })} />
           <StatCard label="Came back" value={formatNumber(d.stats.came_back)} tone={d.stats.came_back ? 'negative' : 'default'} onClick={() => set({ view: 'came_back' })} hint="fixed, then again" />
           <StatCard label="Investigating" value={formatNumber(d.stats.investigating)} onClick={() => set({ view: 'investigating' })} />
           <StatCard label="Fixed in 7 days" value={formatNumber(d.stats.fixed_7d)} tone="positive" onClick={() => set({ view: 'fixed', period: '7d' })} />
           <StatCard label="Occurrences today" value={formatNumber(d.stats.today)} hint="Bangladesh time" />
-        </div>
+        </StatGroup>
       )}
 
       <Card className="gap-0 overflow-hidden py-0">

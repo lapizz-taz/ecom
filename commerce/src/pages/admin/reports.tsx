@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Button } from '@/components/ui/button'
@@ -88,7 +88,7 @@ export default function ReportsPage() {
         </nav>
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{active?.label}</h2>
+            <h2 className="text-lg font-medium">{active?.label}</h2>
             {active && !active.noRange && <div className="no-print"><DateRangeFilter value={range} onChange={setRange} /></div>}
             {active && !active.noRange && <p className="hidden text-sm print:block">{formatDate(range.from)} – {formatDate(range.to)}</p>}
           </div>
@@ -107,7 +107,7 @@ function Loaded<T>({ query, children, skeleton = 4 }: { query: UseQueryResult<T>
 }
 
 function Stats({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>
+  return <StatGroup>{children}</StatGroup>
 }
 
 function ChartCard({ title, children }: { title: string; children: ReactNode }) {

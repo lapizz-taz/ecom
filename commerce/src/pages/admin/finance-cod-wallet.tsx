@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
@@ -47,13 +47,13 @@ export default function CodWalletPage() {
         </>} />
 
       {wallet.error ? <ErrorState error={wallet.error} onRetry={() => wallet.refetch()} /> : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatGroup>
           <StatCard label="Couriers owe you" value={w ? money(w.owed) : '…'} hint="Delivered, not paid yet" />
           <StatCard label="On the way" value={w ? money(w.on_the_way.amount) : '…'} hint={w ? `${w.on_the_way.count} parcels with couriers` : undefined} />
           <StatCard label="Paid to you" value={p ? money(p.paid_total) : '…'} hint={p ? `${p.paid_count} payout${p.paid_count === 1 ? '' : 's'} in these dates` : undefined} />
           <StatCard label="Courier fees" value={p ? money(p.fees) : '…'}
             hint={p && Number(p.collected) > 0 ? `${(100 * Number(p.fees) / Number(p.collected)).toFixed(1)}% of cash collected` : 'In these dates'} />
-        </div>
+        </StatGroup>
       )}
 
       {w && w.couriers.length > 0 && (
@@ -68,7 +68,7 @@ export default function CodWalletPage() {
               {w.couriers.map((c) => (
                 <tr key={c.id} className="[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap">
                   <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={c.provider} name={c.name} />{c.name}</span></td>
-                  <td className="text-right font-semibold tabular-nums" title={owedTitle(c)}>{money(c.owed)}</td>
+                  <td className="text-right font-medium tabular-nums" title={owedTitle(c)}>{money(c.owed)}</td>
                   <td className="text-right tabular-nums">{money(c.on_the_way)}</td>
                   <td className="tabular-nums">{c.next_payout
                     ? c.next_payout.status === 'READY' ? `${money(c.next_payout.amount)} · ${day(c.next_payout.at)}${c.next_payout.method ? ` · ${c.next_payout.method}` : ''}` : `${money(c.next_payout.amount)} · expected`
@@ -90,7 +90,7 @@ export default function CodWalletPage() {
 
       <div className="overflow-hidden rounded-xl border">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-3">
-          <h2 className="font-semibold">Transactions</h2>
+          <h2 className="font-medium">Transactions</h2>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs text-muted-foreground">Each payout is checked parcel by parcel against your orders. RedX, Carrybee and other couriers: their uploaded statements.</p>
             {can('couriers.manage') && <Button size="sm" variant="outline" asChild><Link to="/admin/courier-invoices"><FileSpreadsheet /> Upload statement</Link></Button>}
@@ -117,7 +117,7 @@ function ToCheck({ couriers }: { couriers: WalletCourier[] }) {
   return (
     <div className="overflow-hidden rounded-xl border border-amber-200">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50/60 px-3.5 py-3">
-        <h2 className="flex items-center gap-1.5 font-semibold"><TriangleAlert className="size-4 text-amber-700" />Check these parcels</h2>
+        <h2 className="flex items-center gap-1.5 font-medium"><TriangleAlert className="size-4 text-amber-700" />Check these parcels</h2>
         <p className="text-xs text-muted-foreground">Delivered in Fullfilio, but not on {rows[0].courier.name}'s list of parcels it owes you for. Not counted in what it owes. Look them up in the courier's panel.</p>
       </div>
       <div className="overflow-x-auto">
@@ -196,7 +196,7 @@ function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenIn
                 <td className="text-right tabular-nums">{r.parcels || '—'}</td>
                 <td className="text-right tabular-nums">{r.checked ? money(r.cod_collected) : '—'}</td>
                 <td className="text-right text-muted-foreground tabular-nums">{r.checked ? `−${money(r.fees)}` : '—'}</td>
-                <td className="text-right font-semibold tabular-nums" title={r.stated ? undefined : 'Worked out from the parcels: the courier does not send the amount'}>{money(r.amount)}</td>
+                <td className="text-right font-medium tabular-nums" title={r.stated ? undefined : 'Worked out from the parcels: the courier does not send the amount'}>{money(r.amount)}</td>
                 <td>{r.method ?? '—'}</td>
                 <td><CheckBadge r={r} /></td>
               </tr>

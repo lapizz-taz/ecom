@@ -218,7 +218,7 @@ function Panel() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-2 rounded-full pr-2.5 pl-1">
-                  <span className="grid size-7 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background">{initials(me.full_name || me.email)}</span>
+                  <span className="grid size-7 place-items-center rounded-full bg-foreground text-[11px] font-medium text-background">{initials(me.full_name || me.email)}</span>
                   <span className="hidden max-w-40 truncate text-sm sm:inline">{me.full_name || me.email}</span>
                 </Button>
               </DropdownMenuTrigger>

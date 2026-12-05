@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { Can } from '@/components/common/permission-gate'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, Spinner, TableSkeleton } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -48,12 +48,12 @@ export default function ProductsPage() {
       <PageHeader title="Products" description="Everything you sell, its stock and what it earns."
         actions={<Can permission="products.manage"><Button size="sm" asChild><Link to="/admin/products/new"><Plus /> Add product</Link></Button></Can>} />
       <ProductLimitNotice />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Products" icon={<Package />} value={s ? formatNumber(s.products) : '—'} hint={s ? `${formatNumber(s.active)} active · ${formatNumber(s.variants)} variants` : undefined} />
         <StatCard label="Stock" icon={<Boxes />} value={s ? formatNumber(s.stock) : '—'} hint={s?.low_stock ? `${s.low_stock} running low` : 'Units on hand'} />
         <StatCard label="Sell value" icon={<Coins />} value={s ? formatMoney(s.sell_value) : '—'} hint="Stock × selling price" />
         <StatCard label="Cost value" icon={<Wallet />} value={s ? formatMoney(s.cost_value) : '—'} hint="Stock × cost price" />
-      </div>
+      </StatGroup>
       <Tabs value={state.tab} onValueChange={(tab) => update({ tab }, { resetPage: false })}>
         <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="products">Products</TabsTrigger>

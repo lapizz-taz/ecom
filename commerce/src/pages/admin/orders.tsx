@@ -492,7 +492,7 @@ export function OrdersPage({ view }: { view: View }) {
                   c.active && 'border-foreground/40', highlight && 'border-amber-300 text-amber-800')}>
                 <c.icon className={cn('size-3.5 text-muted-foreground', highlight && 'text-amber-700')} />
                 <span className="text-muted-foreground">{c.label}</span>
-                {c.value !== undefined && <span className="font-semibold tabular-nums">{c.value}</span>}
+                {c.value !== undefined && <span className="font-medium tabular-nums">{c.value}</span>}
               </button>
             )
           })}
@@ -878,12 +878,12 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-3">
         <p className="min-w-0 truncate">
-          <span className="font-semibold">{o.order_number}</span>
+          <span className="font-medium">{o.order_number}</span>
           <ExchangeBadge o={o} className="ml-2 align-[1px]" />
           <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
           {o.sales_channel && <span className="ml-2 text-xs text-muted-foreground">{o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}</span>}
         </p>
-        <Money value={o.total_amount} className="shrink-0 font-semibold tabular-nums" />
+        <Money value={o.total_amount} className="shrink-0 font-medium tabular-nums" />
       </div>
       <p className="truncate text-sm font-medium">{o.customer_name}</p>
       {/* The full number, never cut off by a long name; tap it to call, WhatsApp or copy. */}
@@ -1277,8 +1277,8 @@ function ChannelIncomplete({ q, platform, view }: { q: string; platform: string;
         mobileRow={(c) => (
           <div className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="min-w-0 truncate"><span className="font-semibold">{name(c)}</span>{when(c) && <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(when(c))}>{timeAgo(when(c))}</span>}</p>
-              <Money value={c.total} className="shrink-0 font-semibold tabular-nums" />
+              <p className="min-w-0 truncate"><span className="font-medium">{name(c)}</span>{when(c) && <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(when(c))}>{timeAgo(when(c))}</span>}</p>
+              <Money value={c.total} className="shrink-0 font-medium tabular-nums" />
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
               {c.phone ? <PhoneMenu orderId="" phone={c.phone} name={name(c)} kind="WEB_ORDER" className="py-1 text-sm" /> : <span className="text-muted-foreground">{c.email ?? 'No phone'}</span>}
@@ -1528,7 +1528,7 @@ function TagsCell({ tags, known, canEdit, onChange }: { tags: string[]; known: s
                   const on = tags.includes(t)
                   return (
                     <button key={t} type="button" aria-pressed={on} onClick={() => (on ? onChange([], [t]) : onChange([t], []))}
-                      className={cn('press rounded-full border px-2 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                      className={cn('press rounded-[6px] border px-2 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
                       {t}
                     </button>
                   )
@@ -1553,7 +1553,7 @@ function BulkTagButton({ known, onAdd }: { known: string[]; onAdd: (tag: string)
           <Button type="submit" size="sm" className="h-8" disabled={!text.trim()}>Add</Button>
         </form>
         <div className="flex flex-wrap gap-1">
-          {known.map((t) => <button key={t} type="button" onClick={() => onAdd(t)} className="press rounded-full border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{t}</button>)}
+          {known.map((t) => <button key={t} type="button" onClick={() => onAdd(t)} className="press rounded-[6px] border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{t}</button>)}
         </div>
       </PopoverContent>
     </Popover>

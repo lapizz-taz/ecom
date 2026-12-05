@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { SearchInput } from '@/components/common/search-input'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -165,12 +165,12 @@ export function OrderFeePanel() {
   return (
     <div className="space-y-4">
       <SettingsCard key={JSON.stringify(d.settings)} settings={d.settings} plans={d.plans} canEdit={canManage} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Charged this month" value={tk(d.totals.month_charged_tk)} hint={`${formatNumber(d.totals.month_orders)} approved orders recorded`} />
         <StatCard label="Unpaid orders" value={formatNumber(d.totals.unpaid_orders)} hint={`${tk(d.totals.unpaid_tk)} not collected`} />
         <StatCard label="Stores low on balance" value={formatNumber(d.stores.filter((s) => s.low_balance).length)} hint={`Below ${tk(d.settings.low_balance_tk)}`} />
         <StatCard label="Price" value={d.settings.enabled ? tk(d.settings.fee) : 'Off'} hint={d.settings.enabled ? 'per approved order' : 'Nothing is charged'} />
-      </div>
+      </StatGroup>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SearchInput value={q} onChange={setQ} placeholder="Store name or number" />
         {canManage && <Button size="sm" onClick={() => setTopUp({ id: '', number: 0, name: '' } as MerchantRef)}><Plus /> Add balance</Button>}

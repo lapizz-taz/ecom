@@ -55,7 +55,7 @@ export function EstimatedProfitDialog({ open, onOpenChange, estimate }: { open: 
       <DialogContent className="gap-5 sm:max-w-lg" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="gap-1 pr-8">
           <p className="text-xs text-muted-foreground">Profit{estimate ? ` · ${period(estimate)}` : ''}</p>
-          <DialogTitle className={cn('text-3xl font-semibold tracking-[-0.02em] tabular-nums', profit < 0 ? 'text-red-600' : 'text-emerald-600')}>
+          <DialogTitle className={cn('text-3xl font-medium tracking-[-0.02em] tabular-nums', profit < 0 ? 'text-red-600' : 'text-emerald-600')}>
             {taka(profit)}
           </DialogTitle>
           <DialogDescription>
@@ -87,7 +87,7 @@ export function EstimatedProfitDialog({ open, onOpenChange, estimate }: { open: 
               <dd className="tabular-nums">−{taka(n(x.key))}</dd>
             </div>
           ))}
-          <div className="mt-1.5 flex items-baseline justify-between gap-3 border-t pt-2.5 font-semibold">
+          <div className="mt-1.5 flex items-baseline justify-between gap-3 border-t pt-2.5 font-medium">
             <dt className="flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-emerald-500" />Profit</dt>
             <dd className={cn('tabular-nums', profit < 0 ? 'text-red-600' : 'text-emerald-600')}>{taka(profit)}</dd>
           </div>
@@ -97,7 +97,7 @@ export function EstimatedProfitDialog({ open, onOpenChange, estimate }: { open: 
           <div className="grid grid-cols-4 gap-2 text-center">
             {([['Delivered', orders.delivered], ['In progress', orders.open], ['Returned', orders.returned], ['Cancelled', orders.cancelled]] as const).map(([label, count]) => (
               <div key={label} className="rounded-lg border px-1 py-2">
-                <p className="text-base font-semibold tabular-nums">{formatNumber(count)}</p>
+                <p className="text-base font-medium tabular-nums">{formatNumber(count)}</p>
                 <p className="truncate text-[11px] text-muted-foreground">{label}</p>
               </div>
             ))}

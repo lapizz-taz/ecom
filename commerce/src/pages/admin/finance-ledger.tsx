@@ -149,7 +149,7 @@ function SummaryCard({ label, value, hint, icon: Icon, dot, active, onClick, str
         {Icon ? <Icon className="size-3.5" /> : <span className={cn('size-2 shrink-0 rounded-full', dot)} />}
         <span className="truncate">{label}</span>
       </span>
-      <span className={cn('truncate font-semibold tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
+      <span className={cn('truncate font-medium tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
       <span className="truncate text-[11px] text-muted-foreground">{hint}</span>
     </button>
   )
@@ -195,7 +195,7 @@ function Matrix({ categories, days, total, selectedCat, onCell }: {
                     </td>
                   )
                 })}
-                <td className="sticky right-0 z-10 border-b border-l bg-card px-3 py-2 text-right font-semibold tabular-nums">
+                <td className="sticky right-0 z-10 border-b border-l bg-card px-3 py-2 text-right font-medium tabular-nums">
                   <button type="button" onClick={() => onCell(d.date, null)} className="hover:underline">{formatMoney(d.total)}</button>
                 </td>
               </tr>
@@ -203,9 +203,9 @@ function Matrix({ categories, days, total, selectedCat, onCell }: {
           </tbody>
           <tfoot className="sticky bottom-0 z-20">
             <tr>
-              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold">Total</td>
-              {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-semibold tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
-              <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-bold tabular-nums">{formatMoney(total)}</td>
+              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-medium">Total</td>
+              {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-medium tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
+              <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-semibold tabular-nums">{formatMoney(total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -234,14 +234,14 @@ function Entries({ type, from, to, day, onClearDay, categories, state, update, m
     { key: 'date', header: 'Date', cell: (e) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(e.date)}</span> },
     {
       key: 'amount', header: 'Amount', primary: true,
-      cell: (e) => <span className={cn('font-semibold tabular-nums', e.is_reversal && 'text-muted-foreground line-through', e.reversed && 'text-muted-foreground line-through')}><Money value={e.amount} /></span>,
+      cell: (e) => <span className={cn('font-medium tabular-nums', e.is_reversal && 'text-muted-foreground line-through', e.reversed && 'text-muted-foreground line-through')}><Money value={e.amount} /></span>,
     },
     { key: 'usd', header: 'USD', hideOnMobile: true, cell: (e) => e.foreign_amount ? <span className="tabular-nums" title={e.exchange_rate ? `Rate ${e.exchange_rate}` : undefined}>{usd(e.foreign_amount)}</span> : <span className="text-muted-foreground">—</span> },
     {
       key: 'category', header: 'Category',
       cell: (e) => {
         const tone = colorOf(e.category.color)
-        return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium', tone.soft, tone.text)}><span className={cn('size-1.5 rounded-full', tone.dot)} />{e.category.name}</span>
+        return <span className={cn('inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-xs font-medium', tone.soft, tone.text)}><span className={cn('size-1.5 rounded-full', tone.dot)} />{e.category.name}</span>
       },
     },
     { key: 'sub', header: 'Sub category', hideOnMobile: true, cell: (e) => e.sub_category ?? <span className="text-muted-foreground">—</span> },
@@ -516,7 +516,7 @@ function Kpi({ label, value, hint, tone, icon: Icon }: { label: string; value: R
   return (
     <div className="rounded-xl border bg-card p-4">
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
-      <p className={cn('mt-1 text-xl font-semibold tabular-nums', tone)}>{value}</p>
+      <p className={cn('mt-1 text-xl font-medium tabular-nums', tone)}>{value}</p>
       <p className="text-xs text-muted-foreground">{hint}</p>
     </div>
   )

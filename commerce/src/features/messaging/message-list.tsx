@@ -39,7 +39,7 @@ export function MessageGroups({ channel, messages, canManage, status, basePath, 
         if (!rows.length) return null
         return (
           <section key={group} className="overflow-hidden rounded-xl border bg-card">
-            <h3 className="border-b bg-muted/40 px-4 py-2.5 text-sm font-semibold">{group}</h3>
+            <h3 className="border-b bg-muted/40 px-4 py-2.5 text-sm font-medium">{group}</h3>
             <ul className="divide-y">
               {rows.map((e) => {
                 const m = byEvent.get(e)!

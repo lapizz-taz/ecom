@@ -193,7 +193,7 @@ function View({ d }: { d: CheckoutDraft }) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{f.name || 'No name yet'}</h1>
+            <h1 className="text-2xl font-medium">{f.name || 'No name yet'}</h1>
             <Badge variant="outline">{recovered ? 'Ordered' : STATUS_LABEL[status]}</Badge>
             <Badge variant="neutral">{platform} checkout{d.name ? ` ${d.name}` : ''}</Badge>
             <Badge variant="neutral">Cash on delivery</Badge>
@@ -300,9 +300,9 @@ function View({ d }: { d: CheckoutDraft }) {
                   {discounts > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Discount</dt><dd><Money value={-discounts} /></dd></div>}
                   <div className="flex justify-between"><dt className="text-muted-foreground">Delivery{q?.delivery_zone ? ` (${q.delivery_zone.name})` : ''}</dt>
                     <dd>{delivery === null ? <span className="text-xs text-muted-foreground">…</span> : <Money value={delivery} />}</dd></div>
-                  <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Order total</dt><dd><Money value={total} /></dd></div>
+                  <div className="flex justify-between border-t pt-1.5 font-medium"><dt>Order total</dt><dd><Money value={total} /></dd></div>
                   <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd><Money value={0} /></dd></div>
-                  <div className="flex justify-between text-base font-semibold"><dt>COD to collect</dt><dd><Money value={total} /></dd></div>
+                  <div className="flex justify-between text-base font-medium"><dt>COD to collect</dt><dd><Money value={total} /></dd></div>
                 </dl>
                 {d.total !== undefined && toNumber(d.total) !== total && <p className="text-xs text-muted-foreground">At the {platform} checkout: {formatMoney(toNumber(d.total))}</p>}
                 {quote.error && <p className="text-xs text-destructive">{(quote.error as Error).message.replace(/^[A-Z_]+: /, '')}</p>}
@@ -317,7 +317,7 @@ function View({ d }: { d: CheckoutDraft }) {
                       <div className="flex justify-between"><dt className="text-muted-foreground">Product revenue</dt><dd><Money value={subtotal - discounts} /></dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">Delivery income</dt><dd><Money value={delivery ?? 0} /></dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">Cost of goods</dt><dd><Money value={-toNumber(q.cost_total)} /></dd></div>
-                      <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Gross profit</dt><dd><Money value={subtotal - discounts + (delivery ?? 0) - toNumber(q.cost_total)} /></dd></div>
+                      <div className="flex justify-between border-t pt-1.5 font-medium"><dt>Gross profit</dt><dd><Money value={subtotal - discounts + (delivery ?? 0) - toNumber(q.cost_total)} /></dd></div>
                       <p className="pt-1 text-xs text-muted-foreground">Before the courier's charge; counted once the order is approved.</p>
                     </dl>
                   )}

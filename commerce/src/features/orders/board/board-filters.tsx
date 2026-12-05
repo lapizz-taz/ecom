@@ -41,8 +41,8 @@ export function BoardFilterPanel({ values, onChange, options }: {
   return (
     <section className="rounded-xl border bg-card shadow-xs" aria-label="Filters">
       <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Filter className="size-4" /></span>
-        <h2 className="text-sm font-semibold">Filters</h2>
+        <span className="flex shrink-0 items-center text-muted-foreground"><Filter className="size-4" /></span>
+        <h2 className="text-sm font-medium">Filters</h2>
         {active > 0 && <Badge variant="info" className="tabular-nums">{active} on</Badge>}
         <div className="ml-auto flex items-center gap-1">
           {active > 0 && (

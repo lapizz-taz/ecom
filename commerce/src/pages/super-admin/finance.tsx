@@ -179,7 +179,7 @@ function Kpi({ label, value, hint, tone, icon: Icon, onClick }: { label: string;
   const body = (
     <>
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
-      <p className={cn('mt-1 truncate text-xl font-semibold tabular-nums', tone)}>{value}</p>
+      <p className={cn('mt-1 truncate text-xl font-medium tabular-nums', tone)}>{value}</p>
       <p className="truncate text-xs text-muted-foreground">{hint}</p>
     </>
   )
@@ -230,7 +230,7 @@ function SummaryCard({ label, value, hint, icon: Icon, dot, active, onClick, str
         {Icon ? <Icon className="size-3.5" /> : <span className={cn('size-2 shrink-0 rounded-full', dot)} />}
         <span className="truncate">{label}</span>
       </span>
-      <span className={cn('truncate font-semibold tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
+      <span className={cn('truncate font-medium tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
       <span className="truncate text-[11px] text-muted-foreground">{hint}</span>
     </button>
   )
@@ -274,7 +274,7 @@ function Matrix({ ledger, categories, selectedCat, onCell }: {
                     </td>
                   )
                 })}
-                <td className="sticky right-0 z-10 border-b border-l bg-card px-3 py-2 text-right font-semibold tabular-nums">
+                <td className="sticky right-0 z-10 border-b border-l bg-card px-3 py-2 text-right font-medium tabular-nums">
                   <button type="button" onClick={() => onCell(d.date, null)} className="hover:underline">{formatMoney(d.total)}</button>
                 </td>
               </tr>
@@ -282,9 +282,9 @@ function Matrix({ ledger, categories, selectedCat, onCell }: {
           </tbody>
           <tfoot className="sticky bottom-0 z-20">
             <tr>
-              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold">Total</td>
-              {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-semibold tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
-              <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-bold tabular-nums">{formatMoney(ledger.total)}</td>
+              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-medium">Total</td>
+              {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-medium tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
+              <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-semibold tabular-nums">{formatMoney(ledger.total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -309,7 +309,7 @@ function Entries({ type, from, to, day, onClearDay, categories, state, update, o
 
   const columns: Column<PlatformEntry>[] = [
     { key: 'date', header: 'Date', cell: (e) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(e.date)}</span> },
-    { key: 'amount', header: 'Amount', primary: true, cell: (e) => <span className={cn('font-semibold tabular-nums', e.voided && 'text-muted-foreground line-through')}><Money value={e.amount} /></span> },
+    { key: 'amount', header: 'Amount', primary: true, cell: (e) => <span className={cn('font-medium tabular-nums', e.voided && 'text-muted-foreground line-through')}><Money value={e.amount} /></span> },
     {
       key: 'foreign', header: 'USD', hideOnMobile: true,
       cell: (e) => e.foreign_amount
@@ -320,7 +320,7 @@ function Entries({ type, from, to, day, onClearDay, categories, state, update, o
       key: 'category', header: 'Category',
       cell: (e) => {
         const tone = colorOf(e.category.color)
-        return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium', tone.soft, tone.text)}><span className={cn('size-1.5 rounded-full', tone.dot)} />{e.category.name}</span>
+        return <span className={cn('inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-xs font-medium', tone.soft, tone.text)}><span className={cn('size-1.5 rounded-full', tone.dot)} />{e.category.name}</span>
       },
     },
     { key: 'sub', header: 'Sub category', hideOnMobile: true, cell: (e) => e.sub_category ?? <span className="text-muted-foreground">—</span> },
@@ -610,7 +610,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
                           <div className="mt-0.5 flex flex-wrap items-center gap-1">
                             {r.effective_status && <span className={cn('rounded px-1.5 text-[10px] font-medium', r.effective_status === 'ACTIVE' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-muted text-muted-foreground')}>{r.effective_status.toLowerCase().replace(/_/g, ' ')}</span>}
                             {r.daily_budget ? <span className="text-[11px] text-muted-foreground">{usd(r.daily_budget, R.currency ?? 'USD')}/day</span> : null}
-                            {v && <span className={cn('rounded px-1.5 text-[10px] font-semibold', v.tone)}>{v.label}</span>}
+                            {v && <span className={cn('rounded px-1.5 text-[10px] font-medium', v.tone)}>{v.label}</span>}
                           </div>
                         </div>
                       </div>
@@ -624,11 +624,11 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       {r.leads > 0 && level === 'campaign'
-                        ? <button type="button" className="font-semibold underline-offset-2 hover:underline" onClick={() => setLeadFilter({ source: 'META_ADS', campaign: { id: r.id, name: r.name } })}>{r.leads}</button>
-                        : <span className={cn(r.leads > 0 && 'font-semibold')}>{r.leads}</span>}
+                        ? <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => setLeadFilter({ source: 'META_ADS', campaign: { id: r.id, name: r.name } })}>{r.leads}</button>
+                        : <span className={cn(r.leads > 0 && 'font-medium')}>{r.leads}</span>}
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{money(r.cpl)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums"><div className={cn(r.paying > 0 && 'font-semibold text-emerald-600')}>{r.paying}</div>{r.cost_per_paying != null && <div className="text-[11px] text-muted-foreground">{formatMoney(r.cost_per_paying)} each</div>}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums"><div className={cn(r.paying > 0 && 'font-medium text-emerald-600')}>{r.paying}</div>{r.cost_per_paying != null && <div className="text-[11px] text-muted-foreground">{formatMoney(r.cost_per_paying)} each</div>}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{formatMoney(r.revenue)}</td>
                     <td className={cn('px-3 py-2.5 text-right font-medium tabular-nums', r.roas != null && toNumber(r.roas) >= 1 ? 'text-emerald-600' : '')}>{r.roas == null ? '—' : `${toNumber(r.roas).toFixed(2)}×`}</td>
                   </tr>
@@ -642,7 +642,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
       <Card className="gap-0 py-0">
         <CardHeader className="flex flex-wrap items-center gap-2 border-b py-3">
           <CardTitle className="mr-auto text-sm">
-            Leads {leadFilter.campaign ? <>from <span className="font-semibold">{leadFilter.campaign.name}</span></> : leadFilter.source ? `· ${SOURCE[leadFilter.source]}` : '· every source'}
+            Leads {leadFilter.campaign ? <>from <span className="font-medium">{leadFilter.campaign.name}</span></> : leadFilter.source ? `· ${SOURCE[leadFilter.source]}` : '· every source'}
             {leads.data && <span className="ml-1 font-normal text-muted-foreground">{leads.data.length}</span>}
           </CardTitle>
           {(leadFilter.campaign || leadFilter.source) && <Button size="sm" variant="ghost" onClick={() => setLeadFilter({ source: null, campaign: null })}>Show every source</Button>}
@@ -665,7 +665,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
                       <div className="font-medium">{SOURCE[l.source] ?? l.source}</div>
                       {(l.campaign || l.utm_campaign) && <div className="truncate text-muted-foreground" title={[l.campaign ?? l.utm_campaign, l.adset, l.ad].filter(Boolean).join(' › ')}>{[l.campaign ?? l.utm_campaign, l.adset, l.ad].filter(Boolean).join(' › ')}</div>}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{l.paying ? <span className="font-semibold text-emerald-600">{formatMoney(l.revenue)}</span> : <span className="text-muted-foreground">—</span>}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{l.paying ? <span className="font-medium text-emerald-600">{formatMoney(l.revenue)}</span> : <span className="text-muted-foreground">—</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -754,9 +754,9 @@ function AdAccountsTab() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-3 gap-2 text-sm">
-                  <div><p className="text-xs text-muted-foreground">Last 30 days</p><p className="font-semibold tabular-nums"><Money value={a.spend_30d} /></p></div>
-                  <div><p className="text-xs text-muted-foreground">In {a.currency ?? 'USD'}</p><p className="font-semibold tabular-nums">{usd(a.spend_30d_foreign, a.currency ?? 'USD')}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Rate</p><p className="font-semibold tabular-nums">{a.currency === 'BDT' ? '—' : `৳${toNumber(a.usd_rate)}`}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Last 30 days</p><p className="font-medium tabular-nums"><Money value={a.spend_30d} /></p></div>
+                  <div><p className="text-xs text-muted-foreground">In {a.currency ?? 'USD'}</p><p className="font-medium tabular-nums">{usd(a.spend_30d_foreign, a.currency ?? 'USD')}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Rate</p><p className="font-medium tabular-nums">{a.currency === 'BDT' ? '—' : `৳${toNumber(a.usd_rate)}`}</p></div>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {a.last_sync_at ? `Last sync ${formatDateTime(a.last_sync_at)}` : 'Not synced yet'}
@@ -803,7 +803,7 @@ function TokenGuide() {
       <CardContent>
         <ol className="grid gap-2 text-sm">
           {steps.map((s, i) => (
-            <li key={s} className="flex gap-2.5"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-semibold">{i + 1}</span><span className="text-muted-foreground">{s}</span></li>
+            <li key={s} className="flex gap-2.5"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-medium">{i + 1}</span><span className="text-muted-foreground">{s}</span></li>
           ))}
         </ol>
       </CardContent>

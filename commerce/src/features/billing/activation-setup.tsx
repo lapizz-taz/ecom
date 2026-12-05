@@ -114,7 +114,7 @@ export function ActivationSetup({ plan, email, returned, checking, onCheck, onSi
             </header>
 
             <div className="px-6 pt-6 pb-5">
-              <h1 id="setup-title" className="text-lg font-semibold tracking-tight">Choose your plan</h1>
+              <h1 id="setup-title" className="text-lg font-medium tracking-tight">Choose your plan</h1>
               <p className="mt-0.5 text-[13px] text-muted-foreground">You can switch until you pay.</p>
               {returned === 'cancelled' || returned === 'failed' ? (
                 <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">The payment was not completed. You can try again.</p>
@@ -142,7 +142,7 @@ export function ActivationSetup({ plan, email, returned, checking, onCheck, onSi
                           {switching === p.code ? <Loader2 className="size-3 animate-spin text-brand" /> : selected && <Check className="size-2.5" strokeWidth={3.5} />}
                         </span>
                       </span>
-                      <span className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(c.amount)}<span className="ml-1 text-xs font-normal text-muted-foreground">/ {c.per}</span></span>
+                      <span className="mt-3 text-2xl font-medium tracking-tight tabular-nums">{formatMoney(c.amount)}<span className="ml-1 text-xs font-normal text-muted-foreground">/ {c.per}</span></span>
                       {c.then && <span className="mt-0.5 text-[11px] text-muted-foreground">{c.then}</span>}
                       <span className="mt-4 space-y-1.5 border-t pt-3">
                         {planLimits(p).slice(0, 3).map((f) => (
@@ -167,7 +167,7 @@ export function ActivationSetup({ plan, email, returned, checking, onCheck, onSi
               <div className="flex items-center justify-between gap-4 sm:justify-end">
                 {due != null && (
                   <p className="text-right text-xs leading-tight text-muted-foreground">
-                    Due now<span className="block text-base font-semibold text-foreground tabular-nums">{formatMoney(due)}</span>
+                    Due now<span className="block text-base font-medium text-foreground tabular-nums">{formatMoney(due)}</span>
                   </p>
                 )}
                 <Button disabled={!invoice || choose.isPending || !credits.data?.can_pay || gateways.length === 0} onClick={() => setPaying(true)}>

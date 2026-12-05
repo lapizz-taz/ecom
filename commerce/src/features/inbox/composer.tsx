@@ -196,7 +196,7 @@ function VoiceButton({ disabled, onDone }: { disabled: boolean; onDone: (file: F
 
   if (state === 'recording') {
     return (
-      <span className="flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 text-xs text-red-600">
+      <span className="flex items-center gap-1 rounded-[6px] bg-red-500/10 px-2 py-0.5 text-xs text-red-600">
         <span className="size-2 animate-pulse rounded-full bg-red-500" /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         <button type="button" onClick={() => stop(true)} aria-label="Discard recording" className="ml-1"><Trash2 className="size-3.5" /></button>
         <button type="button" onClick={() => stop(false)} aria-label="Send voice message"><Square className="size-3.5 fill-current" /></button>

@@ -469,7 +469,7 @@ export function PartialDeliveryDialog({ order, open, onOpenChange, onDone }: Dia
       </ul>
       <dl className="grid gap-1 rounded-md bg-muted/60 p-3 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">Value sent back</dt><dd className="tabular-nums">−{formatMoney(value)}</dd></div>
-        <div className="flex justify-between font-semibold"><dt>Courier should collect</dt><dd className="tabular-nums">{formatMoney(due)}</dd></div>
+        <div className="flex justify-between font-medium"><dt>Courier should collect</dt><dd className="tabular-nums">{formatMoney(due)}</dd></div>
       </dl>
       {units >= all && all > 0 && <p className="text-sm text-amber-700">Everything came back — mark the parcel as coming back instead.</p>}
       <Field label="Note" htmlFor="partial-note"><Input id="partial-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Customer kept the shirt, refused the socks" /></Field>

@@ -161,7 +161,7 @@ export default function PurchaseEditPage() {
               <dl className="space-y-1 border-t pt-3 text-sm">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd><Money value={subtotal} /></dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Shipping</dt><dd><Money value={Number(shipping) || 0} /></dd></div>
-                <div className="flex justify-between font-semibold"><dt>Total</dt><dd><Money value={subtotal + (Number(shipping) || 0)} /></dd></div>
+                <div className="flex justify-between font-medium"><dt>Total</dt><dd><Money value={subtotal + (Number(shipping) || 0)} /></dd></div>
                 {d && <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd><Money value={d.amount_paid} /></dd></div>}
                 {d && <div className="flex justify-between font-medium"><dt>Payable</dt><dd><Money value={toNumber(d.total_cost) - toNumber(d.amount_paid)} /></dd></div>}
               </dl>

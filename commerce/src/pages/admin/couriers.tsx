@@ -230,9 +230,9 @@ function CourierList() {
         return (
           <Card key={integration.code} className="gap-3 p-5">
             <div className="flex items-center gap-3">
-              <span className={`flex size-10 items-center justify-center rounded-xl text-sm font-bold ${integration.color}`}>{integration.name[0]}</span>
+              <span className={`flex size-10 items-center justify-center rounded-xl text-sm font-semibold ${integration.color}`}>{integration.name[0]}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{integration.name}</p>
+                <p className="font-medium">{integration.name}</p>
                 {connected
                   ? <p className="flex items-center gap-1 text-xs text-emerald-700"><CircleCheck className="size-3.5" /> Connected{hint ? ` · key ${hint}` : ''}</p>
                   : <p className="text-xs text-muted-foreground">Not connected</p>}
@@ -435,7 +435,7 @@ function ConnectCourierDialog({ integration, existing, onClose, onConnected, onW
       <Switch checked={on} onCheckedChange={change} />
     </label>
   )
-  const section = (title: string) => <p className="pt-1 text-xs font-semibold text-muted-foreground">{title}</p>
+  const section = (title: string) => <p className="pt-1 text-xs font-medium text-muted-foreground">{title}</p>
   const webhookUrl = existing && (code === 'pathao' || code === 'steadfast') ? `${courierWebhookUrl(existing.id)}&provider=${code}` : null
 
   return (

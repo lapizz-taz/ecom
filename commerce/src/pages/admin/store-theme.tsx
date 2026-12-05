@@ -328,7 +328,7 @@ function ThemeEditor() {
           <aside className={cn('absolute inset-0 z-10 flex flex-col bg-white sm:left-auto sm:w-[340px] sm:border-l sm:border-zinc-200 sm:shadow-xl lg:static lg:w-[300px] lg:shadow-none dark:border-black/10 dark:bg-zinc-900', mobileView === 'preview' && 'max-lg:hidden')}>
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-3 dark:border-black/10">
               <span className="text-zinc-500">{current ? SECTION_ICON[current.type] : currentBlock ? BLOCK_ICON[currentBlock.type] : <PanelBottom className="size-4" />}</span>
-              <p className="min-w-0 flex-1 truncate font-semibold">
+              <p className="min-w-0 flex-1 truncate font-medium">
                 {current ? SECTIONS[current.type].label : currentBlock ? (currentBlock.type === 'buttons' ? 'Buy buttons' : PRODUCT_BLOCKS[currentBlock.type].label) : (selected && Object.hasOwn(FIXED, selected) ? FIXED[selected] : 'Settings')}
               </p>
               {current && (
@@ -385,7 +385,7 @@ function IconButton({ label, active, disabled, onClick, children }: { label: str
 function TreeGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="border-b border-zinc-200 px-2 py-2.5 last:border-0 dark:border-black/10">
-      <p className="px-2 pb-1 text-xs font-semibold">{title}</p>
+      <p className="px-2 pb-1 text-xs font-medium">{title}</p>
       {children}
     </div>
   )
@@ -511,7 +511,7 @@ function SectionTree({ page, theme, sections, selected, onSelect, onSections, pi
   )
   return (
     <div>
-      <p className="px-4 pt-3 pb-1 text-sm font-semibold">{PAGES.find((p) => p.value === page)?.label}</p>
+      <p className="px-4 pt-3 pb-1 text-sm font-medium">{PAGES.find((p) => p.value === page)?.label}</p>
       {headerItems}
       <TreeGroup title="Template">
         {page === 'home' ? sectionList
@@ -818,7 +818,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
   const pc = theme.product_card
   return (
     <div>
-      <p className="px-4 pt-3 pb-2 text-sm font-semibold">Theme settings</p>
+      <p className="px-4 pt-3 pb-2 text-sm font-medium">Theme settings</p>
       <Accordion title="Logo" >
         <FieldRow label="Logo position"><SelectInput value={theme.logo_position} onChange={(v) => setTheme({ logo_position: v as StoreTheme['logo_position'] })} options={[{ value: 'center', label: 'Center' }, { value: 'left', label: 'Left' }]} /></FieldRow>
         <p className="text-[11px] text-zinc-500">Upload the logo in Settings → Business profile.</p>
@@ -886,7 +886,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
 
 /** A heading between groups of settings in the right-hand panel. */
 function PanelGroup({ children }: { children: ReactNode }) {
-  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-semibold text-zinc-500 first:border-0 first:pt-0 dark:border-black/10">{children}</p>
+  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-medium text-zinc-500 first:border-0 first:pt-0 dark:border-black/10">{children}</p>
 }
 
 /** A colour that follows the theme until one is picked; "Use theme colour" goes back. */

@@ -63,7 +63,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-3 border-b p-3">
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-sm font-semibold">Inbox</h2>
+          <h2 className="flex-1 text-sm font-medium">Inbox</h2>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="Sort"><ArrowDownUp /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -157,7 +157,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
                   <ChatAvatar name={c.customer_name} src={c.customer_avatar} platform={c.platform} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className={cn('truncate text-sm', c.unread_count > 0 ? 'font-semibold' : 'font-medium')}>{c.customer_name ?? c.customer_phone ?? 'Customer'}</span>
+                      <span className={cn('truncate text-sm', c.unread_count > 0 ? 'font-medium' : 'font-medium')}>{c.customer_name ?? c.customer_phone ?? 'Customer'}</span>
                       {c.starred && <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />}
                       <span className="ml-auto shrink-0 text-[11px] text-muted-foreground tabular-nums">{chatTime(c.last_message_at)}</span>
                     </span>
@@ -201,7 +201,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn('shrink-0 rounded-full border px-2.5 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+    <button type="button" onClick={onClick} className={cn('shrink-0 rounded-[6px] border px-2.5 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
       {children}
     </button>
   )

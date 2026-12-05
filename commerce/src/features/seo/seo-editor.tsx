@@ -137,7 +137,7 @@ export function SerpPreview({ base, path, title, description }: { base: string |
   return (
     <div className="rounded-lg border bg-white p-4 text-left text-[#202124] dark:bg-white" aria-label="Search result preview">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#dadce0] bg-[#f1f3f4] text-[11px] font-semibold uppercase text-[#5f6368]">{host.slice(0, 1)}</span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#dadce0] bg-[#f1f3f4] text-[11px] font-medium uppercase text-[#5f6368]">{host.slice(0, 1)}</span>
         <div className="min-w-0 leading-tight">
           <p className="truncate text-[13px]">{host}</p>
           <p className="truncate text-[12px] text-[#4d5156]">https://{host}{crumbs.length ? ` › ${crumbs.join(' › ')}` : ''}</p>
@@ -160,7 +160,7 @@ export function SocialPreview({ base, title, description, image }: { base: strin
       </div>
       <div className="space-y-0.5 border-t px-3 py-2.5">
         <p className="truncate text-[11px] text-muted-foreground">{hostOf(base)}</p>
-        <p className="line-clamp-1 text-sm font-semibold">{title}</p>
+        <p className="line-clamp-1 text-sm font-medium">{title}</p>
         {description && <p className="line-clamp-1 text-xs text-muted-foreground">{description}</p>}
       </div>
     </div>

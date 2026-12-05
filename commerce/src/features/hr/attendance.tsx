@@ -40,20 +40,20 @@ export function MyDayCard({ className }: { className?: string }) {
     <Card className={cn('gap-0 overflow-hidden p-0', className)}>
       <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-primary" /> Attendance</p>
+          <p className="flex items-center gap-2 font-medium"><CalendarDays className="size-4 text-primary" /> Attendance</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(d.date)} · {d.shift ? `${d.shift.name} ${timeLabel(d.shift.start_time)} – ${timeLabel(d.shift.end_time)}` : 'No shift assigned'}</p>
         </div>
-        <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        <span className={cn('shrink-0 rounded-[6px] px-2.5 py-0.5 text-xs font-medium',
           working && !onBreak ? 'bg-primary text-primary-foreground' : onBreak ? 'bg-amber-500 text-white' : 'bg-muted text-muted-foreground')}>{state}</span>
       </div>
       <div className="grid grid-cols-2 gap-3 px-4 py-3">
-        <div><p className="text-xs text-muted-foreground">Check in</p><p className="text-lg font-semibold tabular-nums">{r?.check_in_at ? zonedTime(r.check_in_at, d.tz) : '--:--'}</p></div>
-        <div><p className="text-xs text-muted-foreground">Check out</p><p className="text-lg font-semibold tabular-nums">{r?.check_out_at ? zonedTime(r.check_out_at, d.tz) : '--:--'}</p></div>
+        <div><p className="text-xs text-muted-foreground">Check in</p><p className="text-lg font-medium tabular-nums">{r?.check_in_at ? zonedTime(r.check_in_at, d.tz) : '--:--'}</p></div>
+        <div><p className="text-xs text-muted-foreground">Check out</p><p className="text-lg font-medium tabular-nums">{r?.check_out_at ? zonedTime(r.check_out_at, d.tz) : '--:--'}</p></div>
       </div>
       {r?.check_in_at && (
         <div className="mx-4 mb-3 flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2 text-sm">
           <span className="flex items-center gap-2 text-muted-foreground"><Clock className="size-4" /> Work hours</span>
-          <span className="font-semibold tabular-nums">{minutesLabel(net)}</span>
+          <span className="font-medium tabular-nums">{minutesLabel(net)}</span>
         </div>
       )}
       <div className="px-4 pb-4">
@@ -113,7 +113,7 @@ export function MyDayStats() {
       {items.map((x) => (
         <Card key={x.label} className="gap-1 p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">{x.label}<span className="[&_svg]:size-4">{x.icon}</span></div>
-          <p className="text-2xl font-semibold tabular-nums">{x.value}</p>
+          <p className="text-2xl font-medium tabular-nums">{x.value}</p>
           <p className={cn('text-xs', x.warn ? 'text-amber-600' : 'text-muted-foreground')}>{x.hint}</p>
         </Card>
       ))}

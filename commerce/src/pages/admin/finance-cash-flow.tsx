@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Download, Printer, Wallet } from 'lucide-
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -56,11 +56,11 @@ export default function CashFlowPage() {
 
       {flow.error ? <ErrorState error={flow.error} onRetry={() => flow.refetch()} /> : !c ? <CardsSkeleton count={3} /> : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatGroup>
             <StatCard label="Cash in" value={<Money value={c.cash_in} />} icon={<ArrowDownRight />} />
             <StatCard label="Cash out" value={<Money value={c.cash_out} />} icon={<ArrowUpRight />} />
             <StatCard label="Net cash flow" value={<Money value={c.net_cash_flow} signed />} tone={toNumber(c.net_cash_flow) < 0 ? 'negative' : 'positive'} icon={<Wallet />} />
-          </div>
+          </StatGroup>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>

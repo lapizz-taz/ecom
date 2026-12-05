@@ -77,7 +77,7 @@ export function PlanSummary({ compact }: { compact?: boolean }) {
           <CardHeader><CardTitle className="text-sm">Plan</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-sm">
             {!s ? <p className="text-muted-foreground">No active plan.</p> : <>
-              <p className="flex items-center gap-2 text-lg font-semibold">{s.plan.name} <StatusBadge value={s.status} map={SUBSCRIPTION_STATUS} /></p>
+              <p className="flex items-center gap-2 text-lg font-medium">{s.plan.name} <StatusBadge value={s.status} map={SUBSCRIPTION_STATUS} /></p>
               {s.plan.description && <p className="text-muted-foreground">{s.plan.description}</p>}
               <p>{formatMoney(s.price)} / {s.billing_interval === 'YEAR' ? 'year' : 'month'}</p>
               {s.status === 'TRIALING' && (

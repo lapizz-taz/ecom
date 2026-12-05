@@ -5,7 +5,7 @@ import { toast } from '@/lib/toast'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -51,7 +51,7 @@ export function SmsOverviewTab() {
         <DateRangeFilter value={{ from: state.from, to: state.to }} onChange={(r) => update(r)} />
         {overview.isFetching && <Spinner />}
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGroup>
         <StatCard label="Messages sent" value={formatNumber(totals.sent)} hint={`${formatNumber(totals.orders)} ${totals.orders === 1 ? 'order' : 'orders'} · ${formatNumber(totals.parts)} SMS parts`} />
         <StatCard label="SMS cost" value={formatMoney(totals.cost)} hint={totals.sent ? `${formatMoney(totals.cost / totals.sent)} per message · free SMS count as 0 · in Finance` : 'Recorded in Finance → Expenses'} />
         <StatCard label="Delivered" value={reported ? formatPercent((100 * totals.delivered) / reported) : '—'}
@@ -59,7 +59,7 @@ export function SmsOverviewTab() {
         <StatCard label="Failed" value={formatNumber(totals.failed)} tone={totals.failed ? 'negative' : 'default'}
           to={totals.failed ? '/admin/sms?tab=messages&status=FAILED' : undefined}
           hint={`${formatNumber(totals.waiting)} waiting · ${formatNumber(totals.skipped)} not sent`} />
-      </div>
+      </StatGroup>
       <DataTable columns={columns} rows={overview.data.by_event} rowKey={(r) => r.event}
         empty={<EmptyState icon={<MessageSquare className="size-5" />} title="No SMS in this period"
           description={settings.enabled ? 'Messages appear here as orders move along.' : 'Turn on automatic SMS above, then choose which messages go out under Automations.'} />} />
@@ -89,7 +89,7 @@ export function SmsHeaderActions({ smsOn = true }: { smsOn?: boolean }) {
         <span className="inline-flex h-9 items-center gap-2 rounded-[10px] border bg-card px-3 text-sm">
           <Wallet className="size-4 text-muted-foreground" />
           <span className="text-muted-foreground">Balance</span>
-          <span className="font-semibold tabular-nums">{formatNumber(u.credits_available)} SMS</span>
+          <span className="font-medium tabular-nums">{formatNumber(u.credits_available)} SMS</span>
           {u.unmetered
             ? <span className="text-xs text-muted-foreground">· plan includes SMS</span>
             : u.free.eligible && u.free.remaining > 0 && <span className="text-xs text-muted-foreground">+ {formatNumber(u.free.remaining)} free</span>}
@@ -150,14 +150,14 @@ function ConnectionCard({ overview }: { overview: SmsOverview }) {
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <p className="text-xs text-muted-foreground">SMS balance</p>
-            <p className="text-lg font-semibold tabular-nums">{u.unmetered ? 'Included' : `${formatNumber(u.credits_available)} SMS`}</p>
+            <p className="text-lg font-medium tabular-nums">{u.unmetered ? 'Included' : `${formatNumber(u.credits_available)} SMS`}</p>
             <p className="text-xs text-muted-foreground">
               {u.unmetered ? 'Your plan includes SMS' : u.credits_per_unit === 1 && u.unit !== 'MESSAGE' ? 'One SMS: 160 characters, or 70 with Bangla' : `${u.credits_per_unit} SMS per ${unit}`}
             </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Free SMS</p>
-            <p className="text-lg font-semibold tabular-nums">{u.unmetered ? '—' : u.free.eligible ? formatNumber(u.free.remaining) : '0'}</p>
+            <p className="text-lg font-medium tabular-nums">{u.unmetered ? '—' : u.free.eligible ? formatNumber(u.free.remaining) : '0'}</p>
             <p className="text-xs text-muted-foreground">
               {u.unmetered ? 'Not needed on your plan' : u.free.eligible ? `left${u.free.period === 'MONTH' ? ' this month' : ''}, used before your balance` : 'No free SMS on your plan'}
             </p>
@@ -165,7 +165,7 @@ function ConnectionCard({ overview }: { overview: SmsOverview }) {
           {!u.unmetered && (
             <div>
               <p className="text-xs text-muted-foreground">Price per SMS</p>
-              <p className="text-lg font-semibold tabular-nums">{formatMoney(s.cost_per_sms)}</p>
+              <p className="text-lg font-medium tabular-nums">{formatMoney(s.cost_per_sms)}</p>
               <p className="text-xs text-muted-foreground">Set by the platform; shown in Finance</p>
             </div>
           )}

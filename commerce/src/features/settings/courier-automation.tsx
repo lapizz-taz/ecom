@@ -237,9 +237,9 @@ function CheckDialog({ scope, courierId, courierName, onClose }: { scope: 'all' 
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} /></div>
           <div className="grid grid-cols-3 gap-2 text-center text-sm tabular-nums">
-            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Checked</p><p className="font-semibold">{formatNumber(results.length - failed.length)}</p></div>
-            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Updated</p><p className="font-semibold text-emerald-600">{formatNumber(changed.length)}</p></div>
-            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Failed</p><p className={cn('font-semibold', failed.length > 0 && 'text-red-600')}>{formatNumber(failed.length)}</p></div>
+            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Checked</p><p className="font-medium">{formatNumber(results.length - failed.length)}</p></div>
+            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Updated</p><p className="font-medium text-emerald-600">{formatNumber(changed.length)}</p></div>
+            <div className="rounded-lg border p-2"><p className="text-xs text-muted-foreground">Failed</p><p className={cn('font-medium', failed.length > 0 && 'text-red-600')}>{formatNumber(failed.length)}</p></div>
           </div>
           {error && <p className="rounded-lg bg-red-500/10 p-2.5 text-sm text-red-700 dark:text-red-400">{error}</p>}
           {(changed.length > 0 || failed.length > 0) && (

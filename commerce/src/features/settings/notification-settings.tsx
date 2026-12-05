@@ -47,7 +47,7 @@ export function NotificationSettings() {
 function Row({ to, icon, title, text, state }: { to: string; icon: ReactNode; title: string; text: string; state?: ReactNode }) {
   return (
     <Link to={to} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground">{icon}</span>
+      <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{title}</span>
         <span className="block text-xs text-muted-foreground">{text}</span>

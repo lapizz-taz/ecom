@@ -291,7 +291,7 @@ function DeliveryRecordPanel({ data, waiting, className, countsCurrentOrder = fa
       {notice && <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">{notice}</p>}
       <Reveal open={!(waiting && !check) && risk.level !== 'unchecked'} gap="">
         <div className="mt-3 flex flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
-          <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium', RISK_TONE[risk.level])}>{risk.label}</span>
+          <span className={cn('shrink-0 rounded-[6px] px-2.5 py-0.5 text-xs font-medium', RISK_TONE[risk.level])}>{risk.label}</span>
           {risk.reasons.length > 0 && (
             <ul className="min-w-0 flex-1 space-y-0.5 text-xs text-muted-foreground">
               {risk.reasons.map((r) => <li key={r} className="break-words">{r}</li>)}

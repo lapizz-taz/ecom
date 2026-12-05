@@ -29,7 +29,7 @@ export function useWorkdayActions() {
   return {
     checkIn: useMutation({ mutationFn: () => checkIn(), onSuccess: (r) => { toast.success('Checked in successfully', { description: r.late_minutes ? `${minutesLabel(r.late_minutes)} late` : 'Your attendance has been recorded' }); done() }, onError: fail }),
     checkOut: useMutation({ mutationFn: () => checkOut(), onSuccess: (r) => { toast.success('Checked out', { description: `${minutesLabel(r.worked_minutes)} of work today` }); done() }, onError: fail }),
-    startBreak: useMutation({ mutationFn: () => startBreak('MANUAL'), onSuccess: () => { toast.success('Break started', { description: 'Enjoy your break!' }); done() }, onError: fail }),
+    startBreak: useMutation({ mutationFn: () => startBreak('MANUAL'), onSuccess: () => { toast.success('Break started', { description: 'Enjoy your break' }); done() }, onError: fail }),
     endBreak: useMutation({
       mutationFn: () => endBreak(),
       onSuccess: (r) => {
@@ -97,7 +97,6 @@ function BreakOverlay({ day }: { day: MyDay }) {
 
       <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6">
         <div className="relative flex size-64 items-center justify-center">
-          <span className="absolute inset-6 rounded-full opacity-25 blur-2xl motion-safe:animate-[pulse_4s_ease-in-out_infinite]" style={{ background: tone }} />
           <svg viewBox="0 0 240 240" className="absolute inset-0 -rotate-90" aria-hidden>
             <circle cx="120" cy="120" r={R} fill="none" strokeWidth="10" className="stroke-muted" />
             <circle cx="120" cy="120" r={R} fill="none" strokeWidth="10" strokeLinecap="round" stroke={tone}
@@ -105,16 +104,16 @@ function BreakOverlay({ day }: { day: MyDay }) {
           </svg>
           <div className="relative text-center">
             <p id="break-title" className="text-sm text-muted-foreground">{idle ? 'You were away' : 'On a break'}</p>
-            <p className="font-mono text-5xl font-semibold tracking-tight tabular-nums">{short(secs)}</p>
+            <p className="font-mono text-5xl font-medium tracking-tight tabular-nums">{short(secs)}</p>
             <p className="mt-1 text-xs text-muted-foreground">{limit ? `${minutesLabel(Math.floor(used / 60))} of ${minutesLabel(day.rules.max_break_minutes)} today` : 'No daily limit'}</p>
           </div>
         </div>
 
         <div className="grid w-full max-w-sm grid-cols-3 divide-x rounded-2xl border bg-card text-center">
-          <div className="px-2 py-3"><p className="text-[11px] text-muted-foreground">Started</p><p className="text-sm font-semibold tabular-nums">{zonedTime(b.started_at, day.tz)}</p></div>
-          <div className="px-2 py-3"><p className="text-[11px] text-muted-foreground">Breaks today</p><p className="text-sm font-semibold tabular-nums">{count}</p></div>
+          <div className="px-2 py-3"><p className="text-[11px] text-muted-foreground">Started</p><p className="text-sm font-medium tabular-nums">{zonedTime(b.started_at, day.tz)}</p></div>
+          <div className="px-2 py-3"><p className="text-[11px] text-muted-foreground">Breaks today</p><p className="text-sm font-medium tabular-nums">{count}</p></div>
           <div className="px-2 py-3"><p className="text-[11px] text-muted-foreground">{over ? 'Over by' : 'Left'}</p>
-            <p className="text-sm font-semibold tabular-nums" style={{ color: over ? tone : undefined }}>{limit ? minutesLabel(Math.ceil(Math.abs(limit - used) / 60)) : '—'}</p></div>
+            <p className="text-sm font-medium tabular-nums" style={{ color: over ? tone : undefined }}>{limit ? minutesLabel(Math.ceil(Math.abs(limit - used) / 60)) : '—'}</p></div>
         </div>
 
         <p className="max-w-xs text-center text-sm text-muted-foreground">
@@ -246,7 +245,7 @@ export function WorkGate({ children }: { children: ReactNode }) {
         <span className={cn('flex size-14 items-center justify-center rounded-2xl', onBreak ? 'bg-amber-500/15 text-amber-600' : 'bg-primary/10 text-primary')}>
           {onBreak ? <Coffee className="size-7" /> : <LogIn className="size-7" />}
         </span>
-        <p className="text-lg font-semibold">{onBreak ? 'You’re on a break' : 'Check in to start work'}</p>
+        <p className="text-lg font-medium">{onBreak ? 'You’re on a break' : 'Check in to start work'}</p>
         <p className="text-sm text-muted-foreground">
           {onBreak ? 'Work pages open again when your break ends.' : 'Your store asks staff to check in before working on orders, stock and customers.'}
         </p>

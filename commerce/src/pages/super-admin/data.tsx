@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -338,13 +338,13 @@ export default function DataManagementPage() {
         actions={d?.can.export && <Button variant="outline" onClick={() => setExporting(true)}><Download /> Export a merchant's data</Button>} />
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <CardsSkeleton count={4} /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGroup>
             <StatCard label="Database size" value={d.database.size} icon={<Database />} hint={`${formatNumber(d.database.tables.orders)} orders · ${formatNumber(d.database.tables.merchants)} merchant${d.database.tables.merchants === 1 ? '' : 's'}${d.database.tables.deleted_merchants ? ` (+${formatNumber(d.database.tables.deleted_merchants)} deleted)` : ''}`} />
             <StatCard label="Open deletion requests" value={formatNumber(open)} tone={open ? 'warning' : 'default'} />
             <StatCard label="Failed imports (30 days)" value={formatNumber(d.imports.failed_30d)} icon={<FileWarning />} tone={d.imports.failed_30d ? 'warning' : 'default'} />
             <StatCard label="Last restore test" value={d.restore_tests[0] ? d.restore_tests[0].result.toLowerCase() : 'never'}
               tone={!d.restore_tests[0] || d.restore_tests[0].result !== 'PASSED' ? 'warning' : 'positive'} hint={d.restore_tests[0] ? timeAgo(d.restore_tests[0].tested_at) : 'record one after practising a restore'} />
-          </div>
+          </StatGroup>
           <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
             <TabsList>
               <TabsTrigger value="overview">Backups & retention</TabsTrigger>

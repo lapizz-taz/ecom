@@ -130,7 +130,7 @@ export function PhoneWidget() {
           className="relative flex size-11 items-center justify-center rounded-full border bg-popover text-popover-foreground shadow-lg transition-colors hover:bg-accent">
           <Phone className="size-[18px]" />
           <span className={cn('absolute top-1 right-1 size-2.5 rounded-full ring-2 ring-popover', dot(state))} aria-hidden />
-          {missed > 0 && <span className="absolute -top-1 -left-1 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{missed}</span>}
+          {missed > 0 && <span className="absolute -top-1 -left-1 rounded-full bg-red-600 px-1.5 text-[10px] font-medium text-white">{missed}</span>}
         </button>
       </div>
     )
@@ -159,7 +159,7 @@ export function PhoneWidget() {
             Phone
             {state.extension && <span className="text-xs font-normal text-muted-foreground tabular-nums">{state.extension}</span>}
             {missed > 0 && (
-              <button type="button" onClick={() => setPanel('recent')} className="shrink-0 rounded-full bg-red-600 px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-white">{missed} Missed</button>
+              <button type="button" onClick={() => setPanel('recent')} className="shrink-0 rounded-full bg-red-600 px-1.5 py-px text-[10px] font-medium whitespace-nowrap text-white">{missed} Missed</button>
             )}
           </p>
           <p className="truncate text-[11px] leading-tight text-muted-foreground" title={statusText(state)}>
@@ -214,7 +214,7 @@ function SettingsButton() {
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-80">
-        <p className="text-sm font-semibold">Phone settings</p>
+        <p className="text-sm font-medium">Phone settings</p>
         <p className="mb-2 text-xs text-muted-foreground">Saved in this browser</p>
         <SettingRow icon={<UserRound className="size-4" />} title="Auto-show customer details" hint="On incoming and outgoing calls"
           checked={s.autoShowCustomer} onChange={(v) => setPhoneSettings({ autoShowCustomer: v })} />
@@ -347,7 +347,7 @@ function CallView({ state, autoShow }: { state: PhoneState; autoShow: boolean })
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] text-muted-foreground">{label}</p>
-          <p className="truncate text-xl font-semibold tabular-nums">{call.number}</p>
+          <p className="truncate text-xl font-medium tabular-nums">{call.number}</p>
           {s && call.state === 'ended' && (
             <p className="text-xs text-muted-foreground">
               {CALL_STATUS[s.status]?.label ?? s.status}{s.rejectReason ? ` — ${REJECT_REASON[s.rejectReason] ?? s.rejectReason}` : ''}
@@ -390,7 +390,7 @@ function CallView({ state, autoShow }: { state: PhoneState; autoShow: boolean })
           <div className="flex flex-wrap gap-1">
             {OUTCOMES.map((o) => (
               <button key={o.value} type="button" onClick={() => setOutcome(o.value)}
-                className={cn('rounded-full border px-2 py-0.5 text-xs', outcome === o.value ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700' : 'hover:bg-accent')}>
+                className={cn('rounded-[6px] border px-2 py-0.5 text-xs', outcome === o.value ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700' : 'hover:bg-accent')}>
                 {o.label}
               </button>
             ))}

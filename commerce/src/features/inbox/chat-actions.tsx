@@ -111,7 +111,7 @@ function FollowUpPopover({ id, minutesLeft, onDone, disabled, className }: { id:
         <div className="flex flex-wrap gap-1">
           {options.map(([m, l]) => (
             <button key={m} type="button" onClick={() => setMinutes(m)}
-              className={cn('rounded-full border px-2.5 py-0.5 text-xs', minutes === m ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>{l}</button>
+              className={cn('rounded-[6px] border px-2.5 py-0.5 text-xs', minutes === m ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>{l}</button>
           ))}
           {!options.length && <p className="text-xs text-muted-foreground">Too little of the 24-hour window is left.</p>}
         </div>
@@ -136,7 +136,7 @@ function TagsPopover({ id, labels, onDone, className }: { id: string; labels: st
         <div className="flex flex-wrap gap-1">
           {[...new Set([...QUICK_LABELS, ...labels])].map((l) => (
             <button key={l} type="button" onClick={() => toggle(l)}
-              className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs', labels.includes(l) ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>
+              className={cn('inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-0.5 text-xs', labels.includes(l) ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>
               {l}{labels.includes(l) && <X className="size-3" />}
             </button>
           ))}

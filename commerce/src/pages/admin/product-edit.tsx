@@ -174,7 +174,7 @@ export default function ProductEditPage() {
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="icon-sm" variant="ghost" asChild><Link to="/admin/products" aria-label="Back to products"><ArrowLeft /></Link></Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold">{isNew ? 'New product' : 'Edit product'}</h1>
+          <h1 className="truncate text-lg font-medium">{isNew ? 'New product' : 'Edit product'}</h1>
           {!isNew && <p className="truncate text-xs text-muted-foreground">{product.data?.name}</p>}
         </div>
         <Controller control={form.control} name="status" render={({ field }) => (
@@ -290,7 +290,7 @@ function SeoSection({ seo }: { seo: SeoEditorState }) {
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <Card className="gap-0 py-0">
-      <div className="flex items-center gap-2 border-b px-5 py-3 text-sm font-semibold [&_svg]:size-4 [&_svg]:text-muted-foreground">{icon}{title}</div>
+      <div className="flex items-center gap-2 border-b px-5 py-3 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">{icon}{title}</div>
       <CardContent className="space-y-4 py-5">{children}</CardContent>
     </Card>
   )
@@ -316,9 +316,9 @@ function ProfitBar({ control }: { control: ReturnType<typeof useForm<Values, unk
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">
       <div>
         <p className="text-xs text-muted-foreground">Projected profit</p>
-        <p className="text-lg font-semibold tabular-nums">{formatMoney(profit)} <span className="text-sm font-normal text-muted-foreground">(margin {margin.toFixed(1)}%)</span></p>
+        <p className="text-lg font-medium tabular-nums">{formatMoney(profit)} <span className="text-sm font-normal text-muted-foreground">(margin {margin.toFixed(1)}%)</span></p>
       </div>
-      <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+      <span className={cn('rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors',
         profit > 0 && p > 0 ? 'bg-foreground text-background' : 'ring-1 ring-inset ring-foreground/40')}>{label}</span>
     </div>
   )
@@ -543,7 +543,7 @@ function Thumb({ src, main, onMain, onRemove, canEdit }: { src: string; main: bo
   return (
     <div className={cn('group relative overflow-hidden rounded-lg border bg-muted animate-in fade-in-0 zoom-in-95 duration-300', main && 'ring-2 ring-foreground')}>
       <img src={src} alt="" className="aspect-square w-full object-cover" onError={(ev) => { ev.currentTarget.style.opacity = '0.2' }} />
-      {main && <span className="absolute top-1.5 left-1.5 rounded bg-foreground px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-background">MAIN</span>}
+      {main && <span className="absolute top-1.5 left-1.5 rounded bg-foreground px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-background">MAIN</span>}
       {canEdit && (
         <div className="absolute inset-x-0 bottom-0 flex translate-y-full justify-between bg-background/95 p-1 transition-transform duration-200 group-hover:translate-y-0 group-focus-within:translate-y-0">
           {!main && onMain ? <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onMain}>Set main</Button> : <span />}

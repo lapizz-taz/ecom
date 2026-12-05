@@ -3,7 +3,7 @@ import { ChevronRight, Info, Route } from 'lucide-react'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
-import { StatCard } from '@/components/common/stat-card'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -182,7 +182,7 @@ export function AttributionReport() {
         </nav>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <StatGroup>
         <StatCard label="Orders" value={totals ? formatNumber(totals.orders) : '—'}
           hint={totals ? `${rate(attributed, totals.orders)} with a known source` : undefined} />
         <StatCard label="Delivered revenue" value={totals ? formatMoney(totals.revenue) : '—'}
@@ -192,7 +192,7 @@ export function AttributionReport() {
         <StatCard label="ROAS" value={spend && totals ? ratio(totals.revenue / spend) : '—'} hint="Delivered revenue ÷ ad spend" />
         <StatCard label="Net profit" value={profit === null ? '—' : formatMoney(profit)} tone={profit !== null && profit < 0 ? 'negative' : 'positive'}
           hint={r ? `after goods ${formatMoney(r.costs.products)} · courier ${formatMoney(toNumber(r.costs.delivery) + toNumber(r.costs.returns))}${spend ? ` · ${formatMoney(spend / Math.max(totals?.delivered ?? 0, 1))} ads / delivered` : ''}` : undefined} />
-      </div>
+      </StatGroup>
 
       {chart.length > 1 && (
         <Card>
