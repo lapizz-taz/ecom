@@ -159,7 +159,7 @@ export function SocialPreview({ base, title, description, image }: { base: strin
         {image ? <img src={image} alt="" className="size-full object-cover" /> : <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ImageIcon className="size-4" /> No sharing image</span>}
       </div>
       <div className="space-y-0.5 border-t px-3 py-2.5">
-        <p className="truncate text-[11px] tracking-wide text-muted-foreground uppercase">{hostOf(base)}</p>
+        <p className="truncate text-[11px] text-muted-foreground">{hostOf(base)}</p>
         <p className="line-clamp-1 text-sm font-semibold">{title}</p>
         {description && <p className="line-clamp-1 text-xs text-muted-foreground">{description}</p>}
       </div>

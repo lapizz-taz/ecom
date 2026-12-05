@@ -499,14 +499,15 @@ export function OrdersPage({ view }: { view: View }) {
         </div>
       )}
 
+      {/* One track for both lists: the open tab is a small raised step, not a black pill. */}
       {tabs.length > 0 && (
-        <div className={cn('flex gap-1', view === 'approved' ? 'no-scrollbar overflow-x-auto rounded-xl border bg-card p-1' : '-mx-1 overflow-x-auto px-1 pb-1')} role="tablist">
+        <div className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1" role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
-              className={cn('flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[13px] transition-colors',
-                state.tab === t.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-card hover:text-foreground')}>
+              className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
+                state.tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {t.label}
-              {counts.data && <span className={cn('text-xs tabular-nums', state.tab === t.key ? 'opacity-70' : 'opacity-80')}>{t.count}</span>}
+              {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key ? 'text-muted-foreground' : 'opacity-80')}>{t.count}</span>}
             </button>
           ))}
         </div>
@@ -1445,7 +1446,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
   return (
     <div className="max-w-64 space-y-1.5">
       {stage && showStage && (
-        <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide uppercase">
+        <p className="flex items-center gap-1.5 text-[11px] font-medium">
           <span className={cn('size-1.5 rounded-full', STAGE_DOT[stage.variant] ?? STAGE_DOT.neutral)} />{stage.label}
           {detail && <span className="font-normal text-muted-foreground normal-case">· {detail}</span>}
         </p>
@@ -1527,7 +1528,7 @@ function TagsCell({ tags, known, canEdit, onChange }: { tags: string[]; known: s
                   const on = tags.includes(t)
                   return (
                     <button key={t} type="button" aria-pressed={on} onClick={() => (on ? onChange([], [t]) : onChange([t], []))}
-                      className={cn('press rounded-full border px-2 py-0.5 text-xs', on ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                      className={cn('press rounded-full border px-2 py-0.5 text-xs', on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
                       {t}
                     </button>
                   )

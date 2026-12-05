@@ -44,7 +44,7 @@ function DaysPick({ value, onChange }: { value: number[]; onChange: (d: number[]
     <div className="flex flex-wrap gap-1">
       {WEEKDAYS.map((d, i) => (
         <button key={d} type="button" aria-pressed={value.includes(i)} onClick={() => onChange(value.includes(i) ? value.filter((x) => x !== i) : [...value, i].sort())}
-          className={cn('rounded-md border px-2.5 py-1 text-xs', value.includes(i) ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground')}>{d}</button>
+          className={cn('rounded-md border px-2.5 py-1 text-xs', value.includes(i) ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground')}>{d}</button>
       ))}
     </div>
   )
@@ -562,7 +562,7 @@ export function HrSettingsView() {
                 return (
                   <button key={d} type="button" aria-pressed={off} disabled={!edit}
                     onClick={() => { const next = off ? [...v.work_days, i].sort() : v.work_days.filter((x) => x !== i); if (next.length) set({ work_days: next }) }}
-                    className={cn('min-w-12 rounded-lg border px-3 py-1.5 text-sm', off ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground')}>{d}</button>
+                    className={cn('min-w-12 rounded-lg border px-3 py-1.5 text-sm', off ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground')}>{d}</button>
                 )
               })}
             </div>

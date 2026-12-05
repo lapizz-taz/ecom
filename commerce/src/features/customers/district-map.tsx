@@ -61,7 +61,7 @@ export function DistrictMap() {
         <div className="flex rounded-lg border p-0.5">
           {METRICS.map((m) => (
             <button key={m.key} type="button" onClick={() => setMetric(m.key)}
-              className={cn('rounded-md px-3 py-1 text-sm', metric === m.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>{m.label}</button>
+              className={cn('rounded-md px-3 py-1 text-sm', metric === m.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>{m.label}</button>
           ))}
         </div>
         <Select value={period} onValueChange={setPeriod}>

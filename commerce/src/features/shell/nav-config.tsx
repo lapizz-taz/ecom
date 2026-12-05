@@ -190,7 +190,7 @@ export const NAV: NavSection[] = [
     ],
   },
   {
-    label: 'Business Control',
+    label: 'Business control',
     items: [
       {
         label: 'HRM', to: '/admin/hr', icon: <UserCog />,

@@ -77,7 +77,7 @@ export default function FinanceLedgerPage() {
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
               onClick={() => update({ tab: t.key, cat: '', sub: '', page: '1' })}
               className={cn('press flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
-                tab === t.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               <t.icon className="size-3.5" /> {t.label}
             </button>
           ))}
@@ -147,7 +147,7 @@ function SummaryCard({ label, value, hint, icon: Icon, dot, active, onClick, str
         active && 'border-foreground/50 ring-1 ring-foreground/20', strong && 'bg-foreground/[0.03]')}>
       <span className="flex items-center gap-1.5 truncate text-xs font-medium text-muted-foreground">
         {Icon ? <Icon className="size-3.5" /> : <span className={cn('size-2 shrink-0 rounded-full', dot)} />}
-        <span className="truncate uppercase tracking-wide">{label}</span>
+        <span className="truncate">{label}</span>
       </span>
       <span className={cn('truncate font-semibold tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
       <span className="truncate text-[11px] text-muted-foreground">{hint}</span>
@@ -203,7 +203,7 @@ function Matrix({ categories, days, total, selectedCat, onCell }: {
           </tbody>
           <tfoot className="sticky bottom-0 z-20">
             <tr>
-              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold uppercase">Total</td>
+              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold">Total</td>
               {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-semibold tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
               <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-bold tabular-nums">{formatMoney(total)}</td>
             </tr>
@@ -427,7 +427,7 @@ function AdExpenseDialog({ entry, onClose }: { entry?: LedgerEntry; onClose: () 
           <div className="flex flex-wrap gap-1.5">
             {AD_PLATFORMS.map((p) => (
               <button key={p} type="button" onClick={() => setForm({ ...form, platform: p })} aria-pressed={form.platform === p}
-                className={cn('press rounded-full border px-3 py-1 text-sm', form.platform === p ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>{p}</button>
+                className={cn('press rounded-full border px-3 py-1 text-sm', form.platform === p ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>{p}</button>
             ))}
           </div>
         </Field>
@@ -515,7 +515,7 @@ function OverviewTab({ from, to }: { from: string; to: string }) {
 function Kpi({ label, value, hint, tone, icon: Icon }: { label: string; value: React.ReactNode; hint: string; tone?: string; icon: typeof Receipt }) {
   return (
     <div className="rounded-xl border bg-card p-4">
-      <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"><Icon className="size-3.5" />{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
       <p className={cn('mt-1 text-xl font-semibold tabular-nums', tone)}>{value}</p>
       <p className="text-xs text-muted-foreground">{hint}</p>
     </div>

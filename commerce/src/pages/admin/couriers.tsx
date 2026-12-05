@@ -435,7 +435,7 @@ function ConnectCourierDialog({ integration, existing, onClose, onConnected, onW
       <Switch checked={on} onCheckedChange={change} />
     </label>
   )
-  const section = (title: string) => <p className="pt-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{title}</p>
+  const section = (title: string) => <p className="pt-1 text-xs font-semibold text-muted-foreground">{title}</p>
   const webhookUrl = existing && (code === 'pathao' || code === 'steadfast') ? `${courierWebhookUrl(existing.id)}&provider=${code}` : null
 
   return (

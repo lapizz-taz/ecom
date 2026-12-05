@@ -346,7 +346,7 @@ function CallView({ state, autoShow }: { state: PhoneState; autoShow: boolean })
     <div className="space-y-3">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] tracking-wide text-muted-foreground uppercase">{label}</p>
+          <p className="text-[11px] text-muted-foreground">{label}</p>
           <p className="truncate text-xl font-semibold tabular-nums">{call.number}</p>
           {s && call.state === 'ended' && (
             <p className="text-xs text-muted-foreground">

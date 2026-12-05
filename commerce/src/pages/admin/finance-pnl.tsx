@@ -316,7 +316,7 @@ function Calculation({ r }: { r: OrderFinancials }) {
 function SectionRows({ name, rows }: { name: string; rows: CalcRow[] }) {
   return (
     <>
-      <tr><td colSpan={4} className="pt-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{name}</td></tr>
+      <tr><td colSpan={4} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">{name}</td></tr>
       {rows.map((x) => (
         <tr key={x.label} className="border-b border-dashed last:border-0">
           <td className="py-2 pl-3">{x.label}</td>

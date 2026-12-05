@@ -35,7 +35,7 @@ function useCurrentLink(): string | null {
 function Badge({ value, className }: { value?: number; className?: string }) {
   if (!value) return null
   return (
-    <span className={cn('ml-auto min-w-5 rounded-full bg-brand-soft px-1.5 text-center text-[11px] leading-[18px] font-medium text-brand tabular-nums', className)}>
+    <span className={cn('ml-auto min-w-5 rounded-[5px] bg-brand-soft px-1.5 text-center font-mono text-[11px] leading-[18px] font-medium text-brand tabular-nums', className)}>
       {value > 999 ? '999+' : value}
     </span>
   )
@@ -169,7 +169,7 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
                                 child.to === current && 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border')}>
                               <span className="min-w-0 flex-1 truncate">{child.label}</span>
                               {child.feature && isOff(child.feature)
-                                ? <span className="ml-auto rounded-full bg-sidebar-accent px-1.5 text-[10px] leading-[18px] font-medium text-sidebar-muted">Soon</span>
+                                ? <span className="ml-auto text-[11px] text-sidebar-muted/80">Soon</span>
                                 : <Badge value={child.badge?.(counts)} className="bg-sidebar-accent text-sidebar-muted" />}
                             </Link>
                           </Fragment>

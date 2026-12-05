@@ -113,7 +113,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
 
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Commerce</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Commerce</h3>
             <Badge variant={missing.length ? 'warning' : 'success'} className="px-1.5 py-0 text-[10px]">{missing.length ? 'Partial' : 'Ready'}</Badge>
           </div>
           <div className="rounded-lg border p-2.5 text-xs">
@@ -131,7 +131,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Contact details</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">Contact details</h3>
           <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className="h-8 text-sm" aria-label="Customer name" />
           <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Mobile number" inputMode="tel" className="h-8 text-sm" aria-label="Mobile number" />
           <Textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Delivery address" rows={2} className="min-h-0 resize-none text-sm" aria-label="Delivery address" />
@@ -148,7 +148,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
 
         {customer && (
           <section className="space-y-2">
-            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Order record</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Order record</h3>
             <div className="grid grid-cols-4 gap-1 text-center">
               {[['Orders', customer.total_orders], ['Delivered', customer.delivered_orders], ['Returned', customer.returned_orders], ['Cancelled', customer.cancelled_orders]].map(([l, v]) => (
                 <div key={l} className="rounded-md bg-muted/60 px-1 py-1.5"><p className="text-sm font-semibold tabular-nums">{v}</p><p className="text-[10px] text-muted-foreground">{l}</p></div>
@@ -168,7 +168,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
 
         {/* Orders and customer profiles are for staff who may see them; a Moderator only creates orders. */}
         {can('orders.view') && <section className="space-y-2">
-          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Orders</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">Orders</h3>
           {orders.length === 0 ? (
             <p className="text-xs text-muted-foreground">No orders yet{form.phone ? ' for this number' : ' (add the mobile number to find them)'}.</p>
           ) : (
@@ -204,7 +204,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
           onPick={(cid) => update.mutate({ customer_id: cid })} onClear={c.customer_id ? () => update.mutate({ customer_id: null }) : undefined} />}
 
         <section className="space-y-2">
-          <h3 className="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"><Tag className="size-3" /> Labels</h3>
+          <h3 className="flex items-center gap-1 text-xs font-medium text-muted-foreground"><Tag className="size-3" /> Labels</h3>
           <div className="flex flex-wrap gap-1">
             {c.labels.map((l) => (
               <Badge key={l} variant="violet" className="gap-1">
@@ -220,7 +220,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
         </section>
 
         <section className="space-y-2">
-          <h3 className="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"><StickyNote className="size-3" /> Notes</h3>
+          <h3 className="flex items-center gap-1 text-xs font-medium text-muted-foreground"><StickyNote className="size-3" /> Notes</h3>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Only your team sees notes" rows={2} className="min-h-0 resize-none text-sm" />
           {note.trim() && <Button size="sm" variant="outline" className="w-full" onClick={() => addNote.mutate()} disabled={addNote.isPending}>Add note</Button>}
           <ul className="space-y-1.5">
@@ -238,7 +238,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
 
         {others.length > 0 && (
           <section className="space-y-2">
-            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Other conversations</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Other conversations</h3>
             <ul className="space-y-1">
               {others.map((o) => (
                 <li key={o.id}>
@@ -270,7 +270,7 @@ function LinkSearch({ title, placeholder, empty, current, find, onPick, onClear 
   const results = useQuery({ queryKey: ['inbox-link', title, term], queryFn: () => find(term), enabled: term.trim().length >= 2 })
   return (
     <section className="space-y-2">
-      <h3 className="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"><UserRound className="size-3" /> {title}</h3>
+      <h3 className="flex items-center gap-1 text-xs font-medium text-muted-foreground"><UserRound className="size-3" /> {title}</h3>
       {current ? (
         <p className="flex items-center gap-2 rounded-md bg-muted/60 px-2.5 py-1.5 text-xs"><Link2 className="size-3" /> <span className="flex-1 truncate">{current}</span>
           {onClear && <button type="button" onClick={onClear} aria-label="Unlink"><X className="size-3" /></button>}</p>

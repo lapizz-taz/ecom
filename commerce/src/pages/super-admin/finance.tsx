@@ -178,7 +178,7 @@ function OverviewTab({ from, to, onTab }: { from: string; to: string; onTab: (t:
 function Kpi({ label, value, hint, tone, icon: Icon, onClick }: { label: string; value: React.ReactNode; hint: React.ReactNode; tone?: string; icon: typeof Wallet; onClick?: () => void }) {
   const body = (
     <>
-      <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"><Icon className="size-3.5" />{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
       <p className={cn('mt-1 truncate text-xl font-semibold tabular-nums', tone)}>{value}</p>
       <p className="truncate text-xs text-muted-foreground">{hint}</p>
     </>
@@ -228,7 +228,7 @@ function SummaryCard({ label, value, hint, icon: Icon, dot, active, onClick, str
         active && 'border-foreground/50 ring-1 ring-foreground/20', strong && 'bg-foreground/[0.03]')}>
       <span className="flex items-center gap-1.5 truncate text-xs font-medium text-muted-foreground">
         {Icon ? <Icon className="size-3.5" /> : <span className={cn('size-2 shrink-0 rounded-full', dot)} />}
-        <span className="truncate uppercase tracking-wide">{label}</span>
+        <span className="truncate">{label}</span>
       </span>
       <span className={cn('truncate font-semibold tabular-nums', strong ? 'text-lg' : 'text-base')}>{value}</span>
       <span className="truncate text-[11px] text-muted-foreground">{hint}</span>
@@ -282,7 +282,7 @@ function Matrix({ ledger, categories, selectedCat, onCell }: {
           </tbody>
           <tfoot className="sticky bottom-0 z-20">
             <tr>
-              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold uppercase">Total</td>
+              <td className="sticky left-0 z-30 border-t bg-card px-3 py-2.5 text-xs font-semibold">Total</td>
               {categories.map((c) => <td key={c.id} className="border-t bg-card px-3 py-2.5 font-semibold tabular-nums"><span className={colorOf(c.color).text}>{formatMoney(c.total)}</span></td>)}
               <td className="sticky right-0 z-30 border-t border-l bg-card px-3 py-2.5 text-right font-bold tabular-nums">{formatMoney(ledger.total)}</td>
             </tr>
@@ -581,7 +581,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] tracking-wide text-muted-foreground uppercase">
+              <tr className="text-[11px] text-muted-foreground">
                 <th className="px-4 py-2.5 text-left font-medium">{LEVEL_LABEL[level]}</th>
                 <th className="px-3 py-2.5 text-right font-medium">Spend</th>
                 <th className="px-3 py-2.5 text-right font-medium">Link clicks</th>
@@ -650,7 +650,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
         {leads.error ? <ErrorState error={leads.error} onRetry={() => leads.refetch()} /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-[11px] tracking-wide text-muted-foreground uppercase">
+              <thead><tr className="text-[11px] text-muted-foreground">
                 <th className="px-4 py-2 text-left font-medium">When</th><th className="px-3 py-2 text-left font-medium">Who</th><th className="px-3 py-2 text-left font-medium">How</th>
                 <th className="px-3 py-2 text-left font-medium">Came from</th><th className="px-3 py-2 text-right font-medium">Paid</th>
               </tr></thead>

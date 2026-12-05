@@ -66,7 +66,7 @@ export function SuccessPanel({ orderId, phone, compact }: { orderId: string; pho
           </div>
           {couriers.length > 0 && (
             <div className="border-t pt-2">
-              <p className="mb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Breakdown</p>
+              <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">Breakdown</p>
               <ul className="space-y-1">
                 {couriers.map((c) => (
                   <li key={c.courier} className="flex justify-between gap-3">
@@ -99,7 +99,7 @@ export function SuccessPanel({ orderId, phone, compact }: { orderId: string; pho
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="rounded-lg border px-2 py-1.5">
-      <p className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</p>
+      <p className="text-[10px] text-muted-foreground">{label}</p>
       <p className="font-semibold tabular-nums">{value}</p>
     </div>
   )

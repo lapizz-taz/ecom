@@ -204,7 +204,7 @@ export function LabelBuilder() {
         <div className="flex rounded-lg border p-0.5" role="tablist">
           {(['label', 'invoice'] as const).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setSelected(null) }}
-              className={cn('rounded-md px-3 py-1 text-sm transition-all duration-200', kind === k ? 'bg-foreground text-background shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('rounded-md px-3 py-1 text-sm transition-all duration-200', kind === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {k === 'label' ? 'Sticker label' : 'Invoice'}
             </button>
           ))}
@@ -444,7 +444,7 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
     <div className="flex rounded-lg border p-0.5">
       {options.map((o) => (
         <button key={o.value} type="button" title={o.title} aria-label={o.title} onClick={() => onChange(o.value)}
-          className={cn('flex flex-1 items-center justify-center rounded-md py-1 text-xs transition-colors [&_svg]:size-3.5', value === o.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+          className={cn('flex flex-1 items-center justify-center rounded-md py-1 text-xs transition-colors [&_svg]:size-3.5', value === o.value ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
           {o.label}
         </button>
       ))}

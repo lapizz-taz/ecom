@@ -227,7 +227,7 @@ export default function SystemHealthPage() {
               <LiveChecks />
               {groups.map((g) => (
                 <section key={g} className="space-y-2">
-                  <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{g}</h2>
+                  <h2 className="text-xs font-medium text-muted-foreground">{g}</h2>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {d.components.filter((c) => c.group === g).map((c) => <ComponentCard key={c.key} c={c} canRetry={d.can.manage} onRetry={setRetry} />)}
                   </div>

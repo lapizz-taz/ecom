@@ -136,7 +136,7 @@ export default function SearchPage() {
           {FIELDS.map((f) => (
             <button key={f.key} type="button" role="tab" aria-selected={field === f.key} onClick={() => update({ field: f.key })}
               className={cn('h-8 shrink-0 rounded-full border px-3 text-[13px] transition-colors',
-                field === f.key ? 'border-foreground bg-foreground text-background' : 'bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground')}>
+                field === f.key ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground')}>
               {f.label}
             </button>
           ))}
@@ -208,7 +208,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return (
     <button type="button" role="tab" aria-selected={on} onClick={onClick}
       className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors',
-        on ? 'border-foreground bg-foreground text-background' : 'bg-card text-muted-foreground hover:text-foreground')}>
+        on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'bg-card text-muted-foreground hover:text-foreground')}>
       {children}
     </button>
   )

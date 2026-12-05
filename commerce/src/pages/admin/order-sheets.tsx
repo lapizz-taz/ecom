@@ -52,7 +52,7 @@ export default function OrderSheetsPage() {
           <div className="flex rounded-lg border p-0.5">
             {(['picking', 'sheet'] as const).map((k) => (
               <button key={k} type="button" onClick={() => setParams((p) => { p.set('kind', k); return p }, { replace: true })}
-                className={cn('rounded-md px-3 py-1 text-sm', kind === k ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                className={cn('rounded-md px-3 py-1 text-sm', kind === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
                 {k === 'picking' ? 'Picking list' : 'Order sheet'}
               </button>
             ))}

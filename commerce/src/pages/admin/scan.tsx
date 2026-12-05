@@ -272,7 +272,7 @@ export default function ScanPage() {
               <div className={cn('flex gap-3 rounded-xl border-2 p-4 sm:gap-4 sm:p-5', style.cls)} role="status" aria-live="assertive">
                 <style.icon className="mt-0.5 size-6 shrink-0 sm:size-8" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold tracking-wider uppercase opacity-70">{style.title} · {ACTION_LABEL[mode]}</p>
+                  <p className="text-xs font-semibold opacity-70">{style.title} · {ACTION_LABEL[mode]}</p>
                   <p className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{last.message}</p>
                   {last.order ? (
                     <div className="mt-3 grid gap-x-6 gap-y-1 text-sm @md:grid-cols-2">
@@ -301,7 +301,7 @@ export default function ScanPage() {
           </Card>
 
           <Card className="gap-0 py-0">
-            <p className="px-4 pt-3 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">This session</p>
+            <p className="px-4 pt-3 text-[11px] font-medium text-muted-foreground">This session</p>
             <div className="grid grid-cols-3 divide-x">
               <Stat label="Done" value={session.ok} tone="text-emerald-700" />
               <Stat label="Already done" value={session.already} tone="text-amber-700" />

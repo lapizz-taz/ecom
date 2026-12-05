@@ -78,7 +78,7 @@ export default function AdsHubPage() {
           {TABS.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => update({ tab: t.key })}
               className={cn('press flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
-                tab === t.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               <t.icon className="size-3.5" /> {t.label}
             </button>
           ))}
@@ -108,7 +108,7 @@ export default function AdsHubPage() {
 function Kpi({ label, value, hint, icon: Icon, tone }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon: typeof Receipt; tone?: string }) {
   return (
     <div className="min-w-0 rounded-xl border bg-card p-4">
-      <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"><Icon className="size-3.5" />{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{label}</p>
       <p className={cn('mt-1 truncate text-xl font-semibold tabular-nums', tone)}>{value}</p>
       {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -213,7 +213,7 @@ function Grade({ c }: { c: AdsCampaign }) {
 }
 
 function VerdictBadge({ v }: { v: CampaignVerdict }) {
-  return <span title={VERDICT[v].hint} className={cn('rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase', VERDICT[v].className)}>{VERDICT[v].label}</span>
+  return <span title={VERDICT[v].hint} className={cn('rounded-md px-2 py-0.5 text-[11px] font-semibold', VERDICT[v].className)}>{VERDICT[v].label}</span>
 }
 
 const SORTS: Record<string, { label: string; value: (c: AdsCampaign) => number }> = {
@@ -266,7 +266,7 @@ function Quality({ campaigns }: { campaigns: AdsCampaign[] }) {
         <div className="flex flex-wrap gap-1">
           {(['', 'SCALE', 'KEEP', 'FIX', 'STOP', 'WAIT'] as const).map((v) => (
             <button key={v || 'all'} type="button" onClick={() => setVerdict(v)} aria-pressed={verdict === v}
-              className={cn('press rounded-full border px-3 py-1 text-xs', verdict === v ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('press rounded-full border px-3 py-1 text-xs', verdict === v ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {v ? `${VERDICT[v].label} · ${campaigns.filter((c) => c.verdict === v).length}` : `All · ${campaigns.length}`}
             </button>
           ))}

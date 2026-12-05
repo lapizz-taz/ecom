@@ -628,7 +628,7 @@ export default function OrderDetailPage() {
                 </>
               )}
               <div className="border-t pt-3">
-                <p className="mb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Placed from</p>
+                <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">Placed from</p>
                 <OrderClientInfo orderId={o.id} ip={o.client_ip} userAgent={o.user_agent} />
               </div>
             </CardContent>

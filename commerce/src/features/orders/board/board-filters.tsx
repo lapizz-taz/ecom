@@ -138,7 +138,7 @@ export function BoardFilterPanel({ values, onChange, options }: {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid min-w-0 content-start gap-1.5">
-      <span className="truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+      <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
       {children}
     </div>
   )
@@ -287,7 +287,7 @@ function ManyOf({ label, value, onChange, all, groups, empty }: {
           {choices.length === 0 && <p className="px-2 py-3 text-[13px] text-muted-foreground">{empty ?? 'Nothing to pick yet.'}</p>}
           {groups.map((g, i) => g.choices.length > 0 && (
             <div key={g.title ?? i} role="group" aria-label={g.title}>
-              {g.title && <p className="px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{g.title}</p>}
+              {g.title && <p className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted-foreground">{g.title}</p>}
               {g.choices.map((c) => <Row key={c.value} on={picked.has(c.value)} onClick={() => toggle(c.value)} check>{c.label}</Row>)}
             </div>
           ))}

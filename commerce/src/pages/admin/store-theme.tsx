@@ -886,7 +886,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
 
 /** A heading between groups of settings in the right-hand panel. */
 function PanelGroup({ children }: { children: ReactNode }) {
-  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase first:border-0 first:pt-0 dark:border-black/10">{children}</p>
+  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-semibold text-zinc-500 first:border-0 first:pt-0 dark:border-black/10">{children}</p>
 }
 
 /** A colour that follows the theme until one is picked; "Use theme colour" goes back. */

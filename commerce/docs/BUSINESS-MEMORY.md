@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 3 Dec 2026.
+Last updated: 6 Dec 2026.
 
 ## What Fullfilio is
 
@@ -10,6 +10,16 @@ orders, fake-order (fraud) checks, courier booking, returns, stock and real prof
 own, or with the seller's Shopify or WooCommerce store.
 
 - Website: fullfilio.com. The admin and Super Admin live on the same site.
+- The admin's look (unslop, since 6 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own;
+  the website keeps its look): Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the
+  logo's blue (#2142e7, dark #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table
+  headings and labels in sentence case, the open status tab as a raised step on a grey track, selected filter chips in a quiet grey,
+  two weights (regular, medium), every group of figures on a page as one strip with hairline dividers (StatGroup in
+  `stat-card.tsx`), empty states with a plain icon instead of a framed tile, no gradients, glows or emoji in the interface. The
+  dashboard is titled with the business's name ("Figures for today"): one strip of four headline numbers with the change against
+  the period before, "Orders now" (every order's stage in one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered,
+  returns, cancelled, preorders and lost below it, each a link), "Needs your attention" beside it, the team's help picture, then the
+  same cards as before (Customize still moves and hides them).
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.

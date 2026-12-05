@@ -42,7 +42,7 @@ export type ActionsMenuProps = {
 }
 
 const Section = ({ children }: { children: string }) => (
-  <DropdownMenuLabel className="px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{children}</DropdownMenuLabel>
+  <DropdownMenuLabel className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted-foreground">{children}</DropdownMenuLabel>
 )
 const Tile = ({ icon: Icon, label, onSelect, disabled }: { icon: typeof Printer; label: string; onSelect: () => void; disabled?: boolean }) => (
   <DropdownMenuItem onSelect={onSelect} disabled={disabled} className="gap-2 rounded-md">

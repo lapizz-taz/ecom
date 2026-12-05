@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'A new, calmer look for the admin', to: '/admin',
+    body: 'The admin has a new look: an easier-to-read typeface, order numbers and figures in a clear fixed-width font, quieter colours and tags, and headings that no longer shout. The dashboard now opens with your four headline numbers and their change, where every order is right now (one bar from web orders to delivered, each stage one tap from its list) and what needs your attention. Everything works as before, and Customize still moves and hides the cards.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'See every product of an order in the list, and pictures when editing', to: '/admin/orders/approved',
     body: 'In Approved Orders, Web Orders and Search, "+ 3 more items" under an order\'s products is now a button: it shows the order\'s other products right there, the same size as the ones above, without opening the order (Show less folds them again). Click any picture to see it large. On an order\'s edit page every product has its picture, also one you just added, and the product search shows pictures too; click a picture to see it large.' },
   { date: '2026-12-05', tag: 'Fixed', area: 'Orders', title: 'The product search opens on the first click', to: '/admin/orders/new',
