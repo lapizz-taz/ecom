@@ -105,7 +105,7 @@ export function IntegrationDemo() {
         <div className="ml-auto flex items-center gap-1">
           <IconBtn label="Previous step" disabled={s.step === 0} onClick={() => dispatch({ type: 'step', step: s.step - 1 })}><ArrowLeft /></IconBtn>
           <button type="button" onClick={() => dispatch({ type: 'play', playing: !s.playing })}
-            className="flex items-center gap-1.5 rounded-md bg-[#2142e7] px-3 py-1.5 font-medium text-white hover:bg-[#3352f0]">
+            className="flex items-center gap-1.5 rounded-md bg-[#2142e7] px-3 py-1.5 font-medium text-white transition-colors hover:bg-[#3352f0]">
             {s.playing ? <Pause className="size-3.5" /> : s.step === steps.length - 1 ? <RotateCcw className="size-3.5" /> : <Play className="size-3.5 fill-current" />}
             {s.playing ? 'Pause' : s.step === steps.length - 1 ? 'Replay' : 'Play'}
           </button>
@@ -140,7 +140,7 @@ export function IntegrationDemo() {
           <li key={i}>
             <button type="button" onClick={() => dispatch({ type: 'step', step: i })} aria-current={i === s.step ? 'step' : undefined}
               className={cn('flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors', i === s.step ? 'bg-(--d-tint-3) text-(--d-strong)' : i < s.step ? 'text-(--d-fg2)' : muted, 'hover:bg-(--d-tint-2)')}>
-              <span className={cn('mt-px grid size-4 shrink-0 place-items-center rounded-full text-[9px] tabular-nums', i <= s.step ? 'bg-[#2142e7] text-white' : 'border border-(--d-line-x)')}>{i + 1}</span>
+              <span className={cn('mt-px grid size-4 shrink-0 place-items-center rounded-full text-[9px] tabular-nums', i === s.step ? 'bg-[#2142e7] text-white' : i < s.step ? 'bg-(--d-tint-4) text-(--d-fg2)' : 'border border-(--d-line-x)')}>{i + 1}</span>
               {st.title(storeName)}
             </button>
           </li>
@@ -188,7 +188,7 @@ function Wire({ lanes, from, to, at, stepKey }: { lanes: Lane[]; from: Lane; to:
     <div className="flex items-center justify-center md:w-14" aria-hidden>
       <div className="relative h-8 w-px bg-(--d-tint-4) md:h-px md:w-full">
         {crosses && (
-          <span key={stepKey} className={cn('absolute size-2 rounded-full bg-(--d-info) shadow-[0_0_12px_var(--d-info)]',
+          <span key={stepKey} className={cn('absolute size-2 rounded-full bg-(--d-info)',
             'left-[-3.5px] md:top-[-3.5px] md:left-auto',
             forward ? 'animate-[wire-down_1.1s_ease-in-out_infinite] md:animate-[wire-right_1.1s_ease-in-out_infinite]' : 'animate-[wire-up_1.1s_ease-in-out_infinite] md:animate-[wire-left_1.1s_ease-in-out_infinite]')} />
         )}

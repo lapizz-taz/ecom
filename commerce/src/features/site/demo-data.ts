@@ -1,24 +1,27 @@
 // Sample data for the product site's interactive demos. Illustrative only:
 // nothing here is read from or written to a real business.
+import type { Art } from './product-art'
 
 export type HeroImage = 'stone' | 'dusk' | 'sand'
 
+// Each "photo" is one hue in a light-to-dark wash, as a real hero picture of stone, dusk or sand reads.
 export const HERO_IMAGES: Record<HeroImage, { label: string; className: string }> = {
   stone: { label: 'Stone', className: 'from-zinc-500 to-zinc-900' },
-  dusk: { label: 'Dusk', className: 'from-[#2142e7] to-[#1a0b3d]' },
-  sand: { label: 'Sand', className: 'from-amber-300 to-orange-700' },
+  dusk: { label: 'Dusk', className: 'from-[#7b5a43] to-[#241a14]' },
+  sand: { label: 'Sand', className: 'from-[#d8bf98] to-[#8f6d4a]' },
 }
 
-export const DEMO_PRODUCTS = [
-  { name: 'Black spike bracelet', price: 690, tone: 'from-zinc-700 to-black' },
-  { name: 'Rhinestone belt', price: 1490, tone: 'from-stone-400 to-stone-800' },
-  { name: 'Ancient ring', price: 450, tone: 'from-amber-200 to-amber-700' },
-  { name: 'Star chain', price: 820, tone: 'from-slate-300 to-slate-700' },
-  { name: 'Venom bracelet', price: 590, tone: 'from-emerald-700 to-zinc-900' },
-  { name: 'Cross necklace', price: 750, tone: 'from-neutral-300 to-neutral-800' },
-  { name: 'Diesel belt', price: 1290, tone: 'from-orange-900 to-black' },
-  { name: '5 layer bracelet', price: 980, tone: 'from-sky-800 to-zinc-900' },
-] as const
+/** The sample shop's products: price, and the photo drawn by ProductArt (piece and studio tone). */
+export const DEMO_PRODUCTS: ReadonlyArray<{ name: string; price: number; bg: string; art: Art }> = [
+  { name: 'Black spike bracelet', price: 690, bg: '#e8e4dd', art: { kind: 'bracelet', metal: '#1f1d1b', detail: 'spikes' } },
+  { name: 'Rhinestone belt', price: 1490, bg: '#dcd5ca', art: { kind: 'belt', metal: '#2a2622', accent: '#c9c2b4', detail: 'studs' } },
+  { name: 'Ancient ring', price: 450, bg: '#efe7d8', art: { kind: 'ring', metal: '#c9a24a', accent: '#7a2e2e' } },
+  { name: 'Star chain', price: 820, bg: '#e3e4e4', art: { kind: 'chain', metal: '#9a9da3', detail: 'star' } },
+  { name: 'Venom bracelet', price: 590, bg: '#dfe2da', art: { kind: 'bracelet', metal: '#2b2b2a', accent: '#3f7d4f', detail: 'stone' } },
+  { name: 'Cross necklace', price: 750, bg: '#ece8e1', art: { kind: 'chain', metal: '#b08d57', detail: 'cross' } },
+  { name: 'Diesel belt', price: 1290, bg: '#e6ddd0', art: { kind: 'belt', metal: '#6b4423', accent: '#b9bcc2' } },
+  { name: '5 layer bracelet', price: 980, bg: '#e9e2d6', art: { kind: 'bracelet', metal: '#a8844f', detail: 'layers' } },
+]
 
 /** Where an order is: the web queue (NEW, CALLING) or the approved pipeline. */
 export type DemoStatus = 'NEW' | 'CALLING' | 'PENDING' | 'RTS' | 'SHIPPED' | 'DELIVERED' | 'RETURNED'

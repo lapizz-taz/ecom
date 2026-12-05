@@ -1,12 +1,13 @@
 import { MessagesSquare, RotateCcw, ShieldCheck, Store, Truck, Wallet } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
+import { LabelTag, ParcelLabel } from '@/features/site/parcel-label'
 import { cn } from '@/lib/utils'
 
 /** The website (sign-in also opens on a store's own domain, where these pages are not the store's). */
 const SITE = 'https://fullfilio.com'
 
-/** What Fullfilio does, as tiles (sign-in). Facts only: no made-up counts. */
+/** What Fullfilio does (sign-in). Facts only: no made-up counts. */
 const TILES = [
   { icon: Truck, title: 'Steadfast · Pathao · RedX · Carrybee', text: 'Couriers booked in bulk' },
   { icon: ShieldCheck, title: 'Fake-order check', text: 'Courier success rate on every order' },
@@ -16,125 +17,126 @@ const TILES = [
   { icon: RotateCcw, title: 'Returns and RTS', text: 'Every parcel followed home' },
 ]
 
-/** What sellers come to Fullfilio for, as cards (sign-up). */
+/** What sellers come to Fullfilio for (sign-up): our own messages, so no quote marks. */
 const PROMISES = [
-  { icon: ShieldCheck, line: 'Stop fake COD orders before you ship.', text: 'A courier history check on every order' },
-  { icon: Truck, line: 'Book 100 parcels to Steadfast, Pathao or RedX in one click.', text: 'Bulk booking with live progress' },
-  { icon: Wallet, line: 'See the real profit of every order after courier and ad costs.', text: 'On your dashboard from the day you approve' },
-  { icon: MessagesSquare, line: 'Answer Messenger, Instagram and WhatsApp in one place.', text: 'And create the order right from the chat' },
+  { icon: ShieldCheck, line: 'Stop fake COD orders before you ship', text: 'A courier history check on every order' },
+  { icon: Truck, line: 'Book 100 parcels to Steadfast, Pathao or RedX in one click', text: 'Bulk booking with live progress' },
+  { icon: Wallet, line: 'See the real profit of every order after courier and ad costs', text: 'On your dashboard from the day you approve' },
+  { icon: MessagesSquare, line: 'Answer Messenger, Instagram and WhatsApp in one place', text: 'And create the order right from the chat' },
 ]
 
+/** Follows the page's dark class (the admin theme), which can change while the page is open. */
+export function useDarkPage(): boolean {
+  const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'))
+  useEffect(() => {
+    const root = document.documentElement
+    setDark(root.classList.contains('dark'))
+    const watch = new MutationObserver(() => setDark(root.classList.contains('dark')))
+    watch.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => watch.disconnect()
+  }, [])
+  return dark
+}
+
 /**
- * The dark brand panel on the right (large screens): a dotted blue glow, a headline and what
- * Fullfilio does. One screen high, and it stays in view while a long form on the left scrolls.
+ * The panel on the right (large screens), redesigned with unslop (by Damir Sokolovsky, CC BY 4.0) like
+ * the website: the warm near-black of the packing table at dusk, a courier-label tag, the headline,
+ * what Fullfilio does as a quiet list, and the website's one rich moment, the parcel label, low in the
+ * corner. One screen high; it stays in view while a long form on the left scrolls.
  */
 function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
   return (
-    <div className="relative isolate hidden overflow-hidden rounded-[22px] bg-[#0c0d11] p-10 text-white ring-1 ring-white/[0.06] lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:self-start xl:p-12">
-      {/* Fine dots everywhere, and brighter blue dots gathered in a glow behind the headline. */}
-      <Dots />
-
+    <div data-site-theme="dark"
+      className="site relative isolate hidden overflow-hidden rounded-[20px] border border-(--s-line) bg-(--s-bg) p-10 text-(--s-fg) lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:self-start xl:p-12">
+      <LabelTag className="self-start">{kind === 'signin' ? 'Sign in' : 'Sign up'}</LabelTag>
+      <h2 className="mt-6 max-w-md text-[30px] leading-[1.12] font-medium tracking-[-0.025em] text-balance xl:text-[34px]">
+        {kind === 'signin' ? 'Your orders are where you left them' : 'Ready to grow your cash-on-delivery business?'}
+      </h2>
+      {kind === 'signup' && <p className="mt-3 text-[14px] text-(--s-muted)">Built for online sellers in Bangladesh</p>}
       {kind === 'signin' ? (
-        <div className="my-auto">
-          <h2 className="max-w-sm text-[30px] leading-[1.15] font-medium tracking-[-0.025em] text-balance xl:text-[34px]">
-            Welcome back. Your orders are where you left them.
-          </h2>
-          <div className="mt-9 grid grid-cols-2 gap-2.5">
-            {TILES.map((t) => (
-              <div key={t.title} className="rounded-2xl bg-white/[0.045] p-4 ring-1 ring-white/[0.08] backdrop-blur-sm">
-                <t.icon className="size-4 text-[#8ea2ff]" aria-hidden />
-                <p className="mt-2.5 text-[13px] leading-snug font-medium">{t.title}</p>
-                <p className="mt-0.5 text-[12px] text-white/50">{t.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-6">
+          {TILES.map((t) => (
+            <li key={t.title} className="flex gap-3">
+              <t.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-[13px] leading-snug font-medium">{t.title}</span>
+                <span className="mt-1 block text-[12px] leading-snug text-(--s-muted)">{t.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <div className="my-auto">
-          <h2 className="max-w-md text-[30px] leading-[1.15] font-medium tracking-[-0.025em] text-balance xl:text-[34px]">
-            Ready to grow your cash-on-delivery business?
-          </h2>
-          <p className="mt-3 text-[13px] text-white/50">Built for online sellers in Bangladesh.</p>
-          <div className="mt-9 grid gap-2.5">
-            {PROMISES.map((p) => (
-              <div key={p.line} className="rounded-2xl bg-white/[0.045] p-4 ring-1 ring-white/[0.08] backdrop-blur-sm">
-                <p className="text-[13.5px] leading-snug">“{p.line}”</p>
-                <div className="mt-3 flex items-center gap-2.5">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-[#2142e7]/25 ring-1 ring-[#8ea2ff]/30"><p.icon className="size-3.5 text-[#b7c3ff]" aria-hidden /></span>
-                  <span className="text-[12px] text-white/50">{p.text}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul className="mt-10 grid max-w-md gap-5">
+          {PROMISES.map((p) => (
+            <li key={p.line} className="flex gap-3">
+              <p.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-[14px] leading-snug">{p.line}</span>
+                <span className="mt-1 block text-[12px] leading-snug text-(--s-muted)">{p.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
+      {/* The parcel every order ends as, the same label as the website's hero. It starts under the list and
+          runs off the bottom edge, so it fills whatever height the screen leaves (up to a box of 480px, then
+          it sits on the bottom edge); on a short screen it is cropped lower down instead of covering the list. */}
+      <div className="mt-10 -mr-[76px] flex min-h-0 flex-1 flex-col xl:-mr-[60px]">
+        <ParcelLabel className="mt-auto -mb-[88px] ml-auto h-[calc(100%+88px)] max-h-[480px] min-h-[330px] shrink-0" />
+      </div>
     </div>
   )
 }
 
-/** The dotted blue light behind the brand panel and the phone header. */
-function Dots() {
-  return (
-    <>
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1.2px)] bg-[size:6px_6px]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgb(96_128_255/0.75)_1.1px,transparent_1.4px)] bg-[size:7px_7px] [mask-image:radial-gradient(circle_at_72%_30%,black_0%,rgb(0_0_0/0.6)_14%,transparent_38%)]" />
-      <div aria-hidden className="pointer-events-none absolute top-[-6rem] right-[-4rem] -z-10 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgb(33_66_231/0.35),transparent)] blur-2xl" />
-    </>
-  )
-}
-
 const PHONE_HEADER = {
-  signin: { title: 'Welcome back', text: 'Sign in to manage your orders, couriers and profit.', chips: ['Couriers', 'Fake-order check', 'Inbox', 'Real profit'] },
+  signin: { title: 'Sign in to Fullfilio', text: 'Your orders, couriers and profit, where you left them', chips: ['Couriers', 'Fake-order check', 'Inbox', 'Real profit'] },
   signup: { title: 'Grow your COD business', text: 'Orders, couriers, returns and real profit in one place. Built for sellers in Bangladesh.', chips: ['Steadfast · Pathao · RedX', 'Fake-order check', 'Real profit'] },
 }
 
-/** Phones and tablets: the brand on a dark header with the dotted light, the form below it. */
+/** Phones and tablets: the brand on the website's warm near-black, the form below it. */
 function PhoneHeader({ kind }: { kind: 'signin' | 'signup' }) {
   const h = PHONE_HEADER[kind]
   return (
-    <header className="relative isolate overflow-hidden rounded-b-[32px] bg-[#0c0d11] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-9 text-white lg:hidden">
-      <Dots />
+    <header data-site-theme="dark"
+      className="site relative isolate overflow-hidden rounded-b-[24px] border-b border-(--s-line) bg-(--s-bg) px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 text-(--s-fg) lg:hidden">
       <a href={`${SITE}/`} className="inline-flex rounded-lg focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none" aria-label="Fullfilio home">
         <Logo />
       </a>
-      <h1 className="mt-12 text-[30px] leading-[1.1] font-medium tracking-[-0.025em] text-balance">{h.title}</h1>
-      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-white/60">{h.text}</p>
-      <div className="mt-5 flex flex-wrap gap-1.5">
-        {h.chips.map((c) => (
-          <span key={c} className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11.5px] text-white/75 ring-1 ring-white/10">{c}</span>
-        ))}
-      </div>
+      <h1 className="mt-10 text-[28px] leading-[1.12] font-medium tracking-[-0.025em] text-balance">{h.title}</h1>
+      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-(--s-fg2)">{h.text}</p>
+      <p className="mt-4 text-[12px] text-(--s-muted)">{h.chips.join(' · ')}</p>
     </header>
   )
 }
 
 /**
  * Sign-in, sign-up and the password screens. Large screens: the logo and the form straight on the
- * page on the left, the dark brand panel on the right. Phones and tablets: a dark brand header with
- * the dotted light on top, the form below it with large touch targets. Light and dark follow the
- * admin's theme; the brand header and panel are always dark.
+ * page on the left, the warm dark panel on the right. Phones and tablets: a warm dark header on top,
+ * the form below it with large touch targets. The website's look (.site-auth in index.css): light or
+ * dark follows the admin's theme; the panel and the header are always the dark version.
  */
 export function AuthShell({ children, footer, wide, className, panel = 'signin' }: {
   children: ReactNode; footer?: ReactNode; wide?: boolean; className?: string; panel?: 'signin' | 'signup'
 }) {
+  const dark = useDarkPage()
   return (
-    <div className="flex min-h-dvh flex-col bg-background lg:p-4">
+    <div className="site site-auth flex min-h-dvh flex-col lg:p-4" data-site-theme={dark ? 'dark' : 'light'}>
       <PhoneHeader kind={panel} />
       <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-4 lg:grid-cols-2">
         <div className="flex flex-col px-6 pt-8 pb-6 sm:px-10 lg:min-h-[calc(100dvh-2rem)] lg:py-8">
           <div className={cn('mx-auto flex w-full flex-1 flex-col lg:justify-center', wide ? 'max-w-[560px]' : 'max-w-[380px] max-lg:max-w-[440px]', className)}>
-            <a href={`${SITE}/`} className="mb-8 hidden w-fit rounded-lg focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:block" aria-label="Fullfilio home">
+            <a href={`${SITE}/`} className="mb-8 hidden w-fit rounded-lg text-(--s-fg) focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:block" aria-label="Fullfilio home">
               <Logo />
             </a>
             {children}
           </div>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-(--s-muted)">
             {footer ?? (
               <>
                 <span>© {new Date().getFullYear()} Fullfilio</span>
-                <a href={`${SITE}/privacy`} className="hover:text-foreground">Privacy</a>
-                <a href={`${SITE}/terms`} className="hover:text-foreground">Terms</a>
-                <a href={`${SITE}/contact`} className="hover:text-foreground">Help</a>
+                <a href={`${SITE}/privacy`} className="hover:text-(--s-fg)">Privacy</a>
+                <a href={`${SITE}/terms`} className="hover:text-(--s-fg)">Terms</a>
+                <a href={`${SITE}/contact`} className="hover:text-(--s-fg)">Help</a>
               </>
             )}
           </div>
@@ -153,7 +155,7 @@ export function AuthFrame({ admin, title, description, children }: { admin: bool
   if (admin) {
     return (
       <AuthShell>
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.025em]">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.025em]">{title}</h1>
         {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
         <div className="mt-8">{children}</div>
       </AuthShell>

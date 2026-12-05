@@ -2,8 +2,8 @@ import { SignIn } from '@clerk/clerk-react'
 import { ArrowRight } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Spinner } from '@/components/common/states'
-import { AuthShell } from '@/features/auth/auth-shell'
-import { pageSignInAppearance } from '@/features/auth/clerk'
+import { AuthShell, useDarkPage } from '@/features/auth/auth-shell'
+import { authPageAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
@@ -15,6 +15,7 @@ const CANONICAL_ORIGIN = 'https://fullfilio.com'
 
 export default function AdminLoginPage() {
   useAdminTheme()
+  const dark = useDarkPage()
   const { session, access, loading, accessLoading, accessError, clerkError, usesClerk } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
@@ -41,7 +42,7 @@ export default function AdminLoginPage() {
             {loading || (session && accessLoading) ? <div className="flex justify-center"><Spinner className="size-5" /></div>
               : noBusiness || (
                 <div className="w-full">
-                  <SignIn routing="hash" signUpUrl="/start" fallbackRedirectUrl={next} appearance={pageSignInAppearance} />
+                  <SignIn routing="hash" signUpUrl="/start" fallbackRedirectUrl={next} appearance={authPageAppearance(dark)} />
                 </div>
               )}
           </>
@@ -59,9 +60,10 @@ export default function AdminLoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.025em]">Welcome back</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Sign in to manage your orders, stock and couriers.</p>
-      <div className="mt-8">
+      {/* On phones the dark header above already says it (as with Clerk's box, which hides its own title). */}
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em] max-lg:sr-only">Sign in to Fullfilio</h1>
+      <p className="mt-2 text-sm text-muted-foreground max-lg:hidden">Sign in to manage your orders, stock and couriers.</p>
+      <div className="mt-8 max-lg:mt-0">
         {noBusiness || <SignInForm onDone={() => navigate(next)} forgotPath="/admin/forgot-password" />}
       </div>
       <div className="mt-8 rounded-2xl border bg-muted/40 p-4 text-sm">

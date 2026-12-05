@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router'
+import { LabelTag } from '@/features/site/parcel-label'
 import { SitePage } from '@/features/site/site-chrome'
 import { SUPPORT_EMAIL } from '@/features/site/site-meta'
 
@@ -115,16 +116,16 @@ export default function LegalPage() {
   return (
     <SitePage title={`${doc.title} | Fullfilio`}>
       <article className="mx-auto max-w-3xl px-5 pt-20 pb-24 md:pt-28">
-        <p className="font-mono text-[12px] text-(--s-muted)">Legal · Last updated {doc.updated ?? UPDATED}</p>
+        <p className="flex flex-wrap items-center gap-3 text-[13px] text-(--s-muted)"><LabelTag>Legal</LabelTag>Last updated {doc.updated ?? UPDATED}</p>
         <h1 className="mt-4 text-[36px] leading-[1.1] font-medium tracking-[-0.03em] text-balance sm:text-[44px]">{doc.title}</h1>
         <p className="mt-5 text-[15px] leading-relaxed text-(--s-fg2)">{doc.intro}</p>
         <div className="mt-10 space-y-9">
           {doc.sections.map((s) => (
             <section key={s.heading}>
               <h2 className="text-[17px] font-medium tracking-[-0.01em]">{s.heading}</h2>
-              <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-(--s-muted)">
+              <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-(--s-fg2)">
                 {s.body.map((b, i) => Array.isArray(b)
-                  ? <ul key={i} className="list-disc space-y-2 pl-5">{b.map((li) => <li key={li}>{li}</li>)}</ul>
+                  ? <ul key={i} className="list-disc space-y-2 pl-5 marker:text-(--s-subtle)">{b.map((li) => <li key={li}>{li}</li>)}</ul>
                   : <p key={i}>{b}</p>)}
               </div>
             </section>

@@ -101,7 +101,7 @@ export function DashboardDemo() {
   return (
     <div className="relative grid grid-cols-1 overflow-hidden rounded-xl border border-(--d-line) bg-(--d-panel) text-left text-[11px] text-(--d-fg2) shadow-(--d-shadow) sm:grid-cols-[170px_minmax(0,1fr)]">
       <aside className="hidden border-r border-(--d-line-2) p-3 sm:block">
-        <div className="mb-4 flex items-center gap-2 font-medium text-(--d-strong)"><span className="grid size-5 place-items-center rounded bg-[#2142e7] text-[9px] text-(--d-strong)">I</span>Isolation</div>
+        <div className="mb-4 flex items-center gap-2 font-medium text-(--d-strong)"><span className="grid size-5 place-items-center rounded bg-[#2142e7] text-[9px] text-white">I</span>Isolation</div>
         {nav.map(([v, Icon, l, c]) => (
           <button key={v} type="button" onClick={() => dispatch({ type: 'view', view: v })} aria-current={s.view === v ? 'page' : undefined}
             className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors', s.view === v ? 'bg-(--d-tint-3) text-(--d-strong)' : 'hover:bg-(--d-tint-2) hover:text-(--d-strong)')}>
@@ -118,7 +118,7 @@ export function DashboardDemo() {
       {/* Mobile: a compact view switcher. */}
       <div className="flex gap-1 overflow-x-auto border-b border-(--d-line-2) p-2 sm:hidden [scrollbar-width:none]">
         {nav.map(([v, , l]) => (
-          <button key={v} type="button" onClick={() => dispatch({ type: 'view', view: v })} className={cn('shrink-0 rounded-full px-2.5 py-1', s.view === v ? 'bg-(--d-tint-4) text-(--d-strong)' : muted)}>{l}</button>
+          <button key={v} type="button" onClick={() => dispatch({ type: 'view', view: v })} className={cn('shrink-0 rounded-md px-2.5 py-1 transition-colors', s.view === v ? 'bg-(--d-tint-4) text-(--d-strong)' : muted)}>{l}</button>
         ))}
       </div>
 
@@ -128,7 +128,7 @@ export function DashboardDemo() {
         {s.view === 'couriers' && <Couriers counts={counts} onOpen={() => dispatch({ type: 'view', view: 'approved', tab: 'RTS' })} />}
       </div>
 
-      <div aria-live="polite" className={cn('pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-(--d-line-strong) bg-[#1b1c1f] px-3 py-1.5 text-white shadow-xl transition-all duration-300',
+      <div aria-live="polite" className={cn('pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-(--d-line-strong) bg-[#1c1a18] px-3 py-1.5 text-[#efe9de] shadow-xl transition-[opacity,transform] duration-300',
         s.toast ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
         <Check className="size-3 text-(--d-ok)" />{s.toast}
       </div>
@@ -258,12 +258,12 @@ function Detail({ o, busy, act, onClose }: { o: DemoOrder; busy: boolean; act: A
         {o.history.map(([c, v]) => (
           <div key={c} className="flex items-center gap-2">
             <span className="w-14">{c}</span>
-            <span className="h-1 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${v}%`, background: v < 70 ? '#eb5757' : '#4cb782' }} /></span>
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${v}%`, background: v < 70 ? 'var(--d-bad)' : 'var(--d-ok)' }} /></span>
             <span className="w-8 text-right tabular-nums">{v}%</span>
           </div>
         ))}
       </div>
-      {risky && o.status === 'NEW' && <p className="mt-2 rounded-md border border-[#eb5757]/30 bg-[#eb5757]/[0.06] p-2 text-(--d-fg)">Ask for a ৳55 advance before shipping</p>}
+      {risky && o.status === 'NEW' && <p className="mt-2 rounded-md border border-(--d-bad)/30 bg-(--d-bad)/[0.06] p-2 text-(--d-fg)">Ask for a ৳55 advance before shipping</p>}
       {o.tracking && <p className={cn('mt-2 flex items-center gap-1.5', muted)}><CircleDot className="size-3" />{o.courier} · <span className="font-mono text-(--d-fg2)">{o.tracking}</span></p>}
       <div className="mt-3 flex flex-wrap gap-2">{actions[o.status]}</div>
     </div>
@@ -291,7 +291,7 @@ function Couriers({ counts, onOpen }: { counts: Record<DemoStatus, number>; onOp
           <div key={c.name} className="flex items-center gap-3 px-3 py-2.5">
             <span className="w-16 text-(--d-fg)">{c.name}</span>
             <span className={cn('w-16 tabular-nums', muted)}>{c.parcels} parcels</span>
-            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full bg-[#4cb782]" style={{ width: `${c.delivered}%` }} /></span>
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full bg-(--d-ok)" style={{ width: `${c.delivered}%` }} /></span>
             <span className="w-9 text-right tabular-nums">{c.delivered}%</span>
             <span className={cn('hidden w-20 text-right tabular-nums sm:inline', muted)}>{taka(c.cod)}</span>
           </div>

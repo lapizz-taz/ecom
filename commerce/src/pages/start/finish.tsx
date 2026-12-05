@@ -5,8 +5,8 @@ import { Navigate, useNavigate } from 'react-router'
 import { ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { LinkErrorNotice, ResendConfirmation, useAuthLinkError } from '@/features/auth/link-problem'
-import { AuthShell } from '@/features/auth/auth-shell'
-import { pageSignInAppearance } from '@/features/auth/clerk'
+import { AuthShell, useDarkPage } from '@/features/auth/auth-shell'
+import { authPageAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
 import { BusinessFields, businessErrors, PlanPicker } from '@/features/onboarding/signup-parts'
@@ -25,6 +25,7 @@ import { clearSignupDraft, readSignupDraft, selfOnboard, signupOptions, type Sig
  */
 export default function StartFinishPage() {
   useAdminTheme()
+  const dark = useDarkPage()
   useSitePageView()
   const linkError = useAuthLinkError()
   const { session, user, access, loading, accessLoading, usesClerk } = useAuth()
@@ -68,7 +69,7 @@ export default function StartFinishPage() {
   if (!session) {
     return (
       <AuthShell panel="signup">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.025em]">{linkError ? 'Confirm your e-mail' : 'Sign in to finish'}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.025em]">{linkError ? 'Confirm your e-mail' : 'Sign in to finish'}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Sign in with the account you created and your business opens right after.</p>
         {linkError && (
           <div className="mt-6 space-y-3">
@@ -78,7 +79,7 @@ export default function StartFinishPage() {
         )}
         <div className="mt-8 flex justify-center">
           {linkPending ? <ClerkLinkNotice className="w-full" />
-            : usesClerk ? <SignIn routing="hash" signUpUrl="/start" forceRedirectUrl="/start/finish" appearance={pageSignInAppearance} />
+            : usesClerk ? <SignIn routing="hash" signUpUrl="/start" forceRedirectUrl="/start/finish" appearance={authPageAppearance(dark)} />
               : <SignInForm onDone={() => undefined} forgotPath="/admin/forgot-password" />}
         </div>
       </AuthShell>
@@ -99,9 +100,9 @@ export default function StartFinishPage() {
   const errors = businessErrors(business)
   return (
     <AuthShell panel="signup" wide>
-      <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.025em]">Open your business</h1>
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em]">Open your business</h1>
       <p className="mt-2 text-sm text-muted-foreground">Signed in as {user?.email}. Check the details and choose a plan.</p>
-      {open.error && <p className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{toUserMessage(open.error)}</p>}
+      {open.error && <p className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">{toUserMessage(open.error)}</p>}
       {options.error ? <ErrorState error={options.error} onRetry={() => options.refetch()} /> : !options.data ? <div className="mt-8 flex justify-center"><Spinner /></div> : (
         <form noValidate className="mt-7 grid gap-8" onSubmit={(e) => { e.preventDefault(); setTouched(true); if (!Object.keys(errors).length && business.plan_code) open.mutate(business) }}>
           <BusinessFields value={business} onChange={setBusiness} errors={errors} showErrors={touched} />
