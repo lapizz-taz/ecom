@@ -86,7 +86,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   when clicked, without opening the order (since 3 Dec 2026). Web Orders' Items column (every tab, computer) shows each product
   with its picture, name and quantity too, two and then "+ N more items" (since 4 Dec 2026); phone rows already did.
   "+ N more items" (Approved Orders on computer and phone, Web Orders, Search) is a button since 5 Dec 2026: it loads the order's
-  other products (orderLines; the list carries only the first four) and shows them in the row, larger, with Show less; the order
+  other products (orderLines; the list carries only the first four) and shows them in the row like the lines above (same picture size), with Show less; the order
   page is not opened (MoreItems). The order's edit page (/admin/orders/:id/edit) shows every line's picture, a product just added
   included, and pictures in its product search; each opens large.
 - The district is never asked for (since 5 Dec 2026). New order and an incomplete checkout's Approve fill the District box from
