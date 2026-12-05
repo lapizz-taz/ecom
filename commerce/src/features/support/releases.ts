@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-05', tag: 'Fixed', area: 'Orders', title: 'The product search opens on the first click', to: '/admin/orders/new',
+    body: 'Clicking "Add product by name or SKU…" (New order, editing an order, exchanges) opened the product list and closed it again at once, so you had to click twice. One click now opens it and it stays open until you pick a product, click elsewhere or press Esc.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'The district fills itself in from the address', to: '/admin/orders/new',
     body: 'You no longer have to choose a district. On New order (and Approve on an incomplete checkout) the District box fills itself in from the address as you type: the district written in it, or the one its area, upazila or union is in ("Ashulia, Zirabo" → Dhaka, "Tongi" → Gazipur, Bangla too). You can still change it. An order can also be created with no district at all; the delivery charge then comes from your default delivery area. Booking Pathao or RedX never asks for a district either: the courier\'s city and zone (or RedX area) are found from the address, and an order\'s page and the order lists show the district found from the address instead of "District needed".' },
   { date: '2026-12-04', tag: 'New', area: 'Orders', title: 'Advance payment needed: a tab after Follow-up', to: '/admin/orders/web?tab=ADVANCE_NEEDED',
