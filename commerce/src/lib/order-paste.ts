@@ -83,6 +83,19 @@ export function findPhones(text: string): string[] {
   return found
 }
 
+/**
+ * The store's own name for a district typed or saved elsewhere ("dhaka", "Chittagong", "ঢাকা", "Savar, Dhaka"), or ''
+ * when it names none. A district that is not one of the list's names would show the District box as empty while the
+ * order still went through (4 Dec 2026).
+ */
+export function matchDistrict(value: string | null | undefined, districts: readonly string[]): string {
+  const v = (value ?? '').trim()
+  if (!v || !districts.length) return ''
+  if (districts.includes(v)) return v
+  const exact = districts.find((d) => fold(d) === fold(v))
+  return exact ?? findDistrict(v, districts) ?? ''
+}
+
 /** The district a piece of text names, from the store's district list. */
 function findDistrict(text: string, districts: readonly string[]): string | undefined {
   const t = ` ${fold(text)} `

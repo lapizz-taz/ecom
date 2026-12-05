@@ -2,10 +2,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import {
   AlertTriangle, ArrowLeft, Ban, Check, CheckCircle2, Copy, MessageCircle, MoreHorizontal, Phone, PhoneCall, RotateCcw, ShoppingBag, Trash2,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
+import { matchDistrict } from '@/lib/order-paste'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
@@ -62,6 +63,7 @@ function View({ d }: { d: CheckoutDraft }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: config } = useStoreConfig()
+  const districts = useMemo(() => config?.delivery.districts ?? [], [config?.delivery.districts])
   const sources = useOrderSources()
   const priceOverride = can('orders.price_override')
   const platform = d.platform === 'WOOCOMMERCE' ? 'WooCommerce' : 'Shopify'
@@ -73,6 +75,11 @@ function View({ d }: { d: CheckoutDraft }) {
   const open = !recovered && !dismissed
 
   const [f, setF] = useState({ name: d.customer_name ?? '', phone: d.phone ?? '', address: d.address ?? '', district: d.district ?? '', area: '', note: '' })
+  // The checkout's district as the store's list names it, or left for the agent to choose (never shown empty yet counted).
+  useEffect(() => {
+    if (!districts.length || !f.district || districts.includes(f.district)) return
+    setF((x) => ({ ...x, district: matchDistrict(x.district, districts) }))
+  }, [districts, f.district])
   const [lines, setLines] = useState<Line[] | null>(null)
   const [discount, setDiscount] = useState('')
   const [deliveryText, setDeliveryText] = useState('')
@@ -164,7 +171,7 @@ function View({ d }: { d: CheckoutDraft }) {
     f.name.trim().length < 2 && 'the name',
     phone.length < 11 && 'a mobile number',
     f.address.trim().length < 5 && 'the address',
-    !f.district && 'the district',
+    !districts.includes(f.district) && 'the district',
     lines !== null && lines.length === 0 && 'a product',
   ].filter(Boolean) as string[]
   const busy = approve.isPending || followUp.isPending
@@ -380,7 +387,7 @@ function View({ d }: { d: CheckoutDraft }) {
             <CardContent className="grid gap-3">
               <Field label="Address" htmlFor="io-address" required><Input id="io-address" value={f.address} onChange={set('address')} /></Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="District" required>
+                <Field label="District" required error={!districts.includes(f.district) ? 'Choose the district' : undefined}>
                   <Select value={f.district} onValueChange={(v) => setF((x) => ({ ...x, district: v }))}>
                     <SelectTrigger aria-label="District"><SelectValue placeholder="Choose" /></SelectTrigger>
                     <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>

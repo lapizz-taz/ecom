@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findPhones, parseOrderText } from './order-paste'
+import { findPhones, matchDistrict, parseOrderText } from './order-paste'
 
 describe('pasting an order', () => {
   it('reads labelled English text', () => {
@@ -44,5 +44,23 @@ describe('pasting an order', () => {
 
   it('ignores numbers that are not mobile phones', () => {
     expect(findPhones('Order 12345678901, call 01987654321')).toEqual(['01987654321'])
+  })
+})
+
+describe('matchDistrict', () => {
+  const list = ['Dhaka', 'Chattogram', 'Gazipur', "Cox's Bazar", 'Narayanganj']
+  it('gives the list’s own name for a district written another way', () => {
+    expect(matchDistrict('Dhaka', list)).toBe('Dhaka')
+    expect(matchDistrict(' dhaka ', list)).toBe('Dhaka')
+    expect(matchDistrict('Chittagong', list)).toBe('Chattogram')
+    expect(matchDistrict('ঢাকা', list)).toBe('Dhaka')
+    expect(matchDistrict('Coxs Bazar', list)).toBe("Cox's Bazar")
+    expect(matchDistrict('Narayangonj', list)).toBe('Narayanganj')
+  })
+  it('leaves it empty when the text names no district on the list, so the agent must choose', () => {
+    expect(matchDistrict('Ashulia zirabo bns cng station', list)).toBe('')
+    expect(matchDistrict('', list)).toBe('')
+    expect(matchDistrict(null, list)).toBe('')
+    expect(matchDistrict('Dhaka', [])).toBe('')
   })
 })

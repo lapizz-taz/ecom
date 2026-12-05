@@ -82,6 +82,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - A product's small picture (Approved Orders on computer and phone, Search, New order, the edit popup) opens large in a popup
   when clicked, without opening the order (since 3 Dec 2026). Web Orders' Items column (every tab, computer) shows each product
   with its picture, name and quantity too, two and then "+ N more items" (since 4 Dec 2026); phone rows already did.
+- New order and an incomplete checkout's Approve need a district from the store's list (since 5 Dec 2026): a district filled in from
+  a saved customer, a checkout or a paste becomes the list's name (matchDistrict: spellings, Bangla) or is left empty to choose;
+  "To create the order, add …" under the button says what is missing; admin_create_order refuses a district not on the list.
 - Super Edit, merge, duplicate detection and smart auto-merge.
 - Incomplete orders and abandoned carts. A Shopify or WooCommerce abandoned checkout has an Order button (since 8 Nov 2026): New order opens
   with the customer, address, district and products (matched by the store's variant link, then SKU); once created, the checkout counts as recovered.

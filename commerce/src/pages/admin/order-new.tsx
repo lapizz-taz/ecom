@@ -1,9 +1,10 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
+import { matchDistrict } from '@/lib/order-paste'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
 import { Reveal } from '@/components/common/reveal'
@@ -53,6 +54,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
   const { can } = useAuth()
   const sources = useOrderSources()
   const { data: config } = useStoreConfig()
+  const districts = useMemo(() => config?.delivery.districts ?? [], [config?.delivery.districts])
   const [customer, setCustomer] = useState({ full_name: '', phone: '', email: '' })
   const [shipping, setShipping] = useState({ address: '', area: '', city: '', district: '', postal_code: '' })
   const [lines, setLines] = useState<Line[]>([])
@@ -220,6 +222,12 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
     },
   })
 
+  // A district filled in from elsewhere becomes the list's own name for it, or is left for the agent to choose.
+  useEffect(() => {
+    if (!districts.length || !shipping.district || districts.includes(shipping.district)) return
+    setShipping((s) => ({ ...s, district: matchDistrict(s.district, districts) }))
+  }, [districts, shipping.district])
+
   const applyKnown = () => {
     if (!known.data) return
     setCustomer((c) => ({ ...c, full_name: c.full_name || known.data!.full_name, email: c.email || known.data!.email || '' }))
@@ -237,7 +245,17 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
   }
 
   const q = quote.data
-  const ready = customer.full_name.trim().length > 1 && phone.length >= 8 && shipping.address.trim().length > 4 && shipping.district && lines.length > 0
+  // Only a district from the list counts: one filled in from a saved customer, a checkout or a paste that is not one of its
+  // names would show the box empty while the order still went through.
+  const districtOk = districts.includes(shipping.district)
+  const missing = [
+    customer.full_name.trim().length < 2 && 'the name',
+    phone.length < 8 && 'the phone',
+    !districtOk && 'the district',
+    shipping.address.trim().length < 5 && 'the address',
+    lines.length === 0 && 'a product',
+  ].filter(Boolean) as string[]
+  const ready = missing.length === 0
 
   return (
     <div className="space-y-4">
@@ -272,7 +290,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                 </div>
               )}
               <Field label="Email" htmlFor="n-email"><Input id="n-email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} /></Field>
-              <Field label="District" required>
+              <Field label="District" required error={!districtOk && shipping.address.trim().length > 4 ? 'Choose the district' : undefined}>
                 <Select value={shipping.district} onValueChange={(v) => setShipping({ ...shipping, district: v })}>
                   <SelectTrigger><SelectValue placeholder="Choose district" /></SelectTrigger>
                   <SelectContent className="max-h-72">{(config?.delivery.districts ?? []).map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
@@ -377,6 +395,7 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
               <Button className="w-full" size="lg" disabled={!ready || create.isPending || (q?.stock_errors.length ?? 0) > 0} onClick={() => create.mutate()}>
                 {create.isPending && <Spinner />} Create order
               </Button>
+              {missing.length > 0 && <p className="text-xs text-muted-foreground">To create the order, add {missing.join(', ')}.</p>}
             </CardContent>
           </Card>
         </div>
