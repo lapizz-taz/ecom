@@ -68,7 +68,7 @@ export default function MarketingHome() {
               <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
             <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span>Steadfast, Pathao, RedX and Carrybee</span><span>Shopify and WooCommerce</span></p>
-            <ParcelLabel className="z-10 mt-8 -mb-36 ml-auto origin-top-right scale-[0.82] max-lg:block lg:absolute lg:top-[232px] lg:right-7 lg:m-0 lg:scale-100" />
+            <ParcelLabel className="z-10 mt-8 -mb-10 ml-auto origin-top-right scale-[0.82] max-lg:block lg:absolute lg:top-[232px] lg:right-7 lg:m-0 lg:scale-100" />
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-0 pb-24 lg:pt-16">
             <Reveal>
@@ -241,7 +241,7 @@ function Pricing() {
               <div key={p.code} className={cn('flex flex-col rounded-2xl border p-6', highlight ? 'border-(--s-accent)/50 bg-(--s-card) shadow-(--s-card-shadow)' : 'border-(--s-line) bg-(--s-card) shadow-(--s-card-shadow)')}>
                 <div className="flex items-center justify-between">
                   <p className="text-[15px] font-medium">{p.name}</p>
-                  {p.trial_days && !p.offer?.trial_price ? <span className="rounded-full border border-(--s-line-strong) px-2 py-0.5 text-[11px] text-(--s-fg2)">{p.trial_days}-day trial</span> : null}
+                  {p.trial_days && !p.offer?.trial_price ? <span className="font-mono text-[12px] text-(--s-muted)">{p.trial_days}-day trial</span> : null}
                 </div>
                 <p className="mt-4"><span className="text-[36px] font-medium tracking-tight tabular-nums">৳{Number(p.price).toLocaleString('en-IN')}</span><span className="text-[13px] text-(--s-muted)"> / {p.billing_interval === 'YEAR' ? 'year' : 'month'}</span></p>
                 {p.offer && (p.offer.first_price != null || !!p.offer.trial_price) && (

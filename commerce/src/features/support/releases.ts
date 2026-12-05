@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-05', tag: 'Improved', area: 'Admin', title: 'A calmer sign-in page',
+    body: 'The sign-in, sign-up and password pages now look like the Fullfilio website: warm paper white, or near-black when your admin is in dark mode, with what Fullfilio does on the right. Signing in works exactly as before.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'See every product of an order in the list, and pictures when editing', to: '/admin/orders/approved',
     body: 'In Approved Orders, Web Orders and Search, "+ 3 more items" under an order\'s products is now a button: it shows the order\'s other products right there, the same size as the ones above, without opening the order (Show less folds them again). Click any picture to see it large. On an order\'s edit page every product has its picture, also one you just added, and the product search shows pictures too; click a picture to see it large.' },
   { date: '2026-12-05', tag: 'Fixed', area: 'Orders', title: 'The product search opens on the first click', to: '/admin/orders/new',

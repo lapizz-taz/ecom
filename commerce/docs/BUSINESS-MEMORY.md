@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 3 Dec 2026.
+Last updated: 5 Dec 2026.
 
 ## What Fullfilio is
 
@@ -12,7 +12,10 @@ own, or with the seller's Shopify or WooCommerce store.
 - Website: fullfilio.com. The admin and Super Admin live on the same site.
 - The website's look (redesigned 26 Nov 2026 with the unslop skill, `.claude/skills/unslop`): the packing table at dusk, a
   warm near-black (and a warm paper white version), Instrument Sans with Geist Mono, the blue glow buttons kept, and a
-  Steadfast parcel label drawn in code as the hero's one rich moment.
+  Steadfast parcel label drawn in code as the hero's one rich moment. Since 5 Dec 2026 every page has that look: contact, blog and
+  posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
+  (light or dark with the admin's theme, the dark panel on the right with the parcel label); the theme editor demo's products are
+  jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.

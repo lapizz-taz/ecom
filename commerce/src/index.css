@@ -597,6 +597,8 @@
   --s-line: rgb(239 233 222 / 0.08); --s-line-strong: rgb(239 233 222 / 0.13);
   --s-tint: rgb(239 233 222 / 0.035); --s-tint-strong: rgb(239 233 222 / 0.07);
   --s-raised: #262421;
+  /* Meaning only: a good change, an error. Toned to sit in the warm ramp. */
+  --s-ok: #4cc38a; --s-bad: #e5484d;
   /* The parcel label in the hero: kraft board, thermal paper, label ink. */
   --s-kraft-1: #b48b5a; --s-kraft-2: #a37b4d; --s-kraft-3: #8e6a41; --s-paper: #f4f1e9; --s-ink: #1c1a17;
   --s-cta: #f7f8f8; --s-cta-fg: #08090a; --s-cta-hover: #ffffff;
@@ -630,6 +632,7 @@
   --s-line: rgb(31 27 22 / 0.09); --s-line-strong: rgb(31 27 22 / 0.15);
   --s-tint: rgb(31 27 22 / 0.03); --s-tint-strong: rgb(31 27 22 / 0.055);
   --s-raised: #efe9df;
+  --s-ok: #16a34a; --s-bad: #dc2626;
   --s-card: #fdfbf7; --s-surface: #fdfbf7;
   --s-card-shadow: 0 1px 2px rgb(31 27 22 / 0.05), 0 8px 24px -12px rgb(31 27 22 / 0.12);
   --s-hero-bg: none;
@@ -654,6 +657,41 @@
 
 .site { font-family: var(--s-sans); }
 .site .font-mono { font-family: var(--s-mono); }
+
+/* Sign-in, sign-up and the password pages (AuthShell) wear the website: the app's own components
+   (inputs, buttons, cards, the plan picker) take the warm ramp through their usual tokens, so their
+   behaviour stays exactly the same. Light or dark follows the admin's theme, as before. */
+.site-auth {
+  --background: var(--s-bg);
+  --foreground: var(--s-fg);
+  --card: var(--s-card);
+  --card-foreground: var(--s-fg);
+  --popover: var(--s-card);
+  --popover-foreground: var(--s-fg);
+  --primary: var(--s-fg);
+  --primary-foreground: var(--s-bg);
+  --secondary: var(--s-raised);
+  --secondary-foreground: var(--s-fg);
+  --muted: var(--s-raised);
+  --muted-foreground: var(--s-muted);
+  --accent: var(--s-tint-strong);
+  --accent-foreground: var(--s-fg);
+  --destructive: var(--s-bad);
+  --border: var(--s-line-strong);
+  --input: var(--s-line-strong);
+  --ring: #8ea0ff;
+  --brand: #8ea0ff;
+  --brand-foreground: #12110f;
+  --brand-soft: rgb(142 160 255 / 0.14);
+  background: var(--s-bg);
+  color: var(--s-fg);
+}
+.site-auth[data-site-theme="light"] {
+  --ring: #2142e7;
+  --brand: #2142e7;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgb(33 66 231 / 0.08);
+}
 
 /* Raised buttons (see the --b3d-* tokens). Hover lifts the glow, press pushes the button
    down onto its lip. Utilities still win (e.g. the focus ring), as they should. */

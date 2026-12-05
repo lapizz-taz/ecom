@@ -99,6 +99,28 @@ export const pageSignInAppearance = {
   },
 }
 
+/**
+ * Clerk's sign-in box on the sign-in pages in the website's warm colours (AuthShell, .site-auth): the
+ * same text, field and border tones as the page around it, in the light or the dark version.
+ */
+export function authPageAppearance(dark: boolean) {
+  const ink = dark ? '#efe9de' : '#1f1b16'
+  return {
+    ...pageSignInAppearance,
+    variables: {
+      colorPrimary: dark ? '#8ea0ff' : '#2142e7',
+      colorText: ink,
+      colorTextSecondary: dark ? '#8f887d' : '#6f675b',
+      colorNeutral: ink,
+      colorBackground: dark ? '#12110f' : '#f7f4ee',
+      colorInputBackground: dark ? '#1d1b19' : '#fdfbf7',
+      colorInputText: ink,
+      borderRadius: '0.625rem',
+      fontFamily: 'inherit',
+    },
+  }
+}
+
 export function ClerkRoot({ children }: { children: ReactNode }) {
   if (!clerkEnabled()) return <>{children}</>
   return <ClerkProviderWithTheme>{children}</ClerkProviderWithTheme>

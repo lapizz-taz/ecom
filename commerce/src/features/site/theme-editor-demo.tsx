@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, Eye, EyeOff, LayoutGrid, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, LayoutGrid, Menu, Monitor, Plus, Search, ShoppingBag, Smartphone, Trash2 } from 'lucide-react'
 import { useReducer, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { DEMO_PRODUCTS, HERO_IMAGES, type HeroImage } from './demo-data'
+import { ProductArt } from './product-art'
 
 // The product site's theme editor: a working miniature of Store → Theme.
 // Pick a section (in the list or the preview), change it on the right, and the
@@ -93,7 +94,7 @@ export function ThemeEditorDemo() {
     <div className="overflow-hidden rounded-xl border border-(--d-line) bg-(--d-panel) text-[11px] text-(--d-fg2) shadow-(--d-shadow)">
       <div className="flex items-center gap-2 border-b border-(--d-line-2) px-3 py-2">
         <span className="text-(--d-fg)">Isolation · Theme</span>
-        <span className="rounded-full border border-(--d-line-strong) px-1.5 py-px text-[10px] text-(--d-ok)">Live preview</span>
+        <span className="flex items-center gap-1.5 text-[10px] text-(--d-muted)"><span className="size-1.5 rounded-full bg-(--d-ok)" />Live preview</span>
         <div className="ml-auto flex rounded-md border border-(--d-line-strong) p-0.5" role="radiogroup" aria-label="Preview size">
           {([['desktop', Monitor], ['mobile', Smartphone]] as const).map(([d, Icon]) => (
             <button key={d} type="button" role="radio" aria-checked={device === d} aria-label={d === 'desktop' ? 'Desktop' : 'Phone'} onClick={() => setDevice(d)}
@@ -111,7 +112,7 @@ export function ThemeEditorDemo() {
               <li key={x.id} className="group relative shrink-0">
                 <button type="button" onClick={() => dispatch({ type: 'select', id: x.id })} aria-pressed={x.id === state.selected}
                   className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors',
-                    x.id === state.selected ? 'bg-[#2142e7] text-white' : 'text-(--d-muted) hover:bg-(--d-tint-3) hover:text-(--d-fg2)', x.hidden && 'opacity-50')}>
+                    x.id === state.selected ? 'bg-(--d-tint-4) text-(--d-strong) shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]' : 'text-(--d-muted) hover:bg-(--d-tint-3) hover:text-(--d-fg2)', x.hidden && 'opacity-50')}>
                   <LayoutGrid className="size-3 shrink-0" /><span className="truncate">{NAMES[x.kind]}</span>
                 </button>
                 <span className="absolute top-1/2 right-1 hidden -translate-y-1/2 items-center gap-0.5 lg:group-hover:flex">
@@ -122,7 +123,7 @@ export function ThemeEditorDemo() {
               </li>
             ))}
             <li className="relative shrink-0">
-              <button type="button" onClick={() => setAdding(!adding)} className="flex items-center gap-1 rounded-md px-2 py-1.5 text-(--d-info) hover:bg-(--d-tint-2)"><Plus className="size-3" /> Add section</button>
+              <button type="button" onClick={() => setAdding(!adding)} className="flex items-center gap-1 rounded-md px-2 py-1.5 text-(--d-fg2) hover:bg-(--d-tint-2) hover:text-(--d-strong)"><Plus className="size-3" /> Add section</button>
               {adding && (
                 <div className="absolute top-full left-0 z-10 mt-1 w-36 rounded-lg border border-(--d-line-strong) bg-(--d-pop) p-1 shadow-xl">
                   {ADDABLE.map((k) => (
@@ -158,7 +159,7 @@ export function ThemeEditorDemo() {
               </div>
               <Settings section={current} set={set} />
               <label className="flex items-center gap-2 pt-1 text-(--d-muted)">
-                <input type="checkbox" checked={!current.hidden} onChange={() => dispatch({ type: 'toggle', id: current.id })} className="accent-[#2142e7]" /> Show on the page
+                <input type="checkbox" checked={!current.hidden} onChange={() => dispatch({ type: 'toggle', id: current.id })} className="accent-(--d-info)" /> Show on the page
               </label>
             </>
           ) : <p className={muted}>Choose a section</p>}
@@ -187,6 +188,11 @@ function Block({ name, active, onSelect, children }: { name: string; active: boo
 
 const TONES: Record<string, string> = { black: 'bg-black text-white', blue: 'bg-[#2142e7] text-white', cream: 'bg-[#f4efe6] text-black' }
 
+/** The collection tiles, each shown with one of its products. */
+const COLLECTIONS: Array<[string, (typeof DEMO_PRODUCTS)[number]]> = [
+  ['Belts', DEMO_PRODUCTS[6]], ['Rings', DEMO_PRODUCTS[2]], ['Bracelets', DEMO_PRODUCTS[7]], ['Chains', DEMO_PRODUCTS[3]],
+]
+
 function Render({ section: x, mobile }: { section: Section; mobile: boolean }) {
   const s = x.s
   switch (x.kind) {
@@ -196,9 +202,9 @@ function Render({ section: x, mobile }: { section: Section; mobile: boolean }) {
       return (
         <div className="flex items-center justify-between px-3 py-2.5 text-[8px] tracking-wider text-black uppercase">
           <span className={cn(mobile && 'hidden')}>{String(s.menu)}</span>
-          {mobile && <span className="text-[11px]">☰</span>}
+          {mobile && <Menu className="size-3" strokeWidth={1.75} />}
           <span className="text-[12px] font-semibold tracking-normal normal-case">{String(s.name) || 'store'}</span>
-          <span>⌕ ⛉</span>
+          <span className="flex items-center gap-1.5"><Search className="size-2.5" strokeWidth={1.75} /><ShoppingBag className="size-2.5" strokeWidth={1.75} /></span>
         </div>
       )
     case 'hero': {
@@ -218,8 +224,11 @@ function Render({ section: x, mobile }: { section: Section; mobile: boolean }) {
         <div className="px-3 py-3 text-black">
           <p className="mb-2 text-[10px] font-semibold">{String(s.title)}</p>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-            {['Belts', 'Rings', 'Bracelets', 'Chains'].slice(0, Math.max(cols, 2)).map((c, i) => (
-              <div key={c} className={cn('flex aspect-[4/3] items-end bg-gradient-to-br p-1.5 text-[8px] font-medium text-white', DEMO_PRODUCTS[i % DEMO_PRODUCTS.length].tone)}>{c}</div>
+            {COLLECTIONS.slice(0, Math.max(cols, 2)).map(([c, p]) => (
+              <div key={c} className="relative aspect-[4/3] overflow-hidden">
+                <ProductArt art={p.art} bg={p.bg} />
+                <span className="absolute bottom-1.5 left-1.5 text-[8px] font-medium text-black/80">{c}</span>
+              </div>
             ))}
           </div>
         </div>
@@ -232,7 +241,7 @@ function Render({ section: x, mobile }: { section: Section; mobile: boolean }) {
           <div className={cn('grid gap-2', mobile ? 'grid-cols-2' : 'grid-cols-4')}>
             {DEMO_PRODUCTS.slice(0, Number(s.count)).map((p) => (
               <div key={p.name}>
-                <div className={cn('aspect-[4/5] bg-gradient-to-br', p.tone)} />
+                <div className="aspect-[4/5] overflow-hidden"><ProductArt art={p.art} bg={p.bg} /></div>
                 <p className="mt-1 truncate text-[8px]">{p.name}</p>
                 {s.prices ? <p className="text-[8px] text-black/60">৳{p.price.toLocaleString('en-IN')}</p> : null}
               </div>
@@ -281,7 +290,7 @@ function Settings({ section: x, set }: { section: Section; set: (key: string, va
       return <>
         <Text label="Title" value={String(s.title)} onChange={(v) => set('title', v)} />
         <Range label="Products" value={Number(s.count)} min={2} max={8} step={2} onChange={(v) => set('count', v)} />
-        <label className="flex items-center gap-2 text-(--d-muted)"><input type="checkbox" checked={Boolean(s.prices)} onChange={(e) => set('prices', e.target.checked)} className="accent-[#2142e7]" /> Show prices</label>
+        <label className="flex items-center gap-2 text-(--d-muted)"><input type="checkbox" checked={Boolean(s.prices)} onChange={(e) => set('prices', e.target.checked)} className="accent-(--d-info)" /> Show prices</label>
       </>
     case 'richtext':
       return <>
@@ -293,7 +302,7 @@ function Settings({ section: x, set }: { section: Section; set: (key: string, va
   }
 }
 
-const field = 'mt-1 w-full rounded-md border border-(--d-line-strong) bg-transparent px-2 py-1.5 text-(--d-fg) outline-none focus:border-[#2142e7]'
+const field = 'mt-1 w-full rounded-md border border-(--d-line-strong) bg-transparent px-2 py-1.5 text-(--d-fg) outline-none transition-colors focus:border-(--d-line-x) focus:bg-(--d-tint-2)'
 
 function Text({ label, value, onChange, long }: { label: string; value: string; onChange: (v: string) => void; long?: boolean }) {
   return (
@@ -308,7 +317,7 @@ function Range({ label, value, min, max, step = 1, onChange }: { label: string; 
   return (
     <label className="block text-(--d-muted)">
       <span className="flex justify-between">{label}<span className="tabular-nums text-(--d-fg2)">{value}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1.5 w-full accent-[#2142e7]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1.5 w-full accent-(--d-info)" />
     </label>
   )
 }
@@ -319,7 +328,7 @@ function Chips({ label, value, options, onChange }: { label: string; value: stri
       <div className="mt-1 flex flex-wrap gap-1" role="radiogroup" aria-label={label}>
         {options.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-            className={cn('rounded-md border px-2 py-1', value === v ? 'border-[#2142e7] bg-[#2142e7]/15 text-(--d-strong)' : 'border-(--d-line-strong) hover:text-(--d-fg2)')}>{l}</button>
+            className={cn('rounded-md border px-2 py-1 transition-colors', value === v ? 'border-(--d-line-x) bg-(--d-tint-4) text-(--d-strong)' : 'border-(--d-line-strong) hover:text-(--d-fg2)')}>{l}</button>
         ))}
       </div>
     </div>

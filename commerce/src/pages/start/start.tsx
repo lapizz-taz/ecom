@@ -117,8 +117,8 @@ export default function StartPage() {
   if (sentTo) {
     return (
       <AuthShell panel="signup">
-        <span className="flex size-12 items-center justify-center rounded-2xl border bg-card shadow-xs"><MailCheck className="size-6 text-brand" /></span>
-        <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.025em]">Check your inbox</h1>
+        <span className="flex size-12 items-center justify-center rounded-2xl border bg-card shadow-xs"><MailCheck className="size-6 text-muted-foreground" strokeWidth={1.5} /></span>
+        <h1 className="mt-5 text-[26px] leading-tight font-medium tracking-[-0.025em]">Check your inbox</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           We sent a confirmation link to <span className="font-medium text-foreground">{sentTo}</span>. Click it once, on any device, then come back to this tab: {business.business_name.trim() || 'your business'} opens here by itself, with everything you entered.
         </p>
@@ -137,7 +137,7 @@ export default function StartPage() {
         <div className="flex justify-center"><Spinner className="size-5" /></div>
       ) : !normalOpen && !whatsappOpen ? (
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.025em]">Sign-ups are paused</h1>
+          <h1 className="text-[26px] font-medium tracking-[-0.025em]">Sign-ups are paused</h1>
           <p className="mt-2 text-sm text-muted-foreground">New businesses cannot open an account on their own right now. E-mail help@fullfilio.com and we will set yours up.</p>
           <Button asChild variant="outline" className="mt-6"><Link to="/admin/login">Sign in instead</Link></Button>
         </div>
@@ -179,7 +179,7 @@ export default function StartPage() {
         }}>
           <Steps steps={stepsLabels} current={step} />
           {step === 2 && chooser}
-          <h1 className="mt-8 text-[28px] leading-tight font-semibold tracking-[-0.025em]">
+          <h1 className="mt-8 text-[28px] leading-tight font-medium tracking-[-0.025em]">
             {step === 0 ? 'Start your business on Fullfilio' : step === 1 ? 'Tell us about your business' : session ? 'Open your business' : 'Create your account'}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -249,9 +249,9 @@ function planLabel(options: { plans: SignupPlan[] }, business: SignupBusiness) {
 function ModeChooser({ value, onChange }: { value: 'account' | 'whatsapp'; onChange: (v: 'account' | 'whatsapp') => void }) {
   const option = (v: 'account' | 'whatsapp', icon: ReactNode, title: string, text: string) => (
     <button type="button" onClick={() => onChange(v)} aria-pressed={value === v}
-      className={cn('flex min-w-0 items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors',
-        value === v ? 'border-brand bg-brand/5 ring-1 ring-brand' : 'hover:bg-muted/50')}>
-      <span className={cn('grid size-8 shrink-0 place-items-center rounded-xl', value === v ? 'bg-brand text-white' : 'bg-muted text-muted-foreground')}>{icon}</span>
+      className={cn('flex min-w-0 items-start gap-3 rounded-[14px] border p-3.5 text-left transition-colors',
+        value === v ? 'border-brand bg-card ring-1 ring-brand' : 'hover:bg-muted/50')}>
+      <span className={cn('grid size-8 shrink-0 place-items-center rounded-[8px] bg-muted', value === v ? 'text-foreground' : 'text-muted-foreground')}>{icon}</span>
       <span className="min-w-0">
         <span className="block text-sm font-medium">{title}</span>
         <span className="mt-0.5 block text-[12.5px] text-muted-foreground">{text}</span>
@@ -284,8 +284,8 @@ function WhatsappStep({ steps, chooser, business, email, onEmail, planLabel: pla
     return (
       <div>
         {steps}
-        <span className="mt-8 flex size-12 items-center justify-center rounded-2xl border bg-card shadow-xs"><MessageCircle className="size-6 text-emerald-500" /></span>
-        <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.025em]">Send your details on WhatsApp</h1>
+        <span className="mt-8 flex size-12 items-center justify-center rounded-2xl border bg-card shadow-xs"><MessageCircle className="size-6 text-muted-foreground" strokeWidth={1.5} /></span>
+        <h1 className="mt-5 text-[26px] leading-tight font-medium tracking-[-0.025em]">Send your details on WhatsApp</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Tap the button: WhatsApp opens with the message ready. Press send, and our team replies there and opens {business.business_name || 'your business'} for you.
         </p>
@@ -299,7 +299,7 @@ function WhatsappStep({ steps, chooser, business, email, onEmail, planLabel: pla
               navigator.clipboard.writeText(sent.message).then(() => toast.success('Message copied'), () => toast.error('Could not copy; select the text instead'))
             }}><Copy /> Copy</Button>
           </div>
-          <pre className="mt-2 font-sans text-[13px] whitespace-pre-wrap break-words text-muted-foreground">{sent.message}</pre>
+          <pre className="mt-2 font-[inherit] text-[13px] whitespace-pre-wrap break-words text-muted-foreground">{sent.message}</pre>
           <p className="mt-3 text-[12px] text-muted-foreground">WhatsApp did not open? Message <span className="font-medium text-foreground tabular-nums">+{sent.whatsapp_number}</span> and paste the text above.</p>
         </div>
         <div className="mt-6"><Button type="button" variant="ghost" onClick={onBack}><ArrowLeft /> Change details</Button></div>
@@ -311,7 +311,7 @@ function WhatsappStep({ steps, chooser, business, email, onEmail, planLabel: pla
     <form noValidate onSubmit={(e) => { e.preventDefault(); setTouched(true); if (!problem) send.mutate() }}>
       {steps}
       {chooser}
-      <h1 className="mt-8 text-[28px] leading-tight font-semibold tracking-[-0.025em]">Get set up on WhatsApp</h1>
+      <h1 className="mt-8 text-[28px] leading-tight font-medium tracking-[-0.025em]">Get set up on WhatsApp</h1>
       <p className="mt-2 text-sm text-muted-foreground">We prepare a message with your details. You send it to our official WhatsApp, and our team opens the account and helps you get started. No password needed now.</p>
       <div className="mt-7 grid gap-4">
         <Field label="E-mail" required hint="For your login">
