@@ -136,6 +136,13 @@ export async function orderCustomerRecord(orderId: string): Promise<OrderCustome
   return fromJson<OrderCustomerRecord>(data)
 }
 
+/** Every product of one order, in the order they were added ("+ more items" in the order lists). */
+export async function orderLines(orderId: string): Promise<Array<{ id: string; product_name: string; variant_title: string | null; sku: string | null; quantity: number; image_url: string | null }>> {
+  const { data, error } = await supabase.from('order_items').select('id, product_name, variant_title, sku, quantity, image_url').eq('order_id', orderId).order('created_at')
+  if (error) throw error
+  return data ?? []
+}
+
 export async function searchOrders(filters: OrderFilters, sort = 'created_at', direction: 'asc' | 'desc' = 'desc', limit = 25, offset = 0): Promise<Paged<OrderListItem>> {
   const clean = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)))
   const { data, error } = await supabase.rpc('admin_search_orders', { p_filters: asJson(clean), p_sort: sort, p_direction: direction, p_limit: limit, p_offset: offset })

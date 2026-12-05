@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Field } from '@/components/common/field'
 import { AddressDistrict } from '@/features/orders/address-district'
+import { MoreItems } from '@/features/orders/more-items'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
 import { BulkBar } from '@/components/common/bulk-bar'
@@ -901,7 +902,9 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
             </li>
           ))}
           {o.status === 'PARTIALLY_DELIVERED' && !partialRecorded(o.lines ?? []) && <li className="text-[11px] text-amber-700">Not recorded yet which item came back</li>}
-          {o.item_count > (o.lines ?? []).reduce((a, l) => a + l.quantity, 0) && <li className="pl-10 text-[11px] text-muted-foreground">+ more items</li>}
+          {o.item_count > (o.lines ?? []).reduce((a, l) => a + l.quantity, 0) && (
+            <li className="pl-10"><MoreItems orderId={o.id} more={o.item_count - (o.lines ?? []).reduce((a, l) => a + l.quantity, 0)} shown={(o.lines ?? []).length} /></li>
+          )}
         </ul>
       ) : (
         <p className="truncate text-xs text-muted-foreground">
@@ -1427,7 +1430,7 @@ function WebItemsCell({ o }: { o: OrderListItem }) {
           </div>
         </div>
       ))}
-      {rest > 0 && <p className="pl-10 text-[11px] text-muted-foreground">+ {rest} more item{rest === 1 ? '' : 's'}</p>}
+      <MoreItems orderId={o.id} more={rest} shown={shown.length} className="pl-10" />
     </div>
   )
 }
@@ -1465,7 +1468,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
       {partial && !recorded && lines.length > 0 && (
         <p className="text-[11px] text-amber-700">Not recorded yet which item came back: use Partial delivery… on the order, or scan the parcel.</p>
       )}
-      {o.item_count > lines.reduce((a, l) => a + l.quantity, 0) && <p className="text-xs text-muted-foreground">+ more items</p>}
+      <MoreItems orderId={o.id} more={o.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} />
     </div>
   )
 }

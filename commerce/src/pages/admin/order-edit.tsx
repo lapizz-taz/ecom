@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { Money } from '@/components/common/money'
 import { ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -109,7 +110,7 @@ export default function OrderEditPage() {
     : toNumber(o.total_amount)
   const addLine = (v: VariantSearchRow) => setLines((ls) => ls.some((l) => l.variant_id === v.variant_id)
     ? ls.map((l) => (l.variant_id === v.variant_id ? { ...l, quantity: l.quantity + 1 } : l))
-    : [...ls, { variant_id: v.variant_id!, name: `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`, sku: v.sku ?? '', image: null, quantity: 1, unit_price: toNumber(v.unit_price), available: v.track_inventory ? v.available : null }])
+    : [...ls, { variant_id: v.variant_id!, name: `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`, sku: v.sku ?? '', image: v.image_url ?? null, quantity: 1, unit_price: toNumber(v.unit_price), available: v.track_inventory ? v.available : null }])
 
   return (
     <div className="space-y-4">
@@ -171,7 +172,7 @@ export default function OrderEditPage() {
               {lines.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No products</p>}
               {lines.map((l, idx) => (
                 <div key={l.variant_id} className="flex flex-wrap items-center gap-3 rounded-lg border p-2">
-                  <Thumb src={l.image} />
+                  <ProductThumb src={l.image} size={48} zoom name={l.name} />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="truncate font-medium">{l.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{l.sku}{l.available !== null ? ` · ${l.available} in stock` : ''}</p>
@@ -220,12 +221,6 @@ export default function OrderEditPage() {
   )
 }
 
-function Thumb({ src }: { src: string | null }) {
-  const [broken, setBroken] = useState(false)
-  if (!src || broken) return <div className="size-10 shrink-0 rounded-md border bg-muted" />
-  return <img src={src} alt="" className="size-10 shrink-0 rounded-md border bg-muted object-cover" onError={() => setBroken(true)} />
-}
-
 function Stepper({ label, value, onChange, min = 0, step = 1, disabled }: { label: string; value: number; onChange: (v: number) => void; min?: number; step?: number; disabled?: boolean }) {
   return (
     <div className={cn('flex h-8 min-w-0 items-center rounded-md border', label === 'Qty' ? 'w-24' : 'w-28')}>
@@ -238,6 +233,8 @@ function Stepper({ label, value, onChange, min = 0, step = 1, disabled }: { labe
     </div>
   )
 }
+
+const name = (v: VariantSearchRow) => `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`
 
 function AddProducts({ onAdd }: { onAdd: (v: VariantSearchRow) => void }) {
   const [q, setQ] = useState('')
@@ -254,12 +251,17 @@ function AddProducts({ onAdd }: { onAdd: (v: VariantSearchRow) => void }) {
           {(results.data ?? []).map((v) => {
             const out = !v.in_stock
             return (
-              <li key={v.variant_id}>
+              // The picture opens large on its own; the rest of the row adds the product.
+              <li key={v.variant_id} className={cn('flex items-center gap-3 px-3 py-1.5 transition-colors hover:bg-muted/60', out && 'opacity-50')}>
+                <ProductThumb src={v.image_url} size={40} zoom name={name(v)} />
                 <button type="button" onClick={() => { onAdd(v); setQ('') }} disabled={!!out}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-muted/60 disabled:opacity-50">
-                  <span className="min-w-0 flex-1 truncate">{v.product_name}{v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''} <span className="text-xs text-muted-foreground">{v.sku}</span></span>
-                  <span className="text-xs text-muted-foreground">{!v.track_inventory ? 'To order' : v.available !== null ? `${v.available} left` : v.in_stock ? 'In stock' : 'Out of stock'}</span>
-                  <span className="w-16 text-right tabular-nums">{formatMoney(v.unit_price)}</span>
+                  className="flex min-w-0 flex-1 items-center gap-3 py-0.5 text-left text-sm">
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 leading-snug font-medium">{name(v)}</span>
+                    <span className="text-xs text-muted-foreground">{v.sku}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{!v.track_inventory ? 'To order' : v.available !== null ? `${v.available} left` : v.in_stock ? 'In stock' : 'Out of stock'}</span>
+                  <span className="w-16 shrink-0 text-right tabular-nums">{formatMoney(v.unit_price)}</span>
                 </button>
               </li>
             )
