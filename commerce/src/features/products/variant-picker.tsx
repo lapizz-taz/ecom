@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { Spinner } from '@/components/common/states'
 import { Input } from '@/components/ui/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { useDebounce } from '@/hooks/use-debounce'
 import { formatMoney } from '@/lib/format'
 import { searchVariants, type VariantSearchRow } from '@/services/catalog'
 
-/** Search products by name or SKU and pick a variant. */
+/**
+ * Search products by name or SKU and pick a variant. The search box anchors the list rather than toggling it: as a
+ * toggle, the first click opened the list on focus and closed it again on the same click (5 Dec 2026).
+ */
 export function VariantPicker({ onPick, placeholder = 'Add product by name or SKU…', showCost }: {
   onPick: (variant: VariantSearchRow) => void
   placeholder?: string
@@ -18,17 +21,20 @@ export function VariantPicker({ onPick, placeholder = 'Add product by name or SK
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const term = useDebounce(q, 250)
+  const box = useRef<HTMLDivElement>(null)
   const results = useQuery({ queryKey: ['variant-search', term], enabled: open, queryFn: () => searchVariants(term) })
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <div className="relative">
+      <PopoverAnchor asChild>
+        <div ref={box} className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} placeholder={placeholder} className="pl-8" aria-label="Search products" />
+          <Input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+            placeholder={placeholder} className="pl-8" aria-label="Search products" aria-expanded={open} aria-haspopup="listbox" />
         </div>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] p-1" onOpenAutoFocus={(e) => e.preventDefault()}>
+      </PopoverAnchor>
+      <PopoverContent align="start" className="w-(--radix-popper-anchor-width) max-w-[calc(100vw-2rem)] p-1" onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => { if (box.current?.contains(e.target as Node)) e.preventDefault() }}>
         {results.isLoading ? (
           <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground"><Spinner /> Searching…</div>
         ) : !results.data?.length ? (
