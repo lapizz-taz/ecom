@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-05', tag: 'Fixed', area: 'Orders', title: 'An order needs a district chosen from the list', to: '/admin/orders/new',
+    body: 'New order (and Approve on an incomplete checkout) could create an order when the district had been filled in from a saved customer, a checkout or a pasted message with a name that is not on the list: the District box showed "Choose district", yet the order went through. Now such a district is turned into the list\'s own name (Chittagong becomes Chattogram, ঢাকা becomes Dhaka), or the box is left for you to choose, and the order cannot be created until a district is chosen. Under Create order you see what is still missing.' },
   { date: '2026-12-04', tag: 'New', area: 'Orders', title: 'Advance payment needed: a tab after Follow-up', to: '/admin/orders/web?tab=ADVANCE_NEEDED',
     body: 'When you call a customer and agree that they pay an advance before you approve the order, set the call status to "Advance payment needed" (add a note: how much, by bKash, by when). The order moves to its own tab next to Follow-up, so it is not lost among new orders. Once the advance is in, approve it. You can rename or switch the status off in Settings → Call statuses.' },
   { date: '2026-12-04', tag: 'Improved', area: 'Messaging', title: 'Deleted comments show only under Deleted', to: '/admin/inbox/comments?state=deleted',
