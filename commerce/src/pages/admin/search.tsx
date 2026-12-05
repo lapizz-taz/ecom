@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { CameraScanner } from '@/features/fulfillment/camera-scanner'
 import { SearchCustomerPanel } from '@/features/orders/search-customer'
 import { OrderRowActions } from '@/features/orders/row-actions'
+import { MoreItems } from '@/features/orders/more-items'
 import { itemOutcome, OutcomeTags, partialRecorded } from '@/features/orders/item-outcome'
 import { copyText, PhoneMenu } from '@/features/orders/phone-menu'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -320,7 +321,7 @@ function ProductsCell({ o, d }: { o: OrderHit; d: OrderListItem | undefined }) {
           </div>
         )
       })}
-      {d.item_count > lines.reduce((a, l) => a + l.quantity, 0) && <p className="text-[11px] text-muted-foreground">+ more items</p>}
+      <MoreItems orderId={o.id} more={d.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} />
     </div>
   )
 }
