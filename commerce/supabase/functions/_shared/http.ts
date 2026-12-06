@@ -105,6 +105,12 @@ const DB_CODES: Record<string, number> = {
   DISTRICT_UNKNOWN: 422,
   INSUFFICIENT_CREDITS: 402,
   CHECK_IN_REQUIRED: 403,
+  // The AI assistant's rules (ai_place_order, ai_apply_order_change): a printed or shipped order, no summary the
+  // customer said yes to, an order not proven theirs, a power the store switched off.
+  ORDER_LOCKED: 409,
+  NO_PENDING: 409,
+  NOT_VERIFIED: 403,
+  NOT_ALLOWED: 403,
   ON_BREAK: 403,
   // 403, not 401: a 401 makes the app renew the sign-in and send the same request again.
   REAUTH_REQUIRED: 403,

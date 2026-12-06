@@ -1,0 +1,90 @@
+// How customers write (Bangla script, English, or Banglish: Bangla in English letters, often misspelt and mixed),
+// which language the assistant answers in, and money in taka for each.
+
+export type Lang = 'BN' | 'EN' | 'BANGLISH'
+export type ReplySetting = 'AUTO' | Lang
+
+const BANGLA = /[ঀ-৿]/g
+const LATIN = /[A-Za-z]/g
+
+/**
+ * Everyday Banglish words, misspellings included ("koto", "kto", "ache", "ase", "lagbe", "vai"). Two of them, or a
+ * quarter of a short message, make it Banglish; English words alone ("price", "size", "order") never do.
+ */
+const BANGLISH = new Set([
+  'ami', 'amar', 'amake', 'apni', 'apnar', 'apnara', 'tumi', 'tomar', 'apu', 'apa', 'vai', 'bhai', 'vaia', 'vaiya', 'bhaiya', 'bhaia', 'sir',
+  'koto', 'kto', 'koto?', 'dam', 'daam', 'dām', 'ache', 'ace', 'ase', 'achhe', 'acche', 'nai', 'nei', 'naki', 'ki', 'kii', 'keno', 'kivabe', 'kibhabe',
+  'kemon', 'kothay', 'kotay', 'kobe', 'koyta', 'koita', 'kotodin', 'kototi', 'kon', 'konta', 'konti', 'kar', 'jonno', 'theke',
+  'nibo', 'nebo', 'nite', 'nitam', 'chai', 'cai', 'chaai', 'lagbe', 'lagbo', 'dorkar', 'dibo', 'diben', 'den', 'dena', 'deben', 'diyen',
+  'koren', 'korben', 'korbo', 'korte', 'kore', 'korsi', 'korechi', 'kora', 'hobe', 'hbe', 'hoy', 'hoi', 'hoibo', 'hoise', 'hoyeche', 'holo',
+  'pabo', 'paben', 'pathan', 'pathaben', 'pathiye', 'pathabo', 'asbe', 'ashbe', 'jabe', 'jai', 'jabo', 'parbo', 'parben',
+  'ta', 'ti', 'ta?', 'gula', 'gulo', 'ekta', 'ekti', 'duita', 'duto', 'tinta', 'ar', 'aro', 'arekta', 'shudhu', 'sudhu', 'eta', 'etar', 'ota', 'otar', 'oita', 'eita',
+  'taka', 'tk', 'tka', 'ajke', 'aj', 'kal', 'kalke', 'porshu', 'thik', 'ache?', 'achha', 'accha', 'acha', 'hmm', 'ji', 'jee', 'hae', 'haa', 'han', 'hya', 'na',
+  'valo', 'bhalo', 'sundor', 'onek', 'ektu', 'kom', 'beshi', 'dhonnobad', 'donnobad', 'shukria', 'salam', 'assalamualaikum', 'vabi', 'bhabi',
+  'thikana', 'mobile', 'nambar', 'nomber', 'baire', 'vitore', 'bhitore', 'dhakar',
+])
+const ENGLISH_ONLY = new Set(['price', 'size', 'order', 'delivery', 'charge', 'color', 'colour', 'stock', 'available', 'cash', 'total'])
+/**
+ * Words only an English sentence has. A message needs them to count as English: a name, a mobile number and an
+ * address ("Nusrat Jahan, 017…, House 12, Road 5, Mirpur") say nothing about the language and keep the last one.
+ */
+const ENGLISH = new Set([
+  'i', 'im', 'you', 'your', 'we', 'our', 'is', 'are', 'am', 'was', 'were', 'be', 'the', 'a', 'an', 'please', 'pls', 'plz', 'want', 'need', 'would', 'like',
+  'how', 'what', 'when', 'where', 'which', 'why', 'who', 'can', 'could', 'do', 'does', 'did', 'have', 'has', 'had', 'my', 'me', 'this', 'that', 'these',
+  'it', 'its', 'will', 'to', 'for', 'of', 'and', 'with', 'in', 'on', 'at', 'not', 'dont', 'much', 'many', 'get', 'buy', 'send', 'there', 'here', 'if',
+  'so', 'just', 'still', 'already', 'about', 'know', 'tell', 'should', 'any', 'some', 'more', 'today', 'tomorrow', 'now', 'long', 'take', 'cost', 'costs',
+])
+
+const words = (text: string) => text.toLowerCase().replace(/[^a-zঀ-৿?\s]/g, ' ').split(/\s+/).filter(Boolean)
+
+/** The language one message is written in, or null when it says too little (a photo, "ok", a number). */
+export function detectLanguage(text: string | null | undefined): Lang | null {
+  const t = (text ?? '').trim()
+  if (!t) return null
+  const bangla = (t.match(BANGLA) ?? []).length
+  const latin = (t.match(LATIN) ?? []).length
+  if (bangla > 0 && bangla >= latin * 0.5) return 'BN'
+  if (latin < 2) return null
+  const w = words(t).filter((x) => /[a-z]/.test(x))
+  if (!w.length) return null
+  const hits = w.filter((x) => BANGLISH.has(x.replace(/\?+$/, '')) && !ENGLISH_ONLY.has(x)).length
+  if (hits >= 2 || (hits >= 1 && hits / w.length >= 0.25)) return 'BANGLISH'
+  const english = w.filter((x) => ENGLISH.has(x.replace(/\?+$/, ''))).length
+  if (english >= 2 || (english >= 1 && w.length >= 3 && english / w.length >= 0.34)) return 'EN'
+  // "ok", "yes confirm", a name and an address: too little to tell.
+  return null
+}
+
+/** A customer asking to switch: "English please", "banglay bolen", "বাংলায় বলুন", "banglish e". */
+export function askedLanguage(text: string | null | undefined): Lang | null {
+  const t = (text ?? '').toLowerCase()
+  if (/banglish/.test(t)) return 'BANGLISH'
+  if (/(in )?english( please| plz)?|ingreji(te)?|ইংরেজি/.test(t)) return 'EN'
+  if (/bangla(y|te)|বাংলা(য়|তে)/.test(t)) return 'BN'
+  return null
+}
+
+/** The language of the answer: the store's choice, or (Auto) the customer's — their latest clear message, a request to switch winning. */
+export function replyLanguage(setting: ReplySetting, previous: Lang | null, customerTexts: string[]): Lang {
+  if (setting !== 'AUTO') return setting
+  for (let i = customerTexts.length - 1; i >= 0; i--) {
+    const asked = askedLanguage(customerTexts[i])
+    if (asked) return asked
+    const seen = detectLanguage(customerTexts[i])
+    if (seen) return seen
+  }
+  return previous ?? 'BANGLISH'
+}
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
+export const toBanglaDigits = (s: string) => s.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)])
+export const fromBanglaDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)))
+
+/** Taka as shops in Bangladesh write it: ৳1,250 or ৳1,25,000; in Bangla script ৳১,২৫০. */
+export function taka(amount: number | string | null | undefined, lang: Lang): string {
+  const n = Number(amount ?? 0)
+  const grouped = new Intl.NumberFormat('en-IN', { maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(Math.round(n * 100) / 100)
+  return `৳${lang === 'BN' ? toBanglaDigits(grouped) : grouped}`
+}
+
+export const qty = (n: number, lang: Lang) => (lang === 'BN' ? toBanglaDigits(String(n)) : String(n))

@@ -16,6 +16,12 @@
 //   media          a WhatsApp photo / voice note / file for the inbox              inbox.view
 //
 // Scheduled (x-cron-secret): automation_cron sends the follow-ups that are due.
+//   ai_cron: the AI assistant's answers that did not finish right after the message arrived, and product photo
+//   descriptions (every minute while ai_due()).
+//
+// AI assistant (6 Dec 2026): a new customer message on a channel where the store turned the assistant on goes to
+// it (ai_on_message) instead of the keyword auto replies; the answer is worked out after this webhook is answered.
+//   ai_preview     the team's "Try it": the same engine on test messages, nothing sent or made    inbox.manage
 // New customer messages are hidden (moderation) or answered (auto replies) as
 // they arrive, by what inbox_automation_plan decides.
 //
@@ -40,6 +46,12 @@ import { REPLY_TEXTS, WHATSAPP_BUTTONS } from '../_shared/notifications/defaults
 import { parse } from '../_shared/schemas.ts'
 import { appBase } from '../_shared/storefront.ts'
 import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc } from '../_shared/supabase.ts'
+import { GeminiError } from '../_shared/ai/gemini.ts'
+import { aiCronForStore, answerConversation, previewTurn } from '../_shared/ai/runner.ts'
+
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
+/** Work that finishes after the response (Meta wants its webhook answered fast); the scheduled run picks up anything cut short. */
+const background = (task: Promise<unknown>) => { if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(task) }
 
 const channelKey = inboxChannelKey
 /** The token from a Facebook sign-in, kept for 30 minutes while the owner picks what to connect. */
@@ -70,6 +82,8 @@ const file = z.object({
   data: z.string().min(1).max(MAX_FILE_BASE64),
 })
 const digits = z.string().trim().regex(/^[0-9]{3,40}$/, 'Use the number shown in Meta')
+/** A photo or voice note in the AI preview, as base64. */
+const previewMedia = z.object({ mime: z.string().trim().regex(/^(image|audio|video)\/[a-z0-9.+-]+$/i).max(100), data: z.string().min(1).max(MAX_FILE_BASE64) })
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('config') }),
@@ -100,6 +114,32 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('comment_action'), message_id: z.string().uuid(), op: z.enum(['like', 'unlike', 'hide', 'unhide', 'delete']) }),
   z.object({ action: z.literal('post_refresh'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
   z.object({ action: z.literal('media'), channel_id: z.string().uuid(), media_id: digits }),
+  z.object({
+    action: z.literal('ai_preview'),
+    platform: z.enum(['FACEBOOK', 'INSTAGRAM', 'WHATSAPP']).default('FACEBOOK'),
+    phone: z.string().trim().max(20).nullish(),
+    messages: z.array(z.object({
+      role: z.enum(['customer', 'assistant']),
+      text: z.string().max(4000).optional(),
+      image: previewMedia.optional(),
+      audio: previewMedia.optional(),
+      at: z.string().max(40).optional(),
+    })).min(1).max(40),
+    state: z.object({
+      memory: z.record(z.string(), z.unknown()).optional(),
+      pending: z.record(z.string(), z.unknown()).nullish(),
+      language: z.enum(['BN', 'EN', 'BANGLISH']).nullish(),
+      verified_order_ids: z.array(z.string().uuid()).max(20).optional(),
+    }).optional(),
+    overrides: z.object({
+      reply_language: z.enum(['AUTO', 'BN', 'EN', 'BANGLISH']).optional(),
+      shop_notes: z.string().max(4000).optional(),
+      handover_notes: z.string().max(1000).optional(),
+      can_take_orders: z.boolean().optional(),
+      can_track_orders: z.boolean().optional(),
+      can_change_orders: z.boolean().optional(),
+    }).optional(),
+  }),
 ])
 
 const OP_LABEL: Record<CommentOp, string> = { like: 'Liked', unlike: 'Like removed', hide: 'Hidden', unhide: 'Shown again', delete: 'Deleted' }
@@ -179,6 +219,17 @@ async function automationCron(): Promise<Record<string, unknown>> {
   })
   const sent = run.results.reduce((n, r) => n + (r.ok ? r.result.sent : 0), 0)
   return { ok: true, merchants: run.merchants, failed: run.failed, sent }
+}
+
+/** The AI assistant's scheduled run (pg_cron every minute while ai_due()): each store with something due. */
+async function aiCron(): Promise<Record<string, unknown>> {
+  const app = await metaApp()
+  const deadline = Date.now() + 50_000
+  const run = await forEachMerchant('inbox-ai', async (admin, merchantId) => {
+    if (Date.now() > deadline - 10_000) return { skipped: true }
+    return aiCronForStore({ admin, merchantId, appSecret: app.app_secret ?? '' }, deadline)
+  })
+  return { ok: true, merchants: run.merchants, failed: run.failed }
 }
 
 // ------------------------------------------------------------------ customer replies to the order confirmation
@@ -316,6 +367,8 @@ async function webhook(req: Request): Promise<Response> {
 
   let stored = 0
   const skipped = { no_store: 0, no_channel: 0 }
+  /** Conversations the assistant answers after this delivery (one run each, however many messages came). */
+  const assistantRuns = new Set<string>()
   for (const e of events) {
     let merchantId: string | null = null
     try {
@@ -350,7 +403,20 @@ async function webhook(req: Request): Promise<Response> {
         await customerReply(admin, app.app_secret ?? '', e, r.conversation_id).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Order confirmation reply failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
       }
-      if (!r.duplicate && r.direction === 'IN' && fresh) {
+      // The AI assistant answers this customer (instead of the keyword auto replies) when the store turned it on
+      // here; the answer is worked out after Meta gets its reply. A tap on an order confirmation button is not a chat.
+      let byAssistant = false
+      if (!r.duplicate && r.direction === 'IN' && fresh && (e.kind ?? 'MESSAGE') === 'MESSAGE' && !e.message.button_payload) {
+        const ai = await rpc<{ handle: boolean }>(admin, 'ai_on_message', { p_conversation: r.conversation_id, p_message: r.message_id })
+          .catch((err) => { void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId, message: `AI assistant check failed: ${(err as Error).message}` }); return { handle: false } })
+        byAssistant = ai.handle
+        if (byAssistant && !assistantRuns.has(r.conversation_id)) {
+          assistantRuns.add(r.conversation_id)
+          background(answerConversation({ admin, merchantId, appSecret: app.app_secret ?? '' }, r.conversation_id, { settleMs: 2500, deadline: Date.now() + 27_000 })
+            .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
+        }
+      }
+      if (!r.duplicate && r.direction === 'IN' && fresh && !byAssistant) {
         await automate(store.ctx, channel, e, r).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Auto reply / moderation failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
       }
@@ -482,6 +548,10 @@ export default (
     if ((body as { action?: unknown } | null)?.action === 'automation_cron') {
       if (!cron) throw new HttpError(401, 'Only the scheduler may run this', 'UNAUTHORIZED')
       return json(req, await automationCron())
+    }
+    if ((body as { action?: unknown } | null)?.action === 'ai_cron') {
+      if (!cron) throw new HttpError(401, 'Only the scheduler may run this', 'UNAUTHORIZED')
+      return json(req, await aiCron())
     }
     const input = parse(schema, body)
     const permission = input.action === 'send' || input.action === 'comment_action' ? 'inbox.reply'
@@ -665,6 +735,18 @@ export default (
           input.token, undefined, out)
         if (!out.channels.length) throw new HttpError(422, out.warnings.join(' ') || 'Meta did not accept this number.', 'META_REJECTED')
         return json(req, { ok: true, ...out })
+      }
+
+      case 'ai_preview': {
+        try {
+          return json(req, await previewTurn(staff.client, admin, {
+            platform: input.platform, phone: input.phone ?? null, messages: input.messages,
+            state: input.state as Parameters<typeof previewTurn>[2]['state'], overrides: input.overrides,
+          }))
+        } catch (e) {
+          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
+          throw e
+        }
       }
 
       case 'media': {

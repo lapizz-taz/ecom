@@ -1,0 +1,120 @@
+// The words the assistant sends for an order: the itemized summary before the customer says yes, the change
+// summary, the confirmation with the real order number, and an order's status. Written here, from the catalog's
+// and the order's own numbers, so a price or total in the chat is never the model's guess.
+import { type Lang, qty, taka } from './language.ts'
+
+export interface SummaryLine { name: string; variant?: string | null; quantity: number; unit_price: number; line_total: number }
+export interface Totals { lines: SummaryLine[]; subtotal: number; delivery_charge: number; discount?: number; total: number; delivery_zone?: string | null }
+export interface Customer { name: string; phone: string; address: string }
+
+const item = (l: SummaryLine, lang: Lang) =>
+  `• ${l.name}${l.variant ? ` – ${l.variant}` : ''} × ${qty(l.quantity, lang)} = ${taka(l.line_total, lang)}`
+
+const T = {
+  EN: {
+    title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    name: 'Name', phone: 'Mobile', address: 'Address', confirm: 'Reply "yes" to confirm this order.',
+    changeTitle: (n: string) => `Order ${n}, after the change`, changeConfirm: 'Reply "yes" to make this change.',
+    placed: (n: string, t: string) => `Your order is placed. Order number: ${n}. Total ${t}, cash on delivery. Thank you!`,
+    changed: (n: string, t: string) => `Order ${n} is updated. New total ${t}.`,
+  },
+  BN: {
+    title: 'অর্ডারের বিবরণ', delivery: 'ডেলিভারি চার্জ', discount: 'ছাড়', total: 'মোট', cod: 'ক্যাশ অন ডেলিভারি',
+    name: 'নাম', phone: 'মোবাইল', address: 'ঠিকানা', confirm: 'অর্ডারটি কনফার্ম করতে "হ্যাঁ" লিখুন।',
+    changeTitle: (n: string) => `অর্ডার ${n}, পরিবর্তনের পর`, changeConfirm: 'পরিবর্তনটি করতে "হ্যাঁ" লিখুন।',
+    placed: (n: string, t: string) => `আপনার অর্ডার হয়ে গেছে। অর্ডার নম্বর: ${n}। মোট ${t}, ক্যাশ অন ডেলিভারি। ধন্যবাদ!`,
+    changed: (n: string, t: string) => `অর্ডার ${n} আপডেট হয়েছে। নতুন মোট ${t}।`,
+  },
+  BANGLISH: {
+    title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    name: 'Nam', phone: 'Mobile', address: 'Thikana', confirm: 'Order confirm korte "ji" ba "yes" likhun.',
+    changeTitle: (n: string) => `Order ${n}, change er por`, changeConfirm: 'Change ta korte "ji" ba "yes" likhun.',
+    placed: (n: string, t: string) => `Apnar order hoye geche. Order number: ${n}. Total ${t}, cash on delivery. Dhonnobad!`,
+    changed: (n: string, t: string) => `Order ${n} update hoyeche. Notun total ${t}.`,
+  },
+} as const
+
+function totalsBlock(t: Totals, lang: Lang): string[] {
+  const w = T[lang]
+  return [
+    ...t.lines.map((l) => item(l, lang)),
+    `${w.delivery}${t.delivery_zone ? ` (${t.delivery_zone})` : ''}: ${taka(t.delivery_charge, lang)}`,
+    ...(t.discount ? [`${w.discount}: −${taka(t.discount, lang)}`] : []),
+    `${w.total}: ${taka(t.total, lang)} (${w.cod})`,
+  ]
+}
+
+export function orderSummary(t: Totals, c: Customer, lang: Lang): string {
+  const w = T[lang]
+  return [w.title, ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, '', w.confirm].join('\n')
+}
+
+export function changeSummary(orderNumber: string, t: Totals, c: Customer, lang: Lang): string {
+  const w = T[lang]
+  return [w.changeTitle(orderNumber), ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, '', w.changeConfirm].join('\n')
+}
+
+export const placedText = (orderNumber: string, total: number, lang: Lang) => T[lang].placed(orderNumber, taka(total, lang))
+export const changedText = (orderNumber: string, total: number, lang: Lang) => T[lang].changed(orderNumber, taka(total, lang))
+
+/** Whether a reply already carries this amount (৳2,560, 2560, ২,৫৬০…). */
+export function mentionsAmount(text: string, amount: number): boolean {
+  const plain = String(Math.round(amount))
+  const digits = text.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[,\s]/g, '')
+  return digits.includes(plain)
+}
+
+export interface OrderView {
+  number: string
+  web_number?: string | null
+  stage: string
+  status: string
+  total: number
+  cod_amount?: number | null
+  placed_at?: string
+  shipment?: { courier?: string | null; tracking_number?: string | null; tracking_url?: string | null; status?: string | null } | null
+  last_update?: { message?: string | null; at?: string | null } | null
+  lock?: string | null
+}
+
+const STAGE: Record<string, Record<Lang, string>> = {
+  WEB: { EN: 'received, waiting for our confirmation call', BN: 'পেয়েছি, কনফার্মেশনের অপেক্ষায়', BANGLISH: 'peyechi, confirmation er opekkhay' },
+  PENDING: { EN: 'confirmed and being prepared', BN: 'কনফার্ম হয়েছে, প্রস্তুত হচ্ছে', BANGLISH: 'confirm hoyeche, ready kora hocche' },
+  PRE_ORDER: { EN: 'a pre-order, waiting for stock', BN: 'প্রি-অর্ডার, স্টক আসার অপেক্ষায়', BANGLISH: 'pre-order, stock asar opekkhay' },
+  RTS: { EN: 'packed and ready for the courier', BN: 'প্যাক করা হয়েছে, কুরিয়ারে দেওয়ার অপেক্ষায়', BANGLISH: 'pack kora hoyeche, courier e deyar opekkhay' },
+  SHIPPED: { EN: 'with the courier', BN: 'কুরিয়ারে আছে', BANGLISH: 'courier e ache' },
+  DELIVERED: { EN: 'delivered', BN: 'ডেলিভারি হয়েছে', BANGLISH: 'delivery hoyeche' },
+  PARTIAL: { EN: 'partly delivered', BN: 'আংশিক ডেলিভারি হয়েছে', BANGLISH: 'partial delivery hoyeche' },
+  RETURN_PENDING: { EN: 'on its way back to us', BN: 'আমাদের কাছে ফেরত আসছে', BANGLISH: 'amader kache ferot asche' },
+  RETURNED: { EN: 'returned to us', BN: 'ফেরত এসেছে', BANGLISH: 'ferot esheche' },
+  CANCELLED: { EN: 'cancelled', BN: 'বাতিল হয়েছে', BANGLISH: 'cancel hoyeche' },
+  LOST: { EN: 'reported lost by the courier; our team is checking', BN: 'কুরিয়ার হারিয়েছে বলেছে; আমাদের টিম দেখছে', BANGLISH: 'courier harieche bolche; amader team dekhche' },
+}
+
+/** One line a customer understands: "Order 1046: with the courier (Steadfast). Tracking: https://…". */
+export function statusLine(o: OrderView, lang: Lang): string {
+  const stage = STAGE[o.stage]?.[lang] ?? o.status.toLowerCase().replace(/_/g, ' ')
+  const courier = o.shipment?.courier ? ` (${o.shipment.courier})` : ''
+  const track = o.shipment?.tracking_url
+    ? { EN: ` Tracking: ${o.shipment.tracking_url}`, BN: ` ট্র্যাকিং: ${o.shipment.tracking_url}`, BANGLISH: ` Tracking: ${o.shipment.tracking_url}` }[lang]
+    : o.shipment?.tracking_number ? { EN: ` Tracking number: ${o.shipment.tracking_number}`, BN: ` ট্র্যাকিং নম্বর: ${o.shipment.tracking_number}`, BANGLISH: ` Tracking number: ${o.shipment.tracking_number}` }[lang] : ''
+  const order = { EN: 'Order', BN: 'অর্ডার', BANGLISH: 'Order' }[lang]
+  return `${order} ${o.number}: ${stage}${courier}.${track}`
+}
+
+const LOCK: Record<string, Record<Lang, string>> = {
+  PRINTED: { EN: 'its parcel label is already printed and it is being packed', BN: 'পার্সেল লেবেল প্রিন্ট হয়ে গেছে, প্যাকিং চলছে', BANGLISH: 'parcel label print hoye geche, packing cholche' },
+  PACKED: { EN: 'it is already packed for the courier', BN: 'কুরিয়ারের জন্য প্যাক হয়ে গেছে', BANGLISH: 'courier er jonno pack hoye geche' },
+  BOOKED: { EN: 'it is already booked with the courier', BN: 'কুরিয়ারে বুক হয়ে গেছে', BANGLISH: 'courier e book hoye geche' },
+  SHIPPED: { EN: 'it has already been shipped', BN: 'পাঠানো হয়ে গেছে', BANGLISH: 'pathano hoye geche' },
+  CANCELLED: { EN: 'it is cancelled', BN: 'বাতিল হয়েছে', BANGLISH: 'cancel hoyeche' },
+  MERGED: { EN: 'it was merged into another order', BN: 'অন্য অর্ডারের সাথে যুক্ত হয়েছে', BANGLISH: 'onno order er sathe merge hoyeche' },
+  NOT_PENDING: { EN: 'it is past the stage where it can change', BN: 'পরিবর্তনের ধাপ পার হয়ে গেছে', BANGLISH: 'change er stage par hoye geche' },
+}
+/** Why an order cannot change, as one sentence in the customer's language ("Order 1046: parcel label print hoye geche …"). */
+export function lockReason(lock: string, lang: Lang, number: string): string {
+  const why = LOCK[lock]?.[lang] ?? LOCK.NOT_PENDING[lang]
+  if (lang === 'BN') return `অর্ডার ${number}: ${why}, তাই এখন আর পরিবর্তন করা যাবে না।`
+  if (lang === 'BANGLISH') return `Order ${number}: ${why}, tai ekhon ar change kora jabe na.`
+  return `Order ${number} can't be changed now: ${why}.`
+}

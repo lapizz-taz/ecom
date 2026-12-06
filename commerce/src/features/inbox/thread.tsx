@@ -11,6 +11,7 @@ import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type Attachment, type ConversationStatus, inboxMarkRead, inboxStaff, type InboxMessage, type InboxThread, inboxThread, inboxUpdate, whatsappMedia } from '@/services/inbox'
+import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
 import { ChatAvatar, dayLabel, PLATFORM } from './ui'
@@ -132,6 +133,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         </DropdownMenu>
         <Button size="icon-sm" variant="ghost" aria-label="Customer details" onClick={onTogglePanel}><PanelRight /></Button>
       </header>
+      {c.kind === 'MESSAGE' && <AiBar conversationId={c.id} />}
 
       {thread.data!.pinned && (
         <button type="button" onClick={() => document.getElementById(`msg-${thread.data!.pinned!.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
@@ -199,6 +201,7 @@ function Bubble({ m, channelId, pinned, customerName, onReply, onPin }: {
           m.status === 'FAILED' && 'bg-destructive/10 text-foreground ring-1 ring-destructive/40', pinned && 'ring-2 ring-amber-400/60')}>
           {m.attachments.length > 0 && <div className={cn('space-y-1.5', m.body && 'mb-1.5')}>{m.attachments.map((a, i) => <AttachmentView key={i} a={a} channelId={channelId} out={out} />)}</div>}
           {m.body && <p className="break-words whitespace-pre-wrap">{m.body}</p>}
+          {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] break-words text-muted-foreground" title="What the voice note says, written down by the AI assistant">“{m.transcript}”</p>}
         </div>
         <div className={cn('flex items-center gap-1 px-1 text-[10px] text-muted-foreground', out && 'justify-end')}>
           {out && m.sender_name && <span>{m.sender_name} ·</span>}

@@ -36,6 +36,7 @@ import {
   PLATFORM_BD_COURIER_SECRET, PLATFORM_COURIER_PANEL_SECRET,
 } from '../_shared/fraud/service.ts'
 import { META_INBOX_APP_KEY, type MetaInboxApp } from '../_shared/inbox/oauth.ts'
+import { checkGeminiKey, DEFAULT_MODEL, GEMINI_SECRET } from '../_shared/ai/gemini.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
 import { normalizeAccountId } from '../_shared/meta/graph.ts'
@@ -183,6 +184,16 @@ const schema = z.discriminatedUnion('action', [
     send_test: z.boolean().optional(),
   }),
   z.object({ action: z.literal('email_service_clear') }),
+  z.object({ action: z.literal('ai_service_status') }),
+  z.object({
+    action: z.literal('ai_service_save'),
+    enabled: z.boolean(),
+    model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a Gemini model name, like gemini-2.5-flash'),
+    instagram_approved: z.boolean(),
+    // Empty: keep the saved key.
+    api_key: z.string().trim().regex(/^[A-Za-z0-9_-]{20,200}$/, 'Paste the Gemini API key from Google AI Studio').optional(),
+  }),
+  z.object({ action: z.literal('ai_service_clear') }),
   z.object({
     action: z.literal('courier_panel_connect'),
     provider: z.enum(COURIER_PANEL_PROVIDERS),
@@ -553,6 +564,47 @@ export default (
         await rpc(admin, 'platform_secret_clear', { p_key: EMAIL_SERVICE_SECRET, p_actor: user.id })
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'email_service').maybeSingle()
         await rpc(client, 'platform_setting_save', { p_key: 'email_service', p_reason: 'Email service key removed', p_value: { ...(row?.value ?? {}), enabled: false } })
+        return json(req, { ok: true })
+      }
+
+      // ------------------------------------- Gemini for the AI assistant (one key, every store; 6 Dec 2026)
+      case 'ai_service_status': {
+        await require(client, 'integrations', 'view')
+        const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+        const key = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: GEMINI_SECRET })
+        const canManage = await rpc<boolean>(client, 'platform_can', { p_module: 'integrations', p_action: 'manage', p_merchant: null })
+        const v = (row?.value ?? {}) as Record<string, unknown>
+        return json(req, {
+          enabled: !!v.enabled, model: (v.model as string) || DEFAULT_MODEL, instagram_approved: !!v.instagram_approved,
+          has_key: !!key?.api_key, key_hint: key?.api_key ? `${key.api_key.slice(0, 4)}…${key.api_key.slice(-4)}` : null, can_manage: canManage,
+        })
+      }
+      case 'ai_service_save': {
+        await require(client, 'integrations', 'manage')
+        const prev = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: GEMINI_SECRET })
+        const apiKey = input.api_key || prev?.api_key
+        if (input.enabled && !apiKey) throw new HttpError(422, 'Paste the Gemini API key first', 'VALIDATION')
+        const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+        const before = (row?.value ?? {}) as Record<string, unknown>
+        // A new key, or another model: Gemini must accept them before anything is saved.
+        if (apiKey && (input.api_key || before.model !== input.model)) {
+          const check = await checkGeminiKey(apiKey, input.model)
+          if (!check.ok) throw new HttpError(422, check.error, 'CONNECTION_FAILED')
+        }
+        if (input.api_key) {
+          await rpc(admin, 'platform_secret_store', { p_key: GEMINI_SECRET, p_value: { api_key: input.api_key }, p_hint: `${input.api_key.slice(0, 4)}…${input.api_key.slice(-4)}`, p_actor: user.id })
+        }
+        await rpc(client, 'platform_setting_save', {
+          p_key: 'ai_assistant', p_reason: 'AI assistant',
+          p_value: { enabled: input.enabled, model: input.model, instagram_approved: input.instagram_approved },
+        })
+        return json(req, { ok: true, tested: !!(input.api_key || before.model !== input.model) })
+      }
+      case 'ai_service_clear': {
+        await require(client, 'integrations', 'manage')
+        await rpc(admin, 'platform_secret_clear', { p_key: GEMINI_SECRET, p_actor: user.id })
+        const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+        await rpc(client, 'platform_setting_save', { p_key: 'ai_assistant', p_reason: 'Gemini key removed', p_value: { ...(row?.value ?? {}), enabled: false } })
         return json(req, { ok: true })
       }
 

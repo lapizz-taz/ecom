@@ -76,6 +76,11 @@ export const JOBS: CronJob[] = [
     run: async (r) => (await r.rpc('inbox_automation_due')) === true && r.call('inbox', { action: 'automation_cron' }),
   },
   {
+    // The AI assistant: answers cut short right after a message, retries, product photo descriptions.
+    name: 'inbox-ai', schedule: '* * * * *',
+    run: async (r) => (await r.rpc('ai_due')) === true && r.call('inbox', { action: 'ai_cron' }),
+  },
+  {
     // Abandoned cart reminders, review requests and the owner's daily summary (Settings → Customer messages).
     name: 'messaging-scheduled', schedule: '*/5 * * * *',
     run: async (r) => (await r.rpc('messaging_scheduled_due')) === true && r.call('messaging', { action: 'scheduled' }),

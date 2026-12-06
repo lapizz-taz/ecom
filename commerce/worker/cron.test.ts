@@ -21,20 +21,20 @@ describe('cron expressions (UTC)', () => {
 })
 
 describe('scheduled jobs', () => {
-  it('are the 20 Supabase pg_cron jobs with their schedules', () => {
+  it('are the 21 Supabase pg_cron jobs with their schedules', () => {
     expect(Object.fromEntries(JOBS.map((j) => [j.name, j.schedule]))).toEqual({
       'account-removals': '* * * * *', 'ad-platforms-sync': '47 */3 * * *', 'billing-run': '7 * * * *',
       'channel-sync-jobs': '* * * * *', 'channels-sync': '37 * * * *', 'courier-status-sync': '*/15 * * * *', 'courier-wallet-sync': '23,53 * * * *', 'courier-webhook-retry': '*/5 * * * *',
-      'domains-recheck': '*/10 * * * *', 'expire-unpaid-advance-orders': '*/15 * * * *', 'hr-auto-checkout': '*/5 * * * *', 'inbox-automation': '* * * * *', 'messaging-scheduled': '*/5 * * * *', 'meta-ads-sync': '17 */3 * * *', 'notifications-dispatch': '* * * * *',
+      'domains-recheck': '*/10 * * * *', 'expire-unpaid-advance-orders': '*/15 * * * *', 'hr-auto-checkout': '*/5 * * * *', 'inbox-ai': '* * * * *', 'inbox-automation': '* * * * *', 'messaging-scheduled': '*/5 * * * *', 'meta-ads-sync': '17 */3 * * *', 'notifications-dispatch': '* * * * *',
       'payments-reconcile': '*/5 * * * *', 'platform-ads-sync': '27 */3 * * *', 'platform-ops': '*/10 * * * *', 'push-dispatch': '* * * * *', 'voicedrive-sweep': '* * * * *',
     })
   })
 
   it('picks the jobs due this minute', () => {
     expect(dueJobs(at('2026-10-12T10:07:00Z')).map((j) => j.name).sort()).toEqual(
-      ['account-removals', 'billing-run', 'channel-sync-jobs', 'inbox-automation', 'notifications-dispatch', 'push-dispatch', 'voicedrive-sweep'])
+      ['account-removals', 'billing-run', 'channel-sync-jobs', 'inbox-ai', 'inbox-automation', 'notifications-dispatch', 'push-dispatch', 'voicedrive-sweep'])
     expect(dueJobs(at('2026-10-12T09:30:00Z')).map((j) => j.name).sort()).toEqual(
-      ['account-removals', 'channel-sync-jobs', 'courier-status-sync', 'courier-webhook-retry', 'domains-recheck', 'expire-unpaid-advance-orders', 'hr-auto-checkout', 'inbox-automation', 'messaging-scheduled',
+      ['account-removals', 'channel-sync-jobs', 'courier-status-sync', 'courier-webhook-retry', 'domains-recheck', 'expire-unpaid-advance-orders', 'hr-auto-checkout', 'inbox-ai', 'inbox-automation', 'messaging-scheduled',
         'notifications-dispatch', 'payments-reconcile', 'platform-ops', 'push-dispatch', 'voicedrive-sweep'])
   })
 
@@ -53,7 +53,7 @@ describe('scheduled jobs', () => {
     calls.length = 0
     await runDue(at('2026-10-12T09:15:00Z'), runner(true), () => undefined)
     expect(calls.filter((c) => c.startsWith('call')).sort()).toEqual([
-      'call channels {"action":"process_jobs"}', 'call clerk-auth {"action":"removals"}', 'call courier {"action":"sync_all"}', 'call inbox {"action":"automation_cron"}',
+      'call channels {"action":"process_jobs"}', 'call clerk-auth {"action":"removals"}', 'call courier {"action":"sync_all"}', 'call inbox {"action":"ai_cron"}', 'call inbox {"action":"automation_cron"}',
       'call messaging {"action":"scheduled"}', 'call notifications-dispatch {}',
       'call payment-webhook {} ?reconcile=1', 'call push {"action":"dispatch"}'])
   })

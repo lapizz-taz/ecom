@@ -31,7 +31,7 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
-  Each page is listed once (61 menu pages, 98 before): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
+  Each page is listed once (62 menu pages with the AI assistant, 98 before): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
   name in Find in menu and Ctrl K, and lights up their item); Finance and HR have a tab row on each of their pages (SectionTabs).
 - Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
   panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
@@ -269,6 +269,27 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (30 days, 90 days or a year; the last 25 messages of each) into the inbox. Only when pressed; no duplicates; nobody is messaged. Not for WhatsApp.
 - Comments: a comment deleted on Facebook or Instagram (Delete on Meta, or by the customer) shows only under Deleted, not in All or the
   other tabs; the counts and each post's total leave it out (since 4 Dec 2026).
+- AI assistant (built 6 Dec 2026; live once `supabase/migrations/20261222000100_ai_assistant.sql` is run, the Gemini key is saved in
+  Super Admin → Other Integrations → Gemini, and the store turns it on): Messaging → AI assistant (seen like Auto Replies; changing it needs
+  inbox.manage). Answers customers on Messenger and WhatsApp in their own thread, per channel; Instagram stays off until Super Admin ticks
+  "Meta approved Fullfilio for Instagram messages" (stores see "Waiting for Meta…"). Gemini (gemini-2.5-flash by default, one platform key,
+  platform secret `ai.gemini` in Vault) with tools on the real database: catalog search; a product's price, variants and stock; photos and
+  screenshots matched against the products' own photos (look-alikes: both photos sent, the customer asked which); Bangla voice notes written
+  down (kept on the message for the team); the store's own pricing and delivery charge (ai_quote, as New Order). Reply language Auto (the
+  customer's latest clear message; a name, number or address changes nothing; "English please" switches) / বাংলা / English / Banglish.
+  New orders: product, variant, quantity, name, mobile, address → an itemized summary in taka → the order only after a yes in a NEW customer
+  message (the words must be in it), placed once (the summary's id is the order's idempotency key; Meta's retries are deduplicated), the real
+  number in the reply; to Web Orders (or approved, a setting), source Messenger / WhatsApp / Instagram DM, linked to the chat. Tracking: only
+  the customer's own orders (WhatsApp: the sender's number; Messenger/Instagram: the order number with the mobile on the order, then
+  remembered for that chat), the saved tracking link and the latest status. Changes: only while pending and never printed (label_printed_at /
+  label_print_count: a printed order is locked even while it shows Pending; booked, packed, shipped and cancelled too), a revised summary,
+  a yes, checked again with the order row locked (ai_apply_order_change). The team: Take over / Let AI reply above each chat (inbox.reply); a
+  team reply pauses it (1 hour by default); it hands over on request, complaints, refunds, returns, damaged items and the store's own rules
+  ("Needs a person" label). Answers start 2.5 s after the webhook (messages sent together get one answer), with a run every minute as the
+  fallback (pg_cron `inbox-ai`, the Worker's cron). Try it (inbox.manage): the same engine on test messages, real catalog and orders,
+  nothing sent, no order made (PREVIEW). Examples teach its replies; Activity lists every answer with what it looked up. Not yet: replies
+  typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels are). Local end-to-end test with stand-in
+  Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs` (40 checks).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
@@ -328,6 +349,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 **Platform (Super Admin)**
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
+- Gemini for the AI assistant (Other Integrations → Gemini, since 6 Dec 2026): the key is checked with Gemini before it is saved, kept
+  encrypted and shown only as AIza…last4; the model; Stores may use it; and the Instagram switch (on only once Meta approves).
 - Error tracker (since 10 Nov 2026; Super Admin → Error Tracker, permission health): every error from the admin, the panel,
   server functions, webhooks and jobs, one entry per error across businesses. Status New → Investigating → Fixed or Ignored,
   a note and "fixed in"; a fixed error that happens again reopens as "came back" (not when it comes from a tab older than the
