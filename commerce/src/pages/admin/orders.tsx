@@ -343,8 +343,8 @@ export function OrdersPage({ view }: { view: View }) {
     {
       key: 'date', header: 'Date',
       cell: (o) => (
-        <div className="whitespace-nowrap text-xs">
-          <p className="font-medium text-foreground" title={formatDateTime(o.created_at)}>{formatDateTime(o.created_at)}</p>
+        <div className="whitespace-nowrap text-xs leading-5">
+          <p className="text-foreground" title={formatDateTime(o.created_at)}>{formatDateTime(o.created_at)}</p>
           {o.updated_at && <p className="text-muted-foreground">Updated {timeAgo(o.updated_at)}</p>}
         </div>
       ),
@@ -358,20 +358,20 @@ export function OrdersPage({ view }: { view: View }) {
       key: 'print', header: 'Print', align: 'center',
       cell: (o) => o.label_printed_at
         ? <span title={`Printed ${o.label_print_count}× · last ${formatDateTime(o.label_printed_at)}`} className="inline-flex text-emerald-600"><Check className="size-5" aria-label="Printed" /></span>
-        : <span className="text-muted-foreground" aria-label="Not printed">—</span>,
+        : <span className="text-muted-foreground/40" aria-label="Not printed">—</span>,
     },
     {
       key: 'total', header: 'Total', align: 'right',
       cell: (o) => (
         <div>
-          <Money value={o.total_amount} className="font-medium" />
-          {Number(o.cod_amount) > 0 && Number(o.cod_amount) !== Number(o.total_amount) && <p className="text-xs text-muted-foreground">COD <Money value={o.cod_amount} /></p>}
-          {o.payment_status === 'PAID' && <p className="text-xs font-medium text-emerald-600">Paid</p>}
+          <Money value={o.total_amount} className="font-mono font-medium" />
+          {Number(o.cod_amount) > 0 && Number(o.cod_amount) !== Number(o.total_amount) && <p className="mt-0.5 text-xs text-muted-foreground">COD <Money value={o.cod_amount} className="font-mono" /></p>}
+          {o.payment_status === 'PAID' && <p className="mt-0.5 text-xs font-medium text-emerald-600">Paid</p>}
         </div>
       ),
     },
     { key: 'upload', header: 'Upload', cell: (o) => <UploadCell o={o} /> },
-    { key: 'user', header: 'User', hideOnMobile: true, cell: (o) => <span className="text-xs">{o.handled_by ?? '—'}</span> },
+    { key: 'user', header: 'User', hideOnMobile: true, cell: (o) => o.handled_by ? <span className="text-xs">{o.handled_by}</span> : <span className="text-xs text-muted-foreground/40">—</span> },
     {
       key: 'actions', header: '', align: 'right',
       cell: (o) => (
@@ -610,6 +610,7 @@ export function OrdersPage({ view }: { view: View }) {
           error={orders.error}
           onRetry={() => orders.refetch()}
           rowHref={(o) => `/admin/orders/${o.id}`}
+          alignTop={view === 'approved'}
           mobileRow={(o) => (
             <OrderMobileRow o={o} view={view} meta={statusMeta.get(o.review_status)}
               actions={view === 'web' ? (
@@ -878,12 +879,12 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-3">
         <p className="min-w-0 truncate">
-          <span className="font-medium">{o.order_number}</span>
+          <span className="font-mono font-medium">{o.order_number}</span>
           <ExchangeBadge o={o} className="ml-2 align-[1px]" />
           <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
           {o.sales_channel && <span className="ml-2 text-xs text-muted-foreground">{o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}</span>}
         </p>
-        <Money value={o.total_amount} className="shrink-0 font-medium tabular-nums" />
+        <Money value={o.total_amount} className="shrink-0 font-mono font-medium tabular-nums" />
       </div>
       <p className="truncate text-sm font-medium">{o.customer_name}</p>
       {/* The full number, never cut off by a long name; tap it to call, WhatsApp or copy. */}
@@ -904,7 +905,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
           ))}
           {o.status === 'PARTIALLY_DELIVERED' && !partialRecorded(o.lines ?? []) && <li className="text-[11px] text-amber-700">Not recorded yet which item came back</li>}
           {o.item_count > (o.lines ?? []).reduce((a, l) => a + l.quantity, 0) && (
-            <li className="pl-10"><MoreItems orderId={o.id} more={o.item_count - (o.lines ?? []).reduce((a, l) => a + l.quantity, 0)} shown={(o.lines ?? []).length} /></li>
+            <li><MoreItems orderId={o.id} more={o.item_count - (o.lines ?? []).reduce((a, l) => a + l.quantity, 0)} shown={(o.lines ?? []).length} variant="compact" buttonClassName="pl-10" /></li>
           )}
         </ul>
       ) : (
@@ -1366,7 +1367,7 @@ function InvoiceCell({ o }: { o: OrderListItem }) {
     <div className="flex max-w-40 flex-wrap items-center gap-1">
       {/* Opens the order (details and activity log); the row's own click would open it a second time. */}
       <Link to={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} title="Open order"
-        className="w-full font-medium underline-offset-2 hover:text-sky-600 hover:underline">{o.order_number}</Link>
+        className="w-full font-mono font-medium underline-offset-2 hover:text-brand hover:underline">{o.order_number}</Link>
       <ExchangeBadge o={o} />
       {o.source === 'ADMIN' && !exchangeFor(o) && <Badge variant="outline" className="text-[10px]">Manual</Badge>}
       <StoreBadge o={o} />
@@ -1407,7 +1408,7 @@ function NoteCell({ o }: { o: OrderListItem }) {
   const note = o.customer_note || o.review_note
   return note
     ? <p className="line-clamp-3 max-w-40 text-xs" title={note}>{note}</p>
-    : <span className="text-xs text-muted-foreground">—</span>
+    : <span className="text-xs text-muted-foreground/40">—</span>
 }
 
 const STAGE_DOT: Record<string, string> = {
@@ -1431,7 +1432,7 @@ function WebItemsCell({ o }: { o: OrderListItem }) {
           </div>
         </div>
       ))}
-      <MoreItems orderId={o.id} more={rest} shown={shown.length} className="pl-10" />
+      <MoreItems orderId={o.id} more={rest} shown={shown.length} skus={false} buttonClassName="pl-10" />
     </div>
   )
 }
@@ -1460,7 +1461,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
             <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
             <div className="min-w-0 text-xs leading-tight">
               <p className="truncate font-medium" title={l.name}>{l.name}{l.variant ? ` · ${l.variant}` : ''}</p>
-              <p className="truncate text-muted-foreground">{l.sku ? `${l.sku} · ` : ''}Qty: {l.quantity}</p>
+              <p className="truncate text-muted-foreground">{l.sku ? <><span className="font-mono">{l.sku}</span> · </> : ''}Qty: {l.quantity}</p>
               {outcome && <OutcomeTags outcome={outcome} quantity={l.quantity} className="mt-0.5" />}
             </div>
           </div>
@@ -1469,7 +1470,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
       {partial && !recorded && lines.length > 0 && (
         <p className="text-[11px] text-amber-700">Not recorded yet which item came back: use Partial delivery… on the order, or scan the parcel.</p>
       )}
-      <MoreItems orderId={o.id} more={o.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} />
+      <MoreItems orderId={o.id} more={o.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} buttonClassName="pl-10" />
     </div>
   )
 }
@@ -1477,7 +1478,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
 /** ✓✓ and the tracking link once the parcel is booked with a courier's API. */
 function UploadCell({ o }: { o: OrderListItem }) {
   const s = o.shipment
-  if (!s) return <span className="text-xs text-muted-foreground">—</span>
+  if (!s) return <span className="text-xs text-muted-foreground/40">—</span>
   const code = s.tracking_number ?? s.consignment_id
   return (
     <div className="max-w-44 text-xs" onClick={(e) => e.stopPropagation()}>
