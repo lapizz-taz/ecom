@@ -79,16 +79,20 @@ export const NAV: NavSection[] = [
     label: 'Operations',
     items: [
       {
-        label: 'Web Orders', to: '/admin/orders/web', icon: <Globe />, permission: 'orders.view', shortcut: 'G W',
+        // New Order shows for anyone who may create orders, a Moderator too (who sees no order lists);
+        // the lists need orders.view, as they always did.
+        label: 'Web Orders', to: '/admin/orders/web', icon: <Globe />, toPermission: 'orders.view', shortcut: 'G W',
         badge: (c) => c.queue?.web?.PROCESSING,
         children: [
           { label: 'New Order', to: '/admin/orders/new', permission: 'orders.create' },
-          { label: 'Web Order List', to: '/admin/orders/web' },
-          { label: 'Abandoned Carts', to: '/admin/orders/abandoned' },
-          { label: 'Auto Pick Orders', to: '/admin/orders/auto-pick' },
-          { label: 'Auto Order Dashboard', to: '/admin/orders/call-center', badge: (c) => c.queue?.follow_up_due },
-          { label: 'Call Tracking', to: '/admin/orders/calls', permission: 'calls.view' },
-          { label: 'Order Block List', to: '/admin/orders/block-list' },
+          ...under('orders.view', [
+            { label: 'Web Order List', to: '/admin/orders/web' },
+            { label: 'Abandoned Carts', to: '/admin/orders/abandoned' },
+            { label: 'Auto Pick Orders', to: '/admin/orders/auto-pick' },
+            { label: 'Auto Order Dashboard', to: '/admin/orders/call-center', badge: (c) => c.queue?.follow_up_due },
+            { label: 'Call Tracking', to: '/admin/orders/calls', permission: 'calls.view' },
+            { label: 'Order Block List', to: '/admin/orders/block-list' },
+          ]),
         ],
       },
       {

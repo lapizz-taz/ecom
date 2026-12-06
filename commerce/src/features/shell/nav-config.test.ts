@@ -24,6 +24,21 @@ describe('the merged menu', () => {
     expect(item('Messaging')).toBeUndefined()
   })
 
+  it('shows New Order to anyone who may create orders, a Moderator too', () => {
+    const moderator = ['inbox.view', 'inbox.reply', 'orders.create']
+    expect(pages('Web Orders', ...moderator)).toEqual(['New Order'])
+    expect(item('Web Orders', ...moderator)).toMatchObject({ to: '/admin/orders/new' })
+    // Their whole menu: New Order, the chats, their own attendance (to check in) and help.
+    expect(menu(...moderator).map((i) => i.label)).toEqual(['Web Orders', 'Messaging', 'HRM', 'Support & Logs'])
+    expect(pages('HRM', ...moderator)).toEqual(['Attendance', 'Leave & Requests'])
+    // The lists still need orders.view; with it, Web Orders opens the list as before.
+    expect(pages('Web Orders', 'orders.view')).toEqual(['Web Order List', 'Abandoned Carts', 'Auto Pick Orders', 'Auto Order Dashboard', 'Order Block List'])
+    expect(item('Web Orders', 'orders.view', 'orders.create')).toMatchObject({ to: '/admin/orders/web' })
+    expect(pages('Web Orders', 'orders.view', 'orders.create', 'calls.view')?.slice(0, 2)).toEqual(['New Order', 'Web Order List'])
+    expect(pages('Web Orders', 'calls.view')).toBeUndefined()
+    expect(item('Web Orders')).toBeUndefined()
+  })
+
   it('puts Purchase under Inventory, Coupons with the ads and Reports with Finance', () => {
     expect(pages('Inventory', 'inventory.view', 'purchases.view')?.slice(-1)).toEqual(['Purchase List'])
     expect(item('Inventory', 'purchases.view')).toMatchObject({ to: '/admin/purchases' })
