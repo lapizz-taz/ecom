@@ -45,7 +45,7 @@ export function AnnouncementsButton() {
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label={`Messages from the platform${unread.length ? ` (${unread.length} unread)` : ''}`}>
           <Megaphone />
-          {unread.length > 0 && <span className="absolute top-1 right-1 min-w-4 rounded-full bg-brand px-1 text-[10px] leading-4 font-medium text-white">{unread.length > 9 ? '9+' : unread.length}</span>}
+          {unread.length > 0 && <span className="absolute top-1 right-1 min-w-4 rounded-[5px] bg-brand px-1 text-center font-mono text-[10px] leading-4 font-medium text-white tabular-nums">{unread.length > 9 ? '9+' : unread.length}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">

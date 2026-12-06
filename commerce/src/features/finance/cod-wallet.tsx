@@ -74,9 +74,9 @@ export function CodWalletButton() {
   const label = owed !== undefined ? `COD wallet: couriers owe ${plain(owed)}` : 'COD wallet'
   // A phone's top bar has no room for the amount: the icon opens the sheet, which shows it.
   const trigger = phone ? (
-    <Button variant="ghost" size="icon" className="rounded-full" aria-label={label} onClick={() => setOpen(true)}><Wallet /></Button>
+    <Button variant="ghost" size="icon" className="rounded-md" aria-label={label} onClick={() => setOpen(true)}><Wallet /></Button>
   ) : (
-    <Button variant="outline" size="sm" className={cn('h-8 gap-1.5 rounded-full px-2.5 tabular-nums', open && 'border-brand/60 ring-3 ring-brand-soft')} aria-label={label}>
+    <Button variant="outline" size="sm" className={cn('h-8 gap-1.5 rounded-md px-2.5 tabular-nums', open && 'border-brand/60 ring-3 ring-brand-soft')} aria-label={label}>
       <Wallet />
       <span>{owed === undefined ? '…' : plain(owed)}</span>
       <ChevronDown className="size-3.5 text-muted-foreground" />

@@ -34,6 +34,8 @@ own, or with the seller's Shopify or WooCommerce store.
   panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
   is one choice (Approve now, Run the fraud check first, Send to Web Orders) and the button names it ("Create and approve", "Create
   and run the check", "Create and send to Web Orders"). Rows of tabs and chips that swipe sideways hide their scrollbar (no-scrollbar).
+- The admin's main panel and its top bar have 6px corners (since 6 Dec 2026), and the top bar's wallet, icon buttons and counts
+  5–6px like the other small labels; only the profile picture and dots stay round.
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.
