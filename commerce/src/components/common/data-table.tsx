@@ -35,6 +35,8 @@ interface DataTableProps<T> {
   dense?: boolean
   /** A list row of its own for phones, instead of the label/value card built from the columns. */
   mobileRow?: (row: T) => ReactNode
+  /** Rows of uneven height (several products) read better with every cell starting at the top. */
+  alignTop?: boolean
 }
 
 /**
@@ -42,7 +44,7 @@ interface DataTableProps<T> {
  * hidden behind horizontal scrolling.
  */
 export function DataTable<T>({
-  columns, rows, rowKey, loading, error, onRetry, empty, rowHref, onRowClick, selected, onSelectedChange, footer, className, mobileRow,
+  columns, rows, rowKey, loading, error, onRetry, empty, rowHref, onRowClick, selected, onSelectedChange, footer, className, mobileRow, alignTop,
 }: DataTableProps<T>) {
   const navigate = useNavigate()
   const selectable = Boolean(selected && onSelectedChange)
@@ -93,11 +95,11 @@ export function DataTable<T>({
                   <TableRow key={id} data-state={selected?.has(id) ? 'selected' : undefined}
                     className={cn(clickable && 'cursor-pointer')} onClick={() => clickable && activate(row)}>
                     {selectable && (
-                      <TableCell onClick={(e) => e.stopPropagation()}>
+                      <TableCell onClick={(e) => e.stopPropagation()} className={cn(alignTop && 'pt-3.5 align-top')}>
                         <Checkbox checked={selected?.has(id)} onCheckedChange={() => toggle(id)} aria-label="Select row" />
                       </TableCell>
                     )}
-                    {columns.map((c) => <TableCell key={c.key} className={cn(align(c.align), c.className)}>{c.cell(row)}</TableCell>)}
+                    {columns.map((c) => <TableCell key={c.key} className={cn(align(c.align), alignTop && 'py-3 align-top', c.className)}>{c.cell(row)}</TableCell>)}
                   </TableRow>
                 )
               })}

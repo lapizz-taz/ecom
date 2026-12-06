@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Orders', title: 'Approved Orders, calmer, and more items open smoothly', to: '/admin/orders/approved',
+    body: 'In Approved Orders every cell of a row now starts at the top, so an order with many products no longer floats its date, customer and total in the middle; order numbers, totals and SKUs use the clear fixed-width font, and empty cells are quieter. "+ 2 more items" now opens smoothly: the row grows, the products come in one after another, and Show less folds them back. The products start loading as soon as you point at the button, and on a phone they look exactly like the lines above them.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'Fewer pages in the menu', to: '/admin',
     body: 'The menu now lists each page once: 61 pages instead of 98, and every page is still there. A tab of a page (Stock, SMS log, Email log, Business profile, District map and others) is no longer listed on its own: open the page and use its tabs, or type the name in Find in menu or Ctrl K. Finance and HR pages have a row of tabs at the top, so Accounts & bank, Cash flow, Refunds, the attendance report, shifts, departments and Team Rhythm are one tap away.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Orders', title: 'Scan parcels and New order, redesigned', to: '/admin/scan',
