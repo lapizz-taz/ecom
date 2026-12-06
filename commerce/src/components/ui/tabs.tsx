@@ -9,7 +9,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn('inline-flex min-h-9 w-fit max-w-full flex-wrap items-center justify-start gap-0.5 rounded-xl bg-muted p-[3px] text-muted-foreground', className)}
+      className={cn('no-scrollbar inline-flex min-h-9 w-fit max-w-full flex-wrap items-center justify-start gap-0.5 rounded-xl bg-muted p-[3px] text-muted-foreground', className)}
       {...props}
     />
   )

@@ -72,7 +72,7 @@ export default function FinanceLedgerPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border bg-card p-1" role="tablist">
+        <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl border bg-card p-1" role="tablist">
           {TABS.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
               onClick={() => update({ tab: t.key, cat: '', sub: '', page: '1' })}

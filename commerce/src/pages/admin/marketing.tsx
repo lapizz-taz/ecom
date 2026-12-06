@@ -97,7 +97,7 @@ export default function MarketingPage() {
       />
 
       <Tabs value={state.tab === 'spend' ? 'campaigns' : state.tab} onValueChange={(v) => update({ tab: v })}>
-        <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <div className="no-scrollbar -mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <TabsList>
             <TabsTrigger value="overview">Attribution & profit</TabsTrigger>
             <TabsTrigger value="meta">Meta Ads</TabsTrigger>

@@ -25,6 +25,10 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
+- Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
+  panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
+  is one choice (Approve now, Run the fraud check first, Send to Web Orders) and the button names it ("Create and approve", "Create
+  and run the check", "Create and send to Web Orders"). Rows of tabs and chips that swipe sideways hide their scrollbar (no-scrollbar).
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.

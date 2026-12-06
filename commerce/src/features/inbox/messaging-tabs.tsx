@@ -14,7 +14,7 @@ export function MessagingTabs({ unread, comments }: { unread?: number; comments?
     { to: '/admin/inbox/channels', label: 'Channels', show: hasAccess(can, MESSAGING_SETUP) },
   ].filter((t) => t.show)
   return (
-    <nav className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none]" aria-label="Messaging">
+    <nav className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" aria-label="Messaging">
       {tabs.map((t) => {
         const on = pathname === t.to
         return (

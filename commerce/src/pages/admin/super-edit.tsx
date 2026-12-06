@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ExternalLink, History, KeyRound, Search, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, ArrowRight, ExternalLink, History, KeyRound, Search, ShieldAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from '@/lib/toast'
@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useUrlState } from '@/hooks/use-url-state'
@@ -80,7 +81,7 @@ export default function SuperEditPage() {
             </CardContent>
           </Card>
           {state.order ? <OverrideForm orderId={state.order} /> : (
-            <Card className="min-w-0"><CardContent><EmptyState icon={<KeyRound className="size-5" />} title="Pick an order" description="Search on the left, then change its status or courier details here." /></CardContent></Card>
+            <Card className="min-w-0"><CardContent><EmptyState className="py-6 sm:py-14" icon={<KeyRound className="size-5" />} title="Pick an order" description="Find the order first, then change its status or courier details here." /></CardContent></Card>
           )}
         </div>
       )}
@@ -237,40 +238,74 @@ function OverrideForm({ orderId }: { orderId: string }) {
   )
 }
 
+/**
+ * Who forced what, newest first. A phone gets one block per override (the order and when, the change, who and why);
+ * a computer gets a table with a column for each.
+ */
 function OverrideHistory() {
   const history = useQuery({ queryKey: ['override-history'], queryFn: overrideHistory })
   const rows = history.data ?? []
+  const change = (r: (typeof rows)[number]) => {
+    const before = r.old_values as { status?: OrderStatus } | null
+    const after = r.new_values as { status?: OrderStatus } | null
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5">
+        {before?.status && after?.status && before.status !== after.status
+          ? <><StatusBadge value={before.status} map={ORDER_STATUS} /><ArrowRight className="size-3.5 text-muted-foreground" aria-label="to" /><StatusBadge value={after.status} map={ORDER_STATUS} /></>
+          : <span>Courier details</span>}
+        {r.mode === 'forced' && <Badge variant="warning">forced</Badge>}
+      </span>
+    )
+  }
+  const order = (r: (typeof rows)[number]) => (
+    <Link to={`/admin/orders/${r.order_id}`} className="font-mono font-medium underline-offset-2 hover:underline">{r.order_number ?? r.order_id.slice(0, 8)}</Link>
+  )
   return (
-    <Card>
-      <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><History className="size-4" /> Recent overrides</CardTitle></CardHeader>
-      <CardContent>
-        {history.isLoading ? <LoadingState /> : rows.length === 0 ? <p className="text-sm text-muted-foreground">No overrides yet.</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-xs text-muted-foreground"><tr className="border-b"><th className="py-1.5 text-left font-medium">When</th><th className="text-left font-medium">Order</th><th className="text-left font-medium">By</th><th className="text-left font-medium">Change</th><th className="text-left font-medium">Reason</th></tr></thead>
-              <tbody className="divide-y">
-                {rows.map((r) => {
-                  const before = r.old_values as { status?: OrderStatus } | null
-                  const after = r.new_values as { status?: OrderStatus } | null
-                  return (
-                    <tr key={r.id}>
-                      <td className="py-2 pr-3 whitespace-nowrap text-xs">{formatDateTime(r.created_at)}</td>
-                      <td className="pr-3"><Link to={`/admin/orders/${r.order_id}`} className="hover:underline">{r.order_number ?? r.order_id.slice(0, 8)}</Link></td>
-                      <td className="pr-3">{r.actor_name ?? r.actor_email}</td>
-                      <td className="pr-3 text-xs">
-                        {before?.status !== after?.status && before?.status && after?.status
-                          ? <>{ORDER_STATUS[before.status]?.label} → {ORDER_STATUS[after.status]?.label}</> : 'Courier details'}
-                        {r.mode === 'forced' && <Badge variant="warning" className="ml-1">forced</Badge>}
-                      </td>
-                      <td className="max-w-80 truncate text-xs text-muted-foreground" title={r.reason ?? ''}>{r.reason ?? '—'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+    <Card className="gap-0 overflow-hidden py-0">
+      <div className="flex items-center gap-2 border-b px-4 py-3.5 sm:px-5">
+        <History className="size-4 text-muted-foreground" />
+        <p className="text-sm font-medium">Recent overrides</p>
+        {rows.length > 0 && <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">{rows.length}</span>}
+      </div>
+      {history.isLoading ? <div className="p-5"><LoadingState /></div> : rows.length === 0 ? (
+        <p className="px-5 py-10 text-center text-sm text-muted-foreground">No overrides yet</p>
+      ) : (
+        <>
+          <ul className="divide-y md:hidden">
+            {rows.map((r) => (
+              <li key={r.id} className="px-4 py-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  {order(r)}
+                  <span className="shrink-0 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</span>
+                </div>
+                <div className="mt-1.5 text-sm">{change(r)}</div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {r.actor_name ?? r.actor_email}
+                  {r.reason && <span className="text-foreground/80"> · {r.reason}</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead className="pl-5">When</TableHead><TableHead>Order</TableHead><TableHead>By</TableHead><TableHead>Change</TableHead><TableHead className="pr-5">Reason</TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="pl-5 whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
+                    <TableCell>{order(r)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.actor_name ?? r.actor_email}</TableCell>
+                    <TableCell>{change(r)}</TableCell>
+                    <TableCell className="max-w-80 truncate pr-5 text-muted-foreground" title={r.reason ?? ''}>{r.reason ?? '—'}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
-        )}
-      </CardContent>
+        </>
+      )}
     </Card>
   )
 }

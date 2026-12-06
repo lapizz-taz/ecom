@@ -483,7 +483,7 @@ export function OrdersPage({ view }: { view: View }) {
       {view === 'web' && <StoreImportsBanner />}
 
       {chips.length > 0 && (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {chips.map((c) => {
             const highlight = c.alert && (c.value ?? 0) > 0
             return (

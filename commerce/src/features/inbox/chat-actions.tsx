@@ -42,7 +42,7 @@ export function ChatActions({ data, onInsert, onOrderDraft, onTogglePanel }: {
 
   return (
     <div className="border-t bg-background px-2 pt-2 sm:px-3">
-      <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {c.kind === 'MESSAGE' && (
           <>
             {/* An order's status and invoice are for staff who may see orders. */}

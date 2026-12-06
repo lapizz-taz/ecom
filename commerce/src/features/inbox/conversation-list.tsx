@@ -111,7 +111,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, number or message" className="h-8 pl-8 text-sm" aria-label="Search conversations" />
         </div>
-        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex gap-1 overflow-x-auto no-scrollbar">
           {quick.map((x) => (
             <button key={x.key} type="button" onClick={() => set({ [x.key]: !filters[x.key] })}
               className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap', filters[x.key] ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground')}>
@@ -129,7 +129,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
           ))}
         </div>
         {platforms.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+          <div className="flex gap-1 overflow-x-auto no-scrollbar">
             <Chip on={!filters.platform} onClick={() => set({ platform: '' })}>All</Chip>
             {platforms.map((p) => <Chip key={p} on={filters.platform === p} onClick={() => set({ platform: filters.platform === p ? '' : p })}>{PLATFORM[p].short}</Chip>)}
           </div>
