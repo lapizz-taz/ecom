@@ -294,6 +294,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   team, HR and help stay open; the owner and exempt staff are never held. That screen is a time card (unslop, 6 Dec 2026): the
   status (Not checked in / Checked out at … / On a break) and the date, the store's clock in mono (or the break's minutes) with
   the person's shift (or "breaks today 12m of 1h"), then Check in (or End break) and My attendance; no icon tile.
+  Check in again after a check-out, as often as needed (since 6 Dec 2026; before, one check-in a day locked out anyone who
+  had checked out): the day keeps its first check-in and late minutes, the time between the check-out and the new check-in is
+  a break (hr_breaks, MANUAL: in the breaks, the limit and off the worked hours), the next check-out works the day out again;
+  coming back after the shift's end keeps the day open (keep_open_today). While checked in, a second check-in is refused.
 - The Moderator role (inbox.view, inbox.reply, orders.create) finds New Order in the menu under Web Orders (since 6 Dec 2026; the
   order lists under it still need orders.view) and in the top bar; after creating an order it goes back to the inbox.
 - Device approval.

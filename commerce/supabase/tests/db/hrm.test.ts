@@ -26,7 +26,7 @@ async function setUp(db: Db) {
 }
 
 describe('HRM attendance', () => {
-  it('staff check in and out themselves; late is measured from the shift start; one check-in per day', () =>
+  it('staff check in and out themselves; late is measured from the shift start; checking in again continues the day', () =>
     inTx(async (db) => {
       const { agent } = await setUp(db)
       await asUser(db, agent)
@@ -41,6 +41,19 @@ describe('HRM attendance', () => {
       const me = await value<Record<string, any>>(db, `select public.hr_my_day()`)
       expect(me.record.id).toBe(row.id)
       expect(me.shift.grace_minutes).toBe(0)
+
+      // 6 Dec 2026: back after a check-out, as often as needed. The same day goes on from its first check-in, and the
+      // time away is a break (it counts in the breaks and comes off the worked hours).
+      for (let round = 1; round <= 3; round++) {
+        const again = await value<Record<string, any>>(db, `select to_jsonb(public.hr_check_in())`)
+        expect(again).toMatchObject({ id: row.id, check_in_at: row.check_in_at, check_out_at: null, worked_minutes: null })
+        if (mins > 0) expect(again).toMatchObject({ status: 'LATE', late_minutes: mins }) // not a half day while still working
+        expect((await value<Record<string, any>>(db, `select public.hr_my_day()`)).gate).toBeNull()
+        expect(await value<number>(db, `select count(*)::int from public.hr_breaks where attendance_id = $1 and kind = 'MANUAL' and ended_by = 'SELF'`, [row.id])).toBe(round)
+        await expectError(db, `select public.hr_check_in()`, [], /already checked in/) // not twice while checked in
+        const outAgain = await value<Record<string, any>>(db, `select to_jsonb(public.hr_check_out())`)
+        expect(outAgain).toMatchObject({ id: row.id, worked_minutes: 0, checkout_source: 'SELF' })
+      }
     }))
 
   it('HR sees the board, corrects days and gets a report that counts missing work days as absent', () =>

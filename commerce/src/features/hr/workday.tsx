@@ -27,7 +27,17 @@ export function useWorkdayActions() {
   const done = () => { void qc.invalidateQueries({ queryKey: ['hr'] }) }
   const fail = (e: unknown) => toast.error((e as Error).message)
   return {
-    checkIn: useMutation({ mutationFn: () => checkIn(), onSuccess: (r) => { toast.success('Checked in successfully', { description: r.late_minutes ? `${minutesLabel(r.late_minutes)} late` : 'Your attendance has been recorded' }); done() }, onError: fail }),
+    checkIn: useMutation({
+      mutationFn: () => checkIn(),
+      // Checking in again after a check-out continues the day; the late minutes are the first check-in's.
+      onMutate: () => ({ again: Boolean(qc.getQueryData<MyDay>(['hr', 'me'])?.record?.check_out_at) }),
+      onSuccess: (r, _v, ctx) => {
+        if (ctx?.again) toast.success('Checked in again', { description: 'The time away counts as a break' })
+        else toast.success('Checked in successfully', { description: r.late_minutes ? `${minutesLabel(r.late_minutes)} late` : 'Your attendance has been recorded' })
+        done()
+      },
+      onError: fail,
+    }),
     checkOut: useMutation({ mutationFn: () => checkOut(), onSuccess: (r) => { toast.success('Checked out', { description: `${minutesLabel(r.worked_minutes)} of work today` }); done() }, onError: fail }),
     startBreak: useMutation({ mutationFn: () => startBreak('MANUAL'), onSuccess: () => { toast.success('Break started', { description: 'Enjoy your break' }); done() }, onError: fail }),
     endBreak: useMutation({
@@ -275,7 +285,8 @@ function WorkGateCard({ day: d }: { day: MyDay }) {
   const detail = onBreak
     ? [`Since ${zonedTime(brk?.started_at, d.tz)}`, `breaks today ${minutesLabel(breaksToday)} of ${minutesLabel(d.rules.max_break_minutes)}`]
     : d.shift ? [d.shift.name, `${timeLabel(d.shift.start_time)} – ${timeLabel(d.shift.end_time)}`] : [d.work_day ? 'No shift set for you' : 'Not a work day for you']
-  const title = onBreak ? 'End your break to continue' : 'Check in to start work'
+  const back = Boolean(d.record?.check_out_at)
+  const title = onBreak ? 'End your break to continue' : back ? 'Check in again to continue' : 'Check in to start work'
   return (
     <div className="flex min-h-[60vh] items-center justify-center py-8">
       <Card role="region" aria-label={title} className="w-full max-w-[420px] gap-0 py-0">
@@ -298,14 +309,15 @@ function WorkGateCard({ day: d }: { day: MyDay }) {
           <h2 className="text-base font-medium">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {onBreak ? 'Work pages open again when your break ends.'
-              : d.self_check_in ? 'Orders, messages and comments, stock and customers wait until you check in.'
-                : 'Ask HR to record your check-in. Orders, messages and stock wait until then.'}
+              : !d.self_check_in ? 'Ask HR to record your check-in. Orders, messages and stock wait until then.'
+                : back ? 'The time since you checked out counts as a break.'
+                  : 'Orders, messages and comments, stock and customers wait until you check in.'}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {onBreak ? (
               <Button onClick={() => actions.endBreak.mutate()} disabled={actions.endBreak.isPending}>{actions.endBreak.isPending ? <Spinner /> : <Coffee />} End break</Button>
             ) : d.self_check_in ? (
-              <Button onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>{actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in</Button>
+              <Button onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>{actions.checkIn.isPending ? <Spinner /> : <LogIn />} {back ? 'Check in again' : 'Check in'}</Button>
             ) : null}
             <Button variant={onBreak || d.self_check_in ? 'ghost' : 'outline'} asChild><Link to="/admin/hr/attendance">My attendance</Link></Button>
           </div>
