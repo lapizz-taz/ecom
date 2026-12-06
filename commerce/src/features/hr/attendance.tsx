@@ -35,7 +35,7 @@ export function MyDayCard({ className }: { className?: string }) {
   const working = Boolean(r?.check_in_at && !r.check_out_at)
   const onBreak = d.breaks.some((b) => !b.ended_at)
   const net = netMinutes(d, now)
-  const state = !r ? (d.work_day ? 'Not checked in' : 'Day off') : r.check_out_at ? 'Done for today' : onBreak ? 'On break' : r.check_in_at ? 'Working' : ATTENDANCE[r.status].label
+  const state = !r ? (d.work_day ? 'Not checked in' : 'Day off') : r.check_out_at ? 'Checked out' : onBreak ? 'On break' : r.check_in_at ? 'Working' : ATTENDANCE[r.status].label
   return (
     <Card className={cn('gap-0 overflow-hidden p-0', className)}>
       <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
@@ -71,7 +71,17 @@ export function MyDayCard({ className }: { className?: string }) {
               )}
               <Button variant="destructive" onClick={() => actions.checkOut.mutate()} disabled={actions.checkOut.isPending}>{actions.checkOut.isPending ? <Spinner /> : <LogOut />} Check out</Button>
             </div>
-          ) : <p className="text-center text-xs text-muted-foreground">{r.checkout_source === 'AUTO' ? 'Checked out automatically at the end of the day.' : 'See you tomorrow.'}</p>}
+          ) : (
+            // Back after checking out: the same day goes on, and the time away counts as a break (6 Dec 2026).
+            <div className="grid gap-2">
+              <Button variant="outline" className="w-full" onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>
+                {actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in again
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                {r.checkout_source === 'AUTO' ? 'Checked out automatically at the end of the day. ' : ''}The time away counts as a break.
+              </p>
+            </div>
+          )}
         {working && d.rules.auto_checkout && d.scheduled_end && (
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {r?.keep_open_today ? 'Automatic check-out is off for today.' : <>Automatic check-out at {zonedTime(d.scheduled_end, d.tz)} · <button type="button" className="underline" onClick={() => actions.keepWorking.mutate()}>keep working today</button></>}

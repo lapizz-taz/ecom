@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Team', title: 'Check in again after checking out', to: '/admin/hr/attendance',
+    body: 'Checked out by mistake, or stepped out and came back? Check in again: there is no longer one check-in a day. The day goes on from your first check-in (and keeps its late minutes), and the time between your check-out and the new check-in counts as a break, so it comes off your work hours. Check in again from HRM → Attendance, or from the Check in screen on any work page.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Team', title: 'Check in before any work, messages included', to: '/admin/hr/settings',
     body: 'With "Require check-in to work" on (HRM → Team Rhythm), staff who have not checked in can no longer answer messages and comments either. Before, only orders, stock, customers and couriers waited for check-in. Now replying, liking, hiding or deleting comments, sending SMS, email and WhatsApp, coupons, ads, and income and expenses wait too, and those pages show a Check in button. Settings, the team, HR and help stay open, and the owner and staff marked exempt are never held. A Moderator now also finds New Order in the menu (under Web Orders).' },
   { date: '2026-12-06', tag: 'Fixed', area: 'Orders', title: 'Pathao exchanges are sent the way Pathao\'s own button sends them', to: '/admin/orders/exchanges',
