@@ -357,7 +357,7 @@ export default function ErrorTrackerPage() {
       )}
 
       <Card className="gap-0 overflow-hidden py-0">
-        <div className="flex gap-1 overflow-x-auto border-b px-2 pt-2" role="tablist" aria-label="Status">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto border-b px-2 pt-2" role="tablist" aria-label="Status">
           {VIEWS.map((v) => (
             <button key={v.value} type="button" role="tab" aria-selected={s.view === v.value} onClick={() => set({ view: v.value })}
               className={cn('shrink-0 rounded-t-md border-b-2 px-3 py-1.5 text-sm', s.view === v.value ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>

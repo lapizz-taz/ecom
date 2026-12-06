@@ -131,7 +131,7 @@ export function DateRangePicker({ value, onChange, presets = true, min, max, pla
       <PopoverContent align={align} collisionPadding={12} onOpenAutoFocus={focusDay} className="w-auto max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl p-0 shadow-xl">
         <div className="flex flex-col sm:flex-row">
           {presets && (
-            <div className="flex gap-1 overflow-x-auto border-b p-2 sm:w-40 sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0">
+            <div className="no-scrollbar flex gap-1 overflow-x-auto border-b p-2 sm:w-40 sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0">
               {RANGE_PRESETS.map((p) => (
                 <button key={p.key} type="button" onClick={() => choose(p.key)}
                   className={cn('shrink-0 rounded-lg px-2.5 py-1.5 text-left text-[13px] whitespace-nowrap transition-colors hover:bg-muted',

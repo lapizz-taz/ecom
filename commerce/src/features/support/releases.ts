@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Orders', title: 'Scan parcels and New order, redesigned', to: '/admin/scan',
+    body: 'Scan parcels has one switch for what a scan does (RTS, Shipped, Returned, Look up) and a clear result after each scan: green when it is done, amber when it was already done or came back partly delivered, red for a problem. On New order, After creating is one choice instead of three switches, and the button says what will happen (Create and approve, and so on). Recent overrides in Super Edit read well on a phone, and rows of tabs and filters no longer show a grey line when you swipe them.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'A shorter menu', to: '/admin',
     body: 'The menu on the left is shorter and every page is still in it. SMS, Email and WhatsApp are now under Messaging, Purchase is under Inventory, Coupons and SMS Automations are under Ads & Marketing, and Reports is under Finance & Reports. Pages from a merged menu sit under a small heading, and Find in menu (or Ctrl K) still finds every page by its name.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Admin', title: 'A new, calmer look for the admin', to: '/admin',

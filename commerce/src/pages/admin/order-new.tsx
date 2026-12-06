@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { PhoneRecordCards } from '@/features/orders/courier-record-cards'
@@ -49,6 +49,13 @@ interface Line {
 
 /** A chat's order draft: opened from the Inbox, filled from the conversation, linked to it when created. */
 export interface ChatOrderDraft { conversation: string; name?: string; phone?: string; address?: string; text?: string }
+
+/** What happens to a new order once it is made; `button` is the create button's label for that choice. */
+const AFTER_CREATE: Array<{ value: 'confirm' | 'fraud' | 'pending'; label: string; text: string; button: string; permission?: string }> = [
+  { value: 'confirm', label: 'Approve now', text: 'Confirmed on the call. It gets its order number and goes to Approved Orders.', button: 'Create and approve' },
+  { value: 'fraud', label: 'Run the fraud check first', text: 'The courier check and your fraud rules decide what happens next.', button: 'Create and run the check', permission: 'fraud.review' },
+  { value: 'pending', label: 'Send to Web Orders', text: 'It waits in Web Orders until someone calls the customer.', button: 'Create and send to Web Orders' },
+]
 
 export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDraft; onCreated?: (orderId: string) => void } = {}) {
   const navigate = useNavigate()
@@ -383,22 +390,26 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
                   </Select>
                 </Field>
               )}
+              {/* One choice, not three switches: what happens to the order once it is made. The button says it again. */}
               <div className="space-y-2 border-t pt-3">
-                <p className="text-xs font-medium text-muted-foreground">After creating</p>
-                {[
-                  { v: 'confirm', l: 'Approve now (confirmed on the call)' },
-                  { v: 'fraud', l: 'Run fraud check & apply rules', perm: 'fraud.review' },
-                  { v: 'pending', l: 'Send to Web Orders to call' },
-                ].filter((o) => !o.perm || can(o.perm)).map((o) => (
-                  <label key={o.v} className="flex items-center gap-2 text-sm">
-                    <Switch checked={afterCreate === o.v} onCheckedChange={(on) => on && setAfterCreate(o.v as typeof afterCreate)} /> {o.l}
-                  </label>
-                ))}
+                <p id="n-after" className="text-xs font-medium text-muted-foreground">After creating</p>
+                <RadioGroup aria-labelledby="n-after" value={afterCreate} onValueChange={(v) => setAfterCreate(v as typeof afterCreate)} className="gap-1.5">
+                  {AFTER_CREATE.filter((o) => !o.permission || can(o.permission)).map((o) => (
+                    <label key={o.value} htmlFor={`n-after-${o.value}`}
+                      className="flex cursor-pointer items-start gap-3 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-foreground/20 has-[[data-state=checked]]:border-brand/40 has-[[data-state=checked]]:bg-brand-soft dark:bg-transparent">
+                      <RadioGroupItem id={`n-after-${o.value}`} value={o.value} className="mt-0.5 data-[state=checked]:border-brand [&_svg]:fill-brand [&_svg]:text-brand" />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium">{o.label}</span>
+                        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{o.text}</span>
+                      </span>
+                    </label>
+                  ))}
+                </RadioGroup>
               </div>
               <Button className="w-full" size="lg" disabled={!ready || create.isPending || (q?.stock_errors.length ?? 0) > 0} onClick={() => create.mutate()}>
-                {create.isPending && <Spinner />} Create order
+                {create.isPending && <Spinner />} {AFTER_CREATE.find((o) => o.value === afterCreate)?.button ?? 'Create order'}
               </Button>
-              {missing.length > 0 && <p className="text-xs text-muted-foreground">To create the order, add {missing.join(', ')}.</p>}
+              {missing.length > 0 && <p className="text-center text-xs text-muted-foreground">To create the order, add {missing.join(', ')}.</p>}
             </CardContent>
           </Card>
         </div>

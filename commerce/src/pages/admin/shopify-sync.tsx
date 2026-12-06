@@ -131,7 +131,7 @@ function SyncBody({ channelId, shops, tab, onTab, onChannel }: {
       <QueueCard o={o} onView={() => onTab('activity')} onRun={() => run.mutate()} running={run.isPending} canRun={can('orders.update') && !paused} paused={paused} store={store} />
 
       <Tabs value={tab === 'stock' && !firstDone ? 'stock' : tab} onValueChange={onTab}>
-        <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <div className="no-scrollbar -mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <TabsList>
             <TabsTrigger value="activity">Recent activity</TabsTrigger>
             <TabsTrigger value="stock">Stock{diffs.length ? ` · ${diffs.length}` : ''}</TabsTrigger>

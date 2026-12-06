@@ -76,7 +76,7 @@ export default function InboxAutoRepliesPage() {
         </p>
       </div>
 
-      <div className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 [scrollbar-width:none]">
+      <div className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 no-scrollbar">
         {TABS.map(([v, l]) => (
           <button key={v} type="button" onClick={() => update({ tab: v })}
             className={cn('-mb-px shrink-0 border-b-2 border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:px-3', tab === v && 'border-primary font-medium text-foreground')}>{l}</button>

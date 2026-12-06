@@ -141,7 +141,7 @@ export function AttendanceBoard({ date, tz }: { date: string; tz: string }) {
   if (board.error) return <ErrorState error={board.error} onRetry={() => board.refetch()} />
   return (
     <div className="space-y-3">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         {FILTERS.map((f) => (
           <button key={f.key} type="button" onClick={() => setFilter(f.key)}
             className={cn('flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm', filter === f.key ? 'border-foreground/40 bg-card' : 'text-muted-foreground hover:text-foreground')}>

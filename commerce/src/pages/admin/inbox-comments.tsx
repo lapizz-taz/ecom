@@ -173,7 +173,7 @@ export default function InboxCommentsPage() {
           options={[['post', 'Posts'], ['comments', 'All']]} />
       </div>
 
-      <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+      <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 no-scrollbar">
         {STATES.map((t) => (
           <button key={t.value} type="button" onClick={() => update({ state: t.value, post: '', c: '' }, { resetPage: false })}
             className={cn('shrink-0 rounded-[6px] px-2.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',

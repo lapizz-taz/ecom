@@ -103,7 +103,7 @@ export default function OrderFinancialsPage() {
       <p className="no-print -mt-2 text-xs text-muted-foreground">{BASIS.find((b) => b.value === basis)?.hint}</p>
 
       <Tabs value={state.tab} onValueChange={(v) => update({ tab: v })}>
-        <div className="no-print overflow-x-auto">
+        <div className="no-print no-scrollbar overflow-x-auto">
           <TabsList>
             <TabsTrigger value="summary">Summary</TabsTrigger>
             <TabsTrigger value="sales">Sales</TabsTrigger>
