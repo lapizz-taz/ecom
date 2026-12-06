@@ -100,6 +100,38 @@ describe('the Fullfilio website pages', () => {
     expect(unsubscribe.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
   })
 
+  it('every private page has its own title and description, and a noindex tag as well as the header', async () => {
+    const head = async (path: string) => {
+      const res = await get(`https://fullfilio.com${path}`)
+      const html = await res.text()
+      return {
+        status: res.status, header: res.headers.get('X-Robots-Tag'), html,
+        title: /<title>(.*?)<\/title>/.exec(html)?.[1], description: /<meta name="description" content="([^"]*)"/.exec(html)?.[1],
+        robots: [...html.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1]),
+      }
+    }
+    const merchants = await head('/super-admin/merchants')
+    expect(merchants).toMatchObject({ status: 200, header: 'noindex, nofollow', title: 'Merchants · Fullfilio Super Admin', robots: ['noindex, nofollow'] })
+    expect(merchants.description).toMatch(/^Every business on the platform/)
+    expect(merchants.html).not.toContain('Shop everyday essentials')
+    // One merchant's page, the panel's sign-in and the overview.
+    expect((await head('/super-admin/merchants/6ef2d31d-737c-4017-b71e-5013b7a4ecce')).title).toBe('Merchant · Fullfilio Super Admin')
+    expect((await head('/super-admin/login')).title).toBe('Sign in · Fullfilio Super Admin')
+    expect((await head('/super-admin/')).title).toBe('Overview · Fullfilio Super Admin')
+    // The admin's sign-in, sign-up and any admin page; a customer's page from an e-mail.
+    expect((await head('/admin/login')).title).toBe('Sign in · Fullfilio')
+    expect((await head('/start')).title).toBe('Create your business · Fullfilio')
+    const admin = await head('/admin/orders/web')
+    expect(admin).toMatchObject({ title: 'Fullfilio', robots: ['noindex, nofollow'], header: 'noindex, nofollow' })
+    const confirm = await head(`/order-confirm/00000000-0000-4000-8000-000000000001/${'a'.repeat(40)}`)
+    expect(confirm).toMatchObject({ title: 'Confirm your order', robots: ['noindex, nofollow'] })
+    // The app starts on these pages as it always has (no boot data), and a HEAD request has no body.
+    expect(admin.html).not.toContain('ff-boot')
+    const bare = await storefrontPage(new Request('https://fullfilio.com/super-admin', { method: 'HEAD' }), new URL('https://fullfilio.com/super-admin'), env())
+    expect(bare.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    expect(await bare.text()).toBe('')
+  })
+
   it('previews and other names of the website stay out of the index and point at fullfilio.com', async () => {
     const res = await get('https://fullfilio.example.workers.dev/contact')
     expect(res.status).toBe(200)
@@ -113,7 +145,8 @@ describe('the Fullfilio website pages', () => {
     expect(map).not.toContain('/admin')
     const robots = await (await file('https://fullfilio.com/robots.txt')).text()
     expect(robots).toContain('Sitemap: https://fullfilio.com/sitemap.xml')
-    expect(robots).toContain('Disallow: /admin')
+    // Private pages are kept out by their noindex tag, which a blocked page could not show; nor are they named here.
+    expect(robots).not.toMatch(/admin|start/)
     const llms = await file('https://fullfilio.com/llms.txt')
     expect(llms.headers.get('Content-Type')).toContain('text/markdown')
     const text = await llms.text()

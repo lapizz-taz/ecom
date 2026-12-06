@@ -125,6 +125,15 @@ describe('store pages from the Worker', () => {
     database({})
     const admin = await page('https://fullfilio.com/admin/orders')
     expect(admin.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    // The admin on a store's own address too.
+    forgetSites()
+    database({ storefront_resolve: store })
+    const own = await page('https://atheron.shop/admin/login')
+    expect(own.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    const ownHtml = await own.text()
+    expect(ownHtml).toContain('<title>Sign in · Fullfilio</title>')
+    expect(ownHtml).toContain('<meta name="robots" content="noindex, nofollow" data-ff-seo>')
+    database({})
     const home = await page('https://fullfilio.com/')
     expect(home.headers.get('X-Robots-Tag')).toBeNull()
     expect(isPlatformHost('www.fullfilio.com', env())).toBe(true)
@@ -168,7 +177,8 @@ describe('store pages from the Worker', () => {
     expect(closed).toBe('User-agent: *\nDisallow: /\n')
 
     const platform = await (await storefrontFile(new Request('https://fullfilio.com/robots.txt'), new URL('https://fullfilio.com/robots.txt'), env())).text()
-    expect(platform).toContain('Disallow: /admin')
+    // The private pages keep out by their noindex tag (a blocked page could not show it).
+    expect(platform).not.toContain('admin')
     expect(platform).toContain('Sitemap: https://fullfilio.com/sitemap.xml')
   })
 

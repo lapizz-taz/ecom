@@ -17,6 +17,13 @@ export function setPageTitle(area: Area, title: string): void {
   try { localStorage.setItem(key(area), title) } catch { /* private mode: just this visit */ }
 }
 
+/** The admin's tab title from the last visit ("Atheron · Fullfilio"), or "Fullfilio". */
+export function adminTitle(): string {
+  let title: string | null = null
+  try { title = localStorage.getItem(key('admin')) } catch { /* private mode */ }
+  return title || 'Fullfilio'
+}
+
 /** At start-up: the title this address had last time (the admin falls back to "Fullfilio"). */
 export function restorePageTitle(): void {
   // A store page from the Worker already has its own title.

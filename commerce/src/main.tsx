@@ -7,6 +7,7 @@ import { initMonitoring, reportError } from '@/lib/monitoring'
 import { captureInstallPrompt, openPlatformAsApp } from '@/lib/app-install'
 import { installCursorGlow } from '@/lib/cursor-glow'
 import { restorePageTitle } from '@/lib/page-title'
+import { syncPrivateHead } from '@/features/site/private-head-sync'
 import { supabase } from '@/lib/supabase'
 import { createAppRouter, routerReady } from '@/routes/router'
 import './index.css'
@@ -57,6 +58,11 @@ async function start() {
   if (currentSite().kind === 'platform' && openPlatformAsApp()) return
   const root = document.getElementById('root')!
   const router = env.isConfigured ? createAppRouter() : null
+  // Admin, Super Admin and sign-up pages: their own title and description and a noindex tag, page after page.
+  if (router) {
+    syncPrivateHead(router.state.location.pathname)
+    router.subscribe((state) => syncPrivateHead(state.location.pathname))
+  }
   // A website page the Worker sent as HTML (worker/site.ts) stays on screen until its code has
   // loaded, so the visitor never sees it go blank in between.
   if (router && root.hasAttribute('data-prerendered')) await routerReady(router)
