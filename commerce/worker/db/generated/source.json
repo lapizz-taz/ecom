@@ -1,5 +1,5 @@
 {
-  "migrations": 227,
-  "last": "20261220000900_order_district_optional.sql",
-  "sha256": "c034201e2144d83da74b120555b9182fe4396d64d195c393dfc7fc8071670612"
+  "migrations": 228,
+  "last": "20261221000100_checkin_holds_all_work.sql",
+  "sha256": "0bf386ec92ba778e875b1061ed618468a7742dc58c12b144f03ba6c8924f6b15"
 }

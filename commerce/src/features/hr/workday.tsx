@@ -222,9 +222,13 @@ export function WorkdayLayer() {
 }
 
 // ---------------------------------------------------------------- Work gate
-/** Sections where the attendance rule applies (the database enforces it on every change there). */
+/**
+ * Sections where the attendance rule applies: every kind of work, messages and comments included (the
+ * database enforces it on every change there, _hr_gate). Settings, the team, HR (checking in), reports,
+ * help and the dashboard stay open.
+ */
 const WORK_SECTIONS = ['orders', 'search', 'scan', 'inventory', 'products', 'customers', 'couriers', 'courier-management', 'courier-invoices',
-  'labels', 'label-builder', 'purchases', 'production']
+  'labels', 'label-builder', 'purchases', 'production', 'inbox', 'sms', 'email', 'whatsapp', 'coupons', 'marketing', 'ads', 'finance']
 
 export function isWorkSection(pathname: string) {
   const section = pathname.replace(/^\/admin\/?/, '').split('/')[0]
@@ -247,7 +251,7 @@ export function WorkGate({ children }: { children: ReactNode }) {
         </span>
         <p className="text-lg font-medium">{onBreak ? 'You’re on a break' : 'Check in to start work'}</p>
         <p className="text-sm text-muted-foreground">
-          {onBreak ? 'Work pages open again when your break ends.' : 'Your store asks staff to check in before working on orders, stock and customers.'}
+          {onBreak ? 'Work pages open again when your break ends.' : 'Your store asks staff to check in before any work: orders, messages and comments, stock and customers.'}
         </p>
         {onBreak ? (
           <Button size="lg" onClick={() => actions.endBreak.mutate()} disabled={actions.endBreak.isPending}>{actions.endBreak.isPending ? <Spinner /> : <Coffee />} End break</Button>

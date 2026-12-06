@@ -94,6 +94,50 @@ describe('HRM workforce: check-in required to work', () => {
       expect((await value<Record<string, any>>(db, `select public.hr_my_day()`)).rules.require_check_in).toBe(false)
     }))
 
+  // 6 Dec 2026: a Moderator could answer messages and comments without checking in; only taking orders was held.
+  it('the rule holds every kind of work: no replies, no orders, no SMS, coupons, ads or income and expenses before check-in', () =>
+    inTx(async (db) => {
+      const { owner } = await setUp(db)
+      const mod = await createStaff(db, 'MODERATOR')
+      const admin = await createStaff(db, 'ADMIN')
+      const finance = await createStaff(db, 'FINANCE_MANAGER')
+      await asUser(db, owner)
+      await db.query(`select public.hr_settings_save($1)`, [json({ require_check_in: true })])
+      const can = (code: string) => value<boolean>(db, `select public.has_permission($1)`, [code])
+
+      await asUser(db, mod)
+      expect(await can('inbox.reply')).toBe(false)
+      expect(await can('orders.create')).toBe(false)
+      expect(await can('inbox.view')).toBe(true) // looking stays open
+      expect((await value<Record<string, any>>(db, `select public.hr_my_day()`)).gate).toBe('CHECK_IN_REQUIRED')
+      await db.query(`select public.hr_check_in()`) // checking in is never held
+      expect(await can('inbox.reply')).toBe(true)
+      expect(await can('orders.create')).toBe(true)
+
+      // An admin who has not checked in: the work waits; settings, HR and help requests stay open.
+      await asUser(db, admin)
+      const role = new Set(await value<string[]>(db, `select array_agg(pm.code) from public.profiles p join public.role_permissions rp on rp.role_id = p.role_id
+        join public.permissions pm on pm.id = rp.permission_id where p.id = auth.uid()`))
+      for (const code of ['inbox.reply', 'inbox.manage', 'sms.manage', 'notifications.manage', 'coupons.manage', 'marketing.manage']) {
+        if (role.has(code)) expect(await can(code), code).toBe(false)
+      }
+      for (const code of ['settings.manage', 'hr.manage', 'support.manage', 'devices.manage', 'users.manage']) {
+        if (role.has(code)) expect(await can(code), code).toBe(true)
+      }
+      expect(role.has('settings.manage') && role.has('inbox.reply')).toBe(true)
+
+      await asUser(db, finance)
+      expect(await can('finance.manage')).toBe(false)
+      expect(await can('finance.view')).toBe(true)
+
+      // The owner and exempt staff are never held, as before.
+      await asUser(db, owner)
+      expect(await can('inbox.reply')).toBe(true)
+      await db.query(`select public.hr_employee_save($1, $2)`, [admin, json({ attendance_exempt: true })])
+      await asUser(db, admin)
+      expect(await can('inbox.reply')).toBe(true)
+    }))
+
   it('settings are validated', () =>
     inTx(async (db) => {
       const { owner, agent } = await setUp(db)

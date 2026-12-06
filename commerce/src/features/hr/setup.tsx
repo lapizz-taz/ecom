@@ -542,7 +542,7 @@ export function HrSettingsView() {
     <div className="space-y-4 pb-20">
       <div className="grid gap-4 lg:grid-cols-2">
         <Section icon={<ShieldCheck />} title="Attendance access" hint="Whether attendance gates operational work.">
-          <SettingRow title="Require check-in to work" hint="Staff must be checked in to change orders, stock, customers and couriers. The owner and exempt staff are never held.">
+          <SettingRow title="Require check-in to work" hint="Staff must be checked in before any work: replying to messages and comments, taking and changing orders, stock, customers and couriers. Settings, the team and HR stay open. The owner and exempt staff are never held.">
             <Switch disabled={!edit} checked={v.require_check_in} onCheckedChange={(c) => set({ require_check_in: c })} aria-label="Require check-in to work" />
           </SettingRow>
           <div className="pl-4">

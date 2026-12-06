@@ -287,6 +287,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Roles and permissions, including the Call role, which sees no costs or profit, and the Moderator
   role, which only answers messages and comments and creates orders from them.
 - HR: attendance, breaks, shifts, an SOP checklist, "must check in to work", the live team.
+  "Require check-in to work" (HRM → Team Rhythm) holds every kind of work since 6 Dec 2026 (_hr_gate: every permission except
+  *.view / *.export and the hr, support, settings and users modules): replying to messages and comments, orders, stock, customers,
+  couriers, payments, SMS, email and WhatsApp, coupons, ads and finance; those pages show "Check in to start work" with a Check in
+  button (WORK_SECTIONS in `features/hr/workday.tsx`). Before, a Moderator could answer chats without checking in. Settings, the
+  team, HR and help stay open; the owner and exempt staff are never held.
+- The Moderator role (inbox.view, inbox.reply, orders.create) finds New Order in the menu under Web Orders (since 6 Dec 2026; the
+  order lists under it still need orders.view) and in the top bar; after creating an order it goes back to the inbox.
 - Device approval.
 
 **Platform (Super Admin)**
