@@ -2,6 +2,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import { type ClerkLink, clerkEnabled, ClerkSessionSync } from '@/features/auth/clerk'
+import { accessRecheckMs, sessionIdOf } from '@/lib/access-refresh'
 import { registerDevice } from '@/lib/device'
 import { setStaffMerchant } from '@/lib/merchant'
 import { setMonitoringUser } from '@/lib/monitoring'
@@ -30,9 +31,16 @@ interface AuthState {
   clerkSignedIn: boolean
   /** Tries to open the account again after clerkError. */
   retryClerk: () => void
+  /** The first access check failed (network, server) and nothing is known yet: pages say so, with Try again. */
+  accessError: Error | null
+  /** Checks this person's access again now (after the owner added them, or after accessError). */
+  recheckAccess: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
+
+/** The sign-in already linked to this browser (device approval), so the re-checks below do not link it again. */
+let linkedSession: string | null = null
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -54,13 +62,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   const userId = session?.user.id
+  const accessToken = session?.access_token
   const accessQuery = useQuery({
     queryKey: ['my-access', userId],
     enabled: Boolean(userId),
-    staleTime: 5 * 60_000,
+    // Access changes while pages are open (the owner adds someone, changes a role, switches them off): see accessRecheckMs.
+    // A failed re-check keeps the access already known; only a first check that fails shows an error.
+    staleTime: 10_000,
+    // Coming back to the page always checks again (someone told "you have access now" switches back to it).
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: true,
+    refetchInterval: (query) => accessRecheckMs(Boolean(query.state.data)),
+    refetchIntervalInBackground: false,
     queryFn: async () => {
-      // Link this sign-in to this browser first, so device approval (when on) can recognise it.
-      await registerDevice()
+      // Link this sign-in to this browser first (once per sign-in), so device approval (when on) can recognise it.
+      const sid = sessionIdOf(accessToken) ?? `user:${userId}`
+      if (sid !== linkedSession && (await registerDevice())) linkedSession = sid
       return getMyAccess()
     },
   })
@@ -97,8 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clerkError: clerk?.error ?? null,
       clerkSignedIn: clerk?.signedIn ?? false,
       retryClerk: () => clerk?.retry(),
+      accessError: userId && accessQuery.isLoadingError ? (accessQuery.error as Error) : null,
+      recheckAccess: () => accessQuery.refetch().then(() => undefined),
     }
-  }, [session, loading, userId, accessQuery.data, accessQuery.isLoading, usesClerk, clerk])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, loading, userId, accessQuery.data, accessQuery.isLoading, accessQuery.isLoadingError, accessQuery.error, usesClerk, clerk])
 
   return (
     <AuthContext.Provider value={value}>

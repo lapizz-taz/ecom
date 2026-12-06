@@ -314,6 +314,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   before the check-in card: the page waits for today's attendance unless the rule let that person work last time on that device
   (WorkGate, a per-person hint in localStorage).
 - Device approval.
+- Access follows the owner's changes without a reload (since 6 Dec 2026): a staff member's access (get_my_access) is checked
+  again every 10 s while they have none yet (just signed in, waiting to be added; the page says "No access to a business yet"
+  with Check again, Sign out and, quietly, Open your own business), every minute while they have it, whenever the page comes
+  back into view or the network returns, and after the server refuses a request for permission reasons (`lib/access-refresh.ts`).
+  A failed first check shows "We couldn't check your access" with Try again (it was "No business on this account yet"). The
+  sign-in follows the team (admin-users → `_shared/login-sync.ts`): every change of access (Add staff member, a role change,
+  Deactivate, Reactivate, Delete) sets or lifts the Supabase and Clerk bans to match, so someone deactivated or deleted and then
+  added again can sign in at once (before, only Reactivate lifted the ban). Clerk's webhook acts on the account as Clerk has it
+  now, not the event's copy, so a late "banned" event cannot switch someone off again after a Reactivate.
 
 **Platform (Super Admin)**
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.

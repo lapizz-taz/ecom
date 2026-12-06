@@ -10,6 +10,7 @@
 // credential. Endpoint: <site>/functions/v1/clerk-webhook on Cloudflare (or <SUPABASE_URL>/functions/v1/clerk-webhook).
 import { blockLogin, findLogin, syncLoginFromClerk, unblockLogin } from '../_shared/accounts.ts'
 import { type ClerkUser, clerkWebhookSecret, verifyWebhook } from '../_shared/clerk.ts'
+import { clerkUserNow } from '../_shared/login-sync.ts'
 import { handle, HttpError, json, readText } from '../_shared/http.ts'
 import { adminClient, rpc } from '../_shared/supabase.ts'
 
@@ -35,7 +36,10 @@ export default (
     }
 
     if (event.type === 'user.updated') {
-      const clerkUser = event.data as ClerkUser
+      // The account as Clerk has it now, not the copy in the event: webhooks can arrive late or out of order, and a
+      // "banned" sent by a Deactivate that lands after the Reactivate switched the person off again (login-sync.ts).
+      const clerkUser: ClerkUser | null = await clerkUserNow(clerkId)
+      if (!clerkUser) return json(req, { ignored: true })
       const user = await findLogin(admin, clerkUser)
       if (!user) return json(req, { ignored: true })
       const changed = await syncLoginFromClerk(admin, user, clerkUser)

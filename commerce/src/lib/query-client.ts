@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { toast } from '@/lib/toast'
+import { refusalRecheck } from '@/lib/access-refresh'
 import { toUserMessage } from '@/lib/errors'
 import { reportError } from '@/lib/monitoring'
 
@@ -7,6 +8,9 @@ import { reportError } from '@/lib/monitoring'
 function onSessionExpired(error: unknown) {
   if (/SESSION_EXPIRED/.test((error as { message?: string })?.message ?? '')) void queryClient.invalidateQueries({ queryKey: ['platform-me'] })
 }
+
+// The server refused because of who is asking: check this person's access again (lib/access-refresh.ts).
+const recheckAccessAfterRefusal = refusalRecheck(() => void queryClient.invalidateQueries({ queryKey: ['my-access'] }))
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,6 +28,7 @@ export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
       onSessionExpired(error)
+      recheckAccessAfterRefusal(error, query.queryKey)
       reportError(error, { query: query.queryKey.slice(0, 2).map(String) })
     },
   }),
@@ -31,6 +36,7 @@ export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error, _vars, _ctx, mutation) => {
       onSessionExpired(error)
+      recheckAccessAfterRefusal(error)
       reportError(error, { mutation: mutation.options.mutationKey?.map(String) })
       if (mutation.options.meta?.silent) return
       toast.error(toUserMessage(error))
