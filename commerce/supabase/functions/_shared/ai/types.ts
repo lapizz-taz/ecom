@@ -1,0 +1,99 @@
+// Shapes shared by the assistant's engine, tools and preview.
+import type { Lang, ReplySetting } from './language.ts'
+
+export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
+
+export interface AiAttachment { type: string; url?: string; media_id?: string; mime?: string; name?: string; caption?: string }
+
+export interface AiMessage {
+  id: string
+  direction: 'IN' | 'OUT'
+  body: string | null
+  attachments: AiAttachment[]
+  transcript: string | null
+  created_at: string
+  auto_kind: string | null
+  staff: boolean
+}
+
+export interface PendingItem { variant_id: string; quantity: number }
+export interface Pending {
+  id: string
+  kind: 'NEW_ORDER' | 'CHANGE_ORDER'
+  items?: PendingItem[]
+  customer?: { name: string; phone: string; address: string; district?: string | null; area?: string | null }
+  order_id?: string
+  order_number?: string
+  changes?: Record<string, string | number>
+  /** A note the customer asked for on a new order. */
+  note?: string
+  total: number
+  summary: string
+  created_at: string
+  /** When the summary reached the customer (set once the reply is sent). */
+  presented_at?: string | null
+}
+
+export interface PhotoMatch { product_id: string; name: string; confidence: number }
+export interface Memory {
+  /** The product the conversation is about ("etar price", "silver ta nibo"). */
+  focus?: { product_id: string; name: string }
+  /** What each customer photo was matched to, by message id. */
+  photos?: Record<string, PhotoMatch[]>
+  last_order?: { id: string; number: string; total: number }
+}
+
+export interface AiContext {
+  conversation: { id: string; thread_key: string; customer_name: string | null; customer_phone: string | null; customer_address: string | null; linked_order_id: string | null }
+  channel: { id: string; platform: Platform; name: string; external_id: string; page_id: string | null; status?: string }
+  shop: { name: string }
+  settings: {
+    reply_language: ReplySetting; can_take_orders: boolean; can_track_orders: boolean; can_change_orders: boolean
+    order_after: 'PENDING' | 'CONFIRM'; shop_notes: string; handover_notes: string
+  }
+  platform: { enabled: boolean; model: string; instagram_approved: boolean }
+  state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null }
+  messages: AiMessage[]
+  examples: Array<{ customer: string; reply: string; note?: string | null }>
+}
+
+export interface InlineMedia { mime: string; data: string }
+
+export type Outgoing = { kind: 'text'; text: string } | { kind: 'image'; url: string; caption?: string }
+
+export interface Step { tool: string; args?: Record<string, unknown>; result?: string; note?: string; ms?: number; error?: string }
+
+export interface CatalogHit { product_id: string; name: string; category?: string | null; price_min: number; price_max: number; in_stock: boolean; variants: number; image_url: string | null }
+export interface ProductVariant { variant_id: string; title: string; size?: string | null; color?: string | null; options?: unknown; price: number; compare_at_price?: number | null; in_stock: boolean; available?: number | null }
+export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[] }
+export interface BriefItem { product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null }
+export interface QuoteLine { variant_id: string; product_id: string; name: string; variant: string | null; quantity: number; unit_price: number; line_total: number; available?: number | null }
+export interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; delivery_charge: number; total: number; delivery_zone?: string | null; estimated_days?: string | null; stock_errors: Array<{ variant_id: string; code: string; message: string; available?: number }> }
+
+export interface OrderJson {
+  id: string; number: string; web_number?: string | null; store_number?: string | null; placed_at: string; stage: string; status: string
+  customer_name: string; phone_last_digits: string; address: string; district?: string | null
+  items: Array<{ variant_id: string | null; name: string; variant: string | null; quantity: number; unit_price: number; line_total: number }>
+  subtotal: number; discount: number; delivery_charge: number; total: number; paid: number; cod_amount: number | null
+  shipment: { courier?: string | null; tracking_number?: string | null; tracking_url?: string | null; status?: string | null } | null
+  last_update: { message?: string | null; status?: string | null; at?: string | null } | null
+  lock: string | null
+}
+export interface FindResult { verified_by: string | null; orders: OrderJson[]; needs: string[] }
+export interface PlaceResult { order_id: string; order_number: string; total: number; delivery_charge?: number; status: string; new: boolean; preview?: boolean }
+
+/** What the tools reach: the database (live, as the service; or preview, as the staff member) and media. */
+export interface ToolEnv {
+  preview: boolean
+  searchProducts(query: string, limit: number): Promise<CatalogHit[]>
+  product(id: string): Promise<ProductDetail | null>
+  catalogBrief(): Promise<BriefItem[]>
+  quote(items: PendingItem[], district: string | null, area: string | null, phone: string | null): Promise<Quote>
+  findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>
+  placeOrder(pending: Pending): Promise<PlaceResult>
+  applyChange(pending: Pending): Promise<OrderJson>
+  /** A product photo, small, for comparing with a customer's photo. */
+  image(url: string): Promise<InlineMedia | null>
+  /** The photo (or voice note) a customer sent in a message. */
+  customerMedia(message: AiMessage): Promise<InlineMedia | null>
+}

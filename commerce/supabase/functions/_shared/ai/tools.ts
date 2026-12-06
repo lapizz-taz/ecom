@@ -1,0 +1,386 @@
+// The tools Gemini may call, and the rules the code enforces whatever the model says:
+//   • prices, stock and totals come from the catalog and the store's own pricing (ai_quote, as New Order);
+//   • an order is placed only from a summary the customer already saw, after a NEW message from them that says yes
+//     (their words must be in that message), and only once (the summary's id is the order's idempotency key);
+//   • tracking and changes only for orders the customer proved are theirs (ai_find_orders);
+//   • a change only while the order is pending and its label was never printed (checked again, row locked, when
+//     it is applied).
+import { placeFromAddress } from '../bd-places.ts'
+import type { FunctionDeclaration } from './gemini.ts'
+import { fromBanglaDigits, type Lang, taka } from './language.ts'
+import { changeSummary, lockReason, orderSummary, statusLine, type Totals } from './summary.ts'
+import type { AiContext, AiMessage, BriefItem, Memory, OrderJson, Outgoing, Pending, PendingItem, Quote, Step, ToolEnv } from './types.ts'
+import { type GeminiCtx, matchPhoto } from './vision.ts'
+
+const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, required })
+const str = (description: string) => ({ type: 'string', description })
+const items = {
+  type: 'array', description: 'Products with their exact variant_id (from get_product) and quantity',
+  items: obj({ variant_id: str('variant_id from get_product'), quantity: { type: 'integer', description: 'How many (1 or more)' } }, ['variant_id', 'quantity']),
+}
+
+export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
+  { name: 'search_products', description: 'Find products in the shop by words (English works best: "silver ring", "red saree", "earring"). Returns products with their price range and whether they are in stock.',
+    parameters: obj({ query: str('What to look for') }, ['query']) },
+  { name: 'get_product', description: 'One product with every variant (size, color…), its price and stock. Call it before quoting a price or taking an order.',
+    parameters: obj({ product_id: str('product_id from search_products or match_photo') }, ['product_id']) },
+  { name: 'match_photo', description: 'Match a photo or screenshot the customer sent against the shop\'s products.',
+    parameters: obj({ message: str('The message number of the photo, like "m3"') }, ['message']) },
+  { name: 'send_product_photos', description: 'Send the customer photos of up to 4 products, for example the look-alikes to choose from.',
+    parameters: obj({ product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each' } }, ['product_ids']) },
+  { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it).',
+    parameters: obj({ items, address: str('Delivery address, if known') }, ['items']) },
+  { name: 'prepare_order', description: 'Make the order summary for the customer to confirm, once you have the products, the quantity, their name, mobile number and full address. Returns the summary to send exactly, or what is missing or wrong.',
+    parameters: obj({ items, customer_name: str('Full name'), phone: str('Mobile number, 11 digits starting with 01'), address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)') }, ['items', 'customer_name', 'phone', 'address']) },
+  { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
+    parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order') }, ['confirmation']) },
+  { name: 'find_orders', description: 'Find the customer\'s own orders to track them. On Messenger and Instagram it needs the order number and the mobile number used on the order; on WhatsApp the sender\'s number is enough.',
+    parameters: obj({ order_number: str('Order number if the customer gave one'), phone: str('Mobile number on the order if the customer gave one') }) },
+  { name: 'prepare_order_change', description: 'Prepare a change to one of the customer\'s orders (products, quantity, address, name, mobile, note). Returns the revised summary to send exactly, or why the order cannot change.',
+    parameters: obj({ order_number: str('The order to change'), items: { ...items, description: 'The complete new list of products for the order, if products or quantities change' },
+      address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note for the order, if any') }, ['order_number']) },
+  { name: 'apply_order_change', description: 'Apply the change the customer just confirmed. Only after they said yes to the revised summary in a new message.',
+    parameters: obj({ confirmation: str('The customer\'s exact words that confirm the change') }, ['confirmation']) },
+  { name: 'hand_over', description: 'Pass the conversation to a person on the team. The assistant then stops replying in this chat.',
+    parameters: obj({ reason: str('Why, in a few words, for the team') }, ['reason']) },
+]
+
+const NO = new Set(['na', 'no', 'nah', 'না', 'not now', 'cancel', 'thak', 'thaak', 'lagbe na', 'chai na', 'nibo na', 'না থাক', 'বাতিল'])
+const norm = (s: string) => fromBanglaDigits(s).toLowerCase().replace(/[\s"'“”‘’.,!?।]+/g, ' ').trim()
+
+/** "+880 1711-000 701", "০১৭১১০০০৭০১" → "01711000701"; null when it is not a Bangladeshi mobile number. */
+export function bdMobile(raw: string | null | undefined): string | null {
+  const d = fromBanglaDigits(raw ?? '').replace(/[^0-9]/g, '').replace(/^(00)?880?(?=1)/, '0')
+  const m = d.length === 13 && d.startsWith('88') ? d.slice(2) : d
+  return /^01[3-9][0-9]{8}$/.test(m) ? m : null
+}
+
+const shortJson = (v: unknown, max = 300) => {
+  const s = JSON.stringify(v)
+  return s.length > max ? `${s.slice(0, max)}…` : s
+}
+
+export interface ToolState {
+  memory: Memory
+  pending: Pending | null
+  outgoing: Outgoing[]
+  steps: Step[]
+  handover: string | null
+  orderId: string | null
+  /** Text the reply must carry (an order number, a summary) if the model left it out. */
+  mustSay: string[]
+}
+
+export interface ToolDeps {
+  context: AiContext
+  env: ToolEnv
+  gemini: GeminiCtx
+  lang: Lang
+  refs: Map<string, string>
+  unanswered: AiMessage[]
+  now: () => Date
+  /** The summary waiting for a yes when this answer started (only that one can be confirmed). */
+  pendingAtStart: Pending | null
+}
+
+export function createToolState(memory: Memory, pending: Pending | null): ToolState {
+  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, orderId: null, mustSay: [] }
+}
+
+/** Runs one tool call; every result is a plain object for Gemini, errors included (never thrown). */
+export async function runTool(name: string, args: Record<string, unknown>, deps: ToolDeps, state: ToolState): Promise<Record<string, unknown>> {
+  const started = Date.now()
+  const step: Step = { tool: name, args: redact(args) }
+  try {
+    const result = await TOOLS[name]?.(args, deps, state) ?? { error: `There is no tool called ${name}` }
+    step.result = shortJson(result)
+    step.note = noteFor(name, args, result)
+    return result
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    step.error = message.slice(0, 300)
+    return { error: friendly(message) }
+  } finally {
+    step.ms = Date.now() - started
+    state.steps.push(step)
+  }
+}
+
+const tk = (n: unknown) => taka(Number(n) || 0, 'EN')
+
+/** What a tool found, in a few plain words for the team ("What it did" in Try it and Activity). */
+export function noteFor(name: string, args: Record<string, unknown>, r: Record<string, unknown>): string {
+  const x = r as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (typeof x.error === 'string') return x.error
+  const list = (items: string[], max = 4) => items.slice(0, max).join(', ') + (items.length > max ? ` and ${items.length - max} more` : '')
+  switch (name) {
+    case 'search_products':
+      return x.products?.length ? `${x.products.length} found: ${list(x.products.map((p: { name: string }) => p.name))}` : 'Nothing found'
+    case 'get_product':
+      return `${x.name}: ${list((x.variants ?? []).map((v: { title: string; price: number; in_stock: boolean }) => `${v.title} ${tk(v.price)}${v.in_stock ? '' : ' (out of stock)'}`), 6)}`
+    case 'match_photo':
+      return x.matches?.length ? `${list(x.matches.map((m: { name: string; confidence: number }) => `${m.name} ${Math.round(m.confidence * 100)}%`))}${x.matches.length > 1 && /More than one/.test(x.advice ?? '') ? ' (look alike: asks the customer)' : ''}`
+        : `No product matches${x.photo_shows ? ` (${x.photo_shows})` : ''}`
+    case 'send_product_photos':
+      return `${x.sent} photo${x.sent === 1 ? '' : 's'} sent`
+    case 'quote':
+      return `Total ${tk(x.total)} with delivery ${tk(x.delivery_charge)}${x.stock_problems?.length ? `; stock: ${list(x.stock_problems)}` : ''}`
+    case 'prepare_order':
+      return x.summary ? `Summary sent, total ${tk(x.total)}` : x.missing ? `Still needs ${list(x.missing)}` : x.stock_problems ? `Stock: ${list(x.stock_problems)}` : 'No summary'
+    case 'place_order':
+      return x.order_number ? `Order ${x.order_number} placed, ${tk(x.total)}` : 'No order placed'
+    case 'find_orders':
+      return x.found ? `${x.found} order${x.found === 1 ? '' : 's'}: ${list(x.orders.map((o: { order_number: string; stage: string }) => `${o.order_number} (${o.stage.toLowerCase().replace(/_/g, ' ')})`))}`
+        : x.needs?.length ? `Needs ${list(x.needs.map((n: string) => n.replace(/_/g, ' ')))}` : 'No orders found'
+    case 'prepare_order_change':
+      return x.can_change === false ? `Locked: ${x.reason}` : x.summary ? 'Revised summary sent' : x.needs ? 'The order was not found' : 'No change'
+    case 'apply_order_change':
+      return x.changed ? `${x.order?.order_number} changed, total ${tk(x.order?.total)}` : `Not changed: ${x.reason ?? ''}`
+    case 'hand_over':
+      return `Handed over: ${String(args.reason ?? '')}`
+    default:
+      return ''
+  }
+}
+
+/** Phone numbers and addresses stay out of the run log's arguments. */
+function redact(args: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(args)) out[k] = k === 'phone' ? (typeof v === 'string' ? `…${v.slice(-3)}` : v) : k === 'address' ? '(address)' : v
+  return out
+}
+
+function friendly(message: string): string {
+  const m = message.replace(/^[A-Z_]+:\s*/, '')
+  if (/we do not deliver/i.test(message)) return 'The shop does not deliver to that address yet. Ask the customer to check the address or hand over.'
+  return m.slice(0, 200)
+}
+
+type Tool = (args: Record<string, unknown>, deps: ToolDeps, state: ToolState) => Promise<Record<string, unknown>>
+
+const asItems = (v: unknown): PendingItem[] => (Array.isArray(v) ? v : [])
+  .map((x) => ({ variant_id: String((x as Record<string, unknown>)?.variant_id ?? ''), quantity: Math.trunc(Number((x as Record<string, unknown>)?.quantity ?? 0)) }))
+  .filter((x) => x.variant_id)
+
+const totalsOf = (q: Quote): Totals => ({ lines: q.lines.map((l) => ({ name: l.name, variant: l.variant, quantity: l.quantity, unit_price: Number(l.unit_price), line_total: Number(l.line_total) })),
+  subtotal: Number(q.subtotal), delivery_charge: Number(q.delivery_charge), discount: Number(q.discount) || 0, total: Number(q.total), delivery_zone: q.delivery_zone })
+
+/** The store's pricing for the items and address; an address outside the delivery list is priced as the default zone. */
+async function quoteFor(env: ToolEnv, list: PendingItem[], address: string | null, phone: string | null): Promise<{ quote: Quote; district: string | null }> {
+  const district = address ? placeFromAddress(address)?.district ?? null : null
+  try {
+    return { quote: await env.quote(list, district, null, phone), district }
+  } catch (e) {
+    if (district && /we do not deliver/i.test((e as Error).message)) return { quote: await env.quote(list, null, null, phone), district: null }
+    throw e
+  }
+}
+
+function confirmedAfter(deps: ToolDeps, pending: Pending, words: string): AiMessage | null {
+  const w = norm(words)
+  if (!w || NO.has(w)) return null
+  const after = pending.presented_at ? Date.parse(pending.presented_at) : Number.POSITIVE_INFINITY
+  return deps.unanswered.find((m) => Date.parse(m.created_at) > after && norm(`${m.body ?? ''} ${m.transcript ?? ''}`).includes(w)) ?? null
+}
+
+let briefCache: { at: number; key: string; items: BriefItem[] } | null = null
+
+const TOOLS: Record<string, Tool> = {
+  async search_products(args, { env }) {
+    const hits = await env.searchProducts(String(args.query ?? ''), 8)
+    return { products: hits.map((h) => ({ product_id: h.product_id, name: h.name, category: h.category, price: h.price_min === h.price_max ? h.price_min : `${h.price_min}–${h.price_max}`, in_stock: h.in_stock, variants: h.variants })) }
+  },
+
+  async get_product(args, { env }, state) {
+    const p = await env.product(String(args.product_id ?? ''))
+    if (!p) return { error: 'That product is not for sale (or the id is wrong). Search again.' }
+    state.memory.focus = { product_id: p.product_id, name: p.name }
+    return {
+      product_id: p.product_id, name: p.name, category: p.category, description: p.description, shipping_note: p.shipping_note,
+      variants: p.variants.map((v) => ({ variant_id: v.variant_id, title: v.title, size: v.size, color: v.color, price: Number(v.price),
+        regular_price: v.compare_at_price && Number(v.compare_at_price) > Number(v.price) ? Number(v.compare_at_price) : undefined,
+        in_stock: v.in_stock, only_left: v.available !== null && v.available !== undefined && v.available > 0 && v.available <= 3 ? v.available : undefined })),
+    }
+  },
+
+  async match_photo(args, deps, state) {
+    const ref = String(args.message ?? '').trim().toLowerCase()
+    const id = deps.refs.get(ref)
+    const message = deps.context.messages.find((m) => m.id === id)
+    if (!message || !message.attachments?.some((a) => a.type === 'image')) return { error: `Message ${ref} has no photo` }
+    const photo = await deps.env.customerMedia(message)
+    if (!photo) return { error: 'The photo could not be opened' }
+    const key = deps.context.conversation.id
+    if (!briefCache || briefCache.key !== key || Date.now() - briefCache.at > 60_000) briefCache = { at: Date.now(), key, items: await deps.env.catalogBrief() }
+    const r = await matchPhoto(deps.gemini, deps.env, photo, briefCache.items)
+    state.memory.photos = { ...(state.memory.photos ?? {}), [ref]: r.matches.map((m) => ({ product_id: m.product_id, name: m.name, confidence: m.confidence })) }
+    if (r.matches.length && !r.ambiguous) state.memory.focus = { product_id: r.matches[0].product_id, name: r.matches[0].name }
+    return {
+      photo_shows: r.description,
+      matches: r.matches.map((m) => ({ product_id: m.product_id, name: m.name, confidence: Math.round(m.confidence * 100) / 100, why: m.why })),
+      advice: !r.matches.length ? 'Nothing in the catalog matches. Say so kindly and ask what they are looking for, or hand over.'
+        : r.ambiguous ? 'More than one product could be it: call send_product_photos with them and ask which one.'
+        : 'One product matches: call get_product for its price and variants before quoting.',
+    }
+  },
+
+  async send_product_photos(args, { env }, state) {
+    const ids = (Array.isArray(args.product_ids) ? args.product_ids : []).map(String).slice(0, 4)
+    let sent = 0
+    for (const id of ids) {
+      const p = await env.product(id)
+      const url = p?.images?.[0]
+      if (p && url) {
+        state.outgoing.push({ kind: 'image', url, caption: p.name })
+        sent++
+      }
+    }
+    return sent ? { sent, note: 'The photos go to the customer before your reply. Ask which one they mean.' } : { error: 'Those products have no photos' }
+  },
+
+  async quote(args, { env }) {
+    const list = asItems(args.items)
+    if (!list.length) return { error: 'Choose the products first (get_product gives the variant_id).' }
+    const { quote } = await quoteFor(env, list, typeof args.address === 'string' ? args.address : null, null)
+    return { ...totalsOf(quote), estimated_delivery_days: quote.estimated_days ?? undefined, stock_problems: quote.stock_errors.map((s) => s.message) }
+  },
+
+  async prepare_order(args, deps, state) {
+    if (!deps.context.settings.can_take_orders) return { error: 'This shop does not let the assistant take orders: hand over.' }
+    const list = asItems(args.items)
+    const name = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim()
+    const phone = bdMobile(String(args.phone ?? ''))
+    const address = String(args.address ?? '').replace(/\s+/g, ' ').trim()
+    const missing: string[] = []
+    if (!list.length) missing.push('the product and variant')
+    if (list.some((i) => i.quantity < 1 || i.quantity > 20)) missing.push('a quantity between 1 and 20')
+    if (name.length < 2) missing.push('the customer\'s full name')
+    if (!phone) missing.push('a valid 11-digit mobile number starting with 01')
+    if (address.length < 10 || address.split(' ').length < 2) missing.push('the full delivery address (house, road, area, district)')
+    if (missing.length) return { missing, advice: 'Ask the customer for what is missing, one short question.' }
+    const { quote, district } = await quoteFor(deps.env, list, address, phone)
+    if (quote.stock_errors.length) return { stock_problems: quote.stock_errors.map((s) => s.message), advice: 'Tell the customer and offer another variant or a smaller quantity.' }
+    const pending: Pending = {
+      id: crypto.randomUUID(), kind: 'NEW_ORDER', items: list,
+      customer: { name, phone: phone!, address, district }, total: Number(quote.total),
+      summary: orderSummary(totalsOf(quote), { name, phone: phone!, address }, deps.lang),
+      created_at: deps.now().toISOString(), presented_at: null,
+      ...(typeof args.note === 'string' && args.note.trim() ? { note: args.note.trim().slice(0, 300) } : {}),
+    }
+    state.pending = pending
+    state.mustSay = [pending.summary]
+    return { summary: pending.summary, total: pending.total, advice: 'Send this summary exactly as written and ask the customer to confirm. Do not call place_order now.' }
+  },
+
+  async place_order(args, deps, state) {
+    const pending = deps.pendingAtStart
+    if (!pending || pending.kind !== 'NEW_ORDER' || !state.pending || state.pending.id !== pending.id) {
+      return { error: 'There is no order summary the customer has seen yet. Call prepare_order and send its summary first.' }
+    }
+    if (!confirmedAfter(deps, pending, String(args.confirmation ?? ''))) {
+      return { error: 'The customer has not said yes to the summary in a new message. Ask them to confirm.' }
+    }
+    const r = await deps.env.placeOrder(pending)
+    state.pending = null
+    state.orderId = r.order_id
+    state.memory.last_order = { id: r.order_id, number: r.order_number, total: Number(r.total) }
+    state.mustSay = [r.order_number]
+    return { order_number: r.order_number, total: Number(r.total), advice: 'Thank the customer and give them this order number.' }
+  },
+
+  async find_orders(args, deps) {
+    if (!deps.context.settings.can_track_orders) return { error: 'This shop does not let the assistant track orders: hand over.' }
+    const r = await deps.env.findOrders(typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number : null,
+      typeof args.phone === 'string' && args.phone.trim() ? args.phone : null)
+    if (!r.orders.length) {
+      return {
+        found: 0,
+        needs: r.needs,
+        advice: r.needs.includes('check_number_and_phone') ? 'No order matches that number and mobile together. Ask the customer to check both.'
+          : r.needs.length ? `Ask the customer for: ${r.needs.map((n) => (n === 'order_number' ? 'the order number' : 'the mobile number used on the order')).join(' and ')}.`
+          : 'No orders found for this customer.',
+      }
+    }
+    return {
+      found: r.orders.length,
+      orders: r.orders.map((o) => orderForModel(o, deps.lang)),
+      advice: r.orders.length > 1 ? 'Several orders: ask which one they mean (by number, date or products) unless they already said.' : 'Send the status line.',
+    }
+  },
+
+  async prepare_order_change(args, deps, state) {
+    if (!deps.context.settings.can_change_orders) return { error: 'This shop does not let the assistant change orders: hand over.' }
+    const r = await deps.env.findOrders(String(args.order_number ?? ''), null)
+    const order = r.orders[0]
+    if (!order) return { found: 0, needs: r.needs, advice: 'First find the order (find_orders) with its number and the mobile number used on it.' }
+    if (order.lock) return { can_change: false, order_number: order.number, reason: lockReason(order.lock, deps.lang, order.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
+    const newItems = asItems(args.items)
+    const list = newItems.length ? newItems : order.items.filter((i) => i.variant_id).map((i) => ({ variant_id: i.variant_id!, quantity: i.quantity }))
+    if (list.some((i) => i.quantity < 1 || i.quantity > 20)) return { error: 'Quantities must be between 1 and 20.' }
+    const address = typeof args.address === 'string' && args.address.trim().length >= 10 ? args.address.replace(/\s+/g, ' ').trim() : null
+    const name = typeof args.customer_name === 'string' && args.customer_name.trim().length >= 2 ? args.customer_name.replace(/\s+/g, ' ').trim() : null
+    const phone = typeof args.phone === 'string' && args.phone.trim() ? bdMobile(args.phone) : null
+    if (typeof args.phone === 'string' && args.phone.trim() && !phone) return { error: 'That mobile number is not valid (11 digits starting with 01).' }
+    const { quote, district } = await quoteFor(deps.env, list, address ?? order.address, null)
+    if (newItems.length && quote.stock_errors.length) return { stock_problems: quote.stock_errors.map((s) => s.message) }
+    const changes: Record<string, string | number> = {}
+    if (address) {
+      changes.shipping_address = address
+      if (district && district !== order.district) changes.shipping_district = district
+      if (Number(quote.delivery_charge) !== Number(order.delivery_charge)) changes.delivery_charge = Number(quote.delivery_charge)
+    }
+    if (name) changes.customer_name = name
+    if (phone) changes.customer_phone = phone
+    if (typeof args.note === 'string' && args.note.trim()) changes.customer_note = args.note.trim().slice(0, 300)
+    if (!newItems.length && !Object.keys(changes).length) return { error: 'Nothing to change: tell me the new products, address, name, mobile or note.' }
+    const totals = totalsOf(quote)
+    const pending: Pending = {
+      id: crypto.randomUUID(), kind: 'CHANGE_ORDER', order_id: order.id, order_number: order.number,
+      ...(newItems.length ? { items: newItems } : {}), changes, total: Number(quote.total),
+      summary: changeSummary(order.number, totals, { name: name ?? order.customer_name, phone: phone ?? `…${order.phone_last_digits}`, address: address ?? order.address }, deps.lang),
+      created_at: deps.now().toISOString(), presented_at: null,
+    }
+    state.pending = pending
+    state.mustSay = [pending.summary]
+    return { can_change: true, summary: pending.summary, advice: 'Send this summary exactly and ask the customer to confirm. Do not apply it now.' }
+  },
+
+  async apply_order_change(args, deps, state) {
+    const pending = deps.pendingAtStart
+    if (!pending || pending.kind !== 'CHANGE_ORDER' || !state.pending || state.pending.id !== pending.id) {
+      return { error: 'There is no change summary the customer has seen yet. Call prepare_order_change first.' }
+    }
+    if (!confirmedAfter(deps, pending, String(args.confirmation ?? ''))) {
+      return { error: 'The customer has not said yes to the change in a new message. Ask them to confirm.' }
+    }
+    try {
+      const o = await deps.env.applyChange(pending)
+      state.pending = null
+      state.mustSay = [o.number]
+      return { changed: true, order: orderForModel(o, deps.lang), advice: 'Tell the customer the order is updated, with the new total.' }
+    } catch (e) {
+      state.pending = null
+      const err = e as { code?: string; message: string }
+      const lock = err.code === 'ORDER_LOCKED' ? err.message.trim() : /ORDER_LOCKED:\s*([A-Z_]+)/.exec(err.message)?.[1]
+      if (lock) return { changed: false, reason: lockReason(lock, deps.lang, pending.order_number ?? ''), advice: 'The order locked meanwhile: explain and offer to pass the request to the team.' }
+      throw e
+    }
+  },
+
+  async hand_over(args, _deps, state) {
+    state.handover = String(args.reason ?? 'The assistant asked for a person').slice(0, 300)
+    state.pending = null
+    return { done: true, advice: 'Tell the customer briefly that a team member will reply soon.' }
+  },
+}
+
+function orderForModel(o: OrderJson, lang: Lang) {
+  return {
+    order_number: o.number, placed: o.placed_at?.slice(0, 10), stage: o.stage,
+    status_line: statusLine({ number: o.number, stage: o.stage, status: o.status, total: Number(o.total), shipment: o.shipment, last_update: o.last_update }, lang),
+    tracking_link: o.shipment?.tracking_url ?? null,
+    items: o.items.map((i) => `${i.name}${i.variant ? ` – ${i.variant}` : ''} × ${i.quantity}`),
+    total: Number(o.total), cash_to_pay: o.cod_amount !== null ? Number(o.cod_amount) : undefined,
+    can_change: !o.lock, why_not: o.lock ? lockReason(o.lock, lang, o.number) : undefined,
+  }
+}

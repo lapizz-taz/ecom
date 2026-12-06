@@ -182,6 +182,7 @@ const shared: RouteObject[] = [
       admin('inbox/channels', () => import('@/pages/admin/inbox-channels'), MESSAGING_SETUP),
       admin('inbox/comments', () => import('@/pages/admin/inbox-comments'), 'inbox.view'),
       admin('inbox/auto-replies', () => import('@/pages/admin/inbox-auto-replies'), MESSAGING_SETUP),
+      admin('inbox/assistant', () => import('@/pages/admin/inbox-assistant'), MESSAGING_SETUP),
       admin('inbox/meta-callback', () => import('@/pages/admin/inbox-meta-callback'), 'inbox.manage'),
       admin('coupons', () => import('@/pages/admin/coupons'), 'coupons.manage'),
       admin('settings', () => import('@/pages/admin/settings'), 'settings.view'),

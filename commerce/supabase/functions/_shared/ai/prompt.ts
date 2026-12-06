@@ -1,0 +1,141 @@
+// What the assistant is told: its rules (in English, which models follow best), the store's own notes and
+// examples, what it remembers, and the conversation itself. Customer messages are numbered (m1, m2, …) so a tool can
+// name the photo it means; the latest customer messages carry their photos inline.
+import type { Content, Part } from './gemini.ts'
+import type { Lang } from './language.ts'
+import type { AiContext, AiMessage, InlineMedia, Memory, Pending } from './types.ts'
+
+const PLATFORM: Record<string, string> = { FACEBOOK: 'Facebook Messenger', INSTAGRAM: 'Instagram', WHATSAPP: 'WhatsApp' }
+
+const LANGUAGE_RULE: Record<string, string> = {
+  AUTO: `Reply in the customer's language. Bangla script → reply in Bangla script. Banglish (Bangla written in English letters, like "dam koto", "ache?", "nibo") → reply in Banglish. English → English. If the customer asks you to switch language, switch and keep it. A Bangla voice note → reply in Bangla script unless they write in Banglish.`,
+  BN: 'Always reply in Bangla script (বাংলা), whatever language the customer uses.',
+  EN: 'Always reply in English, whatever language the customer uses.',
+  BANGLISH: 'Always reply in Banglish (Bangla written in English letters, like "Apu, ei ring ta ache. Dam 1250 taka."), whatever language the customer uses.',
+}
+
+const LANG_NAME: Record<Lang, string> = { BN: 'Bangla script', EN: 'English', BANGLISH: 'Banglish' }
+
+export interface PromptInput {
+  context: AiContext
+  /** The language this answer is in (the store's choice, or the customer's under Auto). */
+  lang: Lang
+  memory: Memory
+  pending: Pending | null
+  now: Date
+}
+
+export function systemPrompt(p: PromptInput): string {
+  const { context: c } = p
+  const s = c.settings
+  const yes = (on: boolean) => (on ? 'allowed' : 'NOT allowed in this shop: hand over to the team instead')
+  const examples = c.examples.slice(0, 40).map((e, i) =>
+    `Example ${i + 1}${e.note ? ` (${e.note})` : ''}\nCustomer: ${e.customer}\nReply: ${e.reply}`).join('\n\n')
+  const memory: string[] = []
+  if (p.memory.focus) memory.push(`Product the conversation is about: ${p.memory.focus.name} (product_id ${p.memory.focus.product_id}).`)
+  for (const [ref, matches] of Object.entries(p.memory.photos ?? {})) {
+    memory.push(`Photo ${ref} matched: ${matches.map((m) => `${m.name} (product_id ${m.product_id}, ${Math.round(m.confidence * 100)}%)`).join('; ')}.`)
+  }
+  if (p.memory.last_order) memory.push(`Last order placed in this chat: ${p.memory.last_order.number}.`)
+  if (p.pending) {
+    memory.push(p.pending.kind === 'NEW_ORDER'
+      ? `An order summary was sent and is waiting for the customer's yes:\n${p.pending.summary}`
+      : `A change to order ${p.pending.order_number} was sent and is waiting for the customer's yes:\n${p.pending.summary}`)
+  }
+  const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(p.now)
+
+  return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
+
+LANGUAGE
+${LANGUAGE_RULE[s.reply_language] ?? LANGUAGE_RULE.AUTO}
+Write this answer in ${LANG_NAME[p.lang]}. Customers mix Bangla, English and Banglish and misspell words ("koto/kto", "ache/ase", "nibo/nebo", "vai/bhai"); understand them anyway and never correct them.
+Style: warm, polite and short, like a good shop assistant: one to three short sentences, no long paragraphs, at most one emoji. In Bangla or Banglish say "apni", and "apu" or "bhaiya" when it fits.
+
+FACTS
+Never guess a price, a variant, stock, a delivery charge, an order number or an order's status. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If a tool fails, tell the customer you are checking with the team and call hand_over.
+
+PRODUCTS
+Use search_products and get_product for prices, variants and stock. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with them and ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
+
+UNCLEAR DETAILS
+If a size, color, quantity, address or a number heard in a voice note is unclear, ask ONE short question before using it. When you use a number from a voice note (a phone number, a quantity, a size), repeat it back so the customer can correct it.
+
+NEW ORDERS (${yes(s.can_take_orders)})
+Collect: the product and its variant (size/color), the quantity, the customer's full name, their mobile number (11 digits starting with 01) and the full delivery address. Ask only for what is missing, a little at a time. Then call prepare_order. Send the summary it returns exactly as written and ask the customer to confirm. Only when the customer clearly says yes in a NEW message (ji, hae, haan, ok, confirm, হ্যাঁ, ঠিক আছে …) call place_order with their exact words, then send the order number it returns. Never say an order is placed unless place_order returned an order number. If they change something before saying yes, call prepare_order again.
+
+TRACKING (${yes(s.can_track_orders)})
+Call find_orders. If it needs the order number or the mobile number used on the order, ask for it. If several orders match, ask which one. Send the order's status line; include the tracking link when there is one, and say honestly when there is none yet.
+
+CHANGES TO AN ORDER (${yes(s.can_change_orders)})
+An order can change only while it is pending and its label was never printed. Call prepare_order_change. If the order is locked, explain the reason it gives in simple words and offer to pass the request to the team (hand_over). If it can change, send the revised summary exactly and wait for a yes in a new message; then call apply_order_change with their exact words.
+
+HAND OVER
+Call hand_over when the customer asks for a person, is angry or complaining, asks about refunds, returns, damaged or wrong items, payment problems, a price you cannot find, or anything your tools cannot do. Then tell the customer briefly that a team member will reply soon.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
+
+SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
+${s.shop_notes || '(none)'}
+${examples ? `\nEXAMPLES FROM THE TEAM (reply in this style)\n${examples}\n` : ''}
+REMEMBERED IN THIS CONVERSATION
+${memory.join('\n') || '(nothing yet)'}
+
+Messages from the team appear as "[team]"; earlier automatic replies as "[auto]". Now: ${date} (Bangladesh).`
+}
+
+/** A customer message as text: its number, the words, and what came with it. */
+function describe(m: AiMessage, ref: string): string {
+  const bits: string[] = []
+  if (m.body?.trim()) bits.push(m.body.trim())
+  for (const a of m.attachments ?? []) {
+    if (a.type === 'image') bits.push('(photo)')
+    else if (a.type === 'audio') bits.push(m.transcript ? `(voice note: "${m.transcript}")` : '(voice note)')
+    else if (a.type === 'video') bits.push('(video)')
+    else if (a.type === 'sticker') bits.push('(sticker)')
+    else if (a.type === 'location') bits.push('(location)')
+    else if (a.type === 'product') bits.push(`(product: ${a.name ?? 'shared product'})`)
+    else bits.push(`(${a.type})`)
+    if (a.caption) bits.push(a.caption)
+  }
+  return `[${ref}] ${bits.join(' ') || '(empty)'}`
+}
+
+export interface History {
+  contents: Content[]
+  /** m1, m2 … → message id. */
+  refs: Map<string, string>
+  /** The customer messages this answer is for. */
+  unanswered: AiMessage[]
+}
+
+/**
+ * The conversation as Gemini contents, oldest first, ending with the customer's unanswered messages. Consecutive
+ * messages from the same side are merged (Gemini alternates user and model turns).
+ */
+export function buildHistory(messages: AiMessage[], answeredUntil: string | null, media: Map<string, InlineMedia>): History {
+  const refs = new Map<string, string>()
+  const contents: Content[] = []
+  const lastOut = [...messages].reverse().find((m) => m.direction === 'OUT')
+  const cutoff = answeredUntil ? Date.parse(answeredUntil) : lastOut ? Date.parse(lastOut.created_at) : 0
+  const unanswered = messages.filter((m) => m.direction === 'IN' && Date.parse(m.created_at) > cutoff)
+  let n = 0
+  for (const m of messages) {
+    const role = m.direction === 'IN' ? 'user' : 'model'
+    const parts: Part[] = []
+    if (m.direction === 'IN') {
+      const ref = `m${++n}`
+      refs.set(ref, m.id)
+      parts.push({ text: describe(m, ref) })
+      const inline = media.get(m.id)
+      if (inline) parts.push({ inlineData: { mimeType: inline.mime, data: inline.data } })
+    } else {
+      const who = m.staff ? '[team] ' : m.auto_kind && m.auto_kind !== 'AI' ? '[auto] ' : ''
+      const text = (m.body ?? '').trim() || ((m.attachments ?? []).some((a) => a.type === 'image') ? '(sent a photo)' : '(sent a file)')
+      parts.push({ text: `${who}${text}` })
+    }
+    const prev = contents[contents.length - 1]
+    if (prev && prev.role === role) prev.parts.push(...parts)
+    else contents.push({ role, parts })
+  }
+  // Gemini answers a user turn: a history ending with our own message gets a nudge.
+  if (!contents.length || contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: '(the customer is waiting for an answer)' }] })
+  return { contents, refs, unanswered }
+}

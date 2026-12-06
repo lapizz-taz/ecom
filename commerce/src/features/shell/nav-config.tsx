@@ -141,6 +141,7 @@ export const NAV: NavSection[] = [
           ...under('inbox.view', [
             { label: 'Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages) },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
+            { label: 'AI assistant', to: '/admin/inbox/assistant', permission: MESSAGING_SETUP },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
             { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
           ]),

@@ -35,7 +35,9 @@ export interface InboxMessage {
   reply_to: { id: string; body: string; direction: 'IN' | 'OUT' } | null
   sender_name: string | null; status: 'RECEIVED' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED'; error: string | null; created_at: string
   hidden: boolean; liked: boolean; removed_at: string | null; filtered: string | null
-  auto_kind: 'AUTO_REPLY' | 'FOLLOW_UP' | null; private_reply: boolean
+  auto_kind: 'AUTO_REPLY' | 'FOLLOW_UP' | 'AI' | null; private_reply: boolean
+  /** A voice note's words, written down by the AI assistant. */
+  transcript?: string | null
 }
 export interface PostDetail {
   id: string; channel_id: string; external_id: string; caption: string | null; image_url: string | null; permalink: string | null

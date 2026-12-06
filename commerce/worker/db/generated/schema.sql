@@ -199,6 +199,138 @@ CREATE TABLE ad_platform_stats (
   CONSTRAINT ad_platform_stats_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
+CREATE TABLE ai_conversations (
+  conversation_id TEXT NOT NULL CHECK (length(conversation_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  mode TEXT DEFAULT 'AI' NOT NULL,
+  handover_reason TEXT,
+  handover_by TEXT CHECK (handover_by IS NULL OR length(handover_by) = 36),
+  handover_at TEXT CHECK (handover_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', handover_at) = handover_at),
+  paused_until TEXT CHECK (paused_until IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', paused_until) = paused_until),
+  paused_by TEXT CHECK (paused_by IS NULL OR length(paused_by) = 36),
+  language TEXT,
+  memory TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(memory)),
+  pending TEXT CHECK (pending IS NULL OR json_valid(pending)),
+  verified_order_ids TEXT DEFAULT '[]' NOT NULL CHECK (json_type(verified_order_ids) = 'array'),
+  due_at TEXT CHECK (due_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', due_at) = due_at),
+  lease_id TEXT CHECK (lease_id IS NULL OR length(lease_id) = 36),
+  lease_until TEXT CHECK (lease_until IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', lease_until) = lease_until),
+  answered_until TEXT CHECK (answered_until IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', answered_until) = answered_until),
+  attempts INTEGER DEFAULT 0 NOT NULL,
+  replies INTEGER DEFAULT 0 NOT NULL,
+  last_error TEXT,
+  last_run_at TEXT CHECK (last_run_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_run_at) = last_run_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (conversation_id),
+  CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
+  CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),
+  CONSTRAINT ai_conversations_language_check CHECK (language IN ('BN', 'EN', 'BANGLISH')),
+  CONSTRAINT ai_conversations_last_error_check CHECK (length(last_error) <= 500),
+  CONSTRAINT ai_conversations_memory_check CHECK (json_type(memory) = 'object'),
+  CONSTRAINT ai_conversations_mode_check CHECK (mode IN ('AI', 'HUMAN')),
+  CONSTRAINT ai_conversations_pending_check CHECK ((pending is null) or (json_type(pending) = 'object')),
+  CONSTRAINT ai_conversations_replies_check CHECK (replies >= 0),
+  CONSTRAINT ai_conversations_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT ai_conversations_handover_by_fkey FOREIGN KEY (handover_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_conversations_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_conversations_paused_by_fkey FOREIGN KEY (paused_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_examples (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  customer_text TEXT NOT NULL,
+  reply_text TEXT NOT NULL,
+  note TEXT,
+  enabled INTEGER DEFAULT 1 NOT NULL CHECK (enabled IN (0, 1)),
+  source TEXT DEFAULT 'MANUAL' NOT NULL,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_examples_customer_text_check CHECK (length(trim(customer_text)) >= 1 AND length(trim(customer_text)) <= 1000),
+  CONSTRAINT ai_examples_note_check CHECK (length(note) <= 300),
+  CONSTRAINT ai_examples_reply_text_check CHECK (length(trim(reply_text)) >= 1 AND length(trim(reply_text)) <= 2000),
+  CONSTRAINT ai_examples_source_check CHECK (source IN ('MANUAL', 'PREVIEW', 'CHAT')),
+  CONSTRAINT ai_examples_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_examples_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE ai_product_profiles (
+  product_id TEXT NOT NULL CHECK (length(product_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  image_url TEXT,
+  caption TEXT,
+  status TEXT NOT NULL,
+  error TEXT,
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (product_id),
+  CONSTRAINT ai_product_profiles_caption_check CHECK (length(caption) <= 1000),
+  CONSTRAINT ai_product_profiles_error_check CHECK (length(error) <= 300),
+  CONSTRAINT ai_product_profiles_image_url_check CHECK (length(image_url) <= 1000),
+  CONSTRAINT ai_product_profiles_status_check CHECK (status IN ('DONE', 'FAILED', 'NO_IMAGE')),
+  CONSTRAINT ai_product_profiles_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_product_profiles_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE ai_runs (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  preview INTEGER DEFAULT 0 NOT NULL CHECK (preview IN (0, 1)),
+  status TEXT NOT NULL,
+  customer_messages INTEGER DEFAULT 0 NOT NULL,
+  reply TEXT,
+  steps TEXT DEFAULT '[]' NOT NULL CHECK (json_valid(steps)),
+  model TEXT,
+  input_tokens INTEGER,
+  output_tokens INTEGER,
+  ms INTEGER,
+  error TEXT,
+  order_id TEXT CHECK (order_id IS NULL OR length(order_id) = 36),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_runs_customer_messages_check CHECK (customer_messages >= 0),
+  CONSTRAINT ai_runs_error_check CHECK (length(error) <= 500),
+  CONSTRAINT ai_runs_model_check CHECK (length(model) <= 80),
+  CONSTRAINT ai_runs_reply_check CHECK (length(reply) <= 4000),
+  CONSTRAINT ai_runs_status_check CHECK (status IN ('REPLIED', 'HANDED_OVER', 'SKIPPED', 'FAILED')),
+  CONSTRAINT ai_runs_steps_check CHECK (json_type(steps) = 'array'),
+  CONSTRAINT ai_runs_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT ai_runs_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_runs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_runs_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_settings (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  enabled INTEGER DEFAULT 0 NOT NULL CHECK (enabled IN (0, 1)),
+  channel_ids TEXT DEFAULT '[]' NOT NULL CHECK (json_type(channel_ids) = 'array'),
+  reply_language TEXT DEFAULT 'AUTO' NOT NULL,
+  can_take_orders INTEGER DEFAULT 1 NOT NULL CHECK (can_take_orders IN (0, 1)),
+  can_track_orders INTEGER DEFAULT 1 NOT NULL CHECK (can_track_orders IN (0, 1)),
+  can_change_orders INTEGER DEFAULT 1 NOT NULL CHECK (can_change_orders IN (0, 1)),
+  order_after TEXT DEFAULT 'PENDING' NOT NULL,
+  pause_minutes INTEGER DEFAULT 60 NOT NULL,
+  shop_notes TEXT,
+  handover_notes TEXT,
+  photos_requested_at TEXT CHECK (photos_requested_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', photos_requested_at) = photos_requested_at),
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
+  CONSTRAINT ai_settings_handover_notes_check CHECK (length(handover_notes) <= 1000),
+  CONSTRAINT ai_settings_order_after_check CHECK (order_after IN ('PENDING', 'CONFIRM')),
+  CONSTRAINT ai_settings_pause_minutes_check CHECK (pause_minutes >= 0 AND pause_minutes <= 10080),
+  CONSTRAINT ai_settings_reply_language_check CHECK (reply_language IN ('AUTO', 'BN', 'EN', 'BANGLISH')),
+  CONSTRAINT ai_settings_shop_notes_check CHECK (length(shop_notes) <= 4000),
+  CONSTRAINT ai_settings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_settings_merchant_id_key UNIQUE (merchant_id)
+) STRICT;
+
 CREATE TABLE api_keys (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -1898,9 +2030,10 @@ CREATE TABLE inbox_messages (
   filtered TEXT,
   auto_kind TEXT,
   private_reply INTEGER DEFAULT 0 NOT NULL CHECK (private_reply IN (0, 1)),
+  transcript TEXT,
   PRIMARY KEY (id),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
-  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP')),
+  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI')),
   CONSTRAINT inbox_messages_body_check CHECK (length(body) <= 8000),
   CONSTRAINT inbox_messages_direction_check CHECK (direction IN ('IN', 'OUT')),
   CONSTRAINT inbox_messages_error_check CHECK (length(error) <= 500),
@@ -1908,6 +2041,7 @@ CREATE TABLE inbox_messages (
   CONSTRAINT inbox_messages_filtered_check CHECK (length(filtered) <= 120),
   CONSTRAINT inbox_messages_sender_name_check CHECK (length(sender_name) <= 200),
   CONSTRAINT inbox_messages_status_check CHECK (status IN ('RECEIVED', 'SENT', 'DELIVERED', 'READ', 'FAILED')),
+  CONSTRAINT inbox_messages_transcript_check CHECK (length(transcript) <= 4000),
   CONSTRAINT inbox_messages_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
   CONSTRAINT inbox_messages_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_messages_reply_to_id_fkey FOREIGN KEY (reply_to_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
@@ -5206,6 +5340,16 @@ CREATE INDEX ad_oauth_states_merchant_idx ON ad_oauth_states (merchant_id);
 CREATE INDEX ad_platform_stats_date_idx ON ad_platform_stats (date);
 
 CREATE INDEX ad_platform_stats_merchant_idx ON ad_platform_stats (merchant_id);
+
+CREATE INDEX ai_conversations_due_idx ON ai_conversations (due_at) WHERE (due_at is not null);
+
+CREATE INDEX ai_conversations_lease_idx ON ai_conversations (lease_until) WHERE (lease_id is not null);
+
+CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc);
+
+CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
+
+CREATE INDEX ai_runs_recent_idx ON ai_runs (merchant_id, created_at desc);
 
 CREATE INDEX api_keys_merchant_idx ON api_keys (merchant_id);
 

@@ -1,5 +1,5 @@
 {
-  "migrations": 229,
-  "last": "20261221000200_check_in_again.sql",
-  "sha256": "f9ac4461f9d2ff2f11222647bea42d4cf53ae12d94ac9139f3585d467b374d44"
+  "migrations": 230,
+  "last": "20261222000100_ai_assistant.sql",
+  "sha256": "3e97d46145e3ec833319bdd2926daa91ba5e1bbcc813aad8ad2fcfb1900b698e"
 }

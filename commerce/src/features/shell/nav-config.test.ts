@@ -8,13 +8,13 @@ const pages = (label: string, ...perms: string[]) => item(label, ...perms)?.chil
 describe('the merged menu', () => {
   it('keeps the menu short', () => {
     expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view').length).toBeLessThanOrEqual(13)
-    // One entry per page: the tabs of a page are found on the page itself.
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(61)
+    // One entry per page: the tabs of a page are found on the page itself (61 pages, then the AI assistant).
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(62)
   })
 
   it('puts SMS, Email and WhatsApp under Messaging, each behind the permission it had', () => {
     expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual([
-      'Inbox', 'Comments', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
+      'Inbox', 'Comments', 'AI assistant', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
     ])
     // A chat-only moderator sees the chats, not the setup or the other channels.
     expect(pages('Messaging', 'inbox.view')).toEqual(['Inbox', 'Comments'])
