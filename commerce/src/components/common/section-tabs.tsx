@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/features/auth/auth-context'
 import { type Access, hasAccess } from '@/lib/access'
@@ -19,9 +20,16 @@ export function SectionTabs({ tabs, label, active, className }: { tabs: SectionT
   const { pathname } = useLocation()
   const here = active ?? pathname.replace(/\/+$/, '')
   const shown = tabs.filter((t) => hasAccess(can, t.permission))
+  // On a phone the row is wider than the screen: the open tab is brought into view (the row slides, not the page).
+  const row = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const nav = row.current
+    const open = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (nav && open && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, open.offsetLeft - (nav.clientWidth - open.offsetWidth) / 2)
+  }, [here])
   if (shown.length < 2) return null
   return (
-    <nav aria-label={label} className={cn('no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1', className)}>
+    <nav ref={row} aria-label={label} className={cn('no-scrollbar relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1', className)}>
       {shown.map((t) => {
         const on = here === t.to
         return (
