@@ -1,7 +1,7 @@
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowDown, ArrowRight, ArrowUp, Boxes, ChevronRight, ClipboardList, Eye, EyeOff, GripVertical, LayoutGrid,
-  PackagePlus, Plug, RefreshCw, RotateCcw, Truck, TrendingDown, UserPlus, X,
+  ArrowDown, ArrowRight, ArrowUp, ChevronRight, Eye, EyeOff, GripVertical, LayoutGrid,
+  PackagePlus, Plug, RefreshCw, RotateCcw, Truck, UserPlus, X,
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -28,14 +28,6 @@ import { cn } from '@/lib/utils'
 import { queueCounts, statusCounts } from '@/services/orders'
 import { type CommandCenter, commandCenter, dashboardOverview, timeseries } from '@/services/reports'
 import type { DashboardOverview, OrderStatus } from '@/types/domain'
-
-const QUICK_ACTIONS = [
-  { label: 'New order', to: '/admin/orders/new', icon: <ClipboardList />, permission: 'orders.create' },
-  { label: 'Add product', to: '/admin/products/new', icon: <PackagePlus />, permission: 'products.manage' },
-  { label: 'Stock adjustment', to: '/admin/inventory/adjustments?new=1', icon: <Boxes />, permission: 'inventory.adjust' },
-  { label: 'Add expense', to: '/admin/finance/expenses?new=1', icon: <TrendingDown />, permission: 'finance.manage' },
-  { label: 'Create purchase', to: '/admin/purchases/new', icon: <Truck />, permission: 'purchases.manage' },
-]
 
 interface Ctx {
   d: DashboardOverview
@@ -209,14 +201,6 @@ export default function DashboardPage() {
 
       <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
-
-      {!editing && (
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {QUICK_ACTIONS.filter((a) => can(a.permission)).map((a) => (
-            <Button key={a.to} variant="outline" size="sm" className="shrink-0" asChild><Link to={a.to}>{a.icon} {a.label}</Link></Button>
-          ))}
-        </div>
-      )}
 
       {/* Where every order is, what is waiting, and the team's help: one row, equal heights. */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_260px_200px]">

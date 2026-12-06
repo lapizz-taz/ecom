@@ -19,7 +19,8 @@ own, or with the seller's Shopify or WooCommerce store.
   dashboard is titled with the business's name ("Figures for today"): one strip of four headline numbers with the change against
   the period before, "Orders now" (every order's stage in one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered,
   returns, cancelled, preorders and lost below it, each a link), "Needs your attention" beside it, the team's help picture, then the
-  same cards as before (Customize still moves and hides them).
+  same cards as before (Customize still moves and hides them). No row of quick-action buttons under the figures (since
+  6 Dec 2026): New order is in the top bar, the rest in the menu.
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.
