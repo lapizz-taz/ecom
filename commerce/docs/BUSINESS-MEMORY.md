@@ -291,7 +291,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   *.view / *.export and the hr, support, settings and users modules): replying to messages and comments, orders, stock, customers,
   couriers, payments, SMS, email and WhatsApp, coupons, ads and finance; those pages show "Check in to start work" with a Check in
   button (WORK_SECTIONS in `features/hr/workday.tsx`). Before, a Moderator could answer chats without checking in. Settings, the
-  team, HR and help stay open; the owner and exempt staff are never held.
+  team, HR and help stay open; the owner and exempt staff are never held. That screen is a time card (unslop, 6 Dec 2026): the
+  status (Not checked in / Checked out at … / On a break) and the date, the store's clock in mono (or the break's minutes) with
+  the person's shift (or "breaks today 12m of 1h"), then Check in (or End break) and My attendance; no icon tile.
 - The Moderator role (inbox.view, inbox.reply, orders.create) finds New Order in the menu under Web Orders (since 6 Dec 2026; the
   order lists under it still need orders.view) and in the top bar; after creating an order it goes back to the inbox.
 - Device approval.
