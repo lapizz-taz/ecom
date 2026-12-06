@@ -6,6 +6,7 @@ import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useAuth } from '@/features/auth/auth-context'
 import { useMyDay } from '@/features/hr/attendance'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -245,23 +246,48 @@ export function isWorkSection(pathname: string) {
   return WORK_SECTIONS.includes(section)
 }
 
-/** On work pages, people who must check in (or are on a break) see this instead of the page. */
+/** What the check-in rule said last time on this device, per person: 'open' (working, or never held) or 'held'. */
+const gateHintKey = (userId: string | undefined) => `fullfilio-work-gate:${userId ?? ''}`
+function readGateHint(userId: string | undefined) {
+  try { return localStorage.getItem(gateHintKey(userId)) } catch { return null }
+}
+
+/**
+ * On work pages, people who must check in (or are on a break) see this instead of the page. Until today's attendance has
+ * loaded, the page is held back unless the rule let this person work last time on this device (6 Dec 2026): a reload no
+ * longer shows Web Orders for a second before the check-in card, and people who are working (or the owner) still see
+ * their page at once.
+ */
 export function WorkGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const { user } = useAuth()
   const me = useMyDay()
-  if (!isWorkSection(pathname) || !me.data?.gate) return <>{children}</>
+  const gate = me.data?.gate
+  useEffect(() => {
+    if (!me.data) return
+    try { localStorage.setItem(gateHintKey(user?.id), me.data.gate ? 'held' : 'open') } catch { /* private window: no hint */ }
+  }, [me.data, user?.id])
+  if (!isWorkSection(pathname)) return <>{children}</>
+  if (!me.data) {
+    // A failed check never hides the page (the server holds the work all the same).
+    if (me.isLoading && readGateHint(user?.id) !== 'open') {
+      return <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true"><Spinner /></div>
+    }
+    return <>{children}</>
+  }
+  if (!gate) return <>{children}</>
   return <WorkGateCard day={me.data} />
 }
 
 /** "8", "48" and "PM" of a moment in the store's time zone, apart, so the time can be set large and the period small. */
-function clockParts(at: number, tz: string) {
+export function clockParts(at: number, tz: string) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(at))
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
   return { hour: part('hour'), minute: part('minute'), period: part('dayPeriod') }
 }
 
 /** Parts of a line, with a spaced middle dot between them. */
-function dotted(parts: string[]) {
+export function dotted(parts: string[]) {
   return parts.map((text, i) => <span key={text}>{i > 0 && <span aria-hidden className="mx-1.5 text-muted-foreground/60">·</span>}{text}</span>)
 }
 

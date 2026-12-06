@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarCheck, CalendarDays, Clock, Coffee, LogIn, LogOut, Pencil, Timer } from 'lucide-react'
+import { Clock, Pencil } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
@@ -13,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/features/auth/auth-context'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { useNow, useWorkdayActions } from '@/features/hr/workday'
 import {
   ATTENDANCE, type AttendanceStatus, attendanceBoard, type BoardRow, type BoardState, minutesLabel, type MyDay, myDay, setAttendance,
   timeLabel, zonedHm, zonedIso, zonedTime,
@@ -23,112 +22,13 @@ export function useMyDay() {
   return useQuery({ queryKey: ['hr', 'me'], queryFn: myDay, staleTime: 30_000 })
 }
 
-/** Today's check-in, breaks and check-out for the signed-in staff member. */
-export function MyDayCard({ className }: { className?: string }) {
-  const me = useMyDay()
-  const now = useNow(1000)
-  const actions = useWorkdayActions()
-  if (me.isLoading) return <Card className={cn('p-4', className)}><Spinner /></Card>
-  if (me.error || !me.data) return null
-  const d = me.data
-  const r = d.record
-  const working = Boolean(r?.check_in_at && !r.check_out_at)
-  const onBreak = d.breaks.some((b) => !b.ended_at)
-  const net = netMinutes(d, now)
-  const state = !r ? (d.work_day ? 'Not checked in' : 'Day off') : r.check_out_at ? 'Checked out' : onBreak ? 'On break' : r.check_in_at ? 'Working' : ATTENDANCE[r.status].label
-  return (
-    <Card className={cn('gap-0 overflow-hidden p-0', className)}>
-      <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 font-medium"><CalendarDays className="size-4 text-primary" /> Attendance</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(d.date)} · {d.shift ? `${d.shift.name} ${timeLabel(d.shift.start_time)} – ${timeLabel(d.shift.end_time)}` : 'No shift assigned'}</p>
-        </div>
-        <span className={cn('shrink-0 rounded-[6px] px-2.5 py-0.5 text-xs font-medium',
-          working && !onBreak ? 'bg-primary text-primary-foreground' : onBreak ? 'bg-amber-500 text-white' : 'bg-muted text-muted-foreground')}>{state}</span>
-      </div>
-      <div className="grid grid-cols-2 gap-3 px-4 py-3">
-        <div><p className="text-xs text-muted-foreground">Check in</p><p className="text-lg font-medium tabular-nums">{r?.check_in_at ? zonedTime(r.check_in_at, d.tz) : '--:--'}</p></div>
-        <div><p className="text-xs text-muted-foreground">Check out</p><p className="text-lg font-medium tabular-nums">{r?.check_out_at ? zonedTime(r.check_out_at, d.tz) : '--:--'}</p></div>
-      </div>
-      {r?.check_in_at && (
-        <div className="mx-4 mb-3 flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2 text-sm">
-          <span className="flex items-center gap-2 text-muted-foreground"><Clock className="size-4" /> Work hours</span>
-          <span className="font-medium tabular-nums">{minutesLabel(net)}</span>
-        </div>
-      )}
-      <div className="px-4 pb-4">
-        {!d.self_check_in ? <p className="text-xs text-muted-foreground">Attendance is recorded by HR in this store.</p>
-          : !r?.check_in_at ? (
-            <Button className="w-full" size="lg" onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>
-              {actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in
-            </Button>
-          ) : working ? (
-            <div className="grid grid-cols-2 gap-2">
-              {onBreak ? (
-                <Button variant="outline" onClick={() => actions.endBreak.mutate()} disabled={actions.endBreak.isPending}><Coffee /> End break</Button>
-              ) : (
-                <Button variant="outline" onClick={() => actions.startBreak.mutate()} disabled={actions.startBreak.isPending}><Coffee /> Start break</Button>
-              )}
-              <Button variant="destructive" onClick={() => actions.checkOut.mutate()} disabled={actions.checkOut.isPending}>{actions.checkOut.isPending ? <Spinner /> : <LogOut />} Check out</Button>
-            </div>
-          ) : (
-            // Back after checking out: the same day goes on, and the time away counts as a break (6 Dec 2026).
-            <div className="grid gap-2">
-              <Button variant="outline" className="w-full" onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>
-                {actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in again
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                {r.checkout_source === 'AUTO' ? 'Checked out automatically at the end of the day. ' : ''}The time away counts as a break.
-              </p>
-            </div>
-          )}
-        {working && d.rules.auto_checkout && d.scheduled_end && (
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            {r?.keep_open_today ? 'Automatic check-out is off for today.' : <>Automatic check-out at {zonedTime(d.scheduled_end, d.tz)} · <button type="button" className="underline" onClick={() => actions.keepWorking.mutate()}>keep working today</button></>}
-          </p>
-        )}
-      </div>
-    </Card>
-  )
-}
-
 /** Net minutes worked so far: check-in to check-out (or now), minus breaks. */
-function netMinutes(d: MyDay, now: number) {
+export function netMinutes(d: MyDay, now: number) {
   const r = d.record
   if (!r?.check_in_at) return null
   if (r.check_out_at) return r.worked_minutes
   const breaks = d.breaks.reduce((t, b) => t + ((b.ended_at ? new Date(b.ended_at).getTime() : now) - new Date(b.started_at).getTime()), 0)
   return Math.max(0, Math.floor((now - new Date(r.check_in_at).getTime() - breaks) / 60_000))
-}
-
-/** Check-in time, total, breaks and net hours for today. */
-export function MyDayStats() {
-  const me = useMyDay()
-  const now = useNow(30_000)
-  if (!me.data) return null
-  const d = me.data
-  const r = d.record
-  const gross = r?.check_in_at ? Math.max(0, Math.floor(((r.check_out_at ? new Date(r.check_out_at).getTime() : now) - new Date(r.check_in_at).getTime()) / 60_000)) : 0
-  const net = netMinutes(d, now) ?? 0
-  const breakMin = Math.max(0, gross - net)
-  const items = [
-    { label: 'Check-in time', icon: <Clock />, value: r?.check_in_at ? zonedTime(r.check_in_at, d.tz) : '--:--',
-      hint: r?.late_minutes ? `${minutesLabel(r.late_minutes)} late` : r?.check_in_at ? 'On time' : d.shift ? `Starts ${timeLabel(d.shift.start_time)}` : '—', warn: Boolean(r?.late_minutes) },
-    { label: 'Total hours', icon: <Timer />, value: minutesLabel(gross), hint: r?.check_out_at ? 'Work completed' : r?.check_in_at ? 'Still working' : 'Not started' },
-    { label: 'Break time', icon: <Coffee />, value: minutesLabel(breakMin), hint: `${d.breaks.length} break${d.breaks.length === 1 ? '' : 's'} · limit ${minutesLabel(d.rules.max_break_minutes)}`, warn: breakMin > d.rules.max_break_minutes },
-    { label: 'Net work hours', icon: <CalendarCheck />, value: minutesLabel(net), hint: 'Total − breaks' },
-  ]
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {items.map((x) => (
-        <Card key={x.label} className="gap-1 p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">{x.label}<span className="[&_svg]:size-4">{x.icon}</span></div>
-          <p className="text-2xl font-medium tabular-nums">{x.value}</p>
-          <p className={cn('text-xs', x.warn ? 'text-amber-600' : 'text-muted-foreground')}>{x.hint}</p>
-        </Card>
-      ))}
-    </div>
-  )
 }
 
 /** The day after a yyyy-mm-dd date (check-out after midnight on a night shift). */

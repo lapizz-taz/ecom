@@ -17,6 +17,8 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { useAuth } from '@/features/auth/auth-context'
 import { useDashboardLayout } from '@/features/dashboard/use-dashboard-layout'
 import { EstimatedProfitDialog } from '@/features/finance/estimated-profit'
+import { DayCard, DayFigures, DayStrip, WorkLinks } from '@/features/hr/my-day'
+import { MyChecklists } from '@/features/hr/requests'
 import { OnlineStoreChoice } from '@/features/website/online-store-choice'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { BarsChart, ShareList, TrendChart } from '@/features/reports/charts'
@@ -145,8 +147,41 @@ function rangeLabel(range: DateRange) {
   return range.from === range.to ? day(range.from) : `${day(range.from)} – ${day(range.to)}`
 }
 
+/**
+ * Every role has a dashboard (6 Dec 2026): the business figures for whoever may see them (dashboard.view), and for everyone
+ * else their day, where they check in, take a break and check out.
+ */
 export default function DashboardPage() {
-  const { can, user } = useAuth()
+  const { can } = useAuth()
+  return can('dashboard.view') ? <BusinessDashboard /> : <StaffDashboard />
+}
+
+/**
+ * The dashboard of staff without the business figures (a Moderator, the Call role): the time card to check in, take a break
+ * and check out, today's hours, the pages they work on and their checklists.
+ */
+function StaffDashboard() {
+  const { access } = useAuth()
+  const { data: config } = useStoreConfig()
+  return (
+    <div className="space-y-6">
+      <PageHeader title={config?.store.name ?? access?.merchant?.name ?? 'Dashboard'} description="Your day: check in, take a break and check out here" />
+      <div className="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
+        <DayCard />
+        <div className="grid min-w-0 gap-4">
+          <DayFigures />
+          <WorkLinks />
+        </div>
+      </div>
+      <MyChecklists />
+    </div>
+  )
+}
+
+function BusinessDashboard() {
+  const { can, user, access } = useAuth()
+  // Staff who see the figures (a manager, an admin) check in and out here too; the owner is never held.
+  const showDay = Boolean(access && access.role !== 'OWNER' && !access.view_only && !access.support_session)
   const { data: config } = useStoreConfig()
   const [params, setParams] = useSearchParams()
   const [range, setRange] = useState<DateRange>(() => rangeFor('today'))
@@ -194,6 +229,8 @@ export default function DashboardPage() {
             </Button>
           </div>
         )} />
+
+      {showDay && <DayStrip />}
 
       <OnlineStoreChoice />
 

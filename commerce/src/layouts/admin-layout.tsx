@@ -355,11 +355,6 @@ export default function AdminLayout() {
     return <AccountRestricted email={access.email} onSignOut={() => void signOut().then(() => navigate('/admin/login'))} />
   }
 
-  // Staff without the dashboard (sales figures) start on their work instead, e.g. the Call role on
-  // Web Orders and the Moderator on Messaging.
-  if (location.pathname.replace(/\/+$/, '') === '/admin' && !can('dashboard.view')) {
-    return <Navigate to={can('orders.view') ? '/admin/orders/web' : can('inbox.view') ? '/admin/inbox' : '/admin/hr/attendance'} replace />
-  }
   const required = [...matches].reverse().map((m) => (m.handle as { permission?: Access } | undefined)?.permission).find(Boolean)
   const allowed = hasAccess(can, required)
   const onAction = (action: ShellAction) => { setMobileOpen(false); setDialog(action) }
