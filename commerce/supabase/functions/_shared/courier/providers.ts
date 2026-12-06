@@ -288,6 +288,28 @@ function pathaoProblem(body: Record<string, unknown> | null, status: number): st
   return typeof body?.message === 'string' && body.message ? body.message : `HTTP ${status}`
 }
 
+/**
+ * The rider's note for Pathao's exchange, written the way Pathao's own Exchange form sends it. That form keeps only
+ * English and Bangla in the special instruction (it removes everything else as you type), and Pathao's server
+ * answered "Something went wrong! Please try again." to a note with "1 × Hoodie" (6 Dec 2026). So × becomes x,
+ * accented letters lose the accent, curly quotes, long dashes, dots and wide spaces become plain ones, and anything
+ * still outside English and Bangla (emoji, other scripts) is left out.
+ */
+export function pathaoExchangeNote(note: string | null | undefined): string {
+  return (note ?? '')
+    .replace(/[\u00D7\u2715\u2716]/g, 'x')
+    .replace(/[\u00C0-\u024F]/g, (c) => c.normalize('NFD').replace(/[\u0300-\u036F]/g, ''))
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u00B7\u2022\u2027\u2219]/g, '-')
+    .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+    .replace(/[\u201C-\u201F\u2033]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    .replace(/[^\x00-\x7F\u0980-\u09FF]/g, '')
+    .replace(/ {2,}/g, ' ')
+    .trim()
+}
+
 export class PathaoProvider implements CourierProvider {
   readonly code = 'pathao'
   constructor(private readonly config: PathaoConfig, private readonly fetchFn: FetchFn = fetch) {}
@@ -418,6 +440,7 @@ export class PathaoProvider implements CourierProvider {
    */
   async createExchange(request: { consignmentId: string; collectAmount: number; note?: string | null }): Promise<{ consignmentId: string | null; raw: unknown }> {
     if (this.config.sandbox) throw new CourierNotSupportedError('Pathao exchanges need the live Pathao account: the sandbox has no merchant panel.')
+    const note = pathaoExchangeNote(request.note)
     const send = async (token: string) => this.fetchFn(`${PATHAO_PANEL}/api/v1/order/exchange`, {
       method: 'POST',
       headers: {
@@ -427,7 +450,7 @@ export class PathaoProvider implements CourierProvider {
       body: JSON.stringify({
         consignment_id: request.consignmentId,
         collectable_amount: Math.max(0, Math.round(request.collectAmount)),
-        ...(request.note?.trim() ? { special_instruction: request.note.trim() } : {}),
+        ...(note ? { special_instruction: note } : {}),
       }),
     })
     let response = await send(await this.panelToken())

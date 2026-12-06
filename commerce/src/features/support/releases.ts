@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Fixed', area: 'Orders', title: 'Pathao exchanges go through', to: '/admin/orders/exchanges',
+    body: 'Making an exchange on Pathao (on the delivered parcel, like the Exchange button in Pathao\'s own panel) could stop with "Pathao: Something went wrong! Please try again." Pathao takes only English and Bangla in the rider\'s note, and the note had a × sign in it ("1 × Hoodie"). The note now goes to Pathao the way its own form sends it ("1 x Hoodie"), so the exchange is made. An exchange that stopped can be made again.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Orders', title: 'Approved Orders, calmer, and more items open smoothly', to: '/admin/orders/approved',
     body: 'In Approved Orders every cell of a row now starts at the top, so an order with many products no longer floats its date, customer and total in the middle; order numbers, totals and SKUs use the clear fixed-width font, and empty cells are quieter. "+ 2 more items" now opens smoothly: the row grows, the products come in one after another, and Show less folds them back. The products start loading as soon as you point at the button, and on a phone they look exactly like the lines above them.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'Fewer pages in the menu', to: '/admin',

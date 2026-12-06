@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { normalizePathaoInvoice, normalizePayment, panelRows, pathaoInvoiceParcels, pathaoPending, paymentList, payoutParcels } from './courier/payouts.ts'
-import { exchangeConsignment, mapPathaoStatus, PathaoProvider, SteadfastProvider } from './courier/providers.ts'
+import { exchangeConsignment, mapPathaoStatus, PathaoProvider, pathaoExchangeNote, SteadfastProvider } from './courier/providers.ts'
 import { mapPathaoEvent } from './courier/webhooks.ts'
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -114,6 +114,37 @@ describe('Pathao exchange on the delivered consignment', () => {
       .rejects.toThrow(/did not accept the email or password/)
     await expect(new PathaoProvider({ ...cfg, sandbox: true }, vi.fn()).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
       .rejects.toThrow(/live Pathao account/)
+  })
+
+  // Pathao answered "Something went wrong! Please try again." to the note "… Give 1 × Hoodie …" (6 Dec 2026): its own
+  // Exchange form keeps only English and Bangla in the special instruction, so the note is sent the same way.
+  it('sends the rider note in English and Bangla only, as Pathao\'s own form does', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't6' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'ok', data: { consignment_id: 'DX6' } }))
+    const p = new PathaoProvider({ ...cfg, username: 'six@example.com' }, fetchFn)
+    await p.createExchange({
+      consignmentId: 'DI201126ABC123', collectAmount: 80,
+      note: 'EXCHANGE for order 1029. Give 1 × Zip Hoodie L. Take back 1 × Zip Hoodie M. Collect Tk 80.',
+    })
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body).special_instruction)
+      .toBe('EXCHANGE for order 1029. Give 1 x Zip Hoodie L. Take back 1 x Zip Hoodie M. Collect Tk 80.')
+  })
+
+  it('keeps Bangla and plain English, turns symbols into plain ones and leaves out the rest', () => {
+    expect(pathaoExchangeNote('Give 2 × শাড়ি · লাল — Collect ৳১২০ “fast” it’s… 😀 Café')).toBe('Give 2 x শাড়ি - লাল - Collect ৳১২০ "fast" it\'s... Cafe')
+    expect(pathaoExchangeNote('Size\u00a0L\u2009–\u2009blue 中文')).toBe('Size L - blue')
+    expect(pathaoExchangeNote('  ×  ')).toBe('x')
+    expect(pathaoExchangeNote('😀')).toBe('')
+    expect(pathaoExchangeNote(null)).toBe('')
+  })
+
+  it('a note with nothing Pathao can take is left out', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't7' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'ok', data: { consignment_id: 'DX7' } }))
+    await new PathaoProvider({ ...cfg, username: 'seven@example.com' }, fetchFn).createExchange({ consignmentId: 'DI7', collectAmount: 5, note: '🎁' })
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI7', collectable_amount: 5 })
   })
 
   it('a stale panel sign-in is renewed once', async () => {

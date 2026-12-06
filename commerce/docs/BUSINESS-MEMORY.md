@@ -205,7 +205,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Exchange button does (its merchant API has none): Fullfilio signs in to the merchant panel with the Pathao connection's
   email and password and sends POST merchant.pathao.com/api/v1/order/exchange {consignment_id, collectable_amount,
   special_instruction} (header source: merchant_exchange). Pathao's messages about it reach the exchange order; its
-  "Exchange" status counts as delivered.
+  "Exchange" status counts as delivered. The rider's note goes in English and Bangla only, as Pathao's own Exchange form sends
+  it (× as x, curly quotes and dashes plain, emoji left out; pathaoExchangeNote): Pathao answered "Something went wrong! Please
+  try again." to a note with "1 × Hoodie" (first live try, 6 Dec 2026; fixed the same day).
 - Pathao in the COD wallet reads Pathao's merchant panel (since 2 Dec 2026), signed in with the Pathao connection's email and
   password, every 30 minutes with Steadfast's payments: its invoices (GET /api/v1/monetary/invoices/receivable) with each parcel's
   figures (/invoices/{id}/breakdown: collected, delivery fee, COD fee, additional charge, discount, compensation, payout; a return's
