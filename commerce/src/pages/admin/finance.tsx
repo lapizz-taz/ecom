@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ export default function FinanceOverviewPage() {
         title="Finance"
         description="Profit is recognised when orders are delivered; cash is counted when money actually moves."
       />
+      <FinanceTabs />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <DateRangeFilter value={range} onChange={setRange} />
         {can('finance.manage') && (

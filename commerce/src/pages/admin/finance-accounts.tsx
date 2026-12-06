@@ -7,6 +7,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { Pagination } from '@/components/common/pagination'
 import { EmptyState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -44,6 +45,7 @@ export default function FinanceAccountsPage() {
       <PageHeader title="Payment Accounts"
         description="Cash, bank, bKash and cards the business pays from. Meta Ads accounts linked to one have each day's spend withdrawn the day after."
         actions={manage && <Button size="sm" onClick={() => setEditing('new')}><Plus /> Add account</Button>} />
+      <FinanceTabs />
       {list.isLoading ? <LoadingState /> : accounts.length === 0 ? (
         <Card><CardContent>
           <EmptyState icon={<Landmark className="size-5" />} title="No payment accounts yet"

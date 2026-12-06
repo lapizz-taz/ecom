@@ -147,7 +147,7 @@ export default function WhatsappTemplatePage() {
               <>
                 <Button variant="ghost" onClick={() => setResetting(true)}><RotateCcw /> Reset to default</Button>
                 <Button variant="outline" disabled={!dirty || !!problems.length || save.isPending} onClick={() => save.mutate()}>{save.isPending ? <Spinner /> : <Save />} Save</Button>
-                <Button disabled={!canSubmit || submit.isPending} title={number?.waba_id ? undefined : 'Choose the sending number in Messaging → WhatsApp Setup first'}
+                <Button disabled={!canSubmit || submit.isPending} title={number?.waba_id ? undefined : 'Choose the sending number in Messaging → WhatsApp → Setup first'}
                   onClick={() => submit.mutate()}>{submit.isPending ? <Spinner /> : <Upload />} Submit to Meta</Button>
               </>
             )}
@@ -221,7 +221,7 @@ export default function WhatsappTemplatePage() {
                 {state.approved && manage && (
                   <Button variant="outline" size="sm" onClick={() => setTesting(true)}><Send /> Send a test</Button>
                 )}
-                {!number?.waba_id && <p className="text-xs text-amber-700">Choose the sending number in Messaging → WhatsApp Setup before submitting.</p>}
+                {!number?.waba_id && <p className="text-xs text-amber-700">Choose the sending number in Messaging → WhatsApp → Setup before submitting.</p>}
               </CardContent>
             </Card>
           </div>

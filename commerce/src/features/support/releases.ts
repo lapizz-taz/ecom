@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'Fewer pages in the menu', to: '/admin',
+    body: 'The menu now lists each page once: 61 pages instead of 98, and every page is still there. A tab of a page (Stock, SMS log, Email log, Business profile, District map and others) is no longer listed on its own: open the page and use its tabs, or type the name in Find in menu or Ctrl K. Finance and HR pages have a row of tabs at the top, so Accounts & bank, Cash flow, Refunds, the attendance report, shifts, departments and Team Rhythm are one tap away.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Orders', title: 'Scan parcels and New order, redesigned', to: '/admin/scan',
     body: 'Scan parcels has one switch for what a scan does (RTS, Shipped, Returned, Look up) and a clear result after each scan: green when it is done, amber when it was already done or came back partly delivered, red for a problem. On New order, After creating is one choice instead of three switches, and the button says what will happen (Create and approve, and so on). Recent overrides in Super Edit read well on a phone, and rows of tabs and filters no longer show a grey line when you swipe them.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'A shorter menu', to: '/admin',
