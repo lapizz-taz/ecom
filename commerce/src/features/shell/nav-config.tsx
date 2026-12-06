@@ -1,9 +1,8 @@
 import {
-  BarChart3, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageCircle, MessageSquare, Search, Settings,
-  ShoppingBag, Store, TrendingUp, UserCog, Users, Wallet,
+  Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, Search, Settings, Store, UserCog, Users, Wallet,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { type Access, MESSAGING_SETUP } from '@/lib/access'
+import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import type { QueueCounts } from '@/types/domain'
 
 /** Counts shown as badges next to menu items (refreshed while the admin is open). */
@@ -25,6 +24,8 @@ export interface NavChild {
   /** Only for the website built here: left out while customers buy on Shopify, WooCommerce or nowhere online. */
   website?: boolean
   badge?: (c: NavCounts) => number | undefined
+  /** A small heading over the pages of a menu that was merged into this one (SMS under Messaging). */
+  group?: string
 }
 
 export interface NavItem {
@@ -34,7 +35,10 @@ export interface NavItem {
   to?: string
   /** Opens a dialog or palette instead of navigating. */
   action?: 'search' | 'help' | 'contact' | 'report' | 'install'
-  permission?: string
+  /** Who sees the item and every page under it. Without it, an item with pages shows while one of them does. */
+  permission?: Access
+  /** Who can open `to`; anyone else goes to the first page under the item they can open. */
+  toPermission?: Access
   shortcut?: string
   badge?: (c: NavCounts) => number | undefined
   children?: NavChild[]
@@ -42,13 +46,27 @@ export interface NavItem {
 
 export interface NavSection {
   label?: string
+  /** A hairline instead of the heading (the label still names the section in menu search). */
+  divider?: boolean
   items: NavItem[]
 }
 
+/** Every rule has to pass. */
+const all = (...rules: Access[]): Access => (can) => rules.every((rule) => hasAccess(can, rule))
+
 /**
- * The admin menu. Web Orders (new orders waiting for a decision) and Approved
- * Orders (fulfilment and couriers) are separate sections. Only pages that
- * exist are listed — nothing here is a placeholder.
+ * Pages that came from a menu merged into another one: each keeps the permission its old
+ * menu asked for, on top of its own, under a small heading (`group`) when one is given.
+ */
+const under = (rule: Access, pages: NavChild[], group?: string): NavChild[] =>
+  pages.map((page) => ({ ...page, group, permission: page.permission ? all(rule, page.permission) : rule }))
+
+/**
+ * The admin menu, kept short: related menus share one item (SMS, Email and WhatsApp
+ * under Messaging, Purchase under Inventory, Ads with Marketing, Reports with Finance),
+ * and every page is still in it. Web Orders (new orders waiting for a decision) and
+ * Approved Orders (fulfilment and couriers) stay apart. Only pages that exist are
+ * listed — nothing here is a placeholder.
  */
 export const NAV: NavSection[] = [
   {
@@ -89,18 +107,25 @@ export const NAV: NavSection[] = [
         ],
       },
       {
-        label: 'Inventory', to: '/admin/inventory', icon: <Boxes />, permission: 'inventory.view', shortcut: 'G I',
+        // Stock and products, and the purchases that bring stock in.
+        label: 'Inventory', to: '/admin/inventory', icon: <Boxes />, toPermission: 'inventory.view', shortcut: 'G I',
         children: [
-          { label: 'Inventory Dashboard', to: '/admin/inventory' },
-          { label: 'Stock', to: '/admin/inventory?view=stock' },
-          { label: 'Low Stock Alerts', to: '/admin/inventory?view=alerts' },
-          { label: 'Dead Stock', to: '/admin/inventory?view=dead' },
-          { label: 'ABC & Forecast', to: '/admin/inventory?view=abc' },
-          { label: 'Products', to: '/admin/products', permission: 'products.view' },
-          { label: 'Stock Movements', to: '/admin/inventory/movements' },
-          { label: 'Adjustments', to: '/admin/inventory/adjustments' },
-          { label: 'Branches', to: '/admin/inventory/branches' },
-          { label: 'Production', to: '/admin/production', permission: 'production.view' },
+          ...under('inventory.view', [
+            { label: 'Inventory Dashboard', to: '/admin/inventory' },
+            { label: 'Stock', to: '/admin/inventory?view=stock' },
+            { label: 'Low Stock Alerts', to: '/admin/inventory?view=alerts' },
+            { label: 'Dead Stock', to: '/admin/inventory?view=dead' },
+            { label: 'ABC & Forecast', to: '/admin/inventory?view=abc' },
+            { label: 'Products', to: '/admin/products', permission: 'products.view' },
+            { label: 'Stock Movements', to: '/admin/inventory/movements' },
+            { label: 'Adjustments', to: '/admin/inventory/adjustments' },
+            { label: 'Branches', to: '/admin/inventory/branches' },
+            { label: 'Production', to: '/admin/production', permission: 'production.view' },
+          ]),
+          ...under('purchases.view', [
+            { label: 'Purchase List', to: '/admin/purchases' },
+            { label: 'New Purchase', to: '/admin/purchases/new', permission: 'purchases.manage' },
+          ], 'Purchase'),
         ],
       },
       {
@@ -115,43 +140,30 @@ export const NAV: NavSection[] = [
         ],
       },
       {
-        label: 'Messaging', to: '/admin/inbox', icon: <Inbox />, permission: 'inbox.view',
+        // Chats and comments, and the messages that go out by SMS, email and WhatsApp.
+        label: 'Messaging', to: '/admin/inbox', icon: <Inbox />, toPermission: 'inbox.view',
         badge: (c) => some(c.inbox && c.inbox.messages + c.inbox.comments),
         children: [
-          { label: 'Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages) },
-          { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
-          { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
-          { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
-        ],
-      },
-      {
-        label: 'SMS', to: '/admin/sms', icon: <MessageSquare />, permission: 'sms.view',
-        children: [
-          { label: 'Send SMS', to: '/admin/sms', feature: 'sms' },
-          { label: 'SMS Log', to: '/admin/sms?tab=messages', feature: 'sms' },
-        ],
-      },
-      {
-        label: 'Email', to: '/admin/email', icon: <Mail />, permission: 'notifications.view',
-        children: [
-          { label: 'Customer Emails', to: '/admin/email' },
-          { label: 'Email Sending', to: '/admin/email?tab=sender' },
-          { label: 'Email Log', to: '/admin/email?tab=activity' },
-        ],
-      },
-      {
-        label: 'WhatsApp', to: '/admin/whatsapp', icon: <MessageCircle />, permission: 'notifications.view',
-        children: [
-          { label: 'WhatsApp Messages', to: '/admin/whatsapp' },
-          { label: 'WhatsApp Setup', to: '/admin/whatsapp?tab=setup' },
-          { label: 'WhatsApp Log', to: '/admin/whatsapp?tab=activity' },
-        ],
-      },
-      {
-        label: 'Purchase', to: '/admin/purchases', icon: <ShoppingBag />, permission: 'purchases.view',
-        children: [
-          { label: 'Purchase List', to: '/admin/purchases' },
-          { label: 'New Purchase', to: '/admin/purchases/new', permission: 'purchases.manage' },
+          ...under('inbox.view', [
+            { label: 'Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages) },
+            { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
+            { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
+            { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
+          ]),
+          ...under('sms.view', [
+            { label: 'Send SMS', to: '/admin/sms', feature: 'sms' },
+            { label: 'SMS Log', to: '/admin/sms?tab=messages', feature: 'sms' },
+          ], 'SMS'),
+          ...under('notifications.view', [
+            { label: 'Customer Emails', to: '/admin/email' },
+            { label: 'Email Sending', to: '/admin/email?tab=sender' },
+            { label: 'Email Log', to: '/admin/email?tab=activity' },
+          ], 'Email'),
+          ...under('notifications.view', [
+            { label: 'WhatsApp Messages', to: '/admin/whatsapp' },
+            { label: 'WhatsApp Setup', to: '/admin/whatsapp?tab=setup' },
+            { label: 'WhatsApp Log', to: '/admin/whatsapp?tab=activity' },
+          ], 'WhatsApp'),
         ],
       },
     ],
@@ -160,24 +172,23 @@ export const NAV: NavSection[] = [
     label: 'Growth',
     items: [
       {
-        label: 'Ads', to: '/admin/ads', icon: <Megaphone />, permission: 'marketing.view',
+        label: 'Ads & Marketing', to: '/admin/ads', icon: <Megaphone />, toPermission: 'marketing.view',
         children: [
-          { label: 'Ads Dashboard', to: '/admin/ads' },
-          { label: 'Campaign Quality', to: '/admin/ads?tab=quality' },
-          { label: 'Ad Profit Analysis', to: '/admin/ads?tab=profit' },
-          { label: 'Meta Ads', to: '/admin/marketing?tab=meta' },
-          { label: 'TikTok Ads', to: '/admin/marketing/tiktok' },
-          { label: 'Google Ads', to: '/admin/marketing/google' },
-          { label: 'Ad Spend', to: '/admin/ads?tab=spend' },
-          { label: 'Attribution', to: '/admin/marketing' },
-          { label: 'Tracking Setup', to: '/admin/marketing?tab=tracking' },
-        ],
-      },
-      {
-        label: 'Marketing', to: '/admin/coupons', icon: <TrendingUp />, permission: 'coupons.manage',
-        children: [
-          { label: 'Coupons', to: '/admin/coupons' },
-          { label: 'SMS Automations', to: '/admin/sms?tab=automations', permission: 'sms.view', feature: 'sms' },
+          ...under('marketing.view', [
+            { label: 'Ads Dashboard', to: '/admin/ads' },
+            { label: 'Campaign Quality', to: '/admin/ads?tab=quality' },
+            { label: 'Ad Profit Analysis', to: '/admin/ads?tab=profit' },
+            { label: 'Meta Ads', to: '/admin/marketing?tab=meta' },
+            { label: 'TikTok Ads', to: '/admin/marketing/tiktok' },
+            { label: 'Google Ads', to: '/admin/marketing/google' },
+            { label: 'Ad Spend', to: '/admin/ads?tab=spend' },
+            { label: 'Attribution', to: '/admin/marketing' },
+            { label: 'Tracking Setup', to: '/admin/marketing?tab=tracking' },
+          ]),
+          ...under('coupons.manage', [
+            { label: 'Coupons', to: '/admin/coupons' },
+            { label: 'SMS Automations', to: '/admin/sms?tab=automations', permission: 'sms.view', feature: 'sms' },
+          ], 'Marketing'),
         ],
       },
       {
@@ -206,23 +217,25 @@ export const NAV: NavSection[] = [
         ],
       },
       {
-        label: 'Finance', to: '/admin/finance', icon: <Wallet />, permission: 'finance.view',
+        label: 'Finance & Reports', to: '/admin/finance', icon: <Wallet />, toPermission: 'finance.view',
         children: [
-          { label: 'Finance Dashboard', to: '/admin/finance' },
-          { label: 'COD Wallet', to: '/admin/finance/cod-wallet' },
-          { label: 'Income & Expense', to: '/admin/finance/income-expense' },
-          { label: 'Accounts & Bank', to: '/admin/finance/accounts' },
-          { label: 'Courier Settlement', to: '/admin/couriers?tab=cod', permission: 'couriers.view' },
-          { label: 'Cash Flow', to: '/admin/finance/cash-flow' },
-          { label: 'Profit & Loss', to: '/admin/finance/profit-loss' },
-          { label: 'Refunds', to: '/admin/finance/refunds' },
+          ...under('finance.view', [
+            { label: 'Finance Dashboard', to: '/admin/finance' },
+            { label: 'COD Wallet', to: '/admin/finance/cod-wallet' },
+            { label: 'Income & Expense', to: '/admin/finance/income-expense' },
+            { label: 'Accounts & Bank', to: '/admin/finance/accounts' },
+            { label: 'Courier Settlement', to: '/admin/couriers?tab=cod', permission: 'couriers.view' },
+            { label: 'Cash Flow', to: '/admin/finance/cash-flow' },
+            { label: 'Profit & Loss', to: '/admin/finance/profit-loss' },
+            { label: 'Refunds', to: '/admin/finance/refunds' },
+          ]),
+          { label: 'Reports', to: '/admin/reports', permission: 'reports.view' },
         ],
       },
-      { label: 'Reports', to: '/admin/reports', icon: <BarChart3 />, permission: 'reports.view', shortcut: 'G R' },
     ],
   },
   {
-    label: 'System',
+    label: 'System', divider: true,
     items: [
       {
         label: 'Settings', to: '/admin/settings', icon: <Settings />, permission: 'settings.view',
@@ -281,6 +294,24 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Settings', label: 'Finance Categories', to: '/admin/settings?tab=finance', permission: 'finance.view' },
   { parent: 'Support & Logs', label: 'Contact Support', to: '/admin/help' },
 ]
+
+/**
+ * The menu one person sees: the items and pages they may open (Theme and SEO only while customers
+ * buy on the website built here). An item whose own page they cannot open links to the first page
+ * under it that they can, so a merged menu works for someone who has only one of its old menus.
+ */
+export function visibleNav(can: (permission: string) => boolean, own: boolean): NavSection[] {
+  return NAV.map((section) => ({
+    ...section,
+    items: section.items.flatMap((item) => {
+      if (!hasAccess(can, item.permission)) return []
+      const children = item.children?.filter((c) => hasAccess(can, c.permission) && (own || !c.website))
+      if (children && !children.length && !item.permission) return []
+      const to = item.to && children?.length && !hasAccess(can, item.toPermission) ? children[0].to : item.to
+      return [{ ...item, to, children }]
+    }),
+  })).filter((section) => section.items.length)
+}
 
 /** Two-key shortcuts ("G" then a letter) shown in the help sheet. */
 export const GO_SHORTCUTS: Record<string, { to: string; label: string; permission?: string }> = {

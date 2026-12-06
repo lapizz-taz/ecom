@@ -12,7 +12,7 @@ import { formatDate, formatMoney } from '@/lib/format'
 import { COURIER_INVOICE_STATUS, ORDER_STATUS, SHIPMENT_STATUS } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { type GlobalSearchResult, globalSearch } from '@/services/search'
-import { MORE_PAGES, NAV } from './nav-config'
+import { MORE_PAGES, visibleNav } from './nav-config'
 
 interface Row {
   key: string
@@ -80,10 +80,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const pages = useMemo<Row[]>(() => {
     const t = q.trim().toLowerCase()
     if (!t) return []
-    return NAV.flatMap((s) => s.items.flatMap((item) => [
-      ...(item.to && (!item.permission || can(item.permission)) ? [{ label: item.label, to: item.to, parent: s.label }] : []),
-      ...(item.children ?? []).filter((c) => (!item.permission || can(item.permission)) && hasAccess(can, c.permission) && (own || !c.website))
-        .map((c) => ({ label: c.label, to: c.to, parent: item.label })),
+    return visibleNav(can, own).flatMap((s) => s.items.flatMap((item) => [
+      ...(item.to ? [{ label: item.label, to: item.to, parent: s.label }] : []),
+      ...(item.children ?? []).map((c) => ({ label: c.label, to: c.to, parent: item.label })),
     ]))
       .concat(MORE_PAGES.filter((p) => hasAccess(can, p.permission)).map((p) => ({ label: p.label, to: p.to, parent: p.parent })))
       .filter((p) => p.label.toLowerCase().includes(t))

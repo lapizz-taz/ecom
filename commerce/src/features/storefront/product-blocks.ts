@@ -75,7 +75,7 @@ export const PRODUCT_BLOCKS: Record<Exclude<ProductBlockType, 'buttons'>, Produc
     label: 'Coupon', place: 'above', description: 'A discount code with one-click copy.',
     defaults: { code: '', text: 'Use this code at checkout' },
     fields: [
-      { key: 'code', label: 'Code', type: 'text', hint: 'Create the code in Marketing → Coupons first' },
+      { key: 'code', label: 'Code', type: 'text', hint: 'Create the code in Ads & Marketing → Coupons first' },
       { key: 'text', label: 'Text', type: 'text' },
     ],
   },

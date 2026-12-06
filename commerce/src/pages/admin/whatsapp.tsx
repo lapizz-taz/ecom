@@ -206,7 +206,7 @@ function Setup({ settings, canManage, saving, onSave }: {
               <span className="block text-sm font-medium">Send an SMS when WhatsApp can’t</span>
               <span className="block text-xs text-muted-foreground">
                 When a WhatsApp message is not approved yet, fails, or the number is not on WhatsApp, the same update goes as the
-                event’s SMS text instead (SMS → Automations, from your SMS balance), so the customer still hears from you. Needs SMS switched on.
+                event’s SMS text instead (Ads & Marketing → SMS Automations, from your SMS balance), so the customer still hears from you. Needs SMS switched on.
               </span>
             </span>
             <Switch checked={settings.sms_fallback} disabled={!canManage || saving} onCheckedChange={(on) => onSave({ sms_fallback: on })}

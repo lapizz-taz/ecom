@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'A shorter menu', to: '/admin',
+    body: 'The menu on the left is shorter and every page is still in it. SMS, Email and WhatsApp are now under Messaging, Purchase is under Inventory, Coupons and SMS Automations are under Ads & Marketing, and Reports is under Finance & Reports. Pages from a merged menu sit under a small heading, and Find in menu (or Ctrl K) still finds every page by its name.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Admin', title: 'A new, calmer look for the admin', to: '/admin',
     body: 'The admin has a new look: an easier-to-read typeface, order numbers and figures in a clear fixed-width font, quieter colours and tags, and headings that no longer shout. The dashboard now opens with your four headline numbers and their change, where every order is right now (one bar from web orders to delivered, each stage one tap from its list) and what needs your attention. Everything works as before, and Customize still moves and hides the cards.' },
   { date: '2026-12-05', tag: 'Improved', area: 'Orders', title: 'See every product of an order in the list, and pictures when editing', to: '/admin/orders/approved',
