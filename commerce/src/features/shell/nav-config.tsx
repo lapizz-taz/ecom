@@ -71,7 +71,8 @@ const under = (rule: Access, pages: NavChild[], group?: string): NavChild[] =>
 export const NAV: NavSection[] = [
   {
     items: [
-      { label: 'Dashboard', to: '/admin', icon: <LayoutDashboard />, permission: 'dashboard.view', shortcut: 'G D' },
+      // Everyone's: staff without the business figures see their day there (check in, breaks, check out).
+      { label: 'Dashboard', to: '/admin', icon: <LayoutDashboard />, shortcut: 'G D' },
       { label: 'Search', to: '/admin/search', icon: <Search />, permission: 'orders.view', shortcut: 'G S' },
     ],
   },
@@ -321,7 +322,7 @@ export function visibleNav(can: (permission: string) => boolean, own: boolean): 
 
 /** Two-key shortcuts ("G" then a letter) shown in the help sheet. */
 export const GO_SHORTCUTS: Record<string, { to: string; label: string; permission?: string }> = {
-  d: { to: '/admin', label: 'Dashboard', permission: 'dashboard.view' },
+  d: { to: '/admin', label: 'Dashboard' },
   w: { to: '/admin/orders/web', label: 'Web Orders', permission: 'orders.view' },
   a: { to: '/admin/orders/approved', label: 'Approved Orders', permission: 'orders.view' },
   n: { to: '/admin/orders/new', label: 'New Order', permission: 'orders.create' },

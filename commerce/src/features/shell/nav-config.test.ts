@@ -28,8 +28,8 @@ describe('the merged menu', () => {
     const moderator = ['inbox.view', 'inbox.reply', 'orders.create']
     expect(pages('Web Orders', ...moderator)).toEqual(['New Order'])
     expect(item('Web Orders', ...moderator)).toMatchObject({ to: '/admin/orders/new' })
-    // Their whole menu: New Order, the chats, their own attendance (to check in) and help.
-    expect(menu(...moderator).map((i) => i.label)).toEqual(['Web Orders', 'Messaging', 'HRM', 'Support & Logs'])
+    // Their whole menu: their dashboard (to check in and out), New Order, the chats, their attendance and help.
+    expect(menu(...moderator).map((i) => i.label)).toEqual(['Dashboard', 'Web Orders', 'Messaging', 'HRM', 'Support & Logs'])
     expect(pages('HRM', ...moderator)).toEqual(['Attendance', 'Leave & Requests'])
     // The lists still need orders.view; with it, Web Orders opens the list as before.
     expect(pages('Web Orders', 'orders.view')).toEqual(['Web Order List', 'Abandoned Carts', 'Auto Pick Orders', 'Auto Order Dashboard', 'Order Block List'])
@@ -37,6 +37,12 @@ describe('the merged menu', () => {
     expect(pages('Web Orders', 'orders.view', 'orders.create', 'calls.view')?.slice(0, 2)).toEqual(['New Order', 'Web Order List'])
     expect(pages('Web Orders', 'calls.view')).toBeUndefined()
     expect(item('Web Orders')).toBeUndefined()
+  })
+
+  it('gives every role a dashboard, where staff without the figures check in and out', () => {
+    expect(item('Dashboard')).toMatchObject({ to: '/admin' })
+    expect(item('Dashboard', 'inbox.view')).toMatchObject({ to: '/admin' })
+    expect(menu()[0]).toMatchObject({ label: 'Dashboard' })
   })
 
   it('puts Purchase under Inventory, Coupons with the ads and Reports with Finance', () => {

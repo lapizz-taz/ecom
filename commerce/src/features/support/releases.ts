@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-06', tag: 'New', area: 'Team', title: 'A dashboard for everyone, to check in and out', to: '/admin',
+    body: 'Every role now has a Dashboard, a Moderator and the Call role too. Staff who do not see the business figures find their day there: check in, start and end a break and check out in one place, with today\'s check-in time, hours worked, breaks against the limit, and the pages they work on. Managers and admins see the same in one line at the top of the business dashboard. Signing in now opens the Dashboard. Reloading a work page before checking in no longer shows the page for a second before the Check in screen.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Team', title: 'Check in again after checking out', to: '/admin/hr/attendance',
     body: 'Checked out by mistake, or stepped out and came back? Check in again: there is no longer one check-in a day. The day goes on from your first check-in (and keeps its late minutes), and the time between your check-out and the new check-in counts as a break, so it comes off your work hours. Check in again from HRM → Attendance, or from the Check in screen on any work page.' },
   { date: '2026-12-06', tag: 'Improved', area: 'Team', title: 'Check in before any work, messages included', to: '/admin/hr/settings',

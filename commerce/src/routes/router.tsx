@@ -109,7 +109,8 @@ const shared: RouteObject[] = [
     ...page(() => import('@/layouts/admin-layout')),
     errorElement: <RouteError />,
     children: [
-      { index: true, handle: { permission: 'dashboard.view' }, ...page(() => import('@/pages/admin/dashboard')) },
+      // Every role has a dashboard: the business figures need dashboard.view; everyone checks in and out there (6 Dec 2026).
+      { index: true, ...page(() => import('@/pages/admin/dashboard')) },
       admin('search', () => import('@/pages/admin/search'), 'orders.view'),
       admin('orders', () => import('@/pages/admin/orders'), 'orders.view'),
       admin('orders/web', () => import('@/pages/admin/web-orders'), 'orders.view'),

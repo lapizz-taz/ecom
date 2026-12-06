@@ -305,6 +305,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   coming back after the shift's end keeps the day open (keep_open_today). While checked in, a second check-in is refused.
 - The Moderator role (inbox.view, inbox.reply, orders.create) finds New Order in the menu under Web Orders (since 6 Dec 2026; the
   order lists under it still need orders.view) and in the top bar; after creating an order it goes back to the inbox.
+- Every role has a Dashboard (since 6 Dec 2026; the menu item and /admin need no permission). Without dashboard.view (a Moderator,
+  the Call role) it is their day (`features/hr/my-day.tsx`): the time card (check in, start or end a break, check out, check in
+  again), today's figures (checked in, worked, breaks of the limit, checked out), Your work (their work pages from the menu) and
+  their SOP checklists; signing in lands there instead of Web Orders or the inbox. Staff with dashboard.view other than the owner
+  see their day as one line at the top of the business dashboard (DayStrip; not for the owner, the demo or a support session; not
+  when HR records attendance). HRM → Attendance shows the same time card. Reloading a work page no longer shows it for a moment
+  before the check-in card: the page waits for today's attendance unless the rule let that person work last time on that device
+  (WorkGate, a per-person hint in localStorage).
 - Device approval.
 
 **Platform (Super Admin)**

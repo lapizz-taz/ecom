@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { DatePicker } from '@/components/ui/date-picker'
 import { useAuth } from '@/features/auth/auth-context'
-import { AttendanceBoard, MyDayCard, MyDayStats, useMyDay } from '@/features/hr/attendance'
+import { AttendanceBoard, useMyDay } from '@/features/hr/attendance'
+import { DayCard, DayFigures } from '@/features/hr/my-day'
 import { LiveDashboardView } from '@/features/hr/live-dashboard'
 import { MyChecklists, RequestsView } from '@/features/hr/requests'
 import { AttendanceReview } from '@/features/hr/review'
@@ -112,7 +113,7 @@ function HistoryView() {
             })}
           </div>
         </Card>
-        <MyDayCard />
+        <DayCard />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="gap-0 p-0">
@@ -156,11 +157,14 @@ function AttendanceView() {
   const day = date || me.data?.date || ''
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
-        <MyDayCard />
-        <MyDayStats />
+      {/* The same time card as the dashboard: check in, breaks and check out, then today's figures and checklists. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
+        <DayCard attendanceLink={false} />
+        <div className="grid min-w-0 gap-4">
+          <DayFigures />
+          <MyChecklists />
+        </div>
       </div>
-      <MyChecklists />
       <div className="max-w-xl">
         {can('hr.view') && (
           <Card className="gap-2 p-4">
