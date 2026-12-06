@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
+  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
   Star, UserRound,
 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -14,6 +15,7 @@ import { type Attachment, type ConversationStatus, inboxMarkRead, inboxStaff, ty
 import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
+import { TeachDialog } from './teach-dialog'
 import { ChatAvatar, dayLabel, PLATFORM } from './ui'
 
 const STATUS_LABEL: Record<ConversationStatus, string> = { OPEN: 'Open', FOLLOW_UP: 'Follow-up', DONE: 'Done' }
@@ -29,6 +31,8 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   onOrderDraft: () => void
 }) {
   const qc = useQueryClient()
+  const { can } = useAuth()
+  const [teachFrom, setTeachFrom] = useState<string | null>(null)
   const thread = useQuery({ queryKey: ['inbox-thread', id], queryFn: () => inboxThread(id), refetchInterval: 5_000 })
   const staff = useQuery({ queryKey: ['inbox-staff'], queryFn: inboxStaff, staleTime: 5 * 60_000 })
   const [older, setOlder] = useState<InboxMessage[]>([])
@@ -50,6 +54,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   useEffect(() => {
     setOlder([])
     setReplyTo(null)
+    setTeachFrom(null)
     pinnedToBottom.current = true
   }, [id])
   const c = thread.data?.conversation
@@ -163,7 +168,8 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
               <Fragment key={m.id}>
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
                 <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name}
-                  onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })} />
+                  onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
+                  onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined} />
               </Fragment>
             )
           })}
@@ -178,18 +184,21 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
           <Clock className="mr-1 inline size-3" />More than 24 hours since the customer last wrote. Replies go as a human-agent message (allowed for 7 days).
         </p>
       )}
+      {teachFrom && <TeachDialog conversationId={id} open={!!teachFrom} onOpenChange={(o) => !o && setTeachFrom(null)} answerId={teachFrom} />}
     </div>
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, onReply, onPin }: {
+function Bubble({ m, channelId, pinned, customerName, onReply, onPin, onTeach }: {
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
+  /** Save this reply as an approved answer for the assistant. */
+  onTeach?: () => void
 }) {
   const out = m.direction === 'OUT'
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   return (
     <div id={`msg-${m.id}`} className={cn('group flex items-end gap-2', out ? 'justify-end' : 'justify-start')}>
-      {out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} />}
+      {out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} onTeach={onTeach} />}
       <div className={cn('max-w-[78%] space-y-1 sm:max-w-[65%]')}>
         {m.reply_to && (
           <div className={cn('rounded-lg border-l-2 px-2.5 py-1 text-[11px] text-muted-foreground', out ? 'ml-auto border-primary/60 bg-primary/5' : 'border-muted-foreground/40 bg-muted/60')}>
@@ -205,6 +214,7 @@ function Bubble({ m, channelId, pinned, customerName, onReply, onPin }: {
         </div>
         <div className={cn('flex items-center gap-1 px-1 text-[10px] text-muted-foreground', out && 'justify-end')}>
           {out && m.sender_name && <span>{m.sender_name} ·</span>}
+          {m.auto_kind === 'AI_HANDOFF' && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
           {!out && m.sender_name && m.sender_name !== customerName && <span>{m.sender_name} ·</span>}
           <span>{time}</span>
           {out && <StatusTick status={m.status} />}
@@ -217,9 +227,10 @@ function Bubble({ m, channelId, pinned, customerName, onReply, onPin }: {
   )
 }
 
-function Actions({ onReply, onPin, pinned, body }: { onReply: () => void; onPin: () => void; pinned: boolean; body: string | null }) {
+function Actions({ onReply, onPin, pinned, body, onTeach }: { onReply: () => void; onPin: () => void; pinned: boolean; body: string | null; onTeach?: () => void }) {
   return (
     <div className="mb-5 flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+      {onTeach && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Teach the assistant this reply" title="Teach the assistant this reply" onClick={onTeach}><GraduationCap className="size-3.5" /></Button>}
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Reply" onClick={onReply}><Reply className="size-3.5" /></Button>
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label={pinned ? 'Unpin' : 'Pin'} onClick={onPin}>{pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}</Button>
       {body && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Copy" onClick={() => { void navigator.clipboard.writeText(body).then(() => toast.success('Copied')).catch(() => undefined) }}><Copy className="size-3.5" /></Button>}

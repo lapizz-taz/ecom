@@ -31,7 +31,7 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
-  Each page is listed once (62 menu pages with the AI assistant, 98 before): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
+  Each page is listed once (62 menu pages with the AI assistant, 98 before; Messaging's first item is Unified Inbox): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
   name in Find in menu and Ctrl K, and lights up their item); Finance and HR have a tab row on each of their pages (SectionTabs).
 - Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
   panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
@@ -263,7 +263,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - SMS automation.
 
 **Messaging**
-- One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups.
+- One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
+  6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
 - Bring old chats (since 9 Nov 2026): a button on each connected Facebook Page / Instagram account copies its chats from Meta
   (30 days, 90 days or a year; the last 25 messages of each) into the inbox. Only when pressed; no duplicates; nobody is messaged. Not for WhatsApp.
@@ -287,9 +288,34 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   team reply pauses it (1 hour by default); it hands over on request, complaints, refunds, returns, damaged items and the store's own rules
   ("Needs a person" label). Answers start 2.5 s after the webhook (messages sent together get one answer), with a run every minute as the
   fallback (pg_cron `inbox-ai`, the Worker's cron). Try it (inbox.manage): the same engine on test messages, real catalog and orders,
-  nothing sent, no order made (PREVIEW). Examples teach its replies; Activity lists every answer with what it looked up. Not yet: replies
-  typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels are). Local end-to-end test with stand-in
-  Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs` (40 checks).
+  nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
+  answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
+  are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
+- AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; live once `20261222000200_ai_inbox_queues.sql` is run after the
+  first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, five tabs
+  (ai_inbox_counts / ai_inbox_list; the queue lives on ai_conversations): Active (answering a product question or collecting order details;
+  an Active chat nobody wrote in for 24 h counts as Resolved), Order requests (the order the assistant made, one per confirmed summary,
+  linked: order_request_id; resolved when the order is approved, cancelled, merged or on its way, trigger orders_ai_order_request; an
+  order the store approves at once goes straight to Resolved), Unreplied (it could not answer from the store or approved answers: the
+  store's handoff message, exactly as written, sent once as auto_kind AI_HANDOFF, which leaves the customer awaiting; the assistant
+  paused in that chat; leaves when a team member replies, then back to Order requests while the order still waits), Tickets (a customer
+  reported a damaged, missing or wrong item, a delivery problem or a return: report_problem opens one ticket per conversation, more details
+  join it; a problem check in the engine catches plain reports the model missed, English, Banglish and Bangla), Resolved (answered or
+  followed up; kept for review and training). Priority: Tickets, then Unreplied, then Order requests, then Active. Above each chat:
+  Unreplied with when the handoff went, the ticket with Open / In progress / Resolved, or the order request with Open order, and Resolve
+  (ai_resolve: the open ticket too, and the assistant answers the next question again); ⋯ → Teach the assistant, Open a ticket.
+- Customer tickets (inbox_tickets, numbered per store from 1001; kind DAMAGED / MISSING_ITEM / WRONG_ITEM / DELIVERY / RETURN_REFUND /
+  OTHER; source AI or STAFF; linked to the conversation and, when the customer proved it, the order) live in AI Management → Tickets. They
+  are not Support → My Bug Reports (support_tickets), which goes to the Fullfilio team.
+- Handoff message: AI assistant → Settings → General settings, default "Someone from our team will get back to you as soon as possible."
+  (1–500 characters, ai_settings.handoff_message).
+- Training (AI assistant → Training): Products (the connected Shopify or WooCommerce store: its products, the linked ones, stock from the
+  store when the store keeps the stock, settings.inventory_sync false, else Fullfilio's; variant options from the store's catalog mirror;
+  Sync now = import_catalog), Suggested by your team, Questions it could not answer (14 days, with the team's reply and Teach), Approved
+  answers. Teach from any chat: the cap icon on a reply, or ⋯ → Teach the assistant: pick the customer's question and a reply, edit, save. A
+  manager's (inbox.manage) answer is approved at once; anyone else with inbox.reply suggests one for a manager to approve (ai_example_approve).
+  Up to 500 approved answers; each answer gets the 15 closest to the customer's words (shared words and letters, any spelling) as facts it
+  may use.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

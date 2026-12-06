@@ -14,10 +14,10 @@ describe('the merged menu', () => {
 
   it('puts SMS, Email and WhatsApp under Messaging, each behind the permission it had', () => {
     expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual([
-      'Inbox', 'Comments', 'AI assistant', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
+      'Unified Inbox', 'Comments', 'AI assistant', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
     ])
     // A chat-only moderator sees the chats, not the setup or the other channels.
-    expect(pages('Messaging', 'inbox.view')).toEqual(['Inbox', 'Comments'])
+    expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
     // Someone with SMS only: Messaging opens the SMS page.
     expect(item('Messaging', 'sms.view')).toMatchObject({ to: '/admin/sms' })
     expect(pages('Messaging', 'sms.view')).toEqual(['SMS'])

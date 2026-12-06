@@ -4,7 +4,12 @@
 // "ji confirm" (one order, the real number in the reply; Meta's retry and a second "ji" make nothing), a look-alike
 // necklace (both shown, the customer asked to choose), a Bangla voice note on WhatsApp asking for an order (tracking
 // link), a change to a printed order (locked) and to an unprinted one (changed after a yes). The team takes over and
-// hands back; a staff reply pauses the assistant. Then pictures of the screens.
+// hands back; a staff reply pauses the assistant. AI Management (6 Dec 2026): the connected Shopify store's sizes and
+// stock ("Is this ring available in size 7?" stays Active; Shopify selling the last one changes the next answer), the
+// confirmed order as one order request (resolved when the team approves it), "My ring arrived damaged" straight to
+// Tickets (and a Banglish report the model missed, caught by the problem check), an unanswered question (only the
+// store's handoff message, once; Unreplied; still awaiting; no second message; a moderator takes over and replies in
+// the same thread), teaching that reply as an approved answer, and the next customer answered from it. Then pictures.
 //
 // Gemini and Meta are stand-ins on this machine (a scripted model: it tests the plumbing and the rules, not the real
 // model's Bangla); nothing is sent to anyone. Same local Worker as admin-pages-e2e.cjs. Never deployed.
@@ -92,7 +97,12 @@ const seen = { gemini: [], sends: [], signatureEchoed: false, keyChecks: 0 }
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
 }
-const PROFILES = { 9001: { first_name: 'Nusrat', last_name: 'Jahan' }, 9002: { first_name: 'Karim', last_name: 'Mia' } }
+const PROFILES = {
+  9001: { first_name: 'Nusrat', last_name: 'Jahan' }, 9002: { first_name: 'Karim', last_name: 'Mia' }, 9003: { first_name: 'Farhana', last_name: 'Rahman' },
+  9004: { first_name: 'Tania', last_name: 'Akter' }, 9005: { first_name: 'Sadia', last_name: 'Islam' }, 9006: { first_name: 'Mehedi', last_name: 'Hasan' },
+  9007: { first_name: 'Rumana', last_name: 'Chowdhury' }, 9008: { first_name: 'Nabila', last_name: 'Haque' },
+}
+const HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 let counter = 0
 
 function labelOf(b64) {
@@ -164,6 +174,15 @@ function turn(body) {
       return call('match_photo', { message: refs[refs.length - 1] })
     }
     if (/(manush|person|human|refund|complain)/.test(low)) return call('hand_over', { reason: 'The customer asked for a person' })
+    // AI Management: a problem report opens a ticket; a size question is checked in the store; a question outside the
+    // store's data is handed over, unless the team approved an answer for it.
+    if (/(arrived damaged|is damaged|was damaged|broken)/.test(low)) return call('report_problem', { kind: 'DAMAGED', summary: 'The ring arrived damaged' })
+    if (/available in size \d+/.test(low)) return call('search_products', { query: 'ring' })
+    if (/japan/.test(low)) {
+      const taught = /Customer: Do you ship to Japan\?\nReply: (.+)/.exec(system)
+      return taught ? say(taught[1]) : call('hand_over', { reason: 'Shipping to Japan is not in the store data or the approved answers' })
+    }
+    if (/engrave/.test(low)) return call('hand_over', { reason: 'Engraving a name is not in the store data or the approved answers' })
     if (pendingNew && yes) return call('place_order', { confirmation: customerWords })
     if (pendingChange && yes) return call('apply_order_change', { confirmation: customerWords })
     if (/(change|bodlate|bodle|poriborton)/.test(low) && number) {
@@ -180,6 +199,11 @@ function turn(body) {
 
   const r = last.response
   switch (last.name) {
+    case 'search_products':
+      return r.products?.length ? call('get_product', { product_id: r.products[0].product_id }) : say('Sorry, we do not have that.')
+    case 'report_problem':
+      return say(t(`দুঃখিত, আংটিটা নষ্ট অবস্থায় পৌঁছেছে। আপনার টিকিট নম্বর ${r.ticket_number}।`, `Dukkhito apu, ring ta nosto obosthay pouchheche. Apnar ticket number ${r.ticket_number}.`,
+        `I am sorry your ring arrived damaged. Your ticket number is ${r.ticket_number}.`))
     case 'match_photo': {
       if (!r.matches?.length) return say(t('দুঃখিত, এটা আমাদের কাছে নেই।', 'Dukkito, eta amader kache nei.', 'Sorry, we do not have this one.'))
       if (/More than one/.test(r.advice)) return call('send_product_photos', { product_ids: r.matches.map((m) => m.product_id) })
@@ -191,6 +215,16 @@ function turn(body) {
     }
     case 'get_product': {
       const p = r
+      const sizeAsk = /available in size (\d+)/.exec(low)
+      if (sizeAsk) {
+        const metalAsk = /\b(gold|silver)\b/.exec(low)?.[1]
+        const sameSize = p.variants.filter((v) => v.size === sizeAsk[1])
+        const ok = sameSize.filter((v) => v.in_stock && (!metalAsk || (v.color ?? v.title).toLowerCase().includes(metalAsk)))
+        const price = (v) => `৳${v.price.toLocaleString('en-IN')}`
+        if (ok.length) return say(`Yes, the ${p.name} is available in size ${sizeAsk[1]}: ${ok.map((v) => `${v.color ?? v.title} ${price(v)}`).join(', ')}.`)
+        const other = sameSize.filter((v) => v.in_stock)
+        return say(`Sorry, the ${p.name}${metalAsk ? ` in ${metalAsk}` : ''} is out of stock in size ${sizeAsk[1]} right now.${other.length ? ` ${other.map((v) => `${v.color ?? v.title} size ${sizeAsk[1]} is available for ${price(v)}`).join('; ')}.` : ''}`)
+      }
       const metal = [...allUser.matchAll(/\b(silver|gold)\b/g)].map((m) => m[1]).pop()
       const size = [...allUser.matchAll(/size\s*(\d+)/g)].map((m) => m[1]).pop()
       const pick = p.variants.find((v) => (!metal || (v.color ?? v.title).toLowerCase().includes(metal)) && (!size || v.size === size) && v.in_stock)
@@ -482,6 +516,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const link = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${conv}&select=linked_order_id`)).body?.[0]?.linked_order_id
     const attribution = (await call('GET', `/rest/v1/order_attributions?order_id=eq.${made[0]?.id}&select=channel,source`)).body?.[0]
     step('the order goes to Web Orders, linked to the chat, source Messenger', !!made[0]?.id && link === made[0].id && attribution?.channel === 'messaging', JSON.stringify({ link, attribution }))
+    const reqView = await rpc('ai_conversation_view', { p_conversation: conv }, T)
+    step('a confirmed order with every detail is one order request linked to the chat (AI Management → Order requests)',
+      reqView.body?.queue === 'ORDER_REQUEST' && reqView.body?.order_request?.id === made[0]?.id && reqView.body?.intent === 'ORDER' && reqView.body?.order_request?.approved === false, JSON.stringify(reqView.body))
 
     const sentBefore = seen.sends.length
     const runsBefore = (await runsOf(conv)).length
@@ -554,6 +591,106 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const args = JSON.stringify(((await call('GET', '/rest/v1/ai_runs?select=steps')).body ?? []).map((x) => (x.steps ?? []).map((st) => st.args)))
     step('no phone number or address in the run log\'s tool arguments', !/01839382035|House 12/.test(args), args.slice(0, 600))
 
+    // =========================================================== AI Management: the store's catalog, the three examples, an unanswered question
+    const moderator = await mk('mitu@example.com', 'Mitu Akter', 'MODERATOR')
+    const MT = moderator.session?.access_token
+    // The connected Shopify store keeps the stock (Fullfilio does not send it): the assistant reads the store's own count and option names.
+    const store = (await call('POST', '/rest/v1/sales_channels', { body: { platform: 'SHOPIFY', name: 'Sonar Jewellery', shop_domain: 'sonar-e2e.myshopify.com', status: 'CONNECTED',
+      settings: { inventory_sync: false, location_id: 'loc-1', import_orders: true } }, prefer: 'return=representation' })).body?.[0]?.id
+    for (const [sku, metal, size, qty] of [['ANR-S7', 'Silver', '7', 6], ['ANR-S8', 'Silver', '8', 4], ['ANR-G7', 'Gold', '7', 3], ['ANR-G8', 'Gold', '8', 0]]) {
+      await call('POST', '/rest/v1/sales_channel_variants', { body: { channel_id: store, external_variant_id: `ev-${sku}`, external_product_id: 'ep-ring', inventory_item_id: `inv-${sku}`, variant_id: variants[sku], shopify_available: qty } })
+      await call('POST', '/rest/v1/channel_catalog_items', { body: { channel_id: store, external_variant_id: `ev-${sku}`, external_product_id: 'ep-ring', inventory_item_id: `inv-${sku}`, sku,
+        product_title: 'Ancient Ring', variant_title: `${metal} / ${size}`, options: { Metal: metal, Size: size }, tracked: true } })
+    }
+    const know = (await rpc('ai_settings_view', {}, T)).body?.knowledge
+    step('Training: the assistant follows the connected Shopify store (its products, sizes and stock)', know?.store?.platform === 'SHOPIFY' && know?.store?.stock_from_store === true && know?.store?.linked_products === 1,
+      JSON.stringify(know))
+
+    // ---- 1. "Is this ring available in size 7?" stays in Active while the assistant checks the store
+    const D = '9003'
+    r = await say(D, messenger(D, 'm.d1', { text: 'Is this ring available in size 7?' }))
+    const dConv = r.conv
+    const dView = await rpc('ai_conversation_view', { p_conversation: dConv }, T)
+    step('"Is this ring available in size 7?" — answered from the store, stays in Active as a product question', r.run?.status === 'REPLIED' && /available in size 7/.test(r.text) && /Silver ৳1,250/.test(r.text)
+      && /Gold ৳1,450/.test(r.text) && dView.body?.queue === 'ACTIVE' && dView.body?.intent === 'PRODUCT' && !dView.body?.handoff_sent_at && r.out.length === 1, JSON.stringify({ text: r.text, view: dView.body }))
+    const soldOut = await rpc('channel_inventory_seen', { p_channel_id: store, p_inventory_item_id: 'inv-ANR-G7', p_location_id: 'loc-1', p_available: 0 })
+    r = await say(D, messenger(D, 'm.d2', { text: 'Is the gold one available in size 7?' }))
+    const ownCount = (await call('GET', `/rest/v1/inventory?variant_id=eq.${variants['ANR-G7']}&select=available`)).body?.[0]?.available
+    step('Shopify sells the last gold size 7: the next answer says so at once (Fullfilio still counts 3)', soldOut.body?.status === 'OK' && /out of stock in size 7/.test(r.text) && /Silver size 7 is available/.test(r.text)
+      && Number(ownCount) === 3, JSON.stringify({ soldOut: soldOut.body, text: r.text, ownCount }))
+
+    // ---- 2. "My ring arrived damaged" goes straight to Tickets
+    const F = '9004'
+    r = await say(F, messenger(F, 'm.f1', { text: 'My ring arrived damaged' }))
+    const fConv = r.conv
+    const fTicket = (await call('GET', `/rest/v1/inbox_tickets?conversation_id=eq.${fConv}&select=id,number,kind,status,source,summary`)).body?.[0]
+    const fView = await rpc('ai_conversation_view', { p_conversation: fConv }, T)
+    const fOut = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${fConv}&direction=eq.OUT&select=body,auto_kind,sender_name&order=created_at`)).body ?? []
+    const fRow = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${fConv}&select=awaiting_since,labels`)).body?.[0]
+    step('"My ring arrived damaged" — straight to Tickets: one ticket linked to the chat, with no trained answer for it', fTicket?.number === 1001 && fTicket?.kind === 'DAMAGED' && fTicket?.status === 'OPEN'
+      && fTicket?.source === 'AI' && fView.body?.queue === 'TICKET' && fView.body?.intent === 'PROBLEM' && fView.body?.ticket?.id === fTicket?.id && (fRow?.labels ?? []).includes('Ticket'), JSON.stringify({ fTicket, view: fView.body, fRow }))
+    step('the customer gets an apology with the ticket number, then the handoff message; the chat still waits for a person', r.out.length === 2 && /ticket number is 1001/.test(r.out[0].text ?? '')
+      && r.out[1].text === HANDOFF && fOut.length === 2 && fOut.every((m) => m.auto_kind === 'AI_HANDOFF' && m.sender_name === 'AI assistant') && !!fRow?.awaiting_since, JSON.stringify({ out: r.out, fOut, fRow }))
+    const F2 = '9008'
+    r = await say(F2, messenger(F2, 'm.f2', { text: 'apu ring ta venge geche' }))
+    const f2Ticket = (await call('GET', `/rest/v1/inbox_tickets?conversation_id=eq.${r.conv}&select=number,kind`)).body?.[0]
+    step('the model missed a Banglish damage report ("ring ta venge geche"): the problem check opens the ticket anyway', f2Ticket?.number === 1002 && f2Ticket?.kind === 'DAMAGED' && r.out.at(-1)?.text === HANDOFF
+      && (r.run?.steps ?? []).some((x) => x.tool === 'report_problem' && /problem check/.test(JSON.stringify(x.args))), JSON.stringify({ f2Ticket, out: r.out, steps: r.run?.steps }))
+
+    // ---- 3. An unanswered question: the handoff message once, Unreplied, not answered; a team member takes over in the same thread
+    const G = '9005'
+    r = await say(G, messenger(G, 'm.g1', { text: 'Do you ship to Japan?' }))
+    const gConv = r.conv
+    const gView = await rpc('ai_conversation_view', { p_conversation: gConv }, T)
+    const gRow = async () => (await call('GET', `/rest/v1/inbox_conversations?id=eq.${gConv}&select=awaiting_since,labels,status`)).body?.[0]
+    const g0 = await gRow()
+    const gOut = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${gConv}&direction=eq.OUT&select=body,auto_kind,sender_name`)).body ?? []
+    step('an unanswered question: only the store\'s handoff message goes, once, in the customer\'s thread', r.out.length === 1 && r.out[0].text === HANDOFF && r.out[0].to === G && r.out[0].account === PAGE
+      && gOut.length === 1 && gOut[0].auto_kind === 'AI_HANDOFF' && gOut[0].sender_name === 'AI assistant', JSON.stringify({ out: r.out, gOut }))
+    step('it shows in AI Management → Unreplied, the assistant paused in that chat', gView.body?.queue === 'UNREPLIED' && gView.body?.mode === 'HUMAN' && !!gView.body?.handoff_sent_at
+      && ((await rpc('ai_inbox_list', { p: { queue: 'UNREPLIED' } }, T)).body?.items ?? []).some((x) => x.id === gConv), JSON.stringify(gView.body))
+    const awaitingNow = (await rpc('inbox_list', { p: { awaiting: true } }, T)).body?.items ?? []
+    step('the handoff message does not mark it as answered (still Awaiting in Messages, no reply counted)', !!g0?.awaiting_since && awaitingNow.some((x) => x.id === gConv) && gView.body?.replies === 0,
+      JSON.stringify({ g0, replies: gView.body?.replies }))
+    const gSends = seen.sends.length
+    r = await say(G, messenger(G, 'm.g2', { text: 'hello?' }), { expectRun: false, wait: 6000 })
+    step('the customer writes again: no second handoff message, still Unreplied', !r.run && seen.sends.length === gSends && (await rpc('ai_conversation_view', { p_conversation: gConv }, T)).body?.queue === 'UNREPLIED',
+      JSON.stringify({ run: r.run, out: r.out }))
+    const gTake = await rpc('ai_take_over', { p_conversation: gConv }, MT)
+    const gReply = await fn('inbox', { action: 'send', conversation_id: gConv, text: 'Yes, we ship to Japan by DHL in 7 to 10 days. Shipping is ৳2,500.' }, MT)
+    const g1 = await gRow()
+    const gAfter = await rpc('ai_conversation_view', { p_conversation: gConv }, T)
+    const toG = seen.sends.filter((x) => x.to === G)
+    step('a team member takes over and replies in the same thread: it leaves Unreplied and the customer is answered', gTake.body?.mode === 'HUMAN' && gReply.status === 200
+      && /DHL/.test(toG.at(-1)?.text ?? '') && toG.at(-1)?.account === PAGE && gAfter.body?.queue === 'RESOLVED' && gAfter.body?.resolved_by_name === 'Mitu Akter' && !g1?.awaiting_since
+      && !(g1?.labels ?? []).includes('Needs a person') && (await call('GET', `/rest/v1/inbox_conversations?thread_key=eq.${G}&select=id`)).body?.length === 1,
+      JSON.stringify({ gTake: gTake.body, gReply, g1, gAfter: gAfter.body }))
+
+    // ---- teaching from that conversation: the next customer is answered from the approved answer
+    const gU = ((await rpc('ai_unanswered_list', { p_days: 14 }, T)).body ?? []).find((x) => x.conversation_id === gConv)
+    step('Training: the question and the team\'s reply are listed to teach from', gU?.question?.text === 'Do you ship to Japan?' && /DHL/.test(gU?.reply?.text ?? '') && gU?.taught === false, JSON.stringify(gU))
+    const taught = await rpc('ai_example_save', { p: { source: 'CHAT', conversation_id: gConv, question_message_id: gU?.question?.id, answer_message_id: gU?.reply?.id,
+      customer_text: 'Do you ship to Japan?', reply_text: 'Yes, we ship to Japan by DHL in 7 to 10 days. Shipping is ৳2,500.' } }, T)
+    step('the owner saves the question and the reply as an approved answer', taught.body?.status === 'APPROVED' && taught.body?.enabled === true, JSON.stringify(taught.body))
+    const H = '9006'
+    r = await say(H, messenger(H, 'm.h1', { text: 'Japan e pathan?' }))
+    const hView = await rpc('ai_conversation_view', { p_conversation: r.conv }, T)
+    step('the next customer who asks about Japan is answered from the approved answer, no handoff', r.run?.status === 'REPLIED' && /DHL/.test(r.text) && !r.text.includes(HANDOFF) && hView.body?.queue === 'ACTIVE'
+      && (r.run?.steps ?? []).some((x) => x.tool === 'approved_answers'), JSON.stringify({ text: r.text, view: hView.body, steps: r.run?.steps }))
+    const K = '9007'
+    r = await say(K, messenger(K, 'm.k1', { text: 'Can you engrave a name on the ring?' }))
+    const kConv = r.conv
+    step('another question outside the store\'s data waits in Unreplied', r.out.length === 1 && r.out[0].text === HANDOFF && (await rpc('ai_conversation_view', { p_conversation: kConv }, T)).body?.queue === 'UNREPLIED',
+      JSON.stringify(r.out))
+    const bConv = await conversationOf(B)
+    const bQ = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${bConv}&direction=eq.IN&select=id&order=created_at&limit=1`)).body?.[0]?.id
+    const suggested = await rpc('ai_example_save', { p: { source: 'CHAT', conversation_id: bConv, question_message_id: bQ, customer_text: 'eta ache?',
+      reply_text: 'Ji apu, Black ta ৳549 ar Onyx ta ৳599. Duitai stock e ache.' } }, MT)
+    step('a moderator\'s answer from a chat waits for a manager (Suggested), not used yet', suggested.body?.status === 'SUGGESTED' && suggested.body?.enabled === false, JSON.stringify(suggested.body))
+    const aiCounts = (await rpc('ai_inbox_counts', {}, T)).body
+    step('AI Management counts: Active, Order requests, Unreplied, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
+      && aiCounts.RESOLVED >= 1 && aiCounts.ACTIVE >= 2, JSON.stringify(aiCounts))
+
     // =========================================================== pictures
     browser = await chromium.launch()
     const key = `sb-${new URL(base).hostname.split('.')[0]}-auth-token`
@@ -574,8 +711,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       const go = async (path, wait = 3500) => { await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await page.waitForTimeout(wait) }
       await go('/admin/inbox/assistant')
       await shoot(page, `1-settings-${tag}`, tag === 'desk')
-      await go('/admin/inbox/assistant?tab=examples', 2500)
-      await shoot(page, `2-examples-${tag}`)
+      await go('/admin/inbox/assistant?tab=training', 3000)
+      await shoot(page, `2-training-${tag}`, tag === 'desk')
       await go('/admin/inbox/assistant?tab=activity', 2500)
       await shoot(page, `4-activity-${tag}`)
       await go(`/admin/inbox?c=${conv}`, 4500)
@@ -592,6 +729,29 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 40 && getComputedStyle(d).overflowY !== 'visible' && d.textContent.includes('আমার অর্ডারটা কোথায়') && d.clientHeight < 1200); if (el) el.scrollTop = Math.max(0, el.scrollTop - 90) })
         await page.waitForTimeout(500)
         await shoot(page, `6b-inbox-voice-note-${tag}`)
+      }
+      // Unified Inbox → AI Management: each tab, with a conversation open on the computer.
+      for (const [name, queue, id, chat] of [['8-ai-active', 'ACTIVE', dConv, false], ['9-ai-order-requests', 'ORDER_REQUEST', conv, false], ['10-ai-unreplied', 'UNREPLIED', kConv, true],
+        ['11-ai-tickets', 'TICKET', fConv, true], ['12-ai-resolved', 'RESOLVED', gConv, true]]) {
+        await go(`/admin/inbox?view=ai&queue=${queue}${tag === 'desk' ? `&c=${id}` : ''}`, 4000)
+        await shoot(page, `${name}-${tag}`)
+        if (tag === 'phone' && chat) {
+          await go(`/admin/inbox?view=ai&queue=${queue}&c=${id}`, 4000)
+          await shoot(page, `${name}-chat-${tag}`)
+        }
+      }
+      await go('/admin/inbox', 3500)
+      await shoot(page, `13-messages-${tag}`)
+      if (tag === 'desk') {
+        await go(`/admin/inbox?view=ai&queue=RESOLVED&c=${gConv}`, 4000)
+        await page.getByText('Yes, we ship to Japan by DHL').first().hover()
+        const teachBtn = page.getByRole('button', { name: 'Teach the assistant this reply' }).first()
+        if (await teachBtn.count()) {
+          await teachBtn.click()
+          await page.waitForTimeout(1500)
+          await shoot(page, '14-teach-dialog-desk')
+          await page.keyboard.press('Escape')
+        }
       }
       // Try it: the same engine, nothing sent, no order made.
       await go('/admin/inbox/assistant?tab=try', 2500)
@@ -633,6 +793,10 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await ctx.close()
     }
     step('screens open without errors', errors.length === 0, errors.join(' | '))
+    const approved = await rpc('transition_order_status', { p_order_id: made[0]?.id, p_to: 'CONFIRMED' }, T)
+    const aView = await rpc('ai_conversation_view', { p_conversation: conv }, T)
+    step('the team approves the order request: the chat moves to Resolved, still linked to the order', approved.status === 200 && aView.body?.queue === 'RESOLVED' && aView.body?.order_request?.approved === true,
+      JSON.stringify({ approved: approved.body, view: aView.body }))
     const previewOrders = (await call('GET', '/rest/v1/orders?select=id')).body?.length
     step('Try it made no order', previewOrders === 4, String(previewOrders))
     console.log(shots.join('\n'))

@@ -33,6 +33,8 @@ const ENGLISH = new Set([
   'how', 'what', 'when', 'where', 'which', 'why', 'who', 'can', 'could', 'do', 'does', 'did', 'have', 'has', 'had', 'my', 'me', 'this', 'that', 'these',
   'it', 'its', 'will', 'to', 'for', 'of', 'and', 'with', 'in', 'on', 'at', 'not', 'dont', 'much', 'many', 'get', 'buy', 'send', 'there', 'here', 'if',
   'so', 'just', 'still', 'already', 'about', 'know', 'tell', 'should', 'any', 'some', 'more', 'today', 'tomorrow', 'now', 'long', 'take', 'cost', 'costs',
+  'arrived', 'arrive', 'received', 'receive', 'damaged', 'broken', 'missing', 'came', 'got', 'sent', 'delivered', 'ordered', 'yet', 'never', 'thanks', 'thank',
+  'ship', 'shipping', 'deliver',
 ])
 
 const words = (text: string) => text.toLowerCase().replace(/[^a-zঀ-৿?\s]/g, ' ').split(/\s+/).filter(Boolean)

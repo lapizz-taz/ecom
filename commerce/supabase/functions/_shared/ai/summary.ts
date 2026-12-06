@@ -55,6 +55,15 @@ export function changeSummary(orderNumber: string, t: Totals, c: Customer, lang:
 }
 
 export const placedText = (orderNumber: string, total: number, lang: Lang) => T[lang].placed(orderNumber, taka(total, lang))
+
+// The ticket number the customer can quote (digits as they are, so it matches the team's screen).
+const TICKET = {
+  EN: { sorry: (n: string) => `Sorry about this. We have noted it as ticket ${n}.`, number: (n: string) => `Your ticket number is ${n}.` },
+  BN: { sorry: (n: string) => `এর জন্য আমরা দুঃখিত। বিষয়টি টিকিট ${n} হিসেবে নেওয়া হয়েছে।`, number: (n: string) => `আপনার টিকিট নম্বর ${n}।` },
+  BANGLISH: { sorry: (n: string) => `Er jonno amra dukkhito. Bishoy ta ticket ${n} hishebe neya hoyeche.`, number: (n: string) => `Apnar ticket number ${n}.` },
+} as const
+/** "Sorry … ticket 1001" when nothing else was said, else just the number to add to the reply. */
+export const ticketText = (number: string, lang: Lang, alone: boolean) => (alone ? TICKET[lang].sorry(number) : TICKET[lang].number(number))
 export const changedText = (orderNumber: string, total: number, lang: Lang) => T[lang].changed(orderNumber, taka(total, lang))
 
 /** Whether a reply already carries this amount (৳2,560, 2560, ২,৫৬০…). */

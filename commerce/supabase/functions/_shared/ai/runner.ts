@@ -11,7 +11,7 @@ import { runTurn, type TurnResult } from './engine.ts'
 import { GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
-import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
 
 export interface LiveDeps {
@@ -47,6 +47,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     findOrders: (num, phone) => rpc<FindResult>(admin, 'ai_find_orders', { p_conversation: conversationId, p_order_number: num, p_phone: phone }),
     placeOrder: (p) => rpc<PlaceResult>(admin, 'ai_place_order', { p_conversation: conversationId, p_pending_id: p.id }),
     applyChange: (p) => rpc<OrderJson>(admin, 'ai_apply_order_change', { p_conversation: conversationId, p_pending_id: p.id }),
+    createTicket: (kind, summary, orderNumber) => rpc<TicketResult>(admin, 'ai_create_ticket', { p_conversation: conversationId, p_kind: kind, p_summary: summary, p_order_number: orderNumber }),
     image: (url) => productImage(url),
     customerMedia: (m) => customerMedia(m, graph),
   }
@@ -57,7 +58,10 @@ interface SendCtx {
   channel: { id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; external_id: string; page_id: string | null; status: string }
 }
 
-/** Sends the answer in the customer's thread, each message recorded as the assistant's (failed ones too). */
+/**
+ * Sends the answer in the customer's thread, each message recorded as the assistant's (failed ones too). An answer
+ * that hands the chat to the team is recorded as the handoff (AI_HANDOFF): the customer still waits for a person.
+ */
 async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult): Promise<number> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
   const inside = insideReplyWindow(ctx.last_customer_message_at)
@@ -65,7 +69,7 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
   let sent = 0
   for (const o of turn.outgoing) {
     const body = o.kind === 'text' ? o.text : o.caption ?? ''
-    const base = { conversation_id: conversationId, body, auto_kind: 'AI' }
+    const base = { conversation_id: conversationId, body, auto_kind: turn.handoff ? 'AI_HANDOFF' : 'AI' }
     try {
       const r = await sendMessage(graph, { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE', to: ctx.thread_key, inside_window: inside },
         o.kind === 'text' ? { text: o.text } : { image_url: o.url, text: o.caption })
@@ -121,6 +125,8 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
           memory: turn.state.memory, pending, language: turn.lang, steps: turn.state.steps.slice(0, 30), model: context.platform.model,
           input_tokens: turn.usage.input, output_tokens: turn.usage.output, ms: Date.now() - started, order_id: turn.state.orderId,
           handover_reason: turn.state.handover, customer_messages: context.messages.filter((m) => m.direction === 'IN' && (!context.state.answered_until || m.created_at > context.state.answered_until)).length,
+          // handoff: the handoff message went for a question it could not answer (a ticket is listed as a ticket).
+          queue: turn.route.queue, intent: turn.route.intent, handoff: turn.handoff && turn.route.queue === 'UNREPLIED' && sent > 0,
         },
       })
       if (finish.again && Date.now() + 20_000 < opts.deadline) continue
@@ -200,9 +206,11 @@ export interface PreviewInput {
   overrides?: Partial<AiContext['settings']>
 }
 export interface PreviewOutput {
-  replies: Array<{ kind: 'text' | 'image'; text?: string; url?: string; caption?: string }>
+  replies: Array<{ kind: 'text' | 'image'; text?: string; url?: string; caption?: string; handoff?: boolean }>
   steps: TurnResult['state']['steps']
   state: { memory: AiContext['state']['memory']; pending: Pending | null; language: Lang; verified_order_ids: string[]; handed_over: string | null }
+  /** Where this chat would go in AI Management (nothing is saved). */
+  route: TurnResult['route'] & { handoff: boolean; ticket: string | null }
   transcripts: Array<{ index: number; text: string }>
   usage: { input: number; output: number }
   ms: number
@@ -219,7 +227,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   if (!view.platform.has_key) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
   const gemini = await geminiFor(admin, view.platform.model, f)
   if (!gemini) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
-  const examples = await rpc<Array<{ customer_text: string; reply_text: string; note: string | null; enabled: boolean }>>(staff, 'ai_examples_list', {})
+  const examples = await rpc<Array<{ id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean; status?: string }>>(staff, 'ai_examples_list', {})
   const s = view.settings as Record<string, unknown>
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
@@ -238,12 +246,13 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     settings: {
       reply_language: (s.reply_language as 'AUTO') ?? 'AUTO', can_take_orders: s.can_take_orders !== false, can_track_orders: s.can_track_orders !== false,
       can_change_orders: s.can_change_orders !== false, order_after: (s.order_after as 'PENDING') ?? 'PENDING',
-      shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), ...(input.overrides ?? {}),
+      shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), handoff_message: String(s.handoff_message ?? ''),
+      ...(input.overrides ?? {}),
     },
     platform: { enabled: true, model: view.platform.model, instagram_approved: true },
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,
-    examples: examples.filter((e) => e.enabled).map((e) => ({ customer: e.customer_text, reply: e.reply_text, note: e.note })),
+    examples: examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),
   }
   const env: ToolEnv = {
     preview: true,
@@ -264,15 +273,18 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       if (o.lock) throw new Error(`ORDER_LOCKED: ${o.lock}`)
       return { ...o, total: p.total }
     },
+    createTicket: async (kind) => ({ id: 'preview', number: 'PREVIEW', kind, status: 'OPEN', new: true }),
     image: (url) => productImage(url),
     customerMedia: async (m) => uploads.get(m.id) ?? null,
   }
   const turn = await runTurn(context, { env, gemini, deadline: Date.now() + 45_000 })
   const pending = turn.state.pending ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? new Date().toISOString() } : null
   return {
-    replies: turn.outgoing.map((o) => (o.kind === 'text' ? { kind: 'text' as const, text: o.text } : { kind: 'image' as const, url: o.url, caption: o.caption })),
+    replies: turn.outgoing.map((o) => (o.kind === 'text' ? { kind: 'text' as const, text: o.text, ...(turn.handoff ? { handoff: true } : {}) }
+      : { kind: 'image' as const, url: o.url, caption: o.caption })),
     steps: turn.state.steps,
     state: { memory: turn.state.memory, pending, language: turn.lang, verified_order_ids: [...verified], handed_over: turn.state.handover },
+    route: { ...turn.route, handoff: turn.handoff, ticket: turn.state.ticket?.number ?? null },
     transcripts: turn.transcripts.map((t) => ({ index: Number(t.message_id.slice(1)) - 1, text: t.text })),
     usage: turn.usage,
     ms: Date.now() - started,

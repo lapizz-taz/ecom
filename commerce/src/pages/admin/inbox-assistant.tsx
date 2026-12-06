@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, ChevronDown, ImagePlus, Mic, MicOff, Pencil, Plus, RotateCcw, Save, Send, Trash2, X } from 'lucide-react'
+import { Bot, Check, ChevronDown, GraduationCap, ImagePlus, Mic, MicOff, Pencil, Plus, RefreshCw, RotateCcw, Save, Send, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
+import { TeachDialog } from '@/features/inbox/teach-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { useUrlState } from '@/hooks/use-url-state'
 import { toUserMessage } from '@/lib/errors'
@@ -22,12 +23,13 @@ import { formatNumber, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  type AiChannel, type AiExample, aiExampleDelete, aiExamples, aiExampleSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
-  aiSettingsSave, aiSettingsView, type AiSettingsView, type AiStep, fileToMedia, type PreviewMedia, type PreviewMessage, type PreviewResult, type PreviewState,
-  type ReplyLanguage,
+  type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
+  aiSettingsSave, aiSettingsView, type AiSettingsView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
+  type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
+import { importCatalog } from '@/services/channels'
 
-const TABS = [['settings', 'Settings'], ['examples', 'Examples'], ['try', 'Try it'], ['activity', 'Activity']] as const
+const TABS = [['settings', 'Settings'], ['training', 'Training'], ['try', 'Try it'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
@@ -44,6 +46,7 @@ const STEP_LABEL: Record<string, string> = {
   search_products: 'Searched the catalog', get_product: 'Checked price and stock', match_photo: 'Matched the photo with your products',
   send_product_photos: 'Sent product photos', quote: 'Priced it with delivery', prepare_order: 'Made the order summary', place_order: 'Placed the order',
   find_orders: 'Looked up orders', prepare_order_change: 'Prepared a change', apply_order_change: 'Changed the order', hand_over: 'Handed over to the team',
+  report_problem: 'Opened a ticket', approved_answers: 'Read your approved answers',
 }
 
 const BLOCK_TEXT: Record<string, string> = {
@@ -59,7 +62,8 @@ export default function InboxAssistantPage() {
   const v = view.data!
   // Try it and Activity are for the people who set the assistant up (inbox.manage); others read the settings.
   const tabs = TABS.filter(([value]) => v.can_manage || (value !== 'try' && value !== 'activity'))
-  const tab = (tabs.some(([value]) => value === s.tab) ? s.tab : 'settings') as Tab
+  const asked = s.tab === 'examples' ? 'training' : s.tab
+  const tab = (tabs.some(([value]) => value === asked) ? asked : 'settings') as Tab
   const live = v.channels.filter((c) => c.live).length
 
   return (
@@ -68,8 +72,9 @@ export default function InboxAssistantPage() {
       <div className="space-y-1">
         <h1 className="flex items-center gap-2 text-lg font-medium"><Bot className="size-5 shrink-0" /> AI assistant</h1>
         <p className="text-sm text-muted-foreground">
-          Answers customers in their own Messenger, Instagram or WhatsApp chat: questions, product photos and Bangla voice notes, orders after the customer
-          confirms, tracking, and changes to orders that are still pending. Your team can take over any conversation.
+          Answers customers in their own Messenger, Instagram or WhatsApp chat from your store's products and the answers your team approved: questions,
+          product photos and Bangla voice notes, orders after the customer confirms, tracking, and changes to orders that are still pending. Every chat shows
+          in Unified Inbox → AI Management, where your team takes over.
         </p>
       </div>
 
@@ -91,13 +96,16 @@ export default function InboxAssistantPage() {
         {tabs.map(([value, label]) => (
           <button key={value} type="button" onClick={() => update({ tab: value })}
             className={cn('-mb-px shrink-0 border-b-2 border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:px-3', tab === value && 'border-primary font-medium text-foreground')}>
-            {label}{value === 'examples' && v.examples > 0 && <span className="ml-1.5 font-mono text-xs text-muted-foreground tabular-nums">{v.examples}</span>}
+            {label}
+            {value === 'training' && (v.suggested > 0
+              ? <span className="ml-1.5 rounded-[4px] bg-primary px-1 font-mono text-[10px] text-primary-foreground tabular-nums" title="Suggested answers waiting for approval">{v.suggested}</span>
+              : v.examples > 0 && <span className="ml-1.5 font-mono text-xs text-muted-foreground tabular-nums">{v.examples}</span>)}
           </button>
         ))}
       </div>
 
       {tab === 'settings' && <SettingsTab v={v} />}
-      {tab === 'examples' && <ExamplesTab manage={v.can_manage} />}
+      {tab === 'training' && <TrainingTab v={v} />}
       {tab === 'try' && <TryTab v={v} />}
       {tab === 'activity' && <ActivityTab />}
     </div>
@@ -135,7 +143,7 @@ function SettingsTab({ v }: { v: AiSettingsView }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(v.settings)
   const set = (p: Partial<AiSettings>) => setDraft((d) => ({ ...d, ...p }))
   const save = useMutation({
-    mutationFn: () => aiSettingsSave(draft),
+    mutationFn: () => aiSettingsSave({ ...draft, handoff_message: draft.handoff_message.trim() || DEFAULT_HANDOFF }),
     onSuccess: (next) => { qc.setQueryData(['ai-settings'], next); toast.success('Saved') },
     onError: (e) => toast.error(toUserMessage(e)),
   })
@@ -145,9 +153,24 @@ function SettingsTab({ v }: { v: AiSettingsView }) {
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      <Section title="Assistant" className="lg:col-span-2">
+      <Section title="General settings" className="lg:col-span-2">
         <Toggle label="Answer customers with the AI assistant" hint="On the channels below. Keyword auto replies stop on those channels; everywhere else they work as before."
           checked={draft.enabled} disabled={!manage} onChange={(enabled) => set({ enabled })} />
+        <div className="mt-2 border-t pt-3">
+          <Label htmlFor="ai-handoff" className="text-sm">Handoff message</Label>
+          <p className="text-xs text-muted-foreground">
+            Sent once, exactly as written, when the assistant cannot answer from your store or approved answers, or opens a ticket. It then stays quiet in that
+            chat, which waits in AI Management until your team replies; this message does not count as an answer.
+          </p>
+          <Textarea id="ai-handoff" rows={2} maxLength={500} disabled={!manage} className="mt-2" value={draft.handoff_message}
+            onChange={(e) => set({ handoff_message: e.target.value })} placeholder={DEFAULT_HANDOFF} />
+          <div className="mt-1 flex items-center justify-between gap-2">
+            {manage && draft.handoff_message.trim() !== DEFAULT_HANDOFF
+              ? <button type="button" className="text-xs text-primary hover:underline" onClick={() => set({ handoff_message: DEFAULT_HANDOFF })}>Use the default</button>
+              : <span />}
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{draft.handoff_message.length}/500</span>
+          </div>
+        </div>
       </Section>
 
       <Section title="Channels" hint="Turn it on for each connected Page, Instagram account or WhatsApp number.">
@@ -215,7 +238,7 @@ function SettingsTab({ v }: { v: AiSettingsView }) {
           <SelectTrigger id="ai-pause" className="mt-1 w-full sm:w-72"><SelectValue /></SelectTrigger>
           <SelectContent>{PAUSES.map(([m, l]) => <SelectItem key={m} value={String(m)}>{l}</SelectItem>)}</SelectContent>
         </Select>
-        <Label htmlFor="ai-handover" className="mt-4 block text-xs font-normal text-muted-foreground">It hands over when a customer asks for a person, complains, or asks about refunds, returns or damaged items. Also when:</Label>
+        <Label htmlFor="ai-handover" className="mt-4 block text-xs font-normal text-muted-foreground">It hands over when it cannot answer from your store or approved answers, or a customer asks for a person; a damaged, missing or wrong item becomes a ticket. Also when:</Label>
         <Textarea id="ai-handover" rows={2} maxLength={1000} disabled={!manage} className="mt-1" placeholder="e.g. a wholesale order, more than 5 pieces, a custom design"
           value={draft.handover_notes} onChange={(e) => set({ handover_notes: e.target.value })} />
       </Section>
@@ -247,38 +270,171 @@ function SettingsTab({ v }: { v: AiSettingsView }) {
   )
 }
 
-// ---------------------------------------------------------------- examples
-function ExamplesTab({ manage }: { manage: boolean }) {
+// ---------------------------------------------------------------- training
+/** What the assistant knows: the connected store's catalog, answers the team approved (and suggested), and the
+ *  questions it could not answer, to teach it from. */
+function TrainingTab({ v }: { v: AiSettingsView }) {
+  return (
+    <div className="space-y-3">
+      <StoreKnowledge v={v} />
+      <Suggestions manage={v.can_manage} />
+      <Unanswered />
+      <ApprovedAnswers manage={v.can_manage} />
+    </div>
+  )
+}
+
+function StoreKnowledge({ v }: { v: AiSettingsView }) {
   const qc = useQueryClient()
-  const list = useQuery({ queryKey: ['ai-examples'], queryFn: aiExamples })
+  const k = v.knowledge
+  const store = k.store
+  const sync = useMutation({
+    mutationFn: () => importCatalog(store!.id),
+    onSuccess: (r) => { toast.success(`Synced ${formatNumber(r.items)} variants from ${store!.name}`); void qc.invalidateQueries({ queryKey: ['ai-settings'] }) },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
+  const name = store?.platform === 'WOOCOMMERCE' ? 'WooCommerce' : 'Shopify'
+  return (
+    <Section title="Products" hint={store
+      ? `The assistant answers from ${store.name} on ${name}: product names, descriptions, variants and sizes, prices and what is in stock. ${name} tells Fullfilio about every change, so it stays current.`
+      : 'The assistant answers from your products in Fullfilio: names, descriptions, variants and sizes, prices and stock.'}>
+      {store ? (
+        <div className="space-y-3">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+            <Fact label={`In ${name}`} value={`${formatNumber(store.store_products)} ${store.store_products === 1 ? 'product' : 'products'}`} />
+            <Fact label="Linked to Fullfilio" value={`${formatNumber(store.linked_products)} ${store.linked_products === 1 ? 'product' : 'products'}`} />
+            <Fact label="Stock from" value={store.stock_from_store ? name : 'Fullfilio'} hint={store.stock_from_store ? `${name} keeps the stock` : `Fullfilio sends stock to ${name}`} />
+            <Fact label="Last change" value={store.last_change_at ? timeAgo(store.last_change_at) : 'None yet'} hint={store.last_sync_at ? `Full sync ${timeAgo(store.last_sync_at)}` : undefined} />
+          </dl>
+          {store.not_linked > 0 && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">{formatNumber(store.not_linked)} {store.not_linked === 1 ? 'product is' : 'products are'} in {name} but not in Fullfilio yet; the assistant cannot offer {store.not_linked === 1 ? 'it' : 'them'} until the next sync brings {store.not_linked === 1 ? 'it' : 'them'} in.</p>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {store.status !== 'CONNECTED' && <span className="text-xs text-destructive">{name} is {store.status.toLowerCase()}: reconnect it under Store → Sales Channels.</span>}
+            {v.can_sync && <Button size="sm" variant="outline" disabled={sync.isPending} onClick={() => sync.mutate()}>{sync.isPending ? <Spinner /> : <RefreshCw />} Sync now</Button>}
+          </div>
+        </div>
+      ) : (
+        <p className="text-sm">
+          <span className="font-mono tabular-nums">{formatNumber(k.products)}</span> active products, <span className="font-mono tabular-nums">{formatNumber(k.with_description)}</span> with a description.
+          <span className="text-muted-foreground"> Selling on Shopify or WooCommerce? Connect it under <Link to="/admin/channels" className="text-primary hover:underline">Store → Sales Channels</Link> and the assistant follows your store.</span>
+        </p>
+      )}
+    </Section>
+  )
+}
+
+function Fact({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="truncate">{value}</dd>
+      {hint && <dd className="truncate text-xs text-muted-foreground">{hint}</dd>}
+    </div>
+  )
+}
+
+function useExamples() {
+  return useQuery({ queryKey: ['ai-examples'], queryFn: aiExamples })
+}
+
+function Suggestions({ manage }: { manage: boolean }) {
+  const qc = useQueryClient()
+  const list = useExamples()
+  const [approving, setApproving] = useState<Partial<AiExample> | null>(null)
+  const remove = useMutation({ mutationFn: aiExampleDelete, onSuccess: () => { void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-settings'] }) }, onError: (e) => toast.error(toUserMessage(e)) })
+  const items = (list.data ?? []).filter((e) => e.status === 'SUGGESTED')
+  if (!items.length) return null
+  return (
+    <Section title="Suggested by your team" hint={manage ? 'Answers team members taught from real chats. Approve them (edit first if you like) and the assistant uses them.' : 'Waiting for a manager to approve them.'}>
+      <ul className="divide-y">
+        {items.map((e) => (
+          <li key={e.id} className="grid gap-2 py-3 first:pt-0 sm:grid-cols-[1fr_1fr_auto] sm:gap-4">
+            <QA label="Customer" text={e.customer_text} />
+            <QA label={`Reply · ${e.created_by_name ?? 'Team'}`} text={e.reply_text} />
+            {manage && (
+              <div className="flex items-start gap-1 sm:flex-col sm:items-end">
+                <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setApproving(e)}><Check className="size-3" /> Approve</Button>
+                <Button size="icon-sm" variant="ghost" aria-label="Delete" disabled={remove.isPending} onClick={() => remove.mutate(e.id)}><Trash2 /></Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <ExampleDialog value={approving} approve onClose={() => setApproving(null)} />
+    </Section>
+  )
+}
+
+function Unanswered() {
+  const list = useQuery({ queryKey: ['ai-unanswered'], queryFn: () => aiUnanswered(14), refetchInterval: 30_000 })
+  const [teach, setTeach] = useState<{ conversation: string; question: string | null; answer: string | null } | null>(null)
+  const items = list.data ?? []
+  return (
+    <Section title="Questions it could not answer" hint="In the last 14 days the assistant sent your handoff message here. Teach it the answer your team gave, and it answers the next customer itself.">
+      {list.isLoading ? <div className="flex justify-center py-4"><Spinner /></div> : !items.length ? (
+        <p className="text-sm text-muted-foreground">None. Questions it hands to your team appear here.</p>
+      ) : (
+        <ul className="divide-y">
+          {items.map((u) => (
+            <li key={`${u.conversation_id}-${u.handoff_at}`} className="grid gap-2 py-3 first:pt-0 sm:grid-cols-[1fr_1fr_auto] sm:gap-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><PlatformIcon platform={u.platform} className="size-3.5" />
+                  <Link to={`/admin/inbox?c=${u.conversation_id}&view=ai`} className="truncate hover:underline">{u.customer_name ?? 'Customer'}</Link> · {timeAgo(u.handoff_at)}</p>
+                <p className="text-sm break-words">{u.question?.text ?? '(no words)'}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">{u.reply ? `Your team replied · ${u.reply.by ?? 'Team'}` : 'Nobody replied yet'}</p>
+                {u.reply && <p className="line-clamp-3 text-sm break-words">{u.reply.text}</p>}
+              </div>
+              <div className="flex items-start sm:justify-end">
+                {u.taught
+                  ? <span className="inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[11px] text-muted-foreground"><Check className="size-3" /> Taught</span>
+                  : <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setTeach({ conversation: u.conversation_id, question: u.question?.id ?? null, answer: u.reply?.id ?? null })}>
+                    <GraduationCap className="size-3" /> Teach</Button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {teach && <TeachDialog conversationId={teach.conversation} open onOpenChange={(o) => !o && setTeach(null)} questionId={teach.question} answerId={teach.answer} />}
+    </Section>
+  )
+}
+
+function QA({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm break-words whitespace-pre-wrap">{text}</p>
+    </div>
+  )
+}
+
+function ApprovedAnswers({ manage }: { manage: boolean }) {
+  const qc = useQueryClient()
+  const list = useExamples()
   const [editing, setEditing] = useState<Partial<AiExample> | null>(null)
   const remove = useMutation({ mutationFn: aiExampleDelete, onSuccess: () => { void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-settings'] }) }, onError: (e) => toast.error(toUserMessage(e)) })
   if (list.isLoading) return <LoadingState />
   if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
-  const items = list.data ?? []
+  const items = (list.data ?? []).filter((e) => e.status !== 'SUGGESTED')
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="flex-1 text-sm text-muted-foreground">Real questions your customers ask and how your best agent would answer. The assistant copies their facts and tone.</p>
-        {manage && <Button size="sm" onClick={() => setEditing({ customer_text: '', reply_text: '' })}><Plus /> Add example</Button>}
+    <Section title="Approved answers" hint="When a customer asks the same thing, in any words or language, the assistant answers this way. Teach one from any chat: the cap icon on a reply, or Teach above.">
+      <div className="-mt-1 mb-3 flex justify-end">
+        {manage && <Button size="sm" variant="outline" onClick={() => setEditing({ customer_text: '', reply_text: '' })}><Plus /> Add answer</Button>}
       </div>
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-          <Bot className="size-5" />
-          No examples yet. Add a few common questions (price, delivery time, sizes), or save a good reply from Try it.
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center text-sm text-muted-foreground">
+          <GraduationCap className="size-5" />
+          No approved answers yet. Add common questions (delivery time, sizes, exchange), or teach one from a chat.
         </div>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y">
           {items.map((e) => (
-            <li key={e.id} className={cn('grid gap-2 p-3 sm:grid-cols-[1fr_1fr_auto] sm:gap-4 sm:p-4', !e.enabled && 'opacity-60')}>
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Customer</p>
-                <p className="text-sm break-words whitespace-pre-wrap">{e.customer_text}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Reply{e.note ? ` · ${e.note}` : ''}</p>
-                <p className="text-sm break-words whitespace-pre-wrap">{e.reply_text}</p>
-              </div>
+            <li key={e.id} className={cn('grid gap-2 py-3 first:pt-0 sm:grid-cols-[1fr_1fr_auto] sm:gap-4', !e.enabled && 'opacity-60')}>
+              <QA label={`Customer${e.source === 'CHAT' ? ' · from a chat' : ''}`} text={e.customer_text} />
+              <QA label={`Reply${e.note ? ` · ${e.note}` : ''}`} text={e.reply_text} />
               {manage && (
                 <div className="flex items-start gap-1 sm:flex-col sm:items-end">
                   <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => setEditing(e)}><Pencil /></Button>
@@ -290,24 +446,26 @@ function ExamplesTab({ manage }: { manage: boolean }) {
         </ul>
       )}
       <ExampleDialog value={editing} onClose={() => setEditing(null)} />
-    </div>
+    </Section>
   )
 }
 
-function ExampleDialog({ value, onClose }: { value: Partial<AiExample> | null; onClose: () => void }) {
+function ExampleDialog({ value, onClose, approve }: { value: Partial<AiExample> | null; onClose: () => void; approve?: boolean }) {
   const qc = useQueryClient()
   const [e, setE] = useState<Partial<AiExample>>({})
   useEffect(() => { if (value) setE(value) }, [value])
   const save = useMutation({
-    mutationFn: () => aiExampleSave({ ...e, customer_text: e.customer_text ?? '', reply_text: e.reply_text ?? '' }),
-    onSuccess: () => { toast.success('Example saved'); void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-settings'] }); onClose() },
+    mutationFn: () => (approve && e.id
+      ? aiExampleApprove(e.id, { customer_text: e.customer_text ?? '', reply_text: e.reply_text ?? '' })
+      : aiExampleSave({ ...e, customer_text: e.customer_text ?? '', reply_text: e.reply_text ?? '' })),
+    onSuccess: () => { toast.success(approve ? 'Approved. The assistant uses it now' : 'Answer saved'); void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-settings'] }); onClose() },
     onError: (err) => toast.error(toUserMessage(err)),
   })
   return (
     <Dialog open={!!value} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{e.id ? 'Edit example' : 'New example'}</DialogTitle>
+          <DialogTitle>{approve ? 'Approve answer' : e.id ? 'Edit answer' : 'New answer'}</DialogTitle>
           <DialogDescription>Write it the way customers really write, Banglish and spelling mistakes included.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -316,7 +474,7 @@ function ExampleDialog({ value, onClose }: { value: Partial<AiExample> | null; o
           <div><Label htmlFor="ex-n">Note for the team <span className="text-muted-foreground">(optional)</span></Label><Input id="ex-n" maxLength={300} className="mt-1" value={e.note ?? ''} onChange={(x) => setE({ ...e, note: x.target.value })} placeholder="Outside Dhaka delivery" /></div>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button disabled={save.isPending || !e.customer_text?.trim() || !e.reply_text?.trim()} onClick={() => save.mutate()}>{save.isPending && <Spinner />} Save example</Button>
+            <Button disabled={save.isPending || !e.customer_text?.trim() || !e.reply_text?.trim()} onClick={() => save.mutate()}>{save.isPending && <Spinner />} {approve ? 'Approve' : 'Save answer'}</Button>
           </div>
         </div>
       </DialogContent>
@@ -334,6 +492,8 @@ interface ChatItem {
   caption?: string
   steps?: AiStep[]
   transcript?: string
+  /** The store's handoff message (the chat goes to the team). */
+  handoff?: boolean
   at: string
 }
 
@@ -349,6 +509,7 @@ function TryTab({ v }: { v: AiSettingsView }) {
   const [audio, setAudio] = useState<(PreviewMedia & { url: string }) | null>(null)
   const [saving, setSaving] = useState<Partial<AiExample> | null>(null)
   const [handedOver, setHandedOver] = useState<string | null>(null)
+  const [route, setRoute] = useState<PreviewResult['route'] | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const recorder = useRecorder((m) => setAudio(m))
 
@@ -368,6 +529,7 @@ function TryTab({ v }: { v: AiSettingsView }) {
     onSuccess: (r: PreviewResult) => {
       setState(r.state)
       setHandedOver(r.state.handed_over)
+      setRoute(r.route ?? null)
       const at = new Date().toISOString()
       setChat((c) => {
         const next = [...c]
@@ -378,7 +540,7 @@ function TryTab({ v }: { v: AiSettingsView }) {
         }
         r.replies.forEach((x, i) => next.push(x.kind === 'image'
           ? { role: 'assistant', imageUrl: x.url, caption: x.caption, at, steps: i === r.replies.length - 1 ? r.steps : undefined }
-          : { role: 'assistant', text: x.text, at, steps: i === r.replies.length - 1 ? r.steps : undefined }))
+          : { role: 'assistant', text: x.text, at, handoff: !!x.handoff && i === r.replies.length - 1, steps: i === r.replies.length - 1 ? r.steps : undefined }))
         if (!r.replies.length) next.push({ role: 'assistant', text: '(no reply)', at, steps: r.steps })
         return next
       })
@@ -396,7 +558,7 @@ function TryTab({ v }: { v: AiSettingsView }) {
     setAudio(null)
     send.mutate(items)
   }
-  const reset = () => { setChat([]); setState({}); setHandedOver(null) }
+  const reset = () => { setChat([]); setState({}); setHandedOver(null); setRoute(null) }
   const lastCustomer = (before: number) => [...chat.slice(0, before)].reverse().find((i) => i.role === 'customer')
   const pending = state.pending as { kind?: string; total?: number } | null | undefined
 
@@ -451,13 +613,18 @@ function TryTab({ v }: { v: AiSettingsView }) {
             </div>
           )}
           {chat.map((m, i) => (
-            <TryBubble key={i} m={m} onSave={m.role === 'assistant' && m.text && v.can_manage
+            <TryBubble key={i} m={m} onSave={m.role === 'assistant' && m.text && !m.handoff && v.can_manage
               ? () => setSaving({ customer_text: lastCustomer(i)?.text ?? lastCustomer(i)?.transcript ?? '', reply_text: m.text, source: 'PREVIEW' }) : undefined} />
           ))}
           {send.isPending && <div className="flex justify-end"><span className="inline-flex items-center gap-2 rounded-2xl rounded-br-md bg-muted px-3 py-2 text-sm text-muted-foreground"><Spinner /> Thinking…</span></div>}
-          {(pending || handedOver) && (
+          {(pending || handedOver || route) && (
             <p className="text-center text-xs text-muted-foreground">
-              {handedOver ? `Handed over to the team: ${handedOver}` : pending?.kind === 'NEW_ORDER' ? 'Waiting for the customer to confirm the order summary' : 'Waiting for the customer to confirm the change'}
+              {route?.queue === 'TICKET' ? `Would go to Tickets (a ticket is opened; here it shows as ${route.ticket ?? 'PREVIEW'}) and wait for your team`
+                : handedOver ? `Would go to Unreplied and wait for your team: ${handedOver}`
+                : pending?.kind === 'NEW_ORDER' ? 'Active: waiting for the customer to confirm the order summary'
+                : pending ? 'Active: waiting for the customer to confirm the change'
+                : state.memory && (state.memory as { last_order?: unknown }).last_order && route?.intent === 'ORDER' ? 'Would go to Order requests'
+                : route ? 'Stays in Active' : ''}
             </p>
           )}
         </div>
@@ -520,14 +687,15 @@ function TryBubble({ m, onSave }: { m: ChatItem; onSave?: () => void }) {
           {(m.text || m.caption) && <p className="break-words whitespace-pre-wrap">{m.text ?? m.caption}</p>}
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] text-muted-foreground">“{m.transcript}”</p>}
         </div>
-        {!customer && (m.steps?.length || onSave) && (
+        {!customer && (m.steps?.length || onSave || m.handoff) && (
           <div className="flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-muted-foreground">
             {!!m.steps?.length && (
               <button type="button" className="inline-flex items-center gap-0.5 hover:text-foreground" onClick={() => setOpen(!open)} aria-expanded={open}>
                 What it did <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
               </button>
             )}
-            {onSave && <button type="button" className="hover:text-foreground" onClick={onSave}>Save as example</button>}
+            {m.handoff && <span>Handoff message</span>}
+            {onSave && <button type="button" className="hover:text-foreground" onClick={onSave}>Save as an approved answer</button>}
           </div>
         )}
         {open && m.steps && <Steps steps={m.steps} />}
