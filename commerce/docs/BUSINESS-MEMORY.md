@@ -26,6 +26,10 @@ own, or with the seller's Shopify or WooCommerce store.
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
+- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`): 13 items instead of 19, every page kept with the
+  permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
+  Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
+  and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
 - One-line pitch: *"From the first order to a delivered parcel: sync, fraud checks, courier booking and returns."*
 - Promise to the seller: fewer fake COD orders, fewer returned parcels (RTS), couriers booked in
   bulk, and the true profit of every order after courier, ad and product costs.
