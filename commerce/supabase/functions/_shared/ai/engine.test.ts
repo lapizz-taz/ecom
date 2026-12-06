@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { runTurn, splitText } from './engine.ts'
+import { DEFAULT_HANDOFF, runTurn, splitText } from './engine.ts'
 import { generate, GeminiError } from './gemini.ts'
 import { askedLanguage, detectLanguage, replyLanguage, taka } from './language.ts'
 import { mentionsAmount, statusLine } from './summary.ts'
+import { detectProblem, rankExamples, similarity } from './routing.ts'
 import { bdMobile } from './tools.ts'
-import type { AiContext, AiMessage, FindResult, OrderJson, Pending, PlaceResult, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, FindResult, OrderJson, Pending, PlaceResult, TicketResult, ToolEnv } from './types.ts'
 
 // The AI assistant's engine against a scripted Gemini: what it remembers across messages, the order rules the code
 // enforces whatever the model says, voice notes, languages and money.
@@ -58,12 +59,18 @@ function order(over: Partial<OrderJson> = {}): OrderJson {
     subtotal: 1250, discount: 0, delivery_charge: 60, total: 1310, paid: 0, cod_amount: 1310, shipment: null, last_update: null, lock: null, ...over }
 }
 
-function env(over: Partial<ToolEnv> = {}): ToolEnv & { placed: Pending[] } {
+function env(over: Partial<ToolEnv> = {}): ToolEnv & { placed: Pending[]; tickets: Array<{ kind: string; summary: string; order: string | null }> } {
   const placed: Pending[] = []
+  const tickets: Array<{ kind: string; summary: string; order: string | null }> = []
   const byPending = new Map<string, PlaceResult>()
   return {
     preview: false,
     placed,
+    tickets,
+    createTicket: async (kind, summary, order): Promise<TicketResult> => {
+      tickets.push({ kind, summary, order })
+      return { id: 't1', number: 1001, kind, status: 'OPEN', new: tickets.length === 1 }
+    },
     searchProducts: async () => [{ product_id: 'p-ring', name: 'Moon Ring', category: 'Rings', price_min: 1250, price_max: 1450, in_stock: true, variants: 2, image_url: ring.images[0] }],
     product: async (id) => (id === 'p-ring' ? ring : null),
     catalogBrief: async () => [{ product_id: 'p-ring', name: 'Moon Ring', image_url: ring.images[0] }, { product_id: 'p-star', name: 'Star Ring', image_url: 'https://cdn.shopify.com/star.jpg' }],
@@ -233,11 +240,128 @@ describe('AI assistant: tracking and changes', () => {
     expect(r2.state.steps[0].result).toContain('print hoye geche')
   })
 
-  it('hands over with a short message in the customer’s language when the model writes nothing', async () => {
-    const g = fakeGemini([{ calls: [{ name: 'hand_over', args: { reason: 'Refund request' } }] }, { text: '' }])
-    const r = await runTurn(context([msg('m1', 'IN', 'আমি রিফান্ড চাই', 3)]), { env: env(), gemini: gem(g.f), now: () => now })
-    expect(r.state.handover).toBe('Refund request')
-    expect(r.text).toContain('আমাদের টিমের')
+  it('hands over with the store’s own handoff message, once, as the last message', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'hand_over', args: { reason: 'Asked about a bulk discount' } }] }, { text: 'A team member will reply soon.' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'wholesale e koto discount?', 3)], { settings: { ...context([]).settings, handoff_message: 'Amader team shighroi apnake janabe.' } }),
+      { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.state.handover).toBe('Asked about a bulk discount')
+    expect(r.handoff).toBe(true)
+    expect(r.route).toEqual({ queue: 'UNREPLIED', intent: 'OTHER' })
+    // The model's own goodbye gives way to the store's message.
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Amader team shighroi apnake janabe.' }])
+  })
+})
+
+describe('AI Management: routing by intent', () => {
+  const sizes = { ...ring, product_id: 'p-clover', name: 'Clover Ring', variants: [
+    { variant_id: 'v6', title: '6', size: '6', price: 1250, in_stock: true, available: 3, options: { Size: '6' } },
+    { variant_id: 'v7', title: '7', size: '7', price: 1250, in_stock: true, available: 2, options: { Size: '7' } }] }
+  const store = () => env({ product: async (id) => (id === 'p-clover' ? sizes : null),
+    searchProducts: async () => [{ product_id: 'p-clover', name: 'Clover Ring', category: 'Rings', price_min: 1250, price_max: 1250, in_stock: true, variants: 2, image_url: null }] })
+
+  it('"Is this ring available in size 7?": answered from the store, stays Active as a product question', async () => {
+    const g = fakeGemini([
+      { calls: [{ name: 'search_products', args: { query: 'clover ring' } }] },
+      { calls: [{ name: 'get_product', args: { product_id: 'p-clover' } }] },
+      { text: 'Yes, the Clover Ring is available in size 7 for ৳1,250.' },
+    ])
+    const r = await runTurn(context([msg('m1', 'IN', 'Is this ring available in size 7?', 3)]), { env: store(), gemini: gem(g.f), now: () => now })
+    expect(r.handoff).toBe(false)
+    expect(r.route).toEqual({ queue: null, intent: 'PRODUCT' })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Yes, the Clover Ring is available in size 7 for ৳1,250.' }])
+  })
+
+  it('a question it cannot answer: only the handoff message (the default one), Unreplied', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'hand_over', args: { reason: 'Shipping to Japan is not in the store data' } }] }, { text: '' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Do you ship to Japan?', 3)]), { env: store(), gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
+    expect(DEFAULT_HANDOFF).toBe('Someone from our team will get back to you as soon as possible.')
+    expect(r).toMatchObject({ handoff: true, route: { queue: 'UNREPLIED', intent: 'OTHER' } })
+  })
+
+  it('an answer that says nothing at all goes to the team too', async () => {
+    const g = fakeGemini([{ text: '' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'ok', 3)]), { env: store(), gemini: gem(g.f), now: () => now })
+    expect(r.state.handover).toBe('The assistant had no answer')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
+  })
+
+  it('"My ring arrived damaged": a ticket through report_problem, an apology with the number, then the handoff message', async () => {
+    const e = store()
+    const g = fakeGemini([
+      { calls: [{ name: 'report_problem', args: { kind: 'DAMAGED', summary: 'The ring arrived damaged' } }] },
+      { text: 'I am sorry your ring arrived damaged. Your ticket number is 1001.' },
+    ])
+    const r = await runTurn(context([msg('m1', 'IN', 'My ring arrived damaged', 3)]), { env: e, gemini: gem(g.f), now: () => now })
+    expect(e.tickets).toEqual([{ kind: 'DAMAGED', summary: 'The ring arrived damaged', order: null }])
+    expect(r.state.ticket).toEqual({ id: 't1', number: '1001', kind: 'DAMAGED' })
+    expect(r).toMatchObject({ handoff: true, route: { queue: 'TICKET', intent: 'PROBLEM' } })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'I am sorry your ring arrived damaged. Your ticket number is 1001.' }, { kind: 'text', text: DEFAULT_HANDOFF }])
+    expect(r.state.steps[0].note).toBe('Ticket 1001 opened: The ring arrived damaged')
+  })
+
+  it('the model missed the problem: the check opens the ticket anyway, with no trained answer', async () => {
+    const e = store()
+    const g = fakeGemini([{ text: 'Thank you for your message!' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'My ring arrived damaged', 3)], { examples: [] }), { env: e, gemini: gem(g.f), now: () => now })
+    expect(e.tickets).toEqual([{ kind: 'DAMAGED', summary: 'My ring arrived damaged', order: null }])
+    expect(r.route).toEqual({ queue: 'TICKET', intent: 'PROBLEM' })
+    expect(r.outgoing.map((o) => (o as { text: string }).text)).toEqual(['Thank you for your message!\n\nYour ticket number is 1001.', DEFAULT_HANDOFF])
+    // In Bangla, with nothing else said: an apology with the number.
+    const e2 = store()
+    const r2 = await runTurn(context([msg('m1', 'IN', 'আংটিটা ভেঙে গেছে', 3)]), { env: e2, gemini: gem(fakeGemini([{ text: '' }]).f), now: () => now })
+    expect(e2.tickets[0].kind).toBe('DAMAGED')
+    expect(r2.outgoing[0]).toEqual({ kind: 'text', text: 'এর জন্য আমরা দুঃখিত। বিষয়টি টিকিট 1001 হিসেবে নেওয়া হয়েছে।' })
+  })
+
+  it('a confirmed order is an order request: intent ORDER, the order id goes to the database', async () => {
+    const pending: Pending = { id: 'pend-1', kind: 'NEW_ORDER', items: [{ variant_id: 'v7', quantity: 1 }], customer: { name: 'Nadia', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' },
+      total: 1310, summary: 'Order summary …', created_at: at(60), presented_at: at(50) }
+    const g = fakeGemini([{ calls: [{ name: 'place_order', args: { confirmation: 'ji confirm' } }] }, { text: 'Dhonnobad!' }])
+    const r = await runTurn(context([msg('s', 'OUT', pending.summary, 50), msg('y', 'IN', 'ji confirm', 3)], { state: { memory: {}, pending, language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } }),
+      { env: store(), gemini: gem(g.f), now: () => now })
+    expect(r.state.orderId).toBe('o-1')
+    expect(r).toMatchObject({ handoff: false, route: { queue: null, intent: 'ORDER' } })
+  })
+
+  it('the team’s approved answer closest to the question reaches the instructions; unrelated ones stay out', async () => {
+    const examples = [
+      ...Array.from({ length: 30 }, (_, i) => ({ customer: `Do you have bracelet model ${i + 1}?`, reply: `Model ${i + 1} is sold out.` })),
+      { customer: 'Do you ship to Japan?', reply: 'Yes, by DHL in 7 to 10 days. Shipping is ৳2,500.' },
+    ]
+    const g = fakeGemini([{ text: 'Ji, Japan e DHL diye 7-10 din e pathai. Shipping ৳2,500.' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Japan e pathan?', 3)], { examples }), { env: store(), gemini: gem(g.f), now: () => now })
+    const system = String((g.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system).toContain('Customer: Do you ship to Japan?\nReply: Yes, by DHL in 7 to 10 days. Shipping is ৳2,500.')
+    expect(system).not.toContain('Model 30 is sold out.')
+    expect(r.handoff).toBe(false)
+    expect(r.state.steps[0]).toMatchObject({ tool: 'approved_answers', note: 'Closest approved answer: "Do you ship to Japan?"' })
+  })
+})
+
+describe('AI Management: the problem check and approved answers', () => {
+  it('finds plain reports of damaged, wrong and missing items in English, Banglish and Bangla, and leaves questions alone', () => {
+    const kind = (t: string) => detectProblem([t])?.kind ?? null
+    expect(kind('My ring arrived damaged')).toBe('DAMAGED')
+    expect(kind('I received a broken ring yesterday')).toBe('DAMAGED')
+    expect(kind('ring ta venge geche')).toBe('DAMAGED')
+    expect(kind('nosto product dise apnara')).toBe('DAMAGED')
+    expect(kind('আংটিটা ভেঙে গেছে')).toBe('DAMAGED')
+    expect(kind('You sent me the wrong size')).toBe('WRONG_ITEM')
+    expect(kind('vul color dise')).toBe('WRONG_ITEM')
+    expect(kind('One earring was missing')).toBe('MISSING_ITEM')
+    expect(kind('Is this ring available in size 7?')).toBeNull()
+    expect(kind('Will it break easily?')).toBeNull()
+    expect(kind('venge jabe na to?')).toBeNull()
+    expect(kind('It has not arrived broken, it is perfect')).toBeNull()
+    expect(kind('Do you ship to Japan?')).toBeNull()
+  })
+
+  it('ranks approved answers by meaning across spellings', () => {
+    expect(similarity('Do you ship to Japan?', 'Japan e pathan?')).toBeGreaterThan(0.34)
+    expect(similarity('Is cash on delivery available?', 'Japan e pathan?')).toBeLessThan(0.2)
+    const r = rankExamples([{ customer: 'cod ache?', reply: 'Ji' }, { customer: 'size 7 ache?', reply: 'Ji, ache' }], ['size 7 hobe?'], 1)
+    expect(r.picked.map((e) => e.customer)).toEqual(['size 7 ache?'])
   })
 })
 

@@ -147,7 +147,7 @@ end $$;
 
 -- The assistant's messages in the thread, and what a voice note said.
 alter table public.inbox_messages drop constraint if exists inbox_messages_auto_kind_check;
-alter table public.inbox_messages add constraint inbox_messages_auto_kind_check check (auto_kind in ('AUTO_REPLY', 'FOLLOW_UP', 'AI'));
+alter table public.inbox_messages add constraint inbox_messages_auto_kind_check check (auto_kind in ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF'));
 alter table public.inbox_messages add column if not exists transcript text check (length(transcript) <= 4000);
 
 -- ---------------------------------------------------------------- helpers

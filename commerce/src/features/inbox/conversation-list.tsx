@@ -23,12 +23,14 @@ const TABS: Array<{ value: ConversationStatus; label: string; count: keyof Inbox
   { value: 'DONE', label: 'Done', count: 'done' },
 ]
 
-export function ConversationList({ overview, selected, onSelect, filters, onFilters }: {
+export function ConversationList({ overview, selected, onSelect, filters, onFilters, title = 'Unified Inbox' }: {
   overview: InboxOverview | undefined
   selected: string | null
   onSelect: (id: string) => void
   filters: InboxFilters
   onFilters: (f: InboxFilters) => void
+  /** "Unified Inbox", or "Messages" next to AI Management. */
+  title?: string
 }) {
   const qc = useQueryClient()
   const { user } = useAuth()
@@ -63,7 +65,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-3 border-b p-3">
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-sm font-medium">Inbox</h2>
+          <h2 className="flex-1 text-sm font-medium">{title}</h2>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="Sort"><ArrowDownUp /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">

@@ -50,11 +50,14 @@ export interface AiContext {
   settings: {
     reply_language: ReplySetting; can_take_orders: boolean; can_track_orders: boolean; can_change_orders: boolean
     order_after: 'PENDING' | 'CONFIRM'; shop_notes: string; handover_notes: string
+    /** What the customer gets when the assistant hands the chat to the team (the store's own words). */
+    handoff_message?: string
   }
   platform: { enabled: boolean; model: string; instagram_approved: boolean }
-  state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null }
+  state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null }
   messages: AiMessage[]
-  examples: Array<{ customer: string; reply: string; note?: string | null }>
+  /** The team's approved answers, newest first. */
+  examples: Array<{ id?: string; customer: string; reply: string; note?: string | null }>
 }
 
 export interface InlineMedia { mime: string; data: string }
@@ -81,6 +84,7 @@ export interface OrderJson {
 }
 export interface FindResult { verified_by: string | null; orders: OrderJson[]; needs: string[] }
 export interface PlaceResult { order_id: string; order_number: string; total: number; delivery_charge?: number; status: string; new: boolean; preview?: boolean }
+export interface TicketResult { id: string; number: number | string; kind: string; status?: string; new: boolean }
 
 /** What the tools reach: the database (live, as the service; or preview, as the staff member) and media. */
 export interface ToolEnv {
@@ -92,6 +96,8 @@ export interface ToolEnv {
   findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>
   placeOrder(pending: Pending): Promise<PlaceResult>
   applyChange(pending: Pending): Promise<OrderJson>
+  /** Opens a ticket for the team (or adds to this conversation's open one). */
+  createTicket(kind: string, summary: string, orderNumber: string | null): Promise<TicketResult>
   /** A product photo, small, for comparing with a customer's photo. */
   image(url: string): Promise<InlineMedia | null>
   /** The photo (or voice note) a customer sent in a message. */

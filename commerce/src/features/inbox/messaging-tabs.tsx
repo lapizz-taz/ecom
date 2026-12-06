@@ -3,12 +3,12 @@ import { useAuth } from '@/features/auth/auth-context'
 import { hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import { cn } from '@/lib/utils'
 
-/** Messaging: inbox, comments, the AI assistant, auto replies and the connected channels. */
+/** Messaging: the Unified Inbox, comments, the AI assistant, auto replies and the connected channels. */
 export function MessagingTabs({ unread, comments }: { unread?: number; comments?: number }) {
   const { can } = useAuth()
   const { pathname } = useLocation()
   const tabs = [
-    { to: '/admin/inbox', label: 'Inbox', show: can('inbox.view'), badge: unread },
+    { to: '/admin/inbox', label: 'Unified Inbox', show: can('inbox.view'), badge: unread },
     { to: '/admin/inbox/comments', label: 'Comments', show: can('inbox.view'), badge: comments },
     { to: '/admin/inbox/assistant', label: 'AI assistant', show: hasAccess(can, MESSAGING_SETUP) },
     { to: '/admin/inbox/auto-replies', label: 'Auto Replies', show: hasAccess(can, MESSAGING_SETUP) },

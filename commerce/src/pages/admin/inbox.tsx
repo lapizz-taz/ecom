@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/features/auth/auth-context'
+import { AiManagementList, aiAttention } from '@/features/inbox/ai-management-list'
 import { ConversationList } from '@/features/inbox/conversation-list'
 import { CustomerPanel } from '@/features/inbox/customer-panel'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
@@ -14,12 +15,21 @@ import { Thread } from '@/features/inbox/thread'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { useUrlState } from '@/hooks/use-url-state'
 import { cn } from '@/lib/utils'
-import { type InboxFilters, inboxOverview } from '@/services/inbox'
+import { aiInboxCounts, type AiQueue } from '@/services/ai-assistant'
+import { type InboxFilters, type InboxPlatform, inboxOverview } from '@/services/inbox'
 
+const QUEUES: AiQueue[] = ['ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED']
+
+/**
+ * Unified Inbox: every chat and comment from the connected channels. With the AI assistant on, two sections:
+ * Messages (the team reads and replies, as always) and AI Management (what the assistant is doing: Active, Order
+ * requests, Unreplied, Tickets, Resolved). Both open the same conversation, with the same history.
+ */
 export default function InboxPage() {
   const { can } = useAuth()
   const [state, update] = useUrlState({
     c: '', status: 'OPEN', platform: '', kind: 'MESSAGE', label: '', assigned: '', unread: '', starred: '', awaiting: '', orders: '', tagged: '', sort: '',
+    view: '', queue: 'ACTIVE',
   })
   const [orderDraft, setOrderDraft] = useState(false)
   const [panel, setPanel] = useState(true)
@@ -27,6 +37,10 @@ export default function InboxPage() {
   const [draft, setDraft] = useState<string | null>(null)
   const clearDraft = useCallback(() => setDraft(null), [])
   const overview = useQuery({ queryKey: ['inbox-overview'], queryFn: inboxOverview, refetchInterval: 20_000 })
+  const aiCounts = useQuery({ queryKey: ['ai-inbox-counts'], queryFn: aiInboxCounts, refetchInterval: 15_000, enabled: can('inbox.view') })
+  const aiOn = !!aiCounts.data?.enabled
+  const showAi = aiOn && state.view === 'ai'
+  const queue = (QUEUES.includes(state.queue as AiQueue) ? state.queue : 'ACTIVE') as AiQueue
 
   const filters: InboxFilters = {
     status: state.status as InboxFilters['status'], platform: state.platform as InboxFilters['platform'], kind: state.kind as InboxFilters['kind'],
@@ -44,6 +58,8 @@ export default function InboxPage() {
   if (overview.isLoading) return <LoadingState />
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   const channels = overview.data!.channels.filter((c) => c.status !== 'DISCONNECTED')
+  const platforms = [...new Set(channels.map((c) => c.platform))] as InboxPlatform[]
+  const attention = aiAttention(aiCounts.data)
 
   return (
     <div className="space-y-3">
@@ -71,9 +87,27 @@ export default function InboxPage() {
         </div>
       ) : (
         // Ends at the screen's bottom edge: header, page padding, the tabs row and its gap above (+ the panel's frame and border on lg).
-        <div className="grid h-[calc(100dvh-7.75rem)] min-h-[480px] overflow-hidden sm:h-[calc(100dvh-9.25rem)] lg:h-[calc(100dvh-10.25rem-2px)] rounded-xl border bg-card lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_auto]">
-          <aside className={cn('min-h-0 border-r', state.c && 'hidden lg:block')}>
-            <ConversationList overview={overview.data} selected={state.c || null} onSelect={open} filters={filters} onFilters={setFilters} />
+        <div className="grid h-[calc(100dvh-7.75rem)] min-h-[480px] grid-cols-1 overflow-hidden sm:h-[calc(100dvh-9.25rem)] lg:h-[calc(100dvh-10.25rem-2px)] rounded-xl border bg-card lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_auto]">
+          <aside className={cn('flex min-h-0 flex-col border-r', state.c && 'hidden lg:flex')}>
+            {aiOn && (
+              <div className="grid grid-cols-2 gap-1 border-b p-2" role="tablist" aria-label="Unified Inbox">
+                {([['', 'Messages', overview.data!.counts.unread], ['ai', 'AI Management', attention]] as const).map(([v, label, n]) => {
+                  const on = (state.view === 'ai') === (v === 'ai')
+                  return (
+                    <button key={label} type="button" role="tab" aria-selected={on} onClick={() => update({ view: v }, { resetPage: false })}
+                      className={cn('inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground', on && 'bg-muted font-medium text-foreground')}>
+                      {label}
+                      {n > 0 && <span className={cn('rounded-[4px] px-1 font-mono text-[10px] leading-4 tabular-nums', v === 'ai' ? 'bg-primary text-primary-foreground' : 'bg-foreground/10')}>{n}</span>}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            <div className="min-h-0 flex-1">
+              {showAi
+                ? <AiManagementList counts={aiCounts.data} queue={queue} onQueue={(q) => update({ queue: q }, { resetPage: false })} selected={state.c || null} onSelect={open} platforms={platforms} />
+                : <ConversationList overview={overview.data} selected={state.c || null} onSelect={open} filters={filters} onFilters={setFilters} title={aiOn ? 'Messages' : 'Unified Inbox'} />}
+            </div>
           </aside>
           <section className={cn('min-w-0 min-h-0', !state.c && 'hidden lg:block')}>
             {state.c ? (

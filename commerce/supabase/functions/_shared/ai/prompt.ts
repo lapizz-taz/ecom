@@ -29,8 +29,8 @@ export function systemPrompt(p: PromptInput): string {
   const { context: c } = p
   const s = c.settings
   const yes = (on: boolean) => (on ? 'allowed' : 'NOT allowed in this shop: hand over to the team instead')
-  const examples = c.examples.slice(0, 40).map((e, i) =>
-    `Example ${i + 1}${e.note ? ` (${e.note})` : ''}\nCustomer: ${e.customer}\nReply: ${e.reply}`).join('\n\n')
+  const examples = c.examples.slice(0, 20).map((e, i) =>
+    `Answer ${i + 1}${e.note ? ` (${e.note})` : ''}\nCustomer: ${e.customer}\nReply: ${e.reply}`).join('\n\n')
   const memory: string[] = []
   if (p.memory.focus) memory.push(`Product the conversation is about: ${p.memory.focus.name} (product_id ${p.memory.focus.product_id}).`)
   for (const [ref, matches] of Object.entries(p.memory.photos ?? {})) {
@@ -52,7 +52,7 @@ Write this answer in ${LANG_NAME[p.lang]}. Customers mix Bangla, English and Ban
 Style: warm, polite and short, like a good shop assistant: one to three short sentences, no long paragraphs, at most one emoji. In Bangla or Banglish say "apni", and "apu" or "bhaiya" when it fits.
 
 FACTS
-Never guess a price, a variant, stock, a delivery charge, an order number or an order's status. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If a tool fails, tell the customer you are checking with the team and call hand_over.
+Answer only from what the tools return (the shop's products, prices, sizes, stock, delivery charges and the customer's own orders), the shop notes and the approved answers below. Never guess a price, a variant, stock, a delivery charge, an order number, an order's status or a shop policy. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If the answer is not in those sources, or a tool fails, call hand_over.
 
 PRODUCTS
 Use search_products and get_product for prices, variants and stock. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with them and ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
@@ -69,12 +69,15 @@ Call find_orders. If it needs the order number or the mobile number used on the 
 CHANGES TO AN ORDER (${yes(s.can_change_orders)})
 An order can change only while it is pending and its label was never printed. Call prepare_order_change. If the order is locked, explain the reason it gives in simple words and offer to pass the request to the team (hand_over). If it can change, send the revised summary exactly and wait for a yes in a new message; then call apply_order_change with their exact words.
 
+PROBLEMS WITH AN ORDER
+When the customer reports a problem with an order they received or are waiting for (an item damaged, broken or defective, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund), call report_problem right away, even if you have no answer for it. It opens a ticket for the team. Then apologise in one short sentence and give the ticket number. Do not promise a refund, a replacement or a date.
+
 HAND OVER
-Call hand_over when the customer asks for a person, is angry or complaining, asks about refunds, returns, damaged or wrong items, payment problems, a price you cannot find, or anything your tools cannot do. Then tell the customer briefly that a team member will reply soon.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
+Call hand_over when the answer is not in the tools, the shop notes or the approved answers, when the customer asks for a person, is angry, or has a payment problem. The shop's handoff message is sent for you after your reply: do not write your own goodbye or promise when someone will reply. You may first answer the parts of the question you are sure of from the tools, or write nothing.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
 
 SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
-${examples ? `\nEXAMPLES FROM THE TEAM (reply in this style)\n${examples}\n` : ''}
+${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 
@@ -127,7 +130,7 @@ export function buildHistory(messages: AiMessage[], answeredUntil: string | null
       const inline = media.get(m.id)
       if (inline) parts.push({ inlineData: { mimeType: inline.mime, data: inline.data } })
     } else {
-      const who = m.staff ? '[team] ' : m.auto_kind && m.auto_kind !== 'AI' ? '[auto] ' : ''
+      const who = m.staff ? '[team] ' : m.auto_kind && m.auto_kind !== 'AI' && m.auto_kind !== 'AI_HANDOFF' ? '[auto] ' : ''
       const text = (m.body ?? '').trim() || ((m.attachments ?? []).some((a) => a.type === 'image') ? '(sent a photo)' : '(sent a file)')
       parts.push({ text: `${who}${text}` })
     }

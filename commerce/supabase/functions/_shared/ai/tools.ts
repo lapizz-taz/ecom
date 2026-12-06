@@ -8,6 +8,7 @@
 import { placeFromAddress } from '../bd-places.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
+import { TICKET_KINDS, type TicketKind } from './routing.ts'
 import { changeSummary, lockReason, orderSummary, statusLine, type Totals } from './summary.ts'
 import type { AiContext, AiMessage, BriefItem, Memory, OrderJson, Outgoing, Pending, PendingItem, Quote, Step, ToolEnv } from './types.ts'
 import { type GeminiCtx, matchPhoto } from './vision.ts'
@@ -41,8 +42,14 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note for the order, if any') }, ['order_number']) },
   { name: 'apply_order_change', description: 'Apply the change the customer just confirmed. Only after they said yes to the revised summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the change') }, ['confirmation']) },
-  { name: 'hand_over', description: 'Pass the conversation to a person on the team. The assistant then stops replying in this chat.',
-    parameters: obj({ reason: str('Why, in a few words, for the team') }, ['reason']) },
+  { name: 'report_problem', description: 'The customer reports a problem with an order they received or are waiting for: a damaged, broken or defective item, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund. Opens a ticket for the team (more details on the same problem go to the same ticket). Call it even when you have no answer for the problem.',
+    parameters: obj({
+      kind: { type: 'string', enum: TICKET_KINDS, description: 'DAMAGED, MISSING_ITEM, WRONG_ITEM, DELIVERY, RETURN_REFUND or OTHER' },
+      summary: str('The problem in one or two sentences, in English, for the team (what arrived, what is wrong)'),
+      order_number: str('The order number if the customer gave one'),
+    }, ['kind', 'summary']) },
+  { name: 'hand_over', description: 'Pass the conversation to a person on the team: when the answer is not in what the tools return, the shop notes or the approved answers, or the customer asks for a person. The shop\'s handoff message is sent for you and the assistant stops replying in this chat.',
+    parameters: obj({ reason: str('Why, in a few words, for the team (the question you could not answer)') }, ['reason']) },
 ]
 
 const NO = new Set(['na', 'no', 'nah', 'না', 'not now', 'cancel', 'thak', 'thaak', 'lagbe na', 'chai na', 'nibo na', 'না থাক', 'বাতিল'])
@@ -66,6 +73,8 @@ export interface ToolState {
   outgoing: Outgoing[]
   steps: Step[]
   handover: string | null
+  /** The ticket opened (or added to) in this answer. */
+  ticket: { id: string; number: string; kind: string } | null
   orderId: string | null
   /** Text the reply must carry (an order number, a summary) if the model left it out. */
   mustSay: string[]
@@ -84,7 +93,7 @@ export interface ToolDeps {
 }
 
 export function createToolState(memory: Memory, pending: Pending | null): ToolState {
-  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, orderId: null, mustSay: [] }
+  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, ticket: null, orderId: null, mustSay: [] }
 }
 
 /** Runs one tool call; every result is a plain object for Gemini, errors included (never thrown). */
@@ -136,6 +145,8 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.can_change === false ? `Locked: ${x.reason}` : x.summary ? 'Revised summary sent' : x.needs ? 'The order was not found' : 'No change'
     case 'apply_order_change':
       return x.changed ? `${x.order?.order_number} changed, total ${tk(x.order?.total)}` : `Not changed: ${x.reason ?? ''}`
+    case 'report_problem':
+      return `Ticket ${x.ticket_number}${x.new === false ? ' (added to it)' : ' opened'}: ${String(args.summary ?? '').slice(0, 120)}`
     case 'hand_over':
       return `Handed over: ${String(args.reason ?? '')}`
     default:
@@ -367,11 +378,28 @@ const TOOLS: Record<string, Tool> = {
     }
   },
 
+  async report_problem(args, deps, state) {
+    return openTicket(deps, state, TICKET_KINDS.includes(args.kind as TicketKind) ? (args.kind as TicketKind) : 'OTHER',
+      String(args.summary ?? '').replace(/\s+/g, ' ').trim(), typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim() : null)
+  },
+
   async hand_over(args, _deps, state) {
     state.handover = String(args.reason ?? 'The assistant asked for a person').slice(0, 300)
     state.pending = null
-    return { done: true, advice: 'Tell the customer briefly that a team member will reply soon.' }
+    return { done: true, advice: 'The shop\'s handoff message is sent for you. Do not write your own goodbye or promise a time; answer only the parts you are sure of from the tools, or write nothing.' }
   },
+}
+
+/** Opens (or adds to) the conversation's ticket; the team then has the conversation. */
+export async function openTicket(deps: ToolDeps, state: ToolState, kind: TicketKind, summary: string, orderNumber: string | null): Promise<Record<string, unknown>> {
+  const words = summary || deps.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean).join(' ')
+  const t = await deps.env.createTicket(kind, words.slice(0, 500) || 'The customer reported a problem', orderNumber)
+  const number = String(t.number)
+  state.ticket = { id: t.id, number, kind }
+  state.handover = `Ticket ${number}: ${(words || kind).slice(0, 280)}`
+  state.pending = null
+  return { ticket_number: number, new: t.new,
+    advice: 'Apologise in one short sentence and give the customer this ticket number. Do not promise a refund, a replacement or a date. The shop\'s handoff message is added for you.' }
 }
 
 function orderForModel(o: OrderJson, lang: Lang) {

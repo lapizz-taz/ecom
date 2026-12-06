@@ -1,11 +1,14 @@
-// One answer: voice notes become text (kept for the team too), the customer's newest photos go along inline, Gemini
-// reads the conversation and calls tools as often as it needs (at most 6 rounds), and the reply is checked before it
-// leaves: the order summary or the real order number is added if the model left it out.
+// One answer: voice notes become text (kept for the team too), the customer's newest photos go along inline, the
+// team's approved answers closest to the question go into the instructions, Gemini reads the conversation and calls
+// tools as often as it needs (at most 6 rounds), and the reply is checked before it leaves: the order summary or the
+// real order number is added if the model left it out, a reported problem opens a ticket even if the model missed
+// it, and a chat handed to the team gets the store's own handoff message, once, as the last message.
 import { type Content, generate, type Part } from './gemini.ts'
 import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
-import { mentionsAmount, placedText } from './summary.ts'
-import { createToolState, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
+import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
+import { mentionsAmount, placedText, ticketText } from './summary.ts'
+import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
 import type { AiContext, InlineMedia, Outgoing, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
 
@@ -26,15 +29,17 @@ export interface TurnResult {
   transcripts: Array<{ message_id: string; text: string }>
   usage: { input: number; output: number }
   rounds: number
+  /** The chat goes to the team: every message of this answer is the handoff (the customer still waits for a person). */
+  handoff: boolean
+  /** Where the conversation goes in AI Management (null: where it is, or Active; an order request is set when placed). */
+  route: { queue: 'TICKET' | 'UNREPLIED' | null; intent: Intent | null }
 }
 
 const MAX_ROUNDS = 6
 const MAX_INLINE_PHOTOS = 3
-const HANDOVER_TEXT: Record<Lang, string> = {
-  EN: 'Thank you! A member of our team will reply to you here shortly.',
-  BN: 'ধন্যবাদ! আমাদের টিমের একজন শীঘ্রই এখানে আপনাকে উত্তর দেবেন।',
-  BANGLISH: 'Dhonnobad! Amader team er ekjon shiggiri ekhane apnake reply diben.',
-}
+export const DEFAULT_HANDOFF = 'Someone from our team will get back to you as soon as possible.'
+// A goodbye the model wrote itself on handing over ("a team member will reply soon"): the store's message replaces it.
+const OWN_GOODBYE = /(team|someone|colleague|staff|person|agent|get back|reply (you )?(soon|shortly)|contact you|টিম|প্রতিনিধি|যোগাযোগ|শীঘ্রই|team er|janabe|reply dib|kotha bolb|jogajog)/i
 
 /** What a Bangla, Banglish or English voice note says, with unclear words marked [?]. */
 export async function transcribe(g: GeminiCtx, audio: InlineMedia): Promise<{ text: string; usage: { input: number; output: number } }> {
@@ -97,8 +102,16 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
 
   const history = buildHistory(messages, context.state.answered_until, media)
   const customerTexts = messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
+  const asked = history.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
   const lang = replyLanguage(context.settings.reply_language, context.state.language, customerTexts)
   const state = createToolState(context.state.memory, context.state.pending)
+  // The approved answers closest to what the customer asks (the rest for the shop's style).
+  const ranked = rankExamples(context.examples ?? [], asked.length ? asked : customerTexts.slice(-2))
+  ctx.examples = ranked.picked
+  if (ranked.relevant.length) {
+    state.steps.push({ tool: 'approved_answers', args: { closest: ranked.relevant.slice(0, 3).map((e) => e.customer.slice(0, 80)) },
+      note: `Closest approved answer${ranked.relevant.length === 1 ? '' : 's'}: ${ranked.relevant.slice(0, 3).map((e) => `"${e.customer.slice(0, 60)}"`).join(', ')}` })
+  }
   const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now() })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: context.state.pending }
 
@@ -123,14 +136,47 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   }
 
   text = text.trim()
-  if (!text && state.handover) text = HANDOVER_TEXT[lang]
+
+  // A customer who says an item came damaged, wrong or short gets a ticket even if the model missed it.
+  if (!state.ticket && !state.orderId) {
+    const problem = detectProblem(asked)
+    if (problem) {
+      const step = { tool: 'report_problem', args: { kind: problem.kind, by: 'the problem check' } as Record<string, unknown>, note: '', result: '' }
+      try {
+        const r = await openTicket(toolDeps, state, problem.kind, problem.summary, null)
+        step.note = `Ticket ${r.ticket_number}${r.new === false ? ' (added to it)' : ' opened'}: the customer reported a problem`
+        step.result = JSON.stringify(r).slice(0, 300)
+      } catch (e) {
+        step.note = `The ticket could not be opened: ${(e as Error).message.slice(0, 160)}`
+        state.handover = state.handover ?? `The customer reported a problem: ${problem.summary.slice(0, 200)}`
+      }
+      state.steps.push(step)
+    }
+  }
+  // Nothing to say at all (no answer, nothing sent): the team takes it.
+  const newSummary = state.pending && state.pending !== context.state.pending ? state.pending : null
+  if (!text && !state.handover && !state.outgoing.length && !newSummary && !state.orderId) state.handover = 'The assistant had no answer'
+
+  const handoff = state.handover !== null
+  // On handing over, the model's own goodbye gives way to the store's message.
+  if (handoff && text && !/\d/.test(text) && text.length <= 200 && OWN_GOODBYE.test(text)) text = ''
   // What must reach the customer, whatever the model wrote.
   const extra: string[] = []
-  if (state.pending && state.pending !== context.state.pending && !mentionsAmount(text, state.pending.total)) extra.push(state.pending.summary)
+  if (state.ticket && !text.includes(state.ticket.number)) extra.push(ticketText(state.ticket.number, lang, !text))
+  if (!handoff && newSummary && !mentionsAmount(text, newSummary.total)) extra.push(newSummary.summary)
   if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
     extra.push(placedText(state.memory.last_order.number, state.memory.last_order.total, lang))
   }
+  const body = [text, ...extra].filter(Boolean).join('\n\n')
   const outgoing: Outgoing[] = [...state.outgoing]
-  for (const part of splitText([text, ...extra].filter(Boolean).join('\n\n'))) outgoing.push({ kind: 'text', text: part })
-  return { outgoing, text: [text, ...extra].filter(Boolean).join('\n\n'), state, lang, transcripts, usage, rounds: rounds + 1 }
+  for (const part of splitText(body)) outgoing.push({ kind: 'text', text: part })
+  // The store's handoff message, exactly as written, once, as the last message.
+  const handoffMessage = (context.settings.handoff_message ?? '').trim() || DEFAULT_HANDOFF
+  if (handoff) outgoing.push({ kind: 'text', text: handoffMessage })
+
+  const route = {
+    queue: state.ticket ? 'TICKET' as const : handoff ? 'UNREPLIED' as const : null,
+    intent: intentOf(state.steps, { ticket: !!state.ticket, handoff, pending: state.pending, orderPlaced: !!state.orderId }),
+  }
+  return { outgoing, text: [body, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n'), state, lang, transcripts, usage, rounds: rounds + 1, handoff, route }
 }

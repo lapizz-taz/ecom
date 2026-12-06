@@ -221,19 +221,33 @@ CREATE TABLE ai_conversations (
   last_error TEXT,
   last_run_at TEXT CHECK (last_run_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_run_at) = last_run_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  queue TEXT,
+  queue_at TEXT CHECK (queue_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', queue_at) = queue_at),
+  intent TEXT,
+  handoff_sent_at TEXT CHECK (handoff_sent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', handoff_sent_at) = handoff_sent_at),
+  unreplied_reason TEXT,
+  order_request_id TEXT CHECK (order_request_id IS NULL OR length(order_request_id) = 36),
+  ticket_id TEXT CHECK (ticket_id IS NULL OR length(ticket_id) = 36),
+  resolved_by TEXT CHECK (resolved_by IS NULL OR length(resolved_by) = 36),
   PRIMARY KEY (conversation_id),
   CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
   CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),
+  CONSTRAINT ai_conversations_intent_check CHECK (intent IN ('PRODUCT', 'ORDER', 'TRACKING', 'CHANGE', 'PROBLEM', 'OTHER')),
   CONSTRAINT ai_conversations_language_check CHECK (language IN ('BN', 'EN', 'BANGLISH')),
   CONSTRAINT ai_conversations_last_error_check CHECK (length(last_error) <= 500),
   CONSTRAINT ai_conversations_memory_check CHECK (json_type(memory) = 'object'),
   CONSTRAINT ai_conversations_mode_check CHECK (mode IN ('AI', 'HUMAN')),
   CONSTRAINT ai_conversations_pending_check CHECK ((pending is null) or (json_type(pending) = 'object')),
+  CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED')),
   CONSTRAINT ai_conversations_replies_check CHECK (replies >= 0),
+  CONSTRAINT ai_conversations_unreplied_reason_check CHECK (length(unreplied_reason) <= 300),
   CONSTRAINT ai_conversations_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
   CONSTRAINT ai_conversations_handover_by_fkey FOREIGN KEY (handover_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_conversations_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ai_conversations_paused_by_fkey FOREIGN KEY (paused_by) REFERENCES profiles (id) ON DELETE SET NULL
+  CONSTRAINT ai_conversations_order_request_id_fkey FOREIGN KEY (order_request_id) REFERENCES orders (id) ON DELETE SET NULL,
+  CONSTRAINT ai_conversations_paused_by_fkey FOREIGN KEY (paused_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_conversations_resolved_by_fkey FOREIGN KEY (resolved_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_conversations_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES inbox_tickets (id) ON DELETE SET NULL
 ) STRICT;
 
 CREATE TABLE ai_examples (
@@ -247,13 +261,24 @@ CREATE TABLE ai_examples (
   created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  status TEXT DEFAULT 'APPROVED' NOT NULL,
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  question_message_id TEXT CHECK (question_message_id IS NULL OR length(question_message_id) = 36),
+  answer_message_id TEXT CHECK (answer_message_id IS NULL OR length(answer_message_id) = 36),
+  approved_by TEXT CHECK (approved_by IS NULL OR length(approved_by) = 36),
+  approved_at TEXT CHECK (approved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', approved_at) = approved_at),
   PRIMARY KEY (id),
   CONSTRAINT ai_examples_customer_text_check CHECK (length(trim(customer_text)) >= 1 AND length(trim(customer_text)) <= 1000),
   CONSTRAINT ai_examples_note_check CHECK (length(note) <= 300),
   CONSTRAINT ai_examples_reply_text_check CHECK (length(trim(reply_text)) >= 1 AND length(trim(reply_text)) <= 2000),
   CONSTRAINT ai_examples_source_check CHECK (source IN ('MANUAL', 'PREVIEW', 'CHAT')),
+  CONSTRAINT ai_examples_status_check CHECK (status IN ('APPROVED', 'SUGGESTED')),
+  CONSTRAINT ai_examples_answer_message_id_fkey FOREIGN KEY (answer_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
+  CONSTRAINT ai_examples_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_examples_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
   CONSTRAINT ai_examples_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
-  CONSTRAINT ai_examples_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+  CONSTRAINT ai_examples_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_examples_question_message_id_fkey FOREIGN KEY (question_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL
 ) STRICT;
 
 CREATE TABLE ai_product_profiles (
@@ -319,8 +344,10 @@ CREATE TABLE ai_settings (
   photos_requested_at TEXT CHECK (photos_requested_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', photos_requested_at) = photos_requested_at),
   updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  handoff_message TEXT DEFAULT 'Someone from our team will get back to you as soon as possible.' NOT NULL,
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
+  CONSTRAINT ai_settings_handoff_message_check CHECK (length(trim(handoff_message)) >= 1 AND length(trim(handoff_message)) <= 500),
   CONSTRAINT ai_settings_handover_notes_check CHECK (length(handover_notes) <= 1000),
   CONSTRAINT ai_settings_order_after_check CHECK (order_after IN ('PENDING', 'CONFIRM')),
   CONSTRAINT ai_settings_pause_minutes_check CHECK (pause_minutes >= 0 AND pause_minutes <= 10080),
@@ -2033,7 +2060,7 @@ CREATE TABLE inbox_messages (
   transcript TEXT,
   PRIMARY KEY (id),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
-  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI')),
+  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF')),
   CONSTRAINT inbox_messages_body_check CHECK (length(body) <= 8000),
   CONSTRAINT inbox_messages_direction_check CHECK (direction IN ('IN', 'OUT')),
   CONSTRAINT inbox_messages_error_check CHECK (length(error) <= 500),
@@ -2128,6 +2155,41 @@ CREATE TABLE inbox_settings (
   CONSTRAINT inbox_settings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_settings_merchant_id_key UNIQUE (merchant_id)
+) STRICT;
+
+CREATE TABLE inbox_tickets (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  number INTEGER NOT NULL,
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  order_id TEXT CHECK (order_id IS NULL OR length(order_id) = 36),
+  kind TEXT DEFAULT 'OTHER' NOT NULL,
+  summary TEXT NOT NULL,
+  customer_name TEXT,
+  customer_phone TEXT,
+  status TEXT DEFAULT 'OPEN' NOT NULL,
+  source TEXT DEFAULT 'AI' NOT NULL,
+  note TEXT,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  resolved_by TEXT CHECK (resolved_by IS NULL OR length(resolved_by) = 36),
+  resolved_at TEXT CHECK (resolved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', resolved_at) = resolved_at),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_tickets_customer_name_check CHECK (length(customer_name) <= 200),
+  CONSTRAINT inbox_tickets_customer_phone_check CHECK (length(customer_phone) <= 30),
+  CONSTRAINT inbox_tickets_kind_check CHECK (kind IN ('DAMAGED', 'MISSING_ITEM', 'WRONG_ITEM', 'DELIVERY', 'RETURN_REFUND', 'OTHER')),
+  CONSTRAINT inbox_tickets_note_check CHECK (length(note) <= 2000),
+  CONSTRAINT inbox_tickets_number_check CHECK (number > 0),
+  CONSTRAINT inbox_tickets_source_check CHECK (source IN ('AI', 'STAFF')),
+  CONSTRAINT inbox_tickets_status_check CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED')),
+  CONSTRAINT inbox_tickets_summary_check CHECK (length(trim(summary)) >= 1 AND length(trim(summary)) <= 1000),
+  CONSTRAINT inbox_tickets_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_tickets_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_tickets_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT inbox_tickets_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_tickets_resolved_by_fkey FOREIGN KEY (resolved_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_tickets_merchant_id_number_key UNIQUE (merchant_id, number)
 ) STRICT;
 
 CREATE TABLE integration_credentials (
@@ -5345,6 +5407,12 @@ CREATE INDEX ai_conversations_due_idx ON ai_conversations (due_at) WHERE (due_at
 
 CREATE INDEX ai_conversations_lease_idx ON ai_conversations (lease_until) WHERE (lease_id is not null);
 
+CREATE INDEX ai_conversations_order_request_idx ON ai_conversations (order_request_id) WHERE (order_request_id is not null);
+
+CREATE INDEX ai_conversations_queue_idx ON ai_conversations (merchant_id, queue, queue_at desc) WHERE (queue is not null);
+
+CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE (question_message_id is not null);
+
 CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc);
 
 CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
@@ -5638,6 +5706,12 @@ CREATE UNIQUE INDEX inbox_messages_external_idx ON inbox_messages (conversation_
 CREATE INDEX inbox_messages_thread_idx ON inbox_messages (conversation_id, created_at desc);
 
 CREATE INDEX inbox_notes_thread_idx ON inbox_notes (conversation_id, created_at desc);
+
+CREATE INDEX inbox_tickets_conversation_idx ON inbox_tickets (conversation_id) WHERE (conversation_id is not null);
+
+CREATE INDEX inbox_tickets_open_idx ON inbox_tickets (merchant_id, status, created_at desc);
+
+CREATE INDEX inbox_tickets_order_idx ON inbox_tickets (order_id) WHERE (order_id is not null);
 
 CREATE INDEX integration_credentials_merchant_idx ON integration_credentials (merchant_id);
 
