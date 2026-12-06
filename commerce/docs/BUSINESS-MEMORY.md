@@ -392,6 +392,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   StartTrial (a new store). Pixel: the "FullFilio" dataset, 1871039407582107 (`SITE_META_PIXEL` in `src/features/site/site-meta.ts`); server
   token: Worker secret `SITE_META_CAPI_TOKEN`. Not on the admin or on stores.
 - fullfilio.com must never point at 144.24.232.70.
+- Private pages never show in Google (since 6 Dec 2026): the admin, the Super Admin, sign-up (/start), and a customer's order-confirm
+  and unsubscribe pages carry a noindex tag (`<meta name="robots" content="noindex, nofollow">`) and the same rule as the
+  X-Robots-Tag header, on any address. robots.txt no longer lists /admin, /start or /super-admin: a blocked page cannot show Google
+  its noindex, and the list told everyone where the Super Admin is. Every Super Admin page has its own title ("Merchants · Fullfilio
+  Super Admin") and description, as do the sign-in, password, sign-up and customer pages; other admin pages say "Fullfilio" until the
+  business's name loads (`src/features/site/private-head.ts`, put in the page by the Worker and kept in step by the app).
 - The demo account demo@gmail.com opens the business "Demo": look only (view and export, no changes, sign-in
   details locked) and kept out of the Super Admin figures. Since 29 Oct 2026 it holds sample data from
   `supabase/demo-sample-data.sql`: a fashion shop with 12 products and 60 orders (prefix DEMO) over 30 days.

@@ -84,9 +84,14 @@ export function siteSitemap(origin: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
 
-/** robots.txt: the website is public (search engines and AI assistants alike); the app's private pages are not. */
+/**
+ * robots.txt: the website is public (search engines and AI assistants alike). The app's private pages
+ * (the admin, Super Admin, sign-up) are kept out of search by their noindex tag and header
+ * (src/features/site/private-head.ts), not here: a page blocked here cannot show search engines that
+ * rule, and could still be listed by its address alone. Nor does this file name them for anyone to read.
+ */
 export function siteRobots(origin: string): string {
-  return ['User-agent: *', 'Disallow: /admin', 'Disallow: /start', 'Disallow: /super-admin', 'Disallow: /s/', 'Disallow: /_site/', 'Allow: /', '',
+  return ['User-agent: *', 'Disallow: /s/', 'Disallow: /_site/', 'Allow: /', '',
     `Sitemap: ${origin}/sitemap.xml`, ''].join('\n')
 }
 

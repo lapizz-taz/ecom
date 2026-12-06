@@ -12,6 +12,7 @@
 // loading and error states: never a stand-in store.
 import { database, type DbEnv, INTERNAL_ORIGIN, usesCloudflareDb } from './db/gateway.ts'
 import { isCanonicalHost, pageHead, prerendered, siteLlms, siteOrigin, siteRedirect, siteRobots, siteSitemap, withPage } from './site.ts'
+import { PRIVATE_PATH, PRIVATE_ROBOTS, privateHead, type PrivateHead } from '../src/features/site/private-head.ts'
 
 export interface StorefrontEnv extends DbEnv {
   ASSETS: Fetcher
@@ -37,7 +38,7 @@ export interface PageSeo {
 }
 
 /** Admin, sign-up and Super Admin pages, and a customer's order-confirm and unsubscribe pages: never indexed, on any address. */
-const PRIVATE = /^\/(admin|super-admin|start|order-confirm|unsubscribe)(\/|$)/
+const PRIVATE = PRIVATE_PATH
 /** Store pages that are personal or part of buying: crawlers are asked to stay out. */
 const STORE_PRIVATE = ['/admin', '/cart', '/checkout', '/order-success', '/account', '/login', '/register', '/forgot-password', '/reset-password']
 const FILE = /\.[a-z0-9]{1,8}$/i
@@ -144,6 +145,35 @@ export function injectHead(html: string, opts: { host: string; origin: string; s
   }
   tags.push(`<script type="application/json" id="ff-boot">${scriptJson({ host: opts.host, site: opts.site, config: opts.config ?? null, seo: seo ?? null })}</script>`)
   return out.replace(/<\/head>/i, `    ${tags.join('\n    ')}\n  </head>`)
+}
+
+/**
+ * A private page's head (src/features/site/private-head.ts): its own title and description, and a noindex
+ * tag that says what the X-Robots-Tag header says. Nothing else changes: the app starts as it always has
+ * on these pages (no #ff-boot).
+ */
+export function injectPrivateHead(html: string, head: PrivateHead): string {
+  const out = html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${attr(head.title)}</title>`)
+    .replace(/\s*<meta\s+name="(?:description|robots)"[^>]*>/gi, '')
+  const tags = [
+    `<meta name="description" content="${attr(head.description)}" data-ff-seo>`,
+    `<meta name="robots" content="${attr(head.robots)}" data-ff-seo>`,
+  ]
+  return out.replace(/<\/head>/i, `    ${tags.join('\n    ')}\n  </head>`)
+}
+
+/** A private page: the app page with its own head (above), never indexed and its links not followed. */
+async function privatePage(req: Request, res: Response, pathname: string, security: Record<string, string>, extra: Record<string, string> = {}): Promise<Response> {
+  const headers = { ...security, ...extra, 'X-Robots-Tag': PRIVATE_ROBOTS }
+  const head = privateHead(pathname)
+  if (!head || !res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) {
+    const out = new Headers(res.headers)
+    for (const [k, v] of Object.entries(headers)) out.set(k, v)
+    return new Response(res.body, { status: res.status, headers: out })
+  }
+  const html = injectPrivateHead(await res.text(), head)
+  return withHeaders(res, req.method === 'HEAD' ? null : html, res.status, headers)
 }
 
 /** The favicon in a store's settings (storefront.theme.favicon_url): a file of ours or an https link, else none. */
@@ -253,8 +283,10 @@ export async function storefrontPage(req: Request, url: URL, env: StorefrontEnv)
       return withHeaders(res, req.method === 'HEAD' ? null : await res.text(), res.ok ? 200 : res.status,
         { ...security, 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' })
     }
-    // Admin and sign-up pages, and stores opened by path (their own address is the canonical one).
-    if (PRIVATE.test(url.pathname) || url.pathname.startsWith('/s/')) {
+    // Admin, Super Admin and sign-up pages: each with its own title and description, never indexed.
+    if (PRIVATE.test(url.pathname)) return privatePage(req, await env.ASSETS.fetch(req), url.pathname, security)
+    // Stores opened by path (their own address is the canonical one).
+    if (url.pathname.startsWith('/s/')) {
       const res = await env.ASSETS.fetch(req)
       const headers = new Headers(res.headers)
       headers.set('X-Robots-Tag', 'noindex, nofollow')
@@ -288,10 +320,7 @@ export async function storefrontPage(req: Request, url: URL, env: StorefrontEnv)
   if (site.redirect_to && site.redirect_to !== url.hostname && !PRIVATE.test(url.pathname)) {
     return redirect(`https://${site.redirect_to}${url.pathname}${url.search}`)
   }
-  if (PRIVATE.test(url.pathname)) {
-    const res = await shell()
-    return withHeaders(res, await res.text(), 200, { ...security, 'X-Robots-Tag': 'noindex, nofollow' })
-  }
+  if (PRIVATE.test(url.pathname)) return privatePage(req, await shell(), url.pathname, security)
 
   type PageInfo = { config?: unknown; seo?: PageSeo | null }
   const [page, meta] = await Promise.all([
