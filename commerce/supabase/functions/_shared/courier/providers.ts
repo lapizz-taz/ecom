@@ -436,7 +436,8 @@ export class PathaoProvider implements CourierProvider {
   /**
    * Pathao's own exchange, as its merchant panel's "Exchange" button on a delivered parcel: an exchange delivery
    * made against the same consignment, with the amount to collect and the rider's instructions. Its merchant API
-   * has no call for it, so this signs in to the panel and sends what that button sends.
+   * has no call for it, so this signs in to the panel and sends exactly what that button sends: the amount as the
+   * text typed in its box ("80", not 80: the panel's amount box hands over text), the note as its form keeps it.
    */
   async createExchange(request: { consignmentId: string; collectAmount: number; note?: string | null }): Promise<{ consignmentId: string | null; raw: unknown }> {
     if (this.config.sandbox) throw new CourierNotSupportedError('Pathao exchanges need the live Pathao account: the sandbox has no merchant panel.')
@@ -449,14 +450,20 @@ export class PathaoProvider implements CourierProvider {
       },
       body: JSON.stringify({
         consignment_id: request.consignmentId,
-        collectable_amount: Math.max(0, Math.round(request.collectAmount)),
+        collectable_amount: String(Math.max(0, Math.round(request.collectAmount))),
         ...(note ? { special_instruction: note } : {}),
       }),
     })
     let response = await send(await this.panelToken())
     if (response.status === 401) response = await send(await this.panelToken(true))
-    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
-    if (!response.ok) throw new Error(`Pathao: ${pathaoProblem(body, response.status)}`)
+    const text = await response.text().catch(() => '')
+    let body: Record<string, unknown> | null = null
+    try { body = text ? JSON.parse(text) as Record<string, unknown> : null } catch { body = null }
+    if (!response.ok) {
+      // Pathao's answer as it came, for the function's log: its message alone ("Something went wrong!") says little.
+      console.warn(`Pathao exchange refused: HTTP ${response.status} ${text.slice(0, 600)}`)
+      throw new Error(`Pathao: ${pathaoProblem(body, response.status)} (HTTP ${response.status})`)
+    }
     return { consignmentId: exchangeConsignment(body, request.consignmentId), raw: body }
   }
 

@@ -304,7 +304,13 @@ async function exchangeOnCourier(client: SupabaseClient, admin: SupabaseClient, 
   const consignment = String(original.consignment_id ?? original.tracking_number)
   const made = await withBookingClaim(client, order.id, courier.id, () => provider.createExchange({
     consignmentId: consignment, collectAmount: Number(order.cod_amount), note: of.courier_note,
-  }))
+  })).catch((e: unknown) => {
+    // Pathao's own answer reaches the person (not "Something went wrong" from us), and is still logged as an error.
+    if (!(e instanceof Error) || e instanceof HttpError || !e.message.startsWith('Pathao:')) throw e
+    const refused = new HttpError(502, e.message, 'COURIER_REFUSED')
+    refused.internal = e
+    throw refused
+  })
   return rpc(client, 'assign_courier', {
     p_order_id: order.id,
     p_courier_id: courier.id,

@@ -93,7 +93,8 @@ describe('Pathao exchange on the delivered consignment', () => {
     expect(url).toBe('https://merchant.pathao.com/api/v1/order/exchange')
     expect(init.method).toBe('POST')
     expect(init.headers).toMatchObject({ Authorization: 'Bearer panel-token', source: 'merchant_exchange', 'Content-Type': 'application/json' })
-    expect(JSON.parse(init.body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: 120, special_instruction: 'EXCHANGE for order 1046. Collect Tk 120.' })
+    // The amount goes as text, as the panel's amount box hands it over.
+    expect(JSON.parse(init.body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: '120', special_instruction: 'EXCHANGE for order 1046. Collect Tk 120.' })
   })
 
   it('no instruction is left out; an answer naming only the original gives no new id; Pathao\'s refusal is said', async () => {
@@ -102,13 +103,22 @@ describe('Pathao exchange on the delivered consignment', () => {
       .mockResolvedValueOnce(jsonResponse({ message: 'ok', data: { consignment_id: 'DI301126Z73DZ9' } }))
     const p = new PathaoProvider({ ...cfg, username: 'two@example.com' }, fetchFn)
     expect((await p.createExchange({ consignmentId: 'DI301126Z73DZ9', collectAmount: 0 })).consignmentId).toBeNull()
-    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: 0 })
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI301126Z73DZ9', collectable_amount: '0' })
 
     const refused = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ access_token: 't3' }))
       .mockResolvedValueOnce(jsonResponse({ message: 'The given data was invalid.', errors: { consignment_id: ['This order is not exchangeable'] } }, 422))
     await expect(new PathaoProvider({ ...cfg, username: 'three@example.com' }, refused).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
-      .rejects.toThrow('Pathao: This order is not exchangeable')
+      .rejects.toThrow('Pathao: This order is not exchangeable (HTTP 422)')
+    // Pathao's bare "Something went wrong!" keeps its status, so the log tells a crash from a refusal.
+    const crashed = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't3b' }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'Something went wrong! Please try again.', type: 'error' }, 500))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    await expect(new PathaoProvider({ ...cfg, username: 'three-b@example.com' }, crashed).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
+      .rejects.toThrow('Pathao: Something went wrong! Please try again. (HTTP 500)')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('HTTP 500 {"message":"Something went wrong! Please try again."'))
+    warn.mockRestore()
     const badLogin = vi.fn().mockResolvedValueOnce(jsonResponse({ message: 'Invalid credentials' }, 422))
     await expect(new PathaoProvider({ ...cfg, username: 'four@example.com' }, badLogin).createExchange({ consignmentId: 'X1', collectAmount: 10 }))
       .rejects.toThrow(/did not accept the email or password/)
@@ -144,7 +154,7 @@ describe('Pathao exchange on the delivered consignment', () => {
       .mockResolvedValueOnce(jsonResponse({ access_token: 't7' }))
       .mockResolvedValueOnce(jsonResponse({ message: 'ok', data: { consignment_id: 'DX7' } }))
     await new PathaoProvider({ ...cfg, username: 'seven@example.com' }, fetchFn).createExchange({ consignmentId: 'DI7', collectAmount: 5, note: '🎁' })
-    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI7', collectable_amount: 5 })
+    expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ consignment_id: 'DI7', collectable_amount: '5' })
   })
 
   it('a stale panel sign-in is renewed once', async () => {
