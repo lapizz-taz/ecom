@@ -136,12 +136,16 @@ export function DepartmentsSop() {
           </div>
         )}
       </Card>
-      <div className="flex gap-1 rounded-xl border p-1">
-        {([['departments', FolderTree, 'Departments'], ['sops', ListChecks, 'SOPs & checklists'], ['compliance', CheckCheck, 'Today’s compliance']] as const)
-          .filter(([k]) => k !== 'compliance' || can('hr.view')).map(([k, Icon, label]) => (
-            <button key={k} type="button" onClick={() => setTab(k)}
-              className={cn('flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm', tab === k ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground')}>
-              <Icon className="size-4" /> <span className="truncate">{label}</span>
+      {/* The open tab is the raised step on a grey track, as elsewhere. Short names on a phone, and each tab may
+          shrink (min-w-0): the full names side by side were wider than a phone and pushed the whole page sideways. */}
+      <div className="flex gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label="Departments and SOP">
+        {([['departments', FolderTree, 'Departments', 'Departments'], ['sops', ListChecks, 'SOPs & checklists', 'SOPs'], ['compliance', CheckCheck, 'Today’s compliance', 'Compliance']] as const)
+          .filter(([k]) => k !== 'compliance' || can('hr.view')).map(([k, Icon, label, short]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={cn('flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-[9px] px-2 py-2 text-sm sm:gap-2 transition-[color,background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/30 focus-visible:outline-none',
+                tab === k ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
+              <Icon className="size-4 shrink-0" />
+              <span className="truncate"><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></span>
             </button>
           ))}
       </div>
