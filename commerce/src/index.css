@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-/* Poppins: the one typeface across the admin, Super Admin and sign-up. */
+/* The admin's typeface and its figures (html.admin below); stores and the website keep their own fonts. */
+@import "@fontsource/instrument-sans/latin-400.css";
+@import "@fontsource/instrument-sans/latin-500.css";
+@import "@fontsource/instrument-sans/latin-600.css";
+@import "@fontsource/geist-mono/latin-400.css";
+@import "@fontsource/geist-mono/latin-500.css";
+/* Poppins: the stores' default typeface (a theme can pick another). */
 @import "@fontsource/poppins/latin-400.css";
 @import "@fontsource/poppins/latin-ext-400.css";
 @import "@fontsource/poppins/latin-500.css";
