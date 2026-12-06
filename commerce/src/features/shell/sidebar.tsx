@@ -14,7 +14,9 @@ export type ShellAction = NonNullable<NavItem['action']>
 /**
  * Picks the one link that is current, across the whole menu: the longest
  * link matching the address (query included) wins; for pages without their
- * own link (an order, a product) the closest parent path is used.
+ * own link (an order, a product) the closest parent path is used. A page kept
+ * out of the menu (a tab such as Cash Flow) gives `#` and its item's label:
+ * that item lights up, none of its pages.
  */
 function useCurrentLink(): string | null {
   const { pathname, search } = useLocation()
@@ -24,7 +26,7 @@ function useCurrentLink(): string | null {
     if (exact) return exact
     // Pages left out of the menu light up the section they belong to.
     const more = MORE_PAGES.filter((p) => linkMatches(p.to, pathname, search)).sort((a, b) => b.to.length - a.to.length)[0]
-    if (more) return NAV.flatMap((s) => s.items).find((i) => i.label === more.parent)?.to ?? null
+    if (more) return `#${more.parent}`
     const parent = links
       .filter((to) => !to.includes('?') && to !== '/admin' && pathname.startsWith(`${to}/`))
       .sort((a, b) => b.length - a.length)[0]
@@ -120,8 +122,9 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
           {section.items.map((item) => {
             const pages = item.children ?? []
             const childActive = pages.some((c) => c.to === current)
-            const active = item.to === current || childActive
-            const expanded = !collapsed && pages.length > 0 && (open[item.label] ?? childActive)
+            const inSection = current === `#${item.label}`
+            const active = item.to === current || childActive || inSection
+            const expanded = !collapsed && pages.length > 0 && (open[item.label] ?? (childActive || inSection))
             const badge = item.badge?.(counts)
             const linkClass = cn(
               'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-[17px] [&_svg]:shrink-0',

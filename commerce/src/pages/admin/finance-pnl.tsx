@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
@@ -81,6 +82,7 @@ export default function OrderFinancialsPage() {
           </>
         }
       />
+      <FinanceTabs />
 
       <div className="no-print flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1">

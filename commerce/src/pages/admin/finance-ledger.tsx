@@ -12,6 +12,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { Pagination } from '@/components/common/pagination'
 import { CardsSkeleton, EmptyState, ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -70,6 +71,7 @@ export default function FinanceLedgerPage() {
           </>
         )}
       />
+      <FinanceTabs />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl border bg-card p-1" role="tablist">

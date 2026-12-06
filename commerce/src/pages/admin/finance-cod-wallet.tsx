@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -45,6 +46,7 @@ export default function CodWalletPage() {
           <DateRangeFilter value={range} onChange={setRange} align="end" />
           <Button variant="outline" onClick={refresh.run} disabled={refresh.busy}><RefreshCw className={cn(refresh.busy && 'animate-spin')} /> Refresh</Button>
         </>} />
+      <FinanceTabs />
 
       {wallet.error ? <ErrorState error={wallet.error} onRetry={() => wallet.refetch()} /> : (
         <StatGroup>

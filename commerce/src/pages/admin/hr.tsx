@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
+import { type SectionTab, SectionTabs } from '@/components/common/section-tabs'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,17 @@ const SECTIONS = {
   '/admin/hr/settings': { title: 'Team Rhythm', description: 'How your team’s day runs: check-in rules, work hours, breaks, holidays and per-person exceptions.' },
 } as const
 
+/** Every HR page as a tab on each of them (the menu keeps the main ones). Attendance and requests are for everyone. */
+const HR_TABS: SectionTab[] = [
+  { label: 'Dashboard', to: '/admin/hr', permission: 'hr.view' },
+  { label: 'Attendance', to: '/admin/hr/attendance' },
+  { label: 'Attendance report', to: '/admin/hr/report', permission: 'hr.view' },
+  { label: 'Leave & requests', to: '/admin/hr/requests' },
+  { label: 'Shifts', to: '/admin/hr/shifts', permission: 'hr.view' },
+  { label: 'Departments & SOP', to: '/admin/hr/departments', permission: 'hr.view' },
+  { label: 'Team Rhythm', to: '/admin/hr/settings', permission: 'hr.view' },
+]
+
 export default function HrPage() {
   const path = useLocation().pathname.replace(/\/+$/, '') as keyof typeof SECTIONS
   const { can } = useAuth()
@@ -39,6 +51,8 @@ export default function HrPage() {
     <div className="space-y-4">
       <PageHeader title={meta.title} description={meta.description}
         actions={can('users.manage') ? <Button size="sm" variant="outline" asChild><Link to="/admin/users">User & Role <ChevronRight /></Link></Button> : undefined} />
+      {/* Without hr.view the HR address shows one's own attendance, so that tab is the open one there. */}
+      <SectionTabs tabs={HR_TABS} label="HR pages" active={path === '/admin/hr' && !can('hr.view') ? '/admin/hr/attendance' : path} />
       {path === '/admin/hr/attendance' ? <AttendanceView />
         : path === '/admin/hr/report' ? <ReportTabs />
           : path === '/admin/hr/requests' ? <RequestsView />

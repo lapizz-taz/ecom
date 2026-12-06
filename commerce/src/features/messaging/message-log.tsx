@@ -29,7 +29,7 @@ function Receipt({ log }: { log: MessageLog }) {
   return <span className="flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3.5" /> Sent</span>
 }
 
-/** The SMS that went instead of a WhatsApp message (Messaging → WhatsApp Setup → Send an SMS when WhatsApp can't). */
+/** The SMS that went instead of a WhatsApp message (Messaging → WhatsApp → Setup → Send an SMS when WhatsApp can't). */
 function SentBySms({ log }: { log: MessageLog }) {
   if (!log.fallback) return null
   const sent = log.fallback.status === 'SENT'

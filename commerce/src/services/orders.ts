@@ -450,7 +450,7 @@ export const SOURCE_CHANNELS = [
   { value: 'other', label: 'Other' },
 ] as const
 
-/** Sources staff can pick for a manual order (Settings → Order Sources). */
+/** Sources staff can pick for a manual order (Settings → General Settings → Order sources). */
 export async function listOrderSources(includeInactive = false): Promise<OrderSource[]> {
   let q = supabase.from('order_sources').select('*').order('sort_order').order('label')
   if (!includeInactive) q = q.eq('is_active', true)

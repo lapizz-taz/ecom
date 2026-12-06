@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
+import { FinanceTabs } from '@/features/finance/finance-tabs'
 import { Pagination } from '@/components/common/pagination'
 import { EmptyState } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
@@ -26,6 +27,7 @@ export default function FinanceRefundsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Refunds" description="Refunds on delivered orders reduce revenue. Advances on orders that were never delivered are either refunded or kept as other income." />
+      <FinanceTabs />
       <Tabs value={state.tab} onValueChange={(v) => update({ tab: v })}>
         <TabsList>
           <TabsTrigger value="refunds">Refund history</TabsTrigger>

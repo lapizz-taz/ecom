@@ -23,7 +23,7 @@ const ARTICLES: Article[] = [
   { topic: 'Orders', q: 'When does an order become Return pending, and when is stock added back?', permission: 'orders.view',
     a: 'Return pending means the courier reported the parcel as returning. Stock is added back only when you scan the parcel in as Returned (or bulk-update it to Returned) — once, never twice. A delivered order is final and cannot be scanned in as a return.' },
   { topic: 'Orders', q: 'How do I set where an order came from?', to: '/admin/settings?tab=sources', permission: 'orders.update',
-    a: 'On a phone, chat or walk-in order, pick the source on the order (or when creating it). The list is managed in Settings → Order Sources. Website orders get their source from the visit; if there is no data they show as Unattributed — never guessed.' },
+    a: 'On a phone, chat or walk-in order, pick the source on the order (or when creating it). The list is managed in Settings → General Settings → Order sources. Website orders get their source from the visit; if there is no data they show as Unattributed — never guessed.' },
   { topic: 'Couriers', q: 'How do I connect Pathao, Steadfast, RedX or Carrybee?', to: '/admin/couriers', permission: 'couriers.view',
     a: 'Settings → Courier Integration. Enter your merchant account; the keys are stored in the server vault and never sent to browsers. Then book parcels from Approved Orders one by one or in bulk.' },
   { topic: 'Couriers', q: 'Why does a parcel show a different status than the courier panel?', to: '/admin/couriers?tab=webhooks', permission: 'couriers.view',
