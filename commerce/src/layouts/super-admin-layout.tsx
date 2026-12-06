@@ -193,8 +193,8 @@ function Panel() {
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
         <div aria-hidden className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-shell lg:block" />
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-2xl lg:border lg:shadow-xs">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md sm:px-5 lg:top-2 lg:rounded-t-2xl">
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-md lg:border lg:shadow-xs">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md sm:px-5 lg:top-2 lg:rounded-t-md">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Menu"><Menu /></Button>
           <LogoMark className="size-7 lg:hidden" />
           <button type="button" onClick={() => setSearch(true)}
@@ -202,7 +202,7 @@ function Panel() {
             <Search className="size-4 shrink-0" /> <span className="truncate">Search merchants, orders, stores…</span>
             <kbd className="ml-auto hidden rounded-md border bg-card px-1.5 py-px text-[10px] sm:inline">Ctrl K</kbd>
           </button>
-          <div className="ml-auto flex items-center gap-1 [&>[data-slot=button][data-size=icon]]:rounded-full">
+          <div className="ml-auto flex items-center gap-1 [&>[data-slot=button][data-size=icon]]:rounded-md">
             <NotificationsBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

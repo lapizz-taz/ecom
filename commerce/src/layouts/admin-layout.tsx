@@ -407,9 +407,9 @@ export default function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
         {/* Keeps the panel's top edge in place while the page scrolls under it. */}
         {!access.support_session && <div aria-hidden className="no-print fixed inset-x-0 top-0 z-30 hidden h-2 bg-shell lg:block" />}
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-2xl lg:border lg:shadow-xs print:border-0 print:shadow-none">
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-md lg:border lg:shadow-xs print:border-0 print:shadow-none">
         {access.support_session && <SupportViewBanner access={access} />}
-        <header className={cn('no-print sticky z-30 flex h-14 items-center gap-1 border-b bg-background/85 px-2 backdrop-blur-md sm:gap-1.5 sm:px-4 lg:rounded-t-2xl',
+        <header className={cn('no-print sticky z-30 flex h-14 items-center gap-1 border-b bg-background/85 px-2 backdrop-blur-md sm:gap-1.5 sm:px-4 lg:rounded-t-md',
           access.support_session ? 'top-10' : 'top-0 lg:top-2')}>
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></Button>
           <Button variant="ghost" size="sm" className="text-muted-foreground lg:hidden" onClick={() => setDialog('search')} aria-label="Quick search (Ctrl K)">
@@ -423,7 +423,7 @@ export default function AdminLayout() {
             {can('orders.view') && <Button variant="ghost" size="sm" asChild><Link to="/admin/orders/approved"><ClipboardCheck /> Order List</Link></Button>}
             {can('orders.fulfill') && <Button variant="ghost" size="sm" asChild className="hidden xl:inline-flex"><Link to="/admin/scan"><ScanBarcode /> Scan</Link></Button>}
           </nav>
-          <div className="ml-auto flex items-center gap-0.5 [&>[data-slot=button][data-size=icon]]:rounded-full">
+          <div className="ml-auto flex items-center gap-0.5 [&>[data-slot=button][data-size=icon]]:rounded-md">
             {can('orders.create') && (
               <Button size="icon" variant="ghost" asChild className="lg:hidden" aria-label="New order"><Link to="/admin/orders/new"><Plus /></Link></Button>
             )}
@@ -436,7 +436,7 @@ export default function AdminLayout() {
                 onClick={() => { alerts.reset(); navigate('/admin/orders/web') }}>
                 <Bell />
                 {alerts.unseen > 0 && (
-                  <span className="absolute top-1 right-1 min-w-4 rounded-full bg-red-500 px-1 text-[10px] leading-4 font-medium text-white">{alerts.unseen > 9 ? '9+' : alerts.unseen}</span>
+                  <span className="absolute top-1 right-1 min-w-4 rounded-[5px] bg-red-500 px-1 text-center font-mono text-[10px] leading-4 font-medium text-white tabular-nums">{alerts.unseen > 9 ? '9+' : alerts.unseen}</span>
                 )}
               </Button>
             )}
