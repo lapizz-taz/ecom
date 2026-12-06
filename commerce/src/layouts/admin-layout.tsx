@@ -46,6 +46,7 @@ import { isPlatformStaff } from '@/services/users'
 import { useStoreAddress } from '@/hooks/use-store-address'
 import { useNoAutoKeyboard } from '@/hooks/use-no-auto-keyboard'
 import { unlockSuperAdmin } from '@/lib/super-admin-gate'
+import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { setPageTitle } from '@/lib/page-title'
 
 const COLLAPSED_KEY = 'admin-sidebar-collapsed'
@@ -291,7 +292,7 @@ function ViewStoreItem() {
 }
 
 export default function AdminLayout() {
-  const { session, loading, access, accessLoading, can, signOut, usesClerk } = useAuth()
+  const { session, loading, access, accessLoading, accessError, can, signOut, usesClerk } = useAuth()
   const { data: config } = useStoreConfig()
   const location = useLocation()
   const navigate = useNavigate()
@@ -332,17 +333,13 @@ export default function AdminLayout() {
   // Platform team members without a business of their own work in the Super Admin panel.
   // Platform staff without a business: confirmed by the database, so their device may open the panel.
   if (!access && platformMember.data) { unlockSuperAdmin(); return <Navigate to="/super-admin" replace /> }
+  // Signed in but not on a team (not added yet, or switched off), or the check itself failed: never a dead end.
+  // The access is checked again by itself (auth-context), so someone just given access goes on without reloading.
   if (!access) {
     return (
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6">
         <LogoMark className="mb-4 size-10" />
-        <ShieldAlert className="size-7 text-muted-foreground" />
-        <h1 className="text-lg font-medium">No business on this account yet</h1>
-        <p className="text-sm text-muted-foreground">{session.user.email} is not part of a business, or the account was deactivated. Open your own business in a few steps, or ask your owner to invite you.</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button variant="outline" onClick={() => signOut()}>Sign out</Button>
-          <Button asChild><Link to="/start/finish">Open my business</Link></Button>
-        </div>
+        {accessError ? <AccessCheckFailed error={accessError} /> : <NoAccessYet />}
       </div>
     )
   }

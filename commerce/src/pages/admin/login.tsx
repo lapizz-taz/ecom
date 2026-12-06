@@ -2,11 +2,11 @@ import { SignIn } from '@clerk/clerk-react'
 import { ArrowRight } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Spinner } from '@/components/common/states'
-import { Button } from '@/components/ui/button'
 import { AuthShell } from '@/features/auth/auth-shell'
 import { pageSignInAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
+import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
 import { env } from '@/lib/env'
 import { SignInForm } from '@/pages/storefront/login'
@@ -15,22 +15,16 @@ const CANONICAL_ORIGIN = 'https://fullfilio.com'
 
 export default function AdminLoginPage() {
   useAdminTheme()
-  const { session, access, loading, accessLoading, clerkError, signOut, usesClerk } = useAuth()
+  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next') ?? '/admin'
   if (session && access) return <Navigate to={next} replace />
 
-  const noBusiness = session && !access && !accessLoading && (
-    <div className="rounded-2xl border bg-muted/40 p-4 text-sm">
-      <p>Signed in as <span className="font-medium">{session.user.email}</span>. This account has no business yet.</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button asChild size="sm"><Link to="/start">Open my business</Link></Button>
-        <Button size="sm" variant="outline" onClick={() => void signOut()}>Sign out</Button>
-      </div>
-    </div>
-  )
+  // Signed in but not on a team yet (or the check failed): checked again by itself, so this page goes on to the
+  // dashboard once the owner gives access (auth-context), with Check again / Try again and Sign out meanwhile.
+  const noBusiness = session && !access && !accessLoading && (accessError ? <AccessCheckFailed error={accessError} compact /> : <NoAccessYet compact />)
 
   // Clerk's own sign-in box: password, a code by e-mail, Google, "Forgot password?" and sign-up.
   // Not while Clerk is already signed in here: the box would send the browser straight back.
