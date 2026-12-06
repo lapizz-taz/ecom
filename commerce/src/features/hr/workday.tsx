@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useMyDay } from '@/features/hr/attendance'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { checkIn, checkOut, endBreak, keepWorkingToday, minutesLabel, type MyDay, startBreak, zonedTime } from '@/services/hr'
+import { checkIn, checkOut, endBreak, keepWorkingToday, minutesLabel, type MyDay, startBreak, timeLabel, zonedTime } from '@/services/hr'
 
 /** The current time, ticking every `ms`. */
 export function useNow(ms = 1000) {
@@ -239,26 +239,77 @@ export function isWorkSection(pathname: string) {
 export function WorkGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const me = useMyDay()
+  if (!isWorkSection(pathname) || !me.data?.gate) return <>{children}</>
+  return <WorkGateCard day={me.data} />
+}
+
+/** "8", "48" and "PM" of a moment in the store's time zone, apart, so the time can be set large and the period small. */
+function clockParts(at: number, tz: string) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(at))
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return { hour: part('hour'), minute: part('minute'), period: part('dayPeriod') }
+}
+
+/** Parts of a line, with a spaced middle dot between them. */
+function dotted(parts: string[]) {
+  return parts.map((text, i) => <span key={text}>{i > 0 && <span aria-hidden className="mx-1.5 text-muted-foreground/60">·</span>}{text}</span>)
+}
+
+/**
+ * A time card rather than a lock screen (unslop, 6 Dec 2026): the store's clock in mono with the person's shift, or how long the
+ * break has run against the day's limit; then what waits, the one action and the way to their attendance. No icon tile: the only
+ * colour on it is the main button.
+ */
+function WorkGateCard({ day: d }: { day: MyDay }) {
   const actions = useWorkdayActions()
-  const gate = me.data?.gate
-  if (!isWorkSection(pathname) || !gate) return <>{children}</>
-  const onBreak = gate === 'ON_BREAK'
+  const now = useNow(15_000)
+  const onBreak = d.gate === 'ON_BREAK'
+  const brk = openBreak(d)
+  const clock = clockParts(now, d.tz)
+  const date = new Intl.DateTimeFormat('en-GB', { timeZone: d.tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(now))
+  // This break so far, and the day's breaks: the figure read with the day plus the minutes since.
+  const breakMinutes = brk ? Math.max(0, Math.floor((now - Date.parse(brk.started_at)) / 60000)) : 0
+  const breaksToday = d.break_minutes + Math.max(0, Math.floor((now - Date.parse(d.now)) / 60000))
+  const overLimit = onBreak && breaksToday > d.rules.max_break_minutes
+  const status = onBreak ? 'On a break' : d.record?.check_out_at ? `Checked out at ${zonedTime(d.record.check_out_at, d.tz)}` : 'Not checked in'
+  const detail = onBreak
+    ? [`Since ${zonedTime(brk?.started_at, d.tz)}`, `breaks today ${minutesLabel(breaksToday)} of ${minutesLabel(d.rules.max_break_minutes)}`]
+    : d.shift ? [d.shift.name, `${timeLabel(d.shift.start_time)} – ${timeLabel(d.shift.end_time)}`] : [d.work_day ? 'No shift set for you' : 'Not a work day for you']
+  const title = onBreak ? 'End your break to continue' : 'Check in to start work'
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Card className="w-full max-w-md items-center gap-3 p-8 text-center">
-        <span className={cn('flex size-14 items-center justify-center rounded-2xl', onBreak ? 'bg-amber-500/15 text-amber-600' : 'bg-primary/10 text-primary')}>
-          {onBreak ? <Coffee className="size-7" /> : <LogIn className="size-7" />}
-        </span>
-        <p className="text-lg font-medium">{onBreak ? 'You’re on a break' : 'Check in to start work'}</p>
-        <p className="text-sm text-muted-foreground">
-          {onBreak ? 'Work pages open again when your break ends.' : 'Your store asks staff to check in before any work: orders, messages and comments, stock and customers.'}
-        </p>
-        {onBreak ? (
-          <Button size="lg" onClick={() => actions.endBreak.mutate()} disabled={actions.endBreak.isPending}>{actions.endBreak.isPending ? <Spinner /> : <Coffee />} End break</Button>
-        ) : me.data?.self_check_in ? (
-          <Button size="lg" onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>{actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in</Button>
-        ) : <p className="text-xs text-muted-foreground">Ask HR to record your check-in.</p>}
-        <Button variant="link" size="sm" asChild><Link to="/admin/hr/attendance">Open my attendance</Link></Button>
+    <div className="flex min-h-[60vh] items-center justify-center py-8">
+      <Card role="region" aria-label={title} className="w-full max-w-[420px] gap-0 py-0">
+        <div className="px-6 pt-5 pb-6">
+          <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden className={cn('size-1.5 rounded-full', onBreak ? 'bg-amber-500' : 'bg-muted-foreground/50')} />
+              {status}
+            </span>
+            <span>{date}</span>
+          </div>
+          <p className="mt-5 font-mono text-5xl leading-none font-medium tracking-tight tabular-nums">
+            {/* A mono colon fills a whole cell: pulled in so the time reads 8:56, not 8 : 56. */}
+            {onBreak ? breakMinutes : <>{clock.hour}<span className="-mx-1.5">:</span>{clock.minute}</>}
+            <span className="ml-2 font-sans text-base font-normal tracking-normal text-muted-foreground">{onBreak ? 'min' : clock.period}</span>
+          </p>
+          <p className={cn('mt-3 text-[13px]', overLimit ? 'text-amber-700' : 'text-muted-foreground')}>{dotted(detail)}</p>
+        </div>
+        <div className="border-t px-6 pt-5 pb-6">
+          <h2 className="text-base font-medium">{title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {onBreak ? 'Work pages open again when your break ends.'
+              : d.self_check_in ? 'Orders, messages and comments, stock and customers wait until you check in.'
+                : 'Ask HR to record your check-in. Orders, messages and stock wait until then.'}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {onBreak ? (
+              <Button onClick={() => actions.endBreak.mutate()} disabled={actions.endBreak.isPending}>{actions.endBreak.isPending ? <Spinner /> : <Coffee />} End break</Button>
+            ) : d.self_check_in ? (
+              <Button onClick={() => actions.checkIn.mutate()} disabled={actions.checkIn.isPending}>{actions.checkIn.isPending ? <Spinner /> : <LogIn />} Check in</Button>
+            ) : null}
+            <Button variant={onBreak || d.self_check_in ? 'ghost' : 'outline'} asChild><Link to="/admin/hr/attendance">My attendance</Link></Button>
+          </div>
+        </div>
       </Card>
     </div>
   )
