@@ -205,9 +205,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Exchange button does (its merchant API has none): Fullfilio signs in to the merchant panel with the Pathao connection's
   email and password and sends POST merchant.pathao.com/api/v1/order/exchange {consignment_id, collectable_amount,
   special_instruction} (header source: merchant_exchange). Pathao's messages about it reach the exchange order; its
-  "Exchange" status counts as delivered. The rider's note goes in English and Bangla only, as Pathao's own Exchange form sends
-  it (× as x, curly quotes and dashes plain, emoji left out; pathaoExchangeNote): Pathao answered "Something went wrong! Please
-  try again." to a note with "1 × Hoodie" (first live try, 6 Dec 2026; fixed the same day).
+  "Exchange" status counts as delivered. Sent exactly as the panel's button sends it (read from its code, 6 Dec 2026): the amount
+  as text ("80", its amount box hands over text), the rider's note in English and Bangla only (its form strips the rest: × as x,
+  curly quotes and dashes plain, emoji left out; pathaoExchangeNote). The first live tries (6 Dec 2026, order 1029, delivered
+  16 days before) got "Something went wrong! Please try again." from Pathao, with the × note and again without it. A refusal now
+  reaches the person in Pathao's words (502 COURIER_REFUSED, "Pathao: … (HTTP n)"), and Pathao's raw answer is in the courier
+  function's log ("Pathao exchange refused").
 - Pathao in the COD wallet reads Pathao's merchant panel (since 2 Dec 2026), signed in with the Pathao connection's email and
   password, every 30 minutes with Steadfast's payments: its invoices (GET /api/v1/monetary/invoices/receivable) with each parcel's
   figures (/invoices/{id}/breakdown: collected, delivery fee, COD fee, additional charge, discount, compensation, payout; a return's
