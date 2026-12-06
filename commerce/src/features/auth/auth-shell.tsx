@@ -1,7 +1,7 @@
 import { MessagesSquare, RotateCcw, ShieldCheck, Store, Truck, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
-import { LabelTag, ParcelLabel } from '@/features/site/parcel-label'
+import { LabelTag } from '@/features/site/parcel-label'
 import { cn } from '@/lib/utils'
 
 /** The website (sign-in also opens on a store's own domain, where these pages are not the store's). */
@@ -40,14 +40,14 @@ export function useDarkPage(): boolean {
 
 /**
  * The panel on the right (large screens), redesigned with unslop (by Damir Sokolovsky, CC BY 4.0) like
- * the website: the warm near-black of the packing table at dusk, a courier-label tag, the headline,
- * what Fullfilio does as a quiet list, and the website's one rich moment, the parcel label, low in the
- * corner. One screen high; it stays in view while a long form on the left scrolls.
+ * the website: the warm near-black of the packing table at dusk, a courier-label tag, the headline and
+ * what Fullfilio does as a quiet list, held in the middle of the panel (no parcel picture since 6 Dec
+ * 2026). One screen high; it stays in view while a long form on the left scrolls.
  */
 function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
   return (
     <div data-site-theme="dark"
-      className="site relative isolate hidden overflow-hidden rounded-[20px] border border-(--s-line) bg-(--s-bg) p-10 text-(--s-fg) lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:self-start xl:p-12">
+      className="site relative isolate hidden overflow-hidden rounded-[20px] border border-(--s-line) bg-(--s-bg) p-10 text-(--s-fg) lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-center lg:self-start xl:p-12">
       <LabelTag className="self-start">{kind === 'signin' ? 'Sign in' : 'Sign up'}</LabelTag>
       <h2 className="mt-6 max-w-md text-[30px] leading-[1.12] font-medium tracking-[-0.025em] text-balance xl:text-[34px]">
         {kind === 'signin' ? 'Your orders are where you left them' : 'Ready to grow your cash-on-delivery business?'}
@@ -78,12 +78,6 @@ function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
           ))}
         </ul>
       )}
-      {/* The parcel every order ends as, the same label as the website's hero. It starts under the list and
-          runs off the bottom edge, so it fills whatever height the screen leaves (up to a box of 480px, then
-          it sits on the bottom edge); on a short screen it is cropped lower down instead of covering the list. */}
-      <div className="mt-10 -mr-[76px] flex min-h-0 flex-1 flex-col xl:-mr-[60px]">
-        <ParcelLabel className="mt-auto -mb-[88px] ml-auto h-[calc(100%+88px)] max-h-[480px] min-h-[330px] shrink-0" />
-      </div>
     </div>
   )
 }

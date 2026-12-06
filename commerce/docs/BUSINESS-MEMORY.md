@@ -11,10 +11,11 @@ own, or with the seller's Shopify or WooCommerce store.
 
 - Website: fullfilio.com. The admin and Super Admin live on the same site.
 - The website's look (redesigned 26 Nov 2026 with the unslop skill, `.claude/skills/unslop`): the packing table at dusk, a
-  warm near-black (and a warm paper white version), Instrument Sans with Geist Mono, the blue glow buttons kept, and a
-  Steadfast parcel label drawn in code as the hero's one rich moment. Since 5 Dec 2026 every page has that look: contact, blog and
+  warm near-black (and a warm paper white version), Instrument Sans with Geist Mono, the blue glow buttons kept, and the app
+  itself (the dashboard demo) as the hero's picture. The Steadfast parcel label drawn in code was removed from every page on
+  6 Dec 2026 (the home hero, sign-in, sign-up and the password pages). Since 5 Dec 2026 every page has that look: contact, blog and
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
-  (light or dark with the admin's theme, the dark panel on the right with the parcel label); the theme editor demo's products are
+  (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
 - The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
   Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark

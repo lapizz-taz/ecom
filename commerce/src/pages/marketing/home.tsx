@@ -8,16 +8,16 @@ import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
 import { trackSite } from '@/features/site/site-pixel'
 import { CourierBooking, FraudCheck, InsightsMock, OrdersBoard } from '@/features/site/mockups'
-import { LabelTag, ParcelLabel } from '@/features/site/parcel-label'
+import { LabelTag } from '@/features/site/parcel-label'
 import { ThemeEditorDemo } from '@/features/site/theme-editor-demo'
 import { TourVideo } from '@/features/site/tour-video'
 import { cn } from '@/lib/utils'
 import { offerPeriod, signupOptions } from '@/services/onboarding'
 
 // The Fullfilio product site, redesigned with unslop (by Damir Sokolovsky, CC BY 4.0): the packing
-// table at dusk. A warm near-black by default with a warm paper white version, quiet chrome, the
-// brand blue used rarely, and one rich moment: a courier parcel label in the hero. Every feature
-// shown here exists in the app.
+// table at dusk. A warm near-black by default with a warm paper white version, quiet chrome and the
+// brand blue used rarely; the app itself is the picture (no parcel label since 6 Dec 2026). Every
+// feature shown here exists in the app.
 
 
 // Sections slide in as they scroll into view. Made as HTML at build time (src/site-prerender.tsx)
@@ -54,7 +54,7 @@ export default function MarketingHome() {
       <SiteHeader />
 
       <main id="top">
-        {/* Hero: the headline on the left, a parcel ready to ship on the right, the app below. */}
+        {/* Hero: the headline, then the app below it. */}
         <section className="relative overflow-hidden" id="product">
           <div className="relative mx-auto max-w-6xl px-5 pt-14 sm:pt-24 lg:pt-28">
             <h1 className="max-w-[720px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[1.04]">
@@ -68,9 +68,8 @@ export default function MarketingHome() {
               <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
             <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span>Steadfast, Pathao, RedX and Carrybee</span><span>Shopify and WooCommerce</span></p>
-            <ParcelLabel className="z-10 mt-8 -mb-10 ml-auto origin-top-right scale-[0.82] max-lg:block lg:absolute lg:top-[232px] lg:right-7 lg:m-0 lg:scale-100" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-5 pt-0 pb-24 lg:pt-16">
+          <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-24 lg:pt-16">
             <Reveal>
               <DashboardDemo />
             </Reveal>
