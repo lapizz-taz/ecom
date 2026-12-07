@@ -292,8 +292,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
-- AI setup (built 7 Dec 2026, from the owner's own list of questions; live once `20261223000100_ai_setup.sql` is run after the two AI
-  files): Messaging → AI assistant → Setup (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the
+- AI setup (built 7 Dec 2026, from the owner's own list of questions; the screens published 7 Dec 2026, live commit e116b5d; the Setup
+  tab appears once `20261223000100_ai_setup.sql` is run after the two AI files, not yet run on 7 Dec): Messaging → AI assistant → Setup (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the
   prompt text in `supabase/functions/_shared/ai/setup.ts`). One question per step, saved on its own (ai_setup_save; ai_setup_view):
   1 store name and what it sells, 2 delivery charges by area (Inside Dhaka, Around Dhaka, Rest of Bangladesh to start; edits the store's
   real delivery zones, settings.manage, and the free-delivery threshold setting, so New Order, the website and the assistant's quote agree),
