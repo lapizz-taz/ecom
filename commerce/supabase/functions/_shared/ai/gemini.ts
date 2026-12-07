@@ -132,9 +132,12 @@ export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sle
   throw last ?? new GeminiError('Gemini could not be reached', 0, true)
 }
 
-/** Gemini's errors in words the team can act on (never the key). */
+/** A Gemini API key as Google AI Studio gives it: the older "AIza…" keys and the newer "AQ.…" ones, which have a dot. */
+export const GEMINI_KEY_PATTERN = /^[A-Za-z0-9._-]{20,200}$/
+
+/** Gemini's errors in words the team can act on (never the key, in either form). */
 export function friendlyGeminiError(status: number, message: string): string {
-  const m = message.replace(/AIza[0-9A-Za-z_-]{10,}/g, 'AIza…')
+  const m = message.replace(/\b(AIza|AQ\.)[0-9A-Za-z_.-]{10,}/g, '$1…')
   if (status === 400 && /api key not valid|API_KEY_INVALID/i.test(m)) return 'Gemini did not accept the API key'
   if (status === 403) return `Gemini refused the key (${m.slice(0, 160)})`
   if (status === 404) return `This Gemini model is not available to the key (${m.slice(0, 160)})`

@@ -36,7 +36,7 @@ import {
   PLATFORM_BD_COURIER_SECRET, PLATFORM_COURIER_PANEL_SECRET,
 } from '../_shared/fraud/service.ts'
 import { META_INBOX_APP_KEY, type MetaInboxApp } from '../_shared/inbox/oauth.ts'
-import { checkGeminiKey, DEFAULT_MODEL, GEMINI_SECRET } from '../_shared/ai/gemini.ts'
+import { checkGeminiKey, DEFAULT_MODEL, GEMINI_KEY_PATTERN, GEMINI_SECRET } from '../_shared/ai/gemini.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
 import { normalizeAccountId } from '../_shared/meta/graph.ts'
@@ -191,7 +191,7 @@ const schema = z.discriminatedUnion('action', [
     model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a Gemini model name, like gemini-2.5-flash'),
     instagram_approved: z.boolean(),
     // Empty: keep the saved key.
-    api_key: z.string().trim().regex(/^[A-Za-z0-9_-]{20,200}$/, 'Paste the Gemini API key from Google AI Studio').optional(),
+    api_key: z.string().trim().regex(GEMINI_KEY_PATTERN, 'Paste the Gemini API key from Google AI Studio').optional(),
   }),
   z.object({ action: z.literal('ai_service_clear') }),
   z.object({

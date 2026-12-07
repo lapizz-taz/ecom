@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_HANDOFF, runTurn, splitText } from './engine.ts'
-import { generate, GeminiError } from './gemini.ts'
+import { friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError } from './gemini.ts'
 import { askedLanguage, detectLanguage, replyLanguage, taka } from './language.ts'
 import { mentionsAmount, statusLine } from './summary.ts'
 import { detectProblem, rankExamples, similarity } from './routing.ts'
@@ -424,5 +424,16 @@ describe('Gemini client', () => {
     const [url, init] = busy.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).not.toContain('key=')
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('k')
+  })
+
+  it('takes both kinds of key Google AI Studio gives, and never repeats one in an error', () => {
+    // Made-up keys in the two shapes: the older "AIza…" and the newer "AQ.…" (with a dot, 7 Dec 2026).
+    for (const key of ['AIzaSyFAKEfakeFAKEfakeFAKEfake0000', 'AQ.FakeFAKEfakeFAKEfakeFAKEfake-0000']) expect(GEMINI_KEY_PATTERN.test(key)).toBe(true)
+    for (const key of ['short', 'AQ.has space in it 0000000000', 'AIza"quote"0000000000000', `AQ.${'x'.repeat(300)}`]) expect(GEMINI_KEY_PATTERN.test(key)).toBe(false)
+    const old = friendlyGeminiError(403, 'Permission denied for AIzaSyFAKEfakeFAKEfakeFAKEfake0000 on this project')
+    const neu = friendlyGeminiError(403, 'Permission denied for AQ.FakeFAKEfakeFAKEfakeFAKEfake-0000 on this project')
+    expect(old).toContain('AIza…')
+    expect(neu).toContain('AQ.…')
+    expect(old + neu).not.toMatch(/FAKEfake/)
   })
 })

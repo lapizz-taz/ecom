@@ -403,7 +403,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
 - Gemini for the AI assistant (Other Integrations → Gemini, since 6 Dec 2026): the key is checked with Gemini before it is saved, kept
-  encrypted and shown only as AIza…last4; the model; Stores may use it; and the Instagram switch (on only once Meta approves).
+  encrypted and shown only by its first and last four characters; the model; Stores may use it; and the Instagram switch (on only once
+  Meta approves). The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
+  2026 Google refused every "AQ." key on the Gemini API (401 ACCESS_TOKEN_TYPE_UNSUPPORTED, even a made-up one, even listing models;
+  widely reported since June 2026), so use an "AIza…" key: Google Cloud console → APIs & Services → Credentials → Create API key,
+  restricted to the Generative Language API.
 - Error tracker (since 10 Nov 2026; Super Admin → Error Tracker, permission health): every error from the admin, the panel,
   server functions, webhooks and jobs, one entry per error across businesses. Status New → Investigating → Fixed or Ignored,
   a note and "fixed in"; a fixed error that happens again reopens as "came back" (not when it comes from a tab older than the
