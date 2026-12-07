@@ -52,7 +52,7 @@ const STEP_LABEL: Record<string, string> = {
 
 const BLOCK_TEXT: Record<string, string> = {
   PLATFORM_OFF: 'Waiting for Gemini to be connected', OFF: 'The assistant is off', DISCONNECTED: 'Disconnected',
-  CHANNEL_OFF: 'Off on this channel', INSTAGRAM_PENDING: 'Waiting for Meta to approve Instagram messages',
+  CHANNEL_OFF: 'Off on this channel',
 }
 
 export default function InboxAssistantPage() {
@@ -196,18 +196,16 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
           <ul className="divide-y">
             {v.channels.map((c) => {
               const on = draft.channel_ids.includes(c.id)
-              const waiting = c.platform === 'INSTAGRAM' && c.waiting_approval
               return (
                 <li key={c.id} className="flex items-center gap-3 py-2.5">
                   <PlatformIcon platform={c.platform} className="size-5" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{c.name}{c.username && <span className="text-muted-foreground"> @{c.username}</span>}</p>
-                    <p className={cn('text-xs', waiting ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>
-                      {waiting ? 'Waiting for Meta to approve Instagram messages. Replies stay off until then.'
-                        : c.live && on ? 'Answering' : on ? BLOCK_TEXT[c.block ?? 'OFF'] ?? 'Saved, not live yet' : 'Off'}
+                    <p className="text-xs text-muted-foreground">
+                      {c.live && on ? 'Answering' : on ? BLOCK_TEXT[c.block ?? 'OFF'] ?? 'Saved, not live yet' : 'Off'}
                     </p>
                   </div>
-                  <Switch checked={on && !waiting} disabled={!manage || (waiting && !on)} onCheckedChange={(x) => toggleChannel(c, x)} aria-label={`AI assistant on ${c.name}`} />
+                  <Switch checked={on} disabled={!manage} onCheckedChange={(x) => toggleChannel(c, x)} aria-label={`AI assistant on ${c.name}`} />
                 </li>
               )
             })}
@@ -636,6 +634,7 @@ function TryTab({ v }: { v: AiSettingsView }) {
           {(pending || handedOver || route) && (
             <p className="text-center text-xs text-muted-foreground">
               {route?.queue === 'TICKET' ? `Would go to Tickets (a ticket is opened; here it shows as ${route.ticket ?? 'PREVIEW'}) and wait for your team`
+                : route?.queue === 'PREORDER' ? 'Would go to Pre-orders and wait for your team to confirm the advance and make the order'
                 : handedOver ? `Would go to Unreplied and wait for your team: ${handedOver}`
                 : pending?.kind === 'NEW_ORDER' ? 'Active: waiting for the customer to confirm the order summary'
                 : pending ? 'Active: waiting for the customer to confirm the change'
@@ -800,6 +799,9 @@ const RUN_BADGE: Record<AiRun['status'], { label: string; variant: 'success' | '
   REPLIED: { label: 'Replied', variant: 'success' }, HANDED_OVER: { label: 'Handed over', variant: 'warning' },
   FAILED: { label: 'Failed', variant: 'danger' }, SKIPPED: { label: 'No reply', variant: 'neutral' },
 }
+/** A pre-order is handed to the team too; its label says what kind of hand-over it was. */
+const runBadge = (r: AiRun) => r.status === 'HANDED_OVER' && (r.steps ?? []).some((x) => x.tool === 'request_preorder')
+  ? { label: 'Pre-order', variant: 'warning' as const } : RUN_BADGE[r.status]
 
 function ActivityTab() {
   const runs = useQuery({ queryKey: ['ai-runs'], queryFn: () => aiRunsRecent(50), refetchInterval: 15_000 })
@@ -813,7 +815,7 @@ function ActivityTab() {
       {items.map((r) => (
         <li key={r.id} className="p-3 sm:px-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Badge variant={RUN_BADGE[r.status].variant} className="px-1.5 py-0 text-[10px]">{RUN_BADGE[r.status].label}</Badge>
+            <Badge variant={runBadge(r).variant} className="px-1.5 py-0 text-[10px]">{runBadge(r).label}</Badge>
             {r.conversation_id ? <Link to={`/admin/inbox?c=${r.conversation_id}`} className="text-sm font-medium hover:underline">{r.customer_name ?? 'Customer'}</Link> : <span className="text-sm font-medium">Preview</span>}
             {r.order_id && <Link to={`/admin/orders/${r.order_id}`} className="text-xs text-primary hover:underline">Order</Link>}
             <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums">

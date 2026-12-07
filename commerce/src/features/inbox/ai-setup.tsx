@@ -1,61 +1,60 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, CircleCheck, Plus, Search, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, Check, CircleCheck, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Field } from '@/components/common/field'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  type AiExample, aiExampleDelete, aiExamples, aiExampleSave, type AiProductFacts, type AiSetupSave, aiSetupSave, aiSetupView, type AiSetupView,
+  type AiExample, aiExampleDelete, aiExamples, aiExampleSave, type AiSetupSave, aiSetupSave, aiSetupView, type AiSetupView,
   type ReplyLanguage,
 } from '@/services/ai-assistant'
 import { getSettings, saveDeliveryZone, updateSetting } from '@/services/settings'
 import {
-  ADVANCE_RULES, CANCEL_HOW, type Choice, COLLECT, COMBINE, COMBINE_DELIVERY, CONFIRMED_WHEN, FIND_BY, LOOKUP, OPEN_PARCEL, ORDER_MODES,
-  PAYMENT_METHODS, PHOTO_MATCHES, PRICE_ASK, productTopics, REPEAT_BACK, type SetupKnowledge, SOLD_OUT, WHO_PAYS, WHO_PAYS_MIND,
+  ADVANCE_RULES, type Choice, OPEN_PARCEL, PAYMENT_METHODS, type SetupKnowledge, WHO_PAYS, WHO_PAYS_MIND,
 } from '../../../supabase/functions/_shared/ai/setup.ts'
 
-// The AI assistant's setup (7 Dec 2026): the questions a store answers before the assistant talks to customers. The
-// ten main steps and the six every store gets come first; questions for stores that take orders in chat, and about
-// the products (sizes, jewellery care, adjustable lengths, gifts, pre-orders), show when they apply. Each step saves
-// on its own; delivery charges and times are the store's own delivery zones and free-delivery offer.
+// The AI assistant's setup (7 Dec 2026): only what the store itself has to say before the assistant talks to
+// customers, one question at a time: the store, delivery charges and times, payment, returns, the reply style, who
+// handles handovers, three common questions, opening the parcel, pickup and pre-orders. Everything else (product
+// details, order updates, "price koto?", sold out, the order summary, bargaining, an advance's check, damaged items,
+// late parcels, sizes and care, gifts) the assistant handles with common sense (prompt.ts). Each step saves on its
+// own; delivery charges and times are the store's own delivery zones and free-delivery offer.
 
-type Topics = ReturnType<typeof productTopics>
 interface ZoneDraft { id?: string; name: string; districts: string; areas: string; charge: string; days: string; return_charge: number; is_default: boolean }
 interface Common { id?: string; q: string; a: string }
 interface Draft {
   k: SetupKnowledge
-  settings: { reply_language: ReplyLanguage; can_track_orders: boolean; can_change_orders: boolean; handover_notes: string }
+  settings: { reply_language: ReplyLanguage; handover_notes: string }
   assignee: string | null
   zones: ZoneDraft[]
   removed: string[]
   freeOver: string
-  facts: Record<string, Partial<AiProductFacts>>
   common: Common[]
+  /** The out-of-stock products open to pre-orders when not all of them are ("SOME"). */
+  preorderProducts: string[]
 }
 
 interface StepDef {
   id: string
-  group: 'Setup' | 'Every store' | 'Chat orders' | 'Your products'
+  group: 'Setup' | 'Every store'
   title: string
   question: string
   hint?: string
   required?: boolean
   keys?: Array<keyof SetupKnowledge>
-  when?: (d: Draft, t: Topics) => boolean
+  when?: (d: Draft) => boolean
   done: (d: Draft) => boolean
 }
 
 const has = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && String(v).trim() !== '')
-const any = (d: Draft, keys: Array<keyof SetupKnowledge>) => keys.some((k) => has(d.k[k]))
-const chatOrders = (d: Draft) => d.k.order_mode === 'CHAT' || d.k.order_mode === 'BOTH'
 
 const STEPS: StepDef[] = [
   { id: 'store', group: 'Setup', title: 'Store basics', question: 'What’s your store name, and what do you sell?', required: true, keys: ['store_name', 'sells'], done: (d) => has(d.k.sells) },
@@ -65,50 +64,20 @@ const STEPS: StepDef[] = [
     keys: ['no_delivery'], done: (d) => d.zones.some((z) => z.days.trim()) || has(d.k.no_delivery) },
   { id: 'payment', group: 'Setup', title: 'Payment', question: 'Which payment methods do you accept, and when is an advance payment required?', required: true,
     keys: ['payment_methods', 'advance_rule', 'advance_note'], done: (d) => has(d.k.payment_methods) },
-  { id: 'ordering', group: 'Setup', title: 'Placing an order', question: 'Should the AI send customers a website link or help them order in chat? For chat orders, what details should it collect?',
-    required: true, keys: ['order_mode', 'website_url', 'collect'], done: (d) => has(d.k.order_mode) },
-  { id: 'products', group: 'Setup', title: 'Product questions', question: 'Which product details should the AI share, and what extra details should it know?',
-    hint: 'Price, stock, sizes and colours come from your catalog (your Shopify or WooCommerce store when it is connected).', keys: ['lookup', 'product_extra'], done: (d) => any(d, ['lookup', 'product_extra']) },
   { id: 'returns', group: 'Setup', title: 'Returns and exchanges', question: 'How many days does a customer have to request a return or exchange? What conditions apply, and who pays the delivery charge?',
     required: true, keys: ['return_days', 'return_conditions', 'return_pays_damaged', 'return_pays_wrong', 'return_pays_mind'], done: (d) => d.k.return_days !== undefined && d.k.return_days !== null },
-  { id: 'updates', group: 'Setup', title: 'Order updates', question: 'How should customers track, change, or cancel an order? What should the AI ask for to find it?',
-    keys: ['find_by', 'cancel_how', 'updates_note'], done: (d) => any(d, ['find_by', 'cancel_how']) },
   { id: 'style', group: 'Setup', title: 'Reply style', question: 'Should the AI reply in Bangla, English, or natural Banglish, or match each customer’s language?', keys: ['style_example'], done: (d) => has(d.k.style_example) },
   { id: 'support', group: 'Setup', title: 'Human support', question: 'When should the AI hand a chat to your team, who should receive it, and what are your support hours?',
     keys: ['support_hours'], done: (d) => has(d.k.support_hours) || has(d.settings.handover_notes) || d.assignee !== null },
   { id: 'common', group: 'Every store', title: 'Common questions', question: 'What do customers ask you most often? Add up to three common questions and the reply you usually send.',
     hint: 'Each one is saved as an approved answer: the assistant answers similar questions the same way, in any language.', done: (d) => d.common.some((c) => c.id) },
-  { id: 'price_ask', group: 'Every store', title: '“Price koto?”', question: 'What should the AI ask when a customer just says “price koto?”', keys: ['price_ask'], done: (d) => has(d.k.price_ask) },
   { id: 'parcel', group: 'Every store', title: 'Opening the parcel', question: 'Can customers open the parcel before paying? If yes, what can they check while the rider is there?',
     keys: ['open_parcel', 'open_parcel_check'], done: (d) => has(d.k.open_parcel) },
   { id: 'pickup', group: 'Every store', title: 'Pickup', question: 'Can customers pick up an order? If yes, what address, opening hours, and pickup instructions should the AI share?',
     keys: ['pickup', 'pickup_address', 'pickup_hours', 'pickup_note'], done: (d) => d.k.pickup !== undefined },
-  { id: 'sold_out', group: 'Every store', title: 'Sold out', question: 'What should the AI do when an item is sold out?', keys: ['sold_out'], done: (d) => has(d.k.sold_out) },
-  { id: 'confirmed', group: 'Every store', title: 'Order confirmed', question: 'When is an order officially confirmed?', keys: ['confirmed_when'], done: (d) => has(d.k.confirmed_when) },
-  { id: 'repeat_back', group: 'Chat orders', title: 'Order summary', question: 'Which order details should the AI repeat back before asking the customer to confirm?', keys: ['repeat_back'], when: chatOrders, done: (d) => has(d.k.repeat_back) },
-  { id: 'combine', group: 'Chat orders', title: 'Several items', question: 'Can customers combine several items into one parcel? How should the AI calculate delivery for the combined order?',
-    keys: ['combine', 'combine_delivery', 'combine_note'], when: chatOrders, done: (d) => has(d.k.combine) },
-  { id: 'last_price', group: 'Chat orders', title: '“Last price koto?”', question: 'If a customer asks “Last price koto?”, what should the AI say? Are there any approved discounts it can offer?',
-    keys: ['last_price'], when: chatOrders, done: (d) => has(d.k.last_price) },
-  { id: 'advance_verify', group: 'Chat orders', title: 'Checking an advance', question: 'If an advance payment is required, how does your team verify it before confirming the order?',
-    keys: ['advance_verify'], when: (d) => chatOrders(d) && has(d.k.advance_rule) && d.k.advance_rule !== 'NONE', done: (d) => has(d.k.advance_verify) },
-  { id: 'damaged', group: 'Chat orders', title: 'Damaged or wrong item', question: 'If a parcel arrives damaged or contains the wrong item, what should the customer send, and where should the AI direct them?',
-    hint: 'The assistant also opens a ticket for your team in AI Management → Tickets.', keys: ['damaged_send'], when: chatOrders, done: (d) => has(d.k.damaged_send) },
-  { id: 'late', group: 'Chat orders', title: 'Late delivery', question: 'If a delivery is late or the rider cannot reach the customer, who can check the parcel status or arrange another attempt?',
-    keys: ['late_delivery'], when: chatOrders, done: (d) => has(d.k.late_delivery) },
-  { id: 'sizes', group: 'Your products', title: 'Size chart', question: 'What size chart should the AI use, and what measurement should it ask the customer for?',
-    keys: ['size_chart', 'size_ask'], when: (_d, t) => t.sizes, done: (d) => any(d, ['size_chart', 'size_ask']) },
-  { id: 'jewellery', group: 'Your products', title: 'Jewellery care', question: 'Which items can you confirm are water-resistant, tarnish-resistant, or suitable for sensitive skin?',
-    hint: 'Add the answer for each product where you know it; leave the rest as “Not sure”.', when: (_d, t) => t.jewellery,
-    done: (d) => Object.values(d.facts).some((f) => f.water_resistant != null || f.tarnish_resistant != null || f.sensitive_skin != null) },
-  { id: 'lengths', group: 'Your products', title: 'Adjustable lengths', question: 'Which pieces are adjustable, and what are their shortest and longest lengths?', when: (_d, t) => t.lengths,
-    done: (d) => Object.values(d.facts).some((f) => f.adjustable != null || has(f.length_min) || has(f.length_max)) },
-  { id: 'photos', group: 'Your products', title: 'Product photos', question: 'If a customer sends a screenshot that matches several products, should the AI show the closest matches and ask them to choose?',
-    keys: ['photo_matches'], done: (d) => has(d.k.photo_matches) },
-  { id: 'gifts', group: 'Your products', title: 'Gift orders', question: 'Can you gift-wrap an order, add a note, or leave the price off the invoice? Is there an extra charge?',
-    keys: ['gift_wrap', 'gift_note', 'gift_hide_price', 'gift_charge'], done: (d) => any(d, ['gift_wrap', 'gift_note', 'gift_hide_price']) },
-  { id: 'preorders', group: 'Your products', title: 'Pre-orders', question: 'Which products can customers pre-order, how much advance is required, and what delivery estimate should the AI give?',
-    keys: ['preorder_advance', 'preorder_days', 'preorder_note'], done: (d) => Object.values(d.facts).some((f) => f.preorder) || any(d, ['preorder_advance', 'preorder_days']) },
+  { id: 'preorders', group: 'Every store', title: 'Pre-orders', question: 'Which out-of-stock products can customers pre-order, how much advance do you take, and how long does a pre-order take?',
+    hint: 'Only products that are out of stock are listed. The assistant offers a pre-order only for these, collects the customer\'s details, and the chat waits for your team in AI Management → Pre-orders.',
+    keys: ['preorder', 'preorder_advance', 'preorder_days', 'preorder_note'], done: (d) => has(d.k.preorder) },
 ]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string }> = [
@@ -132,12 +101,12 @@ function initial(v: AiSetupView, examples: AiExample[]): Draft {
     : PRESET_ZONES.map((z) => ({ ...z }))
   const setupAnswers = examples.filter((e) => e.note === 'From the setup').slice(0, 3).map((e) => ({ id: e.id, q: e.customer_text, a: e.reply_text }))
   return {
-    k: { store_name: v.store.name ?? undefined, website_url: v.store.website ?? undefined, ...v.knowledge },
-    settings: { reply_language: v.settings.reply_language, can_track_orders: v.settings.can_track_orders, can_change_orders: v.settings.can_change_orders, handover_notes: v.settings.handover_notes },
+    k: { store_name: v.store.name ?? undefined, ...v.knowledge },
+    settings: { reply_language: v.settings.reply_language, handover_notes: v.settings.handover_notes },
     assignee: v.settings.handoff_assignee,
     zones, removed: [], freeOver: String(Number(v.delivery.free_over) || ''),
-    facts: Object.fromEntries(v.facts.map((f) => [f.product_id, f])),
     common: [...setupAnswers, ...Array.from({ length: Math.max(0, 3 - setupAnswers.length) }, () => ({ q: '', a: '' }))],
+    preorderProducts: v.preorder_products ?? [],
   }
 }
 
@@ -153,8 +122,7 @@ export function AiSetup() {
 function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {
   const qc = useQueryClient()
   const [d, setD] = useState<Draft>(() => initial(v, examples))
-  const topics = useMemo(() => productTopics(d.k.sells, v.products.map((p) => `${p.name} ${p.category ?? ''}`)), [d.k.sells, v.products])
-  const steps = STEPS.filter((s) => !s.when || s.when(d, topics))
+  const steps = STEPS.filter((s) => !s.when || s.when(d))
   const [at, setAt] = useState(() => (v.done_at ? 0 : Math.min(v.step, steps.length - 1)))
   const step = steps[Math.min(at, steps.length - 1)]
   const index = steps.indexOf(step)
@@ -196,7 +164,7 @@ function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.delivery.zones, examples])
 
-  const groups = ['Setup', 'Every store', 'Chat orders', 'Your products'] as const
+  const groups = ['Setup', 'Every store'] as const
   const answered = steps.filter((s) => s.done(d)).length
 
   return (
@@ -292,18 +260,15 @@ function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {
   )
 }
 
-/** Saves one step: its answers, the settings it touches, the delivery zones, approved answers or product facts. */
+/** Saves one step: its answers, the settings it touches, the delivery zones or the approved answers. */
 async function saveStep(step: StepDef, d: Draft, v: AiSetupView, nextStep: number) {
   const p: AiSetupSave = { step: nextStep }
   if (step.keys?.length) p.knowledge = Object.fromEntries(step.keys.map((k) => [k, has(d.k[k]) || typeof d.k[k] === 'boolean' || d.k[k] === 0 ? d.k[k] : null]))
   if (step.id === 'delivery' || step.id === 'delivery_time') await saveDelivery(d, v)
   if (step.id === 'style') p.settings = { reply_language: d.settings.reply_language }
-  if (step.id === 'updates') p.settings = { can_track_orders: d.settings.can_track_orders, can_change_orders: d.settings.can_change_orders }
   if (step.id === 'support') { p.settings = { handover_notes: d.settings.handover_notes }; p.handoff_assignee = d.assignee }
-  if (step.id === 'jewellery' || step.id === 'lengths' || step.id === 'preorders') {
-    p.facts = Object.entries(d.facts).map(([product_id, f]) => ({ product_id, ...f }))
-  }
   if (step.id === 'common') await saveCommon(d)
+  if (step.id === 'preorders') p.preorder_products = d.k.preorder === 'SOME' ? d.preorderProducts : []
   await aiSetupSave(p)
 }
 
@@ -367,31 +332,6 @@ function StepBody({ step, d, setD, setK, v }: { step: StepDef; d: Draft; setD: R
           )}
         </>
       )
-    case 'ordering':
-      return (
-        <>
-          <Radios label="How customers order" options={ORDER_MODES} value={k.order_mode} onChange={(order_mode) => setK({ order_mode: order_mode as SetupKnowledge['order_mode'] })} />
-          {(k.order_mode === 'LINK' || k.order_mode === 'BOTH') && (
-            <Field label="Your website link" required><Input type="url" value={k.website_url ?? ''} maxLength={300} onChange={(e) => setK({ website_url: e.target.value })} placeholder="https://yourstore.com" /></Field>
-          )}
-          {k.order_mode !== 'LINK' && (
-            <div className="grid gap-2">
-              <p className="text-sm">For chat orders it always collects the product, size or colour, quantity, the customer’s name, mobile number and full address, then shows an itemized total and waits for a yes.</p>
-              <Chips label="Also ask for" options={COLLECT} value={k.collect ?? []} onChange={(collect) => setK({ collect })} />
-            </div>
-          )}
-        </>
-      )
-    case 'products':
-      return (
-        <>
-          <Chips label="Details it may share" options={LOOKUP} value={k.lookup ?? ['PRICE', 'STOCK', 'SIZES', 'COLOURS']} onChange={(lookup) => setK({ lookup })}
-            hint="Without stock it says only whether an item is available, never how many are left." />
-          <Field label="Extra details it should know" hint="Fit, materials, care, anything customers ask that is not in the catalog.">
-            <Textarea rows={4} maxLength={1500} value={k.product_extra ?? ''} onChange={(e) => setK({ product_extra: e.target.value })} placeholder={'Rings run true to size.\nGold plating lasts longer away from water and perfume.\nEach piece comes in a gift box.'} />
-          </Field>
-        </>
-      )
     case 'returns':
       return (
         <>
@@ -404,18 +344,6 @@ function StepBody({ step, d, setD, setK, v }: { step: StepDef; d: Draft; setD: R
             <Radios label="Wrong item: who pays delivery?" options={WHO_PAYS} value={k.return_pays_wrong} onChange={(return_pays_wrong) => setK({ return_pays_wrong })} />
             <Radios label="Changed their mind" options={WHO_PAYS_MIND} value={k.return_pays_mind} onChange={(return_pays_mind) => setK({ return_pays_mind })} />
           </div>
-        </>
-      )
-    case 'updates':
-      return (
-        <>
-          <ToggleRow label="The AI tracks orders" hint="Only the customer’s own orders, with the tracking link when there is one."
-            checked={d.settings.can_track_orders} onChange={(can_track_orders) => setD((x) => ({ ...x, settings: { ...x.settings, can_track_orders } }))} />
-          <ToggleRow label="The AI changes orders" hint="Only while an order is pending and its label was never printed; the customer confirms the change first."
-            checked={d.settings.can_change_orders} onChange={(can_change_orders) => setD((x) => ({ ...x, settings: { ...x.settings, can_change_orders } }))} />
-          <Radios label="To cancel an order" options={CANCEL_HOW} value={k.cancel_how} onChange={(cancel_how) => setK({ cancel_how })} />
-          <Chips label="To find an order it asks for" options={FIND_BY} value={k.find_by ?? []} onChange={(find_by) => setK({ find_by })} hint="On WhatsApp the customer’s number already proves their orders." />
-          <Field label="Anything else about order updates"><Input value={k.updates_note ?? ''} maxLength={400} onChange={(e) => setK({ updates_note: e.target.value })} placeholder="e.g. Orders are packed by 6 PM and handed to the courier the next morning." /></Field>
         </>
       )
     case 'style':
@@ -465,8 +393,6 @@ function StepBody({ step, d, setD, setK, v }: { step: StepDef; d: Draft; setD: R
           ))}
         </div>
       )
-    case 'price_ask':
-      return <Chips label="Ask the customer for" options={PRICE_ASK} value={k.price_ask ?? []} onChange={(price_ask) => setK({ price_ask })} />
     case 'parcel':
       return (
         <>
@@ -490,59 +416,17 @@ function StepBody({ step, d, setD, setK, v }: { step: StepDef; d: Draft; setD: R
           )}
         </>
       )
-    case 'sold_out':
-      return <Chips label="When an item is sold out" options={SOLD_OUT} value={k.sold_out ?? []} onChange={(sold_out) => setK({ sold_out })} hint="Restock alerts are a promise your team keeps: the assistant only offers it." />
-    case 'confirmed':
-      return <Radios label="An order is confirmed" options={CONFIRMED_WHEN} value={k.confirmed_when} onChange={(confirmed_when) => setK({ confirmed_when })}
-        hint="When the details are enough, orders the AI takes are approved at once; otherwise they wait in Web Orders for your team." />
-    case 'repeat_back':
-      return <Chips label="Shown in the summary before the customer says yes" options={REPEAT_BACK} value={k.repeat_back ?? ['COLOUR', 'SIZE', 'QUANTITY', 'DELIVERY', 'TOTAL']} onChange={(repeat_back) => setK({ repeat_back })} />
-    case 'combine':
-      return (
-        <>
-          <Radios label="Several items" options={COMBINE} value={k.combine} onChange={(combine) => setK({ combine })} />
-          {k.combine === 'YES' && <Radios label="Delivery for a combined order" options={COMBINE_DELIVERY} value={k.combine_delivery} onChange={(combine_delivery) => setK({ combine_delivery })} />}
-          {(k.combine_delivery === 'NOTE' || k.combine === 'NO') && <Field label="Explain"><Input value={k.combine_note ?? ''} maxLength={300} onChange={(e) => setK({ combine_note: e.target.value })} /></Field>}
-        </>
-      )
-    case 'last_price':
-      return <Field label="What it says" hint="It never offers a discount you did not write here."><Textarea rows={2} maxLength={400} value={k.last_price ?? ''} onChange={(e) => setK({ last_price: e.target.value })} placeholder="Our prices are fixed. Orders over ৳2,000 get free delivery." /></Field>
-    case 'advance_verify':
-      return <Field label="How your team checks it"><Textarea rows={2} maxLength={400} value={k.advance_verify ?? ''} onChange={(e) => setK({ advance_verify: e.target.value })} placeholder="Send the bKash transaction ID; we confirm within an hour." /></Field>
-    case 'damaged':
-      return <Field label="What the customer should send"><Textarea rows={2} maxLength={400} value={k.damaged_send ?? ''} onChange={(e) => setK({ damaged_send: e.target.value })} placeholder="An unboxing video and photos within 24 hours of delivery, here in this chat." /></Field>
-    case 'late':
-      return <Field label="Who checks and what they do"><Textarea rows={2} maxLength={400} value={k.late_delivery ?? ''} onChange={(e) => setK({ late_delivery: e.target.value })} placeholder="Our team checks with the courier and arranges another attempt the same day." /></Field>
-    case 'sizes':
-      return (
-        <>
-          <Field label="Size chart"><Textarea rows={4} maxLength={1500} value={k.size_chart ?? ''} onChange={(e) => setK({ size_chart: e.target.value })} placeholder={'Ring size 6: 16.5 mm inner width\nRing size 7: 17.3 mm\nRing size 8: 18.1 mm'} /></Field>
-          <Field label="What it asks the customer to measure"><Input value={k.size_ask ?? ''} maxLength={200} onChange={(e) => setK({ size_ask: e.target.value })} placeholder="The inner width of a ring that fits, in mm" /></Field>
-        </>
-      )
-    case 'jewellery':
-      return <ProductFacts v={v} d={d} setD={setD} columns={[['water_resistant', 'Water-resistant'], ['tarnish_resistant', 'Tarnish-resistant'], ['sensitive_skin', 'Sensitive skin']]} />
-    case 'lengths':
-      return <ProductFacts v={v} d={d} setD={setD} columns={[['adjustable', 'Adjustable']]} lengths />
-    case 'photos':
-      return <Radios label="A screenshot that matches several products" options={PHOTO_MATCHES} value={k.photo_matches ?? 'ASK'} onChange={(photo_matches) => setK({ photo_matches })} />
-    case 'gifts':
-      return (
-        <>
-          <ToggleRow label="Gift wrapping" checked={k.gift_wrap === true} onChange={(gift_wrap) => setK({ gift_wrap })} />
-          {k.gift_wrap && <Field label="Extra charge"><Input value={k.gift_charge ?? ''} maxLength={100} className="w-48" onChange={(e) => setK({ gift_charge: e.target.value })} placeholder="৳50, or free" /></Field>}
-          <ToggleRow label="A gift note" checked={k.gift_note === true} onChange={(gift_note) => setK({ gift_note })} />
-          <ToggleRow label="Price left off the invoice" checked={k.gift_hide_price === true} onChange={(gift_hide_price) => setK({ gift_hide_price })} />
-        </>
-      )
     case 'preorders':
       return (
         <>
-          <ProductFacts v={v} d={d} setD={setD} columns={[]} preorder />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Advance for a pre-order"><Input value={k.preorder_advance ?? ''} maxLength={200} onChange={(e) => setK({ preorder_advance: e.target.value })} placeholder="50% by bKash" /></Field>
-            <Field label="Delivery estimate"><Input value={k.preorder_days ?? ''} maxLength={100} onChange={(e) => setK({ preorder_days: e.target.value })} placeholder="15 to 20 days" /></Field>
-          </div>
+          <PreorderProducts v={v} d={d} setD={setD} setK={setK} />
+          {k.preorder && k.preorder !== 'NO' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Advance for a pre-order"><Input value={k.preorder_advance ?? ''} maxLength={200} onChange={(e) => setK({ preorder_advance: e.target.value })} placeholder="50% by bKash" /></Field>
+              <Field label="How long a pre-order takes"><Input value={k.preorder_days ?? ''} maxLength={100} onChange={(e) => setK({ preorder_days: e.target.value })} placeholder="15 to 20 days" /></Field>
+              <Field label="Anything else about pre-orders" className="sm:col-span-2"><Input value={k.preorder_note ?? ''} maxLength={300} onChange={(e) => setK({ preorder_note: e.target.value })} placeholder="The advance is not refunded once the order is placed with the supplier." /></Field>
+            </div>
+          )}
         </>
       )
     default:
@@ -589,15 +473,6 @@ function Radios({ label, options, value, onChange, hint }: { label: string; opti
   )
 }
 
-function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flex items-start justify-between gap-4 rounded-md border px-3 py-2.5">
-      <span className="min-w-0"><span className="block text-sm">{label}</span>{hint && <span className="block text-xs text-muted-foreground">{hint}</span>}</span>
-      <Switch checked={checked} onCheckedChange={onChange} className="mt-0.5 shrink-0" />
-    </label>
-  )
-}
-
 function DeliveryZones({ d, setD, v, mode }: { d: Draft; setD: React.Dispatch<React.SetStateAction<Draft>>; v: AiSetupView; mode: 'charges' | 'days' }) {
   const edit = v.delivery.can_edit
   const set = (i: number, patch: Partial<ZoneDraft>) => setD((x) => ({ ...x, zones: x.zones.map((z, j) => (j === i ? { ...z, ...patch } : z)) }))
@@ -640,69 +515,47 @@ function DeliveryZones({ d, setD, v, mode }: { d: Draft; setD: React.Dispatch<Re
   )
 }
 
-type FactKey = 'water_resistant' | 'tarnish_resistant' | 'sensitive_skin' | 'adjustable'
-
-function ProductFacts({ v, d, setD, columns, lengths, preorder }: {
-  v: AiSetupView; d: Draft; setD: React.Dispatch<React.SetStateAction<Draft>>; columns: Array<[FactKey, string]>; lengths?: boolean; preorder?: boolean
-}) {
-  const [q, setQ] = useState('')
-  const shown = v.products.filter((p) => !q.trim() || `${p.name} ${p.category ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 60)
-  const set = (id: string, patch: Partial<AiProductFacts>) => setD((x) => ({ ...x, facts: { ...x.facts, [id]: { ...x.facts[id], ...patch } } }))
-  if (!v.products.length) return <p className="text-sm text-muted-foreground">No products yet. Add products (or sync your store) and come back to this step.</p>
+/** Pre-orders: the products out of stock now, with "Select all" (every one, and any that runs out later). */
+function PreorderProducts({ v, d, setD, setK }: { v: AiSetupView; d: Draft; setD: React.Dispatch<React.SetStateAction<Draft>>; setK: (p: SetupKnowledge) => void }) {
+  const items = v.out_of_stock ?? []
+  const all = d.k.preorder === 'ALL'
+  const picked = new Set(d.preorderProducts)
+  const choose = (ids: string[]) => {
+    setD((x) => ({ ...x, preorderProducts: ids }))
+    setK({ preorder: ids.length ? 'SOME' : 'NO' })
+  }
+  const toggle = (id: string) => {
+    if (all) choose(items.map((p) => p.id).filter((x) => x !== id))
+    else choose(picked.has(id) ? d.preorderProducts.filter((x) => x !== id) : [...d.preorderProducts, id])
+  }
+  const count = all ? 'Every product that is out of stock can be pre-ordered.' : picked.size ? `${picked.size} product${picked.size === 1 ? '' : 's'} can be pre-ordered.`
+    : d.k.preorder === 'NO' ? 'No pre-orders.' : 'Tick the products customers can pre-order.'
   return (
     <div className="grid gap-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" className="pl-8" aria-label="Search products" />
-      </div>
-      {columns.length > 0 && (
-        <div className="hidden grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-3 text-xs text-muted-foreground sm:grid">
-          <span>Product</span>
-          <span className="flex gap-3">{columns.map(([key, label]) => <span key={key} className="w-[9.5rem] text-center">{label}</span>)}</span>
-        </div>
-      )}
-      <ul className="divide-y rounded-lg border">
-        {shown.map((p) => {
-          const f = d.facts[p.id] ?? {}
-          return (
-            <li key={p.id} className="grid gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
-              <span className="flex min-w-0 items-center gap-3">
-                {p.image ? <img src={p.image} alt="" className="size-10 shrink-0 rounded-md border object-cover" loading="lazy" /> : <span className="size-10 shrink-0 rounded-md border bg-muted" />}
-                <span className="min-w-0"><span className="line-clamp-2 text-sm">{p.name}</span>{p.category && <span className="block text-xs text-muted-foreground">{p.category}</span>}</span>
-              </span>
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                {columns.map(([key, label]) => <Tri key={key} label={label} value={f[key] ?? null} onChange={(x) => set(p.id, { [key]: x })} />)}
-                {lengths && (
-                  <span className="flex items-center gap-1.5">
-                    <Input aria-label={`Shortest length of ${p.name}`} className="h-8 w-24" maxLength={40} value={f.length_min ?? ''} onChange={(e) => set(p.id, { length_min: e.target.value || null })} placeholder="Shortest" />
-                    <span className="text-muted-foreground">to</span>
-                    <Input aria-label={`Longest length of ${p.name}`} className="h-8 w-24" maxLength={40} value={f.length_max ?? ''} onChange={(e) => set(p.id, { length_max: e.target.value || null })} placeholder="Longest" />
-                  </span>
-                )}
-                {preorder && (
-                  <label className="flex items-center gap-2 text-sm"><Switch checked={f.preorder === true} onCheckedChange={(x) => set(p.id, { preorder: x })} aria-label={`${p.name} can be pre-ordered`} /> Pre-order</label>
-                )}
-              </span>
+      <label className={cn('flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm', all && 'border-brand/50 bg-brand-soft')}>
+        <Checkbox checked={all} onCheckedChange={(x) => setK({ preorder: x === true ? 'ALL' : picked.size ? 'SOME' : 'NO' })} className="mt-0.5" aria-label="Select all" />
+        <span className="min-w-0">
+          <span className="font-medium">Select all</span>
+          <span className="block text-xs text-muted-foreground">Every product that is out of stock, and any that runs out later</span>
+        </span>
+      </label>
+      {items.length ? (
+        <ul className="divide-y rounded-lg border" aria-label="Products out of stock">
+          {items.map((p) => (
+            <li key={p.id}>
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2">
+                <Checkbox checked={all || picked.has(p.id)} onCheckedChange={() => toggle(p.id)} aria-label={`${p.name} can be pre-ordered`} />
+                {p.image ? <img src={p.image} alt="" className="size-9 shrink-0 rounded-md border object-cover" loading="lazy" /> : <span className="size-9 shrink-0 rounded-md border bg-muted" />}
+                <span className="min-w-0 flex-1"><span className="line-clamp-2 text-sm">{p.name}</span>{p.category && <span className="block text-xs text-muted-foreground">{p.category}</span>}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">Out of stock</span>
+              </label>
             </li>
-          )
-        })}
-      </ul>
-      {v.products.length > shown.length && <p className="text-xs text-muted-foreground">Showing {shown.length} of {v.products.length}. Search to find the others.</p>}
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-lg border px-3 py-3 text-sm text-muted-foreground">Nothing is out of stock right now. With Select all on, any product that runs out can be pre-ordered.</p>
+      )}
+      <p className="text-xs text-muted-foreground">{count}</p>
     </div>
-  )
-}
-
-/** Yes, No or Not sure (unknown is left out of what the assistant says). */
-function Tri({ label, value, onChange }: { label: string; value: boolean | null; onChange: (v: boolean | null) => void }) {
-  return (
-    <span className="flex items-center gap-1.5 text-xs sm:w-[9.5rem] sm:justify-center">
-      <span className="w-[6.5rem] shrink-0 text-muted-foreground sm:hidden">{label}</span>
-      <span className="inline-flex rounded-md bg-muted p-0.5" role="radiogroup" aria-label={label}>
-        {([[true, 'Yes'], [false, 'No'], [null, 'Not sure']] as const).map(([x, l]) => (
-          <button key={l} type="button" role="radio" aria-checked={value === x} onClick={() => onChange(x)}
-            className={cn('rounded px-1.5 py-0.5 text-muted-foreground', value === x && 'bg-background font-medium text-foreground shadow-xs')}>{l}</button>
-        ))}
-      </span>
-    </span>
   )
 }

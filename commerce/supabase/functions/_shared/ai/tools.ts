@@ -48,6 +48,10 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       summary: str('The problem in one or two sentences, in English, for the team (what arrived, what is wrong)'),
       order_number: str('The order number if the customer gave one'),
     }, ['kind', 'summary']) },
+  { name: 'request_preorder', description: 'Pass a pre-order to the team. Only for a product, or the size or colour asked, that is out of stock and that get_product says can be pre-ordered (pre_order: true), once the customer wants it and you have the size or colour, the quantity, their full name, mobile number and full address. The chat goes to the team in AI Management → Pre-orders; they confirm the advance and make the order.',
+    parameters: obj({ product_id: str('product_id from get_product'), variant_id: str('variant_id of the size or colour (from get_product), when it has more than one'),
+      quantity: { type: 'integer', description: 'How many (1 or more)' }, customer_name: str('Full name'), phone: str('Mobile number, 11 digits starting with 01'),
+      address: str('Full delivery address'), note: str('Anything else the customer asked to note (optional)') }, ['product_id', 'quantity', 'customer_name', 'phone', 'address']) },
   { name: 'hand_over', description: 'Pass the conversation to a person on the team: when the answer is not in what the tools return, the shop notes or the approved answers, or the customer asks for a person. The shop\'s handoff message is sent for you and the assistant stops replying in this chat.',
     parameters: obj({ reason: str('Why, in a few words, for the team (the question you could not answer)') }, ['reason']) },
 ]
@@ -78,6 +82,8 @@ export interface ToolState {
   orderId: string | null
   /** Text the reply must carry (an order number, a summary) if the model left it out. */
   mustSay: string[]
+  /** A pre-order passed to the team in this answer (the chat goes to Pre-orders). */
+  preorder: { summary: string; item: string } | null
 }
 
 export interface ToolDeps {
@@ -93,7 +99,7 @@ export interface ToolDeps {
 }
 
 export function createToolState(memory: Memory, pending: Pending | null): ToolState {
-  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, ticket: null, orderId: null, mustSay: [] }
+  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, ticket: null, orderId: null, mustSay: [], preorder: null }
 }
 
 /** Runs one tool call; every result is a plain object for Gemini, errors included (never thrown). */
@@ -147,6 +153,8 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.changed ? `${x.order?.order_number} changed, total ${tk(x.order?.total)}` : `Not changed: ${x.reason ?? ''}`
     case 'report_problem':
       return `Ticket ${x.ticket_number}${x.new === false ? ' (added to it)' : ' opened'}: ${String(args.summary ?? '').slice(0, 120)}`
+    case 'request_preorder':
+      return x.item ? `Pre-order for the team: ${x.item}` : x.missing ? `Still needs ${list(x.missing)}` : 'No pre-order'
     case 'hand_over':
       return `Handed over: ${String(args.reason ?? '')}`
     default:
@@ -211,13 +219,8 @@ const TOOLS: Record<string, Tool> = {
       variants: p.variants.map((v) => ({ variant_id: v.variant_id, title: v.title, size: v.size, color: v.color, price: Number(v.price),
         regular_price: v.compare_at_price && Number(v.compare_at_price) > Number(v.price) ? Number(v.compare_at_price) : undefined,
         in_stock: v.in_stock, only_left: v.available !== null && v.available !== undefined && v.available > 0 && v.available <= 3 ? v.available : undefined })),
-      // What the shop said about this product in the setup (care, adjustable length, pre-order); unknown is left out.
-      shop_says: p.facts && Object.keys(p.facts).length ? {
-        water_resistant: p.facts.water_resistant, tarnish_resistant: p.facts.tarnish_resistant, suitable_for_sensitive_skin: p.facts.sensitive_skin,
-        adjustable: p.facts.adjustable,
-        length: p.facts.length_min || p.facts.length_max ? [p.facts.length_min, p.facts.length_max].filter(Boolean).join(' to ') : undefined,
-        pre_order: p.facts.preorder || undefined, note: p.facts.note,
-      } : undefined,
+      // The shop takes pre-orders for it once it is out of stock (request_preorder).
+      pre_order: p.pre_order || undefined,
     }
   },
 
@@ -388,6 +391,33 @@ const TOOLS: Record<string, Tool> = {
   async report_problem(args, deps, state) {
     return openTicket(deps, state, TICKET_KINDS.includes(args.kind as TicketKind) ? (args.kind as TicketKind) : 'OTHER',
       String(args.summary ?? '').replace(/\s+/g, ' ').trim(), typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim() : null)
+  },
+
+  async request_preorder(args, deps, state) {
+    const p = await deps.env.product(String(args.product_id ?? ''))
+    if (!p) return { error: 'That product is not for sale (or the id is wrong). Search again.' }
+    if (!p.pre_order) return { error: 'The shop does not take pre-orders for this product. Say it is out of stock and suggest something that is in stock.' }
+    const variant = args.variant_id ? p.variants.find((v) => v.variant_id === String(args.variant_id)) : p.variants.length === 1 ? p.variants[0] : undefined
+    if (args.variant_id && !variant) return { error: 'That size or colour is not one of this product\'s variants (get_product lists them).' }
+    if (!variant && p.variants.length > 1) return { missing: ['the size or colour'], advice: 'Ask which size or colour they want.' }
+    if (variant ? variant.in_stock : p.variants.some((v) => v.in_stock)) return { error: 'It is in stock: take a normal order (prepare_order), not a pre-order.' }
+    const quantity = Math.trunc(Number(args.quantity ?? 0))
+    const name = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim()
+    const phone = bdMobile(String(args.phone ?? ''))
+    const address = String(args.address ?? '').replace(/\s+/g, ' ').trim()
+    const missing: string[] = []
+    if (quantity < 1 || quantity > 20) missing.push('a quantity between 1 and 20')
+    if (name.length < 2) missing.push('the customer\'s full name')
+    if (!phone) missing.push('a valid 11-digit mobile number starting with 01')
+    if (address.length < 10 || address.split(' ').length < 2) missing.push('the full delivery address (house, road, area, district)')
+    if (missing.length) return { missing, advice: 'Ask the customer for what is missing, one short question.' }
+    const note = String(args.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300)
+    const item = `${p.name}${variant && variant.title && variant.title !== 'Default' ? ` (${variant.title})` : ''} × ${quantity}`
+    state.preorder = { item, summary: `Pre-order: ${item}. ${name}, ${phone}. ${address}.${note ? ` Note: ${note}` : ''}`.slice(0, 1000) }
+    state.pending = null
+    const setup = deps.context.settings.setup ?? {}
+    return { done: true, item, advance: setup.preorder_advance ?? null, takes: setup.preorder_days ?? null,
+      advice: 'Tell the customer their pre-order is with the team, who will confirm it and the advance with them. Give the advance and how long it takes when you know them. Do not promise a date.' }
   },
 
   async hand_over(args, _deps, state) {

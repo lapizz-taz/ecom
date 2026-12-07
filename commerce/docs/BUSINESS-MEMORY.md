@@ -273,8 +273,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   other tabs; the counts and each post's total leave it out (since 4 Dec 2026).
 - AI assistant (built 6 Dec 2026; published 7 Dec 2026 with its SQL, `supabase/migrations/20261222000100_ai_assistant.sql`; it answers
   once the Gemini key is saved in Super Admin → Other Integrations → Gemini and the store turns it on): Messaging → AI assistant (seen like Auto Replies; changing it needs
-  inbox.manage). Answers customers on Messenger and WhatsApp in their own thread, per channel; Instagram stays off until Super Admin ticks
-  "Meta approved Fullfilio for Instagram messages" (stores see "Waiting for Meta…"). Gemini (gemini-2.5-flash by default, one platform key,
+  inbox.manage). Answers customers on Messenger, Instagram and WhatsApp in their own thread, per channel. Instagram is turned on like the
+  others since 7 Dec 2026 (the owner's word: Meta needs no approval for it; SQL 4 took out the wait for Super Admin's "Meta approved
+  Fullfilio for Instagram messages" switch, which is gone). Gemini (gemini-2.5-flash by default, one platform key,
   platform secret `ai.gemini` in Vault) with tools on the real database: catalog search; a product's price, variants and stock; photos and
   screenshots matched against the products' own photos (look-alikes: both photos sent, the customer asked which); Bangla voice notes written
   down (kept on the message for the team); the store's own pricing and delivery charge (ai_quote, as New Order). Reply language Auto (the
@@ -292,31 +293,45 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
-- AI setup (built 7 Dec 2026, from the owner's own list of questions; the screens published 7 Dec 2026, live commit e116b5d; the Setup
-  tab appears once `20261223000100_ai_setup.sql` is run after the two AI files, not yet run on 7 Dec): Messaging → AI assistant → Setup (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the
-  prompt text in `supabase/functions/_shared/ai/setup.ts`). One question per step, saved on its own (ai_setup_save; ai_setup_view):
-  1 store name and what it sells, 2 delivery charges by area (Inside Dhaka, Around Dhaka, Rest of Bangladesh to start; edits the store's
-  real delivery zones, settings.manage, and the free-delivery threshold setting, so New Order, the website and the assistant's quote agree),
-  3 working days per area and places not delivered to, 4 payment methods and when an advance is needed, 5 chat orders or a website link
-  (sets can_take_orders; the link is required for Link or Both) and extra details to collect, 6 product details to share and extra ones,
-  7 return days, conditions, who pays delivery (damaged, wrong, changed mind), 8 tracking, changes, cancelling, what to ask for to find an
-  order, 9 reply language and one example reply in the brand's voice, 10 when to hand over, who receives it (handoff_assignee: a chat
-  that goes to Unreplied or Tickets is assigned to them unless someone has it) and support hours; then every store: three common
-  questions (approved answers, note "From the setup"), "price koto?" (screenshot, link, name), opening the parcel before paying, pickup,
-  sold out, when an order counts as confirmed (sets order_after). Shown when they apply: chat-order questions (summary fields, several
-  items in one parcel, "last price koto?", checking an advance, damaged or wrong item, late delivery) and product questions (size chart
-  for clothing and rings, jewellery care per product, adjustable lengths per product for bracelets and necklaces, photo matches, gifts,
-  pre-orders per product), from what the store sells and its product names (productTopics). Answers in ai_settings.knowledge (keys
-  checked by _ai_setup_spec), per-product facts in ai_product_facts (get_product passes them as shop_says). The engine gets the answers,
-  the live delivery areas and the free-delivery offer (_ai_context → SHOP SETUP in the prompt). The assistant can be turned on only once
-  the setup is finished (ai_settings_save: SETUP_NEEDED); required: what you sell, delivery charges, payment methods, how customers
-  order (and the website link), returns. Before the SQL is run the Setup tab is hidden and nothing is locked.
+- AI setup (built 7 Dec 2026, from the owner's own list of questions; shortened the same day at the owner's word to 11 questions;
+  `20261223000100_ai_setup.sql` (the long version) was run on 7 Dec, and `20261223000200_ai_setup_shorter.sql` takes out what the owner
+  removed and adds pre-orders; the screens published 7 Dec, live commit e116b5d, were the long version): Messaging → AI assistant → Setup
+  (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the prompt text in
+  `supabase/functions/_shared/ai/setup.ts`). One question per step, saved on its own (ai_setup_save; ai_setup_view): 1 store name and what
+  it sells, 2 delivery charges by area (Inside Dhaka, Around Dhaka, Rest of Bangladesh to start; edits the store's real delivery zones,
+  settings.manage, and the free-delivery threshold setting, so New Order, the website and the assistant's quote agree), 3 working days
+  per area and places not delivered to, 4 payment methods and when an advance is needed, 5 return days, conditions, who pays delivery
+  (damaged, wrong, changed mind), 6 reply language and one example reply in the brand's voice, 7 when to hand over, who receives it
+  (handoff_assignee: a chat that goes to Unreplied or Tickets is assigned to them unless someone has it) and support hours; then three
+  common questions (approved answers, note "From the setup"), opening the parcel before paying, pickup, and pre-orders (the products out
+  of stock now are listed, out_of_stock in ai_setup_view; tick some, preorder "SOME" + ai_settings.preorder_products, or Select all,
+  preorder "ALL": every product out of stock now or later; the advance, how long it takes, a note). Orders are always taken in the chat.
+  Not asked, handled by the COMMON SENSE rules in `prompt.ts`: product details (price, sizes, colours, in stock; size, material, care and
+  lengths from the product's own description and variants, get_product; "usually" for what a named material is like; unknown → hand
+  over), "price koto?" without a product, sold out (say so; a pre-order when open; else an in-stock size, colour or similar product;
+  never order it), bargaining (prices are fixed, mention free delivery, never a discount), several items in one order, the order summary
+  (prepare_order lists everything), after place_order (confirmed, or the team confirms, from Settings → order_after), an advance (ask for
+  the transaction ID; the team checks), cancelling (hand over), a late parcel (find_orders; a DELIVERY ticket when late), a damaged or
+  wrong item (photos, a ticket), look-alike photos (send them and ask), gifts (the wish in the order note, never promised). Answers in
+  ai_settings.knowledge (keys checked by _ai_setup_spec); the engine gets them, the live delivery areas and the free-delivery offer
+  (_ai_context → SHOP SETUP in the prompt). The assistant can be turned on only once the setup is finished (ai_settings_save:
+  SETUP_NEEDED); required: what you sell, delivery charges, payment methods, returns. Before SQL 3 is run the Setup tab is hidden and
+  nothing is locked. SQL 4 drops the long version's per-product answers (ai_product_facts, empty on 7 Dec) and their line in the store
+  reset only while the table is still empty; with answers in it, both stay, unread, and the SQL says so (nothing is deleted).
+- Pre-orders (built 7 Dec 2026, SQL 4): get_product says pre_order for a product the store opened (ai_product); when it, or the size or
+  colour asked, is out of stock, the assistant gives the advance and the time, collects the size or colour, quantity, name, mobile and
+  address, and calls request_preorder (never prepare_order): the chat goes to AI Management → Pre-orders (queue PREORDER, after Unreplied)
+  with the request written down (ai_conversations.preorder_note: the item in the list, the whole note above the chat), label "Pre-order", the assistant
+  paused there like Unreplied, no handoff message (its own words; "the team will confirm" added if it left that out). A team member's
+  reply moves it on (Resolved, or Order requests while an order waits); the team makes the order (Pre-order status) and confirms the
+  advance. Counted in the menu's AI Management badge and in "waiting now"; Find in menu: Pre-order Requests. The run is stored as
+  HANDED_OVER (reason "Pre-order: …", so it counts in the settings page's hand-overs); Activity labels it "Pre-order".
 - AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; published 7 Dec 2026 with `20261222000200_ai_inbox_queues.sql`,
   run after the first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, listed
   one under the other beneath Unified Inbox in the left menu (Messaging → Unified Inbox → Messages / AI Management, with their counts, like
   LazyChat's left icons; since 7 Dec 2026, a switch inside the inbox before; NavChild.sections, shown while ai_inbox_counts says enabled)
-  and found by name in Find in menu / Ctrl K (AI Management, Order Requests, Unreplied Chats, Customer Tickets). AI Management has five
-  tabs in one row across the top of the inbox, over the list and the chat, as LazyChat has them (AiQueueTabs; the lists that wait for a
+  and found by name in Find in menu / Ctrl K (AI Management, Order Requests, Unreplied Chats, Pre-order Requests, Customer Tickets). AI
+  Management has six tabs (Pre-orders since 7 Dec 2026) in one row across the top of the inbox, over the list and the chat, as LazyChat has them (AiQueueTabs; the lists that wait for a
   person count in blue) (ai_inbox_counts / ai_inbox_list; the queue lives on ai_conversations): Active (answering a product question or collecting order details;
   an Active chat nobody wrote in for 24 h counts as Resolved), Order requests (the order the assistant made, one per confirmed summary,
   linked: order_request_id; resolved when the order is approved, cancelled, merged or on its way, trigger orders_ai_order_request; an
@@ -403,8 +418,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
 - Gemini for the AI assistant (Other Integrations → Gemini, since 6 Dec 2026): the key is checked with Gemini before it is saved, kept
-  encrypted and shown only by its first and last four characters; the model; Stores may use it; and the Instagram switch (on only once
-  Meta approves). The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
+  encrypted and shown only by its first and last four characters; the model; Stores may use it (the Instagram switch was removed on
+  7 Dec 2026). The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
   2026 Google refused every "AQ." key on the Gemini API (401 ACCESS_TOKEN_TYPE_UNSUPPORTED, even a made-up one, even listing models;
   widely reported since June 2026), so use an "AIza…" key: Google Cloud console → APIs & Services → Credentials → Create API key,
   restricted to the Generative Language API.

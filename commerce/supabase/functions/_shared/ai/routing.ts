@@ -47,7 +47,7 @@ const PRODUCT_TOOLS = ['search_products', 'get_product', 'match_photo', 'send_pr
 export function intentOf(steps: Step[], o: { ticket: boolean; handoff: boolean; pending: Pending | null; orderPlaced: boolean }): Intent | null {
   if (o.ticket) return 'PROBLEM'
   const used = new Set(steps.filter((s) => !s.error).map((s) => s.tool))
-  if (o.orderPlaced || used.has('place_order') || used.has('prepare_order') || o.pending?.kind === 'NEW_ORDER') return 'ORDER'
+  if (o.orderPlaced || used.has('place_order') || used.has('prepare_order') || used.has('request_preorder') || o.pending?.kind === 'NEW_ORDER') return 'ORDER'
   if (used.has('prepare_order_change') || used.has('apply_order_change') || o.pending?.kind === 'CHANGE_ORDER') return 'CHANGE'
   if (used.has('find_orders')) return 'TRACKING'
   if (PRODUCT_TOOLS.some((t) => used.has(t))) return 'PRODUCT'

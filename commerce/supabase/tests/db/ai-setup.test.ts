@@ -5,8 +5,9 @@ import { createProduct, createStaff, finishAiSetup } from '../support/fixtures'
 afterAll(closePool)
 
 // The AI assistant's setup (7 Dec 2026): the store answers what the assistant needs to know (delivery, payment,
-// returns, how customers order, …) before it can be turned on. The answers set the settings they mean, per-product
-// facts reach the product tool, the engine gets the answers and the delivery areas, and a chat handed to the team
+// returns, …) before it can be turned on. Orders are taken in the chat; "price koto?", sold out, bargaining, sizes and
+// care, gifts and pre-orders are not asked (the assistant uses common sense and the product's own description). The
+// answers set the settings they mean, the engine gets them with the delivery areas, and a chat handed to the team
 // goes to the person chosen in the setup.
 
 type View = {
@@ -14,8 +15,7 @@ type View = {
   settings: { enabled: boolean; can_take_orders: boolean; order_after: string; reply_language: string; can_track_orders: boolean
     can_change_orders: boolean; handover_notes: string; handoff_assignee: string | null }
   delivery: { zones: Array<{ name: string; charge: number; estimated_days: string | null; is_default: boolean }>; free_over: number; can_edit: boolean }
-  team: Array<{ id: string; name: string }>; products: Array<{ id: string; name: string }>
-  facts: Array<{ product_id: string; water_resistant: boolean | null; adjustable: boolean | null; length_max: string | null }>
+  team: Array<{ id: string; name: string }>
 }
 
 const save = (db: Db, p: Record<string, unknown>) => value<View>(db, `select public.ai_setup_save($1::jsonb)`, [JSON.stringify(p)])
@@ -57,19 +57,18 @@ describe('AI setup: the assistant can be turned on only once the setup is finish
 
       let v = await value<View>(db, `select public.ai_setup_view()`)
       expect(v.done_at).toBeNull()
-      expect(v.missing).toEqual(['What you sell', 'Delivery charges', 'Payment methods', 'How customers order', 'Returns and exchanges'])
+      expect(v.missing).toEqual(['What you sell', 'Delivery charges', 'Payment methods', 'Returns and exchanges'])
       await expectError(db, `select public.ai_setup_save($1::jsonb)`, [JSON.stringify({ knowledge: { sells: 'Rings' }, finish: true })],
-        /SETUP_INCOMPLETE: still to answer: Delivery charges, Payment methods, How customers order, Returns and exchanges/)
+        /SETUP_INCOMPLETE: still to answer: Delivery charges, Payment methods, Returns and exchanges/)
 
       await zones(db)
       await asUser(db, owner)
       // A failed finish keeps nothing it was sent with: each step is saved on its own first.
-      v = await save(db, { knowledge: { sells: 'Rings', payment_methods: ['COD', 'BKASH'], order_mode: 'LINK', return_days: 3 }, step: 9 })
+      v = await save(db, { knowledge: { sells: 'Rings', payment_methods: ['COD', 'BKASH'] }, step: 9 })
       expect(v.step).toBe(9)
-      // A website link is needed when customers order on the website.
-      expect(v.missing).toEqual(['Your website link'])
-      await expectError(db, `select public.ai_setup_save('{"finish": true}'::jsonb)`, [], /SETUP_INCOMPLETE: still to answer: Your website link/)
-      v = await save(db, { knowledge: { website_url: 'https://sonarjewellery.com' }, step: 12, finish: true })
+      expect(v.missing).toEqual(['Returns and exchanges'])
+      await expectError(db, `select public.ai_setup_save('{"finish": true}'::jsonb)`, [], /SETUP_INCOMPLETE: still to answer: Returns and exchanges/)
+      v = await save(db, { knowledge: { return_days: 3 }, step: 12, finish: true })
       expect(v.done_at).not.toBeNull()
       expect(v.missing).toEqual([])
       expect(v.step).toBe(12)
@@ -100,8 +99,11 @@ describe('AI setup: the answers', () => {
       let v = await save(db, {
         knowledge: {
           sells: `  Gold-plated rings, earrings and necklaces${' x'.repeat(600)}`, store_name: 'Sonar Jewellery', unknown_key: 'dropped',
-          payment_methods: ['COD', 'BKASH', '', 'NAGAD'], return_days: 400, pickup: 'yes', order_mode: 'LINK', website_url: 'https://sonar.com',
-          confirmed_when: 'DETAILS', style_example: '   ',
+          payment_methods: ['COD', 'BKASH', '', 'NAGAD'], return_days: 400, pickup: 'yes', style_example: '   ',
+          // Questions the setup no longer asks (7 Dec 2026): not kept; orders stay in the chat and Settings keeps when they count as confirmed.
+          order_mode: 'LINK', website_url: 'https://sonar.com', price_ask: ['NAME'], sold_out: ['TEAM'], last_price: '10% off', size_chart: 'S M L',
+          gift_wrap: true, confirmed_when: 'DETAILS', lookup: ['PRICE'], find_by: ['PHONE'], combine: 'YES', advance_verify: 'TrxID', late_delivery: 'We check',
+          preorder_days: '15 days',
         },
         settings: { reply_language: 'BANGLISH', can_change_orders: false, handover_notes: '  Wholesale orders  ' },
       })
@@ -112,13 +114,14 @@ describe('AI setup: the answers', () => {
       expect(v.knowledge).not.toHaveProperty('pickup') // not a yes/no
       expect(v.knowledge.payment_methods).toEqual(['COD', 'BKASH', 'NAGAD'])
       expect(v.knowledge.return_days).toBe(365)
-      // Orders by a link: the assistant does not take them in the chat. "Confirmed when the customer gives the details": approved at once.
-      expect(v.settings).toMatchObject({ can_take_orders: false, order_after: 'CONFIRM', reply_language: 'BANGLISH', can_change_orders: false,
+      for (const key of ['order_mode', 'website_url', 'price_ask', 'sold_out', 'last_price', 'size_chart', 'gift_wrap', 'confirmed_when', 'lookup', 'find_by',
+        'combine', 'advance_verify', 'late_delivery']) expect(v.knowledge).not.toHaveProperty(key)
+      expect(v.knowledge.preorder_days).toBe('15 days')
+      // Orders are always taken in the chat; when they count as confirmed stays in Settings.
+      expect(v.settings).toMatchObject({ can_take_orders: true, order_after: 'PENDING', reply_language: 'BANGLISH', can_change_orders: false,
         can_track_orders: true, handover_notes: 'Wholesale orders' })
 
-      v = await save(db, { knowledge: { order_mode: 'CHAT', confirmed_when: 'TEAM', website_url: null, return_days: 0 } })
-      expect(v.settings).toMatchObject({ can_take_orders: true, order_after: 'PENDING' })
-      expect(v.knowledge).not.toHaveProperty('website_url')
+      v = await save(db, { knowledge: { return_days: 0 } })
       expect(v.knowledge.return_days).toBe(0)
       expect(v.knowledge.store_name).toBe('Sonar Jewellery') // earlier answers stay
 
@@ -129,28 +132,56 @@ describe('AI setup: the answers', () => {
       expect(v.team.some((m) => m.id === owner)).toBe(true)
     }))
 
-  it('saves what the store knows about single products, and the product tool returns it', () =>
+  it('pre-orders: the products out of stock now are listed; every one, or the ones picked, can be pre-ordered', () =>
     inTx(async (db) => {
-      const ring = await createProduct(db, { name: 'Clover Ring', price: 1250 })
-      const chain = await createProduct(db, { name: 'Box Chain', price: 900 })
+      const gone = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 0 })
+      const also = await createProduct(db, { name: 'Star Chain', price: 900, stock: 0 })
+      const inStock = await createProduct(db, { name: 'Leaf Studs', price: 700, stock: 5 })
       const owner = await createStaff(db, 'OWNER')
       await asUser(db, owner)
-      let v = await save(db, { facts: [
-        { product_id: ring.productId, water_resistant: true, tarnish_resistant: true, sensitive_skin: false },
-        { product_id: chain.productId, adjustable: true, length_min: '16 in', length_max: '20 in', preorder: true },
-        { product_id: '00000000-0000-4000-8000-000000000000', water_resistant: true },
-      ] })
-      expect(v.facts).toHaveLength(2)
-      await asService(db)
-      const product = await value<{ facts: Record<string, unknown> }>(db, `select public.ai_product($1)`, [ring.productId])
-      expect(product.facts).toEqual({ water_resistant: true, tarnish_resistant: true, sensitive_skin: false })
-      expect((await value<{ facts: Record<string, unknown> }>(db, `select public.ai_product($1)`, [chain.productId])).facts)
-        .toEqual({ adjustable: true, length_min: '16 in', length_max: '20 in', preorder: true })
+      type PreView = View & { out_of_stock: Array<{ id: string; name: string }>; preorder_products: string[] }
+      let v = await value<PreView>(db, `select public.ai_setup_view()`)
+      const ids = v.out_of_stock.map((p) => p.id)
+      expect(ids).toEqual(expect.arrayContaining([gone.productId, also.productId]))
+      expect(ids).not.toContain(inStock.productId)
+      expect(v.preorder_products).toEqual([])
 
-      // Nothing known any more: the row goes.
+      // The ones picked (an id that is not this store's product is dropped).
+      v = await value<PreView>(db, `select public.ai_setup_save($1::jsonb)`, [JSON.stringify({ knowledge: { preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 days' },
+        preorder_products: [gone.productId, '00000000-0000-4000-8000-000000000000'] })])
+      expect(v.preorder_products).toEqual([gone.productId])
+      expect(v.knowledge).toMatchObject({ preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 days' })
+      const preOrder = async (id: string) => {
+        await asService(db)
+        return (await value<{ pre_order: boolean }>(db, `select public.ai_product($1)`, [id])).pre_order
+      }
+      expect(await preOrder(gone.productId)).toBe(true)
+      expect(await preOrder(also.productId)).toBe(false)
+
+      // Select all: every product that runs out.
       await asUser(db, owner)
-      v = await save(db, { facts: [{ product_id: ring.productId, water_resistant: null, tarnish_resistant: null, sensitive_skin: null }] })
-      expect(v.facts.map((f) => f.product_id)).toEqual([chain.productId])
+      await save(db, { knowledge: { preorder: 'ALL' }, preorder_products: [] })
+      expect(await preOrder(also.productId)).toBe(true)
+      // None.
+      await asUser(db, owner)
+      await save(db, { knowledge: { preorder: 'NO' }, preorder_products: [] })
+      expect(await preOrder(gone.productId)).toBe(false)
+    }))
+
+  it('questions about sizes, materials and care are answered from the product\'s own description', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Clover Ring', price: 1250 })
+      await asSystem(db)
+      await db.query(`update public.products set description = $2 where id = $1`,
+        [ring.productId, '<p>Stainless steel with <b>18k gold plating</b>.</p><p>Adjustable: fits sizes 6 to 9.</p>'])
+      await asService(db)
+      const product = await value<Record<string, unknown>>(db, `select public.ai_product($1)`, [ring.productId])
+      expect(product.description).toBe('Stainless steel with 18k gold plating . Adjustable: fits sizes 6 to 9.')
+      expect(product).not.toHaveProperty('facts')
+      // No per-product answers to keep: the setup no longer asks them (SQL 4 took out what SQL 3 added).
+      expect(await value(db, `select to_regclass('public.ai_product_facts')::text`)).toBeNull()
+      expect(await value(db, `select position('ai_product_facts' in pg_get_functiondef('public.platform_store_reset(uuid, text, text, text)'::regprocedure))`)).toBe(0)
+      expect(await value(db, `select position('delete from public.ai_runs where merchant_id = p_merchant;' in pg_get_functiondef('public.platform_store_reset(uuid, text, text, text)'::regprocedure)) > 0`)).toBe(true)
     }))
 })
 
@@ -164,7 +195,7 @@ describe('AI setup: the engine and the team', () => {
                       on conflict (merchant_id, key) do update set value = public.settings.value || '{"free_delivery_threshold": 2000}'::jsonb`)
       const fb = await channel(db, '5553201')
       const owner = await createStaff(db, 'OWNER')
-      await finishAiSetup(db, owner, { open_parcel: 'RIDER', price_ask: ['SCREENSHOT'] })
+      await finishAiSetup(db, owner, { open_parcel: 'RIDER', pickup: true })
       await db.query(`select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ enabled: true, channel_ids: [fb] })])
       await asService(db)
       const r = await value<{ conversation_id: string; message_id: string }>(db, `select public.inbox_ingest($1::jsonb)`, [JSON.stringify({
@@ -174,7 +205,8 @@ describe('AI setup: the engine and the team', () => {
       await db.query(`select public.ai_on_message($1, $2)`, [r.conversation_id, r.message_id])
       const c = await value<{ context: { settings: { setup: Record<string, unknown> }; delivery: { zones: Array<{ name: string; charge: number }>; free_over: number } } }>(
         db, `select public.ai_claim($1, 0)`, [r.conversation_id])
-      expect(c.context.settings.setup).toMatchObject({ sells: "Women's jewellery", open_parcel: 'RIDER', price_ask: ['SCREENSHOT'], order_mode: 'CHAT' })
+      expect(c.context.settings.setup).toEqual({ sells: "Women's jewellery", payment_methods: ['COD'], return_days: 3, open_parcel: 'RIDER', pickup: true })
+      expect(c.context).not.toHaveProperty('preorders')
       expect(c.context.delivery.zones.map((z) => [z.name, Number(z.charge)])).toEqual([['Inside Dhaka', 60], ['Around Dhaka', 100], ['Rest of Bangladesh', 130]])
       expect(Number(c.context.delivery.free_over)).toBe(2000)
     }))

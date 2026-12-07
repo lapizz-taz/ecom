@@ -156,7 +156,7 @@ export const NAV: NavSection[] = [
               // With the AI assistant on: the team's chats and what the assistant is doing, one under the other.
               sections: [
                 { label: 'Messages', to: '/admin/inbox?view=messages', icon: <MessagesSquare />, when: aiOn, badge: (c) => some(c.inbox?.messages) },
-                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + c.ai.TICKET) },
+                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + c.ai.TICKET) },
               ],
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
@@ -282,6 +282,7 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Messaging', label: 'AI Management', to: '/admin/inbox?view=ai', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Order Requests', to: '/admin/inbox?view=ai&queue=ORDER_REQUEST', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Unreplied Chats', to: '/admin/inbox?view=ai&queue=UNREPLIED', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Pre-order Requests', to: '/admin/inbox?view=ai&queue=PREORDER', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Customer Tickets', to: '/admin/inbox?view=ai&queue=TICKET', permission: 'inbox.view' },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
   { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },

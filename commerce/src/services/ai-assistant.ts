@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase'
 import type { ConversationRow } from '@/services/inbox'
 
 export type ReplyLanguage = 'AUTO' | 'BN' | 'EN' | 'BANGLISH'
-export type ChannelBlock = 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'INSTAGRAM_PENDING' | 'COMMENT'
+export type ChannelBlock = 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'COMMENT'
 
 export interface AiSettings {
   enabled: boolean
@@ -30,7 +30,7 @@ export const DEFAULT_HANDOFF = 'Someone from our team will get back to you as so
 
 export interface AiChannel {
   id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; name: string; username: string | null; status: string
-  on: boolean; waiting_approval: boolean; live: boolean; block: ChannelBlock | null
+  on: boolean; live: boolean; block: ChannelBlock | null
 }
 
 export interface AiStoreKnowledge {
@@ -40,7 +40,7 @@ export interface AiStoreKnowledge {
 
 export interface AiSettingsView {
   settings: AiSettings
-  platform: { ready: boolean; enabled: boolean; has_key: boolean; model: string; instagram_approved: boolean }
+  platform: { ready: boolean; enabled: boolean; has_key: boolean; model: string }
   channels: AiChannel[]
   /** Approved answers in use. */
   examples: number
@@ -73,7 +73,7 @@ export interface AiUnanswered {
 }
 
 // ---------------------------------------------------------------- AI Management
-export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'TICKET' | 'RESOLVED'
+export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'TICKET' | 'RESOLVED'
 export type AiIntent = 'PRODUCT' | 'ORDER' | 'TRACKING' | 'CHANGE' | 'PROBLEM' | 'OTHER'
 export type TicketKind = 'DAMAGED' | 'MISSING_ITEM' | 'WRONG_ITEM' | 'DELIVERY' | 'RETURN_REFUND' | 'OTHER'
 export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
@@ -91,11 +91,11 @@ export interface InboxTicket {
 }
 export interface AiOrderRequest { id: string; number: string; status: string; total: number; approved: boolean }
 
-export interface AiInboxCounts { enabled: boolean; ACTIVE: number; ORDER_REQUEST: number; UNREPLIED: number; TICKET: number; RESOLVED: number }
+export interface AiInboxCounts { enabled: boolean; ACTIVE: number; ORDER_REQUEST: number; UNREPLIED: number; PREORDER?: number; TICKET: number; RESOLVED: number }
 export interface AiInboxItem extends ConversationRow {
   ai: {
     queue: AiQueue; queue_at: string | null; mode: 'AI' | 'HUMAN'; intent: AiIntent | null; paused: boolean; collecting: boolean
-    pending_kind: 'NEW_ORDER' | 'CHANGE_ORDER' | null; handoff_sent_at: string | null; reason: string | null; replies: number
+    pending_kind: 'NEW_ORDER' | 'CHANGE_ORDER' | null; handoff_sent_at: string | null; reason: string | null; preorder?: string | null; replies: number
     last_run_at: string | null; order: AiOrderRequest | null; ticket: InboxTicket | null; resolved_by_name: string | null
   }
 }
@@ -120,6 +120,8 @@ export interface AiConversationView {
   intent: AiIntent | null
   handoff_sent_at: string | null
   unreplied_reason: string | null
+  /** The pre-order the assistant passed to the team (Pre-orders). */
+  preorder_note?: string | null
   resolved_by_name: string | null
   order_request: AiOrderRequest | null
   ticket: InboxTicket | null
@@ -146,25 +148,25 @@ export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
 
 /** The setup (7 Dec 2026): the store's answers, the settings they touch, its delivery areas and what is missing. */
 export interface AiSetupZone { id: string; name: string; districts: string[]; areas: string[]; charge: number; return_charge: number; estimated_days: string | null; is_default: boolean; sort_order: number }
-export interface AiProductFacts { product_id: string; water_resistant: boolean | null; tarnish_resistant: boolean | null; sensitive_skin: boolean | null; adjustable: boolean | null; length_min: string | null; length_max: string | null; preorder: boolean; note: string | null }
 export interface AiSetupView {
   knowledge: SetupKnowledge
   step: number
   done_at: string | null
   missing: string[]
   settings: { enabled: boolean; reply_language: ReplyLanguage; can_take_orders: boolean; can_track_orders: boolean; can_change_orders: boolean; order_after: 'PENDING' | 'CONFIRM'; handover_notes: string; handoff_message: string; handoff_assignee: string | null }
-  store: { name: string | null; platform: string | null; website: string | null }
+  store: { name: string | null; platform: string | null }
   delivery: { zones: AiSetupZone[]; free_over: number; can_edit: boolean }
   team: Array<{ id: string; name: string; role: string | null }>
-  products: Array<{ id: string; name: string; category: string | null; image: string | null }>
-  facts: AiProductFacts[]
+  /** Products out of stock now (every variant), the ones a store can open to pre-orders; and those it opened. */
+  out_of_stock?: Array<{ id: string; name: string; category: string | null; image: string | null }>
+  preorder_products?: string[]
   can_manage: boolean
 }
 export interface AiSetupSave {
   knowledge?: { [K in keyof SetupKnowledge]?: SetupKnowledge[K] | null }
   settings?: Partial<Pick<AiSetupView['settings'], 'reply_language' | 'can_track_orders' | 'can_change_orders' | 'handover_notes'>>
   handoff_assignee?: string | null
-  facts?: Array<Partial<AiProductFacts> & { product_id: string }>
+  preorder_products?: string[]
   step?: number
   finish?: boolean
 }
@@ -212,7 +214,7 @@ export interface PreviewResult {
   steps: AiStep[]
   state: PreviewState & { language: 'BN' | 'EN' | 'BANGLISH'; handed_over: string | null }
   /** Where the chat would go in AI Management. */
-  route?: { queue: 'TICKET' | 'UNREPLIED' | null; intent: AiIntent | null; handoff: boolean; ticket: string | null }
+  route?: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | null; intent: AiIntent | null; handoff: boolean; ticket: string | null }
   transcripts: Array<{ index: number; text: string }>
   usage: { input: number; output: number }
   ms: number
@@ -224,9 +226,9 @@ export const aiPreview = (input: {
 }) => invokeFunction<PreviewResult>('inbox', { action: 'ai_preview', ...input })
 
 // ---------------------------------------------------------------- Super Admin
-export interface AiService { enabled: boolean; model: string; instagram_approved: boolean; has_key: boolean; key_hint: string | null; can_manage: boolean }
+export interface AiService { enabled: boolean; model: string; has_key: boolean; key_hint: string | null; can_manage: boolean }
 export const aiServiceStatus = () => invokeFunction<AiService>('platform-admin', { action: 'ai_service_status' })
-export const aiServiceSave = (input: { enabled: boolean; model: string; instagram_approved: boolean; api_key?: string }) =>
+export const aiServiceSave = (input: { enabled: boolean; model: string; api_key?: string }) =>
   invokeFunction<{ ok: boolean; tested: boolean }>('platform-admin', { action: 'ai_service_save', ...input })
 export const aiServiceClear = () => invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear' })
 

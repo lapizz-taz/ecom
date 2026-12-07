@@ -39,7 +39,7 @@ function context(messages: AiMessage[], over: Partial<AiContext> = {}): AiContex
     channel: { id: 'ch1', platform: 'FACEBOOK', name: 'Shop page', external_id: '1', page_id: null },
     shop: { name: 'Isolation' },
     settings: { reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', shop_notes: 'Delivery in 2-3 days inside Dhaka.', handover_notes: '' },
-    platform: { enabled: true, model: 'gemini-2.5-flash', instagram_approved: false },
+    platform: { enabled: true, model: 'gemini-2.5-flash' },
     state: { memory: {}, pending: null, language: null, verified_order_ids: [], answered_until: null },
     messages,
     examples: [{ customer: 'dam koto?', reply: 'Apu, dam ৳1,250 🙂' }],

@@ -1,5 +1,5 @@
 // The AI assistant end to end on this machine: Super Admin saves the Gemini key (checked with Gemini first), a
-// store turns the assistant on for its Messenger Page and WhatsApp number (Instagram stays off until Meta approves),
+// store turns the assistant on for its Messenger Page, Instagram account and WhatsApp number (no approval to wait for),
 // and customers write through signed Meta webhooks: a ring photo, "etar price koto?", "silver ta nibo", their details,
 // "ji confirm" (one order, the real number in the reply; Meta's retry and a second "ji" make nothing), a look-alike
 // necklace (both shown, the customer asked to choose), a Bangla voice note on WhatsApp asking for an order (tracking
@@ -100,7 +100,7 @@ const VOICE = {
 const PROFILES = {
   9001: { first_name: 'Nusrat', last_name: 'Jahan' }, 9002: { first_name: 'Karim', last_name: 'Mia' }, 9003: { first_name: 'Farhana', last_name: 'Rahman' },
   9004: { first_name: 'Tania', last_name: 'Akter' }, 9005: { first_name: 'Sadia', last_name: 'Islam' }, 9006: { first_name: 'Mehedi', last_name: 'Hasan' },
-  9007: { first_name: 'Rumana', last_name: 'Chowdhury' }, 9008: { first_name: 'Nabila', last_name: 'Haque' },
+  9007: { first_name: 'Rumana', last_name: 'Chowdhury' }, 9008: { first_name: 'Nabila', last_name: 'Haque' }, 9009: { first_name: 'Shirin', last_name: 'Akter' },
 }
 const HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 let counter = 0
@@ -174,6 +174,7 @@ function turn(body) {
       return call('match_photo', { message: refs[refs.length - 1] })
     }
     if (/(manush|person|human|refund|complain)/.test(low)) return call('hand_over', { reason: 'The customer asked for a person' })
+    if (/pre-?order/.test(low)) return call('search_products', { query: 'moon pendant' })
     // AI Management: a problem report opens a ticket; a size question is checked in the store; a question outside the
     // store's data is handed over, unless the team approved an answer for it.
     if (/(arrived damaged|is damaged|was damaged|broken)/.test(low)) return call('report_problem', { kind: 'DAMAGED', summary: 'The ring arrived damaged' })
@@ -193,6 +194,8 @@ function turn(body) {
       return call('find_orders', { ...(number ? { order_number: number } : {}), ...(phone ? { phone } : {}) })
     }
     if (focus && (/(price|dam|koto|nibo|nebo)/.test(low) || phone)) return call('get_product', { product_id: focus[2] })
+    // "price koto?" with no product in the chat: the common-sense rule says ask which one.
+    if (/(price|dam) koto/.test(low)) return say(t('কোন প্রোডাক্টের দাম জানতে চান? নাম বা একটা স্ক্রিনশট পাঠান।', 'Kon product er dam jante chan apu? Nam ba ekta screenshot pathan.', 'Which product would you like the price of? Send its name or a screenshot.'))
     if (yes) return call('place_order', { confirmation: customerWords })
     return say(t('জি, বলুন কীভাবে সাহায্য করতে পারি?', 'Ji, bolun kivabe help korte pari?', 'Sure, how can I help?'))
   }
@@ -215,6 +218,12 @@ function turn(body) {
     }
     case 'get_product': {
       const p = r
+      // A pre-order: only when the shop opened this product to pre-orders and it is out of stock.
+      const pre = /pre-?order/.test(low) ? /\.\s*([^.,]+),\s*(01[3-9]\d{8}),\s*(.+)$/.exec(latest.replace(/\[m\d+\]\s*/g, '')) : null
+      if (pre && p.pre_order && p.variants.every((v) => !v.in_stock)) {
+        return call('request_preorder', { product_id: p.product_id, quantity: 1, customer_name: pre[1].trim(), phone: pre[2], address: pre[3].trim() })
+      }
+      if (pre) return say(`Sorry, the ${p.name} cannot be pre-ordered.`)
       const sizeAsk = /available in size (\d+)/.exec(low)
       if (sizeAsk) {
         const metalAsk = /\b(gold|silver)\b/.exec(low)?.[1]
@@ -269,6 +278,11 @@ function turn(body) {
     case 'apply_order_change':
       if (r.changed) return say(t(`অর্ডার ${r.order.order_number} আপডেট হয়েছে।`, `Order ${r.order.order_number} update hoyeche. Total ৳${Number(r.order.total).toLocaleString('en-IN')}.`, `Order ${r.order.order_number} is updated.`))
       return say(r.reason ?? r.error ?? 'Change ta kora gelo na.')
+    case 'request_preorder':
+      if (r.item) return say(t(`জি, ${r.item} প্রি-অর্ডারটা আমাদের টিমের কাছে পাঠিয়েছি। অ্যাডভান্স ${r.advance}, সময় লাগবে ${r.takes}; টিম কনফার্ম করবে।`,
+        `Ji apu, ${r.item} er pre-order ta amader team er kache pathiyechi. Advance ${r.advance}, ${r.takes} lagbe; team confirm korbe.`,
+        `Your pre-order for ${r.item} is with our team. Advance: ${r.advance}; it takes ${r.takes}. The team will confirm it.`))
+      return say(r.error ?? 'Pre-order ta neya gelo na.')
     case 'hand_over':
       return say(t('জি, আমাদের টিমের একজন শীঘ্রই উত্তর দেবেন।', 'Ji, amader team er ekjon shiggiri reply diben.', 'A member of our team will reply shortly.'))
     default:
@@ -418,6 +432,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       ['Irregular C Cuff Bracelet Silver', 'cuff-silver', 799, [['ICC-SLV', 'Default', null, null, 799, 18]]],
       ['Star Chain Silver', 'chain-silver', 820, [['STC-SLV', 'Default', null, null, 820, 30]]],
       ['Leaf Stud Earrings Gold', 'studs-gold', 299, [['LSE-GLD', 'Default', null, null, 299, 40]]],
+      ['Moon Pendant Gold', 'chain-silver', 1150, [['MPG-GLD', 'Default', null, null, 1150, 0]]],
     ]
     for (const [name, img, price, vs] of PRODUCTS) {
       const p = await rpc('admin_save_product', { p_payload: { name, slug: name.toLowerCase().replace(/\s+/g, '-'), status: 'ACTIVE', price, cost_price: Math.round(price * 0.4), track_inventory: true, requires_production: false,
@@ -427,7 +442,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       for (const v of (await call('GET', `/rest/v1/product_variants?product_id=eq.${p.body?.id}&select=id,sku`)).body ?? []) variants[v.sku] = v.id
     }
     if (products['Ancient Ring']) await call('POST', '/rest/v1/product_images', { body: { product_id: products['Ancient Ring'], url: media('ring-gold'), position: 1, is_primary: false } })
-    step('catalog with pictures', Object.keys(variants).length === 9, JSON.stringify(variants))
+    step('catalog with pictures (the Moon Pendant sold out)', Object.keys(variants).length === 10, JSON.stringify(variants))
 
     // ---- orders of the WhatsApp customer: one shipped (Steadfast), one printed while Pending, one never printed
     const courier = (await call('POST', '/rest/v1/couriers', { body: { name: 'Steadfast', provider: 'steadfast', api_enabled: true, is_active: true }, prefer: 'return=representation' })).body?.[0]?.id
@@ -460,7 +475,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const ownerTry = await fn('platform-admin', { action: 'ai_service_status' }, T)
     step('a store owner cannot read or change the Gemini settings', ownerTry.status === 403 || ownerTry.status === 401, JSON.stringify(ownerTry))
 
-    // ---- the store's channels: a Page, an Instagram account (Meta has not approved it yet), a WhatsApp number
+    // ---- the store's channels: a Page, an Instagram account, a WhatsApp number
     const channel = async (p) => {
       const r = await rpc('inbox_channel_save', { p, p_actor: null })
       const id = Array.isArray(r.body) ? r.body[0]?.id : r.body?.id
@@ -473,7 +488,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
     const view0 = await rpc('ai_settings_view', {}, T)
     const igRow = view0.body?.channels?.find((c) => c.id === ig)
-    step('settings: Gemini connected, Instagram waiting for Meta', view0.body?.platform?.ready === true && igRow?.waiting_approval === true && igRow?.live === false, JSON.stringify(view0.body?.channels))
+    step('settings: Gemini connected; Instagram is off until the store turns it on, with no approval to wait for', view0.body?.platform?.ready === true && !!igRow && !('waiting_approval' in igRow)
+      && igRow.live === false && !('instagram_approved' in (view0.body?.platform ?? {})), JSON.stringify(view0.body?.channels))
     // ---- the setup (7 Dec 2026): the store answers what the assistant needs to know before it can be turned on
     const early = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb] } }, T)
     step('the assistant cannot be turned on before the setup is finished', early.status >= 400 && /SETUP_NEEDED/.test(JSON.stringify(early.body)), JSON.stringify(early))
@@ -490,41 +506,30 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       store_name: 'Sonar Jewellery', sells: 'Gold-plated and silver rings, earrings, necklaces and bracelets for women, ৳300 to ৳2,000.',
       no_delivery: "Saint Martin's Island",
       payment_methods: ['COD', 'BKASH', 'NAGAD'], advance_rule: 'OUTSIDE_DHAKA', advance_note: 'The delivery charge to bKash 01711-000000 (Payment), with your name as reference.',
-      order_mode: 'BOTH', website_url: 'https://sonarjewellery.com', collect: ['ALT_PHONE'],
-      lookup: ['PRICE', 'STOCK', 'SIZES', 'COLOURS'], product_extra: 'Rings run true to size. Keep plated pieces away from water and perfume. Every piece comes in a gift box.',
       return_days: 3, return_conditions: 'Unused, in the box; an unboxing video for a damaged item.', return_pays_damaged: 'SHOP', return_pays_wrong: 'SHOP', return_pays_mind: 'CUSTOMER',
-      find_by: ['ORDER_NUMBER', 'PHONE'], cancel_how: 'TEAM',
       style_example: 'Ji apu, ei ring ta available. Size bolle ami check kore dicchi.', support_hours: 'Every day, 10 AM to 10 PM',
-      price_ask: ['SCREENSHOT', 'NAME'], open_parcel: 'RIDER', open_parcel_check: 'The product, colour and size, in front of the rider.',
+      open_parcel: 'RIDER', open_parcel_check: 'The product, colour and size, in front of the rider.',
       pickup: true, pickup_address: 'Shop 12, Level 4, Bashundhara City, Dhaka', pickup_hours: '11 AM to 8 PM, closed Tuesday', pickup_note: 'Message us before coming.',
-      sold_out: ['SIMILAR', 'RESTOCK'], confirmed_when: 'TEAM',
-      repeat_back: ['PHOTO', 'COLOUR', 'SIZE', 'QUANTITY', 'DELIVERY', 'TOTAL'], combine: 'YES', combine_delivery: 'ONE',
-      last_price: 'Our prices are fixed; orders over ৳2,000 get free delivery.', advance_verify: 'Send the bKash transaction ID; we confirm within an hour.',
-      damaged_send: 'An unboxing video and photos within 24 hours of delivery, here in this chat.', late_delivery: 'Our team checks with the courier and arranges another attempt the same day.',
-      size_chart: 'Ring size 6: 16.5 mm inner width. Size 7: 17.3 mm. Size 8: 18.1 mm. Size 9: 18.9 mm.', size_ask: 'The inner width of a ring that fits, in mm',
-      photo_matches: 'ASK', gift_wrap: true, gift_charge: 'Free', gift_note: true, gift_hide_price: true, preorder_advance: '50% by bKash', preorder_days: '15 to 20 days',
+      preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 to 20 days',
     }
     const half = await rpc('ai_setup_save', { p: { knowledge: { sells: SETUP.sells }, step: 2 } }, T)
-    step('the setup says what is still needed', half.status === 200 && JSON.stringify(half.body?.missing) === JSON.stringify(['Payment methods', 'How customers order', 'Returns and exchanges']), JSON.stringify(half.body?.missing ?? half.body))
+    step('the setup says what is still needed', half.status === 200 && JSON.stringify(half.body?.missing) === JSON.stringify(['Payment methods', 'Returns and exchanges']), JSON.stringify(half.body?.missing ?? half.body))
     await rpc('ai_setup_save', { p: { knowledge: SETUP, settings: { reply_language: 'AUTO', handover_notes: 'Wholesale orders, more than 5 pieces, custom designs.' },
-      facts: [
-        { product_id: products['Ancient Ring'], water_resistant: false, tarnish_resistant: true, sensitive_skin: true },
-        { product_id: products['Leaf Stud Earrings Gold'], water_resistant: false, tarnish_resistant: false, sensitive_skin: true },
-        { product_id: products['Irregular C Cuff Bracelet Silver'], adjustable: true, length_min: '6 in', length_max: '7.5 in' },
-        { product_id: products['Star Chain Silver'], adjustable: true, length_min: '16 in', length_max: '18 in', preorder: true },
-      ], step: 28 } }, T)
+      preorder_products: [products['Moon Pendant Gold']], step: 11 } }, T)
     for (const [q, a] of [['Delivery koto din lage?', 'Dhakar moddhe 1-2 din, Dhakar baire 3-5 din lage apu.'], ['Cash on delivery ache?', 'Ji apu, sara Bangladesh e cash on delivery ache. Dhakar baire delivery charge ta agey bKash e pathate hobe.']]) {
       await rpc('ai_example_save', { p: { customer_text: q, reply_text: a, note: 'From the setup', source: 'MANUAL' } }, T)
     }
     const done = await rpc('ai_setup_save', { p: { finish: true } }, T)
-    step('the setup is finished: answers, delivery areas, product facts, common questions', done.status === 200 && !!done.body?.done_at && done.body?.missing?.length === 0
-      && done.body?.knowledge?.open_parcel === 'RIDER' && done.body?.facts?.length === 4 && done.body?.delivery?.zones?.length === zonesNow.length && done.body?.settings?.can_take_orders === true,
-      JSON.stringify({ done_at: done.body?.done_at, missing: done.body?.missing, zones: done.body?.delivery?.zones?.length, facts: done.body?.facts?.length }))
-    const igOn = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb, ig, wa] } }, T)
-    step('Instagram cannot be switched on before Meta approves', igOn.status >= 400 && /Instagram replies stay off until Meta approves/.test(JSON.stringify(igOn.body)), JSON.stringify(igOn))
-    const on = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb, wa], reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', pause_minutes: 60,
+    step('the setup is finished: answers, delivery areas, common questions; orders are taken in the chat', done.status === 200 && !!done.body?.done_at && done.body?.missing?.length === 0
+      && done.body?.knowledge?.open_parcel === 'RIDER' && done.body?.delivery?.zones?.length === zonesNow.length && done.body?.settings?.can_take_orders === true && (done.body?.facts ?? []).length === 0,
+      JSON.stringify({ done_at: done.body?.done_at, missing: done.body?.missing, zones: done.body?.delivery?.zones?.length }))
+    step('pre-orders: the setup lists the products out of stock now, and the Moon Pendant is open to pre-orders',
+      (done.body?.out_of_stock ?? []).some((x) => x.id === products['Moon Pendant Gold']) && !(done.body?.out_of_stock ?? []).some((x) => x.id === products['Star Chain Silver'])
+        && JSON.stringify(done.body?.preorder_products) === JSON.stringify([products['Moon Pendant Gold']]), JSON.stringify({ out: done.body?.out_of_stock, picked: done.body?.preorder_products }))
+    const on = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb, ig, wa], reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', pause_minutes: 60,
       shop_notes: 'Delivery: 1-2 days inside Dhaka (৳80), 3-5 days outside (৳130). Cash on delivery. Ring sizes 6 to 9; silver is 925 sterling.' } }, T)
-    step('assistant on for the Page and the WhatsApp number', on.status === 200 && on.body?.channels?.filter((c) => c.live).length === 2, JSON.stringify(on.body?.channels ?? on.body))
+    step('assistant on for the Page, the Instagram account and the WhatsApp number', on.status === 200 && on.body?.channels?.filter((c) => c.live).length === 3
+      && on.body?.channels?.find((c) => c.id === ig)?.live === true, JSON.stringify(on.body?.channels ?? on.body))
     for (const [c, r] of [['delivery charge koto dhakar baire?', 'Apu, Dhakar baire delivery charge 130 taka, 3-5 diner moddhe pouche jabe.'], ['ring er size ki ki ache?', 'Ring 6 theke 9 size porjonto ache apu. Apnar size jana na thakle ekta suta angule pechiye mape niben.']]) {
       await rpc('ai_example_save', { p: { customer_text: c, reply_text: r } }, T)
     }
@@ -611,12 +616,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const history = (await call('GET', `/rest/v1/order_status_history?order_id=eq.${openId}&select=message&order=created_at.desc&limit=3`)).body
     step('the change is in the order\'s history with the reason', JSON.stringify(history ?? []).includes('AI assistant'), JSON.stringify(history))
 
-    // =========================================================== Instagram stays with the team
-    const igSends = seen.sends.length
-    await hook(instagram('7001', 'ig.1', 'price koto apu?'))
-    await sleep(6000)
-    const igConv = await conversationOf('7001')
-    step('Instagram: the message waits in the inbox for the team, the assistant does not answer', !!igConv && seen.sends.length === igSends && (await runsOf(igConv)).length === 0, JSON.stringify({ igConv }))
+    // =========================================================== Instagram: answered like Messenger, no approval to wait for
+    r = await say('7001', instagram('7001', 'ig.1', 'price koto apu?'))
+    const igPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('Instagram: the assistant answers in the customer\'s Instagram chat; "price koto?" with no product → it asks which one',
+      r.run?.status === 'REPLIED' && r.out.length === 1 && /kon product/i.test(r.text) && /"Price koto\?" or "dam koto\?" without saying which product/.test(igPrompt),
+      JSON.stringify({ status: r.run?.status, text: r.text, sent: r.out.length }))
 
     // =========================================================== the team takes over, replies, hands back
     const take = await rpc('ai_take_over', { p_conversation: conv }, T)
@@ -733,9 +738,24 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const suggested = await rpc('ai_example_save', { p: { source: 'CHAT', conversation_id: bConv, question_message_id: bQ, customer_text: 'eta ache?',
       reply_text: 'Ji apu, Black ta ৳549 ar Onyx ta ৳599. Duitai stock e ache.' } }, MT)
     step('a moderator\'s answer from a chat waits for a manager (Suggested), not used yet', suggested.body?.status === 'SUGGESTED' && suggested.body?.enabled === false, JSON.stringify(suggested.body))
+    // ---- a pre-order: the Moon Pendant is sold out and open to pre-orders; the chat goes to Pre-orders, written down
+    const P = '9009'
+    r = await say(P, messenger(P, 'm.p1', { text: 'Moon Pendant pre-order korte chai. Shirin Akter, 01711000702, House 4, Road 2, Dhanmondi, Dhaka' }))
+    const pConv = r.conv
+    const pView = (await rpc('ai_conversation_view', { p_conversation: pConv }, T)).body
+    const pRow = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${pConv}&select=labels`)).body?.[0]
+    // The run is recorded as handed over (the reason says Pre-order), like a ticket or an unanswered question: a person takes it from here.
+    step('a pre-order for a sold-out product open to pre-orders: the assistant takes the details, tells the customer the team will confirm, and passes the chat on',
+      r.run?.status === 'HANDED_OVER' && /Moon Pendant Gold × 1/.test(r.text) && /50% by bKash/.test(r.text) && /team/.test(r.text) && r.out.length === 1 && !r.out.some((x) => x.text === HANDOFF)
+        && (r.run?.steps ?? []).some((x) => x.tool === 'request_preorder') && /^Pre-order: Moon Pendant Gold × 1/.test(pView?.handover_reason ?? ''),
+      JSON.stringify({ status: r.run?.status, tools: (r.run?.steps ?? []).map((x) => x.tool), reason: pView?.handover_reason, text: r.text, sent: r.out.length }))
+    step('it waits in AI Management → Pre-orders, written down for the team, the assistant paused there', pView?.queue === 'PREORDER' && pView?.mode === 'HUMAN'
+      && /Moon Pendant Gold × 1\. Shirin Akter, 01711000702\. House 4, Road 2, Dhanmondi, Dhaka/.test(pView?.preorder_note ?? '') && (pRow?.labels ?? []).includes('Pre-order')
+      && ((await rpc('ai_inbox_list', { p: { queue: 'PREORDER' } }, T)).body?.items ?? []).some((x) => x.id === pConv), JSON.stringify({ pView, pRow }))
+
     const aiCounts = (await rpc('ai_inbox_counts', {}, T)).body
-    step('AI Management counts: Active, Order requests, Unreplied, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
-      && aiCounts.RESOLVED >= 1 && aiCounts.ACTIVE >= 2, JSON.stringify(aiCounts))
+    step('AI Management counts: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
+      && aiCounts.PREORDER === 1 && aiCounts.RESOLVED >= 1 && aiCounts.ACTIVE >= 2, JSON.stringify(aiCounts))
 
     // =========================================================== pictures
     browser = await chromium.launch()
@@ -775,30 +795,30 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.waitForTimeout(700)
       }
       for (const [name, title] of (tag === 'desk'
-        ? [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0d-setup-ordering', 'Placing an order'], ['0e-setup-returns', 'Returns and exchanges'],
-          ['0f-setup-support', 'Human support'], ['0g-setup-common', 'Common questions'], ['0h-setup-parcel', 'Opening the parcel'], ['0i-setup-jewellery', 'Jewellery care'], ['0j-setup-preorders', 'Pre-orders']]
-        : [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0d-setup-ordering', 'Placing an order'], ['0i-setup-jewellery', 'Jewellery care']])) {
+        ? [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0e-setup-returns', 'Returns and exchanges'], ['0f-setup-support', 'Human support'],
+          ['0g-setup-common', 'Common questions'], ['0h-setup-parcel', 'Opening the parcel'], ['0k-setup-preorders', 'Pre-orders']]
+        : [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0k-setup-preorders', 'Pre-orders']])) {
         await goStep(title)
         await toQuestion()
         await shoot(page, `${name}-${tag}`, tag === 'desk')
       }
       if (tag === 'desk') {
-        // Saving from the screens: a new fee for Around Dhaka and one more "price koto?" choice reach the store's settings.
+        // Saving from the screens: a new fee for the second area and a changed answer reach the store's settings.
         await goStep('Delivery charges')
         const second = await page.getByLabel('Area name').nth(1).inputValue()
         const fee = page.getByLabel('Fee (৳)').nth(1)
         await fee.fill('120')
         await page.getByRole('button', { name: 'Save and continue' }).click()
         await page.waitForTimeout(2500)
-        await goStep('Price koto')
-        await page.getByRole('button', { name: 'The product link' }).click()
+        await goStep('Opening the parcel')
+        await page.getByRole('radio', { name: 'Yes, they can open and check it before paying' }).click()
         await page.getByRole('button', { name: 'Save and continue' }).click()
         await page.waitForTimeout(2500)
         const zonesAfter = (await call('GET', '/rest/v1/delivery_zones?select=name,charge&is_active=eq.true&order=sort_order')).body ?? []
         const after = (await rpc('ai_setup_view', {}, T)).body
-        step('the setup screens save: the second area is now ৳120 in the store\'s delivery zones (New Order too), and the link joins "price koto?"',
-          zonesAfter.some((z) => z.name === second && Number(z.charge) === 120) && JSON.stringify(after?.knowledge?.price_ask) === JSON.stringify(['SCREENSHOT', 'NAME', 'LINK']),
-          JSON.stringify({ second, zonesAfter, price_ask: after?.knowledge?.price_ask }))
+        step('the setup screens save: the second area is now ৳120 in the store\'s delivery zones (New Order too), and customers may now open the parcel before paying',
+          zonesAfter.some((z) => z.name === second && Number(z.charge) === 120) && after?.knowledge?.open_parcel === 'YES',
+          JSON.stringify({ second, zonesAfter, open_parcel: after?.knowledge?.open_parcel }))
       }
       await go('/admin/inbox/assistant?tab=training', 3000)
       await shoot(page, `2-training-${tag}`, tag === 'desk')
@@ -821,7 +841,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       }
       // Unified Inbox → AI Management: each tab, with a conversation open on the computer.
       for (const [name, queue, id, chat] of [['8-ai-active', 'ACTIVE', dConv, false], ['9-ai-order-requests', 'ORDER_REQUEST', conv, false], ['10-ai-unreplied', 'UNREPLIED', kConv, true],
-        ['11-ai-tickets', 'TICKET', fConv, true], ['12-ai-resolved', 'RESOLVED', gConv, true]]) {
+        ['10b-ai-preorders', 'PREORDER', pConv, true], ['11-ai-tickets', 'TICKET', fConv, true], ['12-ai-resolved', 'RESOLVED', gConv, true]]) {
         await go(`/admin/inbox?view=ai&queue=${queue}${tag === 'desk' ? `&c=${id}` : ''}`, 4000)
         await shoot(page, `${name}-${tag}`)
         if (tag === 'phone' && chat) {
@@ -850,8 +870,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
             && onMessages.some((x) => x.startsWith('Messages')) && onAi.some((x) => x.startsWith('AI Management')) && !onAi.some((x) => x.startsWith('Messages')),
           JSON.stringify({ names: names.slice(0, 40), onMessages, onAi }))
         const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="AI Management"] [role="tab"]')].map((t) => t.textContent.trim()))
-        step('AI Management\'s five tabs sit in one row across the top: Active, Order requests, Unreplied, Tickets, Resolved',
-          tabs.length === 5 && /^Active/.test(tabs[0]) && /^Order requests/.test(tabs[1]) && /^Unreplied/.test(tabs[2]) && /^Tickets/.test(tabs[3]) && /^Resolved/.test(tabs[4]), JSON.stringify(tabs))
+        step('AI Management\'s six tabs sit in one row across the top: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved',
+          tabs.length === 6 && /^Active/.test(tabs[0]) && /^Order requests/.test(tabs[1]) && /^Unreplied/.test(tabs[2]) && /^Pre-orders/.test(tabs[3]) && /^Tickets/.test(tabs[4])
+            && /^Resolved/.test(tabs[5]), JSON.stringify(tabs))
       }
       if (tag === 'desk') {
         await go(`/admin/inbox?view=ai&queue=RESOLVED&c=${gConv}`, 4000)

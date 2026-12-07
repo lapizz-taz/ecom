@@ -66,6 +66,14 @@ const TICKET = {
 export const ticketText = (number: string, lang: Lang, alone: boolean) => (alone ? TICKET[lang].sorry(number) : TICKET[lang].number(number))
 export const changedText = (orderNumber: string, total: number, lang: Lang) => T[lang].changed(orderNumber, taka(total, lang))
 
+// A pre-order passed to the team: the customer hears who confirms it.
+const PREORDER = {
+  EN: 'Your pre-order is with our team; they will confirm it and the advance with you.',
+  BN: 'আপনার প্রি-অর্ডারটি আমাদের টিমের কাছে পাঠানো হয়েছে; তারা আপনার সাথে অর্ডার আর অ্যাডভান্স কনফার্ম করবে।',
+  BANGLISH: 'Apnar pre-order ta amader team er kache pathano hoyeche; tara apnar sathe order ar advance confirm korbe.',
+} as const
+export const preorderText = (lang: Lang) => PREORDER[lang]
+
 /** Whether a reply already carries this amount (৳2,560, 2560, ২,৫৬০…). */
 export function mentionsAmount(text: string, amount: number): boolean {
   const plain = String(Math.round(amount))
