@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_HANDOFF, runTurn, splitText } from './engine.ts'
-import { friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError } from './gemini.ts'
+import { checkGeminiKey, DEFAULT_MODEL, friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError, KEY_CHECK_PROMPT, suggestedModel } from './gemini.ts'
 import { askedLanguage, detectLanguage, replyLanguage, taka } from './language.ts'
 import { mentionsAmount, statusLine } from './summary.ts'
 import { detectProblem, rankExamples, similarity } from './routing.ts'
@@ -560,6 +560,78 @@ describe('Gemini client', () => {
     const [url, init] = busy.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).not.toContain('key=')
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('k')
+  })
+
+  // Google's own answer when a new key asks for gemini-2.5-flash (December 2026).
+  const CLOSED = 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements.'
+  const ok = (text = 'ok') => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 })
+  const notFound = (message: string) => new Response(JSON.stringify({ error: { code: 404, message, status: 'NOT_FOUND' } }), { status: 404 })
+  const modelOf = (url: string) => decodeURIComponent(/\/models\/([^:/]+)/.exec(url)?.[1] ?? '')
+
+  it('reads the model Google names in place of a closed one', () => {
+    expect(suggestedModel(CLOSED, 'gemini-2.5-flash')).toBe('gemini-3.5-flash-lite')
+    expect(suggestedModel('Please update your code to use models/gemini-3.5-flash-lite.', 'gemini-2.5-flash')).toBe('gemini-3.5-flash-lite')
+    expect(suggestedModel('models/x is not found for API version v1beta', 'x')).toBeNull()
+    expect(suggestedModel('use models/gemini-3.5-flash-lite', 'gemini-3.5-flash-lite')).toBeNull()
+    expect(suggestedModel('use models/../../secret', 'gemini-2.5-flash')).toBeNull()
+    expect(DEFAULT_MODEL).toBe('gemini-3.5-flash-lite')
+  })
+
+  it('answers with the model Google names when the saved one is closed to the key, and goes straight to it next time', async () => {
+    const urls: string[] = []
+    const f = vi.fn(async (url: string) => { urls.push(url); return modelOf(url) === 'gemini-2.5-flash' ? notFound(CLOSED) : ok('hello') })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const first = await generate({ apiKey: 'k', model: 'gemini-2.5-flash', contents: [{ role: 'user', parts: [{ text: 'hi' }] }], thinking: 0 }, f as unknown as typeof fetch, async () => undefined)
+    expect(first.text).toBe('hello')
+    expect(first.model).toBe('gemini-3.5-flash-lite')
+    expect(urls.map(modelOf)).toEqual(['gemini-2.5-flash', 'gemini-3.5-flash-lite'])
+    expect(warn).toHaveBeenCalledOnce()
+    // The next call skips the closed model.
+    await generate({ apiKey: 'k', model: 'gemini-2.5-flash', contents: [] }, f as unknown as typeof fetch, async () => undefined)
+    expect(urls.map(modelOf).slice(2)).toEqual(['gemini-3.5-flash-lite'])
+    warn.mockRestore()
+  })
+
+  it('uses our default when Google names nothing, and gives up once even that is refused', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const urls: string[] = []
+    const f = vi.fn(async (url: string) => { urls.push(url); return modelOf(url) === DEFAULT_MODEL ? ok() : notFound('models/gemini-old-x is not found for API version v1beta') })
+    const out = await generate({ apiKey: 'k', model: 'gemini-old-x', contents: [] }, f as unknown as typeof fetch, async () => undefined)
+    expect(out.model).toBe(DEFAULT_MODEL)
+    expect(urls.map(modelOf)).toEqual(['gemini-old-x', DEFAULT_MODEL])
+    const never = vi.fn(async () => notFound('models/gemini-gone-y is not found'))
+    await expect(generate({ apiKey: 'k', model: 'gemini-gone-y', contents: [] }, never as unknown as typeof fetch, async () => undefined)).rejects.toThrow('not available to the key')
+    expect(never).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
+  it('asks again without the thinking setting when a model refuses it', async () => {
+    const bodies: Array<{ generationConfig: Record<string, unknown> }> = []
+    const f = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as { generationConfig: Record<string, unknown> }
+      bodies.push(body)
+      return body.generationConfig.thinkingConfig
+        ? new Response(JSON.stringify({ error: { code: 400, message: 'Thinking budget is not supported for this model.' } }), { status: 400 })
+        : ok('fine')
+    })
+    const out = await generate({ apiKey: 'k', model: 'gemini-3.9-thinkless', contents: [], thinking: 0 }, f as unknown as typeof fetch, async () => undefined)
+    expect(out.text).toBe('fine')
+    expect(bodies.map((b) => 'thinkingConfig' in b.generationConfig)).toEqual([true, false])
+  })
+
+  it('Check & save makes a tiny real request, and a closed model names the one to type', async () => {
+    const seen: Array<{ url: string; body: string }> = []
+    const f = vi.fn(async (url: string, init: RequestInit) => {
+      seen.push({ url, body: String(init.body) })
+      if ((init.headers as Record<string, string>)['x-goog-api-key'] !== 'good') return new Response(JSON.stringify({ error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }), { status: 400 })
+      return modelOf(url) === 'gemini-2.5-flash' ? notFound(CLOSED) : ok('OK')
+    })
+    expect(await checkGeminiKey('good', 'gemini-3.5-flash-lite', f as unknown as typeof fetch)).toEqual({ ok: true, name: 'gemini-3.5-flash-lite' })
+    expect(seen[0].url).toMatch(/models\/gemini-3\.5-flash-lite:generateContent$/)
+    expect(seen[0].body).toContain(KEY_CHECK_PROMPT)
+    const closed = await checkGeminiKey('good', 'gemini-2.5-flash', f as unknown as typeof fetch)
+    expect(closed).toEqual({ ok: false, error: 'Gemini does not let this key use gemini-2.5-flash (closed to new keys). Type gemini-3.5-flash-lite as the model and save again' })
+    expect(await checkGeminiKey('bad', 'gemini-3.5-flash-lite', f as unknown as typeof fetch)).toEqual({ ok: false, error: 'Gemini did not accept the API key' })
   })
 
   it('takes both kinds of key Google AI Studio gives, and never repeats one in an error', () => {

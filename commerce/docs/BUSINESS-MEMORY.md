@@ -275,7 +275,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   once the Gemini key is saved in Super Admin → Other Integrations → Gemini and the store turns it on): Messaging → AI assistant (seen like Auto Replies; changing it needs
   inbox.manage). Answers customers on Messenger, Instagram and WhatsApp in their own thread, per channel. Instagram is turned on like the
   others since 7 Dec 2026 (the owner's word: Meta needs no approval for it; SQL 4 took out the wait for Super Admin's "Meta approved
-  Fullfilio for Instagram messages" switch, which is gone). Gemini (gemini-2.5-flash by default, one platform key,
+  Fullfilio for Instagram messages" switch, which is gone). Gemini (gemini-3.5-flash-lite by default since 7 Dec 2026, one platform key,
   platform secret `ai.gemini` in Vault), or OpenAI since 7 Dec 2026 when Super Admin chooses it (gpt-4.1-mini by default, secret
   `ai.openai`; `_shared/ai/openai.ts` puts the same requests through Chat Completions: tool calls answered by id, photos as data
   URLs, JSON; reasoning models (o-series, gpt-5) without temperature; voice notes written down by whisper-1; SQL 5
@@ -528,6 +528,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   2026 Google refused every "AQ." key on the Gemini API (401 ACCESS_TOKEN_TYPE_UNSUPPORTED, even a made-up one, even listing models;
   widely reported since June 2026), so use an "AIza…" key: Google Cloud console → APIs & Services → Credentials → Create API key,
   restricted to the Generative Language API.
+  Google closed gemini-2.5-flash to new keys in 2026 (404 "no longer available to new users … use models/gemini-3.5-flash-lite"); the
+  live setting still had gemini-2.5-flash saved on 7 Dec 2026, and the owner saw that error. Since then: the default model is
+  gemini-3.5-flash-lite; Check & save sends one tiny real request (looking the model up had passed for gemini-2.5-flash), and a refused
+  model names the one to type; and in use, a model Gemini refuses (404) is swapped once for the model Google names, else the default,
+  remembered while the Worker runs (a warning in its log), so customers are still answered; a thinking setting a model refuses (400)
+  is dropped once (`_shared/ai/gemini.ts`).
 - Error tracker (since 10 Nov 2026; Super Admin → Error Tracker, permission health): every error from the admin, the panel,
   server functions, webhooks and jobs, one entry per error across businesses. Status New → Investigating → Fixed or Ignored,
   a note and "fixed in"; a fixed error that happens again reopens as "came back" (not when it comes from a tab older than the

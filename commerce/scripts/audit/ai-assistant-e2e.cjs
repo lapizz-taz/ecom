@@ -93,7 +93,7 @@ async function drawPictures() {
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
+const seen = { gemini: [], geminiModels: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
@@ -387,8 +387,16 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith('/v1beta/models/')) {
       if (req.headers['x-goog-api-key'] !== GEMINI_KEY) return reply(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } })
-      if (req.method === 'GET') { seen.keyChecks++; return reply(200, { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash' }) }
+      const model = decodeURIComponent(url.pathname.slice('/v1beta/models/'.length).split(':')[0])
+      seen.geminiModels.push(model)
+      if (req.method === 'GET') { seen.keyChecks++; return reply(200, { name: `models/${model}`, displayName: model }) }
+      // As Google answers a new key since 2026: gemini-2.5-flash is closed to it, and Google names the replacement.
+      if (model === 'gemini-2.5-flash') {
+        return reply(404, { error: { code: 404, status: 'NOT_FOUND', message: 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements.' } })
+      }
       const body = JSON.parse(raw)
+      // Super Admin's Check & save: one tiny request.
+      if (textOf(body.contents?.[0]) === 'Reply with the word OK.') { seen.keyChecks++; return reply(200, { candidates: [{ content: { role: 'model', parts: [{ text: 'OK' }] }, finishReason: 'STOP' }] }) }
       const parts = fakeGemini(body)
       seen.gemini.push({ body, parts })
       return reply(200, { candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: Math.round(raw.length / 4), candidatesTokenCount: 40 } })
@@ -586,7 +594,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const bad = await fn('platform-admin', { action: 'ai_service_save', enabled: true, model: 'gemini-2.5-flash', instagram_approved: false, api_key: 'AIzaWrongKeyWrongKeyWrongKey00' }, platform.access_token)
     const status0 = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
     step('Super Admin: a key Gemini refuses is not saved', bad.status === 422 && /did not accept the API key/.test(JSON.stringify(bad.body)) && status0.body?.has_key === false, JSON.stringify([bad, status0.body]))
-    const good = await fn('platform-admin', { action: 'ai_service_save', enabled: true, model: 'gemini-2.5-flash', instagram_approved: false, api_key: GEMINI_KEY }, platform.access_token)
+    // gemini-2.5-flash, closed to new keys: refused at once, naming the model to type (nothing saved).
+    const closed = await fn('platform-admin', { action: 'ai_service_save', enabled: true, model: 'gemini-2.5-flash', instagram_approved: false, api_key: GEMINI_KEY }, platform.access_token)
+    const statusClosed = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('Super Admin: a model the key may not use (gemini-2.5-flash, closed to new keys) is refused at Check & save, naming gemini-3.5-flash-lite',
+      closed.status === 422 && /Type gemini-3\.5-flash-lite as the model/.test(JSON.stringify(closed.body)) && statusClosed.body?.has_key === false, JSON.stringify([closed, statusClosed.body]))
+    const good = await fn('platform-admin', { action: 'ai_service_save', enabled: true, model: 'gemini-3.5-flash-lite', instagram_approved: false, api_key: GEMINI_KEY }, platform.access_token)
     const status1 = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
     step('Super Admin: the key is checked with Gemini, saved encrypted, shown only as a hint', good.status === 200 && good.body?.tested === true && status1.body?.has_key === true && status1.body?.key_hint === 'AIza…0000'
       && !JSON.stringify(status1.body).includes(GEMINI_KEY), JSON.stringify([good, status1.body]))
@@ -897,7 +910,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('on OpenAI the same engine answers the customer: tools through Chat Completions, each tool call answered by its id, nothing sent to Gemini',
       r.run?.status === 'REPLIED' && /size 7/i.test(r.text) && chats.length >= 2 && byId && seen.gemini.length === geminiBefore && chats.every((c) => c.body.model === 'gpt-4.1-mini'),
       JSON.stringify({ text: r.text, status: r.run?.status, chats: chats.length, byId, gemini: seen.gemini.length - geminiBefore }))
-    const backToGemini = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'GEMINI', model: 'gemini-2.5-flash' }, platform.access_token)
+    const backToGemini = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'GEMINI', model: 'gemini-3.5-flash-lite' }, platform.access_token)
     const onGemini = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
     step('back to Gemini with its saved key, without pasting it again (the OpenAI key stays saved too)',
       backToGemini.status === 200 && onGemini.body?.provider === 'GEMINI' && onGemini.body?.has_key === true && onGemini.body?.keys?.OPENAI?.has_key === true, JSON.stringify(onGemini.body))
@@ -1075,6 +1088,16 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('Test a comment: a Bangla question gets Bangla replies; a spaced-out bad word would be deleted; nothing is posted',
       tryBn.status === 200 && /ধন্যবাদ/.test(tryBn.body?.public?.text ?? '') && /দাম ৳1,250/.test(tryBn.body?.private?.text ?? '') && tryBad.body?.removal?.action === 'DELETE'
         && seen.commentReplies.length === r6, JSON.stringify({ tryBn: tryBn.body, tryBad: tryBad.body }))
+    // The live site's case: gemini-2.5-flash saved before Google closed it to new keys. The AI still answers, with the
+    // model Google names in its refusal.
+    const aiRow = (await call('GET', '/rest/v1/platform_settings?key=eq.ai_assistant&select=value', { merchant: null })).body?.[0]?.value ?? {}
+    await call('PATCH', '/rest/v1/platform_settings?key=eq.ai_assistant', { merchant: null, body: { value: { ...aiRow, model: 'gemini-2.5-flash' } } })
+    const m0 = seen.geminiModels.length
+    const healed = await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text: 'Price koto?', name: 'Rafi Hasan' }, T)
+    const asked = seen.geminiModels.slice(m0)
+    step('a saved model closed to the key (gemini-2.5-flash): the AI still answers, with the model Google names (gemini-3.5-flash-lite)',
+      healed.status === 200 && !!healed.body?.public?.text && asked[0] === 'gemini-2.5-flash' && asked.includes('gemini-3.5-flash-lite'), JSON.stringify({ asked, body: healed.body }))
+    await call('PATCH', '/rest/v1/platform_settings?key=eq.ai_assistant', { merchant: null, body: { value: aiRow } })
     const chk = await fn('inbox', { action: 'comment_check', channel_id: fb, post_id: POST1 }, T)
     const removedN = (chk.body?.results ?? []).filter((x) => x.result.removal).length
     step('Check with practice comments: each sample and the Page\'s real comments tried; the bad ones removed, the rest answered',

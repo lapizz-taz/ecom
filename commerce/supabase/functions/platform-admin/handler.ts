@@ -206,7 +206,7 @@ const schema = z.discriminatedUnion('action', [
     enabled: z.boolean(),
     // Gemini or OpenAI (7 Dec 2026); an older screen sends none, which is Gemini.
     provider: z.enum(['GEMINI', 'OPENAI']).optional(),
-    model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a model name, like gemini-2.5-flash or gpt-4.1-mini'),
+    model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a model name, like gemini-3.5-flash-lite or gpt-4.1-mini'),
     // Instagram needs no approval switch (7 Dec 2026): an older screen's instagram_approved is accepted and ignored.
     instagram_approved: z.boolean().optional(),
     // Empty: keep the saved key (each provider keeps its own).

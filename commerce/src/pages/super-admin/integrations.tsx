@@ -331,7 +331,7 @@ function EmailServiceCard() {
 }
 
 const AI_PROVIDER_INFO: Record<AiProviderName, { name: string; model: string; placeholder: string; where: string }> = {
-  GEMINI: { name: 'Gemini', model: 'gemini-2.5-flash', placeholder: 'AIza…', where: 'A key that starts with AIza: Google Cloud console → APIs & Services → Credentials.' },
+  GEMINI: { name: 'Gemini', model: 'gemini-3.5-flash-lite', placeholder: 'AIza…', where: 'A key that starts with AIza: Google Cloud console → APIs & Services → Credentials.' },
   OPENAI: { name: 'OpenAI', model: 'gpt-4.1-mini', placeholder: 'sk-…', where: 'A key that starts with sk-: platform.openai.com → API keys (the account needs credit).' },
 }
 
@@ -387,7 +387,11 @@ function AiModelCard() {
               <p className="text-xs text-muted-foreground">{formInfo.where}</p>
             </fieldset>
             <div className="space-y-1.5"><Label htmlFor="ai-key">{formInfo.name} API key</Label><Input id="ai-key" type="password" autoComplete="off" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value.trim() })} placeholder={formKey?.has_key ? `Saved (${formKey.hint}), paste only to change` : formInfo.placeholder} /></div>
-            <div className="space-y-1.5"><Label htmlFor="ai-model">Model</Label><Input id="ai-model" className="font-mono" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value.trim() })} placeholder={formInfo.model} /></div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ai-model">Model</Label>
+              <Input id="ai-model" className="font-mono" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value.trim() })} placeholder={formInfo.model} />
+              {form.provider === 'GEMINI' && <p className="text-xs text-muted-foreground">Google's choice for new keys: <span className="font-mono">gemini-3.5-flash-lite</span>. New keys can no longer use gemini-2.5-flash.</p>}
+            </div>
             <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Stores may use the AI assistant</label>
             <div className="flex gap-2 sm:col-span-2">
               <Button type="submit" disabled={save.isPending || !form.model || (form.enabled && !form.api_key && !formKey?.has_key)}>{save.isPending && <Spinner />} Check with {formInfo.name} & save</Button>
