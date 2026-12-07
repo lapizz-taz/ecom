@@ -80,12 +80,15 @@ describe('the setup told to the assistant', () => {
         'Never use prepare_order or place_order for a pre-order.',
         'Several items can go in one order',
         'say that the team will call or message to confirm it before it ships',
-        'ask for the transaction ID',
+        'and the transaction ID (TrxID)',
+        'call submit_payment_proof and say the team will check the payment and confirm',
+        'Spam: call mark_spam (and write nothing) only when the chat is not a real customer',
         'Cancelling an order: take the request and call hand_over',
         'A late parcel, or the rider cannot reach them: look the order up (find_orders)',
         'A damaged or wrong item: ask for clear photos',
       ]) expect(text, rule).toContain(rule)
-      expect(text).not.toContain('website')
+      // Orders are taken in the chat: it never sends customers off to order on a website (a product's link is only shared).
+      expect(text).not.toMatch(/(order|buy) (it )?(on|from|through|via) (the|our|your) website/i)
     }
     expect(withSetup).toContain('SHOP SETUP')
     expect(withSetup).toContain('Free delivery on orders of ৳2,000 or more')
@@ -145,7 +148,7 @@ describe('the setup told to the assistant', () => {
     expect(open.route.intent).toBe('ORDER')
     expect(open.handoff).toBe(false)
     expect(open.state.preorder).toEqual({ item: 'Moon Ring (Gold) × 1', summary: 'Pre-order: Moon Ring (Gold) × 1. Nadia Rahman, 01711000701. House 12, Road 5, Mirpur, Dhaka.' })
-    expect(open.text).toContain('Your pre-order is with our team')
+    expect(open.text).toContain('Your preorder is with our team')
     expect(open.text).not.toContain('Someone from our team will get back to you')
     // The run log keeps the phone number and address out of the tool's arguments.
     expect(JSON.stringify(open.state.steps)).not.toContain('01711000701')

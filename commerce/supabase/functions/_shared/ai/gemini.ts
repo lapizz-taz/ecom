@@ -6,14 +6,20 @@
 // are handed back exactly as received in the next request, which those models require.
 
 import { env } from '../env.ts'
+import { anthropicGenerate } from './anthropic.ts'
 import { openaiGenerate } from './openai.ts'
 
 export const GEMINI_SECRET = 'ai.gemini'
 /** Google stopped giving gemini-2.5-flash to new keys in 2026 ("no longer available to new users") and names
  *  gemini-3.5-flash-lite in its place. */
 export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
-/** Which company's model answers: Super Admin chooses (platform_settings ai_assistant.provider). */
-export type AiProvider = 'GEMINI' | 'OPENAI'
+/** Which company's model answers: Super Admin lists them in order (platform_settings ai_assistant.providers). GROQ,
+ *  OPENROUTER and CUSTOM (an address that speaks OpenAI's API, like OmniRoute) go through the OpenAI client. */
+export type AiProvider = 'GEMINI' | 'OPENAI' | 'ANTHROPIC' | 'GROQ' | 'OPENROUTER' | 'CUSTOM'
+export const AI_PROVIDERS: AiProvider[] = ['GEMINI', 'OPENAI', 'ANTHROPIC', 'GROQ', 'OPENROUTER', 'CUSTOM']
+
+/** One provider with its key, model and (CUSTOM) address: the next one tried when the one before fails. */
+export interface ProviderCall { provider: AiProvider; apiKey: string; model: string; baseUrl?: string }
 
 /** GEMINI_API_URL points the tests at a local stand-in; production uses Google's address. */
 export const geminiBase = () => (env('GEMINI_API_URL') ?? 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '')
@@ -25,15 +31,21 @@ export interface Part {
   functionResponse?: { name: string; response: Record<string, unknown>; id?: string }
   thought?: boolean
   thoughtSignature?: string
+  /** A provider's own block (Claude's content blocks, thinking included), handed back to it unchanged. */
+  raw?: unknown
 }
 export interface Content { role: 'user' | 'model'; parts: Part[] }
 export interface FunctionDeclaration { name: string; description: string; parameters?: Record<string, unknown> }
 
 export interface GenerateInput {
-  /** OPENAI sends the same request to OpenAI (openai.ts); Gemini otherwise. */
+  /** OPENAI, GROQ, OPENROUTER and CUSTOM go to openai.ts, ANTHROPIC to anthropic.ts; Gemini otherwise. */
   provider?: AiProvider
   apiKey: string
   model: string
+  /** CUSTOM: the address of the OpenAI-style API (https://…/v1). */
+  baseUrl?: string
+  /** Tried in order when this provider fails (Super Admin's list after the first). */
+  fallbacks?: ProviderCall[]
   system?: string
   contents: Content[]
   tools?: FunctionDeclaration[]
@@ -54,9 +66,15 @@ export interface GenerateOutput {
   calls: FunctionCall[]
   finishReason: string | null
   usage: { input: number; output: number }
-  /** The model that answered, when Gemini had to use another than the one asked for. */
+  /** The model that answered, when Gemini had to use another than the one asked for (or a fallback answered). */
   model?: string
+  /** The provider that answered, when the first in the list failed. */
+  provider?: AiProvider
 }
+
+/** The provider fields of a model context, for a generate call: `generate({ ...via(g), contents })`. */
+export const via = (g: { provider?: AiProvider; apiKey: string; model: string; baseUrl?: string; fallbacks?: ProviderCall[] }) =>
+  ({ provider: g.provider, apiKey: g.apiKey, model: g.model, baseUrl: g.baseUrl, fallbacks: g.fallbacks })
 
 export class GeminiError extends Error {
   constructor(message: string, readonly status: number, readonly retryable: boolean) {
@@ -93,7 +111,41 @@ interface RawResponse {
  * is remembered; a thinking setting the model refuses (400) is dropped once.
  */
 export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<GenerateOutput> {
-  if (input.provider === 'OPENAI') return openaiGenerate(input, f, sleep)
+  // Super Admin's providers in order: the next one answers when this one fails (a bad key, a closed model, a limit,
+  // an outage), so customers are still answered.
+  const chain: ProviderCall[] = [{ provider: input.provider ?? 'GEMINI', apiKey: input.apiKey, model: input.model, baseUrl: input.baseUrl }, ...(input.fallbacks ?? [])]
+  let last: unknown = null
+  for (let i = 0; i < chain.length; i++) {
+    const p = chain[i]
+    try {
+      const out = await generateOne({ ...input, provider: p.provider, apiKey: p.apiKey, model: p.model, baseUrl: p.baseUrl, fallbacks: undefined }, f, sleep)
+      return i === 0 ? out : { ...out, provider: p.provider, model: out.model ?? p.model }
+    } catch (e) {
+      last = e
+      if (i < chain.length - 1) console.warn(`AI provider ${p.provider} failed, ${chain[i + 1].provider} answers instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
+    }
+  }
+  throw last
+}
+
+function generateOne(input: GenerateInput, f: GeminiFetch, sleep: (ms: number) => Promise<unknown>): Promise<GenerateOutput> {
+  switch (input.provider) {
+    case 'OPENAI': case 'GROQ': case 'OPENROUTER': case 'CUSTOM':
+      return openaiGenerate(input, f, sleep as (ms: number) => Promise<void>)
+    case 'ANTHROPIC':
+      return anthropicGenerate(input, f)
+    default:
+      return geminiGenerate(input, f, sleep)
+  }
+}
+
+/** Parts as Gemini takes them: another provider's own blocks (Claude's thinking) left out, its text and calls kept. */
+const forGemini = (contents: Content[]): Content[] => contents.map((c) => ({
+  role: c.role,
+  parts: c.parts.filter((p) => !(p.raw && p.thought)).map(({ raw: _raw, ...rest }) => rest),
+})).filter((c) => c.parts.length)
+
+async function geminiGenerate(input: GenerateInput, f: GeminiFetch, sleep: (ms: number) => Promise<unknown>): Promise<GenerateOutput> {
   let model = replaced.get(input.model) ?? input.model
   let thinking = input.thinking
   let swapped = false
@@ -102,7 +154,7 @@ export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sle
   for (let tries = 0; tries < 4; tries++) {
     const sendsThinking = thinks(model) && thinking !== undefined
     const body: Record<string, unknown> = {
-      contents: input.contents,
+      contents: forGemini(input.contents),
       generationConfig: {
         temperature: input.temperature ?? 0.4,
         maxOutputTokens: input.maxOutputTokens ?? 1024,

@@ -58,7 +58,10 @@ import { appBase } from '../_shared/storefront.ts'
 import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc, storefrontMerchant } from '../_shared/supabase.ts'
 import { DEFAULT_MODEL, GeminiError } from '../_shared/ai/gemini.ts'
 import { MAX_PDF_BASE64, readPdf } from '../_shared/ai/knowledge.ts'
+import { customerMedia } from '../_shared/ai/media.ts'
 import { aiCronForStore, answerConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
+import type { AiMessage } from '../_shared/ai/types.ts'
+import { describeProductPhoto } from '../_shared/ai/vision.ts'
 import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../_shared/ai/setup.ts'
 import {
   checkScore, gradePractice, PRACTICE, type ProposedChange, proposeChange, readProposal, stagedOverrides, type TrainerState,
@@ -141,6 +144,15 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('trainer_propose'), instruction: z.string().trim().min(2).max(1000) }),
   z.object({ action: z.literal('trainer_check'), with_changes: z.boolean().optional() }),
   z.object({ action: z.literal('media'), channel_id: z.string().uuid(), media_id: digits }),
+  // Train AI: a customer's photo the assistant could not recognise, linked to the product it shows (the photo from Test
+  // your assistant, or a customer's photo in a chat).
+  z.object({
+    action: z.literal('ai_photo_link'),
+    product_id: z.string().uuid(),
+    image: previewMedia.optional(),
+    conversation_id: z.string().uuid().optional(),
+    message_id: z.string().uuid().optional(),
+  }),
   // A PDF knowledge file, read into text by the AI model (the screen shows the text to check before saving).
   z.object({ action: z.literal('ai_knowledge_read'), file: z.object({ name: z.string().trim().min(1).max(200), mime: z.literal('application/pdf'), data: z.string().min(1).max(MAX_PDF_BASE64) }) }),
   z.object({
@@ -165,6 +177,7 @@ const schema = z.discriminatedUnion('action', [
       shop_notes: z.string().max(4500).optional(),
       handover_notes: z.string().max(1500).optional(),
       handoff_message: z.string().max(500).optional(),
+      greeting: z.string().max(500).nullish(),
       order_after: z.enum(['PENDING', 'CONFIRM']).optional(),
       can_take_orders: z.boolean().optional(),
       can_track_orders: z.boolean().optional(),
@@ -1026,6 +1039,31 @@ export default (
           if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
           throw e
         }
+      }
+
+      case 'ai_photo_link': {
+        let image: { mime: string; data: string } | null = input.image ? { mime: input.image.mime, data: input.image.data } : null
+        if (!image && input.conversation_id && input.message_id) {
+          // The message as the team member may read it (their own store's chat), then its photo from Meta.
+          const { data: m } = await staff.client.from('inbox_messages').select('id, direction, attachments')
+            .eq('id', input.message_id).eq('conversation_id', input.conversation_id).maybeSingle()
+          const msg = m as { direction?: string; attachments?: AiMessage['attachments'] } | null
+          if (!msg || msg.direction !== 'IN') throw new HttpError(404, 'That message was not found', 'NOT_FOUND')
+          const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: input.conversation_id })
+          const t = ctx.channel.platform === 'WHATSAPP' ? (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token : null
+          image = await customerMedia({ attachments: (msg.attachments ?? []).filter((a) => a.type === 'image') } as AiMessage, t ? new InboxGraph(t, appSecret) : null).catch(() => null)
+        }
+        if (!image || !image.mime.startsWith('image/')) throw new HttpError(422, 'Choose a photo the customer sent', 'VALIDATION')
+        if (image.data.length > 600_000) throw new HttpError(422, 'This photo is too large to keep (over 450 KB). Ask the customer for a smaller one or a screenshot.', 'TOO_LARGE')
+        // What the photo shows, in words, for finding the product from text first (best effort).
+        const view = await rpc<{ platform: { model: string; has_key: boolean } }>(staff.client, 'ai_settings_view', {})
+        const g = view.platform.has_key ? await geminiFor(admin, view.platform.model) : null
+        const product = await rpc<{ name?: string } | null>(staff.client, 'ai_product', { p_product_id: input.product_id }).catch(() => null)
+        const description = g ? await describeProductPhoto(g, product?.name ?? 'the product', image).catch(() => '') : ''
+        const saved = await rpc<Record<string, unknown>>(staff.client, 'ai_photo_link_save', {
+          p: { product_id: input.product_id, mime: image.mime, data: image.data, description: description.slice(0, 400) || null },
+        })
+        return json(req, saved)
       }
 
       case 'media': {

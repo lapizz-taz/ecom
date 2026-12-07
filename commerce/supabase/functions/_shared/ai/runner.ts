@@ -3,15 +3,15 @@
 // tried again by the scheduled run (three times), then the conversation goes to the team. Also the team's preview
 // ("Try it", nothing sent, no order made) and the background descriptions of product photos.
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { InboxGraph, inboxChannelKey, sendMessage } from '../inbox/meta.ts'
+import { InboxGraph, inboxChannelKey, sendCards, sendMessage } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
 import { runTurn, type TurnResult } from './engine.ts'
-import { type AiProvider, DEFAULT_MODEL, GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
+import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
-import { OPENAI_DEFAULT_MODEL, OPENAI_SECRET } from './openai.ts'
+import { providerChain, PROVIDERS, savedProviders } from './providers.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
@@ -27,15 +27,25 @@ export interface LiveDeps {
 
 interface Claim { skip?: string; retry_in_ms?: number; lease?: string; last_customer_at?: string; context?: AiContext }
 
-/** The model the platform answers with: Gemini, or OpenAI when Super Admin chose it, with that provider's own key. */
+/**
+ * The models the platform answers with: Super Admin's providers in order, each with its own key; the first answers and
+ * the next ones step in when it fails. `model` is the model shown in the settings (used when nothing else is saved).
+ */
 export async function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
   const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
-  const saved = (row?.value ?? {}) as { provider?: string; model?: string }
-  const provider: AiProvider = saved.provider === 'OPENAI' ? 'OPENAI' : 'GEMINI'
-  const { data } = await admin.rpc('platform_secret_get', { p_key: provider === 'OPENAI' ? OPENAI_SECRET : GEMINI_SECRET })
-  const key = (data as { api_key?: string } | null)?.api_key
-  const chosen = typeof saved.model === 'string' && saved.model.trim() ? saved.model.trim() : provider === 'OPENAI' ? OPENAI_DEFAULT_MODEL : model
-  return key ? { apiKey: key, model: chosen, provider, fetch: f } : null
+  const saved = savedProviders(row?.value)
+  const keys: Partial<Record<AiProvider, string>> = {}
+  await Promise.all(saved.filter((p) => p.on).map(async (p) => {
+    const { data } = await admin.rpc('platform_secret_get', { p_key: PROVIDERS[p.id].secret })
+    const key = (data as { api_key?: string } | null)?.api_key
+    if (key) keys[p.id] = key
+  }))
+  // Before the list: the one provider's model as the settings show it.
+  if (saved.length === 1 && !saved[0].model && model) saved[0] = { ...saved[0], model }
+  const chain = providerChain(saved, keys)
+  if (!chain.length) return null
+  const [head, ...fallbacks] = chain
+  return { ...head, fallbacks, fetch: f }
 }
 
 const NO_KEY = 'No AI model key is saved (Super Admin → Integrations → AI model)'
@@ -72,8 +82,18 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     createTicket: (kind, summary, orderNumber) => rpc<TicketResult>(admin, 'ai_create_ticket', { p_conversation: conversationId, p_kind: kind, p_summary: summary, p_order_number: orderNumber }),
     image: (url) => productImage(url),
     customerMedia: (m) => customerMedia(m, graph),
+    linkedPhotos: (ids) => linkedPhotos(admin, ids),
   }
 }
+
+/** Customers' photos linked to products (Train AI); none before SQL 8 is installed. */
+async function linkedPhotos(client: SupabaseClient, ids: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>> {
+  if (!ids.length) return []
+  return rpc<Array<{ product_id: string; mime: string; data: string }>>(client, 'ai_photo_links_for', { p_product_ids: ids }).catch(() => [])
+}
+
+/** The button on a product card. */
+const VIEW: Record<string, string> = { BN: 'দেখুন', BANGLISH: 'Dekhun', EN: 'View' }
 
 interface SendCtx {
   kind: 'MESSAGE' | 'COMMENT'; thread_key: string; last_customer_message_at: string | null
@@ -90,12 +110,28 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
   const inside = ctx.channel.platform === 'WEB' || insideReplyWindow(ctx.last_customer_message_at)
   if (!inside) throw new Error('More than 24 hours since the customer wrote: Meta does not allow an automatic reply')
   let sent = 0
+  const target = { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE' as const, to: ctx.thread_key, inside_window: inside }
+  const autoKind = turn.handoff ? 'AI_HANDOFF' : 'AI'
   for (const o of turn.outgoing) {
+    if (o.kind === 'cards') {
+      // The products as cards (photo, name, price, the page to open); each message Meta took is recorded with its words.
+      const cards = o.cards.map((c) => ({ title: c.title, subtitle: c.subtitle, image_url: c.image_url, url: c.url }))
+      try {
+        for (const r of await sendCards(graph, target, cards, VIEW[turn.lang] ?? VIEW.EN)) {
+          await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body: r.body, auto_kind: autoKind, external_id: r.external_id, attachments: r.attachments }, p_actor: null })
+          sent++
+        }
+      } catch (e) {
+        const body = cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
+        await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body, auto_kind: autoKind, error: (e as Error).message.slice(0, 400) }, p_actor: null }).catch(() => undefined)
+        throw e
+      }
+      continue
+    }
     const body = o.kind === 'text' ? o.text : o.caption ?? ''
-    const base = { conversation_id: conversationId, body, auto_kind: turn.handoff ? 'AI_HANDOFF' : 'AI' }
+    const base = { conversation_id: conversationId, body, auto_kind: autoKind }
     try {
-      const r = await sendMessage(graph, { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE', to: ctx.thread_key, inside_window: inside },
-        o.kind === 'text' ? { text: o.text } : { image_url: o.url, text: o.caption })
+      const r = await sendMessage(graph, target, o.kind === 'text' ? { text: o.text } : { image_url: o.url, text: o.caption })
       await rpc(deps.admin, 'inbox_record_outgoing', { p: { ...base, external_id: r.external_id, attachments: r.attachments }, p_actor: null })
       sent++
     } catch (e) {
@@ -148,7 +184,10 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
           answered_until: claim.last_customer_at, status: sent ? 'REPLIED' : 'SKIPPED', reply: turn.text.slice(0, 4000),
           memory: turn.state.memory, pending, language: turn.lang, steps: turn.state.steps.slice(0, 30), model: context.platform.model,
           input_tokens: turn.usage.input, output_tokens: turn.usage.output, ms: Date.now() - started, order_id: turn.state.orderId,
-          handover_reason: turn.state.handover ?? (turn.state.preorder ? `Pre-order: ${turn.state.preorder.item}` : null), preorder_note: turn.state.preorder?.summary ?? null, customer_messages: context.messages.filter((m) => m.direction === 'IN' && (!context.state.answered_until || m.created_at > context.state.answered_until)).length,
+          // A pre-order or a payment proof waits for the team like a hand-over (the assistant pauses in that chat).
+          handover_reason: turn.state.handover ?? (turn.state.preorder ? `Pre-order: ${turn.state.preorder.item}` : turn.state.payment ? `Advance payment: ${turn.state.payment.note.slice(0, 200)}` : null),
+          preorder_note: turn.state.preorder?.summary ?? null, payment_note: turn.state.payment?.note ?? null, spam_reason: turn.state.spam ?? null,
+          customer_messages: context.messages.filter((m) => m.direction === 'IN' && (!context.state.answered_until || m.created_at > context.state.answered_until)).length,
           // handoff: the handoff message went for a question it could not answer (a ticket is listed as a ticket).
           queue: turn.route.queue, intent: turn.route.intent, handoff: turn.handoff && turn.route.queue === 'UNREPLIED' && sent > 0,
         },
@@ -231,8 +270,9 @@ export interface PreviewInput {
   /** Approved answers to try before they are saved (the AI Trainer's changes waiting for Go live). */
   extra_examples?: Array<{ customer: string; reply: string }>
 }
+type PreviewCard = { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
 export interface PreviewOutput {
-  replies: Array<{ kind: 'text' | 'image'; text?: string; url?: string; caption?: string; handoff?: boolean }>
+  replies: Array<{ kind: 'text' | 'image' | 'cards'; text?: string; url?: string; caption?: string; handoff?: boolean; cards?: PreviewCard[] }>
   steps: TurnResult['state']['steps']
   state: { memory: AiContext['state']['memory']; pending: Pending | null; language: Lang; verified_order_ids: string[]; handed_over: string | null }
   /** Where this chat would go in AI Management (nothing is saved). */
@@ -279,6 +319,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       reply_language: (s.reply_language as 'AUTO') ?? 'AUTO', can_take_orders: s.can_take_orders !== false, can_track_orders: s.can_track_orders !== false,
       can_change_orders: s.can_change_orders !== false, order_after: (s.order_after as 'PENDING') ?? 'PENDING',
       shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), handoff_message: String(s.handoff_message ?? ''),
+      greeting: typeof s.greeting === 'string' ? s.greeting : null,
       setup: setup?.knowledge ?? {},
       ...(input.overrides ?? {}),
     },
@@ -315,11 +356,13 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     createTicket: async (kind) => ({ id: 'preview', number: 'PREVIEW', kind, status: 'OPEN', new: true }),
     image: (url) => productImage(url),
     customerMedia: async (m) => uploads.get(m.id) ?? null,
+    linkedPhotos: (ids) => linkedPhotos(staff, ids),
   }
   const turn = await runTurn(context, { env, gemini, deadline: Date.now() + 45_000 })
   const pending = turn.state.pending ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? new Date().toISOString() } : null
   return {
     replies: turn.outgoing.map((o) => (o.kind === 'text' ? { kind: 'text' as const, text: o.text, ...(turn.handoff ? { handoff: true } : {}) }
+      : o.kind === 'cards' ? { kind: 'cards' as const, cards: o.cards }
       : { kind: 'image' as const, url: o.url, caption: o.caption })),
     steps: turn.state.steps,
     state: { memory: turn.state.memory, pending, language: turn.lang, verified_order_ids: [...verified], handed_over: turn.state.handover },

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, ChevronDown, GraduationCap, ImagePlus, Mic, MicOff, Pencil, Plus, RefreshCw, RotateCcw, Save, Send, SlidersHorizontal, Trash2, X } from 'lucide-react'
+import { Bot, Check, ChevronDown, GraduationCap, ImageOff, ImagePlus, Mic, MicOff, Pencil, Plus, RefreshCw, RotateCcw, Save, Send, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
@@ -18,6 +18,7 @@ import { AiSetup } from '@/features/inbox/ai-setup'
 import { KnowledgeFiles } from '@/features/inbox/knowledge-files'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { TeachDialog } from '@/features/inbox/teach-dialog'
+import { TrainDialog, type TrainTarget } from '@/features/inbox/train-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { useUrlState } from '@/hooks/use-url-state'
 import { toUserMessage } from '@/lib/errors'
@@ -25,9 +26,9 @@ import { formatNumber, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
+  type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiGreetingSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
   aiSettingsSave, aiSettingsView, type AiSettingsView, aiSetupView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
-  type PreviewResult, type PreviewState, type ReplyLanguage,
+  type PreviewCard, type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
 
@@ -49,7 +50,8 @@ const STEP_LABEL: Record<string, string> = {
   send_product_photos: 'Sent product photos', quote: 'Priced it with delivery', prepare_order: 'Made the order summary', place_order: 'Placed the order',
   find_orders: 'Looked up orders', prepare_order_change: 'Prepared a change', apply_order_change: 'Changed the order', hand_over: 'Handed over to the team',
   report_problem: 'Opened a ticket', approved_answers: 'Read your approved answers',
-  availability: 'Gave the products and their prices',
+  availability: 'Gave the products and their prices', greeting: 'Sent your greeting', submit_payment_proof: 'Passed the payment to your team',
+  mark_spam: 'Marked as spam', knowledge_files: 'Read your documents',
 }
 
 const BLOCK_TEXT: Record<string, string> = {
@@ -168,8 +170,15 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
   useEffect(() => setDraft(v.settings), [v.settings])
   const dirty = JSON.stringify(draft) !== JSON.stringify(v.settings)
   const set = (p: Partial<AiSettings>) => setDraft((d) => ({ ...d, ...p }))
+  // The greeting is saved on its own (and only once its SQL is installed: the settings then carry it).
+  const hasGreeting = 'greeting' in v.settings
   const save = useMutation({
-    mutationFn: () => aiSettingsSave({ ...draft, handoff_message: draft.handoff_message.trim() || DEFAULT_HANDOFF }),
+    mutationFn: async () => {
+      const { greeting, ...rest } = draft
+      let next = await aiSettingsSave({ ...rest, handoff_message: draft.handoff_message.trim() || DEFAULT_HANDOFF })
+      if (hasGreeting && (greeting ?? '').trim() !== (v.settings.greeting ?? '').trim()) next = await aiGreetingSave((greeting ?? '').trim())
+      return next
+    },
     onSuccess: (next) => { qc.setQueryData(['ai-settings'], next); toast.success('Saved') },
     onError: (e) => toast.error(toUserMessage(e)),
   })
@@ -184,6 +193,20 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
           checked={draft.enabled} disabled={!manage || (!setupDone && !draft.enabled)} onChange={(enabled) => set({ enabled })} />
         {!setupDone && !draft.enabled && (
           <p className="text-xs text-muted-foreground">Finish the setup first, so it knows your delivery, payment and return rules. {manage && <button type="button" className="text-primary hover:underline" onClick={onSetup}>Open setup</button>}</p>
+        )}
+        {hasGreeting && (
+          <div className="mt-2 border-t pt-3">
+            <Label htmlFor="ai-greeting" className="text-sm">Greeting</Label>
+            <p className="text-xs text-muted-foreground">
+              Sent first, exactly as written, when someone writes to your store for the first time. When they only say hello, this is the whole answer;
+              when they also ask something, the answer follows it. Leave it empty for no greeting.
+            </p>
+            <Textarea id="ai-greeting" rows={2} maxLength={500} disabled={!manage} className="mt-2" value={draft.greeting ?? ''}
+              onChange={(e) => set({ greeting: e.target.value })} placeholder="Assalamu alaikum! Welcome to our page. How can we help you today?" />
+            <div className="mt-1 flex justify-end">
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{(draft.greeting ?? '').length}/500</span>
+            </div>
+          </div>
         )}
         <div className="mt-2 border-t pt-3">
           <Label htmlFor="ai-handoff" className="text-sm">Handoff message</Label>
@@ -518,6 +541,10 @@ interface ChatItem {
   audio?: PreviewMedia & { url: string }
   imageUrl?: string
   caption?: string
+  /** Products as cards (photo, name, price, the store's page). */
+  cards?: PreviewCard[]
+  /** Corrected with Train AI. */
+  trained?: boolean
   steps?: AiStep[]
   transcript?: string
   /** The store's handoff message (the chat goes to the team). */
@@ -584,6 +611,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
   const [image, setImage] = useState<(PreviewMedia & { url: string }) | null>(null)
   const [audio, setAudio] = useState<(PreviewMedia & { url: string }) | null>(null)
   const [saving, setSaving] = useState<Partial<AiExample> | null>(null)
+  const [training, setTraining] = useState<(TrainTarget & { index: number; from: number }) | null>(null)
   const [handedOver, setHandedOver] = useState<string | null>(initial?.handedOver ?? null)
   const [route, setRoute] = useState<PreviewResult['route'] | null>(initial?.route ?? null)
   const [options, setOptions] = useState(false)
@@ -598,7 +626,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
       // Only the newest customer messages carry their photo or voice note (older ones are in the assistant's memory).
       const lastAssistant = items.map((i) => i.role).lastIndexOf('assistant')
       const messages: PreviewMessage[] = items.filter((i) => i.text || i.image || i.audio || i.role === 'assistant').map((i, n) => ({
-        role: i.role, text: i.role === 'assistant' ? (i.text ?? i.caption ?? '') : i.text, at: i.at,
+        role: i.role, text: i.role === 'assistant' ? (i.text ?? i.caption ?? cardsText(i.cards)) : i.text, at: i.at,
         ...(n > lastAssistant && i.image ? { image: { mime: i.image.mime, data: i.image.data } } : {}),
         ...(n > lastAssistant && i.audio ? { audio: { mime: i.audio.mime, data: i.audio.data } } : {}),
       }))
@@ -618,6 +646,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
         }
         r.replies.forEach((x, i) => next.push(x.kind === 'image'
           ? { role: 'assistant', imageUrl: x.url, caption: x.caption, at, steps: i === r.replies.length - 1 ? r.steps : undefined }
+          : x.kind === 'cards' ? { role: 'assistant', cards: x.cards ?? [], at, steps: i === r.replies.length - 1 ? r.steps : undefined }
           : { role: 'assistant', text: x.text, at, handoff: !!x.handoff && i === r.replies.length - 1, steps: i === r.replies.length - 1 ? r.steps : undefined }))
         if (!r.replies.length) next.push({ role: 'assistant', text: '(no reply)', at, steps: r.steps })
         return next
@@ -640,6 +669,17 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
   }
   const reset = () => { setChat([]); setState({}); setHandedOver(null); setRoute(null) }
   const lastCustomer = (before: number) => [...chat.slice(0, before)].reverse().find((i) => i.role === 'customer')
+  // The store's own words in a reply (its greeting, its handoff message) are not the assistant's to train.
+  const savedGreeting = (v.settings.greeting ?? '').trim()
+  const storeWords = (m: ChatItem) => !!m.handoff || (!!savedGreeting && m.text?.trim() === savedGreeting)
+  /** Train AI for one answer: its bubbles back to the customer's message, without the store's own words. */
+  const trainAnswer = (i: number) => {
+    let from = i
+    while (from > 0 && chat[from - 1].role === 'assistant') from--
+    const reply = chat.slice(from, i + 1).filter((x) => !storeWords(x)).map((x) => x.text ?? x.caption ?? cardsText(x.cards)).filter(Boolean).join('\n\n')
+    const c = lastCustomer(from)
+    setTraining({ index: i, from, customer: c?.text ?? c?.transcript ?? '', reply, image: c?.image ?? null })
+  }
   const pending = state.pending as { kind?: string; total?: number } | null | undefined
   const languageLabel = language === 'SAVED' ? null : LANGUAGES.find((l) => l.value === language)?.label
 
@@ -713,14 +753,15 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
               </div>
             )}
             {chat.map((m, i) => (
-              <TryBubble key={i} m={m} onSave={m.role === 'assistant' && m.text && !m.handoff && v.can_manage
-                ? () => setSaving({ customer_text: lastCustomer(i)?.text ?? lastCustomer(i)?.transcript ?? '', reply_text: m.text, source: 'PREVIEW' }) : undefined} />
+              <TryBubble key={i} m={m} onTrain={m.role === 'assistant' && !!m.steps && v.can_manage ? () => trainAnswer(i) : undefined} />
             ))}
             {send.isPending && <div className="flex justify-end"><span className="inline-flex items-center gap-2 rounded-2xl rounded-br-md bg-muted px-3 py-2 text-sm text-muted-foreground"><Spinner /> Thinking…</span></div>}
             {(pending || handedOver || route) && (
               <p className="text-center text-xs text-muted-foreground">
                 {route?.queue === 'TICKET' ? `Would go to Tickets (a ticket is opened; here it shows as ${route.ticket ?? 'PREVIEW'}) and wait for your team`
                   : route?.queue === 'PREORDER' ? 'Would go to Pre-orders and wait for your team to confirm the advance and make the order'
+                  : route?.queue === 'PAYMENT' ? 'Would go to Advance payment and wait for your team to check the payment'
+                  : route?.queue === 'SPAM' ? 'Would go to Spam: nothing is sent and the assistant stops answering this chat'
                   : handedOver ? `Would go to Unreplied and wait for your team: ${handedOver}`
                   : pending?.kind === 'NEW_ORDER' ? 'Active: waiting for the customer to confirm the order summary'
                   : pending ? 'Active: waiting for the customer to confirm the change'
@@ -764,6 +805,14 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
         </>
       )}
       <ExampleDialog value={saving} onClose={() => setSaving(null)} />
+      <TrainDialog value={training} onClose={() => setTraining(null)} onTrained={(reply) => {
+        // The corrected reply takes the place of the answer (the store's greeting stays), so the chat carries on from it.
+        if (!training || !reply) return
+        const { from, index: at } = training
+        setChat((c) => c.flatMap((item, n) => (n < from || n > at ? [item]
+          : n === at ? [{ ...item, text: reply, cards: undefined, imageUrl: undefined, caption: undefined, handoff: false, trained: true }]
+          : storeWords(item) && !item.handoff ? [item] : [])))
+      }} />
     </section>
   )
 }
@@ -777,21 +826,25 @@ function Attached({ label, onRemove, children }: { label: string; onRemove: () =
   )
 }
 
-function TryBubble({ m, onSave }: { m: ChatItem; onSave?: () => void }) {
+/** Cards in words, for the chat sent back to the assistant and for Train AI. */
+const cardsText = (cards: PreviewCard[] | undefined) => (cards ?? []).map((c) => `${c.title}: ${c.subtitle}`).join('\n')
+
+function TryBubble({ m, onTrain }: { m: ChatItem; onTrain?: () => void }) {
   const [open, setOpen] = useState(false)
   const customer = m.role === 'customer'
   return (
     <div className={cn('flex', customer ? 'justify-start' : 'justify-end')}>
       <div className="max-w-[85%] space-y-1">
-        <div className={cn('rounded-2xl px-3.5 py-2 text-sm', customer ? 'rounded-bl-md bg-muted' : 'rounded-br-md bg-primary text-primary-foreground')}>
+        {(m.image || m.imageUrl || m.audio || m.kept || m.text || m.caption || m.transcript) && <div className={cn('rounded-2xl px-3.5 py-2 text-sm', customer ? 'rounded-bl-md bg-muted' : 'rounded-br-md bg-primary text-primary-foreground')}>
           {m.image && <img src={m.image.url} alt="Customer photo" className="mb-1.5 max-h-48 rounded-lg" />}
           {m.imageUrl && <img src={m.imageUrl} alt={m.caption ?? 'Product photo'} className="mb-1.5 max-h-48 rounded-lg bg-background" />}
           {m.audio && <audio src={m.audio.url} controls className="mb-1.5 h-9 w-56 max-w-full" />}
           {m.kept && !m.image && !m.audio && <p className="text-xs opacity-70">{m.kept === 'photo' ? 'Photo' : 'Voice note'}</p>}
           {(m.text || m.caption) && <p className="break-words whitespace-pre-wrap">{m.text ?? m.caption}</p>}
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] text-muted-foreground">“{m.transcript}”</p>}
-        </div>
-        {!customer && (m.steps?.length || onSave || m.handoff) && (
+        </div>}
+        {m.cards && m.cards.length > 0 && <ProductCards cards={m.cards} />}
+        {!customer && (m.steps?.length || onTrain || m.handoff || m.trained) && (
           <div className="flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-muted-foreground">
             {!!m.steps?.length && (
               <button type="button" className="inline-flex items-center gap-0.5 hover:text-foreground" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -799,7 +852,12 @@ function TryBubble({ m, onSave }: { m: ChatItem; onSave?: () => void }) {
               </button>
             )}
             {m.handoff && <span>Handoff message</span>}
-            {onSave && <button type="button" className="hover:text-foreground" onClick={onSave}>Save as an approved answer</button>}
+            {m.trained && <span>Trained</span>}
+            {onTrain && (
+              <button type="button" className="inline-flex items-center gap-1 font-medium text-primary hover:underline" onClick={onTrain}>
+                <GraduationCap className="size-3" /> Train AI
+              </button>
+            )}
           </div>
         )}
         {open && m.steps && <Steps steps={m.steps} />}
@@ -821,6 +879,26 @@ function Steps({ steps }: { steps: AiStep[] }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+/** Products as the customer sees them: a row of cards with the photo, name, price and the store's page. */
+function ProductCards({ cards }: { cards: PreviewCard[] }) {
+  return (
+    <div className="flex snap-x gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Products">
+      {cards.map((c) => (
+        <div key={c.product_id} className="w-36 shrink-0 snap-start overflow-hidden rounded-[10px] border bg-card text-left">
+          {c.image_url
+            ? <img src={c.image_url} alt="" className="aspect-square w-full bg-muted object-cover" loading="lazy" />
+            : <div className="flex aspect-square w-full items-center justify-center bg-muted text-muted-foreground"><ImageOff className="size-5" /></div>}
+          <div className="space-y-0.5 p-2">
+            <p className="line-clamp-2 text-xs leading-4 font-medium">{c.title}</p>
+            <p className="text-xs text-muted-foreground">{c.subtitle}</p>
+            {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="block pt-0.5 text-xs text-primary hover:underline">View</a>}
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
 

@@ -352,6 +352,8 @@ interface WooProduct {
   id: number; name: string; type: string; status: string; sku?: string; price?: string; regular_price?: string; sale_price?: string
   manage_stock: boolean; stock_quantity: number | null; images?: Array<{ src?: string }>; description?: string; short_description?: string
   tags?: Array<{ name: string }>; categories?: Array<{ name: string }>; meta_data?: WooMeta
+  /** The product's page on the WordPress site. */
+  permalink?: string
 }
 interface WooVariation {
   id: number; sku?: string; price?: string; regular_price?: string; sale_price?: string; manage_stock: boolean | 'parent'; stock_quantity: number | null
@@ -395,6 +397,8 @@ export function wooCatalogItem(p: WooProduct, v: WooVariation | null): CatalogIt
     unit_cost: wooCost(v?.meta_data, p.meta_data),
     images: [v?.image?.src, ...(p.images ?? []).map((i) => i.src)].filter((u, i, all): u is string => !!u && all.indexOf(u) === i).slice(0, 8),
     vendor: null, product_type: clean(p.categories?.[0]?.name), tags: (p.tags ?? []).map((t) => t.name).filter(Boolean), weight_grams: null,
+    // Only a published product's page opens for customers.
+    product_url: p.status === 'publish' && p.permalink?.startsWith('https://') ? p.permalink : null,
   }
 }
 

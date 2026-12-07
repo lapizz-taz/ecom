@@ -10,7 +10,7 @@
 //
 // The same decision runs for a real comment (the inbox function then does it on Meta) and for "Test a comment"
 // (nothing is posted).
-import { generate } from '../ai/gemini.ts'
+import { generate, via } from '../ai/gemini.ts'
 import { detectLanguage, type Lang } from '../ai/language.ts'
 import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../ai/setup.ts'
 import type { GeminiCtx } from '../ai/vision.ts'
@@ -227,7 +227,7 @@ export function commentWriter(g: GeminiCtx): CommentWriter {
   return async (input) => {
     const { system, user, lang } = commentPrompt(input)
     const out = await generate({
-      provider: g.provider, apiKey: g.apiKey, model: g.model, system, contents: [{ role: 'user', parts: [{ text: user }] }],
+      ...via(g), system, contents: [{ role: 'user', parts: [{ text: user }] }],
       json: true, temperature: 0.3, maxOutputTokens: 800, thinking: 0, timeoutMs: 20_000,
     }, g.fetch)
     return readCommentAi(out.text, input.want, lang)

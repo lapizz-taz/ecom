@@ -6,7 +6,7 @@
 //   • a change only while the order is pending and its label was never printed (checked again, row locked, when
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
-import { priceOf } from './availability.ts'
+import { priceText } from './availability.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
@@ -54,6 +54,12 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ product_id: str('product_id from get_product'), variant_id: str('variant_id of the size or colour (from get_product), when it has more than one'),
       quantity: { type: 'integer', description: 'How many (1 or more)' }, customer_name: str('Full name'), phone: str('Mobile number, 11 digits starting with 01'),
       address: str('Full delivery address'), note: str('Anything else the customer asked to note (optional)') }, ['product_id', 'quantity', 'customer_name', 'phone', 'address']) },
+  { name: 'submit_payment_proof', description: 'The customer paid an advance (bKash, Nagad, Rocket) and sent a screenshot of the payment with the transaction ID (TrxID) or the last digits of the number they paid from. Passes it to the team, who check the payment (AI Management → Advance payment). Call it only when the chat has their screenshot and one of those; else ask for what is missing.',
+    parameters: obj({ method: str('bKash, Nagad, Rocket or other'), transaction_id: str('The transaction ID (TrxID) if they gave it'),
+      last_digits: str('The last 3 or 4 digits of the number they paid from, if they gave them'), amount: { type: 'number', description: 'The amount they say they paid (optional)' },
+      order_number: str('The order it is for, if known (optional)') }, ['method']) },
+  { name: 'mark_spam', description: 'The chat is not a real customer: abuse, threats or sexual messages, a scam, an ad for another business, or nonsense repeated with no interest in buying. The chat goes to Spam and the assistant stops answering it. Never for a real customer who is rude, complains or asks something you cannot answer.',
+    parameters: obj({ reason: str('Why, in a few words, for the team') }, ['reason']) },
   { name: 'hand_over', description: 'Pass the conversation to a person on the team: when the answer is not in what the tools return, the shop notes or the approved answers, or the customer asks for a person. The shop\'s handoff message is sent for you and the assistant stops replying in this chat.',
     parameters: obj({ reason: str('Why, in a few words, for the team (the question you could not answer)') }, ['reason']) },
 ]
@@ -86,6 +92,10 @@ export interface ToolState {
   mustSay: string[]
   /** A pre-order passed to the team in this answer (the chat goes to Pre-orders). */
   preorder: { summary: string; item: string } | null
+  /** A customer's payment proof passed to the team in this answer (the chat goes to Advance payment). */
+  payment: { note: string } | null
+  /** The chat is spam (it goes to Spam; nothing is sent). */
+  spam: string | null
 }
 
 export interface ToolDeps {
@@ -101,7 +111,7 @@ export interface ToolDeps {
 }
 
 export function createToolState(memory: Memory, pending: Pending | null): ToolState {
-  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, ticket: null, orderId: null, mustSay: [], preorder: null }
+  return { memory: structuredClone(memory ?? {}), pending, outgoing: [], steps: [], handover: null, ticket: null, orderId: null, mustSay: [], preorder: null, payment: null, spam: null }
 }
 
 /** Runs one tool call; every result is a plain object for Gemini, errors included (never thrown). */
@@ -160,6 +170,10 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.item ? `Pre-order for the team: ${x.item}` : x.missing ? `Still needs ${list(x.missing)}` : 'No pre-order'
     case 'hand_over':
       return `Handed over: ${String(args.reason ?? '')}`
+    case 'submit_payment_proof':
+      return x.submitted ? `Payment proof for the team: ${x.note ?? ''}` : x.missing ? `Still needs ${list(x.missing)}` : 'No payment proof'
+    case 'mark_spam':
+      return `Marked as spam: ${String(args.reason ?? '')}`
     default:
       return ''
   }
@@ -230,7 +244,11 @@ let briefCache: { at: number; key: string; items: BriefItem[] } | null = null
 const TOOLS: Record<string, Tool> = {
   async search_products(args, { env }) {
     const hits = await env.searchProducts(String(args.query ?? ''), 8)
-    return { products: hits.map((h) => ({ product_id: h.product_id, name: h.name, category: h.category, price: h.price_min === h.price_max ? h.price_min : `${h.price_min}–${h.price_max}`, in_stock: h.in_stock, variants: h.variants })) }
+    // The selling price (never the cost); the old price when it is on sale; its page where customers buy.
+    return { products: hits.map((h) => ({ product_id: h.product_id, name: h.name, category: h.category,
+      price: Number(h.price_min) === Number(h.price_max) ? Number(h.price_min) : `${h.price_min} to ${h.price_max}`,
+      old_price: h.compare_at && Number(h.compare_at) > Number(h.price_min) ? Number(h.compare_at) : undefined,
+      in_stock: h.in_stock, variants: h.variants, link: h.link ?? undefined })) }
   },
 
   async get_product(args, { env }, state) {
@@ -244,6 +262,8 @@ const TOOLS: Record<string, Tool> = {
         in_stock: v.in_stock, only_left: v.available !== null && v.available !== undefined && v.available > 0 && v.available <= 3 ? v.available : undefined })),
       // The shop takes pre-orders for it once it is out of stock (request_preorder).
       pre_order: p.pre_order || undefined,
+      // Its page where customers buy (the store's own website, or its Shopify or WooCommerce page); none with no website.
+      link: p.link ?? undefined,
     }
   },
 
@@ -284,10 +304,11 @@ const TOOLS: Record<string, Tool> = {
       const p = await env.product(id)
       const url = p?.images?.[0]
       if (p && url) {
-        // Each photo with its name and price ("Silver Leaf Ring: ৳1,250").
+        // Each photo with its name and selling price ("দাম ৳১,২৫০", or the old price and the new one when on sale).
         const prices = p.variants.map((v) => Number(v.price)).filter((n) => n > 0)
-        const price = prices.length ? priceOf({ price_min: Math.min(...prices), price_max: Math.max(...prices) }, lang) : ''
-        state.outgoing.push({ kind: 'image', url, caption: price ? `${p.name}: ${price}` : p.name })
+        const olds = p.variants.filter((v) => Number(v.compare_at_price) > Number(v.price)).map((v) => Number(v.compare_at_price))
+        const price = prices.length ? priceText({ price_min: Math.min(...prices), price_max: Math.max(...prices), compare_at: olds.length ? Math.max(...olds) : null }, lang) : ''
+        state.outgoing.push({ kind: 'image', url, caption: price ? `${p.name}\n${price}` : p.name })
         sent++
       }
     }
@@ -317,6 +338,8 @@ const TOOLS: Record<string, Tool> = {
     if (name.length < 2) missing.push('the customer\'s full name')
     if (!phone) missing.push('a valid 11-digit mobile number starting with 01')
     if (address.length < 10 || address.split(' ').length < 2) missing.push('the full delivery address (house, road, area, district)')
+    // The delivery charge depends on the area: without one the store's rate cannot be known, so it is asked first.
+    else if (!placeFromAddress(address)?.district) missing.push('the area and district of the address (for example: Mirpur, Dhaka), for the delivery charge')
     const coupon = couponCode(args.coupon_code)
     if (args.coupon_code && !coupon) missing.push('a coupon code that looks right (letters and numbers)')
     if (missing.length) return { missing, advice: 'Ask the customer for what is missing, one short question.' }
@@ -353,6 +376,11 @@ const TOOLS: Record<string, Tool> = {
       if (pending.coupon && /COUPON_INVALID/i.test((e as Error).message)) {
         state.pending = null
         return { error: `The coupon ${pending.coupon} no longer works (${friendly((e as Error).message.replace(/^.*COUPON_INVALID:\s*/i, ''))}). No order was placed. Tell the customer and offer to prepare the order again without it.` }
+      }
+      // The order would not cost what the summary said (a price or the delivery charge changed): no order.
+      if (/TOTAL_CHANGED/i.test((e as Error).message)) {
+        state.pending = null
+        return { error: 'The price or the delivery charge changed since the summary, so no order was placed. Call prepare_order again with the same details and send the new summary for the customer to confirm.' }
       }
       throw e
     }
@@ -472,6 +500,31 @@ const TOOLS: Record<string, Tool> = {
     const setup = deps.context.settings.setup ?? {}
     return { done: true, item, advance: setup.preorder_advance ?? null, takes: setup.preorder_days ?? null,
       advice: 'Tell the customer their pre-order is with the team, who will confirm it and the advance with them. Give the advance and how long it takes when you know them. Do not promise a date.' }
+  },
+
+  async submit_payment_proof(args, deps, state) {
+    const recent = [...deps.context.messages].reverse().slice(0, 15)
+    const photo = recent.some((m) => m.direction === 'IN' && m.attachments?.some((a) => a.type === 'image'))
+    const trx = String(args.transaction_id ?? '').replace(/[\s#:]/g, '').toUpperCase()
+    const last = fromBanglaDigits(String(args.last_digits ?? '')).replace(/\D/g, '')
+    const okTrx = /^[A-Z0-9]{6,20}$/.test(trx)
+    const okLast = /^\d{3,4}$/.test(last)
+    const missing: string[] = []
+    if (!photo) missing.push('a screenshot of the payment')
+    if (!okTrx && !okLast) missing.push('the transaction ID (TrxID) or the last 3 or 4 digits of the number they paid from')
+    if (missing.length) return { missing, advice: 'Ask the customer for what is missing, one short question.' }
+    const method = String(args.method ?? 'bKash').trim().slice(0, 20) || 'bKash'
+    const amount = Number(args.amount) > 0 ? Math.round(Number(args.amount)) : null
+    const order = typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim().slice(0, 30) : null
+    const note = [`${method}: screenshot sent`, okTrx ? `TrxID ${trx}` : null, okLast ? `paid from a number ending ${last}` : null,
+      amount ? `${taka(amount, 'EN')}` : null, order ? `order ${order}` : null].filter(Boolean).join(', ')
+    state.payment = { note }
+    return { submitted: true, note, advice: 'Thank the customer and say the team will check the payment and confirm. Never say the payment is received or confirmed.' }
+  },
+
+  async mark_spam(args, _deps, state) {
+    state.spam = String(args.reason ?? 'Not a real customer chat').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Not a real customer chat'
+    return { done: true, advice: 'Write nothing more: nothing is sent and the chat goes to Spam.' }
   },
 
   async hand_over(args, _deps, state) {

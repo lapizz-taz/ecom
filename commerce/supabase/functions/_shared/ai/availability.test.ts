@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { availableText, inStockFor, matchingHits, mentionsProducts, priceOf, productLines, productQuestion, saysNone } from './availability.ts'
+import {
+  browseMemory, budgetIn, inStockFor, leadText, matchingHits, mentionsProducts, moreText, narrowed, noMatchText, priceOf, priceText, productCards, productQuestion,
+  saysNone, withoutListedProducts,
+} from './availability.ts'
 import type { CatalogHit } from './types.ts'
 
 // "Ring ache?": which messages ask whether the shop has a kind of product, which products answer it, and the lines
@@ -136,28 +139,108 @@ describe('matchingHits: only products of that kind', () => {
   })
 })
 
-describe('the lines with names and prices', () => {
-  it('one per line, at most five, then how many more', () => {
-    const list = [1, 2, 3, 4, 5, 6, 7].map((n) => hit(`Ring ${n}`, 1000 + n * 100))
-    expect(productLines(list, 'EN')).toBe('• Ring 1: ৳1,100\n• Ring 2: ৳1,200\n• Ring 3: ৳1,300\n• Ring 4: ৳1,400\n• Ring 5: ৳1,500\nand 2 more')
-    expect(productLines(list, 'BANGLISH').split('\n').at(-1)).toBe('aro 2 ta ache')
-    expect(productLines(list, 'BN').split('\n')[0]).toBe('• Ring 1: ৳১,১০০')
-    expect(productLines(list, 'BN').split('\n').at(-1)).toBe('আরও ২টি আছে')
-    // The search stopped at its limit: the true number is not known.
-    expect(productLines(list, 'EN', { capped: true }).split('\n').at(-1)).toBe('and more')
-    expect(productLines(list.slice(0, 2), 'EN')).toBe('• Ring 1: ৳1,100\n• Ring 2: ৳1,200')
+describe('the products as cards, with the selling price', () => {
+  it('each card has the photo, the name, the price the customer pays and the store\'s page; at most ten', () => {
+    const list = Array.from({ length: 12 }, (_, n) => hit(`Bracelet ${n + 1}`, 500 + n * 10, { image_url: `https://cdn.example.com/b${n}.jpg`, link: `https://shop.example.com/b${n}` }))
+    const cards = productCards(list, 'BN')
+    expect(cards).toHaveLength(10)
+    expect(cards[0]).toEqual({ product_id: 'p-bracelet-1', title: 'Bracelet 1', subtitle: 'দাম ৳৫০০', image_url: 'https://cdn.example.com/b0.jpg', url: 'https://shop.example.com/b0' })
+    // No website: no page to open.
+    expect(productCards([hit('Moon Ring', 1250)], 'EN')[0]).toMatchObject({ subtitle: 'Price ৳1,250', image_url: null, url: null })
   })
 
-  it('a price range when its sizes or colours cost differently', () => {
-    expect(priceOf(hit('Moon Ring', [1250, 1450]))).toBe('৳1,250–৳1,450')
+  it('on sale: the old selling price and the price now; otherwise the price alone', () => {
+    expect(priceText(hit('Moon Ring', 690, { compare_at: 850 }), 'BN')).toBe('আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০')
+    expect(priceText(hit('Moon Ring', 690, { compare_at: 850 }), 'BANGLISH')).toBe('Ager dam ৳850, ekhon matro ৳690')
+    expect(priceText(hit('Moon Ring', 690, { compare_at: 850 }), 'EN')).toBe('Was ৳850, now only ৳690')
+    expect(priceText(hit('Moon Ring', 690), 'BN')).toBe('দাম ৳৬৯০')
+    // An old price at or under the price is no sale.
+    expect(priceText(hit('Moon Ring', 690, { compare_at: 690 }), 'EN')).toBe('Price ৳690')
+    // Sizes at different prices: the range in words (no dash).
+    expect(priceText(hit('Moon Ring', [1250, 1450]), 'BANGLISH')).toBe('Dam ৳1,250 theke ৳1,450')
+  })
+
+  it('a price range in words when its sizes or colours cost differently', () => {
+    expect(priceOf(hit('Moon Ring', [1250, 1450]))).toBe('৳1,250 to ৳1,450')
+    expect(priceOf(hit('Moon Ring', [1250, 1450]), 'BN')).toBe('৳১,২৫০ থেকে ৳১,৪৫০')
     expect(priceOf(hit('Moon Ring', 1250), 'BN')).toBe('৳১,২৫০')
   })
 
-  it('the whole answer when the model wrote none', () => {
-    expect(availableText([hit('Moon Ring', 1250)], 'BANGLISH')).toBe('Ji, ache:\n• Moon Ring: ৳1,250\nKon ta nite chan?')
-    expect(availableText([hit('Moon Ring', 1250)], 'EN')).toBe('Yes, we have these:\n• Moon Ring: ৳1,250\nWhich one would you like?')
+  it('"জি, আছে।" before the cards, and a line when there are more than the cards show', () => {
+    expect(leadText('BN')).toBe('জি, আছে।')
+    expect(leadText('BANGLISH')).toBe('Ji, ache.')
+    expect(leadText('EN')).toBe('Yes, we have them.')
+    expect(moreText('BN')).toContain('আরও আছে')
   })
 
+  it('the model\'s own list of them leaves the reply (they go as cards); the rest of what it wrote stays', () => {
+    const list = [hit('Moon Ring', 1250), hit('Clover Ring', 990)]
+    expect(withoutListedProducts('Ji apu, ache!\n• Moon Ring: ৳1,250\n• Clover Ring: ৳990\nKon ta nite chan?', list)).toBe('Ji apu, ache!\nKon ta nite chan?')
+    expect(withoutListedProducts('1. Moon Ring ৳1250\n2. Clover Ring ৳990', list)).toBe('')
+    expect(withoutListedProducts('Ji ache. Delivery Dhakar moddhe ৳60.', list)).toBe('Ji ache. Delivery Dhakar moddhe ৳60.')
+  })
+})
+
+describe('what the customer wants: a colour, a budget, and what they asked before', () => {
+  it.each([
+    ['Silver bracelet আছে ৬০০ টাকার মধ্যে?', null, 600],
+    ['600 er moddhe ache?', null, 600],
+    ['600 takar moddhe', null, 600],
+    ['under 600', null, 600],
+    ['budget 1500', null, 1500],
+    ['1000 er upore', 1000, null],
+    ['500-800 er moddhe', 500, 800],
+    ['৫০০ থেকে ৮০০', 500, 800],
+  ])('%s → from %s up to %s', (text, min, max) => {
+    expect(budgetIn(text)).toEqual({ min, max })
+  })
+
+  it('no budget in an order quantity, a phone number or a size', () => {
+    expect(budgetIn('2 ta nibo')).toBeNull()
+    expect(budgetIn('01711000701')).toBeNull()
+    expect(budgetIn('size 7')).toBeNull()
+  })
+
+  it('"Silver bracelet আছে ৬০০ টাকার মধ্যে?": silver bracelets within ৳600 only', () => {
+    const q = productQuestion(['Silver bracelet আছে ৬০০ টাকার মধ্যে?'])!
+    expect(q.kind).toBe('Bracelet')
+    expect(q.extra).toEqual(['silver'])
+    expect(q.max).toBe(600)
+    const hits = [
+      hit('Silver Chain Bracelet', 550), hit('Silver Cuff Bracelet', 750), hit('Gold Bracelet', 450), hit('Silver Bead Bracelet', [400, 650]),
+      hit('Silver Charm Bracelet', 300, { in_stock: false }),
+    ]
+    expect(inStockFor(matchingHits(hits, q), q).map((h) => h.name)).toEqual(['Silver Chain Bracelet', 'Silver Bead Bracelet'])
+  })
+
+  it('a follow-up keeps what they asked before: "600 er moddhe?" after silver bracelets', () => {
+    const now = new Date('2026-12-07T08:00:00Z')
+    const first = productQuestion(['silver bracelet ache?'], null, now)!
+    const memory = browseMemory(first, now)
+    const next = productQuestion(['600 er moddhe?'], memory, new Date('2026-12-07T08:05:00Z'))!
+    expect(next).toMatchObject({ kind: 'Bracelet', extra: ['silver'], max: 600, followUp: true })
+    // A colour changes the colour and keeps the budget.
+    const gold = productQuestion(['gold gula?'], browseMemory(next, now), new Date('2026-12-07T08:06:00Z'))!
+    expect(gold).toMatchObject({ kind: 'Bracelet', extra: ['gold'], max: 600 })
+    // A day later it is a new chat.
+    expect(productQuestion(['600 er moddhe?'], memory, new Date('2026-12-08T09:00:00Z'))).toBeNull()
+    // Not a follow-up: an order, an address, a thank you.
+    expect(productQuestion(['ok thanks'], memory, now)).toBeNull()
+    expect(productQuestion(['House 12, Road 5, Mirpur'], memory, now)).toBeNull()
+  })
+
+  it('no match: says so in the customer\'s language and asks whether to show others; yes shows the kind without the limits', () => {
+    const now = new Date('2026-12-07T08:00:00Z')
+    const q = productQuestion(['Silver bracelet আছে ৬০০ টাকার মধ্যে?'], null, now)!
+    expect(narrowed(q, [hit('Silver Cuff Bracelet', 750)])).toBe(true)
+    expect(noMatchText(q, 'BN')).toBe('দুঃখিত, ৳৬০০ এর মধ্যে silver ব্রেসলেট এখন নেই। অন্য ব্রেসলেট দেখতে চান?')
+    expect(noMatchText(q, 'EN')).toBe('Sorry, we do not have silver bracelets under ৳600 right now. Would you like to see other bracelets?')
+    const yes = productQuestion(['জি, দেখান'], browseMemory(q, now, true), new Date('2026-12-07T08:01:00Z'))!
+    expect(yes).toMatchObject({ kind: 'Bracelet', extra: [], min: null, max: null })
+  })
+})
+
+describe('reading the reply', () => {
   it('a reply that already names them or gives a price is left alone', () => {
     const list = [hit('Moon Ring', 1250), hit('Clover Ring', 990)]
     expect(mentionsProducts('Ji apu, ache!', list)).toBe(false)

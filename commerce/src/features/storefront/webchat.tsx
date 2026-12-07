@@ -140,13 +140,20 @@ export function WebChat({ chat, whatsapp }: { chat: { title: string; greeting: s
   )
 }
 
+/** Links in a message open the page (the assistant sends product links). */
+function linked(text: string) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => (i % 2
+    ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-all underline">{part}</a>
+    : part))
+}
+
 function Bubble({ mine, text, images = [], at, pending }: { mine: boolean; text: string | null; images?: string[]; at?: string; pending?: boolean }) {
   return (
     <div className={cn('flex flex-col gap-1', mine ? 'items-end' : 'items-start')}>
       {images.map((src) => <img key={src} src={src} alt="" className="max-h-48 max-w-[75%] rounded-xl border object-cover" loading="lazy" />)}
       {text && (
         <p className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap', mine ? 'rounded-br-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'rounded-bl-md bg-zinc-100 dark:bg-zinc-800', pending && 'opacity-60')}>
-          {text}
+          {linked(text)}
         </p>
       )}
       {at && <span className="px-1 text-[10px] text-zinc-400">{time(at)}</span>}

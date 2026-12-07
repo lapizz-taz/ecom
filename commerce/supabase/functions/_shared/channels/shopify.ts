@@ -821,15 +821,19 @@ export interface CatalogItem {
   price?: string | null; compare_at_price?: string | null; image_url?: string | null; options?: Record<string, string>; product_description?: string | null
   unit_cost?: string | null; images?: string[]; vendor?: string | null; product_type?: string | null; tags?: string[]; weight_grams?: number | null
   collections?: string[]
+  /** The product's page on the store's website (null when it is not on the online store), for the AI assistant's links. */
+  product_url?: string | null
 }
 
 const VARIANT_FIELDS = `legacyResourceId sku barcode title price compareAtPrice selectedOptions { name value }
   inventoryItem { id tracked unitCost { amount } measurement { weight { unit value } }
     inventoryLevels(first: 5) { nodes { location { id name } quantities(names: ["available", "on_hand"]) { name quantity } } } }`
-const PRODUCT_FIELDS = 'legacyResourceId title status vendor productType tags description(truncateAt: 2000) collections(first: 3) { nodes { title } }'
+const PRODUCT_FIELDS = 'legacyResourceId title status vendor productType tags onlineStoreUrl description(truncateAt: 2000) collections(first: 3) { nodes { title } }'
 interface ShopifyProductNode {
   legacyResourceId: string; title: string; status: string; vendor: string | null; productType: string | null; tags: string[]; description: string | null
   collections?: { nodes: Array<{ title: string }> } | null
+  /** Null when the product is not published to the Online Store. */
+  onlineStoreUrl?: string | null
 }
 interface ShopifyVariantNode {
   legacyResourceId: string; sku: string | null; barcode: string | null; title: string; price: string | null; compareAtPrice: string | null
@@ -866,6 +870,7 @@ export function catalogItem(v: Omit<ShopifyVariantNode, 'product'>, p: ShopifyPr
     unit_cost: v.inventoryItem?.unitCost?.amount ?? null, images: [], vendor: clean(p.vendor), product_type: clean(p.productType),
     tags: p.tags ?? [], weight_grams: grams(v.inventoryItem?.measurement?.weight),
     collections: (p.collections?.nodes ?? []).map((c) => c.title).filter(Boolean),
+    product_url: p.onlineStoreUrl?.startsWith('https://') ? p.onlineStoreUrl : null,
   }
 }
 

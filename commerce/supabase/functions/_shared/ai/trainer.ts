@@ -3,7 +3,7 @@
 // notes or hand-over notes), an approved answer (a customer's question and the reply), or one of a few settings.
 // The Full check answers practice chats, one per step of a customer's journey, with the real engine (nothing is
 // sent) and grades them. Pure logic here: the inbox function calls the model, the page shows the results.
-import { generate } from './gemini.ts'
+import { generate, via } from './gemini.ts'
 import type { GeminiCtx } from './vision.ts'
 
 export type ChangeKind = 'RULE' | 'ANSWER' | 'SETTING'
@@ -117,7 +117,7 @@ export function describeChange(c: ProposedChange): string {
 export async function proposeChange(g: GeminiCtx | null, instruction: string, state: TrainerState): Promise<{ change: ProposedChange; reply: string }> {
   if (!g) return readProposal('', instruction)
   const { system, user } = proposePrompt(instruction, state)
-  const out = await generate({ provider: g.provider, apiKey: g.apiKey, model: g.model, system, contents: [{ role: 'user', parts: [{ text: user }] }],
+  const out = await generate({ ...via(g), system, contents: [{ role: 'user', parts: [{ text: user }] }],
     json: true, temperature: 0.2, maxOutputTokens: 600, thinking: 0, timeoutMs: 20_000 }, g.fetch)
   return readProposal(out.text, instruction)
 }
@@ -217,7 +217,7 @@ export const checkScore = (results: Array<{ score: number }>) =>
 export async function gradePractice(g: GeminiCtx | null, items: Array<{ question: string; reply: string; handoff: boolean }>, facts: string) {
   if (!g || !items.length) return items.map(() => ({ score: 50, verdict: 'Not graded (no AI model)', teach: null }))
   const { system, user } = gradePrompt(items, facts)
-  const out = await generate({ provider: g.provider, apiKey: g.apiKey, model: g.model, system, contents: [{ role: 'user', parts: [{ text: user }] }],
+  const out = await generate({ ...via(g), system, contents: [{ role: 'user', parts: [{ text: user }] }],
     json: true, temperature: 0.1, maxOutputTokens: 2000, thinking: 0, timeoutMs: 40_000 }, g.fetch)
   return readGrades(out.text, items.length)
 }

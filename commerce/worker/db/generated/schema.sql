@@ -230,6 +230,8 @@ CREATE TABLE ai_conversations (
   ticket_id TEXT CHECK (ticket_id IS NULL OR length(ticket_id) = 36),
   resolved_by TEXT CHECK (resolved_by IS NULL OR length(resolved_by) = 36),
   preorder_note TEXT,
+  payment_note TEXT,
+  spam_reason TEXT,
   PRIMARY KEY (conversation_id),
   CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
   CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),
@@ -240,7 +242,7 @@ CREATE TABLE ai_conversations (
   CONSTRAINT ai_conversations_mode_check CHECK (mode IN ('AI', 'HUMAN')),
   CONSTRAINT ai_conversations_pending_check CHECK ((pending is null) or (json_type(pending) = 'object')),
   CONSTRAINT ai_conversations_preorder_note_check CHECK (length(preorder_note) <= 1000),
-  CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'PREORDER', 'TICKET', 'RESOLVED')),
+  CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'PREORDER', 'PAYMENT', 'TICKET', 'RESOLVED', 'SPAM')),
   CONSTRAINT ai_conversations_replies_check CHECK (replies >= 0),
   CONSTRAINT ai_conversations_unreplied_reason_check CHECK (length(unreplied_reason) <= 300),
   CONSTRAINT ai_conversations_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
@@ -303,6 +305,24 @@ CREATE TABLE ai_knowledge_docs (
   CONSTRAINT ai_knowledge_docs_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_knowledge_docs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT ai_knowledge_docs_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_photo_links (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  product_id TEXT NOT NULL CHECK (length(product_id) = 36),
+  mime TEXT NOT NULL,
+  data TEXT NOT NULL,
+  description TEXT,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_photo_links_data_check CHECK (length(data) >= 100 AND length(data) <= 600000),
+  CONSTRAINT ai_photo_links_description_check CHECK ((description is null) or (length(description) <= 400)),
+  CONSTRAINT ai_photo_links_mime_check CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp')),
+  CONSTRAINT ai_photo_links_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_photo_links_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_photo_links_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 ) STRICT;
 
 CREATE TABLE ai_product_map (
@@ -403,8 +423,10 @@ CREATE TABLE ai_settings (
   setup_done_at TEXT CHECK (setup_done_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', setup_done_at) = setup_done_at),
   handoff_assignee TEXT CHECK (handoff_assignee IS NULL OR length(handoff_assignee) = 36),
   preorder_products TEXT DEFAULT '[]' NOT NULL CHECK (json_type(preorder_products) = 'array'),
+  greeting TEXT,
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
+  CONSTRAINT ai_settings_greeting_check CHECK ((greeting is null) or ((length(trim(greeting)) >= 1) and (length(trim(greeting)) <= 500))),
   CONSTRAINT ai_settings_handoff_message_check CHECK (length(trim(handoff_message)) >= 1 AND length(trim(handoff_message)) <= 500),
   CONSTRAINT ai_settings_handover_notes_check CHECK (length(handover_notes) <= 1000),
   CONSTRAINT ai_settings_knowledge_check CHECK (json_type(knowledge) = 'object' AND length((knowledge)) <= 40000),
@@ -775,6 +797,7 @@ CREATE TABLE channel_catalog_items (
   removed_at TEXT CHECK (removed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', removed_at) = removed_at),
   collections TEXT DEFAULT '[]' NOT NULL CHECK (json_type(collections) = 'array'),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  product_url TEXT,
   PRIMARY KEY (channel_id, external_variant_id),
   CONSTRAINT channel_catalog_items_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES sales_channels (id),
   CONSTRAINT channel_catalog_items_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
@@ -5617,6 +5640,8 @@ CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE
 CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc);
 
 CREATE INDEX ai_knowledge_docs_merchant_idx ON ai_knowledge_docs (merchant_id, created_at desc);
+
+CREATE INDEX ai_photo_links_product_idx ON ai_photo_links (merchant_id, product_id, created_at desc);
 
 CREATE INDEX ai_product_map_changes_recent_idx ON ai_product_map_changes (merchant_id, created_at desc);
 

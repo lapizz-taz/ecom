@@ -234,7 +234,10 @@ describe('AI assistant: orders only after a yes', () => {
     expect(r.state.pending).toMatchObject({ kind: 'NEW_ORDER', total: 2560, customer: { phone: '01711000701', district: 'Dhaka' } })
     // The model left the total out: the summary is added.
     expect(r.text).toContain('৳2,560')
-    expect(r.text).toContain('Moon Ring – Silver × 2 = ৳2,500')
+    // The summary goes exactly as made: each product, the products' price, the delivery charge for the area, the total.
+    expect(r.text).toContain('• Moon Ring (Silver) × 2: ৳2,500\nProduct er dam: ৳2,500\nDelivery charge (Inside Dhaka): ৳60\nTotal: ৳2,560 (cash on delivery)')
+    // The model's own words ("Please confirm.") give way to the summary, which asks for the yes itself.
+    expect(r.text).not.toContain('Please confirm.')
     expect(r.state.steps.find((s) => s.tool === 'place_order')?.result).toMatch(/no order summary the customer has seen/i)
   })
 
@@ -304,13 +307,13 @@ describe('AI assistant: coupon codes in the chat', () => {
     const r = await runTurn(context([msg('m1', 'IN', 'coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
     expect(codes).toEqual(['EID10'])
     expect(r.state.pending).toMatchObject({ coupon: 'EID10', total: 2310 })
-    expect(r.state.pending?.summary).toContain('Coupon EID10: −৳250')
+    expect(r.state.pending?.summary).toContain('Coupon EID10: ৳250 chhar')
     expect(r.state.pending?.summary).toContain('Total: ৳2,310')
     // Free delivery shows as such.
     const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'FREESHIP' } }] }, { text: 'Confirm korun.' }])
     const r2 = await runTurn(context([msg('m1', 'IN', 'FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
     expect(r2.state.pending?.summary).toContain('Coupon FREESHIP: free delivery')
-    expect(r2.state.pending?.summary).toContain('Delivery charge (Inside Dhaka): ৳0')
+    expect(r2.state.pending?.summary).toContain('Delivery charge (Inside Dhaka): Free')
   })
 
   it('a code that does not work: no summary, the reason for the customer; a made-up shape is refused', async () => {
@@ -671,7 +674,7 @@ const openAi = (f: ReturnType<typeof fakeOpenAi>['f']) => ({ apiKey: 'sk-test-00
 describe('AI assistant on OpenAI', () => {
   it('the same engine on OpenAI: a tool call goes back with its answer by id, and the reply is the last answer', async () => {
     const o = fakeOpenAi([{ calls: [{ name: 'search_products', args: { query: 'ring' } }] }, { text: 'Apu, Moon Ring ৳1,250 theke shuru.' }])
-    const r = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env(), gemini: openAi(o.f), now: () => now })
+    const r = await runTurn(context([msg('m1', 'IN', 'Apnader shob product er list diben?', 5)]), { env: env(), gemini: openAi(o.f), now: () => now })
     expect(r.text).toBe('Apu, Moon Ring ৳1,250 theke shuru.')
     expect(o.requests.map((q) => q.url.replace(/^.*\/v1/, ''))).toEqual(['/chat/completions', '/chat/completions'])
     expect(o.requests.every((q) => q.auth === 'Bearer sk-test-0000000000000000000000')).toBe(true)
@@ -714,50 +717,105 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(queries).toEqual(['ring'])
     const s = system(g.requests[0])
     expect(s).toContain('PRODUCTS FOR THE CUSTOMER\'S QUESTION (they ask whether the shop has this kind of product: Ring.')
-    expect(s).toContain('- Moon Ring (product_id p-ring): ৳1,250–৳1,450\n- Clover Ring (product_id p-clover): ৳990\n- Old Ring (product_id p-old): ৳500, out of stock')
+    expect(s).toContain('- Moon Ring (product_id p-ring): ৳1,250 to ৳1,450\n- Clover Ring (product_id p-clover): ৳990\n- Old Ring (product_id p-old): ৳500, out of stock')
+    expect(s).toContain('go to the customer as picture cards with their photo, name and price right after your reply')
     expect(s).not.toContain('Pearl Earring')
-    expect(s).toContain('Never answer only "yes, we have" without the names and prices')
-    // The model named them: its reply goes as it is, and Activity shows the lookup.
-    expect(r.text).toBe('Ji apu, ache! Moon Ring ৳1,250 theke, Clover Ring ৳990.')
+    // The model listed them itself: its list leaves the reply (the cards carry them), and "Ji, ache." stays.
+    expect(r.outgoing).toEqual([
+      { kind: 'text', text: 'Ji, ache.' },
+      { kind: 'cards', cards: [
+        { product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: null, url: null },
+        { product_id: 'p-clover', title: 'Clover Ring', subtitle: 'Dam ৳990', image_url: null, url: null },
+      ] },
+    ])
     expect(r.state.steps[0]).toMatchObject({ tool: 'search_products', args: { query: 'ring', by: 'the availability check' }, note: '3 found: Moon Ring, Clover Ring, Old Ring' })
+    expect(r.state.steps.at(-1)).toMatchObject({ tool: 'availability', note: 'Sent 2 products with photo, name and price' })
     expect(r.route.intent).toBe('PRODUCT')
   })
 
-  it('a bare "yes, we have" gets the names and prices added', async () => {
+  it('"Bracelet আছে?": জি, আছে, then every bracelet in stock as a card with its photo, name, selling price and page', async () => {
+    const bracelets = [
+      { product_id: 'p-b1', name: 'Silver Chain Bracelet', category: 'Bracelets', price_min: 690, price_max: 690, compare_at: 850, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/b1.jpg', link: 'https://sonar.example/products/b1' },
+      { product_id: 'p-b2', name: 'Gold Cuff Bracelet', category: 'Bracelets', price_min: 1200, price_max: 1200, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/b2.jpg', link: null },
+    ]
+    const g = fakeGemini([{ text: 'জি, আছে।' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)]), { env: env({ searchProducts: async () => bracelets }), gemini: gem(g.f), now: () => now })
+    expect(r.lang).toBe('BN')
+    expect(r.outgoing).toEqual([
+      { kind: 'text', text: 'জি, আছে।' },
+      { kind: 'cards', cards: [
+        { product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: 'https://cdn.shopify.com/b1.jpg', url: 'https://sonar.example/products/b1' },
+        { product_id: 'p-b2', title: 'Gold Cuff Bracelet', subtitle: 'দাম ৳১,২০০', image_url: 'https://cdn.shopify.com/b2.jpg', url: null },
+      ] },
+    ])
+    // The old price is in the instructions too, so the model says it the same way.
+    expect(system(g.requests[0])).toContain('- Silver Chain Bracelet (product_id p-b1): ৳690, on sale, old price ৳850')
+  })
+
+  it('"Silver bracelet আছে ৬০০ টাকার মধ্যে?": only silver ones within ৳600; "1000 er moddhe?" next keeps silver', async () => {
+    const bracelets = [
+      { product_id: 'p-s1', name: 'Silver Chain Bracelet', category: 'Bracelets', price_min: 550, price_max: 550, in_stock: true, variants: 1, image_url: null },
+      { product_id: 'p-s2', name: 'Silver Cuff Bracelet', category: 'Bracelets', price_min: 950, price_max: 950, in_stock: true, variants: 1, image_url: null },
+      { product_id: 'p-g1', name: 'Gold Bracelet', category: 'Bracelets', price_min: 450, price_max: 450, in_stock: true, variants: 1, image_url: null },
+    ]
+    const first = await runTurn(context([msg('m1', 'IN', 'Silver bracelet আছে ৬০০ টাকার মধ্যে?', 5)]),
+      { env: env({ searchProducts: async () => bracelets }), gemini: gem(fakeGemini([{ text: 'জি, আছে।' }]).f), now: () => now })
+    const cards = first.outgoing.find((o) => o.kind === 'cards')
+    expect(cards && cards.kind === 'cards' ? cards.cards.map((c) => c.title) : []).toEqual(['Silver Chain Bracelet'])
+    expect(first.state.memory.browse).toMatchObject({ kind: 'Bracelet', extra: ['silver'], max: 600 })
+    const next = await runTurn(context([msg('m1', 'IN', 'Silver bracelet আছে ৬০০ টাকার মধ্যে?', 60), msg('m2', 'OUT', 'জি, আছে।', 50), msg('m3', 'IN', '1000 er moddhe?', 5)],
+      { state: { memory: first.state.memory, pending: null, language: 'BN', verified_order_ids: [], answered_until: at(50) } }),
+    { env: env({ searchProducts: async () => bracelets }), gemini: gem(fakeGemini([{ text: 'Ji, ache.' }]).f), now: () => now })
+    const more = next.outgoing.find((o) => o.kind === 'cards')
+    expect(more && more.kind === 'cards' ? more.cards.map((c) => c.title) : []).toEqual(['Silver Chain Bracelet', 'Silver Cuff Bracelet'])
+  })
+
+  it('none fits: it says so and asks whether to show others', async () => {
+    const bracelets = [{ product_id: 'p-s2', name: 'Silver Cuff Bracelet', category: 'Bracelets', price_min: 950, price_max: 950, in_stock: true, variants: 1, image_url: null }]
+    const g = fakeGemini([{ text: 'জি, দেখছি।' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Silver bracelet আছে ৬০০ টাকার মধ্যে?', 5)]), { env: env({ searchProducts: async () => bracelets }), gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'দুঃখিত, ৳৬০০ এর মধ্যে silver ব্রেসলেট এখন নেই। অন্য ব্রেসলেট দেখতে চান?' }])
+    expect(r.state.memory.browse?.offered).toBe(true)
+  })
+
+  it('a bare "yes, we have" is followed by the cards', async () => {
     const g = fakeGemini([{ text: 'Ji apu, ache! 😊' }])
     const r = await runTurn(context([msg('m1', 'IN', 'Ring ase apu?', 5)]), { env: env({ searchProducts: async () => rings }), gemini: gem(g.f), now: () => now })
-    expect(r.text).toBe('Ji apu, ache! 😊\n• Moon Ring: ৳1,250–৳1,450\n• Clover Ring: ৳990')
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ji apu, ache! 😊\n• Moon Ring: ৳1,250–৳1,450\n• Clover Ring: ৳990' }])
+    expect(r.outgoing[0]).toEqual({ kind: 'text', text: 'Ji apu, ache! 😊' })
+    expect(r.outgoing[1]).toMatchObject({ kind: 'cards' })
+    expect(r.text).toBe('Ji apu, ache! 😊\n\n• Moon Ring: Dam ৳1,250 theke ৳1,450\n• Clover Ring: Dam ৳990')
     expect(r.handoff).toBe(false)
-    expect(r.state.steps.at(-1)).toMatchObject({ tool: 'availability', note: 'Added 2 products and their prices to the reply' })
   })
 
   it('in Bangla, with Bangla digits', async () => {
     const g = fakeGemini([{ text: 'জি আপু, আছে!' }])
     const r = await runTurn(context([msg('m1', 'IN', 'আংটি আছে?', 5)]), { env: env({ searchProducts: async () => rings }), gemini: gem(g.f), now: () => now })
     expect(r.lang).toBe('BN')
-    expect(r.text).toBe('জি আপু, আছে!\n• Moon Ring: ৳১,২৫০–৳১,৪৫০\n• Clover Ring: ৳৯৯০')
+    expect(r.text).toBe('জি আপু, আছে!\n\n• Moon Ring: দাম ৳১,২৫০ থেকে ৳১,৪৫০\n• Clover Ring: দাম ৳৯৯০')
   })
 
-  it('no reply from the model: the answer is yes with the products, not a hand-over', async () => {
+  it('no reply from the model: the answer is yes with the cards, not a hand-over', async () => {
     const g = fakeGemini([{ text: '' }])
     const r = await runTurn(context([msg('m1', 'IN', 'angti ase?', 5)]), { env: env({ searchProducts: async () => rings }), gemini: gem(g.f), now: () => now })
-    expect(r.text).toBe('Ji, ache:\n• Moon Ring: ৳1,250–৳1,450\n• Clover Ring: ৳990\nKon ta nite chan?')
+    expect(r.outgoing[0]).toEqual({ kind: 'text', text: 'Ji, ache.' })
+    expect(r.outgoing[1]).toMatchObject({ kind: 'cards' })
     expect(r.handoff).toBe(false)
     expect(r.state.handover).toBeNull()
   })
 
-  it('more than five in stock: five, then how many more', async () => {
-    const many = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ product_id: `p-${n}`, name: `Ring ${n}`, category: 'Rings', price_min: 1000 + n, price_max: 1000 + n, in_stock: true, variants: 1, image_url: null }))
-    const g = fakeGemini([{ text: 'Ji, ache.' }])
+  it('more than ten in stock: ten cards, then a line saying there are more', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ product_id: `p-${i + 1}`, name: `Ring ${i + 1}`, category: 'Rings', price_min: 1001 + i, price_max: 1001 + i, in_stock: true, variants: 1, image_url: null }))
+    const g = fakeGemini([{ text: 'Yes, we have them.' }])
     const r = await runTurn(context([msg('m1', 'IN', 'do you have rings?', 5)]), { env: env({ searchProducts: async () => many }), gemini: gem(g.f), now: () => now })
     expect(r.lang).toBe('EN')
-    expect(r.text.split('\n')).toEqual(['Ji, ache.', '• Ring 1: ৳1,001', '• Ring 2: ৳1,002', '• Ring 3: ৳1,003', '• Ring 4: ৳1,004', '• Ring 5: ৳1,005', 'and 3 more'])
+    const cards = r.outgoing.find((o) => o.kind === 'cards')
+    expect(cards && cards.kind === 'cards' ? cards.cards.length : 0).toBe(10)
+    expect(r.outgoing.at(-1)).toEqual({ kind: 'text', text: 'There are more. Tell me your budget or colour and I will pick some for you.' })
   })
 
-  it('nothing is added when the model says none, hands over, sends photos, or none is in stock', async () => {
+  it('no cards when the model says none, hands over, sends photos, or none is in stock', async () => {
     const none = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env({ searchProducts: async () => rings }), gemini: gem(fakeGemini([{ text: 'Sorry apu, ekhon ring nai.' }]).f), now: () => now })
-    expect(none.text).toBe('Sorry apu, ekhon ring nai.')
+    expect(none.outgoing).toEqual([{ kind: 'text', text: 'Sorry apu, ekhon ring nai.' }])
 
     const handed = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env({ searchProducts: async () => rings }),
       gemini: gem(fakeGemini([{ calls: [{ name: 'hand_over', args: { reason: 'wants a custom ring' } }] }, { text: '' }]).f), now: () => now })
@@ -766,13 +824,13 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
 
     const photos = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env({ searchProducts: async () => rings }),
       gemini: gem(fakeGemini([{ calls: [{ name: 'send_product_photos', args: { product_ids: ['p-ring'] } }] }, { text: 'Kon ta pochondo apu?' }]).f), now: () => now })
-    // Each photo carries its name and price.
-    expect(photos.outgoing).toEqual([{ kind: 'image', url: 'https://cdn.shopify.com/ring.jpg', caption: 'Moon Ring: ৳1,250–৳1,450' }, { kind: 'text', text: 'Kon ta pochondo apu?' }])
+    // Each photo carries its name and selling price.
+    expect(photos.outgoing).toEqual([{ kind: 'image', url: 'https://cdn.shopify.com/ring.jpg', caption: 'Moon Ring\nDam ৳1,250 theke ৳1,450' }, { kind: 'text', text: 'Kon ta pochondo apu?' }])
 
     const g = fakeGemini([{ text: 'Apu, ring ekhon stock e nai.' }])
     const sold = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env({ searchProducts: async () => [rings[3]] }), gemini: gem(g.f), now: () => now })
     expect(system(g.requests[0])).toContain('- Old Ring (product_id p-old): ৳500, out of stock')
-    expect(sold.text).toBe('Apu, ring ekhon stock e nai.')
+    expect(sold.outgoing).toEqual([{ kind: 'text', text: 'Apu, ring ekhon stock e nai.' }])
   })
 
   it('"ring ta ache?" about the ring of the chat: the model answers about it, nothing is looked up or added', async () => {

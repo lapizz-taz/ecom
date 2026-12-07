@@ -43,6 +43,7 @@ const M1 = '00000000-0000-4000-8000-000000000001'
 const META = { app_id: '1000000000', app_secret: 'meta-app-secret-test', login_config_id: '2000000000', verify_token: 'meta-verify-token-test' }
 const GEMINI_KEY = 'AIzaLocalStandInKeyOnly0000000000000'
 const OPENAI_KEY = 'sk-proj-LocalStandInKeyOnly000000000000000000'
+const CLAUDE_KEY = 'sk-ant-LocalStandInKeyOnly00000000000000000000'
 const PAGE = '1111111111'
 const IG = '2222222222'
 const WA_PHONE = '3333333333'
@@ -93,7 +94,7 @@ async function drawPictures() {
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], geminiModels: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
+const seen = { gemini: [], geminiModels: [], openai: [], claude: [], claudeKeyChecks: 0, sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
@@ -215,6 +216,9 @@ function turn(body) {
   const phone = /\b(01[3-9]\d{8})\b/.exec(latest)?.[1]
 
   if (!last) {
+    // A payment screenshot with the transaction ID: passed to the team.
+    const trx = /trx ?id[:\s]*([a-z0-9]{6,20})/i.exec(latest)?.[1]
+    if (trx) return call('submit_payment_proof', { method: 'bKash', transaction_id: trx.toUpperCase(), amount: Number(/(\d{2,5}) ?(taka|tk)/i.exec(latest)?.[1] ?? 0) || undefined })
     if (/\(photo\)/.test(latest)) {
       const refs = [...latest.matchAll(/\[(m\d+)\][^[]*\(photo\)/g)].map((m) => m[1])
       return call('match_photo', { message: refs[refs.length - 1] })
@@ -249,6 +253,9 @@ function turn(body) {
     const passage = /FROM THE SHOP'S DOCUMENTS[^\n]*\nPassage 1 \(([^)]*)\):\n([^\n]+)/.exec(system)
     if (passage && /(return|ferot)/.test(low)) return say(t(`জি: ${passage[2]}`, `Ji apu: ${passage[2]}`, passage[2]))
     if (focus && (/(price|dam|koto|nibo|nebo)/.test(low) || phone)) return call('get_product', { product_id: focus[2] })
+    // "Ancient Ring silver size 7 nibo" after the cards: the product by its name.
+    const named = /\b([A-Z][a-z]+ (?:Ring|Necklace|Pendant|Earrings))\b/.exec(customerWords)?.[1]
+    if (named && /(nibo|nebo)/.test(low)) return call('search_products', { query: named })
     // "price koto?" with no product in the chat: the common-sense rule says ask which one.
     if (/(price|dam) koto/.test(low)) return say(t('কোন প্রোডাক্টের দাম জানতে চান? নাম বা একটা স্ক্রিনশট পাঠান।', 'Kon product er dam jante chan apu? Nam ba ekta screenshot pathan.', 'Which product would you like the price of? Send its name or a screenshot.'))
     if (yes) return call('place_order', { confirmation: customerWords })
@@ -342,6 +349,8 @@ function turn(body) {
       return say(r.error ?? 'Pre-order ta neya gelo na.')
     case 'hand_over':
       return say(t('জি, আমাদের টিমের একজন শীঘ্রই উত্তর দেবেন।', 'Ji, amader team er ekjon shiggiri reply diben.', 'A member of our team will reply shortly.'))
+    case 'submit_payment_proof':
+      return r.submitted ? say(t('ধন্যবাদ, পেয়েছি।', 'Dhonnobad apu, peyechi.', 'Thank you, got it.')) : say(t('পেমেন্টের স্ক্রিনশটটা দিন।', 'Payment er screenshot ta din please.', 'Please send the payment screenshot.'))
     default:
       return say('Ji.')
   }
@@ -404,6 +413,21 @@ const server = http.createServer(async (req, res) => {
       seen.gemini.push({ body, parts })
       return reply(200, { candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: Math.round(raw.length / 4), candidatesTokenCount: 40 } })
     }
+    // Claude: its key check (the model looked up) and, for the fallback test, an API that is overloaded right now.
+    if (url.pathname.startsWith('/anthropic/v1/')) {
+      const key = req.headers['x-api-key'] ?? String(req.headers.authorization ?? '').replace(/^Bearer /, '')
+      if (key !== CLAUDE_KEY) return reply(401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } })
+      const path = url.pathname.slice('/anthropic/v1/'.length)
+      if (req.method === 'GET' && path.startsWith('models/')) {
+        seen.claudeKeyChecks++
+        return reply(200, { type: 'model', id: decodeURIComponent(path.slice('models/'.length)), display_name: 'Claude Haiku 5.5', created_at: '2026-01-01T00:00:00Z' })
+      }
+      if (req.method === 'POST' && path === 'messages') {
+        seen.claude.push(JSON.parse(raw))
+        return reply(529, { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } })
+      }
+      return reply(404, { type: 'error', error: { type: 'not_found_error', message: 'not here' } })
+    }
     if (url.pathname.startsWith('/openai/v1/')) {
       if (req.headers.authorization !== `Bearer ${OPENAI_KEY}`) return reply(401, { error: { message: 'Incorrect API key provided: sk-proj-****. You can find your API key at https://platform.openai.com/account/api-keys.', type: 'invalid_request_error', code: 'invalid_api_key' } })
       const path = url.pathname.slice('/openai/v1/'.length)
@@ -425,7 +449,9 @@ const server = http.createServer(async (req, res) => {
         // A private reply to a comment goes by the comment's id; Meta answers with the person's id.
         const to = b.recipient?.id ?? (b.recipient?.comment_id ? `comment:${b.recipient.comment_id}` : b.to)
         seen.sends.push({ account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
-          image: b.message?.attachment?.payload?.url ?? b.image?.link ?? null, at: Date.now() })
+          image: b.message?.attachment?.payload?.url ?? b.image?.link ?? null,
+          // Products as cards (Messenger and Instagram's generic template).
+          cards: b.message?.attachment?.type === 'template' ? b.message.attachment.payload.elements : null, at: Date.now() })
         return reply(200, { recipient_id: b.recipient?.comment_id ? `psid-${b.recipient.comment_id}` : b.recipient?.id ?? b.to, message_id: `m_out_${n}`,
           messaging_product: 'whatsapp', messages: [{ id: `wamid.out.${n}` }] })
       }
@@ -525,7 +551,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     await new Promise((r) => server.listen(fakePort, '127.0.0.1', r))
     dev = spawn(join(ROOT, 'node_modules/.bin/wrangler'),
       ['dev', '--local', '--config', join(S, 'wrangler.jsonc'), '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist,
-        '--var', `PLATFORM_URL:${base}`, '--var', `FUNCTIONS_URL:${base}/functions/v1`, '--var', `GEMINI_API_URL:${fake}/v1beta`, '--var', `OPENAI_API_URL:${fake}/openai/v1`, '--var', `META_GRAPH_URL:${fake}`],
+        '--var', `PLATFORM_URL:${base}`, '--var', `FUNCTIONS_URL:${base}/functions/v1`, '--var', `GEMINI_API_URL:${fake}/v1beta`, '--var', `OPENAI_API_URL:${fake}/openai/v1`, '--var', `ANTHROPIC_API_URL:${fake}/anthropic`, '--var', `META_GRAPH_URL:${fake}`],
       { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } })
     dev.stdout.on('data', (d) => { devLog += d })
     dev.stderr.on('data', (d) => { devLog += d })
@@ -691,7 +717,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const pendingRow = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${conv}&select=pending`)).body?.[0]?.pending
     step('details → an itemized summary with the delivery charge and total in taka (sent before any order)', r.run?.status === 'REPLIED' && /Ancient Ring/.test(r.text) && /৳1,250/.test(r.text) && /৳80/.test(r.text) && /৳1,330/.test(r.text)
       && pendingRow?.kind === 'NEW_ORDER' && !!pendingRow?.presented_at && (await call('GET', `/rest/v1/orders?customer_phone=eq.01839382035&select=id`)).body?.length === 0, JSON.stringify({ text: r.text, pendingRow }))
-    step('a message with only a name, number and address keeps the conversation in Banglish', /Order ta confirm korben/.test(r.text) && !/Shall I place/.test(r.text), r.text)
+    step('the summary goes exactly as made, in Banglish: each product, the products\' price, the delivery charge, the total; it asks for the yes itself',
+      /• Ancient Ring \(Silver \/ 7\) × 1: ৳1,250\nProduct er dam: ৳1,250\nDelivery charge[^:]*: ৳80\nTotal: ৳1,330 \(cash on delivery\)/.test(r.text) && /Order confirm korte "ji" ba "yes" likhun/.test(r.text) && !/Shall I place/.test(r.text), r.text)
 
     const confirm = messenger(A, 'm.a5', { text: 'ji confirm' })
     r = await say(A, confirm)
@@ -762,12 +789,13 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const ringPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
     const ringList = ringPrompt.split("PRODUCTS FOR THE CUSTOMER'S QUESTION (they ask")[1]?.split('\n\n')[0] ?? ''
     step('"ring ache?": the shop\'s rings are looked up first and put in the instructions (the stud earrings left out)',
-      /whether the shop has this kind of product: Ring/.test(ringList) && /- Ancient Ring \(product_id [0-9a-f-]{36}\): ৳1,250–৳1,450/.test(ringList) && !/Earrings/.test(ringList), ringList)
-    step('"ring ache?" with a model that only says yes: the reply sent names each ring with its price',
-      r.run?.status === 'REPLIED' && r.out.length === 1 && r.text === 'Ji apu, ache! 😊\n• Ancient Ring: ৳1,250–৳1,450', JSON.stringify({ status: r.run?.status, text: r.text }))
+      /whether the shop has this kind of product: Ring/.test(ringList) && /- Ancient Ring \(product_id [0-9a-f-]{36}\): ৳1,250 to ৳1,450/.test(ringList) && !/Earrings/.test(ringList), ringList)
+    step('"ring ache?" with a model that only says yes: "Ji apu, ache!", then each ring as a card with its name and selling price',
+      r.run?.status === 'REPLIED' && r.out.length === 2 && r.out[0].text === 'Ji apu, ache! 😊' && r.out[1].cards?.length === 1
+        && r.out[1].cards[0].title === 'Ancient Ring' && r.out[1].cards[0].subtitle === 'Dam ৳1,250 theke ৳1,450', JSON.stringify({ status: r.run?.status, out: r.out }))
     r = await say('7003', instagram('7003', 'ig.d1', 'কানের দুল আছে?'))
-    step('"কানের দুল আছে?": the earrings with their price, in Bangla digits', r.run?.status === 'REPLIED' && r.text === 'জি আপু, আছে!\n• Leaf Stud Earrings Gold: ৳২৯৯',
-      JSON.stringify({ status: r.run?.status, text: r.text }))
+    step('"কানের দুল আছে?": the earrings as a card with the price in Bangla digits', r.run?.status === 'REPLIED' && r.out[0]?.text === 'জি আপু, আছে!'
+      && r.out[1]?.cards?.[0]?.title === 'Leaf Stud Earrings Gold' && r.out[1]?.cards?.[0]?.subtitle === 'দাম ৳২৯৯', JSON.stringify({ status: r.run?.status, out: r.out }))
 
     // =========================================================== the team takes over, replies, hands back
     const take = await rpc('ai_take_over', { p_conversation: conv }, T)
@@ -953,7 +981,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     // ---- a coupon in the order
     r = await say(AD, messenger(AD, 'm.ad2', { text: 'silver ta nibo, size 8' }))
     r = await say(AD, messenger(AD, 'm.ad3', { text: 'Farzana Haque, 01911223344, House 7, Road 11, Banani, Dhaka, coupon EID10' }))
-    step('a coupon in the chat: checked with the checkout\'s own rules, the summary shows it (৳1,250 + ৳80 − ৳100 = ৳1,230)', r.run?.status === 'REPLIED' && /Coupon EID10: −৳100/.test(r.text) && /৳1,230/.test(r.text)
+    step('a coupon in the chat: checked with the checkout\'s own rules, the summary shows it (৳1,250 + ৳80 − ৳100 = ৳1,230)', r.run?.status === 'REPLIED' && /Coupon EID10: ৳100 chhar/.test(r.text) && /৳1,230/.test(r.text)
       && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order' && /coupon EID10/.test(x.note ?? '')), JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note]) }))
     const badCoupon = await rpc('ai_quote', { p_items: [{ variant_id: variants['ANR-S8'], quantity: 1 }], p_district: 'Dhaka', p_coupon: 'EID99' }, T)
     step('a code that does not exist is refused with the checkout\'s reason', badCoupon.body?.coupon?.valid === false && badCoupon.body?.coupon?.reason === 'NOT_FOUND', JSON.stringify(badCoupon.body?.coupon))
@@ -1106,7 +1134,11 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     // The live site's case: gemini-2.5-flash saved before Google closed it to new keys. The AI still answers, with the
     // model Google names in its refusal.
     const aiRow = (await call('GET', '/rest/v1/platform_settings?key=eq.ai_assistant&select=value', { merchant: null })).body?.[0]?.value ?? {}
-    await call('PATCH', '/rest/v1/platform_settings?key=eq.ai_assistant', { merchant: null, body: { value: { ...aiRow, model: 'gemini-2.5-flash' } } })
+    // Saved in Super Admin's list (the older one-provider setting, read as a list of one, takes the same path).
+    const closedValue = Array.isArray(aiRow.providers)
+      ? { ...aiRow, providers: aiRow.providers.map((p) => (p.id === 'GEMINI' ? { ...p, model: 'gemini-2.5-flash' } : p)) }
+      : { ...aiRow, model: 'gemini-2.5-flash' }
+    await call('PATCH', '/rest/v1/platform_settings?key=eq.ai_assistant', { merchant: null, body: { value: closedValue } })
     const m0 = seen.geminiModels.length
     const healed = await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text: 'Price koto?', name: 'Rafi Hasan' }, T)
     const asked = seen.geminiModels.slice(m0)
@@ -1160,6 +1192,92 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const und = await rpc('ai_trainer_undo', { p_id: tp1.body?.change?.id }, T)
     const s2 = (await rpc('ai_settings_view', {}, T)).body?.settings
     step('Undo takes a change back', und.status === 200 && s2?.reply_language === lang0, JSON.stringify({ und: und.body?.status, lang0, now: s2?.reply_language }))
+
+    // =========================================================== the shop flow: greeting → cards → order with delivery → yes; payment proof; spam; providers in order
+    // ---- Super Admin lists Claude too (its key checked with Anthropic), after Gemini
+    const claudeSaved = await fn('platform-admin', { action: 'ai_provider_save', provider: 'ANTHROPIC', api_key: CLAUDE_KEY, model: 'claude-haiku-5-5' }, platform.access_token)
+    const withClaude = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    const rowOf = (st, id) => (st.body?.providers ?? []).find((x) => x.id === id)
+    step('Super Admin: Claude added with its own key (checked with Anthropic, shown only as a hint), steps in after Gemini',
+      claudeSaved.status === 200 && claudeSaved.body?.tested === true && seen.claudeKeyChecks === 1 && rowOf(withClaude, 'GEMINI')?.position === 1 && rowOf(withClaude, 'ANTHROPIC')?.position >= 2
+        && rowOf(withClaude, 'ANTHROPIC')?.key_hint === 'sk-a…0000' && !JSON.stringify(withClaude.body).includes(CLAUDE_KEY), JSON.stringify([claudeSaved.body, withClaude.body?.providers]))
+    const wrongClaude = await fn('platform-admin', { action: 'ai_provider_save', provider: 'ANTHROPIC', api_key: 'AIzaNotAClaudeKey000000000000' }, platform.access_token)
+    step('Super Admin: a key of another kind is refused before Anthropic is asked', wrongClaude.status === 422 && /starts with sk-ant-/.test(JSON.stringify(wrongClaude.body)), JSON.stringify(wrongClaude.body))
+    const badUrl = await fn('platform-admin', { action: 'ai_provider_save', provider: 'CUSTOM', api_key: 'router-key-0000', model: 'qwen', base_url: 'http://10.0.0.5/v1' }, platform.access_token)
+    step('Super Admin: a custom address must be https on a public host', badUrl.status === 422 && /https/.test(JSON.stringify(badUrl.body)), JSON.stringify(badUrl.body))
+    // ---- Claude first, overloaded right now: Gemini answers instead, the customer still gets the reply
+    const order0 = (withClaude.body?.providers ?? []).map((x) => ({ id: x.id, on: x.on }))
+    const claudeFirst = [order0.find((x) => x.id === 'ANTHROPIC'), ...order0.filter((x) => x.id !== 'ANTHROPIC')]
+    await fn('platform-admin', { action: 'ai_service_save', enabled: true, providers: claudeFirst }, platform.access_token)
+    const claudeBefore = seen.claude.length
+    const geminiBeforeFb = seen.gemini.length
+    r = await say('9100', messenger('9100', 'm.c1', { text: 'Delivery charge koto?' }))
+    step('Claude first but overloaded: Gemini answers instead (the next in Super Admin\'s list), and the reply reaches the customer',
+      r.run?.status === 'REPLIED' && r.out.length >= 1 && seen.claude.length > claudeBefore && seen.gemini.length > geminiBeforeFb && /AI provider ANTHROPIC failed, GEMINI answers instead/.test(devLog),
+      JSON.stringify({ status: r.run?.status, text: r.text, claude: seen.claude.length - claudeBefore, gemini: seen.gemini.length - geminiBeforeFb }))
+    await fn('platform-admin', { action: 'ai_service_save', enabled: true, providers: order0 }, platform.access_token)
+
+    // ---- the store's own greeting and its own website's product pages
+    const greetingText = 'Assalamu alaikum! Sonar e shagotom. Kivabe help korte pari?'
+    const gSaved = await rpc('ai_greeting_save', { p_text: greetingText }, T)
+    await call('POST', '/rest/v1/store_domains', { body: { merchant_id: M1, domain: 'sonar-e2e-shop.com', status: 'ACTIVE', is_primary: true } })
+    step('the store\'s greeting is saved in AI assistant → Settings', gSaved.status === 200 && gSaved.body?.settings?.greeting === greetingText, JSON.stringify(gSaved.body?.settings))
+    const FB = '9200'
+    const geminiBeforeHi = seen.gemini.length
+    r = await say(FB, messenger(FB, 'm.b1', { text: 'Assalamu alaikum' }))
+    step('a new customer only says hello: the store\'s greeting is the whole answer, the model is not asked',
+      r.out.length === 1 && r.out[0].text === greetingText && seen.gemini.length === geminiBeforeHi, JSON.stringify({ out: r.out, gemini: seen.gemini.length - geminiBeforeHi }))
+    r = await say(FB, messenger(FB, 'm.b2', { text: 'ring ache 1300 er moddhe?' }))
+    const card = r.out.find((x) => x.cards)?.cards?.[0]
+    const ringSlug = (await call('GET', '/rest/v1/products?name=eq.Ancient%20Ring&select=slug')).body?.[0]?.slug
+    const ringPrices = ((await call('GET', `/rest/v1/product_variants?product_id=eq.${(await call('GET', '/rest/v1/products?name=eq.Ancient%20Ring&select=id')).body?.[0]?.id}&select=price,is_active`)).body ?? []).filter((v) => v.is_active !== false).map((v) => Number(v.price))
+    step('"ring ache 1300 er moddhe?": yes, then the ring as a card whose price is its selling price, with a button to its page on the store\'s own website',
+      r.out[0]?.text === 'Ji apu, ache! 😊' && card?.title === 'Ancient Ring' && card?.subtitle === `Dam ৳${Math.min(...ringPrices).toLocaleString('en-IN')} theke ৳${Math.max(...ringPrices).toLocaleString('en-IN')}`
+        && card?.buttons?.[0]?.url === `https://sonar-e2e-shop.com/product/${ringSlug}` && card?.default_action?.url === card?.buttons?.[0]?.url,
+      JSON.stringify({ out: r.out, ringPrices, ringSlug }))
+    r = await say(FB, messenger(FB, 'm.b3', { text: 'Ancient Ring silver size 7 nibo' }))
+    step('"Ancient Ring silver size 7 nibo": the variant at its selling price, then name, mobile and address', /Silver \/ 7/.test(r.text) && /৳1,250/.test(r.text) && /nam, mobile number ar full address/.test(r.text) && !/[–—]/.test(r.text), r.text)
+    r = await say(FB, messenger(FB, 'm.b4', { text: 'Farhana Akter, 01812345670, House 7, Road 3, Dhanmondi, Dhaka' }))
+    const sum = /Product er dam: ৳([\d,]+)\nDelivery charge[^:]*: ৳([\d,]+)\nTotal: ৳([\d,]+)/.exec(r.text)
+    const [subShown, delShown, totShown] = (sum ?? []).slice(1).map((x) => Number(String(x).replace(/,/g, '')))
+    step('the order summary: the products\' price, the delivery charge for Dhanmondi, Dhaka, and the total, before any order',
+      !!sum && subShown === 1250 && delShown > 0 && totShown === subShown + delShown && (await call('GET', '/rest/v1/orders?customer_phone=eq.01812345670&select=id')).body?.length === 0, r.text)
+    r = await say(FB, messenger(FB, 'm.b5', { text: 'ji' }))
+    const flowOrder = (await call('GET', '/rest/v1/orders?customer_phone=eq.01812345670&select=id,order_number,total_amount,subtotal,delivery_charge,customer_note')).body?.[0]
+    const flowLines = flowOrder ? (await call('GET', `/rest/v1/order_items?order_id=eq.${flowOrder.id}&select=unit_price,quantity`)).body ?? [] : []
+    const flowNotes = flowOrder ? (await call('GET', `/rest/v1/order_notes?order_id=eq.${flowOrder.id}&select=body,visibility,created_by_name`)).body ?? [] : []
+    step('"ji": one order saved for exactly the total in the chat, delivery included; the price per item is the selling price quoted',
+      !!flowOrder && Number(flowOrder.total_amount) === totShown && Number(flowOrder.delivery_charge) === delShown && Number(flowOrder.subtotal) === subShown
+        && flowLines.length === 1 && Number(flowLines[0].unit_price) === 1250 && r.text.includes(flowOrder.order_number), JSON.stringify({ flowOrder, flowLines, text: r.text }))
+    step('the order carries a note for the team: placed by the Fullfilio AI assistant, review and reconfirm before processing (internal, never on a label)',
+      flowNotes.length === 1 && flowNotes[0].body.startsWith('This order was placed by the Fullfilio AI assistant in the Messenger chat. Please review and reconfirm the order details before processing.')
+        && flowNotes[0].visibility === 'INTERNAL' && flowNotes[0].created_by_name === 'AI assistant', JSON.stringify(flowNotes))
+
+    // ---- an advance paid by bKash: the screenshot and the TrxID go to Advance payment
+    const PAYER = '8801755000123'
+    r = await say(PAYER, whatsapp(PAYER, 'Rumana', 'wamid.p1', { type: 'image', image: { id: '9988776655', mime_type: 'image/jpeg', caption: 'bkash e 200 taka advance dilam, TrxID 9A7B6C5D4E' } }))
+    const payState = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue,payment_note,mode`)).body?.[0]
+    step('a bKash screenshot with the TrxID: passed to the team (AI Management → Advance payment), the customer told the team will check it',
+      // The run counts as a hand-over (the chat waits for the team), like a pre-order.
+      r.run?.status === 'HANDED_OVER' && payState?.queue === 'PAYMENT' && payState?.mode === 'HUMAN' && /TrxID 9A7B6C5D4E/.test(payState?.payment_note ?? '')
+        && /(Amader team payment ta check kore apnake janabe|Our team will check the payment|পেমেন্টটি যাচাই করে)/.test(r.text) && (r.text.match(/Dhonnobad/g) ?? []).length <= 1,
+      JSON.stringify({ payState, text: r.text, status: r.run?.status }))
+
+    // ---- abuse goes to Spam, unanswered; the team can take a chat out of Spam
+    const SP = '9300'
+    const sendsBeforeSpam = seen.sends.length
+    r = await say(SP, messenger(SP, 'm.s1', { text: 'khankir pola' }))
+    const spamState = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue,spam_reason,mode`)).body?.[0]
+    step('abuse: nothing sent, the chat goes to Spam and the assistant stops there', spamState?.queue === 'SPAM' && spamState?.mode === 'HUMAN' && seen.sends.length === sendsBeforeSpam,
+      JSON.stringify({ spamState, sent: seen.sends.length - sendsBeforeSpam }))
+    const counts8 = (await rpc('ai_inbox_counts', {}, T)).body
+    step('AI Management counts Advance payment and Spam', counts8?.PAYMENT === 1 && counts8?.SPAM === 1, JSON.stringify(counts8))
+    const SP2 = '9301'
+    r = await say(SP2, messenger(SP2, 'm.s2', { text: 'Boost your page 10k followers only 500tk' }))
+    const marked = await rpc('ai_mark_spam', { p_conversation: r.conv, p_spam: true }, T)
+    const unmarked = await rpc('ai_mark_spam', { p_conversation: r.conv, p_spam: false }, T)
+    step('the team marks a chat as spam, and takes it back out (the assistant answers it again)', marked.body?.queue === 'SPAM' && unmarked.body?.queue === 'ACTIVE' && unmarked.body?.mode === 'AI',
+      JSON.stringify({ marked: marked.body?.queue, unmarked: [unmarked.body?.queue, unmarked.body?.mode] }))
 
     // =========================================================== pictures
     browser = await chromium.launch()
@@ -1282,9 +1400,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
             && onMessages.some((x) => x.startsWith('Messages')) && onAi.some((x) => x.startsWith('AI Management')) && !onAi.some((x) => x.startsWith('Messages')),
           JSON.stringify({ names: names.slice(0, 40), onMessages, onAi }))
         const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="AI Management"] [role="tab"]')].map((t) => t.textContent.trim()))
-        step('AI Management\'s six tabs sit in one row across the top: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved',
-          tabs.length === 6 && /^Active/.test(tabs[0]) && /^Order requests/.test(tabs[1]) && /^Unreplied/.test(tabs[2]) && /^Pre-orders/.test(tabs[3]) && /^Tickets/.test(tabs[4])
-            && /^Resolved/.test(tabs[5]), JSON.stringify(tabs))
+        step('AI Management\'s eight tabs sit in one row across the top: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
+          tabs.length === 8 && ['Active', 'Order requests', 'Unreplied', 'Tickets', 'Resolved', 'Pre-orders', 'Advance payment', 'Spam'].every((name, n) => tabs[n]?.startsWith(name)),
+          JSON.stringify(tabs))
       }
       if (tag === 'desk') {
         await go(`/admin/inbox?view=ai&queue=RESOLVED&c=${gConv}`, 4000)
@@ -1380,14 +1498,14 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await page.waitForTimeout(5000)
       if (tag === 'desk') {
         const shown = await page.evaluate(() => document.body.innerText)
-        step('Try it: the summary in Banglish, then a PREVIEW order after "ji confirm"', /৳1,330/.test(shown) && /PREVIEW/.test(shown) && /Order ta confirm korben/.test(shown), shown.slice(-1500))
+        step('Try it: the summary in Banglish, then a PREVIEW order after "ji confirm"', /৳1,330/.test(shown) && /PREVIEW/.test(shown) && /Order confirm korte/.test(shown), shown.slice(-1500))
       }
       if (tag === 'desk') {
         // The chat stays on this device: after a reload it is still there, with what the assistant did.
         await page.reload({ waitUntil: 'domcontentloaded' })
         await page.waitForTimeout(3000)
         const kept = await testChat.innerText()
-        step('Test your assistant: the chat is still there after a reload (kept on this device for 7 days)', /PREVIEW/.test(kept) && /Order ta confirm korben/.test(kept) && /What it did/.test(kept), kept.slice(-500))
+        step('Test your assistant: the chat is still there after a reload (kept on this device for 7 days)', /PREVIEW/.test(kept) && /Order confirm korte/.test(kept) && /What it did/.test(kept), kept.slice(-500))
       }
       const what = testChat.getByRole('button', { name: /What it did/ }).last()
       if (await what.count()) await what.click()
@@ -1398,14 +1516,44 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await page.waitForTimeout(400)
       await box.fill('ring ache?')
       await box.press('Enter')
-      for (let i = 0; i < 24; i++) { await page.waitForTimeout(500); if (/Ancient Ring: ৳1,250/.test(await testChat.innerText().catch(() => ''))) break }
+      for (let i = 0; i < 24; i++) { await page.waitForTimeout(500); if (/Dam ৳1,250 theke ৳1,450/.test(await testChat.innerText().catch(() => ''))) break }
       const ringChat = await testChat.innerText().catch(() => '')
-      step(`Test your assistant (${tag === 'desk' ? 'computer' : 'phone'}): "ring ache?" gets yes with each ring's name and price, the stud earrings left out`,
-        /Ji apu, ache!/.test(ringChat) && /• Ancient Ring: ৳1,250–৳1,450/.test(ringChat) && !/Leaf Stud/.test(ringChat), ringChat.slice(-400))
+      const cardsShown = await testChat.getByRole('region', { name: 'Products' }).count().catch(() => 0)
+      step(`Test your assistant (${tag === 'desk' ? 'computer' : 'phone'}): "ring ache?" gets yes, then each ring as a card with its photo, name and selling price, the stud earrings left out`,
+        /Ji apu, ache!/.test(ringChat) && /Ancient Ring/.test(ringChat) && /Dam ৳1,250 theke ৳1,450/.test(ringChat) && !/Leaf Stud/.test(ringChat), ringChat.slice(-400) + ` cards:${cardsShown}`)
       const whatRing = testChat.getByRole('button', { name: /What it did/ }).last()
       if (await whatRing.count()) await whatRing.click()
       await page.waitForTimeout(500)
       await shoot(page, `42-ring-ache-${tag}`)
+      // Train AI under the reply: the reply the owner wants, saved as an approved answer; the chat carries on from it.
+      const train = testChat.getByRole('button', { name: 'Train AI' }).last()
+      if (await train.count()) {
+        await train.click()
+        const dialog = page.getByRole('dialog', { name: 'Train AI' })
+        await dialog.getByLabel('Reply like this').fill('Ji apu, amader Ancient Ring ache: 925 silver, dam ৳1,250 theke ৳1,450. Kon size niben?')
+        await page.waitForTimeout(300)
+        await shoot(page, `53-train-ai-${tag}`)
+        await dialog.getByRole('button', { name: 'Save and train' }).click()
+        await page.waitForTimeout(1500)
+        const trained = await testChat.innerText().catch(() => '')
+        step(`Train AI (${tag === 'desk' ? 'computer' : 'phone'}): the reply the owner wrote takes the old one's place, marked Trained, and is an approved answer`,
+          /amader Ancient Ring ache: 925 silver/.test(trained) && /Trained/.test(trained)
+            && ((await call('GET', '/rest/v1/ai_examples?select=reply_text,status')).body ?? []).some((e) => /925 silver/.test(e.reply_text ?? '') && e.status === 'APPROVED'), trained.slice(-400))
+        await shoot(page, `54-trained-${tag}`)
+      }
+
+      // ---- AI Management: Advance payment and Spam, after Pre-orders
+      await go('/admin/inbox?view=ai&queue=PAYMENT', 3500)
+      const firstPay = page.getByRole('button', { name: /Rumana/ }).first()
+      if (await firstPay.count()) { await firstPay.click(); await page.waitForTimeout(1500) }
+      if (tag === 'desk') {
+        const tabs = await page.getByRole('tablist', { name: 'AI Management' }).innerText().catch(() => '')
+        step('AI Management tabs in order: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
+          /Active[\s\S]*Order requests[\s\S]*Unreplied[\s\S]*Tickets[\s\S]*Resolved[\s\S]*Pre-orders[\s\S]*Advance payment[\s\S]*Spam/.test(tabs), tabs)
+      }
+      await shoot(page, `51-advance-payment-${tag}`)
+      await go('/admin/inbox?view=ai&queue=SPAM', 3500)
+      await shoot(page, `52-spam-${tag}`)
 
       // ---- Comment replies: the four switches, Post settings, Test a comment, the defaults, a post's own settings, the practice check
       // On a phone, none of the new pages scrolls sideways (a long post caption in Test a comment once widened the page).
@@ -1519,19 +1667,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await page.evaluate(([k, s]) => localStorage.setItem(k, s), [key, JSON.stringify(platform)])
       await page.goto(`${base}/super-admin/integrations`, { waitUntil: 'domcontentloaded', timeout: 60000 })
       await page.waitForTimeout(4500)
-      const aiCard = page.locator('[data-slot="card"]').filter({ hasText: 'Gemini or OpenAI, with that' }).first()
+      const aiCard = page.locator('[data-slot="card"]').filter({ hasText: 'Add as many' }).first()
       if (await aiCard.count()) await aiCard.scrollIntoViewIfNeeded()
-      await shoot(page, '7-super-admin-gemini-desk')
-      // Change: Gemini or OpenAI, each with its own key (OpenAI picked here, nothing saved).
+      await shoot(page, '7-super-admin-ai-models-desk')
       if (await aiCard.count()) {
-        await aiCard.getByRole('button', { name: 'Change' }).click()
-        await aiCard.getByRole('radio', { name: /OpenAI/ }).check()
+        const list = await aiCard.innerText()
+        step('Super Admin: the AI models card lists every provider in the order they answer, each with its own key; Groq, OpenRouter and a custom address can be added',
+          /Answers first/.test(list) && /Steps in 2nd/.test(list) && /key AIza…0000/.test(list) && /key sk-a…0000/.test(list) && /Groq/.test(list) && /OpenRouter/.test(list) && /Custom \(OpenAI-style\)/.test(list), list.slice(0, 900))
+        // Set up a custom OpenAI-style address (OmniRoute or LiteLLM): its address, key and model (nothing saved here).
+        await aiCard.locator('li').filter({ hasText: 'Custom (OpenAI-style)' }).getByRole('button', { name: 'Set up' }).click()
         await page.waitForTimeout(400)
-        const form = await aiCard.innerText()
-        step('Super Admin: the AI model card offers Gemini or OpenAI, each with its own saved key', /Provider/.test(form) && /OpenAI API key/.test(form) && /key sk-p…0000/.test(form) && /key AIza…0000/.test(form)
-          && await aiCard.getByLabel('Model').inputValue() === 'gpt-4.1-mini', form.slice(0, 600))
+        await aiCard.getByLabel('Address').fill('https://router.example.com/v1')
+        await aiCard.getByLabel('Model').fill('qwen-2.5-72b')
         await aiCard.scrollIntoViewIfNeeded()
-        await shoot(page, '7b-super-admin-ai-model-form-desk')
+        await shoot(page, '7b-super-admin-ai-custom-desk')
       }
       await ctx.close()
     }
@@ -1541,7 +1690,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('the team approves the order request: the chat moves to Resolved, still linked to the order', approved.status === 200 && aView.body?.queue === 'RESOLVED' && aView.body?.order_request?.approved === true,
       JSON.stringify({ approved: approved.body, view: aView.body }))
     const previewOrders = (await call('GET', '/rest/v1/orders?select=id')).body?.length
-    step('Try it made no order', previewOrders === 5, String(previewOrders))
+    step('Try it made no order (the five real ones: three seeded, the Messenger order, the shop-flow order)', previewOrders === 5 + 1, String(previewOrders))
     console.log(shots.join('\n'))
   } catch (e) {
     step('run', false, e.stack ?? String(e))

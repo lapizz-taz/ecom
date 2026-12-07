@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, CalendarClock, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket } from 'lucide-react'
+import { Ban, Bot, CalendarClock, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
@@ -20,9 +20,11 @@ export const AI_QUEUES: Array<{ value: AiQueue; label: string; hint: string; peo
   { value: 'ACTIVE', label: 'Active', hint: 'The assistant is answering a product question or collecting order details.' },
   { value: 'ORDER_REQUEST', label: 'Order requests', hint: 'The customer confirmed and the assistant made the order. It waits in Web Orders for your team.', people: true },
   { value: 'UNREPLIED', label: 'Unreplied', hint: 'It could not answer from your store or approved answers, sent your handoff message and waits for your reply.', people: true },
-  { value: 'PREORDER', label: 'Pre-orders', hint: 'A customer wants a product that is out of stock and open to pre-orders. Confirm the advance and make the order.', people: true },
   { value: 'TICKET', label: 'Tickets', hint: 'Customers reported a problem: a damaged, missing or wrong item, a delivery issue, a return.', people: true },
   { value: 'RESOLVED', label: 'Resolved', hint: 'Answered or followed up. Kept for review and for teaching the assistant.' },
+  { value: 'PREORDER', label: 'Pre-orders', hint: 'A customer wants a product that is out of stock and open to pre-orders. Confirm the advance and make the order.', people: true },
+  { value: 'PAYMENT', label: 'Advance payment', hint: 'A customer paid an advance by bKash, Nagad or Rocket and sent the screenshot with the transaction ID or last digits. Check the payment and confirm.', people: true },
+  { value: 'SPAM', label: 'Spam', hint: 'Abuse, scams, ads for other businesses and chats that are not real customers. The assistant does not answer them.' },
 ]
 
 const INTENT: Record<AiIntent, string> = {
@@ -30,11 +32,15 @@ const INTENT: Record<AiIntent, string> = {
 }
 
 const QUEUE_ICON: Record<AiQueue, ReactNode> = {
-  ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, PREORDER: <CalendarClock />, TICKET: <Ticket />, RESOLVED: <CircleCheck />,
+  ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, PREORDER: <CalendarClock />, PAYMENT: <Wallet />, TICKET: <Ticket />,
+  RESOLVED: <CircleCheck />, SPAM: <Ban />,
 }
 
+/** Tabs that come with a later SQL file: shown once the counts carry them. */
+const OPTIONAL = new Set<AiQueue>(['PREORDER', 'PAYMENT', 'SPAM'])
+
 /**
- * AI Management's five lists as one row of tabs across the top of the inbox, over the list and the chat, as LazyChat
+ * AI Management's lists as one row of tabs across the top of the inbox, over the list and the chat, as LazyChat
  * has them. The lists that wait for a person show their count in the logo's blue.
  */
 export function AiQueueTabs({ counts, queue, onQueue, className }: {
@@ -57,7 +63,7 @@ export function AiQueueTabs({ counts, queue, onQueue, className }: {
   return (
     <div className={cn('flex min-w-0 border-b px-2 py-1.5', className)}>
       <div ref={row} className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" role="tablist" aria-label="AI Management">
-        {AI_QUEUES.map((t) => {
+        {AI_QUEUES.filter((t) => !OPTIONAL.has(t.value) || (counts != null && t.value in counts)).map((t) => {
           const n = counts?.[t.value] ?? 0
           const on = queue === t.value
           return (
@@ -165,6 +171,8 @@ const EMPTY: Record<AiQueue, string> = {
   ORDER_REQUEST: 'No order requests waiting. Orders the assistant takes appear here until your team approves them.',
   UNREPLIED: 'Nothing waiting for a person. Questions the assistant cannot answer appear here.',
   PREORDER: 'No pre-orders waiting. When a customer wants a product that is out of stock and open to pre-orders, it appears here.',
+  PAYMENT: 'No advance payments to check. When a customer sends a payment screenshot with the transaction ID or last digits, it appears here.',
+  SPAM: 'No spam. Abuse, scams and chats that are not real customers appear here, and the assistant does not answer them.',
   TICKET: 'No open tickets. Problems customers report appear here.',
   RESOLVED: 'Nothing resolved yet.',
 }
@@ -200,6 +208,17 @@ function Meta({ c }: { c: AiInboxItem }) {
         <Tag tone="attention">Pre-order</Tag>
         <span className="min-w-0 truncate">{(a.preorder ?? '').replace(/^Pre-order: /, '').split('. ')[0] || 'Waiting for your team'}</span>
         {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
+      </>)
+    case 'PAYMENT':
+      return line(<>
+        <Tag tone="attention">Advance payment</Tag>
+        <span className="min-w-0 truncate">{a.payment || 'Check the payment'}</span>
+        {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
+      </>)
+    case 'SPAM':
+      return line(<>
+        <Tag tone="done">Spam</Tag>
+        <span className="min-w-0 truncate">{a.spam ?? ''}</span>
       </>)
     case 'TICKET':
       return line(<>

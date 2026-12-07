@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
 import { useState } from 'react'
 import { Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -36,7 +35,9 @@ export function WebchatCard() {
     onError: (e) => toast.error(toUserMessage(e)),
   })
   const w = q.data
-  if (!w) return null
+  // Only for a store whose customers buy on its Fullfilio website: with Shopify, WooCommerce or no website the bubble
+  // has nowhere to show.
+  if (!w || !w.website_on) return null
   const t = title ?? w.title ?? ''
   const g = greeting ?? w.greeting
   const dirty = title !== null || greeting !== null
@@ -58,11 +59,6 @@ export function WebchatCard() {
             {w.enabled && (
               <p className="text-xs text-muted-foreground tabular-nums">
                 {formatNumber(w.chats_7d)} {w.chats_7d === 1 ? 'chat' : 'chats'} in 7 days{w.last_message_at ? ` · last ${timeAgo(w.last_message_at)}` : ''}
-              </p>
-            )}
-            {!w.website_on && (
-              <p className="text-xs text-amber-700 dark:text-amber-400">
-                Your Fullfilio website is closed (customers buy on your Shopify or WooCommerce store), so the bubble shows nowhere yet. <Link to="/admin/channels" className="underline">Where do customers buy?</Link>
               </p>
             )}
           </div>

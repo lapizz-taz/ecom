@@ -3,15 +3,31 @@
 // and when the reply leaves them out it adds each one's name and price, so in every shop the customer hears "yes, we
 // have" with the products and their prices.
 import { PRODUCT_TYPES } from '../inbox/product-types.ts'
-import { type Lang, taka, toBanglaDigits } from './language.ts'
-import type { CatalogHit } from './types.ts'
+import { fromBanglaDigits, type Lang, taka } from './language.ts'
+import type { CatalogHit, ProductCard } from './types.ts'
+
+export type { ProductCard }
 
 /**
  * What the customer asked for: the words to search, the kind of product when we know it, the words that name it,
  * the words that narrow it ("silver" in "silver ring ache?"), and whether it points at one product of the chat
  * ("ring ta ache?": the ring, the one we were talking about).
  */
-export interface ProductQuestion { query: string; kind: string | null; words: string[]; extra: string[]; specific: boolean }
+export interface ProductQuestion {
+  query: string; kind: string | null; words: string[]; extra: string[]; specific: boolean
+  /** A budget: "৬০০ টাকার মধ্যে" (max 600), "1000 er upore" (min 1000), "500-800". */
+  min?: number | null; max?: number | null
+  /** Built on the customer's earlier preferences ("600 er moddhe?" after "silver bracelet ache?"). */
+  followUp?: boolean
+}
+
+/** What the customer last asked to see, kept between messages so a follow-up keeps the preferences. */
+export interface BrowseMemory {
+  query: string; kind: string | null; words: string[]; extra: string[]; min?: number | null; max?: number | null
+  at: string
+  /** Nothing matched and the assistant asked whether to show other products of that kind. */
+  offered?: boolean
+}
 
 /** Lower case, punctuation as spaces, Bangla kept whole (its vowel signs are marks, not letters). */
 const clean = (s: string) => ` ${s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim()} `
@@ -37,7 +53,9 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   thik thk achha accha acha hmm hum ha haa haan jee jii oke okk dhonnobad thanks thank tnx ty bujhlam bujhchi sure alright fine good nice
   wow sundor shundor darun joss pochondo hoise hoyeche hoye gese geche tumi khub onek admin moderator online active sobai
   taka tk last final fixed kom beshi ace acy achy asay naki kina to toh tho re go ni hoy korbo korben bro vaia apuu plzz k kii currently
-  ঠিক আচ্ছা ধন্যবাদ সুন্দর ভালো অনেক খুব হ্যাঁ জি জ্বি হুম পছন্দ হয়েছে দারুণ টাকা
+  under below within less than lower upto up max maximum budget moddhe moddhey modhe modde vitor vitore bhitore bhitor niche nichey nice
+  kome upore opore besi above over min minimum least takar theke between range
+  ঠিক আচ্ছা ধন্যবাদ সুন্দর ভালো অনেক খুব হ্যাঁ জি জ্বি হুম পছন্দ হয়েছে দারুণ টাকা টাকার মধ্যে ভিতরে ভেতরে নিচে কম কমে উপরে ওপরে বেশি থেকে বাজেট
   কি কী কোন কোনো কিছু আপনাদের আপনার ভাই ভাইয়া আপু একটা একটি টা টি গুলো এর আর আছে আছেন পাওয়া যাবে যায় পাবো পাব দেখান দাম কত নতুন
   ডিজাইন এটা ওটা এটার ওটার কবে হবে আমার জন্য চাই লাগবে নিবো কিনবো প্রোডাক্ট কাছে স্টক স্টকে`)
 
@@ -111,29 +129,86 @@ function questionIn(text: string): ProductQuestion | null {
     const before = t.slice(0, hit.start).trim().split(' ').filter(Boolean)
     const after = t.slice(hit.end).trim().split(' ').filter(Boolean)
     if (NAMES.has(hit.v.phrase) && !hit.ending && HONORIFIC.has(after[0] ?? '')) return null
-    const extra = [...before, ...after].filter((w) => !named.has(w) && !FILLER.has(w) && !COLOUR.has(w) && !/^\d+$/.test(w) && !VOCAB.some((x) => x.phrase === w))
+    const extra = [...before, ...after].filter((w) => !named.has(w) && !FILLER.has(w) && !COLOUR.has(w) && !/^[\d০-৯]+$/.test(w) && !VOCAB.some((x) => x.phrase === w))
     if (extra.length > 3) return null
     // "ring ta ache?" / "আংটিটা আছে?": the ring of this chat.
     const specific = SPECIFIC_ENDING.test(hit.ending) || /^(ta|ti|টা|টি)$/.test(after[0] ?? '')
     // The catalog's words are mostly English: the kind's English word, with theirs and the narrowing words.
     const english = hit.v.type.keys[0]
     const query = [...new Set([english, hit.v.phrase, ...extra])].join(' ')
-    return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific }
+    return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific, ...budgetIn(text) }
   }
   // A kind we do not know ("tasbih ache?"): their own words, when they name something.
-  const words = tokens.filter((w) => !FILLER.has(w) && !/^\d+$/.test(w))
+  const words = tokens.filter((w) => !FILLER.has(w) && !/^[\d০-৯]+$/.test(w))
   if (!words.length || words.length > 3 || words.some((w) => COLOUR.has(w) || COLOUR_NAMES.has(w)) || !words.some((w) => w.length >= 3)) return null
-  return { query: words.join(' '), kind: null, words, extra: [], specific: false }
+  return { query: words.join(' '), kind: null, words, extra: [], specific: false, ...budgetIn(text) }
 }
 
-/** The customer's newest messages first: the first one that asks about a kind of product. */
-export function productQuestion(texts: string[]): ProductQuestion | null {
+/** Bangla digits as ASCII, "1,200" as 1200, lower case: for reading amounts. */
+const amounts = (s: string) => fromBanglaDigits(s.normalize('NFC').toLowerCase()).replace(/(\d),(?=\d{3}\b)/g, '$1')
+const N = '(\\d{2,6})'
+const CUR = '(?:\\s*(?:tk|taka|takar|৳|টাকা|টাকার))?'
+const OF = '(?:\\s*(?:ar|er|r|এর|ের|র))?'
+const BUDGET = {
+  range: new RegExp(`${N}${CUR}\\s*(?:-|–|to|theke|থেকে)\\s*৳?\\s*${N}`),
+  maxAfter: new RegExp(`${N}${CUR}${OF}\\s*(?:moddhe|moddhey|modhe|modde|moddhy|vitore|vitor|bhitore|bhitor|niche|nichey|nice|kome|kom|মধ্যে|ভিতরে|ভেতরে|নিচে|কমে|কম)`),
+  maxBefore: new RegExp(`(?:under|below|within|less than|lower than|up ?to|max(?:imum)?|budget(?: is)?|বাজেট)\\s*৳?${CUR}\\s*${N}`),
+  minAfter: new RegExp(`${N}${CUR}${OF}\\s*(?:upore|opore|beshi|besi|উপরে|ওপরে|বেশি)`),
+  minBefore: new RegExp(`(?:above|over|more than|min(?:imum)?|at least)\\s*৳?${CUR}\\s*${N}`),
+}
+const sane = (n: number) => (n >= 10 && n <= 500000 ? n : null)
+
+/** A budget in the customer's words: "৬০০ টাকার মধ্যে", "600 er moddhe", "under 600" (max); "1000 er upore" (min); "500-800". */
+export function budgetIn(text: string): { min: number | null; max: number | null } | null {
+  const t = amounts(text)
+  const r = BUDGET.range.exec(t)
+  if (r && Number(r[1]) < Number(r[2])) return { min: sane(Number(r[1])), max: sane(Number(r[2])) }
+  const max = BUDGET.maxAfter.exec(t) ?? BUDGET.maxBefore.exec(t)
+  const min = BUDGET.minAfter.exec(t) ?? BUDGET.minBefore.exec(t)
+  const b = { min: min ? sane(Number(min[1])) : null, max: max ? sane(Number(max[1])) : null }
+  return b.min !== null || b.max !== null ? b : null
+}
+
+/** "ji", "hae", "dekhan", "yes", "জি, দেখান": yes to the offer of other products. */
+const YES_SHOW = / (ji|jee|jii|hae|haa|haan|ha|hmm|ok|okay|yes|sure|dekhan|dekhao|dekhte chai|show|show me|জি|জ্বি|হ্যাঁ|হা|দেখান|দেখাও|ঠিক আছে) /
+/** "aro dekhan", "more", "onno", "arekta": more of the same. */
+const MORE_ASK = / (aro|more|onno|other|another|arekta|আরও|আর|অন্য) /
+
+/**
+ * A follow-up on what the customer last asked to see, keeping those preferences: a budget ("600 er moddhe?"), a
+ * colour or metal ("silver gula?"), more of them ("aro dekhan"), or yes to the offer of others after no match.
+ */
+function followUpIn(text: string, last: BrowseMemory): ProductQuestion | null {
+  const t = clean(text)
+  const tokens = t.trim().split(' ')
+  if (!tokens.length || tokens.some((w) => OTHER_TOPIC.has(w))) return null
+  const base = { query: last.query, kind: last.kind, words: last.words, specific: false, followUp: true }
+  if (last.offered && tokens.length <= 4 && YES_SHOW.test(t)) return { ...base, extra: [], min: null, max: null }
+  const budget = budgetIn(text)
+  // "silver ta ache?" asks about the product of the chat, not more of the kind.
+  const specific = / (ta|ti|টা|টি) /.test(t)
+  const colours = tokens.filter((w) => COLOUR_NAMES.has(w))
+  if (!budget && (!colours.length || specific) && !(MORE_ASK.test(t) && tokens.length <= 5)) return null
+  if (tokens.length > 8) return null
+  return { ...base, extra: colours.length ? colours : last.extra, min: budget ? budget.min : last.min ?? null, max: budget ? budget.max : last.max ?? null }
+}
+
+/**
+ * The customer's newest messages first: the first one that asks about a kind of product; else a follow-up on what
+ * they last asked to see (within a day), keeping those preferences.
+ */
+export function productQuestion(texts: string[], last?: BrowseMemory | null, now: Date = new Date()): ProductQuestion | null {
   for (const text of [...texts].reverse()) {
     const q = questionIn(text)
     if (q) return q
   }
-  return null
+  if (!last || !texts.length || now.getTime() - Date.parse(last.at) > 24 * 3600_000) return null
+  return followUpIn(texts[texts.length - 1], last)
 }
+
+/** What to remember of a question for the next message. */
+export const browseMemory = (q: ProductQuestion, now: Date, offered = false): BrowseMemory =>
+  ({ query: q.query, kind: q.kind, words: q.words, extra: q.extra, min: q.min ?? null, max: q.max ?? null, at: now.toISOString(), ...(offered ? { offered } : {}) })
 
 /** Whether a product's name (or else its category) names one of these words as a whole word. */
 function names(h: CatalogHit, terms: string[]): boolean {
@@ -181,40 +256,93 @@ export function hasExtra(h: CatalogHit, q: ProductQuestion, words: string[] = q.
  */
 export function inStockFor(matches: CatalogHit[], q: ProductQuestion): CatalogHit[] {
   const words = q.extra.filter((w) => matches.some((h) => hasExtra(h, q, [w])))
-  return matches.filter((h) => h.in_stock && hasExtra(h, q, words))
+  return matches.filter((h) => h.in_stock && hasExtra(h, q, words) && inBudget(h, q))
 }
 
-/** ৳1,250, or ৳1,250–৳1,450 when its sizes or colours cost differently. */
-export const priceOf = (h: { price_min: number; price_max: number }, lang: Lang = 'EN') =>
-  Number(h.price_min) === Number(h.price_max) ? taka(h.price_min, lang) : `${taka(h.price_min, lang)}–${taka(h.price_max, lang)}`
+/** A product with a size or colour within the budget. */
+export const inBudget = (h: CatalogHit, q: ProductQuestion) =>
+  (q.max == null || Number(h.price_min) <= q.max) && (q.min == null || Number(h.price_max) >= q.min)
 
-const MORE: Record<Lang, (n: number | null) => string> = {
-  EN: (n) => (n ? `and ${n} more` : 'and more'),
-  BANGLISH: (n) => (n ? `aro ${n} ta ache` : 'aro ache'),
-  BN: (n) => (n ? `আরও ${toBanglaDigits(String(n))}টি আছে` : 'আরও আছে'),
+/** Whether the question narrows the kind (a colour or metal some product has, or a budget). */
+export const narrowed = (q: ProductQuestion, matches: CatalogHit[]) =>
+  q.min != null || q.max != null || q.extra.some((w) => matches.some((h) => hasExtra(h, q, [w])))
+
+const RANGE: Record<Lang, string> = { EN: ' to ', BANGLISH: ' theke ', BN: ' থেকে ' }
+
+/** ৳1,250, or "৳1,250 থেকে ৳1,450" when its sizes or colours cost differently (no dashes in a reply). */
+export const priceOf = (h: { price_min: number; price_max: number }, lang: Lang = 'EN') =>
+  Number(h.price_min) === Number(h.price_max) ? taka(h.price_min, lang) : `${taka(h.price_min, lang)}${RANGE[lang]}${taka(h.price_max, lang)}`
+
+const PRICE: Record<Lang, { price: string; was: (old: string, now: string) => string }> = {
+  EN: { price: 'Price', was: (o, n) => `Was ${o}, now only ${n}` },
+  BANGLISH: { price: 'Dam', was: (o, n) => `Ager dam ${o}, ekhon matro ${n}` },
+  BN: { price: 'দাম', was: (o, n) => `আগের দাম ${o}, এখন মাত্র ${n}` },
 }
 
 /**
- * The products, one per line with the name and price (at most five), and how many more there are; `capped` when
- * the search stopped at its limit, so the true number is not known.
+ * The selling price as the customer pays it: "দাম ৳৬৯০"; on sale (an old price above it), "আগের দাম ৳৮৫০, এখন মাত্র
+ * ৳৬৯০". Never the cost.
  */
-export function productLines(products: CatalogHit[], lang: Lang = 'EN', opts: { max?: number; capped?: boolean } = {}): string {
-  const max = opts.max ?? 5
-  const lines = products.slice(0, max).map((h) => `• ${h.name}: ${priceOf(h, lang)}`)
-  const more = products.length - max
-  if (more > 0) lines.push(MORE[lang](opts.capped ? null : more))
-  return lines.join('\n')
+export function priceText(h: { price_min: number; price_max: number; compare_at?: number | null }, lang: Lang): string {
+  const one = Number(h.price_min) === Number(h.price_max)
+  const old = Number(h.compare_at ?? 0)
+  if (one && old > Number(h.price_min)) return PRICE[lang].was(taka(old, lang), taka(h.price_min, lang))
+  return `${PRICE[lang].price} ${priceOf(h, lang)}`
 }
 
-const LEAD: Record<Lang, [string, string]> = {
-  EN: ['Yes, we have these:', 'Which one would you like?'],
-  BANGLISH: ['Ji, ache:', 'Kon ta nite chan?'],
-  BN: ['জি, আছে:', 'কোনটি নিতে চান?'],
+/** Picture cards for the products (Messenger and Instagram show at most 10). */
+export const productCards = (products: CatalogHit[], lang: Lang, max = 10): ProductCard[] =>
+  products.slice(0, max).map((h) => ({ product_id: h.product_id, title: h.name, subtitle: priceText(h, lang), image_url: h.image_url ?? null, url: h.link ?? null }))
+
+const LEAD: Record<Lang, string> = { EN: 'Yes, we have them.', BANGLISH: 'Ji, ache.', BN: 'জি, আছে।' }
+/** "জি, আছে।" when the model wrote nothing before the cards. */
+export const leadText = (lang: Lang) => LEAD[lang]
+
+const MORE: Record<Lang, string> = {
+  EN: 'There are more. Tell me your budget or colour and I will pick some for you.',
+  BANGLISH: 'Aro ache. Budget ba color bolle beche dite pari.',
+  BN: 'আরও আছে। বাজেট বা রং বললে বেছে দিতে পারি।',
+}
+/** After the cards, when there are more than the cards show. */
+export const moreText = (lang: Lang) => MORE[lang]
+
+/** The kind in the customer's language: "ব্রেসলেট", "bracelet". */
+function kindWord(q: ProductQuestion, lang: Lang): string {
+  const type = q.kind ? PRODUCT_TYPES.find((t) => t.name === q.kind) : undefined
+  if (!type) return q.words.join(' ')
+  if (lang === 'BN') return type.words.find((w) => /[\u0980-\u09FF]/.test(w)) ?? type.words[0]
+  if (lang === 'BANGLISH') return type.words.find((w) => /^[a-z ]+$/.test(w) && !type.keys.slice(0, 2).includes(w)) ?? type.keys[0]
+  return type.keys[1] && type.keys[1].endsWith('s') ? type.keys[1] : `${type.keys[0]}s`
 }
 
-/** The whole answer, when the model wrote none: yes, the products with their prices, and which one. */
-export function availableText(products: CatalogHit[], lang: Lang, capped = false): string {
-  return `${LEAD[lang][0]}\n${productLines(products, lang, { capped })}\n${LEAD[lang][1]}`
+/**
+ * None of that kind with those preferences: say so and ask whether to show others. "দুঃখিত, ৳৬০০ এর মধ্যে silver
+ * ব্রেসলেট এখন নেই। অন্য ব্রেসলেট দেখতে চান?"
+ */
+export function noMatchText(q: ProductQuestion, lang: Lang): string {
+  const kind = kindWord(q, lang)
+  const what = [...q.extra, kind].join(' ')
+  const t = (n: number) => taka(n, lang)
+  if (lang === 'BN') {
+    const budget = q.max != null && q.min != null ? `${t(q.min)} থেকে ${t(q.max)} এর মধ্যে ` : q.max != null ? `${t(q.max)} এর মধ্যে ` : q.min != null ? `${t(q.min)} এর উপরে ` : ''
+    return `দুঃখিত, ${budget}${what} এখন নেই। অন্য ${kind} দেখতে চান?`
+  }
+  if (lang === 'BANGLISH') {
+    const budget = q.max != null && q.min != null ? `${t(q.min)} theke ${t(q.max)} er moddhe ` : q.max != null ? `${t(q.max)} er moddhe ` : q.min != null ? `${t(q.min)} er upore ` : ''
+    return `Dukkhito, ${budget}${what} ekhon nei. Onno ${kind} dekhte chan?`
+  }
+  const budget = q.max != null && q.min != null ? ` between ${t(q.min)} and ${t(q.max)}` : q.max != null ? ` under ${t(q.max)}` : q.min != null ? ` above ${t(q.min)}` : ''
+  return `Sorry, we do not have ${what}${budget} right now. Would you like to see other ${kind}?`
+}
+
+/** The reply without lines that list these products (they go as cards): bullets, numbered lines, or a line naming one. */
+export function withoutListedProducts(reply: string, products: CatalogHit[]): string {
+  const names = products.map((h) => h.name.normalize('NFC').toLowerCase())
+  return reply.split('\n').filter((line) => {
+    const l = line.normalize('NFC').toLowerCase()
+    if (names.some((n) => n && l.includes(n))) return false
+    return !(/^\s*([•*\-–]|\d+[.)])\s+/.test(line) && /৳|\d{2,}/.test(fromBanglaDigits(line)))
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 /** Whether a reply already names one of them, gives one of their prices, or says any price at all. */

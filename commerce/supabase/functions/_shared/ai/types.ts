@@ -44,6 +44,8 @@ export interface Memory {
   /** What each customer photo was matched to, by message id. */
   photos?: Record<string, PhotoMatch[]>
   last_order?: { id: string; number: string; total: number }
+  /** What the customer last asked to see ("silver bracelet, under ৳600"), so a follow-up keeps the preferences. */
+  browse?: { query: string; kind: string | null; words: string[]; extra: string[]; min?: number | null; max?: number | null; at: string; offered?: boolean }
 }
 
 /** The ad, post or link the chat came from (Meta's referral), with the ad's own words when the store's ads are synced. */
@@ -76,6 +78,8 @@ export interface AiContext {
     order_after: 'PENDING' | 'CONFIRM'; shop_notes: string; handover_notes: string
     /** What the customer gets when the assistant hands the chat to the team (the store's own words). */
     handoff_message?: string
+    /** The store's greeting, sent at the start of a chat (none: the assistant greets in its own words). */
+    greeting?: string | null
     /** The store's answers to the setup (delivery, payment, returns, order updates, …). */
     setup?: SetupKnowledge
   }
@@ -93,12 +97,23 @@ export interface AiContext {
   /** What the shop sells, from the AI Product Map: each group with a few words customers use and how many products. */
   product_map?: Array<{ name: string; words: string[]; count: number }>
   /** "Ring ache?": the shop's products of the kind asked about, looked up before the answer (set by the engine). */
-  asked_products?: { query: string; kind: string | null; products: CatalogHit[]; more: boolean } | null
+  asked_products?: {
+    query: string; kind: string | null; products: CatalogHit[]; more: boolean
+    /** They go to the customer as picture cards after the reply. */
+    cards?: boolean
+    /** None of them fits the preferences (a colour, a budget): what to say instead. */
+    none?: string | null
+    /** The preferences, in words for the prompt ("silver, up to ৳600"). */
+    wants?: string | null
+  } | null
 }
 
 export interface InlineMedia { mime: string; data: string }
 
-export type Outgoing = { kind: 'text'; text: string } | { kind: 'image'; url: string; caption?: string }
+/** A product as a card: its photo, name and selling price, and its page where customers buy. */
+export interface ProductCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
+
+export type Outgoing = { kind: 'text'; text: string } | { kind: 'image'; url: string; caption?: string } | { kind: 'cards'; cards: ProductCard[] }
 
 export interface Step { tool: string; args?: Record<string, unknown>; result?: string; note?: string; ms?: number; error?: string }
 
@@ -106,10 +121,18 @@ export interface CatalogHit {
   product_id: string; name: string; category?: string | null; price_min: number; price_max: number; in_stock: boolean; variants: number; image_url: string | null
   /** The AI Product Map group the search found it in (the shop's own grouping). */
   group?: string | null
+  /** The old price when it is on sale (the highest compare-at above a variant's price). */
+  compare_at?: number | null
+  /** Its page where customers buy (the store's own website, or its Shopify or WooCommerce page); none with no website. */
+  link?: string | null
 }
 export interface ProductVariant { variant_id: string; title: string; size?: string | null; color?: string | null; options?: unknown; price: number; compare_at_price?: number | null; in_stock: boolean; available?: number | null }
-export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[]; pre_order?: boolean }
-export interface BriefItem { product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null }
+export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[]; pre_order?: boolean; link?: string | null }
+export interface BriefItem {
+  product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null
+  /** What the customers' photos linked to it show (Train AI). */
+  linked?: string[] | null
+}
 export interface QuoteLine { variant_id: string; product_id: string; name: string; variant: string | null; quantity: number; unit_price: number; line_total: number; available?: number | null }
 export interface QuoteCoupon { code: string; valid: boolean; message: string | null; reason?: string | null; discount: number; delivery_discount: number }
 export interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; delivery_charge: number; total: number; delivery_zone?: string | null; estimated_days?: string | null; stock_errors: Array<{ variant_id: string; code: string; message: string; available?: number }>; coupon?: QuoteCoupon | null }
@@ -143,4 +166,6 @@ export interface ToolEnv {
   image(url: string): Promise<InlineMedia | null>
   /** The photo (or voice note) a customer sent in a message. */
   customerMedia(message: AiMessage): Promise<InlineMedia | null>
+  /** Customers' photos the team linked to these products (Train AI), up to two each. */
+  linkedPhotos?(productIds: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>>
 }
