@@ -229,6 +229,7 @@ CREATE TABLE ai_conversations (
   order_request_id TEXT CHECK (order_request_id IS NULL OR length(order_request_id) = 36),
   ticket_id TEXT CHECK (ticket_id IS NULL OR length(ticket_id) = 36),
   resolved_by TEXT CHECK (resolved_by IS NULL OR length(resolved_by) = 36),
+  preorder_note TEXT,
   PRIMARY KEY (conversation_id),
   CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
   CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),
@@ -238,7 +239,8 @@ CREATE TABLE ai_conversations (
   CONSTRAINT ai_conversations_memory_check CHECK (json_type(memory) = 'object'),
   CONSTRAINT ai_conversations_mode_check CHECK (mode IN ('AI', 'HUMAN')),
   CONSTRAINT ai_conversations_pending_check CHECK ((pending is null) or (json_type(pending) = 'object')),
-  CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED')),
+  CONSTRAINT ai_conversations_preorder_note_check CHECK (length(preorder_note) <= 1000),
+  CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'PREORDER', 'TICKET', 'RESOLVED')),
   CONSTRAINT ai_conversations_replies_check CHECK (replies >= 0),
   CONSTRAINT ai_conversations_unreplied_reason_check CHECK (length(unreplied_reason) <= 300),
   CONSTRAINT ai_conversations_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
@@ -279,28 +281,6 @@ CREATE TABLE ai_examples (
   CONSTRAINT ai_examples_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_examples_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT ai_examples_question_message_id_fkey FOREIGN KEY (question_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL
-) STRICT;
-
-CREATE TABLE ai_product_facts (
-  product_id TEXT NOT NULL CHECK (length(product_id) = 36),
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  water_resistant INTEGER CHECK (water_resistant IS NULL OR water_resistant IN (0, 1)),
-  tarnish_resistant INTEGER CHECK (tarnish_resistant IS NULL OR tarnish_resistant IN (0, 1)),
-  sensitive_skin INTEGER CHECK (sensitive_skin IS NULL OR sensitive_skin IN (0, 1)),
-  adjustable INTEGER CHECK (adjustable IS NULL OR adjustable IN (0, 1)),
-  length_min TEXT,
-  length_max TEXT,
-  preorder INTEGER DEFAULT 0 NOT NULL CHECK (preorder IN (0, 1)),
-  note TEXT,
-  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (product_id),
-  CONSTRAINT ai_product_facts_length_max_check CHECK (length(length_max) <= 40),
-  CONSTRAINT ai_product_facts_length_min_check CHECK (length(length_min) <= 40),
-  CONSTRAINT ai_product_facts_note_check CHECK (length(note) <= 500),
-  CONSTRAINT ai_product_facts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ai_product_facts_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
-  CONSTRAINT ai_product_facts_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
 ) STRICT;
 
 CREATE TABLE ai_product_profiles (
@@ -371,6 +351,7 @@ CREATE TABLE ai_settings (
   setup_step INTEGER DEFAULT 0 NOT NULL,
   setup_done_at TEXT CHECK (setup_done_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', setup_done_at) = setup_done_at),
   handoff_assignee TEXT CHECK (handoff_assignee IS NULL OR length(handoff_assignee) = 36),
+  preorder_products TEXT DEFAULT '[]' NOT NULL CHECK (json_type(preorder_products) = 'array'),
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
   CONSTRAINT ai_settings_handoff_message_check CHECK (length(trim(handoff_message)) >= 1 AND length(trim(handoff_message)) <= 500),
@@ -5443,8 +5424,6 @@ CREATE INDEX ai_conversations_queue_idx ON ai_conversations (merchant_id, queue,
 CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE (question_message_id is not null);
 
 CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc);
-
-CREATE INDEX ai_product_facts_merchant_idx ON ai_product_facts (merchant_id);
 
 CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
 

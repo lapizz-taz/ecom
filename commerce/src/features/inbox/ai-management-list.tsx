@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket } from 'lucide-react'
+import { Bot, CalendarClock, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
@@ -15,11 +15,12 @@ import {
 import type { InboxPlatform } from '@/services/inbox'
 import { ChatAvatar, chatTime, PLATFORM, shortAgo, Waiting } from './ui'
 
-/** The five places a conversation with the assistant can be, in the order the team works through them. */
+/** The places a conversation with the assistant can be, in the order the team works through them. */
 export const AI_QUEUES: Array<{ value: AiQueue; label: string; hint: string; people?: boolean }> = [
   { value: 'ACTIVE', label: 'Active', hint: 'The assistant is answering a product question or collecting order details.' },
   { value: 'ORDER_REQUEST', label: 'Order requests', hint: 'The customer confirmed and the assistant made the order. It waits in Web Orders for your team.', people: true },
   { value: 'UNREPLIED', label: 'Unreplied', hint: 'It could not answer from your store or approved answers, sent your handoff message and waits for your reply.', people: true },
+  { value: 'PREORDER', label: 'Pre-orders', hint: 'A customer wants a product that is out of stock and open to pre-orders. Confirm the advance and make the order.', people: true },
   { value: 'TICKET', label: 'Tickets', hint: 'Customers reported a problem: a damaged, missing or wrong item, a delivery issue, a return.', people: true },
   { value: 'RESOLVED', label: 'Resolved', hint: 'Answered or followed up. Kept for review and for teaching the assistant.' },
 ]
@@ -29,7 +30,7 @@ const INTENT: Record<AiIntent, string> = {
 }
 
 const QUEUE_ICON: Record<AiQueue, ReactNode> = {
-  ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, TICKET: <Ticket />, RESOLVED: <CircleCheck />,
+  ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, PREORDER: <CalendarClock />, TICKET: <Ticket />, RESOLVED: <CircleCheck />,
 }
 
 /**
@@ -163,6 +164,7 @@ const EMPTY: Record<AiQueue, string> = {
   ACTIVE: 'No conversation with the assistant right now. New messages on its channels appear here.',
   ORDER_REQUEST: 'No order requests waiting. Orders the assistant takes appear here until your team approves them.',
   UNREPLIED: 'Nothing waiting for a person. Questions the assistant cannot answer appear here.',
+  PREORDER: 'No pre-orders waiting. When a customer wants a product that is out of stock and open to pre-orders, it appears here.',
   TICKET: 'No open tickets. Problems customers report appear here.',
   RESOLVED: 'Nothing resolved yet.',
 }
@@ -191,6 +193,12 @@ function Meta({ c }: { c: AiInboxItem }) {
       return line(<>
         <Tag tone="attention">Handoff sent{a.handoff_sent_at ? (shortAgo(a.handoff_sent_at) === 'now' ? ' just now' : ` ${shortAgo(a.handoff_sent_at)} ago`) : ''}</Tag>
         <span className="min-w-0 truncate">{a.reason ?? (a.mode === 'HUMAN' ? 'Taken over' : '')}</span>
+        {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
+      </>)
+    case 'PREORDER':
+      return line(<>
+        <Tag tone="attention">Pre-order</Tag>
+        <span className="min-w-0 truncate">{(a.preorder ?? '').replace(/^Pre-order: /, '').split('. ')[0] || 'Waiting for your team'}</span>
         {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
       </>)
     case 'TICKET':

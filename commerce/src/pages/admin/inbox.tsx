@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 import { aiInboxCounts, type AiQueue } from '@/services/ai-assistant'
 import { type InboxFilters, type InboxPlatform, inboxOverview } from '@/services/inbox'
 
-const QUEUES: AiQueue[] = ['ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED']
+const QUEUES: AiQueue[] = ['ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'PREORDER', 'TICKET', 'RESOLVED']
 
 /**
  * Unified Inbox: every chat and comment from the connected channels. With the AI assistant on, two sections, listed

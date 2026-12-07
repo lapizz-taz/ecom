@@ -212,5 +212,5 @@ export async function finishAiSetup(db: Db, user: string, knowledge: Record<stri
                   select 'Everywhere', '{}', 120, 60, true, true where not exists (select 1 from public.delivery_zones where is_active)`)
   await asUser(db, user, 'user@example.com', merchantId)
   await db.query(`select public.ai_setup_save($1::jsonb)`, [JSON.stringify({
-    knowledge: { sells: "Women's jewellery", payment_methods: ['COD'], order_mode: 'CHAT', return_days: 3, ...knowledge }, finish: true })])
+    knowledge: { sells: "Women's jewellery", payment_methods: ['COD'], return_days: 3, ...knowledge }, finish: true })])
 }

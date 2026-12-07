@@ -7,7 +7,7 @@ import { type Content, generate, type Part } from './gemini.ts'
 import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
-import { mentionsAmount, placedText, ticketText } from './summary.ts'
+import { mentionsAmount, placedText, preorderText, ticketText } from './summary.ts'
 import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
 import type { AiContext, InlineMedia, Outgoing, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
@@ -32,7 +32,7 @@ export interface TurnResult {
   /** The chat goes to the team: every message of this answer is the handoff (the customer still waits for a person). */
   handoff: boolean
   /** Where the conversation goes in AI Management (null: where it is, or Active; an order request is set when placed). */
-  route: { queue: 'TICKET' | 'UNREPLIED' | null; intent: Intent | null }
+  route: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | null; intent: Intent | null }
 }
 
 const MAX_ROUNDS = 6
@@ -155,14 +155,16 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
   const newSummary = state.pending && state.pending !== context.state.pending ? state.pending : null
-  if (!text && !state.handover && !state.outgoing.length && !newSummary && !state.orderId) state.handover = 'The assistant had no answer'
+  if (!text && !state.handover && !state.outgoing.length && !newSummary && !state.orderId && !state.preorder) state.handover = 'The assistant had no answer'
 
-  const handoff = state.handover !== null
+  // A pre-order goes to the team in Pre-orders with the assistant's own words, not the handoff message.
+  const handoff = state.handover !== null && !state.preorder
   // On handing over, the model's own goodbye gives way to the store's message.
   if (handoff && text && !/\d/.test(text) && text.length <= 200 && OWN_GOODBYE.test(text)) text = ''
   // What must reach the customer, whatever the model wrote.
   const extra: string[] = []
   if (state.ticket && !text.includes(state.ticket.number)) extra.push(ticketText(state.ticket.number, lang, !text))
+  if (state.preorder && !state.ticket && !/team|টিম|confirm|কনফার্ম/i.test(text)) extra.push(preorderText(lang))
   if (!handoff && newSummary && !mentionsAmount(text, newSummary.total)) extra.push(newSummary.summary)
   if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
     extra.push(placedText(state.memory.last_order.number, state.memory.last_order.total, lang))
@@ -175,7 +177,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (handoff) outgoing.push({ kind: 'text', text: handoffMessage })
 
   const route = {
-    queue: state.ticket ? 'TICKET' as const : handoff ? 'UNREPLIED' as const : null,
+    queue: state.ticket ? 'TICKET' as const : state.preorder ? 'PREORDER' as const : handoff ? 'UNREPLIED' as const : null,
     intent: intentOf(state.steps, { ticket: !!state.ticket, handoff, pending: state.pending, orderPlaced: !!state.orderId }),
   }
   return { outgoing, text: [body, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n'), state, lang, transcripts, usage, rounds: rounds + 1, handoff, route }

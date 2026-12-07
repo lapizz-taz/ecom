@@ -58,7 +58,7 @@ export function AiBar({ conversationId }: { conversationId: string }) {
     ? (s.handover_by_name ? `${s.handover_by_name} took over` : 'The assistant handed over')
     : paused ? `Paused until ${time(s.paused_until!)}${s.paused_by_name ? `, ${s.paused_by_name} replied` : ''}`
     : s.available ? 'The AI assistant replies here' : 'The AI assistant is off here'
-  const detail = human && s.handover_reason && !s.handover_by_name && s.queue !== 'UNREPLIED' && s.queue !== 'TICKET' ? s.handover_reason
+  const detail = human && s.handover_reason && !s.handover_by_name && s.queue !== 'UNREPLIED' && s.queue !== 'PREORDER' && s.queue !== 'TICKET' ? s.handover_reason
     : !human && s.pending ? (s.pending.kind === 'NEW_ORDER' ? 'Waiting for the customer to confirm an order' : `Waiting for the customer to confirm a change to ${s.pending.order_number}`)
     : !human && s.last_error ? `Last try failed: ${s.last_error}` : null
   const openTicket = s.ticket && s.ticket.status !== 'RESOLVED' ? s.ticket : null
@@ -116,6 +116,22 @@ function QueueLine({ s, reply, busy, onResolve, onStatus, statusBusy }: {
         {s.unreplied_reason ? ` · ${s.unreplied_reason}` : ''}
       </span>
     </>, resolveButton)
+  }
+  if (s.queue === 'PREORDER') {
+    // The request the assistant wrote down (product, name, mobile, address) is the team's work, so it is shown whole.
+    const note = s.preorder_note?.replace(/^Pre-order: /, '')
+    return (
+      <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 border-t px-3 py-1.5">
+        <div className="min-w-0 flex-1">
+          <p className="flex min-w-0 items-center gap-2">
+            <Tag tone="attention">Pre-order</Tag>
+            <span className="min-w-0 truncate text-muted-foreground">{s.queue_at ? `Passed to your team at ${time(s.queue_at)}` : 'Waiting for your team'}</span>
+          </p>
+          {note && <p className="mt-1 break-words leading-5 text-foreground">{note}</p>}
+        </div>
+        {resolveButton}
+      </div>
+    )
   }
   if (s.queue === 'TICKET' && s.ticket) {
     const t = s.ticket

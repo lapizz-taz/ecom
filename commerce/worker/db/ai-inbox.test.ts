@@ -34,7 +34,7 @@ function finishSetup(owner: string) {
              VALUES (?, ?, 'Everywhere', '[]', '[]', 120, 60, '2-4', 1, 1, 10)`, [randomUUID(), MERCHANT_1])
   }
   return callRpc(sql, asUser(sql, owner), 'ai_setup_save', { p: {
-    knowledge: { sells: "Women's jewellery", payment_methods: ['COD', 'BKASH'], order_mode: 'CHAT', return_days: 3 }, finish: true } }) as Record<string, unknown>
+    knowledge: { sells: "Women's jewellery", payment_methods: ['COD', 'BKASH'], return_days: 3 }, finish: true } }) as Record<string, unknown>
 }
 
 type Ingested = { conversation_id: string; message_id: string }
@@ -141,10 +141,11 @@ describe('the AI setup on the Cloudflare database', () => {
     const fb = Array.isArray(channel) ? channel[0].id : channel.id
     const owner = createStaff(sql, 'OWNER')
     expect(() => callRpc(sql, asUser(sql, owner), 'ai_settings_save', { p: { enabled: true, channel_ids: [fb] } })).toThrow(/SETUP_NEEDED/)
-    const saved = callRpc(sql, asUser(sql, owner), 'ai_setup_save', { p: { knowledge: { sells: '  Rings  ', junk: 'x', payment_methods: ['COD', ''], return_days: 400, order_mode: 'LINK', website_url: 'https://sonar.com', open_parcel: 'RIDER' }, step: 5 } }) as {
+    // Questions the setup no longer asks (ordering by a link, "price koto?") are not kept; orders stay in the chat.
+    const saved = callRpc(sql, asUser(sql, owner), 'ai_setup_save', { p: { knowledge: { sells: '  Rings  ', junk: 'x', payment_methods: ['COD', ''], return_days: 400, order_mode: 'LINK', website_url: 'https://sonar.com', price_ask: ['NAME'], open_parcel: 'RIDER' }, step: 5 } }) as {
       knowledge: Record<string, unknown>; settings: { can_take_orders: boolean }; step: number; missing: string[] }
-    expect(saved.knowledge).toEqual({ sells: 'Rings', payment_methods: ['COD'], return_days: 365, order_mode: 'LINK', website_url: 'https://sonar.com', open_parcel: 'RIDER' })
-    expect(saved.settings.can_take_orders).toBe(false)
+    expect(saved.knowledge).toEqual({ sells: 'Rings', payment_methods: ['COD'], return_days: 365, open_parcel: 'RIDER' })
+    expect(saved.settings.can_take_orders).toBe(true)
     expect(saved.step).toBe(5)
     const done = finishSetup(owner) as { done_at: string | null; missing: string[] }
     expect(done.done_at).toBeTruthy()
@@ -153,7 +154,8 @@ describe('the AI setup on the Cloudflare database', () => {
     const r = says(fb, 'psid-setup', 'delivery charge koto?')
     expect(handle(r).handle).toBe(true)
     const c = callRpc(sql, svc(), 'ai_claim', { p_conversation: r.conversation_id, p_settle_ms: 0 }) as { context: { settings: { setup: Record<string, unknown> }; delivery: { zones: Array<{ name: string }> } } }
-    expect(c.context.settings.setup).toMatchObject({ sells: "Women's jewellery", open_parcel: 'RIDER', order_mode: 'CHAT' })
+    expect(c.context.settings.setup).toMatchObject({ sells: "Women's jewellery", open_parcel: 'RIDER' })
+    expect(c.context.settings.setup).not.toHaveProperty('order_mode')
     expect(c.context.delivery.zones.length).toBeGreaterThan(0)
   }))
 })

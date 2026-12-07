@@ -90,12 +90,12 @@ const conversation = async (db: Db, conv: string) => {
   return one<{ awaiting_since: string | null; labels: string[] }>(db, `select awaiting_since, labels from public.inbox_conversations where id = $1`, [conv])
 }
 
-type Counts = Record<'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'TICKET' | 'RESOLVED', number> & { enabled: boolean }
+type Counts = Record<'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'TICKET' | 'RESOLVED', number> & { enabled: boolean }
 const counts = async (db: Db, user: string) => {
   await asUser(db, user)
   return value<Counts>(db, `select public.ai_inbox_counts()`)
 }
-type Row = { id: string; ai: { queue: string; mode: string; intent: string | null; handoff_sent_at: string | null; reason: string | null
+type Row = { id: string; ai: { queue: string; mode: string; intent: string | null; handoff_sent_at: string | null; reason: string | null; preorder?: string | null
   order: { id: string; number: string; approved: boolean } | null; ticket: { id: string; number: number; status: string } | null } }
 const list = async (db: Db, user: string, queue: string) => {
   await asUser(db, user)
@@ -195,6 +195,39 @@ describe('AI Management: an unanswered question goes to Unreplied', () => {
       await asUser(db, agent)
       const back = await value<{ mode: string; queue: string }>(db, `select public.ai_hand_back($1)`, [conv])
       expect(back).toMatchObject({ mode: 'AI', queue: 'ACTIVE' })
+    }))
+
+  it('a pre-order the assistant passed on waits in Pre-orders, written down, until a team member replies (7 Dec 2026)', () =>
+    inTx(async (db) => {
+      const { fb, owner } = await setup(db, '5552901')
+      const agent = await createStaff(db, 'MODERATOR')
+      const r = await customerSays(db, fb, 'psid-preorder', 'Moon ring stock e nai? pre-order korte chai')
+      const conv = r.conversation_id
+      await onMessage(db, r)
+      const c = await claim(db, conv)
+      await assistantSends(db, conv, 'Apnar pre-order ta amader team er kache pathano hoyeche; tara order ar advance confirm korbe.')
+      const note = 'Pre-order: Moon Ring (Gold) × 1. Nadia Rahman, 01711000701. House 12, Road 5, Mirpur, Dhaka.'
+      expect((await finish(db, conv, c.lease!, { queue: 'PREORDER', intent: 'ORDER', handover_reason: 'Pre-order: Moon Ring (Gold) × 1', preorder_note: note })).queue).toBe('PREORDER')
+      expect(await state(db, conv)).toMatchObject({ queue: 'PREORDER', mode: 'HUMAN' })
+      expect((await conversation(db, conv)).labels).toContain('Pre-order')
+      expect((await conversation(db, conv)).labels).not.toContain('Needs a person')
+      expect(await counts(db, owner)).toMatchObject({ PREORDER: 1, UNREPLIED: 0, ACTIVE: 0 })
+      const rows = await list(db, owner, 'PREORDER')
+      expect(rows.items[0]).toMatchObject({ id: conv, ai: { queue: 'PREORDER', mode: 'HUMAN', preorder: note } })
+      await asUser(db, owner)
+      expect(await value(db, `select public.ai_conversation_view($1)`, [conv])).toMatchObject({ queue: 'PREORDER', preorder_note: note })
+      expect((await value<{ activity: { with_person: number } }>(db, `select public.ai_settings_view()`)).activity.with_person).toBe(1)
+
+      // The customer writes again: the assistant stays quiet; the chat stays in Pre-orders.
+      const again = await customerSays(db, fb, 'psid-preorder', 'koto din lagbe?', soon(1))
+      expect((await onMessage(db, again)).reason).toBe('HUMAN')
+      expect((await state(db, conv)).queue).toBe('PREORDER')
+
+      // A team member replies (the advance, the date): it leaves Pre-orders and the label goes.
+      await teamReplies(db, conv, agent, 'Advance 500 taka bKash e pathan, 15 diner moddhe pabe.')
+      expect(await state(db, conv)).toMatchObject({ queue: 'RESOLVED', resolved_by: agent })
+      expect((await conversation(db, conv)).labels).not.toContain('Pre-order')
+      expect(await counts(db, owner)).toMatchObject({ PREORDER: 0, RESOLVED: 1 })
     }))
 
   it('three failed tries or a reply that could not be sent also hand over to Unreplied', () =>

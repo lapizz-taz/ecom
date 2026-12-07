@@ -50,7 +50,7 @@ const onMessage = async (db: Db, r: Ingested) => {
 }
 
 describe('AI assistant: where it answers', () => {
-  it('answers only on chosen channels, only once Super Admin turned it on with a key, and never on Instagram before Meta approves', () =>
+  it('answers only on chosen channels, only once Super Admin turned it on with a key; Instagram is turned on like any channel', () =>
     inTx(async (db) => {
       await platform(db, { enabled: false })
       const fb = await channel(db, 'FACEBOOK', '5550101')
@@ -61,21 +61,19 @@ describe('AI assistant: where it answers', () => {
       await platform(db, { enabled: true })
       expect((await onMessage(db, await customerSays(db, fb, 'psid-1', 'price koto?'))).handle).toBe(true)
 
-      // Instagram: the settings refuse it while Meta has not approved it, and say why.
+      // Instagram: off until the store turns it on, like any channel; no approval switch to wait for.
+      type View = { channels: Array<{ id: string; on: boolean; live: boolean; block: string | null }> }
       await asUser(db, owner)
-      await expectError(db, `select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ channel_ids: [fb, ig] })], /Instagram replies stay off until Meta approves/)
-      const view = await value<{ channels: Array<{ id: string; waiting_approval: boolean; live: boolean; block: string | null }> }>(db, `select public.ai_settings_view()`)
-      expect(view.channels.find((c) => c.id === ig)).toMatchObject({ waiting_approval: true, live: false, block: 'CHANNEL_OFF' })
-
-      // Approved by Meta: it can be turned on.
-      await platform(db, { instagram_approved: true })
-      await asUser(db, owner)
+      const before = (await value<View>(db, `select public.ai_settings_view()`)).channels.find((c) => c.id === ig)
+      expect(before).toMatchObject({ on: false, live: false, block: 'CHANNEL_OFF' })
+      expect(before).not.toHaveProperty('waiting_approval')
       await db.query(`select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ channel_ids: [fb, ig] })])
+      expect((await value<View>(db, `select public.ai_settings_view()`)).channels.find((c) => c.id === ig)).toMatchObject({ on: true, live: true, block: null })
       expect((await onMessage(db, await customerSays(db, ig, 'igsid-1', 'hello'))).handle).toBe(true)
 
-      // Approval withdrawn later: the engine checks again and stays silent on Instagram.
+      // The old Super Admin value "not approved" is still stored here (platform() writes it): it changes nothing.
       await platform(db, { instagram_approved: false })
-      expect((await onMessage(db, await customerSays(db, ig, 'igsid-1', 'hello again'))).reason).toBe('INSTAGRAM_PENDING')
+      expect((await onMessage(db, await customerSays(db, ig, 'igsid-1', 'hello again'))).handle).toBe(true)
     }))
 
   it('needs inbox.manage to change the settings', () =>

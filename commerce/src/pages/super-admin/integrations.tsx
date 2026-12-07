@@ -51,7 +51,7 @@ function Platform({ p }: { p: IntegrationsOverview['platform'] }) {
           {row('Cloud Calling gateway', <State value={p.pbx?.online ? 'online' : p.pbx?.last_seen_at ? 'offline' : 'never checked in'} error={!!p.pbx?.last_seen_at && !p.pbx?.online} />,
             <>{p.pbx?.version ?? ''}{p.pbx?.last_seen_at && ` · last check-in ${timeAgo(p.pbx.last_seen_at)}`}</>, '/super-admin/pbx?tab=gateway')}
           {ai ? row('Gemini (AI assistant)', <State value={ai.has_key ? (ai.enabled ? 'connected' : 'switched off') : 'not connected'} />,
-            ai.has_key ? <>{ai.model} · key {ai.key_hint} · Instagram {ai.instagram_approved ? 'approved' : 'waiting for Meta'}</> : 'Add the key in the Gemini card below')
+            ai.has_key ? <>{ai.model} · key {ai.key_hint}</> : 'Add the key in the Gemini card below')
             : row('AI services', <Badge variant="neutral">none</Badge>, p.ai.note)}
         </TableBody>
       </Table>
@@ -334,11 +334,11 @@ function EmailServiceCard() {
 function GeminiCard() {
   const qc = useQueryClient()
   const status = useQuery({ queryKey: ['platform-ai-service'], queryFn: aiServiceStatus })
-  const [form, setForm] = useState<{ enabled: boolean; model: string; instagram_approved: boolean; api_key: string } | null>(null)
+  const [form, setForm] = useState<{ enabled: boolean; model: string; api_key: string } | null>(null)
   const [clearing, setClearing] = useState(false)
   const done = () => void qc.invalidateQueries({ queryKey: ['platform-ai-service'] })
   const save = useMutation({
-    mutationFn: (v: { enabled: boolean; model: string; instagram_approved: boolean; api_key?: string }) => aiServiceSave(v),
+    mutationFn: (v: { enabled: boolean; model: string; api_key?: string }) => aiServiceSave(v),
     onSuccess: (r) => { toast.success(r.tested ? 'Gemini accepted the key. Saved.' : 'Saved'); setForm(null); done() },
     onError: (e) => toast.error(toUserMessage(e)),
   })
@@ -346,8 +346,7 @@ function GeminiCard() {
   if (status.error) return <ErrorState error={status.error} onRetry={() => status.refetch()} />
   if (!s) return null
   const ready = s.enabled && s.has_key
-  const patch = (p: Partial<{ enabled: boolean; instagram_approved: boolean }>) =>
-    save.mutate({ enabled: s.enabled, model: s.model, instagram_approved: s.instagram_approved, ...p })
+  const patch = (p: Partial<{ enabled: boolean }>) => save.mutate({ enabled: s.enabled, model: s.model, ...p })
 
   return (
     <Card>
@@ -355,22 +354,18 @@ function GeminiCard() {
         <div>
           <CardTitle className="text-sm">Gemini (AI assistant)</CardTitle>
           <CardDescription>
-            Answers customers in Messenger, Instagram and WhatsApp for stores that turn on Messaging → AI assistant. A Gemini API key from Google AI Studio,
-            kept encrypted and never shown again; Gemini checks it before it is saved.
+            Answers customers in Messenger, Instagram and WhatsApp for stores that turn on Messaging → AI assistant. A Gemini API key that starts
+            with AIza (Google Cloud console → APIs & Services → Credentials), kept encrypted and never shown again; Gemini checks it before it is saved.
           </CardDescription>
         </div>
         <Badge variant={ready ? 'success' : 'neutral'}>{ready ? 'On' : s.has_key ? 'Off' : 'Not set up'}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         {form ? (
-          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ enabled: form.enabled, model: form.model, instagram_approved: form.instagram_approved, api_key: form.api_key || undefined }) }}>
-            <div className="space-y-1.5"><Label htmlFor="ai-key">Gemini API key</Label><Input id="ai-key" type="password" autoComplete="off" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value.trim() })} placeholder={s.has_key ? `Saved (${s.key_hint}), paste only to change` : 'From aistudio.google.com'} /></div>
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ enabled: form.enabled, model: form.model, api_key: form.api_key || undefined }) }}>
+            <div className="space-y-1.5"><Label htmlFor="ai-key">Gemini API key</Label><Input id="ai-key" type="password" autoComplete="off" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value.trim() })} placeholder={s.has_key ? `Saved (${s.key_hint}), paste only to change` : 'AIza…'} /></div>
             <div className="space-y-1.5"><Label htmlFor="ai-model">Model</Label><Input id="ai-model" className="font-mono" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value.trim() })} placeholder="gemini-2.5-flash" /></div>
             <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Stores may use the AI assistant</label>
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" className="mt-1" checked={form.instagram_approved} onChange={(e) => setForm({ ...form, instagram_approved: e.target.checked })} />
-              <span>Meta approved Fullfilio for Instagram messages<span className="block text-xs text-muted-foreground">Until this is ticked the assistant never answers on Instagram, in any store; stores see "Waiting for Meta to approve".</span></span>
-            </label>
             <div className="flex gap-2 sm:col-span-2">
               <Button type="submit" disabled={save.isPending || !form.model || (form.enabled && !form.api_key && !s.has_key)}>{save.isPending && <Spinner />} Check with Gemini & save</Button>
               <Button type="button" variant="ghost" onClick={() => setForm(null)}>Cancel</Button>
@@ -380,11 +375,10 @@ function GeminiCard() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
             <span>Model <span className="font-mono">{s.model}</span></span>
             <span>Key <span className="font-mono">{s.key_hint ?? 'not saved'}</span></span>
-            <span>Instagram {s.instagram_approved ? 'approved' : <span className="text-amber-600 dark:text-amber-400">waiting for Meta</span>}</span>
             {s.can_manage && (
               <span className="ml-auto flex flex-wrap gap-2">
                 {s.has_key && <Button size="sm" variant="outline" disabled={save.isPending} onClick={() => patch({ enabled: !s.enabled })}>{s.enabled ? 'Switch off' : 'Switch on'}</Button>}
-                <Button size="sm" variant="outline" onClick={() => setForm({ enabled: s.enabled || !s.has_key, model: s.model, instagram_approved: s.instagram_approved, api_key: '' })}>{s.has_key ? 'Change' : 'Set up'}</Button>
+                <Button size="sm" variant="outline" onClick={() => setForm({ enabled: s.enabled || !s.has_key, model: s.model, api_key: '' })}>{s.has_key ? 'Change' : 'Set up'}</Button>
                 {s.has_key && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setClearing(true)}>Remove key</Button>}
               </span>
             )}

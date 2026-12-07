@@ -125,7 +125,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
           answered_until: claim.last_customer_at, status: sent ? 'REPLIED' : 'SKIPPED', reply: turn.text.slice(0, 4000),
           memory: turn.state.memory, pending, language: turn.lang, steps: turn.state.steps.slice(0, 30), model: context.platform.model,
           input_tokens: turn.usage.input, output_tokens: turn.usage.output, ms: Date.now() - started, order_id: turn.state.orderId,
-          handover_reason: turn.state.handover, customer_messages: context.messages.filter((m) => m.direction === 'IN' && (!context.state.answered_until || m.created_at > context.state.answered_until)).length,
+          handover_reason: turn.state.handover ?? (turn.state.preorder ? `Pre-order: ${turn.state.preorder.item}` : null), preorder_note: turn.state.preorder?.summary ?? null, customer_messages: context.messages.filter((m) => m.direction === 'IN' && (!context.state.answered_until || m.created_at > context.state.answered_until)).length,
           // handoff: the handoff message went for a question it could not answer (a ticket is listed as a ticket).
           queue: turn.route.queue, intent: turn.route.intent, handoff: turn.handoff && turn.route.queue === 'UNREPLIED' && sent > 0,
         },
@@ -229,9 +229,8 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const gemini = await geminiFor(admin, view.platform.model, f)
   if (!gemini) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
   const examples = await rpc<Array<{ id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean; status?: string }>>(staff, 'ai_examples_list', {})
-  // The setup's answers, the delivery areas and the pre-order products (none before the setup's SQL is installed).
-  const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts; products: Array<{ id: string; name: string }>; facts: Array<{ product_id: string; preorder: boolean }> }>(
-    staff, 'ai_setup_view', {}).catch(() => null)
+  // The setup's answers and the delivery areas (none before the setup's SQL is installed).
+  const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts }>(staff, 'ai_setup_view', {}).catch(() => null)
   const s = view.settings as Record<string, unknown>
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
@@ -255,8 +254,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       ...(input.overrides ?? {}),
     },
     delivery: setup ? { zones: setup.delivery.zones, free_over: Number(setup.delivery.free_over) || 0 } : null,
-    preorders: setup ? setup.facts.filter((f) => f.preorder).map((f) => setup.products.find((p) => p.id === f.product_id)?.name).filter((n): n is string => !!n) : [],
-    platform: { enabled: true, model: view.platform.model, instagram_approved: true },
+    platform: { enabled: true, model: view.platform.model },
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,
     examples: examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),

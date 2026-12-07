@@ -189,9 +189,10 @@ const schema = z.discriminatedUnion('action', [
     action: z.literal('ai_service_save'),
     enabled: z.boolean(),
     model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a Gemini model name, like gemini-2.5-flash'),
-    instagram_approved: z.boolean(),
+    // Instagram needs no approval switch (7 Dec 2026): an older screen's instagram_approved is accepted and ignored.
+    instagram_approved: z.boolean().optional(),
     // Empty: keep the saved key.
-    api_key: z.string().trim().regex(GEMINI_KEY_PATTERN, 'Paste the Gemini API key from Google AI Studio').optional(),
+    api_key: z.string().trim().regex(GEMINI_KEY_PATTERN, 'Paste the Gemini API key (it starts with AIza)').optional(),
   }),
   z.object({ action: z.literal('ai_service_clear') }),
   z.object({
@@ -575,7 +576,7 @@ export default (
         const canManage = await rpc<boolean>(client, 'platform_can', { p_module: 'integrations', p_action: 'manage', p_merchant: null })
         const v = (row?.value ?? {}) as Record<string, unknown>
         return json(req, {
-          enabled: !!v.enabled, model: (v.model as string) || DEFAULT_MODEL, instagram_approved: !!v.instagram_approved,
+          enabled: !!v.enabled, model: (v.model as string) || DEFAULT_MODEL,
           has_key: !!key?.api_key, key_hint: key?.api_key ? `${key.api_key.slice(0, 4)}…${key.api_key.slice(-4)}` : null, can_manage: canManage,
         })
       }
@@ -596,7 +597,7 @@ export default (
         }
         await rpc(client, 'platform_setting_save', {
           p_key: 'ai_assistant', p_reason: 'AI assistant',
-          p_value: { enabled: input.enabled, model: input.model, instagram_approved: input.instagram_approved },
+          p_value: { enabled: input.enabled, model: input.model },
         })
         return json(req, { ok: true, tested: !!(input.api_key || before.model !== input.model) })
       }
