@@ -168,9 +168,10 @@ function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {
   const answered = steps.filter((s) => s.done(d)).length
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-3 rounded-xl border bg-card p-3">
+    // The step list needs a wide column: beside the test chat on a laptop, and on a phone, the step picker above the question shows instead.
+    <div className="grid gap-4 @4xl:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="hidden @4xl:block">
+        <div className="sticky top-20 rounded-xl border bg-card p-3">
           <p className="px-1 text-sm font-medium">{v.done_at ? 'Setup finished' : 'Set up the assistant'}</p>
           <p className="px-1 text-xs text-muted-foreground">
             <span className="font-mono tabular-nums">{answered}</span> of <span className="font-mono tabular-nums">{steps.length}</span> answered
@@ -219,8 +220,8 @@ function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {
         )}
 
         <div ref={questionRef} className="scroll-mt-20 space-y-3">
-        {/* Phone: where you are, and every step to jump to. */}
-        <div className="lg:hidden">
+        {/* A narrow column: where you are, and every step to jump to. */}
+        <div className="@4xl:hidden">
           <div className="mb-2 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full bg-brand transition-[width]" style={{ width: `${Math.round(((index + 1) / steps.length) * 100)}%` }} /></div>
           <Select value={step.id} onValueChange={(id) => setAt(steps.findIndex((s) => s.id === id))}>
             <SelectTrigger aria-label="Go to a step" className="w-full"><SelectValue /></SelectTrigger>

@@ -778,6 +778,13 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       const go = async (path, wait = 3500) => { await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await page.waitForTimeout(wait) }
       await go('/admin/inbox/assistant?tab=settings')
       await shoot(page, `1-settings-${tag}`, tag === 'desk')
+      const testChat = page.getByRole('region', { name: 'Test your assistant' })
+      if (tag === 'desk') {
+        step('Test your assistant: docked beside the settings on a computer (no Test tab), with questions a customer would start with',
+          await testChat.isVisible() && (await page.getByRole('button', { name: 'Test', exact: true }).count()) === 0
+            && await testChat.getByRole('button', { name: 'Delivery charge koto?' }).isVisible() && await page.getByText('What it may do').isVisible(),
+          (await testChat.innerText().catch(() => '')).slice(0, 400))
+      }
       // The setup: one question at a time, the step list on the left (a progress line and a step picker on a phone).
       await go('/admin/inbox/assistant?tab=setup', 3500)
       // On a phone the question sits below the page's header and figures: the pictures start at the step picker.
@@ -790,7 +797,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await shoot(page, `0a-setup-store-${tag}`)
       const goStep = async (title) => {
         const name = new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-        if (tag === 'desk') await page.getByRole('navigation', { name: 'Setup steps' }).getByRole('button', { name }).first().click()
+        const list = page.getByRole('navigation', { name: 'Setup steps' })
+        if (await list.isVisible().catch(() => false)) await list.getByRole('button', { name }).first().click()
         else { await page.getByRole('combobox', { name: 'Go to a step' }).click(); await page.getByRole('option', { name }).first().click() }
         await page.waitForTimeout(700)
       }
@@ -887,8 +895,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       }
       // Try it: the same engine, nothing sent, no order made.
       await go('/admin/inbox/assistant?tab=try', 2500)
-      const box = page.getByPlaceholder('Message as the customer')
-      await page.locator('input[type=file]').setInputFiles(join(S, 'dist/media/ai-e2e/customer-ring.png'))
+      if (tag === 'phone') {
+        // A question to start with is sent as the customer's message; New chat starts over.
+        await testChat.getByRole('button', { name: 'Return kora jabe?' }).click()
+        await page.waitForTimeout(4500)
+        const asked = await testChat.innerText()
+        await testChat.getByRole('button', { name: 'New chat' }).click()
+        await page.waitForTimeout(400)
+        const fresh = await testChat.innerText()
+        step('Test your assistant (phone, the Test tab): a starter question goes as the customer\'s message and is answered; New chat starts over',
+          /Return kora jabe\?/.test(asked) && /(bolun kivabe help|how can I help|কীভাবে সাহায্য)/i.test(asked) && /Try it like a customer/.test(fresh) && !/(bolun kivabe help|how can I help|কীভাবে সাহায্য)/i.test(fresh),
+          JSON.stringify({ asked: asked.slice(-300), fresh: fresh.slice(0, 200) }))
+      }
+      const box = testChat.getByPlaceholder('Message as the customer')
+      await testChat.locator('input[type=file]').setInputFiles(join(S, 'dist/media/ai-e2e/customer-ring.png'))
       await box.fill('eta ache? dam koto')
       await box.press('Enter')
       await page.waitForTimeout(5000)
@@ -905,7 +925,14 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         const shown = await page.evaluate(() => document.body.innerText)
         step('Try it: the summary in Banglish, then a PREVIEW order after "ji confirm"', /৳1,330/.test(shown) && /PREVIEW/.test(shown) && /Order ta confirm korben/.test(shown), shown.slice(-1500))
       }
-      const what = page.getByRole('button', { name: /What it did/ }).last()
+      if (tag === 'desk') {
+        // The chat stays on this device: after a reload it is still there, with what the assistant did.
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await page.waitForTimeout(3000)
+        const kept = await testChat.innerText()
+        step('Test your assistant: the chat is still there after a reload (kept on this device for 7 days)', /PREVIEW/.test(kept) && /Order ta confirm korben/.test(kept) && /What it did/.test(kept), kept.slice(-500))
+      }
+      const what = testChat.getByRole('button', { name: /What it did/ }).last()
       if (await what.count()) await what.click()
       await page.waitForTimeout(500)
       await shoot(page, `3-try-it-${tag}`, tag === 'desk')

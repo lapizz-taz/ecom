@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, ChevronDown, GraduationCap, ImagePlus, Mic, MicOff, Pencil, Plus, RefreshCw, RotateCcw, Save, Send, Trash2, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Bot, Check, ChevronDown, GraduationCap, ImagePlus, Mic, MicOff, Pencil, Plus, RefreshCw, RotateCcw, Save, Send, SlidersHorizontal, Trash2, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
@@ -30,7 +30,7 @@ import {
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
 
-const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Try it'], ['activity', 'Activity']] as const
+const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Test'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
@@ -57,6 +57,8 @@ const BLOCK_TEXT: Record<string, string> = {
 
 export default function InboxAssistantPage() {
   const [s, update] = useUrlState({ tab: '' })
+  // On a wide screen the test chat sits beside every tab (no Test tab); on a phone or tablet it is the Test tab.
+  const wide = useMedia('(min-width: 1280px)')
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   // The setup (7 Dec 2026): the assistant is turned on only once the store has answered what it needs to know.
   const setup = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView, retry: false })
@@ -66,7 +68,9 @@ export default function InboxAssistantPage() {
   const setupDone = !setup.data || !!setup.data.done_at
   // Setup, Try it and Activity are for the people who set the assistant up (inbox.manage); others read the settings.
   // Before the setup's SQL is installed there is no Setup tab (and nothing to finish).
-  const tabs = TABS.filter(([value]) => (value !== 'setup' || (!setup.error && !!setup.data)) && (v.can_manage || (value !== 'try' && value !== 'activity' && value !== 'setup')))
+  const panel = wide && v.can_manage
+  const tabs = TABS.filter(([value]) => (value !== 'setup' || (!setup.error && !!setup.data)) && (v.can_manage || (value !== 'try' && value !== 'activity' && value !== 'setup'))
+    && !(panel && value === 'try'))
   const asked = s.tab === 'examples' ? 'training' : s.tab || (v.can_manage && !setupDone ? 'setup' : 'settings')
   const tab = (tabs.some(([value]) => value === asked) ? asked : 'settings') as Tab
   const live = v.channels.filter((c) => c.live).length
@@ -74,53 +78,59 @@ export default function InboxAssistantPage() {
   return (
     <div className="space-y-4">
       <MessagingTabs />
-      <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-lg font-medium"><Bot className="size-5 shrink-0" /> AI assistant</h1>
-        <p className="text-sm text-muted-foreground">
-          Answers customers in their own Messenger, Instagram or WhatsApp chat from your store's products and the answers your team approved: questions,
-          product photos and Bangla voice notes, orders after the customer confirms, tracking, and changes to orders that are still pending. Every chat shows
-          in Unified Inbox → AI Management, where your team takes over.
-        </p>
-      </div>
+      {/* On a computer the test chat stays beside every tab, so a change can be tried at once, as a customer would write. */}
+      <div className={cn(panel && 'grid grid-cols-[minmax(0,1fr)_380px] items-start gap-4')}>
+        <div className="@container min-w-0 space-y-4">
+          <div className="space-y-1">
+            <h1 className="flex items-center gap-2 text-lg font-medium"><Bot className="size-5 shrink-0" /> AI assistant</h1>
+            <p className="text-sm text-muted-foreground">
+              Answers customers in their own Messenger, Instagram or WhatsApp chat from your store's products and the answers your team approved: questions,
+              product photos and Bangla voice notes, orders after the customer confirms, tracking, and changes to orders that are still pending. Every chat shows
+              in Unified Inbox → AI Management, where your team takes over.
+            </p>
+          </div>
 
-      {!v.platform.ready && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm">
-          <b className="font-medium">Gemini is not connected yet.</b> The Fullfilio team adds the key in Super Admin → Integrations → Gemini; until then you
-          can set everything up here, and nothing is sent to customers.
+          {!v.platform.ready && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm">
+              <b className="font-medium">Gemini is not connected yet.</b> The Fullfilio team adds the key in Super Admin → Integrations → Gemini; until then you
+              can set everything up here, and nothing is sent to customers.
+            </div>
+          )}
+
+          {!setupDone && tab !== 'setup' && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm">
+              <span className="min-w-0 flex-1"><b className="font-medium">Set up the assistant first.</b> It asks what it needs to know (delivery, payment, returns, how customers order) before it can answer customers.</span>
+              {v.can_manage && <Button size="sm" onClick={() => update({ tab: 'setup' })}>Open setup</Button>}
+            </div>
+          )}
+
+          <StatGroup>
+            <StatCard label="Status" value={v.settings.enabled && v.platform.ready && live ? 'On' : 'Off'} hint={v.settings.enabled ? `${live} channel${live === 1 ? '' : 's'} live` : 'Not answering'} />
+            <StatCard label="Replies in 7 days" value={formatNumber(v.activity.replies)} />
+            <StatCard label="Orders taken" value={formatNumber(v.activity.orders)} hint="in 7 days" />
+            <StatCard label="Handed to your team" value={formatNumber(v.activity.handovers)} hint={v.activity.with_person ? `${v.activity.with_person} waiting now` : 'in 7 days'} tone={v.activity.with_person ? 'warning' : 'default'} />
+          </StatGroup>
+
+          <div className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 no-scrollbar">
+            {tabs.map(([value, label]) => (
+              <button key={value} type="button" onClick={() => update({ tab: value })}
+                className={cn('-mb-px shrink-0 border-b-2 border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:px-3', tab === value && 'border-primary font-medium text-foreground')}>
+                {label}
+                {value === 'training' && (v.suggested > 0
+                  ? <span className="ml-1.5 rounded-[4px] bg-primary px-1 font-mono text-[10px] text-primary-foreground tabular-nums" title="Suggested answers waiting for approval">{v.suggested}</span>
+                  : v.examples > 0 && <span className="ml-1.5 font-mono text-xs text-muted-foreground tabular-nums">{v.examples}</span>)}
+              </button>
+            ))}
+          </div>
+
+          {tab === 'setup' && <AiSetup />}
+          {tab === 'settings' && <SettingsTab v={v} setupDone={setupDone} onSetup={() => update({ tab: 'setup' })} />}
+          {tab === 'training' && <TrainingTab v={v} />}
+          {tab === 'try' && <TestChat v={v} />}
+          {tab === 'activity' && <ActivityTab />}
         </div>
-      )}
-
-      {!setupDone && tab !== 'setup' && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm">
-          <span className="min-w-0 flex-1"><b className="font-medium">Set up the assistant first.</b> It asks what it needs to know (delivery, payment, returns, how customers order) before it can answer customers.</span>
-          {v.can_manage && <Button size="sm" onClick={() => update({ tab: 'setup' })}>Open setup</Button>}
-        </div>
-      )}
-
-      <StatGroup>
-        <StatCard label="Status" value={v.settings.enabled && v.platform.ready && live ? 'On' : 'Off'} hint={v.settings.enabled ? `${live} channel${live === 1 ? '' : 's'} live` : 'Not answering'} />
-        <StatCard label="Replies in 7 days" value={formatNumber(v.activity.replies)} />
-        <StatCard label="Orders taken" value={formatNumber(v.activity.orders)} hint="in 7 days" />
-        <StatCard label="Handed to your team" value={formatNumber(v.activity.handovers)} hint={v.activity.with_person ? `${v.activity.with_person} waiting now` : 'in 7 days'} tone={v.activity.with_person ? 'warning' : 'default'} />
-      </StatGroup>
-
-      <div className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 no-scrollbar">
-        {tabs.map(([value, label]) => (
-          <button key={value} type="button" onClick={() => update({ tab: value })}
-            className={cn('-mb-px shrink-0 border-b-2 border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:px-3', tab === value && 'border-primary font-medium text-foreground')}>
-            {label}
-            {value === 'training' && (v.suggested > 0
-              ? <span className="ml-1.5 rounded-[4px] bg-primary px-1 font-mono text-[10px] text-primary-foreground tabular-nums" title="Suggested answers waiting for approval">{v.suggested}</span>
-              : v.examples > 0 && <span className="ml-1.5 font-mono text-xs text-muted-foreground tabular-nums">{v.examples}</span>)}
-          </button>
-        ))}
+        {panel && <aside className="sticky top-20 h-[calc(100dvh-6rem)] min-h-[480px]"><TestChat v={v} docked /></aside>}
       </div>
-
-      {tab === 'setup' && <AiSetup />}
-      {tab === 'settings' && <SettingsTab v={v} setupDone={setupDone} onSetup={() => update({ tab: 'setup' })} />}
-      {tab === 'training' && <TrainingTab v={v} />}
-      {tab === 'try' && <TryTab v={v} />}
-      {tab === 'activity' && <ActivityTab />}
     </div>
   )
 }
@@ -165,8 +175,8 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
   const lang = LANGUAGES.find((l) => l.value === draft.reply_language) ?? LANGUAGES[0]
 
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
-      <Section title="General settings" className="lg:col-span-2">
+    <div className="grid gap-3 @3xl:grid-cols-2">
+      <Section title="General settings" className="@3xl:col-span-2">
         <Toggle label="Answer customers with the AI assistant" hint="On the channels below. Keyword auto replies stop on those channels; everywhere else they work as before."
           checked={draft.enabled} disabled={!manage || (!setupDone && !draft.enabled)} onChange={(enabled) => set({ enabled })} />
         {!setupDone && !draft.enabled && (
@@ -257,13 +267,13 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
           value={draft.handover_notes} onChange={(e) => set({ handover_notes: e.target.value })} />
       </Section>
 
-      <Section title="Shop notes" hint="Facts it may tell customers. It never makes up prices or stock; those always come from the catalog." className="lg:col-span-2">
+      <Section title="Shop notes" hint="Facts it may tell customers. It never makes up prices or stock; those always come from the catalog." className="@3xl:col-span-2">
         <Textarea rows={6} maxLength={4000} disabled={!manage} value={draft.shop_notes} onChange={(e) => set({ shop_notes: e.target.value })}
           placeholder={'Delivery: 1-2 days inside Dhaka, 3-5 days outside.\nPayment: cash on delivery; bKash 01XXXXXXXXX for advance.\nExchange within 3 days if the size does not fit.\nRing sizes: 6 to 9. Silver is 925 sterling.'} />
         <p className="mt-1 text-right font-mono text-[11px] text-muted-foreground tabular-nums">{draft.shop_notes.length}/4,000</p>
       </Section>
 
-      <Section title="Product photos" hint="Customers send photos and screenshots; the assistant compares them with your products' own photos." className="lg:col-span-2">
+      <Section title="Product photos" hint="Customers send photos and screenshots; the assistant compares them with your products' own photos." className="@3xl:col-span-2">
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-sm"><span className="font-mono tabular-nums">{formatNumber(v.photos.described)}</span> of <span className="font-mono tabular-nums">{formatNumber(v.photos.products)}</span> products described for photo matching
             {v.photos.working && <span className="text-muted-foreground"> · working on it</span>}</p>
@@ -272,7 +282,7 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
       </Section>
 
       {manage && (
-        <div className="sticky bottom-3 z-10 flex justify-end lg:col-span-2">
+        <div className="sticky bottom-3 z-10 flex justify-end @3xl:col-span-2">
           <div className={cn('flex items-center gap-2 rounded-xl border bg-card/95 px-3 py-2 shadow-sm backdrop-blur transition-opacity', !dirty && 'pointer-events-none opacity-0')}>
             <span className="text-sm text-muted-foreground">Unsaved changes</span>
             <Button size="sm" variant="ghost" onClick={() => setDraft(v.settings)}>Discard</Button>
@@ -508,26 +518,76 @@ interface ChatItem {
   transcript?: string
   /** The store's handoff message (the chat goes to the team). */
   handoff?: boolean
+  /** A photo or voice note sent earlier in a kept chat (the file itself is not kept). */
+  kept?: 'photo' | 'voice'
   at: string
 }
 
-function TryTab({ v }: { v: AiSettingsView }) {
-  const { can } = useAuth()
-  const [platform, setPlatform] = useState<'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'>('FACEBOOK')
-  const [phone, setPhone] = useState('')
-  const [language, setLanguage] = useState<ReplyLanguage | 'SAVED'>('SAVED')
-  const [chat, setChat] = useState<ChatItem[]>([])
-  const [state, setState] = useState<PreviewState>({})
+/** Questions a customer would start with, written the way most of them write. */
+const STARTERS = ['Apnader ki ki product ache?', 'Delivery charge koto?', 'Ami order korte chai', 'Return kora jabe?']
+const PLATFORM_NAME = { FACEBOOK: 'Messenger', INSTAGRAM: 'Instagram', WHATSAPP: 'WhatsApp' } as const
+type TestPlatform = keyof typeof PLATFORM_NAME
+/** A test chat stays on this device for 7 days after its last message. */
+const TEST_KEEP_MS = 7 * 86_400_000
+
+interface SavedTest {
+  at: number
+  platform: TestPlatform
+  phone: string
+  language: ReplyLanguage | 'SAVED'
+  chat: ChatItem[]
+  state: PreviewState
+  handedOver: string | null
+  route: PreviewResult['route'] | null
+}
+
+/** The test chat, kept in this browser for this person and store. Photos and voice notes are not kept, only that one was sent. */
+function useSavedTest(key: string | null) {
+  const [initial] = useState<SavedTest | null>(() => {
+    if (!key) return null
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? 'null') as SavedTest | null
+      return saved && Array.isArray(saved.chat) && Date.now() - saved.at < TEST_KEEP_MS ? saved : null
+    } catch {
+      return null
+    }
+  })
+  const save = useCallback((t: Omit<SavedTest, 'at'>) => {
+    if (!key) return
+    try {
+      if (!t.chat.length) { localStorage.removeItem(key); return }
+      const chat = t.chat.map(({ image, audio, ...rest }) => ({ ...rest, kept: image ? 'photo' as const : audio ? 'voice' as const : rest.kept }))
+      const last = Date.parse(t.chat[t.chat.length - 1].at)
+      localStorage.setItem(key, JSON.stringify({ ...t, chat, at: Number.isFinite(last) ? last : Date.now() }))
+    } catch {
+      // Storage full or blocked: the chat is simply not kept.
+    }
+  }, [key])
+  return { initial, save }
+}
+
+/** Test your assistant: the real engine on messages written as a customer, nothing sent and no order made. Docked beside
+ *  the tabs on a computer; the Test tab on a phone. */
+function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }) {
+  const { can, access } = useAuth()
+  const { initial, save } = useSavedTest(access ? `ai-test-chat:${access.merchant_id}:${access.user_id}` : null)
+  const [platform, setPlatform] = useState<TestPlatform>(initial?.platform ?? 'FACEBOOK')
+  const [phone, setPhone] = useState(initial?.phone ?? '')
+  const [language, setLanguage] = useState<ReplyLanguage | 'SAVED'>(initial?.language ?? 'SAVED')
+  const [chat, setChat] = useState<ChatItem[]>(initial?.chat ?? [])
+  const [state, setState] = useState<PreviewState>(initial?.state ?? {})
   const [text, setText] = useState('')
   const [image, setImage] = useState<(PreviewMedia & { url: string }) | null>(null)
   const [audio, setAudio] = useState<(PreviewMedia & { url: string }) | null>(null)
   const [saving, setSaving] = useState<Partial<AiExample> | null>(null)
-  const [handedOver, setHandedOver] = useState<string | null>(null)
-  const [route, setRoute] = useState<PreviewResult['route'] | null>(null)
+  const [handedOver, setHandedOver] = useState<string | null>(initial?.handedOver ?? null)
+  const [route, setRoute] = useState<PreviewResult['route'] | null>(initial?.route ?? null)
+  const [options, setOptions] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const recorder = useRecorder((m) => setAudio(m))
 
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }) }, [chat.length])
+  useEffect(() => { save({ platform, phone, language, chat, state, handedOver, route }) }, [save, platform, phone, language, chat, state, handedOver, route])
 
   const send = useMutation({
     mutationFn: async (items: ChatItem[]) => {
@@ -562,121 +622,145 @@ function TryTab({ v }: { v: AiSettingsView }) {
     onError: (e) => toast.error(toUserMessage(e)),
   })
 
-  const submit = () => {
-    if (!text.trim() && !image && !audio) return
-    const item: ChatItem = { role: 'customer', text: text.trim() || undefined, image: image ?? undefined, audio: audio ?? undefined, at: new Date().toISOString() }
+  const post = (item: ChatItem) => {
     const items = [...chat, item]
     setChat(items)
+    send.mutate(items)
+  }
+  const submit = () => {
+    if (!text.trim() && !image && !audio) return
+    post({ role: 'customer', text: text.trim() || undefined, image: image ?? undefined, audio: audio ?? undefined, at: new Date().toISOString() })
     setText('')
     setImage(null)
     setAudio(null)
-    send.mutate(items)
   }
   const reset = () => { setChat([]); setState({}); setHandedOver(null); setRoute(null) }
   const lastCustomer = (before: number) => [...chat.slice(0, before)].reverse().find((i) => i.role === 'customer')
   const pending = state.pending as { kind?: string; total?: number } | null | undefined
-
-  if (!v.platform.has_key) {
-    return <div className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">Try it works once Gemini is connected (Super Admin → Integrations → Gemini).</div>
-  }
+  const languageLabel = language === 'SAVED' ? null : LANGUAGES.find((l) => l.value === language)?.label
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="space-y-4 rounded-xl border bg-card p-4 text-sm lg:self-start">
-        <div>
-          <Label className="text-xs font-normal text-muted-foreground">Customer writes on</Label>
-          <Select value={platform} onValueChange={(x) => setPlatform(x as typeof platform)}>
-            <SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="FACEBOOK">Messenger</SelectItem>
-              <SelectItem value="INSTAGRAM">Instagram</SelectItem>
-              <SelectItem value="WHATSAPP">WhatsApp</SelectItem>
-            </SelectContent>
-          </Select>
+    <section aria-label="Test your assistant" className={cn('flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card', docked ? 'h-full' : 'h-[calc(100dvh-12rem)] min-h-[520px]')}>
+      <div className="flex items-center gap-1 border-b py-2 pr-2 pl-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-medium">Test your assistant</h2>
+          <p className="truncate text-xs text-muted-foreground">Only you see this chat · {PLATFORM_NAME[platform]}{languageLabel ? ` · ${languageLabel}` : ''}</p>
         </div>
-        {platform === 'WHATSAPP' && (
-          <div>
-            <Label htmlFor="try-phone" className="text-xs font-normal text-muted-foreground">From the number</Label>
-            <Input id="try-phone" className="mt-1 font-mono" inputMode="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            <p className="mt-1 text-xs text-muted-foreground">On WhatsApp the number proves which orders are the customer's.</p>
-          </div>
-        )}
-        <div>
-          <Label className="text-xs font-normal text-muted-foreground">Reply language</Label>
-          <Select value={language} onValueChange={(x) => setLanguage(x as typeof language)}>
-            <SelectTrigger className="mt-1 w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="SAVED">As saved ({LANGUAGES.find((l) => l.value === v.settings.reply_language)?.label})</SelectItem>
-              {LANGUAGES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Uses your real catalog, prices and delivery charges{can('orders.view') ? ', and real orders for tracking' : ''}. Nothing is sent to anyone and no order is made:
-          a confirmed order shows as PREVIEW.
-        </p>
-        <Button size="sm" variant="outline" className="w-full" onClick={reset} disabled={!chat.length}><RotateCcw /> Start over</Button>
-      </aside>
-
-      <div className="flex min-h-[560px] flex-col overflow-hidden rounded-xl border bg-card">
-        <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto p-3 sm:p-4" aria-live="polite">
-          {!chat.length && (
-            <div className="flex h-full min-h-72 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-              <Bot className="size-5" />
-              Write as a customer would: "etar price koto?", a product photo, or a voice note.
-            </div>
-          )}
-          {chat.map((m, i) => (
-            <TryBubble key={i} m={m} onSave={m.role === 'assistant' && m.text && !m.handoff && v.can_manage
-              ? () => setSaving({ customer_text: lastCustomer(i)?.text ?? lastCustomer(i)?.transcript ?? '', reply_text: m.text, source: 'PREVIEW' }) : undefined} />
-          ))}
-          {send.isPending && <div className="flex justify-end"><span className="inline-flex items-center gap-2 rounded-2xl rounded-br-md bg-muted px-3 py-2 text-sm text-muted-foreground"><Spinner /> Thinking…</span></div>}
-          {(pending || handedOver || route) && (
-            <p className="text-center text-xs text-muted-foreground">
-              {route?.queue === 'TICKET' ? `Would go to Tickets (a ticket is opened; here it shows as ${route.ticket ?? 'PREVIEW'}) and wait for your team`
-                : route?.queue === 'PREORDER' ? 'Would go to Pre-orders and wait for your team to confirm the advance and make the order'
-                : handedOver ? `Would go to Unreplied and wait for your team: ${handedOver}`
-                : pending?.kind === 'NEW_ORDER' ? 'Active: waiting for the customer to confirm the order summary'
-                : pending ? 'Active: waiting for the customer to confirm the change'
-                : state.memory && (state.memory as { last_order?: unknown }).last_order && route?.intent === 'ORDER' ? 'Would go to Order requests'
-                : route ? 'Stays in Active' : ''}
-            </p>
-          )}
-        </div>
-        <div className="border-t p-2 sm:p-3">
-          {(image || audio) && (
-            <div className="mb-2 flex flex-wrap gap-2">
-              {image && <Attached label="Photo" onRemove={() => setImage(null)}><img src={image.url} alt="" className="size-8 rounded object-cover" /></Attached>}
-              {audio && <Attached label="Voice note" onRemove={() => setAudio(null)}><audio src={audio.url} controls className="h-8 w-44" /></Attached>}
-            </div>
-          )}
-          <div className="flex items-end gap-1.5">
-            <label className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Add a photo or a voice note file" title="Add a photo or a voice note file">
-              <ImagePlus className="size-4" />
-              <input type="file" accept="image/*,audio/*,.opus,.ogg,.m4a,.amr" className="hidden" onChange={async (e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (!f) return
-                const mime = mediaType(f)
-                if (!mime) { toast.error('Choose a photo or a voice note'); return }
-                const media = { ...(await fileToMedia(f)), mime, url: URL.createObjectURL(f) }
-                if (mime.startsWith('image/')) setImage(media)
-                else setAudio(media)
-              }} />
-            </label>
-            <Button size="icon" variant="ghost" className={cn('size-9 shrink-0', recorder.recording && 'text-destructive')} aria-label={recorder.recording ? 'Stop recording' : 'Record a voice note'}
-              onClick={() => (recorder.recording ? recorder.stop() : recorder.start())}>
-              {recorder.recording ? <MicOff /> : <Mic />}
-            </Button>
-            <Textarea rows={1} className="max-h-32 min-h-9 flex-1 resize-none" placeholder={recorder.recording ? 'Recording… press the microphone to stop' : 'Message as the customer'}
-              value={text} onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() } }} />
-            <Button size="icon" className="size-9 shrink-0" aria-label="Send" disabled={send.isPending || (!text.trim() && !image && !audio)} onClick={submit}><Send /></Button>
-          </div>
-        </div>
+        <Button size="icon" variant="ghost" className={cn('size-8', options && 'bg-muted text-foreground')} aria-label="Channel and reply language" title="Channel and reply language"
+          aria-expanded={options} onClick={() => setOptions((o) => !o)}><SlidersHorizontal /></Button>
+        <Button size="icon" variant="ghost" className="size-8" aria-label="New chat" title="New chat" disabled={!chat.length || send.isPending} onClick={reset}><RotateCcw /></Button>
       </div>
+      {options && (
+        <div className="grid gap-3 border-b bg-muted/30 px-4 py-3 text-sm">
+          <div>
+            <Label className="text-xs font-normal text-muted-foreground">Customer writes on</Label>
+            <Select value={platform} onValueChange={(x) => setPlatform(x as TestPlatform)}>
+              <SelectTrigger className="mt-1 w-full bg-background"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {(Object.keys(PLATFORM_NAME) as TestPlatform[]).map((p) => <SelectItem key={p} value={p}>{PLATFORM_NAME[p]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          {platform === 'WHATSAPP' && (
+            <div>
+              <Label htmlFor="try-phone" className="text-xs font-normal text-muted-foreground">From the number</Label>
+              <Input id="try-phone" className="mt-1 bg-background font-mono" inputMode="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <p className="mt-1 text-xs text-muted-foreground">On WhatsApp the number proves which orders are the customer's.</p>
+            </div>
+          )}
+          <div>
+            <Label className="text-xs font-normal text-muted-foreground">Reply language</Label>
+            <Select value={language} onValueChange={(x) => setLanguage(x as typeof language)}>
+              <SelectTrigger className="mt-1 w-full bg-background"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="SAVED">As saved ({LANGUAGES.find((l) => l.value === v.settings.reply_language)?.label})</SelectItem>
+                {LANGUAGES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+
+      {!v.platform.has_key ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
+          <Bot className="size-5" />
+          Testing works once Gemini is connected: the Fullfilio team adds it in Super Admin → Integrations → Gemini.
+        </div>
+      ) : (
+        <>
+          <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
+            {!chat.length && (
+              <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 py-6 text-center">
+                <Bot className="size-5 text-muted-foreground" />
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Try it like a customer</p>
+                  <p className="text-xs text-muted-foreground">
+                    Ask anything a customer would, or send a product photo or a voice note. It answers from your catalog, prices and delivery
+                    charges{can('orders.view') ? ', and real orders for tracking' : ''}. This chat stays on this device for 7 days; What it did under a
+                    reply shows what it looked up.
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {STARTERS.map((q) => (
+                    <Button key={q} size="sm" variant="outline" className="h-7 px-2.5 text-xs font-normal" disabled={send.isPending}
+                      onClick={() => post({ role: 'customer', text: q, at: new Date().toISOString() })}>{q}</Button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {chat.map((m, i) => (
+              <TryBubble key={i} m={m} onSave={m.role === 'assistant' && m.text && !m.handoff && v.can_manage
+                ? () => setSaving({ customer_text: lastCustomer(i)?.text ?? lastCustomer(i)?.transcript ?? '', reply_text: m.text, source: 'PREVIEW' }) : undefined} />
+            ))}
+            {send.isPending && <div className="flex justify-end"><span className="inline-flex items-center gap-2 rounded-2xl rounded-br-md bg-muted px-3 py-2 text-sm text-muted-foreground"><Spinner /> Thinking…</span></div>}
+            {(pending || handedOver || route) && (
+              <p className="text-center text-xs text-muted-foreground">
+                {route?.queue === 'TICKET' ? `Would go to Tickets (a ticket is opened; here it shows as ${route.ticket ?? 'PREVIEW'}) and wait for your team`
+                  : route?.queue === 'PREORDER' ? 'Would go to Pre-orders and wait for your team to confirm the advance and make the order'
+                  : handedOver ? `Would go to Unreplied and wait for your team: ${handedOver}`
+                  : pending?.kind === 'NEW_ORDER' ? 'Active: waiting for the customer to confirm the order summary'
+                  : pending ? 'Active: waiting for the customer to confirm the change'
+                  : state.memory && (state.memory as { last_order?: unknown }).last_order && route?.intent === 'ORDER' ? 'Would go to Order requests'
+                  : route ? 'Stays in Active' : ''}
+              </p>
+            )}
+          </div>
+          <div className="border-t p-2">
+            {(image || audio) && (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {image && <Attached label="Photo" onRemove={() => setImage(null)}><img src={image.url} alt="" className="size-8 rounded object-cover" /></Attached>}
+                {audio && <Attached label="Voice note" onRemove={() => setAudio(null)}><audio src={audio.url} controls className="h-8 w-44" /></Attached>}
+              </div>
+            )}
+            <div className="flex items-end gap-1">
+              <label className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Add a photo or a voice note file" title="Add a photo or a voice note file">
+                <ImagePlus className="size-4" />
+                <input type="file" accept="image/*,audio/*,.opus,.ogg,.m4a,.amr" className="hidden" onChange={async (e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!f) return
+                  const mime = mediaType(f)
+                  if (!mime) { toast.error('Choose a photo or a voice note'); return }
+                  const media = { ...(await fileToMedia(f)), mime, url: URL.createObjectURL(f) }
+                  if (mime.startsWith('image/')) setImage(media)
+                  else setAudio(media)
+                }} />
+              </label>
+              <Button size="icon" variant="ghost" className={cn('size-9 shrink-0', recorder.recording && 'text-destructive')} aria-label={recorder.recording ? 'Stop recording' : 'Record a voice note'}
+                onClick={() => (recorder.recording ? recorder.stop() : recorder.start())}>
+                {recorder.recording ? <MicOff /> : <Mic />}
+              </Button>
+              <Textarea rows={1} className="max-h-32 min-h-9 flex-1 resize-none" placeholder={recorder.recording ? 'Recording… press the microphone to stop' : 'Message as the customer'}
+                value={text} onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() } }} />
+              <Button size="icon" className="size-9 shrink-0" aria-label="Send" disabled={send.isPending || (!text.trim() && !image && !audio)} onClick={submit}><Send /></Button>
+            </div>
+            <p className="mt-1.5 px-1 text-center text-[11px] text-muted-foreground">Nothing is sent to anyone and no order is made: a confirmed order shows as PREVIEW.</p>
+          </div>
+        </>
+      )}
       <ExampleDialog value={saving} onClose={() => setSaving(null)} />
-    </div>
+    </section>
   )
 }
 
@@ -694,11 +778,12 @@ function TryBubble({ m, onSave }: { m: ChatItem; onSave?: () => void }) {
   const customer = m.role === 'customer'
   return (
     <div className={cn('flex', customer ? 'justify-start' : 'justify-end')}>
-      <div className="max-w-[85%] space-y-1 sm:max-w-[70%]">
+      <div className="max-w-[85%] space-y-1">
         <div className={cn('rounded-2xl px-3.5 py-2 text-sm', customer ? 'rounded-bl-md bg-muted' : 'rounded-br-md bg-primary text-primary-foreground')}>
           {m.image && <img src={m.image.url} alt="Customer photo" className="mb-1.5 max-h-48 rounded-lg" />}
           {m.imageUrl && <img src={m.imageUrl} alt={m.caption ?? 'Product photo'} className="mb-1.5 max-h-48 rounded-lg bg-background" />}
           {m.audio && <audio src={m.audio.url} controls className="mb-1.5 h-9 w-56 max-w-full" />}
+          {m.kept && !m.image && !m.audio && <p className="text-xs opacity-70">{m.kept === 'photo' ? 'Photo' : 'Voice note'}</p>}
           {(m.text || m.caption) && <p className="break-words whitespace-pre-wrap">{m.text ?? m.caption}</p>}
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] text-muted-foreground">“{m.transcript}”</p>}
         </div>
@@ -833,4 +918,18 @@ function ActivityTab() {
       ))}
     </ul>
   )
+}
+
+/** Whether the screen matches a media query now, following it as it changes. */
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches)
+  useEffect(() => {
+    const media = window.matchMedia?.(query)
+    if (!media) return
+    const changed = () => setOn(media.matches)
+    changed()
+    media.addEventListener('change', changed)
+    return () => media.removeEventListener('change', changed)
+  }, [query])
+  return on
 }
