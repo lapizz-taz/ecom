@@ -1,5 +1,6 @@
 // Shapes shared by the assistant's engine, tools and preview.
 import type { Lang, ReplySetting } from './language.ts'
+import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 
 export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
 
@@ -52,7 +53,13 @@ export interface AiContext {
     order_after: 'PENDING' | 'CONFIRM'; shop_notes: string; handover_notes: string
     /** What the customer gets when the assistant hands the chat to the team (the store's own words). */
     handoff_message?: string
+    /** The store's answers to the setup (delivery, payment, returns, how customers order, …). */
+    setup?: SetupKnowledge
   }
+  /** The store's delivery areas and free-delivery offer (its delivery settings). */
+  delivery?: DeliveryFacts | null
+  /** Products customers can pre-order (from the setup). */
+  preorders?: string[]
   platform: { enabled: boolean; model: string; instagram_approved: boolean }
   state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null }
   messages: AiMessage[]
@@ -68,7 +75,8 @@ export interface Step { tool: string; args?: Record<string, unknown>; result?: s
 
 export interface CatalogHit { product_id: string; name: string; category?: string | null; price_min: number; price_max: number; in_stock: boolean; variants: number; image_url: string | null }
 export interface ProductVariant { variant_id: string; title: string; size?: string | null; color?: string | null; options?: unknown; price: number; compare_at_price?: number | null; in_stock: boolean; available?: number | null }
-export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[] }
+export interface ProductFacts { water_resistant?: boolean; tarnish_resistant?: boolean; sensitive_skin?: boolean; adjustable?: boolean; length_min?: string; length_max?: string; preorder?: boolean; note?: string }
+export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[]; facts?: ProductFacts | null }
 export interface BriefItem { product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null }
 export interface QuoteLine { variant_id: string; product_id: string; name: string; variant: string | null; quantity: number; unit_price: number; line_total: number; available?: number | null }
 export interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; delivery_charge: number; total: number; delivery_zone?: string | null; estimated_days?: string | null; stock_errors: Array<{ variant_id: string; code: string; message: string; available?: number }> }

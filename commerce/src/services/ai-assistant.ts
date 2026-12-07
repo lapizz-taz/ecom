@@ -3,6 +3,7 @@
 // Management (Active, Order requests, Unreplied, Tickets, Resolved), customer tickets, recent runs, the "Try it"
 // preview, and Super Admin's Gemini key.
 import { invokeFunction } from '@/lib/functions'
+import type { SetupKnowledge } from '../../supabase/functions/_shared/ai/setup.ts'
 import { supabase } from '@/lib/supabase'
 import type { ConversationRow } from '@/services/inbox'
 
@@ -142,6 +143,33 @@ export const aiSettingsView = () => rpc<AiSettingsView>('ai_settings_view')
 export const aiSettingsSave = (patch: Partial<AiSettings>) => rpc<AiSettingsView>('ai_settings_save', { p: patch })
 export const aiPhotosRequest = () => rpc<AiSettingsView>('ai_photos_request')
 export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
+
+/** The setup (7 Dec 2026): the store's answers, the settings they touch, its delivery areas and what is missing. */
+export interface AiSetupZone { id: string; name: string; districts: string[]; areas: string[]; charge: number; return_charge: number; estimated_days: string | null; is_default: boolean; sort_order: number }
+export interface AiProductFacts { product_id: string; water_resistant: boolean | null; tarnish_resistant: boolean | null; sensitive_skin: boolean | null; adjustable: boolean | null; length_min: string | null; length_max: string | null; preorder: boolean; note: string | null }
+export interface AiSetupView {
+  knowledge: SetupKnowledge
+  step: number
+  done_at: string | null
+  missing: string[]
+  settings: { enabled: boolean; reply_language: ReplyLanguage; can_take_orders: boolean; can_track_orders: boolean; can_change_orders: boolean; order_after: 'PENDING' | 'CONFIRM'; handover_notes: string; handoff_message: string; handoff_assignee: string | null }
+  store: { name: string | null; platform: string | null; website: string | null }
+  delivery: { zones: AiSetupZone[]; free_over: number; can_edit: boolean }
+  team: Array<{ id: string; name: string; role: string | null }>
+  products: Array<{ id: string; name: string; category: string | null; image: string | null }>
+  facts: AiProductFacts[]
+  can_manage: boolean
+}
+export interface AiSetupSave {
+  knowledge?: { [K in keyof SetupKnowledge]?: SetupKnowledge[K] | null }
+  settings?: Partial<Pick<AiSetupView['settings'], 'reply_language' | 'can_track_orders' | 'can_change_orders' | 'handover_notes'>>
+  handoff_assignee?: string | null
+  facts?: Array<Partial<AiProductFacts> & { product_id: string }>
+  step?: number
+  finish?: boolean
+}
+export const aiSetupView = () => rpc<AiSetupView>('ai_setup_view')
+export const aiSetupSave = (p: AiSetupSave) => rpc<AiSetupView>('ai_setup_save', { p })
 export const aiExampleSave = (e: Partial<AiExample> & { customer_text: string; reply_text: string }) => rpc<AiExample>('ai_example_save', { p: e })
 export const aiExampleDelete = (id: string) => rpc<void>('ai_example_delete', { p_id: id })
 export const aiConversation = (id: string) => rpc<AiConversationView | null>('ai_conversation_view', { p_conversation: id })

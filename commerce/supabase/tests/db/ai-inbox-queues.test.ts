@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { asService, asSystem, asUser, closePool, type Db, expectError, inTx, one, value } from '../support/db'
-import { createProduct, createStaff, transition } from '../support/fixtures'
+import { createProduct, createStaff, finishAiSetup, transition } from '../support/fixtures'
 
 afterAll(closePool)
 
@@ -41,7 +41,7 @@ async function setup(db: Db, externalId: string, patch: Record<string, unknown> 
   await platform(db)
   const fb = await channel(db, 'FACEBOOK', externalId)
   const owner = await createStaff(db, 'OWNER')
-  await asUser(db, owner)
+  await finishAiSetup(db, owner)
   await db.query(`select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ enabled: true, channel_ids: [fb], ...patch })])
   return { fb, owner }
 }

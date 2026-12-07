@@ -474,6 +474,52 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const view0 = await rpc('ai_settings_view', {}, T)
     const igRow = view0.body?.channels?.find((c) => c.id === ig)
     step('settings: Gemini connected, Instagram waiting for Meta', view0.body?.platform?.ready === true && igRow?.waiting_approval === true && igRow?.live === false, JSON.stringify(view0.body?.channels))
+    // ---- the setup (7 Dec 2026): the store answers what the assistant needs to know before it can be turned on
+    const early = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb] } }, T)
+    step('the assistant cannot be turned on before the setup is finished', early.status >= 400 && /SETUP_NEEDED/.test(JSON.stringify(early.body)), JSON.stringify(early))
+    let zonesNow = (await call('GET', '/rest/v1/delivery_zones?select=id,name,charge,estimated_days,is_default&is_active=eq.true&order=sort_order')).body ?? []
+    if (!zonesNow.length) {
+      await call('POST', '/rest/v1/delivery_zones', { body: [
+        { name: 'Inside Dhaka', districts: ['dhaka'], areas: [], charge: 80, return_charge: 60, estimated_days: '1-2', is_default: false, is_active: true, sort_order: 10 },
+        { name: 'Around Dhaka', districts: ['gazipur', 'narayanganj', 'munshiganj', 'manikganj'], areas: ['savar', 'keraniganj', 'dhamrai', 'nawabganj', 'dohar'], charge: 110, return_charge: 60, estimated_days: '2-3', is_default: false, is_active: true, sort_order: 20 },
+        { name: 'Rest of Bangladesh', districts: [], areas: [], charge: 130, return_charge: 60, estimated_days: '3-5', is_default: true, is_active: true, sort_order: 30 },
+      ] })
+      zonesNow = (await call('GET', '/rest/v1/delivery_zones?select=id,name,charge,estimated_days,is_default&is_active=eq.true&order=sort_order')).body ?? []
+    }
+    const SETUP = {
+      store_name: 'Sonar Jewellery', sells: 'Gold-plated and silver rings, earrings, necklaces and bracelets for women, ৳300 to ৳2,000.',
+      no_delivery: "Saint Martin's Island",
+      payment_methods: ['COD', 'BKASH', 'NAGAD'], advance_rule: 'OUTSIDE_DHAKA', advance_note: 'The delivery charge to bKash 01711-000000 (Payment), with your name as reference.',
+      order_mode: 'BOTH', website_url: 'https://sonarjewellery.com', collect: ['ALT_PHONE'],
+      lookup: ['PRICE', 'STOCK', 'SIZES', 'COLOURS'], product_extra: 'Rings run true to size. Keep plated pieces away from water and perfume. Every piece comes in a gift box.',
+      return_days: 3, return_conditions: 'Unused, in the box; an unboxing video for a damaged item.', return_pays_damaged: 'SHOP', return_pays_wrong: 'SHOP', return_pays_mind: 'CUSTOMER',
+      find_by: ['ORDER_NUMBER', 'PHONE'], cancel_how: 'TEAM',
+      style_example: 'Ji apu, ei ring ta available. Size bolle ami check kore dicchi.', support_hours: 'Every day, 10 AM to 10 PM',
+      price_ask: ['SCREENSHOT', 'NAME'], open_parcel: 'RIDER', open_parcel_check: 'The product, colour and size, in front of the rider.',
+      pickup: true, pickup_address: 'Shop 12, Level 4, Bashundhara City, Dhaka', pickup_hours: '11 AM to 8 PM, closed Tuesday', pickup_note: 'Message us before coming.',
+      sold_out: ['SIMILAR', 'RESTOCK'], confirmed_when: 'TEAM',
+      repeat_back: ['PHOTO', 'COLOUR', 'SIZE', 'QUANTITY', 'DELIVERY', 'TOTAL'], combine: 'YES', combine_delivery: 'ONE',
+      last_price: 'Our prices are fixed; orders over ৳2,000 get free delivery.', advance_verify: 'Send the bKash transaction ID; we confirm within an hour.',
+      damaged_send: 'An unboxing video and photos within 24 hours of delivery, here in this chat.', late_delivery: 'Our team checks with the courier and arranges another attempt the same day.',
+      size_chart: 'Ring size 6: 16.5 mm inner width. Size 7: 17.3 mm. Size 8: 18.1 mm. Size 9: 18.9 mm.', size_ask: 'The inner width of a ring that fits, in mm',
+      photo_matches: 'ASK', gift_wrap: true, gift_charge: 'Free', gift_note: true, gift_hide_price: true, preorder_advance: '50% by bKash', preorder_days: '15 to 20 days',
+    }
+    const half = await rpc('ai_setup_save', { p: { knowledge: { sells: SETUP.sells }, step: 2 } }, T)
+    step('the setup says what is still needed', half.status === 200 && JSON.stringify(half.body?.missing) === JSON.stringify(['Payment methods', 'How customers order', 'Returns and exchanges']), JSON.stringify(half.body?.missing ?? half.body))
+    await rpc('ai_setup_save', { p: { knowledge: SETUP, settings: { reply_language: 'AUTO', handover_notes: 'Wholesale orders, more than 5 pieces, custom designs.' },
+      facts: [
+        { product_id: products['Ancient Ring'], water_resistant: false, tarnish_resistant: true, sensitive_skin: true },
+        { product_id: products['Leaf Stud Earrings Gold'], water_resistant: false, tarnish_resistant: false, sensitive_skin: true },
+        { product_id: products['Irregular C Cuff Bracelet Silver'], adjustable: true, length_min: '6 in', length_max: '7.5 in' },
+        { product_id: products['Star Chain Silver'], adjustable: true, length_min: '16 in', length_max: '18 in', preorder: true },
+      ], step: 28 } }, T)
+    for (const [q, a] of [['Delivery koto din lage?', 'Dhakar moddhe 1-2 din, Dhakar baire 3-5 din lage apu.'], ['Cash on delivery ache?', 'Ji apu, sara Bangladesh e cash on delivery ache. Dhakar baire delivery charge ta agey bKash e pathate hobe.']]) {
+      await rpc('ai_example_save', { p: { customer_text: q, reply_text: a, note: 'From the setup', source: 'MANUAL' } }, T)
+    }
+    const done = await rpc('ai_setup_save', { p: { finish: true } }, T)
+    step('the setup is finished: answers, delivery areas, product facts, common questions', done.status === 200 && !!done.body?.done_at && done.body?.missing?.length === 0
+      && done.body?.knowledge?.open_parcel === 'RIDER' && done.body?.facts?.length === 4 && done.body?.delivery?.zones?.length === zonesNow.length && done.body?.settings?.can_take_orders === true,
+      JSON.stringify({ done_at: done.body?.done_at, missing: done.body?.missing, zones: done.body?.delivery?.zones?.length, facts: done.body?.facts?.length }))
     const igOn = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb, ig, wa] } }, T)
     step('Instagram cannot be switched on before Meta approves', igOn.status >= 400 && /Instagram replies stay off until Meta approves/.test(JSON.stringify(igOn.body)), JSON.stringify(igOn))
     const on = await rpc('ai_settings_save', { p: { enabled: true, channel_ids: [fb, wa], reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', pause_minutes: 60,
@@ -696,7 +742,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const key = `sb-${new URL(base).hostname.split('.')[0]}-auth-token`
     const shots = []
     const shoot = async (page, name, full = false) => {
-      if (full) await page.evaluate(() => window.scrollTo(0, 0))
+      // The pointer goes to a corner first, so a hover left from the last click does not light up another row.
+      if (full) { await page.mouse.move(0, 0).catch(() => {}); await page.evaluate(() => window.scrollTo(0, 0)) }
       await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: full })
       shots.push(name)
     }
@@ -709,8 +756,50 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await page.goto(`${base}/admin/login`, { waitUntil: 'domcontentloaded', timeout: 60000 })
       await page.evaluate(([k, s]) => localStorage.setItem(k, s), [key, JSON.stringify(owner.session)])
       const go = async (path, wait = 3500) => { await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await page.waitForTimeout(wait) }
-      await go('/admin/inbox/assistant')
+      await go('/admin/inbox/assistant?tab=settings')
       await shoot(page, `1-settings-${tag}`, tag === 'desk')
+      // The setup: one question at a time, the step list on the left (a progress line and a step picker on a phone).
+      await go('/admin/inbox/assistant?tab=setup', 3500)
+      // On a phone the question sits below the page's header and figures: the pictures start at the step picker.
+      const toQuestion = async () => {
+        if (tag !== 'phone') return
+        await page.getByRole('combobox', { name: 'Go to a step' }).evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -84) })
+        await page.waitForTimeout(400)
+      }
+      await toQuestion()
+      await shoot(page, `0a-setup-store-${tag}`)
+      const goStep = async (title) => {
+        const name = new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        if (tag === 'desk') await page.getByRole('navigation', { name: 'Setup steps' }).getByRole('button', { name }).first().click()
+        else { await page.getByRole('combobox', { name: 'Go to a step' }).click(); await page.getByRole('option', { name }).first().click() }
+        await page.waitForTimeout(700)
+      }
+      for (const [name, title] of (tag === 'desk'
+        ? [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0d-setup-ordering', 'Placing an order'], ['0e-setup-returns', 'Returns and exchanges'],
+          ['0f-setup-support', 'Human support'], ['0g-setup-common', 'Common questions'], ['0h-setup-parcel', 'Opening the parcel'], ['0i-setup-jewellery', 'Jewellery care'], ['0j-setup-preorders', 'Pre-orders']]
+        : [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0d-setup-ordering', 'Placing an order'], ['0i-setup-jewellery', 'Jewellery care']])) {
+        await goStep(title)
+        await toQuestion()
+        await shoot(page, `${name}-${tag}`, tag === 'desk')
+      }
+      if (tag === 'desk') {
+        // Saving from the screens: a new fee for Around Dhaka and one more "price koto?" choice reach the store's settings.
+        await goStep('Delivery charges')
+        const second = await page.getByLabel('Area name').nth(1).inputValue()
+        const fee = page.getByLabel('Fee (৳)').nth(1)
+        await fee.fill('120')
+        await page.getByRole('button', { name: 'Save and continue' }).click()
+        await page.waitForTimeout(2500)
+        await goStep('Price koto')
+        await page.getByRole('button', { name: 'The product link' }).click()
+        await page.getByRole('button', { name: 'Save and continue' }).click()
+        await page.waitForTimeout(2500)
+        const zonesAfter = (await call('GET', '/rest/v1/delivery_zones?select=name,charge&is_active=eq.true&order=sort_order')).body ?? []
+        const after = (await rpc('ai_setup_view', {}, T)).body
+        step('the setup screens save: the second area is now ৳120 in the store\'s delivery zones (New Order too), and the link joins "price koto?"',
+          zonesAfter.some((z) => z.name === second && Number(z.charge) === 120) && JSON.stringify(after?.knowledge?.price_ask) === JSON.stringify(['SCREENSHOT', 'NAME', 'LINK']),
+          JSON.stringify({ second, zonesAfter, price_ask: after?.knowledge?.price_ask }))
+      }
       await go('/admin/inbox/assistant?tab=training', 3000)
       await shoot(page, `2-training-${tag}`, tag === 'desk')
       await go('/admin/inbox/assistant?tab=activity', 2500)
