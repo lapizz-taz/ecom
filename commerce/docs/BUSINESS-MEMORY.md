@@ -365,6 +365,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   manager's (inbox.manage) answer is approved at once; anyone else with inbox.reply suggests one for a manager to approve (ai_example_approve).
   Up to 500 approved answers; each answer gets the 15 closest to the customer's words (shared words and letters, any spelling) as facts it
   may use.
+- "Ring ache?" (built 7 Dec 2026, at the owner's word: yes, with the names and prices, the same for every business): a customer asking
+  whether the shop has a kind of product ("Ring ache?", "angti ase?", "আংটি আছে?", "আংটির দাম কত?", "do you have rings?", "ring er dam
+  koto?", "ring koto taka?") is understood by `_shared/ai/availability.ts`: the 57 kinds of Make groups for me (now in
+  `_shared/inbox/product-types.ts`) with their English, Banglish and Bangla words and Bangla endings; delivery, payment, size, offers, a
+  person or a colour alone are left alone, and "ring ta ache?" means the ring the chat is on. Before the model answers, the engine looks
+  them up (ai_product_search, 20) and keeps only that kind: the shop's own map group named by the kind's words, or a name or category that
+  names the kind as a whole word and no other kind (an earring is not a ring); in stock first, "silver ring" puts the silver ones first.
+  They go in the prompt (PRODUCTS FOR THE CUSTOMER'S QUESTION, up to 8 with product_id and price) with a COMMON SENSE rule: say yes, list
+  those in stock one per line with the name and ৳ price (at most 5, then how many more), ask which one; never only "yes". A reply without
+  any of their names or a price then gets the lines added ("• Moon Ring: ৳1,250–৳1,450", Bangla digits in Bangla), and no reply at all
+  becomes "Ji, ache: … Kon ta nite chan?" instead of a hand-over; nothing is added when it hands over, opens a ticket, takes an order or
+  pre-order, sends photos or says the shop has none. Photos it sends carry the name and price. Activity: the availability check's search
+  and "Gave the products and their prices". Every store, nothing to set up, no SQL. Tested in `availability.test.ts`, `engine.test.ts`
+  and `scripts/audit/ai-assistant-e2e.cjs` (a model that only says yes: the reply sent names Ancient Ring with its price, not the studs).
 - Six more inbox features (built 7 Dec 2026, after comparing LazyChat's public features; the owner chose them. All in SQL 6,
   `supabase/migrations/20261224000100_inbox_growth.sql`, safe to run again; run on the live database and published on 7 Dec 2026, live 276b084.
   It patches storefront_config in place, as `20261121001900_storefront_publish.sql` did, so merchant_id and earlier changes stay):

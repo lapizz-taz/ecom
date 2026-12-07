@@ -92,6 +92,8 @@ export interface AiContext {
   passages?: Array<{ doc: string; heading: string | null; text: string }>
   /** What the shop sells, from the AI Product Map: each group with a few words customers use and how many products. */
   product_map?: Array<{ name: string; words: string[]; count: number }>
+  /** "Ring ache?": the shop's products of the kind asked about, looked up before the answer (set by the engine). */
+  asked_products?: { query: string; kind: string | null; products: CatalogHit[]; more: boolean } | null
 }
 
 export interface InlineMedia { mime: string; data: string }
@@ -100,7 +102,11 @@ export type Outgoing = { kind: 'text'; text: string } | { kind: 'image'; url: st
 
 export interface Step { tool: string; args?: Record<string, unknown>; result?: string; note?: string; ms?: number; error?: string }
 
-export interface CatalogHit { product_id: string; name: string; category?: string | null; price_min: number; price_max: number; in_stock: boolean; variants: number; image_url: string | null }
+export interface CatalogHit {
+  product_id: string; name: string; category?: string | null; price_min: number; price_max: number; in_stock: boolean; variants: number; image_url: string | null
+  /** The AI Product Map group the search found it in (the shop's own grouping). */
+  group?: string | null
+}
 export interface ProductVariant { variant_id: string; title: string; size?: string | null; color?: string | null; options?: unknown; price: number; compare_at_price?: number | null; in_stock: boolean; available?: number | null }
 export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[]; pre_order?: boolean }
 export interface BriefItem { product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null }
