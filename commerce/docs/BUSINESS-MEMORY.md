@@ -276,7 +276,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   inbox.manage). Answers customers on Messenger, Instagram and WhatsApp in their own thread, per channel. Instagram is turned on like the
   others since 7 Dec 2026 (the owner's word: Meta needs no approval for it; SQL 4 took out the wait for Super Admin's "Meta approved
   Fullfilio for Instagram messages" switch, which is gone). Gemini (gemini-2.5-flash by default, one platform key,
-  platform secret `ai.gemini` in Vault) with tools on the real database: catalog search; a product's price, variants and stock; photos and
+  platform secret `ai.gemini` in Vault), or OpenAI since 7 Dec 2026 when Super Admin chooses it (gpt-4.1-mini by default, secret
+  `ai.openai`; `_shared/ai/openai.ts` puts the same requests through Chat Completions: tool calls answered by id, photos as data
+  URLs, JSON; reasoning models (o-series, gpt-5) without temperature; voice notes written down by whisper-1; SQL 5
+  `20261223000300_ai_openai.sql` makes "connected" mean the chosen provider's key is saved) with tools on the real database: catalog search; a product's price, variants and stock; photos and
   screenshots matched against the products' own photos (look-alikes: both photos sent, the customer asked which); Bangla voice notes written
   down (kept on the message for the team); the store's own pricing and delivery charge (ai_quote, as New Order). Reply language Auto (the
   customer's latest clear message; a name, number or address changes nothing; "English please" switches) / বাংলা / English / Banglish.
@@ -424,9 +427,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 **Platform (Super Admin)**
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
-- Gemini for the AI assistant (Other Integrations → Gemini, since 6 Dec 2026): the key is checked with Gemini before it is saved, kept
-  encrypted and shown only by its first and last four characters; the model; Stores may use it (the Instagram switch was removed on
-  7 Dec 2026). The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
+- AI model for the AI assistant (Other Integrations → AI model; Gemini since 6 Dec 2026, OpenAI as well since 7 Dec 2026): the provider
+  (Gemini or OpenAI, platform_settings ai_assistant.provider), each provider's own key (checked with that provider before it is saved,
+  kept encrypted, shown only by its first and last four characters; switching back needs no new key), the model, Stores may use it.
+  Removing the key in use switches the assistant off in every store. The Instagram switch was removed on 7 Dec 2026. The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
   2026 Google refused every "AQ." key on the Gemini API (401 ACCESS_TOKEN_TYPE_UNSUPPORTED, even a made-up one, even listing models;
   widely reported since June 2026), so use an "AIza…" key: Google Cloud console → APIs & Services → Credentials → Create API key,
   restricted to the Generative Language API.

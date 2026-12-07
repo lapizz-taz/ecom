@@ -8,9 +8,10 @@ import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
 import { runTurn, type TurnResult } from './engine.ts'
-import { GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
+import { type AiProvider, GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
+import { OPENAI_DEFAULT_MODEL, OPENAI_SECRET } from './openai.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
@@ -26,11 +27,18 @@ export interface LiveDeps {
 
 interface Claim { skip?: string; retry_in_ms?: number; lease?: string; last_customer_at?: string; context?: AiContext }
 
+/** The model the platform answers with: Gemini, or OpenAI when Super Admin chose it, with that provider's own key. */
 export async function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
-  const { data } = await admin.rpc('platform_secret_get', { p_key: GEMINI_SECRET })
+  const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+  const saved = (row?.value ?? {}) as { provider?: string; model?: string }
+  const provider: AiProvider = saved.provider === 'OPENAI' ? 'OPENAI' : 'GEMINI'
+  const { data } = await admin.rpc('platform_secret_get', { p_key: provider === 'OPENAI' ? OPENAI_SECRET : GEMINI_SECRET })
   const key = (data as { api_key?: string } | null)?.api_key
-  return key ? { apiKey: key, model, fetch: f } : null
+  const chosen = typeof saved.model === 'string' && saved.model.trim() ? saved.model.trim() : provider === 'OPENAI' ? OPENAI_DEFAULT_MODEL : model
+  return key ? { apiKey: key, model: chosen, provider, fetch: f } : null
 }
+
+const NO_KEY = 'No AI model key is saved (Super Admin → Integrations → AI model)'
 
 async function channelToken(admin: SupabaseClient, channelId: string): Promise<string> {
   const { data } = await admin.rpc('integration_secret_get', { p_key: inboxChannelKey(channelId) })
@@ -108,7 +116,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     let turn: TurnResult | null = null
     try {
       const gemini = await geminiFor(deps.admin, context.platform.model, deps.fetch)
-      if (!gemini) throw new GeminiError('No Gemini key is saved (Super Admin → Integrations → Gemini)', 0, false)
+      if (!gemini) throw new GeminiError(NO_KEY, 0, false)
       const token = await channelToken(deps.admin, context.channel.id)
       if (!token) throw new Error('The channel is disconnected')
       const graph = new InboxGraph(token, deps.appSecret)
@@ -225,9 +233,9 @@ export interface PreviewOutput {
 export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, input: PreviewInput, f?: GeminiFetch): Promise<PreviewOutput> {
   const started = Date.now()
   const view = await rpc<{ settings: Record<string, unknown>; platform: { model: string; ready: boolean; has_key: boolean }; shop_name: string | null }>(staff, 'ai_settings_view', {})
-  if (!view.platform.has_key) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
+  if (!view.platform.has_key) throw new GeminiError(NO_KEY, 0, false)
   const gemini = await geminiFor(admin, view.platform.model, f)
-  if (!gemini) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
+  if (!gemini) throw new GeminiError(NO_KEY, 0, false)
   const examples = await rpc<Array<{ id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean; status?: string }>>(staff, 'ai_examples_list', {})
   // The setup's answers and the delivery areas (none before the setup's SQL is installed).
   const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts }>(staff, 'ai_setup_view', {}).catch(() => null)

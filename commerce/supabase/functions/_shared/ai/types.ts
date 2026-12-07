@@ -58,7 +58,7 @@ export interface AiContext {
   }
   /** The store's delivery areas and free-delivery offer (its delivery settings). */
   delivery?: DeliveryFacts | null
-  platform: { enabled: boolean; model: string }
+  platform: { enabled: boolean; model: string; provider?: 'GEMINI' | 'OPENAI' }
   state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null }
   messages: AiMessage[]
   /** The team's approved answers, newest first. */

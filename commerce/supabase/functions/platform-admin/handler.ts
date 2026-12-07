@@ -36,7 +36,8 @@ import {
   PLATFORM_BD_COURIER_SECRET, PLATFORM_COURIER_PANEL_SECRET,
 } from '../_shared/fraud/service.ts'
 import { META_INBOX_APP_KEY, type MetaInboxApp } from '../_shared/inbox/oauth.ts'
-import { checkGeminiKey, DEFAULT_MODEL, GEMINI_KEY_PATTERN, GEMINI_SECRET } from '../_shared/ai/gemini.ts'
+import { type AiProvider, checkGeminiKey, DEFAULT_MODEL, GEMINI_KEY_PATTERN, GEMINI_SECRET } from '../_shared/ai/gemini.ts'
+import { checkOpenAiKey, OPENAI_DEFAULT_MODEL, OPENAI_KEY_PATTERN, OPENAI_SECRET } from '../_shared/ai/openai.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
 import { normalizeAccountId } from '../_shared/meta/graph.ts'
@@ -125,6 +126,21 @@ const adCredentials = {
   ad_account_id: z.string().trim().regex(/^(act_)?[0-9]{3,32}$/, 'Enter the ad account ID (the number, without act_)').transform(normalizeAccountId),
 }
 
+/** The AI assistant's model providers: each keeps its own key in Vault and is checked before it is saved. */
+const AI_PROVIDERS: Record<AiProvider, { name: string; secret: string; model: string; pattern: RegExp; check: typeof checkGeminiKey }> = {
+  GEMINI: { name: 'Gemini', secret: GEMINI_SECRET, model: DEFAULT_MODEL, pattern: GEMINI_KEY_PATTERN, check: checkGeminiKey },
+  OPENAI: { name: 'OpenAI', secret: OPENAI_SECRET, model: OPENAI_DEFAULT_MODEL, pattern: OPENAI_KEY_PATTERN, check: checkOpenAiKey },
+}
+const keyHint = (key: string) => `${key.slice(0, 4)}…${key.slice(-4)}`
+/** Whether each provider has a key saved, and its first and last four characters (never the key). */
+async function aiKeys(admin: SupabaseClient): Promise<Record<AiProvider, { has_key: boolean; hint: string | null }>> {
+  const read = async (secret: string) => {
+    const key = (await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: secret }))?.api_key
+    return { has_key: !!key, hint: key ? keyHint(key) : null }
+  }
+  return { GEMINI: await read(GEMINI_SECRET), OPENAI: await read(OPENAI_SECRET) }
+}
+
 const schema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('invite_employee'),
@@ -188,13 +204,15 @@ const schema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('ai_service_save'),
     enabled: z.boolean(),
-    model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a Gemini model name, like gemini-2.5-flash'),
+    // Gemini or OpenAI (7 Dec 2026); an older screen sends none, which is Gemini.
+    provider: z.enum(['GEMINI', 'OPENAI']).optional(),
+    model: z.string().trim().regex(/^[a-z0-9][a-z0-9.-]{2,60}$/, 'Use a model name, like gemini-2.5-flash or gpt-4.1-mini'),
     // Instagram needs no approval switch (7 Dec 2026): an older screen's instagram_approved is accepted and ignored.
     instagram_approved: z.boolean().optional(),
-    // Empty: keep the saved key.
-    api_key: z.string().trim().regex(GEMINI_KEY_PATTERN, 'Paste the Gemini API key (it starts with AIza)').optional(),
+    // Empty: keep the saved key (each provider keeps its own).
+    api_key: z.string().trim().regex(/^[A-Za-z0-9._-]{20,300}$/, 'Paste the API key as the provider shows it').optional(),
   }),
-  z.object({ action: z.literal('ai_service_clear') }),
+  z.object({ action: z.literal('ai_service_clear'), provider: z.enum(['GEMINI', 'OPENAI']).optional() }),
   z.object({
     action: z.literal('courier_panel_connect'),
     provider: z.enum(COURIER_PANEL_PROVIDERS),
@@ -568,44 +586,59 @@ export default (
         return json(req, { ok: true })
       }
 
-      // ------------------------------------- Gemini for the AI assistant (one key, every store; 6 Dec 2026)
+      // ------------------------------------- The AI assistant's model: Gemini (6 Dec 2026) or OpenAI (7 Dec 2026),
+      // one key per provider for every store; the chosen provider's key answers.
       case 'ai_service_status': {
         await require(client, 'integrations', 'view')
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
-        const key = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: GEMINI_SECRET })
+        const keys = await aiKeys(admin)
         const canManage = await rpc<boolean>(client, 'platform_can', { p_module: 'integrations', p_action: 'manage', p_merchant: null })
         const v = (row?.value ?? {}) as Record<string, unknown>
+        const provider: AiProvider = v.provider === 'OPENAI' ? 'OPENAI' : 'GEMINI'
         return json(req, {
-          enabled: !!v.enabled, model: (v.model as string) || DEFAULT_MODEL,
-          has_key: !!key?.api_key, key_hint: key?.api_key ? `${key.api_key.slice(0, 4)}…${key.api_key.slice(-4)}` : null, can_manage: canManage,
+          enabled: !!v.enabled, provider, model: (v.model as string) || AI_PROVIDERS[provider].model,
+          has_key: keys[provider].has_key, key_hint: keys[provider].hint, keys, can_manage: canManage,
         })
       }
       case 'ai_service_save': {
         await require(client, 'integrations', 'manage')
-        const prev = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: GEMINI_SECRET })
+        const provider: AiProvider = input.provider ?? 'GEMINI'
+        const p = AI_PROVIDERS[provider]
+        if (input.api_key && (!p.pattern.test(input.api_key) || (provider === 'GEMINI' && input.api_key.startsWith('sk-')))) {
+          throw new HttpError(422, provider === 'OPENAI' ? 'An OpenAI API key starts with sk-' : input.api_key.startsWith('sk-') ? 'This is an OpenAI key: choose OpenAI' : 'Paste the Gemini API key (it starts with AIza)', 'VALIDATION')
+        }
+        const prev = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: p.secret })
         const apiKey = input.api_key || prev?.api_key
-        if (input.enabled && !apiKey) throw new HttpError(422, 'Paste the Gemini API key first', 'VALIDATION')
+        if (input.enabled && !apiKey) throw new HttpError(422, `Paste the ${p.name} API key first`, 'VALIDATION')
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
         const before = (row?.value ?? {}) as Record<string, unknown>
-        // A new key, or another model: Gemini must accept them before anything is saved.
-        if (apiKey && (input.api_key || before.model !== input.model)) {
-          const check = await checkGeminiKey(apiKey, input.model)
+        const beforeProvider: AiProvider = before.provider === 'OPENAI' ? 'OPENAI' : 'GEMINI'
+        // A new key, another model or another provider: the provider must accept them before anything is saved.
+        const test = !!(input.api_key || before.model !== input.model || beforeProvider !== provider)
+        if (apiKey && test) {
+          const check = await p.check(apiKey, input.model)
           if (!check.ok) throw new HttpError(422, check.error, 'CONNECTION_FAILED')
         }
         if (input.api_key) {
-          await rpc(admin, 'platform_secret_store', { p_key: GEMINI_SECRET, p_value: { api_key: input.api_key }, p_hint: `${input.api_key.slice(0, 4)}…${input.api_key.slice(-4)}`, p_actor: user.id })
+          await rpc(admin, 'platform_secret_store', { p_key: p.secret, p_value: { api_key: input.api_key }, p_hint: keyHint(input.api_key), p_actor: user.id })
         }
         await rpc(client, 'platform_setting_save', {
           p_key: 'ai_assistant', p_reason: 'AI assistant',
-          p_value: { enabled: input.enabled, model: input.model },
+          p_value: { enabled: input.enabled, model: input.model, provider },
         })
-        return json(req, { ok: true, tested: !!(input.api_key || before.model !== input.model) })
+        return json(req, { ok: true, tested: !!apiKey && test })
       }
       case 'ai_service_clear': {
         await require(client, 'integrations', 'manage')
-        await rpc(admin, 'platform_secret_clear', { p_key: GEMINI_SECRET, p_actor: user.id })
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
-        await rpc(client, 'platform_setting_save', { p_key: 'ai_assistant', p_reason: 'Gemini key removed', p_value: { ...(row?.value ?? {}), enabled: false } })
+        const v = (row?.value ?? {}) as Record<string, unknown>
+        const active: AiProvider = v.provider === 'OPENAI' ? 'OPENAI' : 'GEMINI'
+        const provider: AiProvider = input.provider ?? active
+        await rpc(admin, 'platform_secret_clear', { p_key: AI_PROVIDERS[provider].secret, p_actor: user.id })
+        // The key that answers is gone: the assistant stops in every store until a key is saved again.
+        if (provider === active) {
+          await rpc(client, 'platform_setting_save', { p_key: 'ai_assistant', p_reason: `${AI_PROVIDERS[provider].name} key removed`, p_value: { ...v, enabled: false } })
+        }
         return json(req, { ok: true })
       }
 

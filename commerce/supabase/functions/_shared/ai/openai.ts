@@ -1,0 +1,239 @@
+// OpenAI behind the same input and output as the Gemini client, so the assistant runs on either provider (Super Admin →
+// Integrations → AI model): the Chat Completions API with the system prompt, the conversation, function calling (each
+// tool call goes back with its answer by id), photos as data URLs and JSON answers. Voice notes go to the
+// transcription endpoint. The key ("ai.openai" in Vault) goes in the Authorization header, never in a URL or a log.
+//
+// gemini.ts hands requests here when the provider is OPENAI; this file only uses its types and its error class inside
+// functions, so the two modules can import each other.
+
+import { env } from '../env.ts'
+import { type Content, type FunctionDeclaration, GeminiError, type GeminiFetch, type GenerateInput, type GenerateOutput, type Part } from './gemini.ts'
+
+export const OPENAI_SECRET = 'ai.openai'
+export const OPENAI_DEFAULT_MODEL = 'gpt-4.1-mini'
+/** Voice notes are written down by this model (it reads Bangla, and the ogg/opus files WhatsApp sends). */
+export const OPENAI_TRANSCRIBE_MODEL = 'whisper-1'
+
+/** OPENAI_API_URL points the tests at a local stand-in; production uses OpenAI's address. */
+export const openaiBase = () => (env('OPENAI_API_URL') ?? 'https://api.openai.com/v1').replace(/\/+$/, '')
+
+/** An OpenAI API key: "sk-" then letters, digits, dashes and underscores (project keys are long). */
+export const OPENAI_KEY_PATTERN = /^sk-[A-Za-z0-9_-]{20,300}$/
+
+type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
+interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
+export type ChatMessage =
+  | { role: 'system'; content: string }
+  | { role: 'user'; content: string | ChatPart[] }
+  | { role: 'assistant'; content: string | null; tool_calls?: ToolCall[] }
+  | { role: 'tool'; tool_call_id: string; content: string }
+
+/** Models that reason first (o1, o3, o4-mini, gpt-5…): no temperature, and room for their reasoning in the token limit. */
+const reasons = (model: string) => /^(o\d|gpt-5)/i.test(model)
+
+/** The conversation as Chat Completions messages. Every tool call is answered by its id before anything else follows. */
+export function toChatMessages(system: string | undefined, contents: Content[]): ChatMessage[] {
+  const out: ChatMessage[] = []
+  if (system) out.push({ role: 'system', content: system })
+  let waiting: Array<{ id: string; name: string }> = []
+  let n = 0
+  const unanswered = () => {
+    for (const call of waiting) out.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ error: 'No answer' }) })
+    waiting = []
+  }
+  for (const c of contents) {
+    if (c.role === 'model') {
+      unanswered()
+      const text = c.parts.filter((p) => typeof p.text === 'string' && !p.thought).map((p) => p.text).join('')
+      const calls: ToolCall[] = c.parts.filter((p) => p.functionCall).map((p) => ({
+        id: p.functionCall!.id || `call_${++n}`, type: 'function', function: { name: p.functionCall!.name, arguments: JSON.stringify(p.functionCall!.args ?? {}) },
+      }))
+      if (!text && !calls.length) continue
+      out.push({ role: 'assistant', content: text || null, ...(calls.length ? { tool_calls: calls } : {}) })
+      waiting = calls.map((x) => ({ id: x.id, name: x.function.name }))
+      continue
+    }
+    for (const p of c.parts) {
+      const r = p.functionResponse
+      if (!r) continue
+      let i = r.id ? waiting.findIndex((x) => x.id === r.id) : -1
+      if (i < 0) i = waiting.findIndex((x) => x.name === r.name)
+      const call = i >= 0 ? waiting.splice(i, 1)[0] : null
+      out.push({ role: 'tool', tool_call_id: call?.id ?? r.id ?? `call_${++n}`, content: JSON.stringify(r.response ?? {}) })
+    }
+    const rest: ChatPart[] = []
+    for (const p of c.parts) {
+      if (p.functionResponse || p.thought) continue
+      if (typeof p.text === 'string' && p.text) rest.push({ type: 'text', text: p.text })
+      else if (p.inlineData?.mimeType.startsWith('image/')) rest.push({ type: 'image_url', image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` } })
+      // Voice notes are written down before the conversation is sent (transcribe), so other files are not sent.
+    }
+    if (!rest.length) continue
+    unanswered()
+    out.push({ role: 'user', content: rest.length === 1 && rest[0].type === 'text' ? rest[0].text : rest })
+  }
+  unanswered()
+  return out
+}
+
+/** A tool's parameters as JSON Schema (lower-case types; Gemini's "nullable" is left out). */
+function schema(s: unknown): unknown {
+  if (Array.isArray(s)) return s.map(schema)
+  if (!s || typeof s !== 'object') return s
+  const o: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
+    if (k === 'nullable') continue
+    if (k === 'type' && typeof v === 'string') o.type = v.toLowerCase()
+    else if (k === 'properties' && v && typeof v === 'object') o.properties = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([name, p]) => [name, schema(p)]))
+    else o[k] = schema(v)
+  }
+  if (o.type === 'object' && !o.properties) o.properties = {}
+  return o
+}
+
+export const toChatTools = (tools: FunctionDeclaration[]) => tools.map((t) => ({
+  type: 'function' as const,
+  function: { name: t.name, description: t.description, parameters: schema(t.parameters ?? { type: 'object', properties: {} }) },
+}))
+
+/** OpenAI's errors in words the team can act on (never the key). */
+export function friendlyOpenAiError(status: number, message: string, code = ''): string {
+  const m = message.replace(/\bsk-[A-Za-z0-9_-]{4,}/g, 'sk-…')
+  if (status === 401) return 'OpenAI did not accept the API key'
+  if (status === 403) return `OpenAI refused the key (${m.slice(0, 160)})`
+  if (status === 404) return `This OpenAI model is not available to the key (${m.slice(0, 160)})`
+  if (status === 429 && /insufficient_quota|exceeded your current quota/i.test(`${code} ${m}`)) return 'The OpenAI account has no credit left (Billing on platform.openai.com)'
+  if (status === 429) return 'OpenAI is busy or the key reached its limit; it tries again shortly'
+  if (status >= 500) return 'OpenAI had a problem on its side; it tries again shortly'
+  return `OpenAI: ${m.slice(0, 200)}`
+}
+
+interface ChatResponse {
+  choices?: Array<{ message?: { content?: string | null; tool_calls?: ToolCall[]; refusal?: string | null }; finish_reason?: string }>
+  usage?: { prompt_tokens?: number; completion_tokens?: number }
+  error?: { message?: string; type?: string; code?: string }
+}
+
+const args = (text: string): Record<string, unknown> => {
+  try {
+    const v = JSON.parse(text || '{}') as unknown
+    return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {}
+  } catch {
+    return {}
+  }
+}
+
+/** One Chat Completions call with the Gemini client's input and output; 429 and 5xx are retried once after a short wait. */
+export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetch, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<GenerateOutput> {
+  const thinking = reasons(input.model)
+  const body: Record<string, unknown> = {
+    model: input.model,
+    messages: toChatMessages(input.system, input.contents),
+    max_completion_tokens: thinking ? Math.max((input.maxOutputTokens ?? 1024) * 3, 2048) : input.maxOutputTokens ?? 1024,
+  }
+  if (!thinking) body.temperature = input.temperature ?? 0.4
+  else body.reasoning_effort = /^gpt-5/i.test(input.model) ? 'minimal' : 'low'
+  if (input.json) body.response_format = { type: 'json_object' }
+  if (input.tools?.length) {
+    body.tools = toChatTools(input.tools)
+    body.tool_choice = 'auto'
+  }
+  const url = `${openaiBase()}/chat/completions`
+  let last: GeminiError | null = null
+  let adjusted = false
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let response: Response
+    try {
+      response = await f(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.apiKey}` },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(input.timeoutMs ?? 30_000),
+      })
+    } catch (e) {
+      last = new GeminiError(`OpenAI could not be reached: ${(e as Error).message}`, 0, true)
+      if (attempt) break
+      await sleep(1200)
+      continue
+    }
+    const text = await response.text()
+    let raw: ChatResponse = {}
+    try {
+      raw = JSON.parse(text) as ChatResponse
+    } catch {
+      // not JSON
+    }
+    if (!response.ok || raw.error) {
+      const status = response.status || 0
+      const message = raw.error?.message ?? `HTTP ${status}`
+      // A model that does not take one of these settings (newer or older than expected): once more without them.
+      if (status === 400 && !adjusted && /(temperature|reasoning_effort|max_completion_tokens|response_format)/i.test(message)) {
+        adjusted = true
+        for (const k of ['temperature', 'reasoning_effort', 'response_format'] as const) if (message.includes(k)) delete body[k]
+        if (message.includes('max_completion_tokens')) { body.max_tokens = body.max_completion_tokens; delete body.max_completion_tokens }
+        continue
+      }
+      const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
+      last = new GeminiError(friendlyOpenAiError(status, message, `${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`), status, !quota && (status === 429 || status >= 500))
+      if (!last.retryable || attempt) throw last
+      await sleep(1200)
+      continue
+    }
+    const choice = raw.choices?.[0]
+    const message = choice?.message
+    if (!message) throw new GeminiError('OpenAI sent no answer', 200, false)
+    if (message.refusal && !message.content && !message.tool_calls?.length) throw new GeminiError(`OpenAI refused the message (${message.refusal.slice(0, 120)})`, 200, false)
+    const parts: Part[] = []
+    if (message.content) parts.push({ text: message.content })
+    for (const call of message.tool_calls ?? []) {
+      if (call.type !== 'function') continue
+      parts.push({ functionCall: { name: call.function.name, args: args(call.function.arguments), id: call.id } })
+    }
+    return {
+      parts,
+      text: (message.content ?? '').trim(),
+      calls: parts.filter((p) => p.functionCall).map((p) => ({ name: p.functionCall!.name, args: p.functionCall!.args ?? {}, id: p.functionCall!.id })),
+      finishReason: choice?.finish_reason ?? null,
+      usage: { input: raw.usage?.prompt_tokens ?? 0, output: raw.usage?.completion_tokens ?? 0 },
+    }
+  }
+  throw last ?? new GeminiError('OpenAI could not be reached', 0, true)
+}
+
+const AUDIO_EXT: Record<string, string> = {
+  'audio/ogg': 'ogg', 'audio/opus': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/m4a': 'm4a', 'audio/x-m4a': 'm4a',
+  'audio/aac': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/webm': 'webm', 'audio/flac': 'flac', 'video/mp4': 'mp4',
+}
+
+/** What a voice note says, written down by OpenAI. A format it cannot read gives no text (the message stays as it is). */
+export async function openaiTranscribe(apiKey: string, audio: { mime: string; data: string }, f: GeminiFetch = fetch): Promise<string> {
+  const type = audio.mime.split(';')[0].trim().toLowerCase()
+  const bytes = Uint8Array.from(atob(audio.data), (c) => c.charCodeAt(0))
+  const form = new FormData()
+  form.set('model', OPENAI_TRANSCRIBE_MODEL)
+  form.set('file', new Blob([bytes], { type }), `voice-note.${AUDIO_EXT[type] ?? 'ogg'}`)
+  form.set('prompt', 'A customer of an online shop in Bangladesh, in Bangla, Banglish or English. Sizes, quantities, phone numbers and prices as digits.')
+  let response: Response
+  try {
+    response = await f(`${openaiBase()}/audio/transcriptions`, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}` }, body: form, signal: AbortSignal.timeout(30_000) })
+  } catch (e) {
+    throw new GeminiError(`OpenAI could not be reached: ${(e as Error).message}`, 0, true)
+  }
+  const raw = await response.json().catch(() => ({})) as { text?: string; error?: { message?: string; code?: string; type?: string } }
+  if (response.ok) return (raw.text ?? '').trim()
+  if (response.status === 400) return ''
+  const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
+  throw new GeminiError(friendlyOpenAiError(response.status, raw.error?.message ?? `HTTP ${response.status}`, raw.error?.code), response.status, !quota && (response.status === 429 || response.status >= 500))
+}
+
+/** Super Admin's "Check and save": the key can use the model. */
+export async function checkOpenAiKey(apiKey: string, model: string, f: GeminiFetch = fetch): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
+  try {
+    const r = await f(`${openaiBase()}/models/${encodeURIComponent(model)}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15_000) })
+    const body = await r.json().catch(() => ({})) as { id?: string; error?: { message?: string; code?: string } }
+    if (!r.ok) return { ok: false, error: friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code) }
+    return { ok: true, name: body.id ?? model }
+  } catch (e) {
+    return { ok: false, error: `OpenAI could not be reached: ${(e as Error).message}` }
+  }
+}

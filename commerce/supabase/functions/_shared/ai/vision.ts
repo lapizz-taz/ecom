@@ -2,10 +2,11 @@
 // product's name, category, tags and a written description of its main photo, made once in the background), then
 // Gemini compares the customer's photo with the candidates' own photos. Two that look alike come back as
 // ambiguous, so the assistant shows both and asks.
-import { type Content, generate, type GeminiFetch } from './gemini.ts'
+import { type AiProvider, type Content, generate, type GeminiFetch } from './gemini.ts'
 import type { BriefItem, InlineMedia, PhotoMatch, ToolEnv } from './types.ts'
 
-export interface GeminiCtx { apiKey: string; model: string; fetch?: GeminiFetch }
+/** The model the assistant uses: Gemini unless Super Admin chose OpenAI. */
+export interface GeminiCtx { apiKey: string; model: string; provider?: AiProvider; fetch?: GeminiFetch }
 
 export interface MatchResult {
   matches: Array<PhotoMatch & { image_url: string | null; why: string }>
@@ -32,7 +33,7 @@ async function shortlist(g: GeminiCtx, photo: InlineMedia, brief: BriefItem[]): 
     { inlineData: { mimeType: photo.mime, data: photo.data } },
     { text: `A customer sent this photo (it may be a screenshot from Facebook or another shop). Which products from this shop's catalog could it be? Catalog, one product per line:\n${lines}\n\nAnswer as JSON: {"description": "what the photo shows in under 15 words", "candidates": [line numbers of up to ${SHORTLIST} products that could match, best first]}. Use [] if nothing in the catalog is similar.` },
   ] }]
-  const out = await generate({ apiKey: g.apiKey, model: g.model, contents, json: true, temperature: 0.1, maxOutputTokens: 400, thinking: 0, timeoutMs: 25_000 }, g.fetch)
+  const out = await generate({ provider: g.provider, apiKey: g.apiKey, model: g.model, contents, json: true, temperature: 0.1, maxOutputTokens: 400, thinking: 0, timeoutMs: 25_000 }, g.fetch)
   const parsed = parseJson<{ description?: string; candidates?: number[] }>(out.text)
   const ids = (parsed?.candidates ?? []).map((n) => brief[Number(n) - 1]?.product_id).filter((x): x is string => !!x)
   return { ids: [...new Set(ids)].slice(0, SHORTLIST), description: parsed?.description ?? '' }
@@ -58,7 +59,7 @@ export async function matchPhoto(g: GeminiCtx, env: ToolEnv, photo: InlineMedia,
     parts.push({ inlineData: { mimeType: x.img!.mime, data: x.img!.data } })
   })
   parts.push({ text: `Which of these products is the item in the customer photo? Look at shape, color, material, pattern and details, not the background or the person wearing it. Answer as JSON: {"description": "what the customer photo shows in under 15 words", "matches": [{"product": product number, "confidence": 0 to 1, "why": "under 12 words"}]} with at most 3 products that really could be it, best first. Use an empty list if none of them is it.` })
-  const out = await generate({ apiKey: g.apiKey, model: g.model, contents: [{ role: 'user', parts }], json: true, temperature: 0.1, maxOutputTokens: 500, thinking: 0, timeoutMs: 30_000 }, g.fetch)
+  const out = await generate({ provider: g.provider, apiKey: g.apiKey, model: g.model, contents: [{ role: 'user', parts }], json: true, temperature: 0.1, maxOutputTokens: 500, thinking: 0, timeoutMs: 30_000 }, g.fetch)
   const parsed = parseJson<{ description?: string; matches?: Array<{ product: number; confidence: number; why?: string }> }>(out.text)
   const matches = (parsed?.matches ?? [])
     .map((m) => {
@@ -81,7 +82,7 @@ export function isAmbiguous(confidences: number[]): boolean {
 /** A short written description of a product photo, for the text shortlist (made in the background). */
 export async function describeProductPhoto(g: GeminiCtx, name: string, image: InlineMedia): Promise<string> {
   const out = await generate({
-    apiKey: g.apiKey, model: g.model, temperature: 0.1, maxOutputTokens: 160, thinking: 0, timeoutMs: 25_000,
+    provider: g.provider, apiKey: g.apiKey, model: g.model, temperature: 0.1, maxOutputTokens: 160, thinking: 0, timeoutMs: 25_000,
     contents: [{ role: 'user', parts: [
       { inlineData: { mimeType: image.mime, data: image.data } },
       { text: `This is the shop's photo of the product "${name}". Describe the product itself in one line of under 25 words for matching customers' photos: type, colors, material, shape, pattern, stones or prints, and anything distinctive. No marketing words.` },

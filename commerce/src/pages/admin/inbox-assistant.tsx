@@ -51,7 +51,7 @@ const STEP_LABEL: Record<string, string> = {
 }
 
 const BLOCK_TEXT: Record<string, string> = {
-  PLATFORM_OFF: 'Waiting for Gemini to be connected', OFF: 'The assistant is off', DISCONNECTED: 'Disconnected',
+  PLATFORM_OFF: 'Waiting for the AI model to be connected', OFF: 'The assistant is off', DISCONNECTED: 'Disconnected',
   CHANNEL_OFF: 'Off on this channel',
 }
 
@@ -92,7 +92,7 @@ export default function InboxAssistantPage() {
 
           {!v.platform.ready && (
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm">
-              <b className="font-medium">Gemini is not connected yet.</b> The Fullfilio team adds the key in Super Admin → Integrations → Gemini; until then you
+              <b className="font-medium">The AI model is not connected yet.</b> The Fullfilio team adds its key in Super Admin → Integrations; until then you
               can set everything up here, and nothing is sent to customers.
             </div>
           )}
@@ -685,7 +685,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
       {!v.platform.has_key ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
           <Bot className="size-5" />
-          Testing works once Gemini is connected: the Fullfilio team adds it in Super Admin → Integrations → Gemini.
+          Testing works once the AI model is connected: the Fullfilio team adds its key in Super Admin → Integrations.
         </div>
       ) : (
         <>
@@ -829,7 +829,7 @@ function mediaType(f: File): string | null {
   return byExt[ext] ?? null
 }
 
-/** A recording as 16 kHz mono WAV, a format Gemini reads (browsers record WebM or OGG); null when it cannot be decoded. */
+/** A recording as 16 kHz mono WAV, a format both Gemini and OpenAI read (browsers record WebM or OGG); null when it cannot be decoded. */
 async function toWav(blob: Blob): Promise<Blob | null> {
   try {
     const decoded = await new AudioContext().decodeAudioData(await blob.arrayBuffer())
