@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-07', tag: 'New', area: 'Messaging', title: 'Test your assistant beside your settings', to: '/admin/inbox/assistant?tab=settings',
+    body: 'On a computer, Messaging → AI assistant has a test chat on the right, next to Setup, Settings and Training: write as a customer, or tap a question to start with, and see how it answers after each change. Nothing is sent to anyone and no order is made. The chat stays on your device for 7 days; New chat starts over. On a phone it is the Test tab.' },
   { date: '2026-12-07', tag: 'New', area: 'Messaging', title: 'The AI assistant answers on Instagram too', to: '/admin/inbox/assistant?tab=settings',
     body: 'Turn it on for your Instagram account in Messaging → AI assistant → Settings → Channels, the same way as your Page and WhatsApp number. There is no approval to wait for.' },
   { date: '2026-12-07', tag: 'New', area: 'Messaging', title: 'Pre-orders for products that are out of stock', to: '/admin/inbox?view=ai&queue=PREORDER',

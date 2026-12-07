@@ -289,8 +289,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   a yes, checked again with the order row locked (ai_apply_order_change). The team: Take over / Let AI reply above each chat (inbox.reply); a
   team reply pauses it (1 hour by default); it hands over on request, complaints, refunds, returns, damaged items and the store's own rules
   ("Needs a person" label). Answers start 2.5 s after the webhook (messages sent together get one answer), with a run every minute as the
-  fallback (pg_cron `inbox-ai`, the Worker's cron). Try it (inbox.manage): the same engine on test messages, real catalog and orders,
-  nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
+  fallback (pg_cron `inbox-ai`, the Worker's cron). Test your assistant (inbox.manage; was the Try it tab): the same engine on test messages,
+  real catalog and orders, nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Pre-orders, Tickets,
+  Order requests). Since 7 Dec 2026, at the owner's word (like another tool's "Test your agent"), it is a chat docked on the right of the AI
+  assistant page on screens 1280 px wide or more, beside Setup, Settings, Training and Activity (sticky); on a phone or tablet it is the Test
+  tab. Questions to start with (Apnader ki ki product ache?, Delivery charge koto?, Ami order korte chai, Return kora jabe?); the channel,
+  WhatsApp number and reply language behind a button; New chat; the chat kept in that browser for that person and store for 7 days after its
+  last message (localStorage ai-test-chat:<merchant>:<user>; photos and voice notes not kept). Setup and Settings follow their column's
+  width (container queries), so beside the chat Settings is one column and Setup shows its step picker. Not built: "start as a customer who
+  clicked your ad" (the inbox does not read Meta's ad referral yet). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
 - AI setup (built 7 Dec 2026, from the owner's own list of questions; shortened the same day at the owner's word to 11 questions;
