@@ -31,7 +31,7 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
-  Each page is listed once (64 menu pages with the AI assistant since Chat reports and Automations were added on 7 Dec 2026, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
+  Each page is listed once (67 menu pages with the AI assistant since Comment replies, AI Trainer and AI Product Map were added on 7 Dec 2026, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
   while the AI assistant is on, two views of the one page): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
   name in Find in menu and Ctrl K, and lights up their item); Finance and HR have a tab row on each of their pages (SectionTabs).
 - Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
@@ -407,6 +407,58 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Tested end to end on the local copy (`scripts/audit/ai-assistant-e2e.cjs`, stand-in Gemini and Meta) and in
     `supabase/tests/db/inbox-growth.test.ts`. REA (github.com/morluto/rea) was downloaded on 7 Dec 2026 but not used on LazyChat: its own
     rules allow it only on software you own or may examine; LazyChat was compared from its public pages and reviews.
+- Comment replies, AI Product Map and AI Trainer (built 7 Dec 2026 from LazyChat's Comment Replies, AI Product Map and AI Trainer screens in
+  the owner's screen recording, Fullfilio's own code and words; SQL 7, `supabase/migrations/20261225000100_comments_map_trainer.sql`, safe to
+  run again, run SQL 6 first; not run on the live database yet). Messaging menu: Comment replies (after Comments), AI Trainer and AI Product
+  Map (after AI assistant), all MESSAGING_SETUP; Find in menu: Automatic Comment Removal, Bad Word Filter, Post Settings, Full Check.
+  - Bad words deleted (the owner's words: "when a customer comments any type of bad words it will be automatically deleted"): every comment
+    and every reply in a thread on Facebook and Instagram is checked first, before any reply. The list (`_shared/inbox/badwords.ts`, tests
+    in `badwords.test.ts`) is English, Bangla (folded spellings ী/ি, ূ/ু, ষ/স/শ, ণ/ন, endings র/ের/দের/টা/গুলো…), Banglish and Hindi, and
+    catches f*ck, f u c k, f.u.c.k, sh1t, $hit, fuuuck, 𝐟𝐮𝐜𝐤, a middle finger emoji; innocent words are kept (বালা, বালিশ, balance, chuti,
+    চোদ্দ = fourteen, Scunthorpe, nude lipstick). On by default for every store, even before anything is saved (bad words: Delete); the
+    shop can choose Hide or Off. A delete Meta refuses is hidden instead (and says why). A comment edited into a bad word (Facebook's
+    "edited" feed event) is checked again; a late comment (webhook retried) is still removed, only replies wait for fresh ones (30 min).
+    Also, by the shop's choice: links, phone numbers (Bangla digits too) and words of its own, hidden or deleted; allowed words the list
+    leaves alone; and the AI check (on by default when the AI model is connected): the AI says whether a comment the list missed is
+    abusive (insults, threats, slurs; complaints and bad reviews stay) and it is removed like a bad word ("Abusive (AI): …"). Deleted
+    comments get removed_at and show under Comments → Deleted with the reason (filtered); the log has action DELETE / HIDE.
+  - Replies: public (under the comment) and private (one message per comment, Meta's rule, within 7 days; Meta's recipient_id is the
+    person, and their DM chat gets the referral {source POST, post_id} so the assistant knows the post), each the AI's (one JSON call:
+    abusive, intent, public_reply, private_reply; from the post's caption, note and products, the setup answers, delivery charges, the
+    latest 40 approved answers; reply language from AI assistant settings or the comment's own; never a price in public unless "May say
+    the price in public"; a public reply with a phone number or price is dropped) or the shop's own text ({name} = first name). In AI mode
+    the text is the fallback when the AI cannot answer. Only top-level comments are answered; the same person on the same post within 10
+    minutes gets one answer; a keyword auto reply that matches still wins; comment replies stand in for the default first reply. Live
+    videos (Facebook live_status, Instagram live_comments) only with "Live videos" on, or when the video has its own replies. Logged
+    as COMMENT_REPLY (PUBLIC / PRIVATE, SENT, FAILED or SKIPPED with why); AI-written replies are marked AI (sender "AI assistant").
+  - Settings: inbox_settings.comments (public, private, removal, live_videos, channel_ids; null = derived: bad words DELETE, links /
+    phones / words from the earlier moderation); saving keeps the old moderation keys in step (an older inbox function hides by them).
+    Post settings (inbox_post_settings): Same as the defaults / Its own replies / Turned off (removal still runs), the products a post is
+    about (up to 20) and a note for the AI; tabs All, Customized, Turned off, Live videos, Ads (FB: an unpublished or boosted post; IG:
+    media_product_type AD); Load latest posts reads the Page's 50 latest (FB /{page}/posts, IG /{ig}/media). Test a comment (inbox.view)
+    and Check with practice comments (11 samples + the Page's 8 latest real comments; inbox.manage) run the same decision, nothing posted.
+    Auto Replies → Moderation now points to Comment replies.
+  - AI Product Map (ai_product_map: one row per store, groups [{name, words, product_ids}], each product in one group; changes logged in
+    ai_product_map_changes): Make groups for me (`src/features/inbox/product-map-build.ts`: about 55 kinds of products sold on Facebook
+    in Bangladesh with their English, Banglish and Bangla words, e.g. Ring: ring, angti, আংটি; then category, a shared last word, Other),
+    rename, move, add words, Save; Download JSON; Recommend (ai_product_recommend). The assistant's product search is ai_product_search:
+    the groups the customer's words name (a word, its plural, a longer Bangla word that starts with it, or a group word of two words), in
+    stock first, then ai_catalog_search; the prompt lists the groups (WHAT THE SHOP SELLS; `_ai_context` patched in place).
+  - AI Trainer: the setup plan by 11 steps of the customer's journey (says hello or comes from an ad, a product, delivery, payment, wants
+    to order, after the order, other questions, did not buy, comments, before going live, turning it on), what customers often ask at each
+    and checks with Do it here (`src/features/inbox/trainer-plan.ts`; readiness = the needed checks done, optional ones not counted).
+    Teach by chatting (trainer_propose): the owner's words → one change (ai_trainer_changes, PENDING): a RULE (a line "- …" in the
+    assistant's notes or hand-over notes), an ANSWER (an approved answer, source TRAINER) or a SETTING (reply language, where its orders
+    go, takes / tracks / changes orders, the wait after a team reply, the hand-over message); no AI model: the words become a rule. Go
+    live applies them oldest first; Undo all drops the waiting ones; Undo takes a live one back (a setting changed since is not undone).
+    Full check (trainer_check): 10 practice chats (PRACTICE in `_shared/ai/trainer.ts`) plus up to 4 questions it could not answer
+    lately, answered by the engine as in Test your assistant (optionally with the waiting changes), graded by the AI (score 0 to 100,
+    verdict, what to teach; Teach this fills the box), saved (ai_trainer_checks, last 20).
+  - Tested: `supabase/tests/db/comments-trainer.test.ts`, `_shared/inbox/comments.test.ts`, `_shared/ai/trainer.test.ts`,
+    `src/features/inbox/product-map-build.test.ts`, `trainer-plan.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`
+    (stand-in Meta: a Banglish bad word deleted on the Graph API, an insult deleted by the AI check, a link hidden, an edited comment
+    deleted, a question answered in public and privately, a post turned off and a live video left alone; the map; the trainer).
+    LazyChat's Dashboard was not in the recording and its app needs a login, so it was not rebuilt.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

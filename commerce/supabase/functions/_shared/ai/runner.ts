@@ -45,11 +45,24 @@ async function channelToken(admin: SupabaseClient, channelId: string): Promise<s
   return (data as { access_token?: string } | null)?.access_token ?? ''
 }
 
+/**
+ * The product search: the AI Product Map's groups first (a customer's words for a kind of product), then the catalog
+ * search; only the catalog search before the map's SQL is installed.
+ */
+export async function searchCatalog(client: SupabaseClient, q: string, limit: number): Promise<CatalogHit[]> {
+  try {
+    return await rpc<CatalogHit[]>(client, 'ai_product_search', { p_query: q, p_limit: limit })
+  } catch (e) {
+    if (!/ai_product_search|PGRST202|42883|does not exist|Could not find the function/i.test(e instanceof Error ? e.message : String(e))) throw e
+    return rpc<CatalogHit[]>(client, 'ai_catalog_search', { p_query: q, p_limit: limit })
+  }
+}
+
 /** The tools on the real database, as the service, for one conversation. */
 export function liveEnv(admin: SupabaseClient, conversationId: string, graph: InboxGraph | null): ToolEnv {
   return {
     preview: false,
-    searchProducts: (q, limit) => rpc<CatalogHit[]>(admin, 'ai_catalog_search', { p_query: q, p_limit: limit }),
+    searchProducts: (q, limit) => searchCatalog(admin, q, limit),
     product: (id) => rpc<ProductDetail | null>(admin, 'ai_product', { p_product_id: id }),
     catalogBrief: () => rpc<BriefItem[]>(admin, 'ai_catalog_brief', { p_limit: 1500 }),
     quote: (items, district, area, phone, coupon) => rpc<Quote>(admin, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),
@@ -215,6 +228,8 @@ export interface PreviewInput {
   state?: { memory?: AiContext['state']['memory']; pending?: Pending | null; language?: Lang | null; verified_order_ids?: string[] }
   /** Unsaved settings to try before saving them. */
   overrides?: Partial<AiContext['settings']>
+  /** Approved answers to try before they are saved (the AI Trainer's changes waiting for Go live). */
+  extra_examples?: Array<{ customer: string; reply: string }>
 }
 export interface PreviewOutput {
   replies: Array<{ kind: 'text' | 'image'; text?: string; url?: string; caption?: string; handoff?: boolean }>
@@ -243,6 +258,8 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts }>(staff, 'ai_setup_view', {}).catch(() => null)
   // The shop's documents (none before the Knowledge files SQL is installed).
   const documents = await rpc<Array<{ id: string; title: string; body: string }>>(staff, 'ai_knowledge_docs', {}).catch(() => [])
+  // What the shop sells, from the AI Product Map (none before its SQL is installed).
+  const productMap = await rpc<AiContext['product_map']>(staff, 'ai_product_map_brief', {}).catch(() => [])
   const s = view.settings as Record<string, unknown>
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
@@ -269,12 +286,16 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     platform: { enabled: true, model: view.platform.model },
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,
-    examples: examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),
+    examples: [
+      ...(input.extra_examples ?? []).map((e) => ({ customer: e.customer, reply: e.reply, note: 'Waiting for Go live' })),
+      ...examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),
+    ],
     documents: Array.isArray(documents) ? documents : [],
+    product_map: Array.isArray(productMap) ? productMap : [],
   }
   const env: ToolEnv = {
     preview: true,
-    searchProducts: (q, limit) => rpc<CatalogHit[]>(staff, 'ai_catalog_search', { p_query: q, p_limit: limit }),
+    searchProducts: (q, limit) => searchCatalog(staff, q, limit),
     product: (id) => rpc<ProductDetail | null>(staff, 'ai_product', { p_product_id: id }),
     catalogBrief: () => rpc<BriefItem[]>(staff, 'ai_catalog_brief', { p_limit: 1500 }),
     quote: (items, district, area, phone, coupon) => rpc<Quote>(staff, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),

@@ -129,7 +129,7 @@ export interface SendInput {
 }
 
 /** Sends one message; returns the platform's message id and what was attached. */
-export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[] }> {
+export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[]; recipient_id?: string | null }> {
   const text = input.text?.trim()
   // The store's website chat: nothing to send anywhere; the visitor's chat window picks the message up.
   if (t.platform === 'WEB') {
@@ -193,14 +193,15 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
   } else {
     message = { text: text ?? '' }
   }
-  const r = await g.post<{ message_id?: string }>(`${sender}/messages`, { recipient, ...window, message }).catch((e: unknown) => {
+  const r = await g.post<{ message_id?: string; recipient_id?: string }>(`${sender}/messages`, { recipient, ...window, message }).catch((e: unknown) => {
     throw t.kind === 'COMMENT' ? privateReplyError(e) : e
   })
   // A file goes as its own message; a caption follows as text.
   if ((input.file || input.image_url) && text) {
     await g.post(`${sender}/messages`, { recipient, ...window, message: { text } })
   }
-  return { external_id: r.message_id ?? null, attachments }
+  // A private reply to a comment: Meta also says who it went to (the chat it starts is theirs).
+  return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}) }
 }
 
 /**
@@ -237,6 +238,8 @@ export async function commentAction(g: InboxGraph, platform: 'FACEBOOK' | 'INSTA
 export interface PostDetails {
   caption: string | null; image_url: string | null; permalink: string | null; media_type: string | null
   posted_at: string | null; likes: number | null; shares: number | null; comments: number | null; is_ad: boolean
+  /** A live video (Facebook Live, Instagram Live), on now or ended. */
+  is_live?: boolean
 }
 
 type FbPost = {
@@ -266,5 +269,42 @@ export async function fetchPost(g: InboxGraph, platform: 'FACEBOOK' | 'INSTAGRAM
     caption: p.message ?? null, image_url: p.full_picture ?? null, permalink: p.permalink_url ?? null, media_type: p.status_type ?? null,
     posted_at: p.created_time ?? null, likes: p.reactions?.summary?.total_count ?? null, shares: p.shares?.count ?? null,
     comments: p.comments?.summary?.total_count ?? null, is_ad: false,
+    ...(p.status_type === 'added_video' && (await isLiveVideo(g, postId)) ? { is_live: true } : {}),
   }
+}
+
+/** Whether a Facebook video post is a live video: its video has a live status (live now, or a past broadcast). */
+async function isLiveVideo(g: InboxGraph, postId: string): Promise<boolean> {
+  const a = await g.get<{ attachments?: { data?: Array<{ type?: string; target?: { id?: string } }> } }>(postId, { fields: 'attachments{type,target{id}}' }).catch(() => null)
+  const att = a?.attachments?.data?.[0]
+  if (att?.type && /live/i.test(att.type)) return true
+  if (!att?.target?.id) return false
+  const v = await g.get<{ live_status?: string }>(att.target.id, { fields: 'live_status' }).catch(() => null)
+  return !!v?.live_status
+}
+
+/** The Page's (or Instagram account's) latest posts, for Post settings: up to `limit`, newest first. */
+export async function fetchRecentPosts(g: InboxGraph, platform: 'FACEBOOK' | 'INSTAGRAM', accountId: string, limit = 25): Promise<Array<PostDetails & { external_id: string }>> {
+  if (platform === 'INSTAGRAM') {
+    const r = await g.get<{ data?: Array<IgMedia & { id: string }> }>(`${accountId}/media`, {
+      fields: 'id,caption,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,media_type,media_product_type', limit: String(limit),
+    })
+    return (r.data ?? []).map((m) => ({
+      external_id: m.id, caption: m.caption ?? null, image_url: m.media_type === 'VIDEO' ? (m.thumbnail_url ?? null) : (m.media_url ?? m.thumbnail_url ?? null),
+      permalink: m.permalink ?? null, media_type: m.media_product_type === 'REELS' ? 'REELS' : (m.media_type ?? null), posted_at: m.timestamp ?? null,
+      likes: m.like_count ?? null, shares: null, comments: m.comments_count ?? null, is_ad: m.media_product_type === 'AD',
+    }))
+  }
+  const r = await g.get<{ data?: Array<FbPost & { id: string; is_published?: boolean }> }>(`${accountId}/posts`, {
+    fields: 'id,message,full_picture,permalink_url,created_time,status_type,is_published,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
+    limit: String(limit),
+  })
+  const posts = (r.data ?? []).map((p) => ({
+    external_id: p.id, caption: p.message ?? null, image_url: p.full_picture ?? null, permalink: p.permalink_url ?? null, media_type: p.status_type ?? null,
+    posted_at: p.created_time ?? null, likes: p.reactions?.summary?.total_count ?? null, shares: p.shares?.count ?? null,
+    comments: p.comments?.summary?.total_count ?? null, is_ad: p.is_published === false, is_live: false,
+  }))
+  // Video posts: which are live videos (the latest ten).
+  for (const p of posts.filter((x) => x.media_type === 'added_video').slice(0, 10)) p.is_live = await isLiveVideo(g, p.external_id)
+  return posts
 }

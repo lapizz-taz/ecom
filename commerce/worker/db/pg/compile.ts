@@ -261,7 +261,7 @@ export class Compiler implements SqlHelp {
             if (i >= 0) target = String(i + 1)
           } else if (o.e.k === 'lit' && typeof o.e.v === 'number') target = String(o.e.v)
           if (!target) throw new NotSupported('ORDER BY an expression after UNION')
-          return `${target}${o.desc ? ' DESC NULLS FIRST' : ' NULLS LAST'}`
+          return `${target}${this.nullsDir(o)}`
         }).join(', ')}`
       }
       sql += this.limitSql(q.limit, q.offset, scope)
@@ -1528,6 +1528,11 @@ export class Compiler implements SqlHelp {
     return { sql: `(${this.bind(map, 'jsonb')} ->> ${key})`, t }
   }
 
+  /** ASC / DESC with Postgres's null order: NULLS LAST ascending and NULLS FIRST descending unless the query says otherwise. */
+  private nullsDir(o: { desc?: boolean; nulls?: 'first' | 'last' }): string {
+    return o.desc ? (o.nulls === 'last' ? ' DESC NULLS LAST' : ' DESC NULLS FIRST') : o.nulls === 'first' ? ' NULLS FIRST' : ' NULLS LAST'
+  }
+
   /** The innermost query level that has FROM items. */
   private sourceLevel(scope: QScope): QScope | null {
     for (let s: QScope | null = scope; s; s = s.parent) if (s.fromSql.length) return s
@@ -1538,8 +1543,8 @@ export class Compiler implements SqlHelp {
     const name = e.name
     const args = e.star ? [] : e.args.map((x) => this.expr(x, scope))
     const distinct = e.distinct ? 'DISTINCT ' : ''
-    const orderBy = (e.order ?? []).map((o) => ({ desc: o.desc, v: this.expr(o.e, scope) }))
-    const order = orderBy.length ? ` ORDER BY ${orderBy.map((o) => `${o.v.sql}${o.desc ? ' DESC NULLS FIRST' : ' NULLS LAST'}`).join(', ')}` : ''
+    const orderBy = (e.order ?? []).map((o) => ({ desc: o.desc, nulls: o.nulls, v: this.expr(o.e, scope) }))
+    const order = orderBy.length ? ` ORDER BY ${orderBy.map((o) => `${o.v.sql}${this.nullsDir(o)}`).join(', ')}` : ''
     const filter = e.filter ? ` FILTER (WHERE ${this.cond(e.filter, scope)})` : ''
     let t = aggregateType(name, args.map((x) => x.t))
     let sql: string
@@ -1603,7 +1608,7 @@ export class Compiler implements SqlHelp {
     const w = e.over!
     if (w.name) throw new NotSupported('a named window')
     const over = `OVER (${w.partition.length ? `PARTITION BY ${w.partition.map((p) => this.expr(p, scope).sql).join(', ')} ` : ''}${
-      w.order.length ? `ORDER BY ${w.order.map((o) => `${this.expr(o.e, scope).sql}${o.desc ? ' DESC NULLS FIRST' : ' NULLS LAST'}`).join(', ')} ` : ''}${w.frame ?? ''})`
+      w.order.length ? `ORDER BY ${w.order.map((o) => `${this.expr(o.e, scope).sql}${this.nullsDir(o)}`).join(', ')} ` : ''}${w.frame ?? ''})`
     if (aggregates.has(name)) {
       const inner = this.aggregate({ ...e, over: undefined }, scope)
       // json aggregates are not window functions in SQLite; the plain ones are

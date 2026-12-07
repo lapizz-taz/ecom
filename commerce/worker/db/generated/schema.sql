@@ -273,7 +273,7 @@ CREATE TABLE ai_examples (
   CONSTRAINT ai_examples_customer_text_check CHECK (length(trim(customer_text)) >= 1 AND length(trim(customer_text)) <= 1000),
   CONSTRAINT ai_examples_note_check CHECK (length(note) <= 300),
   CONSTRAINT ai_examples_reply_text_check CHECK (length(trim(reply_text)) >= 1 AND length(trim(reply_text)) <= 2000),
-  CONSTRAINT ai_examples_source_check CHECK (source IN ('MANUAL', 'PREVIEW', 'CHAT')),
+  CONSTRAINT ai_examples_source_check CHECK (source IN ('MANUAL', 'PREVIEW', 'CHAT', 'TRAINER')),
   CONSTRAINT ai_examples_status_check CHECK (status IN ('APPROVED', 'SUGGESTED')),
   CONSTRAINT ai_examples_answer_message_id_fkey FOREIGN KEY (answer_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
   CONSTRAINT ai_examples_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES profiles (id) ON DELETE SET NULL,
@@ -303,6 +303,35 @@ CREATE TABLE ai_knowledge_docs (
   CONSTRAINT ai_knowledge_docs_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_knowledge_docs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT ai_knowledge_docs_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_product_map (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  "groups" TEXT DEFAULT '[]' NOT NULL CHECK (json_valid("groups")),
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_product_map_groups_check CHECK (json_type("groups") = 'array'),
+  CONSTRAINT ai_product_map_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_product_map_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_product_map_merchant_id_key UNIQUE (merchant_id)
+) STRICT;
+
+CREATE TABLE ai_product_map_changes (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  summary TEXT NOT NULL,
+  "groups" INTEGER DEFAULT 0 NOT NULL,
+  products INTEGER DEFAULT 0 NOT NULL,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_product_map_changes_groups_check CHECK ("groups" >= 0),
+  CONSTRAINT ai_product_map_changes_products_check CHECK (products >= 0),
+  CONSTRAINT ai_product_map_changes_summary_check CHECK (length(trim(summary)) >= 1 AND length(trim(summary)) <= 500),
+  CONSTRAINT ai_product_map_changes_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_product_map_changes_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE ai_product_profiles (
@@ -388,6 +417,52 @@ CREATE TABLE ai_settings (
   CONSTRAINT ai_settings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT ai_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_settings_merchant_id_key UNIQUE (merchant_id)
+) STRICT;
+
+CREATE TABLE ai_trainer_changes (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  status TEXT DEFAULT 'PENDING' NOT NULL,
+  kind TEXT NOT NULL,
+  instruction TEXT,
+  title TEXT NOT NULL,
+  payload TEXT NOT NULL CHECK (json_valid(payload)),
+  applied TEXT CHECK (applied IS NULL OR json_valid(applied)),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  live_at TEXT CHECK (live_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', live_at) = live_at),
+  live_by TEXT CHECK (live_by IS NULL OR length(live_by) = 36),
+  undone_at TEXT CHECK (undone_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', undone_at) = undone_at),
+  undone_by TEXT CHECK (undone_by IS NULL OR length(undone_by) = 36),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_trainer_changes_instruction_check CHECK (length(instruction) <= 1000),
+  CONSTRAINT ai_trainer_changes_kind_check CHECK (kind IN ('RULE', 'ANSWER', 'SETTING')),
+  CONSTRAINT ai_trainer_changes_payload_check CHECK (json_type(payload) = 'object'),
+  CONSTRAINT ai_trainer_changes_status_check CHECK (status IN ('PENDING', 'LIVE', 'DISCARDED', 'UNDONE')),
+  CONSTRAINT ai_trainer_changes_title_check CHECK (length(trim(title)) >= 1 AND length(trim(title)) <= 200),
+  CONSTRAINT ai_trainer_changes_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_trainer_changes_live_by_fkey FOREIGN KEY (live_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_trainer_changes_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_trainer_changes_undone_by_fkey FOREIGN KEY (undone_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_trainer_checks (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  score INTEGER NOT NULL,
+  passed INTEGER DEFAULT 0 NOT NULL,
+  total INTEGER DEFAULT 0 NOT NULL,
+  results TEXT DEFAULT '[]' NOT NULL CHECK (json_valid(results)),
+  with_changes INTEGER DEFAULT 0 NOT NULL CHECK (with_changes IN (0, 1)),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_trainer_checks_passed_check CHECK (passed >= 0),
+  CONSTRAINT ai_trainer_checks_results_check CHECK (json_type(results) = 'array'),
+  CONSTRAINT ai_trainer_checks_score_check CHECK (score >= 0 AND score <= 100),
+  CONSTRAINT ai_trainer_checks_total_check CHECK (total >= 0),
+  CONSTRAINT ai_trainer_checks_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_trainer_checks_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE api_keys (
@@ -1964,9 +2039,11 @@ CREATE TABLE inbox_automation_log (
   detail TEXT,
   actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  "action" TEXT,
   PRIMARY KEY (id),
+  CONSTRAINT inbox_automation_log_action_check CHECK (("action" is null) or ("action" IN ('DELETE', 'HIDE', 'PUBLIC', 'PRIVATE'))),
   CONSTRAINT inbox_automation_log_detail_check CHECK (length(detail) <= 500),
-  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION', 'FLOW')),
+  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION', 'FLOW', 'COMMENT_REPLY')),
   CONSTRAINT inbox_automation_log_status_check CHECK (status IN ('SENT', 'FAILED', 'SKIPPED', 'DONE', 'SCHEDULED', 'CANCELLED')),
   CONSTRAINT inbox_automation_log_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_automation_log_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
@@ -2171,6 +2248,32 @@ CREATE TABLE inbox_notes (
   CONSTRAINT inbox_notes_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
+CREATE TABLE inbox_post_settings (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  channel_id TEXT NOT NULL CHECK (length(channel_id) = 36),
+  post_external_id TEXT NOT NULL,
+  mode TEXT DEFAULT 'CUSTOM' NOT NULL,
+  public_reply TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(public_reply)),
+  private_reply TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(private_reply)),
+  product_ids TEXT DEFAULT '[]' NOT NULL CHECK (json_type(product_ids) = 'array'),
+  note TEXT,
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_post_settings_mode_check CHECK (mode IN ('CUSTOM', 'OFF')),
+  CONSTRAINT inbox_post_settings_note_check CHECK (length(note) <= 1000),
+  CONSTRAINT inbox_post_settings_post_external_id_check CHECK (length(post_external_id) >= 1 AND length(post_external_id) <= 200),
+  CONSTRAINT inbox_post_settings_private_reply_check CHECK (json_type(private_reply) = 'object'),
+  CONSTRAINT inbox_post_settings_product_ids_check CHECK (json_array_length(product_ids) <= 20),
+  CONSTRAINT inbox_post_settings_public_reply_check CHECK (json_type(public_reply) = 'object'),
+  CONSTRAINT inbox_post_settings_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES inbox_channels (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_post_settings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT inbox_post_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_post_settings_channel_id_post_external_id_key UNIQUE (channel_id, post_external_id)
+) STRICT;
+
 CREATE TABLE inbox_posts (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -2189,6 +2292,7 @@ CREATE TABLE inbox_posts (
   fetch_error TEXT,
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  is_live INTEGER DEFAULT 0 NOT NULL CHECK (is_live IN (0, 1)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_posts_caption_check CHECK (length(caption) <= 4000),
   CONSTRAINT inbox_posts_comments_check CHECK (comments >= 0),
@@ -2242,8 +2346,10 @@ CREATE TABLE inbox_settings (
   follow_up TEXT DEFAULT '{"enabled": false, "after_minutes": 180}' NOT NULL CHECK (json_valid(follow_up)),
   updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  comments TEXT CHECK (comments IS NULL OR json_valid(comments)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_settings_auto_reply_channels_check CHECK (json_array_length(auto_reply_channels) <= 50),
+  CONSTRAINT inbox_settings_comments_check CHECK ((comments is null) or (json_type(comments) = 'object')),
   CONSTRAINT inbox_settings_follow_up_check CHECK (json_type(follow_up) = 'object'),
   CONSTRAINT inbox_settings_moderation_channels_check CHECK (json_array_length(moderation_channels) <= 50),
   CONSTRAINT inbox_settings_moderation_check CHECK (json_type(moderation) = 'object'),
@@ -5512,9 +5618,15 @@ CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc
 
 CREATE INDEX ai_knowledge_docs_merchant_idx ON ai_knowledge_docs (merchant_id, created_at desc);
 
+CREATE INDEX ai_product_map_changes_recent_idx ON ai_product_map_changes (merchant_id, created_at desc);
+
 CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
 
 CREATE INDEX ai_runs_recent_idx ON ai_runs (merchant_id, created_at desc);
+
+CREATE INDEX ai_trainer_changes_recent_idx ON ai_trainer_changes (merchant_id, created_at desc);
+
+CREATE INDEX ai_trainer_checks_recent_idx ON ai_trainer_checks (merchant_id, created_at desc);
 
 CREATE INDEX api_keys_merchant_idx ON api_keys (merchant_id);
 
@@ -5785,6 +5897,8 @@ CREATE INDEX hr_sops_merchant_idx ON hr_sops (merchant_id);
 CREATE UNIQUE INDEX inbox_auto_replies_one_default ON inbox_auto_replies (merchant_id) WHERE is_default;
 
 CREATE INDEX inbox_automation_log_conv_idx ON inbox_automation_log (conversation_id, created_at desc);
+
+CREATE INDEX inbox_automation_log_kind_idx ON inbox_automation_log (merchant_id, kind, created_at desc);
 
 CREATE INDEX inbox_automation_log_recent_idx ON inbox_automation_log (merchant_id, created_at desc);
 

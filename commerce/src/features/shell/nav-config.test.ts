@@ -9,16 +9,17 @@ describe('the merged menu', () => {
   it('keeps the menu short', () => {
     expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view').length).toBeLessThanOrEqual(13)
     // One entry per page: the tabs of a page are found on the page itself (61 pages, then the AI assistant, then
-    // Chat reports and Automations under Messaging on 7 Dec 2026).
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(64)
+    // Chat reports and Automations, then Comment replies, AI Trainer and AI Product Map under Messaging on 7 Dec 2026).
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(67)
   })
 
   it('puts SMS, Email and WhatsApp under Messaging, each behind the permission it had', () => {
     expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual([
-      'Unified Inbox', 'Comments', 'AI assistant', 'Auto Replies', 'Automations', 'Channels', 'SMS', 'Email', 'WhatsApp',
+      'Unified Inbox', 'Comments', 'Comment replies', 'AI assistant', 'AI Trainer', 'AI Product Map', 'Auto Replies', 'Automations', 'Channels', 'SMS', 'Email', 'WhatsApp',
     ])
     // Chat reports (reply times per team member) are for managers.
-    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Chat reports', 'AI assistant', 'Auto Replies', 'Automations', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Comment replies', 'Chat reports', 'AI assistant', 'AI Trainer',
+      'AI Product Map', 'Auto Replies', 'Automations', 'Channels'])
     // A chat-only moderator sees the chats, not the setup or the other channels.
     expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
     // Someone with SMS only: Messaging opens the SMS page.

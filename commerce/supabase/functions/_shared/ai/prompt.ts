@@ -47,6 +47,7 @@ export function systemPrompt(p: PromptInput): string {
   const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(p.now)
   const setup = setupPrompt(s.setup ?? {}, c.delivery)
   const docs = (c.passages ?? []).map((x, i) => `Passage ${i + 1} (${x.doc}${x.heading ? ` › ${x.heading}` : ''}):\n${x.text}`).join('\n\n')
+  const map = productMapSection(c.product_map)
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -95,7 +96,7 @@ Call hand_over when the answer is not in the tools, the shop setup, the shop not
 
 ${ad ? `${ad}
 
-` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
+` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}${map ? `${map}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
 ${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
@@ -184,4 +185,15 @@ export function buildHistory(messages: AiMessage[], answeredUntil: string | null
   // Gemini answers a user turn: a history ending with our own message gets a nudge.
   if (!contents.length || contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: '(the customer is waiting for an answer)' }] })
   return { contents, refs, unanswered }
+}
+
+/**
+ * What the shop sells (AI Product Map): the groups and the words customers use, so a question in any words finds the
+ * right kind of product. Prices and stock still come from the tools.
+ */
+export function productMapSection(map: AiContext['product_map']): string {
+  const groups = (map ?? []).filter((g) => g && g.name).slice(0, 120)
+  if (!groups.length) return ''
+  const lines = groups.map((g) => `- ${g.name} (${g.count} product${g.count === 1 ? '' : 's'})${g.words?.length ? `: ${g.words.slice(0, 6).join(', ')}` : ''}`)
+  return `WHAT THE SHOP SELLS (product groups and the words customers use for them; search_products with these words finds the group's products; prices and stock come from the tools)\n${lines.join('\n')}`
 }

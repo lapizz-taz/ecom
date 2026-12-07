@@ -160,8 +160,11 @@ export const NAV: NavSection[] = [
               ],
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
+            { label: 'Comment replies', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
             { label: 'Chat reports', to: '/admin/inbox/reports', permission: 'inbox.manage' },
             { label: 'AI assistant', to: '/admin/inbox/assistant', permission: MESSAGING_SETUP },
+            { label: 'AI Trainer', to: '/admin/inbox/trainer', permission: MESSAGING_SETUP },
+            { label: 'AI Product Map', to: '/admin/inbox/product-map', permission: MESSAGING_SETUP },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
             { label: 'Automations', to: '/admin/inbox/automations', permission: MESSAGING_SETUP },
             { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
@@ -286,6 +289,11 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Messaging', label: 'Unreplied Chats', to: '/admin/inbox?view=ai&queue=UNREPLIED', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Pre-order Requests', to: '/admin/inbox?view=ai&queue=PREORDER', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Customer Tickets', to: '/admin/inbox?view=ai&queue=TICKET', permission: 'inbox.view' },
+  // Comment replies (its parts by the names people look for) and the AI Trainer's Full check.
+  { parent: 'Messaging', label: 'Automatic Comment Removal', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
+  { parent: 'Messaging', label: 'Bad Word Filter', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
+  { parent: 'Messaging', label: 'Post Settings', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
+  { parent: 'Messaging', label: 'Full Check', to: '/admin/inbox/trainer', permission: MESSAGING_SETUP },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
   { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
   { parent: 'Messaging', label: 'SMS Log', to: '/admin/sms?tab=messages', permission: 'sms.view' },
