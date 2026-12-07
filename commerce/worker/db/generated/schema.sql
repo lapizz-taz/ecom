@@ -283,6 +283,28 @@ CREATE TABLE ai_examples (
   CONSTRAINT ai_examples_question_message_id_fkey FOREIGN KEY (question_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL
 ) STRICT;
 
+CREATE TABLE ai_knowledge_docs (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  file_name TEXT,
+  mime TEXT,
+  enabled INTEGER DEFAULT 1 NOT NULL CHECK (enabled IN (0, 1)),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_knowledge_docs_body_check CHECK (length(body) >= 1 AND length(body) <= 100000),
+  CONSTRAINT ai_knowledge_docs_file_name_check CHECK (length(file_name) <= 200),
+  CONSTRAINT ai_knowledge_docs_mime_check CHECK (length(mime) <= 100),
+  CONSTRAINT ai_knowledge_docs_title_check CHECK (length(trim(title)) >= 1 AND length(trim(title)) <= 120),
+  CONSTRAINT ai_knowledge_docs_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_knowledge_docs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_knowledge_docs_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
 CREATE TABLE ai_product_profiles (
   product_id TEXT NOT NULL CHECK (length(product_id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -1944,7 +1966,7 @@ CREATE TABLE inbox_automation_log (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   PRIMARY KEY (id),
   CONSTRAINT inbox_automation_log_detail_check CHECK (length(detail) <= 500),
-  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION')),
+  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION', 'FLOW')),
   CONSTRAINT inbox_automation_log_status_check CHECK (status IN ('SENT', 'FAILED', 'SKIPPED', 'DONE', 'SCHEDULED', 'CANCELLED')),
   CONSTRAINT inbox_automation_log_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_automation_log_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
@@ -1976,7 +1998,7 @@ CREATE TABLE inbox_channels (
   CONSTRAINT inbox_channels_avatar_url_check CHECK (length(avatar_url) <= 1000),
   CONSTRAINT inbox_channels_display_phone_check CHECK (length(display_phone) <= 30),
   CONSTRAINT inbox_channels_name_check CHECK (length(name) >= 1 AND length(name) <= 120),
-  CONSTRAINT inbox_channels_platform_check CHECK (platform IN ('FACEBOOK', 'INSTAGRAM', 'WHATSAPP')),
+  CONSTRAINT inbox_channels_platform_check CHECK (platform IN ('FACEBOOK', 'INSTAGRAM', 'WHATSAPP', 'WEB')),
   CONSTRAINT inbox_channels_status_check CHECK (status IN ('OK', 'FAILED', 'DISCONNECTED')),
   CONSTRAINT inbox_channels_status_error_check CHECK (length(status_error) <= 500),
   CONSTRAINT inbox_channels_token_hint_check CHECK (length(token_hint) <= 20),
@@ -2020,7 +2042,10 @@ CREATE TABLE inbox_conversations (
   auto_follow_up_by TEXT CHECK (auto_follow_up_by IS NULL OR length(auto_follow_up_by) = 36),
   remind_at TEXT CHECK (remind_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', remind_at) = remind_at),
   remind_note TEXT,
+  ad_referral TEXT CHECK (ad_referral IS NULL OR json_valid(ad_referral)),
+  ad_referral_at TEXT CHECK (ad_referral_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', ad_referral_at) = ad_referral_at),
   PRIMARY KEY (id),
+  CONSTRAINT inbox_conversations_ad_referral_check CHECK ((ad_referral is null) or ((json_type(ad_referral) = 'object') and (length((ad_referral)) <= 6000))),
   CONSTRAINT inbox_conversations_auto_follow_up_text_check CHECK (length(auto_follow_up_text) <= 2000),
   CONSTRAINT inbox_conversations_customer_address_check CHECK (length(customer_address) <= 300),
   CONSTRAINT inbox_conversations_customer_avatar_check CHECK (length(customer_avatar) <= 1000),
@@ -2047,6 +2072,51 @@ CREATE TABLE inbox_conversations (
   CONSTRAINT inbox_conversations_channel_id_kind_thread_key_key UNIQUE (channel_id, kind, thread_key)
 ) STRICT;
 
+CREATE TABLE inbox_flow_runs (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  flow_id TEXT NOT NULL CHECK (length(flow_id) = 36),
+  conversation_id TEXT NOT NULL CHECK (length(conversation_id) = 36),
+  status TEXT DEFAULT 'WAITING' NOT NULL,
+  step INTEGER DEFAULT 0 NOT NULL,
+  resume_at TEXT CHECK (resume_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', resume_at) = resume_at),
+  wait_from TEXT CHECK (wait_from IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', wait_from) = wait_from),
+  episode TEXT CHECK (episode IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', episode) = episode),
+  log TEXT DEFAULT '[]' NOT NULL CHECK (json_valid(log)),
+  started_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  finished_at TEXT CHECK (finished_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', finished_at) = finished_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_flow_runs_log_check CHECK (json_type(log) = 'array'),
+  CONSTRAINT inbox_flow_runs_status_check CHECK (status IN ('WAITING', 'DONE', 'STOPPED', 'FAILED')),
+  CONSTRAINT inbox_flow_runs_step_check CHECK (step >= 0),
+  CONSTRAINT inbox_flow_runs_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_flow_runs_flow_id_fkey FOREIGN KEY (flow_id) REFERENCES inbox_flows (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_flow_runs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE inbox_flows (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  name TEXT NOT NULL,
+  enabled INTEGER DEFAULT 1 NOT NULL CHECK (enabled IN (0, 1)),
+  "trigger" TEXT NOT NULL CHECK (json_valid("trigger")),
+  conditions TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(conditions)),
+  steps TEXT NOT NULL CHECK (json_valid(steps)),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_flows_conditions_check CHECK (json_type(conditions) = 'object' AND length((conditions)) <= 2000),
+  CONSTRAINT inbox_flows_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 80),
+  CONSTRAINT inbox_flows_steps_check CHECK (json_type(steps) = 'array' AND (json_array_length(steps) >= 1) and (json_array_length(steps) <= 20) AND length((steps)) <= 30000),
+  CONSTRAINT inbox_flows_trigger_check CHECK (json_type("trigger") = 'object' AND length(("trigger")) <= 4000),
+  CONSTRAINT inbox_flows_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_flows_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT inbox_flows_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
 CREATE TABLE inbox_messages (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -2068,14 +2138,16 @@ CREATE TABLE inbox_messages (
   auto_kind TEXT,
   private_reply INTEGER DEFAULT 0 NOT NULL CHECK (private_reply IN (0, 1)),
   transcript TEXT,
+  referral TEXT CHECK (referral IS NULL OR json_valid(referral)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
-  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF')),
+  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF', 'FLOW')),
   CONSTRAINT inbox_messages_body_check CHECK (length(body) <= 8000),
   CONSTRAINT inbox_messages_direction_check CHECK (direction IN ('IN', 'OUT')),
   CONSTRAINT inbox_messages_error_check CHECK (length(error) <= 500),
   CONSTRAINT inbox_messages_external_id_check CHECK (length(external_id) <= 300),
   CONSTRAINT inbox_messages_filtered_check CHECK (length(filtered) <= 120),
+  CONSTRAINT inbox_messages_referral_check CHECK ((referral is null) or ((json_type(referral) = 'object') and (length((referral)) <= 6000))),
   CONSTRAINT inbox_messages_sender_name_check CHECK (length(sender_name) <= 200),
   CONSTRAINT inbox_messages_status_check CHECK (status IN ('RECEIVED', 'SENT', 'DELIVERED', 'READ', 'FAILED')),
   CONSTRAINT inbox_messages_transcript_check CHECK (length(transcript) <= 4000),
@@ -2130,6 +2202,19 @@ CREATE TABLE inbox_posts (
   CONSTRAINT inbox_posts_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES inbox_channels (id) ON DELETE CASCADE,
   CONSTRAINT inbox_posts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_posts_channel_id_external_id_key UNIQUE (channel_id, external_id)
+) STRICT;
+
+CREATE TABLE inbox_referral_pending (
+  channel_id TEXT NOT NULL CHECK (length(channel_id) = 36),
+  thread_key TEXT NOT NULL,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  referral TEXT NOT NULL CHECK (json_valid(referral)),
+  received_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', received_at) = received_at),
+  PRIMARY KEY (channel_id, thread_key),
+  CONSTRAINT inbox_referral_pending_referral_check CHECK (json_type(referral) = 'object' AND length((referral)) <= 6000),
+  CONSTRAINT inbox_referral_pending_thread_key_check CHECK (length(thread_key) >= 1 AND length(thread_key) <= 200),
+  CONSTRAINT inbox_referral_pending_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES inbox_channels (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_referral_pending_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE inbox_saved_replies (
@@ -5425,6 +5510,8 @@ CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE
 
 CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc);
 
+CREATE INDEX ai_knowledge_docs_merchant_idx ON ai_knowledge_docs (merchant_id, created_at desc);
+
 CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
 
 CREATE INDEX ai_runs_recent_idx ON ai_runs (merchant_id, created_at desc);
@@ -5703,6 +5790,10 @@ CREATE INDEX inbox_automation_log_recent_idx ON inbox_automation_log (merchant_i
 
 CREATE UNIQUE INDEX inbox_channels_one_store_idx ON inbox_channels (platform, external_id) WHERE (status <> 'DISCONNECTED');
 
+CREATE INDEX inbox_conversations_ad_idx ON inbox_conversations (merchant_id, ((ad_referral ->> 'ad_id'))) WHERE (ad_referral is not null);
+
+CREATE INDEX inbox_conversations_awaiting_idx ON inbox_conversations (awaiting_since) WHERE (awaiting_since is not null);
+
 CREATE INDEX inbox_conversations_follow_up_idx ON inbox_conversations (auto_follow_up_at) WHERE (auto_follow_up_at is not null);
 
 CREATE INDEX inbox_conversations_phone_idx ON inbox_conversations (merchant_id, customer_phone) WHERE (customer_phone is not null);
@@ -5711,11 +5802,25 @@ CREATE INDEX inbox_conversations_post_idx ON inbox_conversations (merchant_id, c
 
 CREATE INDEX inbox_conversations_recent_idx ON inbox_conversations (merchant_id, status, last_message_at desc);
 
+CREATE INDEX inbox_flow_runs_due_idx ON inbox_flow_runs (merchant_id, resume_at) WHERE (status = 'WAITING');
+
+CREATE UNIQUE INDEX inbox_flow_runs_episode ON inbox_flow_runs (flow_id, conversation_id, episode) WHERE (episode is not null);
+
+CREATE INDEX inbox_flow_runs_flow_idx ON inbox_flow_runs (flow_id, started_at desc);
+
+CREATE UNIQUE INDEX inbox_flow_runs_one_waiting ON inbox_flow_runs (flow_id, conversation_id) WHERE (status = 'WAITING');
+
+CREATE INDEX inbox_flows_merchant_idx ON inbox_flows (merchant_id, enabled);
+
 CREATE UNIQUE INDEX inbox_messages_external_idx ON inbox_messages (conversation_id, external_id) WHERE (external_id is not null);
+
+CREATE INDEX inbox_messages_out_staff_idx ON inbox_messages (sent_by, created_at) WHERE (sent_by is not null);
 
 CREATE INDEX inbox_messages_thread_idx ON inbox_messages (conversation_id, created_at desc);
 
 CREATE INDEX inbox_notes_thread_idx ON inbox_notes (conversation_id, created_at desc);
+
+CREATE INDEX inbox_referral_pending_age_idx ON inbox_referral_pending (received_at);
 
 CREATE INDEX inbox_tickets_conversation_idx ON inbox_tickets (conversation_id) WHERE (conversation_id is not null);
 

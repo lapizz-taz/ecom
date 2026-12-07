@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { commentAction, fetchPost, InboxGraph, privateReplyError, sendMessage } from './meta.ts'
-import { insideReplyWindow, parseWebhook, toIso, validSignature } from './parse.ts'
+import { insideReplyWindow, messengerReferral, parseWebhook, toIso, validSignature, whatsappReferral } from './parse.ts'
 
 describe('inbox webhooks: Messenger and Instagram', () => {
   it('reads a customer message with text, a photo and a reply', () => {
@@ -80,6 +80,60 @@ describe('inbox webhooks: WhatsApp', () => {
   it('ignores what it does not know', () => {
     expect(parseWebhook({ object: 'user', entry: [{}] })).toEqual([])
     expect(parseWebhook(null)).toEqual([])
+  })
+})
+
+describe('inbox webhooks: the ad or post a chat came from', () => {
+  it('Messenger: a message sent from a click-to-Messenger ad carries the ad (title, photo, post, ad id)', () => {
+    const [e] = parseWebhook({ object: 'page', entry: [{ id: 'PAGE1', messaging: [{
+      sender: { id: 'PSID1' }, recipient: { id: 'PAGE1' }, timestamp: 1760000000000,
+      message: { mid: 'm.ad', text: 'Can I get more info on this?', referral: {
+        source: 'ADS', type: 'OPEN_THREAD', ad_id: '6123', ref: 'moon',
+        ads_context_data: { ad_title: 'Moon pendant ৳1250', photo_url: 'https://scontent.xx.fbcdn.net/ad.jpg', post_id: 'PAGE1_777', flow_id: 'f1' },
+      } },
+    }] }] })
+    expect(e.message?.referral).toEqual({ source: 'AD', ad_id: '6123', ref: 'moon', title: 'Moon pendant ৳1250',
+      photo_url: 'https://scontent.xx.fbcdn.net/ad.jpg', post_id: 'PAGE1_777' })
+  })
+
+  it('Messenger and Instagram: opening the chat from an ad or a Get Started postback, before writing, is its own event', () => {
+    const events = parseWebhook({ object: 'instagram', entry: [{ id: 'IG1', messaging: [
+      { sender: { id: 'IGSID1' }, recipient: { id: 'IG1' }, timestamp: 1760000000, referral: { source: 'ADS', type: 'OPEN_THREAD', ad_id: '99', ads_context_data: { ad_title: 'Silver ring' } } },
+      { sender: { id: 'IGSID2' }, recipient: { id: 'IG1' }, timestamp: 1760000001, postback: { title: 'Get Started', payload: 'GET_STARTED', referral: { ref: 'eid-sale', source: 'SHORTLINK', type: 'OPEN_THREAD' } } },
+      { sender: { id: 'IGSID3' }, recipient: { id: 'IG1' }, timestamp: 1760000002, postback: { title: 'Menu', payload: 'MENU' } },
+    ] }] })
+    expect(events).toEqual([
+      { platform: 'INSTAGRAM', account_id: 'IG1', type: 'referral', thread_key: 'IGSID1', customer: { external_id: 'IGSID1' }, referral: { source: 'AD', ad_id: '99', title: 'Silver ring' } },
+      { platform: 'INSTAGRAM', account_id: 'IG1', type: 'referral', thread_key: 'IGSID2', customer: { external_id: 'IGSID2' }, referral: { source: 'LINK', ref: 'eid-sale' } },
+    ])
+  })
+
+  it('a Shops product, an echo and an empty referral', () => {
+    expect(messengerReferral({ product: { id: '1234' } })).toEqual({ source: 'PRODUCT', product_id: '1234' })
+    expect(messengerReferral({})).toBeUndefined()
+    // No id, no title and a link that is not http(s): nothing worth keeping.
+    expect(messengerReferral({ source: 'ADS', ads_context_data: { photo_url: 'javascript:alert(1)' } })).toBeUndefined()
+    const [echo] = parseWebhook({ object: 'page', entry: [{ id: 'P', messaging: [{ sender: { id: 'P' }, recipient: { id: 'U' }, timestamp: 1,
+      message: { mid: 'm.e', is_echo: true, text: 'hi', referral: { source: 'ADS', ad_id: '1' } } }] }] })
+    expect(echo.message?.referral).toBeUndefined()
+  })
+
+  it('WhatsApp: a click-to-WhatsApp ad or post, and the partial referral that has only the link', () => {
+    const [ad, post, partial] = parseWebhook({ object: 'whatsapp_business_account', entry: [{ id: 'WABA', changes: [{ field: 'messages', value: {
+      metadata: { phone_number_id: '109' },
+      messages: [
+        { from: '8801711', id: 'wamid.a', timestamp: '1760000000', type: 'text', text: { body: 'Price?' }, referral: {
+          source_url: 'https://fb.me/3abc', source_id: '120208', source_type: 'ad', headline: 'Eid collection', body: 'Gold plated, free delivery',
+          media_type: 'image', image_url: 'https://scontent.whatsapp.net/ad.jpg', ctwa_clid: 'ARAkLk' } },
+        { from: '8801712', id: 'wamid.b', timestamp: '1760000001', type: 'text', text: { body: 'details' }, referral: { source_url: 'https://fb.me/post', source_id: '555', source_type: 'post', headline: 'New in' } },
+        { from: '8801713', id: 'wamid.c', timestamp: '1760000002', type: 'text', text: { body: 'hello' }, referral: { source_url: 'https://fb.me/3abc' } },
+      ],
+    } }] }] })
+    expect(ad.message?.referral).toEqual({ source: 'AD', ad_id: '120208', title: 'Eid collection', body: 'Gold plated, free delivery',
+      photo_url: 'https://scontent.whatsapp.net/ad.jpg', source_url: 'https://fb.me/3abc', click_id: 'ARAkLk' })
+    expect(post.message?.referral).toEqual({ source: 'POST', post_id: '555', title: 'New in', source_url: 'https://fb.me/post' })
+    expect(partial.message?.referral).toEqual({ source: 'OTHER', source_url: 'https://fb.me/3abc' })
+    expect(whatsappReferral({ source_type: 'ad', image_url: 'ftp://x' })).toBeUndefined()
   })
 })
 

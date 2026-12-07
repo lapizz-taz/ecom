@@ -1538,9 +1538,10 @@ export class Compiler implements SqlHelp {
     const name = e.name
     const args = e.star ? [] : e.args.map((x) => this.expr(x, scope))
     const distinct = e.distinct ? 'DISTINCT ' : ''
-    const order = e.order?.length ? ` ORDER BY ${e.order.map((o) => `${this.expr(o.e, scope).sql}${o.desc ? ' DESC NULLS FIRST' : ' NULLS LAST'}`).join(', ')}` : ''
+    const orderBy = (e.order ?? []).map((o) => ({ desc: o.desc, v: this.expr(o.e, scope) }))
+    const order = orderBy.length ? ` ORDER BY ${orderBy.map((o) => `${o.v.sql}${o.desc ? ' DESC NULLS FIRST' : ' NULLS LAST'}`).join(', ')}` : ''
     const filter = e.filter ? ` FILTER (WHERE ${this.cond(e.filter, scope)})` : ''
-    const t = aggregateType(name, args.map((x) => x.t))
+    let t = aggregateType(name, args.map((x) => x.t))
     let sql: string
     switch (name) {
       case 'count': sql = e.star ? `count(*)${filter}` : `count(${distinct}${args[0].sql})${filter}`; break
@@ -1560,6 +1561,34 @@ export class Compiler implements SqlHelp {
       case 'jsonb_object_agg': case 'json_object_agg': sql = `nullif(json_group_object(${textSql(args[0])}, ${this.json(args[1])}${order})${filter}, '{}')`; break
       case 'mode': {
         throw new NotSupported('mode() WITHIN GROUP')
+      }
+      case 'percentile_cont': case 'percentile_disc': {
+        // percentile_cont(p) WITHIN GROUP (ORDER BY v): the non-null values in order as a JSON array, read at the
+        // position, at this query's level (SQLite will not take an outer aggregate in an aliased json_each). cont
+        // interpolates between the two values around p * (n - 1); disc takes the first whose share reaches p.
+        const o = orderBy.length === 1 ? orderBy[0] : null
+        if (!o || args.length !== 1 || e.distinct) throw new NotSupported(`${name}() with one fraction and one ORDER BY`)
+        const v = o.v
+        if (name === 'percentile_cont' ? !['int', 'numeric'].includes(v.t) : ['interval', 'jsonb', 'json', 'bytea'].includes(v.t) || isArrayType(v.t)) {
+          throw new NotSupported(`${name}() of ${v.t}`)
+        }
+        const keep = ` FILTER (WHERE ${v.sql} IS NOT NULL${e.filter ? ` AND (${filter.slice(' FILTER (WHERE '.length, -1)})` : ''})`
+        const n = `(count(${v.sql})${keep})`
+        const list = `json_group_array(${v.sql} ORDER BY ${v.sql}${o.desc ? ' DESC' : ''})${keep}`
+        const at = (i: string) => `json_extract(${list}, '$[' || (${i}) || ']')`
+        const p = `(${args[0].sql})`
+        if (name === 'percentile_cont') {
+          const pos = `(${p} * (${n} - 1))`
+          const lo = `CAST(${pos} AS INTEGER)`
+          const hi = `(${lo} + (${pos} > ${lo}))`
+          sql = `(CASE WHEN ${n} = 0 THEN NULL ELSE ${at(lo)} + (${at(hi)} - ${at(lo)}) * (${pos} - ${lo}) END)`
+        } else {
+          const pn = `(${p} * ${n})`
+          const k = `(CAST(${pn} AS INTEGER) + (${pn} > CAST(${pn} AS INTEGER)))`
+          sql = `(CASE WHEN ${n} = 0 THEN NULL ELSE ${at(`max(${k} - 1, 0)`)} END)`
+          t = v.t // the value itself (a fraction picks one of them)
+        }
+        break
       }
       default: throw new NotSupported(`aggregate ${name}`)
     }

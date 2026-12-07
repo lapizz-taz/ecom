@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { type Content, generate, GeminiError } from './gemini.ts'
+import { readPdf } from './knowledge.ts'
 import { checkOpenAiKey, friendlyOpenAiError, OPENAI_KEY_PATTERN, openaiGenerate, openaiTranscribe, toChatMessages, toChatTools } from './openai.ts'
 
 // OpenAI behind the Gemini client's input and output: the conversation as Chat Completions messages (tool calls
@@ -108,6 +109,16 @@ describe('OpenAI: one call', () => {
     expect(friendlyOpenAiError(400, `bad request for ${KEY}`)).not.toContain(KEY.slice(8))
     const err = await openaiGenerate({ apiKey: KEY, model: 'gpt-4.1-mini', contents: [] }, wrong, noSleep).catch((e) => e)
     expect(err).toBeInstanceOf(GeminiError)
+  })
+})
+
+describe('OpenAI: a PDF knowledge file', () => {
+  it('a PDF goes as a file part; readPdf returns the text without fences', async () => {
+    const m = toChatMessages(undefined, [{ role: 'user', parts: [{ inlineData: { mimeType: 'application/pdf', data: 'JVBERi0x' } }, { text: 'Copy the text' }] }])
+    expect(m[0]).toEqual({ role: 'user', content: [{ type: 'file', file: { filename: 'document.pdf', file_data: 'data:application/pdf;base64,JVBERi0x' } }, { type: 'text', text: 'Copy the text' }] })
+    const f = vi.fn(async (_url: string, _init: RequestInit) => ok({ content: '```\nReturns\r\nWithin 3 days.\n```' }))
+    expect(await readPdf({ apiKey: KEY, model: 'gpt-4.1-mini', provider: 'OPENAI', fetch: f as unknown as typeof fetch }, 'JVBERi0x')).toBe('Returns\nWithin 3 days.')
+    expect(JSON.stringify(JSON.parse(String(f.mock.calls[0][1].body)).messages)).toContain('application/pdf')
   })
 })
 

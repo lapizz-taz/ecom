@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { AiSetup } from '@/features/inbox/ai-setup'
+import { KnowledgeFiles } from '@/features/inbox/knowledge-files'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { TeachDialog } from '@/features/inbox/teach-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
@@ -302,6 +303,7 @@ function TrainingTab({ v }: { v: AiSettingsView }) {
   return (
     <div className="space-y-3">
       <StoreKnowledge v={v} />
+      <KnowledgeFiles Section={Section} />
       <Suggestions manage={v.can_manage} />
       <Unanswered />
       <ApprovedAnswers manage={v.can_manage} />

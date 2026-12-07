@@ -80,6 +80,8 @@ export type CheckoutFieldMode = 'hidden' | 'optional' | 'required'
 export interface StoreConfig {
   /** The business whose store this is (checked against the address the visitor opened). */
   merchant_id?: string | null
+  /** The website chat bubble (Messaging → Channels → Website chat), when it is on. */
+  webchat?: { title: string; greeting: string } | null
   store: {
     name: string
     tagline?: string

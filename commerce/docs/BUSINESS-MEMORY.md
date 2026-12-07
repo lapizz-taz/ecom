@@ -31,7 +31,7 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
-  Each page is listed once (62 menu pages with the AI assistant, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
+  Each page is listed once (64 menu pages with the AI assistant since Chat reports and Automations were added on 7 Dec 2026, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
   while the AI assistant is on, two views of the one page): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
   name in Find in menu and Ctrl K, and lights up their item); Finance and HR have a tab row on each of their pages (SectionTabs).
 - Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
@@ -365,6 +365,48 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   manager's (inbox.manage) answer is approved at once; anyone else with inbox.reply suggests one for a manager to approve (ai_example_approve).
   Up to 500 approved answers; each answer gets the 15 closest to the customer's words (shared words and letters, any spelling) as facts it
   may use.
+- Six more inbox features (built 7 Dec 2026, after comparing LazyChat's public features; the owner chose them. All in SQL 6,
+  `supabase/migrations/20261224000100_inbox_growth.sql`, safe to run again; not run on the live database yet, the owner runs it by hand.
+  It patches storefront_config in place, as `20261121001900_storefront_publish.sql` did, so merchant_id and earlier changes stay):
+  - The ad a chat came from: Meta's referral (Messenger and Instagram: messaging_referrals, a Get Started postback or message.referral with
+    source ADS, ad_id, ads_context_data; WhatsApp: referral with source_url, source_id, headline, body, picture and ctwa_clid) is kept on the
+    conversation (ad_referral, ad_referral_at; one that comes before the first message waits in inbox_referral_pending), with the label "From
+    ad" and the ad above the chat (AdCard: picture, title, ad id, Open). The assistant gets it (WHERE THIS CHAT STARTED in the prompt: the
+    title, the ad's own words from meta_ads, the post's caption), so "price koto?" means the ad's product; match_photo "ad" opens the ad's
+    picture only from Meta's own image servers, else it searches with the ad's words. An order linked to that chat within a day of the click
+    is credited to the ad (order_attributions paid_social, "Messenger Ads" / "Instagram Ads" / "WhatsApp Ads", campaign, ad set and ad from
+    meta_*); a source the storefront tracked to a campaign stays.
+  - Coupons in the chat: ai_quote(p_items, p_district, p_area, p_phone, p_coupon) checks a code with the checkout's own rules
+    (calculate_order_quote); the summary shows "Coupon EID10: −৳100"; the order carries coupon_code, counted once. A code that fails is
+    explained in the checkout's words and the customer is asked whether to order without it. The assistant never makes up a discount.
+  - Chat reports (Messaging → Chat reports, owner and managers, inbox.manage; inbox_report): chats, new chats, first reply (median, within
+    15 minutes, within an hour; by the team or the assistant, not auto replies), closed, the assistant's answers, first replies, hand-overs
+    and orders, orders and sales from chats, chats, orders and sales from ads (top 10 ads), per channel, per team member and per day, with
+    the period before to compare and the chats waiting now.
+  - Knowledge files (AI assistant → Training → Knowledge files; ai_knowledge_docs; changing them needs inbox.manage): up to 30 documents,
+    200,000 characters (100,000 each); Word (.docx, read in the browser), .txt, .md, .csv, or a PDF up to 4 MB (read by the AI model,
+    ai_knowledge_read). Cut into passages at their headings (`_shared/ai/knowledge.ts`); the 5 closest to the customer's words (shared
+    words weighted by how rare they are, then shared letters, Banglish too) go to the model as facts (FROM THE SHOP'S DOCUMENTS); Activity
+    shows which ("knowledge_files" step). Test your assistant uses them too. Prices, stock and delivery charges still come from the store.
+  - Website chat (Messaging → Channels → Website chat; setting webchat, channel platform WEB): a chat bubble on the store's own website
+    (`src/features/storefront/webchat.tsx`), in place of the WhatsApp button while on (its window links to WhatsApp). The visitor's browser
+    keeps a random secret and its hash is the thread, so only that browser reads the chat (POST /functions/v1/inbox?webchat=1, send and
+    poll; 20 messages per 10 minutes per chat). Chats come to Unified Inbox as "Website visitor" (or the name given); the team replies as
+    usual (nothing goes to Meta, no 24-hour rule, files only as links), and the assistant answers when the Website channel is on in AI
+    assistant → Settings → Channels. An order the assistant takes there has the source "Website chat". The card warns when the store's
+    website is closed (selling on Shopify or WooCommerce): the bubble then shows nowhere.
+  - Automations (Messaging → Automations; seen by managers, or anyone with inbox.view and orders.view; changed with inbox.manage; inbox_flows,
+    inbox_flow_runs): up to 30. Start: a new chat (once per chat), words (up to 20; again after 10 minutes), a chat from an ad (any ad or
+    one ad id; once per click), or no reply for 5 minutes to 7 days (once per wait). Only on the chosen channels and hours (Bangladesh
+    time). Up to 20 steps: send a message ({name} is the first name), wait (stops when the customer writes, by default), add or remove a
+    label, assign (one person, or whoever of several has the fewest open chats), set the status, hand to the team (the assistant stops in
+    that chat), let the assistant answer again. Templates: Welcome new chats, After-hours message, Nobody replied for 30 minutes, Chats from
+    ads, Customer asks for a person. Every run is listed with what each step did. Automations run before the assistant on each customer
+    message; a message step is left out while the assistant answers that chat; waits and no-reply checks run every minute
+    (inbox_automation_due, the inbox's cron).
+  - Tested end to end on the local copy (`scripts/audit/ai-assistant-e2e.cjs`, stand-in Gemini and Meta) and in
+    `supabase/tests/db/inbox-growth.test.ts`. REA (github.com/morluto/rea) was downloaded on 7 Dec 2026 but not used on LazyChat: its own
+    rules allow it only on software you own or may examine; LazyChat was compared from its public pages and reviews.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

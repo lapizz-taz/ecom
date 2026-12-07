@@ -10,7 +10,7 @@ import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
 import { changeSummary, lockReason, orderSummary, statusLine, type Totals } from './summary.ts'
-import type { AiContext, AiMessage, BriefItem, Memory, OrderJson, Outgoing, Pending, PendingItem, Quote, Step, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, BriefItem, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, Quote, Step, ToolEnv } from './types.ts'
 import { type GeminiCtx, matchPhoto } from './vision.ts'
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, required })
@@ -25,14 +25,15 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ query: str('What to look for') }, ['query']) },
   { name: 'get_product', description: 'One product with every variant (size, color…), its price and stock. Call it before quoting a price or taking an order.',
     parameters: obj({ product_id: str('product_id from search_products or match_photo') }, ['product_id']) },
-  { name: 'match_photo', description: 'Match a photo or screenshot the customer sent against the shop\'s products.',
-    parameters: obj({ message: str('The message number of the photo, like "m3"') }, ['message']) },
+  { name: 'match_photo', description: 'Match a photo or screenshot the customer sent (or the photo of the ad the chat started from) against the shop\'s products.',
+    parameters: obj({ message: str('The message number of the photo, like "m3", or "ad" for the ad\'s photo') }, ['message']) },
   { name: 'send_product_photos', description: 'Send the customer photos of up to 4 products, for example the look-alikes to choose from.',
     parameters: obj({ product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each' } }, ['product_ids']) },
-  { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it).',
-    parameters: obj({ items, address: str('Delivery address, if known') }, ['items']) },
-  { name: 'prepare_order', description: 'Make the order summary for the customer to confirm, once you have the products, the quantity, their name, mobile number and full address. Returns the summary to send exactly, or what is missing or wrong.',
-    parameters: obj({ items, customer_name: str('Full name'), phone: str('Mobile number, 11 digits starting with 01'), address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)') }, ['items', 'customer_name', 'phone', 'address']) },
+  { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
+    parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
+  { name: 'prepare_order', description: 'Make the order summary for the customer to confirm, once you have the products, the quantity, their name, mobile number and full address. Returns the summary to send exactly, or what is missing or wrong (a coupon that does not work, with why).',
+    parameters: obj({ items, customer_name: str('Full name'), phone: str('Mobile number, 11 digits starting with 01'), address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)'),
+      coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items', 'customer_name', 'phone', 'address']) },
   { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order') }, ['confirmation']) },
   { name: 'find_orders', description: 'Find the customer\'s own orders to track them. On Messenger and Instagram it needs the order number and the mobile number used on the order; on WhatsApp the sender\'s number is enough.',
@@ -139,9 +140,10 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
     case 'send_product_photos':
       return `${x.sent} photo${x.sent === 1 ? '' : 's'} sent`
     case 'quote':
-      return `Total ${tk(x.total)} with delivery ${tk(x.delivery_charge)}${x.stock_problems?.length ? `; stock: ${list(x.stock_problems)}` : ''}`
+      return `Total ${tk(x.total)} with delivery ${tk(x.delivery_charge)}${x.coupon ? `, coupon ${x.coupon}` : ''}${x.coupon_problem ? `; coupon: ${x.coupon_problem}` : ''}${x.stock_problems?.length ? `; stock: ${list(x.stock_problems)}` : ''}`
     case 'prepare_order':
-      return x.summary ? `Summary sent, total ${tk(x.total)}` : x.missing ? `Still needs ${list(x.missing)}` : x.stock_problems ? `Stock: ${list(x.stock_problems)}` : 'No summary'
+      return x.summary ? `Summary sent, total ${tk(x.total)}${args.coupon_code ? `, coupon ${String(args.coupon_code).toUpperCase()}` : ''}` : x.coupon_problem ? `Coupon not applied: ${x.coupon_problem}`
+        : x.missing ? `Still needs ${list(x.missing)}` : x.stock_problems ? `Stock: ${list(x.stock_problems)}` : 'No summary'
     case 'place_order':
       return x.order_number ? `Order ${x.order_number} placed, ${tk(x.total)}` : 'No order placed'
     case 'find_orders':
@@ -182,15 +184,25 @@ const asItems = (v: unknown): PendingItem[] => (Array.isArray(v) ? v : [])
   .filter((x) => x.variant_id)
 
 const totalsOf = (q: Quote): Totals => ({ lines: q.lines.map((l) => ({ name: l.name, variant: l.variant, quantity: l.quantity, unit_price: Number(l.unit_price), line_total: Number(l.line_total) })),
-  subtotal: Number(q.subtotal), delivery_charge: Number(q.delivery_charge), discount: Number(q.discount) || 0, total: Number(q.total), delivery_zone: q.delivery_zone })
+  subtotal: Number(q.subtotal), delivery_charge: Number(q.delivery_charge), discount: Number(q.discount) || 0, total: Number(q.total), delivery_zone: q.delivery_zone,
+  ...(q.coupon?.valid ? { coupon: q.coupon.code, delivery_discount: Number(q.coupon.delivery_discount) || 0 } : {}) })
+
+/** A coupon or promo code as the customer typed it ("eid10 ", "#EID10") → "EID10"; null when none. */
+export function couponCode(v: unknown): string | null {
+  const c = typeof v === 'string' ? v.replace(/^[#\s]+|\s+$/g, '').toUpperCase() : ''
+  return /^[A-Z0-9_-]{3,32}$/.test(c) ? c : null
+}
+
+/** Why a coupon did not work, in words for the customer (the checkout's own reason). */
+const couponProblem = (q: Quote) => (q.coupon && !q.coupon.valid ? (q.coupon.message ?? 'This coupon code is not valid') : null)
 
 /** The store's pricing for the items and address; an address outside the delivery list is priced as the default zone. */
-async function quoteFor(env: ToolEnv, list: PendingItem[], address: string | null, phone: string | null): Promise<{ quote: Quote; district: string | null }> {
+async function quoteFor(env: ToolEnv, list: PendingItem[], address: string | null, phone: string | null, coupon: string | null = null): Promise<{ quote: Quote; district: string | null }> {
   const district = address ? placeFromAddress(address)?.district ?? null : null
   try {
-    return { quote: await env.quote(list, district, null, phone), district }
+    return { quote: await env.quote(list, district, null, phone, coupon), district }
   } catch (e) {
-    if (district && /we do not deliver/i.test((e as Error).message)) return { quote: await env.quote(list, null, null, phone), district: null }
+    if (district && /we do not deliver/i.test((e as Error).message)) return { quote: await env.quote(list, null, null, phone, coupon), district: null }
     throw e
   }
 }
@@ -200,6 +212,16 @@ function confirmedAfter(deps: ToolDeps, pending: Pending, words: string): AiMess
   if (!w || NO.has(w)) return null
   const after = pending.presented_at ? Date.parse(pending.presented_at) : Number.POSITIVE_INFINITY
   return deps.unanswered.find((m) => Date.parse(m.created_at) > after && norm(`${m.body ?? ''} ${m.transcript ?? ''}`).includes(w)) ?? null
+}
+
+/** An image on Meta's own servers (Facebook, Instagram, WhatsApp): the only ad photos the assistant opens. */
+export function metaImageUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && /(^|\.)(fbcdn\.net|cdninstagram\.com|whatsapp\.net|facebook\.com|fbsbx\.com)$/i.test(u.hostname)
+  } catch {
+    return false
+  }
 }
 
 let briefCache: { at: number; key: string; items: BriefItem[] } | null = null
@@ -226,11 +248,20 @@ const TOOLS: Record<string, Tool> = {
 
   async match_photo(args, deps, state) {
     const ref = String(args.message ?? '').trim().toLowerCase()
-    const id = deps.refs.get(ref)
-    const message = deps.context.messages.find((m) => m.id === id)
-    if (!message || !message.attachments?.some((a) => a.type === 'image')) return { error: `Message ${ref} has no photo` }
-    const photo = await deps.env.customerMedia(message)
-    if (!photo) return { error: 'The photo could not be opened' }
+    let photo: InlineMedia | null
+    if (ref === 'ad') {
+      // The ad's (or its post's) photo, from Meta's link (only Meta's own image servers).
+      const url = [deps.context.ad?.photo_url, deps.context.ad?.post_image_url].find((u) => !!u && metaImageUrl(u))
+      if (!url) return { error: 'The ad has no photo: search_products with words from the ad instead' }
+      photo = await deps.env.image(url).catch(() => null)
+      if (!photo) return { error: 'The ad\'s photo could not be opened: search_products with words from the ad instead' }
+    } else {
+      const id = deps.refs.get(ref)
+      const message = deps.context.messages.find((m) => m.id === id)
+      if (!message || !message.attachments?.some((a) => a.type === 'image')) return { error: `Message ${ref} has no photo` }
+      photo = await deps.env.customerMedia(message)
+      if (!photo) return { error: 'The photo could not be opened' }
+    }
     const key = deps.context.conversation.id
     if (!briefCache || briefCache.key !== key || Date.now() - briefCache.at > 60_000) briefCache = { at: Date.now(), key, items: await deps.env.catalogBrief() }
     const r = await matchPhoto(deps.gemini, deps.env, photo, briefCache.items)
@@ -262,8 +293,12 @@ const TOOLS: Record<string, Tool> = {
   async quote(args, { env }) {
     const list = asItems(args.items)
     if (!list.length) return { error: 'Choose the products first (get_product gives the variant_id).' }
-    const { quote } = await quoteFor(env, list, typeof args.address === 'string' ? args.address : null, null)
-    return { ...totalsOf(quote), estimated_delivery_days: quote.estimated_days ?? undefined, stock_problems: quote.stock_errors.map((s) => s.message) }
+    const coupon = couponCode(args.coupon_code)
+    if (args.coupon_code && !coupon) return { error: 'That does not look like a coupon code. Ask the customer to check it.' }
+    const { quote } = await quoteFor(env, list, typeof args.address === 'string' ? args.address : null, null, coupon)
+    const problem = couponProblem(quote)
+    return { ...totalsOf(quote), estimated_delivery_days: quote.estimated_days ?? undefined, stock_problems: quote.stock_errors.map((s) => s.message),
+      ...(problem ? { coupon_problem: problem, advice: 'The totals are without the coupon. Tell the customer why the code does not work.' } : {}) }
   },
 
   async prepare_order(args, deps, state) {
@@ -278,15 +313,20 @@ const TOOLS: Record<string, Tool> = {
     if (name.length < 2) missing.push('the customer\'s full name')
     if (!phone) missing.push('a valid 11-digit mobile number starting with 01')
     if (address.length < 10 || address.split(' ').length < 2) missing.push('the full delivery address (house, road, area, district)')
+    const coupon = couponCode(args.coupon_code)
+    if (args.coupon_code && !coupon) missing.push('a coupon code that looks right (letters and numbers)')
     if (missing.length) return { missing, advice: 'Ask the customer for what is missing, one short question.' }
-    const { quote, district } = await quoteFor(deps.env, list, address, phone)
+    const { quote, district } = await quoteFor(deps.env, list, address, phone, coupon)
     if (quote.stock_errors.length) return { stock_problems: quote.stock_errors.map((s) => s.message), advice: 'Tell the customer and offer another variant or a smaller quantity.' }
+    const problem = couponProblem(quote)
+    if (problem) return { coupon_problem: `${coupon}: ${problem}`, advice: 'Tell the customer why the code does not work and ask if they want to order without it; if yes, call prepare_order again without coupon_code.' }
     const pending: Pending = {
       id: crypto.randomUUID(), kind: 'NEW_ORDER', items: list,
       customer: { name, phone: phone!, address, district }, total: Number(quote.total),
       summary: orderSummary(totalsOf(quote), { name, phone: phone!, address }, deps.lang),
       created_at: deps.now().toISOString(), presented_at: null,
       ...(typeof args.note === 'string' && args.note.trim() ? { note: args.note.trim().slice(0, 300) } : {}),
+      ...(coupon && quote.coupon?.valid ? { coupon } : {}),
     }
     state.pending = pending
     state.mustSay = [pending.summary]
@@ -301,7 +341,17 @@ const TOOLS: Record<string, Tool> = {
     if (!confirmedAfter(deps, pending, String(args.confirmation ?? ''))) {
       return { error: 'The customer has not said yes to the summary in a new message. Ask them to confirm.' }
     }
-    const r = await deps.env.placeOrder(pending)
+    let r: Awaited<ReturnType<ToolEnv['placeOrder']>>
+    try {
+      r = await deps.env.placeOrder(pending)
+    } catch (e) {
+      // The coupon ran out (or expired) between the summary and the yes: no order; tell the customer.
+      if (pending.coupon && /COUPON_INVALID/i.test((e as Error).message)) {
+        state.pending = null
+        return { error: `The coupon ${pending.coupon} no longer works (${friendly((e as Error).message.replace(/^.*COUPON_INVALID:\s*/i, ''))}). No order was placed. Tell the customer and offer to prepare the order again without it.` }
+      }
+      throw e
+    }
     state.pending = null
     state.orderId = r.order_id
     state.memory.last_order = { id: r.order_id, number: r.order_number, total: Number(r.total) }

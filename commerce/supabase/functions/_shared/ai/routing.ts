@@ -59,9 +59,9 @@ const STOP = new Set(['the', 'a', 'an', 'is', 'are', 'do', 'does', 'you', 'your'
   'and', 'or', 'can', 'what', 'how', 'please', 'pls', 'plz', 'ki', 'ar', 'ta', 'te', 'ache', 'ase', 'apu', 'vai', 'bhai', 'bhaiya', 'ji', 'hi', 'hello',
   'কি', 'আর', 'আছে', 'আপু', 'ভাই', 'জি', 'টা', 'কী'])
 
-const normText = (s: string) => fromBanglaDigits(s).toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim()
-const words = (s: string) => new Set(normText(s).split(' ').filter((w) => w.length >= 2 && !STOP.has(w)))
-function grams(s: string): Set<string> {
+export const normText = (s: string) => fromBanglaDigits(s).toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim()
+export const words = (s: string) => new Set(normText(s).split(' ').filter((w) => w.length >= 2 && !STOP.has(w)))
+export function grams(s: string): Set<string> {
   const t = ` ${normText(s)} `
   const out = new Set<string>()
   for (let i = 0; i < t.length - 2; i++) out.add(t.slice(i, i + 3))

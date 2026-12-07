@@ -256,3 +256,27 @@ export function fileToMedia(file: Blob): Promise<PreviewMedia> {
     r.readAsDataURL(file)
   })
 }
+
+// ------------------------------------------------------------------ knowledge files
+/** One of the shop's documents the assistant answers from (AI assistant → Training → Knowledge files). */
+export interface KnowledgeDocRow {
+  id: string; title: string; file_name: string | null; mime: string | null; enabled: boolean
+  chars: number; preview: string; updated_at: string; updated_by_name: string | null
+}
+export interface KnowledgeList { docs: KnowledgeDocRow[]; chars: number; max_docs: number; max_chars: number; can_manage: boolean; saved_id?: string }
+export interface KnowledgeDoc { id: string; title: string; body: string; file_name: string | null; mime: string | null; enabled: boolean; updated_at: string }
+
+/** Null before the Knowledge files SQL is installed (the section stays hidden). */
+export const aiKnowledgeList = () => rpc<KnowledgeList>('ai_knowledge_list').catch((e: unknown) => {
+  if (/ai_knowledge_list|function .* does not exist|schema cache/i.test(String((e as Error)?.message ?? e))) return null
+  throw e
+})
+export const aiKnowledgeGet = (id: string) => rpc<KnowledgeDoc>('ai_knowledge_get', { p_id: id })
+export const aiKnowledgeSave = (p: { id?: string; title: string; body: string; file_name?: string | null; mime?: string | null; enabled?: boolean }) =>
+  rpc<KnowledgeList>('ai_knowledge_save', { p })
+export const aiKnowledgeToggle = (id: string, enabled: boolean, doc: KnowledgeDoc) =>
+  rpc<KnowledgeList>('ai_knowledge_save', { p: { id, title: doc.title, body: doc.body, enabled } })
+export const aiKnowledgeDelete = (id: string) => rpc<KnowledgeList>('ai_knowledge_delete', { p_id: id })
+/** A PDF read into text by the AI model, for the team to check before saving. */
+export const aiKnowledgeReadPdf = (file: { name: string; mime: 'application/pdf'; data: string }) =>
+  invokeFunction<{ text: string; name: string }>('inbox', { action: 'ai_knowledge_read', file })

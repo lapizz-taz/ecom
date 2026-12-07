@@ -45,9 +45,10 @@ import { logEvent } from '../_shared/monitoring.ts'
 import { REPLY_TEXTS, WHATSAPP_BUTTONS } from '../_shared/notifications/defaults.ts'
 import { parse } from '../_shared/schemas.ts'
 import { appBase } from '../_shared/storefront.ts'
-import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc } from '../_shared/supabase.ts'
+import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc, storefrontMerchant } from '../_shared/supabase.ts'
 import { GeminiError } from '../_shared/ai/gemini.ts'
-import { aiCronForStore, answerConversation, previewTurn } from '../_shared/ai/runner.ts'
+import { MAX_PDF_BASE64, readPdf } from '../_shared/ai/knowledge.ts'
+import { aiCronForStore, answerConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
 /** Work that finishes after the response (Meta wants its webhook answered fast); the scheduled run picks up anything cut short. */
@@ -62,7 +63,7 @@ const MAX_FILE_BASE64 = 14 * 1024 * 1024
 
 interface Pending { kind: OAuthKind; token: string; user: string; expires_at: string; coexist?: boolean }
 interface Channel {
-  id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; external_id: string; page_id: string | null
+  id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'; external_id: string; page_id: string | null
   name: string; status: string; receive_comments: boolean
 }
 interface SendContext {
@@ -114,6 +115,8 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('comment_action'), message_id: z.string().uuid(), op: z.enum(['like', 'unlike', 'hide', 'unhide', 'delete']) }),
   z.object({ action: z.literal('post_refresh'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
   z.object({ action: z.literal('media'), channel_id: z.string().uuid(), media_id: digits }),
+  // A PDF knowledge file, read into text by the AI model (the screen shows the text to check before saving).
+  z.object({ action: z.literal('ai_knowledge_read'), file: z.object({ name: z.string().trim().min(1).max(200), mime: z.literal('application/pdf'), data: z.string().min(1).max(MAX_PDF_BASE64) }) }),
   z.object({
     action: z.literal('ai_preview'),
     platform: z.enum(['FACEBOOK', 'INSTAGRAM', 'WHATSAPP']).default('FACEBOOK'),
@@ -173,19 +176,20 @@ const redirectUri = (req: Request) => `${appBase(req)}/admin/inbox/meta-callback
 // ------------------------------------------------------------------ automation
 /** Sends one message nobody typed (an auto reply or a follow-up) and records it either way. */
 async function autoSend(admin: SupabaseClient, appSecret: string, token: string | null, a: {
-  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP'; rule_id?: string | null; message_id?: string | null
+  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP' | 'FLOW'; rule_id?: string | null; message_id?: string | null
 }): Promise<boolean> {
   const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: a.conversation_id })
   const log = (status: string, detail: string | null) => rpc(admin, 'inbox_automation_record', {
     p: { kind: a.auto, status, rule_id: a.rule_id ?? null, conversation_id: a.conversation_id, message_id: a.message_id ?? null, detail },
   })
-  const inside = insideReplyWindow(ctx.last_customer_message_at)
+  const web = ctx.channel.platform === 'WEB'
+  const inside = web || insideReplyWindow(ctx.last_customer_message_at)
   // An automatic message may not use the human-agent tag: outside 24 hours it waits for the customer.
   if (ctx.kind === 'MESSAGE' && !inside) {
     await log('SKIPPED', 'More than 24 hours since the customer wrote: Meta does not allow it')
     return false
   }
-  const t = token ?? (ctx.channel.status === 'DISCONNECTED' ? '' : (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token ?? '')
+  const t = web ? 'website-chat' : token ?? (ctx.channel.status === 'DISCONNECTED' ? '' : (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token ?? '')
   if (!t) {
     await log('FAILED', 'The channel is disconnected')
     return false
@@ -206,6 +210,18 @@ async function autoSend(admin: SupabaseClient, appSecret: string, token: string 
   }
 }
 
+interface FlowSend { run_id: string; conversation_id: string; text: string; flow_name: string }
+/** Sends the messages the store's automations asked for, in order; a failure is noted on the automation's run. */
+async function sendFlowMessages(admin: SupabaseClient, appSecret: string, sends: FlowSend[] | undefined, messageId: string | null = null): Promise<number> {
+  let sent = 0
+  for (const f of sends ?? []) {
+    const ok = await autoSend(admin, appSecret, null, { conversation_id: f.conversation_id, text: f.text, auto: 'FLOW', message_id: messageId })
+    if (ok) sent++
+    else await rpc(admin, 'inbox_flow_sent', { p_run: f.run_id, p_ok: false, p_detail: 'not sent (more than 24 hours, or the channel is disconnected)' }).catch(() => undefined)
+  }
+  return sent
+}
+
 /** Every minute while one is due: the follow-ups each store scheduled. */
 async function automationCron(): Promise<Record<string, unknown>> {
   const app = await metaApp()
@@ -215,6 +231,9 @@ async function automationCron(): Promise<Record<string, unknown>> {
     for (const d of due) {
       if (await autoSend(admin, app.app_secret ?? '', null, { conversation_id: d.conversation_id, text: d.text, auto: 'FOLLOW_UP' })) sent++
     }
+    // Automations: waits that are over and chats waiting too long for a reply (none before their SQL is installed).
+    const flows = await rpc<{ sends: FlowSend[] }>(admin, 'inbox_flows_tick', {}).catch(() => null)
+    sent += await sendFlowMessages(admin, app.app_secret ?? '', flows?.sends)
     return { due: due.length, sent }
   })
   const sent = run.results.reduce((n, r) => n + (r.ok ? r.result.sent : 0), 0)
@@ -321,7 +340,7 @@ async function webhook(req: Request): Promise<Response> {
   const posts = new Set<string>()
   const refreshPost = async (ctx: StoreContext, c: Channel, postId: string) => {
     const k = `${c.id}:${postId}`
-    if (posts.has(k) || c.platform === 'WHATSAPP') return
+    if (posts.has(k) || c.platform === 'WHATSAPP' || c.platform === 'WEB') return
     posts.add(k)
     const t = await tokenFor(ctx, c)
     if (!t) return
@@ -341,7 +360,7 @@ async function webhook(req: Request): Promise<Response> {
     const t = await tokenFor(ctx, c)
     const commentId = e.message?.external_id
     if (plan.moderate?.hide) {
-      if (!commentId || c.platform === 'WHATSAPP') return
+      if (!commentId || c.platform === 'WHATSAPP' || c.platform === 'WEB') return
       const record = (status: string, detail: string) => rpc(ctx.admin, 'inbox_automation_record', {
         p: { kind: 'MODERATION', status, conversation_id: r.conversation_id, message_id: r.message_id, detail },
       })
@@ -391,6 +410,12 @@ async function webhook(req: Request): Promise<Response> {
         await rpc(admin, 'inbox_mark_seen_until', { p_channel: channel.id, p_thread_key: e.thread_key, p_until: e.read_until })
         continue
       }
+      // Opened from an ad or link before writing: kept for the chat (its post read once, for the assistant).
+      if (e.type === 'referral' && e.thread_key && e.referral) {
+        await rpc(admin, 'inbox_referral_save', { p: { channel_id: channel.id, thread_key: e.thread_key, referral: e.referral } })
+        if (e.referral.post_id) await refreshPost(store.ctx, channel, e.referral.post_id).catch(() => undefined)
+        continue
+      }
       if (e.type !== 'message' || !e.thread_key || !e.message) continue
       if (e.kind === 'COMMENT' && !channel.receive_comments) continue
       const r = await rpc<{ conversation_id: string; message_id: string; needs_profile: boolean; needs_post: boolean; duplicate: boolean; direction: 'IN' | 'OUT' }>(admin, 'inbox_ingest', {
@@ -398,10 +423,23 @@ async function webhook(req: Request): Promise<Response> {
       })
       if (!r.duplicate) stored++
       if (r.needs_post && e.post?.id) await refreshPost(store.ctx, channel, e.post.id).catch(() => undefined)
+      // The ad, post or link this message came from: on the message and the chat (before the assistant answers).
+      if (!r.duplicate && r.direction === 'IN' && e.message.referral) {
+        await rpc(admin, 'inbox_referral_save', { p: { channel_id: channel.id, thread_key: e.thread_key, referral: e.message.referral,
+          message_id: r.message_id, at: e.message.created_at ?? null } })
+          .catch((err) => void logEvent({ level: 'WARN', category: 'WEBHOOK', source: 'inbox', merchantId, message: `Ad details not stored: ${(err as Error).message}` }))
+        if (e.message.referral.post_id) await refreshPost(store.ctx, channel, e.message.referral.post_id).catch(() => undefined)
+      }
       const fresh = !e.message.created_at || Date.now() - Date.parse(e.message.created_at) < AUTOMATION_MAX_AGE_MS
       if (!r.duplicate && r.direction === 'IN' && channel.platform === 'WHATSAPP' && (e.message.button_payload || e.message.reply_to_external_id)) {
         await customerReply(admin, app.app_secret ?? '', e, r.conversation_id).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Order confirmation reply failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
+      }
+      // The store's automations for this message (labels, assignment, their messages) come first.
+      let flowSent = 0
+      if (!r.duplicate && r.direction === 'IN' && fresh && (e.kind ?? 'MESSAGE') === 'MESSAGE' && !e.message.button_payload) {
+        const flows = await rpc<{ sends: FlowSend[] }>(admin, 'inbox_flows_on_message', { p_conversation: r.conversation_id, p_message: r.message_id }).catch(() => null)
+        flowSent = await sendFlowMessages(admin, app.app_secret ?? '', flows?.sends, r.message_id)
       }
       // The AI assistant answers this customer (instead of the keyword auto replies) when the store turned it on
       // here; the answer is worked out after Meta gets its reply. A tap on an order confirmation button is not a chat.
@@ -416,7 +454,8 @@ async function webhook(req: Request): Promise<Response> {
             .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
         }
       }
-      if (!r.duplicate && r.direction === 'IN' && fresh && !byAssistant) {
+      // An automation that already answered stands in for the keyword auto replies (comments keep their moderation).
+      if (!r.duplicate && r.direction === 'IN' && fresh && !byAssistant && !(flowSent && (e.kind ?? 'MESSAGE') === 'MESSAGE')) {
         await automate(store.ctx, channel, e, r).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Auto reply / moderation failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
       }
@@ -521,6 +560,51 @@ async function connectNumber(
   }
 }
 
+// ------------------------------------------------------------------ website chat
+// The chat bubble on the store's own website. A visitor keeps a random secret in their browser; its hash is the
+// thread, so only that browser reads its chat. Messages go to Unified Inbox (channel Website) and the assistant
+// answers when the store turned it on for the website.
+const webchatSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('send'), secret: z.string().regex(/^[0-9a-f]{32,128}$/), text: z.string().trim().min(1).max(1000),
+    name: z.string().trim().max(80).optional(), phone: z.string().trim().max(20).optional(), page: z.string().trim().max(300).optional() }),
+  z.object({ action: z.literal('poll'), secret: z.string().regex(/^[0-9a-f]{32,128}$/), after: z.string().max(40).optional() }),
+])
+
+async function webchatThreadKey(secretHex: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`fullfilio-webchat:${secretHex}`))
+  return `w_${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40)}`
+}
+
+async function webchat(req: Request): Promise<Response> {
+  const merchantId = storefrontMerchant(req)
+  const input = parse(webchatSchema, await readJson(req, 8 * 1024))
+  const admin = adminClient(merchantId)
+  const thread = await webchatThreadKey(input.secret)
+  if (input.action === 'poll') {
+    return json(req, await rpc(admin, 'webchat_thread', { p_thread_key: thread, p_after: input.after ?? null }))
+  }
+  const r = await rpc<{ conversation_id: string; message_id: string }>(admin, 'webchat_ingest', {
+    p: { thread_key: thread, text: input.text, name: input.name ?? null, phone: input.phone ?? null, page: input.page ?? null },
+  })
+  const app0 = await metaApp()
+  // The store's automations first, then the assistant (as for Messenger), else the keyword auto replies.
+  const flows = await rpc<{ sends: FlowSend[] }>(admin, 'inbox_flows_on_message', { p_conversation: r.conversation_id, p_message: r.message_id }).catch(() => null)
+  const flowSent = await sendFlowMessages(admin, app0.app_secret ?? '', flows?.sends, r.message_id)
+  const ai = await rpc<{ handle: boolean }>(admin, 'ai_on_message', { p_conversation: r.conversation_id, p_message: r.message_id })
+    .catch((err) => { void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId, message: `AI assistant check failed: ${(err as Error).message}` }); return { handle: false } })
+  const app = app0
+  if (ai.handle) {
+    background(answerConversation({ admin, merchantId, appSecret: app.app_secret ?? '' }, r.conversation_id, { settleMs: 2500, deadline: Date.now() + 27_000 })
+      .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
+  } else if (!flowSent) {
+    const plan = await rpc<AutomationPlan>(admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id }).catch(() => null)
+    for (const rule of plan?.replies ?? []) {
+      if (rule.reply_text) await autoSend(admin, app.app_secret ?? '', null, { conversation_id: r.conversation_id, auto: 'AUTO_REPLY', rule_id: rule.rule_id, message_id: r.message_id, text: rule.reply_text })
+    }
+  }
+  return json(req, await rpc(admin, 'webchat_thread', { p_thread_key: thread, p_after: null }))
+}
+
 async function pendingToken(admin: SupabaseClient, user: string): Promise<Pending> {
   const p = await secret<Partial<Pending>>(admin, PENDING_KEY)
   if (!p.token || p.user !== user || !p.expires_at || new Date(p.expires_at).getTime() < Date.now()) {
@@ -534,6 +618,8 @@ export default (
     // Meta: verification (GET) and signed events (POST with a signature header).
     if (req.method === 'GET' || req.headers.has('x-hub-signature-256')) return webhook(req)
     if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed', 'METHOD_NOT_ALLOWED')
+    // The website chat bubble: visitors, no sign-in (a small body, the store from x-merchant-id).
+    if (new URL(req.url).searchParams.get('webchat') === '1') return webchat(req)
 
     // Who is asking comes before the body (up to a file upload's size) is read.
     const user = await optionalUser(req)
@@ -737,6 +823,20 @@ export default (
         return json(req, { ok: true, ...out })
       }
 
+      case 'ai_knowledge_read': {
+        const view = await rpc<{ platform: { model: string; has_key: boolean } }>(staff.client, 'ai_settings_view', {})
+        const g = view.platform.has_key ? await geminiFor(admin, view.platform.model) : null
+        if (!g) throw new HttpError(422, 'Connect the AI model first (Super Admin → Integrations → AI model)', 'AI_UNAVAILABLE')
+        try {
+          const text = await readPdf(g, input.file.data)
+          if (!text) throw new HttpError(422, 'No text could be read from this PDF. Paste the text instead.', 'NO_TEXT')
+          return json(req, { text, name: input.file.name })
+        } catch (e) {
+          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
+          throw e
+        }
+      }
+
       case 'ai_preview': {
         try {
           return json(req, await previewTurn(staff.client, admin, {
@@ -771,7 +871,7 @@ export default (
           .eq('id', input.message_id).eq('merchant_id', staff.merchantId).maybeSingle()
         if (!m?.external_id) throw new HttpError(404, 'Comment not found', 'NOT_FOUND')
         const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: m.conversation_id })
-        if (ctx.kind !== 'COMMENT' || ctx.channel.platform === 'WHATSAPP') throw new HttpError(422, 'Only comments can be liked, hidden or deleted', 'VALIDATION')
+        if (ctx.kind !== 'COMMENT' || ctx.channel.platform === 'WHATSAPP' || ctx.channel.platform === 'WEB') throw new HttpError(422, 'Only comments can be liked, hidden or deleted', 'VALIDATION')
         if (ctx.channel.status === 'DISCONNECTED') throw new HttpError(422, 'This channel is disconnected. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
         const t = (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token
         if (!t) throw new HttpError(422, 'This channel has no access token. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
@@ -788,7 +888,7 @@ export default (
 
       case 'post_refresh': {
         const [c] = await rpc<Channel[]>(admin, 'inbox_channels_for', { p_id: input.channel_id })
-        if (!c || c.platform === 'WHATSAPP') throw new HttpError(404, 'Channel not found', 'NOT_FOUND')
+        if (!c || c.platform === 'WHATSAPP' || c.platform === 'WEB') throw new HttpError(404, 'Channel not found', 'NOT_FOUND')
         const t = (await secret<{ access_token?: string }>(admin, channelKey(c.id))).access_token
         if (!t) throw new HttpError(422, 'This channel is disconnected', 'NOT_CONNECTED')
         let details: PostDetails
@@ -806,7 +906,7 @@ export default (
         if (!input.text?.trim() && !input.file && !input.image_url && !privateText) throw new HttpError(422, 'Write a message or attach something', 'VALIDATION')
         const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: input.conversation_id })
         if (ctx.channel.status === 'DISCONNECTED') throw new HttpError(422, 'This channel is disconnected. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
-        const t = (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token
+        const t = ctx.channel.platform === 'WEB' ? 'website-chat' : (await secret<{ access_token?: string }>(admin, channelKey(ctx.channel.id))).access_token
         if (!t) throw new HttpError(422, 'This channel has no access token. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
 
         // WhatsApp answers a message by its id; comments answer the comment itself.
