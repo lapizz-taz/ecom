@@ -9,7 +9,9 @@ import { env } from '../env.ts'
 import { openaiGenerate } from './openai.ts'
 
 export const GEMINI_SECRET = 'ai.gemini'
-export const DEFAULT_MODEL = 'gemini-2.5-flash'
+/** Google stopped giving gemini-2.5-flash to new keys in 2026 ("no longer available to new users") and names
+ *  gemini-3.5-flash-lite in its place. */
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 /** Which company's model answers: Super Admin chooses (platform_settings ai_assistant.provider). */
 export type AiProvider = 'GEMINI' | 'OPENAI'
 
@@ -52,6 +54,8 @@ export interface GenerateOutput {
   calls: FunctionCall[]
   finishReason: string | null
   usage: { input: number; output: number }
+  /** The model that answered, when Gemini had to use another than the one asked for. */
+  model?: string
 }
 
 export class GeminiError extends Error {
@@ -65,6 +69,17 @@ export type GeminiFetch = (url: string, init: RequestInit) => Promise<Response>
 
 const thinks = (model: string) => /gemini-(2\.5|[3-9])/i.test(model)
 
+/** The model Google names in a "model not available" answer ("… Please update your code to use
+ *  models/gemini-3.5-flash-lite …"), when it is a Gemini model other than the one asked for. */
+export function suggestedModel(message: string, asked: string): string | null {
+  const name = /\buse\s+(?:models\/)?(gemini-[0-9][a-z0-9.-]{0,58}[a-z0-9])/i.exec(message)?.[1]?.toLowerCase() ?? null
+  return name && name !== asked.toLowerCase() ? name : null
+}
+
+/** A model Gemini refused (404) and the one that answered in its place, kept while this instance runs so later
+ *  calls go straight to it. */
+const replaced = new Map<string, string>()
+
 interface RawResponse {
   candidates?: Array<{ content?: { parts?: Part[] }; finishReason?: string }>
   promptFeedback?: { blockReason?: string }
@@ -72,27 +87,35 @@ interface RawResponse {
   error?: { message?: string; status?: string; code?: number }
 }
 
-/** One generateContent call; 429 and 5xx are retried once after a short wait. */
+/**
+ * One generateContent call. 429 and 5xx are retried once after a short wait. A model Gemini no longer gives the
+ * key (404, as gemini-2.5-flash for new keys) is swapped once for the model Google names, else ours, and the swap
+ * is remembered; a thinking setting the model refuses (400) is dropped once.
+ */
 export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<GenerateOutput> {
   if (input.provider === 'OPENAI') return openaiGenerate(input, f, sleep)
-  const body: Record<string, unknown> = {
-    contents: input.contents,
-    generationConfig: {
-      temperature: input.temperature ?? 0.4,
-      maxOutputTokens: input.maxOutputTokens ?? 1024,
-      ...(input.json ? { responseMimeType: 'application/json' } : {}),
-      ...(thinks(input.model) && input.thinking !== undefined ? { thinkingConfig: { thinkingBudget: input.thinking } } : {}),
-    },
-  }
-  if (input.system) body.systemInstruction = { parts: [{ text: input.system }] }
-  if (input.tools?.length) {
-    body.tools = [{ functionDeclarations: input.tools }]
-    body.toolConfig = { functionCallingConfig: { mode: 'AUTO' } }
-  }
-  const url = `${geminiBase()}/models/${encodeURIComponent(input.model)}:generateContent`
+  let model = replaced.get(input.model) ?? input.model
+  let thinking = input.thinking
+  let swapped = false
+  let busyRetried = false
   let last: GeminiError | null = null
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt) await sleep(1200)
+  for (let tries = 0; tries < 4; tries++) {
+    const sendsThinking = thinks(model) && thinking !== undefined
+    const body: Record<string, unknown> = {
+      contents: input.contents,
+      generationConfig: {
+        temperature: input.temperature ?? 0.4,
+        maxOutputTokens: input.maxOutputTokens ?? 1024,
+        ...(input.json ? { responseMimeType: 'application/json' } : {}),
+        ...(sendsThinking ? { thinkingConfig: { thinkingBudget: thinking } } : {}),
+      },
+    }
+    if (input.system) body.systemInstruction = { parts: [{ text: input.system }] }
+    if (input.tools?.length) {
+      body.tools = [{ functionDeclarations: input.tools }]
+      body.toolConfig = { functionCallingConfig: { mode: 'AUTO' } }
+    }
+    const url = `${geminiBase()}/models/${encodeURIComponent(model)}:generateContent`
     let response: Response
     try {
       response = await f(url, {
@@ -103,6 +126,9 @@ export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sle
       })
     } catch (e) {
       last = new GeminiError(`Gemini could not be reached: ${(e as Error).message}`, 0, true)
+      if (busyRetried) break
+      busyRetried = true
+      await sleep(1200)
       continue
     }
     const text = await response.text()
@@ -115,8 +141,28 @@ export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sle
     if (!response.ok || raw.error) {
       const status = response.status || raw.error?.code || 0
       const message = raw.error?.message ?? `HTTP ${status}`
+      // A model this key may not use: once, the one Google names (or ours), remembered for the next calls.
+      if (status === 404 && !swapped) {
+        const next = suggestedModel(message, model) ?? (model !== DEFAULT_MODEL ? DEFAULT_MODEL : null)
+        if (next) {
+          console.warn(`Gemini refused ${model} (${message.slice(0, 160)}); answering with ${next}. Change the model in Super Admin → Integrations → AI model.`)
+          replaced.set(input.model, next)
+          model = next
+          swapped = true
+          continue
+        }
+      }
+      // A thinking setting this model does not take: once more without it.
+      if (status === 400 && sendsThinking && /thinking/i.test(message)) {
+        thinking = undefined
+        continue
+      }
       last = new GeminiError(friendlyGeminiError(status, message), status, status === 429 || status >= 500)
-      if (last.retryable) continue
+      if (last.retryable && !busyRetried) {
+        busyRetried = true
+        await sleep(1200)
+        continue
+      }
       throw last
     }
     const candidate = raw.candidates?.[0]
@@ -133,6 +179,7 @@ export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sle
         input: raw.usageMetadata?.promptTokenCount ?? 0,
         output: (raw.usageMetadata?.candidatesTokenCount ?? 0) + (raw.usageMetadata?.thoughtsTokenCount ?? 0),
       },
+      ...(model !== input.model ? { model } : {}),
     }
   }
   throw last ?? new GeminiError('Gemini could not be reached', 0, true)
@@ -152,13 +199,30 @@ export function friendlyGeminiError(status: number, message: string): string {
   return `Gemini: ${m.slice(0, 200)}`
 }
 
-/** Super Admin's "Save and test": the key can use the model. */
+/** What Super Admin's "Check & save" sends: a tiny real request, so it costs next to nothing. */
+export const KEY_CHECK_PROMPT = 'Reply with the word OK.'
+
+/**
+ * Super Admin's "Check & save": a tiny real request with the model, so a model the key may not use is caught
+ * here, not when customers write (looking the model up passed for gemini-2.5-flash, which new keys may no longer
+ * use). A refused model names the one to type instead.
+ */
 export async function checkGeminiKey(apiKey: string, model: string, f: GeminiFetch = fetch): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
   try {
-    const r = await f(`${geminiBase()}/models/${encodeURIComponent(model)}`, { headers: { 'x-goog-api-key': apiKey }, signal: AbortSignal.timeout(15_000) })
-    const body = await r.json().catch(() => ({})) as { displayName?: string; name?: string; error?: { message?: string } }
-    if (!r.ok) return { ok: false, error: friendlyGeminiError(r.status, body.error?.message ?? `HTTP ${r.status}`) }
-    return { ok: true, name: body.displayName ?? body.name ?? model }
+    const r = await f(`${geminiBase()}/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: KEY_CHECK_PROMPT }] }], generationConfig: { temperature: 0, maxOutputTokens: 32 } }),
+      signal: AbortSignal.timeout(20_000),
+    })
+    const body = await r.json().catch(() => ({})) as { error?: { message?: string } }
+    if (!r.ok) {
+      const message = body.error?.message ?? `HTTP ${r.status}`
+      const instead = r.status === 404 ? suggestedModel(message, model) ?? (model !== DEFAULT_MODEL ? DEFAULT_MODEL : null) : null
+      if (instead) return { ok: false, error: `Gemini does not let this key use ${model}${/new users/i.test(message) ? ' (closed to new keys)' : ''}. Type ${instead} as the model and save again` }
+      return { ok: false, error: friendlyGeminiError(r.status, message) }
+    }
+    return { ok: true, name: model }
   } catch (e) {
     return { ok: false, error: `Gemini could not be reached: ${(e as Error).message}` }
   }

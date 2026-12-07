@@ -8,7 +8,7 @@ import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
 import { runTurn, type TurnResult } from './engine.ts'
-import { type AiProvider, GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
+import { type AiProvider, DEFAULT_MODEL, GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
 import { OPENAI_DEFAULT_MODEL, OPENAI_SECRET } from './openai.ts'
@@ -178,7 +178,7 @@ export async function describeProducts(deps: LiveDeps, deadline: number): Promis
   const { data: settings } = await deps.admin.from('ai_settings').select('enabled, photos_requested_at').maybeSingle()
   if (!settings?.enabled || !settings.photos_requested_at) return 0
   const { data: platform } = await deps.admin.rpc('ai_settings_view').then((r) => r, () => ({ data: null }))
-  const model = (platform as { platform?: { model?: string } } | null)?.platform?.model ?? 'gemini-2.5-flash'
+  const model = (platform as { platform?: { model?: string } } | null)?.platform?.model ?? DEFAULT_MODEL
   const gemini = await geminiFor(deps.admin, model, deps.fetch)
   if (!gemini) return 0
   const todo = await rpc<Array<{ product_id: string; name: string; image_url: string | null }>>(deps.admin, 'ai_profiles_todo', { p_limit: 12 })
