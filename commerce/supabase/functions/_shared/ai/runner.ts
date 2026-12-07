@@ -52,7 +52,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     searchProducts: (q, limit) => rpc<CatalogHit[]>(admin, 'ai_catalog_search', { p_query: q, p_limit: limit }),
     product: (id) => rpc<ProductDetail | null>(admin, 'ai_product', { p_product_id: id }),
     catalogBrief: () => rpc<BriefItem[]>(admin, 'ai_catalog_brief', { p_limit: 1500 }),
-    quote: (items, district, area, phone) => rpc<Quote>(admin, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone }),
+    quote: (items, district, area, phone, coupon) => rpc<Quote>(admin, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),
     findOrders: (num, phone) => rpc<FindResult>(admin, 'ai_find_orders', { p_conversation: conversationId, p_order_number: num, p_phone: phone }),
     placeOrder: (p) => rpc<PlaceResult>(admin, 'ai_place_order', { p_conversation: conversationId, p_pending_id: p.id }),
     applyChange: (p) => rpc<OrderJson>(admin, 'ai_apply_order_change', { p_conversation: conversationId, p_pending_id: p.id }),
@@ -64,7 +64,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
 
 interface SendCtx {
   kind: 'MESSAGE' | 'COMMENT'; thread_key: string; last_customer_message_at: string | null
-  channel: { id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; external_id: string; page_id: string | null; status: string }
+  channel: { id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'; external_id: string; page_id: string | null; status: string }
 }
 
 /**
@@ -73,7 +73,8 @@ interface SendCtx {
  */
 async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult): Promise<number> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
-  const inside = insideReplyWindow(ctx.last_customer_message_at)
+  // Meta's 24-hour rule; the website chat has none.
+  const inside = ctx.channel.platform === 'WEB' || insideReplyWindow(ctx.last_customer_message_at)
   if (!inside) throw new Error('More than 24 hours since the customer wrote: Meta does not allow an automatic reply')
   let sent = 0
   for (const o of turn.outgoing) {
@@ -117,7 +118,8 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     try {
       const gemini = await geminiFor(deps.admin, context.platform.model, deps.fetch)
       if (!gemini) throw new GeminiError(NO_KEY, 0, false)
-      const token = await channelToken(deps.admin, context.channel.id)
+      // The website chat has no token: its messages stay here.
+      const token = context.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, context.channel.id)
       if (!token) throw new Error('The channel is disconnected')
       const graph = new InboxGraph(token, deps.appSecret)
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
@@ -239,6 +241,8 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const examples = await rpc<Array<{ id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean; status?: string }>>(staff, 'ai_examples_list', {})
   // The setup's answers and the delivery areas (none before the setup's SQL is installed).
   const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts }>(staff, 'ai_setup_view', {}).catch(() => null)
+  // The shop's documents (none before the Knowledge files SQL is installed).
+  const documents = await rpc<Array<{ id: string; title: string; body: string }>>(staff, 'ai_knowledge_docs', {}).catch(() => [])
   const s = view.settings as Record<string, unknown>
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
@@ -266,13 +270,14 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,
     examples: examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),
+    documents: Array.isArray(documents) ? documents : [],
   }
   const env: ToolEnv = {
     preview: true,
     searchProducts: (q, limit) => rpc<CatalogHit[]>(staff, 'ai_catalog_search', { p_query: q, p_limit: limit }),
     product: (id) => rpc<ProductDetail | null>(staff, 'ai_product', { p_product_id: id }),
     catalogBrief: () => rpc<BriefItem[]>(staff, 'ai_catalog_brief', { p_limit: 1500 }),
-    quote: (items, district, area, phone) => rpc<Quote>(staff, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone }),
+    quote: (items, district, area, phone, coupon) => rpc<Quote>(staff, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),
     findOrders: async (num, phone) => {
       const r = await rpc<FindResult & { ids?: string[] }>(staff, 'ai_preview_find_orders', { p_platform: input.platform, p_sender_phone: input.phone ?? null, p_known: [...verified], p_order_number: num, p_phone: phone })
       for (const id of r.ids ?? []) verified.add(id)

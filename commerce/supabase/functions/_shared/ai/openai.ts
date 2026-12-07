@@ -21,6 +21,7 @@ export const openaiBase = () => (env('OPENAI_API_URL') ?? 'https://api.openai.co
 export const OPENAI_KEY_PATTERN = /^sk-[A-Za-z0-9_-]{20,300}$/
 
 type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
+  | { type: 'file'; file: { filename: string; file_data: string } }
 interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
 export type ChatMessage =
   | { role: 'system'; content: string }
@@ -66,6 +67,8 @@ export function toChatMessages(system: string | undefined, contents: Content[]):
       if (p.functionResponse || p.thought) continue
       if (typeof p.text === 'string' && p.text) rest.push({ type: 'text', text: p.text })
       else if (p.inlineData?.mimeType.startsWith('image/')) rest.push({ type: 'image_url', image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` } })
+      // A PDF (a knowledge file being read): Chat Completions takes it as a file part.
+      else if (p.inlineData?.mimeType === 'application/pdf') rest.push({ type: 'file', file: { filename: 'document.pdf', file_data: `data:application/pdf;base64,${p.inlineData.data}` } })
       // Voice notes are written down before the conversation is sent (transcribe), so other files are not sent.
     }
     if (!rest.length) continue

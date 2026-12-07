@@ -4,7 +4,11 @@
 import { type Lang, qty, taka } from './language.ts'
 
 export interface SummaryLine { name: string; variant?: string | null; quantity: number; unit_price: number; line_total: number }
-export interface Totals { lines: SummaryLine[]; subtotal: number; delivery_charge: number; discount?: number; total: number; delivery_zone?: string | null }
+export interface Totals {
+  lines: SummaryLine[]; subtotal: number; delivery_charge: number; discount?: number; total: number; delivery_zone?: string | null
+  /** The coupon behind the discount (or the free delivery). */
+  coupon?: string | null; delivery_discount?: number
+}
 export interface Customer { name: string; phone: string; address: string }
 
 const item = (l: SummaryLine, lang: Lang) =>
@@ -13,6 +17,7 @@ const item = (l: SummaryLine, lang: Lang) =>
 const T = {
   EN: {
     title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    coupon: 'Coupon', freeDelivery: 'free delivery',
     name: 'Name', phone: 'Mobile', address: 'Address', confirm: 'Reply "yes" to confirm this order.',
     changeTitle: (n: string) => `Order ${n}, after the change`, changeConfirm: 'Reply "yes" to make this change.',
     placed: (n: string, t: string) => `Your order is placed. Order number: ${n}. Total ${t}, cash on delivery. Thank you!`,
@@ -20,6 +25,7 @@ const T = {
   },
   BN: {
     title: 'অর্ডারের বিবরণ', delivery: 'ডেলিভারি চার্জ', discount: 'ছাড়', total: 'মোট', cod: 'ক্যাশ অন ডেলিভারি',
+    coupon: 'কুপন', freeDelivery: 'ফ্রি ডেলিভারি',
     name: 'নাম', phone: 'মোবাইল', address: 'ঠিকানা', confirm: 'অর্ডারটি কনফার্ম করতে "হ্যাঁ" লিখুন।',
     changeTitle: (n: string) => `অর্ডার ${n}, পরিবর্তনের পর`, changeConfirm: 'পরিবর্তনটি করতে "হ্যাঁ" লিখুন।',
     placed: (n: string, t: string) => `আপনার অর্ডার হয়ে গেছে। অর্ডার নম্বর: ${n}। মোট ${t}, ক্যাশ অন ডেলিভারি। ধন্যবাদ!`,
@@ -27,6 +33,7 @@ const T = {
   },
   BANGLISH: {
     title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    coupon: 'Coupon', freeDelivery: 'free delivery',
     name: 'Nam', phone: 'Mobile', address: 'Thikana', confirm: 'Order confirm korte "ji" ba "yes" likhun.',
     changeTitle: (n: string) => `Order ${n}, change er por`, changeConfirm: 'Change ta korte "ji" ba "yes" likhun.',
     placed: (n: string, t: string) => `Apnar order hoye geche. Order number: ${n}. Total ${t}, cash on delivery. Dhonnobad!`,
@@ -39,7 +46,8 @@ function totalsBlock(t: Totals, lang: Lang): string[] {
   return [
     ...t.lines.map((l) => item(l, lang)),
     `${w.delivery}${t.delivery_zone ? ` (${t.delivery_zone})` : ''}: ${taka(t.delivery_charge, lang)}`,
-    ...(t.discount ? [`${w.discount}: −${taka(t.discount, lang)}`] : []),
+    ...(t.discount ? [`${t.coupon ? `${w.coupon} ${t.coupon}` : w.discount}: −${taka(t.discount, lang)}`] : []),
+    ...(t.coupon && !t.discount && t.delivery_discount ? [`${w.coupon} ${t.coupon}: ${w.freeDelivery}`] : []),
     `${w.total}: ${taka(t.total, lang)} (${w.cod})`,
   ]
 }

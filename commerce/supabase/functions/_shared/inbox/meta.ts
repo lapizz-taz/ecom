@@ -107,7 +107,7 @@ function blobOf(file: OutgoingFile): Blob {
 }
 
 export interface SendTarget {
-  platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
+  platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
   /** Page id (Messenger), Instagram account id, or WhatsApp phone number id. */
   account_id: string
   /** The Page that sends for an Instagram account. */
@@ -131,6 +131,11 @@ export interface SendInput {
 /** Sends one message; returns the platform's message id and what was attached. */
 export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[] }> {
   const text = input.text?.trim()
+  // The store's website chat: nothing to send anywhere; the visitor's chat window picks the message up.
+  if (t.platform === 'WEB') {
+    if (input.file) throw new Error('Files cannot be sent in the website chat yet: send a link instead')
+    return { external_id: `web-${crypto.randomUUID()}`, attachments: input.image_url ? [{ type: 'image', url: input.image_url }] : [] }
+  }
   if (t.platform === 'WHATSAPP') {
     const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to: t.to,
       ...(input.reply_to_external_id ? { context: { message_id: input.reply_to_external_id } } : {}) }

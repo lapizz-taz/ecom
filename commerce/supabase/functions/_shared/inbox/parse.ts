@@ -2,7 +2,8 @@
 // Instagram comments) turned into one shape the inbox stores. Pure: no I/O, so
 // every payload Meta documents is covered by unit tests.
 
-export type InboxPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
+/** WEB: the chat bubble on the store's own website (no Meta). */
+export type InboxPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
 
 export interface InboxAttachment {
   type: 'image' | 'video' | 'audio' | 'file' | 'sticker' | 'location' | 'product' | 'other'
@@ -16,11 +17,33 @@ export interface InboxAttachment {
   lng?: number
 }
 
+/**
+ * Where a chat came from, as Meta tells it: a click-to-message ad (Messenger, Instagram, WhatsApp), a boosted or
+ * organic post (WhatsApp), or a link with a ref (m.me / ig.me / a Shops product). Stored on the conversation so the
+ * team sees the ad and the assistant knows which product "price koto?" means.
+ */
+export interface InboxReferral {
+  source: 'AD' | 'POST' | 'LINK' | 'PRODUCT' | 'OTHER'
+  ad_id?: string
+  post_id?: string
+  product_id?: string
+  /** The ref set on the ad or link. */
+  ref?: string
+  title?: string
+  body?: string
+  photo_url?: string
+  video_url?: string
+  source_url?: string
+  /** WhatsApp's click id for this ad click (Meta asks to keep it with the conversation). */
+  click_id?: string
+}
+
 export interface InboxEvent {
   platform: InboxPlatform
   /** Page id, Instagram account id or WhatsApp phone number id the event is for. */
   account_id: string
-  type: 'message' | 'status' | 'read'
+  /** referral: the customer opened the chat from an ad or link and has not written yet (Messenger, Instagram). */
+  type: 'message' | 'status' | 'read' | 'referral'
   kind?: 'MESSAGE' | 'COMMENT'
   thread_key?: string
   customer?: { external_id?: string; name?: string; phone?: string; avatar?: string }
@@ -35,7 +58,11 @@ export interface InboxEvent {
     created_at?: string
     /** WhatsApp: the payload of the quick-reply button the customer tapped (our Confirm / Cancel carry the order's token). */
     button_payload?: string
+    /** The ad, post or link this message came from. */
+    referral?: InboxReferral
   }
+  /** type referral: the ad or link the customer opened the chat from. */
+  referral?: InboxReferral
   status?: { external_id: string; status: 'DELIVERED' | 'READ' | 'FAILED' | 'SENT'; error?: string }
   /** Messenger/Instagram read receipt: every message sent before this time was seen. */
   read_until?: string
@@ -69,6 +96,51 @@ function messengerAttachment(a: Json): InboxAttachment {
   return { type: (known as readonly string[]).includes(type ?? '') ? (type as InboxAttachment['type']) : 'other', url, name: str(payload.title) }
 }
 
+const httpUrl = (v: unknown): string | undefined => {
+  const u = str(v)
+  return u && /^https?:\/\//i.test(u) ? u.slice(0, 1000) : undefined
+}
+const clip = (v: unknown, n: number): string | undefined => str(v)?.slice(0, n)
+const compact = (r: InboxReferral): InboxReferral =>
+  Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined && v !== '')) as unknown as InboxReferral
+
+/**
+ * Messenger and Instagram referral (messaging_referrals, a Get Started postback, or message.referral): an ad
+ * (source ADS, ad_id, ads_context_data), an m.me / ig.me link (SHORTLINK, ref) or a Shops product.
+ */
+export function messengerReferral(raw: unknown): InboxReferral | undefined {
+  const r = obj(raw)
+  if (!Object.keys(r).length) return undefined
+  const ctx = obj(r.ads_context_data)
+  const product = obj(r.product)
+  const src = (str(r.source) ?? '').toUpperCase()
+  const adId = str(r.ad_id)
+  const productId = str(product.id) ?? str(ctx.product_id)
+  const source: InboxReferral['source'] = src === 'ADS' || adId ? 'AD' : product.id ? 'PRODUCT' : src === 'SHORTLINK' || r.ref ? 'LINK' : 'OTHER'
+  const out = compact({
+    source, ad_id: adId, post_id: str(ctx.post_id), product_id: productId, ref: clip(r.ref, 250),
+    title: clip(ctx.ad_title, 300), photo_url: httpUrl(ctx.photo_url), video_url: httpUrl(ctx.video_url),
+  })
+  return out.ad_id || out.post_id || out.product_id || out.ref || out.title || out.photo_url ? out : undefined
+}
+
+/** WhatsApp Cloud API: the click-to-WhatsApp ad or post (source_type ad / post) a message came from. */
+export function whatsappReferral(raw: unknown): InboxReferral | undefined {
+  const r = obj(raw)
+  if (!Object.keys(r).length) return undefined
+  const type = (str(r.source_type) ?? '').toLowerCase()
+  const id = str(r.source_id)
+  const out = compact({
+    source: type === 'ad' ? 'AD' : type === 'post' ? 'POST' : 'OTHER',
+    ad_id: type === 'ad' ? id : undefined, post_id: type === 'post' ? id : undefined,
+    title: clip(r.headline, 300), body: clip(r.body, 1000),
+    photo_url: httpUrl(r.image_url) ?? httpUrl(r.thumbnail_url), video_url: httpUrl(r.video_url),
+    source_url: httpUrl(r.source_url), click_id: clip(r.ctwa_clid, 250), ref: clip(r.ref, 250),
+  })
+  // Sometimes only source_url arrives (the customer wrote before the ad's details loaded on their phone).
+  return out.ad_id || out.post_id || out.source_url || out.title ? out : undefined
+}
+
 /** Messenger (object "page") and Instagram (object "instagram") messaging events. */
 function fromMessaging(platform: 'FACEBOOK' | 'INSTAGRAM', entryId: string, m: Json): InboxEvent[] {
   const sender = str(obj(m.sender).id)
@@ -82,11 +154,19 @@ function fromMessaging(platform: 'FACEBOOK' | 'INSTAGRAM', entryId: string, m: J
     if (read.watermark) return [{ platform, account_id: entryId, type: 'read', thread_key: sender, read_until: toIso(read.watermark) }]
     return arr(delivery.mids).map((mid) => ({ platform, account_id: entryId, type: 'status' as const, status: { external_id: String(mid), status: 'DELIVERED' as const } }))
   }
-  if (!m.message || message.is_deleted) return []
+  if (!m.message) {
+    // Opened from an ad or link (messaging_referrals), or Get Started tapped on one: no message yet.
+    const referral = messengerReferral(m.referral) ?? messengerReferral(obj(m.postback).referral)
+    return referral && sender && sender !== entryId
+      ? [{ platform, account_id: entryId, type: 'referral', thread_key: sender, customer: { external_id: sender }, referral }]
+      : []
+  }
+  if (message.is_deleted) return []
   // An echo is a message the business sent (from here, Meta Business Suite or the phone app).
   const echo = message.is_echo === true
   const customer = echo ? recipient : sender
   if (!customer) return []
+  const referral = echo ? undefined : messengerReferral(message.referral) ?? messengerReferral(m.referral)
   const attachments = arr(message.attachments).map((a) => messengerAttachment(obj(a)))
   const replyTo = str(obj(message.reply_to).mid)
   return [{
@@ -95,6 +175,7 @@ function fromMessaging(platform: 'FACEBOOK' | 'INSTAGRAM', entryId: string, m: J
     message: {
       external_id: str(message.mid), direction: echo ? 'OUT' : 'IN', body: str(message.text),
       attachments, reply_to_external_id: replyTo, created_at: toIso(m.timestamp),
+      ...(referral ? { referral } : {}),
     },
   }]
 }
@@ -184,6 +265,7 @@ function fromWhatsApp(value: Json): InboxEvent[] {
     const from = str(m.from)
     if (!from) continue
     const { body, attachments, button_payload } = whatsappMessage(m)
+    const referral = whatsappReferral(m.referral)
     out.push({
       platform: 'WHATSAPP', account_id: phoneId, type: 'message', kind: 'MESSAGE', thread_key: from,
       customer: { external_id: from, phone: from, name: names.get(from) },
@@ -191,6 +273,7 @@ function fromWhatsApp(value: Json): InboxEvent[] {
         external_id: str(m.id), direction: 'IN', body, attachments,
         reply_to_external_id: str(obj(m.context).id), created_at: toIso(m.timestamp),
         ...(button_payload ? { button_payload } : {}),
+        ...(referral ? { referral } : {}),
       },
     })
   }

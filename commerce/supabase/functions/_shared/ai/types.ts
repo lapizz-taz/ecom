@@ -2,7 +2,7 @@
 import type { Lang, ReplySetting } from './language.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 
-export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
+export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
 
 export interface AiAttachment { type: string; url?: string; media_id?: string; mime?: string; name?: string; caption?: string }
 
@@ -28,6 +28,8 @@ export interface Pending {
   changes?: Record<string, string | number>
   /** A note the customer asked for on a new order. */
   note?: string
+  /** The coupon code the customer gave (checked when the summary was made, and again when the order is placed). */
+  coupon?: string
   total: number
   summary: string
   created_at: string
@@ -44,8 +46,29 @@ export interface Memory {
   last_order?: { id: string; number: string; total: number }
 }
 
+/** The ad, post or link the chat came from (Meta's referral), with the ad's own words when the store's ads are synced. */
+export interface AdContext {
+  source: 'AD' | 'POST' | 'LINK' | 'PRODUCT' | 'OTHER'
+  ad_id?: string
+  post_id?: string
+  product_id?: string
+  ref?: string
+  title?: string
+  body?: string
+  photo_url?: string
+  video_url?: string
+  source_url?: string
+  at?: string
+  ad_name?: string
+  ad_text?: string
+  post_caption?: string
+  post_image_url?: string
+}
+
 export interface AiContext {
   conversation: { id: string; thread_key: string; customer_name: string | null; customer_phone: string | null; customer_address: string | null; linked_order_id: string | null }
+  /** Where the chat came from, when Meta said (an ad, a post, a link). */
+  ad?: AdContext | null
   channel: { id: string; platform: Platform; name: string; external_id: string; page_id: string | null; status?: string }
   shop: { name: string }
   settings: {
@@ -63,6 +86,10 @@ export interface AiContext {
   messages: AiMessage[]
   /** The team's approved answers, newest first. */
   examples: Array<{ id?: string; customer: string; reply: string; note?: string | null }>
+  /** The shop's own documents (Knowledge files): FAQs, policies, size guides. */
+  documents?: Array<{ id?: string; title: string; body: string }>
+  /** The passages of those documents picked for this answer (set by the engine). */
+  passages?: Array<{ doc: string; heading: string | null; text: string }>
 }
 
 export interface InlineMedia { mime: string; data: string }
@@ -76,7 +103,8 @@ export interface ProductVariant { variant_id: string; title: string; size?: stri
 export interface ProductDetail { product_id: string; name: string; category?: string | null; description?: string | null; option_names?: unknown; shipping_note?: string | null; variants: ProductVariant[]; images: string[]; pre_order?: boolean }
 export interface BriefItem { product_id: string; name: string; category?: string | null; brand?: string | null; tags?: string[] | null; caption?: string | null; image_url: string | null }
 export interface QuoteLine { variant_id: string; product_id: string; name: string; variant: string | null; quantity: number; unit_price: number; line_total: number; available?: number | null }
-export interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; delivery_charge: number; total: number; delivery_zone?: string | null; estimated_days?: string | null; stock_errors: Array<{ variant_id: string; code: string; message: string; available?: number }> }
+export interface QuoteCoupon { code: string; valid: boolean; message: string | null; reason?: string | null; discount: number; delivery_discount: number }
+export interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; delivery_charge: number; total: number; delivery_zone?: string | null; estimated_days?: string | null; stock_errors: Array<{ variant_id: string; code: string; message: string; available?: number }>; coupon?: QuoteCoupon | null }
 
 export interface OrderJson {
   id: string; number: string; web_number?: string | null; store_number?: string | null; placed_at: string; stage: string; status: string
@@ -97,7 +125,7 @@ export interface ToolEnv {
   searchProducts(query: string, limit: number): Promise<CatalogHit[]>
   product(id: string): Promise<ProductDetail | null>
   catalogBrief(): Promise<BriefItem[]>
-  quote(items: PendingItem[], district: string | null, area: string | null, phone: string | null): Promise<Quote>
+  quote(items: PendingItem[], district: string | null, area: string | null, phone: string | null, coupon?: string | null): Promise<Quote>
   findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>
   placeOrder(pending: Pending): Promise<PlaceResult>
   applyChange(pending: Pending): Promise<OrderJson>

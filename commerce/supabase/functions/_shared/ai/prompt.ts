@@ -6,7 +6,7 @@ import type { Lang } from './language.ts'
 import { setupPrompt } from './setup.ts'
 import type { AiContext, AiMessage, InlineMedia, Memory, Pending } from './types.ts'
 
-const PLATFORM: Record<string, string> = { FACEBOOK: 'Facebook Messenger', INSTAGRAM: 'Instagram', WHATSAPP: 'WhatsApp' }
+const PLATFORM: Record<string, string> = { FACEBOOK: 'Facebook Messenger', INSTAGRAM: 'Instagram', WHATSAPP: 'WhatsApp', WEB: 'website chat' }
 
 const LANGUAGE_RULE: Record<string, string> = {
   AUTO: `Reply in the customer's language. Bangla script → reply in Bangla script. Banglish (Bangla written in English letters, like "dam koto", "ache?", "nibo") → reply in Banglish. English → English. If the customer asks you to switch language, switch and keep it. A Bangla voice note → reply in Bangla script unless they write in Banglish.`,
@@ -43,8 +43,10 @@ export function systemPrompt(p: PromptInput): string {
       ? `An order summary was sent and is waiting for the customer's yes:\n${p.pending.summary}`
       : `A change to order ${p.pending.order_number} was sent and is waiting for the customer's yes:\n${p.pending.summary}`)
   }
+  const ad = adSection(c, p.memory)
   const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(p.now)
   const setup = setupPrompt(s.setup ?? {}, c.delivery)
+  const docs = (c.passages ?? []).map((x, i) => `Passage ${i + 1} (${x.doc}${x.heading ? ` › ${x.heading}` : ''}):\n${x.text}`).join('\n\n')
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -54,7 +56,7 @@ Write this answer in ${LANG_NAME[p.lang]}. Customers mix Bangla, English and Ban
 Style: warm, polite and short, like a good shop assistant: one to three short sentences, no long paragraphs, at most one emoji. In Bangla or Banglish say "apni", and "apu" or "bhaiya" when it fits.
 
 FACTS
-Answer only from what the tools return (the shop's products with their descriptions, prices, sizes, stock, delivery charges and the customer's own orders), the shop setup, the shop notes, the approved answers and the common-sense rules below. Never guess a price, a variant, stock, a delivery charge, an order number, an order's status or a shop policy. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If the answer is not in those sources, or a tool fails, call hand_over.
+Answer only from what the tools return (the shop's products with their descriptions, prices, sizes, stock, delivery charges and the customer's own orders), the shop setup, the shop notes, the approved answers, the shop's documents and the common-sense rules below. Never guess a price, a variant, stock, a delivery charge, an order number, an order's status or a shop policy. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If the answer is not in those sources, or a tool fails, call hand_over.
 
 PRODUCTS
 Use search_products and get_product for prices, variants and stock. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with them and ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
@@ -80,6 +82,7 @@ COMMON SENSE (what a good shop assistant does without asking the shop)
 - Sold out: say plainly that it (or that size or colour) is out of stock right now. If get_product says pre_order: true, offer a pre-order (next rule); otherwise offer a size or colour of the same product that is in stock, or a similar product that is in stock (search_products). Never take an order for something out of stock.
 - Pre-orders: only for a product (or the size or colour asked) that is out of stock and that get_product marks pre_order: true. Tell them the advance and how long a pre-order takes (the shop setup), collect the size or colour, quantity, full name, mobile number and full address, then call request_preorder and tell them the team will confirm the pre-order and the advance. Never use prepare_order or place_order for a pre-order. Without pre_order: true it cannot be pre-ordered.
 - Prices are fixed. When a customer bargains ("last price koto?", "kom hobe?", "discount den"), say politely that the price is fixed, and mention the free-delivery offer if the shop has one. Never offer a discount yourself.
+- Coupon or promo codes: when the customer gives one, pass it as coupon_code to quote and prepare_order; the tool checks it with the shop's own coupons and the summary shows the discount. If the tool says it does not work, tell them why (expired, used up, minimum order, already used) and ask if they want to order without it. Never make up a code or promise a discount the tool did not give.
 - Orders are taken here in the chat. Several items can go in one order; quote and prepare_order work out the delivery charge for all of them. The summary from prepare_order already shows each item with its size or colour, the quantity and price, the delivery charge, the total, the name, mobile and address: send it as it is. After place_order, give the order number and say ${s.order_after === 'CONFIRM' ? 'that it is confirmed' : 'that the team will call or message to confirm it before it ships'}.
 - An advance: when the shop setup asks for one, tell them how much and where to send it, and ask for the transaction ID; the team checks it.
 - Cancelling an order: take the request and call hand_over; you cannot cancel an order yourself.
@@ -90,13 +93,38 @@ COMMON SENSE (what a good shop assistant does without asking the shop)
 HAND OVER
 Call hand_over when the answer is not in the tools, the shop setup, the shop notes or the approved answers, when the customer asks for a person, is angry, or has a payment problem. The shop's handoff message is sent for you after your reply: do not write your own goodbye or promise when someone will reply. You may first answer the parts of the question you are sure of from the tools, or write nothing.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
 
-${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
+${ad ? `${ad}
+
+` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
-${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
+${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 
 Messages from the team appear as "[team]"; earlier automatic replies as "[auto]". Now: ${date} (Bangladesh).`
+}
+
+const quote = (t: string | undefined, n: number) => (t ? `"${t.replace(/\s+/g, ' ').trim().slice(0, n)}"` : '')
+
+/**
+ * Where the chat started: the ad (its title, words, the post's caption) or post the customer tapped. "Price koto?"
+ * from an ad chat means the ad's product, so the assistant finds it first: match_photo with "ad" (the ad's photo
+ * against the catalog) or a search with the ad's words.
+ */
+export function adSection(c: AiContext, memory: Memory): string {
+  const a = c.ad
+  if (!a || !['AD', 'POST', 'PRODUCT'].includes(a.source)) return ''
+  const what = a.source === 'AD' ? 'one of the shop\'s ads' : a.source === 'POST' ? 'one of the shop\'s posts' : 'a product in the shop\'s catalog'
+  const lines = [`The customer started this chat from ${what}.`]
+  const title = a.title ?? a.ad_name
+  if (title) lines.push(`Title: ${quote(title, 200)}.`)
+  const words = [a.body, a.ad_text, a.post_caption].filter(Boolean).map((t) => quote(t, 400))
+  if (words.length) lines.push(`Its text: ${words.join(' / ')}.`)
+  const matched = memory.photos?.ad
+  if (matched?.length) lines.push(`The ad's photo matched: ${matched.map((m) => `${m.name} (product_id ${m.product_id}, ${Math.round(m.confidence * 100)}%)`).join('; ')}.`)
+  else if (a.photo_url || a.post_image_url) lines.push('Its photo can be checked against the catalog with match_photo using message "ad".')
+  lines.push('When they ask "price koto?", "eta ache?", "details", "available?" or anything else without naming a product, they mean the product in this ad or post: find it first (match_photo with "ad", or search_products with words from the ad), then answer about it. If the ad shows several products, ask which one.')
+  return `WHERE THIS CHAT STARTED\n${lines.join('\n')}`
 }
 
 /** A customer message as text: its number, the words, and what came with it. */

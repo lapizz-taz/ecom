@@ -20,6 +20,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { ConnectGuide, guideSkipped } from '@/features/inbox/connect-guide'
 import { listenForMetaAnswer, openMetaWindow } from '@/features/inbox/meta-popup'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
+import { WebchatCard } from '@/features/inbox/webchat-card'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
@@ -31,11 +32,12 @@ import {
 
 type Filter = 'ALL' | InboxPlatform
 
-const TITLE: Record<InboxPlatform, string> = { FACEBOOK: 'Facebook Page', INSTAGRAM: 'Instagram Account', WHATSAPP: 'WhatsApp Business Account' }
+const TITLE: Record<InboxPlatform, string> = { FACEBOOK: 'Facebook Page', INSTAGRAM: 'Instagram Account', WHATSAPP: 'WhatsApp Business Account', WEB: 'Website chat' }
 const BLURB: Record<InboxPlatform, string> = {
   FACEBOOK: 'Messenger conversations, and comments on your posts and ads.',
   INSTAGRAM: 'DMs, story replies and comments on your posts and Reels.',
   WHATSAPP: 'Chats with customers on your business number.',
+  WEB: 'A chat bubble on your own website.',
 }
 const profileUrl = (c: InboxChannel): string | null => (c.platform === 'INSTAGRAM' && c.username ? `https://www.instagram.com/${c.username}` : null)
 
@@ -95,7 +97,8 @@ export default function InboxChannelsPage() {
   const channels = overview.data!.channels
   const busy = (k: MetaConnectKind) => start.isPending && start.variables?.kind === k
   const numbered = channels.map((c) => ({ c, n: channels.filter((o) => o.platform === c.platform && o.created_at <= c.created_at).length }))
-  const shown = numbered.filter(({ c }) => filter === 'ALL' || c.platform === filter)
+  // The website chat has its own card (it is not a Meta connection).
+  const shown = numbered.filter(({ c }) => c.platform !== 'WEB' && (filter === 'ALL' || c.platform === filter))
   const adds = (['FACEBOOK', 'INSTAGRAM', 'WHATSAPP'] as const).filter((p) => filter === 'ALL' || p === filter)
 
   return (
@@ -115,6 +118,7 @@ export default function InboxChannelsPage() {
           </TabsList>
         </Tabs>
       </div>
+      {filter === 'ALL' && <WebchatCard />}
       {!ready && (
         <p className="rounded-[10px] bg-amber-500/10 px-3 py-2.5 text-sm">Connecting with Facebook is not switched on yet. Fullfilio is finishing the setup with Meta; you can connect as soon as it is ready.</p>
       )}

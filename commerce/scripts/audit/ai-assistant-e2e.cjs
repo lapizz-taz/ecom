@@ -21,7 +21,7 @@
 // Needs Chromium and worker/db/generated/seed.sql (npm run db:seed).
 const { spawn } = require('node:child_process')
 const http = require('node:http')
-const { createHmac } = require('node:crypto')
+const { createHash, createHmac, randomBytes } = require('node:crypto')
 const { readFileSync, writeFileSync, mkdtempSync, mkdirSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
@@ -194,6 +194,12 @@ function turn(body) {
     if ((/(order|অর্ডার)/.test(low) || number) && /(kothay|koi|kobe|status|track|khobor|কোথায়|কবে)/.test(low)) {
       return call('find_orders', { ...(number ? { order_number: number } : {}), ...(phone ? { phone } : {}) })
     }
+    // A chat from an ad: "price koto?" means the ad's product (found by the ad's words).
+    const adTitle = /WHERE THIS CHAT STARTED[\s\S]*?\nTitle: "([^"]+)"/.exec(system)?.[1]
+    if (adTitle && !focus && /(price|dam) koto/.test(low)) return call('search_products', { query: adTitle.split(/\s+/).slice(0, 2).join(' ') })
+    // The shop's documents: the answer from the passage it was given.
+    const passage = /FROM THE SHOP'S DOCUMENTS[^\n]*\nPassage 1 \(([^)]*)\):\n([^\n]+)/.exec(system)
+    if (passage && /(return|ferot)/.test(low)) return say(t(`জি: ${passage[2]}`, `Ji apu: ${passage[2]}`, passage[2]))
     if (focus && (/(price|dam|koto|nibo|nebo)/.test(low) || phone)) return call('get_product', { product_id: focus[2] })
     // "price koto?" with no product in the chat: the common-sense rule says ask which one.
     if (/(price|dam) koto/.test(low)) return say(t('কোন প্রোডাক্টের দাম জানতে চান? নাম বা একটা স্ক্রিনশট পাঠান।', 'Kon product er dam jante chan apu? Nam ba ekta screenshot pathan.', 'Which product would you like the price of? Send its name or a screenshot.'))
@@ -241,7 +247,8 @@ function turn(body) {
       if (phone && pick) {
         const [name] = latest.replace(/\[m\d+\]\s*/g, '').split(',')
         const address = latest.slice(latest.indexOf(phone) + phone.length).replace(/^[\s,]+/, '').trim()
-        return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }], customer_name: name.trim(), phone, address })
+        const coupon = /coupon\s+([a-z0-9_-]{3,32})/i.exec(allUser)?.[1]
+        return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }], customer_name: name.trim(), phone, address: address.replace(/,?\s*coupon\s+\S+/i, ''), ...(coupon ? { coupon_code: coupon } : {}) })
       }
       if (/(nibo|nebo)/.test(low) && pick) {
         return say(t(`জি, ${p.name} – ${pick.title} (৳${pick.price})। অর্ডার করতে আপনার নাম, মোবাইল নম্বর আর পুরো ঠিকানা দিন।`,
@@ -261,6 +268,7 @@ function turn(body) {
         `This is our ${p.name}: ${list}.${out.length ? ` ${out.join(', ')} is out of stock.` : ''} Which one would you like?`))
     }
     case 'prepare_order':
+      if (r.coupon_problem) return say(`Sorry, ${r.coupon_problem}. Coupon chara order korben?`)
       if (r.summary) return say(t('অর্ডারটা কনফার্ম করবেন? "জি" লিখে জানান।', 'Order ta confirm korben? "Ji" likhe janan.', 'Shall I place the order? Reply "yes" to confirm.'))
       return say(t(`দয়া করে দিন: ${(r.missing ?? r.stock_problems ?? []).join(', ')}`, `Please din: ${(r.missing ?? r.stock_problems ?? []).join(', ')}`, `Please send: ${(r.missing ?? r.stock_problems ?? []).join(', ')}`))
     case 'place_order':
@@ -828,6 +836,112 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('back to Gemini with its saved key, without pasting it again (the OpenAI key stays saved too)',
       backToGemini.status === 200 && onGemini.body?.provider === 'GEMINI' && onGemini.body?.has_key === true && onGemini.body?.keys?.OPENAI?.has_key === true, JSON.stringify(onGemini.body))
 
+    // =========================================================== 7 Dec 2026: the ad a chat came from, coupons, knowledge files, website chat, automations, chat reports
+    // ---- the store's Meta ads, as the Ads sync keeps them
+    await call('POST', '/rest/v1/meta_campaigns', { body: { id: '120200000000001', name: 'Eid rings' } })
+    await call('POST', '/rest/v1/meta_adsets', { body: { id: '120210000000001', campaign_id: '120200000000001', name: 'Dhaka women 20-35' } })
+    await call('POST', '/rest/v1/meta_ads', { body: { id: '120220000000001', adset_id: '120210000000001', campaign_id: '120200000000001', name: 'Ancient Ring video', title: 'Ancient Ring', body: '925 silver, gold plated' } })
+    await call('POST', '/rest/v1/coupons', { body: { code: 'EID10', description: 'Eid: ৳100 off', discount_type: 'FIXED', discount_value: 100, usage_limit: 50 } })
+    // ---- opened from the ad: Meta's referral comes before the first message
+    const AD = '9020'
+    const adHook = await hook({ object: 'page', entry: [{ id: PAGE, time: Date.now(), messaging: [{ sender: { id: AD }, recipient: { id: PAGE }, timestamp: Date.now(),
+      referral: { source: 'ADS', type: 'OPEN_THREAD', ad_id: '120220000000001', ads_context_data: { ad_title: 'Ancient Ring | 925 silver, gold plated', photo_url: media('ring-silver'), post_id: '1001_2002' } } }] }] })
+    r = await say(AD, messenger(AD, 'm.ad1', { text: 'price koto?' }))
+    const adConvId = r.conv
+    const adRow = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${adConvId}&select=ad_referral,ad_referral_at,labels`)).body?.[0]
+    const adPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('opened from an ad (the referral comes before the first message): the chat keeps the ad, labelled "From ad"', adHook === 200 && adRow?.ad_referral?.source === 'AD'
+      && adRow?.ad_referral?.ad_id === '120220000000001' && /^Ancient Ring/.test(adRow?.ad_referral?.title ?? '') && (adRow?.labels ?? []).includes('From ad'), JSON.stringify(adRow))
+    step('"price koto?" from the ad: the assistant knows the ad (its title and the ad\'s own words) and answers about its product',
+      r.run?.status === 'REPLIED' && /WHERE THIS CHAT STARTED/.test(adPrompt) && /Title: "Ancient Ring/.test(adPrompt) && /925 silver, gold plated/.test(adPrompt)
+        && (r.run?.steps ?? []).map((x) => x.tool).filter((x) => !['approved_answers', 'knowledge_files'].includes(x)).join(',') === 'search_products,get_product' && /Ancient Ring/.test(r.text) && /৳1,250/.test(r.text),
+      JSON.stringify({ text: r.text, tools: (r.run?.steps ?? []).map((x) => x.tool) }))
+    // ---- a coupon in the order
+    r = await say(AD, messenger(AD, 'm.ad2', { text: 'silver ta nibo, size 8' }))
+    r = await say(AD, messenger(AD, 'm.ad3', { text: 'Farzana Haque, 01911223344, House 7, Road 11, Banani, Dhaka, coupon EID10' }))
+    step('a coupon in the chat: checked with the checkout\'s own rules, the summary shows it (৳1,250 + ৳80 − ৳100 = ৳1,230)', r.run?.status === 'REPLIED' && /Coupon EID10: −৳100/.test(r.text) && /৳1,230/.test(r.text)
+      && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order' && /coupon EID10/.test(x.note ?? '')), JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note]) }))
+    const badCoupon = await rpc('ai_quote', { p_items: [{ variant_id: variants['ANR-S8'], quantity: 1 }], p_district: 'Dhaka', p_coupon: 'EID99' }, T)
+    step('a code that does not exist is refused with the checkout\'s reason', badCoupon.body?.coupon?.valid === false && badCoupon.body?.coupon?.reason === 'NOT_FOUND', JSON.stringify(badCoupon.body?.coupon))
+    r = await say(AD, messenger(AD, 'm.ad4', { text: 'ji confirm' }))
+    const adOrder = (await call('GET', `/rest/v1/orders?customer_phone=eq.01911223344&select=id,order_number,coupon_code,discount_total,total_amount`)).body?.[0]
+    const adAttr = (await call('GET', `/rest/v1/order_attributions?order_id=eq.${adOrder?.id}&select=channel,source,campaign,adset,ad,ad_id,recorded_by`)).body?.[0]
+    const couponNow = (await call('GET', '/rest/v1/coupons?code=eq.EID10&select=usage_count')).body?.[0]
+    step('"ji confirm": the order carries the coupon (counted once) and its real number is in the reply', !!adOrder && adOrder.coupon_code === 'EID10' && Number(adOrder.discount_total) === 100
+      && Number(adOrder.total_amount) === 1230 && r.text.includes(adOrder.order_number) && couponNow?.usage_count === 1, JSON.stringify({ adOrder, couponNow, text: r.text }))
+    step('the order is credited to the ad: Messenger Ads, with the campaign, ad set and ad', adAttr?.channel === 'paid_social' && adAttr?.source === 'Messenger Ads' && adAttr?.campaign === 'Eid rings'
+      && adAttr?.adset === 'Dhaka women 20-35' && adAttr?.ad === 'Ancient Ring video' && adAttr?.ad_id === '120220000000001' && adAttr?.recorded_by === 'SYSTEM', JSON.stringify(adAttr))
+
+    // ---- knowledge files: the shop's own return policy
+    const doc = await rpc('ai_knowledge_save', { p: { title: 'Return policy', file_name: 'return-policy.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      body: 'Returns\nYou can return an item within 3 days of delivery if it is unused and in its box. Send us an unboxing video for a damaged item.\n\nExchange\nOne free size exchange within 7 days of delivery.\n\nCare\nKeep silver away from perfume and water, and store it in the pouch.' } }, T)
+    const KN = '9021'
+    r = await say(KN, messenger(KN, 'm.kn1', { text: 'return kora jabe?' }))
+    const knPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('Knowledge files: "return kora jabe?" is answered from the shop\'s own return policy (its closest passage goes to the model)', doc.status === 200 && doc.body?.docs?.length === 1
+      && r.run?.status === 'REPLIED' && /within 3 days of delivery/.test(r.text) && /FROM THE SHOP'S DOCUMENTS/.test(knPrompt) && /Passage 1 \(Return policy › Returns\)/.test(knPrompt)
+      && (r.run?.steps ?? []).some((x) => x.tool === 'knowledge_files'), JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => x.tool), docs: doc.body?.docs?.length }))
+
+    // ---- the website chat bubble: a visitor writes, the assistant answers in the bubble, the team replies from Unified Inbox
+    const webOn = await rpc('webchat_settings_save', { p: { enabled: true, title: 'Sonar Jewellery', greeting: 'Hi! Ask us about sizes, delivery or your order.' } }, T)
+    const webChannel = webOn.body?.channel_id
+    await rpc('ai_settings_save', { p: { channel_ids: [fb, ig, wa, webChannel] } }, T)
+    const config = (await rpc('storefront_config', {})).body
+    step('Website chat on: a Website channel, and the store\'s settings carry the bubble (and still name the store)', webOn.status === 200 && webOn.body?.enabled === true && !!webChannel
+      && config?.webchat?.title === 'Sonar Jewellery' && config?.merchant_id === M1, JSON.stringify({ web: webOn.body, webchat: config?.webchat, merchant: config?.merchant_id }))
+    const webSecret = randomBytes(32).toString('hex')
+    const webThread = `w_${createHash('sha256').update(`fullfilio-webchat:${webSecret}`).digest('hex').slice(0, 40)}`
+    const visitor = async (body) => {
+      const res = await fetch(`${base}/functions/v1/inbox?webchat=1`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-merchant-id': M1 }, body: JSON.stringify({ secret: webSecret, ...body }) })
+      return { status: res.status, body: await res.json().catch(() => null) }
+    }
+    const geminiBeforeWeb = seen.gemini.length
+    const webSent = await visitor({ action: 'send', text: 'Is the ring available in size 7?', name: 'Tania Rahman', page: '/s/my-store/products/ancient-ring' })
+    let webMsgs = webSent.body?.messages ?? []
+    for (let i = 0; i < 60 && !webMsgs.some((m) => m.from === 'assistant'); i++) { await sleep(500); webMsgs = (await visitor({ action: 'poll' })).body?.messages ?? [] }
+    const webConvId = await conversationOf(webThread)
+    const webRow = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${webConvId}&select=customer_name,channel_id`)).body?.[0]
+    const webPrompt = seen.gemini.slice(geminiBeforeWeb).filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('a website visitor\'s message reaches Unified Inbox (channel Website) and the assistant answers it in the bubble; nothing goes to Meta',
+      webSent.status === 200 && webRow?.channel_id === webChannel && webRow?.customer_name === 'Tania Rahman' && /website chat/.test(webPrompt)
+        && webMsgs.some((m) => m.from === 'visitor' && /size 7/.test(m.text ?? '')) && webMsgs.some((m) => m.from === 'assistant' && /Ancient Ring/.test(m.text ?? ''))
+        && !seen.sends.some((x) => x.to === webThread), JSON.stringify({ status: webSent.status, webRow, msgs: webMsgs.map((m) => [m.from, m.text]) }))
+    const webTeam = await fn('inbox', { action: 'send', conversation_id: webConvId, text: 'Hi Tania, this is Rakib. Size 7 in silver can go out today.' }, T)
+    const lastWebAt = webMsgs.at(-1)?.at
+    const webAfter = (await visitor({ action: 'poll', after: lastWebAt })).body?.messages ?? []
+    step('the team replies from Unified Inbox: the visitor sees it in the bubble (a poll after the last message brings only the new ones)',
+      webTeam.status === 200 && webAfter.some((m) => m.from === 'team' && /this is Rakib/.test(m.text ?? '')) && !webAfter.some((m) => m.from === 'visitor'),
+      JSON.stringify({ team: webTeam.status, after: webAfter.map((m) => [m.from, m.text]) }))
+    const otherVisitor = await fetch(`${base}/functions/v1/inbox?webchat=1`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-merchant-id': M1 }, body: JSON.stringify({ secret: randomBytes(32).toString('hex'), action: 'poll' }) }).then((x) => x.json())
+    step('another browser (another secret) sees none of that chat', Array.isArray(otherVisitor?.messages) && otherVisitor.messages.length === 0, JSON.stringify(otherVisitor))
+
+    // ---- an automation: the word "manager" hands the chat to the team, labels it and sends the store's message
+    const flowSaved = await rpc('inbox_flow_save', { p: { name: 'Wants the manager', trigger: { type: 'KEYWORD', keywords: ['manager'] },
+      steps: [{ type: 'HAND_OVER' }, { type: 'LABEL', label: 'Wants a person' }, { type: 'SEND', text: 'Our manager will call you within 15 minutes.' }] } }, T)
+    const FL = '9022'
+    r = await say(FL, messenger(FL, 'm.fl1', { text: 'manager er sathe kotha bolte chai' }), { expectRun: false, wait: 7000 })
+    const flConvId = await conversationOf(FL)
+    const flRow = (await call('GET', `/rest/v1/inbox_conversations?id=eq.${flConvId}&select=labels`)).body?.[0]
+    const flAi = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${flConvId}&select=mode,handover_reason`)).body?.[0]
+    const flRun = (await call('GET', `/rest/v1/inbox_flow_runs?conversation_id=eq.${flConvId}&select=status,log`)).body?.[0]
+    const flOut = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${flConvId}&direction=eq.OUT&select=body,auto_kind`)).body ?? []
+    step('Automations: "manager" → handed to the team, label "Wants a person", the store\'s message sent; the assistant stays out of that chat',
+      flowSaved.status === 200 && r.out.length === 1 && r.out[0].text === 'Our manager will call you within 15 minutes.' && (flRow?.labels ?? []).includes('Wants a person')
+        && flAi?.mode === 'HUMAN' && /Automation: Wants the manager/.test(flAi?.handover_reason ?? '') && flRun?.status === 'DONE' && !r.run && flOut.length === 1 && flOut[0].auto_kind === 'FLOW',
+      JSON.stringify({ out: r.out, flRow, flAi, flRun, flOut }))
+
+    // ---- chat reports for the last 7 days
+    const rep = await rpc('inbox_report', { p_from: new Date(Date.now() - 7 * 86400000).toISOString(), p_to: new Date(Date.now() + 60000).toISOString() }, T)
+    const tot = rep.body?.totals ?? {}
+    const repAd = (rep.body?.ads ?? []).find((a) => a.ad_id === '120220000000001')
+    step('Chat reports: chats, replies, the assistant\'s answers and orders, and the ad that brought a chat with its sale',
+      rep.status === 200 && tot.chats >= 12 && tot.replied >= 10 && tot.ai_answered >= 10 && tot.ai_orders === 2 && Number(tot.ai_sales) === 1330 + 1230 && tot.from_ads === 1
+        && tot.ad_orders === 1 && Number(tot.ad_sales) === 1230 && repAd?.chats === 1 && repAd?.orders === 1 && repAd?.title === 'Ancient Ring video'
+        && (rep.body?.channels ?? []).some((c) => c.platform === 'WEB') && (rep.body?.team ?? []).some((x) => x.name === 'Rakib Khan'),
+      JSON.stringify({ totals: tot, ads: rep.body?.ads, channels: (rep.body?.channels ?? []).map((c) => [c.platform, c.chats]), team: rep.body?.team }))
+    const repMod = await rpc('inbox_report', { p_from: new Date(Date.now() - 7 * 86400000).toISOString(), p_to: new Date().toISOString() }, MT)
+    step('a Moderator cannot open the chat reports (Owner and managers only)', repMod.status >= 400, JSON.stringify(repMod))
+
     // =========================================================== pictures
     browser = await chromium.launch()
     const key = `sb-${new URL(base).hostname.split('.')[0]}-auth-token`
@@ -964,6 +1078,59 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           await page.keyboard.press('Escape')
         }
       }
+      // 7 Dec 2026: chat reports, automations, the website chat, the ad a chat came from, knowledge files, the store's bubble.
+      await go('/admin/inbox/reports', 4500)
+      await shoot(page, `20-chat-reports-${tag}`, tag === 'desk')
+      await go('/admin/inbox/automations', 3500)
+      await shoot(page, `21-automations-${tag}`, tag === 'desk')
+      if (tag === 'desk') {
+        await page.locator('[data-testid="flow-row"]').filter({ hasText: 'Wants the manager' }).getByRole('button', { name: 'Edit' }).click()
+        await page.waitForTimeout(900)
+        await shoot(page, '21b-automation-editor-desk')
+        await page.keyboard.press('Escape')
+      }
+      await go('/admin/inbox/channels', 3500)
+      const webCard = page.getByTestId('webchat-card')
+      if (await webCard.count()) { await webCard.evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.evaluate(() => window.scrollBy(0, -80)); await page.waitForTimeout(400) }
+      await shoot(page, `22-channels-webchat-${tag}`)
+      await go(`/admin/inbox?c=${adConvId}`, 4500)
+      if (tag === 'desk') {
+        const card = page.getByTestId('ad-card')
+        step('the chat from the ad shows the ad above the messages (its title and ad id)', await card.isVisible().catch(() => false) && /From an ad/.test(await card.innerText()) && /Ad 120220000000001/.test(await card.innerText()),
+          await card.innerText().catch(() => 'no ad card'))
+      }
+      await shoot(page, `23-inbox-ad-card-${tag}`)
+      await go(`/admin/inbox?c=${webConvId}`, 4500)
+      await shoot(page, `24-inbox-website-chat-${tag}`)
+      await go(`/admin/inbox?c=${flConvId}`, 4500)
+      await shoot(page, `26-inbox-automation-${tag}`)
+      await go('/admin/inbox/assistant?tab=training', 3000)
+      const kf = page.getByText('Knowledge files', { exact: true }).first()
+      if (await kf.count()) { await kf.evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.evaluate(() => window.scrollBy(0, -90)); await page.waitForTimeout(400) }
+      if (tag === 'desk') step('Training lists the knowledge file', (await page.getByTestId('knowledge-doc').count()) === 1 && /Return policy/.test(await page.getByTestId('knowledge-doc').first().innerText()), '')
+      await shoot(page, `27-knowledge-files-${tag}`)
+      {
+        // The store's own website, as a visitor (not signed in): the bubble, a question, the assistant's answer.
+        const sctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: DSF, timezoneId: 'Asia/Dhaka', ...(tag === 'phone' ? { isMobile: true, hasTouch: true } : {}) })
+        const sp = await sctx.newPage()
+        sp.on('pageerror', (e) => errors.push(`store ${tag} ${e.message.slice(0, 200)}`))
+        await sp.goto(`${base}/s/my-store`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+        await sp.waitForTimeout(4500)
+        const bubble = sp.getByTestId('webchat-bubble')
+        const hasBubble = await bubble.isVisible().catch(() => false)
+        if (hasBubble) {
+          await bubble.click()
+          await sp.waitForTimeout(700)
+          await sp.getByLabel('Your message').fill(tag === 'desk' ? 'Is the ring available in size 8?' : 'Is the ring available in size 7?')
+          await sp.getByRole('button', { name: 'Send' }).click()
+          for (let i = 0; i < 40; i++) { await sp.waitForTimeout(750); if (/Ancient Ring/.test(await sp.getByTestId('webchat').innerText().catch(() => ''))) break }
+        }
+        const chatText = await sp.getByTestId('webchat').innerText().catch(() => '')
+        step(`the store's website (${tag === 'desk' ? 'computer' : 'phone'}): the chat bubble opens with the greeting, a visitor asks and the assistant answers in it`,
+          hasBubble && /Ask us about sizes/.test(chatText) && /available in size [78]\?/.test(chatText) && /Ancient Ring/.test(chatText), chatText.slice(0, 600))
+        await shoot(sp, `25-store-chat-${tag}`)
+        await sctx.close()
+      }
       // Try it: the same engine, nothing sent, no order made.
       await go('/admin/inbox/assistant?tab=try', 2500)
       if (tag === 'phone') {
@@ -974,8 +1141,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await testChat.getByRole('button', { name: 'New chat' }).click()
         await page.waitForTimeout(400)
         const fresh = await testChat.innerText()
-        step('Test your assistant (phone, the Test tab): a starter question goes as the customer\'s message and is answered; New chat starts over',
-          /Return kora jabe\?/.test(asked) && /(bolun kivabe help|how can I help|কীভাবে সাহায্য)/i.test(asked) && /Try it like a customer/.test(fresh) && !/(bolun kivabe help|how can I help|কীভাবে সাহায্য)/i.test(fresh),
+        step('Test your assistant (phone, the Test tab): a starter question goes as the customer\'s message and is answered (from the return policy file); New chat starts over',
+          /Return kora jabe\?/.test(asked) && /within 3 days of delivery/.test(asked) && /Try it like a customer/.test(fresh) && !/within 3 days of delivery/.test(fresh),
           JSON.stringify({ asked: asked.slice(-300), fresh: fresh.slice(0, 200) }))
       }
       const box = testChat.getByPlaceholder('Message as the customer')
@@ -1039,7 +1206,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('the team approves the order request: the chat moves to Resolved, still linked to the order', approved.status === 200 && aView.body?.queue === 'RESOLVED' && aView.body?.order_request?.approved === true,
       JSON.stringify({ approved: approved.body, view: aView.body }))
     const previewOrders = (await call('GET', '/rest/v1/orders?select=id')).body?.length
-    step('Try it made no order', previewOrders === 4, String(previewOrders))
+    step('Try it made no order', previewOrders === 5, String(previewOrders))
     console.log(shots.join('\n'))
   } catch (e) {
     step('run', false, e.stack ?? String(e))

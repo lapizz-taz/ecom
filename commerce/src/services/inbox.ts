@@ -3,7 +3,7 @@ import { fromJson } from '@/lib/json'
 import { supabase } from '@/lib/supabase'
 import type { VariantSearchRow } from '@/services/catalog'
 
-export type InboxPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'
+export type InboxPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
 export type ConversationStatus = 'OPEN' | 'FOLLOW_UP' | 'DONE'
 
 export interface InboxChannel {
@@ -26,6 +26,12 @@ export interface ConversationRow {
   customer_id: string | null; has_order: boolean; awaiting_since: string | null; last_customer_message_at: string | null
   auto_follow_up_at: string | null; remind_at: string | null; no_reply_needed: boolean
 }
+/** The ad, post or link a chat came from (Meta's referral). */
+export interface AdReferral {
+  source: 'AD' | 'POST' | 'LINK' | 'PRODUCT' | 'OTHER'
+  ad_id?: string; post_id?: string; product_id?: string; ref?: string
+  title?: string; body?: string; photo_url?: string; video_url?: string; source_url?: string
+}
 export interface Attachment {
   type: 'image' | 'video' | 'audio' | 'file' | 'sticker' | 'location' | 'product' | 'other'
   url?: string; media_id?: string; mime?: string; name?: string; caption?: string; lat?: number; lng?: number
@@ -38,6 +44,8 @@ export interface InboxMessage {
   auto_kind: 'AUTO_REPLY' | 'FOLLOW_UP' | 'AI' | 'AI_HANDOFF' | null; private_reply: boolean
   /** A voice note's words, written down by the AI assistant. */
   transcript?: string | null
+  /** The ad or post this message came from. */
+  referral?: AdReferral | null
 }
 export interface PostDetail {
   id: string; channel_id: string; external_id: string; caption: string | null; image_url: string | null; permalink: string | null
@@ -54,6 +62,8 @@ export interface InboxThread {
     post: { id: string; url?: string; title?: string; type?: string } | null; pinned_message_id: string | null
     channel_avatar: string | null; channel_status: string; last_customer_message_at: string | null; created_at: string
     post_external_id: string | null; auto_follow_up_text: string | null; follow_up_by_name: string | null; remind_note: string | null
+    /** Where the chat came from: the ad, post or link Meta named. */
+    ad_referral?: AdReferral | null; ad_referral_at?: string | null
   }
   messages: InboxMessage[]
   has_more: boolean
@@ -257,3 +267,61 @@ export async function findCustomersToLink(q: string): Promise<Array<{ id: string
   if (error) throw error
   return data ?? []
 }
+
+// ------------------------------------------------------------------ chat reports
+/** One period's figures: chats, first replies, closed chats, the assistant's share, orders and sales from chats, ads. */
+export interface ChatReportTotals {
+  chats: number; new_chats: number; customer_messages: number; replied: number
+  /** Median seconds from the customer's first message to the first answer (team or assistant). */
+  first_reply_median_s: number | null
+  within_15m: number; within_1h: number; closed: number
+  ai_answered: number; ai_first: number; ai_handed_over: number
+  orders: number; sales: number; ai_orders: number; ai_sales: number
+  from_ads: number; ad_orders: number; ad_sales: number
+}
+export interface ChatReport {
+  period: { from: string; to: string }
+  totals: ChatReportTotals
+  /** The period of the same length just before, for the change. */
+  previous: ChatReportTotals
+  waiting_now: number
+  channels: Array<ChatReportTotals & { channel_id: string; platform: InboxPlatform; name: string }>
+  team: Array<{ user_id: string; name: string; replies: number; chats: number; first_replies: number; first_reply_median_s: number | null }>
+  ads: Array<{ ad_id: string; title: string; photo_url: string | null; chats: number; orders: number; sales: number }>
+  days: Array<{ day: string; chats: number; orders: number }>
+}
+export const inboxReport = (p: { from: string; to: string; channel?: string | null }) =>
+  rpc<ChatReport>('inbox_report', { p_from: p.from, p_to: p.to, p_channel: p.channel ?? null })
+
+// ------------------------------------------------------------------ automations
+export type FlowTriggerType = 'NEW_CHAT' | 'KEYWORD' | 'FROM_AD' | 'NO_REPLY'
+export interface FlowTrigger { type: FlowTriggerType; keywords?: string[]; ad_id?: string; minutes?: number }
+export interface FlowConditions { platforms?: InboxPlatform[]; hours?: { from: string; to: string } }
+export type FlowStep =
+  | { type: 'SEND'; text: string }
+  | { type: 'LABEL'; label: string; remove?: boolean }
+  | { type: 'ASSIGN'; users: string[] }
+  | { type: 'STATUS'; status: ConversationStatus }
+  | { type: 'WAIT'; minutes: number; stop_on_reply?: boolean }
+  | { type: 'HAND_OVER' }
+  | { type: 'AI_ON' }
+export interface Flow {
+  id: string; name: string; enabled: boolean; trigger: FlowTrigger; conditions: FlowConditions; steps: FlowStep[]
+  updated_at: string; runs_7d: number; waiting: number; last_run_at: string | null
+}
+export interface FlowRun {
+  id: string; flow_id: string; flow_name: string; conversation_id: string; customer_name: string | null
+  status: 'WAITING' | 'DONE' | 'STOPPED' | 'FAILED'; started_at: string; finished_at: string | null; resume_at: string | null
+  log: Array<{ at: string; note: string; step?: number }>
+}
+export interface FlowsView { flows: Flow[]; runs: FlowRun[]; team: Array<{ id: string; name: string }>; labels: string[]; max_flows: number; can_manage: boolean; saved_id?: string }
+
+/** Null before the automations SQL is installed (the page says so). */
+export const inboxFlows = () => rpc<FlowsView>('inbox_flows_list').catch((e: unknown) => {
+  if (/inbox_flows_list|function .* does not exist|schema cache/i.test(String((e as Error)?.message ?? e))) return null
+  throw e
+})
+export const inboxFlowSave = (p: { id?: string; name: string; enabled?: boolean; trigger: FlowTrigger; conditions: FlowConditions; steps: FlowStep[] }) =>
+  rpc<FlowsView>('inbox_flow_save', { p })
+export const inboxFlowToggle = (id: string, enabled: boolean) => rpc<FlowsView>('inbox_flow_toggle', { p_id: id, p_enabled: enabled })
+export const inboxFlowDelete = (id: string) => rpc<FlowsView>('inbox_flow_delete', { p_id: id })

@@ -7,6 +7,7 @@ import { type Content, generate, type Part } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
 import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
+import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
 import { mentionsAmount, placedText, preorderText, ticketText } from './summary.ts'
 import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
@@ -114,6 +115,13 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (ranked.relevant.length) {
     state.steps.push({ tool: 'approved_answers', args: { closest: ranked.relevant.slice(0, 3).map((e) => e.customer.slice(0, 80)) },
       note: `Closest approved answer${ranked.relevant.length === 1 ? '' : 's'}: ${ranked.relevant.slice(0, 3).map((e) => `"${e.customer.slice(0, 60)}"`).join(', ')}` })
+  }
+  // The passages of the shop's documents closest to what the customer asks.
+  const passages = rankPassages(context.documents ?? [], asked.length ? asked : customerTexts.slice(-2))
+  ctx.passages = passages
+  if (passages.length) {
+    state.steps.push({ tool: 'knowledge_files', args: { passages: passages.map((p) => `${p.doc}${p.heading ? ` › ${p.heading}` : ''}`) },
+      note: `From the shop's documents: ${[...new Set(passages.map((p) => `"${p.doc}${p.heading ? ` › ${p.heading}` : ''}"`))].slice(0, 3).join(', ')}` })
   }
   const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now() })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: context.state.pending }

@@ -4,6 +4,7 @@ import { checkGeminiKey, DEFAULT_MODEL, friendlyGeminiError, GEMINI_KEY_PATTERN,
 import { askedLanguage, detectLanguage, replyLanguage, taka } from './language.ts'
 import { mentionsAmount, statusLine } from './summary.ts'
 import { detectProblem, rankExamples, similarity } from './routing.ts'
+import { chunkDocument, rankPassages } from './knowledge.ts'
 import { bdMobile } from './tools.ts'
 import type { AiContext, AiMessage, FindResult, OrderJson, Pending, PlaceResult, TicketResult, ToolEnv } from './types.ts'
 
@@ -141,6 +142,83 @@ describe('AI assistant: follow-ups', () => {
   })
 })
 
+describe('AI assistant: the ad a chat started from', () => {
+  const ad = { source: 'AD' as const, ad_id: '6123', title: 'Moon collection', body: 'Sterling silver, free delivery in Dhaka', photo_url: 'https://scontent.xx.fbcdn.net/ad.jpg' }
+
+  it('"price koto?" from an ad chat: the ad is in the instructions and its photo is matched to the product', async () => {
+    const images: string[] = []
+    const g = fakeGemini([
+      { calls: [{ name: 'match_photo', args: { message: 'ad' } }] },
+      { json: { description: 'a silver moon ring', matches: [{ product: 1, confidence: 0.9, why: 'same moon' }] } },
+      { calls: [{ name: 'get_product', args: { product_id: 'p-ring' } }] },
+      { text: 'Apu, eta Moon Ring: Silver ৳1,250, Gold plated ৳1,450.' },
+    ])
+    const r = await runTurn(context([msg('m-1', 'IN', 'price koto?', 5)], { ad }),
+      { env: env({ image: async (url) => { images.push(url); return { mime: 'image/jpeg', data: 'AAAA' } } }), gemini: gem(g.f), now: () => now })
+    const system = String((g.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system).toContain('WHERE THIS CHAT STARTED')
+    expect(system).toContain('"Moon collection"')
+    expect(system).toContain('match_photo using message "ad"')
+    // The ad's photo (from Meta) was opened, then the catalog's photos.
+    expect(images[0]).toBe('https://scontent.xx.fbcdn.net/ad.jpg')
+    expect(r.state.memory.photos?.ad?.[0]).toMatchObject({ product_id: 'p-ring' })
+    expect(r.state.memory.focus).toEqual({ product_id: 'p-ring', name: 'Moon Ring' })
+    expect(r.text).toContain('Moon Ring')
+
+    // Next time the match is remembered in the instructions instead of asked for again.
+    const g2 = fakeGemini([{ text: 'Silver ta nite chan?' }])
+    await runTurn(context([msg('m-1', 'IN', 'price koto?', 5), msg('m-2', 'OUT', r.text, 4), msg('m-3', 'IN', 'silver ache?', 1)],
+      { ad, state: { memory: r.state.memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: at(4) } }), { env: env(), gemini: gem(g2.f), now: () => now })
+    const system2 = String((g2.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system2).toContain("The ad's photo matched: Moon Ring (product_id p-ring")
+  })
+
+  it('an ad photo not on Meta\'s servers is never opened; a link chat adds nothing', async () => {
+    const opened: string[] = []
+    const g = fakeGemini([{ calls: [{ name: 'match_photo', args: { message: 'ad' } }] }, { text: 'Kon product ta? Nam ba screenshot din.' }])
+    const r = await runTurn(context([msg('m-1', 'IN', 'price?', 5)], { ad: { ...ad, photo_url: 'https://evil.example/ad.jpg' } }),
+      { env: env({ image: async (url) => { opened.push(url); return { mime: 'image/jpeg', data: 'AAAA' } } }), gemini: gem(g.f), now: () => now })
+    expect(opened).toEqual([])
+    expect(r.state.steps.find((s) => s.tool === 'match_photo')?.result ?? '').not.toContain('%')
+    const g2 = fakeGemini([{ text: 'Hello!' }])
+    await runTurn(context([msg('m-1', 'IN', 'hi', 5)], { ad: { source: 'LINK', ref: 'eid' } }), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(JSON.stringify(g2.requests[0])).not.toContain('WHERE THIS CHAT STARTED')
+  })
+})
+
+describe('AI assistant: the shop\'s documents (Knowledge files)', () => {
+  const policy = { title: 'Return policy', body: 'Returns\nYou can return an item within 3 days of delivery if it is unused and in its box. Call us before sending it.\n\nRefunds\nRefunds go to bKash within 2 working days after we receive the item.' }
+  const care = { title: 'Care guide', body: 'Silver care:\nKeep silver away from perfume and water. Wipe it with a soft cloth after wearing.' }
+
+  it('cuts documents at headings and picks the passages closest to the question', () => {
+    const parts = chunkDocument(policy)
+    expect(parts.map((p) => p.heading)).toEqual(['Returns', 'Refunds'])
+    const top = rankPassages([policy, care], ['return korte chai, koto din er moddhe return kora jabe?'])
+    expect(top[0]).toMatchObject({ doc: 'Return policy', heading: 'Returns' })
+    expect(rankPassages([policy, care], ['silver kalo hoye jay? perfume dile somossa?'])[0]).toMatchObject({ doc: 'Care guide' })
+    expect(rankPassages([policy, care], ['hello'])).toEqual([])
+    // A long paragraph is cut at sentence ends.
+    const long = chunkDocument({ title: 'Long', body: Array.from({ length: 40 }, (_, i) => `Sentence number ${i} about delivery times.`).join(' ') })
+    expect(long.length).toBeGreaterThan(1)
+    expect(long.every((p) => p.text.length <= 900)).toBe(true)
+  })
+
+  it('the passages go into the instructions as facts, and the run log says which document', async () => {
+    const g = fakeGemini([{ text: '3 diner moddhe return kora jabe, unused hote hobe.' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'return policy ki? koto din?', 5)], { documents: [policy, care] }), { env: env(), gemini: gem(g.f), now: () => now })
+    const system = String((g.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system).toContain("FROM THE SHOP'S DOCUMENTS")
+    expect(system).toContain('Passage 1 (Return policy › Returns)')
+    expect(system).toContain('within 3 days of delivery')
+    expect(system).not.toContain('Keep silver away from perfume')
+    expect(r.state.steps.find((s) => s.tool === 'knowledge_files')?.note).toContain('Return policy › Returns')
+    // No documents: nothing added.
+    const g2 = fakeGemini([{ text: 'Hi!' }])
+    await runTurn(context([msg('m1', 'IN', 'hi', 5)]), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(JSON.stringify(g2.requests[0])).not.toContain("FROM THE SHOP'S DOCUMENTS")
+  })
+})
+
 describe('AI assistant: orders only after a yes', () => {
   const details = { items: [{ variant_id: 'v-silver', quantity: 2 }], customer_name: 'Nadia Hossain', phone: '+880 1711-000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' }
 
@@ -198,6 +276,64 @@ describe('AI assistant: orders only after a yes', () => {
     expect(r.state.pending).toBeNull()
     const result = JSON.parse(r.state.steps[0].result!) as { missing: string[] }
     expect(result.missing).toEqual(expect.arrayContaining([expect.stringMatching(/mobile number/), expect.stringMatching(/full delivery address/)]))
+  })
+})
+
+describe('AI assistant: coupon codes in the chat', () => {
+  const details = { items: [{ variant_id: 'v-silver', quantity: 2 }], customer_name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' }
+  /** The store's quote with its coupons: EID10 takes ৳250 off, FREESHIP clears delivery, OLD expired. */
+  const couponEnv = (codes: string[] = []) => env({
+    quote: async (items, _d, _a, _p, coupon) => {
+      if (coupon) codes.push(coupon)
+      const v = ring.variants.find((x) => x.variant_id === items[0].variant_id)!
+      const sub = v.price * items[0].quantity
+      const c = coupon === 'EID10' ? { code: 'EID10', valid: true, message: 'Coupon applied', discount: 250, delivery_discount: 0 }
+        : coupon === 'FREESHIP' ? { code: 'FREESHIP', valid: true, message: 'Free delivery applied', discount: 0, delivery_discount: 60 }
+        : coupon ? { code: coupon, valid: false, message: 'This coupon has expired', reason: 'EXPIRED', discount: 0, delivery_discount: 0 } : null
+      const discount = c?.valid ? c.discount : 0
+      const delivery = 60 - (c?.valid ? c.delivery_discount : 0)
+      return { lines: [{ variant_id: v.variant_id, product_id: 'p-ring', name: 'Moon Ring', variant: v.title, quantity: items[0].quantity, unit_price: v.price, line_total: sub }],
+        subtotal: sub, discount, delivery_charge: delivery, total: sub - discount + delivery, delivery_zone: 'Inside Dhaka', stock_errors: [], coupon: c }
+    },
+  })
+
+  it('a working code: checked by the shop\'s rules, shown in the summary, carried by the order', async () => {
+    const codes: string[] = []
+    const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: ' eid10' } }] }, { text: 'Summary ta dekhe confirm korun.' }])
+    const e = couponEnv(codes)
+    const r = await runTurn(context([msg('m1', 'IN', 'coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
+    expect(codes).toEqual(['EID10'])
+    expect(r.state.pending).toMatchObject({ coupon: 'EID10', total: 2310 })
+    expect(r.state.pending?.summary).toContain('Coupon EID10: −৳250')
+    expect(r.state.pending?.summary).toContain('Total: ৳2,310')
+    // Free delivery shows as such.
+    const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'FREESHIP' } }] }, { text: 'Confirm korun.' }])
+    const r2 = await runTurn(context([msg('m1', 'IN', 'FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
+    expect(r2.state.pending?.summary).toContain('Coupon FREESHIP: free delivery')
+    expect(r2.state.pending?.summary).toContain('Delivery charge (Inside Dhaka): ৳0')
+  })
+
+  it('a code that does not work: no summary, the reason for the customer; a made-up shape is refused', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'OLD' } }] }, { text: 'Ei coupon er meyad shesh. Coupon chara order korben?' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'coupon OLD', 5)]), { env: couponEnv(), gemini: gem(g.f), now: () => now })
+    expect(r.state.pending).toBeNull()
+    expect(r.state.steps[0].result).toContain('This coupon has expired')
+    const g2 = fakeGemini([{ calls: [{ name: 'quote', args: { items: details.items, coupon_code: 'free money please!' } }] }, { text: 'Code ta abar check korun.' }])
+    const r2 = await runTurn(context([msg('m1', 'IN', 'free money please!', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
+    expect(r2.state.steps[0].result).toMatch(/does not look like a coupon/)
+  })
+
+  it('a code that ran out before the yes: no order, the customer is told', async () => {
+    const pending: Pending = { id: 'pend-c', kind: 'NEW_ORDER', items: [{ variant_id: 'v-silver', quantity: 2 }], coupon: 'EID10',
+      customer: { name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka', district: 'Dhaka' },
+      total: 2310, summary: 'Order summary …', created_at: at(60), presented_at: at(50) }
+    const g = fakeGemini([{ calls: [{ name: 'place_order', args: { confirmation: 'ji' } }] }, { text: 'Sorry apu, coupon ta shesh hoye geche.' }])
+    const e = env({ placeOrder: async () => { throw new Error('COUPON_INVALID: this coupon has reached its usage limit') } })
+    const r = await runTurn(context([msg('s', 'OUT', 'Order summary …', 50), msg('y', 'IN', 'ji', 5)],
+      { state: { memory: {}, pending, language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } }), { env: e, gemini: gem(g.f), now: () => now })
+    expect(r.state.pending).toBeNull()
+    expect(r.state.orderId ?? null).toBeNull()
+    expect(r.state.steps[0].result).toMatch(/EID10 no longer works .*usage limit/)
   })
 })
 

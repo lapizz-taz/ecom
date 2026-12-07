@@ -9,6 +9,7 @@ import { MarqueeStrip, SectionFrame } from '@/features/storefront/sections'
 import { isThemePreview, type MenuLink, resolveTheme, type StoreTheme, themeData, themeStyle, useStorefront, useThemeFont } from '@/features/storefront/theme'
 import { StoreThemeContext } from '@/features/storefront/theme-context'
 import type { StoreConfig } from '@/types/domain'
+import { WebChat } from '@/features/storefront/webchat'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { cartCount, useCart } from '@/features/cart/cart-store'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -190,7 +191,7 @@ export default function StorefrontLayout() {
       </main>
 
       <StoreFooter theme={theme} config={config} storeName={storeName} footerText={sf?.footer_text} />
-      {wa && (
+      {config?.webchat ? <WebChat chat={config.webchat} whatsapp={wa} /> : wa && (
         <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
           className="fixed right-4 bottom-4 z-40 flex h-11 items-center gap-2 rounded-full bg-zinc-200/90 px-4 text-sm font-medium text-zinc-900 shadow-lg backdrop-blur transition-transform hover:scale-105">
           <MessageCircle className="size-4" /> Chat

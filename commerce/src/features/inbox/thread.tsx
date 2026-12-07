@@ -12,6 +12,7 @@ import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type Attachment, type ConversationStatus, inboxMarkRead, inboxStaff, type InboxMessage, type InboxThread, inboxThread, inboxUpdate, whatsappMedia } from '@/services/inbox'
+import { AdCard } from './ad-card'
 import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
@@ -139,6 +140,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         <Button size="icon-sm" variant="ghost" aria-label="Customer details" onClick={onTogglePanel}><PanelRight /></Button>
       </header>
       {c.kind === 'MESSAGE' && <AiBar conversationId={c.id} />}
+      {c.kind === 'MESSAGE' && c.ad_referral && <AdCard referral={c.ad_referral} at={c.ad_referral_at} />}
 
       {thread.data!.pinned && (
         <button type="button" onClick={() => document.getElementById(`msg-${thread.data!.pinned!.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
