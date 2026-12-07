@@ -6,10 +6,16 @@ import { type ClerkOps, clerkUserNow, syncLogin } from './login-sync.ts'
 const FAR = '2126-01-01T00:00:00.000Z'
 
 /** Supabase Auth's admin API for one login, remembering every change. */
-function auth(login: { banned_until?: string | null; email?: string; clerk?: string }) {
+function auth(login: { banned_until?: string | null; email?: string; clerk?: string; platformStaff?: boolean }) {
   const state = { banned_until: login.banned_until ?? null }
   const updates: Array<Record<string, unknown>> = []
+  // platform_staff for this login: select('user_id').eq('user_id', id).is('removed_at', null).maybeSingle()
+  const staffRow = { select: () => staffRow, eq: () => staffRow, is: () => staffRow, maybeSingle: async () => ({ data: login.platformStaff ? { user_id: 'u1' } : null, error: null }) }
   const admin = {
+    from: vi.fn((table: string) => {
+      if (table !== 'platform_staff') throw new Error(`unexpected table ${table}`)
+      return staffRow
+    }),
     auth: {
       admin: {
         getUserById: vi.fn(async (id: string) => ({
@@ -68,6 +74,25 @@ describe('a sign-in follows the person\'s place on the team', () => {
     expect(await syncLogin(a.admin, 'u1', false, c.ops)).toEqual({ auth: 'banned', clerk: 'banned' })
     expect(a.state.banned_until).toBe(FAR)
     expect(c.bans).toEqual([['user_1', true]])
+  })
+
+  it('a business switching off or deleting someone who is also Fullfilio staff leaves the sign-in on (the Super Admin lockout)', async () => {
+    const a = auth({ clerk: 'user_1', platformStaff: true })
+    const c = clerk({ id: 'user_1', banned: false })
+    expect(await syncLogin(a.admin, 'u1', false, c.ops)).toEqual({ auth: 'unchanged', clerk: 'unchanged' })
+    expect(a.updates).toEqual([])
+    expect(c.bans).toEqual([])
+    // A ban the old rule left behind is lifted, in both places.
+    const b = auth({ banned_until: FAR, clerk: 'user_1', platformStaff: true })
+    const d = clerk({ id: 'user_1', banned: true })
+    expect(await syncLogin(b.admin, 'u1', false, d.ops)).toEqual({ auth: 'unbanned', clerk: 'unbanned' })
+    expect(b.state.banned_until).toBeNull()
+    // Someone who is not Fullfilio staff is switched off as before; a role change for anyone asks nothing more.
+    const e = auth({ clerk: 'user_1', platformStaff: false })
+    expect(await syncLogin(e.admin, 'u1', false, clerk({ id: 'user_1', banned: false }).ops)).toEqual({ auth: 'banned', clerk: 'banned' })
+    const f = auth({ clerk: 'user_1' })
+    await syncLogin(f.admin, 'u1', true, clerk({ id: 'user_1', banned: false }).ops)
+    expect(f.admin.from).not.toHaveBeenCalled()
   })
 
   it('makes the Clerk account again when it was deleted meanwhile; works without Clerk too', async () => {

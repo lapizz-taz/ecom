@@ -7,6 +7,10 @@
 //
 // Clerk's webhook (clerk-webhook) follows the account as Clerk has it now (clerkUserNow), not the copy in the event:
 // a "banned" event from a Deactivate that arrives after the Reactivate would otherwise switch the person off again.
+//
+// A login that is also Fullfilio's own staff (platform_staff, the Super Admin) keeps its sign-in when a business
+// switches it off or takes it off its team (7 Dec 2026): the business is closed to them by their profile, and banning
+// the login had locked the platform owner out of the Super Admin ("This sign-in is switched off").
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { BLOCKED, isBlocked } from './accounts.ts'
 import { type ClerkUser, clerkEnabled, ensureClerkAccount, findClerkUserByEmail, getClerkUser, setClerkUserBanned } from './clerk.ts'
@@ -37,6 +41,13 @@ const clerkOps: ClerkOps = {
   setBanned: setClerkUserBanned,
 }
 
+/** Fullfilio's own staff sign in to the Super Admin with the same login (a platform_staff row not removed). */
+export async function isPlatformStaff(admin: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await admin.from('platform_staff').select('user_id').eq('user_id', userId).is('removed_at', null).maybeSingle()
+  if (error) throw new HttpError(500, 'Could not check the sign-in', 'INTERNAL', { cause: error.message })
+  return !!data
+}
+
 export interface LoginSync {
   auth: 'unchanged' | 'banned' | 'unbanned'
   clerk: 'off' | 'none' | 'unchanged' | 'banned' | 'unbanned'
@@ -46,9 +57,11 @@ export interface LoginSync {
  * Lets the login follow the profile: `active` true lifts a ban (Supabase Auth and Clerk), false sets one. Only what
  * differs is changed, so a role change for someone already active writes nothing. Turning someone on fails loudly if
  * Clerk cannot be updated (the owner sees why, instead of a person who still cannot sign in); turning someone off
- * still holds at the auth layer when Clerk cannot be reached.
+ * still holds at the auth layer when Clerk cannot be reached. Fullfilio's own staff are never switched off here: their
+ * login also opens the Super Admin, and a ban left by the old rule is lifted.
  */
-export async function syncLogin(admin: SupabaseClient, userId: string, active: boolean, clerk: ClerkOps = clerkOps): Promise<LoginSync> {
+export async function syncLogin(admin: SupabaseClient, userId: string, wanted: boolean, clerk: ClerkOps = clerkOps): Promise<LoginSync> {
+  const active = wanted || (await isPlatformStaff(admin, userId))
   const { data, error } = await admin.auth.admin.getUserById(userId)
   if (error || !data.user) throw new HttpError(404, 'This sign-in was not found', 'NOT_FOUND')
   const login: User = data.user

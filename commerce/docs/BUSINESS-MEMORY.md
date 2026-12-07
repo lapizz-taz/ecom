@@ -375,7 +375,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   sign-in follows the team (admin-users → `_shared/login-sync.ts`): every change of access (Add staff member, a role change,
   Deactivate, Reactivate, Delete) sets or lifts the Supabase and Clerk bans to match, so someone deactivated or deleted and then
   added again can sign in at once (before, only Reactivate lifted the ban). Clerk's webhook acts on the account as Clerk has it
-  now, not the event's copy, so a late "banned" event cannot switch someone off again after a Reactivate.
+  now, not the event's copy, so a late "banned" event cannot switch someone off again after a Reactivate. A login that is also
+  Fullfilio's own staff (platform_staff, the Super Admin) is never switched off by a business's Deactivate or Delete (since 7 Dec
+  2026: a store deleting the platform owner's login from its team on 6 Dec had locked them out of the Super Admin with "This
+  sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
 **Platform (Super Admin)**
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
