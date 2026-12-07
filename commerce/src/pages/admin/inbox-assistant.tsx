@@ -129,7 +129,8 @@ export default function InboxAssistantPage() {
           {tab === 'try' && <TestChat v={v} />}
           {tab === 'activity' && <ActivityTab />}
         </div>
-        {panel && <aside className="sticky top-20 h-[calc(100dvh-6rem)] min-h-[480px]"><TestChat v={v} docked /></aside>}
+        {/* Shorter while Cloud Calling's phone bar floats at the bottom of the screen, so it never covers the message box. */}
+        {panel && <aside className="sticky top-20 h-[calc(100dvh-6rem)] min-h-[480px] in-data-[phone-bar]:h-[calc(100dvh-11rem)]"><TestChat v={v} docked /></aside>}
       </div>
     </div>
   )
