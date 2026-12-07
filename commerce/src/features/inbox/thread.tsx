@@ -164,10 +164,14 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         <div className="space-y-1.5">
           {messages.map((m, i) => {
             const newDay = i === 0 || new Date(messages[i - 1].created_at).toDateString() !== new Date(m.created_at).toDateString()
+            // A turn that hands the chat over is recorded as the handoff throughout (the customer still waits); the store's
+            // handoff message is its last part, and only that one is labelled (a ticket's answer above it is the assistant's).
+            const next = messages[i + 1]
+            const handoff = m.auto_kind === 'AI_HANDOFF' && !(next?.direction === 'OUT' && next.auto_kind === 'AI_HANDOFF')
             return (
               <Fragment key={m.id}>
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
-                <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name}
+                <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff}
                   onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
                   onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined} />
               </Fragment>
@@ -189,8 +193,10 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, onReply, onPin, onTeach }: {
+function Bubble({ m, channelId, pinned, customerName, handoff, onReply, onPin, onTeach }: {
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
+  /** The store's handoff message (the last part of a turn that handed the chat to the team). */
+  handoff: boolean
   /** Save this reply as an approved answer for the assistant. */
   onTeach?: () => void
 }) {
@@ -214,7 +220,7 @@ function Bubble({ m, channelId, pinned, customerName, onReply, onPin, onTeach }:
         </div>
         <div className={cn('flex items-center gap-1 px-1 text-[10px] text-muted-foreground', out && 'justify-end')}>
           {out && m.sender_name && <span>{m.sender_name} ·</span>}
-          {m.auto_kind === 'AI_HANDOFF' && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
+          {handoff && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
           {!out && m.sender_name && m.sender_name !== customerName && <span>{m.sender_name} ·</span>}
           <span>{time}</span>
           {out && <StatusTick status={m.status} />}

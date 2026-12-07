@@ -1,8 +1,9 @@
 import {
-  Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, Search, Settings, Store, UserCog, Users, Wallet,
+  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Settings, Store, UserCog, Users, Wallet,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
+import type { AiInboxCounts } from '@/services/ai-assistant'
 import type { QueueCounts } from '@/types/domain'
 
 /** Counts shown as badges next to menu items (refreshed while the admin is open). */
@@ -11,9 +12,12 @@ export interface NavCounts {
   status?: Record<string, number>
   /** Open conversations with unread messages (direct messages and comments apart). */
   inbox?: { messages: number; comments: number }
+  /** AI Management: whether the AI assistant is on, and its five lists. */
+  ai?: AiInboxCounts | null
 }
 
-const some = (n: number | undefined) => n || undefined
+const some = (n: number | null | undefined) => n || undefined
+const aiOn = (c: NavCounts) => !!c.ai?.enabled
 
 export interface NavChild {
   label: string
@@ -26,6 +30,14 @@ export interface NavChild {
   badge?: (c: NavCounts) => number | undefined
   /** A small heading over the pages of a menu that was merged into this one (SMS under Messaging). */
   group?: string
+  /**
+   * Parts of this page listed one under the other beneath it, like separate pages (Unified Inbox: Messages and
+   * AI Management, as LazyChat lists them). They are views of the one page, so they do not count as menu pages.
+   */
+  sections?: NavChild[]
+  /** Listed only while this is true (AI Management: while the AI assistant is on). */
+  when?: (c: NavCounts) => boolean
+  icon?: ReactNode
 }
 
 export interface NavItem {
@@ -139,7 +151,14 @@ export const NAV: NavSection[] = [
         badge: (c) => some(c.inbox && c.inbox.messages + c.inbox.comments),
         children: [
           ...under('inbox.view', [
-            { label: 'Unified Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages) },
+            {
+              label: 'Unified Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages),
+              // With the AI assistant on: the team's chats and what the assistant is doing, one under the other.
+              sections: [
+                { label: 'Messages', to: '/admin/inbox?view=messages', icon: <MessagesSquare />, when: aiOn, badge: (c) => some(c.inbox?.messages) },
+                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + c.ai.TICKET) },
+              ],
+            },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
             { label: 'AI assistant', to: '/admin/inbox/assistant', permission: MESSAGING_SETUP },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
@@ -259,6 +278,11 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Inventory', label: 'Stock Movements', to: '/admin/inventory/movements', permission: 'inventory.view' },
   { parent: 'Inventory', label: 'New Purchase', to: '/admin/purchases/new', permission: all('purchases.view', 'purchases.manage') },
   { parent: 'Store', label: 'Channel Imports', to: '/admin/channels?imports=FAILED', permission: all('settings.view', 'orders.view') },
+  // Unified Inbox → AI Management (listed under Unified Inbox while the AI assistant is on) and its tabs.
+  { parent: 'Messaging', label: 'AI Management', to: '/admin/inbox?view=ai', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Order Requests', to: '/admin/inbox?view=ai&queue=ORDER_REQUEST', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Unreplied Chats', to: '/admin/inbox?view=ai&queue=UNREPLIED', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Customer Tickets', to: '/admin/inbox?view=ai&queue=TICKET', permission: 'inbox.view' },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
   { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
   { parent: 'Messaging', label: 'SMS Log', to: '/admin/sms?tab=messages', permission: 'sms.view' },

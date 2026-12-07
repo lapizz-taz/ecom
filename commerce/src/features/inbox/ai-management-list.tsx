@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, Search, Settings2 } from 'lucide-react'
-import { useState } from 'react'
+import { Bot, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket } from 'lucide-react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -28,13 +28,59 @@ const INTENT: Record<AiIntent, string> = {
   PRODUCT: 'Product question', ORDER: 'Order', TRACKING: 'Tracking an order', CHANGE: 'Changing an order', PROBLEM: 'Reported a problem', OTHER: 'Question',
 }
 
-/** What the people of the team need to look at: order requests, unreplied chats and tickets. */
-export const aiAttention = (c: AiInboxCounts | null | undefined) => (c ? c.ORDER_REQUEST + c.UNREPLIED + c.TICKET : 0)
+const QUEUE_ICON: Record<AiQueue, ReactNode> = {
+  ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, TICKET: <Ticket />, RESOLVED: <CircleCheck />,
+}
 
-export function AiManagementList({ counts, queue, onQueue, selected, onSelect, platforms }: {
+/**
+ * AI Management's five lists as one row of tabs across the top of the inbox, over the list and the chat, as LazyChat
+ * has them. The lists that wait for a person show their count in the logo's blue.
+ */
+export function AiQueueTabs({ counts, queue, onQueue, className }: {
   counts: AiInboxCounts | null | undefined
   queue: AiQueue
   onQueue: (q: AiQueue) => void
+  className?: string
+}) {
+  // On a phone the row scrolls sideways: keep the open tab in view (Resolved sits past the edge).
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const list = row.current
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!list || !tab) return
+    const l = list.getBoundingClientRect()
+    const t = tab.getBoundingClientRect()
+    if (t.right > l.right) list.scrollLeft += t.right - l.right + 4
+    else if (t.left < l.left) list.scrollLeft -= l.left - t.left + 4
+  }, [queue])
+  return (
+    <div className={cn('flex min-w-0 border-b px-2 py-1.5', className)}>
+      <div ref={row} className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" role="tablist" aria-label="AI Management">
+        {AI_QUEUES.map((t) => {
+          const n = counts?.[t.value] ?? 0
+          const on = queue === t.value
+          return (
+            <button key={t.value} type="button" role="tab" aria-selected={on} title={t.hint} onClick={() => onQueue(t.value)}
+              className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0 max-sm:[&_svg]:hidden',
+                on && 'bg-background font-medium text-foreground shadow-xs')}>
+              {QUEUE_ICON[t.value]}
+              {t.label}
+              {n > 0 && (
+                <span className={cn('min-w-4 rounded-[4px] px-1 text-center font-mono text-[11px] leading-4 font-normal tabular-nums', t.people ? 'bg-brand-soft text-brand' : 'bg-foreground/[0.06] text-muted-foreground')}>
+                  {n > 999 ? '999+' : n}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** The list of one AI Management tab (the tabs themselves sit above it, AiQueueTabs). */
+export function AiManagementList({ queue, selected, onSelect, platforms }: {
+  queue: AiQueue
   selected: string | null
   onSelect: (id: string) => void
   platforms: InboxPlatform[]
@@ -54,7 +100,7 @@ export function AiManagementList({ counts, queue, onQueue, selected, onSelect, p
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-3 border-b p-3">
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-sm font-medium">AI Management</h2>
+          <h2 className="flex-1 text-sm font-medium">AI Management <span className="font-normal text-muted-foreground">· {current.label}</span></h2>
           {can('inbox.manage') && (
             <Button asChild size="icon-sm" variant="ghost" aria-label="AI assistant settings and training">
               <Link to="/admin/inbox/assistant"><Settings2 /></Link>
@@ -64,20 +110,6 @@ export function AiManagementList({ counts, queue, onQueue, selected, onSelect, p
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, number or message" className="h-8 pl-8 text-sm" aria-label="Search AI conversations" />
-        </div>
-        <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-0.5" role="tablist" aria-label="AI Management">
-          {AI_QUEUES.map((t) => {
-            const n = counts?.[t.value] ?? 0
-            const on = queue === t.value
-            return (
-              <button key={t.value} type="button" role="tab" aria-selected={on} onClick={() => onQueue(t.value)}
-                className={cn('inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground', on && 'bg-background text-foreground shadow-xs')}>
-                {t.people && n > 0 && <span className="size-1.5 rounded-full bg-primary" aria-hidden />}
-                {t.label}
-                {n > 0 && <span className="font-mono text-[11px] opacity-70 tabular-nums">{n}</span>}
-              </button>
-            )
-          })}
         </div>
         <p className="text-xs text-muted-foreground">{current.hint}</p>
         {platforms.length > 1 && (

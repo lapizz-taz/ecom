@@ -21,7 +21,8 @@ export type ShellAction = NonNullable<NavItem['action']>
 function useCurrentLink(): string | null {
   const { pathname, search } = useLocation()
   return useMemo(() => {
-    const links = NAV.flatMap((s) => s.items.flatMap((i) => [i.to, ...(i.children ?? []).map((c) => c.to)])).filter((t): t is string => !!t)
+    const links = NAV.flatMap((s) => s.items.flatMap((i) => [i.to, ...(i.children ?? []).flatMap((c) => [c.to, ...(c.sections ?? []).map((v) => v.to)])]))
+      .filter((t): t is string => !!t)
     const exact = links.filter((to) => linkMatches(to, pathname, search)).sort((a, b) => b.length - a.length)[0]
     if (exact) return exact
     // Pages left out of the menu light up the section they belong to.
@@ -53,6 +54,10 @@ interface SidebarProps {
 
 /** A plain row (menu search results, Collapse menu): its own hover surface. */
 const PLAIN_ROW = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] text-sidebar-foreground/72 transition-[color,background-color] duration-150 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:text-sidebar-muted'
+
+/** A page under an item, and the page that is open. */
+const PAGE_ROW = 'flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
+const PAGE_HERE = 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border hover:bg-sidebar-active'
 
 /** Pages under an item slide in one after another when it opens (headings too). */
 const reveal = (expanded: boolean, index: number) => ({
@@ -121,7 +126,7 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
           {section.label && !section.divider && !collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{section.label}</p>}
           {section.items.map((item) => {
             const pages = item.children ?? []
-            const childActive = pages.some((c) => c.to === current)
+            const childActive = pages.some((c) => c.to === current || c.sections?.some((v) => v.to === current))
             const inSection = current === `#${item.label}`
             const active = item.to === current || childActive || inSection
             const expanded = !collapsed && pages.length > 0 && (open[item.label] ?? (childActive || inSection))
@@ -176,19 +181,36 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
                           const step = reveal(expanded, ci)
                           // Pages that came from a merged menu (SMS under Messaging) sit under a small heading.
                           const heading = child.group && child.group !== pages[ci - 1]?.group
+                          // Parts of a page listed under it (Unified Inbox: Messages and AI Management) while they apply.
+                          // The page's own link opens the first one, so that one lights up then.
+                          const views = (child.sections ?? []).filter((v) => !v.when || v.when(counts))
+                          const viewIndex = views.findIndex((v) => v.to === current)
+                          const onView = viewIndex >= 0 ? viewIndex : views.length && child.to === current ? 0 : -1
+                          const here = !views.length && (child.to === current || !!child.sections?.some((v) => v.to === current))
                           return (
                             <Fragment key={child.to}>
                               {heading && (
                                 <p style={step.style} className={cn(step.className, 'px-2 pb-1 text-[11px] font-medium text-sidebar-muted/75', ci > 0 && 'pt-2.5')}>{child.group}</p>
                               )}
-                              <Link to={child.to} onClick={onNavigate} aria-current={child.to === current ? 'page' : undefined} style={step.style}
-                                className={cn(step.className, 'flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-                                  child.to === current && 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border hover:bg-sidebar-active')}>
+                              <Link to={child.to} onClick={onNavigate} aria-current={here ? 'page' : undefined} style={step.style}
+                                className={cn(step.className, PAGE_ROW, here && PAGE_HERE, onView >= 0 && 'font-medium text-sidebar-foreground')}>
                                 <span className="min-w-0 flex-1 truncate">{child.label}</span>
                                 {child.feature && isOff(child.feature)
                                   ? <span className="ml-auto text-[11px] text-sidebar-muted/80">Soon</span>
-                                  : <Badge value={child.badge?.(counts)} className="bg-sidebar-accent text-sidebar-muted" />}
+                                  : !views.length && <Badge value={child.badge?.(counts)} className="bg-sidebar-accent text-sidebar-muted" />}
                               </Link>
+                              {views.length > 0 && (
+                                <div style={step.style} className={cn(step.className, 'mb-0.5 ml-2 grid gap-px border-l border-sidebar-border pl-2')}>
+                                  {views.map((v, vi) => (
+                                    <Link key={v.to} to={v.to} onClick={onNavigate} aria-current={vi === onView ? 'page' : undefined}
+                                      className={cn(PAGE_ROW, '[&_svg]:size-3.5 [&_svg]:shrink-0', vi === onView ? cn(PAGE_HERE, '[&_svg]:text-brand') : '[&_svg]:text-sidebar-muted')}>
+                                      {v.icon}
+                                      <span className="min-w-0 flex-1 truncate">{v.label}</span>
+                                      <Badge value={v.badge?.(counts)} className="bg-sidebar-accent text-sidebar-muted" />
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
                             </Fragment>
                           )
                         })}
