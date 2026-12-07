@@ -66,7 +66,7 @@ export default function InboxAssistantPage() {
   const setupDone = !setup.data || !!setup.data.done_at
   // Setup, Try it and Activity are for the people who set the assistant up (inbox.manage); others read the settings.
   // Before the setup's SQL is installed there is no Setup tab (and nothing to finish).
-  const tabs = TABS.filter(([value]) => (value !== 'setup' || !setup.error) && (v.can_manage || (value !== 'try' && value !== 'activity' && value !== 'setup')))
+  const tabs = TABS.filter(([value]) => (value !== 'setup' || (!setup.error && !!setup.data)) && (v.can_manage || (value !== 'try' && value !== 'activity' && value !== 'setup')))
   const asked = s.tab === 'examples' ? 'training' : s.tab || (v.can_manage && !setupDone ? 'setup' : 'settings')
   const tab = (tabs.some(([value]) => value === asked) ? asked : 'settings') as Tab
   const live = v.channels.filter((c) => c.live).length

@@ -146,7 +146,8 @@ export function AiSetup() {
   const examples = useQuery({ queryKey: ['ai-examples'], queryFn: aiExamples })
   if (view.isLoading || examples.isLoading) return <LoadingState />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
-  return <Wizard v={view.data!} examples={examples.data ?? []} />
+  if (!view.data) return <p className="text-sm text-muted-foreground">The setup is not available yet.</p>
+  return <Wizard v={view.data} examples={examples.data ?? []} />
 }
 
 function Wizard({ v, examples }: { v: AiSetupView; examples: AiExample[] }) {

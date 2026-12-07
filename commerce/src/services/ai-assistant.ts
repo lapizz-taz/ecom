@@ -168,7 +168,11 @@ export interface AiSetupSave {
   step?: number
   finish?: boolean
 }
-export const aiSetupView = () => rpc<AiSetupView>('ai_setup_view')
+/** The setup, or null while its SQL is not installed (no Setup tab then, and no error report for a missing function). */
+export const aiSetupView = () => rpc<AiSetupView | null>('ai_setup_view').catch((e: unknown) => {
+  if (notInstalled(e)) return null
+  throw e
+})
 export const aiSetupSave = (p: AiSetupSave) => rpc<AiSetupView>('ai_setup_save', { p })
 export const aiExampleSave = (e: Partial<AiExample> & { customer_text: string; reply_text: string }) => rpc<AiExample>('ai_example_save', { p: e })
 export const aiExampleDelete = (id: string) => rpc<void>('ai_example_delete', { p_id: id })
