@@ -1,5 +1,5 @@
 {
-  "migrations": 233,
-  "last": "20261223000200_ai_setup_shorter.sql",
-  "sha256": "e78633c56b4ba934c7ade6890d94f6c744f69a425f19999fd08b243656880f96"
+  "migrations": 234,
+  "last": "20261223000300_ai_openai.sql",
+  "sha256": "3f453392aaecdf2a0c4ed1baf76a2631067893d7565ec06604b09366532df1e7"
 }

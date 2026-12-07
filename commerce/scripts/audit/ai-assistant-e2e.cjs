@@ -42,6 +42,7 @@ const M1 = '00000000-0000-4000-8000-000000000001'
 // Test-only values for this local run.
 const META = { app_id: '1000000000', app_secret: 'meta-app-secret-test', login_config_id: '2000000000', verify_token: 'meta-verify-token-test' }
 const GEMINI_KEY = 'AIzaLocalStandInKeyOnly0000000000000'
+const OPENAI_KEY = 'sk-proj-LocalStandInKeyOnly000000000000000000'
 const PAGE = '1111111111'
 const IG = '2222222222'
 const WA_PHONE = '3333333333'
@@ -92,7 +93,7 @@ async function drawPictures() {
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], sends: [], signatureEchoed: false, keyChecks: 0 }
+const seen = { gemini: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0 }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
@@ -290,6 +291,37 @@ function turn(body) {
   }
 }
 
+// The OpenAI stand-in speaks Chat Completions in front of the same scripted model: the request as Gemini would get it,
+// and the scripted answer as OpenAI sends it (tool calls with ids).
+function chatToGemini(b) {
+  const names = {}
+  const contents = []
+  for (const m of b.messages) {
+    if (m.role === 'user') {
+      contents.push({ role: 'user', parts: typeof m.content === 'string' ? [{ text: m.content }] : m.content.map((p) => (p.type === 'text' ? { text: p.text }
+        : { inlineData: { mimeType: p.image_url.url.slice(5, p.image_url.url.indexOf(';')), data: p.image_url.url.slice(p.image_url.url.indexOf(',') + 1) } })) })
+    } else if (m.role === 'assistant') {
+      const parts = m.content ? [{ text: m.content }] : []
+      for (const c of m.tool_calls ?? []) { names[c.id] = c.function.name; parts.push({ functionCall: { name: c.function.name, args: JSON.parse(c.function.arguments || '{}'), id: c.id } }) }
+      contents.push({ role: 'model', parts })
+    } else if (m.role === 'tool') {
+      const part = { functionResponse: { name: names[m.tool_call_id], response: JSON.parse(m.content), id: m.tool_call_id } }
+      const last = contents[contents.length - 1]
+      if (last && last.role === 'user' && last.parts.every((x) => x.functionResponse)) last.parts.push(part)
+      else contents.push({ role: 'user', parts: [part] })
+    }
+  }
+  const system = b.messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n')
+  return { ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, ...(b.tools ? { tools: [{ functionDeclarations: b.tools.map((t) => t.function) }] } : {}),
+    generationConfig: b.response_format ? { responseMimeType: 'application/json' } : {} }
+}
+function geminiToChat(parts, size) {
+  const text = parts.filter((p) => typeof p.text === 'string' && !p.thought).map((p) => p.text).join('')
+  const calls = parts.filter((p) => p.functionCall).map((p) => ({ id: `call_${++counter}`, type: 'function', function: { name: p.functionCall.name, arguments: JSON.stringify(p.functionCall.args ?? {}) } }))
+  return { id: `chatcmpl-${counter}`, object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: text || null, ...(calls.length ? { tool_calls: calls } : {}) }, finish_reason: calls.length ? 'tool_calls' : 'stop' }],
+    usage: { prompt_tokens: Math.round(size / 4), completion_tokens: 40 } }
+}
+
 const server = http.createServer(async (req, res) => {
   const chunks = []
   for await (const c of req) chunks.push(c)
@@ -307,6 +339,18 @@ const server = http.createServer(async (req, res) => {
       const parts = fakeGemini(body)
       seen.gemini.push({ body, parts })
       return reply(200, { candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: Math.round(raw.length / 4), candidatesTokenCount: 40 } })
+    }
+    if (url.pathname.startsWith('/openai/v1/')) {
+      if (req.headers.authorization !== `Bearer ${OPENAI_KEY}`) return reply(401, { error: { message: 'Incorrect API key provided: sk-proj-****. You can find your API key at https://platform.openai.com/account/api-keys.', type: 'invalid_request_error', code: 'invalid_api_key' } })
+      const path = url.pathname.slice('/openai/v1/'.length)
+      if (req.method === 'GET' && path.startsWith('models/')) { seen.openaiKeyChecks++; return reply(200, { id: decodeURIComponent(path.slice('models/'.length)), object: 'model', owned_by: 'openai' }) }
+      if (req.method === 'POST' && path === 'chat/completions') {
+        const body = JSON.parse(raw)
+        const parts = fakeGemini(chatToGemini(body))
+        seen.openai.push({ body, parts })
+        return reply(200, geminiToChat(parts, raw.length))
+      }
+      return reply(404, { error: { message: 'not here' } })
     }
     const m = /^\/v[0-9.]+\/(.+)$/.exec(url.pathname)
     if (m) {
@@ -396,7 +440,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     await new Promise((r) => server.listen(fakePort, '127.0.0.1', r))
     dev = spawn(join(ROOT, 'node_modules/.bin/wrangler'),
       ['dev', '--local', '--config', join(S, 'wrangler.jsonc'), '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist,
-        '--var', `PLATFORM_URL:${base}`, '--var', `FUNCTIONS_URL:${base}/functions/v1`, '--var', `GEMINI_API_URL:${fake}/v1beta`, '--var', `META_GRAPH_URL:${fake}`],
+        '--var', `PLATFORM_URL:${base}`, '--var', `FUNCTIONS_URL:${base}/functions/v1`, '--var', `GEMINI_API_URL:${fake}/v1beta`, '--var', `OPENAI_API_URL:${fake}/openai/v1`, '--var', `META_GRAPH_URL:${fake}`],
       { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } })
     dev.stdout.on('data', (d) => { devLog += d })
     dev.stderr.on('data', (d) => { devLog += d })
@@ -757,6 +801,33 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('AI Management counts: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
       && aiCounts.PREORDER === 1 && aiCounts.RESOLVED >= 1 && aiCounts.ACTIVE >= 2, JSON.stringify(aiCounts))
 
+    // ---- Super Admin chooses OpenAI: its own key (checked first), the same engine through Chat Completions, then back
+    const wrongAi = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'OPENAI', model: 'gpt-4.1-mini', api_key: 'sk-proj-WrongKeyWrongKeyWrongKey00000000' }, platform.access_token)
+    const geminiKeyAsOpenAi = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'OPENAI', model: 'gpt-4.1-mini', api_key: GEMINI_KEY }, platform.access_token)
+    const afterWrong = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('Super Admin: a key OpenAI refuses, or a Gemini key under OpenAI, is not saved; Gemini stays in use',
+      wrongAi.status === 422 && /OpenAI did not accept the API key/.test(JSON.stringify(wrongAi.body)) && geminiKeyAsOpenAi.status === 422 && /starts with sk-/.test(JSON.stringify(geminiKeyAsOpenAi.body))
+        && afterWrong.body?.provider === 'GEMINI' && afterWrong.body?.keys?.OPENAI?.has_key === false, JSON.stringify([wrongAi.body, geminiKeyAsOpenAi.body, afterWrong.body]))
+    const toOpenAi = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'OPENAI', model: 'gpt-4.1-mini', api_key: OPENAI_KEY }, platform.access_token)
+    const onOpenAi = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('Super Admin: OpenAI chosen, its key checked with OpenAI and shown only as a hint; the Gemini key is kept',
+      toOpenAi.status === 200 && toOpenAi.body?.tested === true && seen.openaiKeyChecks >= 1 && onOpenAi.body?.provider === 'OPENAI' && onOpenAi.body?.model === 'gpt-4.1-mini'
+        && onOpenAi.body?.has_key === true && onOpenAi.body?.key_hint === 'sk-p…0000' && onOpenAi.body?.keys?.GEMINI?.has_key === true && !JSON.stringify(onOpenAi.body).includes(OPENAI_KEY),
+      JSON.stringify([toOpenAi.body, onOpenAi.body]))
+    const O = '9010'
+    const openaiBefore = seen.openai.length
+    const geminiBefore = seen.gemini.length
+    r = await say(O, messenger(O, 'm.o1', { text: 'Is this ring available in size 7?' }))
+    const chats = seen.openai.slice(openaiBefore)
+    const byId = chats.some((c) => c.body.messages.some((m) => (m.tool_calls ?? []).length && m.tool_calls.every((t) => c.body.messages.some((x) => x.role === 'tool' && x.tool_call_id === t.id))))
+    step('on OpenAI the same engine answers the customer: tools through Chat Completions, each tool call answered by its id, nothing sent to Gemini',
+      r.run?.status === 'REPLIED' && /size 7/i.test(r.text) && chats.length >= 2 && byId && seen.gemini.length === geminiBefore && chats.every((c) => c.body.model === 'gpt-4.1-mini'),
+      JSON.stringify({ text: r.text, status: r.run?.status, chats: chats.length, byId, gemini: seen.gemini.length - geminiBefore }))
+    const backToGemini = await fn('platform-admin', { action: 'ai_service_save', enabled: true, provider: 'GEMINI', model: 'gemini-2.5-flash' }, platform.access_token)
+    const onGemini = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('back to Gemini with its saved key, without pasting it again (the OpenAI key stays saved too)',
+      backToGemini.status === 200 && onGemini.body?.provider === 'GEMINI' && onGemini.body?.has_key === true && onGemini.body?.keys?.OPENAI?.has_key === true, JSON.stringify(onGemini.body))
+
     // =========================================================== pictures
     browser = await chromium.launch()
     const key = `sb-${new URL(base).hostname.split('.')[0]}-auth-token`
@@ -946,9 +1017,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await page.evaluate(([k, s]) => localStorage.setItem(k, s), [key, JSON.stringify(platform)])
       await page.goto(`${base}/super-admin/integrations`, { waitUntil: 'domcontentloaded', timeout: 60000 })
       await page.waitForTimeout(4500)
-      const card = page.getByText('Gemini (AI assistant)').first()
-      if (await card.count()) await card.scrollIntoViewIfNeeded()
+      const aiCard = page.locator('[data-slot="card"]').filter({ hasText: 'Gemini or OpenAI, with that' }).first()
+      if (await aiCard.count()) await aiCard.scrollIntoViewIfNeeded()
       await shoot(page, '7-super-admin-gemini-desk')
+      // Change: Gemini or OpenAI, each with its own key (OpenAI picked here, nothing saved).
+      if (await aiCard.count()) {
+        await aiCard.getByRole('button', { name: 'Change' }).click()
+        await aiCard.getByRole('radio', { name: /OpenAI/ }).check()
+        await page.waitForTimeout(400)
+        const form = await aiCard.innerText()
+        step('Super Admin: the AI model card offers Gemini or OpenAI, each with its own saved key', /Provider/.test(form) && /OpenAI API key/.test(form) && /key sk-p…0000/.test(form) && /key AIza…0000/.test(form)
+          && await aiCard.getByLabel('Model').inputValue() === 'gpt-4.1-mini', form.slice(0, 600))
+        await aiCard.scrollIntoViewIfNeeded()
+        await shoot(page, '7b-super-admin-ai-model-form-desk')
+      }
       await ctx.close()
     }
     step('screens open without errors', errors.length === 0, errors.join(' | '))

@@ -437,3 +437,55 @@ describe('Gemini client', () => {
     expect(old + neu).not.toMatch(/FAKEfake/)
   })
 })
+
+/** An OpenAI stand-in: Chat Completions answers in order (text, or tool calls with ids), the voice-note transcription,
+ *  and every request kept. */
+function fakeOpenAi(script: Reply[], transcript = '') {
+  const requests: Array<{ url: string; body: Record<string, unknown> | null; auth: string | null }> = []
+  let n = 0
+  const f = vi.fn(async (url: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get('authorization')
+    if (url.endsWith('/audio/transcriptions')) {
+      requests.push({ url, body: null, auth })
+      return new Response(JSON.stringify({ text: transcript }), { status: 200 })
+    }
+    requests.push({ url, body: JSON.parse(String(init.body)) as Record<string, unknown>, auth })
+    const r = script.shift()
+    const message = r?.calls
+      ? { role: 'assistant', content: null, tool_calls: r.calls.map((c) => ({ id: `call_${++n}`, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args) } })) }
+      : { role: 'assistant', content: r?.json !== undefined ? JSON.stringify(r.json) : r?.text ?? '' }
+    return new Response(JSON.stringify({ choices: [{ message, finish_reason: r?.calls ? 'tool_calls' : 'stop' }], usage: { prompt_tokens: 90, completion_tokens: 15 } }), { status: 200 })
+  })
+  return { f, requests }
+}
+const openAi = (f: ReturnType<typeof fakeOpenAi>['f']) => ({ apiKey: 'sk-test-0000000000000000000000', model: 'gpt-4.1-mini', provider: 'OPENAI' as const, fetch: f as unknown as typeof fetch })
+
+describe('AI assistant on OpenAI', () => {
+  it('the same engine on OpenAI: a tool call goes back with its answer by id, and the reply is the last answer', async () => {
+    const o = fakeOpenAi([{ calls: [{ name: 'search_products', args: { query: 'ring' } }] }, { text: 'Apu, Moon Ring ৳1,250 theke shuru.' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env(), gemini: openAi(o.f), now: () => now })
+    expect(r.text).toBe('Apu, Moon Ring ৳1,250 theke shuru.')
+    expect(o.requests.map((q) => q.url.replace(/^.*\/v1/, ''))).toEqual(['/chat/completions', '/chat/completions'])
+    expect(o.requests.every((q) => q.auth === 'Bearer sk-test-0000000000000000000000')).toBe(true)
+    const second = o.requests[1].body as { model: string; messages: Array<{ role: string; content?: unknown; tool_calls?: Array<{ id: string; function: { name: string } }>; tool_call_id?: string }>; tools: Array<{ function: { name: string } }> }
+    expect(second.model).toBe('gpt-4.1-mini')
+    expect(second.messages[0].role).toBe('system')
+    const asked = second.messages.find((m) => m.tool_calls)!
+    const answered = second.messages.find((m) => m.role === 'tool')!
+    expect(asked.tool_calls![0].function.name).toBe('search_products')
+    expect(answered.tool_call_id).toBe(asked.tool_calls![0].id)
+    expect(String(answered.content)).toContain('Moon Ring')
+    expect(second.tools.map((t) => t.function.name)).toEqual(expect.arrayContaining(['search_products', 'get_product', 'prepare_order', 'place_order']))
+    expect(r.state.steps.map((s) => s.tool)).toContain('search_products')
+  })
+
+  it('a voice note on OpenAI is written down by its transcription model, then answered', async () => {
+    const voice = msg('m-voice', 'IN', null, 10, { attachments: [{ type: 'audio', media_id: '123', mime: 'audio/ogg' }] })
+    const o = fakeOpenAi([{ text: 'জি, সিলভার আংটি ২টা। আপনার নাম, মোবাইল নম্বর আর ঠিকানা দিন।' }], 'আমি সিলভার আংটিটা ২টা নিতে চাই')
+    const r = await runTurn(context([voice]), { env: env(), gemini: openAi(o.f), now: () => now })
+    expect(o.requests[0].url).toMatch(/\/audio\/transcriptions$/)
+    expect(r.transcripts).toEqual([{ message_id: 'm-voice', text: 'আমি সিলভার আংটিটা ২টা নিতে চাই' }])
+    expect(JSON.stringify(o.requests[1].body)).toContain('(voice note: \\"আমি সিলভার আংটিটা ২টা নিতে চাই\\")')
+    expect(r.lang).toBe('BN')
+  })
+})

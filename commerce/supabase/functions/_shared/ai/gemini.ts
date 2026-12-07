@@ -6,9 +6,12 @@
 // are handed back exactly as received in the next request, which those models require.
 
 import { env } from '../env.ts'
+import { openaiGenerate } from './openai.ts'
 
 export const GEMINI_SECRET = 'ai.gemini'
 export const DEFAULT_MODEL = 'gemini-2.5-flash'
+/** Which company's model answers: Super Admin chooses (platform_settings ai_assistant.provider). */
+export type AiProvider = 'GEMINI' | 'OPENAI'
 
 /** GEMINI_API_URL points the tests at a local stand-in; production uses Google's address. */
 export const geminiBase = () => (env('GEMINI_API_URL') ?? 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '')
@@ -25,6 +28,8 @@ export interface Content { role: 'user' | 'model'; parts: Part[] }
 export interface FunctionDeclaration { name: string; description: string; parameters?: Record<string, unknown> }
 
 export interface GenerateInput {
+  /** OPENAI sends the same request to OpenAI (openai.ts); Gemini otherwise. */
+  provider?: AiProvider
   apiKey: string
   model: string
   system?: string
@@ -69,6 +74,7 @@ interface RawResponse {
 
 /** One generateContent call; 429 and 5xx are retried once after a short wait. */
 export async function generate(input: GenerateInput, f: GeminiFetch = fetch, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<GenerateOutput> {
+  if (input.provider === 'OPENAI') return openaiGenerate(input, f, sleep)
   const body: Record<string, unknown> = {
     contents: input.contents,
     generationConfig: {

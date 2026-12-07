@@ -22,7 +22,7 @@ import {
   retryIntegration, saveEmailService, saveMetaApp,
 } from '@/services/integrations-hub'
 import type { MerchantRef } from '@/services/platform'
-import { aiServiceClear, aiServiceSave, aiServiceStatus } from '@/services/ai-assistant'
+import { aiServiceClear, aiServiceSave, aiServiceStatus, type AiProviderName } from '@/services/ai-assistant'
 
 const ok = (s: string | null | undefined) => /^(CONNECTED|ACTIVE|OK|online)$/i.test(s ?? '')
 function State({ value, error }: { value: string | null | undefined; error?: boolean }) {
@@ -50,8 +50,8 @@ function Platform({ p }: { p: IntegrationsOverview['platform'] }) {
             <>{g.hint ?? ''}{g.sandbox ? ' · sandbox' : ''}</>, '/super-admin/subscriptions?tab=rules'))}
           {row('Cloud Calling gateway', <State value={p.pbx?.online ? 'online' : p.pbx?.last_seen_at ? 'offline' : 'never checked in'} error={!!p.pbx?.last_seen_at && !p.pbx?.online} />,
             <>{p.pbx?.version ?? ''}{p.pbx?.last_seen_at && ` · last check-in ${timeAgo(p.pbx.last_seen_at)}`}</>, '/super-admin/pbx?tab=gateway')}
-          {ai ? row('Gemini (AI assistant)', <State value={ai.has_key ? (ai.enabled ? 'connected' : 'switched off') : 'not connected'} />,
-            ai.has_key ? <>{ai.model} · key {ai.key_hint}</> : 'Add the key in the Gemini card below')
+          {ai ? row('AI model (AI assistant)', <State value={ai.has_key ? (ai.enabled ? 'connected' : 'switched off') : 'not connected'} />,
+            ai.has_key ? <>{AI_PROVIDER_INFO[ai.provider ?? 'GEMINI'].name} · {ai.model} · key {ai.key_hint}</> : 'Add a key in the AI model card below')
             : row('AI services', <Badge variant="neutral">none</Badge>, p.ai.note)}
         </TableBody>
       </Table>
@@ -86,7 +86,7 @@ export default function OtherIntegrationsPage() {
           </StatGroup>
           <Platform p={d.platform} />
           <MetaAppCard />
-          <GeminiCard />
+          <AiModelCard />
           <EmailServiceCard />
           <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
             <TabsList>
@@ -330,64 +330,88 @@ function EmailServiceCard() {
   )
 }
 
-/** Gemini for the AI assistant in Messaging: one platform key; each store turns the assistant on for its own channels. */
-function GeminiCard() {
+const AI_PROVIDER_INFO: Record<AiProviderName, { name: string; model: string; placeholder: string; where: string }> = {
+  GEMINI: { name: 'Gemini', model: 'gemini-2.5-flash', placeholder: 'AIza…', where: 'A key that starts with AIza: Google Cloud console → APIs & Services → Credentials.' },
+  OPENAI: { name: 'OpenAI', model: 'gpt-4.1-mini', placeholder: 'sk-…', where: 'A key that starts with sk-: platform.openai.com → API keys (the account needs credit).' },
+}
+
+/** The AI assistant's model in Messaging: Gemini or OpenAI, one platform key each; each store turns the assistant on for its own channels. */
+function AiModelCard() {
   const qc = useQueryClient()
   const status = useQuery({ queryKey: ['platform-ai-service'], queryFn: aiServiceStatus })
-  const [form, setForm] = useState<{ enabled: boolean; model: string; api_key: string } | null>(null)
+  const [form, setForm] = useState<{ enabled: boolean; provider: AiProviderName; model: string; api_key: string } | null>(null)
   const [clearing, setClearing] = useState(false)
   const done = () => void qc.invalidateQueries({ queryKey: ['platform-ai-service'] })
   const save = useMutation({
-    mutationFn: (v: { enabled: boolean; model: string; api_key?: string }) => aiServiceSave(v),
-    onSuccess: (r) => { toast.success(r.tested ? 'Gemini accepted the key. Saved.' : 'Saved'); setForm(null); done() },
+    mutationFn: (v: { enabled: boolean; provider: AiProviderName; model: string; api_key?: string }) => aiServiceSave(v),
+    onSuccess: (r, v) => { toast.success(r.tested ? `${AI_PROVIDER_INFO[v.provider].name} accepted the key. Saved.` : 'Saved'); setForm(null); done() },
     onError: (e) => toast.error(toUserMessage(e)),
   })
   const s = status.data
   if (status.error) return <ErrorState error={status.error} onRetry={() => status.refetch()} />
   if (!s) return null
+  const provider = s.provider ?? 'GEMINI'
+  const info = AI_PROVIDER_INFO[provider]
   const ready = s.enabled && s.has_key
-  const patch = (p: Partial<{ enabled: boolean }>) => save.mutate({ enabled: s.enabled, model: s.model, ...p })
+  const patch = (p: Partial<{ enabled: boolean }>) => save.mutate({ enabled: s.enabled, provider, model: s.model, ...p })
+  const formInfo = form ? AI_PROVIDER_INFO[form.provider] : info
+  const formKey = form ? s.keys?.[form.provider] ?? (form.provider === provider ? { has_key: s.has_key, hint: s.key_hint } : undefined) : undefined
+  // Another provider: its own model name (the saved one when it is the provider in use).
+  const pick = (next: AiProviderName) => setForm((f) => f && { ...f, provider: next, api_key: '', model: next === f.provider ? f.model : next === provider ? s.model : AI_PROVIDER_INFO[next].model })
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-sm">Gemini (AI assistant)</CardTitle>
+          <CardTitle className="text-sm">AI model (AI assistant)</CardTitle>
           <CardDescription>
-            Answers customers in Messenger, Instagram and WhatsApp for stores that turn on Messaging → AI assistant. A Gemini API key that starts
-            with AIza (Google Cloud console → APIs & Services → Credentials), kept encrypted and never shown again; Gemini checks it before it is saved.
+            Answers customers in Messenger, Instagram and WhatsApp for stores that turn on Messaging → AI assistant. Gemini or OpenAI, with that
+            company's API key: checked with it before it is saved, kept encrypted and never shown again. Each keeps its own key, so you can switch back.
           </CardDescription>
         </div>
         <Badge variant={ready ? 'success' : 'neutral'}>{ready ? 'On' : s.has_key ? 'Off' : 'Not set up'}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         {form ? (
-          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ enabled: form.enabled, model: form.model, api_key: form.api_key || undefined }) }}>
-            <div className="space-y-1.5"><Label htmlFor="ai-key">Gemini API key</Label><Input id="ai-key" type="password" autoComplete="off" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value.trim() })} placeholder={s.has_key ? `Saved (${s.key_hint}), paste only to change` : 'AIza…'} /></div>
-            <div className="space-y-1.5"><Label htmlFor="ai-model">Model</Label><Input id="ai-model" className="font-mono" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value.trim() })} placeholder="gemini-2.5-flash" /></div>
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ enabled: form.enabled, provider: form.provider, model: form.model, api_key: form.api_key || undefined }) }}>
+            <fieldset className="space-y-1.5 sm:col-span-2">
+              <legend className="text-sm font-medium">Provider</legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
+                {(['GEMINI', 'OPENAI'] as const).map((p) => (
+                  <label key={p} className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="ai-provider" value={p} checked={form.provider === p} onChange={() => pick(p)} /> {AI_PROVIDER_INFO[p].name}
+                    {s.keys?.[p]?.has_key && <span className="font-mono text-xs text-muted-foreground">key {s.keys[p].hint}</span>}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">{formInfo.where}</p>
+            </fieldset>
+            <div className="space-y-1.5"><Label htmlFor="ai-key">{formInfo.name} API key</Label><Input id="ai-key" type="password" autoComplete="off" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value.trim() })} placeholder={formKey?.has_key ? `Saved (${formKey.hint}), paste only to change` : formInfo.placeholder} /></div>
+            <div className="space-y-1.5"><Label htmlFor="ai-model">Model</Label><Input id="ai-model" className="font-mono" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value.trim() })} placeholder={formInfo.model} /></div>
             <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Stores may use the AI assistant</label>
             <div className="flex gap-2 sm:col-span-2">
-              <Button type="submit" disabled={save.isPending || !form.model || (form.enabled && !form.api_key && !s.has_key)}>{save.isPending && <Spinner />} Check with Gemini & save</Button>
+              <Button type="submit" disabled={save.isPending || !form.model || (form.enabled && !form.api_key && !formKey?.has_key)}>{save.isPending && <Spinner />} Check with {formInfo.name} & save</Button>
               <Button type="button" variant="ghost" onClick={() => setForm(null)}>Cancel</Button>
             </div>
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+            <span>Provider <span className="font-medium">{info.name}</span></span>
             <span>Model <span className="font-mono">{s.model}</span></span>
             <span>Key <span className="font-mono">{s.key_hint ?? 'not saved'}</span></span>
             {s.can_manage && (
               <span className="ml-auto flex flex-wrap gap-2">
                 {s.has_key && <Button size="sm" variant="outline" disabled={save.isPending} onClick={() => patch({ enabled: !s.enabled })}>{s.enabled ? 'Switch off' : 'Switch on'}</Button>}
-                <Button size="sm" variant="outline" onClick={() => setForm({ enabled: s.enabled || !s.has_key, model: s.model, api_key: '' })}>{s.has_key ? 'Change' : 'Set up'}</Button>
+                <Button size="sm" variant="outline" onClick={() => setForm({ enabled: s.enabled || !s.has_key, provider, model: s.model, api_key: '' })}>{s.has_key ? 'Change' : 'Set up'}</Button>
                 {s.has_key && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setClearing(true)}>Remove key</Button>}
               </span>
             )}
           </div>
         )}
       </CardContent>
-      <ConfirmDialog open={clearing} onOpenChange={setClearing} destructive title="Remove the Gemini key?"
-        description="The AI assistant stops answering in every store; customers' messages wait in the inbox for the team. Stores keep their settings and examples."
-        confirmLabel="Remove" onConfirm={async () => { await aiServiceClear(); toast.success('Removed'); done() }} />
+      <ConfirmDialog open={clearing} onOpenChange={setClearing} destructive title={`Remove the ${info.name} key?`}
+        description="The AI assistant stops answering in every store until a key is saved again; customers' messages wait in the inbox for the team. Stores keep their settings and examples."
+        confirmLabel="Remove" onConfirm={async () => { await aiServiceClear(provider); toast.success('Removed'); done() }} />
     </Card>
   )
 }

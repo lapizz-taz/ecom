@@ -226,11 +226,23 @@ export const aiPreview = (input: {
 }) => invokeFunction<PreviewResult>('inbox', { action: 'ai_preview', ...input })
 
 // ---------------------------------------------------------------- Super Admin
-export interface AiService { enabled: boolean; model: string; has_key: boolean; key_hint: string | null; can_manage: boolean }
+/** Which company's model the AI assistant runs on (Super Admin chooses; each keeps its own key). */
+export type AiProviderName = 'GEMINI' | 'OPENAI'
+export interface AiService {
+  enabled: boolean
+  provider?: AiProviderName
+  model: string
+  /** The chosen provider's key. */
+  has_key: boolean
+  key_hint: string | null
+  keys?: Record<AiProviderName, { has_key: boolean; hint: string | null }>
+  can_manage: boolean
+}
 export const aiServiceStatus = () => invokeFunction<AiService>('platform-admin', { action: 'ai_service_status' })
-export const aiServiceSave = (input: { enabled: boolean; model: string; api_key?: string }) =>
+export const aiServiceSave = (input: { enabled: boolean; model: string; provider?: AiProviderName; api_key?: string }) =>
   invokeFunction<{ ok: boolean; tested: boolean }>('platform-admin', { action: 'ai_service_save', ...input })
-export const aiServiceClear = () => invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear' })
+export const aiServiceClear = (provider?: AiProviderName) =>
+  invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear', ...(provider ? { provider } : {}) })
 
 /** A file from the browser as base64 (no "data:" prefix), for the preview. */
 export function fileToMedia(file: Blob): Promise<PreviewMedia> {

@@ -4,6 +4,7 @@
 // real order number is added if the model left it out, a reported problem opens a ticket even if the model missed
 // it, and a chat handed to the team gets the store's own handoff message, once, as the last message.
 import { type Content, generate, type Part } from './gemini.ts'
+import { openaiTranscribe } from './openai.ts'
 import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
@@ -43,6 +44,8 @@ const OWN_GOODBYE = /(team|someone|colleague|staff|person|agent|get back|reply (
 
 /** What a Bangla, Banglish or English voice note says, with unclear words marked [?]. */
 export async function transcribe(g: GeminiCtx, audio: InlineMedia): Promise<{ text: string; usage: { input: number; output: number } }> {
+  // OpenAI's chat models do not take audio: its transcription model writes the voice note down.
+  if (g.provider === 'OPENAI') return { text: (await openaiTranscribe(g.apiKey, audio, g.fetch)).replace(/\s+/g, ' ').trim().slice(0, 2000), usage: { input: 0, output: 0 } }
   const out = await generate({
     apiKey: g.apiKey, model: g.model, temperature: 0, maxOutputTokens: 600, thinking: 0, timeoutMs: 30_000,
     contents: [{ role: 'user', parts: [
@@ -120,7 +123,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let rounds = 0
   for (; rounds < MAX_ROUNDS; rounds++) {
     if (deps.deadline && Date.now() > deps.deadline) break
-    const out = await generate({ apiKey: deps.gemini.apiKey, model: deps.gemini.model, system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
+    const out = await generate({ provider: deps.gemini.provider, apiKey: deps.gemini.apiKey, model: deps.gemini.model, system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
     add(out.usage)
     if (!out.calls.length) {
       text = out.text

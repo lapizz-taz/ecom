@@ -11,11 +11,12 @@ afterAll(closePool)
 
 const ago = (seconds: number) => new Date(Date.now() - seconds * 1000).toISOString()
 
-async function platform(db: Db, v: { enabled?: boolean; instagram_approved?: boolean; key?: boolean } = {}) {
+async function platform(db: Db, v: { enabled?: boolean; instagram_approved?: boolean; key?: boolean; provider?: 'GEMINI' | 'OPENAI' } = {}) {
   await asSystem(db, null)
   await db.query(`insert into public.platform_settings (key, value) values ('ai_assistant', $1::jsonb)
                   on conflict (key) do update set value = excluded.value`,
-  [JSON.stringify({ enabled: v.enabled ?? true, model: 'gemini-2.5-flash', instagram_approved: v.instagram_approved ?? false })])
+  [JSON.stringify({ enabled: v.enabled ?? true, model: v.provider === 'OPENAI' ? 'gpt-4.1-mini' : 'gemini-2.5-flash', instagram_approved: v.instagram_approved ?? false,
+    ...(v.provider ? { provider: v.provider } : {}) })])
   if (v.key ?? true) {
     await asService(db, null)
     await db.query(`select public.platform_secret_store('ai.gemini', '{"api_key": "test-key-not-real"}'::jsonb, 'AIza…test', null)`)
@@ -74,6 +75,27 @@ describe('AI assistant: where it answers', () => {
       // The old Super Admin value "not approved" is still stored here (platform() writes it): it changes nothing.
       await platform(db, { instagram_approved: false })
       expect((await onMessage(db, await customerSays(db, ig, 'igsid-1', 'hello again'))).handle).toBe(true)
+    }))
+
+  it('on OpenAI it answers once the OpenAI key is saved (a Gemini key alone is not enough), and says which provider', () =>
+    inTx(async (db) => {
+      await platform(db, { provider: 'OPENAI' })
+      const fb = await channel(db, 'FACEBOOK', '5550301')
+      await turnOn(db, [fb])
+      await asSystem(db, null)
+      expect(await value(db, `select public._platform_ai_settings()`)).toMatchObject({ provider: 'OPENAI', model: 'gpt-4.1-mini', has_key: false })
+      expect((await onMessage(db, await customerSays(db, fb, 'psid-3', 'hi'))).reason).toBe('PLATFORM_OFF')
+
+      await asService(db, null)
+      await db.query(`select public.platform_secret_store('ai.openai', '{"api_key": "sk-test-not-real"}'::jsonb, 'sk-t…real', null)`)
+      await asSystem(db, null)
+      expect(await value(db, `select public._platform_ai_settings()`)).toMatchObject({ provider: 'OPENAI', has_key: true })
+      expect((await onMessage(db, await customerSays(db, fb, 'psid-3', 'price koto?'))).handle).toBe(true)
+
+      // Back on Gemini: its own key answers; no provider saved at all is Gemini too.
+      await platform(db, { key: false })
+      await asSystem(db, null)
+      expect(await value(db, `select public._platform_ai_settings()`)).toMatchObject({ provider: 'GEMINI', model: 'gemini-2.5-flash', has_key: true })
     }))
 
   it('needs inbox.manage to change the settings', () =>
