@@ -742,6 +742,28 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       }
       await go('/admin/inbox', 3500)
       await shoot(page, `13-messages-${tag}`)
+      // The menu: Unified Inbox → Messages and AI Management, one under the other (as LazyChat lists them).
+      if (tag === 'phone') {
+        await go('/admin/inbox?view=ai&queue=UNREPLIED', 3500)
+        await page.getByRole('button', { name: 'Open navigation' }).click()
+        await page.waitForTimeout(900)
+        await shoot(page, '15-menu-phone')
+        await page.keyboard.press('Escape')
+      } else {
+        const menuNow = async () => page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Admin"] a[aria-current="page"]')].map((a) => a.textContent.trim()))
+        const onMessages = await menuNow()
+        await go('/admin/inbox?view=ai&queue=TICKET', 3500)
+        const onAi = await menuNow()
+        const names = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Admin"] a')].map((a) => a.textContent.trim()))
+        const at = (n) => names.findIndex((x) => x.startsWith(n))
+        step('the menu lists Messages and AI Management under Unified Inbox, before Comments, and lights up the one open',
+          at('Unified Inbox') >= 0 && at('Messages') === at('Unified Inbox') + 1 && at('AI Management') === at('Unified Inbox') + 2 && at('Comments') === at('Unified Inbox') + 3
+            && onMessages.some((x) => x.startsWith('Messages')) && onAi.some((x) => x.startsWith('AI Management')) && !onAi.some((x) => x.startsWith('Messages')),
+          JSON.stringify({ names: names.slice(0, 40), onMessages, onAi }))
+        const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="AI Management"] [role="tab"]')].map((t) => t.textContent.trim()))
+        step('AI Management\'s five tabs sit in one row across the top: Active, Order requests, Unreplied, Tickets, Resolved',
+          tabs.length === 5 && /^Active/.test(tabs[0]) && /^Order requests/.test(tabs[1]) && /^Unreplied/.test(tabs[2]) && /^Tickets/.test(tabs[3]) && /^Resolved/.test(tabs[4]), JSON.stringify(tabs))
+      }
       if (tag === 'desk') {
         await go(`/admin/inbox?view=ai&queue=RESOLVED&c=${gConv}`, 4000)
         await page.getByText('Yes, we ship to Japan by DHL').first().hover()

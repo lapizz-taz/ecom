@@ -24,6 +24,22 @@ describe('the merged menu', () => {
     expect(item('Messaging')).toBeUndefined()
   })
 
+  it('lists Messages and AI Management under Unified Inbox while the AI assistant is on, as LazyChat does', () => {
+    const inbox = item('Messaging', 'inbox.view')?.children?.find((c) => c.label === 'Unified Inbox')
+    expect(inbox?.sections?.map((v) => [v.label, v.to])).toEqual([['Messages', '/admin/inbox?view=messages'], ['AI Management', '/admin/inbox?view=ai']])
+    const ai = { enabled: true, ACTIVE: 4, ORDER_REQUEST: 1, UNREPLIED: 1, TICKET: 2, RESOLVED: 9 }
+    const shown = (c: Parameters<NonNullable<NonNullable<typeof inbox>['badge']>>[0]) => inbox?.sections?.filter((v) => !v.when || v.when(c)).map((v) => v.label)
+    expect(shown({ ai })).toEqual(['Messages', 'AI Management'])
+    expect(shown({ ai: { ...ai, enabled: false } })).toEqual([])
+    expect(shown({ ai: null })).toEqual([])
+    expect(shown({})).toEqual([])
+    // AI Management counts what waits for a person: order requests, unreplied chats and tickets.
+    expect(inbox?.sections?.[1].badge?.({ ai })).toBe(4)
+    expect(inbox?.sections?.[0].badge?.({ ai, inbox: { messages: 5, comments: 0 } })).toBe(5)
+    // Views of one page: still one menu page, and the moderator's list of pages is unchanged.
+    expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
+  })
+
   it('shows New Order to anyone who may create orders, a Moderator too', () => {
     const moderator = ['inbox.view', 'inbox.reply', 'orders.create']
     expect(pages('Web Orders', ...moderator)).toEqual(['New Order'])

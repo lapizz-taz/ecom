@@ -31,7 +31,8 @@ own, or with the seller's Shopify or WooCommerce store.
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
-  Each page is listed once (62 menu pages with the AI assistant, 98 before; Messaging's first item is Unified Inbox): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
+  Each page is listed once (62 menu pages with the AI assistant, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
+  while the AI assistant is on, two views of the one page): a page's tabs are not listed on their own (MORE_PAGES keeps them findable by
   name in Find in menu and Ctrl K, and lights up their item); Finance and HR have a tab row on each of their pages (SectionTabs).
 - Scan parcels (since 6 Dec 2026): the mode is one switch (RTS, Shipped, Returned, Look up) and each scan's result is one coloured
   panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
@@ -292,8 +293,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
 - AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; live once `20261222000200_ai_inbox_queues.sql` is run after the
-  first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, five tabs
-  (ai_inbox_counts / ai_inbox_list; the queue lives on ai_conversations): Active (answering a product question or collecting order details;
+  first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, listed
+  one under the other beneath Unified Inbox in the left menu (Messaging → Unified Inbox → Messages / AI Management, with their counts, like
+  LazyChat's left icons; since 7 Dec 2026, a switch inside the inbox before; NavChild.sections, shown while ai_inbox_counts says enabled)
+  and found by name in Find in menu / Ctrl K (AI Management, Order Requests, Unreplied Chats, Customer Tickets). AI Management has five
+  tabs in one row across the top of the inbox, over the list and the chat, as LazyChat has them (AiQueueTabs; the lists that wait for a
+  person count in blue) (ai_inbox_counts / ai_inbox_list; the queue lives on ai_conversations): Active (answering a product question or collecting order details;
   an Active chat nobody wrote in for 24 h counts as Resolved), Order requests (the order the assistant made, one per confirmed summary,
   linked: order_request_id; resolved when the order is approved, cancelled, merged or on its way, trigger orders_ai_order_request; an
   order the store approves at once goes straight to Resolved), Unreplied (it could not answer from the store or approved answers: the
