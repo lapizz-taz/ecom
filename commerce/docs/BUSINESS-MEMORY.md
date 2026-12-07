@@ -292,6 +292,25 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
+- AI setup (built 7 Dec 2026, from the owner's own list of questions; live once `20261223000100_ai_setup.sql` is run after the two AI
+  files): Messaging → AI assistant → Setup (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the
+  prompt text in `supabase/functions/_shared/ai/setup.ts`). One question per step, saved on its own (ai_setup_save; ai_setup_view):
+  1 store name and what it sells, 2 delivery charges by area (Inside Dhaka, Around Dhaka, Rest of Bangladesh to start; edits the store's
+  real delivery zones, settings.manage, and the free-delivery threshold setting, so New Order, the website and the assistant's quote agree),
+  3 working days per area and places not delivered to, 4 payment methods and when an advance is needed, 5 chat orders or a website link
+  (sets can_take_orders; the link is required for Link or Both) and extra details to collect, 6 product details to share and extra ones,
+  7 return days, conditions, who pays delivery (damaged, wrong, changed mind), 8 tracking, changes, cancelling, what to ask for to find an
+  order, 9 reply language and one example reply in the brand's voice, 10 when to hand over, who receives it (handoff_assignee: a chat
+  that goes to Unreplied or Tickets is assigned to them unless someone has it) and support hours; then every store: three common
+  questions (approved answers, note "From the setup"), "price koto?" (screenshot, link, name), opening the parcel before paying, pickup,
+  sold out, when an order counts as confirmed (sets order_after). Shown when they apply: chat-order questions (summary fields, several
+  items in one parcel, "last price koto?", checking an advance, damaged or wrong item, late delivery) and product questions (size chart
+  for clothing and rings, jewellery care per product, adjustable lengths per product for bracelets and necklaces, photo matches, gifts,
+  pre-orders per product), from what the store sells and its product names (productTopics). Answers in ai_settings.knowledge (keys
+  checked by _ai_setup_spec), per-product facts in ai_product_facts (get_product passes them as shop_says). The engine gets the answers,
+  the live delivery areas and the free-delivery offer (_ai_context → SHOP SETUP in the prompt). The assistant can be turned on only once
+  the setup is finished (ai_settings_save: SETUP_NEEDED); required: what you sell, delivery charges, payment methods, how customers
+  order (and the website link), returns. Before the SQL is run the Setup tab is hidden and nothing is locked.
 - AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; published 7 Dec 2026 with `20261222000200_ai_inbox_queues.sql`,
   run after the first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, listed
   one under the other beneath Unified Inbox in the left menu (Messaging → Unified Inbox → Messages / AI Management, with their counts, like

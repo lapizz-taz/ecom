@@ -211,6 +211,13 @@ const TOOLS: Record<string, Tool> = {
       variants: p.variants.map((v) => ({ variant_id: v.variant_id, title: v.title, size: v.size, color: v.color, price: Number(v.price),
         regular_price: v.compare_at_price && Number(v.compare_at_price) > Number(v.price) ? Number(v.compare_at_price) : undefined,
         in_stock: v.in_stock, only_left: v.available !== null && v.available !== undefined && v.available > 0 && v.available <= 3 ? v.available : undefined })),
+      // What the shop said about this product in the setup (care, adjustable length, pre-order); unknown is left out.
+      shop_says: p.facts && Object.keys(p.facts).length ? {
+        water_resistant: p.facts.water_resistant, tarnish_resistant: p.facts.tarnish_resistant, suitable_for_sensitive_skin: p.facts.sensitive_skin,
+        adjustable: p.facts.adjustable,
+        length: p.facts.length_min || p.facts.length_max ? [p.facts.length_min, p.facts.length_max].filter(Boolean).join(' to ') : undefined,
+        pre_order: p.facts.preorder || undefined, note: p.facts.note,
+      } : undefined,
     }
   },
 

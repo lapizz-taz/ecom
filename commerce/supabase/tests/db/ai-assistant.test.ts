@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { asService, asSystem, asUser, closePool, type Db, expectError, inTx, one, value } from '../support/db'
-import { advanceOrder, createOrder, createProduct, createStaff } from '../support/fixtures'
+import { advanceOrder, createOrder, createProduct, createStaff, finishAiSetup } from '../support/fixtures'
 
 afterAll(closePool)
 
@@ -39,7 +39,7 @@ async function customerSays(db: Db, ch: string, thread: string, body: string, at
 
 async function turnOn(db: Db, channels: string[], patch: Record<string, unknown> = {}) {
   const owner = await createStaff(db, 'OWNER')
-  await asUser(db, owner)
+  await finishAiSetup(db, owner)
   await db.query(`select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ enabled: true, channel_ids: channels, ...patch })])
   return owner
 }

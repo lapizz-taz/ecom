@@ -11,6 +11,7 @@ import { runTurn, type TurnResult } from './engine.ts'
 import { GEMINI_SECRET, GeminiError, type GeminiFetch } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
+import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
 
@@ -228,6 +229,9 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const gemini = await geminiFor(admin, view.platform.model, f)
   if (!gemini) throw new GeminiError('No Gemini key is saved yet (Super Admin → Integrations → Gemini)', 0, false)
   const examples = await rpc<Array<{ id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean; status?: string }>>(staff, 'ai_examples_list', {})
+  // The setup's answers, the delivery areas and the pre-order products (none before the setup's SQL is installed).
+  const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts; products: Array<{ id: string; name: string }>; facts: Array<{ product_id: string; preorder: boolean }> }>(
+    staff, 'ai_setup_view', {}).catch(() => null)
   const s = view.settings as Record<string, unknown>
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
@@ -247,8 +251,11 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       reply_language: (s.reply_language as 'AUTO') ?? 'AUTO', can_take_orders: s.can_take_orders !== false, can_track_orders: s.can_track_orders !== false,
       can_change_orders: s.can_change_orders !== false, order_after: (s.order_after as 'PENDING') ?? 'PENDING',
       shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), handoff_message: String(s.handoff_message ?? ''),
+      setup: setup?.knowledge ?? {},
       ...(input.overrides ?? {}),
     },
+    delivery: setup ? { zones: setup.delivery.zones, free_over: Number(setup.delivery.free_over) || 0 } : null,
+    preorders: setup ? setup.facts.filter((f) => f.preorder).map((f) => setup.products.find((p) => p.id === f.product_id)?.name).filter((n): n is string => !!n) : [],
     platform: { enabled: true, model: view.platform.model, instagram_approved: true },
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,

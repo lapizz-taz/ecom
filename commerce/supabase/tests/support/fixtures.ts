@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { MERCHANT_1, asService, asSystem, one, value, type Db } from './db'
+import { MERCHANT_1, asService, asSystem, asUser, one, value, type Db } from './db'
 
 export async function createStaff(db: Db, roleCode: string, email = `${roleCode.toLowerCase()}-${randomUUID().slice(0, 8)}@example.com`, merchantId = MERCHANT_1): Promise<string> {
   await asSystem(db, merchantId)
@@ -203,4 +203,14 @@ export function storeZone(day = true, now = new Date()): string {
     if (day ? h >= 10 && h <= 19 : h < 8 || h > 21) return n > 0 ? `Etc/GMT-${n}` : n < 0 ? `Etc/GMT+${-n}` : 'Etc/GMT'
   }
   throw new Error('no time zone fits')
+}
+
+/** The AI assistant's setup, finished with the least it needs (a delivery zone too), so it can be turned on. */
+export async function finishAiSetup(db: Db, user: string, knowledge: Record<string, unknown> = {}, merchantId = MERCHANT_1): Promise<void> {
+  await asSystem(db, merchantId)
+  await db.query(`insert into public.delivery_zones (name, districts, charge, return_charge, is_default, is_active)
+                  select 'Everywhere', '{}', 120, 60, true, true where not exists (select 1 from public.delivery_zones where is_active)`)
+  await asUser(db, user, 'user@example.com', merchantId)
+  await db.query(`select public.ai_setup_save($1::jsonb)`, [JSON.stringify({
+    knowledge: { sells: "Women's jewellery", payment_methods: ['COD'], order_mode: 'CHAT', return_days: 3, ...knowledge }, finish: true })])
 }

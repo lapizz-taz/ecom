@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
+import { AiSetup } from '@/features/inbox/ai-setup'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { TeachDialog } from '@/features/inbox/teach-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
@@ -24,12 +25,12 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
   type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
-  aiSettingsSave, aiSettingsView, type AiSettingsView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
+  aiSettingsSave, aiSettingsView, type AiSettingsView, aiSetupView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
   type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
 
-const TABS = [['settings', 'Settings'], ['training', 'Training'], ['try', 'Try it'], ['activity', 'Activity']] as const
+const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Try it'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
@@ -55,14 +56,18 @@ const BLOCK_TEXT: Record<string, string> = {
 }
 
 export default function InboxAssistantPage() {
-  const [s, update] = useUrlState({ tab: 'settings' })
+  const [s, update] = useUrlState({ tab: '' })
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
-  if (view.isLoading) return <LoadingState />
+  // The setup (7 Dec 2026): the assistant is turned on only once the store has answered what it needs to know.
+  const setup = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView, retry: false })
+  if (view.isLoading || setup.isLoading) return <LoadingState />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   const v = view.data!
-  // Try it and Activity are for the people who set the assistant up (inbox.manage); others read the settings.
-  const tabs = TABS.filter(([value]) => v.can_manage || (value !== 'try' && value !== 'activity'))
-  const asked = s.tab === 'examples' ? 'training' : s.tab
+  const setupDone = !setup.data || !!setup.data.done_at
+  // Setup, Try it and Activity are for the people who set the assistant up (inbox.manage); others read the settings.
+  // Before the setup's SQL is installed there is no Setup tab (and nothing to finish).
+  const tabs = TABS.filter(([value]) => (value !== 'setup' || !setup.error) && (v.can_manage || (value !== 'try' && value !== 'activity' && value !== 'setup')))
+  const asked = s.tab === 'examples' ? 'training' : s.tab || (v.can_manage && !setupDone ? 'setup' : 'settings')
   const tab = (tabs.some(([value]) => value === asked) ? asked : 'settings') as Tab
   const live = v.channels.filter((c) => c.live).length
 
@@ -85,6 +90,13 @@ export default function InboxAssistantPage() {
         </div>
       )}
 
+      {!setupDone && tab !== 'setup' && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm">
+          <span className="min-w-0 flex-1"><b className="font-medium">Set up the assistant first.</b> It asks what it needs to know (delivery, payment, returns, how customers order) before it can answer customers.</span>
+          {v.can_manage && <Button size="sm" onClick={() => update({ tab: 'setup' })}>Open setup</Button>}
+        </div>
+      )}
+
       <StatGroup>
         <StatCard label="Status" value={v.settings.enabled && v.platform.ready && live ? 'On' : 'Off'} hint={v.settings.enabled ? `${live} channel${live === 1 ? '' : 's'} live` : 'Not answering'} />
         <StatCard label="Replies in 7 days" value={formatNumber(v.activity.replies)} />
@@ -104,7 +116,8 @@ export default function InboxAssistantPage() {
         ))}
       </div>
 
-      {tab === 'settings' && <SettingsTab v={v} />}
+      {tab === 'setup' && <AiSetup />}
+      {tab === 'settings' && <SettingsTab v={v} setupDone={setupDone} onSetup={() => update({ tab: 'setup' })} />}
       {tab === 'training' && <TrainingTab v={v} />}
       {tab === 'try' && <TryTab v={v} />}
       {tab === 'activity' && <ActivityTab />}
@@ -135,7 +148,7 @@ function Toggle({ label, hint, checked, disabled, onChange }: { label: string; h
   )
 }
 
-function SettingsTab({ v }: { v: AiSettingsView }) {
+function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: boolean; onSetup: () => void }) {
   const qc = useQueryClient()
   const manage = v.can_manage
   const [draft, setDraft] = useState<AiSettings>(v.settings)
@@ -155,7 +168,10 @@ function SettingsTab({ v }: { v: AiSettingsView }) {
     <div className="grid gap-3 lg:grid-cols-2">
       <Section title="General settings" className="lg:col-span-2">
         <Toggle label="Answer customers with the AI assistant" hint="On the channels below. Keyword auto replies stop on those channels; everywhere else they work as before."
-          checked={draft.enabled} disabled={!manage} onChange={(enabled) => set({ enabled })} />
+          checked={draft.enabled} disabled={!manage || (!setupDone && !draft.enabled)} onChange={(enabled) => set({ enabled })} />
+        {!setupDone && !draft.enabled && (
+          <p className="text-xs text-muted-foreground">Finish the setup first, so it knows your delivery, payment and return rules. {manage && <button type="button" className="text-primary hover:underline" onClick={onSetup}>Open setup</button>}</p>
+        )}
         <div className="mt-2 border-t pt-3">
           <Label htmlFor="ai-handoff" className="text-sm">Handoff message</Label>
           <p className="text-xs text-muted-foreground">

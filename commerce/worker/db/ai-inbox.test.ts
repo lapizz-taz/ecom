@@ -22,8 +22,19 @@ function setup() {
   const channel = (callRpc(sql, svc(), 'inbox_channel_save', { p: { platform: 'FACEBOOK', external_id: `55${Math.floor(Math.random() * 1e8)}`, name: 'Sonar' }, p_actor: null }) as Array<{ id: string }> | { id: string })
   const fb = Array.isArray(channel) ? channel[0].id : channel.id
   const owner = createStaff(sql, 'OWNER')
+  finishSetup(owner)
   callRpc(sql, asUser(sql, owner), 'ai_settings_save', { p: { enabled: true, channel_ids: [fb] } })
   return { fb, owner, agent: createStaff(sql, 'MODERATOR') }
+}
+
+/** The setup (7 Dec 2026), finished with the least it needs, so the assistant can be turned on. */
+function finishSetup(owner: string) {
+  if (!(sql.all('SELECT count(*) AS n FROM delivery_zones WHERE merchant_id = ? AND is_active', [MERCHANT_1])[0] as { n: number }).n) {
+    sql.run(`INSERT INTO delivery_zones (id, merchant_id, name, districts, areas, charge, return_charge, estimated_days, is_default, is_active, sort_order)
+             VALUES (?, ?, 'Everywhere', '[]', '[]', 120, 60, '2-4', 1, 1, 10)`, [randomUUID(), MERCHANT_1])
+  }
+  return callRpc(sql, asUser(sql, owner), 'ai_setup_save', { p: {
+    knowledge: { sells: "Women's jewellery", payment_methods: ['COD', 'BKASH'], order_mode: 'CHAT', return_days: 3 }, finish: true } }) as Record<string, unknown>
 }
 
 type Ingested = { conversation_id: string; message_id: string }
@@ -118,5 +129,31 @@ describe('AI Management on the Cloudflare database', () => {
     // Let AI reply hands a waiting customer back to the assistant (Active).
     handle(says(fb, 'psid-dmg', 'thanks', new Date(Date.now() + 2000).toISOString()))
     expect(state(d.conversation_id).queue).toBe('ACTIVE')
+  }))
+})
+
+describe('the AI setup on the Cloudflare database', () => {
+  it('keeps the known answers, needs the setup before turning on, and gives the engine the answers and delivery areas', () => rolledBack(sql, () => {
+    callRpc(sql, asService(sql, null), 'platform_secret_store', { p_key: 'ai.gemini', p_value: { api_key: 'test-key-not-real' }, p_hint: 'AIza…test', p_actor: null })
+    sql.run(`INSERT INTO platform_settings (key, value) VALUES ('ai_assistant', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      [JSON.stringify({ enabled: true, model: 'gemini-2.5-flash', instagram_approved: false })])
+    const channel = callRpc(sql, svc(), 'inbox_channel_save', { p: { platform: 'FACEBOOK', external_id: `56${Math.floor(Math.random() * 1e8)}`, name: 'Sonar' }, p_actor: null }) as Array<{ id: string }> | { id: string }
+    const fb = Array.isArray(channel) ? channel[0].id : channel.id
+    const owner = createStaff(sql, 'OWNER')
+    expect(() => callRpc(sql, asUser(sql, owner), 'ai_settings_save', { p: { enabled: true, channel_ids: [fb] } })).toThrow(/SETUP_NEEDED/)
+    const saved = callRpc(sql, asUser(sql, owner), 'ai_setup_save', { p: { knowledge: { sells: '  Rings  ', junk: 'x', payment_methods: ['COD', ''], return_days: 400, order_mode: 'LINK', website_url: 'https://sonar.com', open_parcel: 'RIDER' }, step: 5 } }) as {
+      knowledge: Record<string, unknown>; settings: { can_take_orders: boolean }; step: number; missing: string[] }
+    expect(saved.knowledge).toEqual({ sells: 'Rings', payment_methods: ['COD'], return_days: 365, order_mode: 'LINK', website_url: 'https://sonar.com', open_parcel: 'RIDER' })
+    expect(saved.settings.can_take_orders).toBe(false)
+    expect(saved.step).toBe(5)
+    const done = finishSetup(owner) as { done_at: string | null; missing: string[] }
+    expect(done.done_at).toBeTruthy()
+    expect(done.missing).toEqual([])
+    callRpc(sql, asUser(sql, owner), 'ai_settings_save', { p: { enabled: true, channel_ids: [fb] } })
+    const r = says(fb, 'psid-setup', 'delivery charge koto?')
+    expect(handle(r).handle).toBe(true)
+    const c = callRpc(sql, svc(), 'ai_claim', { p_conversation: r.conversation_id, p_settle_ms: 0 }) as { context: { settings: { setup: Record<string, unknown> }; delivery: { zones: Array<{ name: string }> } } }
+    expect(c.context.settings.setup).toMatchObject({ sells: "Women's jewellery", open_parcel: 'RIDER', order_mode: 'CHAT' })
+    expect(c.context.delivery.zones.length).toBeGreaterThan(0)
   }))
 })
