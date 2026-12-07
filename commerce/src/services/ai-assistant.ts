@@ -23,6 +23,8 @@ export interface AiSettings {
   handover_notes: string
   /** What the customer gets when the assistant hands the chat to the team. */
   handoff_message: string
+  /** The store's greeting, sent first when a customer writes for the first time (null: none; absent before SQL 8). */
+  greeting?: string | null
   updated_at?: string | null
 }
 
@@ -73,7 +75,7 @@ export interface AiUnanswered {
 }
 
 // ---------------------------------------------------------------- AI Management
-export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'TICKET' | 'RESOLVED'
+export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'PAYMENT' | 'TICKET' | 'RESOLVED' | 'SPAM'
 export type AiIntent = 'PRODUCT' | 'ORDER' | 'TRACKING' | 'CHANGE' | 'PROBLEM' | 'OTHER'
 export type TicketKind = 'DAMAGED' | 'MISSING_ITEM' | 'WRONG_ITEM' | 'DELIVERY' | 'RETURN_REFUND' | 'OTHER'
 export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
@@ -91,11 +93,13 @@ export interface InboxTicket {
 }
 export interface AiOrderRequest { id: string; number: string; status: string; total: number; approved: boolean }
 
-export interface AiInboxCounts { enabled: boolean; ACTIVE: number; ORDER_REQUEST: number; UNREPLIED: number; PREORDER?: number; TICKET: number; RESOLVED: number }
+export interface AiInboxCounts { enabled: boolean; ACTIVE: number; ORDER_REQUEST: number; UNREPLIED: number; PREORDER?: number; PAYMENT?: number; TICKET: number; RESOLVED: number; SPAM?: number }
 export interface AiInboxItem extends ConversationRow {
   ai: {
     queue: AiQueue; queue_at: string | null; mode: 'AI' | 'HUMAN'; intent: AiIntent | null; paused: boolean; collecting: boolean
-    pending_kind: 'NEW_ORDER' | 'CHANGE_ORDER' | null; handoff_sent_at: string | null; reason: string | null; preorder?: string | null; replies: number
+    pending_kind: 'NEW_ORDER' | 'CHANGE_ORDER' | null; handoff_sent_at: string | null; reason: string | null; preorder?: string | null
+    /** The payment proof passed to the team (Advance payment), and why a chat is in Spam. */
+    payment?: string | null; spam?: string | null; replies: number
     last_run_at: string | null; order: AiOrderRequest | null; ticket: InboxTicket | null; resolved_by_name: string | null
   }
 }
@@ -122,6 +126,10 @@ export interface AiConversationView {
   unreplied_reason: string | null
   /** The pre-order the assistant passed to the team (Pre-orders). */
   preorder_note?: string | null
+  /** The advance payment the customer says they made, for the team to check (Advance payment). */
+  payment_note?: string | null
+  /** Why the chat is in Spam. */
+  spam_reason?: string | null
   resolved_by_name: string | null
   order_request: AiOrderRequest | null
   ticket: InboxTicket | null
@@ -143,6 +151,8 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 
 export const aiSettingsView = () => rpc<AiSettingsView>('ai_settings_view')
 export const aiSettingsSave = (patch: Partial<AiSettings>) => rpc<AiSettingsView>('ai_settings_save', { p: patch })
+/** The store's greeting (empty: none). */
+export const aiGreetingSave = (text: string) => rpc<AiSettingsView>('ai_greeting_save', { p_text: text })
 export const aiPhotosRequest = () => rpc<AiSettingsView>('ai_photos_request')
 export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
 
@@ -178,11 +188,19 @@ export const aiSetupView = () => rpc<AiSetupView | null>('ai_setup_view').catch(
 export const aiSetupSave = (p: AiSetupSave) => rpc<AiSetupView>('ai_setup_save', { p })
 export const aiExampleSave = (e: Partial<AiExample> & { customer_text: string; reply_text: string }) => rpc<AiExample>('ai_example_save', { p: e })
 export const aiExampleDelete = (id: string) => rpc<void>('ai_example_delete', { p_id: id })
+/** A product found for Train AI's photo picker (the assistant's own catalog search). */
+export interface AiProductHit { product_id: string; name: string; price_min: number; price_max: number; in_stock: boolean; image_url: string | null }
+export const aiProductSearch = (q: string) => rpc<AiProductHit[]>('ai_catalog_search', { p_query: q, p_limit: 8 })
+/** Train AI: a customer's photo linked to the product it shows (the photo itself, or one in a chat). */
+export const aiPhotoLink = (input: { product_id: string; image?: { mime: string; data: string }; conversation_id?: string; message_id?: string }) =>
+  invokeFunction<{ id: string; product_id: string; product_name: string; photos: number }>('inbox', { action: 'ai_photo_link', ...input })
 export const aiConversation = (id: string) => rpc<AiConversationView | null>('ai_conversation_view', { p_conversation: id })
 export const aiTakeOver = (id: string) => rpc<AiConversationView>('ai_take_over', { p_conversation: id })
 export const aiHandBack = (id: string) => rpc<AiConversationView>('ai_hand_back', { p_conversation: id })
 export const aiRunsRecent = (limit = 30) => rpc<AiRun[]>('ai_runs_recent', { p_limit: limit })
 export const aiResolve = (id: string, ticket = true) => rpc<AiConversationView>('ai_resolve', { p_conversation: id, p_ticket: ticket })
+/** Moves a chat to Spam (the assistant stops answering it), or out of it again. */
+export const aiMarkSpam = (id: string, spam = true) => rpc<AiConversationView>('ai_mark_spam', { p_conversation: id, p_spam: spam })
 /** The function is not installed yet: the assistant's SQL has not been run on this database. */
 const notInstalled = (e: unknown) => {
   const err = e as { code?: string; message?: string } | null
@@ -209,12 +227,15 @@ export interface PreviewState {
   language?: 'BN' | 'EN' | 'BANGLISH' | null
   verified_order_ids?: string[]
 }
+/** A product card in Test your assistant (photo, name, price, the store's page). */
+export interface PreviewCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
+
 export interface PreviewResult {
-  replies: Array<{ kind: 'text' | 'image'; text?: string; url?: string; caption?: string; handoff?: boolean }>
+  replies: Array<{ kind: 'text' | 'image' | 'cards'; text?: string; url?: string; caption?: string; handoff?: boolean; cards?: PreviewCard[] }>
   steps: AiStep[]
   state: PreviewState & { language: 'BN' | 'EN' | 'BANGLISH'; handed_over: string | null }
   /** Where the chat would go in AI Management. */
-  route?: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | null; intent: AiIntent | null; handoff: boolean; ticket: string | null }
+  route?: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | 'PAYMENT' | 'SPAM' | null; intent: AiIntent | null; handoff: boolean; ticket: string | null }
   transcripts: Array<{ index: number; text: string }>
   usage: { input: number; output: number }
   ms: number
@@ -222,27 +243,49 @@ export interface PreviewResult {
 
 export const aiPreview = (input: {
   platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; phone?: string | null; messages: PreviewMessage[]; state?: PreviewState
-  overrides?: Partial<Pick<AiSettings, 'reply_language' | 'shop_notes' | 'handover_notes' | 'handoff_message' | 'order_after' | 'can_take_orders' | 'can_track_orders' | 'can_change_orders'>>
+  overrides?: Partial<Pick<AiSettings, 'reply_language' | 'shop_notes' | 'handover_notes' | 'handoff_message' | 'greeting' | 'order_after' | 'can_take_orders' | 'can_track_orders' | 'can_change_orders'>>
   /** Approved answers to try before they are saved (the AI Trainer's changes waiting for Go live). */
   extra_examples?: Array<{ customer: string; reply: string }>
 }) => invokeFunction<PreviewResult>('inbox', { action: 'ai_preview', ...input })
 
 // ---------------------------------------------------------------- Super Admin
-/** Which company's model the AI assistant runs on (Super Admin chooses; each keeps its own key). */
-export type AiProviderName = 'GEMINI' | 'OPENAI'
-export interface AiService {
-  enabled: boolean
-  provider?: AiProviderName
+/** The companies whose models the AI assistant can run on (Super Admin lists several; each keeps its own key). */
+export type AiProviderName = 'GEMINI' | 'OPENAI' | 'ANTHROPIC' | 'GROQ' | 'OPENROUTER' | 'CUSTOM'
+/** One provider in Super Admin's list, in the order they answer. */
+export interface AiProviderRow {
+  id: AiProviderName
+  name: string
   model: string
-  /** The chosen provider's key. */
+  default_model: string
+  /** CUSTOM: the https address of the OpenAI-style API. */
+  base_url: string | null
+  on: boolean
   has_key: boolean
   key_hint: string | null
-  keys?: Record<AiProviderName, { has_key: boolean; hint: string | null }>
+  /** Hears voice notes. */
+  voice: boolean
+  /** 1 answers first, 2 steps in when it fails…; null: not used (off, no key, or no address). */
+  position: number | null
+}
+export interface AiService {
+  enabled: boolean
+  /** The provider that answers first (the first in the list before any key is saved). */
+  provider?: AiProviderName
+  model: string
+  /** A provider with its key answers. */
+  has_key: boolean
+  key_hint: string | null
+  keys?: Partial<Record<AiProviderName, { has_key: boolean; hint: string | null }>>
+  providers?: AiProviderRow[]
   can_manage: boolean
 }
 export const aiServiceStatus = () => invokeFunction<AiService>('platform-admin', { action: 'ai_service_status' })
-export const aiServiceSave = (input: { enabled: boolean; model: string; provider?: AiProviderName; api_key?: string }) =>
+/** Stores may use the assistant, and the providers' order and switches. */
+export const aiServiceSave = (input: { enabled: boolean; providers?: Array<{ id: AiProviderName; on: boolean }> }) =>
   invokeFunction<{ ok: boolean; tested: boolean }>('platform-admin', { action: 'ai_service_save', ...input })
+/** One provider's key, model and (custom) address, checked with the provider before it is saved. */
+export const aiProviderSave = (input: { provider: AiProviderName; api_key?: string; model?: string; base_url?: string; on?: boolean }) =>
+  invokeFunction<{ ok: boolean; tested: boolean }>('platform-admin', { action: 'ai_provider_save', ...input })
 export const aiServiceClear = (provider?: AiProviderName) =>
   invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear', ...(provider ? { provider } : {}) })
 

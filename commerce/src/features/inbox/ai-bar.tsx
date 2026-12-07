@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, CircleCheck, ExternalLink, GraduationCap, Hand, MoreHorizontal, Play, TicketPlus } from 'lucide-react'
+import { Ban, Bot, CircleCheck, ExternalLink, GraduationCap, Hand, MoreHorizontal, Play, TicketPlus, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
@@ -15,7 +15,7 @@ import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  aiConversation, type AiConversationView, aiHandBack, aiResolve, aiTakeOver, inboxTicketCreate, inboxTicketUpdate, TICKET_KIND_LABEL, TICKET_STATUS_LABEL,
+  aiConversation, type AiConversationView, aiHandBack, aiMarkSpam, aiResolve, aiTakeOver, inboxTicketCreate, inboxTicketUpdate, TICKET_KIND_LABEL, TICKET_STATUS_LABEL,
   type TicketKind, type TicketStatus,
 } from '@/services/ai-assistant'
 import { Tag } from './ai-management-list'
@@ -47,18 +47,25 @@ export function AiBar({ conversationId }: { conversationId: string }) {
   const back = useMutation({ mutationFn: () => aiHandBack(conversationId), onSuccess: () => { toast.success('The assistant replies here again'); done() }, onError })
   const resolve = useMutation({ mutationFn: () => aiResolve(conversationId), onSuccess: () => { toast.success('Resolved. The assistant answers this customer’s next question'); done() }, onError })
   const status = useMutation({ mutationFn: (p: { id: string; status: TicketStatus }) => inboxTicketUpdate(p.id, { status: p.status }), onSuccess: done, onError })
+  const spam = useMutation({
+    mutationFn: (on: boolean) => aiMarkSpam(conversationId, on),
+    onSuccess: (_, on) => { toast.success(on ? 'Moved to Spam. The assistant does not answer this chat' : 'Not spam. The assistant answers this chat again'); done() },
+    onError,
+  })
   const s = state.data
   if (!s || (!s.available && s.mode === 'AI' && !s.queue)) return null
 
   const reply = can('inbox.reply')
-  const busy = take.isPending || back.isPending || resolve.isPending
+  const busy = take.isPending || back.isPending || resolve.isPending || spam.isPending
+  // Advance payment and Spam come with SQL 8: the view then carries their fields.
+  const spamReady = 'spam_reason' in s
   const human = s.mode === 'HUMAN'
   const paused = !human && !!s.paused_until
   const label = human
     ? (s.handover_by_name ? `${s.handover_by_name} took over` : 'The assistant handed over')
     : paused ? `Paused until ${time(s.paused_until!)}${s.paused_by_name ? `, ${s.paused_by_name} replied` : ''}`
     : s.available ? 'The AI assistant replies here' : 'The AI assistant is off here'
-  const detail = human && s.handover_reason && !s.handover_by_name && s.queue !== 'UNREPLIED' && s.queue !== 'PREORDER' && s.queue !== 'TICKET' ? s.handover_reason
+  const detail = human && s.handover_reason && !s.handover_by_name && s.queue !== 'UNREPLIED' && s.queue !== 'PREORDER' && s.queue !== 'PAYMENT' && s.queue !== 'SPAM' && s.queue !== 'TICKET' ? s.handover_reason
     : !human && s.pending ? (s.pending.kind === 'NEW_ORDER' ? 'Waiting for the customer to confirm an order' : `Waiting for the customer to confirm a change to ${s.pending.order_number}`)
     : !human && s.last_error ? `Last try failed: ${s.last_error}` : null
   const openTicket = s.ticket && s.ticket.status !== 'RESOLVED' ? s.ticket : null
@@ -82,12 +89,15 @@ export function AiBar({ conversationId }: { conversationId: string }) {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuItem onClick={() => setTeach(true)}><GraduationCap /> Teach the assistant</DropdownMenuItem>
               {!openTicket && <DropdownMenuItem onClick={() => setTicket(true)}><TicketPlus /> Open a ticket</DropdownMenuItem>}
-              {s.queue && s.queue !== 'RESOLVED' && <DropdownMenuItem onClick={() => resolve.mutate()}><CircleCheck /> Resolve</DropdownMenuItem>}
+              {s.queue && s.queue !== 'RESOLVED' && s.queue !== 'SPAM' && <DropdownMenuItem onClick={() => resolve.mutate()}><CircleCheck /> Resolve</DropdownMenuItem>}
+              {spamReady && (s.queue === 'SPAM'
+                ? <DropdownMenuItem onClick={() => spam.mutate(false)}><Undo2 /> Not spam</DropdownMenuItem>
+                : <DropdownMenuItem onClick={() => spam.mutate(true)}><Ban /> Mark as spam</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
       </div>
-      <QueueLine s={s} reply={reply} busy={busy} onResolve={() => resolve.mutate()}
+      <QueueLine s={s} reply={reply} busy={busy} onResolve={() => resolve.mutate()} onNotSpam={() => spam.mutate(false)}
         onStatus={(id, next) => status.mutate({ id, status: next })} statusBusy={status.isPending} />
       {teach && <TeachDialog conversationId={conversationId} open={teach} onOpenChange={setTeach} />}
       <TicketDialog conversationId={conversationId} open={ticket} onOpenChange={setTicket} onDone={done} />
@@ -96,8 +106,8 @@ export function AiBar({ conversationId }: { conversationId: string }) {
 }
 
 /** Where the conversation is in AI Management, when that asks something of the team (or says who resolved it). */
-function QueueLine({ s, reply, busy, onResolve, onStatus, statusBusy }: {
-  s: AiConversationView; reply: boolean; busy: boolean; onResolve: () => void; onStatus: (id: string, next: TicketStatus) => void; statusBusy: boolean
+function QueueLine({ s, reply, busy, onResolve, onNotSpam, onStatus, statusBusy }: {
+  s: AiConversationView; reply: boolean; busy: boolean; onResolve: () => void; onNotSpam: () => void; onStatus: (id: string, next: TicketStatus) => void; statusBusy: boolean
 }) {
   const resolveButton = reply && (
     <Button size="sm" variant="outline" className="h-7 shrink-0 gap-1 px-2 text-xs" disabled={busy} onClick={onResolve}><CircleCheck className="size-3" /> Resolve</Button>
@@ -132,6 +142,28 @@ function QueueLine({ s, reply, busy, onResolve, onStatus, statusBusy }: {
         {resolveButton}
       </div>
     )
+  }
+  if (s.queue === 'PAYMENT') {
+    // What the customer sent (method, transaction ID or last digits, amount): the team checks it against the statement.
+    return (
+      <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 border-t px-3 py-1.5">
+        <div className="min-w-0 flex-1">
+          <p className="flex min-w-0 items-center gap-2">
+            <Tag tone="attention">Advance payment</Tag>
+            <span className="min-w-0 truncate text-muted-foreground">{s.queue_at ? `Sent to your team at ${time(s.queue_at)}` : 'Check the payment'}</span>
+          </p>
+          {s.payment_note && <p className="mt-1 break-words leading-5 text-foreground">{s.payment_note}</p>}
+          <p className="mt-0.5 text-muted-foreground">The screenshot is in the chat below. Check it in your bKash, Nagad or Rocket statement, then reply to the customer.</p>
+        </div>
+        {resolveButton}
+      </div>
+    )
+  }
+  if (s.queue === 'SPAM') {
+    return row(<>
+      <Tag tone="done">Spam</Tag>
+      <span className="min-w-0 truncate text-muted-foreground">{s.spam_reason ?? 'Not a real customer chat'} · the assistant does not answer here</span>
+    </>, reply && <Button size="sm" variant="outline" className="h-7 shrink-0 gap-1 px-2 text-xs" disabled={busy} onClick={onNotSpam}><Undo2 className="size-3" /> Not spam</Button>)
   }
   if (s.queue === 'TICKET' && s.ticket) {
     const t = s.ticket

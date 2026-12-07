@@ -1,7 +1,7 @@
 // The shop's own documents (AI assistant → Training → Knowledge files): FAQs, policies, size guides, care notes.
 // Each document is cut into short passages at its headings and paragraphs; for every answer the passages closest
 // to what the customer asked (shared words first, then shared letters, any spelling) go to the model as facts.
-import { generate } from './gemini.ts'
+import { generate, via } from './gemini.ts'
 import { grams, words } from './routing.ts'
 import type { GeminiCtx } from './vision.ts'
 
@@ -118,7 +118,7 @@ export const MAX_PDF_BASE64 = 6 * 1024 * 1024
  */
 export async function readPdf(g: GeminiCtx, data: string): Promise<string> {
   const out = await generate({
-    provider: g.provider, apiKey: g.apiKey, model: g.model, temperature: 0, maxOutputTokens: 8192, thinking: 0, timeoutMs: 60_000,
+    ...via(g), temperature: 0, maxOutputTokens: 8192, thinking: 0, timeoutMs: 60_000,
     contents: [{ role: 'user', parts: [
       { inlineData: { mimeType: 'application/pdf', data } },
       { text: 'Copy out all the text of this document as plain text, in its own language and order. Keep headings on their own lines and keep lists and tables readable (one row per line). Do not add anything of your own: no summary, no comments, no markdown fences.' },

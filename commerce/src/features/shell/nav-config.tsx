@@ -156,7 +156,7 @@ export const NAV: NavSection[] = [
               // With the AI assistant on: the team's chats and what the assistant is doing, one under the other.
               sections: [
                 { label: 'Messages', to: '/admin/inbox?view=messages', icon: <MessagesSquare />, when: aiOn, badge: (c) => some(c.inbox?.messages) },
-                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + c.ai.TICKET) },
+                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) },
               ],
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
@@ -288,6 +288,8 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Messaging', label: 'Order Requests', to: '/admin/inbox?view=ai&queue=ORDER_REQUEST', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Unreplied Chats', to: '/admin/inbox?view=ai&queue=UNREPLIED', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Pre-order Requests', to: '/admin/inbox?view=ai&queue=PREORDER', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Advance Payments', to: '/admin/inbox?view=ai&queue=PAYMENT', permission: 'inbox.view' },
+  { parent: 'Messaging', label: 'Spam Chats', to: '/admin/inbox?view=ai&queue=SPAM', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Customer Tickets', to: '/admin/inbox?view=ai&queue=TICKET', permission: 'inbox.view' },
   // Comment replies (its parts by the names people look for) and the AI Trainer's Full check.
   { parent: 'Messaging', label: 'Automatic Comment Removal', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },

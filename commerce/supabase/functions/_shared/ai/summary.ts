@@ -12,11 +12,11 @@ export interface Totals {
 export interface Customer { name: string; phone: string; address: string }
 
 const item = (l: SummaryLine, lang: Lang) =>
-  `• ${l.name}${l.variant ? ` – ${l.variant}` : ''} × ${qty(l.quantity, lang)} = ${taka(l.line_total, lang)}`
+  `• ${l.name}${l.variant ? ` (${l.variant})` : ''} × ${qty(l.quantity, lang)}: ${taka(l.line_total, lang)}`
 
 const T = {
   EN: {
-    title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    title: 'Order summary', subtotal: 'Products', delivery: 'Delivery charge', free: 'Free', discount: 'Discount', off: 'off', total: 'Total', cod: 'cash on delivery',
     coupon: 'Coupon', freeDelivery: 'free delivery',
     name: 'Name', phone: 'Mobile', address: 'Address', confirm: 'Reply "yes" to confirm this order.',
     changeTitle: (n: string) => `Order ${n}, after the change`, changeConfirm: 'Reply "yes" to make this change.',
@@ -24,7 +24,7 @@ const T = {
     changed: (n: string, t: string) => `Order ${n} is updated. New total ${t}.`,
   },
   BN: {
-    title: 'অর্ডারের বিবরণ', delivery: 'ডেলিভারি চার্জ', discount: 'ছাড়', total: 'মোট', cod: 'ক্যাশ অন ডেলিভারি',
+    title: 'অর্ডারের বিবরণ', subtotal: 'পণ্যের দাম', delivery: 'ডেলিভারি চার্জ', free: 'ফ্রি', discount: 'ছাড়', off: 'ছাড়', total: 'মোট', cod: 'ক্যাশ অন ডেলিভারি',
     coupon: 'কুপন', freeDelivery: 'ফ্রি ডেলিভারি',
     name: 'নাম', phone: 'মোবাইল', address: 'ঠিকানা', confirm: 'অর্ডারটি কনফার্ম করতে "হ্যাঁ" লিখুন।',
     changeTitle: (n: string) => `অর্ডার ${n}, পরিবর্তনের পর`, changeConfirm: 'পরিবর্তনটি করতে "হ্যাঁ" লিখুন।',
@@ -32,7 +32,7 @@ const T = {
     changed: (n: string, t: string) => `অর্ডার ${n} আপডেট হয়েছে। নতুন মোট ${t}।`,
   },
   BANGLISH: {
-    title: 'Order summary', delivery: 'Delivery charge', discount: 'Discount', total: 'Total', cod: 'cash on delivery',
+    title: 'Order summary', subtotal: 'Product er dam', delivery: 'Delivery charge', free: 'Free', discount: 'Discount', off: 'chhar', total: 'Total', cod: 'cash on delivery',
     coupon: 'Coupon', freeDelivery: 'free delivery',
     name: 'Nam', phone: 'Mobile', address: 'Thikana', confirm: 'Order confirm korte "ji" ba "yes" likhun.',
     changeTitle: (n: string) => `Order ${n}, change er por`, changeConfirm: 'Change ta korte "ji" ba "yes" likhun.',
@@ -45,8 +45,10 @@ function totalsBlock(t: Totals, lang: Lang): string[] {
   const w = T[lang]
   return [
     ...t.lines.map((l) => item(l, lang)),
-    `${w.delivery}${t.delivery_zone ? ` (${t.delivery_zone})` : ''}: ${taka(t.delivery_charge, lang)}`,
-    ...(t.discount ? [`${t.coupon ? `${w.coupon} ${t.coupon}` : w.discount}: −${taka(t.discount, lang)}`] : []),
+    `${w.subtotal}: ${taka(t.subtotal, lang)}`,
+    // Free only when the store's own pricing made it free (its free-delivery offer, a coupon).
+    `${w.delivery}${t.delivery_zone ? ` (${t.delivery_zone})` : ''}: ${Number(t.delivery_charge) > 0 ? taka(t.delivery_charge, lang) : w.free}`,
+    ...(t.discount ? [`${t.coupon ? `${w.coupon} ${t.coupon}` : w.discount}: ${taka(t.discount, lang)}${t.coupon ? ` ${w.off}` : ''}`] : []),
     ...(t.coupon && !t.discount && t.delivery_discount ? [`${w.coupon} ${t.coupon}: ${w.freeDelivery}`] : []),
     `${w.total}: ${taka(t.total, lang)} (${w.cod})`,
   ]
@@ -76,9 +78,9 @@ export const changedText = (orderNumber: string, total: number, lang: Lang) => T
 
 // A pre-order passed to the team: the customer hears who confirms it.
 const PREORDER = {
-  EN: 'Your pre-order is with our team; they will confirm it and the advance with you.',
-  BN: 'আপনার প্রি-অর্ডারটি আমাদের টিমের কাছে পাঠানো হয়েছে; তারা আপনার সাথে অর্ডার আর অ্যাডভান্স কনফার্ম করবে।',
-  BANGLISH: 'Apnar pre-order ta amader team er kache pathano hoyeche; tara apnar sathe order ar advance confirm korbe.',
+  EN: 'Your preorder is with our team; they will confirm it and the advance with you.',
+  BN: 'আপনার প্রি অর্ডারটি আমাদের টিমের কাছে পাঠানো হয়েছে; তারা আপনার সাথে অর্ডার আর অ্যাডভান্স কনফার্ম করবে।',
+  BANGLISH: 'Apnar preorder ta amader team er kache pathano hoyeche; tara apnar sathe order ar advance confirm korbe.',
 } as const
 export const preorderText = (lang: Lang) => PREORDER[lang]
 
@@ -105,7 +107,7 @@ export interface OrderView {
 const STAGE: Record<string, Record<Lang, string>> = {
   WEB: { EN: 'received, waiting for our confirmation call', BN: 'পেয়েছি, কনফার্মেশনের অপেক্ষায়', BANGLISH: 'peyechi, confirmation er opekkhay' },
   PENDING: { EN: 'confirmed and being prepared', BN: 'কনফার্ম হয়েছে, প্রস্তুত হচ্ছে', BANGLISH: 'confirm hoyeche, ready kora hocche' },
-  PRE_ORDER: { EN: 'a pre-order, waiting for stock', BN: 'প্রি-অর্ডার, স্টক আসার অপেক্ষায়', BANGLISH: 'pre-order, stock asar opekkhay' },
+  PRE_ORDER: { EN: 'a preorder, waiting for stock', BN: 'প্রি অর্ডার, স্টক আসার অপেক্ষায়', BANGLISH: 'preorder, stock asar opekkhay' },
   RTS: { EN: 'packed and ready for the courier', BN: 'প্যাক করা হয়েছে, কুরিয়ারে দেওয়ার অপেক্ষায়', BANGLISH: 'pack kora hoyeche, courier e deyar opekkhay' },
   SHIPPED: { EN: 'with the courier', BN: 'কুরিয়ারে আছে', BANGLISH: 'courier e ache' },
   DELIVERED: { EN: 'delivered', BN: 'ডেলিভারি হয়েছে', BANGLISH: 'delivery hoyeche' },
@@ -143,3 +145,12 @@ export function lockReason(lock: string, lang: Lang, number: string): string {
   if (lang === 'BANGLISH') return `Order ${number}: ${why}, tai ekhon ar change kora jabe na.`
   return `Order ${number} can't be changed now: ${why}.`
 }
+
+// A customer's payment proof passed to the team (AI Management → Advance payment): who checks it.
+const PAYMENT = {
+  EN: { thanks: 'Thank you! ', text: 'Our team will check the payment and confirm it with you.' },
+  BN: { thanks: 'ধন্যবাদ! ', text: 'আমাদের টিম পেমেন্টটি যাচাই করে আপনাকে জানাবে।' },
+  BANGLISH: { thanks: 'Dhonnobad! ', text: 'Amader team payment ta check kore apnake janabe.' },
+} as const
+/** Who checks the payment; with the thanks when nothing else was said. */
+export const paymentText = (lang: Lang, alone = true) => `${alone ? PAYMENT[lang].thanks : ''}${PAYMENT[lang].text}`

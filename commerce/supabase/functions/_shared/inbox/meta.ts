@@ -204,6 +204,61 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
   return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}) }
 }
 
+/** A product as a card: its photo, name, price and the page to open (null when the store has no page for it). */
+export interface CardInput { title: string; subtitle: string; image_url: string | null; url: string | null }
+
+const cut = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t)
+/** A card in words: the name, the price, the link. */
+export const cardText = (c: CardInput) => [c.title, c.subtitle, c.url].filter(Boolean).join('\n')
+
+/**
+ * Products as cards. Messenger and Instagram show them side by side (a generic template: photo, name, price and a
+ * button to the product's page, up to 10); WhatsApp has no such card for a free reply, so each product goes as its
+ * photo with the name, price and link under it; the website chat shows the same. Each message sent comes back with
+ * its words for the inbox. When Meta refuses the cards, the products go once more as plain text, so the customer still
+ * gets every name and price.
+ */
+export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string): Promise<Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }>> {
+  const list = cards.slice(0, 10)
+  if (!list.length) return []
+  if (t.platform === 'WEB' || t.platform === 'WHATSAPP' || t.kind === 'COMMENT') {
+    const out: Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> = []
+    for (const c of list) {
+      const body = cardText(c)
+      // A photo the platform cannot fetch (not https, or refused) does not stop the rest: that product goes as text.
+      const photo = c.image_url?.startsWith('https://') ? c.image_url : null
+      const r = await (photo ? sendMessage(g, t, { image_url: photo, text: body }).catch(() => null) : Promise.resolve(null))
+        ?? await sendMessage(g, t, { text: body })
+      out.push({ ...r, body })
+    }
+    return out
+  }
+  const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
+  const window = t.inside_window ? { messaging_type: 'RESPONSE' } : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
+  const elements = list.map((c) => ({
+    title: cut(c.title, 80),
+    subtitle: cut(c.subtitle, 80),
+    ...(c.image_url?.startsWith('https://') ? { image_url: c.image_url } : {}),
+    // Messenger opens the page when the card itself is tapped; Instagram has the button only.
+    ...(c.url && t.platform === 'FACEBOOK' ? { default_action: { type: 'web_url', url: c.url } } : {}),
+    ...(c.url ? { buttons: [{ type: 'web_url', url: c.url, title: cut(view, 20) }] } : {}),
+  }))
+  const body = list.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
+  const attachments: InboxAttachment[] = list.filter((c) => c.image_url).map((c) => ({ type: 'image' as const, url: c.image_url! }))
+  try {
+    const r = await g.post<{ message_id?: string }>(`${sender}/messages`, {
+      recipient: { id: t.to }, ...window,
+      message: { attachment: { type: 'template', payload: { template_type: 'generic', elements } } },
+    })
+    return [{ external_id: r.message_id ?? null, attachments, body }]
+  } catch (e) {
+    console.warn(`Product cards refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
+    const text = list.map(cardText).join('\n\n')
+    const r = await sendMessage(g, t, { text: text.length > 1990 ? `${text.slice(0, 1989)}…` : text })
+    return [{ ...r, body: text }]
+  }
+}
+
 /**
  * Meta allows one private message per comment, within 7 days of it. Its own wording ("(#-1) The comment
  * you are trying to reply to, already has a reply") does not say what to do; this does.

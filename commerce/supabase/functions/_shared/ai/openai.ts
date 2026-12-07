@@ -3,11 +3,14 @@
 // tool call goes back with its answer by id), photos as data URLs and JSON answers. Voice notes go to the
 // transcription endpoint. The key ("ai.openai" in Vault) goes in the Authorization header, never in a URL or a log.
 //
-// gemini.ts hands requests here when the provider is OPENAI; this file only uses its types and its error class inside
-// functions, so the two modules can import each other.
+// Groq, OpenRouter and any address that speaks the same API (CUSTOM: OmniRoute, LiteLLM, a gateway of the platform's
+// own) use this client too, each at its own address with its own key ("ai.groq", "ai.openrouter", "ai.custom").
+//
+// gemini.ts hands requests here when the provider is OPENAI, GROQ, OPENROUTER or CUSTOM; this file only uses its types
+// and its error class inside functions, so the two modules can import each other.
 
 import { env } from '../env.ts'
-import { type Content, type FunctionDeclaration, GeminiError, type GeminiFetch, type GenerateInput, type GenerateOutput, type Part } from './gemini.ts'
+import { type AiProvider, type Content, type FunctionDeclaration, GeminiError, type GeminiFetch, type GenerateInput, type GenerateOutput, type Part } from './gemini.ts'
 
 export const OPENAI_SECRET = 'ai.openai'
 export const OPENAI_DEFAULT_MODEL = 'gpt-4.1-mini'
@@ -19,6 +22,55 @@ export const openaiBase = () => (env('OPENAI_API_URL') ?? 'https://api.openai.co
 
 /** An OpenAI API key: "sk-" then letters, digits, dashes and underscores (project keys are long). */
 export const OPENAI_KEY_PATTERN = /^sk-[A-Za-z0-9_-]{20,300}$/
+
+/** The providers that speak OpenAI's Chat Completions API. */
+export type OpenAiStyle = 'OPENAI' | 'GROQ' | 'OPENROUTER' | 'CUSTOM'
+export const isOpenAiStyle = (p: AiProvider | undefined): p is OpenAiStyle => p === 'OPENAI' || p === 'GROQ' || p === 'OPENROUTER' || p === 'CUSTOM'
+
+/** Each provider's name in messages, its default model, the shape of its keys and where voice notes go (when it has it). */
+export const OPENAI_STYLE: Record<OpenAiStyle, { name: string; model: string; key: RegExp; transcribe: string | null }> = {
+  OPENAI: { name: 'OpenAI', model: OPENAI_DEFAULT_MODEL, key: OPENAI_KEY_PATTERN, transcribe: OPENAI_TRANSCRIBE_MODEL },
+  GROQ: { name: 'Groq', model: 'llama-3.3-70b-versatile', key: /^gsk_[A-Za-z0-9]{20,200}$/, transcribe: 'whisper-large-v3-turbo' },
+  OPENROUTER: { name: 'OpenRouter', model: 'openrouter/auto', key: /^sk-or-[A-Za-z0-9_-]{20,300}$/, transcribe: null },
+  // Gateways have keys of every shape: any 8 to 400 visible characters.
+  CUSTOM: { name: 'Your AI address', model: '', key: /^[\x21-\x7e]{8,400}$/, transcribe: null },
+}
+
+/** An address the platform may send customers' words to: https, a real host name, no local or private network. */
+export function checkBaseUrl(raw: string | null | undefined): { ok: true; url: string } | { ok: false; error: string } {
+  const text = (raw ?? '').trim().replace(/\/+$/, '')
+  let u: URL
+  try {
+    u = new URL(text)
+  } catch {
+    return { ok: false, error: 'Type the full address of the API, like https://api.example.com/v1' }
+  }
+  if (u.protocol !== 'https:') return { ok: false, error: 'The address must start with https://' }
+  if (u.username || u.password) return { ok: false, error: 'Put the key in the key box, not in the address' }
+  if (u.search || u.hash) return { ok: false, error: 'The address cannot have ? or # in it' }
+  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  const privateHost = host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')
+    || !host.includes('.') || /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(':')
+  if (privateHost) return { ok: false, error: 'Use the API\'s public host name, not an IP address or a local name' }
+  if (text.length > 300) return { ok: false, error: 'The address is too long' }
+  return { ok: true, url: `${u.origin}${u.pathname.replace(/\/+$/, '')}` }
+}
+
+/** Where a provider's Chat Completions API lives. GROQ_API_URL and OPENROUTER_API_URL point the tests at a stand-in. */
+export function chatBase(provider: AiProvider | undefined, baseUrl?: string): string {
+  switch (provider) {
+    case 'GROQ': return (env('GROQ_API_URL') ?? 'https://api.groq.com/openai/v1').replace(/\/+$/, '')
+    case 'OPENROUTER': return (env('OPENROUTER_API_URL') ?? 'https://openrouter.ai/api/v1').replace(/\/+$/, '')
+    case 'CUSTOM': {
+      const c = checkBaseUrl(baseUrl)
+      if (!c.ok) throw new GeminiError(`Your AI address: ${c.error}`, 400, false)
+      return c.url
+    }
+    default: return openaiBase()
+  }
+}
+
+const nameOf = (provider: AiProvider | undefined) => OPENAI_STYLE[isOpenAiStyle(provider) ? provider : 'OPENAI'].name
 
 type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
   | { type: 'file'; file: { filename: string; file_data: string } }
@@ -99,16 +151,19 @@ export const toChatTools = (tools: FunctionDeclaration[]) => tools.map((t) => ({
   function: { name: t.name, description: t.description, parameters: schema(t.parameters ?? { type: 'object', properties: {} }) },
 }))
 
-/** OpenAI's errors in words the team can act on (never the key). */
-export function friendlyOpenAiError(status: number, message: string, code = ''): string {
-  const m = message.replace(/\bsk-[A-Za-z0-9_-]{4,}/g, 'sk-…')
-  if (status === 401) return 'OpenAI did not accept the API key'
-  if (status === 403) return `OpenAI refused the key (${m.slice(0, 160)})`
-  if (status === 404) return `This OpenAI model is not available to the key (${m.slice(0, 160)})`
-  if (status === 429 && /insufficient_quota|exceeded your current quota/i.test(`${code} ${m}`)) return 'The OpenAI account has no credit left (Billing on platform.openai.com)'
-  if (status === 429) return 'OpenAI is busy or the key reached its limit; it tries again shortly'
-  if (status >= 500) return 'OpenAI had a problem on its side; it tries again shortly'
-  return `OpenAI: ${m.slice(0, 200)}`
+/** The provider's errors in words the team can act on (never the key). */
+export function friendlyOpenAiError(status: number, message: string, code = '', name = 'OpenAI'): string {
+  const m = message.replace(/\b(sk-or-v1|sk-or|sk|gsk)[-_][A-Za-z0-9_-]{4,}/g, '$1-…')
+  if (status === 401) return `${name} did not accept the API key`
+  if (status === 402) return `The ${name} account has no credit left`
+  if (status === 403) return `${name} refused the key (${m.slice(0, 160)})`
+  if (status === 404) return `This ${name} model is not available to the key (${m.slice(0, 160)})`
+  if (status === 429 && /insufficient_quota|exceeded your current quota/i.test(`${code} ${m}`)) {
+    return name === 'OpenAI' ? 'The OpenAI account has no credit left (Billing on platform.openai.com)' : `The ${name} account has no credit left`
+  }
+  if (status === 429) return `${name} is busy or the key reached its limit; it tries again shortly`
+  if (status >= 500) return `${name} had a problem on its side; it tries again shortly`
+  return `${name}: ${m.slice(0, 200)}`
 }
 
 interface ChatResponse {
@@ -128,20 +183,25 @@ const args = (text: string): Record<string, unknown> => {
 
 /** One Chat Completions call with the Gemini client's input and output; 429 and 5xx are retried once after a short wait. */
 export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetch, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<GenerateOutput> {
-  const thinking = reasons(input.model)
+  const provider = isOpenAiStyle(input.provider) ? input.provider : 'OPENAI'
+  const name = nameOf(provider)
+  // OpenRouter names models "openai/gpt-5", "anthropic/…": the part after the slash says whether it reasons first.
+  const thinking = reasons(input.model.split('/').pop() ?? input.model)
+  const limit = thinking ? Math.max((input.maxOutputTokens ?? 1024) * 3, 2048) : input.maxOutputTokens ?? 1024
   const body: Record<string, unknown> = {
     model: input.model,
     messages: toChatMessages(input.system, input.contents),
-    max_completion_tokens: thinking ? Math.max((input.maxOutputTokens ?? 1024) * 3, 2048) : input.maxOutputTokens ?? 1024,
+    // OpenAI's own name for the limit; the others all take the older max_tokens.
+    ...(provider === 'OPENAI' ? { max_completion_tokens: limit } : { max_tokens: limit }),
   }
   if (!thinking) body.temperature = input.temperature ?? 0.4
-  else body.reasoning_effort = /^gpt-5/i.test(input.model) ? 'minimal' : 'low'
+  else if (provider === 'OPENAI') body.reasoning_effort = /^gpt-5/i.test(input.model) ? 'minimal' : 'low'
   if (input.json) body.response_format = { type: 'json_object' }
   if (input.tools?.length) {
     body.tools = toChatTools(input.tools)
     body.tool_choice = 'auto'
   }
-  const url = `${openaiBase()}/chat/completions`
+  const url = `${chatBase(provider, input.baseUrl)}/chat/completions`
   let last: GeminiError | null = null
   let adjusted = false
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -154,7 +214,7 @@ export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetc
         signal: AbortSignal.timeout(input.timeoutMs ?? 30_000),
       })
     } catch (e) {
-      last = new GeminiError(`OpenAI could not be reached: ${(e as Error).message}`, 0, true)
+      last = new GeminiError(`${name} could not be reached: ${(e as Error).message}`, 0, true)
       if (attempt) break
       await sleep(1200)
       continue
@@ -177,15 +237,15 @@ export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetc
         continue
       }
       const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
-      last = new GeminiError(friendlyOpenAiError(status, message, `${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`), status, !quota && (status === 429 || status >= 500))
+      last = new GeminiError(friendlyOpenAiError(status, message, `${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`, name), status, !quota && (status === 429 || status >= 500))
       if (!last.retryable || attempt) throw last
       await sleep(1200)
       continue
     }
     const choice = raw.choices?.[0]
     const message = choice?.message
-    if (!message) throw new GeminiError('OpenAI sent no answer', 200, false)
-    if (message.refusal && !message.content && !message.tool_calls?.length) throw new GeminiError(`OpenAI refused the message (${message.refusal.slice(0, 120)})`, 200, false)
+    if (!message) throw new GeminiError(`${name} sent no answer`, 200, false)
+    if (message.refusal && !message.content && !message.tool_calls?.length) throw new GeminiError(`${name} refused the message (${message.refusal.slice(0, 120)})`, 200, false)
     const parts: Part[] = []
     if (message.content) parts.push({ text: message.content })
     for (const call of message.tool_calls ?? []) {
@@ -200,7 +260,7 @@ export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetc
       usage: { input: raw.usage?.prompt_tokens ?? 0, output: raw.usage?.completion_tokens ?? 0 },
     }
   }
-  throw last ?? new GeminiError('OpenAI could not be reached', 0, true)
+  throw last ?? new GeminiError(`${name} could not be reached`, 0, true)
 }
 
 const AUDIO_EXT: Record<string, string> = {
@@ -208,25 +268,27 @@ const AUDIO_EXT: Record<string, string> = {
   'audio/aac': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/webm': 'webm', 'audio/flac': 'flac', 'video/mp4': 'mp4',
 }
 
-/** What a voice note says, written down by OpenAI. A format it cannot read gives no text (the message stays as it is). */
-export async function openaiTranscribe(apiKey: string, audio: { mime: string; data: string }, f: GeminiFetch = fetch): Promise<string> {
+/** What a voice note says, written down by OpenAI (or Groq's Whisper). A format it cannot read gives no text (the
+ *  message stays as it is). */
+export async function openaiTranscribe(apiKey: string, audio: { mime: string; data: string }, f: GeminiFetch = fetch, provider: 'OPENAI' | 'GROQ' = 'OPENAI'): Promise<string> {
+  const name = nameOf(provider)
   const type = audio.mime.split(';')[0].trim().toLowerCase()
   const bytes = Uint8Array.from(atob(audio.data), (c) => c.charCodeAt(0))
   const form = new FormData()
-  form.set('model', OPENAI_TRANSCRIBE_MODEL)
+  form.set('model', OPENAI_STYLE[provider].transcribe ?? OPENAI_TRANSCRIBE_MODEL)
   form.set('file', new Blob([bytes], { type }), `voice-note.${AUDIO_EXT[type] ?? 'ogg'}`)
   form.set('prompt', 'A customer of an online shop in Bangladesh, in Bangla, Banglish or English. Sizes, quantities, phone numbers and prices as digits.')
   let response: Response
   try {
-    response = await f(`${openaiBase()}/audio/transcriptions`, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}` }, body: form, signal: AbortSignal.timeout(30_000) })
+    response = await f(`${chatBase(provider)}/audio/transcriptions`, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}` }, body: form, signal: AbortSignal.timeout(30_000) })
   } catch (e) {
-    throw new GeminiError(`OpenAI could not be reached: ${(e as Error).message}`, 0, true)
+    throw new GeminiError(`${name} could not be reached: ${(e as Error).message}`, 0, true)
   }
   const raw = await response.json().catch(() => ({})) as { text?: string; error?: { message?: string; code?: string; type?: string } }
   if (response.ok) return (raw.text ?? '').trim()
   if (response.status === 400) return ''
   const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
-  throw new GeminiError(friendlyOpenAiError(response.status, raw.error?.message ?? `HTTP ${response.status}`, raw.error?.code), response.status, !quota && (response.status === 429 || response.status >= 500))
+  throw new GeminiError(friendlyOpenAiError(response.status, raw.error?.message ?? `HTTP ${response.status}`, raw.error?.code, name), response.status, !quota && (response.status === 429 || response.status >= 500))
 }
 
 /** Super Admin's "Check and save": the key can use the model. */
@@ -238,5 +300,31 @@ export async function checkOpenAiKey(apiKey: string, model: string, f: GeminiFet
     return { ok: true, name: body.id ?? model }
   } catch (e) {
     return { ok: false, error: `OpenAI could not be reached: ${(e as Error).message}` }
+  }
+}
+
+/** Super Admin's "Check and save" for Groq, OpenRouter and a custom address: one tiny real request (a few tokens), which
+ *  shows the address, the key and the model all work together. */
+export async function checkChatKey(provider: Exclude<OpenAiStyle, 'OPENAI'>, apiKey: string, model: string, baseUrl?: string, f: GeminiFetch = fetch): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
+  const name = nameOf(provider)
+  let url: string
+  try {
+    url = `${chatBase(provider, baseUrl)}/chat/completions`
+  } catch (e) {
+    return { ok: false, error: (e as Error).message }
+  }
+  try {
+    const r = await f(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply with the word OK.' }], max_tokens: 5 }),
+      signal: AbortSignal.timeout(20_000),
+    })
+    const body = await r.json().catch(() => ({})) as ChatResponse & { model?: string }
+    if (!r.ok || body.error) return { ok: false, error: friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code, name) }
+    if (!body.choices?.length) return { ok: false, error: `${name} answered, but not like OpenAI's API does: check the address` }
+    return { ok: true, name: body.model || model }
+  } catch (e) {
+    return { ok: false, error: `${name} could not be reached: ${(e as Error).message}` }
   }
 }

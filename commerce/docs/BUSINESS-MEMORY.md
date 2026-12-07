@@ -474,6 +474,46 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     (stand-in Meta: a Banglish bad word deleted on the Graph API, an insult deleted by the AI check, a link hidden, an edited comment
     deleted, a question answered in public and privately, a post turned off and a live video left alone; the map; the trainer).
     LazyChat's Dashboard was not in the recording and its app needs a login, so it was not rebuilt.
+- Shop flow (built 7 Dec 2026 from the owner's list; SQL 8, `supabase/migrations/20261226000100_ai_shop_flow.sql`, safe to run again, run
+  after SQL 7; not yet run on the live database or published). Every store, nothing to set up except the greeting:
+  - Prices: the selling price only, never the cost. On sale (a compare-at price above the price, `_ai_compare_at`): "আগের দাম ৳৮৫০, এখন মাত্র
+    ৳৬৯০" / "Ager dam ৳850, ekhon matro ৳690" / "Was ৳850, now only ৳690"; otherwise "দাম ৳৬৯০" (priceText in `availability.ts`). The ৳149 the owner
+    circled (Snake Wrap Open Ring Silver) was the real selling price in Fullfilio and Shopify on 7 Dec; only its writing ("149৳", "Silver-ti") was wrong.
+  - Product links only from the website where customers buy (`_ai_product_link` by storefront_mode): the Fullfilio store on its primary ACTIVE
+    or MANUAL domain (https://domain/product/slug), the Shopify page (Product.onlineStoreUrl) or WooCommerce permalink saved by the channels
+    function's catalog import (channel_catalog_items.product_url, `channel_catalog_set_urls`; Sync now once after publishing), none with no website.
+    Messaging → Channels hides the Website chat card unless the store sells on its Fullfilio website.
+  - Greeting: AI assistant → Settings → Greeting (ai_settings.greeting, `ai_greeting_save`, inbox.manage, up to 500 characters): sent first when
+    nothing went to the customer before; only hello → the greeting is the whole answer; otherwise the answer follows and the model is told not to
+    greet again. Test your assistant uses the saved one.
+  - Products as cards: "Bracelet আছে?" → "জি, আছে।" then every product of that kind in stock as a card (photo, name, selling price, View button to
+    its link; Messenger and Instagram: a generic template, up to 10; WhatsApp and the website chat: a photo with the name, price and link under it;
+    if Meta refuses the template the same goes as text; `sendCards` in `_shared/inbox/meta.ts`), then "আরও আছে…" when there are more. A colour or
+    metal and a budget ("৬০০ টাকার মধ্যে", "600 er moddhe", "under 600", "1000 er upore", "500-800") narrow it (budgetIn); a follow-up within a day
+    ("1000 er moddhe?", "gold gula?", "aro dekhan") keeps the earlier choices (memory.browse); nothing fits → "দুঃখিত, ৳৬০০ এর মধ্যে silver ব্রেসলেট
+    এখন নেই। অন্য ব্রেসলেট দেখতে চান?" and a yes shows that kind without the limits. A message with an English product name and Bangla words is Bangla.
+  - Order totals: prepare_order asks for the area and district when the address has none (the delivery charge depends on it); the summary is
+    "• Name (variant) × 2: ৳1,380 / Products: ৳1,380 / Delivery charge (Inside Dhaka): ৳60 / Total: ৳1,440 (cash on delivery)", Free only when the
+    store's own pricing made it free; it is sent exactly, never the model's version. `ai_place_order` raises TOTAL_CHANGED (no order) when the
+    order would not cost what the summary said, and the assistant prepares a new summary. Each order it places gets an internal order note (order
+    page, never a label): "This order was placed by the Fullfilio AI assistant in the Messenger chat. Please review and reconfirm the order details
+    before processing. Customer's note: …" (Fullfilio, not LazyChat, in the wording).
+  - AI Management tabs, in this order: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment (PAYMENT), Spam (SPAM).
+    Advance payment: submit_payment_proof once the chat has the payment screenshot and the TrxID or last 3 or 4 digits; the note (method, TrxID or
+    digits, amount, order) shows above the chat (payment_note); the customer hears the team will check it; it waits like a pre-order and a team reply
+    moves it on. Spam: a chat with only abuse (the bad-word list, unless it also reports a problem) goes to Spam with nothing sent and the model not
+    asked; the model can mark_spam scams, ads for other businesses and nonsense (never a rude real customer); ⋯ → Mark as spam / Not spam
+    (`ai_mark_spam`, inbox.reply). Find in menu: Advance Payments, Spam Chats.
+  - Tone: like a person from the shop, short, no robotic phrases, never says it is an AI on its own, but does not lie when asked directly. No dashes
+    in its prose (`style.ts` humanize: "Silver-ti" → "Silver ti", "রিং-টি" → "রিংটি", ranges in words, "149৳" → "৳149", dash bullets → •); links,
+    order numbers (ATH-1000, 1046-E1), phones and product names keep theirs. "preorder" replaces "pre-order" in its own words.
+  - Train AI (Test your assistant, under each reply): write the reply you want (an approved answer, used at once; the bubble shows it and the chat
+    continues from it); for the customer's photo it did not recognise, pick the product: the photo (made smaller in the browser) is kept with it
+    (ai_photo_links, 3 per product, 300 per store, `ai_photo_link_save`, inbox.manage) and compared with the product's own photo next time
+    (`ai_photo_links_for`, its description in the text shortlist). The inbox's ⋯ → Teach the assistant links a customer's photo in a real chat the
+    same way (the inbox function's ai_photo_link reads it from Meta; over 450 KB is refused).
+  - Tested: `availability.test.ts`, `engine.test.ts`, `shop-flow.test.ts` (greeting → cards → area → summary → yes → the order for the same total,
+    payment proof, spam, the writing), `providers.test.ts`, `supabase/tests/db/ai-shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
@@ -536,10 +576,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 **Platform (Super Admin)**
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
-- AI model for the AI assistant (Other Integrations → AI model; Gemini since 6 Dec 2026, OpenAI as well since 7 Dec 2026): the provider
-  (Gemini or OpenAI, platform_settings ai_assistant.provider), each provider's own key (checked with that provider before it is saved,
-  kept encrypted, shown only by its first and last four characters; switching back needs no new key), the model, Stores may use it.
-  Removing the key in use switches the assistant off in every store. The Instagram switch was removed on 7 Dec 2026. The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
+- AI models for the AI assistant (Other Integrations → AI models; Gemini since 6 Dec 2026, OpenAI as well since 7 Dec 2026, and several at once
+  since SQL 8, 7 Dec 2026): Gemini, OpenAI, Claude (Anthropic, official SDK @anthropic-ai/sdk 1.12.0; claude-opus-5-5 by default, claude-haiku-5-5
+  costs much less; server-side fallback to another Claude model on a refusal, beta server-side-fallback-2026-07-01), Groq (llama-3.3-70b-versatile;
+  its Whisper writes voice notes down), OpenRouter (openrouter/auto) and Custom (any OpenAI-style address such as an OmniRoute or LiteLLM router:
+  https public host only, a key and a model). platform_settings ai_assistant.providers = [{id, model, base_url, on}] in order: the first one with a
+  key answers, and when it fails (refused key, closed model, limit, outage) the next one answers (`generate` in `gemini.ts`, `providers.ts`); the
+  older {provider, model} reads as a list of one. Each provider's own key (Vault ai.gemini, ai.openai, ai.anthropic, ai.groq, ai.openrouter,
+  ai.custom; checked with that provider before it is saved: a model lookup for Gemini, OpenAI and Claude, a 5-token request for the others; kept
+  encrypted, shown only by its first and last four characters), up and down arrows for the order, Use / Don't use, Stores may use it.
+  Removing a key lets the next provider answer; with no key left the assistant switches off in every store. The Instagram switch was removed on 7 Dec 2026. The form takes both key shapes (7 Dec 2026): the classic "AIza…" and AI Studio's newer "AQ.…" (with a dot). On 7 Dec
   2026 Google refused every "AQ." key on the Gemini API (401 ACCESS_TOKEN_TYPE_UNSUPPORTED, even a made-up one, even listing models;
   widely reported since June 2026), so use an "AIza…" key: Google Cloud console → APIs & Services → Credentials → Create API key,
   restricted to the Generative Language API.

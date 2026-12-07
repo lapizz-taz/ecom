@@ -46,6 +46,12 @@ export function detectLanguage(text: string | null | undefined): Lang | null {
   const bangla = (t.match(BANGLA) ?? []).length
   const latin = (t.match(LATIN) ?? []).length
   if (bangla > 0 && bangla >= latin * 0.5) return 'BN'
+  // "Bracelet আছে?": a product's name in English letters and the rest in Bangla script is Bangla (words, not letters,
+  // decide: an English name is long). Bangla digits alone ("৬০০ er moddhe") do not count.
+  const tokens = t.split(/\s+/)
+  const banglaWords = tokens.filter((x) => /[\u0980-\u09E5\u09F0-\u09FF]/.test(x) && !/[A-Za-z]/.test(x)).length
+  const latinWords = tokens.filter((x) => /[A-Za-z]/.test(x)).length
+  if (banglaWords >= 1 && banglaWords >= latinWords) return 'BN'
   if (latin < 2) return null
   const w = words(t).filter((x) => /[a-z]/.test(x))
   if (!w.length) return null

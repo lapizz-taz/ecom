@@ -351,7 +351,9 @@ async function journeyOf(client: ShopifyClient, orderId: string, current: Normal
 /** One product changed in the store (webhook): refresh it, import it if new (after the first sync). */
 async function productChanged(admin: SupabaseClient, c: Channel, s: Secret, productId: string, deleted: boolean) {
   const items = deleted ? [] : c.platform === 'SHOPIFY' ? await shopifyClient(c, s).product(productId) : await wooClient(c, s).product(productId)
-  return rpc(admin, 'channel_catalog_product_upsert', { p_channel_id: c.id, p_product_id: productId, p_items: items })
+  const result = await rpc(admin, 'channel_catalog_product_upsert', { p_channel_id: c.id, p_product_id: productId, p_items: items })
+  await saveProductUrls(admin, c.id, items)
+  return result
 }
 
 async function importCatalog(admin: SupabaseClient, c: Channel) {
@@ -359,7 +361,19 @@ async function importCatalog(admin: SupabaseClient, c: Channel) {
   const [locations, items] = c.platform === 'SHOPIFY'
     ? await Promise.all([shopifyClient(c, s).locations(), shopifyClient(c, s).catalog()])
     : [[WOO_LOCATION], await wooClient(c, s).catalog()]
-  return rpc<{ items: number; linked: number; mapped: number }>(admin, 'channel_catalog_import', { p_channel_id: c.id, p_items: items, p_locations: locations })
+  const result = await rpc<{ items: number; linked: number; mapped: number }>(admin, 'channel_catalog_import', { p_channel_id: c.id, p_items: items, p_locations: locations })
+  await saveProductUrls(admin, c.id, items)
+  return result
+}
+
+/** Each product's page on the store's website, for the AI assistant's links (skipped before SQL 8 is installed). */
+async function saveProductUrls(admin: SupabaseClient, channelId: string, items: Array<{ external_product_id: string; product_url?: string | null }>) {
+  const urls: Record<string, string> = {}
+  for (const i of items) if (i.product_url) urls[i.external_product_id] = i.product_url
+  if (!Object.keys(urls).length) return
+  await rpc(admin, 'channel_catalog_set_urls', { p_channel_id: channelId, p_urls: urls }).catch((e: unknown) => {
+    if (!/channel_catalog_set_urls|PGRST202|42883|does not exist|Could not find the function/i.test(e instanceof Error ? e.message : String(e))) throw e
+  })
 }
 
 /** Runs due jobs one by one; each one's outcome is stored (retry with back-off, or failed for a person). */
