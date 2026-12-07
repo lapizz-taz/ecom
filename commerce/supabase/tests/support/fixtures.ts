@@ -183,11 +183,13 @@ export async function setSetting(db: Db, key: string, patch: Record<string, unkn
 }
 
 /** Where customers buy (Sales channels): only that store's connections sync; the others are paused. */
-export async function sellOn(db: Db, mode: 'OWN' | 'SHOPIFY' | 'WOOCOMMERCE' | 'OFF', merchantId: string = MERCHANT_1): Promise<void> {
+/** Where the store sells. null takes a saved mode out again, as before one was saved (storefront_mode() reads OWN). */
+export async function sellOn(db: Db, mode: 'OWN' | 'SHOPIFY' | 'WOOCOMMERCE' | 'OFF' | null, merchantId: string = MERCHANT_1): Promise<void> {
   const { role, merchant } = await one<{ role: string; merchant: string }>(db, `select current_user as role, coalesce(current_setting('app.merchant_id', true), '') as merchant`)
   await db.query('reset role')
   await db.query(`select set_config('app.merchant_id', $1, true)`, [merchantId])
-  await db.query(`update public.settings set value = value || jsonb_build_object('mode', $1::text) where merchant_id = $2 and key = 'storefront'`, [mode, merchantId])
+  if (mode === null) await db.query(`update public.settings set value = value - 'mode' where merchant_id = $1 and key = 'storefront'`, [merchantId])
+  else await db.query(`update public.settings set value = value || jsonb_build_object('mode', $1::text) where merchant_id = $2 and key = 'storefront'`, [mode, merchantId])
   await db.query(`select set_config('app.merchant_id', $1, true)`, [merchant])
   if (['anon', 'authenticated', 'service_role'].includes(role)) await db.query(`set local role ${role}`)
 }

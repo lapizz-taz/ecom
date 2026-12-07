@@ -79,7 +79,8 @@ describe.skipIf(onEngine)('the same store order arriving twice at once', () => {
         await a.query(`delete from public.sales_channels where id = $1`, [channelId])
         await a.query(`set local session_replication_role = origin`)
       }
-      if (previousMode) await sellOn(a, previousMode as 'OWN' | 'SHOPIFY' | 'WOOCOMMERCE' | 'OFF')
+      // The store goes back exactly as it was: with no mode saved before, none is left behind (later website orders need OWN).
+      await sellOn(a, previousMode as 'OWN' | 'SHOPIFY' | 'WOOCOMMERCE' | 'OFF' | null)
       await a.query('commit').catch(() => a.query('rollback'))
       a.release()
       b.release()
