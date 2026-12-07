@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Clock, FlaskConical, Loader2, Plus, ShieldCheck, Trash2, X, Zap } from 'lucide-react'
+import { Clock, FlaskConical, Loader2, Plus, ShieldCheck, Trash2, X, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErrorState, LoadingState } from '@/components/common/states'
@@ -347,47 +347,23 @@ function FollowUp({ a, manage, onChanged }: { a: InboxAutomation; manage: boolea
   )
 }
 
-function Moderation({ a, manage, onChanged }: { a: InboxAutomation; manage: boolean; onChanged: () => void }) {
-  const m = a.settings.moderation
-  const [v, setV] = useState(m)
-  const [word, setWord] = useState('')
-  const save = useMutation({ mutationFn: () => saveInboxSettings({ moderation: v }), onSuccess: () => { toast.success('Moderation saved'); onChanged() }, onError: (e) => toast.error(toUserMessage(e)) })
-  const add = () => {
-    const words = word.split(',').map((w) => w.trim().toLowerCase()).filter(Boolean)
-    if (words.length) setV({ ...v, keywords: [...new Set([...v.keywords, ...words])] })
-    setWord('')
-  }
+/** Comment moderation moved to Comment replies (bad words deleted, links, phone numbers and words hidden or deleted). */
+function Moderation(_: { a: InboxAutomation; manage: boolean; onChanged: () => void }) {
   return (
-    <div className="max-w-2xl space-y-4 rounded-xl border bg-card p-4">
+    <div className="max-w-2xl space-y-3 rounded-xl border bg-card p-4">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-5 text-muted-foreground" />
-        <div className="flex-1">
-          <p className="text-sm font-medium">Hide spam comments by themselves</p>
-          <p className="text-xs text-muted-foreground">Competitors posting their numbers or links, and words you choose, are hidden on your posts and ads as they arrive. Hidden comments stay visible to the person who wrote them and their friends. Find them under Comments → Filtered.</p>
+        <div className="flex-1 space-y-1">
+          <p className="text-sm font-medium">Comment removal is now in Comment replies</p>
+          <p className="text-xs text-muted-foreground">Comments with bad words in English, Bangla or Banglish are deleted at once, and links, phone numbers and your own words are hidden or deleted, as you choose. Your earlier choices here carried over.</p>
         </div>
-        <Switch checked={v.enabled} onCheckedChange={(enabled) => setV({ ...v, enabled })} disabled={!manage} />
       </div>
-      <label className="flex items-center gap-2 text-sm"><Switch checked={v.hide_phone} onCheckedChange={(hide_phone) => setV({ ...v, hide_phone })} disabled={!manage} /> Hide comments with a phone number</label>
-      <label className="flex items-center gap-2 text-sm"><Switch checked={v.hide_links} onCheckedChange={(hide_links) => setV({ ...v, hide_links })} disabled={!manage} /> Hide comments with a link</label>
-      <div className="space-y-1.5">
-        <Label htmlFor="mod-word">Hidden words</Label>
-        <div className="flex flex-wrap gap-1">
-          {v.keywords.map((k) => (
-            <Badge key={k} variant="danger" className="gap-1"><Ban className="size-3" />{k}
-              {manage && <button type="button" onClick={() => setV({ ...v, keywords: v.keywords.filter((x) => x !== k) })} aria-label={`Remove ${k}`}><X className="size-3" /></button>}
-            </Badge>
-          ))}
-        </div>
-        <Input id="mod-word" value={word} onChange={(e) => setWord(e.target.value)} placeholder="scam, fake, bad words…" disabled={!manage}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add() } }} />
-      </div>
-      <p className="text-xs text-muted-foreground">Choose which Pages and Instagram accounts use it under Channels.</p>
-      {manage && <Button onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending && <Loader2 className="animate-spin" />} Save</Button>}
+      <Button asChild size="sm"><Link to="/admin/inbox/comment-replies">Open Comment replies</Link></Button>
     </div>
   )
 }
 
-const KIND_LABEL: Record<string, string> = { AUTO_REPLY: 'Auto reply', FOLLOW_UP: 'Follow-up', MODERATION: 'Moderation', COMMENT_ACTION: 'Comment action' }
+const KIND_LABEL: Record<string, string> = { AUTO_REPLY: 'Auto reply', FOLLOW_UP: 'Follow-up', MODERATION: 'Comment removal', COMMENT_ACTION: 'Comment action', FLOW: 'Automation', COMMENT_REPLY: 'Comment reply' }
 const STATUS_VARIANT: Record<string, 'success' | 'danger' | 'neutral' | 'info' | 'warning'> = {
   SENT: 'success', DONE: 'success', FAILED: 'danger', SKIPPED: 'neutral', SCHEDULED: 'info', CANCELLED: 'warning',
 }

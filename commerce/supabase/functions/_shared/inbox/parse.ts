@@ -42,12 +42,16 @@ export interface InboxEvent {
   platform: InboxPlatform
   /** Page id, Instagram account id or WhatsApp phone number id the event is for. */
   account_id: string
-  /** referral: the customer opened the chat from an ad or link and has not written yet (Messenger, Instagram). */
-  type: 'message' | 'status' | 'read' | 'referral'
+  /**
+   * referral: the customer opened the chat from an ad or link and has not written yet (Messenger, Instagram).
+   * edit: a customer changed their comment (Facebook); `message` holds its new words, so removal checks them again.
+   */
+  type: 'message' | 'status' | 'read' | 'referral' | 'edit'
   kind?: 'MESSAGE' | 'COMMENT'
   thread_key?: string
   customer?: { external_id?: string; name?: string; phone?: string; avatar?: string }
-  post?: { id: string; url?: string; title?: string; type?: string }
+  /** type LIVE: a comment on a live video. is_ad: an ad's own post (not published on the Page) or a boosted one. */
+  post?: { id: string; url?: string; title?: string; type?: string; is_ad?: boolean }
   message?: {
     external_id?: string
     direction: 'IN' | 'OUT'
@@ -182,7 +186,7 @@ function fromMessaging(platform: 'FACEBOOK' | 'INSTAGRAM', entryId: string, m: J
 
 /** Facebook Page feed: comments on the Page's posts and ads. */
 function fromFeed(pageId: string, value: Json): InboxEvent[] {
-  if (value.item !== 'comment' || value.verb !== 'add') return []
+  if (value.item !== 'comment' || (value.verb !== 'add' && value.verb !== 'edited')) return []
   const commentId = str(value.comment_id)
   const postId = str(value.post_id)
   if (!commentId || !postId) return []
@@ -192,10 +196,20 @@ function fromFeed(pageId: string, value: Json): InboxEvent[] {
   const from = obj(value.from)
   const fromId = str(from.id)
   const photo = str(value.photo)
+  const post = obj(value.post)
+  // An ad's own post is not published on the Page; a boosted post's promotion is active.
+  const isAd = post.is_published === false || post.promotion_status === 'active' ? true : undefined
+  if (value.verb === 'edited') {
+    if (fromId === pageId) return []
+    return [{
+      platform: 'FACEBOOK', account_id: pageId, type: 'edit', kind: 'COMMENT', thread_key: root,
+      message: { external_id: commentId, direction: 'IN', body: str(value.message), sender_name: str(from.name), created_at: toIso(value.created_time) },
+    }]
+  }
   return [{
     platform: 'FACEBOOK', account_id: pageId, type: 'message', kind: 'COMMENT', thread_key: root,
     customer: fromId === pageId ? undefined : { external_id: fromId, name: str(from.name) },
-    post: { id: postId, url: `https://www.facebook.com/${postId}`, title: str(obj(value.post).message)?.slice(0, 120) },
+    post: { id: postId, url: `https://www.facebook.com/${postId}`, title: str(post.message)?.slice(0, 120), ...(isAd ? { is_ad: true } : {}) },
     message: {
       external_id: commentId, direction: fromId === pageId ? 'OUT' : 'IN', body: str(value.message),
       attachments: photo ? [{ type: 'image', url: photo }] : [], reply_to_external_id: root !== commentId ? root : undefined,
@@ -204,8 +218,8 @@ function fromFeed(pageId: string, value: Json): InboxEvent[] {
   }]
 }
 
-/** Instagram comments (and replies) on posts, Reels and ads. */
-function fromInstagramComment(accountId: string, value: Json): InboxEvent[] {
+/** Instagram comments (and replies) on posts, Reels and ads; `live`: a comment on a live video (live_comments). */
+function fromInstagramComment(accountId: string, value: Json, live = false): InboxEvent[] {
   const id = str(value.id)
   if (!id) return []
   const parent = str(value.parent_id)
@@ -217,7 +231,7 @@ function fromInstagramComment(accountId: string, value: Json): InboxEvent[] {
   return [{
     platform: 'INSTAGRAM', account_id: accountId, type: 'message', kind: 'COMMENT', thread_key: root,
     customer: mine ? undefined : { external_id: fromId, name: str(from.username) },
-    post: str(media.id) ? { id: String(media.id), type: str(media.media_product_type) } : undefined,
+    post: str(media.id) ? { id: String(media.id), type: live ? 'LIVE' : str(media.media_product_type), ...(str(media.media_product_type) === 'AD' ? { is_ad: true } : {}) } : undefined,
     message: {
       external_id: id, direction: mine ? 'OUT' : 'IN', body: str(value.text),
       reply_to_external_id: parent, sender_name: str(from.username), created_at: toIso(value.timestamp) ?? new Date().toISOString(),
@@ -303,7 +317,7 @@ export function parseWebhook(body: unknown): InboxEvent[] {
       for (const c of arr(entry.changes)) {
         const change = obj(c)
         if (object === 'page' && change.field === 'feed') out.push(...fromFeed(id, obj(change.value)))
-        if (object === 'instagram' && (change.field === 'comments' || change.field === 'live_comments')) out.push(...fromInstagramComment(id, obj(change.value)))
+        if (object === 'instagram' && (change.field === 'comments' || change.field === 'live_comments')) out.push(...fromInstagramComment(id, obj(change.value), change.field === 'live_comments'))
       }
     } else if (object === 'whatsapp_business_account') {
       for (const c of arr(entry.changes)) {

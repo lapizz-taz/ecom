@@ -14,6 +14,11 @@
 //   comment_action like, hide or delete a comment                                 inbox.reply
 //   post_refresh   read a post's caption, picture and counts again                inbox.view
 //   media          a WhatsApp photo / voice note / file for the inbox              inbox.view
+//   comment_preview  Test a comment: removal and the replies for a typed comment on a post (nothing posted)  inbox.view
+//   comment_check    the same for practice comments and the Page's recent ones (Check it with the AI Trainer) inbox.manage
+//   comment_posts_load  the Page's latest posts from Meta, for Post settings                                  inbox.manage
+//   trainer_propose  the AI Trainer: the owner's words → one change kept until Go live                         inbox.manage
+//   trainer_check    the Full check: practice chats answered by the engine (nothing sent) and graded           inbox.manage
 //
 // Scheduled (x-cron-secret): automation_cron sends the follow-ups that are due.
 //   ai_cron: the AI assistant's answers that did not finish right after the message arrived, and product photo
@@ -23,7 +28,9 @@
 // it (ai_on_message) instead of the keyword auto replies; the answer is worked out after this webhook is answered.
 //   ai_preview     the team's "Try it": the same engine on test messages, nothing sent or made    inbox.manage
 // New customer messages are hidden (moderation) or answered (auto replies) as
-// they arrive, by what inbox_automation_plan decides.
+// they arrive, by what inbox_automation_plan decides. Comments (Comment replies, 7 Dec 2026): a comment with a bad
+// word is deleted (or hidden, as the shop chose), then the replies go out: public and private, a text the shop wrote
+// or written by the AI (_shared/inbox/comments.ts). A comment the customer edits is checked for removal again.
 //
 // Meta (no sign-in), one address for every store: /inbox
 //   GET   webhook verification (hub.verify_token must match the app's token)
@@ -33,7 +40,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { isCronRequest } from '../_shared/cron.ts'
 import { handle, HttpError, json, readJson, readText } from '../_shared/http.ts'
-import { attachmentType, commentAction, type CommentOp, fetchPost, hint, InboxGraph, inboxChannelKey, type OutgoingFile, type PostDetails, sendMessage } from '../_shared/inbox/meta.ts'
+import { attachmentType, commentAction, type CommentOp, fetchPost, fetchRecentPosts, hint, InboxGraph, inboxChannelKey, type OutgoingFile, type PostDetails, sendMessage } from '../_shared/inbox/meta.ts'
+import {
+  type CommentAiInput, commentAiInput, type CommentDecision, type CommentFacts, type CommentRules, commentWriter, decideComment, type Removal, SAMPLE_COMMENTS,
+} from '../_shared/inbox/comments.ts'
 import {
   alreadyConnectedElsewhere, exchangeCode, type GrantedNumber, type GrantedPage, grantedNumbers, grantedPages, loginUrl, META_INBOX_APP_KEY,
   type MetaInboxApp, type OAuthKind, pageFields, readState, signState,
@@ -46,9 +56,13 @@ import { REPLY_TEXTS, WHATSAPP_BUTTONS } from '../_shared/notifications/defaults
 import { parse } from '../_shared/schemas.ts'
 import { appBase } from '../_shared/storefront.ts'
 import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc, storefrontMerchant } from '../_shared/supabase.ts'
-import { GeminiError } from '../_shared/ai/gemini.ts'
+import { DEFAULT_MODEL, GeminiError } from '../_shared/ai/gemini.ts'
 import { MAX_PDF_BASE64, readPdf } from '../_shared/ai/knowledge.ts'
 import { aiCronForStore, answerConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
+import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../_shared/ai/setup.ts'
+import {
+  checkScore, gradePractice, PRACTICE, type ProposedChange, proposeChange, readProposal, stagedOverrides, type TrainerState,
+} from '../_shared/ai/trainer.ts'
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
 /** Work that finishes after the response (Meta wants its webhook answered fast); the scheduled run picks up anything cut short. */
@@ -73,7 +87,11 @@ interface SendContext {
 interface AutomationPlan {
   moderate?: { hide: boolean; reason: string }
   replies?: Array<{ rule_id: string; name: string; reply_text: string | null; private_text: string | null; like: boolean }>
+  /** Comments (once SQL 7 is installed): the removal rules, the replies for this comment and the post. */
+  comments?: CommentRules & { top: boolean; customer_name: string | null; ai: boolean; public_sent: boolean; private_sent: boolean; repeat: boolean }
 }
+/** ai_comment_context / inbox_comment_preview_context: the facts the AI writes from. */
+type CommentContext = CommentFacts & { rules: CommentRules; comment?: CommentAiInput['comment']; thread?: CommentAiInput['thread']; samples?: string[]; ai?: boolean }
 /** Messages older than this (a webhook retried late, or history synced in) are never answered by themselves. */
 const AUTOMATION_MAX_AGE_MS = 30 * 60_000
 
@@ -114,6 +132,14 @@ const schema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('comment_action'), message_id: z.string().uuid(), op: z.enum(['like', 'unlike', 'hide', 'unhide', 'delete']) }),
   z.object({ action: z.literal('post_refresh'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
+  // Comment replies: try a comment on a post (nothing is posted), practice comments, the Page's latest posts.
+  z.object({ action: z.literal('comment_preview'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200),
+    text: z.string().trim().min(1).max(2000), name: z.string().trim().max(80).optional() }),
+  z.object({ action: z.literal('comment_check'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
+  z.object({ action: z.literal('comment_posts_load'), channel_id: z.string().uuid() }),
+  // AI Trainer: teach by chatting, and the Full check.
+  z.object({ action: z.literal('trainer_propose'), instruction: z.string().trim().min(2).max(1000) }),
+  z.object({ action: z.literal('trainer_check'), with_changes: z.boolean().optional() }),
   z.object({ action: z.literal('media'), channel_id: z.string().uuid(), media_id: digits }),
   // A PDF knowledge file, read into text by the AI model (the screen shows the text to check before saving).
   z.object({ action: z.literal('ai_knowledge_read'), file: z.object({ name: z.string().trim().min(1).max(200), mime: z.literal('application/pdf'), data: z.string().min(1).max(MAX_PDF_BASE64) }) }),
@@ -136,12 +162,16 @@ const schema = z.discriminatedUnion('action', [
     }).optional(),
     overrides: z.object({
       reply_language: z.enum(['AUTO', 'BN', 'EN', 'BANGLISH']).optional(),
-      shop_notes: z.string().max(4000).optional(),
-      handover_notes: z.string().max(1000).optional(),
+      shop_notes: z.string().max(4500).optional(),
+      handover_notes: z.string().max(1500).optional(),
+      handoff_message: z.string().max(500).optional(),
+      order_after: z.enum(['PENDING', 'CONFIRM']).optional(),
       can_take_orders: z.boolean().optional(),
       can_track_orders: z.boolean().optional(),
       can_change_orders: z.boolean().optional(),
     }).optional(),
+    // The AI Trainer's answers waiting for Go live, tried as approved answers.
+    extra_examples: z.array(z.object({ customer: z.string().trim().min(1).max(1000), reply: z.string().trim().min(1).max(2000) })).max(20).optional(),
   }),
 ])
 
@@ -174,13 +204,18 @@ const metaError = (e: unknown) => new HttpError(422, e instanceof Error ? e.mess
 const redirectUri = (req: Request) => `${appBase(req)}/admin/inbox/meta-callback`
 
 // ------------------------------------------------------------------ automation
-/** Sends one message nobody typed (an auto reply or a follow-up) and records it either way. */
+/**
+ * Sends one message nobody typed (an auto reply, a follow-up, a comment reply) and records it either way. `auto` is
+ * how the message is marked; `log_kind` and `action` how it is logged (a comment reply: COMMENT_REPLY, PUBLIC or
+ * PRIVATE). Sent: the person a private reply went to (their chat starts from it).
+ */
 async function autoSend(admin: SupabaseClient, appSecret: string, token: string | null, a: {
-  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP' | 'FLOW'; rule_id?: string | null; message_id?: string | null
-}): Promise<boolean> {
+  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP' | 'FLOW' | 'AI'; rule_id?: string | null; message_id?: string | null
+  log_kind?: 'COMMENT_REPLY'; action?: 'PUBLIC' | 'PRIVATE'
+}): Promise<false | { recipient_id: string | null }> {
   const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: a.conversation_id })
   const log = (status: string, detail: string | null) => rpc(admin, 'inbox_automation_record', {
-    p: { kind: a.auto, status, rule_id: a.rule_id ?? null, conversation_id: a.conversation_id, message_id: a.message_id ?? null, detail },
+    p: { kind: a.log_kind ?? a.auto, status, rule_id: a.rule_id ?? null, conversation_id: a.conversation_id, message_id: a.message_id ?? null, detail, action: a.action ?? null },
   })
   const web = ctx.channel.platform === 'WEB'
   const inside = web || insideReplyWindow(ctx.last_customer_message_at)
@@ -200,14 +235,104 @@ async function autoSend(admin: SupabaseClient, appSecret: string, token: string 
       platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: ctx.kind, to: ctx.thread_key, inside_window: inside,
     }, { text: a.text, private_reply: a.private_reply })
     await rpc(admin, 'inbox_record_outgoing', { p: { ...outgoing, external_id: sent.external_id }, p_actor: null })
-    await log('SENT', ctx.kind === 'COMMENT' ? (a.private_reply ? 'Private message' : 'Public reply') : null)
-    return true
+    await log('SENT', ctx.kind === 'COMMENT' ? (a.private_reply ? 'Private message' : 'Public reply') + (a.auto === 'AI' ? ' (AI)' : '') : null)
+    return { recipient_id: sent.recipient_id ?? null }
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)
     await rpc(admin, 'inbox_record_outgoing', { p: { ...outgoing, error: message }, p_actor: null }).catch(() => undefined)
     await log('FAILED', message).catch(() => undefined)
     return false
   }
+}
+
+// ------------------------------------------------------------------ comment replies
+type CommentLog = (p: Record<string, unknown>) => Promise<unknown>
+
+/** Removes a comment as decided: deleted, or hidden; a delete Meta refuses is hidden instead (and says why). */
+async function removeComment(graph: InboxGraph, platform: 'FACEBOOK' | 'INSTAGRAM', commentId: string, removal: Removal, log: CommentLog): Promise<void> {
+  try {
+    await commentAction(graph, platform, commentId, removal.action === 'DELETE' ? 'delete' : 'hide')
+    await log({ kind: 'MODERATION', status: 'DONE', action: removal.action, detail: removal.reason })
+    return
+  } catch (err) {
+    const why = (err as Error).message
+    if (removal.action === 'DELETE') {
+      try {
+        await commentAction(graph, platform, commentId, 'hide')
+        await log({ kind: 'MODERATION', status: 'DONE', action: 'HIDE', detail: `${removal.reason} · hidden (Meta did not let it be deleted: ${why})`.slice(0, 500) })
+        return
+      } catch {
+        // recorded below
+      }
+    }
+    await log({ kind: 'MODERATION', status: 'FAILED', action: removal.action, detail: `${removal.reason}: ${why}`.slice(0, 500) })
+  }
+}
+
+/** The replies decided for a comment: the public one, then the private one (which starts the person's chat). */
+async function sendCommentReplies(admin: SupabaseClient, appSecret: string, token: string, c: Channel, r: { conversation_id: string; message_id: string },
+  cm: NonNullable<AutomationPlan['comments']>, decision: CommentDecision, fresh: boolean, log: CommentLog): Promise<void> {
+  if (decision.ai_error) await log({ kind: 'COMMENT_REPLY', status: 'FAILED', detail: `AI: ${decision.ai_error}`.slice(0, 500) })
+  if (!decision.public && !decision.private) {
+    // Something meant to go did not: worth a line in the activity.
+    const meant = !!cm.reply && cm.top && fresh && (cm.reply.public.on || cm.reply.private.on)
+    const notes = decision.notes.filter((n) => !n.startsWith('The AI did not answer'))
+    if (meant && notes.length) await log({ kind: 'COMMENT_REPLY', status: 'SKIPPED', detail: notes.join('; ').slice(0, 500) })
+    return
+  }
+  const base = { conversation_id: r.conversation_id, message_id: r.message_id, log_kind: 'COMMENT_REPLY' as const }
+  if (decision.public) {
+    await autoSend(admin, appSecret, token, { ...base, text: decision.public.text, auto: decision.public.by === 'AI' ? 'AI' : 'AUTO_REPLY', action: 'PUBLIC' })
+  }
+  if (decision.private) {
+    const sent = await autoSend(admin, appSecret, token, {
+      ...base, text: decision.private.text, auto: decision.private.by === 'AI' ? 'AI' : 'AUTO_REPLY', action: 'PRIVATE', private_reply: true,
+    })
+    // The chat this message starts knows the post it came from (the assistant reads it there).
+    if (sent && sent.recipient_id && cm.post.id) {
+      await rpc(admin, 'inbox_referral_save', { p: { channel_id: c.id, thread_key: sent.recipient_id, referral: { source: 'POST', post_id: cm.post.id, ref: 'comment' } } })
+        .catch(() => undefined)
+    }
+  }
+}
+
+/** The post's products when the shop named none: the product search on its caption (the AI uses one only if it clearly is the post's). */
+async function guessProducts(client: SupabaseClient, ctx: CommentContext): Promise<CommentFacts['products'] | undefined> {
+  if (ctx.products?.length || !ctx.rules.post.caption?.trim()) return undefined
+  const q = ctx.rules.post.caption.replace(/#\S+/g, ' ').slice(0, 300)
+  return rpc<CommentFacts['products']>(client, 'ai_product_search', { p_query: q, p_limit: 5 }).catch(() => undefined)
+}
+
+const aiWriter = (admin: SupabaseClient) => async (input: CommentAiInput) => {
+  const g = await geminiFor(admin, DEFAULT_MODEL)
+  if (!g) throw new GeminiError('No AI model key is saved (Super Admin → Integrations → AI model)', 0, false)
+  return commentWriter(g)(input)
+}
+
+/** Test a comment: the same decision as for a person's first comment on the post; nothing is posted. */
+async function previewComment(staff: SupabaseClient, admin: SupabaseClient, ctx: CommentContext, comment: { text: string; name: string }) {
+  const started = Date.now()
+  const guessed = await guessProducts(staff, ctx)
+  const decision = await decideComment(comment, ctx.rules,
+    { top: true, public_sent: false, private_sent: false, repeat: false, ai: !!ctx.ai, can_private: true, fresh: true },
+    { write: aiWriter(admin), input: async (want) => commentAiInput(ctx, comment, want, guessed) })
+  return {
+    ...decision, source: ctx.rules.reply?.source ?? ctx.rules.post.source, why_not: ctx.rules.why_not,
+    products: (ctx.products?.length ? ctx.products : guessed ?? []).slice(0, 5), ms: Date.now() - started,
+  }
+}
+
+/** Runs `fn` over the items, `limit` at a time, keeping their order. */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length)
+  let next = 0
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++
+      out[i] = await fn(items[i])
+    }
+  }))
+  return out
 }
 
 interface FlowSend { run_id: string; conversation_id: string; text: string; flow_name: string }
@@ -336,9 +461,10 @@ async function webhook(req: Request): Promise<Response> {
     return ctx.tokens.get(c.id)!
   }
 
-  // A post's caption and picture, read once per delivery when its first comment arrives.
+  // A post's caption and picture, read once per delivery when its first comment arrives (with what the webhook
+  // already said: a live video, an ad).
   const posts = new Set<string>()
-  const refreshPost = async (ctx: StoreContext, c: Channel, postId: string) => {
+  const refreshPost = async (ctx: StoreContext, c: Channel, postId: string, hints: { is_live?: boolean; is_ad?: boolean } = {}) => {
     const k = `${c.id}:${postId}`
     if (posts.has(k) || c.platform === 'WHATSAPP' || c.platform === 'WEB') return
     posts.add(k)
@@ -351,11 +477,12 @@ async function webhook(req: Request): Promise<Response> {
     } catch (err) {
       error = (err as Error).message
     }
-    await rpc(ctx.admin, 'inbox_post_save', { p: { channel_id: c.id, external_id: postId, ...details, error } })
+    await rpc(ctx.admin, 'inbox_post_save', { p: { channel_id: c.id, external_id: postId, ...details, error,
+      is_live: !!(details.is_live || hints.is_live), is_ad: !!(details.is_ad || hints.is_ad) } })
   }
   // Moderation and auto replies for a new customer message.
-  const automate = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }) => {
-    const plan = await rpc<AutomationPlan>(ctx.admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id })
+  const automate = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }, given?: AutomationPlan) => {
+    const plan = given ?? await rpc<AutomationPlan>(ctx.admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id })
     if (!plan.moderate?.hide && !plan.replies?.length) return
     const t = await tokenFor(ctx, c)
     const commentId = e.message?.external_id
@@ -382,6 +509,39 @@ async function webhook(req: Request): Promise<Response> {
       if (rule.reply_text) await autoSend(ctx.admin, app.app_secret ?? '', t || null, { ...base, text: rule.reply_text })
       if (rule.private_text) await autoSend(ctx.admin, app.app_secret ?? '', t || null, { ...base, text: rule.private_text, private_reply: true })
     }
+  }
+
+  // A customer's comment (Comment replies): removal first, then a matching keyword auto reply, else the comment
+  // replies. `fresh`: new enough to answer (a late or edited comment is only checked for removal).
+  const automateComment = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }, fresh: boolean) => {
+    const plan = await rpc<AutomationPlan>(ctx.admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id })
+    const cm = plan.comments
+    // Before SQL 7: moderation and auto replies as before.
+    if (!cm) return fresh ? automate(ctx, c, e, r, plan) : undefined
+    const commentId = e.message?.external_id
+    if (!commentId || (c.platform !== 'FACEBOOK' && c.platform !== 'INSTAGRAM')) return
+    const t = await tokenFor(ctx, c)
+    if (!t) return
+    const graph = new InboxGraph(t, app.app_secret)
+    const log = (p: Record<string, unknown>) => rpc(ctx.admin, 'inbox_automation_record', {
+      p: { conversation_id: r.conversation_id, message_id: r.message_id, ...p },
+    }).catch(() => undefined)
+    // A keyword auto reply that matches wins over the comment replies (removal still comes first).
+    const ruleWins = fresh && (plan.replies?.length ?? 0) > 0
+    const comment = { text: e.message?.body ?? null, name: cm.customer_name ?? e.message?.sender_name ?? null, photo: !!e.message?.attachments?.length }
+    const decision = await decideComment(comment, ruleWins ? { ...cm, reply: null, why_not: null } : cm,
+      { top: cm.top, public_sent: cm.public_sent, private_sent: cm.private_sent, repeat: cm.repeat, ai: cm.ai, can_private: true, fresh },
+      { write: aiWriter(ctx.admin),
+        input: async (want) => {
+          const context = await rpc<CommentContext>(ctx.admin, 'ai_comment_context', { p_conversation: r.conversation_id, p_message: r.message_id })
+          return commentAiInput(context, { text: comment.text ?? '', name: comment.name, photo: comment.photo }, want, await guessProducts(ctx.admin, context))
+        } })
+    if (decision.removal) {
+      await removeComment(graph, c.platform, commentId, decision.removal, log)
+      return
+    }
+    if (ruleWins) return automate(ctx, c, e, r, { replies: plan.replies })
+    await sendCommentReplies(ctx.admin, app.app_secret ?? '', t, c, r, cm, decision, fresh, log)
   }
 
   let stored = 0
@@ -416,13 +576,27 @@ async function webhook(req: Request): Promise<Response> {
         if (e.referral.post_id) await refreshPost(store.ctx, channel, e.referral.post_id).catch(() => undefined)
         continue
       }
+      // A comment the customer changed: its new words are checked for removal.
+      if (e.type === 'edit' && e.message?.external_id) {
+        if (!channel.receive_comments) continue
+        const edited = await rpc<{ conversation_id: string; message_id: string } | null>(admin, 'inbox_comment_edited', {
+          p: { channel_id: channel.id, external_id: e.message.external_id, body: e.message.body ?? '' },
+        }).catch(() => null)
+        if (edited) {
+          await automateComment(store.ctx, channel, e, edited, false).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
+            message: `Edited comment check failed: ${(err as Error).message}`, context: { conversation_id: edited.conversation_id } }))
+        }
+        continue
+      }
       if (e.type !== 'message' || !e.thread_key || !e.message) continue
       if (e.kind === 'COMMENT' && !channel.receive_comments) continue
       const r = await rpc<{ conversation_id: string; message_id: string; needs_profile: boolean; needs_post: boolean; duplicate: boolean; direction: 'IN' | 'OUT' }>(admin, 'inbox_ingest', {
         p: { channel_id: channel.id, kind: e.kind ?? 'MESSAGE', thread_key: e.thread_key, customer: e.customer ?? {}, post: e.post ?? null, message: e.message },
       })
       if (!r.duplicate) stored++
-      if (r.needs_post && e.post?.id) await refreshPost(store.ctx, channel, e.post.id).catch(() => undefined)
+      if (r.needs_post && e.post?.id) {
+        await refreshPost(store.ctx, channel, e.post.id, { is_live: e.post.type === 'LIVE', is_ad: e.post.is_ad }).catch(() => undefined)
+      }
       // The ad, post or link this message came from: on the message and the chat (before the assistant answers).
       if (!r.duplicate && r.direction === 'IN' && e.message.referral) {
         await rpc(admin, 'inbox_referral_save', { p: { channel_id: channel.id, thread_key: e.thread_key, referral: e.message.referral,
@@ -454,8 +628,13 @@ async function webhook(req: Request): Promise<Response> {
             .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
         }
       }
-      // An automation that already answered stands in for the keyword auto replies (comments keep their moderation).
-      if (!r.duplicate && r.direction === 'IN' && fresh && !byAssistant && !(flowSent && (e.kind ?? 'MESSAGE') === 'MESSAGE')) {
+      // Comments: removal (a late one too), then the replies.
+      if (!r.duplicate && r.direction === 'IN' && e.kind === 'COMMENT') {
+        await automateComment(store.ctx, channel, e, r, fresh).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
+          message: `Comment automation failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
+      }
+      // An automation that already answered stands in for the keyword auto replies.
+      if (!r.duplicate && r.direction === 'IN' && fresh && e.kind !== 'COMMENT' && !byAssistant && !flowSent) {
         await automate(store.ctx, channel, e, r).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Auto reply / moderation failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
       }
@@ -641,7 +820,7 @@ export default (
     }
     const input = parse(schema, body)
     const permission = input.action === 'send' || input.action === 'comment_action' ? 'inbox.reply'
-      : input.action === 'config' || input.action === 'media' || input.action === 'post_refresh' ? 'inbox.view' : 'inbox.manage'
+      : input.action === 'config' || input.action === 'media' || input.action === 'post_refresh' || input.action === 'comment_preview' ? 'inbox.view' : 'inbox.manage'
     const staff = await requireStaff(req, permission)
     const admin = staff.admin
     const app = await metaApp()
@@ -841,7 +1020,7 @@ export default (
         try {
           return json(req, await previewTurn(staff.client, admin, {
             platform: input.platform, phone: input.phone ?? null, messages: input.messages,
-            state: input.state as Parameters<typeof previewTurn>[2]['state'], overrides: input.overrides,
+            state: input.state as Parameters<typeof previewTurn>[2]['state'], overrides: input.overrides, extra_examples: input.extra_examples,
           }))
         } catch (e) {
           if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
@@ -899,6 +1078,91 @@ export default (
         }
         await rpc(admin, 'inbox_post_save', { p: { channel_id: c.id, external_id: input.post_id, ...details } })
         return json(req, { ok: true, post: details })
+      }
+
+      case 'comment_preview': {
+        const ctx = await rpc<CommentContext>(staff.client, 'inbox_comment_preview_context', { p: { channel_id: input.channel_id, post_external_id: input.post_id } })
+        return json(req, await previewComment(staff.client, admin, ctx, { text: input.text, name: input.name?.trim() || 'Nadia Islam' }))
+      }
+
+      case 'comment_check': {
+        const ctx = await rpc<CommentContext>(staff.client, 'inbox_comment_preview_context', { p: { channel_id: input.channel_id, post_external_id: input.post_id, samples: true } })
+        const items = [
+          ...SAMPLE_COMMENTS.map((x) => ({ ...x, real: false })),
+          ...(ctx.samples ?? []).slice(0, 8).map((text) => ({ text, name: 'Customer', about: 'A real comment on your Page', real: true })),
+        ]
+        const results = await mapLimit(items, 4, async (x) => ({ ...x, result: await previewComment(staff.client, admin, ctx, { text: x.text, name: x.name }) }))
+        return json(req, { results })
+      }
+
+      case 'comment_posts_load': {
+        const [c] = await rpc<Channel[]>(admin, 'inbox_channels_for', { p_id: input.channel_id })
+        if (!c || (c.platform !== 'FACEBOOK' && c.platform !== 'INSTAGRAM')) throw new HttpError(404, 'Channel not found', 'NOT_FOUND')
+        if (c.status === 'DISCONNECTED') throw new HttpError(422, 'This channel is disconnected. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
+        const t = (await secret<{ access_token?: string }>(admin, channelKey(c.id))).access_token
+        if (!t) throw new HttpError(422, 'This channel has no access token. Connect it again under Messaging → Channels.', 'NOT_CONNECTED')
+        let posts: Awaited<ReturnType<typeof fetchRecentPosts>>
+        try {
+          posts = await fetchRecentPosts(new InboxGraph(t, appSecret), c.platform, c.external_id, 50)
+        } catch (e) {
+          throw metaError(e)
+        }
+        const loaded = await rpc<number>(admin, 'inbox_posts_save', { p_channel: c.id, p_posts: posts })
+        return json(req, { ok: true, loaded })
+      }
+
+      case 'trainer_propose': {
+        const view = await rpc<{ settings: TrainerState['settings']; platform: { model: string; has_key: boolean }; shop_name: string | null }>(staff.client, 'ai_settings_view', {})
+        const g = view.platform.has_key ? await geminiFor(admin, view.platform.model) : null
+        let proposal: { change: ProposedChange; reply: string }
+        try {
+          proposal = await proposeChange(g, input.instruction, { shop_name: view.shop_name, settings: view.settings })
+        } catch (e) {
+          // The model could not answer: the owner's own words become the rule.
+          if (!(e instanceof GeminiError)) throw e
+          proposal = readProposal('', input.instruction)
+        }
+        const change = await rpc(staff.client, 'ai_trainer_stage', {
+          p: { kind: proposal.change.kind, title: proposal.change.title, instruction: input.instruction, payload: proposal.change.payload },
+        })
+        return json(req, { change, reply: proposal.reply, ai: !!g })
+      }
+
+      case 'trainer_check': {
+        const settingsView = await rpc<{ settings: TrainerState['settings']; platform: { model: string; has_key: boolean } }>(staff.client, 'ai_settings_view', {})
+        if (!settingsView.platform.has_key) throw new HttpError(422, 'Connect the AI model first (Super Admin → Integrations → AI model)', 'AI_UNAVAILABLE')
+        const view = await rpc<{ pending: ProposedChange[] }>(staff.client, 'ai_trainer_view', {})
+        const staged = input.with_changes ? stagedOverrides(view.pending, settingsView.settings) : { overrides: {}, extra_examples: [] }
+        // Questions it could not answer lately (not taught yet) are practised too.
+        const missed = await rpc<Array<{ question: { text: string } | null; taught: boolean }>>(staff.client, 'ai_unanswered_list', { p_days: 14 }).catch(() => [])
+        const items: Array<{ stage: string; question: string }> = [
+          ...PRACTICE,
+          ...missed.filter((m) => m.question?.text && !m.taught).slice(0, 4).map((m) => ({ stage: 'unanswered', question: m.question!.text.slice(0, 300) })),
+        ]
+        const answered = await mapLimit(items, 3, async (x) => {
+          try {
+            const out = await previewTurn(staff.client, admin, {
+              platform: 'FACEBOOK', phone: null, messages: [{ role: 'customer', text: x.question }],
+              overrides: staged.overrides as Parameters<typeof previewTurn>[2]['overrides'], extra_examples: staged.extra_examples,
+            })
+            const reply = out.replies.map((r) => (r.kind === 'text' ? r.text : r.caption ?? '')).filter(Boolean).join('\n')
+            return { ...x, reply, handoff: !!out.route.handoff, error: null as string | null }
+          } catch (e) {
+            return { ...x, reply: '', handoff: false, error: (e instanceof Error ? e.message : String(e)).slice(0, 200) }
+          }
+        })
+        const setup = await rpc<{ knowledge: SetupKnowledge; delivery: DeliveryFacts } | null>(staff.client, 'ai_setup_view', {}).catch(() => null)
+        const facts = [setupPrompt(setup?.knowledge ?? {}, setup?.delivery), settingsView.settings.shop_notes?.trim() ? `Notes: ${settingsView.settings.shop_notes}` : '']
+          .filter(Boolean).join('\n')
+        const g = await geminiFor(admin, settingsView.platform.model)
+        const grades = await gradePractice(g, answered.map((a) => ({ question: a.question, reply: a.reply, handoff: a.handoff })), facts)
+          .catch(() => answered.map(() => ({ score: 50, verdict: 'Not graded', teach: null })))
+        const results = answered.map((a, i) => (a.error
+          ? { stage: a.stage, question: a.question, reply: '', handoff: false, score: 0, verdict: `No answer: ${a.error}`, teach: null }
+          : { stage: a.stage, question: a.question, reply: a.reply, handoff: a.handoff, ...grades[i] }))
+        const score = checkScore(results)
+        const saved = await rpc<Record<string, unknown>>(staff.client, 'ai_trainer_check_save', { p: { score, results, with_changes: !!input.with_changes } })
+        return json(req, { ...saved, results })
       }
 
       case 'send': {

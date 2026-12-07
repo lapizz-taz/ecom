@@ -90,6 +90,8 @@ export interface AiContext {
   documents?: Array<{ id?: string; title: string; body: string }>
   /** The passages of those documents picked for this answer (set by the engine). */
   passages?: Array<{ doc: string; heading: string | null; text: string }>
+  /** What the shop sells, from the AI Product Map: each group with a few words customers use and how many products. */
+  product_map?: Array<{ name: string; words: string[]; count: number }>
 }
 
 export interface InlineMedia { mime: string; data: string }

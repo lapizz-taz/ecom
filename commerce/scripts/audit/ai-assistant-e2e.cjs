@@ -93,7 +93,7 @@ async function drawPictures() {
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0 }
+const seen = { gemini: [], openai: [], sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
@@ -105,6 +105,47 @@ const PROFILES = {
 }
 const HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 let counter = 0
+// The Page's posts (Comment replies): a photo post, one with replies turned off, a live video.
+const POST1 = `${PAGE}_7001`
+const POST2 = `${PAGE}_7002`
+const POST3 = `${PAGE}_7003`
+const POSTS = {
+  [POST1]: { id: POST1, message: 'Ancient Ring: silver with a small red stone. Comment "price" and we will send the details.', full_picture: `${base}/media/ai-e2e/ring-silver.png`,
+    permalink_url: `https://www.facebook.com/${POST1}`, created_time: '2026-12-05T10:00:00+0000', status_type: 'added_photos' },
+  [POST2]: { id: POST2, message: 'Clover necklace, back in stock', full_picture: `${base}/media/ai-e2e/clover-black.png`, permalink_url: `https://www.facebook.com/${POST2}`,
+    created_time: '2026-12-06T10:00:00+0000', status_type: 'added_photos' },
+  [POST3]: { id: POST3, message: 'LIVE: new silver collection tonight', full_picture: `${base}/media/ai-e2e/chain-silver.png`, permalink_url: `https://www.facebook.com/${POST3}`,
+    created_time: '2026-12-07T10:00:00+0000', status_type: 'added_video' },
+}
+
+// The stand-in model for comments (one JSON answer), the trainer's proposals and the Full check's grades.
+function fakeComment(sys, user) {
+  const comment = /THE COMMENT, by [^:]*: ([\s\S]*)$/.exec(user)?.[1] ?? ''
+  const name = /THE COMMENT, by ([^:]*):/.exec(user)?.[1]?.split(' ')[0] ?? ''
+  const lang = /Write every reply in (Bangla in Bangla script|English|Banglish)/.exec(sys)?.[1] ?? 'Banglish'
+  const product = /PRODUCTS[^:]*:\n- ([^:]+): (৳[0-9,]+)/.exec(user)
+  const abusive = /"abusive"/.test(sys) && /\bchor\b/i.test(comment)
+  const pub = lang.startsWith('Bangla in') ? 'ধন্যবাদ! আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি।' : lang === 'English' ? 'Thank you! We sent the details to your inbox.' : 'Thank you apu! Inbox e details pathiyechi.'
+  const priv = product
+    ? (lang.startsWith('Bangla in') ? `${name ? `${name}, ` : ''}${product[1]} এর দাম ${product[2]}। অর্ডার করতে নাম, মোবাইল নম্বর আর ঠিকানা পাঠান।`
+      : `Hi ${name}! ${product[1]} er dam ${product[2]}. Order korte apnar naam, mobile number ar address pathan.`)
+    : `Hi ${name}! Details ekhane: amader team ekhoni janabe.`
+  return { abusive, abuse_reason: abusive ? 'calls the seller a thief' : null, intent: /price|dam|koto|দাম/i.test(comment) ? 'PRICE' : 'OTHER',
+    public_reply: /"public_reply": the reply/.test(sys) ? pub : null, private_reply: /"private_reply": a private message/.test(sys) ? priv : null }
+}
+function fakeProposal(user) {
+  const t = user.replace(/^The owner says: /, '')
+  if (/banglish/i.test(t)) return { kind: 'SETTING', key: 'reply_language', value: 'BANGLISH', title: 'Reply in Banglish', reply: 'Okay: I will reply in Banglish.' }
+  if (/gift wrap/i.test(t)) return { kind: 'ANSWER', question: 'Gift wrap korben?', answer: 'Ji apu, gift wrap free!', title: 'Gift wrap is free', reply: 'Got it: when they ask about gift wrap, I will say it is free.' }
+  if (/wholesale|hand it to the team/i.test(t)) return { kind: 'RULE', text: 'Hand wholesale questions to the team.', target: 'handover_notes', title: 'Wholesale goes to the team', reply: 'Okay: wholesale questions go to your team.' }
+  return { kind: 'RULE', text: t, target: 'shop_notes', title: t.slice(0, 60), reply: `Okay: ${t}` }
+}
+function fakeGrades(user) {
+  const items = [...user.matchAll(/(\d+)\. Customer: [^\n]*\n {3}Assistant: ([^\n]*)/g)]
+  return { results: items.map((m) => ({ i: Number(m[1]), score: m[2] === '(no reply)' ? 20 : /Ji\.$/.test(m[2]) ? 55 : 85,
+    verdict: m[2] === '(no reply)' ? 'No reply' : /Ji\.$/.test(m[2]) ? 'Too short' : 'Good, from the shop\'s facts',
+    teach: /Ji\.$/.test(m[2]) ? 'Answer the question itself, then offer to help with an order' : null })) }
+}
 
 function labelOf(b64) {
   const s = Buffer.from(b64, 'base64').toString('latin1')
@@ -115,6 +156,10 @@ const textOf = (c) => (c?.parts ?? []).filter((p) => typeof p.text === 'string')
 
 function fakeGemini(body) {
   const first = body.contents?.[0]
+  const sys = body.systemInstruction?.parts?.[0]?.text ?? ''
+  if (/^You answer comments on/.test(sys)) return json(fakeComment(sys, textOf(first)))
+  if (/train its AI sales assistant/.test(sys)) return json(fakeProposal(textOf(first)))
+  if (/^You check the replies of/.test(sys)) return json(fakeGrades(textOf(first)))
   // A voice note to text.
   if (!body.systemInstruction && /^This is a voice note/.test(textOf(first))) {
     const data = Buffer.from(first.parts.find((p) => p.inlineData).inlineData.data, 'base64')
@@ -366,10 +411,31 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && path.endsWith('/messages')) {
         const b = JSON.parse(raw)
         const n = ++counter
-        seen.sends.push({ account: path.split('/')[0], to: b.recipient?.id ?? b.to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
+        // A private reply to a comment goes by the comment's id; Meta answers with the person's id.
+        const to = b.recipient?.id ?? (b.recipient?.comment_id ? `comment:${b.recipient.comment_id}` : b.to)
+        seen.sends.push({ account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
           image: b.message?.attachment?.payload?.url ?? b.image?.link ?? null, at: Date.now() })
-        return reply(200, { recipient_id: b.recipient?.id ?? b.to, message_id: `m_out_${n}`, messaging_product: 'whatsapp', messages: [{ id: `wamid.out.${n}` }] })
+        return reply(200, { recipient_id: b.recipient?.comment_id ? `psid-${b.recipient.comment_id}` : b.recipient?.id ?? b.to, message_id: `m_out_${n}`,
+          messaging_product: 'whatsapp', messages: [{ id: `wamid.out.${n}` }] })
       }
+      // Comments: a public reply under one, hiding one, deleting one.
+      if (req.method === 'POST' && path.endsWith('/comments')) {
+        seen.commentReplies.push({ to: path.split('/')[0], text: JSON.parse(raw).message, at: Date.now() })
+        return reply(200, { id: `reply_${++counter}` })
+      }
+      if (req.method === 'DELETE') { seen.deletes.push(path); return reply(200, { success: true }) }
+      if (req.method === 'POST' && !path.includes('/')) {
+        const b = JSON.parse(raw || '{}')
+        if (b.is_hidden === true || url.searchParams.get('hide') === 'true') seen.hides.push(path)
+        return reply(200, { success: true })
+      }
+      // The Page's posts, a post, and the live video's video.
+      if (req.method === 'GET' && path === `${PAGE}/posts`) return reply(200, { data: Object.values(POSTS).map((x) => ({ ...x, is_published: true })) })
+      if (req.method === 'GET' && POSTS[path]) {
+        if ((url.searchParams.get('fields') ?? '').startsWith('attachments')) return reply(200, path === POST3 ? { attachments: { data: [{ type: 'video_inline', target: { id: '9707' } }] } } : { attachments: { data: [] } })
+        return reply(200, POSTS[path])
+      }
+      if (req.method === 'GET' && path === '9707') return reply(200, { id: '9707', live_status: 'LIVE' })
       if (req.method === 'GET' && VOICE[path]) return reply(200, { id: path, url: `${fake}/wa-media/${path}`, mime_type: 'audio/ogg; codecs=opus', file_size: VOICE[path].length })
       if (req.method === 'GET') return reply(200, PROFILES[path] ?? { first_name: 'Customer' })
     }
@@ -942,6 +1008,121 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const repMod = await rpc('inbox_report', { p_from: new Date(Date.now() - 7 * 86400000).toISOString(), p_to: new Date().toISOString() }, MT)
     step('a Moderator cannot open the chat reports (Owner and managers only)', repMod.status >= 400, JSON.stringify(repMod))
 
+    // =========================================================== Comment replies, AI Product Map, AI Trainer (SQL 7)
+    const feed = (commentId, postId, from, message, verb = 'add') => ({ object: 'page', entry: [{ id: PAGE, time: Date.now(), changes: [{ field: 'feed', value: {
+      item: 'comment', verb, comment_id: commentId, post_id: postId, from, message, created_time: Math.floor(Date.now() / 1000),
+      post: { id: postId, status_type: POSTS[postId]?.status_type ?? 'added_photos', is_published: true, promotion_status: 'inactive' } } }] }] })
+    const waitFor = async (check, ms = 15000) => { for (let w = 0; w < ms; w += 300) { const r = await check(); if (r) return r; await sleep(300) } return null }
+    const commentRow = async (id) => (await call('GET', `/rest/v1/inbox_messages?external_id=eq.${id}&select=id,removed_at,hidden,filtered`)).body?.[0]
+    const cs = await rpc('inbox_comment_settings_save', { p: { public: { on: true, mode: 'AI' }, private: { on: true, mode: 'AI' },
+      removal: { on: true, bad_words: 'DELETE', links: 'HIDE', phones: 'OFF', ai_check: true } } }, T)
+    step('Comment replies: the defaults saved (the AI replies in public and privately, bad words deleted, links hidden)',
+      cs.status === 200 && cs.body?.settings?.public?.on === true && cs.body?.settings?.removal?.bad_words === 'DELETE' && cs.body?.settings?.removal?.links === 'HIDE', JSON.stringify(cs.body?.settings ?? cs))
+
+    // A bad word in Banglish: deleted on Facebook at once, marked Deleted with its reason, no reply.
+    const r0 = seen.commentReplies.length
+    await hook(feed(`${POST1}_c1`, POST1, { id: '8101', name: 'Bad Guy' }, 'khankir pola fake page'))
+    const del1 = await waitFor(() => seen.deletes.includes(`${POST1}_c1`))
+    const c1 = await waitFor(async () => { const x = await commentRow(`${POST1}_c1`); return x?.removed_at ? x : null })
+    step('a comment with a bad word is deleted on Facebook by itself, shows under Deleted with its reason, and gets no reply',
+      !!del1 && /^Bad word: /.test(c1?.filtered ?? '') && seen.commentReplies.length === r0, JSON.stringify({ deletes: seen.deletes, c1 }))
+
+    // A question: the AI's public reply and one private message; the chat that message starts knows the post.
+    await hook(feed(`${POST1}_c2`, POST1, { id: '8102', name: 'Nusrat Jahan' }, 'Price koto?'))
+    const pub2 = await waitFor(() => seen.commentReplies.find((x) => x.to === `${POST1}_c2`))
+    const priv2 = await waitFor(() => seen.sends.find((x) => x.to === `comment:${POST1}_c2`))
+    const logs2 = await waitFor(async () => { const l = (await call('GET', `/rest/v1/inbox_automation_log?kind=eq.COMMENT_REPLY&status=eq.SENT&select=action,detail`)).body ?? []; return l.length >= 2 ? l : null })
+    step('a question gets a public reply and a private message written by the AI (the post\'s product and price, in Banglish)',
+      /Inbox e details/i.test(pub2?.text ?? '') && /Ancient Ring er dam ৳1,250/.test(priv2?.text ?? '') && /^Hi Nusrat/.test(priv2?.text ?? '')
+        && (logs2 ?? []).map((l) => l.action).sort().join() === 'PRIVATE,PUBLIC', JSON.stringify({ pub2, priv2, logs2 }))
+    const ref2 = await waitFor(async () => (await call('GET', `/rest/v1/inbox_referral_pending?thread_key=eq.psid-${POST1}_c2&select=referral`)).body?.[0])
+    step('the chat the private message starts knows the post it came from (for the assistant)', ref2?.referral?.post_id === POST1, JSON.stringify(ref2))
+
+    // An insult with no listed word: the AI says abusive; deleted the way bad words are.
+    await hook(feed(`${POST1}_c3`, POST1, { id: '8103', name: 'Angry Man' }, 'tui ekta chor, lojja nai?'))
+    const del3 = await waitFor(() => seen.deletes.includes(`${POST1}_c3`))
+    const c3 = await waitFor(async () => { const x = await commentRow(`${POST1}_c3`); return x?.removed_at ? x : null })
+    step('an insult the word list misses: the AI says abusive and it is deleted', !!del3 && /Abusive \(AI\)/.test(c3?.filtered ?? ''), JSON.stringify(c3))
+
+    // A link: hidden (as chosen), not deleted.
+    await hook(feed(`${POST1}_c4`, POST1, { id: '8104', name: 'Spam Page' }, 'Cheaper here: bit.ly/xyz'))
+    const hid4 = await waitFor(() => seen.hides.includes(`${POST1}_c4`))
+    const c4 = await waitFor(async () => { const x = await commentRow(`${POST1}_c4`); return x?.hidden ? x : null })
+    step('a comment with a link is hidden, not deleted', !!hid4 && !seen.deletes.includes(`${POST1}_c4`) && c4?.filtered === 'Link' && !c4?.removed_at, JSON.stringify(c4))
+
+    // A comment changed to a bad word afterwards: checked again and deleted.
+    await hook(feed(`${POST1}_c2`, POST1, { id: '8102', name: 'Nusrat Jahan' }, 'f*ck this page', 'edited'))
+    const del5 = await waitFor(() => seen.deletes.includes(`${POST1}_c2`))
+    step('a comment edited to a bad word is checked again and deleted', !!del5, JSON.stringify(seen.deletes))
+
+    // The Page's posts loaded; one turned off; the live video waits for "Live videos".
+    const loaded = await fn('inbox', { action: 'comment_posts_load', channel_id: fb }, T)
+    const lv = (await call('GET', `/rest/v1/inbox_posts?external_id=eq.${POST3}&select=is_live`)).body?.[0]
+    step('Load latest posts: the Page\'s posts come in, the live video marked live', loaded.status === 200 && loaded.body?.loaded === 3 && lv?.is_live === true, JSON.stringify({ loaded: loaded.body, lv }))
+    const off = await rpc('inbox_post_settings_save', { p: { channel_id: fb, post_external_id: POST2, mode: 'OFF' } }, T)
+    const r6 = seen.commentReplies.length
+    const s6 = seen.sends.length
+    await hook(feed(`${POST2}_c1`, POST2, { id: '8106', name: 'Mim Chowdhury' }, 'Price koto?'))
+    await hook(feed(`${POST3}_c1`, POST3, { id: '8107', name: 'Rafi Hasan' }, 'dam koto?'))
+    await waitFor(async () => (await commentRow(`${POST3}_c1`)) && (await commentRow(`${POST2}_c1`)))
+    await sleep(2500)
+    step('a post with replies turned off, and a live video while live replies are off: stored, nothing sent',
+      off.status === 200 && seen.commentReplies.length === r6 && seen.sends.length === s6, JSON.stringify({ off: off.body, replies: seen.commentReplies.slice(r6) }))
+
+    // Test a comment and the practice check (nothing posted).
+    const tryBn = await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text: 'দাম কত?', name: 'Sadia Akter' }, T)
+    const tryBad = await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text: 'f u c k this page' }, T)
+    step('Test a comment: a Bangla question gets Bangla replies; a spaced-out bad word would be deleted; nothing is posted',
+      tryBn.status === 200 && /ধন্যবাদ/.test(tryBn.body?.public?.text ?? '') && /দাম ৳1,250/.test(tryBn.body?.private?.text ?? '') && tryBad.body?.removal?.action === 'DELETE'
+        && seen.commentReplies.length === r6, JSON.stringify({ tryBn: tryBn.body, tryBad: tryBad.body }))
+    const chk = await fn('inbox', { action: 'comment_check', channel_id: fb, post_id: POST1 }, T)
+    const removedN = (chk.body?.results ?? []).filter((x) => x.result.removal).length
+    step('Check with practice comments: each sample and the Page\'s real comments tried; the bad ones removed, the rest answered',
+      chk.status === 200 && (chk.body?.results?.length ?? 0) >= 12 && removedN >= 4 && (chk.body?.results ?? []).some((x) => x.real),
+      JSON.stringify((chk.body?.results ?? []).map((x) => [x.about, x.result.removal?.reason ?? (x.result.public ? 'reply' : x.result.notes?.join(';'))])))
+    const modChk = await fn('inbox', { action: 'comment_check', channel_id: fb, post_id: POST1 }, MT)
+    step('a Moderator cannot run the practice check or change the defaults (managers only)',
+      modChk.status === 403 && (await rpc('inbox_comment_settings_save', { p: { live_videos: true } }, MT)).status >= 400, JSON.stringify(modChk))
+    const cview = await rpc('inbox_comment_settings', {}, T)
+    step('Comment replies counts the last 7 days: deleted, hidden, public replies, private messages',
+      cview.body?.stats?.deleted === 3 && cview.body?.stats?.hidden === 1 && cview.body?.stats?.public === 1 && cview.body?.stats?.private === 1, JSON.stringify(cview.body?.stats))
+
+    // AI Product Map: groups with the words customers use; the assistant's search finds by them.
+    const pm = await rpc('ai_product_map_save', { p_groups: [
+      { name: 'Ring', words: ['angti', 'আংটি'], product_ids: [products['Ancient Ring']] },
+      { name: 'Necklace', words: ['mala', 'locket', 'মালা'], product_ids: [products['Four Leaf Clover Necklace Black'], products['Four Leaf Clover Necklace Onyx'], products['Moon Pendant Gold']] },
+      { name: 'Earring', words: ['dul', 'কানের দুল'], product_ids: [products['Leaf Stud Earrings Gold']] },
+    ], p_summary: 'Made 3 groups' }, T)
+    const recAngti = await rpc('ai_product_recommend', { p_query: 'ekta angti dekhan' }, T)
+    const recDul = await rpc('ai_product_recommend', { p_query: 'কানের দুল আছে?' }, T)
+    const sysSearch = await rpc('ai_product_search', { p_query: 'locket', p_limit: 8 })
+    step('AI Product Map: "angti" finds the rings, "কানের দুল" the earrings, "locket" the necklaces in stock first (the assistant\'s own search)',
+      pm.status === 200 && recAngti.body?.groups?.[0]?.name === 'Ring' && recAngti.body?.products?.[0]?.name === 'Ancient Ring'
+        && recDul.body?.products?.[0]?.name === 'Leaf Stud Earrings Gold' && (sysSearch.body ?? []).map((x) => x.name).at(-1) === 'Moon Pendant Gold',
+      JSON.stringify({ angti: recAngti.body, dul: recDul.body?.products?.map((x) => x.name), locket: (sysSearch.body ?? []).map((x) => [x.name, x.in_stock]) }))
+
+    // AI Trainer: teach by chatting, the Full check with the changes, Go live, Undo.
+    const tp1 = await fn('inbox', { action: 'trainer_propose', instruction: 'Reply in Banglish' }, T)
+    const tp2 = await fn('inbox', { action: 'trainer_propose', instruction: 'Gift wrap is free: say so when asked' }, T)
+    const tp3 = await fn('inbox', { action: 'trainer_propose', instruction: 'When someone asks the delivery charge, also tell the charge outside Dhaka' }, T)
+    step('Teach by chatting: each instruction becomes one change waiting for Go live (a setting, an answer, a rule)',
+      tp1.body?.change?.kind === 'SETTING' && tp2.body?.change?.kind === 'ANSWER' && tp3.body?.change?.kind === 'RULE' && tp1.body?.change?.status === 'PENDING'
+        && /Banglish/.test(tp1.body?.reply ?? ''), JSON.stringify([tp1.body, tp2.body, tp3.body]))
+    const lang0 = (await rpc('ai_settings_view', {}, T)).body?.settings?.reply_language
+    const fc = await fn('inbox', { action: 'trainer_check', with_changes: true }, T)
+    step('Full check with the changes: practice chats answered by the assistant (nothing sent) and graded, saved with a score',
+      fc.status === 200 && (fc.body?.results?.length ?? 0) >= 10 && typeof fc.body?.score === 'number' && fc.body?.results?.every((x) => typeof x.score === 'number'),
+      JSON.stringify(fc.body).slice(0, 900))
+    const gl = await rpc('ai_trainer_go_live', {}, T)
+    const s1 = (await rpc('ai_settings_view', {}, T)).body?.settings
+    const giftEx = (await call('GET', `/rest/v1/ai_examples?source=eq.TRAINER&select=customer_text,status`)).body ?? []
+    step('Go live: the setting changes, the rule joins the assistant\'s notes, the answer is approved',
+      gl.body === 3 && s1?.reply_language === 'BANGLISH' && /outside Dhaka/.test(s1?.shop_notes ?? '') && giftEx.some((e) => /gift wrap/i.test(e.customer_text) && e.status === 'APPROVED'),
+      JSON.stringify({ gl: gl.body, s1, giftEx }))
+    const und = await rpc('ai_trainer_undo', { p_id: tp1.body?.change?.id }, T)
+    const s2 = (await rpc('ai_settings_view', {}, T)).body?.settings
+    step('Undo takes a change back', und.status === 200 && s2?.reply_language === lang0, JSON.stringify({ und: und.body?.status, lang0, now: s2?.reply_language }))
+
     // =========================================================== pictures
     browser = await chromium.launch()
     const key = `sb-${new URL(base).hostname.split('.')[0]}-auth-token`
@@ -1174,6 +1355,109 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       if (await what.count()) await what.click()
       await page.waitForTimeout(500)
       await shoot(page, `3-try-it-${tag}`, tag === 'desk')
+
+      // ---- Comment replies: the four switches, Post settings, Test a comment, the defaults, a post's own settings, the practice check
+      // On a phone, none of the new pages scrolls sideways (a long post caption in Test a comment once widened the page).
+      const sideways = async (name) => {
+        if (tag !== 'phone') return
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        step(`no sideways scroll on a phone: ${name}`, over <= 1, `${over}px wider than the screen`)
+      }
+      await go('/admin/inbox/comment-replies', 4000)
+      await sideways('Comment replies')
+      await shoot(page, `31-comment-replies-${tag}`, tag === 'desk')
+      const panel = page.getByTestId('comment-test-panel')
+      // It starts on the newest post that gets replies: not the live video (live videos are off), not the post turned off.
+      const postPick = panel.getByRole('combobox', { name: 'Post' })
+      const firstPick = await postPick.innerText().catch(() => '')
+      if (tag === 'desk') step('Test a comment starts on the newest post that gets replies (not the live video while live videos are off, not a post turned off)',
+        /Ancient Ring/.test(firstPick) && !/LIVE:|Clover/.test(firstPick), firstPick)
+      if (!/Ancient Ring/.test(firstPick)) {
+        await postPick.click()
+        await page.getByRole('option', { name: /Ancient Ring/ }).click()
+      }
+      await panel.getByLabel('Comment', { exact: true }).fill('f u c k this page')
+      await panel.getByRole('button', { name: 'Test', exact: true }).click()
+      await panel.getByTestId('comment-test-result').waitFor({ timeout: 20000 }).catch(() => {})
+      const badShown = await panel.innerText().catch(() => '')
+      if (tag === 'desk') step('Comment replies page: Test a comment says a spaced-out bad word would be deleted', /Deleted/.test(badShown) && /Bad word: f\*\*k/.test(badShown), badShown.slice(0, 400))
+      await panel.scrollIntoViewIfNeeded()
+      await page.mouse.move(2, 2)
+      await shoot(page, `32-comment-test-bad-${tag}`)
+      await panel.getByLabel('Comment', { exact: true }).fill('Price koto?')
+      await panel.getByRole('button', { name: 'Test', exact: true }).click()
+      await page.waitForTimeout(2500)
+      const goodShown = await panel.innerText().catch(() => '')
+      if (tag === 'desk') step('Comment replies page: Test a comment shows the public reply and the private message', /Public reply/.test(goodShown) && /Private message/.test(goodShown) && /Ancient Ring er dam/.test(goodShown), goodShown.slice(0, 500))
+      await page.mouse.move(2, 2)
+      await shoot(page, `33-comment-test-reply-${tag}`)
+      if (tag === 'desk') {
+        await page.getByRole('button', { name: 'Edit defaults' }).click()
+        await page.waitForTimeout(800)
+        const dlg = await page.getByRole('dialog').innerText()
+        step('Edit defaults: removal first (bad words Delete, the AI catches insults, links, phone numbers, your words, allowed words), then the replies and live videos',
+          /Automatic comment removal/.test(dlg) && /Bad words/.test(dlg) && /The AI also catches insults/.test(dlg) && /Allowed words/.test(dlg) && /Public replies/.test(dlg) && /Live videos/.test(dlg), dlg.slice(0, 600))
+        await shoot(page, '34-comment-defaults-desk')
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(400)
+        await page.getByTestId('post-row').first().getByRole('button', { name: 'Change' }).click()
+        await page.waitForTimeout(800)
+        await page.getByLabel('Its own replies').check().catch(() => {})
+        await page.waitForTimeout(300)
+        await shoot(page, '35-post-settings-desk')
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(400)
+        await page.getByRole('button', { name: 'Check with practice comments' }).click()
+        await page.getByTestId('comment-check-results').waitFor({ timeout: 60000 }).catch(() => {})
+        await page.waitForTimeout(500)
+        await shoot(page, '36-comment-check-desk')
+        await page.keyboard.press('Escape')
+      }
+
+      // ---- AI Product Map: Make groups for me, Save, Recommend
+      await go('/admin/inbox/product-map', 3500)
+      await sideways('AI Product Map')
+      if (tag === 'desk') {
+        await page.getByRole('button', { name: 'Make groups for me' }).click()
+        await page.getByRole('button', { name: 'Replace' }).click().catch(() => {})
+        await page.waitForTimeout(600)
+        await page.getByRole('button', { name: 'Expand all' }).click()
+        await page.waitForTimeout(400)
+        const groupsShown = await page.getByTestId('product-groups').innerText()
+        step('Make groups for me: rings, necklaces, earrings, bracelets and chains, with the words customers use, waiting for Save',
+          /Ring/.test(groupsShown) && /Necklace/.test(groupsShown) && /Earring/.test(groupsShown) && /angti/.test(groupsShown) && await page.getByTestId('map-save-bar').isVisible(), groupsShown.slice(0, 600))
+        await shoot(page, '37-product-map-desk', true)
+        await page.getByTestId('map-save-bar').getByRole('button', { name: 'Save' }).click()
+        await page.waitForTimeout(1500)
+      }
+      const rec = page.getByTestId('recommend')
+      await rec.getByLabel('What is the customer looking for?').fill('ekta angti dekhan')
+      await rec.getByRole('button', { name: 'Search' }).click()
+      await rec.getByTestId('recommend-result').waitFor({ timeout: 15000 }).catch(() => {})
+      const recShown = await rec.innerText().catch(() => '')
+      if (tag === 'desk') step('Recommend: "ekta angti dekhan" names the Ring group and shows the ring', /Ring/.test(recShown) && /Ancient Ring/.test(recShown), recShown.slice(0, 400))
+      await rec.scrollIntoViewIfNeeded()
+      await shoot(page, `38-product-recommend-${tag}`)
+
+      // ---- AI Trainer: the plan, teach by chatting, the Full check
+      await go('/admin/inbox/trainer', 4000)
+      await sideways('AI Trainer')
+      await shoot(page, `39-trainer-${tag}`, tag === 'desk')
+      if (tag === 'desk') {
+        const teachBox = page.getByTestId('teach-by-chatting')
+        await teachBox.getByRole('textbox').fill('When asked about wholesale, hand it to the team')
+        await teachBox.getByRole('button', { name: 'Send' }).click()
+        await teachBox.getByTestId('trainer-change').waitFor({ timeout: 20000 }).catch(() => {})
+        await page.waitForTimeout(1200)
+        const tShown = await page.getByTestId('trainer-changes').innerText().catch(() => '')
+        step('AI Trainer page: teaching by chatting makes a change card that waits for Go live', /1 change ready/.test(tShown) && /Wholesale goes to the team/.test(tShown) && /Go live/.test(tShown), tShown.slice(0, 400))
+        await teachBox.scrollIntoViewIfNeeded()
+        await shoot(page, '40-trainer-teach-desk')
+        await page.locator('#full-check').scrollIntoViewIfNeeded()
+        await page.getByTestId('check-results').locator('li').first().click().catch(() => {})
+        await page.waitForTimeout(400)
+        await shoot(page, '41-trainer-full-check-desk')
+      }
       await ctx.close()
     }
     {
