@@ -300,7 +300,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   WhatsApp number and reply language behind a button; New chat; the chat kept in that browser for that person and store for 7 days after its
   last message (localStorage ai-test-chat:<merchant>:<user>; photos and voice notes not kept). Setup and Settings follow their column's
   width (container queries), so beside the chat Settings is one column and Setup shows its step picker. Not built: "start as a customer who
-  clicked your ad" (the inbox does not read Meta's ad referral yet). Activity lists every
+  clicked your ad" in Test your assistant (real chats from an ad are understood since SQL 6, below). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
 - AI setup (built 7 Dec 2026, from the owner's own list of questions; shortened the same day at the owner's word to 11 questions;
@@ -366,7 +366,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Up to 500 approved answers; each answer gets the 15 closest to the customer's words (shared words and letters, any spelling) as facts it
   may use.
 - Six more inbox features (built 7 Dec 2026, after comparing LazyChat's public features; the owner chose them. All in SQL 6,
-  `supabase/migrations/20261224000100_inbox_growth.sql`, safe to run again; not run on the live database yet, the owner runs it by hand.
+  `supabase/migrations/20261224000100_inbox_growth.sql`, safe to run again; run on the live database and published on 7 Dec 2026, live 276b084.
   It patches storefront_config in place, as `20261121001900_storefront_publish.sql` did, so merchant_id and earlier changes stay):
   - The ad a chat came from: Meta's referral (Messenger and Instagram: messaging_referrals, a Get Started postback or message.referral with
     source ADS, ad_id, ads_context_data; WhatsApp: referral with source_url, source_id, headline, body, picture and ctwa_clid) is kept on the
@@ -409,7 +409,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     rules allow it only on software you own or may examine; LazyChat was compared from its public pages and reviews.
 - Comment replies, AI Product Map and AI Trainer (built 7 Dec 2026 from LazyChat's Comment Replies, AI Product Map and AI Trainer screens in
   the owner's screen recording, Fullfilio's own code and words; SQL 7, `supabase/migrations/20261225000100_comments_map_trainer.sql`, safe to
-  run again, run SQL 6 first; not run on the live database yet). Messaging menu: Comment replies (after Comments), AI Trainer and AI Product
+  run again, run SQL 6 first; on the live database and published on 7 Dec 2026, live 276b084. It was run before SQL 6 at first, so it was
+  run again after SQL 6, which rewrites `_ai_context` and the log kinds SQL 7 changes). Messaging menu: Comment replies (after Comments), AI Trainer and AI Product
   Map (after AI assistant), all MESSAGING_SETUP; Find in menu: Automatic Comment Removal, Bad Word Filter, Post Settings, Full Check.
   - Bad words deleted (the owner's words: "when a customer comments any type of bad words it will be automatically deleted"): every comment
     and every reply in a thread on Facebook and Instagram is checked first, before any reply. The list (`_shared/inbox/badwords.ts`, tests
