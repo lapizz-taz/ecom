@@ -230,6 +230,9 @@ function turn(body) {
       return taught ? say(taught[1]) : call('hand_over', { reason: 'Shipping to Japan is not in the store data or the approved answers' })
     }
     if (/engrave/.test(low)) return call('hand_over', { reason: 'Engraving a name is not in the store data or the approved answers' })
+    // "Ring ache?": a model that only says yes (the products are in its instructions); the engine adds their names and
+    // prices before the reply goes.
+    if (/PRODUCTS FOR THE CUSTOMER'S QUESTION \(they ask/.test(system) && !focus) return say(t('জি আপু, আছে!', 'Ji apu, ache! 😊', 'Yes, we have!'))
     if (pendingNew && yes) return call('place_order', { confirmation: customerWords })
     if (pendingChange && yes) return call('apply_order_change', { confirmation: customerWords })
     if (/(change|bodlate|bodle|poriborton)/.test(low) && number) {
@@ -753,6 +756,18 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('Instagram: the assistant answers in the customer\'s Instagram chat; "price koto?" with no product → it asks which one',
       r.run?.status === 'REPLIED' && r.out.length === 1 && /kon product/i.test(r.text) && /"Price koto\?" or "dam koto\?" without saying which product/.test(igPrompt),
       JSON.stringify({ status: r.run?.status, text: r.text, sent: r.out.length }))
+
+    // =========================================================== "ring ache?": yes, with each product's name and price
+    r = await say('7002', instagram('7002', 'ig.r1', 'ring ache?'))
+    const ringPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    const ringList = ringPrompt.split("PRODUCTS FOR THE CUSTOMER'S QUESTION (they ask")[1]?.split('\n\n')[0] ?? ''
+    step('"ring ache?": the shop\'s rings are looked up first and put in the instructions (the stud earrings left out)',
+      /whether the shop has this kind of product: Ring/.test(ringList) && /- Ancient Ring \(product_id [0-9a-f-]{36}\): ৳1,250–৳1,450/.test(ringList) && !/Earrings/.test(ringList), ringList)
+    step('"ring ache?" with a model that only says yes: the reply sent names each ring with its price',
+      r.run?.status === 'REPLIED' && r.out.length === 1 && r.text === 'Ji apu, ache! 😊\n• Ancient Ring: ৳1,250–৳1,450', JSON.stringify({ status: r.run?.status, text: r.text }))
+    r = await say('7003', instagram('7003', 'ig.d1', 'কানের দুল আছে?'))
+    step('"কানের দুল আছে?": the earrings with their price, in Bangla digits', r.run?.status === 'REPLIED' && r.text === 'জি আপু, আছে!\n• Leaf Stud Earrings Gold: ৳২৯৯',
+      JSON.stringify({ status: r.run?.status, text: r.text }))
 
     // =========================================================== the team takes over, replies, hands back
     const take = await rpc('ai_take_over', { p_conversation: conv }, T)
@@ -1378,6 +1393,19 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       if (await what.count()) await what.click()
       await page.waitForTimeout(500)
       await shoot(page, `3-try-it-${tag}`, tag === 'desk')
+      // "ring ache?" in a new test chat: yes, with each ring's name and price (the model only says yes).
+      await testChat.getByRole('button', { name: 'New chat' }).click()
+      await page.waitForTimeout(400)
+      await box.fill('ring ache?')
+      await box.press('Enter')
+      for (let i = 0; i < 24; i++) { await page.waitForTimeout(500); if (/Ancient Ring: ৳1,250/.test(await testChat.innerText().catch(() => ''))) break }
+      const ringChat = await testChat.innerText().catch(() => '')
+      step(`Test your assistant (${tag === 'desk' ? 'computer' : 'phone'}): "ring ache?" gets yes with each ring's name and price, the stud earrings left out`,
+        /Ji apu, ache!/.test(ringChat) && /• Ancient Ring: ৳1,250–৳1,450/.test(ringChat) && !/Leaf Stud/.test(ringChat), ringChat.slice(-400))
+      const whatRing = testChat.getByRole('button', { name: /What it did/ }).last()
+      if (await whatRing.count()) await whatRing.click()
+      await page.waitForTimeout(500)
+      await shoot(page, `42-ring-ache-${tag}`)
 
       // ---- Comment replies: the four switches, Post settings, Test a comment, the defaults, a post's own settings, the practice check
       // On a phone, none of the new pages scrolls sideways (a long post caption in Test a comment once widened the page).

@@ -49,6 +49,7 @@ const STEP_LABEL: Record<string, string> = {
   send_product_photos: 'Sent product photos', quote: 'Priced it with delivery', prepare_order: 'Made the order summary', place_order: 'Placed the order',
   find_orders: 'Looked up orders', prepare_order_change: 'Prepared a change', apply_order_change: 'Changed the order', hand_over: 'Handed over to the team',
   report_problem: 'Opened a ticket', approved_answers: 'Read your approved answers',
+  availability: 'Gave the products and their prices',
 }
 
 const BLOCK_TEXT: Record<string, string> = {

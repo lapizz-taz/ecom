@@ -6,6 +6,7 @@
 //   • a change only while the order is pending and its label was never printed (checked again, row locked, when
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
+import { priceOf } from './availability.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
@@ -276,14 +277,17 @@ const TOOLS: Record<string, Tool> = {
     }
   },
 
-  async send_product_photos(args, { env }, state) {
+  async send_product_photos(args, { env, lang }, state) {
     const ids = (Array.isArray(args.product_ids) ? args.product_ids : []).map(String).slice(0, 4)
     let sent = 0
     for (const id of ids) {
       const p = await env.product(id)
       const url = p?.images?.[0]
       if (p && url) {
-        state.outgoing.push({ kind: 'image', url, caption: p.name })
+        // Each photo with its name and price ("Silver Leaf Ring: ৳1,250").
+        const prices = p.variants.map((v) => Number(v.price)).filter((n) => n > 0)
+        const price = prices.length ? priceOf({ price_min: Math.min(...prices), price_max: Math.max(...prices) }, lang) : ''
+        state.outgoing.push({ kind: 'image', url, caption: price ? `${p.name}: ${price}` : p.name })
         sent++
       }
     }

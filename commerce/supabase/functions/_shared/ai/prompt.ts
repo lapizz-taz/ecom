@@ -1,6 +1,7 @@
 // What the assistant is told: its rules (in English, which models follow best), the store's own notes and
 // examples, what it remembers, and the conversation itself. Customer messages are numbered (m1, m2, …) so a tool can
 // name the photo it means; the latest customer messages carry their photos inline.
+import { priceOf } from './availability.ts'
 import type { Content, Part } from './gemini.ts'
 import type { Lang } from './language.ts'
 import { setupPrompt } from './setup.ts'
@@ -48,13 +49,14 @@ export function systemPrompt(p: PromptInput): string {
   const setup = setupPrompt(s.setup ?? {}, c.delivery)
   const docs = (c.passages ?? []).map((x, i) => `Passage ${i + 1} (${x.doc}${x.heading ? ` › ${x.heading}` : ''}):\n${x.text}`).join('\n\n')
   const map = productMapSection(c.product_map)
+  const asked = askedSection(c.asked_products)
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
 LANGUAGE
 ${LANGUAGE_RULE[s.reply_language] ?? LANGUAGE_RULE.AUTO}
 Write this answer in ${LANG_NAME[p.lang]}. Customers mix Bangla, English and Banglish and misspell words ("koto/kto", "ache/ase", "nibo/nebo", "vai/bhai"); understand them anyway and never correct them.
-Style: warm, polite and short, like a good shop assistant: one to three short sentences, no long paragraphs, at most one emoji. In Bangla or Banglish say "apni", and "apu" or "bhaiya" when it fits.
+Style: warm, polite and short, like a good shop assistant: one to three short sentences (a list of products, one per line, may be longer), no long paragraphs, at most one emoji. In Bangla or Banglish say "apni", and "apu" or "bhaiya" when it fits.
 
 FACTS
 Answer only from what the tools return (the shop's products with their descriptions, prices, sizes, stock, delivery charges and the customer's own orders), the shop setup, the shop notes, the approved answers, the shop's documents and the common-sense rules below. Never guess a price, a variant, stock, a delivery charge, an order number, an order's status or a shop policy. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If the answer is not in those sources, or a tool fails, call hand_over.
@@ -78,6 +80,7 @@ PROBLEMS WITH AN ORDER
 When the customer reports a problem with an order they received or are waiting for (an item damaged, broken or defective, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund), call report_problem right away, even if you have no answer for it. It opens a ticket for the team. Then apologise in one short sentence and give the ticket number. Do not promise a refund, a replacement or a date.
 
 COMMON SENSE (what a good shop assistant does without asking the shop)
+- "Ring ache?", "angti ase?", "আংটি আছে?", "do you have rings?", "ring er dam koto?": they ask whether the shop has that kind of product, or what it costs. When it has (PRODUCTS FOR THE CUSTOMER'S QUESTION below, or search_products), say yes and list the ones in stock, one per line with the name and the price in ৳ (at most 5, and say how many more there are), then ask which one they like or offer photos (send_product_photos). Never answer only "yes, we have" without the names and prices. Only products of that kind: an earring is not a ring. If none of them is in stock, say so (the Sold out rule).
 - "Price koto?" or "dam koto?" without saying which product: if it is clear from the chat (a photo, a shared product, the product you were talking about), give that product's price; otherwise ask them to send a screenshot or the product's name.
 - Product details: share the price, the sizes and colours, and whether it is in stock (get_product). Size, fit, material, care (water, tarnish, sensitive skin), length or whether it is adjustable: answer from the product's own description, options and variants. If the description names the material, you may say what that material is usually like, saying "usually". To help choose a size, ask for their usual size or a measurement and match it to the sizes the product has. If the product's own details do not say, do not guess: say you will check with the team and call hand_over.
 - Sold out: say plainly that it (or that size or colour) is out of stock right now. If get_product says pre_order: true, offer a pre-order (next rule); otherwise offer a size or colour of the same product that is in stock, or a similar product that is in stock (search_products). Never take an order for something out of stock.
@@ -98,7 +101,7 @@ ${ad ? `${ad}
 
 ` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}${map ? `${map}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
-${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
+${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}${asked ? `\n${asked}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 
@@ -185,6 +188,17 @@ export function buildHistory(messages: AiMessage[], answeredUntil: string | null
   // Gemini answers a user turn: a history ending with our own message gets a nudge.
   if (!contents.length || contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: '(the customer is waiting for an answer)' }] })
   return { contents, refs, unanswered }
+}
+
+/**
+ * "Ring ache?": the shop's products of the kind asked about, looked up before the answer, so the model can say yes
+ * with the names and prices without searching first.
+ */
+export function askedSection(a: AiContext['asked_products']): string {
+  if (!a?.products?.length) return ''
+  const what = a.kind ? `this kind of product: ${a.kind}` : `"${a.query}"`
+  const lines = a.products.slice(0, 8).map((h) => `- ${h.name} (product_id ${h.product_id}): ${priceOf(h)}${h.in_stock ? '' : ', out of stock'}`)
+  return `PRODUCTS FOR THE CUSTOMER'S QUESTION (they ask whether the shop has ${what}. These are the shop's products of that kind from search_products, in stock first: facts you may use without searching again)\n${lines.join('\n')}${a.more || a.products.length > 8 ? '\n(and more: search_products finds the rest)' : ''}`
 }
 
 /**
