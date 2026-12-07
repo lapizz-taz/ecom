@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 6 Dec 2026.
+Last updated: 7 Dec 2026.
 
 ## What Fullfilio is
 
@@ -271,8 +271,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (30 days, 90 days or a year; the last 25 messages of each) into the inbox. Only when pressed; no duplicates; nobody is messaged. Not for WhatsApp.
 - Comments: a comment deleted on Facebook or Instagram (Delete on Meta, or by the customer) shows only under Deleted, not in All or the
   other tabs; the counts and each post's total leave it out (since 4 Dec 2026).
-- AI assistant (built 6 Dec 2026; live once `supabase/migrations/20261222000100_ai_assistant.sql` is run, the Gemini key is saved in
-  Super Admin → Other Integrations → Gemini, and the store turns it on): Messaging → AI assistant (seen like Auto Replies; changing it needs
+- AI assistant (built 6 Dec 2026; published 7 Dec 2026 with its SQL, `supabase/migrations/20261222000100_ai_assistant.sql`; it answers
+  once the Gemini key is saved in Super Admin → Other Integrations → Gemini and the store turns it on): Messaging → AI assistant (seen like Auto Replies; changing it needs
   inbox.manage). Answers customers on Messenger and WhatsApp in their own thread, per channel; Instagram stays off until Super Admin ticks
   "Meta approved Fullfilio for Instagram messages" (stores see "Waiting for Meta…"). Gemini (gemini-2.5-flash by default, one platform key,
   platform secret `ai.gemini` in Vault) with tools on the real database: catalog search; a product's price, variants and stock; photos and
@@ -292,8 +292,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   nothing sent, no order made (PREVIEW); it says where the chat would go (Active, Unreplied, Tickets, Order requests). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
-- AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; live once `20261222000200_ai_inbox_queues.sql` is run after the
-  first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, listed
+- AI Management (built 6 Dec 2026, after a review of LazyChat's walkthrough; published 7 Dec 2026 with `20261222000200_ai_inbox_queues.sql`,
+  run after the first AI file): with the assistant on, Unified Inbox has two sections, Messages (the team's inbox as before) and AI Management, listed
   one under the other beneath Unified Inbox in the left menu (Messaging → Unified Inbox → Messages / AI Management, with their counts, like
   LazyChat's left icons; since 7 Dec 2026, a switch inside the inbox before; NavChild.sections, shown while ai_inbox_counts says enabled)
   and found by name in Find in menu / Ctrl K (AI Management, Order Requests, Unreplied Chats, Customer Tickets). AI Management has five
