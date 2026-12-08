@@ -2181,8 +2181,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           // In the list: no "Handoff sent" where none went (the failed try); the earphones chat got the handoff message.
           const failedRow = await page.getByRole('button').filter({ hasText: 'Lamia Akter' }).first().innerText().catch(() => '')
           const photoRow = await page.getByRole('button').filter({ hasText: 'Rima Sultana' }).first().innerText().catch(() => '')
-          step('the Unreplied list says "Waiting for a person" for the failed try (no handoff message went) and "Handoff sent" where it went',
-            /Waiting for a person/.test(failedRow) && !/Handoff sent/.test(failedRow) && /Handoff sent/.test(photoRow), JSON.stringify({ failedRow, photoRow }))
+          step('the Unreplied list says why each chat waits: "AI generation failed" for the failed try (no "Handoff sent": none went), "Needs staff answer" for the photo it could not match',
+            /AI generation failed/.test(failedRow) && !/Handoff sent/.test(failedRow) && /Needs staff answer/.test(photoRow) && /could not match/.test(photoRow), JSON.stringify({ failedRow, photoRow }))
         }
         await shoot(page, `${name}-${tag}`)
         if (tag === 'phone' && chat) {
