@@ -42,17 +42,36 @@ export function phonesIn(texts: string[]): string[] {
   return out
 }
 
-/** An order number they wrote: "order 1003", "#1003", "W10501", "ATH-1000", "1046-E1" (not a mobile number or an amount). */
-export function orderNumberIn(texts: string[]): string | null {
+/**
+ * An order number they wrote: "order 1003", "#1003", "1002 order?", "1046 er order", "W10501", "ATH-1000", "1046-E1" (not a
+ * mobile number or an amount). `bare`: a message that is only a number ("1002?") counts too, for messages about orders.
+ */
+export function orderNumberIn(texts: string[], opts: { bare?: boolean } = {}): string | null {
+  const mobile = (s: string) => /^01[3-9]\d{8}$/.test(s)
   for (const text of [...texts].reverse()) {
     const t = fromBanglaDigits(text)
     const tagged = /(?:order|oder|odar|invoice|অর্ডার|#)\s*(?:no|number|nombor|num|নম্বর|নং)?\s*[:.#-]?\s*([a-z]{0,5}-?\d{3,7}(?:-e\d{1,2})?)\b/i.exec(t)
-    if (tagged && !/^01[3-9]\d{8}$/.test(tagged[1])) return tagged[1].toUpperCase()
+    if (tagged && !mobile(tagged[1])) return tagged[1].toUpperCase()
+    // The number before the word (the owner's live chat, 8 Dec 2026: "1002 order ?").
+    const before = /(?:^|[^\w-])([a-z]{0,5}-?\d{3,7}(?:-e\d{1,2})?)\s*(?:no\.?|number|nombor|er|এর|নং|নম্বর)?\s*(?:order|oder|odar|invoice|অর্ডার)/i.exec(t)
+    if (before && !mobile(before[1])) return before[1].toUpperCase()
     const web = /\b(w\d{5,7})\b/i.exec(t)
     if (web) return web[1].toUpperCase()
+    const bare = opts.bare ? /^\s*#?\s*(\d{3,7})\s*\?*\s*$/.exec(t) : null
+    if (bare) return bare[1]
   }
   return null
 }
+
+/** The mobile number they gave has no order (or not the order they named): said in the shop's language, never another order's status. */
+export function notFoundText(lang: Lang, phone: string, number: string | null): string {
+  if (lang === 'BN') return `${phone} নম্বরে ${number ? `অর্ডার ${number}` : 'কোনো অর্ডার'} পাচ্ছি না। অর্ডার করার সময় যে মোবাইল নম্বর দিয়েছিলেন, সেটা একবার দেখে জানাবেন?`
+  if (lang === 'EN') return `I can't find ${number ? `order ${number}` : 'an order'} on ${phone}. Could you check the mobile number you used when you ordered?`
+  return `${phone} number e ${number ? `order ${number}` : 'kono order'} pacchi na. Order korar somoy je mobile number diyechilen, seta ekbar check kore janaben?`
+}
+
+/** An order on the mobile number they gave: found by it (status only), or its last digits are the number's. */
+export const onNumber = (o: OrderJson, phone: string) => !!o.status_only || (!!o.phone_last_digits && o.phone_last_digits.length >= 3 && phone.endsWith(o.phone_last_digits))
 
 const LEAD: Record<Lang, (n: number) => string> = {
   EN: (n) => (n > 1 ? 'Your orders:' : ''),

@@ -336,14 +336,10 @@ const TOOLS: Record<string, Tool> = {
 
   async send_product_photos(args, { env, lang }, state) {
     const ids = [...new Set((Array.isArray(args.product_ids) ? args.product_ids : []).map(String))].slice(0, MAX_CARDS)
-    const cards: ProductCard[] = []
-    for (const id of ids) {
-      // Each photo with its name and selling price ("দাম ৳১,২৫০", or the old price and the new one when on sale), one
-      // product per message, the same way as the products the customer asked about.
-      const p = await env.product(id).catch(() => null)
-      const card = p ? cardOf(p, lang) : null
-      if (card) cards.push(card)
-    }
+    // Each photo with its name and selling price ("দাম ৳১,২৫০", or the old price and the new one when on sale), one
+    // product per message, the same way as the products the customer asked about. Looked up side by side.
+    const found = await Promise.all(ids.map((id) => env.product(id).then((p) => (p ? cardOf(p, lang) : null)).catch(() => null)))
+    const cards = found.filter((c): c is ProductCard => !!c)
     if (cards.length) state.outgoing.push({ kind: 'cards', cards })
     return cards.length ? { sent: cards.length, note: 'The photos, each with its name and price, go to the customer before your reply. Do not list them again; ask which one they like.' }
       : { error: 'Those products have no photos. Do not say photos were sent.' }

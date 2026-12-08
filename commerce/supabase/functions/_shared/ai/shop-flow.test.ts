@@ -85,12 +85,17 @@ describe('the store\'s greeting', () => {
   })
 
   it('a question in the first message: the greeting first, then the answer; never again later', async () => {
-    const m = fakeModel([{ text: 'জি, আছে।' }])
+    const m = fakeModel([])
     const first = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)]), { env: env(), gemini: model(m.f), now: () => now })
     expect(first.outgoing[0]).toEqual({ kind: 'text', text: 'আসসালামু আলাইকুম! Sonar এ স্বাগতম। কীভাবে সাহায্য করতে পারি?' })
     expect(first.outgoing[1]).toEqual({ kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' })
-    // The model was told the greeting went, so it does not greet again.
-    expect(String((m.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)).toContain('GREETING')
+    // The catalog had the whole answer: the model was not asked.
+    expect(m.f).not.toHaveBeenCalled()
+    // A question for the model: it is told the greeting went, so it does not greet again.
+    const asked = fakeModel([{ text: 'ঢাকার ভিতরে ৳৬০।' }])
+    const delivery = await runTurn(context([msg('m1', 'IN', 'ডেলিভারি চার্জ কত?', 5)]), { env: env(), gemini: model(asked.f), now: () => now })
+    expect(delivery.outgoing[0]).toEqual({ kind: 'text', text: 'আসসালামু আলাইকুম! Sonar এ স্বাগতম। কীভাবে সাহায্য করতে পারি?' })
+    expect(String((asked.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)).toContain('GREETING')
     const later = await runTurn(context([msg('m1', 'IN', 'hi', 60), msg('m2', 'OUT', 'hello', 50), msg('m3', 'IN', 'hello', 5)],
       { state: { memory: {}, pending: null, language: null, verified_order_ids: [], answered_until: at(50) } }), { env: env(), gemini: model(fakeModel([{ text: 'Ji bolun?' }]).f), now: () => now })
     expect(later.outgoing).toEqual([{ kind: 'text', text: 'Ji bolun?' }])

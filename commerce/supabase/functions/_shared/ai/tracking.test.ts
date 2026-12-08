@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asksOrderStatus, mentionsOrders, orderNumberIn, phonesIn, statusText } from './tracking.ts'
+import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
 import type { OrderJson } from './types.ts'
 
 // "Order er ki obostha?": which messages ask about an order the customer placed (the owner's live chat on 8 Dec 2026:
@@ -59,6 +59,39 @@ describe('the mobile number and the order number in their messages', () => {
     expect(orderNumberIn(['অর্ডার নম্বর ১০৪৬'])).toBe('1046')
     expect(orderNumberIn(['01805721839', 'order staus ki atat'])).toBeNull()
     expect(orderNumberIn(['500 takar moddhe ring ache?'])).toBeNull()
+  })
+
+  it('the number before the word ("1002 order ?", the owner\'s live chat), and a message that is only a number when asked about orders', () => {
+    expect(orderNumberIn(['1002 order ?'])).toBe('1002')
+    expect(orderNumberIn(['1046 er order kothay'])).toBe('1046')
+    expect(orderNumberIn(['১০৪৬ নম্বর অর্ডার'])).toBe('1046')
+    expect(orderNumberIn(['ATH-1000 order'])).toBe('ATH-1000')
+    // "1002?" alone names an order only where the message is about orders (bare).
+    expect(orderNumberIn(['1002?'])).toBeNull()
+    expect(orderNumberIn(['1002?'], { bare: true })).toBe('1002')
+    expect(orderNumberIn(['#1002'], { bare: true })).toBe('1002')
+    // Never a mobile number, a quantity or an amount.
+    expect(orderNumberIn(['01770493943'], { bare: true })).toBeNull()
+    expect(orderNumberIn(['01770493943 order'])).toBeNull()
+    expect(orderNumberIn(['2'], { bare: true })).toBeNull()
+    expect(orderNumberIn(['500 takar moddhe ring ache?'], { bare: true })).toBeNull()
+  })
+})
+
+describe('a mobile number with no order on it', () => {
+  it('is said plainly in the shop\'s language, with the number they typed, and they are asked to check it', () => {
+    expect(notFoundText('BANGLISH', '01770493943', '1002')).toBe('01770493943 number e order 1002 pacchi na. Order korar somoy je mobile number diyechilen, seta ekbar check kore janaben?')
+    expect(notFoundText('BANGLISH', '01770493943', null)).toBe('01770493943 number e kono order pacchi na. Order korar somoy je mobile number diyechilen, seta ekbar check kore janaben?')
+    expect(notFoundText('BN', '01770493943', '1002')).toBe('01770493943 নম্বরে অর্ডার 1002 পাচ্ছি না। অর্ডার করার সময় যে মোবাইল নম্বর দিয়েছিলেন, সেটা একবার দেখে জানাবেন?')
+    expect(notFoundText('EN', '01770493943', null)).toBe("I can't find an order on 01770493943. Could you check the mobile number you used when you ordered?")
+  })
+
+  it('an order is on the number they gave when it was found by it, or its last digits are the number\'s', () => {
+    const o = (over: Partial<OrderJson>) => ({ id: 'o1', number: '1003', phone_last_digits: '701', ...over } as OrderJson)
+    expect(onNumber(o({}), '01711000701')).toBe(true)
+    expect(onNumber(o({}), '01770493943')).toBe(false)
+    expect(onNumber(o({ phone_last_digits: undefined, status_only: true } as Partial<OrderJson>), '01770493943')).toBe(true)
+    expect(onNumber(o({ phone_last_digits: '' }), '01770493943')).toBe(false)
   })
 })
 

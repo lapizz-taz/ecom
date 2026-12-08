@@ -320,56 +320,60 @@ export const MAX_SENT_CARDS = 20
  */
 export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<SentCard[]> {
   const list = cards.slice(0, MAX_SENT_CARDS)
-  // The photos are fetched and uploaded side by side first (four at a time, never past the deadline), then the products
-  // go one by one, in order.
-  const pool = t.platform === 'WEB' || t.kind === 'COMMENT' ? { results: list.map(() => null), cut: false } : await inPool(list, 4, async (c) => {
+  // Every photo starts uploading at once, four at a time (none started past the deadline), and each product goes as
+  // soon as its own photo is ready, in order: the first ones reach the customer while the others still upload (the
+  // owner's live chat, 8 Dec 2026: waiting for all of them first left no time to send any).
+  const uploads = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => Promise.resolve(null)) : startPool(list, 4, async (c) => {
     const source = photoSource(c.image_url)
     const file = source ? await g.photoFile(source) : null
     return file ? uploadPhoto(g, t, file) : null
   }, opts.deadline)
-  const uploaded = pool.results
   const out: SentCard[] = []
   for (const [i, c] of list.entries()) {
+    const uploaded = await beforeDeadline(uploads[i], opts.deadline)
     // Out of time (the answer must end before the server stops it): the rest in one message as text, so every name and
     // price still reaches the customer.
-    if (pool.cut || (opts.deadline && Date.now() > opts.deadline)) {
+    if (uploaded === LATE || (opts.deadline && Date.now() > opts.deadline)) {
       const body = list.slice(i).map(cardText).join('\n\n')
       const r = await sendMessage(g, t, { text: body.length > 1990 ? `${body.slice(0, 1989)}…` : body })
       out.push({ external_id: r.external_id, attachments: r.attachments, body })
       break
     }
-    out.push(...await sendCard(g, t, c, view, uploaded[i]))
+    out.push(...await sendCard(g, t, c, view, uploaded))
   }
   return out
 }
 
+const LATE = Symbol('late')
+
+/** The promise's value, or LATE when `until` comes first (no wait without one). */
+async function beforeDeadline<R>(p: Promise<R>, until?: number): Promise<R | typeof LATE> {
+  if (!until) return p
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<typeof LATE>((resolve) => { timer = setTimeout(() => resolve(LATE), Math.max(0, until - Date.now())) })
+  try {
+    return await Promise.race([p, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
- * Runs `fn` over the items, at most `size` at a time, each result in its item's place. At `until` it stops waiting:
- * items not finished by then (or failed) are null, and `cut` says time ran out.
+ * Starts `fn` on the items, at most `size` at a time in their order, and gives each item's own promise at once: it
+ * settles with the item's result (null when it failed, or was not started because `until` had passed).
  */
-export async function inPool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R | null>, until?: number): Promise<{ results: Array<R | null>; cut: boolean }> {
-  const out: Array<R | null> = items.map(() => null)
+export function startPool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R | null>, until?: number): Array<Promise<R | null>> {
+  const settle: Array<(v: R | null) => void> = []
+  const promises = items.map(() => new Promise<R | null>((resolve) => { settle.push(resolve) }))
   let next = 0
-  let skipped = false
   const worker = async () => {
     while (next < items.length) {
       const i = next++
-      if (until && Date.now() > until) {
-        skipped = true
-        continue
-      }
-      out[i] = await fn(items[i]).catch(() => null)
+      settle[i](until && Date.now() > until ? null : await fn(items[i]).catch(() => null))
     }
   }
-  const all = Promise.all(Array.from({ length: Math.min(size, items.length) }, worker)).then(() => 'done' as const)
-  if (!until) {
-    await all
-    return { results: out, cut: false }
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const ended = await Promise.race([all, new Promise<'late'>((resolve) => { timer = setTimeout(() => resolve('late'), Math.max(0, until - Date.now())) })])
-  clearTimeout(timer)
-  return { results: [...out], cut: ended === 'late' || skipped }
+  for (let k = 0; k < Math.min(size, items.length); k++) void worker()
+  return promises
 }
 
 /** A photo uploaded for this chat: the attachment id (Messenger, Instagram) or the media id (WhatsApp); null when Meta refuses it. */

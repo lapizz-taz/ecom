@@ -78,6 +78,9 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   কি কী কোন কোনো কিছু আপনাদের আপনার ভাই ভাইয়া আপু একটা একটি টা টি গুলো এর আর আছে আছেন পাওয়া যাবে যায় পাবো পাব দেখান দাম কত নতুন
   ডিজাইন এটা ওটা এটার ওটার কবে হবে আমার জন্য চাই লাগবে নিবো কিনবো নেবো নেব নিব কিনব প্রোডাক্ট কাছে স্টক স্টকে`)
 
+/** A message of filler words only ("ok", "hmm", "ji apu"): nothing to answer on its own. */
+export const onlyFiller = (text: string) => clean(text).trim().split(' ').every((w) => !w || FILLER.has(w))
+
 /** "Colour": says nothing about which product ("red color er saree ache?"). */
 const COLOUR = wordsOf('color colour colors colours kalar কালার রং রঙ')
 /** Colours and metals narrow a kind ("red saree ache?", "silver ring ache?"); alone they ask about the product of the chat. */
