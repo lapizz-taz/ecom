@@ -85,12 +85,14 @@ describe('the store\'s greeting', () => {
   })
 
   it('a question in the first message: the greeting first, then the answer; never again later', async () => {
-    const m = fakeModel([])
+    const m = fakeModel([{ calls: [{ name: 'send_product_photos', args: { query: 'bracelet' } }] }])
     const first = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)]), { env: env(), gemini: model(m.f), now: () => now })
     expect(first.outgoing[0]).toEqual({ kind: 'text', text: 'আসসালামু আলাইকুম! Sonar এ স্বাগতম। কীভাবে সাহায্য করতে পারি?' })
-    expect(first.outgoing[1]).toEqual({ kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' })
-    // The catalog had the whole answer: the model was not asked.
-    expect(m.f).not.toHaveBeenCalled()
+    // Then the bracelet as its photo with its name and price, and whether to order it.
+    expect(first.outgoing[1]).toMatchObject({ kind: 'cards', cards: [{ title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০' }] })
+    expect(first.outgoing[2]).toEqual({ kind: 'text', text: 'এটা অর্ডার করতে চান?' })
+    // The model decided to show them, in one round.
+    expect(m.requests).toHaveLength(1)
     // A question for the model: it is told the greeting went, so it does not greet again.
     const asked = fakeModel([{ text: 'ঢাকার ভিতরে ৳৬০।' }])
     const delivery = await runTurn(context([msg('m1', 'IN', 'ডেলিভারি চার্জ কত?', 5)]), { env: env(), gemini: model(asked.f), now: () => now })
@@ -110,15 +112,14 @@ describe('the store\'s greeting', () => {
 describe('from the products to a confirmed order, the same total everywhere', () => {
   it('the price in the chat is the selling price; the summary adds the delivery charge for the area; the order is saved for that total', async () => {
     const e = env()
-    // 1. "Bracelet আছে?": yes with the bracelet and its price, then its photo with the old and the new selling price and
-    //    the store's page, then whether to confirm it.
+    // 1. "Bracelet আছে?": the bracelet as its photo with the old and the new selling price, its main feature and the
+    //    store's page, then whether to order it (the owner's video, 8 Dec 2026).
     const browse = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)], { settings: { ...context([]).settings, greeting: null } }),
-      { env: e, gemini: model(fakeModel([{ text: 'জি, আছে।' }]).f), now: () => now })
+      { env: e, gemini: model(fakeModel([{ calls: [{ name: 'send_product_photos', args: { query: 'bracelet' } }] }]).f), now: () => now })
     expect(browse.outgoing).toEqual([
-      { kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' },
       // With its main feature, from its own description.
       { kind: 'cards', cards: [{ product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: bracelet.image_url, url: bracelet.link, feature: 'Sterling silver' }] },
-      { kind: 'text', text: 'এটা কনফার্ম করতে চান?' },
+      { kind: 'text', text: 'এটা অর্ডার করতে চান?' },
     ])
 
     // 2. The details without the area: it asks for the area first (the delivery charge depends on it).
@@ -271,6 +272,11 @@ describe('advance payments and spam', () => {
 describe('the shop\'s way of writing', () => {
   it.each([
     ['Snake Wrap Open Ring Silver-ti 149৳!', 'BANGLISH', 'Snake Wrap Open Ring Silver ti ৳149!'],
+    // A number before a price that is written right is not the price: the sign stays where it is.
+    ['Ji apu, Bracelet 2 ৳310. Koyta lagbe?', 'BANGLISH', 'Ji apu, Bracelet 2 ৳310. Koyta lagbe?'],
+    ['Moon Ring size 7 ৳1,250, size 8 ৳1,450', 'EN', 'Moon Ring size 7 ৳1,250, size 8 ৳1,450'],
+    ['রিং সাইজ ৭ ৳১,২৫০', 'BN', 'রিং সাইজ ৭ ৳১,২৫০'],
+    ['Silver 149 ৳, Gold 200৳ and 2 ta 380 ৳.', 'EN', 'Silver ৳149, Gold ৳200 and 2 ta ৳380.'],
     ['Ring-ta 1250 ৳ apu', 'BANGLISH', 'Ring ta ৳1250 apu'],
     ['দাম ৳১,২৫০–৳১,৪৫০', 'BN', 'দাম ৳১,২৫০ থেকে ৳১,৪৫০'],
     ['রিং-টি পাবেন', 'BN', 'রিংটি পাবেন'],

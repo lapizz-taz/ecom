@@ -3,10 +3,12 @@
 // tried again by the scheduled run (three times), then the conversation goes to the team. Also the team's preview
 // ("Try it", nothing sent, no order made) and the background descriptions of product photos.
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { InboxGraph, inboxChannelKey, sendCards, sendMessage } from '../inbox/meta.ts'
+import { callsMade } from '../calls.ts'
+import { type CardInput, InboxGraph, inboxChannelKey, sendCardsAsText, sendCardsBatch, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
+import { notShown } from './availability.ts'
 import { runTurn, type TurnResult } from './engine.ts'
 import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
@@ -74,6 +76,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     preview: false,
     searchProducts: (q, limit) => searchCatalog(admin, q, limit),
     product: (id) => rpc<ProductDetail | null>(admin, 'ai_product', { p_product_id: id }),
+    products: (ids) => productDetails(admin, ids),
     catalogBrief: () => rpc<BriefItem[]>(admin, 'ai_catalog_brief', { p_limit: 1500 }),
     quote: (items, district, area, phone, coupon) => rpc<Quote>(admin, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),
     findOrders: (num, phone) => rpc<FindResult>(admin, 'ai_find_orders', { p_conversation: conversationId, p_order_number: num, p_phone: phone }),
@@ -83,6 +86,24 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     image: (url) => productImage(url),
     customerMedia: (m) => customerMedia(m, graph),
     linkedPhotos: (ids) => linkedPhotos(admin, ids),
+  }
+}
+
+const MISSING_FUNCTION = /PGRST202|42883|does not exist|Could not find the function/i
+
+/**
+ * Several products' details in one request (each is a request of its own otherwise, and one server call may make only
+ * so many). Before the SQL for it is installed: one by one for the first few, none for the rest (they still go, with
+ * what the search knows of them).
+ */
+export async function productDetails(client: SupabaseClient, ids: string[]): Promise<Array<ProductDetail | null>> {
+  if (!ids.length) return []
+  try {
+    const list = await rpc<Array<ProductDetail | null>>(client, 'ai_products', { p_product_ids: ids })
+    return ids.map((_, i) => (Array.isArray(list) ? list[i] ?? null : null))
+  } catch (e) {
+    if (!MISSING_FUNCTION.test(e instanceof Error ? e.message : String(e))) throw e
+    return Promise.all(ids.map((id, i) => (i < 4 ? rpc<ProductDetail | null>(client, 'ai_product', { p_product_id: id }).catch(() => null) : null)))
   }
 }
 
@@ -101,48 +122,177 @@ interface SendCtx {
 }
 
 /**
- * Sends the answer in the customer's thread, each message recorded as the assistant's (failed ones too). An answer
- * that hands the chat to the team is recorded as the handoff (AI_HANDOFF): the customer still waits for a person.
- * Product photos stop at `deadline`: the products left go as one text message, so the answer ends in time.
+ * One server call sends a few products with their photos, and the ones left go in the next calls: a call must end
+ * within about 30 seconds and may make only so many outgoing requests (50 on Cloudflare's free plan), and one product
+ * takes seven (its photo fetched, uploaded and sent, its words sent, both recorded, and the database told it went).
+ * The ones left wait in the database (ai_conversations.unsent): each call takes only the few it sends and ticks each
+ * off as it goes, so a call that dies loses nothing, and when the customer writes again the ones still waiting are
+ * not sent any more (the new answer knows they were not shown).
  */
-async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number): Promise<number> {
+export const FIRST_BATCH = 3
+export const NEXT_BATCH = 5
+const CALLS_PER_PRODUCT = 7
+const CALL_LIMIT = 50
+/** What the end of a call still needs (the answer saved, the rest handed on). */
+const CALLS_RESERVED = 5
+/** How many products this call can still send, at most `max`. */
+export const roomFor = (max: number) => Math.max(0, Math.min(max, Math.floor((CALL_LIMIT - CALLS_RESERVED - callsMade()) / CALLS_PER_PRODUCT)))
+
+/**
+ * The part of an answer that did not fit in one server call: the products still to send, and the words after them.
+ * `at` names the answer it belongs to (a newer answer's rest takes its place).
+ */
+export interface Unsent { cards: CardInput[]; after: string[]; lang: string; at: string }
+/**
+ * What one call takes of it (ai_unsent_take): the next few products, and how many still wait after them. `tries`: how
+ * many calls in a row before this one took products and could send none.
+ */
+interface Taken { cards: CardInput[]; left: number; lang: string; at: string; tries?: number }
+
+type Target = { platform: SendCtx['channel']['platform']; account_id: string; page_id: string | null; kind: 'MESSAGE'; to: string; inside_window: boolean }
+
+async function sendTarget(deps: LiveDeps, conversationId: string): Promise<{ ctx: SendCtx; target: Target }> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
   // Meta's 24-hour rule; the website chat has none.
   const inside = ctx.channel.platform === 'WEB' || insideReplyWindow(ctx.last_customer_message_at)
   if (!inside) throw new Error('More than 24 hours since the customer wrote: Meta does not allow an automatic reply')
+  return { ctx, target: { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE', to: ctx.thread_key, inside_window: inside } }
+}
+
+/**
+ * Records one message the assistant sent. When Meta's own echo of it got here first, the row is there already,
+ * without the assistant's name or the product its photo shows: it gets them, so the inbox shows who answered and a
+ * customer who replies "ata" to the photo is understood.
+ */
+async function record(deps: LiveDeps, conversationId: string, autoKind: string, m: { body: string; external_id?: string | null; attachments?: unknown[]; error?: string }): Promise<void> {
+  const out = await rpc<{ message_id?: string | null } | null>(deps.admin, 'inbox_record_outgoing', {
+    p: { conversation_id: conversationId, body: m.body, auto_kind: autoKind, ...(m.error ? { error: m.error } : { external_id: m.external_id ?? null, attachments: m.attachments ?? [] }) }, p_actor: null })
+  if (!m.error && m.external_id && out && !out.message_id) {
+    await deps.admin.from('inbox_messages').update({ auto_kind: autoKind, sender_name: 'AI assistant', ...(m.attachments?.length ? { attachments: m.attachments } : {}) })
+      .eq('conversation_id', conversationId).eq('external_id', m.external_id).is('auto_kind', null).then(() => undefined, () => undefined)
+  }
+}
+
+/** Products one by one (photo, name, price, main feature, the page to open), each message recorded as it goes. */
+async function sendProducts(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, cards: CardInput[], lang: string, autoKind: string,
+  opts: { deadline?: number; max: number; next?: () => Promise<boolean> }): Promise<{ sent: number; rest: CardInput[]; stopped: boolean }> {
+  try {
+    const out = await sendCardsBatch(graph, target, cards, VIEW[lang] ?? VIEW.EN, { deadline: opts.deadline, max: opts.max, next: opts.next,
+      onSent: (r: SentCard) => record(deps, conversationId, autoKind, r) })
+    return { sent: out.sent.length, rest: out.rest, stopped: !!out.stopped }
+  } catch (e) {
+    const body = cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
+    await record(deps, conversationId, autoKind, { body, error: (e as Error).message.slice(0, 400) }).catch(() => undefined)
+    throw e
+  }
+}
+
+/**
+ * Sends the answer in the customer's thread, each message recorded as the assistant's (failed ones too). An answer
+ * that hands the chat to the team is recorded as the handoff (AI_HANDOFF): the customer still waits for a person.
+ * Of its products, as many go as this call has room and time for (photos stop at `deadline`); the ones left come back
+ * in `rest`, with the words that follow them.
+ */
+async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number): Promise<{ sent: number; rest: Unsent | null }> {
+  const { target } = await sendTarget(deps, conversationId)
   let sent = 0
-  const target = { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE' as const, to: ctx.thread_key, inside_window: inside }
+  let rest: Unsent | null = null
   const autoKind = turn.handoff ? 'AI_HANDOFF' : 'AI'
   for (const o of turn.outgoing) {
+    // After products left for the next call, the words that follow them wait too (the question which one to order).
+    if (rest) {
+      if (o.kind === 'text') rest.after.push(o.text)
+      continue
+    }
     if (o.kind === 'cards') {
-      // The products one by one (photo, name, price, main feature, the page to open); each message Meta took is recorded
-      // (a photo with the product it shows).
       const cards = o.cards.map((c) => ({ product_id: c.product_id, title: c.title, subtitle: c.subtitle, feature: c.feature ?? null, image_url: c.image_url, url: c.url }))
-      try {
-        for (const r of await sendCards(graph, target, cards, VIEW[turn.lang] ?? VIEW.EN, { deadline })) {
-          await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body: r.body, auto_kind: autoKind, external_id: r.external_id, attachments: r.attachments }, p_actor: null })
-          sent++
-        }
-      } catch (e) {
-        const body = cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
-        await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body, auto_kind: autoKind, error: (e as Error).message.slice(0, 400) }, p_actor: null }).catch(() => undefined)
-        throw e
-      }
+      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH) })
+      sent += r.sent
+      if (r.rest.length) rest = { cards: r.rest, after: [], lang: turn.lang, at: new Date().toISOString() }
       continue
     }
     const body = o.kind === 'text' ? o.text : o.caption ?? ''
-    const base = { conversation_id: conversationId, body, auto_kind: autoKind }
     try {
       const r = await sendMessage(graph, target, o.kind === 'text' ? { text: o.text } : { image_url: o.url, text: o.caption })
-      await rpc(deps.admin, 'inbox_record_outgoing', { p: { ...base, external_id: r.external_id, attachments: r.attachments }, p_actor: null })
+      await record(deps, conversationId, autoKind, { body, external_id: r.external_id, attachments: r.attachments })
       sent++
     } catch (e) {
-      await rpc(deps.admin, 'inbox_record_outgoing', { p: { ...base, error: (e as Error).message.slice(0, 400) }, p_actor: null }).catch(() => undefined)
+      await record(deps, conversationId, autoKind, { body, error: (e as Error).message.slice(0, 400) }).catch(() => undefined)
       // A photo that could not go is not worth the whole answer.
       if (o.kind === 'text') throw e
     }
   }
+  return { sent, rest }
+}
+
+/** What is left of an answer, in one message as text and then the words after it (when it cannot go in a later call). */
+async function sendRestAsText(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, rest: Unsent): Promise<number> {
+  let sent = 0
+  for (const r of await sendCardsAsText(graph, target, rest.cards)) {
+    await record(deps, conversationId, 'AI', r)
+    sent++
+  }
+  for (const text of rest.after) {
+    const r = await sendMessage(graph, target, { text })
+    await record(deps, conversationId, 'AI', { body: text, external_id: r.external_id, attachments: r.attachments })
+    sent++
+  }
   return sent
+}
+
+/**
+ * The next products of an answer that did not fit in one server call: this call takes a few (ai_unsent_take), sends
+ * them one by one, telling the database after each (ai_unsent_next), and asks for the next call at once (ai_kick: the
+ * database calls the server back); without that it carries on here while there is time and room, and the scheduled
+ * run picks up what is left. What it took and did not send in time waits again (the next call's take puts it first).
+ * After the last product, the words that follow them (ai_unsent_finish), once. It stops at once when the customer
+ * writes again or a person takes the chat over: the new answer knows which products were not shown.
+ */
+export async function continueConversation(deps: LiveDeps, conversationId: string, opts: { deadline: number }): Promise<{ sent: number; left: number; skipped?: string }> {
+  let sent = 0
+  // A call that has made its requests already (the scheduled run, after other stores) leaves it for the next one.
+  if (roomFor(1) < 1) return { sent, left: 0, skipped: 'This call has no requests left' }
+  // Where to send comes first: nothing is taken that cannot be sent.
+  const { ctx, target } = await sendTarget(deps, conversationId)
+  const token = ctx.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, ctx.channel.id)
+  if (!token) throw new Error('The channel is disconnected')
+  const graph = new InboxGraph(token, deps.appSecret)
+  for (let hop = 0; hop < 10; hop++) {
+    const part = await rpc<Taken | null>(deps.admin, 'ai_unsent_take', { p_conversation: conversationId, p_max: roomFor(NEXT_BATCH) })
+    if (!part || !Array.isArray(part.cards)) return { sent, left: 0 }
+    let left = Number(part.left) || 0
+    // The call before this one could not send the first product: it goes without its photo this time (its name, price
+    // and link as words). The database leaves it out after that, and drops the rest when nothing goes at all.
+    if (part.cards.length && (part.tries === 1 || part.tries === 3)) part.cards[0] = { ...part.cards[0], image_url: null }
+    if (part.cards.length) {
+      const out = await sendProducts(deps, conversationId, graph, target, part.cards, part.lang, 'AI', { deadline: opts.deadline - 4_000, max: part.cards.length,
+        // One product went: the database ticks it off and says whether the next may go.
+        next: () => rpc<boolean>(deps.admin, 'ai_unsent_next', { p_conversation: conversationId, p_at: part.at }).then((v) => v === true, () => false) })
+      sent += out.sent
+      // The customer wrote again, or a person took the chat over: nothing more of this answer goes.
+      if (out.stopped) return { sent, left: 0 }
+      // Not sent in time: they wait again (the next call takes them first).
+      left += out.rest.length
+      if (left) {
+        // A call that could send nothing does not ask for another (the scheduled run tries again).
+        const kicked = out.sent > 0 && await rpc<boolean>(deps.admin, 'ai_kick', { p_conversation: conversationId }).then((v) => v === true, () => false)
+        if (kicked || !out.sent || Date.now() > opts.deadline - 8_000 || roomFor(1) < 1) return { sent, left }
+        continue
+      }
+    } else if (left) {
+      // No room in this call for even one: the next call, or the scheduled run.
+      return { sent, left }
+    }
+    // Every product has gone: the words after them, once.
+    const after = await rpc<string[] | null>(deps.admin, 'ai_unsent_finish', { p_conversation: conversationId, p_at: part.at })
+    for (const text of Array.isArray(after) ? after : []) {
+      const r = await sendMessage(graph, target, { text })
+      await record(deps, conversationId, 'AI', { body: text, external_id: r.external_id, attachments: r.attachments })
+      sent++
+    }
+    return { sent, left: 0 }
+  }
+  return { sent, left: 0 }
 }
 
 export interface RunResult { status: string; replies: number; again?: boolean }
@@ -167,7 +317,17 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     const started = Date.now()
     let turn: TurnResult | null = null
     try {
-      const gemini = await geminiFor(deps.admin, context.platform.model, deps.fetch)
+      // The customer wrote again: products an earlier answer still had to send are not sent any more (no call takes
+      // them while a message waits; none before the SQL for it is installed). The assistant is told they were not
+      // shown, and shows them when still wanted. They are dropped once this answer has gone (below), so an answer that
+      // fails and is tried again still knows.
+      const [gemini, waiting] = await Promise.all([
+        geminiFor(deps.admin, context.platform.model, deps.fetch),
+        rpc<Pick<Unsent, 'cards' | 'at'> | null>(deps.admin, 'ai_unsent_peek', { p_conversation: conversationId }).catch(() => null),
+      ])
+      if (waiting && Array.isArray(waiting.cards) && waiting.cards.length) {
+        context.state.memory = notShown(context.state.memory ?? {}, waiting.cards.map((c) => c.product_id ?? '').filter(Boolean))
+      }
       if (!gemini) throw new GeminiError(NO_KEY, 0, false)
       // The website chat has no token: its messages stay here.
       const token = context.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, context.channel.id)
@@ -175,8 +335,18 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       const graph = new InboxGraph(token, deps.appSecret)
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
-      // Photos stop 4 s before the deadline, leaving time for the rest as text and for recording the answer.
-      const sent = turn.outgoing.length ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000) : 0
+      // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
+      const out = turn.outgoing.length ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000) : { sent: 0, rest: null }
+      let sent = out.sent
+      // Products that did not fit in this call wait for the next one (saved here, sent there). Before the SQL for it
+      // is installed they go now, in one message as text.
+      let later = false
+      if (out.rest) {
+        later = await rpc(deps.admin, 'ai_unsent_save', { p_conversation: conversationId, p_unsent: out.rest }).then(() => true, () => false)
+        if (!later) sent += await sendRestAsText(deps, conversationId, graph, (await sendTarget(deps, conversationId)).target, out.rest)
+      }
+      // What the earlier answer still had to send is over (this answer's own rest took its place when it has one).
+      if (waiting && !later) await rpc(deps.admin, 'ai_unsent_stop', { p_conversation: conversationId, p_at: waiting.at }).catch(() => undefined)
       replies += sent
       const pending: Pending | null = turn.state.pending
         ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? (sent ? new Date().toISOString() : null) }
@@ -195,6 +365,18 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
           queue: turn.route.queue, intent: turn.route.intent, handoff: turn.handoff && turn.route.queue === 'UNREPLIED' && sent > 0,
         },
       })
+      if (later) {
+        // The next call is asked for at once (the database calls the server back). Where it cannot (no pg_net: the
+        // Cloudflare database, a local copy), the rest goes on from here while there is time.
+        const kicked = await rpc<boolean>(deps.admin, 'ai_kick', { p_conversation: conversationId }).then((v) => v === true, () => false)
+        if (!kicked) {
+          replies += await continueConversation(deps, conversationId, { deadline: opts.deadline }).then((r) => r.sent, (e) => {
+            void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `The rest of an answer could not be sent: ${(e as Error).message}`,
+              context: { conversation_id: conversationId } })
+            return 0
+          })
+        }
+      }
       if (finish.again && Date.now() + 20_000 < opts.deadline) continue
       return { status: sent ? 'REPLIED' : 'SKIPPED', replies, again: !!finish.again }
     } catch (e) {
@@ -224,6 +406,13 @@ export async function aiCronForStore(deps: LiveDeps, deadline: number): Promise<
     const r = await answerConversation(deps, id, { settleMs: 2_000, deadline })
     if (r.status === 'REPLIED') answered++
     if (r.status === 'FAILED') failed++
+  }
+  // Answers whose remaining products were not picked up by a call of their own (none before its SQL is installed).
+  const waiting = await rpc<string[]>(deps.admin, 'ai_unsent_due', { p_limit: 10 }).catch(() => [])
+  for (const id of Array.isArray(waiting) ? waiting : []) {
+    if (Date.now() > deadline - 15_000) break
+    await continueConversation(deps, id, { deadline }).catch((e) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId,
+      message: `The rest of an answer could not be sent: ${(e as Error).message}`, context: { conversation_id: id } }))
   }
   let described = 0
   if (Date.now() < deadline - 15_000) described = await describeProducts(deps, deadline)
@@ -323,6 +512,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       can_change_orders: s.can_change_orders !== false, order_after: (s.order_after as 'PENDING') ?? 'PENDING',
       shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), handoff_message: String(s.handoff_message ?? ''),
       greeting: typeof s.greeting === 'string' ? s.greeting : null,
+      products: s.products && typeof s.products === 'object' ? s.products as AiContext['settings']['products'] : null,
       setup: setup?.knowledge ?? {},
       ...(input.overrides ?? {}),
     },
@@ -341,6 +531,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     preview: true,
     searchProducts: (q, limit) => searchCatalog(staff, q, limit),
     product: (id) => rpc<ProductDetail | null>(staff, 'ai_product', { p_product_id: id }),
+    products: (ids) => productDetails(staff, ids),
     catalogBrief: () => rpc<BriefItem[]>(staff, 'ai_catalog_brief', { p_limit: 1500 }),
     quote: (items, district, area, phone, coupon) => rpc<Quote>(staff, 'ai_quote', { p_items: items, p_district: district, p_area: area, p_phone: phone, p_coupon: coupon ?? null }),
     findOrders: async (num, phone) => {

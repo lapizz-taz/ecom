@@ -6,12 +6,13 @@
 //   • a change only while the order is pending and its label was never printed (checked again, row locked, when
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
-import { cardOf, MAX_CARDS } from './availability.ts'
+import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, matchingHits, MAX_CARDS, noMatchText, type ProductQuestion, productQuestion, questionOf, showProducts } from './availability.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
 import { changeSummary, detailsAsk, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
-import type { AiContext, AiMessage, BriefItem, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
+import { notFoundText, onNumber, phonesIn } from './tracking.ts'
+import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
 import { type GeminiCtx, matchPhoto } from './vision.ts'
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, required })
@@ -22,14 +23,22 @@ const items = {
 }
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
-  { name: 'search_products', description: 'Find products in the shop by words (English works best: "silver ring", "red saree", "earring"). Returns products with their price range and whether they are in stock.',
+  { name: 'search_products', description: 'Look products up by words (English works best: "silver ring", "red saree", "earring") when you need facts about them: prices, stock, which ones exist. It shows the customer nothing; to show them products call send_product_photos.',
     parameters: obj({ query: str('What to look for') }, ['query']) },
   { name: 'get_product', description: 'One product with every variant (size, color…), its price and stock. Call it before quoting a price or taking an order.',
     parameters: obj({ product_id: str('product_id from search_products or match_photo') }, ['product_id']) },
   { name: 'match_photo', description: 'Match a photo or screenshot the customer sent (or the photo of the ad the chat started from) against the shop\'s products.',
     parameters: obj({ message: str('The message number of the photo, like "m3", or "ad" for the ad\'s photo') }, ['message']) },
-  { name: 'send_product_photos', description: 'Send the customer the photos of up to 20 products, each with its name, price and main feature: when they ask for pictures ("pic", "chobi", "ছবি", "pic of all"), every product of the kind they asked about, or the look-alikes to choose from. Never say photos were sent without calling this.',
-    parameters: obj({ product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each' } }, ['product_ids']) },
+  { name: 'send_product_photos', description: 'Show the customer products. This is the only way products are shown: each one goes as its photo with its name, price and details, and the question which one they want to order is added after them, so you write none of that. Call it whenever the customer wants to see products, asks what the shop has, asks whether it has a kind of product or what that kind costs, or asks for pictures, in any language, wording or spelling. Give query for one kind (every one of it goes, never a few), all: true for the whole shop, more: true for the next ones after those already shown, or product_ids for particular products (the look-alikes of their photo, products they named). Call it last: after it you write nothing more. Never say photos were sent without calling it.',
+    parameters: obj({
+      query: str('The kind of product in English, with a colour or metal if they said one ("bracelet", "silver ring", "saree")'),
+      all: { type: 'boolean', description: 'true when they want to see everything the shop sells' },
+      more: { type: 'boolean', description: 'true when they want the next ones of what you last showed ("aro dekhan", "more", "baki gula")' },
+      max_price: { type: 'number', description: 'Their budget in taka, when they gave one ("600 er moddhe" → 600)' },
+      min_price: { type: 'number', description: 'The least they want to pay in taka, when they said so ("1000 er upore" → 1000)' },
+      product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each, only for particular products' },
+      message: str('What to tell the customer before the photos, in their language: your answer to anything else they asked in the same messages. Leave it empty when showing the products is the whole answer. Never a list of the products, their prices or "which one?"'),
+    }) },
   { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
     parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
   { name: 'prepare_order', description: 'Make the order summary for the customer to confirm, once you have the products, the quantity, their name, mobile number and full address. Returns the summary to send exactly, or what is missing or wrong (a coupon that does not work, with why).',
@@ -38,8 +47,8 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
   { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order') }, ['confirmation']) },
-  { name: 'find_orders', description: 'Find the customer\'s own orders to track them. On Messenger and Instagram it needs the order number and the mobile number used on the order; on WhatsApp the sender\'s number is enough.',
-    parameters: obj({ order_number: str('Order number if the customer gave one'), phone: str('Mobile number on the order if the customer gave one') }) },
+  { name: 'find_orders', description: 'Find the customer\'s own orders: call it whenever they ask about an order they placed (where it is, when it comes, its status), in any wording. Pass the order number and the mobile number when they gave them (now or earlier in the chat); with neither, it still finds the orders made in this chat (and on WhatsApp, those on the sender\'s number).',
+    parameters: obj({ order_number: str('Order number if the customer gave one'), phone: str('Mobile number if the customer gave one, as they wrote it') }) },
   { name: 'prepare_order_change', description: 'Prepare a change to one of the customer\'s orders (products, quantity, address, name, mobile, note). Returns the revised summary to send exactly, or why the order cannot change.',
     parameters: obj({ order_number: str('The order to change'), items: { ...items, description: 'The complete new list of products for the order, if products or quantities change' },
       address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note for the order, if any') }, ['order_number']) },
@@ -125,6 +134,18 @@ export interface ToolState {
   ask: string | null
   /** The confirmation of the order placed in this answer (the products, delivery charge, total and where it goes). */
   placed: string | null
+  /** The products of a kind to show now (send_product_photos with a query, all or more): the answer carries them. */
+  browse?: BrowsePage | null
+  /** The model's words to go before the photos (send_product_photos' message). */
+  words?: string | null
+  /** The products the model looked up in this answer (search_products): a reply that lists them shows them as photos. */
+  found?: CatalogHit[]
+  /** The customer's orders the model looked up in this answer (find_orders): a reply without their status gets it. */
+  tracked?: OrderJson[]
+  /** No order on the mobile number they gave: this goes to the customer, never another order's status. */
+  notFound?: string | null
+  /** The mobile number they gave in this answer (later lookups keep to it). */
+  phoneGiven?: string | null
 }
 
 export interface ToolDeps {
@@ -178,7 +199,8 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.matches?.length ? `${list(x.matches.map((m: { name: string; confidence: number }) => `${m.name} ${Math.round(m.confidence * 100)}%`))}${x.matches.length > 1 && /More than one/.test(x.advice ?? '') ? ' (look alike: asks the customer)' : ''}`
         : `No product matches${x.photo_shows ? ` (${x.photo_shows})` : ''}`
     case 'send_product_photos':
-      return x.sent ? `${x.sent} photo${x.sent === 1 ? '' : 's'} sent, each with its name and price` : 'No photos to send'
+      return x.sending ? `Showing ${x.sending} product${x.sending === 1 ? '' : 's'}${x.left ? ` (${x.left} more to show after)` : ''}: ${list((x.products ?? []).map(String))}`
+        : x.sent ? `${x.sent} photo${x.sent === 1 ? '' : 's'} sent, each with its name and price` : x.none ? 'None fits what they asked' : 'No photos to send'
     case 'quote':
       return `Total ${tk(x.total)} with delivery ${tk(x.delivery_charge)}${x.coupon ? `, coupon ${x.coupon}` : ''}${x.coupon_problem ? `; coupon: ${x.coupon_problem}` : ''}${x.stock_problems?.length ? `; stock: ${list(x.stock_problems)}` : ''}`
     case 'prepare_order':
@@ -188,6 +210,7 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.order_number ? `Order ${x.order_number} placed, ${tk(x.total)}` : 'No order placed'
     case 'find_orders':
       return x.found ? `${x.found} order${x.found === 1 ? '' : 's'}: ${list(x.orders.map((o: { order_number: string; stage: string }) => `${o.order_number} (${o.stage.toLowerCase().replace(/_/g, ' ')})`))}`
+        : x.say ? `No order${args.order_number ? ` ${String(args.order_number)}` : ''} on the mobile number they gave`
         : x.needs?.length ? `Needs ${list(x.needs.map((n: string) => n.replace(/_/g, ' ')))}` : 'No orders found'
     case 'prepare_order_change':
       return x.can_change === false ? `Locked: ${x.reason}` : x.summary ? 'Revised summary sent' : x.needs ? 'The order was not found' : 'No change'
@@ -271,8 +294,9 @@ export function metaImageUrl(url: string): boolean {
 let briefCache: { at: number; key: string; items: BriefItem[] } | null = null
 
 const TOOLS: Record<string, Tool> = {
-  async search_products(args, { env }) {
+  async search_products(args, { env }, state) {
     const hits = await env.searchProducts(String(args.query ?? ''), 8)
+    state.found = [...(state.found ?? []), ...hits.filter((h) => !(state.found ?? []).some((x) => x.product_id === h.product_id))]
     // The selling price (never the cost); the old price when it is on sale; its page where customers buy.
     return { products: hits.map((h) => ({ product_id: h.product_id, name: h.name, category: h.category,
       price: Number(h.price_min) === Number(h.price_max) ? Number(h.price_min) : `${h.price_min} to ${h.price_max}`,
@@ -334,15 +358,66 @@ const TOOLS: Record<string, Tool> = {
     }
   },
 
-  async send_product_photos(args, { env, lang }, state) {
-    const ids = [...new Set((Array.isArray(args.product_ids) ? args.product_ids : []).map(String))].slice(0, MAX_CARDS)
-    // Each photo with its name and selling price ("দাম ৳১,২৫০", or the old price and the new one when on sale), one
-    // product per message, the same way as the products the customer asked about. Looked up side by side.
-    const found = await Promise.all(ids.map((id) => env.product(id).then((p) => (p ? cardOf(p, lang) : null)).catch(() => null)))
-    const cards = found.filter((c): c is ProductCard => !!c)
-    if (cards.length) state.outgoing.push({ kind: 'cards', cards })
-    return cards.length ? { sent: cards.length, note: 'The photos, each with its name and price, go to the customer before your reply. Do not list them again; ask which one they like.' }
-      : { error: 'Those products have no photos. Do not say photos were sent.' }
+  async send_product_photos(args, { env, lang, context, now }, state) {
+    const opts = showProducts(context.settings.products)
+    const message = typeof args.message === 'string' ? args.message.trim().slice(0, 1500) : ''
+    const ids = [...new Set((Array.isArray(args.product_ids) ? args.product_ids : []).map(String).filter(Boolean))].slice(0, MAX_CARDS)
+    const query = typeof args.query === 'string' ? args.query.replace(/\s+/g, ' ').trim().slice(0, 80) : ''
+    const all = args.all === true || /^(all|everything|all products?|every product)$/i.test(query)
+    const last = context.state.memory?.browse ?? null
+    const more = args.more === true && !!last
+    if (!ids.length && (query || all || more)) {
+      // Every product of a kind ("bracelet"), of the shop, or the next ones of what was last shown: all of them (or as
+      // many at a time as the shop chose), in stock first; the answer carries each one's photo, name, price, feature and
+      // link, then which one to order (the owner, 8 Dec 2026: "all means all").
+      const asked: ProductQuestion = all ? { query: '', kind: null, words: [], extra: [], specific: false, all: true }
+        : query ? productQuestion([`${query} ache?`]) ?? { query, kind: null, words: query.toLowerCase().split(' '), extra: [], specific: false }
+        : questionOf(last!)
+      // "More" of the same kind keeps what they asked before (the colour, the budget) and leaves out those they saw.
+      const same = more && !!last && (!query || asked.kind === last.kind) && !!asked.all === !!last.all
+      const q: ProductQuestion = same ? { ...questionOf(last!), ...(asked.extra.length ? { extra: asked.extra } : {}) } : asked
+      const num = (v: unknown) => (Number(v) >= 10 && Number(v) <= 500000 ? Math.round(Number(v)) : null)
+      const typed = query ? budgetIn(query) : null
+      const max = num(args.max_price) ?? typed?.max ?? null
+      const min = num(args.min_price) ?? typed?.min ?? null
+      if (max !== null) q.max = max
+      if (min !== null) q.min = min
+      const hits = await env.searchProducts(q.query, MAX_CARDS).catch(() => null)
+      if (!hits) return { error: 'The products could not be looked up just now. Do not say photos were sent.' }
+      const matches = matchingHits(hits, q, context.product_map ?? [])
+      const page = browsePage(q, matches, hits.length >= MAX_CARDS, opts, same ? last!.shown ?? [] : [])
+      if (!page.shown.length) {
+        if (same && page.total) return { none: true, advice: 'They have seen every one of them. Say so, and ask which one they would like, or whether they want another kind.' }
+        // Some of the kind exist, none with that colour or within that budget: say so and offer the others.
+        if (matches.some((h) => h.in_stock) && (q.max != null || q.min != null || q.extra.length)) {
+          state.memory.browse = browseMemory(q, now(), true)
+          return { none: true, say: noMatchText(q, lang), advice: 'None fits what they asked. Tell the customer this, in their language, and ask whether they would like to see the others (then call again without the limit).' }
+        }
+        return { none: true, advice: matches.length ? 'None of that kind is in stock now: say so, and offer a pre-order only if the shop opened it. Do not say photos were sent.'
+          : 'The shop has none of that kind: say so kindly and ask what else they would like. Do not say photos were sent.' }
+      }
+      // A second kind in the same answer ("ring ar bracelet dekhan") joins the first.
+      const before = state.browse
+      const added = before ? page.shown.filter((h) => !before.shown.some((x) => x.product_id === h.product_id)) : page.shown
+      state.browse = before
+        ? { question: { query: '', kind: null, words: [], extra: [], specific: false, all: true }, shown: [...before.shown, ...added].slice(0, MAX_CARDS),
+          left: before.left + page.left, total: before.total + page.total, seen: before.seen + page.seen, capped: before.capped || page.capped }
+        : page
+      state.words = [state.words ?? '', message].filter(Boolean).join('\n\n')
+      state.outgoing = state.outgoing.filter((o) => o.kind !== 'cards')
+      state.memory.browse = browseMemory(q, now(), false, { shown: [...(same ? last!.shown ?? [] : []), ...page.shown.map((h) => h.product_id)], left: page.left })
+      return { sending: page.shown.length, left: page.left || undefined, products: page.shown.map((h) => `${h.name}${h.in_stock ? '' : ' (out of stock)'}`),
+        note: 'They go to the customer now, each as its photo with its name, price and details, then the question which one they want to order. Write nothing more.' }
+    }
+    if (!ids.length) return { error: 'Say what to show: query (a kind of product), all: true, more: true, or product_ids.' }
+    // Particular products (the look-alikes of a photo, the ones they named): each photo with its name and selling price
+    // ("দাম ৳১,২৫০", or the old price and the new one when on sale), one product per message. Looked up side by side.
+    const found = env.products ? await env.products(ids).catch(() => ids.map(() => null)) : await Promise.all(ids.map((id) => env.product(id).catch(() => null)))
+    const cards = found.map((p) => (p ? cardOf(p, lang) : null)).filter((c): c is ProductCard => !!c)
+    if (!cards.length) return { error: 'Those products have no photos. Do not say photos were sent.' }
+    state.outgoing.push({ kind: 'cards', cards })
+    state.words = message
+    return { sent: cards.length, note: 'The photos, each with its name and price, go to the customer now. Write nothing more.' }
   },
 
   async quote(args, { env }) {
@@ -440,11 +515,26 @@ const TOOLS: Record<string, Tool> = {
     return { order_number: r.order_number, total: Number(r.total), advice: 'The confirmation with the order number, the products, the delivery charge and the total goes to the customer for you: add nothing to it.' }
   },
 
-  async find_orders(args, deps) {
+  async find_orders(args, deps, state) {
     if (!deps.context.settings.can_track_orders) return { error: 'This shop does not let the assistant track orders: hand over.' }
-    const r = await deps.env.findOrders(typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number : null,
-      typeof args.phone === 'string' && args.phone.trim() ? args.phone : null)
-    if (!r.orders.length) {
+    const number = typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim() : null
+    const typed = typeof args.phone === 'string' && args.phone.trim() ? args.phone.trim() : null
+    // A mobile number they gave in this answer is kept to: an order of this chat on another number is not the one they
+    // ask about (the owner's live chat, 8 Dec 2026: a wrong number got "Order 1003: cancel hoyeche").
+    // (Also one written in the messages this answer is for, when the model left it out.)
+    const written = phonesIn(deps.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`))[0] ?? null
+    const phone = (typed ? bdMobile(typed) ?? fromBanglaDigits(typed).replace(/[^0-9]/g, '') : null) || state.phoneGiven || written
+    if (phone) state.phoneGiven = phone
+    const r = await deps.env.findOrders(number, phone)
+    const orders = r.orders.filter((o) => !phone || onNumber(o, phone))
+    if (!orders.length && phone && phone.length >= 10) {
+      // None on that number: said plainly, with the number they typed, never the status of another order.
+      const say = notFoundText(deps.lang, phone, number)
+      state.notFound = say
+      state.tracked = []
+      return { found: 0, say, advice: 'There is no such order on that mobile number. Send the customer this, in their language, and nothing about any other order: never give the status of another order, even one made in this chat.' }
+    }
+    if (!orders.length) {
       return {
         found: 0,
         needs: r.needs,
@@ -453,10 +543,12 @@ const TOOLS: Record<string, Tool> = {
           : 'No orders found for this customer.',
       }
     }
+    state.notFound = null
+    state.tracked = orders.slice(0, 3)
     return {
-      found: r.orders.length,
-      orders: r.orders.map((o) => orderForModel(o, deps.lang)),
-      advice: r.orders.length > 1 ? 'Several orders: ask which one they mean (by number, date or products) unless they already said.' : 'Send the status line.',
+      found: orders.length,
+      orders: orders.map((o) => orderForModel(o, deps.lang)),
+      advice: orders.length > 1 ? 'Several orders: ask which one they mean (by number, date or products) unless they already said.' : 'Send the status line.',
     }
   },
 

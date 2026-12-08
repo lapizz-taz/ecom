@@ -59,7 +59,7 @@ import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, 
 import { DEFAULT_MODEL, GeminiError } from '../_shared/ai/gemini.ts'
 import { MAX_PDF_BASE64, readPdf } from '../_shared/ai/knowledge.ts'
 import { customerMedia } from '../_shared/ai/media.ts'
-import { aiCronForStore, answerConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
+import { aiCronForStore, answerConversation, continueConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
 import type { AiMessage } from '../_shared/ai/types.ts'
 import { describeProductPhoto } from '../_shared/ai/vision.ts'
 import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../_shared/ai/setup.ts'
@@ -830,6 +830,18 @@ export default (
     if ((body as { action?: unknown } | null)?.action === 'ai_cron') {
       if (!cron) throw new HttpError(401, 'Only the scheduler may run this', 'UNAUTHORIZED')
       return json(req, await aiCron())
+    }
+    // The rest of an answer whose products did not fit in one server call (the database calls back: ai_kick).
+    if ((body as { action?: unknown } | null)?.action === 'ai_continue') {
+      if (!cron) throw new HttpError(401, 'Only the scheduler may run this', 'UNAUTHORIZED')
+      const b = body as { conversation_id?: unknown; merchant_id?: unknown }
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      if (typeof b.conversation_id !== 'string' || typeof b.merchant_id !== 'string' || !uuid.test(b.conversation_id) || !uuid.test(b.merchant_id)) {
+        throw new HttpError(400, 'Which conversation?', 'VALIDATION')
+      }
+      const app = await metaApp()
+      const r = await continueConversation({ admin: adminClient(b.merchant_id), merchantId: b.merchant_id, appSecret: app.app_secret ?? '' }, b.conversation_id, { deadline: Date.now() + 25_000 })
+      return json(req, { ok: true, ...r })
     }
     const input = parse(schema, body)
     const permission = input.action === 'send' || input.action === 'comment_action' ? 'inbox.reply'

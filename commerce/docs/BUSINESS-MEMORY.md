@@ -617,6 +617,80 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Tested: `tracking.test.ts`, `engine.test.ts` (both live chats replayed: the wrong number in Banglish, Bangla and English, with no order
     number, and the right number; "Bracelet dekhao" and "Pic" with no model call), `inbox.test.ts` (the first photo goes while the fifth still
     uploads), `shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 60, 171 of 171 checks).
+- Products like the owner's video (8 Dec 2026, evening; the owner's screen recording of another tool's test chat, "Give all product pic
+  and price", "SHOW ME ALL BRACELET", "SHOW ME RINH", with "just 2 more features like gold plated etc and product web link if have web").
+  Products shown to a customer go each as its photo, then its name, its price (each colour or metal with its own price when there are two or
+  more, `colourPrices`: the variant's colour, or a first option named colour, metal, material, plating or finish), its main feature
+  (`featureOf`) and its link, then the question naming the kind (`closingFor`: "Kon bracelet ta order korte chan?", "কোন ব্রেসলেটটা অর্ডার
+  করতে চান?", "Which bracelet would you like to order?"; one product "Eta order korte chan?"; "confirm" became "order" everywhere). No list
+  or opening line before the photos. Out of stock ones come after the others (`outOfStockFor`), marked "Ekhon stock e nei" / "এখন স্টকে নেই" /
+  "Currently out of stock" (", preorder kora jabe" when the shop opened pre-orders), when at least one is in stock. Every product of the
+  shop: then "Kon product ta order korte chan?" (the search with no words gives the catalog, in stock first, up to 20).
+- The AI model decides every conversation (8 Dec 2026, night, the owner's words: "pls dont save any words like pic chai when that comes send
+  product pic, i want u to use ai for all conversation, no preset saved"; not published yet). No saved words decide what a customer gets
+  while an AI model works: the engine no longer reads "ring ache?", "pic", "bracelet dekhao" or "order staus ki" itself (the checks
+  before the model, the answer "from the catalog at once" and the photo and status checks on the customer's words are gone from the normal
+  path). The model reads the messages, in any language, wording or spelling, and decides:
+  - Showing products is its tool `send_product_photos` (the only way products are shown): `query` (a kind in English, every one of it
+    goes), `all` (the whole shop), `more` (the next ones of what was last shown), `max_price` / `min_price` (a budget it read), `product_ids`
+    (the look-alikes of a photo, products they named) and `message` (its answer to anything else they asked, before the photos). Called
+    in its first step; after it no further round (one round of the model per answer, then the photos). None fits: it is told what to say
+    (`noMatchText`) and that it may show the others. Two kinds in one answer ("ring ar bracelet dekhan") go together. What was shown is
+    in the next answer's instructions ("Products you last showed: Bracelet, 5 of them; 6 more …"), kept in memory.browse (shown, left).
+  - Their order: `find_orders` at once, with the order number and mobile number it read (now or earlier in the chat). A mobile number the
+    customer wrote in the messages being answered is always used for the lookup, even when the model leaves it out; with a number given,
+    only the orders on it count, and none on it gives the model the shop's own sentence (`notFoundText`), which goes to the customer
+    whatever the model writes (never another order's status). Orders found and a reply without their number or tracking link: the status
+    line is added.
+  - What the engine still checks, on the model's own output only: a reply that lists two or more products it looked up as text goes as
+    photos instead ("the list check"); a reply that says photos were sent with none sent is told so once and sends them ("the photo
+    check"); the order summary, the confirmation and the details question as before.
+  - When every AI model fails, and only then, the fixed rules read the customer's words (`productQuestion`, `asksOrderStatus`), so the
+    store's own data still answers (their order's status, the products they asked to see); with nothing to answer from, the try fails and
+    the chat waits in Unreplied. Still not through the model: the bad-word filter (Spam), the store's greeting for a bare hello, and the
+    ticket opened when a customer reports damage and the model missed it.
+- Showing products, per shop (8 Dec 2026, night, the owner's words: "if ask for product it will show all pic or show some of them … which
+  dont want to show link it can turned off … this feature on the every shop"; SQL 10, `supabase/migrations/20261228000100_ai_show_products.sql`,
+  safe to run again, run after SQL 9; not run on the live database yet, not published yet). AI assistant → Settings → Showing products
+  (`src/features/inbox/show-products.tsx`, changing it needs inbox.manage; `ai_settings.products`, `ai_products_save`; the settings view and
+  `_ai_context` patched in place): how many at once (All of them, up to 20; or 10, 5 or 3 at a time, then "Aro 6 ta ache. Dekhte chaile
+  bolun." and the next ones when the customer asks, in any words), Main feature, Product link, Products out of stock, with a small picture
+  of what the customer gets. Nothing saved: all of them, each with its feature and link, those out of stock too. The switches apply to every
+  product message (a kind, the whole shop, products the model picks). Before SQL 10 is run the card is hidden and the default applies.
+- Photos in batches (8 Dec 2026, night; SQL 10; not published yet). Why: the live log showed an answer with 4 product photos taking 20 to 29
+  seconds, at the server's 30-second limit, and Cloudflare's free plan allows 50 outgoing requests per server call (wrangler.jsonc's
+  SUPABASE_FUNCTIONS list says the Worker is on it; one product takes seven: its photo fetched, uploaded and sent, its words sent, both
+  recorded, and the database told it went), so "all" could not arrive with photos in one call. Now the first call sends 3 products
+  (`FIRST_BATCH`; fewer when the call has made many requests already, `roomFor`, counted per call in `worker/index.ts` →
+  `_shared/calls.ts`), saves the ones left with the words after them (`ai_conversations.unsent`, `ai_unsent_save`) and asks the database
+  to call the server back at once (`ai_kick`: pg_net, the cron secret, action `ai_continue`); each call after takes up to 5 of them
+  (`NEXT_BATCH`, `continueConversation`, `ai_unsent_take`), sends them one by one and ticks each off (`ai_unsent_next`), to the last,
+  then the question which one to order (`ai_unsent_finish`, once). The ones not taken yet stay in the database, so a call that dies
+  loses nothing: what it took and did not tick off goes first again. Where the database cannot call back (the Cloudflare database, a
+  local copy) the same call carries on while there is time; the every-minute run picks up a rest no call touched for 45 seconds
+  (`ai_unsent_due`, `ai_due`); dropped 15 minutes after the answer (`unsent_saved_at`), or when a person took the chat over.
+  A product that cannot be sent does not hold the others up, and a customer who cannot be reached (they blocked the Page) is not
+  tried for ever: the calls in a row that sent nothing are counted (`tries`); the second sends the first product without its photo,
+  after two it is left out, after four the rest is dropped.
+  When the customer writes again while products are still arriving, they stop: `ai_unsent_next` says no once a customer message waits
+  for an answer (at most the product being sent still goes), no call takes more, and the question which one to order is not asked. The
+  new answer reads which products did not go (`ai_unsent_peek`; `notShown`: they leave "shown" in the chat's memory) and drops them
+  once it has answered (`ai_unsent_stop`), so an answer that fails and is tried again still knows; the AI model decides: they chose one or asked something else → it answers that; otherwise ("ok") it sends the ones that did
+  not go (`send_product_photos` with more). A product message that landed after the customer's own message no longer hides it from
+  the model: its input ends with "(the customer is still waiting for an answer to what they wrote before your last message:) [m2] ok"
+  (`buildHistory`). Product details come in one request (`ai_products`). Before SQL 10 is run: 3 photos, the
+  rest as one text. Each message is recorded right after Meta takes it (`onSent`), and when Meta's own echo of it got there first, the
+  row still gets the assistant's name and the product its photo shows (so "ata" in reply to it is understood).
+  Not checked live: which Cloudflare plan the Worker is on, how long one photo takes on Messenger, and the database's call back
+  (`ai_kick` uses the same address, header and Vault secret as the every-minute job).
+  Tested: `availability.test.ts`, `engine.test.ts`, `shop-flow.test.ts`, `inbox.test.ts`, `supabase/tests/db/ai-show-products.test.ts`
+  (Postgres and the Cloudflare copy), and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 67: a customer choosing a product,
+  one saying "ok", and one who can no longer be reached, while the products are still arriving; the test makes the database's call
+  back itself, as the local database cannot).
+- A number before a price (8 Dec 2026, night, found by a test; not published yet): the rule that puts the taka sign before the amount
+  ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already
+  stands before the next amount where it is. Live since 8 Dec 2026 in the assistant's own words (not in the product messages or the
+  order summary, which the engine writes).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
@@ -698,6 +772,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   model names the one to type; and in use, a model Gemini refuses (404) is swapped once for the model Google names, else the default,
   remembered while the Worker runs (a warning in its log), so customers are still answered; a thinking setting a model refuses (400)
   is dropped once (`_shared/ai/gemini.ts`).
+  A model name typed with a slip (8 Dec 2026, the owner's "ilama-3.3-70b-versatile" for Groq; committed, not published yet): Check & save
+  asks with the name typed; when the provider refuses it for its name, the key's own list of models is read and the nearest name is checked
+  for real and saved in its place ("Groq has no "ilama-…": saved as llama-3.3-70b-versatile"); nothing near: the refusal with the names the
+  key can use (`closestModel`, `nearestModels` in `_shared/ai/openai.ts`). Leaving the Model box empty uses the provider's default.
 - Error tracker (since 10 Nov 2026; Super Admin → Error Tracker, permission health): every error from the admin, the panel,
   server functions, webhooks and jobs, one entry per error across businesses. Status New → Investigating → Fixed or Ignored,
   a note and "fixed in"; a fixed error that happens again reopens as "came back" (not when it comes from a tab older than the

@@ -1,11 +1,14 @@
 // One answer: voice notes become text (kept for the team too), the customer's newest photos go along inline, the
-// team's approved answers closest to the question go into the instructions, Gemini reads the conversation and calls
-// tools as often as it needs (at most 6 rounds), and the reply is checked before it leaves: the order summary or the
-// real order number is added if the model left it out, a reported problem opens a ticket even if the model missed
-// it, a customer asking "ring ache?" hears yes with the products' names and prices, and a chat handed to the team gets
-// the store's own handoff message, once, as the last message.
-import { asksForPhotos, browseMemory, cardOf, closingText, featureOf, inStockFor, leadFrom, listText, MAX_CARDS, matchingHits, mentionsProducts, moreText, namedIn,
-  narrowed, noMatchText, onlyFiller, photosLead, productCards, type ProductQuestion, productQuestion, saysNone } from './availability.ts'
+// team's approved answers closest to the question go into the instructions, and the AI model reads the conversation
+// and decides what to do, calling tools as often as it needs (at most 6 rounds): which products to show, whose order
+// to look up, when to take an order. No saved words decide that. The engine carries the decision out and checks the
+// reply before it leaves: products go as the shop set them up (each photo with its name, price, feature and link, then
+// which one to order), the order summary or the real order number is added if the model left it out, a reported
+// problem opens a ticket even if the model missed it, and a chat handed to the team gets the store's own handoff
+// message, once, as the last message. Only when every AI model fails do fixed rules read the customer's words, so the
+// store's own data (their order's status, the products they asked to see) still answers.
+import { browseCard, browseMemory, browsePage, closingFor, closingText, leftText, MAX_CARDS, matchingHits, moreText, namedIn,
+  narrowed, noMatchText, otherWords, productQuestion, showProducts, styled } from './availability.ts'
 import { findBadWord } from '../inbox/badwords.ts'
 import { type Content, GeminiError, generate, type Part, type ProviderCall, via } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
@@ -15,9 +18,9 @@ import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
 import { humanize } from './style.ts'
 import { paymentText, placedText, preorderText, ticketText } from './summary.ts'
-import { createToolState, noteFor, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
+import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
 import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
-import type { AiContext, AiMessage, CatalogHit, InlineMedia, OrderJson, Outgoing, ProductCard, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, CatalogHit, InlineMedia, Outgoing, ProductCard, ProductDetail, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
 
 export interface TurnDeps {
@@ -45,8 +48,15 @@ export interface TurnResult {
 
 const MAX_ROUNDS = 6
 const MAX_INLINE_PHOTOS = 3
-/** Products looked up for "ring ache?" (the catalog search gives at most 20). */
-const AVAILABILITY_LIMIT = 20
+/**
+ * A reply that says photos went ("pic pathiye dilam", "here are the photos", "ছবি পাঠিয়ে দিলাম"): the model's own words,
+ * checked against what it did (seen live on 8 Dec 2026: it said so and sent none).
+ */
+const PIC = '(pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|ছবি|ছবিগুলো|পিক|ফটো)'
+const SENT = '(pathi|pathal|pathano|pathacchi|dilam|dicchi|diyechi|diyesi|sent|sending|here (are|is)|পাঠি|পাঠা|দিলাম|দিচ্ছি|দিয়েছি)'
+const CLAIMS_PHOTOS = new RegExp(`${PIC}[^\\n.।?]{0,40}${SENT}|${SENT}[^\\n.।?]{0,40}${PIC}`.normalize('NFC'), 'i')
+export const claimsPhotos = (reply: string) => CLAIMS_PHOTOS.test(reply.normalize('NFC'))
+const NO_PHOTOS_SENT = '(No photos went to the customer: send_product_photos was not called. Call it now, with query for a kind of product, all: true for every product, more: true for the next ones, or product_ids; or answer without saying photos were sent.)'
 export const DEFAULT_HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 // A goodbye the model wrote itself on handing over ("a team member will reply soon"): the store's message replaces it.
 const OWN_GOODBYE = /(team|someone|colleague|staff|person|agent|get back|reply (you )?(soon|shortly)|contact you|টিম|প্রতিনিধি|যোগাযোগ|শীঘ্রই|team er|janabe|reply dib|kotha bolb|jogajog)/i
@@ -117,9 +127,6 @@ export async function repliedProduct(unanswered: AiMessage[], messages: AiMessag
 /** Only hello, salam or a greeting like it (then the store's greeting is the whole answer). */
 const HELLO = /^(hi+|hello+|hlw|helo|hey|hy|hii+|salam|salaam|slm|assalamu ?alaikum|asalamu ?alaikum|assalamualaikum|asalamualaikum|asslamualaikum|aslamualaikum|as-?salamu ?alaikum|good (morning|evening|afternoon)|হ্যালো|হাই|সালাম|আসসালামু ?আলাইকুম|আস্সালামু ?আলাইকুম)( (apu|vai|bhai|bhaiya|sir|madam|ji|everyone|আপু|ভাই|ভাইয়া))?$/i
 export const isHello = (text: string) => HELLO.test(text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N} -]+/gu, ' ').replace(/\s+/g, ' ').trim())
-
-/** The customer's preferences in a few words for the prompt: "silver, up to ৳600". */
-const wantsText = (q: ProductQuestion) => [q.extra.join(' '), q.max != null ? `up to ৳${q.max}` : '', q.min != null ? `from ৳${q.min}` : ''].filter(Boolean).join(', ') || null
 
 /** Long replies split where a paragraph ends (Messenger takes 2,000 characters per message). */
 export function splitText(text: string, max = 1900): string[] {
@@ -223,88 +230,32 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     return { outgoing: [{ kind: 'text', text: greeting }], text: greeting, state, lang, transcripts, usage, rounds: 0, handoff: false, route: { queue: null, intent: null } }
   }
 
-  // "Bracelet আছে?": the shop's products of that kind (in a colour, within a budget), looked up before the model answers,
-  // so the reply is yes with each one's photo, name and price. A follow-up ("600 er moddhe?") keeps the earlier
-  // preferences. Not for "ring ta ache?" about the ring the chat is already on (the model has it), nor a yes to an
-  // order summary.
-  let available: { question: ProductQuestion; matches: CatalogHit[]; capped: boolean } | null = null
-  let question = productQuestion(asked, state.memory.browse ?? null, now())
-  if (question?.followUp && context.state.pending) question = null
-  if (question && !(question.specific && state.memory.focus)) {
-    const started = Date.now()
-    const hits = await deps.env.searchProducts(question.query, AVAILABILITY_LIMIT).catch(() => null)
-    if (hits) {
-      const matches = matchingHits(hits, question, context.product_map ?? [])
-      available = { question, matches, capped: hits.length >= AVAILABILITY_LIMIT }
-      const list = inStockFor(matches, question)
-      // None fits a colour or budget that some of them have: say so and offer others.
-      const none = !list.length && matches.some((h) => h.in_stock) && narrowed(question, matches) ? noMatchText(question, lang) : null
-      ctx.asked_products = matches.length ? { query: question.query, kind: question.kind, products: matches.slice(0, 8), more: matches.length > 8 || available.capped,
-        cards: list.length > 0, none, wants: wantsText(question) } : null
-      state.memory.browse = browseMemory(question, now(), !!none)
-      // In Activity when it is a kind we know or it found something (not for every "X ache?").
-      const found = { products: matches.map((h) => ({ name: h.name })) }
-      if (question.kind || matches.length) {
-        state.steps.push({ tool: 'search_products', args: { query: question.query, by: 'the availability check', ...(wantsText(question) ? { wants: wantsText(question) } : {}) },
-          note: noteFor('search_products', {}, found), ms: Date.now() - started })
-      }
-    }
-  }
-  // "Order er ki obostha?", "order staus ki?" (with or without their mobile number): their own orders, looked up before
-  // the model answers, so the reply carries each one's status even when the AI model is down. Not while an order
-  // summary waits for their yes.
-  let tracked: OrderJson[] = []
-  let notFound = ''
-  const recent = customerTexts.slice(-4)
-  const askedPhone = phonesIn(asked)[0] ?? null
-  // The order they ask about: named now, or in the message their mobile number answers (the owner's live chat, 8 Dec
-  // 2026: "1002 order ?", the assistant asked for the mobile number, then "0177…").
-  const askedNumber = orderNumberIn(asked, { bare: true }) ?? (askedPhone ? orderNumberIn(recent) : null)
-  const statusAsked = context.settings.can_track_orders !== false && !context.state.pending
-    && (asked.some(asksOrderStatus) || (!!askedPhone && (recent.some(asksOrderStatus) || !!askedNumber)))
-  if (statusAsked) {
-    const started = Date.now()
-    const found = await deps.env.findOrders(askedNumber, askedPhone).catch(() => null)
-    // With a mobile number given now, only the orders on it: an order of this chat on another number is not the one they
-    // ask about, and none on it is said plainly, never another order's status (the same live chat: a wrong number got
-    // "Order 1003: cancel hoyeche").
-    const orders = (found?.orders ?? []).filter((o) => !askedPhone || onNumber(o, askedPhone))
-    if (orders.length) {
-      tracked = orders.slice(0, 3)
-      ctx.tracked_orders = statusText(tracked, lang)
-      state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: `Found ${tracked.length} order${tracked.length === 1 ? '' : 's'} for the customer's question`, ms: Date.now() - started })
-    } else if (found && askedPhone) {
-      notFound = notFoundText(lang, askedPhone, askedNumber)
-      ctx.orders_not_found = notFound
-      state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: `No order${askedNumber ? ` ${askedNumber}` : ''} on the mobile number they gave`, ms: Date.now() - started })
-    }
-  }
+  // How this shop shows products (AI assistant → Settings → Showing products).
+  const show = showProducts(context.settings.products)
   const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeted: greet })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: context.state.pending }
-
-  // "Bracelet dekhao", "ring ache?", "akta bracelet chai", "pic" after a list, and nothing else to answer: the catalog has
-  // the whole answer, so it goes at once without the AI model (the owner, 8 Dec 2026: the model sent a few of the
-  // photos, or took so long that none could go). Not with a photo or voice note, an order summary waiting, or an order.
-  // None fits their colour or budget: "দুঃখিত, ৳৬০০ এর মধ্যে silver ব্রেসলেট এখন নেই…" goes at once too.
-  const browseOnly = !!available && (inStockFor(available.matches, available.question).length > 0 || !!ctx.asked_products?.none)
-    && !context.state.pending && !tracked.length && !notFound
-    && history.unanswered.every((m) => !(m.attachments ?? []).length)
-    // Each message asks to see products (several in a row: "bracelet dekhao", then "pic"), or says hello, or only "ok",
-    // "ji apu" along with it (not a question of its own, such as "kobe pabo?").
-    && asked.length > 0 && asked.every((t) => isHello(t) || !!productQuestion([t], state.memory.browse ?? null, now())
-      || (onlyFiller(t) && !t.includes('?') && t.trim().split(/\s+/).length <= 3 && !asksOrderStatus(t)))
-  if (browseOnly) state.steps.push({ tool: 'availability', note: 'Answered from the catalog at once (the AI model was not needed)' })
+  /** Products are on their way (send_product_photos). */
+  const showing = () => !!state.browse || state.outgoing.some((o) => o.kind === 'cards')
 
   const contents: Content[] = history.contents
   let text = ''
   let rounds = 0
+  let nudged = false
   try {
-    for (; rounds < MAX_ROUNDS && !browseOnly; rounds++) {
+    for (; rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
       const out = await generate({ ...via(deps.gemini),
         system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
       add(out.usage)
       if (!out.calls.length) {
+        // It wrote that photos were sent and sent none: told so once, it calls send_product_photos (or takes the words back).
+        if (!nudged && claimsPhotos(out.text) && !showing() && !(deps.deadline && Date.now() > deps.deadline)) {
+          nudged = true
+          contents.push({ role: 'model', parts: out.parts.length ? out.parts : [{ text: out.text }] })
+          contents.push({ role: 'user', parts: [{ text: NO_PHOTOS_SENT }] })
+          state.steps.push({ tool: 'send_product_photos', args: { by: 'the photo check' }, note: 'It wrote that photos were sent without sending any: asked to send them' })
+          continue
+        }
         text = out.text
         break
       }
@@ -316,20 +267,78 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       }
       contents.push({ role: 'user', parts: responses })
       if (state.spam) break
-      // Photos on their way: they are the answer, so no further round (it only cost the time the photos need to go).
-      if (out.calls.some((c) => c.name === 'send_product_photos') && state.outgoing.some((o) => o.kind === 'cards')) {
-        text = out.text
+      // Products on their way: they are the answer, after the words the model gave for before them. No further round
+      // (it would only cost the time the photos need to go).
+      if (showing()) {
+        text = (state.words ?? '').trim() || out.text
         break
       }
     }
   } catch (e) {
-    // The AI model could not answer (busy, down, its key refused): what the store's own data answers still goes (their
-    // orders' status, the products asked about). With nothing, the try fails and the chat waits for a person in
-    // Unreplied.
-    const fromStore = tracked.length > 0 || !!notFound || (!!available && inStockFor(available.matches, available.question).length > 0)
-    if (!(e instanceof GeminiError) || !fromStore || state.outgoing.length || state.pending !== context.state.pending || state.orderId) throw e
-    text = ''
+    // Every AI model failed (busy, down, its key refused): what the store's own data answers still goes (their orders'
+    // status, the products they asked to see), read from their words by fixed rules, the only time those are used. With
+    // nothing to answer from, the try fails and the chat waits for a person in Unreplied.
+    if (!(e instanceof GeminiError) || state.outgoing.length || state.browse || state.pending !== context.state.pending || state.orderId) throw e
+    const said = await fromStoreData()
+    if (said === null) throw e
+    text = said
     state.steps.push({ tool: 'model', error: e.message.slice(0, 200), note: 'The AI model could not answer: the reply was made from the store\'s own data' })
+  }
+
+  /**
+   * With the AI model down: their order's status when they ask about an order, and the products of the kind they ask
+   * to see. Null when their words ask for neither (nothing to answer from).
+   */
+  async function fromStoreData(): Promise<string | null> {
+    let any = false
+    let words = ''
+    if (context.settings.can_track_orders !== false && !context.state.pending) {
+      const recent = customerTexts.slice(-4)
+      const askedPhone = phonesIn(asked)[0] ?? null
+      // The order they ask about: named now, or in the message their mobile number answers ("1002 order ?", then "0177…").
+      const askedNumber = orderNumberIn(asked, { bare: true }) ?? (askedPhone ? orderNumberIn(recent) : null)
+      if (asked.some(asksOrderStatus) || (!!askedPhone && (recent.some(asksOrderStatus) || !!askedNumber))) {
+        const started = Date.now()
+        const found = await deps.env.findOrders(askedNumber, askedPhone).catch(() => null)
+        // With a mobile number given, only the orders on it; none on it is said plainly, never another order's status.
+        const orders = (found?.orders ?? []).filter((o) => !askedPhone || onNumber(o, askedPhone))
+        if (orders.length) {
+          state.tracked = orders.slice(0, 3)
+          any = true
+          state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: `Found ${orders.length} order${orders.length === 1 ? '' : 's'} for the customer's question`, ms: Date.now() - started })
+        } else if (found && askedPhone) {
+          state.notFound = notFoundText(lang, askedPhone, askedNumber)
+          any = true
+          state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: `No order${askedNumber ? ` ${askedNumber}` : ''} on the mobile number they gave`, ms: Date.now() - started })
+        }
+      }
+    }
+    const last = state.memory.browse ?? null
+    let question = productQuestion(asked, last, now())
+    if (question?.followUp && context.state.pending) question = null
+    if (question && !(question.specific && state.memory.focus)) {
+      const started = Date.now()
+      const hits = await deps.env.searchProducts(question.query, MAX_CARDS).catch(() => null)
+      if (hits) {
+        const matches = matchingHits(hits, question, context.product_map ?? [])
+        // A follow-up that changes nothing ("aro dekhan") gives the next ones.
+        const next = !!question.followUp && !!last?.left && question.extra.join(' ') === last.extra.join(' ') && (question.max ?? null) === (last.max ?? null) && (question.min ?? null) === (last.min ?? null)
+        const page = browsePage(question, matches, hits.length >= MAX_CARDS, show, next ? last!.shown ?? [] : [])
+        if (page.shown.length) {
+          state.browse = page
+          state.memory.browse = browseMemory(question, now(), false, { shown: [...(next ? last!.shown ?? [] : []), ...page.shown.map((h) => h.product_id)], left: page.left })
+          any = true
+          state.steps.push({ tool: 'search_products', args: { query: question.query, by: 'the availability check' }, note: `${page.shown.length} found for the customer's question`, ms: Date.now() - started })
+        } else if (matches.some((h) => h.in_stock) && narrowed(question, matches)) {
+          // None fits a colour or budget that some of them have: say so and offer others.
+          words = noMatchText(question, lang)
+          state.memory.browse = browseMemory(question, now(), true)
+          any = true
+          state.steps.push({ tool: 'availability', note: 'Said none fits and offered others' })
+        }
+      }
+    }
+    return any ? words : null
   }
 
   // As the shop writes: no dashes, ৳ before the amount.
@@ -344,6 +353,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (state.unknownPhoto) {
     text = ''
     state.outgoing = []
+    state.browse = null
     // Nor does a product the model looked up anyway become the product of the chat.
     state.memory.focus = context.state.memory?.focus
   }
@@ -365,88 +375,74 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     }
   }
   const newSummary = state.pending && state.pending !== context.state.pending ? state.pending : null
-  // "Bracelet আছে?", "akta bracelet chai": yes, then (the owner's way, 8 Dec 2026) every product that fits with its name
-  // and price, then each one's photo with its price, one by one, then which one to confirm, whatever the model wrote;
-  // pictures of what they already saw listed ("pic of all"): the photos and the question. Not when it hands over, takes
-  // an order or a payment, or says the shop has none. None fits the customer's colour or budget: say so and offer others.
+  // The products the model chose to show, as this shop shows them (the owner's video, 8 Dec 2026): each one as its photo,
+  // then its name, its price (each colour with its price; "Ekhon stock e nei" for those out of stock, after the others),
+  // its main feature and its link, then which one to order; no list before them. What the model answered to another
+  // question in the same messages goes first. Not when it hands over, takes an order or a payment.
   let cards: ProductCard[] = []
   let closing = ''
-  // The photos the model sent itself (send_product_photos), in its order.
   const modelCards = () => state.outgoing.flatMap((o) => (o.kind === 'cards' ? o.cards : []))
   const dropModelCards = () => { state.outgoing = state.outgoing.filter((o) => o.kind !== 'cards') }
-  const sentByModel = modelCards()
-  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment
-  if (available && free && !state.ask) {
-    const list = inStockFor(available.matches, available.question)
-    // The model's own photos give way to every product of the kind when they are some of them (the owner's live chat,
-    // 8 Dec 2026: it sent 6 of the 8 bracelets, and so late that none reached the customer).
-    const some = sentByModel.every((c) => list.some((h) => h.product_id === c.product_id))
-    if (list.length && some && !(text && saysNone(text))) {
-      dropModelCards()
-      cards = productCards(list, lang)
-      const shown = list.slice(0, cards.length)
-      // Each one with its main feature from its own description ("Gold plated stainless steel"), the owner's must.
-      const details = await Promise.all(shown.map((h) => deps.env.product(h.product_id).catch(() => null)))
-      cards = cards.map((c, i) => ({ ...c, feature: featureOf(details[i] ?? { name: shown[i].name, category: shown[i].category }) || null }))
-      const q = available.question
-      text = q.photos && q.followUp
-        ? photosLead(lang)
-        : [leadFrom(text, list, lang), listText(shown, lang), list.length > shown.length ? moreText(lang) : ''].filter(Boolean).join('\n\n')
-      closing = closingText(lang, shown.length)
-      // One product shown: the chat is about it now ("eta nibo" means this one).
-      if (shown.length === 1) state.memory.focus = { product_id: shown[0].product_id, name: shown[0].name }
-      state.steps.push({ tool: 'availability', note: `Sent ${cards.length} product${cards.length === 1 ? '' : 's'}: the list with prices, then each photo with its price` })
-    } else if (!list.length && !sentByModel.length && ctx.asked_products?.none && !(text && saysNone(text)) && !(text && mentionsProducts(text, available.matches))) {
-      text = ctx.asked_products.none
-      state.steps.push({ tool: 'availability', note: 'Said none fits and offered others' })
-    }
-  }
-  // "Pic of all" after a list the model wrote itself (seen live on 8 Dec 2026: it said the photos were sent and none
-  // went): the photos of the products the last reply named, each with its price, whatever the model did (its own photos
-  // give way when they are some of them).
-  const lastAsked = asked[asked.length - 1] ?? ''
-  if (!cards.length && asksForPhotos(lastAsked) && free) {
-    const lastOut = [...messages].reverse().find((m) => m.direction === 'OUT' && m.body)
-    const named = lastOut?.body ? namedIn(lastOut.body, await deps.env.catalogBrief().catch(() => [])).slice(0, MAX_CARDS) : []
-    if (named.length && sentByModel.every((c) => named.some((p) => p.product_id === c.product_id))) {
-      const found = await Promise.all(named.map((p) => deps.env.product(p.product_id).then((d) => (d ? cardOf(d, lang) : null)).catch(() => null)))
-      const list = found.filter((c): c is ProductCard => !!c)
-      if (list.length) {
-        dropModelCards()
-        cards = list
-        text = photosLead(lang)
-        closing = closingText(lang, cards.length)
-        if (named.length === 1) state.memory.focus = { product_id: named[0].product_id, name: named[0].name }
-        state.steps.push({ tool: 'send_product_photos', args: { by: 'the photo request check' }, note: `Sent ${cards.length} photo${cards.length === 1 ? '' : 's'}, each with its name and price` })
-      }
-    }
-  }
-  // Photos the model chose itself (the look-alikes of a customer's photo, or products it picked): the same shape as
-  // above, its words (or "Ei je chobi gulo:"), the photos one by one, then the question.
-  const chosenByModel = modelCards()
-  if (!cards.length && chosenByModel.length && free && !state.ask) {
+  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask
+  /** Each product's own details (its colours and prices, its description for the feature), in one call when there is one. */
+  const detailsOf = (ids: string[]): Promise<Array<ProductDetail | null>> => (deps.env.products
+    ? deps.env.products(ids).catch(() => ids.map(() => null))
+    : Promise.all(ids.map((id) => deps.env.product(id).catch(() => null))))
+  if (state.browse && free) {
+    // A kind, the whole shop, or the next ones (send_product_photos with query, all or more).
+    const page = state.browse
     dropModelCards()
-    cards = chosenByModel.slice(0, MAX_CARDS)
+    const details = await detailsOf(page.shown.map((h) => h.product_id))
+    cards = page.shown.map((h, i) => styled(browseCard(h, details[i], lang), show))
+    text = otherWords(text, page.shown, '')
+    closing = [page.left ? leftText(page.left, lang) : page.capped ? moreText(lang) : '', closingFor(page.question, lang, page.seen)].filter(Boolean).join('\n\n')
+    // One product in all: the chat is about it now ("eta nibo" means this one).
+    if (page.seen === 1 && !page.left) state.memory.focus = { product_id: page.shown[0].product_id, name: page.shown[0].name }
+    const out = page.shown.filter((h) => !h.in_stock).length
+    state.steps.push({ tool: 'availability', note: `Sent ${cards.length} product${cards.length === 1 ? '' : 's'}, each photo with its name and price${show.feature ? ', feature' : ''}${show.link ? ' and link' : ''}${out ? ` (${out} out of stock, marked)` : ''}${page.left ? `; ${page.left} more to show when they ask` : ''}` })
+  } else if (state.browse) {
+    // Not shown after all (the chat went to the team, or an order took over): nothing is remembered as shown.
+    state.browse = null
+    state.memory.browse = context.state.memory?.browse
+  }
+  // Particular products the model chose (the look-alikes of a customer's photo, products they named): the photos one
+  // by one, then its question or "Kon ta order korte chan?".
+  const chosen = modelCards()
+  if (!cards.length && chosen.length && free) {
+    dropModelCards()
+    cards = chosen.slice(0, MAX_CARDS).map((c) => styled(c, show))
     const lines = text.split('\n')
     const last = lines[lines.length - 1].trim()
     const question = /[?？]$/.test(last) && last.length <= 160 ? last : ''
-    text = (question ? lines.slice(0, -1).join('\n').trim() : text) || photosLead(lang)
+    text = question ? lines.slice(0, -1).join('\n').trim() : text
     closing = question || closingText(lang, cards.length)
     // One product shown: the chat is about it now ("eta nibo" means this one).
     if (cards.length === 1) state.memory.focus = { product_id: cards[0].product_id, name: cards[0].title }
   }
-  // Their orders' status when they asked about it, whatever the model wrote (or when it could not answer).
-  if (tracked.length && !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !cards.length && !state.ticket
-      && !state.preorder && !state.payment && !state.outgoing.length && !mentionsOrders(text, tracked)) {
-    text = statusText(tracked, lang)
-    state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Gave the status of their order' })
+  // A reply that lists products it looked up, as text: they go as photos instead, like every product shown (seen live on
+  // 8 Dec 2026: eleven bracelets as one text and no photo).
+  if (!cards.length && free && text && (state.found?.length ?? 0) >= 2) {
+    const listed = [...new Set(namedIn(text, state.found!).map((n) => n.product_id))]
+      .map((id) => state.found!.find((h) => h.product_id === id)).filter((h): h is CatalogHit => !!h).slice(0, MAX_CARDS)
+    if (listed.length >= 2) {
+      const details = await detailsOf(listed.map((h) => h.product_id))
+      cards = listed.map((h, i) => styled(browseCard(h, details[i], lang), show))
+      text = otherWords(text, listed, '')
+      closing = closingText(lang, cards.length)
+      state.steps.push({ tool: 'send_product_photos', args: { by: 'the list check' }, note: `It listed ${cards.length} products as text: sent as photos with their names and prices instead` })
+    }
   }
-  // No order on the mobile number they gave: said plainly in the shop's language, whatever the model wrote (it may have
-  // given the status of another order of the chat).
-  if (notFound && !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !cards.length && !state.ticket
-      && !state.preorder && !state.payment && !state.outgoing.length && text !== notFound) {
-    text = notFound
+  const plain = !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !state.ticket && !state.preorder && !state.payment
+  // No order on the mobile number they gave (find_orders): said plainly in the shop's language, whatever the model wrote
+  // (it may have repeated another order's status from earlier in the chat).
+  if (state.notFound && plain && text !== state.notFound) {
+    text = state.notFound
     state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Said there is no order on the mobile number they gave' })
+  } else if (state.tracked?.length && plain && !mentionsOrders(text, state.tracked)
+      && !state.tracked.every((o) => !!o.shipment?.tracking_url && text.includes(o.shipment.tracking_url))) {
+    // Their orders were looked up and the reply leaves their status out (or there is no reply): it is added.
+    text = [text, statusText(state.tracked, lang)].filter(Boolean).join('\n\n')
+    state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Gave the status of their order' })
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
   if (!text && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment) {
@@ -473,6 +469,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   else if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
     extra.push(placedText(state.memory.last_order.number, state.memory.last_order.total, lang))
   }
+  // "Some were not sent" is said to the model once: after this answer they are simply the ones not shown yet.
+  if (state.memory.browse?.cut) state.memory.browse = { ...state.memory.browse, cut: undefined }
   const body = [text, ...extra].filter(Boolean).join('\n\n')
   const outgoing: Outgoing[] = []
   // The store's greeting first, at the start of a chat.
@@ -490,8 +488,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     intent: intentOf(state.steps, { ticket: !!state.ticket, handoff, pending: state.pending, orderPlaced: !!state.orderId }),
   }
   // For Activity: the words sent, with the photos named (their prices are in the list, or on each photo).
-  const photosLine = cards.length ? `Photos: ${cards.map((c) => `${c.title} (${c.subtitle})`).join(', ')}` : ''
+  const flat = (t: string) => t.split('\n').map((l) => l.replace(/^•\s*/, '').trim()).filter(Boolean).join(', ')
+  const photosLine = cards.length ? `Photos: ${cards.map((c) => `${c.title} (${flat(c.subtitle)})`).join('; ')}` : ''
   const logged = [greet ? greeting : '', body, photosLine, closing, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n')
-  // Answered from the catalog alone: no model round.
-  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: browseOnly ? 0 : rounds + 1, handoff, route }
+  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route }
 }

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
-  asksForPhotos, browseMemory, budgetIn, closingText, featureOf, inStockFor, leadFrom, leadText, listPrice, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
-  noMatchText, priceOf, priceText, productCards, productQuestion, saysNone, withoutListedProducts,
+  browseCard, browseMemory, browsePage, budgetIn, closingFor, closingText, DEFAULT_SHOW, featureOf, inStockFor, leftText, listPrice, matchingHits,
+  moreText, namedIn, narrowed, noMatchText, notShown, outOfStockFor, priceOf, priceText, productQuestion, questionOf, showProducts, styled, withoutListedProducts,
 } from './availability.ts'
 import type { CatalogHit } from './types.ts'
 
-// "Ring ache?": which messages ask whether the shop has a kind of product, which products answer it, and the lines
-// with their names and prices.
+// Which products answer a question about a kind of product, and how they are written. What the customer wants is the AI
+// model's to understand; the fixed reading of their words here ("ring ache?", "600 er moddhe") is used on the kind the
+// model names ("silver ring") and, by itself, only when every AI model is down.
 
 const hit = (name: string, price: number | [number, number], over: Partial<CatalogHit> = {}): CatalogHit => ({
   product_id: `p-${name.toLowerCase().replace(/\W+/g, '-')}`, name, category: null,
@@ -162,15 +163,6 @@ describe('a product\'s main feature, from its own words (the owner: "gold plated
 })
 
 describe('the products as cards, with the selling price', () => {
-  it('each card has the photo, the name, the price the customer pays and the store\'s page; every one of the kind, up to twenty', () => {
-    const list = Array.from({ length: 24 }, (_, n) => hit(`Bracelet ${n + 1}`, 500 + n * 10, { image_url: `https://cdn.example.com/b${n}.jpg`, link: `https://shop.example.com/b${n}` }))
-    const cards = productCards(list, 'BN')
-    expect(cards).toHaveLength(20)
-    expect(cards[0]).toEqual({ product_id: 'p-bracelet-1', title: 'Bracelet 1', subtitle: 'দাম ৳৫০০', image_url: 'https://cdn.example.com/b0.jpg', url: 'https://shop.example.com/b0' })
-    // No website: no page to open.
-    expect(productCards([hit('Moon Ring', 1250)], 'EN')[0]).toMatchObject({ subtitle: 'Price ৳1,250', image_url: null, url: null })
-  })
-
   it('on sale: the old selling price and the price now; otherwise the price alone', () => {
     expect(priceText(hit('Moon Ring', 690, { compare_at: 850 }), 'BN')).toBe('আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০')
     expect(priceText(hit('Moon Ring', 690, { compare_at: 850 }), 'BANGLISH')).toBe('Ager dam ৳850, ekhon matro ৳690')
@@ -188,10 +180,7 @@ describe('the products as cards, with the selling price', () => {
     expect(priceOf(hit('Moon Ring', 1250), 'BN')).toBe('৳১,২৫০')
   })
 
-  it('"জি, আছে।" before the cards, and a line when there are more than the cards show', () => {
-    expect(leadText('BN')).toBe('জি, আছে।')
-    expect(leadText('BANGLISH')).toBe('Ji, ache.')
-    expect(leadText('EN')).toBe('Yes, we have them.')
+  it('a line when there are more than one answer shows', () => {
     expect(moreText('BN')).toContain('আরও আছে')
   })
 
@@ -262,24 +251,6 @@ describe('what the customer wants: a colour, a budget, and what they asked befor
   })
 })
 
-describe('reading the reply', () => {
-  it('a reply that already names them or gives a price is left alone', () => {
-    const list = [hit('Moon Ring', 1250), hit('Clover Ring', 990)]
-    expect(mentionsProducts('Ji apu, ache!', list)).toBe(false)
-    expect(mentionsProducts('Ji, Moon Ring ache.', list)).toBe(true)
-    expect(mentionsProducts('Ji ache, dam 1250 taka.', list)).toBe(true)
-    expect(mentionsProducts('জি আছে, দাম ১,২৫০ টাকা', list)).toBe(true)
-    expect(mentionsProducts('Ji ache: ৳990 theke shuru', list)).toBe(true)
-  })
-
-  it('a reply that says the shop has none', () => {
-    expect(saysNone('Sorry apu, ring nai ekhon')).toBe(true)
-    expect(saysNone('দুঃখিত, এখন আংটি নেই')).toBe(true)
-    expect(saysNone('It is out of stock right now')).toBe(true)
-    expect(saysNone('Ji apu, ache!')).toBe(false)
-  })
-})
-
 describe('asking to see them (8 Dec 2026): "akta bracelet chai", "dekhan", "pic of all"', () => {
   const at = new Date('2026-12-08T09:20:00Z')
   const browse = { query: 'bracelet', kind: 'Bracelet', words: ['bracelet'], extra: [], min: null, max: null, at: '2026-12-08T09:18:00Z' }
@@ -304,22 +275,129 @@ describe('asking to see them (8 Dec 2026): "akta bracelet chai", "dekhan", "pic 
     expect(productQuestion(['ছবি দিন'], browse, at)?.photos).toBe(true)
     expect(productQuestion(['eta r pic den'], browse, at)).toBeNull()
     expect(productQuestion(['Pic of all'], { ...browse, at: '2026-12-06T09:00:00Z' }, at)).toBeNull()
-    expect(asksForPhotos('Pic of all')).toBe(true)
-    expect(asksForPhotos('price koto?')).toBe(false)
   })
 
-  it('the list: each name with its price (on sale, the old price too), then which one to confirm', () => {
-    expect(listText([hit('Four Leaf Clover Bracelet Black', 409), hit('Moon Ring', [1250, 1450])], 'BANGLISH')).toBe('• Four Leaf Clover Bracelet Black: ৳409\n• Moon Ring: ৳1,250 theke ৳1,450')
+  it('a price in a colour line (on sale, the old price too), and which one to order', () => {
     expect(listPrice({ price_min: 690, price_max: 690, compare_at: 850 }, 'BN')).toBe('৳৬৯০ (আগের দাম ৳৮৫০)')
     expect(listPrice({ price_min: 690, price_max: 690, compare_at: 850 }, 'EN')).toBe('৳690 (was ৳850)')
-    expect(closingText('EN', 3)).toBe('Which one would you like to confirm?')
-    expect(closingText('BANGLISH', 1)).toBe('Eta confirm korte chan?')
-    expect(leadFrom('Ji, amader kachhe kichu sundor bracelet ache!\n• Moon Ring, ৳1,250\nKonta pochondo?', [hit('Moon Ring', 1250)], 'BANGLISH')).toBe('Ji, amader kachhe kichu sundor bracelet ache!')
-    expect(leadFrom('Konta pochondo hoyeche?', [], 'BN')).toBe('জি, আছে।')
+    expect(closingText('EN', 3)).toBe('Which one would you like to order?')
+    expect(closingText('BANGLISH', 1)).toBe('Eta order korte chan?')
+  })
+
+  it('the closing names the kind, as in the owner\'s video: "Which bracelet would you like to order?"', () => {
+    const bracelet = productQuestion(['bracelet dekhao'])!
+    expect(closingFor(bracelet, 'EN', 4)).toBe('Which bracelet would you like to order?')
+    expect(closingFor(bracelet, 'BANGLISH', 4)).toBe('Kon bracelet ta order korte chan?')
+    expect(closingFor(productQuestion(['আংটি আছে?'])!, 'BN', 3)).toBe('কোন আংটিটা অর্ডার করতে চান?')
+    expect(closingFor(bracelet, 'BANGLISH', 1)).toBe('Eta order korte chan?')
+    expect(closingFor(productQuestion(['all product pic and price'])!, 'EN', 9)).toBe('Which product would you like to order?')
+  })
+
+  it('"all product pic and price", "ki ki product ache?", "সব প্রোডাক্ট দেখান", "collection ta dekhan": every product of the shop', () => {
+    for (const text of ['all product pic and price', 'Apnader ki ki product ache?', 'সব প্রোডাক্ট দেখান', 'collection ta dekhan', 'sob item er dam koto', 'product list din']) {
+      expect(productQuestion([text]), text).toMatchObject({ all: true, kind: null, query: '' })
+    }
+    // A kind named: that kind, not every product; another topic or one product: not this.
+    expect(productQuestion(['sob bracelet dekhan'])).toMatchObject({ kind: 'Bracelet' })
+    expect(productQuestion(['ei product ta ache?'])).toBeNull()
+    expect(productQuestion(['sob product e ki free delivery?'])).toBeNull()
+    // Every product: all the hits, in stock first; "1000 er moddhe?" next keeps to every product.
+    const all = productQuestion(['all product pic and price'])!
+    expect(matchingHits([hit('Old Ring', 500, { in_stock: false }), hit('Moon Ring', 1250), hit('Silk Saree', 2200)], all).map((h) => h.name)).toEqual(['Moon Ring', 'Silk Saree', 'Old Ring'])
+    const memory = browseMemory(all, new Date('2026-12-08T10:00:00Z'))
+    expect(productQuestion(['1000 er moddhe?'], memory, new Date('2026-12-08T10:05:00Z'))).toMatchObject({ all: true, max: 1000, followUp: true })
+  })
+
+  it('a product as the video shows it: its name, its price (each colour with its price), its main feature, its link; out of stock marked', () => {
+    const ring = { ...hit('Ancient Ring', [1250, 1450]), image_url: 'https://cdn.shopify.com/ring.png', link: 'https://sonar.example/product/ancient-ring' }
+    const detail = { product_id: ring.product_id, name: 'Ancient Ring', description: '925 sterling silver, tarnish free.', images: ['https://cdn.shopify.com/ring.png'], variants: [
+      { variant_id: 'v1', title: 'Silver / 7', color: 'Silver', size: '7', price: 1250, in_stock: true },
+      { variant_id: 'v2', title: 'Silver / 8', color: 'Silver', size: '8', price: 1250, in_stock: true },
+      { variant_id: 'v3', title: 'Gold / 7', color: 'Gold', size: '7', price: 1450, in_stock: false },
+    ] }
+    expect(browseCard(ring, detail, 'BANGLISH')).toEqual({ product_id: ring.product_id, title: 'Ancient Ring', subtitle: '• Silver: ৳1,250\n• Gold: ৳1,450 (ekhon stock e nei)',
+      image_url: 'https://cdn.shopify.com/ring.png', url: 'https://sonar.example/product/ancient-ring', feature: '925 sterling silver · Tarnish free' })
+    // One colour: the price as before; out of stock: said instead of the price (with a preorder when the shop opened it).
+    expect(browseCard(hit('Moon Ring', 990), null, 'EN').subtitle).toBe('Price ৳990')
+    expect(browseCard(hit('Old Ring', 500, { in_stock: false }), null, 'BANGLISH').subtitle).toBe('Ekhon stock e nei')
+    expect(browseCard(hit('Old Ring', 500, { in_stock: false }), { ...detail, variants: [], pre_order: true }, 'BN').subtitle).toBe('এখন স্টকে নেই, প্রিঅর্ডার করা যাবে')
+    expect(outOfStockFor([hit('Old Ring', 500, { in_stock: false }), hit('Moon Ring', 1250)], productQuestion(['ring ache?'])!).map((h) => h.name)).toEqual(['Old Ring'])
   })
 
   it('the products a reply named, in its order', () => {
     const brief = [{ product_id: 'p1', name: 'Moon Ring', image_url: null }, { product_id: 'p2', name: 'Four Leaf Clover Bracelet Black', image_url: null }, { product_id: 'p3', name: 'Star Ring', image_url: null }]
     expect(namedIn('• Four Leaf Clover Bracelet Black, ৳409\n• Moon Ring, ৳1,250', brief).map((p) => p.product_id)).toEqual(['p2', 'p1'])
+  })
+})
+
+describe('how a shop shows its products (AI assistant → Settings → Showing products)', () => {
+  const kind = productQuestion(['bracelet ache?'])!
+  const nine = [...Array.from({ length: 7 }, (_, i) => hit(`Bracelet ${i + 1}`, 300 + i)), hit('Old Bracelet A', 200, { in_stock: false }), hit('Old Bracelet B', 210, { in_stock: false })]
+
+  it('nothing saved: all of them, each with its feature and link, those out of stock too; a saved choice is read back safely', () => {
+    expect(showProducts(null)).toEqual(DEFAULT_SHOW)
+    expect(showProducts(undefined)).toEqual({ show: 0, link: true, feature: true, out_of_stock: true })
+    expect(showProducts({ show: 5, link: false })).toEqual({ show: 5, link: false, feature: true, out_of_stock: true })
+    // A number that is not one of the choices means all.
+    expect(showProducts({ show: 7, feature: false, out_of_stock: false })).toEqual({ show: 0, link: true, feature: false, out_of_stock: false })
+    expect(showProducts('junk')).toEqual(DEFAULT_SHOW)
+  })
+
+  it('all of them: in stock first, then those out of stock; nothing left', () => {
+    const page = browsePage(kind, nine, false, DEFAULT_SHOW)
+    expect(page.shown.map((h) => h.name)).toEqual([...nine.slice(0, 7).map((h) => h.name), 'Old Bracelet A', 'Old Bracelet B'])
+    expect(page).toMatchObject({ left: 0, total: 9, seen: 9, capped: false })
+    // Those out of stock stay out when the shop says so, and when none is in stock at all.
+    expect(browsePage(kind, nine, false, { ...DEFAULT_SHOW, out_of_stock: false }).shown).toHaveLength(7)
+    expect(browsePage(kind, nine.slice(7), false, DEFAULT_SHOW).shown).toEqual([])
+  })
+
+  it('a few at a time: the first ones and how many are left; the next call leaves out the ones already shown', () => {
+    const opts = { ...DEFAULT_SHOW, show: 5 }
+    const first = browsePage(kind, nine, false, opts)
+    expect(first.shown.map((h) => h.name)).toEqual(['Bracelet 1', 'Bracelet 2', 'Bracelet 3', 'Bracelet 4', 'Bracelet 5'])
+    expect(first).toMatchObject({ left: 4, total: 9, seen: 5 })
+    const memory = browseMemory(kind, new Date('2026-12-08T10:00:00Z'), false, { shown: first.shown.map((h) => h.product_id), left: first.left })
+    expect(memory).toMatchObject({ kind: 'Bracelet', left: 4 })
+    expect(memory.shown).toHaveLength(5)
+    // The remembered question gives the next ones, to the last.
+    const next = browsePage(questionOf(memory), nine, false, opts, memory.shown)
+    expect(next.shown.map((h) => h.name)).toEqual(['Bracelet 6', 'Bracelet 7', 'Old Bracelet A', 'Old Bracelet B'])
+    expect(next).toMatchObject({ left: 0, seen: 9 })
+    expect(browsePage(kind, nine, false, opts, nine.map((h) => h.product_id)).shown).toEqual([])
+  })
+
+  it('the customer wrote while products were still on their way: those count as not shown, and "more" brings them', () => {
+    const all = browsePage(kind, nine, false, DEFAULT_SHOW)
+    const memory = { browse: browseMemory(kind, new Date('2026-12-08T10:00:00Z'), false, { shown: all.shown.map((h) => h.product_id), left: 0 }) }
+    // Three had gone when the customer wrote; the six after them were not sent.
+    const waiting = all.shown.slice(3).map((h) => h.product_id)
+    const cut = notShown(memory, waiting)
+    expect(cut.browse).toMatchObject({ kind: 'Bracelet', left: 6, cut: true })
+    expect(cut.browse!.shown).toEqual(all.shown.slice(0, 3).map((h) => h.product_id))
+    // "More" of the remembered question: exactly the ones that did not go, in their order.
+    const next = browsePage(questionOf(cut.browse!), nine, false, DEFAULT_SHOW, cut.browse!.shown)
+    expect(next.shown.map((h) => h.product_id)).toEqual(waiting)
+    expect(next.left).toBe(0)
+    // Nothing waiting, products of another list, or no list at all: nothing changes.
+    expect(notShown(memory, [])).toBe(memory)
+    expect(notShown(memory, ['p-something-else'])).toBe(memory)
+    expect(notShown({}, waiting)).toEqual({})
+    // The memory handed in is not changed.
+    expect(memory.browse.shown).toHaveLength(9)
+  })
+
+  it('how many are left, in the customer\'s language', () => {
+    expect(leftText(6, 'BANGLISH')).toBe('Aro 6 ta ache. Dekhte chaile bolun.')
+    expect(leftText(12, 'BN')).toBe('আরও ১২টি আছে। দেখতে চাইলে বলুন।')
+    expect(leftText(6, 'EN')).toBe('There are 6 more. Just say if you would like to see them.')
+    expect(leftText(1, 'EN')).toBe('There is 1 more. Just say if you would like to see it.')
+  })
+
+  it('a product message without its link or its feature when the shop turned them off', () => {
+    const card = { product_id: 'p1', title: 'Moon Ring', subtitle: 'Dam ৳1,250', image_url: 'https://cdn.example/moon.jpg', url: 'https://shop.example/moon', feature: 'Sterling silver' }
+    expect(styled(card, DEFAULT_SHOW)).toEqual(card)
+    expect(styled(card, { ...DEFAULT_SHOW, link: false })).toEqual({ ...card, url: null })
+    expect(styled(card, { ...DEFAULT_SHOW, feature: false })).toEqual({ ...card, feature: null })
   })
 })

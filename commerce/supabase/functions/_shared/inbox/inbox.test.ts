@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { commentAction, fetchPost, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendMessage, startPool } from './meta.ts'
+import { commentAction, fetchPost, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendCardsAsText, sendCardsBatch, sendMessage, startPool } from './meta.ts'
 import { insideReplyWindow, messengerReferral, parseWebhook, toIso, validSignature, whatsappReferral } from './parse.ts'
 
 describe('inbox webhooks: Messenger and Instagram', () => {
@@ -354,6 +354,49 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     }
   })
 
+  // One server call may only run so long and make so many requests: a few products go now, the rest in the next call.
+  it('a batch: at most so many go now, only their photos are fetched, and the ones left come back for the next call', async () => {
+    const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((k) => ({ product_id: `p-${k}`, title: `Ring ${k}`, subtitle: 'Dam ৳500', image_url: `https://cdn.shopify.com/s/files/1/${k}.png`, url: null }))
+    const { g, fetchFn, seen } = world()
+    const recorded: string[] = []
+    const first = await sendCardsBatch(g, messenger, seven, 'Dekhun', { max: 3, onSent: async (r) => { await new Promise((x) => setTimeout(x, 5)); recorded.push(r.body || r.external_id!) } })
+    expect(seen.photos).toHaveLength(3)
+    expect(delivered(fetchFn)).toEqual(['att-a', 'Ring a\nDam ৳500', 'att-b', 'Ring b\nDam ৳500', 'att-c', 'Ring c\nDam ৳500'])
+    expect(first.rest.map((c) => c.title)).toEqual(['Ring d', 'Ring e', 'Ring f', 'Ring g'])
+    // Each message was handed over as it went, in order (the photo, then its words), and all before the call ended.
+    expect(first.sent).toHaveLength(6)
+    expect(recorded).toEqual(first.sent.map((r) => r.body || r.external_id))
+    // The next call takes the rest; nothing left after it.
+    const next = await sendCardsBatch(g, messenger, first.rest, 'Dekhun', { max: 5 })
+    expect(next.rest).toEqual([])
+    expect(seen.photos).toHaveLength(7)
+    // No room at all in a call: nothing is fetched or sent, everything comes back.
+    const none = world()
+    const zero = await sendCardsBatch(none.g, messenger, seven, 'Dekhun', { max: 0 })
+    expect(none.fetchFn).not.toHaveBeenCalled()
+    expect(zero).toEqual({ sent: [], rest: seven })
+    // Asked after each product whether the next may go: "no" (the customer wrote again) stops the batch there.
+    const asked = world()
+    let goes = 0
+    const cutOff = await sendCardsBatch(asked.g, messenger, seven, 'Dekhun', { max: 5, next: async () => ++goes < 2 })
+    expect(goes).toBe(2)
+    expect(delivered(asked.fetchFn)).toEqual(['att-a', 'Ring a\nDam ৳500', 'att-b', 'Ring b\nDam ৳500'])
+    expect(cutOff.stopped).toBe(true)
+    expect(cutOff.rest.map((c) => c.title)).toEqual(['Ring c', 'Ring d', 'Ring e', 'Ring f', 'Ring g'])
+    // "Yes" every time: the whole batch goes, asked once per product, and nothing says it was stopped.
+    const through = world()
+    let ticks = 0
+    const whole = await sendCardsBatch(through.g, messenger, seven.slice(0, 2), 'Dekhun', { next: async () => { ticks++; return true } })
+    expect(ticks).toBe(2)
+    expect(whole.rest).toEqual([])
+    expect(whole.stopped).toBeUndefined()
+    // Where no later call can take them, they go as one text.
+    const text = world()
+    await sendCardsAsText(text.g, messenger, seven.slice(0, 2))
+    expect(delivered(text.fetchFn)).toEqual(['Ring a\nDam ৳500\n\nRing b\nDam ৳500'])
+    expect(await sendCardsAsText(text.g, messenger, [])).toEqual([])
+  })
+
   it('a photo that hangs is not waited for past the deadline', async () => {
     const { g, fetchFn } = world({ photoMs: 400 })
     const started = Date.now()
@@ -366,7 +409,8 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     let running = 0
     let most = 0
     const order: number[] = []
-    const pool = startPool([30, 5, 20, 1], 2, async (n) => {
+    // (The slowest takes long enough that a busy machine cannot let it overtake the others.)
+    const pool = startPool([150, 5, 20, 1], 2, async (n) => {
       most = Math.max(most, ++running)
       await new Promise((r) => setTimeout(r, n))
       running--
@@ -374,7 +418,7 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
       return n * 10
     })
     pool.forEach((p, i) => void p.then(() => order.push(i)))
-    expect(await Promise.all(pool)).toEqual([300, null, 200, 10])
+    expect(await Promise.all(pool)).toEqual([1500, null, 200, 10])
     expect(most).toBe(2)
     // The second and fourth were ready before the first: nobody waits for the slowest.
     expect(order.indexOf(1)).toBeLessThan(order.indexOf(0))

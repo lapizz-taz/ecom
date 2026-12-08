@@ -17,6 +17,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { AiSetup } from '@/features/inbox/ai-setup'
 import { KnowledgeFiles } from '@/features/inbox/knowledge-files'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
+import { ShowProductsFields, showOf } from '@/features/inbox/show-products'
 import { TeachDialog } from '@/features/inbox/teach-dialog'
 import { TrainDialog, type TrainTarget } from '@/features/inbox/train-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
@@ -26,7 +27,7 @@ import { formatNumber, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiGreetingSave, aiPhotosRequest, aiPreview, type AiRun, aiRunsRecent, type AiSettings,
+  type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiGreetingSave, aiPhotosRequest, aiPreview, aiProductsSave, type AiRun, aiRunsRecent, type AiSettings,
   aiSettingsSave, aiSettingsView, type AiSettingsView, aiSetupView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
   type PreviewCard, type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
@@ -50,7 +51,8 @@ const STEP_LABEL: Record<string, string> = {
   send_product_photos: 'Sent product photos', quote: 'Priced it with delivery', prepare_order: 'Made the order summary', place_order: 'Placed the order',
   find_orders: 'Looked up orders', prepare_order_change: 'Prepared a change', apply_order_change: 'Changed the order', hand_over: 'Handed over to the team',
   report_problem: 'Opened a ticket', approved_answers: 'Read your approved answers',
-  availability: 'Gave the products and their prices', greeting: 'Sent your greeting', submit_payment_proof: 'Passed the payment to your team',
+  availability: 'Showed the products', greeting: 'Sent your greeting', model: 'The AI model did not answer', reply_to: 'Read what the customer replied to',
+  voice_note: 'Listened to the voice note', submit_payment_proof: 'Passed the payment to your team',
   mark_spam: 'Marked as spam', knowledge_files: 'Read your documents',
 }
 
@@ -172,11 +174,14 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
   const set = (p: Partial<AiSettings>) => setDraft((d) => ({ ...d, ...p }))
   // The greeting is saved on its own (and only once its SQL is installed: the settings then carry it).
   const hasGreeting = 'greeting' in v.settings
+  // So is how products are shown (once its SQL is installed).
+  const hasProducts = 'products' in v.settings
   const save = useMutation({
     mutationFn: async () => {
-      const { greeting, ...rest } = draft
+      const { greeting, products, ...rest } = draft
       let next = await aiSettingsSave({ ...rest, handoff_message: draft.handoff_message.trim() || DEFAULT_HANDOFF })
       if (hasGreeting && (greeting ?? '').trim() !== (v.settings.greeting ?? '').trim()) next = await aiGreetingSave((greeting ?? '').trim())
+      if (hasProducts && JSON.stringify(showOf(products)) !== JSON.stringify(showOf(v.settings.products))) next = await aiProductsSave(showOf(products))
       return next
     },
     onSuccess: (next) => { qc.setQueryData(['ai-settings'], next); toast.success('Saved') },
@@ -281,6 +286,13 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
             checked={draft.can_change_orders} disabled={!manage} onChange={(can_change_orders) => set({ can_change_orders })} />
         </div>
       </Section>
+
+      {hasProducts && (
+        <Section title="Showing products" className="@3xl:col-span-2"
+          hint="The assistant decides when a customer wants to see products, from what they mean in any words. Each product goes as its photo, then its name and price. This is how they go.">
+          <ShowProductsFields value={showOf(draft.products)} disabled={!manage} onChange={(products) => set({ products })} />
+        </Section>
+      )}
 
       <Section title="Your team takes over" hint="Take over in any conversation from the line above the chat; the assistant then stays quiet there.">
         <Label htmlFor="ai-pause" className="text-xs font-normal text-muted-foreground">After a team member replies in a chat, the assistant waits</Label>

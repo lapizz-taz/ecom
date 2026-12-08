@@ -10,8 +10,10 @@ const ENDING = new RegExp('([A-Za-z])-(ti|ta|tir|tar|r|er|e|te|gulo|guli|gula|de
 
 function tidy(s: string, lang: Lang): string {
   let t = s
-    // 149৳ or 149 ৳ → ৳149
-    .replace(/([\d০-৯][\d০-৯,]*(?:\.\d+)?)[ \t]?৳/g, '৳$1')
+    // 149৳ or 149 ৳ → ৳149. Not when the sign already stands before the next amount ("size 7 ৳1,250" stays: the 7 is
+    // not the price).
+    .replace(/([\d০-৯][\d০-৯,]*(?:\.\d+)?)৳(?![\d০-৯])/g, '৳$1')
+    .replace(/([\d০-৯][\d০-৯,]*(?:\.\d+)?)[ \t]৳(?![ \t]?[\d০-৯])/g, '৳$1')
     // A mobile number written with a dash: 01711-000701 → 01711000701
     .replace(/\b(01\d{3})[-–](\d{6})\b/g, '$1$2')
     // ৳1,250–৳1,450, ৳500-800, sizes 6-9 → in words

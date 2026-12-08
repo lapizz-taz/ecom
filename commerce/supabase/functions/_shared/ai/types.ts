@@ -52,7 +52,11 @@ export interface Memory {
   photos?: Record<string, PhotoMatch[]>
   last_order?: { id: string; number: string; total: number }
   /** What the customer last asked to see ("silver bracelet, under ৳600"), so a follow-up keeps the preferences. */
-  browse?: { query: string; kind: string | null; words: string[]; extra: string[]; min?: number | null; max?: number | null; at: string; offered?: boolean }
+  browse?: { query: string; kind: string | null; words: string[]; extra: string[]; min?: number | null; max?: number | null; at: string; offered?: boolean; all?: boolean
+    /** The products already shown of it, and how many are left ("aro dekhan" gives the next ones). */
+    shown?: string[]; left?: number
+    /** Some of those left were on their way when the customer wrote again, and were not sent (said once, in the next answer). */
+    cut?: boolean }
 }
 
 /** The ad, post or link the chat came from (Meta's referral), with the ad's own words when the store's ads are synced. */
@@ -89,6 +93,11 @@ export interface AiContext {
     greeting?: string | null
     /** The store's answers to the setup (delivery, payment, returns, order updates, …). */
     setup?: SetupKnowledge
+    /**
+     * How products are shown (AI assistant → Settings → Showing products): {show: 0 (all) | 3 | 5 | 10 at a time, link,
+     * feature, out_of_stock}. None saved: every product, each with its feature and link, those out of stock too.
+     */
+    products?: { show?: number; link?: boolean; feature?: boolean; out_of_stock?: boolean } | null
   }
   /** The store's delivery areas and free-delivery offer (its delivery settings). */
   delivery?: DeliveryFacts | null
@@ -103,20 +112,6 @@ export interface AiContext {
   passages?: Array<{ doc: string; heading: string | null; text: string }>
   /** What the shop sells, from the AI Product Map: each group with a few words customers use and how many products. */
   product_map?: Array<{ name: string; words: string[]; count: number }>
-  /** "Ring ache?": the shop's products of the kind asked about, looked up before the answer (set by the engine). */
-  asked_products?: {
-    query: string; kind: string | null; products: CatalogHit[]; more: boolean
-    /** They go to the customer as picture cards after the reply. */
-    cards?: boolean
-    /** None of them fits the preferences (a colour, a budget): what to say instead. */
-    none?: string | null
-    /** The preferences, in words for the prompt ("silver, up to ৳600"). */
-    wants?: string | null
-  } | null
-  /** "Order er ki obostha?": the status of the customer's own orders, looked up before the answer (set by the engine). */
-  tracked_orders?: string | null
-  /** They gave a mobile number with no order on it (or not the order they named): what to say (set by the engine). */
-  orders_not_found?: string | null
 }
 
 export interface InlineMedia { mime: string; data: string }
@@ -168,6 +163,8 @@ export interface ToolEnv {
   preview: boolean
   searchProducts(query: string, limit: number): Promise<CatalogHit[]>
   product(id: string): Promise<ProductDetail | null>
+  /** Several products in one call, in the order asked (null for one not for sale); without it they are read one by one. */
+  products?(ids: string[]): Promise<Array<ProductDetail | null>>
   catalogBrief(): Promise<BriefItem[]>
   quote(items: PendingItem[], district: string | null, area: string | null, phone: string | null, coupon?: string | null): Promise<Quote>
   findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>

@@ -1,10 +1,11 @@
-// "Ring ache?", "আংটি আছে?", "do you have rings?", "ring er dam koto?": a customer asking whether the shop has a kind of
-// product, or what that kind costs. The engine looks the products up before the model answers (they go in the prompt),
-// and when the reply leaves them out it adds each one's name and price, so in every shop the customer hears "yes, we
-// have" with the products and their prices.
+// Products for a customer who wants to see them: which products are of the kind asked ("ring" never lists earrings),
+// which go now (all of them, or as many at a time as the shop chose) and how each is written (its price, each colour
+// with its own, its main feature, "out of stock"). What the customer wants is the AI model's to understand; the fixed
+// reading of words here ("ring ache?", "600 er moddhe", "আংটি আছে?") is used on the kind the model names ("silver ring"),
+// and on the customer's own words only when every AI model is down.
 import { PRODUCT_TYPES } from '../inbox/product-types.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
-import type { BriefItem, CatalogHit, ProductCard, ProductDetail } from './types.ts'
+import type { BriefItem, CatalogHit, Memory, ProductCard, ProductDetail, ProductVariant } from './types.ts'
 
 export type { ProductCard }
 
@@ -21,6 +22,8 @@ export interface ProductQuestion {
   followUp?: boolean
   /** They asked for the pictures ("bracelet er pic den", "pic of all" after a list). */
   photos?: boolean
+  /** Every product of the shop ("all product pic and price", "sob product dekhan", "ki ki product ache?"). */
+  all?: boolean
 }
 
 /** What the customer last asked to see, kept between messages so a follow-up keeps the preferences. */
@@ -29,6 +32,26 @@ export interface BrowseMemory {
   at: string
   /** Nothing matched and the assistant asked whether to show other products of that kind. */
   offered?: boolean
+  /** They asked for every product of the shop. */
+  all?: boolean
+  /** The products already shown of it (their ids), and how many are left to show ("more" gives the next ones). */
+  shown?: string[]
+  left?: number
+}
+
+/**
+ * How the shop wants products shown (AI assistant → Settings → Showing products): how many at a time (0: all of them, up
+ * to 20), and whether each product carries its page link, its main feature, and whether those out of stock are shown.
+ */
+export interface ShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean }
+export const SHOW_STEPS = [0, 3, 5, 10]
+export const DEFAULT_SHOW: ShowProducts = { show: 0, link: true, feature: true, out_of_stock: true }
+
+/** The shop's saved choice, with the defaults for what is missing (every product, with its link and feature). */
+export function showProducts(saved: unknown): ShowProducts {
+  const p = (saved && typeof saved === 'object' ? saved : {}) as Record<string, unknown>
+  const show = Number(p.show)
+  return { show: SHOW_STEPS.includes(show) ? show : 0, link: p.link !== false, feature: p.feature !== false, out_of_stock: p.out_of_stock !== false }
 }
 
 /** Lower case, punctuation as spaces, Bangla kept whole (its vowel signs are marks, not letters). */
@@ -57,6 +80,14 @@ const TAKE = new RegExp(' (nibo|nebo|nimu|neb|kinbo|kinmu|কিনবো|কি
 /** Asking for pictures: "pic of all", "chobi gula den", "ছবি দিন", "photos please". */
 const PHOTO_ASK = new RegExp(' (pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|ছবি|ছবিগুলো|পিক|পিকচার|ফটো) '.normalize('NFC'))
 
+/** Every product of the shop: "all product", "sob product", "ki ki product", "সব প্রোডাক্ট", "product list", "collection". */
+const ALL_WORDS = new RegExp(' (all|sob|shob|sobgula|sobgulo|sokol|ki ki|list|full|puro|pura|সব|সকল|সবগুলো|কি কি|কী কী|লিস্ট) '.normalize('NFC'))
+const PRODUCT_WORDS = new RegExp(' (product|products|prodact|prodacts|produt|prduct|item|items|jinis|jinish|mal|প্রোডাক্ট|পণ্য|আইটেম|জিনিস) '.normalize('NFC'))
+const COLLECTION = new RegExp(' (collection|catalog|catalogue|কালেকশন|ক্যাটালগ) '.normalize('NFC'))
+/** "Give" ("product list din"): asks for every product only together with the words above. */
+const GIVE = new RegExp(' (din|den|dao|dibe|diben|dite|give|send|pathan|pathao|দিন|দেন|দাও|দিবেন|পাঠান|পাঠাও) '.normalize('NFC'))
+const asksForAll = (t: string, asks: boolean) => (asks || GIVE.test(t)) && (COLLECTION.test(t) || (PRODUCT_WORDS.test(t) && ALL_WORDS.test(t)))
+
 /** Words that say nothing about which product (greetings, "do you have", "price", "the", "your"…). */
 const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader vai bhai bhaiya vaiya apu apa sir madam mam please plz pls
   ekta akta ekti ta ti gula gulo guli er ar r and or the a an any some you u do does have got has is are there here available availabe
@@ -77,9 +108,6 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   ঠিক আচ্ছা ধন্যবাদ সুন্দর ভালো অনেক খুব হ্যাঁ জি জ্বি হুম পছন্দ হয়েছে দারুণ টাকা টাকার মধ্যে ভিতরে ভেতরে নিচে কম কমে উপরে ওপরে বেশি থেকে বাজেট
   কি কী কোন কোনো কিছু আপনাদের আপনার ভাই ভাইয়া আপু একটা একটি টা টি গুলো এর আর আছে আছেন পাওয়া যাবে যায় পাবো পাব দেখান দাম কত নতুন
   ডিজাইন এটা ওটা এটার ওটার কবে হবে আমার জন্য চাই লাগবে নিবো কিনবো নেবো নেব নিব কিনব প্রোডাক্ট কাছে স্টক স্টকে`)
-
-/** A message of filler words only ("ok", "hmm", "ji apu"): nothing to answer on its own. */
-export const onlyFiller = (text: string) => clean(text).trim().split(' ').every((w) => !w || FILLER.has(w))
 
 /** "Colour": says nothing about which product ("red color er saree ache?"). */
 const COLOUR = wordsOf('color colour colors colours kalar কালার রং রঙ')
@@ -133,7 +161,7 @@ function kindOf(text: string | null | undefined): string | null {
 function questionIn(text: string): ProductQuestion | null {
   const t = clean(text)
   const asks = ASKS.some((re) => re.test(t))
-  if (t.trim().length < 3 || !(asks || TAKE.test(t))) return null
+  if (t.trim().length < 3 || !(asks || TAKE.test(t) || asksForAll(t, asks))) return null
   const tokens = t.trim().split(' ')
   if (tokens.some((w) => OTHER_TOPIC.has(w))) return null
   // The kind word written last is the thing asked for ("light weight ring" is a ring); of two that end together, the
@@ -162,6 +190,10 @@ function questionIn(text: string): ProductQuestion | null {
     const english = hit.v.type.keys[0]
     const query = [...new Set([english, hit.v.phrase, ...extra])].join(' ')
     return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
+  }
+  // Every product of the shop ("all product pic and price", "ki ki product ache?", "collection ta dekhan").
+  if (asksForAll(t, asks)) {
+    return { query: '', kind: null, words: [], extra: [], specific: false, all: true, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
   }
   // A kind we do not know ("tasbih ache?"): their own words, when they name something (not "X nibo": that is a choice).
   if (!asks) return null
@@ -208,7 +240,7 @@ function followUpIn(text: string, last: BrowseMemory): ProductQuestion | null {
   const t = clean(text)
   const tokens = t.trim().split(' ')
   if (!tokens.length || tokens.some((w) => OTHER_TOPIC.has(w))) return null
-  const base = { query: last.query, kind: last.kind, words: last.words, specific: false, followUp: true }
+  const base = { query: last.query, kind: last.kind, words: last.words, specific: false, followUp: true, ...(last.all ? { all: true } : {}) }
   if (last.offered && tokens.length <= 4 && YES_SHOW.test(t)) return { ...base, extra: [], min: null, max: null }
   // "Pic of all", "chobi gula den", "ছবি দিন": the photos of what they last asked to see, with the same preferences.
   if (PHOTO_ASK.test(t) && tokens.length <= 8 && !/ (ta|ti|টা|টি|eta|etar|ata|atar|eita|eitar|ota|otar|oita|oitar|এটা|এটার|এইটা|ওটা|ওইটা) /.test(t)) return { ...base, extra: last.extra, min: last.min ?? null, max: last.max ?? null, photos: true }
@@ -235,8 +267,66 @@ export function productQuestion(texts: string[], last?: BrowseMemory | null, now
 }
 
 /** What to remember of a question for the next message. */
-export const browseMemory = (q: ProductQuestion, now: Date, offered = false): BrowseMemory =>
-  ({ query: q.query, kind: q.kind, words: q.words, extra: q.extra, min: q.min ?? null, max: q.max ?? null, at: now.toISOString(), ...(offered ? { offered } : {}) })
+export const browseMemory = (q: ProductQuestion, now: Date, offered = false, page?: { shown: string[]; left: number }): BrowseMemory =>
+  ({ query: q.query, kind: q.kind, words: q.words, extra: q.extra, min: q.min ?? null, max: q.max ?? null, at: now.toISOString(), ...(offered ? { offered } : {}), ...(q.all ? { all: true } : {}),
+    ...(page ? { shown: page.shown.slice(0, 60), left: page.left } : {}) })
+
+/**
+ * The customer wrote while products were still on their way, and those were not sent: they count as not shown, so
+ * "more" brings them. Products that are not of what was last shown change nothing.
+ */
+export function notShown(memory: Memory, productIds: string[]): Memory {
+  const b = memory.browse
+  if (!b?.shown?.length || !productIds.length) return memory
+  const gone = new Set(productIds)
+  const shown = b.shown.filter((id) => !gone.has(id))
+  const back = b.shown.length - shown.length
+  if (!back) return memory
+  return { ...memory, browse: { ...b, shown, left: (b.left ?? 0) + back, cut: true } }
+}
+
+/** The question a browse memory stands for (the next ones of it: "aro dekhan"). */
+export const questionOf = (m: BrowseMemory): ProductQuestion =>
+  ({ query: m.query, kind: m.kind, words: m.words, extra: m.extra, specific: false, min: m.min ?? null, max: m.max ?? null, ...(m.all ? { all: true } : {}) })
+
+/** The products one answer shows, and what is left for the next. */
+export interface BrowsePage {
+  question: ProductQuestion
+  /** These go now, in stock first. */
+  shown: CatalogHit[]
+  /** How many more fit and were not shown yet. */
+  left: number
+  /** How many fit in all, and how many of them the customer has seen once these go. */
+  total: number
+  seen: number
+  /** The search gave as many as it can (the shop may have more of the kind). */
+  capped: boolean
+}
+
+/**
+ * Which products go now: every one that fits (in stock first, then, when the shop shows them, those out of stock), without
+ * the ones already shown; all of them (up to MAX_CARDS), or as many at a time as the shop chose.
+ */
+export function browsePage(q: ProductQuestion, matches: CatalogHit[], capped: boolean, opts: ShowProducts, already: string[] = []): BrowsePage {
+  const list = inStockFor(matches, q)
+  const others = opts.out_of_stock && list.length ? outOfStockFor(matches, q) : []
+  const every = [...list, ...others]
+  const seen = new Set(already)
+  const rest = every.filter((h) => !seen.has(h.product_id))
+  const shown = rest.slice(0, Math.min(opts.show || MAX_CARDS, MAX_CARDS))
+  return { question: q, shown, left: rest.length - shown.length, total: every.length, seen: every.length - (rest.length - shown.length), capped }
+}
+
+const LEFT: Record<Lang, (n: string) => string> = {
+  EN: (n) => (n === '1' ? 'There is 1 more. Just say if you would like to see it.' : `There are ${n} more. Just say if you would like to see them.`),
+  BANGLISH: (n) => `Aro ${n} ta ache. Dekhte chaile bolun.`,
+  BN: (n) => `আরও ${n}টি আছে। দেখতে চাইলে বলুন।`,
+}
+/** After a part of them: how many are left ("Aro 6 ta ache. Dekhte chaile bolun."). */
+export const leftText = (left: number, lang: Lang) => LEFT[lang](lang === 'BN' ? String(left).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(left))
+
+/** A product message as the shop wants it: without its link or its feature when the shop turned them off. */
+export const styled = (c: ProductCard, opts: ShowProducts): ProductCard => ({ ...c, url: opts.link ? c.url : null, feature: opts.feature ? c.feature ?? null : null })
 
 /** Whether a product's name (or else its category) names one of these words as a whole word. */
 function names(h: CatalogHit, terms: string[]): boolean {
@@ -252,6 +342,8 @@ function names(h: CatalogHit, terms: string[]): boolean {
  * earrings). Those with every narrowing word first, then in stock first.
  */
 export function matchingHits(hits: CatalogHit[], q: ProductQuestion, map: Array<{ name: string; words?: string[] | null }> = []): CatalogHit[] {
+  // Every product of the shop: all of them, in stock first.
+  if (q.all) return hits.map((h, i) => ({ h, i })).sort((a, b) => Number(b.h.in_stock) - Number(a.h.in_stock) || a.i - b.i).map((x) => x.h)
   const type = q.kind ? PRODUCT_TYPES.find((t) => t.name === q.kind) : undefined
   const terms = [...new Set([...(type ? [...type.keys, ...type.words] : []), ...q.words].map((w) => clean(w).trim()).filter((w) => w.length >= 2))]
   // The shop's own groups for it: named by the kind's words (not by "silver" in "silver ring", which may be a group too).
@@ -287,6 +379,12 @@ export function inStockFor(matches: CatalogHit[], q: ProductQuestion): CatalogHi
   return matches.filter((h) => h.in_stock && hasExtra(h, q, words) && inBudget(h, q))
 }
 
+/** The ones out of stock now, with the same narrowing words and budget: shown after those in stock, marked. */
+export function outOfStockFor(matches: CatalogHit[], q: ProductQuestion): CatalogHit[] {
+  const words = q.extra.filter((w) => matches.some((h) => hasExtra(h, q, [w])))
+  return matches.filter((h) => !h.in_stock && hasExtra(h, q, words) && inBudget(h, q))
+}
+
 /** A product with a size or colour within the budget. */
 export const inBudget = (h: CatalogHit, q: ProductQuestion) =>
   (q.max == null || Number(h.price_min) <= q.max) && (q.min == null || Number(h.price_max) >= q.min)
@@ -318,9 +416,6 @@ export function priceText(h: { price_min: number; price_max: number; compare_at?
   return `${PRICE[lang].price} ${priceOf(h, lang)}`
 }
 
-/** Whether a message asks for pictures ("pic of all", "chobi gula den", "ছবি দিন", "photos please"). */
-export const asksForPhotos = (text: string) => PHOTO_ASK.test(clean(text))
-
 /** One product (from get_product) as a picture card: its first photo, name, selling price and page. */
 export function cardOf(p: ProductDetail, lang: Lang): ProductCard | null {
   const url = p.images?.[0]
@@ -340,10 +435,6 @@ export function namedIn(reply: string, products: BriefItem[]): BriefItem[] {
     .filter((x) => x.at >= 0)
   return found.sort((a, b) => a.at - b.at || b.p.name.length - a.p.name.length).map((x) => x.p)
 }
-
-/** Picture cards for the products (Messenger and Instagram show at most 10). */
-export const productCards = (products: CatalogHit[], lang: Lang, max = MAX_CARDS): ProductCard[] =>
-  products.slice(0, max).map((h) => ({ product_id: h.product_id, title: h.name, subtitle: priceText(h, lang), image_url: h.image_url ?? null, url: h.link ?? null }))
 
 /** Every product of the kind asked goes, one by one (the owner, 8 Dec 2026: "send all bracelet pic"), up to this many. */
 export const MAX_CARDS = 20
@@ -383,10 +474,6 @@ export function featureOf(p: { name?: string | null; description?: string | null
   return all.join(' · ')
 }
 
-const LEAD: Record<Lang, string> = { EN: 'Yes, we have them.', BANGLISH: 'Ji, ache.', BN: 'জি, আছে।' }
-/** "জি, আছে।" when the model wrote nothing before the cards. */
-export const leadText = (lang: Lang) => LEAD[lang]
-
 const MORE: Record<Lang, string> = {
   EN: 'There are more. Tell me your budget or colour and I will pick some for you.',
   BANGLISH: 'Aro ache. Budget ba color bolle beche dite pari.',
@@ -403,32 +490,83 @@ export function listPrice(h: { price_min: number; price_max: number; compare_at?
   return priceOf(h, lang)
 }
 
-/** Every product with its name and price, one per line (the owner's "all product price" before the photos). */
-export const listText = (products: CatalogHit[], lang: Lang) => products.map((h) => `• ${h.name}: ${listPrice(h, lang)}`).join('\n')
-
 const CLOSING: Record<Lang, { many: string; one: string }> = {
-  EN: { many: 'Which one would you like to confirm?', one: 'Would you like to confirm this one?' },
-  BANGLISH: { many: 'Kon ta confirm korte chan?', one: 'Eta confirm korte chan?' },
-  BN: { many: 'কোনটা কনফার্ম করতে চান?', one: 'এটা কনফার্ম করতে চান?' },
+  EN: { many: 'Which one would you like to order?', one: 'Would you like to order this one?' },
+  BANGLISH: { many: 'Kon ta order korte chan?', one: 'Eta order korte chan?' },
+  BN: { many: 'কোনটা অর্ডার করতে চান?', one: 'এটা অর্ডার করতে চান?' },
 }
-/** After the photos: which one they want ("Then which one do u wanna confirm"). */
+/** After the photos: which one they want. */
 export const closingText = (lang: Lang, count: number) => (count === 1 ? CLOSING[lang].one : CLOSING[lang].many)
 
-const PHOTOS: Record<Lang, string> = { EN: 'Here are the photos:', BANGLISH: 'Ei je chobi gulo:', BN: 'এই যে ছবিগুলো:' }
-/** Before the photos when they asked for the pictures of what they already saw listed. */
-export const photosLead = (lang: Lang) => PHOTOS[lang]
+/**
+ * After the photos of a kind: "Kon bracelet ta order korte chan?", "কোন ব্রেসলেটটা অর্ডার করতে চান?", "Which bracelet would
+ * you like to order?" (the owner's video, 8 Dec 2026); every product: "Kon product ta …"; one shown: "Eta order korte chan?".
+ */
+export function closingFor(q: ProductQuestion, lang: Lang, count: number): string {
+  if (count === 1) return CLOSING[lang].one
+  const type = q.kind ? PRODUCT_TYPES.find((t) => t.name === q.kind) : undefined
+  const one = q.all ? null : type ? (lang === 'BN' ? type.words.find((w) => /[\u0980-\u09FF]/.test(w)) ?? null : type.keys[0]) : q.words.join(' ') || null
+  if (lang === 'BN') return `কোন ${one ?? 'প্রোডাক্ট'}টা অর্ডার করতে চান?`
+  if (lang === 'BANGLISH') return `Kon ${one ?? 'product'} ta order korte chan?`
+  return `Which ${one ?? 'product'} would you like to order?`
+}
+
+const OUT_OF_STOCK: Record<Lang, { out: string; pre: string }> = {
+  EN: { out: 'Currently out of stock', pre: 'Out of stock now, can be preordered' },
+  BANGLISH: { out: 'Ekhon stock e nei', pre: 'Ekhon stock e nei, preorder kora jabe' },
+  BN: { out: 'এখন স্টকে নেই', pre: 'এখন স্টকে নেই, প্রিঅর্ডার করা যাবে' },
+}
+
+/** A variant's colour or metal: its colour, or its first option when that option is one ("Metal": "Silver / 7" → "Silver"). */
+function colourOf(v: ProductVariant, firstOption: string): string {
+  if ((v.color ?? '').trim()) return v.color!.trim()
+  if (!/(colou?r|metal|material|plating|finish|tone|shade|রং|রঙ|কালার)/i.test(firstOption)) return ''
+  const first = (v.title ?? '').split(' / ')[0].trim()
+  return /^default( title)?$/i.test(first) ? '' : first
+}
+
+/** Each colour or metal with its price, when a product comes in two or more ("• Silver: ৳1,250\n• Gold: ৳1,450"). */
+export function colourPrices(d: ProductDetail | null | undefined, lang: Lang): string | null {
+  const first = Array.isArray(d?.option_names) ? String(d!.option_names[0] ?? '') : ''
+  const vs = (d?.variants ?? []).filter((v) => Number(v.price) > 0).map((v) => Object.assign({}, v, { colour: colourOf(v, first) })).filter((v) => v.colour)
+  const colours = [...new Set(vs.map((v) => v.colour))]
+  if (colours.length < 2) return null
+  return colours.map((c) => {
+    const of = vs.filter((v) => v.colour === c)
+    const prices = of.map((v) => Number(v.price))
+    const olds = of.filter((v) => Number(v.compare_at_price) > Number(v.price)).map((v) => Number(v.compare_at_price))
+    const price = listPrice({ price_min: Math.min(...prices), price_max: Math.max(...prices), compare_at: olds.length ? Math.max(...olds) : null }, lang)
+    return `• ${c}: ${price}${of.some((v) => v.in_stock) ? '' : ` (${OUT_OF_STOCK[lang].out.toLowerCase()})`}`
+  }).join('\n')
+}
 
 /**
- * The first line of the reply: the model's own short "yes" ("Ji, amader kachhe kichu sundor bracelet ache!"), not a
- * product line, a price or a question (the list and the question come after it); else "জি, আছে।".
+ * One product of a browse answer, as the owner's video shows it (8 Dec 2026): its photo, then its name, its price (each
+ * colour with its price, or "Ekhon stock e nei"), its main feature ("Gold plated stainless steel · Tarnish free") and its
+ * page on the shop's website when there is one.
  */
-export function leadFrom(reply: string, products: CatalogHit[], lang: Lang): string {
-  const first = withoutListedProducts(reply, products).split('\n').map((l) => l.trim()).find(Boolean) ?? ''
-  return first && first.length <= 160 && !/[?？]|৳|\d{3,}/.test(fromBanglaDigits(first)) ? first : leadText(lang)
+export function browseCard(h: CatalogHit, d: ProductDetail | null | undefined, lang: Lang): ProductCard {
+  const price = h.in_stock ? colourPrices(d, lang) ?? priceText(h, lang) : OUT_OF_STOCK[lang][d?.pre_order ? 'pre' : 'out']
+  return { product_id: h.product_id, title: h.name, subtitle: price, image_url: h.image_url ?? d?.images?.[0] ?? null, url: h.link ?? d?.link ?? null,
+    feature: featureOf(d ?? { name: h.name, category: h.category }) || null }
+}
+
+/**
+ * The model's own words besides its opening and the products: its answer to another question in the same messages
+ * ("ring ache?" and "delivery charge koto?"), kept after the list. Not a last line asking which one: the shop's own
+ * question comes after the photos.
+ */
+export function otherWords(reply: string, products: CatalogHit[], lead: string): string {
+  const lines = withoutListedProducts(reply, products).split('\n').map((l) => l.trim()).filter(Boolean)
+  const rest = lines.length && lead && lines[0].startsWith(lead) ? [lines[0].slice(lead.length).trim(), ...lines.slice(1)] : lines
+  const kept = rest.filter(Boolean)
+  while (kept.length && /[?？]\s*$/.test(kept[kept.length - 1]) && kept[kept.length - 1].length <= 120) kept.pop()
+  return kept.join('\n')
 }
 
 /** The kind in the customer's language: "ব্রেসলেট", "bracelet". */
 function kindWord(q: ProductQuestion, lang: Lang): string {
+  if (q.all) return lang === 'BN' ? 'প্রোডাক্ট' : lang === 'EN' ? 'products' : 'product'
   const type = q.kind ? PRODUCT_TYPES.find((t) => t.name === q.kind) : undefined
   if (!type) return q.words.join(' ')
   if (lang === 'BN') return type.words.find((w) => /[\u0980-\u09FF]/.test(w)) ?? type.words[0]
@@ -465,17 +603,3 @@ export function withoutListedProducts(reply: string, products: CatalogHit[]): st
     return !(/^\s*([•*\-–]|\d+[.)])\s+/.test(line) && /৳|\d{2,}/.test(fromBanglaDigits(line)))
   }).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
-
-/** Whether a reply already names one of them, gives one of their prices, or says any price at all. */
-export function mentionsProducts(reply: string, products: CatalogHit[]): boolean {
-  const text = reply.normalize('NFC').toLowerCase()
-  const digits = text.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/(\d),(?=\d)/g, '$1')
-  if (/৳\s*\d|\d\s*(tk|taka|টাকা)\b|টাকা/.test(digits)) return true
-  return products.some((h) => text.includes(h.name.normalize('NFC').toLowerCase())
-    || [h.price_min, h.price_max].some((p) => Number(p) >= 10 && new RegExp(`(^|[^0-9])${Math.round(Number(p))}([^0-9]|$)`).test(digits)))
-}
-
-/** A reply that says the shop does not have it (then nothing is added: two answers would contradict each other). */
-export const saysNone = (reply: string) =>
-  /\b(nai|nei|nay|not available|unavailable|out of stock|stock out|sold out|don'?t have|do not have|no longer)\b|নেই|নাই|পাওয়া যাচ্ছে না|স্টক আউট|শেষ হয়ে/i
-    .test(reply.normalize('NFC'))

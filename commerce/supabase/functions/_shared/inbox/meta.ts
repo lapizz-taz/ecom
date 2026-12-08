@@ -317,31 +317,58 @@ export const MAX_SENT_CARDS = 20
  * "(#100) Upload attachment failure"); when it cannot be had, Messenger and Instagram get a card with the photo's link
  * (Meta shows it from there), else the product goes as text, so the customer always gets every name and price. Each
  * message sent comes back with its words for the inbox.
+ *
+ * `max`: at most this many go now; with `deadline`, none is started past it. The ones not sent come back in `rest`, for
+ * the caller to send in a later call (or as text): one call must end in time and within the server's request limit.
+ * `onSent` gets each message right after Meta took it, in order, while the next ones are sent (the inbox records it
+ * before Meta's own echo of it arrives). `next` is asked after each product: false stops the batch there (the customer
+ * wrote again, a person took the chat over), and what was not sent comes back in `rest` with `stopped`.
  */
-export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<SentCard[]> {
-  const list = cards.slice(0, MAX_SENT_CARDS)
-  // Every photo starts uploading at once, four at a time (none started past the deadline), and each product goes as
-  // soon as its own photo is ready, in order: the first ones reach the customer while the others still upload (the
-  // owner's live chat, 8 Dec 2026: waiting for all of them first left no time to send any).
+export async function sendCardsBatch(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string,
+  opts: { deadline?: number; max?: number; onSent?: (r: SentCard) => Promise<void>; next?: () => Promise<boolean> } = {}): Promise<{ sent: SentCard[]; rest: CardInput[]; stopped?: boolean }> {
+  const all = cards.slice(0, MAX_SENT_CARDS)
+  const list = all.slice(0, Math.max(0, opts.max ?? all.length))
+  // Every photo of this batch starts uploading at once, four at a time (none started past the deadline), and each
+  // product goes as soon as its own photo is ready, in order: the first ones reach the customer while the others still
+  // upload (the owner's live chat, 8 Dec 2026: waiting for all of them first left no time to send any).
   const uploads = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => Promise.resolve(null)) : startPool(list, 4, async (c) => {
     const source = photoSource(c.image_url)
     const file = source ? await g.photoFile(source) : null
     return file ? uploadPhoto(g, t, file) : null
   }, opts.deadline)
-  const out: SentCard[] = []
-  for (const [i, c] of list.entries()) {
-    const uploaded = await beforeDeadline(uploads[i], opts.deadline)
-    // Out of time (the answer must end before the server stops it): the rest in one message as text, so every name and
-    // price still reaches the customer.
-    if (uploaded === LATE || (opts.deadline && Date.now() > opts.deadline)) {
-      const body = list.slice(i).map(cardText).join('\n\n')
-      const r = await sendMessage(g, t, { text: body.length > 1990 ? `${body.slice(0, 1989)}…` : body })
-      out.push({ external_id: r.external_id, attachments: r.attachments, body })
-      break
-    }
-    out.push(...await sendCard(g, t, c, view, uploaded))
+  const sent: SentCard[] = []
+  // What was sent is handed over one after another, in order, without holding up the next send.
+  let handed: Promise<void> = Promise.resolve()
+  const hand = (rs: SentCard[]) => {
+    sent.push(...rs)
+    if (opts.onSent) for (const r of rs) handed = handed.then(() => opts.onSent!(r)).catch(() => undefined)
   }
-  return out
+  try {
+    for (const [i, c] of list.entries()) {
+      const uploaded = await beforeDeadline(uploads[i], opts.deadline)
+      // Out of time (the call must end before the server stops it): the rest is the caller's.
+      if (uploaded === LATE || (opts.deadline && Date.now() > opts.deadline)) return { sent, rest: all.slice(i) }
+      hand(await sendCard(g, t, c, view, uploaded))
+      if (opts.next && !(await opts.next())) return { sent, rest: all.slice(i + 1), stopped: true }
+    }
+    return { sent, rest: all.slice(list.length) }
+  } finally {
+    await handed
+  }
+}
+
+/** The products not sent as photos, in one message as text, so every name and price still reaches the customer. */
+export async function sendCardsAsText(g: InboxGraph, t: SendTarget, cards: CardInput[]): Promise<SentCard[]> {
+  if (!cards.length) return []
+  const body = cards.map(cardText).join('\n\n')
+  const r = await sendMessage(g, t, { text: body.length > 1990 ? `${body.slice(0, 1989)}…` : body })
+  return [{ external_id: r.external_id, attachments: r.attachments, body }]
+}
+
+/** Every product now: as photos while there is time, the rest in one message as text. */
+export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<SentCard[]> {
+  const { sent, rest } = await sendCardsBatch(g, t, cards, view, opts)
+  return [...sent, ...await sendCardsAsText(g, t, rest)]
 }
 
 const LATE = Symbol('late')

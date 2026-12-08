@@ -10,6 +10,9 @@ import type { ConversationRow } from '@/services/inbox'
 export type ReplyLanguage = 'AUTO' | 'BN' | 'EN' | 'BANGLISH'
 export type ChannelBlock = 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'COMMENT'
 
+/** How products are shown to a customer who wants to see them: all of them (0) or 3, 5 or 10 at a time, and what goes under each photo. */
+export interface AiShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean }
+
 export interface AiSettings {
   enabled: boolean
   channel_ids: string[]
@@ -25,6 +28,8 @@ export interface AiSettings {
   handoff_message: string
   /** The store's greeting, sent first when a customer writes for the first time (null: none; absent before SQL 8). */
   greeting?: string | null
+  /** Showing products (null: all of them, each with its feature and link; absent before SQL 10). */
+  products?: Partial<AiShowProducts> | null
   updated_at?: string | null
 }
 
@@ -153,6 +158,8 @@ export const aiSettingsView = () => rpc<AiSettingsView>('ai_settings_view')
 export const aiSettingsSave = (patch: Partial<AiSettings>) => rpc<AiSettingsView>('ai_settings_save', { p: patch })
 /** The store's greeting (empty: none). */
 export const aiGreetingSave = (text: string) => rpc<AiSettingsView>('ai_greeting_save', { p_text: text })
+/** How this shop shows its products. */
+export const aiProductsSave = (p: AiShowProducts) => rpc<AiSettingsView>('ai_products_save', { p })
 export const aiPhotosRequest = () => rpc<AiSettingsView>('ai_photos_request')
 export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
 

@@ -6,6 +6,7 @@
 import { connect } from 'cloudflare:sockets'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { setSharedCache } from '../supabase/functions/_shared/cache.ts'
+import { setCallCounter } from '../supabase/functions/_shared/calls.ts'
 import { setRegistryRelay } from '../supabase/functions/_shared/domain-check.ts'
 import { setHistoryRelay } from '../supabase/functions/_shared/fraud/courier-history.ts'
 import { setPanelRelay } from '../supabase/functions/_shared/fraud/courier-panel.ts'
@@ -30,10 +31,29 @@ const requests = new AsyncLocalStorage<ExecutionContext>()
   },
 }
 
+// Outgoing requests per server call: Cloudflare allows a fixed number (50 on Workers Free), so work that needs many
+// (an answer with product photos) checks how many it has made and leaves the rest for a call of its own.
+const outgoing = new WeakMap<ExecutionContext, { n: number }>()
+setCallCounter(() => {
+  const ctx = requests.getStore()
+  return ctx ? outgoing.get(ctx)?.n ?? 0 : 0
+})
+
 let router: Router | null = null
 
 function setUp(env: Env): Router {
   const r = createRouter(env)
+  // Counted at the bottom, under the wrappers below: only requests that really leave the Worker.
+  const real = globalThis.fetch
+  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const ctx = requests.getStore()
+    if (ctx) {
+      const c = outgoing.get(ctx)
+      if (c) c.n++
+      else outgoing.set(ctx, { n: 1 })
+    }
+    return real(input, init)
+  }
   const origin = (env as { FUNCTIONS_URL?: string }).FUNCTIONS_URL?.replace(/\/functions\/v1\/?$/, '') || 'https://worker.internal'
   setLocalCaller((name, init) => r.invoke(name, new Request(`${origin}/functions/v1/${name}`, init)))
   // Customer emails through a seller's own mailbox (SMTP) use Cloudflare's TCP sockets here.
