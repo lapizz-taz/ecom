@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ImageOff, Search, X } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { badWordCounts } from '../../../supabase/functions/_shared/inbox/badwords.ts'
+import { PRICE_WAYS, type PriceWay, priceWay, withPriceWay } from '../../../supabase/functions/_shared/inbox/comment-price.ts'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -129,12 +130,37 @@ export function ReplyFields({ kind, value, onChange, ai, disabled, idPrefix }: {
           </div>
           {pub && value.mode === 'AI' && (
             <label className="flex items-center justify-between gap-3 text-sm">
-              <span>May say the price in public<span className="block text-xs text-muted-foreground">Off: the price goes in the private message only.</span></span>
+              <span>May say the price in public<span className="block text-xs text-muted-foreground">Off: the price goes in the private message only, and the reply says to check the inbox.</span></span>
               <Switch checked={!!value.say_price} disabled={disabled} onCheckedChange={(say) => onChange({ ...value, say_price: say })} />
             </label>
           )}
         </div>
       )}
+    </Section>
+  )
+}
+
+/**
+ * Where a customer who asks the price gets it: in their inbox, under the comment, or both. One choice that sets the
+ * public and private replies below it (they stay there for the details).
+ */
+export function PriceWayField({ pub, priv, onChange, disabled, idPrefix }: {
+  pub: ReplySettings; priv: ReplySettings; onChange: (v: { public: ReplySettings; private: ReplySettings }) => void; disabled?: boolean; idPrefix: string
+}) {
+  const way = priceWay(pub, priv)
+  return (
+    <Section title="When a customer asks the price"
+      hint="“Price?”, “pp”, “inbox”, “DM me”: the AI reads what each comment asks, in any words, and the price goes where you choose.">
+      <RadioGroup value={way ?? ''} onValueChange={(v) => onChange(withPriceWay(pub, priv, v as PriceWay))} disabled={disabled} aria-label="Where the price goes" className="gap-2 sm:grid-cols-3">
+        {PRICE_WAYS.map((w) => (
+          <Label key={w.value} htmlFor={`${idPrefix}-${w.value}`} className="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 font-normal has-[:checked]:border-primary">
+            <RadioGroupItem id={`${idPrefix}-${w.value}`} value={w.value} className="mt-0.5" />
+            <span className="space-y-0.5"><span className="block text-sm">{w.title}</span>
+              <span className="block text-xs text-muted-foreground">{w.hint}</span></span>
+          </Label>
+        ))}
+      </RadioGroup>
+      {!way && <p className="text-xs text-muted-foreground">{pub.on || priv.on ? 'Now: your own mix of the replies below.' : 'Now: no replies. Choosing one turns them on.'}</p>}
     </Section>
   )
 }
@@ -202,6 +228,7 @@ export function DefaultsDialog({ view, onClose, onSaved }: { view: CommentSettin
               </div>
             )}
           </Section>
+          <PriceWayField idPrefix="d-way" pub={d.public} priv={d.private} onChange={(v) => setD({ ...d, public: v.public, private: v.private })} />
           <ReplyFields kind="public" idPrefix="d-pub" value={d.public} ai={view.ai.available} onChange={(v) => setD({ ...d, public: v })} />
           <ReplyFields kind="private" idPrefix="d-priv" value={d.private} ai={view.ai.available} onChange={(v) => setD({ ...d, private: v })} />
           <Section title="Live videos" hint="Replies to comments on live videos too. Comments come fast during a live. Removal always works, and a live video given its own replies in Post settings always gets them."
@@ -278,6 +305,7 @@ export function PostDialog({ post, defaults, ai, onClose, onSaved }: {
           </Section>
           {choice === 'CUSTOM' && (
             <>
+              <PriceWayField idPrefix="p-way" pub={pub} priv={priv} onChange={(v) => { setPub(v.public); setPriv(v.private) }} />
               <ReplyFields kind="public" idPrefix="p-pub" value={pub} ai={ai} onChange={setPub} />
               <ReplyFields kind="private" idPrefix="p-priv" value={priv} ai={ai} onChange={setPriv} />
             </>

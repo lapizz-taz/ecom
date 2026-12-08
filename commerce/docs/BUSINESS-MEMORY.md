@@ -688,6 +688,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (Postgres and the Cloudflare copy), and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 67: a customer choosing a product,
   one saying "ok", and one who can no longer be reached, while the products are still arriving; the test makes the database's call
   back itself, as the local database cannot).
+- Where the price goes in comment replies (8 Dec 2026, night, the owner's words: "when customer asks for DM me, inbox price, a
+  private message goes to the DM with the price, and in the comment write check your DM, we have sent you the details … shop owners
+  want the customer to know the price in comments, or go to inbox, or in the comments as well"; no SQL; not published yet).
+  Messaging → Comment replies → "When a customer asks the price" (the Automate all posts card, Edit defaults, and a post's own
+  replies): In their inbox (a private message with the price; under the comment "check your inbox"), Under the comment (the price
+  in the public reply, no private message) or Both. It is one way of setting what a shop already had (`_shared/inbox/comment-price.ts`:
+  public replies, private replies, "May say the price in public"), so nothing new is stored. The AI reads what each comment asks
+  (intent PRICE covers "price?", "pp", "inbox", "DM me"); its replies are then made to keep the shop's choice (`decideComment`): a
+  private message that left the price out gets the post's products with their prices, a public reply that left it out gets "Dam
+  ৳409." (one product) or the names with theirs (two or three), a price in public when the shop keeps it private is not used ("Apnar
+  inbox e details pathiyechi, ektu check korun." goes instead). Only from the products the shop named for the post (Post settings),
+  never ones guessed from the caption, and only when the comment asks (price, details, order). The private message is sent first;
+  when Meta refuses it, the reply under the comment is "Details er jonno amader page e inbox korun." (with the price when it is
+  public), never "check your inbox". The shop's own texts are sent as they are.
+  Already there since SQL 7 and on by default in every store: bad words deleted by the list, and the AI check that deletes insults
+  the list misses ("The AI also catches insults the list misses", Edit defaults).
+  Tested: `comments.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
 - A number before a price (8 Dec 2026, night, found by a test; published on 8 Dec 2026, live e5abe77, its build passed): the rule that puts the taka sign before the amount
   ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already
   stands before the next amount where it is. The slip was live for part of 8 Dec 2026, in the assistant's own words only (not in the

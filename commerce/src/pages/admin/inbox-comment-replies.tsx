@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Download, EyeOff, Lock, MessageSquareReply, MessagesSquare, Radio, Search, Send, ShieldCheck, Trash2 } from 'lucide-react'
+import { Bot, Download, EyeOff, Lock, MessageSquareReply, MessagesSquare, Radio, Search, Send, ShieldCheck, Tag, Trash2 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
+import { PRICE_WAYS, type PriceWay, priceWay, withPriceWay } from '../../../supabase/functions/_shared/inbox/comment-price.ts'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { Badge } from '@/components/ui/badge'
@@ -9,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { CheckDialog, DefaultsDialog, PostDialog, PostThumb } from '@/features/inbox/comment-replies-parts'
+import { CheckDialog, Choice, DefaultsDialog, PostDialog, PostThumb } from '@/features/inbox/comment-replies-parts'
 import { CommentTestPanel } from '@/features/inbox/comment-test-panel'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { PlatformIcon } from '@/features/inbox/ui'
@@ -126,6 +127,7 @@ function AutomateCard({ view: v, post: firstPost, disabled, onToggle, onEdit }: 
       .filter(Boolean).join(' · ') || 'Nothing chosen'
     : 'Off'
   const aiNote = !v.ai.available && ((s.public.on && s.public.mode === 'AI') || (s.private.on && s.private.mode === 'AI'))
+  const way = priceWay(s.public, s.private)
   return (
     <Card data-testid="automate-all-posts">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
@@ -140,6 +142,12 @@ function AutomateCard({ view: v, post: firstPost, disabled, onToggle, onEdit }: 
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="divide-y">
+          <Row icon={<Tag />} title="When a customer asks the price" right={null}
+            hint={way ? PRICE_WAYS.find((w) => w.value === way)!.hint
+              : s.public.on || s.private.on ? 'Now: your own mix of the replies below. Choose one to set them.' : '“Price?”, “pp”, “inbox”, “DM me”: choose where the price goes. This turns the replies on.'}>
+            <Choice label="Where the price goes" value={way ?? ('' as PriceWay)} disabled={disabled}
+              options={PRICE_WAYS.map((w) => ({ value: w.value, label: w.title }))} onChange={(w) => onToggle(withPriceWay(s.public, s.private, w))} />
+          </Row>
           <Row icon={<MessagesSquare />} title="Public replies" hint={s.public.on ? (s.public.mode === 'AI' ? 'The AI replies under each comment' : `Your text: “${s.public.text.slice(0, 80)}”`) : 'No reply under comments'}
             right={<Switch checked={s.public.on} disabled={disabled || (!s.public.on && s.public.mode === 'TEXT' && !s.public.text.trim())} aria-label="Public replies"
               onCheckedChange={(on) => onToggle({ public: { ...s.public, on } })} />} />
