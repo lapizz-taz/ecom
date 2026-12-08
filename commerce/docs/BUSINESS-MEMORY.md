@@ -690,7 +690,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   back itself, as the local database cannot).
 - Where the price goes in comment replies (8 Dec 2026, night, the owner's words: "when customer asks for DM me, inbox price, a
   private message goes to the DM with the price, and in the comment write check your DM, we have sent you the details … shop owners
-  want the customer to know the price in comments, or go to inbox, or in the comments as well"; no SQL; not published yet).
+  want the customer to know the price in comments, or go to inbox, or in the comments as well"; no SQL; published on 8 Dec 2026, live 3548888, its build passed).
   Messaging → Comment replies → "When a customer asks the price" (the Automate all posts card, Edit defaults, and a post's own
   replies): In their inbox (a private message with the price; under the comment "check your inbox"), Under the comment (the price
   in the public reply, no private message) or Both. It is one way of setting what a shop already had (`_shared/inbox/comment-price.ts`:
