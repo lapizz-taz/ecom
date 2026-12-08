@@ -706,7 +706,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   public), never "check your inbox". The shop's own texts are sent as they are.
   Already there since SQL 7 and on by default in every store: bad words deleted by the list, and the AI check that deletes insults
   the list misses ("The AI also catches insults the list misses", Edit defaults). Find in menu: Price in Comments or Inbox.
-  Tested: `comments.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
+  Tested: `comments.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 69, 190 of 190 checks: "pp" and "Inbox
+  price plz" with the price going to the inbox, the price under the comment, both, Meta refusing the private message, and the
+  choice on the card, on a post with no product named in Post settings).
 - A number before a price (8 Dec 2026, night, found by a test; published on 8 Dec 2026, live e5abe77, its build passed): the rule that puts the taka sign before the amount
   ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already
   stands before the next amount where it is. The slip was live for part of 8 Dec 2026, in the assistant's own words only (not in the
