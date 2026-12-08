@@ -24,7 +24,7 @@ const answers: SetupKnowledge = {
   payment_methods: ['COD', 'BKASH', 'NAGAD'], advance_rule: 'OUTSIDE_DHAKA', advance_note: 'bKash 01711-000000 (Payment).',
   return_days: 3, return_conditions: 'Unused, in the box.', return_pays_damaged: 'SHOP', return_pays_wrong: 'SHOP', return_pays_mind: 'NOT_ALLOWED',
   open_parcel: 'RIDER', open_parcel_check: 'colour and size', pickup: true, pickup_address: 'Shop 12, Bashundhara City', pickup_hours: '11 AM–8 PM',
-  preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 to 20 days', support_hours: 'every day 10 AM–10 PM',
+  preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 to 20 days',
   style_example: 'Ji apu, ring ta available 💛 Size bolben?',
 }
 
@@ -44,9 +44,10 @@ describe('the setup told to the assistant', () => {
       'Opening the parcel before paying: yes, but only in front of the rider. They can check: colour and size',
       'Pickup from the shop: yes, at Shop 12, Bashundhara City, 11 AM–8 PM.',
       'Pre-orders: only the out-of-stock products get_product marks pre_order can be pre-ordered; advance: 50% by bKash; it takes 15 to 20 days.',
-      "The team's hours: every day 10 AM–10 PM.",
       'like this example from the team',
     ]) expect(text, want).toContain(want)
+    // The setup no longer asks for the team's hours (8 Dec 2026): a chat it cannot answer simply goes to the team.
+    expect(text).not.toContain("The team's hours")
     expect(setupPrompt({}, null)).toBe('')
     expect(setupPrompt({ preorder: 'ALL' }, null)).toBe('Pre-orders: any product that is out of stock can be pre-ordered.')
     expect(setupPrompt({ preorder: 'NO' }, null)).toBe('Pre-orders: not taken.')
@@ -79,7 +80,8 @@ describe('the setup told to the assistant', () => {
         'then call request_preorder',
         'Never use prepare_order or place_order for a pre-order.',
         'Several items can go in one order',
-        'say that the team will call or message to confirm it before it ships',
+        'the confirmation (order number, products, delivery charge, total, phone, address) goes to the customer for you',
+        'never ask for them in your own words',
         'and the transaction ID (TrxID)',
         'call submit_payment_proof and say the team will check the payment and confirm',
         'Spam: call mark_spam (and write nothing) only when the chat is not a real customer',

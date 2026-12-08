@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { runTurn } from './engine.ts'
 import { humanize } from './style.ts'
-import { orderSummary } from './summary.ts'
+import { detailsAsk, orderSummary, placedConfirmation } from './summary.ts'
 import type { AiContext, AiMessage, CatalogHit, Pending, PlaceResult, Quote, ToolEnv } from './types.ts'
 
 // The chat from the first hello to a confirmed order, against a scripted model: the store's greeting, products as cards
@@ -88,7 +88,7 @@ describe('the store\'s greeting', () => {
     const m = fakeModel([{ text: 'জি, আছে।' }])
     const first = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)]), { env: env(), gemini: model(m.f), now: () => now })
     expect(first.outgoing[0]).toEqual({ kind: 'text', text: 'আসসালামু আলাইকুম! Sonar এ স্বাগতম। কীভাবে সাহায্য করতে পারি?' })
-    expect(first.outgoing[1]).toEqual({ kind: 'text', text: 'জি, আছে।' })
+    expect(first.outgoing[1]).toEqual({ kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' })
     // The model was told the greeting went, so it does not greet again.
     expect(String((m.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)).toContain('GREETING')
     const later = await runTurn(context([msg('m1', 'IN', 'hi', 60), msg('m2', 'OUT', 'hello', 50), msg('m3', 'IN', 'hello', 5)],
@@ -105,12 +105,14 @@ describe('the store\'s greeting', () => {
 describe('from the products to a confirmed order, the same total everywhere', () => {
   it('the price in the chat is the selling price; the summary adds the delivery charge for the area; the order is saved for that total', async () => {
     const e = env()
-    // 1. "Bracelet আছে?": a card with the photo, name, the old and the new selling price, and the store's page.
+    // 1. "Bracelet আছে?": yes with the bracelet and its price, then its photo with the old and the new selling price and
+    //    the store's page, then whether to confirm it.
     const browse = await runTurn(context([msg('m1', 'IN', 'Bracelet আছে?', 5)], { settings: { ...context([]).settings, greeting: null } }),
       { env: e, gemini: model(fakeModel([{ text: 'জি, আছে।' }]).f), now: () => now })
     expect(browse.outgoing).toEqual([
-      { kind: 'text', text: 'জি, আছে।' },
+      { kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' },
       { kind: 'cards', cards: [{ product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: bracelet.image_url, url: bracelet.link }] },
+      { kind: 'text', text: 'এটা কনফার্ম করতে চান?' },
     ])
 
     // 2. The details without the area: it asks for the area first (the delivery charge depends on it).
@@ -122,6 +124,8 @@ describe('from the products to a confirmed order, the same total everywhere', ()
       { env: e, gemini: model(askArea.f), now: () => now })
     expect(r2.state.pending).toBeNull()
     expect(JSON.stringify(r2.state.steps)).toContain('the area and district of the address')
+    // The shop's own question for the area, not the model's words.
+    expect(r2.outgoing).toEqual([{ kind: 'text', text: 'Delivery charge er jonno apnar area ar district ta bolben? (Jemon: Mirpur, Dhaka)' }])
 
     // 3. With the area: the summary shows the products' price, the delivery charge for Mirpur, Dhaka, and the total.
     const prepare = fakeModel([
@@ -148,7 +152,50 @@ describe('from the products to a confirmed order, the same total everywhere', ()
     expect(e.placed).toHaveLength(1)
     expect(e.placed[0].total).toBe(1440)
     expect(r4.state.memory.last_order).toEqual({ id: 'o-1', number: 'W10501', total: 1440 })
-    expect(r4.text).toContain('W10501')
+    // The confirmation as the owner wrote it (8 Dec 2026), from the summary the customer said yes to, not the model's words.
+    expect(r4.outgoing).toHaveLength(1)
+    const confirmation = r4.outgoing[0].kind === 'text' ? r4.outgoing[0].text : ''
+    expect(confirmation.split('\n').slice(0, 11)).toEqual([
+      'Apnar order successfully place hoyeche ✅',
+      'Order number: W10501',
+      '',
+      'Silver Chain Bracelet x 2',
+      '1,380 taka',
+      '',
+      'Delivery charge 60 taka',
+      'Total: 1,440 taka',
+      '',
+      'Delivery details',
+      'Phone number: 01711000701',
+    ])
+    expect(confirmation).toContain('Address: House 12, Road 5, Mirpur, Dhaka')
+    expect(confirmation.endsWith('Order korar jonno dhonnobad')).toBe(true)
+    expect(confirmation).not.toContain('Dhonnobad apu!')
+  })
+
+  it('the confirmation in English and Bangla, with the delivery days and a coupon', () => {
+    const p = { number: 'W10502', lines: [{ name: 'Spider-Man Chain Necklace', variant: null, quantity: 1, unit_price: 349, line_total: 349 }], delivery_charge: 120,
+      total: 469, phone: '01743644301', address: 'Mymensingh Sadar, College Road', days: '2-3' }
+    expect(placedConfirmation(p, 'EN')).toBe([
+      'Your Order has been placed successfully ✅', 'Order number: W10502', '', 'Spider-Man Chain Necklace x 1', '349 Taka', '', 'Delivery Charge 120 Taka', 'Total: 469 Taka', '',
+      'Delivery Details', 'Phone Number: 01743644301', 'Address: Mymensingh Sadar, College Road', '', 'We hope you will receive your order within 2 to 3 working days.', 'Thank you for ordering',
+    ].join('\n'))
+    const bn = placedConfirmation({ ...p, discount: 50, coupon: 'EID10', total: 419, days: '1-2' }, 'BN')
+    expect(bn).toContain('আপনার অর্ডার সফলভাবে হয়েছে ✅')
+    expect(bn).toContain('Spider-Man Chain Necklace x ১\n৩৪৯ টাকা')
+    expect(bn).toContain('ছাড় (EID10): ৫০ টাকা')
+    expect(bn).toContain('ডেলিভারি চার্জ ১২০ টাকা\nমোট: ৪১৯ টাকা')
+    expect(bn).toContain('আশা করছি ১ থেকে ২ কর্মদিবসের মধ্যে অর্ডারটি পেয়ে যাবেন।')
+    expect(placedConfirmation({ ...p, delivery_charge: 0, total: 349, days: 'soon after Eid' }, 'BANGLISH')).toContain('Delivery charge Free\nTotal: 349 taka')
+  })
+
+  it('the question for what is missing: only what is missing, in the shop\'s words', () => {
+    expect(detailsAsk({ phone: true, address: true }, 'EN')).toBe('To place your order, we need:\n1. Mobile number\n2. Delivery address (with area and district)')
+    expect(detailsAsk({ name: true, phone: true, address: true }, 'BN')).toBe('অর্ডার করতে আমাদের লাগবে:\n১. আপনার নাম\n২. মোবাইল নম্বর\n৩. ডেলিভারি ঠিকানা (এলাকা ও জেলা সহ)')
+    expect(detailsAsk({ phone: 'invalid' }, 'BANGLISH')).toBe('Order korte amader lagbe:\n1. Mobile number (01 diye shuru, 11 digit)')
+    expect(detailsAsk({ area: true }, 'EN')).toBe('Which area and district is the address in? (For example: Mirpur, Dhaka) The delivery charge depends on it.')
+    expect(detailsAsk({ phone: true, area: true }, 'EN')).toBe('To place your order, we need:\n1. Mobile number\n2. Delivery address (with area and district)')
+    expect(detailsAsk({}, 'EN')).toBeNull()
   })
 
   it('free delivery only when the store\'s own pricing makes it free', () => {

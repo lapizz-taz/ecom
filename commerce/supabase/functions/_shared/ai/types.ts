@@ -1,6 +1,7 @@
 // Shapes shared by the assistant's engine, tools and preview.
 import type { Lang, ReplySetting } from './language.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
+import type { Totals } from './summary.ts'
 
 export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
 
@@ -32,6 +33,10 @@ export interface Pending {
   coupon?: string
   total: number
   summary: string
+  /** The summary's own numbers (products, delivery charge, total), for the confirmation once they say yes. */
+  totals?: Totals
+  /** The delivery area's working days ("1-2"), for the confirmation. */
+  days?: string | null
   created_at: string
   /** When the summary reached the customer (set once the reply is sent). */
   presented_at?: string | null

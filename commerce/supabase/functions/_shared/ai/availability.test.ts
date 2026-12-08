@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  browseMemory, budgetIn, inStockFor, leadText, matchingHits, mentionsProducts, moreText, narrowed, noMatchText, priceOf, priceText, productCards, productQuestion,
-  saysNone, withoutListedProducts,
+  asksForPhotos, browseMemory, budgetIn, closingText, inStockFor, leadFrom, leadText, listPrice, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
+  noMatchText, priceOf, priceText, productCards, productQuestion, saysNone, withoutListedProducts,
 } from './availability.ts'
 import type { CatalogHit } from './types.ts'
 
@@ -255,5 +255,49 @@ describe('reading the reply', () => {
     expect(saysNone('দুঃখিত, এখন আংটি নেই')).toBe(true)
     expect(saysNone('It is out of stock right now')).toBe(true)
     expect(saysNone('Ji apu, ache!')).toBe(false)
+  })
+})
+
+describe('asking to see them (8 Dec 2026): "akta bracelet chai", "dekhan", "pic of all"', () => {
+  const at = new Date('2026-12-08T09:20:00Z')
+  const browse = { query: 'bracelet', kind: 'Bracelet', words: ['bracelet'], extra: [], min: null, max: null, at: '2026-12-08T09:18:00Z' }
+
+  it('want, show and picture words ask about the kind, like "ache?"', () => {
+    for (const t of ['Yes akta bracelet chai ami', 'bracelet dekhan', 'show me bracelets', 'bracelet er pic den', 'ব্রেসলেট চাই', 'i want a bracelet', 'bracelet lagbe']) {
+      expect(productQuestion([t])?.kind, t).toBe('Bracelet')
+    }
+    expect(productQuestion(['bracelet er pic den'])?.photos).toBe(true)
+    expect(productQuestion(['Yes akta bracelet chai ami'])).toMatchObject({ query: 'bracelet', extra: [] })
+  })
+
+  it('not about a kind: ordering, sizes, the delivery charge, a number', () => {
+    for (const t of ['ami order korte chai', 'amar size 7 lagbe', 'delivery charge koto lagbe?', 'ami 2 ta chai', 'ata ase?', 'Ancient Ring silver size 7 nibo']) {
+      expect(productQuestion([t]), t).toBeNull()
+    }
+  })
+
+  it('"Pic of all" after a list: the photos of the same kind with the same preferences; "eta r pic den" is about one product', () => {
+    expect(productQuestion(['Pic of all'], browse, at)).toMatchObject({ kind: 'Bracelet', followUp: true, photos: true })
+    expect(productQuestion(['chobi gula den'], { ...browse, extra: ['silver'], max: 600 }, at)).toMatchObject({ extra: ['silver'], max: 600, photos: true })
+    expect(productQuestion(['ছবি দিন'], browse, at)?.photos).toBe(true)
+    expect(productQuestion(['eta r pic den'], browse, at)).toBeNull()
+    expect(productQuestion(['Pic of all'], { ...browse, at: '2026-12-06T09:00:00Z' }, at)).toBeNull()
+    expect(asksForPhotos('Pic of all')).toBe(true)
+    expect(asksForPhotos('price koto?')).toBe(false)
+  })
+
+  it('the list: each name with its price (on sale, the old price too), then which one to confirm', () => {
+    expect(listText([hit('Four Leaf Clover Bracelet Black', 409), hit('Moon Ring', [1250, 1450])], 'BANGLISH')).toBe('• Four Leaf Clover Bracelet Black: ৳409\n• Moon Ring: ৳1,250 theke ৳1,450')
+    expect(listPrice({ price_min: 690, price_max: 690, compare_at: 850 }, 'BN')).toBe('৳৬৯০ (আগের দাম ৳৮৫০)')
+    expect(listPrice({ price_min: 690, price_max: 690, compare_at: 850 }, 'EN')).toBe('৳690 (was ৳850)')
+    expect(closingText('EN', 3)).toBe('Which one would you like to confirm?')
+    expect(closingText('BANGLISH', 1)).toBe('Eta confirm korte chan?')
+    expect(leadFrom('Ji, amader kachhe kichu sundor bracelet ache!\n• Moon Ring, ৳1,250\nKonta pochondo?', [hit('Moon Ring', 1250)], 'BANGLISH')).toBe('Ji, amader kachhe kichu sundor bracelet ache!')
+    expect(leadFrom('Konta pochondo hoyeche?', [], 'BN')).toBe('জি, আছে।')
+  })
+
+  it('the products a reply named, in its order', () => {
+    const brief = [{ product_id: 'p1', name: 'Moon Ring', image_url: null }, { product_id: 'p2', name: 'Four Leaf Clover Bracelet Black', image_url: null }, { product_id: 'p3', name: 'Star Ring', image_url: null }]
+    expect(namedIn('• Four Leaf Clover Bracelet Black, ৳409\n• Moon Ring, ৳1,250', brief).map((p) => p.product_id)).toEqual(['p2', 'p1'])
   })
 })

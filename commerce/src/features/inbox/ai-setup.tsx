@@ -32,8 +32,7 @@ interface ZoneDraft { id?: string; name: string; districts: string; areas: strin
 interface Common { id?: string; q: string; a: string }
 interface Draft {
   k: SetupKnowledge
-  settings: { reply_language: ReplyLanguage; handover_notes: string }
-  assignee: string | null
+  settings: { reply_language: ReplyLanguage }
   zones: ZoneDraft[]
   removed: string[]
   freeOver: string
@@ -67,8 +66,6 @@ const STEPS: StepDef[] = [
   { id: 'returns', group: 'Setup', title: 'Returns and exchanges', question: 'How many days does a customer have to request a return or exchange? What conditions apply, and who pays the delivery charge?',
     required: true, keys: ['return_days', 'return_conditions', 'return_pays_damaged', 'return_pays_wrong', 'return_pays_mind'], done: (d) => d.k.return_days !== undefined && d.k.return_days !== null },
   { id: 'style', group: 'Setup', title: 'Reply style', question: 'Should the AI reply in Bangla, English, or natural Banglish, or match each customer’s language?', keys: ['style_example'], done: (d) => has(d.k.style_example) },
-  { id: 'support', group: 'Setup', title: 'Human support', question: 'When should the AI hand a chat to your team, who should receive it, and what are your support hours?',
-    keys: ['support_hours'], done: (d) => has(d.k.support_hours) || has(d.settings.handover_notes) || d.assignee !== null },
   { id: 'common', group: 'Every store', title: 'Common questions', question: 'What do customers ask you most often? Add up to three common questions and the reply you usually send.',
     hint: 'Each one is saved as an approved answer: the assistant answers similar questions the same way, in any language.', done: (d) => d.common.some((c) => c.id) },
   { id: 'parcel', group: 'Every store', title: 'Opening the parcel', question: 'Can customers open the parcel before paying? If yes, what can they check while the rider is there?',
@@ -102,8 +99,7 @@ function initial(v: AiSetupView, examples: AiExample[]): Draft {
   const setupAnswers = examples.filter((e) => e.note === 'From the setup').slice(0, 3).map((e) => ({ id: e.id, q: e.customer_text, a: e.reply_text }))
   return {
     k: { store_name: v.store.name ?? undefined, ...v.knowledge },
-    settings: { reply_language: v.settings.reply_language, handover_notes: v.settings.handover_notes },
-    assignee: v.settings.handoff_assignee,
+    settings: { reply_language: v.settings.reply_language },
     zones, removed: [], freeOver: String(Number(v.delivery.free_over) || ''),
     common: [...setupAnswers, ...Array.from({ length: Math.max(0, 3 - setupAnswers.length) }, () => ({ q: '', a: '' }))],
     preorderProducts: v.preorder_products ?? [],
@@ -267,7 +263,6 @@ async function saveStep(step: StepDef, d: Draft, v: AiSetupView, nextStep: numbe
   if (step.keys?.length) p.knowledge = Object.fromEntries(step.keys.map((k) => [k, has(d.k[k]) || typeof d.k[k] === 'boolean' || d.k[k] === 0 ? d.k[k] : null]))
   if (step.id === 'delivery' || step.id === 'delivery_time') await saveDelivery(d, v)
   if (step.id === 'style') p.settings = { reply_language: d.settings.reply_language }
-  if (step.id === 'support') { p.settings = { handover_notes: d.settings.handover_notes }; p.handoff_assignee = d.assignee }
   if (step.id === 'common') await saveCommon(d)
   if (step.id === 'preorders') p.preorder_products = d.k.preorder === 'SOME' ? d.preorderProducts : []
   await aiSetupSave(p)
@@ -363,24 +358,6 @@ function StepBody({ step, d, setD, setK, v }: { step: StepDef; d: Draft; setD: R
           <Field label="One reply that sounds like your brand" hint="It copies the tone, not the words.">
             <Textarea rows={3} maxLength={600} value={k.style_example ?? ''} onChange={(e) => setK({ style_example: e.target.value })} placeholder="Ji apu, ei ring ta available 💛 Size bolle ami check kore dicchi." />
           </Field>
-        </>
-      )
-    case 'support':
-      return (
-        <>
-          <Field label="When should it hand a chat to your team?" hint="It always hands over when it cannot answer, the customer asks for a person, or reports a problem.">
-            <Textarea rows={2} maxLength={1000} value={d.settings.handover_notes} onChange={(e) => setD((x) => ({ ...x, settings: { ...x.settings, handover_notes: e.target.value } }))} placeholder="Wholesale orders, more than 5 pieces, custom designs." />
-          </Field>
-          <Field label="Who receives it">
-            <Select value={d.assignee ?? 'ANY'} onValueChange={(x) => setD((y) => ({ ...y, assignee: x === 'ANY' ? null : x }))}>
-              <SelectTrigger className="w-full sm:w-80"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ANY">Anyone on the team (no one assigned)</SelectItem>
-                {v.team.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}{m.role ? ` · ${m.role}` : ''}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Support hours"><Input value={k.support_hours ?? ''} maxLength={200} onChange={(e) => setK({ support_hours: e.target.value })} placeholder="Every day, 10 AM to 10 PM" /></Field>
         </>
       )
     case 'common':

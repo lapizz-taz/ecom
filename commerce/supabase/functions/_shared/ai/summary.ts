@@ -66,6 +66,84 @@ export function changeSummary(orderNumber: string, t: Totals, c: Customer, lang:
 
 export const placedText = (orderNumber: string, total: number, lang: Lang) => T[lang].placed(orderNumber, taka(total, lang))
 
+/**
+ * What is still needed for the order, in the owner's words (8 Dec 2026): "To place your order, we need: 1. Mobile number
+ * 2. Delivery address". Only what is missing; the name only when the chat has none; just the area when the address has
+ * no area or district (the delivery charge depends on it).
+ */
+const ASK = {
+  EN: { head: 'To place your order, we need:', name: 'Your name', phone: 'Mobile number', badPhone: 'Mobile number (11 digits, starting with 01)',
+    address: 'Delivery address (with area and district)', area: 'Which area and district is the address in? (For example: Mirpur, Dhaka) The delivery charge depends on it.' },
+  BANGLISH: { head: 'Order korte amader lagbe:', name: 'Apnar nam', phone: 'Mobile number', badPhone: 'Mobile number (01 diye shuru, 11 digit)',
+    address: 'Delivery address (area o district soho)', area: 'Delivery charge er jonno apnar area ar district ta bolben? (Jemon: Mirpur, Dhaka)' },
+  BN: { head: 'অর্ডার করতে আমাদের লাগবে:', name: 'আপনার নাম', phone: 'মোবাইল নম্বর', badPhone: 'মোবাইল নম্বর (০১ দিয়ে শুরু, ১১ সংখ্যা)',
+    address: 'ডেলিভারি ঠিকানা (এলাকা ও জেলা সহ)', area: 'ডেলিভারি চার্জ জানাতে আপনার এলাকা আর জেলাটা বলবেন? (যেমন: মিরপুর, ঢাকা)' },
+} as const
+
+export interface MissingDetails { name?: boolean; phone?: boolean | 'invalid'; address?: boolean; area?: boolean }
+export function detailsAsk(m: MissingDetails, lang: Lang): string | null {
+  const w = ASK[lang]
+  const wanted: Array<string | null> = [m.name ? w.name : null, m.phone ? (m.phone === 'invalid' ? w.badPhone : w.phone) : null,
+    m.address || (m.area && (m.name || m.phone)) ? w.address : null]
+  const items = wanted.filter((x): x is string => !!x)
+  if (!items.length) return m.area ? w.area : null
+  return [w.head, ...items.map((t, i) => `${qty(i + 1, lang)}. ${t}`)].join('\n')
+}
+
+/** An order the assistant placed, for the confirmation. */
+export interface Placed { number: string; lines: SummaryLine[]; delivery_charge: number; discount?: number; coupon?: string | null; total: number; phone: string; address: string; days?: string | null }
+
+/** "1-2" (a delivery area's working days) in words: "1 to 2 working days"; null when it is not a number of days. */
+function daysText(raw: string | null | undefined, lang: Lang): string | null {
+  const t = (raw ?? '').trim()
+  const range = /^(\d+)\s*(?:-|–|to)\s*(\d+)\s*(?:working\s+)?(?:days?)?$/i.exec(t)
+  const one = /^(\d+)\s*(?:working\s+)?(?:days?)?$/i.exec(t)
+  if (!range && !one) return null
+  const [a, b] = range ? [Number(range[1]), Number(range[2])] : [Number(one![1]), null]
+  if (lang === 'BN') return b !== null ? `${qty(a, lang)} থেকে ${qty(b, lang)} কর্মদিবস` : `${qty(a, lang)} কর্মদিবস`
+  if (lang === 'BANGLISH') return b !== null ? `${a} theke ${b} working day` : `${a} working day`
+  return b !== null ? `${a} to ${b} working days` : `${a} working day${a === 1 ? '' : 's'}`
+}
+
+const PLACED = {
+  EN: { ok: 'Your Order has been placed successfully ✅', number: 'Order number', delivery: 'Delivery Charge', free: 'Free', discount: 'Discount', total: 'Total',
+    details: 'Delivery Details', phone: 'Phone Number', address: 'Address', thanks: 'Thank you for ordering', unit: 'Taka',
+    when: (d: string | null) => (d ? `We hope you will receive your order within ${d}.` : 'We hope you will receive your order soon.') },
+  BANGLISH: { ok: 'Apnar order successfully place hoyeche ✅', number: 'Order number', delivery: 'Delivery charge', free: 'Free', discount: 'Discount', total: 'Total',
+    details: 'Delivery details', phone: 'Phone number', address: 'Address', thanks: 'Order korar jonno dhonnobad', unit: 'taka',
+    when: (d: string | null) => (d ? `Asha kori ${d} er moddhe order ta peye jaben.` : 'Asha kori khub taratari order ta peye jaben.') },
+  BN: { ok: 'আপনার অর্ডার সফলভাবে হয়েছে ✅', number: 'অর্ডার নম্বর', delivery: 'ডেলিভারি চার্জ', free: 'ফ্রি', discount: 'ছাড়', total: 'মোট',
+    details: 'ডেলিভারির তথ্য', phone: 'ফোন নম্বর', address: 'ঠিকানা', thanks: 'অর্ডার করার জন্য ধন্যবাদ', unit: 'টাকা',
+    when: (d: string | null) => (d ? `আশা করছি ${d}ের মধ্যে অর্ডারটি পেয়ে যাবেন।` : 'আশা করছি খুব শিগগিরই অর্ডারটি পেয়ে যাবেন।') },
+} as const
+
+/**
+ * The confirmation once the order is in, as the owner wrote it (8 Dec 2026), from the confirmed summary's own numbers:
+ *   Your Order has been placed successfully ✅ / Order number / each product x quantity and its price / Delivery Charge /
+ *   Total / Delivery Details: Phone Number, Address / when it should arrive / Thank you for ordering
+ */
+export function placedConfirmation(p: Placed, lang: Lang): string {
+  const w = PLACED[lang]
+  const money = (n: number) => `${taka(n, lang).replace('৳', '')} ${w.unit}`
+  return [
+    w.ok,
+    `${w.number}: ${p.number}`,
+    '',
+    ...p.lines.flatMap((l) => [`${l.name}${l.variant ? ` (${l.variant})` : ''} x ${qty(l.quantity, lang)}`, money(l.line_total)]),
+    '',
+    ...(p.discount ? [`${w.discount}${p.coupon ? ` (${p.coupon})` : ''}: ${money(p.discount)}`] : []),
+    `${w.delivery} ${Number(p.delivery_charge) > 0 ? money(p.delivery_charge) : w.free}`,
+    `${w.total}: ${money(p.total)}`,
+    '',
+    w.details,
+    `${w.phone}: ${p.phone}`,
+    `${w.address}: ${p.address}`,
+    '',
+    w.when(daysText(p.days, lang)),
+    w.thanks,
+  ].join('\n')
+}
+
 // The ticket number the customer can quote (digits as they are, so it matches the team's screen).
 const TICKET = {
   EN: { sorry: (n: string) => `Sorry about this. We have noted it as ticket ${n}.`, number: (n: string) => `Your ticket number is ${n}.` },

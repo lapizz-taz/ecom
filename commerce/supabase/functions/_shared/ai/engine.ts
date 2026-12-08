@@ -4,8 +4,8 @@
 // real order number is added if the model left it out, a reported problem opens a ticket even if the model missed
 // it, a customer asking "ring ache?" hears yes with the products' names and prices, and a chat handed to the team gets
 // the store's own handoff message, once, as the last message.
-import { browseMemory, inStockFor, leadText, matchingHits, mentionsProducts, moreText, narrowed, noMatchText, productCards, type ProductQuestion,
-  productQuestion, saysNone, withoutListedProducts } from './availability.ts'
+import { asksForPhotos, browseMemory, cardOf, closingText, inStockFor, leadFrom, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
+  noMatchText, photosLead, productCards, type ProductQuestion, productQuestion, saysNone } from './availability.ts'
 import { findBadWord } from '../inbox/badwords.ts'
 import { type Content, generate, type Part, type ProviderCall, via } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
@@ -248,22 +248,48 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     }
   }
   const newSummary = state.pending && state.pending !== context.state.pending ? state.pending : null
-  // "Bracelet আছে?": yes, and the products that fit go as picture cards (photo, name, price), whatever the model wrote;
-  // not when it hands over, sends photos, takes an order or a payment, or says the shop has none. None fits the
-  // customer's colour or budget: say so and offer others.
+  // "Bracelet আছে?", "akta bracelet chai": yes, then (the owner's way, 8 Dec 2026) every product that fits with its name
+  // and price, then each one's photo with its price, one by one, then which one to confirm, whatever the model wrote;
+  // pictures of what they already saw listed ("pic of all"): the photos and the question. Not when it hands over,
+  // sends photos itself, takes an order or a payment, or says the shop has none. None fits the customer's colour or
+  // budget: say so and offer others.
   let cards: ProductCard[] = []
-  let moreLine = ''
+  let closing = ''
   if (available && !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment
       && !state.outgoing.some((o) => o.kind !== 'text')) {
     const list = inStockFor(available.matches, available.question)
     if (list.length && !(text && saysNone(text))) {
       cards = productCards(list, lang)
-      text = withoutListedProducts(text, list) || leadText(lang)
-      if (list.length > cards.length) moreLine = moreText(lang)
-      state.steps.push({ tool: 'availability', note: `Sent ${cards.length} product${cards.length === 1 ? '' : 's'} with photo, name and price` })
+      const shown = list.slice(0, cards.length)
+      const q = available.question
+      text = q.photos && q.followUp
+        ? photosLead(lang)
+        : [leadFrom(text, list, lang), listText(shown, lang), list.length > shown.length ? moreText(lang) : ''].filter(Boolean).join('\n\n')
+      closing = closingText(lang, shown.length)
+      // One product shown: the chat is about it now ("eta nibo" means this one).
+      if (shown.length === 1) state.memory.focus = { product_id: shown[0].product_id, name: shown[0].name }
+      state.steps.push({ tool: 'availability', note: `Sent ${cards.length} product${cards.length === 1 ? '' : 's'}: the list with prices, then each photo with its price` })
     } else if (!list.length && ctx.asked_products?.none && !(text && saysNone(text)) && !(text && mentionsProducts(text, available.matches))) {
       text = ctx.asked_products.none
       state.steps.push({ tool: 'availability', note: 'Said none fits and offered others' })
+    }
+  }
+  // "Pic of all" after a list the model wrote itself (seen live on 8 Dec 2026: it said the photos were sent and none
+  // went): the photos of the products the last reply named, each with its price, whatever the model did.
+  const lastAsked = asked[asked.length - 1] ?? ''
+  if (!cards.length && asksForPhotos(lastAsked) && !state.outgoing.some((o) => o.kind !== 'text') && !state.handover && !state.ticket
+      && !state.preorder && !state.orderId && !newSummary && !state.payment) {
+    const lastOut = [...messages].reverse().find((m) => m.direction === 'OUT' && m.body)
+    const named = lastOut?.body ? namedIn(lastOut.body, await deps.env.catalogBrief().catch(() => [])).slice(0, 10) : []
+    for (const p of named) {
+      const card = await deps.env.product(p.product_id).then((d) => (d ? cardOf(d, lang) : null)).catch(() => null)
+      if (card) cards.push(card)
+    }
+    if (cards.length) {
+      text = photosLead(lang)
+      closing = closingText(lang, cards.length)
+      if (named.length === 1) state.memory.focus = { product_id: named[0].product_id, name: named[0].name }
+      state.steps.push({ tool: 'send_product_photos', args: { by: 'the photo request check' }, note: `Sent ${cards.length} photo${cards.length === 1 ? '' : 's'}, each with its name and price` })
     }
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
@@ -277,13 +303,18 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (handoff && text && !/\d/.test(text) && text.length <= 200 && OWN_GOODBYE.test(text)) text = ''
   // The order summary goes exactly as made (products, subtotal, delivery charge, total), never the model's version.
   if (!handoff && newSummary) text = ''
+  // What is still needed for the order ("To place your order, we need: 1. Mobile number 2. Delivery address") and the
+  // confirmation once it is in go as the owner wrote them (8 Dec 2026), never the model's version.
+  if (!handoff && !newSummary && state.ask && !state.orderId) text = state.ask
+  if (!handoff && state.placed) text = ''
   // What must reach the customer, whatever the model wrote.
   const extra: string[] = []
   if (state.ticket && !text.includes(state.ticket.number)) extra.push(ticketText(state.ticket.number, lang, !text))
   if (state.preorder && !state.ticket && !/team|টিম|confirm|কনফার্ম/i.test(text)) extra.push(preorderText(lang))
   if (state.payment && !/team|টিম|check|যাচাই|confirm|কনফার্ম/i.test(text)) extra.push(paymentText(lang, !text))
   if (!handoff && newSummary) extra.push(newSummary.summary)
-  if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
+  if (state.placed) extra.push(state.placed)
+  else if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
     extra.push(placedText(state.memory.last_order.number, state.memory.last_order.total, lang))
   }
   const body = [text, ...extra].filter(Boolean).join('\n\n')
@@ -293,7 +324,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   outgoing.push(...state.outgoing)
   for (const part of splitText(body)) outgoing.push({ kind: 'text', text: part })
   if (cards.length) outgoing.push({ kind: 'cards', cards })
-  if (moreLine) outgoing.push({ kind: 'text', text: moreLine })
+  if (closing) outgoing.push({ kind: 'text', text: closing })
   // The store's handoff message, exactly as written, once, as the last message.
   const handoffMessage = (context.settings.handoff_message ?? '').trim() || DEFAULT_HANDOFF
   if (handoff) outgoing.push({ kind: 'text', text: handoffMessage })
@@ -302,6 +333,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     queue: state.ticket ? 'TICKET' as const : state.preorder ? 'PREORDER' as const : state.payment ? 'PAYMENT' as const : handoff ? 'UNREPLIED' as const : null,
     intent: intentOf(state.steps, { ticket: !!state.ticket, handoff, pending: state.pending, orderPlaced: !!state.orderId }),
   }
-  const logged = [greet ? greeting : '', body, cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n'), moreLine, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n')
+  // For Activity: the words sent, with the photos named (their prices are in the list, or on each photo).
+  const photosLine = cards.length ? `Photos: ${cards.map((c) => `${c.title} (${c.subtitle})`).join(', ')}` : ''
+  const logged = [greet ? greeting : '', body, photosLine, closing, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n')
   return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { commentAction, fetchPost, InboxGraph, privateReplyError, sendMessage } from './meta.ts'
+import { commentAction, fetchPost, inPool, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendMessage } from './meta.ts'
 import { insideReplyWindow, messengerReferral, parseWebhook, toIso, validSignature, whatsappReferral } from './parse.ts'
 
 describe('inbox webhooks: Messenger and Instagram', () => {
@@ -190,7 +190,7 @@ describe('inbox: sending', () => {
     expect(call(fetchFn, 3).body).toMatchObject({ recipient: { comment_id: 'P_1_c1' }, messaging_type: 'RESPONSE' })
   })
 
-  it('WhatsApp text replies quote the message; product photos go by link', async () => {
+  it('WhatsApp text replies quote the message; a product photo that cannot be had goes by link', async () => {
     const { g, fetchFn } = graph({ messages: [{ id: 'wamid.out' }] })
     const r = await sendMessage(g, { platform: 'WHATSAPP', account_id: '109', kind: 'MESSAGE', to: '8801711', inside_window: true },
       { text: 'ok', reply_to_external_id: 'wamid.1' })
@@ -198,7 +198,196 @@ describe('inbox: sending', () => {
     expect(call(fetchFn).body).toMatchObject({ messaging_product: 'whatsapp', to: '8801711', type: 'text', context: { message_id: 'wamid.1' } })
     await sendMessage(g, { platform: 'WHATSAPP', account_id: '109', kind: 'MESSAGE', to: '8801711', inside_window: true },
       { text: 'Ring ৳299', image_url: 'https://shop/ring.jpg' })
-    expect(call(fetchFn, 1).body).toMatchObject({ type: 'image', image: { link: 'https://shop/ring.jpg', caption: 'Ring ৳299' } })
+    // The photo is fetched first (no token goes to the shop's server); it is not an image here, so the link is sent.
+    expect(String(fetchFn.mock.calls[1][0])).toBe('https://shop/ring.jpg')
+    expect((fetchFn.mock.calls[1][1]?.headers as Record<string, string>).Authorization).toBeUndefined()
+    expect(call(fetchFn, 2).body).toMatchObject({ type: 'image', image: { link: 'https://shop/ring.jpg', caption: 'Ring ৳299' } })
+  })
+})
+
+describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Shopify photos sent by link)', () => {
+  /** A JPEG whose bytes carry the link it came from, so an upload tells which photo it was. */
+  const jpegOf = (url: string) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new TextEncoder().encode(url)])
+  /**
+   * A fake Meta and image server: photos (cdn.shopify.com, or a shop's own http link) come back as JPEG (or as
+   * `photoType`) after `photoMs`; an upload's id names the photo it carried (att-black for …/black.png); a sent message
+   * moves the clock on by `sendMs` (Date.now is the world's clock when `clock` is given).
+   */
+  const world = (opts: { photoType?: string; photoMs?: number; refuse?: (url: string, body: string) => boolean; clock?: { now: number }; sendMs?: number } = {}) => {
+    let inFlight = 0
+    const seen = { maxPhotosAtOnce: 0, photos: [] as string[] }
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input)
+      if (url.startsWith('https://cdn.shopify.com/') || url.startsWith('http://shop.example/')) {
+        seen.photos.push(url)
+        seen.maxPhotosAtOnce = Math.max(seen.maxPhotosAtOnce, ++inFlight)
+        if (opts.photoMs) await new Promise((r) => setTimeout(r, opts.photoMs))
+        inFlight--
+        return new Response(jpegOf(url), { status: 200, headers: { 'content-type': opts.photoType ?? 'image/jpeg' } })
+      }
+      const body = typeof init?.body === 'string' ? init.body : ''
+      if (opts.refuse?.(url, body)) return new Response(JSON.stringify({ error: { code: 100, message: 'Upload attachment failure.' } }), { status: 400 })
+      if (url.includes('/message_attachments') || url.includes('/media')) {
+        const form = init?.body as FormData
+        const file = (form.get('filedata') ?? form.get('file')) as Blob
+        const from = new TextDecoder().decode(new Uint8Array(await file.arrayBuffer()).slice(4))
+        const id = `att-${from.split('/').pop()!.split(/[.?]/)[0]}`
+        return new Response(JSON.stringify(url.includes('/media') ? { id } : { attachment_id: id }), { status: 200 })
+      }
+      if (opts.clock) opts.clock.now += opts.sendMs ?? 0
+      return new Response(JSON.stringify({ message_id: `m.${fetchFn.mock.calls.length}`, messages: [{ id: `wamid.${fetchFn.mock.calls.length}` }] }), { status: 200 })
+    })
+    return { g: new InboxGraph('TOKEN', '', fetchFn as unknown as typeof fetch), fetchFn, seen }
+  }
+  const calls = (fetchFn: ReturnType<typeof world>['fetchFn']) => fetchFn.mock.calls.map(([u, init]) => ({
+    url: String(u), auth: (init?.headers as Record<string, string> | undefined)?.Authorization, body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body instanceof FormData ? 'form' : null,
+  }))
+  const messenger = { platform: 'FACEBOOK' as const, account_id: 'PAGE', kind: 'MESSAGE' as const, to: 'PSID', inside_window: true }
+  const whatsapp = { platform: 'WHATSAPP' as const, account_id: '109', kind: 'MESSAGE' as const, to: '8801711', inside_window: true }
+
+  it('a Shopify photo goes as a JPEG at most 1080 px wide; a drawn placeholder or a plain http link does not go at all', () => {
+    expect(sendablePhoto('https://cdn.shopify.com/s/files/1/clover.png?v=1700000000')).toBe('https://cdn.shopify.com/s/files/1/clover.png?v=1700000000&width=1080&format=jpg')
+    expect(sendablePhoto('https://sonar.example/cdn/shop/files/clover.png?width=600')).toBe('https://sonar.example/cdn/shop/files/clover.png?width=600&format=jpg')
+    expect(sendablePhoto('https://img.example.com/ring.jpg')).toBe('https://img.example.com/ring.jpg')
+    expect(sendablePhoto("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E")).toBeNull()
+    expect(sendablePhoto('http://img.example.com/ring.jpg')).toBeNull()
+    expect(sendablePhoto(null)).toBeNull()
+    // Fetched by us to upload: a shop's plain-http photo too (Meta gets the bytes, never that link); a drawing never.
+    expect(photoSource('http://shop.example/wp-content/uploads/ring.jpg')).toBe('http://shop.example/wp-content/uploads/ring.jpg')
+    expect(photoSource('https://cdn.shopify.com/s/files/1/clover.png')).toBe('https://cdn.shopify.com/s/files/1/clover.png?width=1080&format=jpg')
+    expect(photoSource("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E")).toBeNull()
+  })
+
+  it('Messenger: the photo is fetched without the token and uploaded as a file, then its words follow', async () => {
+    const { g, fetchFn } = world()
+    const r = await sendMessage(g, messenger, { image_url: 'https://cdn.shopify.com/s/files/1/clover.png?v=1', text: 'Four Leaf Clover Bracelet\nDam ৳409' })
+    const c = calls(fetchFn)
+    expect(c[0]).toMatchObject({ url: 'https://cdn.shopify.com/s/files/1/clover.png?v=1&width=1080&format=jpg', auth: undefined })
+    expect(c[1]).toMatchObject({ body: 'form', auth: 'Bearer TOKEN' })
+    expect(c[1].url).toContain('/PAGE/message_attachments')
+    expect(c[2].body).toMatchObject({ recipient: { id: 'PSID' }, message: { attachment: { type: 'image', payload: { attachment_id: 'att-clover' } } } })
+    expect(c[3].body).toMatchObject({ message: { text: 'Four Leaf Clover Bracelet\nDam ৳409' } })
+    // The inbox keeps the photo's own link.
+    expect(r.attachments).toEqual([{ type: 'image', url: 'https://cdn.shopify.com/s/files/1/clover.png?v=1' }])
+  })
+
+  it('a photo the shop serves as WebP is not uploaded (Messenger and WhatsApp do not take it): the link is tried instead', async () => {
+    const { g, fetchFn } = world({ photoType: 'image/webp' })
+    await sendMessage(g, messenger, { image_url: 'https://cdn.shopify.com/s/files/1/clover.png', text: 'Clover' })
+    const c = calls(fetchFn)
+    expect(c.some((x) => x.url.includes('message_attachments'))).toBe(false)
+    expect(c[1].body).toMatchObject({ message: { attachment: { type: 'image', payload: { url: 'https://cdn.shopify.com/s/files/1/clover.png?width=1080&format=jpg' } } } })
+  })
+
+  it('WhatsApp: the photo is uploaded as media and sent with its name and price as the caption', async () => {
+    const { g, fetchFn } = world()
+    await sendMessage(g, whatsapp, { image_url: 'https://cdn.shopify.com/s/files/1/clover.png', text: 'Clover\nDam ৳409' })
+    const c = calls(fetchFn)
+    expect(c[1].url).toContain('/109/media')
+    expect(c[2].body).toMatchObject({ type: 'image', image: { id: 'att-clover', caption: 'Clover\nDam ৳409' } })
+  })
+
+  const cards = [
+    { title: 'Four Leaf Clover Bracelet Black', subtitle: 'Dam ৳409', image_url: 'https://cdn.shopify.com/s/files/1/black.png', url: 'https://sonar.example/products/black' },
+    { title: 'Four Leaf Clover Bracelet Silver', subtitle: 'Dam ৳339', image_url: 'https://cdn.shopify.com/s/files/1/silver.png', url: null },
+  ]
+  const cardsText = ['Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'Four Leaf Clover Bracelet Silver\nDam ৳339']
+
+  /** What reached the customer, in order: each photo by its upload id, each text by its words. */
+  const delivered = (fetchFn: ReturnType<typeof world>['fetchFn']) => calls(fetchFn).filter((x) => /\/messages$/.test(x.url)).map((x) =>
+    x.body.message?.attachment?.payload?.attachment_id ?? x.body.image?.id ?? x.body.message?.attachment?.type ?? x.body.message?.text ?? x.body.text?.body ?? x.body.image?.link)
+
+  it('products go one by one: each photo with its name, price and link (the owner\'s way)', async () => {
+    const { g, fetchFn } = world()
+    const sent = await sendCards(g, messenger, cards, 'Dekhun')
+    expect(sent.map((s) => s.body)).toEqual(['Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
+    expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
+    // The inbox keeps each product's own photo.
+    expect(sent[0].attachments).toEqual([{ type: 'image', url: 'https://cdn.shopify.com/s/files/1/black.png' }])
+  })
+
+  it('the photos are fetched and uploaded side by side, four at a time, and still reach the customer in order', async () => {
+    const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((k) => ({ title: `Ring ${k}`, subtitle: 'Dam ৳500', image_url: `https://cdn.shopify.com/s/files/1/${k}.png`, url: null }))
+    const { g, fetchFn, seen } = world({ photoMs: 30 })
+    const started = Date.now()
+    await sendCards(g, messenger, many, 'Dekhun')
+    expect(seen.maxPhotosAtOnce).toBe(4)
+    expect(Date.now() - started).toBeLessThan(6 * 30)
+    expect(delivered(fetchFn)).toEqual(many.flatMap((c) => [`att-${c.title.slice(-1)}`, `${c.title}\nDam ৳500`]))
+  })
+
+  it('out of time: the products not sent yet go as one text message with every name and price, so the answer ends in time', async () => {
+    const clock = { now: 1_000 }
+    const spy = vi.spyOn(Date, 'now').mockImplementation(() => clock.now)
+    try {
+      const three = [...cards, { title: 'Moon Ring', subtitle: 'Dam ৳1,250', image_url: 'https://cdn.shopify.com/s/files/1/moon.png', url: null }]
+      // Each message takes a second; the deadline falls after the second product.
+      const { g, fetchFn } = world({ clock, sendMs: 1_000 })
+      const sent = await sendCards(g, messenger, three, 'Dekhun', { deadline: 3_500 })
+      expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black',
+        'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339', 'Moon Ring\nDam ৳1,250'])
+      expect(sent).toHaveLength(3)
+
+      // Already late: no photo is fetched at all, every product in one message.
+      const late = world({ clock })
+      await sendCards(late.g, messenger, three, 'Dekhun', { deadline: clock.now - 1 })
+      expect(late.seen.photos).toEqual([])
+      expect(delivered(late.fetchFn)).toEqual(['Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black\n\nFour Leaf Clover Bracelet Silver\nDam ৳339\n\nMoon Ring\nDam ৳1,250'])
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('a photo that hangs is not waited for past the deadline', async () => {
+    const { g, fetchFn } = world({ photoMs: 400 })
+    const started = Date.now()
+    await sendCards(g, messenger, [cards[1]], 'Dekhun', { deadline: Date.now() + 60 })
+    expect(Date.now() - started).toBeLessThan(350)
+    expect(delivered(fetchFn)).toEqual(['Four Leaf Clover Bracelet Silver\nDam ৳339'])
+  })
+
+  it('inPool keeps each result in its place and leaves out what fails', async () => {
+    expect(await inPool([3, 1, 2], 2, async (n) => {
+      await new Promise((r) => setTimeout(r, n * 5))
+      if (n === 1) throw new Error('refused')
+      return n * 10
+    })).toEqual([30, null, 20])
+  })
+
+  it('a shop\'s plain-http photo (WooCommerce) is uploaded as a file; Meta never gets that link, not even on a card', async () => {
+    const http = { title: 'Silk Scarf', subtitle: 'Dam ৳650', image_url: 'http://shop.example/wp-content/uploads/scarf.jpg', url: null }
+    const ok = world()
+    await sendCards(ok.g, messenger, [http], 'Dekhun')
+    expect(delivered(ok.fetchFn)).toEqual(['att-scarf', 'Silk Scarf\nDam ৳650'])
+    const refused = world({ refuse: (url) => url.includes('message_attachments') })
+    await sendCards(refused.g, messenger, [http], 'Dekhun')
+    const template = calls(refused.fetchFn).find((x) => x.body?.message?.attachment?.type === 'template')
+    expect(template?.body.message.attachment.payload.elements[0].image_url).toBeUndefined()
+  })
+
+  it('WhatsApp: each photo uploaded, then sent by its id with the name and price under it; refused, the link goes once, not fetched again', async () => {
+    const ok = world()
+    await sendCards(ok.g, whatsapp, cards, 'View')
+    expect(delivered(ok.fetchFn)).toEqual(['att-black', 'att-silver'])
+    expect(calls(ok.fetchFn).filter((x) => /\/messages$/.test(x.url)).map((x) => x.body.image.caption)).toEqual([cardsText[0], cardsText[1]])
+    const refused = world({ refuse: (url) => url.includes('/media') })
+    await sendCards(refused.g, whatsapp, [cards[1]], 'View')
+    expect(refused.seen.photos).toHaveLength(1)
+    expect(calls(refused.fetchFn).at(-1)?.body).toMatchObject({ type: 'image', image: { link: 'https://cdn.shopify.com/s/files/1/silver.png?width=1080&format=jpg', caption: cardsText[1] } })
+  })
+
+  it('a photo that cannot be uploaded at all: Messenger gets a card with the photo\'s link; refused too, the words go as text', async () => {
+    const card = world({ refuse: (url, body) => url.includes('message_attachments') || (url.endsWith('/messages') && body.includes('"type":"image"')) })
+    await sendCards(card.g, messenger, [cards[0]], 'Dekhun')
+    const template = calls(card.fetchFn).find((x) => x.body && typeof x.body === 'object' && x.body.message?.attachment?.type === 'template')
+    expect(template?.body.message.attachment.payload.elements).toEqual([{ title: 'Four Leaf Clover Bracelet Black', subtitle: 'Dam ৳409',
+      image_url: 'https://cdn.shopify.com/s/files/1/black.png?width=1080&format=jpg', default_action: { type: 'web_url', url: 'https://sonar.example/products/black' },
+      buttons: [{ type: 'web_url', url: 'https://sonar.example/products/black', title: 'Dekhun' }] }])
+
+    const text = world({ refuse: (url, body) => url.includes('message_attachments') || (url.endsWith('/messages') && /"type":"(image|template)"/.test(body)) })
+    const sent = await sendCards(text.g, messenger, [cards[0]], 'Dekhun')
+    expect(sent).toHaveLength(1)
+    expect(calls(text.fetchFn).at(-1)?.body).toMatchObject({ message: { text: 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black' } })
   })
 
   it('Meta errors come back in plain words', async () => {

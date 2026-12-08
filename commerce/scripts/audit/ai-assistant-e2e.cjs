@@ -78,6 +78,8 @@ const IMAGES = [
   ['customer-clover', svg('#ffffff', `<rect width="120" height="14" fill="#1877f2"/><circle cx="8" cy="7" r="4" fill="#fff"/><rect x="16" y="5" width="34" height="4" rx="2" fill="#fff" opacity=".8"/><g transform="translate(0 8)">${clover('#202124', '#c9a24a')}</g><rect x="8" y="108" width="60" height="4" rx="2" fill="#ccd0d5"/>`), 'clover'],
 ]
 const media = (name) => `${base}/media/ai-e2e/${name}.png`
+/** Each drawn photo by the SHA-1 of its bytes: an upload to the stand-in Meta says which photo it carried. */
+const PHOTO_BY_HASH = {}
 
 async function drawPictures() {
   const dir = join(S, 'dist/media/ai-e2e')
@@ -88,13 +90,15 @@ async function drawPictures() {
     await page.setContent(`<html><body style="margin:0">${markup}</body></html>`)
     const png = await page.locator('svg').screenshot({ type: 'png' })
     // The stand-in model reads what a customer photo shows from a note after the picture's end (viewers ignore it).
-    writeFileSync(join(dir, `${name}.png`), label ? Buffer.concat([png, Buffer.from(`FAKE-LABEL:${label}`)]) : png)
+    const bytes = label ? Buffer.concat([png, Buffer.from(`FAKE-LABEL:${label}`)]) : png
+    writeFileSync(join(dir, `${name}.png`), bytes)
+    PHOTO_BY_HASH[createHash('sha1').update(bytes).digest('hex')] ??= name
   }
   await browser.close()
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], geminiModels: [], openai: [], claude: [], claudeKeyChecks: 0, sends: [], signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
+const seen = { gemini: [], geminiModels: [], openai: [], claude: [], claudeKeyChecks: 0, sends: [], uploads: {}, signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
@@ -103,6 +107,7 @@ const PROFILES = {
   9001: { first_name: 'Nusrat', last_name: 'Jahan' }, 9002: { first_name: 'Karim', last_name: 'Mia' }, 9003: { first_name: 'Farhana', last_name: 'Rahman' },
   9004: { first_name: 'Tania', last_name: 'Akter' }, 9005: { first_name: 'Sadia', last_name: 'Islam' }, 9006: { first_name: 'Mehedi', last_name: 'Hasan' },
   9007: { first_name: 'Rumana', last_name: 'Chowdhury' }, 9008: { first_name: 'Nabila', last_name: 'Haque' }, 9009: { first_name: 'Shirin', last_name: 'Akter' },
+  9400: { first_name: 'Mitu', last_name: 'Akter' },
 }
 const HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 let counter = 0
@@ -303,13 +308,13 @@ function turn(body) {
         const [name] = latest.replace(/\[m\d+\]\s*/g, '').split(',')
         const address = latest.slice(latest.indexOf(phone) + phone.length).replace(/^[\s,]+/, '').trim()
         const coupon = /coupon\s+([a-z0-9_-]{3,32})/i.exec(allUser)?.[1]
-        return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }], customer_name: name.trim(), phone, address: address.replace(/,?\s*coupon\s+\S+/i, ''), ...(coupon ? { coupon_code: coupon } : {}) })
+        // "01743644301, College road, …": no name given (the chat's own name is used).
+        return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }], ...(/\d{6,}/.test(name) ? {} : { customer_name: name.trim() }), phone,
+          address: address.replace(/,?\s*coupon\s+\S+/i, ''), ...(coupon ? { coupon_code: coupon } : {}) })
       }
-      if (/(nibo|nebo)/.test(low) && pick) {
-        return say(t(`জি, ${p.name} – ${pick.title} (৳${pick.price})। অর্ডার করতে আপনার নাম, মোবাইল নম্বর আর পুরো ঠিকানা দিন।`,
-          `Ji, ${p.name} – ${pick.title} (৳${pick.price.toLocaleString('en-IN')}). Order korte apnar nam, mobile number ar full address din.`,
-          `Sure: ${p.name} – ${pick.title} (৳${pick.price.toLocaleString('en-IN')}). To order, please send your name, mobile number and full address.`))
-      }
+      // The product is chosen: prepare_order with it right away (the prompt's rule); the shop's own question for the
+      // details goes to the customer.
+      if (/(nibo|nebo)/.test(low) && pick) return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }] })
       const groups = {}
       for (const v of p.variants) {
         const k = v.color ?? v.title
@@ -390,7 +395,8 @@ function geminiToChat(parts, size) {
 const server = http.createServer(async (req, res) => {
   const chunks = []
   for await (const c of req) chunks.push(c)
-  const raw = Buffer.concat(chunks).toString('utf8')
+  const buf = Buffer.concat(chunks)
+  const raw = buf.toString('utf8')
   const url = new URL(req.url, fake)
   const reply = (status, body, type = 'application/json') => {
     res.writeHead(status, { 'Content-Type': type })
@@ -443,13 +449,27 @@ const server = http.createServer(async (req, res) => {
     const m = /^\/v[0-9.]+\/(.+)$/.exec(url.pathname)
     if (m) {
       const path = m[1]
+      // A product photo uploaded as a file first (Messenger and Instagram: message_attachments; WhatsApp: media), then
+      // sent by its id.
+      if (req.method === 'POST' && (path.endsWith('/message_attachments') || path.endsWith('/media'))) {
+        const form = await new Response(buf, { headers: { 'content-type': req.headers['content-type'] ?? '' } }).formData()
+        const file = form.get('filedata') ?? form.get('file')
+        const bytes = Buffer.from(await file.arrayBuffer())
+        const id = `upload_${++counter}`
+        seen.uploads[id] = { account: path.split('/')[0], photo: PHOTO_BY_HASH[createHash('sha1').update(bytes).digest('hex')] ?? null, size: bytes.length, mime: file.type, platform: form.get('platform'),
+          data: bytes.toString('base64') }
+        return reply(200, path.endsWith('/media') ? { id } : { attachment_id: id })
+      }
       if (req.method === 'POST' && path.endsWith('/messages')) {
         const b = JSON.parse(raw)
         const n = ++counter
         // A private reply to a comment goes by the comment's id; Meta answers with the person's id.
         const to = b.recipient?.id ?? (b.recipient?.comment_id ? `comment:${b.recipient.comment_id}` : b.to)
+        const uploadId = b.message?.attachment?.payload?.attachment_id ?? b.image?.id
+        const upload = seen.uploads[uploadId]
         seen.sends.push({ account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
-          image: b.message?.attachment?.payload?.url ?? b.image?.link ?? null,
+          // A photo by its upload: the drawn photo it carried (ring-silver …).
+          image: upload ? `upload:${upload.photo}` : b.message?.attachment?.payload?.url ?? b.image?.link ?? null, photo: upload?.photo ?? null, upload_id: upload ? uploadId : null,
           // Products as cards (Messenger and Instagram's generic template).
           cards: b.message?.attachment?.type === 'template' ? b.message.attachment.payload.elements : null, at: Date.now() })
         return reply(200, { recipient_id: b.recipient?.comment_id ? `psid-${b.recipient.comment_id}` : b.recipient?.id ?? b.to, message_id: `m_out_${n}`,
@@ -522,6 +542,46 @@ const whatsapp = (from, name, id, msg) => ({ object: 'whatsapp_business_account'
   messaging_product: 'whatsapp', metadata: { display_phone_number: '8801300000000', phone_number_id: WA_PHONE }, contacts: [{ profile: { name }, wa_id: from }],
   messages: [{ from, id, timestamp: String(Math.floor(Date.now() / 1000)), ...msg }] } }] }] })
 
+/**
+ * The products sent one by one: each photo (an uploaded file, a link, or a card's picture) with the words sent with it
+ * (WhatsApp's caption) or right after it (Messenger and Instagram send them as a second message).
+ */
+const productsIn = (out) => {
+  const list = []
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i]
+    if (x.cards) { for (const c of x.cards) list.push({ photo: c.image_url ?? null, title: c.title, subtitle: c.subtitle, url: c.buttons?.[0]?.url ?? null }); continue }
+    if (!x.image) continue
+    const next = out[i + 1]
+    const words = x.text ?? (next && !next.image && !next.cards ? next.text : null) ?? ''
+    if (!x.text && words) i++
+    const [title, subtitle, url] = words.split('\n')
+    list.push({ photo: x.photo ?? x.image, title, subtitle, url: url ?? null })
+  }
+  return list
+}
+/**
+ * The customer's side of a Messenger chat, drawn from what the stand-in Meta received: the shop's texts and the photo
+ * bytes it uploaded (left), the customer's own messages (right, blue).
+ */
+const messengerPage = (shop, items) => {
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const rows = items.map((x) => (x.photo
+    ? `<div class="row"><img class="ph" src="data:${x.mime};base64,${x.photo}" alt=""></div>`
+    : `<div class="row${x.me ? ' me' : ''}"><div class="b">${esc(x.text)}</div></div>`)).join('')
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+    body{margin:0;font:15px/1.38 -apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Bengali',sans-serif;background:#fff;color:#050505}
+    header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e4e6eb;background:#fff}
+    .av{width:36px;height:36px;border-radius:50%;background:#e4e6eb;display:grid;place-items:center;font-weight:600}
+    .name{font-weight:600}.sub{font-size:12px;color:#65676b}
+    main{padding:12px 12px 24px;display:flex;flex-direction:column;gap:6px}
+    .row{display:flex}.row.me{justify-content:flex-end}
+    .b{max-width:78%;padding:8px 12px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0}
+    .me .b{background:#0084ff;color:#fff}
+    .ph{width:62%;border-radius:18px;border:1px solid #e4e6eb}
+  </style></head><body><header><div class="av">${esc(shop.slice(0, 1))}</div><div><div class="name">${esc(shop)}</div>
+  <div class="sub">Messenger · what the customer received (stand-in Meta)</div></div></header><main>${rows}</main></body></html>`
+}
 const conversationOf = async (thread) => (await call('GET', `/rest/v1/inbox_conversations?thread_key=eq.${thread}&select=id`)).body?.[0]?.id
 const runsOf = async (conv) => (await call('GET', `/rest/v1/ai_runs?conversation_id=eq.${conv}&select=id,status,reply,error,steps,order_id&order=created_at`)).body ?? []
 /** Sends a customer message and waits for the assistant's answer (a new run), returning what went out to that customer. */
@@ -667,7 +727,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       no_delivery: "Saint Martin's Island",
       payment_methods: ['COD', 'BKASH', 'NAGAD'], advance_rule: 'OUTSIDE_DHAKA', advance_note: 'The delivery charge to bKash 01711-000000 (Payment), with your name as reference.',
       return_days: 3, return_conditions: 'Unused, in the box; an unboxing video for a damaged item.', return_pays_damaged: 'SHOP', return_pays_wrong: 'SHOP', return_pays_mind: 'CUSTOMER',
-      style_example: 'Ji apu, ei ring ta available. Size bolle ami check kore dicchi.', support_hours: 'Every day, 10 AM to 10 PM',
+      style_example: 'Ji apu, ei ring ta available. Size bolle ami check kore dicchi.',
       open_parcel: 'RIDER', open_parcel_check: 'The product, colour and size, in front of the rider.',
       pickup: true, pickup_address: 'Shop 12, Level 4, Bashundhara City, Dhaka', pickup_hours: '11 AM to 8 PM, closed Tuesday', pickup_note: 'Message us before coming.',
       preorder: 'SOME', preorder_advance: '50% by bKash', preorder_days: '15 to 20 days',
@@ -710,7 +770,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('Banglish customer → Banglish reply (Auto)', /Write this answer in Banglish/.test(lastTurn?.body.systemInstruction.parts[0].text ?? '') && /Apu, eta amader/.test(r.text), r.text)
 
     r = await say(A, messenger(A, 'm.a3', { text: 'silver ta nibo, size 7' }))
-    step('"silver ta nibo, size 7" — the right variant, asks for name, mobile and address', r.run?.status === 'REPLIED' && /Silver \/ 7/.test(r.text) && /nam, mobile number ar full address/.test(r.text), r.text)
+    step('"silver ta nibo, size 7": the shop\'s own question for the details (the name is the one on the chat)', r.run?.status === 'REPLIED'
+      && r.text === 'Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)' && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order'), r.text)
 
     r = await say(A, messenger(A, 'm.a4', { text: 'Nusrat Jahan, 01839382035, House 12, Road 5, Shewrapara, Mirpur, Dhaka' }))
     const conv = r.conv
@@ -746,9 +807,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     // =========================================================== Messenger: two look-alike necklaces
     const B = '9002'
     r = await say(B, messenger(B, 'm.b1', { text: 'eta ache?', attachments: [{ type: 'image', payload: { url: media('customer-clover') } }] }))
-    const pics = r.out.filter((x) => x.image)
-    step('a screenshot like two products: both photos sent, the customer asked which one', r.run?.status === 'REPLIED' && pics.length === 2 && /Clover Necklace Black/.test(r.text) && /Clover Necklace Onyx/.test(r.text) && /kon ta/i.test(r.text)
-      && r.out.findIndex((x) => x.image) < r.out.findIndex((x) => /kon ta/i.test(x.text ?? '')), JSON.stringify(r.out))
+    // Each product on its own: its photo uploaded as a file, then its name and price; then the question.
+    const pics = productsIn(r.out)
+    const picNames = pics.map((x) => `${x.title} ${x.subtitle}`).join(' | ')
+    step('a screenshot like two products: both photos sent, each with its price, the customer asked which one', r.run?.status === 'REPLIED' && pics.length === 2
+      && pics.map((x) => x.photo).join() === 'clover-black,clover-onyx' && /Clover Necklace Black Dam ৳549/.test(picNames) && /Clover Necklace Onyx Dam ৳599/.test(picNames) && /kon ta/i.test(r.text)
+      && r.out.findIndex((x) => x.image || x.cards) < r.out.findIndex((x) => /kon ta/i.test(x.text ?? '')), JSON.stringify(r.out))
 
     // =========================================================== WhatsApp: Bangla voice note → tracking; changes
     const C = '8801712345058'
@@ -790,12 +854,15 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const ringList = ringPrompt.split("PRODUCTS FOR THE CUSTOMER'S QUESTION (they ask")[1]?.split('\n\n')[0] ?? ''
     step('"ring ache?": the shop\'s rings are looked up first and put in the instructions (the stud earrings left out)',
       /whether the shop has this kind of product: Ring/.test(ringList) && /- Ancient Ring \(product_id [0-9a-f-]{36}\): ৳1,250 to ৳1,450/.test(ringList) && !/Earrings/.test(ringList), ringList)
-    step('"ring ache?" with a model that only says yes: "Ji apu, ache!", then each ring as a card with its name and selling price',
-      r.run?.status === 'REPLIED' && r.out.length === 2 && r.out[0].text === 'Ji apu, ache! 😊' && r.out[1].cards?.length === 1
-        && r.out[1].cards[0].title === 'Ancient Ring' && r.out[1].cards[0].subtitle === 'Dam ৳1,250 theke ৳1,450', JSON.stringify({ status: r.run?.status, out: r.out }))
+    const igRing = productsIn(r.out)
+    step('"ring ache?" with a model that only says yes: "Ji apu, ache!" with each ring and its price, then each ring\'s photo with its selling price, then which one',
+      r.run?.status === 'REPLIED' && r.out.length === 4 && r.out[0].text === 'Ji apu, ache! 😊\n\n• Ancient Ring: ৳1,250 theke ৳1,450' && igRing.length === 1 && igRing[0].photo === 'ring-silver'
+        && igRing[0].title === 'Ancient Ring' && igRing[0].subtitle === 'Dam ৳1,250 theke ৳1,450' && r.out[3].text === 'Eta confirm korte chan?'
+        && Object.values(seen.uploads).some((u) => u.platform === 'instagram' && u.photo === 'ring-silver'), JSON.stringify({ status: r.run?.status, out: r.out }))
     r = await say('7003', instagram('7003', 'ig.d1', 'কানের দুল আছে?'))
-    step('"কানের দুল আছে?": the earrings as a card with the price in Bangla digits', r.run?.status === 'REPLIED' && r.out[0]?.text === 'জি আপু, আছে!'
-      && r.out[1]?.cards?.[0]?.title === 'Leaf Stud Earrings Gold' && r.out[1]?.cards?.[0]?.subtitle === 'দাম ৳২৯৯', JSON.stringify({ status: r.run?.status, out: r.out }))
+    const dul = productsIn(r.out)
+    step('"কানের দুল আছে?": the earrings with the price in Bangla digits, in the list and with its photo', r.run?.status === 'REPLIED' && r.out[0]?.text === 'জি আপু, আছে!\n\n• Leaf Stud Earrings Gold: ৳২৯৯'
+      && dul[0]?.photo === 'studs-gold' && dul[0]?.title === 'Leaf Stud Earrings Gold' && dul[0]?.subtitle === 'দাম ৳২৯৯' && r.out.at(-1)?.text === 'এটা কনফার্ম করতে চান?', JSON.stringify({ status: r.run?.status, out: r.out }))
 
     // =========================================================== the team takes over, replies, hands back
     const take = await rpc('ai_take_over', { p_conversation: conv }, T)
@@ -1228,15 +1295,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('a new customer only says hello: the store\'s greeting is the whole answer, the model is not asked',
       r.out.length === 1 && r.out[0].text === greetingText && seen.gemini.length === geminiBeforeHi, JSON.stringify({ out: r.out, gemini: seen.gemini.length - geminiBeforeHi }))
     r = await say(FB, messenger(FB, 'm.b2', { text: 'ring ache 1300 er moddhe?' }))
-    const card = r.out.find((x) => x.cards)?.cards?.[0]
+    const card = productsIn(r.out)[0]
     const ringSlug = (await call('GET', '/rest/v1/products?name=eq.Ancient%20Ring&select=slug')).body?.[0]?.slug
     const ringPrices = ((await call('GET', `/rest/v1/product_variants?product_id=eq.${(await call('GET', '/rest/v1/products?name=eq.Ancient%20Ring&select=id')).body?.[0]?.id}&select=price,is_active`)).body ?? []).filter((v) => v.is_active !== false).map((v) => Number(v.price))
-    step('"ring ache 1300 er moddhe?": yes, then the ring as a card whose price is its selling price, with a button to its page on the store\'s own website',
-      r.out[0]?.text === 'Ji apu, ache! 😊' && card?.title === 'Ancient Ring' && card?.subtitle === `Dam ৳${Math.min(...ringPrices).toLocaleString('en-IN')} theke ৳${Math.max(...ringPrices).toLocaleString('en-IN')}`
-        && card?.buttons?.[0]?.url === `https://sonar-e2e-shop.com/product/${ringSlug}` && card?.default_action?.url === card?.buttons?.[0]?.url,
+    step('"ring ache 1300 er moddhe?": yes, then the ring\'s photo with its selling price and its page on the store\'s own website',
+      r.out[0]?.text?.startsWith('Ji apu, ache! 😊\n\n• Ancient Ring: ') && card?.photo === 'ring-silver' && card?.title === 'Ancient Ring' && card?.subtitle === `Dam ৳${Math.min(...ringPrices).toLocaleString('en-IN')} theke ৳${Math.max(...ringPrices).toLocaleString('en-IN')}`
+        && card?.url === `https://sonar-e2e-shop.com/product/${ringSlug}` && r.out.at(-1)?.text === 'Eta confirm korte chan?',
       JSON.stringify({ out: r.out, ringPrices, ringSlug }))
+    // "Pic of all" after the list (the owner's live chat on 8 Dec 2026 got "pic pathiye dilam" and no photos).
+    r = await say(FB, messenger(FB, 'm.b2p', { text: 'Pic of all' }))
+    step('"Pic of all": the photos of the same rings, each with its selling price, then which one (not the model\'s "sent" with nothing sent)',
+      r.out.length === 4 && r.out[0].text === 'Ei je chobi gulo:' && productsIn(r.out)[0]?.photo === 'ring-silver' && productsIn(r.out)[0]?.title === 'Ancient Ring' && r.out[3].text === 'Eta confirm korte chan?', JSON.stringify(r.out))
     r = await say(FB, messenger(FB, 'm.b3', { text: 'Ancient Ring silver size 7 nibo' }))
-    step('"Ancient Ring silver size 7 nibo": the variant at its selling price, then name, mobile and address', /Silver \/ 7/.test(r.text) && /৳1,250/.test(r.text) && /nam, mobile number ar full address/.test(r.text) && !/[–—]/.test(r.text), r.text)
+    step('"Ancient Ring silver size 7 nibo": the shop\'s own question for the details; this chat has no real name, so the name too',
+      r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)', r.text)
     r = await say(FB, messenger(FB, 'm.b4', { text: 'Farhana Akter, 01812345670, House 7, Road 3, Dhanmondi, Dhaka' }))
     const sum = /Product er dam: ৳([\d,]+)\nDelivery charge[^:]*: ৳([\d,]+)\nTotal: ৳([\d,]+)/.exec(r.text)
     const [subShown, delShown, totShown] = (sum ?? []).slice(1).map((x) => Number(String(x).replace(/,/g, '')))
@@ -1252,6 +1324,42 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('the order carries a note for the team: placed by the Fullfilio AI assistant, review and reconfirm before processing (internal, never on a label)',
       flowNotes.length === 1 && flowNotes[0].body.startsWith('This order was placed by the Fullfilio AI assistant in the Messenger chat. Please review and reconfirm the order details before processing.')
         && flowNotes[0].visibility === 'INTERNAL' && flowNotes[0].created_by_name === 'AI assistant', JSON.stringify(flowNotes))
+
+    // ---- the owner's own chat (8 Dec 2026): "Yes akta bracelet chai ami" → the bracelet with its price, then its photo
+    // with the price, then which one; "eta nibo" → the shop's question for the details (the Messenger name is used); the
+    // mobile number and address → the summary with the delivery charge; "ji confirm" → the confirmation in the owner's words.
+    const OW = '9400'
+    // What the customer saw, in order, for the picture of their Messenger.
+    const owChat = []
+    const owSay = async (id, text) => {
+      owChat.push({ me: true, text })
+      const res = await say(OW, messenger(OW, id, { text }))
+      for (const x of res.out) {
+        const up = x.upload_id ? seen.uploads[x.upload_id] : null
+        owChat.push(up ? { photo: up.data, mime: up.mime } : { text: x.text })
+      }
+      return res
+    }
+    r = await owSay('m.o1', 'Yes akta bracelet chai ami')
+    const cuff = productsIn(r.out)
+    // A new chat: the store's greeting first, then the answer.
+    step('"Yes akta bracelet chai ami": the greeting, a yes with the bracelet and its price, then its photo (uploaded as a file) with the price, then "Eta confirm korte chan?"',
+      r.out.length === 5 && r.out[0].text === greetingText && /\n\n• Irregular C Cuff Bracelet Silver: ৳799$/.test(r.out[1].text ?? '') && cuff.length === 1 && cuff[0].photo === 'cuff-silver'
+        && cuff[0].title === 'Irregular C Cuff Bracelet Silver' && cuff[0].subtitle === 'Dam ৳799' && r.out[4].text === 'Eta confirm korte chan?', JSON.stringify(r.out))
+    r = await owSay('m.o2', 'eta nibo')
+    step('"eta nibo" (the one bracelet shown): the shop\'s own question for the details, numbered; the Messenger name is used, so only the mobile number and address',
+      r.text === 'Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)', r.text)
+    r = await owSay('m.o3', '01743644301, College road, Sadar, Mymensingh')
+    step('the mobile number and address: the summary with the bracelet, the delivery charge outside Dhaka and the total, before any order',
+      /Irregular C Cuff Bracelet Silver/.test(r.text) && /Delivery charge[^:\n]*: ৳130/.test(r.text) && /Total: ৳929/.test(r.text)
+        && (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=id')).body?.length === 0, r.text)
+    r = await owSay('m.o4', 'ji confirm')
+    const owOrder = (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=order_number,total_amount,customer_name')).body?.[0]
+    step('"ji confirm": the order is placed and the confirmation goes in the owner\'s words (number, item and price, delivery charge, total, phone, address, when, thanks)',
+      !!owOrder && Number(owOrder.total_amount) === 929 && owOrder.customer_name === 'Mitu Akter' && r.out.length === 1 && r.text === [
+        'Apnar order successfully place hoyeche ✅', `Order number: ${owOrder.order_number}`, '', 'Irregular C Cuff Bracelet Silver x 1', '799 taka', '',
+        'Delivery charge 130 taka', 'Total: 929 taka', '', 'Delivery details', 'Phone number: 01743644301', 'Address: College road, Sadar, Mymensingh', '',
+        'Asha kori 3 theke 5 working day er moddhe order ta peye jaben.', 'Order korar jonno dhonnobad'].join('\n'), JSON.stringify({ owOrder, text: r.text }))
 
     // ---- an advance paid by bKash: the screenshot and the TrxID go to Advance payment
     const PAYER = '8801755000123'
@@ -1325,7 +1433,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.waitForTimeout(700)
       }
       for (const [name, title] of (tag === 'desk'
-        ? [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0e-setup-returns', 'Returns and exchanges'], ['0f-setup-support', 'Human support'],
+        ? [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0e-setup-returns', 'Returns and exchanges'],
           ['0g-setup-common', 'Common questions'], ['0h-setup-parcel', 'Opening the parcel'], ['0k-setup-preorders', 'Pre-orders']]
         : [['0b-setup-delivery', 'Delivery charges'], ['0c-setup-payment', 'Payment'], ['0k-setup-preorders', 'Pre-orders']])) {
         await goStep(title)
@@ -1368,6 +1476,53 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 40 && getComputedStyle(d).overflowY !== 'visible' && d.textContent.includes('আমার অর্ডারটা কোথায়') && d.clientHeight < 1200); if (el) el.scrollTop = Math.max(0, el.scrollTop - 90) })
         await page.waitForTimeout(500)
         await shoot(page, `6b-inbox-voice-note-${tag}`)
+      }
+      // The owner's own chat in the inbox: the bracelet with its price, its photo with the price, which one; then the
+      // details question, the summary and the confirmation.
+      const owConv = await conversationOf('9400')
+      if (owConv) {
+        // The sample photos sit on the local site's plain http address, and the inbox shows only https photos (Shopify's
+        // are https). For these pictures the same files are served from an https address.
+        const HTTPS_MEDIA = 'https://media.e2e.test/ai-e2e/'
+        const toHttps = async (route) => {
+          const req = route.request()
+          if (!['fetch', 'xhr'].includes(req.resourceType())) return route.continue()
+          const res = await route.fetch()
+          if (!(res.headers()['content-type'] ?? '').includes('json')) return route.fulfill({ response: res })
+          return route.fulfill({ response: res, body: (await res.text()).split(`${base}/media/ai-e2e/`).join(HTTPS_MEDIA) })
+        }
+        const sampleFile = (route) => route.fulfill({ path: join(S, 'dist/media/ai-e2e', new URL(route.request().url()).pathname.split('/').pop()), contentType: 'image/png' })
+        await page.route(`${base}/**`, toHttps)
+        await page.route(`${HTTPS_MEDIA}**`, sampleFile)
+        await go(`/admin/inbox?c=${owConv}`, 4500)
+        const askedFor = page.getByText('Yes akta bracelet chai ami').first()
+        if (await askedFor.count()) {
+          await askedFor.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+          await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 40 && getComputedStyle(d).overflowY !== 'visible' && d.textContent.includes('Yes akta bracelet chai ami') && d.clientHeight < 1200); if (el) el.scrollTop = Math.max(0, el.scrollTop - 60) })
+        }
+        const loaded = () => [...document.querySelectorAll('img[src*="ai-e2e/cuff-silver.png"]')].some((i) => i.complete && i.naturalWidth > 0)
+        await page.waitForFunction(loaded, null, { timeout: 6000 }).catch(() => {})
+        await page.waitForTimeout(400)
+        const photoShown = await page.evaluate(loaded).catch(() => false)
+        if (tag === 'desk') step('the inbox shows the bracelet\'s photo in the chat, with its name and price', photoShown && await page.getByText('Dam ৳799').count() > 0, String(photoShown))
+        await shoot(page, `55-owner-chat-products-${tag}`)
+        await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 40 && getComputedStyle(d).overflowY !== 'visible' && d.textContent.includes('Order korar jonno dhonnobad') && d.clientHeight < 1200); if (el) el.scrollTop = el.scrollHeight })
+        await page.waitForTimeout(600)
+        await shoot(page, `56-owner-chat-order-${tag}`)
+        await page.unroute(`${base}/**`, toHttps)
+        await page.unroute(`${HTTPS_MEDIA}**`, sampleFile)
+        // The customer's own Messenger, from what the stand-in Meta received (the photo is the file it was sent).
+        if (tag === 'desk' && owChat.length) {
+          const cp = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+          await cp.setContent(messengerPage('Sonar Jewellery', owChat))
+          await cp.waitForTimeout(300)
+          await cp.screenshot({ path: join(OUT, '57-customer-messenger-phone.png'), fullPage: true })
+          shots.push('57-customer-messenger-phone')
+          step('the customer\'s Messenger: the bracelet with its price, its photo, which one; the details question, the summary and the confirmation, in that order',
+            owChat.filter((x) => x.photo).length === 1 && owChat.findIndex((x) => x.photo) > owChat.findIndex((x) => /Irregular C Cuff Bracelet Silver: ৳799/.test(x.text ?? ''))
+              && owChat.findIndex((x) => x.photo) < owChat.findIndex((x) => x.text === 'Eta confirm korte chan?'), JSON.stringify(owChat.map((x) => x.photo ? '[photo]' : x.text)))
+          await cp.close()
+        }
       }
       // Unified Inbox → AI Management: each tab, with a conversation open on the computer.
       for (const [name, queue, id, chat] of [['8-ai-active', 'ACTIVE', dConv, false], ['9-ai-order-requests', 'ORDER_REQUEST', conv, false], ['10-ai-unreplied', 'UNREPLIED', kConv, true],
@@ -1690,7 +1845,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('the team approves the order request: the chat moves to Resolved, still linked to the order', approved.status === 200 && aView.body?.queue === 'RESOLVED' && aView.body?.order_request?.approved === true,
       JSON.stringify({ approved: approved.body, view: aView.body }))
     const previewOrders = (await call('GET', '/rest/v1/orders?select=id')).body?.length
-    step('Try it made no order (the five real ones: three seeded, the Messenger order, the shop-flow order)', previewOrders === 5 + 1, String(previewOrders))
+    step('Try it made no order (the seven real ones: three seeded, the Messenger order, the coupon order, the shop-flow order, the owner\'s bracelet order)', previewOrders === 7, String(previewOrders))
     console.log(shots.join('\n'))
   } catch (e) {
     step('run', false, e.stack ?? String(e))
