@@ -1,5 +1,5 @@
 {
-  "migrations": 238,
-  "last": "20261227000100_ai_unreplied_tracking.sql",
-  "sha256": "76d1c99677fa54c159523f0bc89485ab1ac3400321359963cbd152a216c4be96"
+  "migrations": 239,
+  "last": "20261228000100_ai_show_products.sql",
+  "sha256": "cfb37e483cde25b6a915a24b3178648d1634ed8b8cf9d925049571f50b8365db"
 }

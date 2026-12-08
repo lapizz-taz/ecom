@@ -1,7 +1,8 @@
-// "Order er ki obostha?", "order staus ki", "amar parcel kothay", "kobe pabo?", "অর্ডার কোথায়?": a customer asking
-// about an order they placed. Read before the model answers (like "ring ache?"), so the reply gives the status of their
-// own orders, even when the AI model is down (the owner, 8 Dec 2026: a customer sent her number and "order staus ki
-// atat" and got no answer).
+// A customer's own orders in a reply: the status lines, the sentence for a mobile number with no order on it, and which
+// orders are on a number. Whether a customer asks about an order is the AI model's to understand (it calls find_orders);
+// the fixed reading of their words here ("order staus ki", "amar parcel kothay", "kobe pabo?", "অর্ডার কোথায়?") is used
+// only when every AI model is down, so the status still goes (the owner, 8 Dec 2026: a customer sent her number and "order
+// staus ki atat" and got no answer).
 import { fromBanglaDigits, type Lang } from './language.ts'
 import { statusLine } from './summary.ts'
 import type { OrderJson } from './types.ts'

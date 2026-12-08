@@ -232,6 +232,9 @@ CREATE TABLE ai_conversations (
   preorder_note TEXT,
   payment_note TEXT,
   spam_reason TEXT,
+  unsent TEXT CHECK (unsent IS NULL OR json_valid(unsent)),
+  unsent_at TEXT CHECK (unsent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', unsent_at) = unsent_at),
+  unsent_saved_at TEXT CHECK (unsent_saved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', unsent_saved_at) = unsent_saved_at),
   PRIMARY KEY (conversation_id),
   CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
   CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),
@@ -245,6 +248,7 @@ CREATE TABLE ai_conversations (
   CONSTRAINT ai_conversations_queue_check CHECK (queue IN ('ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'PREORDER', 'PAYMENT', 'TICKET', 'RESOLVED', 'SPAM')),
   CONSTRAINT ai_conversations_replies_check CHECK (replies >= 0),
   CONSTRAINT ai_conversations_unreplied_reason_check CHECK (length(unreplied_reason) <= 300),
+  CONSTRAINT ai_conversations_unsent_check CHECK ((unsent is null) or (json_type(unsent) = 'object')),
   CONSTRAINT ai_conversations_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
   CONSTRAINT ai_conversations_handover_by_fkey FOREIGN KEY (handover_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_conversations_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
@@ -424,6 +428,7 @@ CREATE TABLE ai_settings (
   handoff_assignee TEXT CHECK (handoff_assignee IS NULL OR length(handoff_assignee) = 36),
   preorder_products TEXT DEFAULT '[]' NOT NULL CHECK (json_type(preorder_products) = 'array'),
   greeting TEXT,
+  products TEXT CHECK (products IS NULL OR json_valid(products)),
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
   CONSTRAINT ai_settings_greeting_check CHECK ((greeting is null) or ((length(trim(greeting)) >= 1) and (length(trim(greeting)) <= 500))),
@@ -432,6 +437,7 @@ CREATE TABLE ai_settings (
   CONSTRAINT ai_settings_knowledge_check CHECK (json_type(knowledge) = 'object' AND length((knowledge)) <= 40000),
   CONSTRAINT ai_settings_order_after_check CHECK (order_after IN ('PENDING', 'CONFIRM')),
   CONSTRAINT ai_settings_pause_minutes_check CHECK (pause_minutes >= 0 AND pause_minutes <= 10080),
+  CONSTRAINT ai_settings_products_check CHECK ((products is null) or (json_type(products) = 'object')),
   CONSTRAINT ai_settings_reply_language_check CHECK (reply_language IN ('AUTO', 'BN', 'EN', 'BANGLISH')),
   CONSTRAINT ai_settings_setup_step_check CHECK (setup_step >= 0 AND setup_step <= 50),
   CONSTRAINT ai_settings_shop_notes_check CHECK (length(shop_notes) <= 4000),
@@ -5634,6 +5640,8 @@ CREATE INDEX ai_conversations_lease_idx ON ai_conversations (lease_until) WHERE 
 CREATE INDEX ai_conversations_order_request_idx ON ai_conversations (order_request_id) WHERE (order_request_id is not null);
 
 CREATE INDEX ai_conversations_queue_idx ON ai_conversations (merchant_id, queue, queue_at desc) WHERE (queue is not null);
+
+CREATE INDEX ai_conversations_unsent_idx ON ai_conversations (unsent_at) WHERE (unsent is not null);
 
 CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE (question_message_id is not null);
 
