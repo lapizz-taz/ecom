@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 7 Dec 2026.
+Last updated: 8 Dec 2026.
 
 ## What Fullfilio is
 
@@ -475,7 +475,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     deleted, a question answered in public and privately, a post turned off and a live video left alone; the map; the trainer).
     LazyChat's Dashboard was not in the recording and its app needs a login, so it was not rebuilt.
 - Shop flow (built 7 Dec 2026 from the owner's list; SQL 8, `supabase/migrations/20261226000100_ai_shop_flow.sql`, safe to run again, run
-  after SQL 7; not yet run on the live database or published). Every store, nothing to set up except the greeting:
+  after SQL 7; run on the live database and published on 8 Dec 2026, live 857fa90, together with "Ring ache?" above; the Supabase channels function,
+  which saves the Shopify and WooCommerce product links, deployed the same day, version 33). Every store, nothing to set up except the greeting:
   - Prices: the selling price only, never the cost. On sale (a compare-at price above the price, `_ai_compare_at`): "আগের দাম ৳৮৫০, এখন মাত্র
     ৳৬৯০" / "Ager dam ৳850, ekhon matro ৳690" / "Was ৳850, now only ৳690"; otherwise "দাম ৳৬৯০" (priceText in `availability.ts`). The ৳149 the owner
     circled (Snake Wrap Open Ring Silver) was the real selling price in Fullfilio and Shopify on 7 Dec; only its writing ("149৳", "Silver-ti") was wrong.
