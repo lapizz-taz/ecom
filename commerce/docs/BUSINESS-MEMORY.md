@@ -595,7 +595,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     `availability.test.ts`, `inbox.test.ts`, `supabase/tests/db/ai-unreplied-tracking.test.ts` (Postgres and the Worker's engine), and end to end in
     `scripts/audit/ai-assistant-e2e.cjs` (every model down: the voice note, the number and "order staus ki atat" → the status; a failed try →
     Unreplied, then answered when the model is back; a stranger's change; another shop's earphones; all four bracelets with their features and "Ata").
-- A wrong number and the photos (8 Dec 2026, evening, from the owner's live screenshots; no SQL; not published yet). Live, "1002?", "1002 order ?",
+- A wrong number and the photos (8 Dec 2026, evening, from the owner's live screenshots; no SQL; published on 8 Dec 2026, live ab6f5b7, its build passed). Live, "1002?", "1002 order ?",
   the assistant asked for the mobile number, a wrong number came, and the reply was "Order 1003: cancel hoyeche." (the chat's own order, on
   another number: the status check had dropped the order number and looked up the chat's orders). "Bracelet dekhao" got "Ji, ache." and 11
   bracelets as text with no photo, and "Pic" one long text with links: the model had called send_product_photos with 8 (then 6) of them, which
