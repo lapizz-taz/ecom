@@ -129,7 +129,7 @@ export default function InboxChannelsPage() {
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
                 {c.avatar_url ? <img src={c.avatar_url} alt="" className="size-9 rounded-full object-cover" /> : <PlatformIcon platform={c.platform} className="size-9" />}
-                <Badge variant={c.status === 'OK' ? 'success' : c.status === 'FAILED' ? 'danger' : 'neutral'}>{c.status === 'OK' ? 'Connected' : c.status === 'FAILED' ? 'Needs reconnecting' : 'Disconnected'}</Badge>
+                <Badge variant={c.status === 'OK' ? 'success' : c.status === 'FAILED' ? 'danger' : 'neutral'}>{c.status === 'OK' ? 'Connected' : c.status === 'FAILED' ? 'Needs attention' : 'Disconnected'}</Badge>
               </div>
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-medium"><PlatformIcon platform={c.platform} className="size-3.5" /> {TITLE[c.platform]} {n}</p>
@@ -143,7 +143,8 @@ export default function InboxChannelsPage() {
                 </p>
                 <p className="text-[11px] text-muted-foreground">{c.last_event_at ? `Last message ${timeAgo(c.last_event_at)}` : 'No messages yet'}</p>
               </div>
-              {c.status_error && <p className="text-xs text-destructive">{c.status_error}</p>}
+              {/* Why it needs attention, and what to do: Meta's refusal in words, then Meta's own numbers for it. */}
+              {c.status_error && <p className="text-xs break-words text-destructive" data-testid="channel-problem">{c.status_error}</p>}
               <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                 {c.platform !== 'WHATSAPP' && c.status !== 'DISCONNECTED' && (
                   <label className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
@@ -229,18 +230,59 @@ export default function InboxChannelsPage() {
         onConfirm={async () => {
           try { await disconnectChannel(removing!.id); toast.success('Disconnected'); refresh() } catch (e) { onError(e); throw e }
         }} />
-      <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} destructive title={`Remove ${deleting?.name}?`}
-        description="It is taken off this store and its conversations and messages in the inbox are deleted. Nothing changes on Facebook or Instagram; you can connect it again later."
-        confirmLabel="Remove"
-        onConfirm={async () => {
-          try {
-            await removeChannel(deleting!.id)
-            toast.success('Removed')
-            refresh()
-            void qc.invalidateQueries({ queryKey: ['inbox-list'] })
-          } catch (e) { onError(e); throw e }
-        }} />
+      {deleting && <RemoveChannelDialog channel={deleting} onClose={() => setDeleting(null)} onError={onError}
+        onDone={() => { refresh(); void qc.invalidateQueries({ queryKey: ['inbox-list'] }); void qc.invalidateQueries({ queryKey: ['inbox-unread'] }) }} />}
     </div>
+  )
+}
+
+/**
+ * Taking a channel off the store. Its chats stay unless the owner says otherwise: the connection is closed (no new
+ * messages, no replies), and connecting the same Page, account or number again brings it back with its chats and its
+ * AI Replies switch as they were. Deleting the chats too is the other, explicit choice. (The owner, 9 Dec 2026: a
+ * Page removed and connected again came back as a new connection, without its chats and with AI Replies off.)
+ */
+function RemoveChannelDialog({ channel, onClose, onDone, onError }: { channel: InboxChannel; onClose: () => void; onDone: () => void; onError: (e: unknown) => void }) {
+  const connected = channel.status !== 'DISCONNECTED'
+  const [mode, setMode] = useState<'KEEP' | 'DELETE'>(connected ? 'KEEP' : 'DELETE')
+  const go = useMutation({
+    mutationFn: async () => {
+      if (mode === 'KEEP') { await disconnectChannel(channel.id); return 'Disconnected. Its chats are kept.' }
+      const r = await removeChannel(channel.id)
+      return `Removed, with ${r.conversations} chat${r.conversations === 1 ? '' : 's'}`
+    },
+    onSuccess: (message) => { toast.success(message); onDone(); onClose() },
+    onError,
+  })
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Remove {channel.name}?</DialogTitle>
+          <DialogDescription>Nothing changes on Facebook, Instagram or WhatsApp. You can connect it again later.</DialogDescription>
+        </DialogHeader>
+        <RadioGroup value={mode} onValueChange={(v) => setMode(v as 'KEEP' | 'DELETE')} className="gap-2" aria-label="What happens to its chats">
+          {connected && (
+            <label htmlFor="rm-keep" className="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 has-[:checked]:border-primary">
+              <RadioGroupItem id="rm-keep" value="KEEP" className="mt-0.5" />
+              <span><span className="block text-sm">Keep its chats</span>
+                <span className="block text-xs text-muted-foreground">It is disconnected: no new messages, no replies. Connect it again and it comes back with its chats and its AI Replies switch as they were.</span></span>
+            </label>
+          )}
+          <label htmlFor="rm-delete" className="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 has-[:checked]:border-destructive">
+            <RadioGroupItem id="rm-delete" value="DELETE" className="mt-0.5" />
+            <span><span className="block text-sm">Delete its chats too</span>
+              <span className="block text-xs text-muted-foreground">Its conversations and messages in the inbox are deleted and cannot be brought back from here. Connected again, it starts as a new channel: AI Replies and comment replies are off until you turn them on.</span></span>
+          </label>
+        </RadioGroup>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant={mode === 'DELETE' ? 'destructive' : 'default'} disabled={go.isPending} onClick={() => go.mutate()}>
+            {go.isPending && <Spinner />} {mode === 'DELETE' ? 'Remove and delete chats' : 'Disconnect, keep chats'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

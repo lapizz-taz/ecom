@@ -45,9 +45,11 @@ export class InboxGraph {
     } catch {
       // not JSON
     }
-    const err = body?.error as { message?: string; code?: number; error_subcode?: number; error_user_msg?: string } | undefined
+    const err = body?.error as { message?: string; code?: number; error_subcode?: number; error_user_msg?: string; fbtrace_id?: string } | undefined
     if (!response.ok || err) {
-      throw new MetaApiError(friendly(err?.code, err?.error_subcode, err?.error_user_msg || err?.message || `HTTP ${response.status}`), err?.code, err?.error_subcode, response.status)
+      const said = err?.error_user_msg || err?.message || `HTTP ${response.status}`
+      throw new MetaApiError(friendly(err?.code, err?.error_subcode, said), err?.code, err?.error_subcode, response.status,
+        typeof err?.fbtrace_id === 'string' ? err.fbtrace_id.slice(0, 40) : undefined, said.slice(0, 300))
     }
     return (body ?? {}) as T
   }
@@ -106,6 +108,74 @@ export function friendly(code: number | undefined, subcode: number | undefined, 
   if (code === 551) return 'This person is not available right now (they may have blocked the Page).'
   if (code === 4 || code === 613 || code === 80006) return 'Meta asked us to slow down. Try again in a minute.'
   return `Meta: ${message}`
+}
+
+/**
+ * Why a message did not go, for the team and for what happens next:
+ *   RESTRICTED   Meta has stopped this Page (or the person who connected it) from sending for a while
+ *   TOKEN        the connection's token expired or was revoked
+ *   PERMISSION   the app may not message for this Page (a permission, or the Page is not subscribed)
+ *   WINDOW       more than 24 hours since the customer wrote
+ *   UNREACHABLE  this customer cannot get messages (blocked the Page, left)
+ *   RATE         Meta asked us to slow down: trying again later works
+ *   UNCONFIRMED  no answer from Meta (a timeout, its servers failing): the message may or may not have arrived
+ *   OTHER        anything else Meta refused
+ */
+export type SendFailureKind = 'RESTRICTED' | 'TOKEN' | 'PERMISSION' | 'WINDOW' | 'UNREACHABLE' | 'RATE' | 'UNCONFIRMED' | 'OTHER'
+export interface SendFailure {
+  kind: SendFailureKind
+  /** Trying again by itself cannot help: a person has to act (or wait for Meta). */
+  final: boolean
+  /** What the store owner does about it (shown beside the channel); null when there is nothing to do. */
+  action: string | null
+  status?: number; code?: number; subcode?: number; trace?: string
+}
+
+const ACTIONS: Record<SendFailureKind, string | null> = {
+  RESTRICTED: 'Meta has temporarily stopped this Page from sending messages. Fullfilio cannot lift this. Open Meta Business Suite → Inbox, and Page Quality (or Account Quality for the account that connected the Page), to see the restriction and when it ends. Customer messages still arrive here and wait in Unreplied; replies go again once Meta lifts it.',
+  TOKEN: 'The connection to this Page expired or was revoked. Connect it again under Messaging → Channels (its chats stay).',
+  PERMISSION: 'Meta did not let Fullfilio message for this Page. Connect it again under Messaging → Channels and allow every permission asked (messages and Page access); in Meta Business Suite check that Fullfilio is still connected to the Page.',
+  WINDOW: null,
+  UNREACHABLE: null,
+  RATE: null,
+  UNCONFIRMED: null,
+  OTHER: null,
+}
+
+/** Reads a failed send: Meta's refusal by its code and words, or no answer at all. */
+export function sendFailure(e: unknown): SendFailure {
+  if (!(e instanceof MetaApiError)) {
+    // No answer from Meta (a timeout, the connection lost): the message may have arrived.
+    const name = (e as { name?: string } | null)?.name ?? ''
+    const lost = name === 'TimeoutError' || name === 'AbortError' || /timed? ?out|aborted|network|fetch failed|ECONNRESET|socket/i.test((e as Error)?.message ?? '')
+    return { kind: lost ? 'UNCONFIRMED' : 'OTHER', final: lost, action: null }
+  }
+  const { code, subcode, status, trace } = e
+  const said = `${e.detail ?? ''} ${e.message}`
+  const kind: SendFailureKind = code === 190 || code === 102 ? 'TOKEN'
+    : (code === 10 && subcode === 2018278) || code === 131047 ? 'WINDOW'
+    : code === 551 || subcode === 1545041 || code === 131026 ? 'UNREACHABLE'
+    // Meta's own words for a Page or account it has put on hold ("You are temporarily restricted from sending messages").
+    : code === 368 || /restrict|temporarily blocked|deemed abusive|spam/i.test(said) ? 'RESTRICTED'
+    : code !== undefined && ([4, 17, 32, 613].includes(code) || (code >= 80000 && code <= 80014)) ? 'RATE'
+    : code === 10 || code === 200 || (code !== undefined && code > 200 && code < 300) ? 'PERMISSION'
+    : status !== undefined && status >= 500 ? 'UNCONFIRMED'
+    : 'OTHER'
+  return { kind, final: kind !== 'RATE' && kind !== 'OTHER', action: ACTIONS[kind], status, code, subcode, trace }
+}
+
+/**
+ * A failed send in words for the message's record, the run and the error log: what it means, then Meta's own numbers
+ * for it (HTTP status, error code and subcode, its trace id). Never a token.
+ */
+export function failureText(e: unknown): string {
+  const f = sendFailure(e)
+  const message = e instanceof Error ? e.message : String(e)
+  const head = f.kind === 'RESTRICTED' ? 'Meta has temporarily stopped this Page from sending messages'
+    : f.kind === 'UNCONFIRMED' ? 'Delivery unconfirmed: Meta did not answer in time, so the message may or may not have arrived' : message
+  const facts = [f.status ? `HTTP ${f.status}` : '', f.code !== undefined ? `code ${f.code}` : '', f.subcode !== undefined ? `subcode ${f.subcode}` : '', f.trace ? `trace ${f.trace}` : ''].filter(Boolean).join(', ')
+  const said = f.kind === 'RESTRICTED' && e instanceof MetaApiError && e.detail ? ` Meta said: "${e.detail.slice(0, 160)}"` : ''
+  return `${head}${said ? `.${said}` : ''}${facts ? ` [${facts}]` : ''}`.slice(0, 480)
 }
 
 export const hint = (token: string) => `••••${token.slice(-4)}`

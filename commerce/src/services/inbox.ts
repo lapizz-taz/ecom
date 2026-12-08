@@ -46,6 +46,8 @@ export interface InboxMessage {
   transcript?: string | null
   /** The ad or post this message came from. */
   referral?: AdReferral | null
+  /** A reply that only holds the customer ("let me check"): the question before it still waits (SQL 11). */
+  holding?: boolean
 }
 export interface PostDetail {
   id: string; channel_id: string; external_id: string; caption: string | null; image_url: string | null; permalink: string | null
@@ -181,6 +183,10 @@ export const inboxActivity = (p: { kind?: string; status?: string; limit?: numbe
 export interface OutgoingFile { name: string; mime: string; data: string }
 export const sendInboxMessage = (input: {
   conversation_id: string; text?: string; file?: OutgoingFile; image_url?: string; reply_to_id?: string; private_reply?: boolean; private_text?: string
+  /** A reply that only holds the customer: the chat stays in Unreplied. */
+  holding?: boolean
+  /** The product a photo shows (Send a product). */
+  product?: { id: string; name: string }
 }) => invokeFunction<{ ok: boolean; message_id: string | null }>('inbox', { action: 'send', ...input })
 /** Whether stores can connect yet (Super Admin saved the Meta app) and whether WhatsApp sign-up is on. */
 export const inboxConfig = () => invokeFunction<{ ready: boolean; business?: boolean; whatsapp: boolean }>('inbox', { action: 'config' })

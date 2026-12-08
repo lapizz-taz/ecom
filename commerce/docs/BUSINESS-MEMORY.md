@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 8 Dec 2026.
+Last updated: 9 Dec 2026.
 
 ## What Fullfilio is
 
@@ -713,6 +713,69 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already
   stands before the next amount where it is. The slip was live for part of 8 Dec 2026, in the assistant's own words only (not in the
   product messages or the order summary, which the engine writes).
+- The AI inbox, from the owner's list of 9 Dec 2026 (three live screenshots: a reply and the team's own "jeu" both refused with "Meta
+  refused: You are temporarily restricted from sending messages"; "Amr kichu product lgbe", "Hey", "Hey" answered with every product's
+  photo; AI assistant → Settings → Channels: the Page "Off on this channel" and the toast "a chosen channel is not connected to this
+  store"). Built 9 Dec 2026, every store; SQL 11, `supabase/migrations/20261229000100_ai_inbox_reliability.sql`, safe to run again, run
+  after SQL 10. Not published yet: SQL 11 is not on the live database and nothing is pushed.
+  - What was wrong (checked on the live database, counts, settings and the audit log only):
+    - The Page was removed and connected again at 02:19 Dhaka time, which made a new connection (a new id). `ai_settings.channel_ids`
+      still held the removed one, and `ai_settings_save` refused every save while any chosen channel was missing or disconnected, so AI
+      replies could not be turned on again. Removing the Page had also deleted its one chat and the assistant's record of it (the
+      messages are still on Meta: Bring old chats copies them back).
+    - "Hey" got photos because the unanswered "Amr kichu product lgbe" and the two "Hey" were answered together, and the model chose to
+      show the whole shop for the vague first message.
+    - Meta's refusal: the rows went with the removed Page, so its code and subcode are not known. The team's own reply was refused
+      too, so the Page (or the account that connected it) was on hold at Meta, right after a run of product photos. That the photos
+      caused it is a guess, not checked; the pace of sending was not changed.
+  - One chat, read by every model (`_shared/ai/session.ts`, `prompt.ts` READ THE CHAT FIRST): the customer's, the team's and the
+    assistant's messages with the photos sent ("(sent the photo of Leaf Bracelet, product_id …)"); the latest message decides; a
+    correction wins ("silver ta chai" after the gold one was shown, then "etar pic dao" = the silver one); two things fit → one short
+    question naming them. The chat's product is read from the history when the memory has none (`focusFromHistory`). Kept in
+    Fullfilio, not in the model, so changing the model or a fallback changes nothing.
+  - A 12-hour session: a customer message 12 hours or more after their one before starts a new session (`sessionOf`, from the
+    customer's own messages only; a team reply, a retry, a model change or a reconnect never restarts it; `memory.session`). A new
+    session starts without the earlier chat, the remembered product, the waiting order summary or the language; the chat's place in
+    Unreplied does not change.
+  - The greeting goes through the AI (no list of hello words any more): it goes first when nothing reached the customer yet in the
+    session, once per session, and the model answers the question in the same reply; it is told to write only NONE when there is
+    nothing to add (a bare hello). A question it cannot answer still goes to Unreplied after the greeting.
+  - Photos only when the message asks: "Hey" → the greeting, no photo; a vague want ("kichu product lagbe") → the kinds the shop
+    sells and a question; `all` only when the customer asks for everything. A colour or metal chosen: `send_product_photos` with
+    `variant_id` sends that variant's own photo (`ai_variant_images`, product_images.variant_id) with its price; when that colour has
+    no photo of its own the model is told so and says so, never another colour's photo.
+  - Unreplied with a reason (`_ai_reason`; label and detail in the list and above the chat, `src/features/inbox/unreplied.ts`): AI
+    generation failed, Meta send failed, Needs staff answer, Delivery unconfirmed. The customer's messages still waiting are marked
+    "Waiting for an answer" in the chat. A reply sent with Still checking on (inbox_messages.holding; the button reads "Send, keep in
+    Unreplied") reaches the customer and leaves the chat in Unreplied; the answer itself clears it. A late success never clears a
+    newer question (`ai_finish` keeps Unreplied while a newer customer message waits; `ai_on_message` keeps it too).
+  - Meta's refusals (`sendFailure`, `failureText` in `_shared/inbox/meta.ts`): each kept with the HTTP status, code, subcode and
+    trace id (no token), sorted as Page on hold, sign-in expired, permission missing, outside the 24 hours, customer cannot be
+    reached, too many messages, or no answer in time (Delivery unconfirmed). Ones Meta will not take on a second try are not tried
+    again (one FAILED run, the chat in Unreplied as "Meta send failed: …"). Messaging → Channels marks the channel "Needs attention"
+    with what the owner does (Page Quality in Meta Business Suite, connect again, wait for the customer) and Meta's numbers; the next
+    message that goes through clears it. The team's own refused reply gets the same words (422 META_REJECTED). A reply Meta did not
+    confirm in time that did arrive (Meta's echo) is matched to its record and the chat leaves Unreplied.
+  - Reconnecting: `ai_settings_save` keeps only the chosen channels that exist (no more refusal), `inbox_channel_remove` takes the
+    channel out of the assistant's list, and SQL 11 cleans the lists once. Remove on Messaging → Channels now asks: Keep its chats
+    (disconnects, chosen to start with) or Delete its chats too.
+  - One reply per message: before each send and between the first photos the server asks `ai_may_send` (the lease still held, no
+    newer customer message, no person took the chat over); a queued photo stops when the customer corrects themselves or a person
+    takes over. Each run ends with a "trace" step in Activity: the incoming message ids, the model that answered (the fallback when
+    one stepped in), the products and variant sent, what was delivered and what waits.
+  - A practice chat before a model answers customers (`_shared/ai/provider-check.ts`, Super Admin → AI models, when a key, model or
+    address is saved): the team showed a gold bracelet, the customer asked for the silver one and then "etar pic dao"; the model must
+    send the silver one's photo, once. A model that cannot is saved but not switched on (the ones answering stay as they are; Use
+    switches it on anyway); a model already in use keeps the one it had (422 PRACTICE_FAILED).
+  - Tested: `sessions.test.ts` (the owner's table, for Gemini, OpenAI, Groq, OpenRouter, Custom and Claude request formats),
+    `runner.test.ts` (a timeout with a fallback and a repeated webhook → one reply; a correction or a takeover stops a queued photo;
+    Meta's refusal), `send-failure.test.ts`, `supabase/tests/db/ai-inbox-reliability.test.ts` (Postgres and the Cloudflare copy), and
+    end to end in `scripts/audit/ai-assistant-e2e.cjs` (stand-in models and Meta: A's bracelets and B's "hey"; 13 hours later; the
+    Page on hold with code 10, subcode 2018300 and a trace id; Still checking; a Page removed and connected again, saved from the
+    screen). `tenancy.test.ts` now allows SQL 10's `ai_kick` on the exempt list (it had failed since SQL 10; found by the full run).
+  - Not checked on a live Meta connection (no real customer is messaged in tests): Meta's real code and subcode for the hold and
+    whether slower sending avoids it; Meta's echo for an unconfirmed delivery; variant photo links from a live Shopify store; how each
+    real model follows the NONE instruction and the practice chat (only stand-in models answered them here).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

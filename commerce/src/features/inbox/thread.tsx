@@ -11,12 +11,14 @@ import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { aiConversation } from '@/services/ai-assistant'
 import { type Attachment, type ConversationStatus, inboxMarkRead, inboxStaff, type InboxMessage, type InboxThread, inboxThread, inboxUpdate, whatsappMedia } from '@/services/inbox'
 import { AdCard } from './ad-card'
 import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
 import { TeachDialog } from './teach-dialog'
+import { waitingMessages } from './unreplied'
 import { ChatAvatar, dayLabel, PLATFORM } from './ui'
 
 const STATUS_LABEL: Record<ConversationStatus, string> = { OPEN: 'Open', FOLLOW_UP: 'Follow-up', DONE: 'Done' }
@@ -68,6 +70,11 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   }, [c, id, qc])
 
   const messages = [...older, ...(thread.data?.messages ?? [])]
+  // A chat that waits in AI Management → Unreplied: the customer messages still without an answer are marked, and a
+  // reply can be sent as "still checking" (it stays in Unreplied). The same data as the bar above the chat.
+  const ai = useQuery({ queryKey: ['ai-conversation', id], queryFn: () => aiConversation(id), refetchInterval: 10_000 })
+  const unreplied = ai.data?.queue === 'UNREPLIED'
+  const waiting = unreplied ? waitingMessages(messages) : new Set<string>()
   const last = messages.at(-1)?.id
   useLayoutEffect(() => {
     const el = scroller.current
@@ -165,6 +172,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         )}
         <div className="space-y-1.5">
           {messages.map((m, i) => {
+            const waits = waiting.has(m.id)
             const newDay = i === 0 || new Date(messages[i - 1].created_at).toDateString() !== new Date(m.created_at).toDateString()
             // A turn that hands the chat over is recorded as the handoff throughout (the customer still waits); the store's
             // handoff message is its last part, and only that one is labelled (a ticket's answer above it is the assistant's).
@@ -173,7 +181,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
             return (
               <Fragment key={m.id}>
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
-                <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff}
+                <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff} waiting={waits}
                   onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
                   onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined} />
               </Fragment>
@@ -183,7 +191,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
       </div>
 
       <ChatActions data={thread.data!} onInsert={onInsert} onOrderDraft={onOrderDraft} onTogglePanel={onTogglePanel} />
-      <Composer conversationId={id} kind={c.kind} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onSent={refresh} draft={draft} onDraft={onDraft}
+      <Composer conversationId={id} kind={c.kind} unreplied={unreplied} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onSent={refresh} draft={draft} onDraft={onDraft}
         disabled={disabled ?? (outsideWindow && c.platform === 'WHATSAPP' ? 'More than 24 hours since the customer last wrote: WhatsApp only allows approved templates now. Ask them to message again.' : null)} />
       {outsideWindow && c.platform !== 'WHATSAPP' && !disabled && (
         <p className="border-t bg-muted/40 px-4 py-1.5 text-[11px] text-muted-foreground">
@@ -195,8 +203,10 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, handoff, onReply, onPin, onTeach }: {
+function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply, onPin, onTeach }: {
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
+  /** A customer message still waiting for an answer, in a chat that waits in Unreplied. */
+  waiting?: boolean
   /** The store's handoff message (the last part of a turn that handed the chat to the team). */
   handoff: boolean
   /** Save this reply as an approved answer for the assistant. */
@@ -215,7 +225,8 @@ function Bubble({ m, channelId, pinned, customerName, handoff, onReply, onPin, o
           </div>
         )}
         <div className={cn('rounded-2xl px-3.5 py-2 text-sm', out ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-muted',
-          m.status === 'FAILED' && 'bg-destructive/10 text-foreground ring-1 ring-destructive/40', pinned && 'ring-2 ring-amber-400/60')}>
+          m.status === 'FAILED' && 'bg-destructive/10 text-foreground ring-1 ring-destructive/40', pinned && 'ring-2 ring-amber-400/60',
+          waiting && !pinned && 'ring-2 ring-primary/50')} data-waiting={waiting ? 'true' : undefined}>
           {m.attachments.length > 0 && <div className={cn('space-y-1.5', m.body && 'mb-1.5')}>{m.attachments.map((a, i) => <AttachmentView key={i} a={a} channelId={channelId} out={out} />)}</div>}
           {m.body && <p className="break-words whitespace-pre-wrap">{m.body}</p>}
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] break-words text-muted-foreground" title="What the voice note says, written down by the AI assistant">“{m.transcript}”</p>}
@@ -224,6 +235,8 @@ function Bubble({ m, channelId, pinned, customerName, handoff, onReply, onPin, o
           {out && m.sender_name && <span>{m.sender_name} ·</span>}
           {handoff && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
           {!out && m.sender_name && m.sender_name !== customerName && <span>{m.sender_name} ·</span>}
+          {waiting && <span className="font-medium text-primary" title="The customer still waits for an answer to this">Waiting for an answer ·</span>}
+          {out && m.holding && <span title="Sent as “still checking”: the customer’s question stays in Unreplied">Still checking ·</span>}
           <span>{time}</span>
           {out && <StatusTick status={m.status} />}
           {pinned && <Pin className="size-3" />}

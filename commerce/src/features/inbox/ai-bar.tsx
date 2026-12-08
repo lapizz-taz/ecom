@@ -19,6 +19,7 @@ import {
   type TicketKind, type TicketStatus,
 } from '@/services/ai-assistant'
 import { Tag } from './ai-management-list'
+import { unrepliedReason } from './unreplied'
 import { TeachDialog } from './teach-dialog'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -119,11 +120,14 @@ function QueueLine({ s, reply, busy, onResolve, onNotSpam, onStatus, statusBusy 
     </div>
   )
   if (s.queue === 'UNREPLIED') {
+    // Why it waits: what happened ("Meta send failed") as a label, then the details in full on hover.
+    const why = unrepliedReason(s.unreplied_reason)
     return row(<>
       <Tag tone="attention">Unreplied</Tag>
-      <span className="min-w-0 truncate text-muted-foreground">
+      {why.kind && <Tag title={why.hint ?? undefined}>{why.kind}</Tag>}
+      <span className="min-w-0 truncate text-muted-foreground" title={why.detail || undefined}>
         {s.handoff_sent_at ? `Handoff message sent at ${time(s.handoff_sent_at)}` : 'Waiting for a person'}
-        {s.unreplied_reason ? ` · ${s.unreplied_reason}` : ''}
+        {why.detail ? ` · ${why.detail}` : ''}
       </span>
     </>, resolveButton)
   }

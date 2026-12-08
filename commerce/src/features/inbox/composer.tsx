@@ -22,9 +22,11 @@ function recorderType(): string | undefined {
   return ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t))
 }
 
-export function Composer({ conversationId, kind, disabled, replyTo, onClearReply, onSent, draft, onDraft }: {
+export function Composer({ conversationId, kind, disabled, replyTo, onClearReply, onSent, draft, onDraft, unreplied }: {
   conversationId: string
   kind: 'MESSAGE' | 'COMMENT'
+  /** The chat waits in AI Management → Unreplied: a reply can be sent as "still checking", which leaves it there. */
+  unreplied?: boolean
   disabled?: string | null
   replyTo: InboxMessage | null
   onClearReply: () => void
@@ -36,6 +38,7 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [privateReply, setPrivateReply] = useState(false)
+  const [holding, setHolding] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const store = useStoreAddress()
@@ -52,19 +55,22 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
     setText('')
     setFile(null)
     setPrivateReply(false)
+    setHolding(false)
   }, [conversationId])
 
   const send = useMutation({
-    mutationFn: async (extra: { image_url?: string; text?: string; file?: File } = {}) => {
+    mutationFn: async (extra: { image_url?: string; text?: string; file?: File; product?: { id: string; name: string } } = {}) => {
       const f = extra.file ?? file
       return sendInboxMessage({
         conversation_id: conversationId, text: (extra.text ?? text).trim() || undefined,
-        file: f ? await fileForSending(f, f.name) : undefined, image_url: extra.image_url,
+        file: f ? await fileForSending(f, f.name) : undefined, image_url: extra.image_url, product: extra.product,
         reply_to_id: replyTo?.id, private_reply: kind === 'COMMENT' ? privateReply : undefined,
+        holding: unreplied && holding && kind === 'MESSAGE' ? true : undefined,
       })
     },
     onSuccess: (_r, extra) => {
       if (extra?.text === undefined) setText('')
+      setHolding(false)
       setFile(null)
       onClearReply()
       onSent()
@@ -90,7 +96,8 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
     const link = store.url ? `${store.url}/product/${p.slug}` : ''
     const caption = [p.name, p.price != null ? `Price: ${formatMoney(p.price)}` : null, link].filter(Boolean).join('\n')
     // Meta fetches the photo itself, so it needs the full address.
-    if (p.image) send.mutate({ image_url: new URL(p.image, window.location.origin).toString(), text: caption })
+    // The photo keeps which product it shows, so the assistant understands "eta nibo" after it.
+    if (p.image) send.mutate({ image_url: new URL(p.image, window.location.origin).toString(), text: caption, product: { id: p.id, name: p.name } })
     else send.mutate({ text: caption })
   }
 
@@ -142,8 +149,14 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
               <Switch checked={privateReply} onCheckedChange={setPrivateReply} className="scale-75" /> Reply in inbox
             </label>
           )}
+          {unreplied && kind === 'MESSAGE' && (
+            <label className="ml-1 flex items-center gap-1.5 text-xs text-muted-foreground"
+              title="For a reply like “let me check”: the customer’s question stays in Unreplied until you send the answer">
+              <Switch checked={holding} onCheckedChange={setHolding} className="scale-75" aria-label="Still checking: keep in Unreplied" /> Still checking
+            </label>
+          )}
           <Button size="sm" className="ml-auto gap-1.5" onClick={submit} disabled={!canSend}>
-            {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} Send
+            {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} {unreplied && holding ? 'Send, keep in Unreplied' : 'Send'}
           </Button>
         </div>
       </div>

@@ -1,0 +1,259 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { answerConversation } from './runner.ts'
+import type { AiContext, AiMessage } from './types.ts'
+
+// A real conversation answered end to end against a stand-in database, AI models and Meta (the owner's acceptance
+// table, 9 Dec 2026): one reply per customer message whatever fails on the way, a refused send in Unreplied with
+// Meta's reason and no retry storm, nothing sent after a take-over, a queued photo not sent after a correction.
+
+const now = Date.now()
+const at = (secondsAgo: number) => new Date(now - secondsAgo * 1000).toISOString()
+const msg = (id: string, direction: 'IN' | 'OUT', body: string, ago: number, extra: Partial<AiMessage> = {}): AiMessage =>
+  ({ id, direction, body, attachments: [], transcript: null, created_at: at(ago), auto_kind: direction === 'OUT' ? 'AI' : null, staff: false, ...extra })
+
+const PRODUCT = { product_id: 'p-leaf', name: 'Leaf Bracelet', category: 'Bracelets', description: 'Stainless steel', option_names: ['Colour'], shipping_note: null, link: null,
+  images: ['https://cdn.example.com/leaf-gold.jpg'],
+  variants: [{ variant_id: 'v-gold', title: 'Gold', color: 'Gold', price: 690, in_stock: true }, { variant_id: 'v-silver', title: 'Silver', color: 'Silver', price: 650, in_stock: true }] }
+
+function context(messages: AiMessage[], channelStatus = 'OK'): AiContext {
+  const lastOut = [...messages].reverse().find((m) => m.direction === 'OUT')
+  return {
+    conversation: { id: 'c1', thread_key: 'psid-1', customer_name: 'Nadia', customer_phone: null, customer_address: null, linked_order_id: null },
+    channel: { id: 'ch1', platform: 'FACEBOOK', name: 'Sonar', external_id: '1488', page_id: null, status: channelStatus },
+    shop: { name: 'Sonar' },
+    settings: { reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', shop_notes: '', handover_notes: '', greeting: null },
+    platform: { enabled: true, model: 'gemini-3.5-flash-lite' },
+    state: { memory: {}, pending: null, language: null, verified_order_ids: [], answered_until: lastOut?.created_at ?? null },
+    messages, examples: [],
+  }
+}
+
+type Call = { fn: string; args: Record<string, unknown> }
+interface World {
+  /** What the database was asked, in order. */
+  calls: Call[]
+  /** Messages recorded in the inbox (sent, or failed with their error). */
+  recorded: Array<{ body: string; error?: string; auto_kind?: string; attachments?: unknown[] }>
+  /** What reached Meta: each message sent (text or the id of an uploaded photo). */
+  meta: Array<{ path: string; text?: string; attachment?: string }>
+  /** The AI models asked, by provider. */
+  asked: string[]
+  claims: Array<Record<string, unknown>>
+  maySend: Array<{ ok: boolean; newer: boolean }>
+  attempts: number
+  channelStatus: string
+}
+
+type ModelReply = { text?: string; calls?: Array<{ name: string; args: Record<string, unknown> }> } | { status: number }
+interface Setup {
+  messages: AiMessage[]
+  gemini: ModelReply[]
+  openai?: ModelReply[]
+  providers?: Array<{ id: string; on: boolean; model?: string }>
+  /** How Meta answers a send: a Graph error body with its HTTP status, or 'timeout'. */
+  metaFails?: { status: number; error: Record<string, unknown> } | 'timeout'
+  maySend?: Array<{ ok: boolean; newer: boolean }>
+  claims?: Array<Record<string, unknown>>
+  channelStatus?: string
+  attempts?: number
+}
+
+function world(s: Setup): { admin: SupabaseClient; w: World } {
+  const w: World = { calls: [], recorded: [], meta: [], asked: [], claims: [...(s.claims ?? [])], maySend: [...(s.maySend ?? [])], attempts: s.attempts ?? 1, channelStatus: s.channelStatus ?? 'OK' }
+  const ctx = context(s.messages, w.channelStatus)
+  const lastIn = [...s.messages].reverse().find((m) => m.direction === 'IN')!
+  const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
+    ai_claim: () => w.claims.shift() ?? { lease: 'lease-1', last_customer_at: lastIn.created_at, context: ctx },
+    ai_unsent_peek: () => null,
+    ai_may_send: () => w.maySend.shift() ?? { ok: true, newer: false },
+    platform_secret_get: () => ({ api_key: 'test-key' }),
+    integration_secret_get: () => ({ access_token: 'PAGE-TOKEN' }),
+    inbox_send_context: () => ({ kind: 'MESSAGE', thread_key: 'psid-1', last_customer_message_at: lastIn.created_at,
+      channel: { id: 'ch1', platform: 'FACEBOOK', external_id: '1488', page_id: null, status: w.channelStatus } }),
+    inbox_record_outgoing: (a) => { const p = a.p as World['recorded'][number]; w.recorded.push(p); return { message_id: `row-${w.recorded.length}` } },
+    inbox_channel_status: (a) => { w.channelStatus = String(a.p_status); return null },
+    ai_finish: () => ({ again: false }),
+    ai_handover: () => null,
+    ai_products: (a) => (a.p_product_ids as string[]).map((id) => (id === 'p-leaf' ? PRODUCT : null)),
+    ai_product: () => PRODUCT,
+    ai_variant_images: () => ({ 'v-gold': 'https://cdn.example.com/leaf-gold.jpg', 'v-silver': 'https://cdn.example.com/leaf-silver.jpg' }),
+    ai_save_transcript: () => null,
+    ai_unsent_stop: () => null,
+  }
+  const table = (name: string) => {
+    const row = name === 'platform_settings' ? { value: { enabled: true, providers: s.providers ?? [{ id: 'GEMINI', on: true, model: 'gemini-3.5-flash-lite' }] } }
+      : name === 'ai_conversations' ? { attempts: w.attempts } : null
+    const q: Record<string, unknown> = {}
+    for (const k of ['select', 'eq', 'is', 'update']) q[k] = () => q
+    q.maybeSingle = async () => ({ data: row, error: null })
+    q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(ok)
+    return q
+  }
+  const admin = {
+    rpc: async (fn: string, args: Record<string, unknown> = {}) => {
+      w.calls.push({ fn, args })
+      const h = handlers[fn]
+      if (!h) return { data: null, error: { message: `Could not find the function public.${fn}`, code: 'PGRST202' } }
+      return { data: h(args), error: null }
+    },
+    from: table,
+  } as unknown as SupabaseClient
+
+  const geminiScript = [...s.gemini]
+  const openaiScript = [...(s.openai ?? [])]
+  const modelAnswer = (r: ModelReply | undefined, provider: 'GEMINI' | 'OPENAI'): Response => {
+    if (!r) return new Response(JSON.stringify({ error: { message: 'no more scripted answers' } }), { status: 500 })
+    if ('status' in r) return new Response(JSON.stringify({ error: { message: 'The model is overloaded', status: 'UNAVAILABLE' } }), { status: r.status })
+    if (provider === 'GEMINI') {
+      const parts = r.calls ? r.calls.map((c) => ({ functionCall: { name: c.name, args: c.args } })) : [{ text: r.text ?? '' }]
+      return new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } }), { status: 200 })
+    }
+    const message = r.calls ? { role: 'assistant', content: null, tool_calls: r.calls.map((c, i) => ({ id: `call_${i}`, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args) } })) }
+      : { role: 'assistant', content: r.text ?? '' }
+    return new Response(JSON.stringify({ choices: [{ message, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5 } }), { status: 200 })
+  }
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (url.includes('generativelanguage.googleapis.com')) { w.asked.push('GEMINI'); return modelAnswer(geminiScript.shift(), 'GEMINI') }
+    if (url.includes('api.openai.com')) { w.asked.push('OPENAI'); return modelAnswer(openaiScript.shift(), 'OPENAI') }
+    if (url.includes('graph.facebook.com')) {
+      const path = new URL(url).pathname.split('/').slice(2).join('/')
+      if (path.endsWith('message_attachments')) return new Response(JSON.stringify({ attachment_id: `att-${w.meta.length + 1}` }), { status: 200 })
+      if (s.metaFails === 'timeout') throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError' })
+      if (s.metaFails) return new Response(JSON.stringify({ error: s.metaFails.error }), { status: s.metaFails.status })
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as { message?: { text?: string; attachment?: { payload?: { attachment_id?: string } } } } : {}
+      w.meta.push({ path, text: body.message?.text, attachment: body.message?.attachment?.payload?.attachment_id })
+      return new Response(JSON.stringify({ recipient_id: 'psid-1', message_id: `mid.${w.meta.length}` }), { status: 200 })
+    }
+    // A product photo.
+    return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]), { status: 200, headers: { 'content-type': 'image/jpeg' } })
+  }))
+  return { admin, w }
+}
+
+const run = (admin: SupabaseClient) => answerConversation({ admin, merchantId: 'm1', appSecret: '', sleep: async () => undefined }, 'c1', { settleMs: 0, deadline: Date.now() + 25_000 })
+const finished = (w: World) => w.calls.filter((c) => c.fn === 'ai_finish').map((c) => c.args.p as Record<string, unknown>)
+const handed = (w: World) => w.calls.filter((c) => c.fn === 'ai_handover').map((c) => String(c.args.p_reason))
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('one reply per customer message', () => {
+  it('the first AI model times out and the next one answers: the customer gets one reply, from the same chat', async () => {
+    const { admin, w } = world({
+      messages: [msg('m1', 'IN', 'delivery charge koto?', 5)],
+      providers: [{ id: 'GEMINI', on: true, model: 'gemini-3.5-flash-lite' }, { id: 'OPENAI', on: true, model: 'gpt-4.1-mini' }],
+      gemini: [{ status: 503 }, { status: 503 }, { status: 503 }, { status: 503 }], openai: [{ text: 'Dhakar vitore ৳60 apu.' }],
+    })
+    const r = await run(admin)
+    expect(r).toMatchObject({ status: 'REPLIED', replies: 1 })
+    expect(w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60 apu.'])
+    expect(w.asked.at(-1)).toBe('OPENAI')
+    // Traced: which model answered, which customer message, what was delivered.
+    const steps = finished(w)[0].steps as Array<{ tool: string; note?: string; args?: Record<string, unknown> }>
+    expect(steps.find((s) => s.tool === 'model')?.note).toContain('OPENAI')
+    expect(steps.find((s) => s.tool === 'trace')).toMatchObject({ args: { incoming: ['m1'], delivered: 1, waiting: 0, model: expect.stringContaining('OPENAI') } })
+  })
+
+  it('Meta repeats the webhook: the second run finds the message answered and sends nothing', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }], claims: [] })
+    expect(await run(admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
+    // The same message again (a duplicate webhook, a retry): the database says it is answered.
+    w.claims.push({ skip: 'ANSWERED' })
+    expect(await run(admin)).toMatchObject({ status: 'ANSWERED', replies: 0 })
+    expect(w.meta).toHaveLength(1)
+    expect(w.asked).toEqual(['GEMINI'])
+  })
+})
+
+describe('Meta refuses the send', () => {
+  const restricted = { status: 400, error: { message: '(#10) restricted', type: 'OAuthException', code: 10, error_subcode: 2018300, fbtrace_id: 'TraceXyz',
+    error_user_msg: 'You are temporarily restricted from sending messages. Learn more about when and why we restrict messaging.' } }
+
+  it('the live case (the Page is on hold at Meta): Unreplied at once with Meta\'s reason, no second try, the action beside the channel', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'Web link din apaner', 5)], gemini: [{ text: 'Amader website: https://example.com' }], metaFails: restricted })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED', replies: 0 })
+    // The failed message is in the inbox with what it means and Meta's own numbers.
+    expect(w.recorded).toHaveLength(1)
+    expect(w.recorded[0].error).toContain('Meta has temporarily stopped this Page from sending messages')
+    expect(w.recorded[0].error).toContain('[HTTP 400, code 10, subcode 2018300, trace TraceXyz]')
+    // One finish, marked as a send failure that trying again cannot fix; the customer's message counts as handled for the assistant.
+    const f = finished(w)
+    expect(f).toHaveLength(1)
+    expect(f[0]).toMatchObject({ status: 'FAILED', kind: 'SEND_FAILED', final: true })
+    expect(f[0].answered_until).toBeTruthy()
+    // Handed to the team with the reason; the model was asked once only.
+    expect(handed(w)).toEqual([expect.stringMatching(/^Meta send failed: Meta has temporarily stopped this Page/)])
+    expect(w.asked).toEqual(['GEMINI'])
+    // Beside the channel: what the owner does, with Meta's numbers. Never the token.
+    const status = w.calls.find((c) => c.fn === 'inbox_channel_status')!.args
+    expect(status).toMatchObject({ p_id: 'ch1', p_status: 'FAILED' })
+    expect(String(status.p_error)).toContain('Page Quality')
+    expect(String(status.p_error)).toContain('[HTTP 400, code 10, subcode 2018300, trace TraceXyz]')
+    expect(JSON.stringify(w.calls)).not.toContain('PAGE-TOKEN')
+  })
+
+  it('Meta does not answer (a timeout): "Delivery unconfirmed", and the reply is not sent a second time by itself', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690 apu.' }], metaFails: 'timeout' })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+    expect(finished(w)[0]).toMatchObject({ status: 'FAILED', kind: 'UNCONFIRMED', final: true })
+    expect(w.recorded[0].error).toMatch(/^Delivery unconfirmed/)
+    expect(handed(w)).toEqual([expect.stringMatching(/^Delivery unconfirmed: /)])
+    // Nothing about the channel: a timeout is not the Page's fault.
+    expect(w.calls.some((c) => c.fn === 'inbox_channel_status')).toBe(false)
+  })
+
+  it('the AI model fails: "AI generation failed", tried again later (not handed over on the first try)', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'wholesale den?', 5)], gemini: [{ status: 503 }, { status: 503 }, { status: 503 }, { status: 503 }] })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+    expect(finished(w)[0]).toMatchObject({ status: 'FAILED', kind: 'AI_FAILED', final: false })
+    expect(finished(w)[0].answered_until).toBeUndefined()
+    expect(handed(w)).toEqual([])
+    expect(w.meta).toEqual([])
+  })
+
+  it('a send that works again clears what was noted beside the channel', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690 apu.' }], channelStatus: 'FAILED' })
+    expect(await run(admin)).toMatchObject({ status: 'REPLIED' })
+    expect(w.calls.filter((c) => c.fn === 'inbox_channel_status').map((c) => c.args.p_status)).toEqual(['OK'])
+  })
+})
+
+describe('what was about to be sent stops when a person or the customer steps in', () => {
+  it('a person took the chat over while the answer was being made: nothing is sent', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690 apu.' }], maySend: [{ ok: false, newer: false }] })
+    const r = await run(admin)
+    expect(r.replies).toBe(0)
+    expect(w.meta).toEqual([])
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).find((s) => s.tool === 'delivery')?.note).toContain('A person took the chat over')
+  })
+
+  it('"gold na, silver" arrives while the gold photo is about to go: the photo is not sent, and the new message is answered next', async () => {
+    const { admin, w } = world({
+      messages: [msg('m1', 'IN', 'Leaf bracelet gold tar pic dao', 5)],
+      gemini: [{ calls: [{ name: 'send_product_photos', args: { product_ids: ['p-leaf'], variant_id: 'v-gold', message: 'Ji apu.' } }] }],
+      // Fine when the words go; by the time the photo would go, the customer has written again.
+      maySend: [{ ok: true, newer: false }, { ok: true, newer: true }],
+    })
+    const r = await run(admin)
+    // The words went; the gold photo did not (no upload was sent as a message).
+    expect(w.meta.map((m) => m.text)).toEqual(['Ji apu.'])
+    expect(w.meta.some((m) => m.attachment)).toBe(false)
+    expect(r.replies).toBe(1)
+    const f = finished(w)[0]
+    expect((f.steps as Array<{ tool: string; note?: string }>).find((s) => s.tool === 'delivery')?.note).toContain('The customer wrote again before the photos went')
+    // Nothing is left queued for later either.
+    expect(w.calls.some((c) => c.fn === 'ai_unsent_save')).toBe(false)
+  })
+
+  it('nobody stepped in: the silver one\'s photo goes, once', async () => {
+    const { admin, w } = world({
+      messages: [msg('m1', 'IN', 'Leaf bracelet silver tar pic dao', 5)],
+      gemini: [{ calls: [{ name: 'send_product_photos', args: { product_ids: ['p-leaf'], variant_id: 'v-silver' } }] }],
+    })
+    expect(await run(admin)).toMatchObject({ status: 'REPLIED' })
+    expect(w.meta.filter((m) => m.attachment)).toHaveLength(1)
+    const photo = w.recorded.find((x) => (x.attachments ?? []).length)
+    expect(photo?.attachments?.[0]).toMatchObject({ type: 'image', product_id: 'p-leaf', name: 'Leaf Bracelet (Silver)' })
+  })
+})

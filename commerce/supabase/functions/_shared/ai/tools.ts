@@ -6,7 +6,7 @@
 //   • a change only while the order is pending and its label was never printed (checked again, row locked, when
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
-import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, matchingHits, MAX_CARDS, noMatchText, type ProductQuestion, productQuestion, questionOf, showProducts } from './availability.ts'
+import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, colourCount, matchingHits, MAX_CARDS, noMatchText, type ProductQuestion, productQuestion, questionOf, showProducts, variantCard, variantColour } from './availability.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
@@ -29,15 +29,16 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ product_id: str('product_id from search_products or match_photo') }, ['product_id']) },
   { name: 'match_photo', description: 'Match a photo or screenshot the customer sent (or the photo of the ad the chat started from) against the shop\'s products.',
     parameters: obj({ message: str('The message number of the photo, like "m3", or "ad" for the ad\'s photo') }, ['message']) },
-  { name: 'send_product_photos', description: 'Show the customer products. This is the only way products are shown: each one goes as its photo with its name, price and details, and the question which one they want to order is added after them, so you write none of that. Call it whenever the customer wants to see products, asks what the shop has, asks whether it has a kind of product or what that kind costs, or asks for pictures, in any language, wording or spelling. Give query for one kind (every one of it goes, never a few), all: true for the whole shop, more: true for the next ones after those already shown, or product_ids for particular products (the look-alikes of their photo, products they named). Call it last: after it you write nothing more. Never say photos were sent without calling it.',
+  { name: 'send_product_photos', description: 'Show the customer products. This is the only way products are shown: each one goes as its photo with its name, price and details, and the question which one they want to order is added after them, so you write none of that. Call it whenever the customer wants to see products, asks what the shop has, asks whether it has a kind of product or what that kind costs, or asks for pictures, in any language, wording or spelling. Only when the customer\'s latest messages ask for it: never because products were shown or discussed earlier. Give query for one kind (every one of it goes, never a few), all: true for the whole shop (only when they ask to see everything), more: true for the next ones after those already shown, or product_ids for particular products (the look-alikes of their photo, products they named, the one being discussed). Call it last: after it you write nothing more. Never say photos were sent without calling it.',
     parameters: obj({
       query: str('The kind of product in English, with a colour or metal if they said one ("bracelet", "silver ring", "saree")'),
-      all: { type: 'boolean', description: 'true when they want to see everything the shop sells' },
+      all: { type: 'boolean', description: 'true only when they ask, in their own words, to see all the products or everything the shop sells. Not when they just want "something" or ask what the shop has: then ask which kind' },
       more: { type: 'boolean', description: 'true when they want the next ones of what you last showed ("aro dekhan", "more", "baki gula")' },
       max_price: { type: 'number', description: 'Their budget in taka, when they gave one ("600 er moddhe" → 600)' },
       min_price: { type: 'number', description: 'The least they want to pay in taka, when they said so ("1000 er upore" → 1000)' },
       product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each, only for particular products' },
-      message: str('What to tell the customer before the photos, in their language: your answer to anything else they asked in the same messages. Leave it empty when showing the products is the whole answer. Never a list of the products, their prices or "which one?"'),
+      variant_id: str('With one product_id: the variant_id (from get_product) of the colour or size the customer chose, so that colour\'s own photo goes. Leave it out when they chose none'),
+      message: str('What to tell the customer before the photos, in their language: your answer to anything else they asked in the same messages. Leave it empty when showing the products is the whole answer. Never an introduction to the photos, a list of the products, their prices or "which one?"'),
     }) },
   { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
     parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
@@ -199,6 +200,7 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.matches?.length ? `${list(x.matches.map((m: { name: string; confidence: number }) => `${m.name} ${Math.round(m.confidence * 100)}%`))}${x.matches.length > 1 && /More than one/.test(x.advice ?? '') ? ' (look alike: asks the customer)' : ''}`
         : `No product matches${x.photo_shows ? ` (${x.photo_shows})` : ''}`
     case 'send_product_photos':
+      if (x.no_photo_of_this_colour) return `${x.product} has no photo of its own for ${x.colour}: no other colour's photo was sent`
       return x.sending ? `Showing ${x.sending} product${x.sending === 1 ? '' : 's'}${x.left ? ` (${x.left} more to show after)` : ''}: ${list((x.products ?? []).map(String))}`
         : x.sent ? `${x.sent} photo${x.sent === 1 ? '' : 's'} sent, each with its name and price` : x.none ? 'None fits what they asked' : 'No photos to send'
     case 'quote':
@@ -413,6 +415,28 @@ const TOOLS: Record<string, Tool> = {
     // Particular products (the look-alikes of a photo, the ones they named): each photo with its name and selling price
     // ("দাম ৳১,২৫০", or the old price and the new one when on sale), one product per message. Looked up side by side.
     const found = env.products ? await env.products(ids).catch(() => ids.map(() => null)) : await Promise.all(ids.map((id) => env.product(id).catch(() => null)))
+    // One colour or size of one product ("silver ta chai", then "etar pic dao"): that variant's own photo. A colour
+    // without a photo of its own never gets another colour's photo (the owner, 9 Dec 2026): the customer is told.
+    const variantId = typeof args.variant_id === 'string' ? args.variant_id.trim() : ''
+    const one = ids.length === 1 ? found[0] : null
+    const variant = one && variantId ? one.variants.find((v) => v.variant_id === variantId) ?? null : null
+    if (variantId && one && !variant) return { error: `That variant_id is not one of ${one.name}'s: call get_product for its variants. Do not say photos were sent.` }
+    if (one && variant) {
+      state.memory.focus = { product_id: one.product_id, name: one.name, variant_id: variant.variant_id, variant: variant.title }
+      // Which photo is that variant's: known once the shop's photos are linked to its variants (unknown before the SQL
+      // for it is installed: then the product's main photo goes under the product's own name).
+      const own = env.variantImages ? await env.variantImages(one.product_id).catch(() => null) : null
+      const colour = variantColour(one, variant)
+      if (own && !own[variant.variant_id] && colour && colourCount(one) >= 2) {
+        return { no_photo_of_this_colour: true, product: one.name, colour: variant.title,
+          advice: `${one.name} has no photo of its own for ${variant.title}. Tell the customer that in one short sentence, and offer the product's main photo (call again without variant_id if they want it) or the team's help. Do not say a photo was sent.` }
+      }
+      const card = own ? variantCard(one, variant, own[variant.variant_id] ?? null, lang) : cardOf(one, lang)
+      if (!card) return { error: 'That product has no photo. Do not say photos were sent.' }
+      state.outgoing.push({ kind: 'cards', cards: [card] })
+      state.words = message
+      return { sent: 1, product: card.title, note: 'Its photo, with its name and price, goes to the customer now. Write nothing more.' }
+    }
     const cards = found.map((p) => (p ? cardOf(p, lang) : null)).filter((c): c is ProductCard => !!c)
     if (!cards.length) return { error: 'Those products have no photos. Do not say photos were sent.' }
     state.outgoing.push({ kind: 'cards', cards })

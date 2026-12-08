@@ -14,6 +14,7 @@ import {
 } from '@/services/ai-assistant'
 import type { InboxPlatform } from '@/services/inbox'
 import { ChatAvatar, chatTime, PLATFORM, shortAgo, Waiting } from './ui'
+import { unrepliedReason } from './unreplied'
 
 /** The places a conversation with the assistant can be, in the order the team works through them. */
 export const AI_QUEUES: Array<{ value: AiQueue; label: string; hint: string; people?: boolean }> = [
@@ -178,9 +179,9 @@ const EMPTY: Record<AiQueue, string> = {
 }
 
 /** A small square-cornered status label. */
-export function Tag({ children, tone = 'default', className }: { children: React.ReactNode; tone?: 'default' | 'attention' | 'done'; className?: string }) {
+export function Tag({ children, tone = 'default', className, title }: { children: React.ReactNode; tone?: 'default' | 'attention' | 'done'; className?: string; title?: string }) {
   return (
-    <span className={cn('inline-flex shrink-0 items-center rounded-[4px] border px-1 py-px text-[10px] leading-none whitespace-nowrap',
+    <span title={title} className={cn('inline-flex shrink-0 items-center rounded-[4px] border px-1 py-px text-[10px] leading-none whitespace-nowrap',
       tone === 'attention' ? 'border-primary/30 text-primary' : tone === 'done' ? 'text-muted-foreground' : 'text-foreground/80', className)}>
       {children}
     </span>
@@ -200,8 +201,8 @@ function Meta({ c }: { c: AiInboxItem }) {
     case 'UNREPLIED':
       return line(<>
         {/* A try that failed sends nothing: the chat waits for a person without a handoff message. */}
-        <Tag tone="attention">{a.handoff_sent_at ? `Handoff sent${shortAgo(a.handoff_sent_at) === 'now' ? ' just now' : ` ${shortAgo(a.handoff_sent_at)} ago`}` : 'Waiting for a person'}</Tag>
-        <span className="min-w-0 truncate">{a.reason ?? (a.mode === 'HUMAN' ? 'Taken over' : '')}</span>
+        <Tag tone="attention">{unrepliedReason(a.reason).kind ?? (a.handoff_sent_at ? `Handoff sent${shortAgo(a.handoff_sent_at) === 'now' ? ' just now' : ` ${shortAgo(a.handoff_sent_at)} ago`}` : 'Waiting for a person')}</Tag>
+        <span className="min-w-0 truncate">{unrepliedReason(a.reason).detail || (a.mode === 'HUMAN' ? 'Taken over' : '')}</span>
         {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
       </>)
     case 'PREORDER':

@@ -146,7 +146,7 @@ describe('AI Management: an unanswered question goes to Unreplied', () => {
       expect((await finish(db, conv, c.lease!, { queue: 'UNREPLIED', handoff: true, intent: 'OTHER',
         handover_reason: 'Not in the store data or the approved answers' })).queue).toBe('UNREPLIED')
 
-      expect(await state(db, conv)).toMatchObject({ queue: 'UNREPLIED', mode: 'HUMAN', replies: 0, unreplied_reason: 'Not in the store data or the approved answers' })
+      expect(await state(db, conv)).toMatchObject({ queue: 'UNREPLIED', mode: 'HUMAN', replies: 0, unreplied_reason: 'Needs staff answer: Not in the store data or the approved answers' })
       expect((await state(db, conv)).handoff_sent_at).not.toBeNull()
       const waiting = await conversation(db, conv)
       expect(waiting.awaiting_since).not.toBeNull() // the handoff message did not answer the customer
@@ -156,7 +156,7 @@ describe('AI Management: an unanswered question goes to Unreplied', () => {
       expect(await value(db, `select status from public.ai_runs where conversation_id = $1`, [conv])).toBe('HANDED_OVER')
       expect(await counts(db, owner)).toMatchObject({ UNREPLIED: 1, ACTIVE: 0, RESOLVED: 0 })
       const unreplied = await list(db, owner, 'UNREPLIED')
-      expect(unreplied.items[0]).toMatchObject({ id: conv, ai: { queue: 'UNREPLIED', mode: 'HUMAN', reason: 'Not in the store data or the approved answers' } })
+      expect(unreplied.items[0]).toMatchObject({ id: conv, ai: { queue: 'UNREPLIED', mode: 'HUMAN', reason: 'Needs staff answer: Not in the store data or the approved answers' } })
       expect(unreplied.items[0].ai.handoff_sent_at).not.toBeNull()
 
       // The customer writes again: the same conversation, the assistant stays quiet (no second handoff), still Unreplied.
@@ -237,7 +237,7 @@ describe('AI Management: an unanswered question goes to Unreplied', () => {
       await onMessage(db, r)
       await asService(db)
       await db.query(`select public.ai_handover($1, 'Meta refused the reply')`, [r.conversation_id])
-      expect(await state(db, r.conversation_id)).toMatchObject({ queue: 'UNREPLIED', mode: 'HUMAN', unreplied_reason: 'Meta refused the reply' })
+      expect(await state(db, r.conversation_id)).toMatchObject({ queue: 'UNREPLIED', mode: 'HUMAN', unreplied_reason: 'Needs staff answer: Meta refused the reply' })
     }))
 })
 

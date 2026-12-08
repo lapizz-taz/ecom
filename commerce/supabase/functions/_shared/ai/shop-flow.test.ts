@@ -77,11 +77,18 @@ function context(messages: AiMessage[], over: Partial<AiContext> = {}): AiContex
 const model = (f: ReturnType<typeof fakeModel>['f']) => ({ apiKey: 'test', model: 'gemini-3.5-flash-lite', fetch: f as unknown as typeof fetch })
 
 describe('the store\'s greeting', () => {
-  it('only hello at the start of a chat: the greeting is the whole answer, the model is not asked', async () => {
-    const m = fakeModel([])
+  it('only hello at the start of a chat: the AI reads it and says there is nothing to add, so the greeting is the whole answer', async () => {
+    // No list of greeting words: the message goes to the model like any other (the owner, 9 Dec 2026).
+    const m = fakeModel([{ text: 'NONE' }])
     const r = await runTurn(context([msg('m1', 'IN', 'Assalamu alaikum', 5)]), { env: env(), gemini: model(m.f), now: () => now })
     expect(r.outgoing).toEqual([{ kind: 'text', text: 'আসসালামু আলাইকুম! Sonar এ স্বাগতম। কীভাবে সাহায্য করতে পারি?' }])
-    expect(m.f).not.toHaveBeenCalled()
+    expect(m.f).toHaveBeenCalledTimes(1)
+    expect(r.handoff).toBe(false)
+    expect(r.route.queue).toBeNull()
+    // The model is told the greeting goes first, and what to answer when there is nothing to add.
+    const system = String((m.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system).toContain('reply with the single word NONE')
+    expect(system).toContain('Sonar এ স্বাগতম')
   })
 
   it('a question in the first message: the greeting first, then the answer; never again later', async () => {

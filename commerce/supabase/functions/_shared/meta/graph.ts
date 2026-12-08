@@ -8,7 +8,12 @@ import { fetchWithRetry } from '../fetch-retry.ts'
 type FetchFn = typeof fetch
 
 export class MetaApiError extends Error {
-  constructor(message: string, readonly code?: number, readonly subcode?: number, readonly status?: number) {
+  /**
+   * `trace`: Meta's own id for the request (fbtrace_id), to quote to Meta's support. `detail`: Meta's words, before
+   * they were put in ours. Neither ever holds a token.
+   */
+  constructor(message: string, readonly code?: number, readonly subcode?: number, readonly status?: number,
+    readonly trace?: string, readonly detail?: string) {
     super(message)
   }
   /** The token expired or was revoked: reconnect. */

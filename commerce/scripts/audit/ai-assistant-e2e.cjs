@@ -255,6 +255,13 @@ function turn(body) {
   const SEE = /(ache|\base\b|আছে|dekha|দেখান|দেখাও|\bchai\b|চাই|lagbe|\bshow\b|\bpics?\b|photo|chobi|ছবি|\bnibo\b|\bnebo\b|do you have)/i
 
   if (!last) {
+    // The shop's greeting goes first (the instructions say so): a customer who only said hello gets nothing more, and
+    // the model says that with the word it was given. (What a real model reads; the engine keeps no list of hellos.)
+    if (/reply with the single word NONE/.test(system) && /^(hi+|hello+|hey+|hlw|salam|assalamu ?alaikum|হাই|হ্যালো|সালাম)[.!? ]*$/i.test(customerWords)) return say('NONE')
+    // "Etar pic dao" with nothing in the chat it could mean (a new session after 12 hours away): it asks which product.
+    if (/\b(etar|eitar|oitar)\b.*\b(pic|photo|chobi)\b/i.test(customerWords) && !focus && !kindIn(allUser)) {
+      return say(t('কোন প্রোডাক্টের ছবি চান? নামটা বলবেন?', 'Kon product er pic chan apu? Naam ta bolben?', 'Which product would you like a picture of?'))
+    }
     // Photos of the last answer were still on their way when the customer wrote (the instructions say so). An "ok" asks
     // for nothing else, so the model sends the ones that did not go; a product chosen is answered as usual, below.
     if (/were still on their way when the customer wrote/.test(system) && /^(ok|okay|hmm|wow|nice|thik ache)[.! ]*$/i.test(customerWords)) {
@@ -552,6 +559,12 @@ const server = http.createServer(async (req, res) => {
           seen.refused = (seen.refused ?? 0) + 1
           return reply(400, { error: { message: "(#551) This person isn't available right now.", type: 'OAuthException', code: 551 } })
         }
+        // Meta has put the Page on hold (the owner's live chat, 9 Dec 2026): every send is refused, from the team too.
+        if (seen.restricted) {
+          seen.restrictedSends = (seen.restrictedSends ?? 0) + 1
+          return reply(400, { error: { message: '(#10) Messaging is restricted', type: 'OAuthException', code: 10, error_subcode: 2018300, fbtrace_id: 'E2ETrace77',
+            error_user_msg: 'You are temporarily restricted from sending messages. Learn more about when and why we restrict messaging.' } })
+        }
         const uploadId = b.message?.attachment?.payload?.attachment_id ?? b.image?.id
         const upload = seen.uploads[uploadId]
         seen.sends.push({ id: `m_out_${n}`, account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
@@ -679,7 +692,10 @@ const messengerPage = (shop, items) => {
   <div class="sub">Messenger · what the customer received (stand-in Meta)</div></div></header><main>${rows}</main></body></html>`
 }
 const conversationOf = async (thread) => (await call('GET', `/rest/v1/inbox_conversations?thread_key=eq.${thread}&select=id`)).body?.[0]?.id
-const runsOf = async (conv) => (await call('GET', `/rest/v1/ai_runs?conversation_id=eq.${conv}&select=id,status,reply,error,steps,order_id&order=created_at`)).body ?? []
+// Each run ends with a "trace" step (which messages it answered, which model, what was delivered): kept apart from
+// the steps the model took, so the checks on what it looked up read as before.
+const runsOf = async (conv) => ((await call('GET', `/rest/v1/ai_runs?conversation_id=eq.${conv}&select=id,status,reply,error,steps,order_id&order=created_at`)).body ?? [])
+  .map((run) => ({ ...run, trace: (run.steps ?? []).find((x) => x.tool === 'trace') ?? null, steps: (run.steps ?? []).filter((x) => x.tool !== 'trace') }))
 /**
  * Waits until every product of an answer has gone. Products left after a server call wait in the database, which
  * calls the server back for them (ai_kick, pg_net). The local database cannot call anyone, so when products wait and
@@ -1419,8 +1435,17 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     // =========================================================== the shop flow: greeting → cards → order with delivery → yes; payment proof; spam; providers in order
     // ---- Super Admin lists Claude too (its key checked with Anthropic), after Gemini
     const claudeSaved = await fn('platform-admin', { action: 'ai_provider_save', provider: 'ANTHROPIC', api_key: CLAUDE_KEY, model: 'claude-haiku-5-5' }, platform.access_token)
-    const withClaude = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
     const rowOf = (st, id) => (st.body?.providers ?? []).find((x) => x.id === id)
+    // The stand-in Claude is overloaded (for the fallback test below), so it cannot answer the practice chat: it is
+    // saved but not switched on, the models answering stay as they are, and Use switches it on as the owner's choice.
+    const claudeHeld = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('Super Admin: a model that cannot answer the practice chat is saved but not switched on; the others keep answering',
+      claudeSaved.status === 200 && /practice chat/.test(claudeSaved.body?.held ?? '') && rowOf(claudeHeld, 'ANTHROPIC')?.on === false && rowOf(claudeHeld, 'ANTHROPIC')?.has_key === true
+        && rowOf(claudeHeld, 'GEMINI')?.on === true && rowOf(claudeHeld, 'GEMINI')?.position === 1, JSON.stringify([claudeSaved.body, claudeHeld.body?.providers]))
+    const claudeUsed = await fn('platform-admin', { action: 'ai_provider_save', provider: 'ANTHROPIC', on: true }, platform.access_token)
+    const withClaude = await fn('platform-admin', { action: 'ai_service_status' }, platform.access_token)
+    step('Super Admin: Use switches it on anyway (no second check)', claudeUsed.status === 200 && !claudeUsed.body?.held && rowOf(withClaude, 'ANTHROPIC')?.on === true && seen.claudeKeyChecks === 1,
+      JSON.stringify([claudeUsed.body, rowOf(withClaude, 'ANTHROPIC'), seen.claudeKeyChecks]))
     step('Super Admin: Claude added with its own key (checked with Anthropic, shown only as a hint), steps in after Gemini',
       claudeSaved.status === 200 && claudeSaved.body?.tested === true && seen.claudeKeyChecks === 1 && rowOf(withClaude, 'GEMINI')?.position === 1 && rowOf(withClaude, 'ANTHROPIC')?.position >= 2
         && rowOf(withClaude, 'ANTHROPIC')?.key_hint === 'sk-a…0000' && !JSON.stringify(withClaude.body).includes(CLAUDE_KEY), JSON.stringify([claudeSaved.body, withClaude.body?.providers]))
@@ -1448,8 +1473,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const FB = '9200'
     const geminiBeforeHi = seen.gemini.length
     r = await say(FB, messenger(FB, 'm.b1', { text: 'Assalamu alaikum' }))
-    step('a new customer only says hello: the store\'s greeting is the whole answer, the model is not asked',
-      r.out.length === 1 && r.out[0].text === greetingText && seen.gemini.length === geminiBeforeHi, JSON.stringify({ out: r.out, gemini: seen.gemini.length - geminiBeforeHi }))
+    step('a new customer only says hello: the AI reads it and has nothing to add, so the store\'s greeting is the whole answer (no list of greeting words decides it)',
+      r.out.length === 1 && r.out[0].text === greetingText && seen.gemini.length === geminiBeforeHi + 1 && r.run?.status === 'REPLIED',
+      JSON.stringify({ out: r.out, gemini: seen.gemini.length - geminiBeforeHi, status: r.run?.status }))
     r = await say(FB, messenger(FB, 'm.b2', { text: 'ring ache 1300 er moddhe?' }))
     const card = productsIn(r.out)[0]
     const ringSlug = (await call('GET', '/rest/v1/products?name=eq.Ancient%20Ring&select=slug')).body?.[0]?.slug
@@ -1633,7 +1659,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const failConv = r.conv
     const ftView = await viewOf(failConv)
     step('a failed try: the chat moves to Unreplied at once (counted), with the reason; nothing is sent; the assistant keeps trying',
-      r.run?.status === 'FAILED' && r.out.length === 0 && ftView.queue === 'UNREPLIED' && /^The assistant could not answer/.test(ftView.unreplied_reason ?? '') && ftView.mode === 'AI'
+      r.run?.status === 'FAILED' && r.out.length === 0 && ftView.queue === 'UNREPLIED' && /^AI generation failed: /.test(ftView.unreplied_reason ?? '') && ftView.mode === 'AI'
         && ((await rpc('ai_inbox_counts', {}, T)).body?.UNREPLIED ?? 0) === unreplied0 + 1, JSON.stringify({ status: r.run?.status, error: r.run?.error, view: { queue: ftView.queue, reason: ftView.unreplied_reason, mode: ftView.mode } }))
 
     // ---- a screenshot of another shop's earphones: not identified, so no "we have it", no other product's photo or
@@ -1859,6 +1885,93 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       goneDone && (goneState?.unsent ?? null) === null && goneCards.length >= 3 && goneCards.length < active.length && goneRefused >= 3 && goneRefused <= 24 && seen.refused === goneRefused,
       JSON.stringify({ done: goneDone, unsent: goneState?.unsent ?? null, delivered: goneCards.map((c) => c.title), refused: goneRefused, after: seen.refused }))
 
+    // =========================================================== the owner's list of 9 Dec 2026 (the AI inbox)
+    // ---- customer A asks for bracelets; customer B only says "hey"
+    const CA = '9801'
+    const CB = '9802'
+    const abFrom = seen.sends.length
+    r = await say(CA, messenger(CA, 'm.ab1', { text: 'Bracelet dekhao' }))
+    const aCards = productsIn(r.out)
+    const rb = await say(CB, messenger(CB, 'm.ab2', { text: 'hey' }))
+    const toB = seen.sends.slice(abFrom).filter((x) => x.to === CB)
+    step('customer A asks for bracelets and customer B says "hey": A gets each bracelet once, B gets only the greeting, no photo',
+      aCards.length >= 1 && new Set(aCards.map((c) => c.title)).size === aCards.length && toB.length === 1 && toB[0].text === greetingText && !toB.some((x) => x.image || x.cards) && rb.run?.status === 'REPLIED',
+      JSON.stringify({ a: aCards.map((c) => c.title), b: toB.map((x) => x.text ?? x.image) }))
+
+    // ---- "hey" again in the same chat: no second greeting, no photo
+    const heyAgain = await say(CB, messenger(CB, 'm.ab3', { text: 'hello' }))
+    step('"hello" again in the same session: no second greeting and no photo',
+      !heyAgain.out.some((x) => x.text === greetingText) && !heyAgain.out.some((x) => x.image || x.cards), JSON.stringify(heyAgain.out.map((x) => x.text ?? x.image)))
+
+    // ---- 12 hours without a message from the customer: a new session (the greeting once more, nothing remembered)
+    const C12 = '9803'
+    const old12 = await call('POST', '/rest/v1/rpc/inbox_ingest', { body: { p: { channel_id: fb, kind: 'MESSAGE', thread_key: C12, customer: { external_id: C12, name: 'Rima Akter' },
+      message: { external_id: 'm.old12', body: 'Bracelet ache?', created_at: new Date(Date.now() - 13 * 3600_000).toISOString() } } } })
+    await call('POST', '/rest/v1/rpc/inbox_record_outgoing', { body: { p: { conversation_id: old12.body?.conversation_id, body: 'Ji apu, ache.', auto_kind: 'AI', external_id: 'm.old12.out' }, p_actor: null } })
+    await call('PATCH', `/rest/v1/inbox_messages?external_id=eq.m.old12.out`, { body: { created_at: new Date(Date.now() - 13 * 3600_000 + 60_000).toISOString() } })
+    r = await say(C12, messenger(C12, 'm.new12', { text: 'etar pic dao' }))
+    const mem12 = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=memory`)).body?.[0]?.memory ?? {}
+    const steps12 = r.run?.steps ?? []
+    step('the customer comes back after 13 hours and says "etar pic dao": a new session, so the greeting once more, then the AI asks which product (the old chat is not used); no photo',
+      r.run?.status === 'REPLIED' && r.out.length === 2 && r.out[0].text === greetingText && /Kon product er pic chan/.test(r.out[1].text ?? '') && !r.out.some((x) => x.image || x.cards)
+        && !!mem12.session && !mem12.focus && steps12.some((x) => x.tool === 'session'),
+      JSON.stringify({ out: r.out.map((x) => x.text ?? x.image), session: mem12.session, steps: steps12.map((x) => x.tool) }))
+
+    // ---- Meta puts the Page on hold: the reply fails once, the chat waits in Unreplied with Meta's reason, the channel says what to do
+    const CR = '9804'
+    seen.restricted = true
+    seen.restrictedSends = 0
+    r = await say(CR, messenger(CR, 'm.rst1', { text: 'Delivery charge koto?' }), { expectRun: true, wait: 30000 })
+    await sleep(2500)
+    const rstRuns = await runsOf(r.conv)
+    const rstState = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue,mode,unreplied_reason,due_at,attempts`)).body?.[0]
+    const rstFailed = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${r.conv}&direction=eq.OUT&select=status,error,auto_kind`)).body ?? []
+    const rstChannel = (await call('GET', `/rest/v1/inbox_channels?id=eq.${fb}&select=status,status_error`)).body?.[0]
+    const metaFacts = '[HTTP 400, code 10, subcode 2018300, trace E2ETrace77]'
+    step('Meta refuses the reply ("You are temporarily restricted from sending messages"): one try only, the chat waits in Unreplied as "Meta send failed" with Meta\'s code, subcode and trace id, and the channel says what the owner does',
+      rstRuns.length === 1 && rstRuns[0].status === 'FAILED' && rstState?.queue === 'UNREPLIED' && rstState?.mode === 'HUMAN' && rstState?.due_at === null
+        && /^Meta send failed: Meta has temporarily stopped this Page from sending messages/.test(rstState?.unreplied_reason ?? '')
+        && rstFailed.length >= 1 && rstFailed.every((x) => x.status === 'FAILED') && rstFailed.some((x) => (x.error ?? '').includes(metaFacts))
+        && rstChannel?.status === 'FAILED' && /Page Quality/.test(rstChannel?.status_error ?? '') && (rstChannel?.status_error ?? '').includes(metaFacts) && seen.restrictedSends >= 1,
+      JSON.stringify({ runs: rstRuns.map((x) => x.status), state: rstState, failed: rstFailed, channel: rstChannel, tries: seen.restrictedSends }))
+    // The team's own reply is refused the same way, with the same reason, and clears nothing.
+    const teamRefused = await fn('inbox', { action: 'send', conversation_id: r.conv, text: 'jeu' }, T)
+    const stillWaiting = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue`)).body?.[0]
+    step('a team member\'s reply while the Page is on hold: refused with the same reason and numbers, and the chat stays in Unreplied',
+      teamRefused.status === 422 && JSON.stringify(teamRefused.body).includes('Meta has temporarily stopped this Page from sending messages') && JSON.stringify(teamRefused.body).includes('trace E2ETrace77') && stillWaiting?.queue === 'UNREPLIED',
+      JSON.stringify({ status: teamRefused.status, body: teamRefused.body, queue: stillWaiting?.queue }))
+    seen.restricted = false
+    // Meta lifts it. "Let me check" (a holding reply) goes, clears the note beside the channel, and leaves the question in Unreplied.
+    const holding = await fn('inbox', { action: 'send', conversation_id: r.conv, text: 'Ektu dekhe janacchi apu', holding: true }, T)
+    const afterHolding = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue`)).body?.[0]
+    const channelAgain = (await call('GET', `/rest/v1/inbox_channels?id=eq.${fb}&select=status,status_error`)).body?.[0]
+    step('Meta lifts the hold; "let me check" sent as still checking: it reaches the customer, the channel is Connected again, and the question stays in Unreplied',
+      holding.status === 200 && afterHolding?.queue === 'UNREPLIED' && channelAgain?.status === 'OK' && !channelAgain?.status_error && seen.sends.some((x) => x.to === CR && x.text === 'Ektu dekhe janacchi apu'),
+      JSON.stringify({ holding: holding.body, queue: afterHolding?.queue, channel: channelAgain }))
+    const answered = await fn('inbox', { action: 'send', conversation_id: r.conv, text: 'Dhakar vitore ৳60, baire ৳130.' }, T)
+    const afterAnswer = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue`)).body?.[0]
+    step('the answer itself clears it from Unreplied', answered.status === 200 && afterAnswer?.queue === 'RESOLVED', JSON.stringify({ queue: afterAnswer?.queue }))
+
+    // ---- a Page removed and connected again: the assistant's settings save, AI replies are on again, a customer is answered once
+    const second = await call('POST', '/rest/v1/rpc/inbox_channel_save', { body: { p: { platform: 'FACEBOOK', external_id: '2222222222', name: 'Sonar Outlet' }, p_actor: null } })
+    const secondId = second.body?.id
+    const onBefore = (await rpc('ai_settings_view', {}, T)).body?.settings?.channel_ids ?? [fb, ig]
+    const withSecond = await rpc('ai_settings_save', { p: { channel_ids: [...onBefore, secondId] } }, T)
+    const removedSecond = await fn('inbox', { action: 'remove', id: secondId }, T)
+    const afterRemove = await rpc('ai_settings_view', {}, T)
+    const reconnected = await call('POST', '/rest/v1/rpc/inbox_channel_save', { body: { p: { platform: 'FACEBOOK', external_id: '2222222222', name: 'Sonar Outlet' }, p_actor: null } })
+    const newId = reconnected.body?.id
+    // The screen still holds the removed connection beside the new one (the owner's toast: "a chosen channel is not connected to this store").
+    const savedAgain = await rpc('ai_settings_save', { p: { channel_ids: [...onBefore, secondId, newId] } }, T)
+    const reread = await rpc('ai_settings_view', {}, T)
+    step('a Page removed and connected again: the settings save with the old connection left out, AI replies are on for the new one, and it is still on after reading the settings again',
+      withSecond.status === 200 && removedSecond.status === 200 && !(afterRemove.body?.settings?.channel_ids ?? []).includes(secondId) && !!newId && newId !== secondId
+        && savedAgain.status === 200 && (reread.body?.settings?.channel_ids ?? []).includes(newId) && !(reread.body?.settings?.channel_ids ?? []).includes(secondId)
+        && reread.body?.channels?.find((c) => c.id === newId)?.on === true,
+      JSON.stringify({ saved: savedAgain.status, body: savedAgain.status === 200 ? null : savedAgain.body, channels: reread.body?.settings?.channel_ids, secondId, newId }))
+    await call('POST', '/rest/v1/rpc/inbox_channel_remove', { body: { p_id: newId, p_actor: null } })
+    await rpc('ai_settings_save', { p: { channel_ids: onBefore } }, T)
+
     // ---- an advance paid by bKash: the screenshot and the TrxID go to Advance payment
     const PAYER = '8801755000123'
 
@@ -2064,7 +2177,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await go(`/admin/inbox?view=ai&queue=${queue}${tag === 'desk' ? `&c=${id}` : ''}`, 4000)
         if (tag === 'desk' && name === '10c-ai-failed-try') {
           const bar = await page.locator('[role=status]').filter({ hasText: 'Unreplied' }).first().innerText().catch(() => '')
-          step('AI Management → Unreplied: the failed try is listed, and above the chat it says it waits for a person and why', /Unreplied/.test(bar) && /The assistant could not answer/.test(bar) && /Last try failed/.test(bar), bar)
+          step('AI Management → Unreplied: the failed try is listed, and above the chat it says it waits for a person and why', /Unreplied/.test(bar) && /AI generation failed/.test(bar) && /Last try failed/.test(bar), bar)
           // In the list: no "Handoff sent" where none went (the failed try); the earphones chat got the handoff message.
           const failedRow = await page.getByRole('button').filter({ hasText: 'Lamia Akter' }).first().innerText().catch(() => '')
           const photoRow = await page.getByRole('button').filter({ hasText: 'Rima Sultana' }).first().innerText().catch(() => '')
@@ -2403,6 +2516,94 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await shoot(page, '7b-super-admin-ai-custom-desk')
       }
       await ctx.close()
+    }
+    // ---- the owner's list of 9 Dec 2026, on the screens a store owner uses: a reply Meta refused waits in Unreplied
+    // with the reason, the channel says what to do, Remove asks about the chats, and AI replies turn on again for a
+    // Page that was removed and connected again.
+    {
+      const CW = '9805'
+      seen.restricted = true
+      const held = await say(CW, messenger(CW, 'm.rst9', { text: 'Silver bracelet ta ache? Dam koto?' }), { expectRun: true, wait: 30000 })
+      await sleep(2500)
+      seen.restricted = false
+      const outlet = { platform: 'FACEBOOK', external_id: '3333333333', name: 'Sonar Outlet' }
+      const first = await call('POST', '/rest/v1/rpc/inbox_channel_save', { body: { p: outlet, p_actor: null } })
+      const onNow = (await rpc('ai_settings_view', {}, T)).body?.settings?.channel_ids ?? []
+      await rpc('ai_settings_save', { p: { channel_ids: [...onNow, first.body?.id] } }, T)
+      await fn('inbox', { action: 'remove', id: first.body?.id }, T)
+      const outletId = (await call('POST', '/rest/v1/rpc/inbox_channel_save', { body: { p: outlet, p_actor: null } })).body?.id
+      for (const [vw, vh, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
+        const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: DSF, timezoneId: 'Asia/Dhaka', ...(tag === 'phone' ? { isMobile: true, hasTouch: true } : {}) })
+        await ctx.addInitScript(() => { try { localStorage.setItem('admin-whats-new-seen', '9999-12-31'); localStorage.setItem('install-guide-seen', '1'); localStorage.setItem('admin-major-update-seen', '9999-12-31|x') } catch {} })
+        const page = await ctx.newPage()
+        page.on('pageerror', (e) => errors.push(`${tag} ${e.message.slice(0, 200)}`))
+        await page.goto(`${base}/admin/login`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+        await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify(owner.session)])
+        const go = async (path, wait = 3500) => { await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await page.waitForTimeout(wait) }
+
+        await go('/admin/inbox/channels', 3500)
+        const problem = page.getByTestId('channel-problem').first()
+        const problemText = await problem.innerText().catch(() => '')
+        const channelsText = await page.locator('main').innerText().catch(() => '')
+        if (tag === 'desk') step('Channels page: the Page Meta put on hold says "Needs attention", with what the owner can do and Meta\'s own numbers',
+          /Needs attention/.test(channelsText) && /Page Quality/.test(problemText) && /code 10, subcode 2018300, trace E2ETrace77/.test(problemText), problemText || channelsText.slice(0, 400))
+        await problem.scrollIntoViewIfNeeded().catch(() => {})
+        await shoot(page, `60-channel-needs-attention-${tag}`)
+        await page.getByRole('button', { name: 'Remove Sonar Outlet' }).click().catch(() => {})
+        await page.waitForTimeout(700)
+        const removeText = await page.getByRole('dialog').innerText().catch(() => '')
+        const keepChosen = await page.locator('#rm-keep').getAttribute('aria-checked').catch(() => null)
+        if (tag === 'desk') step('Remove asks what happens to the Page\'s chats: keep them (chosen to start with) or delete them too',
+          /Remove Sonar Outlet\?/.test(removeText) && /Keep its chats/.test(removeText) && /Delete its chats too/.test(removeText) && keepChosen === 'true', JSON.stringify({ removeText: removeText.slice(0, 400), keepChosen }))
+        await shoot(page, `61-remove-channel-${tag}`)
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(300)
+
+        if (tag === 'desk') {
+          await go('/admin/inbox/assistant?tab=settings')
+          const outletSwitch = () => page.getByRole('switch', { name: 'AI assistant on Sonar Outlet' })
+          await outletSwitch().scrollIntoViewIfNeeded().catch(() => {})
+          const wasOn = await outletSwitch().getAttribute('aria-checked').catch(() => null)
+          await outletSwitch().click().catch(() => {})
+          await page.getByRole('button', { name: 'Save', exact: true }).click().catch(() => {})
+          await page.waitForTimeout(2500)
+          const refused = await page.getByText(/not connected to this store/).count()
+          await go('/admin/inbox/assistant?tab=settings')
+          const onAfterReload = await outletSwitch().getAttribute('aria-checked').catch(() => null)
+          const saved = (await rpc('ai_settings_view', {}, T)).body?.settings?.channel_ids ?? []
+          step('AI assistant → Settings: AI replies turned on for the Page that was removed and connected again; it saves, and it is still on after the page is opened again',
+            wasOn === 'false' && onAfterReload === 'true' && refused === 0 && saved.includes(outletId), JSON.stringify({ wasOn, onAfterReload, refused, saved: saved.includes(outletId) }))
+          await outletSwitch().scrollIntoViewIfNeeded().catch(() => {})
+          await page.mouse.move(2, 2)
+          await shoot(page, '65-ai-replies-on-again-desk')
+        }
+
+        await go('/admin/inbox?view=ai&queue=UNREPLIED', 3500)
+        const listText = await page.locator('main').innerText().catch(() => '')
+        if (tag === 'desk') step('AI Management → Unreplied: each chat says why it waits ("Meta send failed" on the reply Meta refused)', /Meta send failed/.test(listText), listText.slice(0, 500))
+        await shoot(page, `62-unreplied-reasons-${tag}`)
+        await go(`/admin/inbox?view=ai&queue=UNREPLIED&c=${held.conv}`, 4500)
+        const chatText = await page.locator('main').innerText().catch(() => '')
+        const stillChecking = page.getByRole('switch', { name: 'Still checking: keep in Unreplied' })
+        if (tag === 'desk') step('the chat Meta refused: the reason above it, the customer\'s message marked "Waiting for an answer", and a Still checking switch beside Send',
+          /Meta send failed/.test(chatText) && /Waiting for an answer/.test(chatText) && /Silver bracelet ta ache/.test(chatText) && await stillChecking.count() === 1, chatText.slice(0, 700))
+        await shoot(page, `63-unreplied-chat-${tag}`)
+        if (tag === 'desk') {
+          await stillChecking.click().catch(() => {})
+          await page.waitForTimeout(300)
+          const sendName = await page.getByRole('button', { name: /^Send/ }).last().innerText().catch(() => '')
+          step('Still checking on: the button says the reply keeps the chat in Unreplied', /Send, keep in Unreplied/.test(sendName), sendName)
+          await page.mouse.move(2, 2)
+          await shoot(page, '64-still-checking-desk')
+        }
+        await ctx.close()
+      }
+      // As it was: the team answers (the Page is Connected again and the chat leaves Unreplied), the extra Page goes.
+      const backOk = await fn('inbox', { action: 'send', conversation_id: held.conv, text: 'Ji apu, silver ta ache. Dam ৳650.' }, T)
+      const backChannel = (await call('GET', `/rest/v1/inbox_channels?id=eq.${fb}&select=status,status_error`)).body?.[0]
+      step('the team\'s answer goes once Meta lifts the hold: the Page is Connected again and the chat leaves Unreplied',
+        backOk.status === 200 && backChannel?.status === 'OK' && (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${held.conv}&select=queue`)).body?.[0]?.queue === 'RESOLVED', JSON.stringify({ send: backOk.status, channel: backChannel }))
+      await call('POST', '/rest/v1/rpc/inbox_channel_remove', { body: { p_id: outletId, p_actor: null } })
     }
     step('screens open without errors', errors.length === 0, errors.join(' | '))
     const approved = await rpc('transition_order_status', { p_order_id: made[0]?.id, p_to: 'CONFIRMED' }, T)

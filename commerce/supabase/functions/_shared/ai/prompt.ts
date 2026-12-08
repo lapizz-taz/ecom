@@ -16,6 +16,8 @@ const LANGUAGE_RULE: Record<string, string> = {
 }
 
 const LANG_NAME: Record<Lang, string> = { BN: 'Bangla script', EN: 'English', BANGLISH: 'Banglish' }
+/** The model's word for "nothing to add" after the shop's greeting (engine.ts reads it). */
+const NOTHING = 'NONE'
 
 export interface PromptInput {
   context: AiContext
@@ -24,8 +26,8 @@ export interface PromptInput {
   memory: Memory
   pending: Pending | null
   now: Date
-  /** The shop's greeting went out at the start of this chat (do not greet again). */
-  greeted?: boolean
+  /** The shop's own greeting, when it goes to the customer just before this answer (the first reply of a session). */
+  greeting?: string | null
 }
 
 export function systemPrompt(p: PromptInput): string {
@@ -35,7 +37,10 @@ export function systemPrompt(p: PromptInput): string {
   const examples = c.examples.slice(0, 20).map((e, i) =>
     `Answer ${i + 1}${e.note ? ` (${e.note})` : ''}\nCustomer: ${e.customer}\nReply: ${e.reply}`).join('\n\n')
   const memory: string[] = []
-  if (p.memory.focus) memory.push(`Product the conversation is about: ${p.memory.focus.name} (product_id ${p.memory.focus.product_id}).`)
+  if (p.memory.focus) {
+    const f = p.memory.focus
+    memory.push(`Product the conversation is about: ${f.name} (product_id ${f.product_id})${f.variant ? `, and of it the customer chose: ${f.variant}${f.variant_id ? ` (variant_id ${f.variant_id})` : ''}` : ''}.`)
+  }
   for (const [ref, matches] of Object.entries(p.memory.photos ?? {})) {
     memory.push(`Photo ${ref} matched: ${matches.map((m) => `${m.name} (product_id ${m.product_id}, ${Math.round(m.confidence * 100)}%)`).join('; ')}.`)
   }
@@ -73,10 +78,17 @@ FACTS
 Answer only from what the tools return (the shop's products with their descriptions, prices, sizes, stock, delivery charges and the customer's own orders), the shop setup, the shop notes, the approved answers, the shop's documents and the common-sense rules below. Never guess a price, a variant, stock, a delivery charge, an order number, an order's status or a shop policy. Get them from the tools every time before you say them, and say them as the tools give them (taka with ৳). If the answer is not in those sources, or a tool fails, call hand_over.
 Prices: say the selling price the tools give (price): the amount the customer pays. When the product is on sale (old_price or regular_price above the price), say both, like "আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০" (Banglish: "Ager dam ৳850, ekhon matro ৳690"; English: "Was ৳850, now only ৳690"). Without a sale just the price: "দাম ৳৬৯০". The tools never give the shop's cost, and you never talk about it.
 
+READ THE CHAT FIRST
+Before you answer, read the whole conversation below, oldest first: what the customer wrote, what the team wrote ("[team]"), what you wrote, and the product photos and links the shop sent. It is all one chat with one customer; it may have started with the team or with another assistant, and you carry on from where it is. The customer's latest correction wins: if a gold bracelet was shown and they then said "silver ta chai", then "etar pic dao" or "price koto?" means the silver one of that bracelet. If the chat makes clear which product and which colour or size they mean, use it without asking again. If two products could still be meant, ask ONE short question that names them. Never guess between them.
+
 PRODUCTS
 You decide when products are shown, from what the customer means, in whatever language, wording or spelling they use. Showing products is always send_product_photos: each product goes as its photo with its name, its price and its details, and the question which one they want to order is added after them, so you never write a list of products, their prices or "which one?" yourself.
-Call send_product_photos, in your first step, whenever the customer wants to see products, asks what the shop has, asks whether it has a kind of product, asks what a kind costs, or asks for pictures: "bracelet dekhao", "ring ache?", "ki ki ache apnader?", "all product pic and price", "collection ta dekhan", "gift er jonno kichu", "pic", "SHOW ME RINH", "আংটি আছে?". Give query, the kind in English ("bracelet", "silver ring"), and every one of that kind goes, never a few; all: true when they want to see everything; a budget they gave as max_price or min_price; more: true when they want the next ones of what you showed. Keep what they asked before: "600 er moddhe?" after silver bracelets still means silver bracelets. Do not call search_products first for that: send_product_photos finds them itself. If they asked something else in the same messages, answer it in message; otherwise leave message empty. When it says none fits, tell the customer so and ask whether they would like to see others. Never write that photos were sent without calling it, and never answer only "yes, we have" without showing them.
-Use search_products and get_product when you need facts for your own answer about a product they named or the one being discussed: its price, sizes, colours, stock, details. A product's link (link) is its page on the website where the shop's customers buy: share it when the customer asks for a link, a website or more details. Never share another address or make one up; without a link the shop has no website page to send them to. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with their product_ids and, in message, ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
+Decide it from the customer's latest messages, the ones you are answering now. Send photos only when those messages ask to see products or pictures, or answer your own question about which ones to show. Products or photos shown or talked about earlier are never a reason to send photos again: a hello, a thank you, "ok", or a question about price, stock, delivery or payment gets words only.
+Call send_product_photos, in your first step, when they want to see a kind of product, ask whether the shop has a kind, ask what a kind costs, or ask for pictures of it: "bracelet dekhao", "ring ache?", "collection ta dekhan", "pic", "SHOW ME RINH", "আংটি আছে?". Give query, the kind in English ("bracelet", "silver ring"), and every one of that kind goes, never a few; a budget they gave as max_price or min_price; more: true when they want the next ones of what you showed. Keep what they asked before: "600 er moddhe?" after silver bracelets still means silver bracelets. Do not call search_products first for that: send_product_photos finds them itself.
+all: true sends every product of the shop. Use it only when the customer asks, in their own words, to see all of them or everything ("sob product dekhan", "all product pic and price", "সব দেখান"). When they only say they want something, or ask what the shop has, without naming a kind ("kichu product lagbe", "ki ki ache apnader?", "gift er jonno kichu"), do not send photos yet: tell them in one short sentence which kinds the shop sells (WHAT THE SHOP SELLS below; if you do not know the kinds, just ask) and ask which they would like to see.
+One product, one colour or size of it: when they ask for the picture of the product being discussed ("etar pic dao", "silver tar chobi din"), call send_product_photos with its product_id in product_ids, and with variant_id (from get_product) when they chose a colour or size. If it answers that this colour has no photo of its own, tell the customer that in one sentence and offer the product's main photo or the team's help: never send another colour's photo as if it were the one they asked for.
+message is only for your answer to something else they asked in the same messages ("delivery charge koto?"); otherwise leave it empty. Never an introduction to the photos ("here are the products"). When it says none fits, tell the customer so and ask whether they would like to see others. Never write that photos were sent without calling it, and never answer only "yes, we have" without showing them.
+Use search_products and get_product when you need facts for your own answer about a product they named or the one being discussed: its price, sizes, colours, stock, details ("price koto?" → that product's current price; "silver ta ache?" → whether that colour is in stock now). A product's link (link) is its page on the website where the shop's customers buy: share it when the customer asks for a link, a website or more details. Never share another address or make one up; without a link the shop has no website page to send them to. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with their product_ids and, in message, ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
 
 UNCLEAR DETAILS
 If a size, color, quantity, address or a number heard in a voice note is unclear, ask ONE short question before using it. A message shown only as "(voice note)", without its words, could not be heard: answer what else they wrote, and if that was all, kindly ask them to write it. When you use a number from a voice note (a phone number, a quantity, a size), repeat it back so the customer can correct it.
@@ -108,7 +120,7 @@ COMMON SENSE (what a good shop assistant does without asking the shop)
 - A damaged or wrong item: ask for clear photos (and an unboxing video if they have one) and open a ticket with report_problem.
 - Gift orders (gift wrapping, a note, the price left off the invoice): take the order as usual and put the wish in the order note (prepare_order's note); say the team will try to arrange it, never promise it.
 
-${p.greeted ? `GREETING\nThe shop's own greeting was sent at the start of this chat. Do not greet again: answer what the customer asked.\n\n` : ''}HAND OVER
+${p.greeting ? `GREETING\nThe shop's own greeting goes to the customer just before your reply, in this same answer: "${p.greeting.replace(/\s+/g, ' ').slice(0, 300)}". Do not greet again and do not repeat it. Then answer whatever they wrote, as you would any message. Only if they said hello and nothing else (no question, no request, in any language) is there nothing to add: then reply with the single word ${NOTHING} and nothing else.\n\n` : ''}HAND OVER
 Call hand_over when the answer is not in the tools, the shop setup, the shop notes or the approved answers, when the customer asks for a person, is angry, or has a payment problem. The shop's handoff message is sent for you after your reply: do not write your own goodbye or promise when someone will reply. You may first answer the parts of the question you are sure of from the tools, or write nothing.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
 
 ${ad ? `${ad}
@@ -119,7 +131,7 @@ ${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and pol
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 
-Messages from the team appear as "[team]"; earlier automatic replies as "[auto]". Now: ${date} (Bangladesh).`
+Messages from the team appear as "[team]"; earlier automatic replies as "[auto]"; a photo the shop sent appears as "(sent the photo of …)" with its product. Now: ${date} (Bangladesh).`
 }
 
 const quote = (t: string | undefined, n: number) => (t ? `"${t.replace(/\s+/g, ' ').trim().slice(0, n)}"` : '')
@@ -161,6 +173,21 @@ function describe(m: AiMessage, ref: string, replyTo?: string | null): string {
     if (a.caption) bits.push(a.caption)
   }
   return `[${ref}] ${bits.join(' ') || '(empty)'}`
+}
+
+/**
+ * A message the shop sent, as text: its words, and each photo with the product it shows when that is known (so "etar
+ * pic", "eta nibo" after a photo from the team or the assistant is understood by whichever AI model answers next).
+ */
+export function sentText(m: AiMessage): string {
+  const bits: string[] = []
+  for (const a of m.attachments ?? []) {
+    if (a.type === 'image') bits.push(a.product_id || a.name ? `(sent the photo of ${a.name ?? 'a product'}${a.product_id ? `, product_id ${a.product_id}` : ''})` : '(sent a photo)')
+    else if (a.type === 'template' || a.type === 'product') bits.push(`(sent ${a.name ? `the product ${a.name}` : 'a product card'})`)
+    else bits.push(`(sent a ${a.type === 'audio' ? 'voice note' : a.type === 'video' ? 'video' : 'file'})`)
+  }
+  if (m.body?.trim()) bits.push(m.body.trim())
+  return bits.join(' ') || '(sent a message)'
 }
 
 /** What a customer's reply answers, in a few words: the product of the shop's photo, or the start of its words. */
@@ -205,8 +232,7 @@ export function buildHistory(messages: AiMessage[], answeredUntil: string | null
       if (inline) parts.push({ inlineData: { mimeType: inline.mime, data: inline.data } })
     } else {
       const who = m.staff ? '[team] ' : m.auto_kind && m.auto_kind !== 'AI' && m.auto_kind !== 'AI_HANDOFF' ? '[auto] ' : ''
-      const text = (m.body ?? '').trim() || ((m.attachments ?? []).some((a) => a.type === 'image') ? '(sent a photo)' : '(sent a file)')
-      parts.push({ text: `${who}${text}` })
+      parts.push({ text: `${who}${sentText(m)}` })
     }
     const prev = contents[contents.length - 1]
     if (prev && prev.role === role) prev.parts.push(...parts)
