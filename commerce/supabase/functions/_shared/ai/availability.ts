@@ -48,6 +48,12 @@ const ASKS = [
   new RegExp(' (চাই|লাগবে|দেখান|দেখাও|দেখাবেন|দেখতে|ছবি|পিক|ফটো) '.normalize('NFC')),
 ]
 
+/**
+ * Wanting to buy one of a kind, no product named yet: "bracelet nibo", "ekta silver ring kinbo", "ব্রেসলেট নিবো" (the
+ * owner, 8 Dec 2026: show every bracelet). With a product's own name ("Ancient Ring nibo") it is a choice, not a question.
+ */
+const TAKE = new RegExp(' (nibo|nebo|nimu|neb|kinbo|kinmu|কিনবো|কিনব|নিবো|নেবো|নেব|নিব) '.normalize('NFC'))
+
 /** Asking for pictures: "pic of all", "chobi gula den", "ছবি দিন", "photos please". */
 const PHOTO_ASK = new RegExp(' (pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|ছবি|ছবিগুলো|পিক|পিকচার|ফটো) '.normalize('NFC'))
 
@@ -61,7 +67,7 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   shop store page your our we keu kew reply den din dibo diben janaben janan bolen bolben ektu akhon ekhon aj ajke dekhi dekhte pari parbo
   jante chacchi dada still now today more other another else one ones kind kinds types aro onno arekta
   yes ami amra amio need looking see send pic pics picture pictures photo photos chobi chhobi image images dekhate dekhai dekhabe
-  cai chay chaai lagto kinte ata atar ota otar eitar sob sobgula sobgulo shob gulor
+  cai chay chaai lagto kinte ata atar ota otar eitar sob sobgula sobgulo shob gulor nebo nimu neb kinmu
   আমি আমরা ছবি ছবিগুলো পিক পিকচার ফটো দেখাও দেখাবেন দেখতে সব সবগুলো এইটা ওইটা
   thik thk achha accha acha hmm hum ha haa haan jee jii oke okk dhonnobad thanks thank tnx ty bujhlam bujhchi sure alright fine good nice
   wow sundor shundor darun joss pochondo hoise hoyeche hoye gese geche tumi khub onek admin moderator online active sobai
@@ -70,7 +76,7 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   kome upore opore besi above over min minimum least takar theke between range
   ঠিক আচ্ছা ধন্যবাদ সুন্দর ভালো অনেক খুব হ্যাঁ জি জ্বি হুম পছন্দ হয়েছে দারুণ টাকা টাকার মধ্যে ভিতরে ভেতরে নিচে কম কমে উপরে ওপরে বেশি থেকে বাজেট
   কি কী কোন কোনো কিছু আপনাদের আপনার ভাই ভাইয়া আপু একটা একটি টা টি গুলো এর আর আছে আছেন পাওয়া যাবে যায় পাবো পাব দেখান দাম কত নতুন
-  ডিজাইন এটা ওটা এটার ওটার কবে হবে আমার জন্য চাই লাগবে নিবো কিনবো প্রোডাক্ট কাছে স্টক স্টকে`)
+  ডিজাইন এটা ওটা এটার ওটার কবে হবে আমার জন্য চাই লাগবে নিবো কিনবো নেবো নেব নিব কিনব প্রোডাক্ট কাছে স্টক স্টকে`)
 
 /** "Colour": says nothing about which product ("red color er saree ache?"). */
 const COLOUR = wordsOf('color colour colors colours kalar কালার রং রঙ')
@@ -123,7 +129,8 @@ function kindOf(text: string | null | undefined): string | null {
 /** One message: a question about a kind of product, or null. */
 function questionIn(text: string): ProductQuestion | null {
   const t = clean(text)
-  if (t.trim().length < 3 || !ASKS.some((re) => re.test(t))) return null
+  const asks = ASKS.some((re) => re.test(t))
+  if (t.trim().length < 3 || !(asks || TAKE.test(t))) return null
   const tokens = t.trim().split(' ')
   if (tokens.some((w) => OTHER_TOPIC.has(w))) return null
   // The kind word written last is the thing asked for ("light weight ring" is a ring); of two that end together, the
@@ -144,6 +151,8 @@ function questionIn(text: string): ProductQuestion | null {
     if (NAMES.has(hit.v.phrase) && !hit.ending && HONORIFIC.has(after[0] ?? '')) return null
     const extra = [...before, ...after].filter((w) => !named.has(w) && !FILLER.has(w) && !COLOUR.has(w) && !/^[\d০-৯]+$/.test(w) && !VOCAB.some((x) => x.phrase === w))
     if (extra.length > 3) return null
+    // "bracelet nibo": every bracelet; "Ancient Ring nibo" (a word of its own name) or "silver ta nibo": their choice.
+    if (!asks && (extra.some((w) => !COLOUR_NAMES.has(w)) || SPECIFIC_ENDING.test(hit.ending) || /^(ta|ti|টা|টি)$/.test(after[0] ?? ''))) return null
     // "ring ta ache?" / "আংটিটা আছে?": the ring of this chat.
     const specific = SPECIFIC_ENDING.test(hit.ending) || /^(ta|ti|টা|টি)$/.test(after[0] ?? '')
     // The catalog's words are mostly English: the kind's English word, with theirs and the narrowing words.
@@ -151,7 +160,8 @@ function questionIn(text: string): ProductQuestion | null {
     const query = [...new Set([english, hit.v.phrase, ...extra])].join(' ')
     return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
   }
-  // A kind we do not know ("tasbih ache?"): their own words, when they name something.
+  // A kind we do not know ("tasbih ache?"): their own words, when they name something (not "X nibo": that is a choice).
+  if (!asks) return null
   const words = tokens.filter((w) => !FILLER.has(w) && !/^[\d০-৯]+$/.test(w))
   if (!words.length || words.length > 3 || words.some((w) => COLOUR.has(w) || COLOUR_NAMES.has(w)) || !words.some((w) => w.length >= 3)) return null
   return { query: words.join(' '), kind: null, words, extra: [], specific: false, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
@@ -315,7 +325,7 @@ export function cardOf(p: ProductDetail, lang: Lang): ProductCard | null {
   const prices = p.variants.map((v) => Number(v.price)).filter((n) => n > 0)
   const olds = p.variants.filter((v) => Number(v.compare_at_price) > Number(v.price)).map((v) => Number(v.compare_at_price))
   const price = prices.length ? priceText({ price_min: Math.min(...prices), price_max: Math.max(...prices), compare_at: olds.length ? Math.max(...olds) : null }, lang) : ''
-  return { product_id: p.product_id, title: p.name, subtitle: price, image_url: url, url: p.link ?? null }
+  return { product_id: p.product_id, title: p.name, subtitle: price, image_url: url, url: p.link ?? null, feature: featureOf(p) || null }
 }
 
 /** The products a reply names, in the order it names them (the longest name first when one contains another). */
@@ -329,8 +339,46 @@ export function namedIn(reply: string, products: BriefItem[]): BriefItem[] {
 }
 
 /** Picture cards for the products (Messenger and Instagram show at most 10). */
-export const productCards = (products: CatalogHit[], lang: Lang, max = 10): ProductCard[] =>
+export const productCards = (products: CatalogHit[], lang: Lang, max = MAX_CARDS): ProductCard[] =>
   products.slice(0, max).map((h) => ({ product_id: h.product_id, title: h.name, subtitle: priceText(h, lang), image_url: h.image_url ?? null, url: h.link ?? null }))
+
+/** Every product of the kind asked goes, one by one (the owner, 8 Dec 2026: "send all bracelet pic"), up to this many. */
+export const MAX_CARDS = 20
+
+/** A product's own words, lower case, one space between words, for finding its features. */
+const plain = (s: string) => ` ${s.normalize('NFC').toLowerCase().replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[\s_/\\,;:()|•·.!?+"'*-]+/g, ' ').trim()} `
+
+/**
+ * A product's main features from its own name, description and category, as the shop writes them: the material first
+ * ("Gold plated stainless steel", "18K gold plated", "925 sterling silver"), then what customers ask about ("Tarnish
+ * free", "Waterproof", "Adjustable"…), at most three. '' when its text says none (nothing is made up).
+ */
+export function featureOf(p: { name?: string | null; description?: string | null; category?: string | null } | null | undefined): string {
+  if (!p) return ''
+  const t = plain(`${p.name ?? ''} ${p.description ?? ''} ${p.category ?? ''}`)
+  const has = (re: RegExp) => re.test(t)
+  const karat = / (1[0-9]|2[0-4]) ?(k|kt|karat|carat|ক্যারেট) /.exec(t)?.[1]
+  const plating = has(/ rose gold (plated|plating|plate|coated|coating) /) ? 'rose gold plated'
+    : has(/ (gold|golden) (plated|plating|plate|coated|coating|filled|tone) | gold vermeil | গোল্ড প্লেটেড | গোল্ড প্লেট | সোনালি প্রলেপ /) ? `${karat ? `${karat}K ` : ''}gold plated`
+    : has(/ silver (plated|plating|plate|coated|coating) | সিলভার প্লেটেড /) ? 'silver plated' : ''
+  const base = has(/ stainless steel | stainless | ss 316l? | 316l | স্টেইনলেস স্টিল | স্টেইনলেস /) ? 'stainless steel'
+    : has(/ titanium( steel)? | টাইটানিয়াম /) ? 'titanium steel'
+    : has(/ 925 sterling silver | sterling silver 925 /) ? '925 sterling silver'
+    : has(/ 925 silver | silver 925 | s925 /) ? '925 silver'
+    : has(/ sterling silver /) ? 'sterling silver'
+    : has(/ রুপা | রূপা /) ? 'silver'
+    : has(/ brass | পিতল /) ? 'brass' : has(/ copper | তামা /) ? 'copper' : has(/ zinc alloy | alloy /) ? 'alloy' : ''
+  const material = [plating, base].filter(Boolean).join(' ')
+  const extras = [
+    has(/ (tarnish|tarnishing) (free|resistant|proof) | anti tarnish | non tarnish | no tarnish | does not tarnish | won t tarnish | never fade | color won t fade | no fading | rong jabe na | কালো হবে না | রং যাবে না | টার্নিশ ফ্রি /) ? 'Tarnish free' : '',
+    has(/ water ?(proof|resistant) | পানিতে নষ্ট হবে না | ওয়াটারপ্রুফ /) ? 'Waterproof' : '',
+    has(/ hypoallergenic | nickel free | lead free | skin friendly | এলার্জি হবে না /) ? 'Skin friendly' : '',
+    has(/ adjustable | free size | এডজাস্টেবল | অ্যাডজাস্টেবল /) ? 'Adjustable' : '',
+    has(/ (cubic )?zirconia | zircon | cz stones? | american diamond | ad stones? | জারকন /) ? 'Zirconia stones' : '',
+  ].filter(Boolean)
+  const all = [material ? material[0].toUpperCase() + material.slice(1) : '', ...extras].filter(Boolean).slice(0, 3)
+  return all.join(' · ')
+}
 
 const LEAD: Record<Lang, string> = { EN: 'Yes, we have them.', BANGLISH: 'Ji, ache.', BN: 'জি, আছে।' }
 /** "জি, আছে।" when the model wrote nothing before the cards. */

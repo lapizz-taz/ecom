@@ -187,7 +187,7 @@ export interface SendInput {
 }
 
 /** Sends one message; returns the platform's message id and what was attached. */
-export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[]; recipient_id?: string | null }> {
+export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[]; recipient_id?: string | null; caption_id?: string | null }> {
   const text = input.text?.trim()
   // The store's website chat: nothing to send anywhere; the visitor's chat window picks the message up.
   if (t.platform === 'WEB') {
@@ -286,20 +286,30 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
   const r = await g.post<{ message_id?: string; recipient_id?: string }>(`${sender}/messages`, { recipient, ...window, message }).catch((e: unknown) => {
     throw t.kind === 'COMMENT' ? privateReplyError(e) : e
   })
-  // A file goes as its own message; a caption follows as text.
+  // A file goes as its own message; a caption follows as text (its own message id, so a reply to it is understood).
+  let caption: string | null = null
   if ((input.file || input.image_url || input.media_id) && text) {
-    await g.post(`${sender}/messages`, { recipient, ...window, message: { text } })
+    caption = (await g.post<{ message_id?: string }>(`${sender}/messages`, { recipient, ...window, message: { text } })).message_id ?? null
   }
   // A private reply to a comment: Meta also says who it went to (the chat it starts is theirs).
-  return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}) }
+  return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}), ...(caption ? { caption_id: caption } : {}) }
 }
 
-/** A product as a card: its photo, name, price and the page to open (null when the store has no page for it). */
-export interface CardInput { title: string; subtitle: string; image_url: string | null; url: string | null }
+/**
+ * A product as a card: its photo, name, price, main feature ("Gold plated stainless steel") and the page to open (null
+ * when the store has no page for it).
+ */
+export interface CardInput { product_id?: string; title: string; subtitle: string; feature?: string | null; image_url: string | null; url: string | null }
 
 const cut = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t)
 /** A card in words: the name, the price, the link. */
-export const cardText = (c: CardInput) => [c.title, c.subtitle, c.url].filter(Boolean).join('\n')
+export const cardText = (c: CardInput) => [c.title, c.subtitle, c.feature, c.url].filter(Boolean).join('\n')
+
+/** What the inbox records for each message one product went as: its words, its photo (with the product it shows). */
+export interface SentCard { external_id: string | null; attachments: InboxAttachment[]; body: string }
+
+/** Up to this many products go one by one (the owner: every product of the kind). */
+export const MAX_SENT_CARDS = 20
 
 /**
  * Products one by one, each as its photo with the name, price and link under it (the owner's way, 8 Dec 2026: "one by
@@ -308,53 +318,58 @@ export const cardText = (c: CardInput) => [c.title, c.subtitle, c.url].filter(Bo
  * (Meta shows it from there), else the product goes as text, so the customer always gets every name and price. Each
  * message sent comes back with its words for the inbox.
  */
-export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }>> {
-  const list = cards.slice(0, 10)
+export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<SentCard[]> {
+  const list = cards.slice(0, MAX_SENT_CARDS)
   // The photos are fetched and uploaded side by side first (four at a time, never past the deadline), then the products
   // go one by one, in order.
-  const uploaded = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => null) : await inPool(list, 4, async (c) => {
+  const pool = t.platform === 'WEB' || t.kind === 'COMMENT' ? { results: list.map(() => null), cut: false } : await inPool(list, 4, async (c) => {
     const source = photoSource(c.image_url)
     const file = source ? await g.photoFile(source) : null
     return file ? uploadPhoto(g, t, file) : null
   }, opts.deadline)
-  const out: Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> = []
+  const uploaded = pool.results
+  const out: SentCard[] = []
   for (const [i, c] of list.entries()) {
     // Out of time (the answer must end before the server stops it): the rest in one message as text, so every name and
     // price still reaches the customer.
-    if (opts.deadline && Date.now() > opts.deadline) {
+    if (pool.cut || (opts.deadline && Date.now() > opts.deadline)) {
       const body = list.slice(i).map(cardText).join('\n\n')
       const r = await sendMessage(g, t, { text: body.length > 1990 ? `${body.slice(0, 1989)}…` : body })
       out.push({ external_id: r.external_id, attachments: r.attachments, body })
       break
     }
-    out.push(await sendCard(g, t, c, view, uploaded[i]))
+    out.push(...await sendCard(g, t, c, view, uploaded[i]))
   }
   return out
 }
 
 /**
  * Runs `fn` over the items, at most `size` at a time, each result in its item's place. At `until` it stops waiting:
- * items not finished by then (or failed) are null.
+ * items not finished by then (or failed) are null, and `cut` says time ran out.
  */
-export async function inPool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R | null>, until?: number): Promise<Array<R | null>> {
+export async function inPool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R | null>, until?: number): Promise<{ results: Array<R | null>; cut: boolean }> {
   const out: Array<R | null> = items.map(() => null)
   let next = 0
+  let skipped = false
   const worker = async () => {
     while (next < items.length) {
       const i = next++
-      if (until && Date.now() > until) continue
+      if (until && Date.now() > until) {
+        skipped = true
+        continue
+      }
       out[i] = await fn(items[i]).catch(() => null)
     }
   }
-  const all = Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
+  const all = Promise.all(Array.from({ length: Math.min(size, items.length) }, worker)).then(() => 'done' as const)
   if (!until) {
     await all
-    return out
+    return { results: out, cut: false }
   }
   let timer: ReturnType<typeof setTimeout> | undefined
-  await Promise.race([all, new Promise<void>((resolve) => { timer = setTimeout(resolve, Math.max(0, until - Date.now())) })])
+  const ended = await Promise.race([all, new Promise<'late'>((resolve) => { timer = setTimeout(() => resolve('late'), Math.max(0, until - Date.now())) })])
   clearTimeout(timer)
-  return [...out]
+  return { results: [...out], cut: ended === 'late' || skipped }
 }
 
 /** A photo uploaded for this chat: the attachment id (Messenger, Instagram) or the media id (WhatsApp); null when Meta refuses it. */
@@ -380,18 +395,22 @@ export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFi
   return null
 }
 
-async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string, uploaded: string | null): Promise<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> {
+async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string, uploaded: string | null): Promise<SentCard[]> {
   const body = cardText(c)
   const photo = sendablePhoto(c.image_url)
+  // The photo's record says which product it shows, so a customer who replies "ata" to it is understood.
+  const tag = (a: InboxAttachment[]) => a.map((x) => (x.type === 'image' && c.product_id ? { ...x, product_id: c.product_id, name: c.title } : x))
   // The photo uploaded beforehand, with the name, price and link under it (the inbox shows the product's own photo).
+  // Messenger and Instagram get two messages (the photo, then its words): each is recorded, so a reply to either is understood.
   if (uploaded) {
     const r = await sendMessage(g, t, { media_id: uploaded, image_url: c.image_url ?? undefined, text: body }).catch(() => null)
-    if (r) return { external_id: r.external_id, attachments: r.attachments, body }
+    if (r?.caption_id) return [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
+    if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
   }
   // The website chat shows the photo from its link; WhatsApp is given the link when the upload failed (not tried again).
   if (photo && (t.platform === 'WEB' || t.platform === 'WHATSAPP' || t.kind === 'COMMENT')) {
     const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(() => null)
-    if (r) return { external_id: r.external_id, attachments: r.attachments, body }
+    if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
   }
   if ((t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') && t.kind !== 'COMMENT') {
     const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
@@ -409,13 +428,13 @@ async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string
         recipient: { id: t.to }, ...window,
         message: { attachment: { type: 'template', payload: { template_type: 'generic', elements: [element] } } },
       })
-      return { external_id: r.message_id ?? null, attachments: photo ? [{ type: 'image', url: photo }] : [], body }
+      return [{ external_id: r.message_id ?? null, attachments: tag(photo ? [{ type: 'image', url: photo }] : []), body }]
     } catch (e) {
       console.warn(`A product card was refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
     }
   }
   const r = await sendMessage(g, t, { text: body })
-  return { external_id: r.external_id, attachments: r.attachments, body }
+  return [{ external_id: r.external_id, attachments: r.attachments, body }]
 }
 
 /**

@@ -827,7 +827,7 @@ function Attached({ label, onRemove, children }: { label: string; onRemove: () =
 }
 
 /** Cards in words, for the chat sent back to the assistant and for Train AI. */
-const cardsText = (cards: PreviewCard[] | undefined) => (cards ?? []).map((c) => `${c.title}: ${c.subtitle}`).join('\n')
+const cardsText = (cards: PreviewCard[] | undefined) => (cards ?? []).map((c) => `${c.title}: ${c.subtitle}${c.feature ? ` (${c.feature})` : ''}`).join('\n')
 
 function TryBubble({ m, onTrain }: { m: ChatItem; onTrain?: () => void }) {
   const [open, setOpen] = useState(false)
@@ -894,6 +894,7 @@ function ProductCards({ cards }: { cards: PreviewCard[] }) {
           <div className="space-y-0.5 p-2">
             <p className="line-clamp-2 text-xs leading-4 font-medium">{c.title}</p>
             <p className="text-xs text-muted-foreground">{c.subtitle}</p>
+            {c.feature && <p className="line-clamp-2 text-[11px] leading-4 text-muted-foreground">{c.feature}</p>}
             {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="block pt-0.5 text-xs text-primary hover:underline">View</a>}
           </div>
         </div>

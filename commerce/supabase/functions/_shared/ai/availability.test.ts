@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  asksForPhotos, browseMemory, budgetIn, closingText, inStockFor, leadFrom, leadText, listPrice, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
+  asksForPhotos, browseMemory, budgetIn, closingText, featureOf, inStockFor, leadFrom, leadText, listPrice, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
   noMatchText, priceOf, priceText, productCards, productQuestion, saysNone, withoutListedProducts,
 } from './availability.ts'
 import type { CatalogHit } from './types.ts'
@@ -63,7 +63,9 @@ describe('productQuestion: asking whether the shop has a kind of product', () =>
     'eta ache?',
     'kobe pabo?',
     'order korte chai',
-    'ami ekta ring nibo',
+    'Ancient Ring nibo',
+    'silver ta nibo',
+    'eta nibo',
     'ki ki ache?',
     'keu ache?',
     'black ache?',
@@ -87,6 +89,14 @@ describe('productQuestion: asking whether the shop has a kind of product', () =>
     'নূপুর আপু আছেন?',
   ])('not a question about a kind of product: %s', (text) => {
     expect(productQuestion([text])).toBeNull()
+  })
+
+  it('"bracelet nibo" (a kind they want, no product named yet) shows them all, the owner\'s way (8 Dec 2026)', () => {
+    expect(productQuestion(['bracelet nibo'])).toMatchObject({ kind: 'Bracelet', specific: false })
+    expect(productQuestion(['ami ekta ring nibo'])).toMatchObject({ kind: 'Ring' })
+    expect(productQuestion(['ekta silver bracelet kinbo'])).toMatchObject({ kind: 'Bracelet', extra: ['silver'] })
+    expect(productQuestion(['ব্রেসলেট নিবো'])).toMatchObject({ kind: 'Bracelet' })
+    expect(productQuestion(['bracelet nebo 1000 er moddhe'])).toMatchObject({ kind: 'Bracelet', max: 1000 })
   })
 
   it('the newest message that asks wins', () => {
@@ -139,11 +149,23 @@ describe('matchingHits: only products of that kind', () => {
   })
 })
 
+describe('a product\'s main feature, from its own words (the owner: "gold plated stainless steel", a must)', () => {
+  it('the material first, then what customers ask about, at most three; nothing made up', () => {
+    expect(featureOf({ name: 'Four Leaf Clover Bracelet White', description: '<p>18K gold plated stainless steel. Tarnish free and waterproof.</p>' }))
+      .toBe('18K gold plated stainless steel · Tarnish free · Waterproof')
+    expect(featureOf({ name: 'Moon Ring', description: 'Made of 925 sterling silver, adjustable size' })).toBe('925 sterling silver · Adjustable')
+    expect(featureOf({ name: 'Leaf Studs', description: 'Gold-plated brass with cubic zirconia stones' })).toBe('Gold plated brass · Zirconia stones')
+    expect(featureOf({ name: 'Chain', description: 'স্টেইনলেস স্টিলের চেইন, গোল্ড প্লেটেড, রং যাবে না' })).toBe('Gold plated stainless steel · Tarnish free')
+    expect(featureOf({ name: 'Silk Scarf', description: 'Soft and light, for every day' })).toBe('')
+    expect(featureOf(null)).toBe('')
+  })
+})
+
 describe('the products as cards, with the selling price', () => {
-  it('each card has the photo, the name, the price the customer pays and the store\'s page; at most ten', () => {
-    const list = Array.from({ length: 12 }, (_, n) => hit(`Bracelet ${n + 1}`, 500 + n * 10, { image_url: `https://cdn.example.com/b${n}.jpg`, link: `https://shop.example.com/b${n}` }))
+  it('each card has the photo, the name, the price the customer pays and the store\'s page; every one of the kind, up to twenty', () => {
+    const list = Array.from({ length: 24 }, (_, n) => hit(`Bracelet ${n + 1}`, 500 + n * 10, { image_url: `https://cdn.example.com/b${n}.jpg`, link: `https://shop.example.com/b${n}` }))
     const cards = productCards(list, 'BN')
-    expect(cards).toHaveLength(10)
+    expect(cards).toHaveLength(20)
     expect(cards[0]).toEqual({ product_id: 'p-bracelet-1', title: 'Bracelet 1', subtitle: 'দাম ৳৫০০', image_url: 'https://cdn.example.com/b0.jpg', url: 'https://shop.example.com/b0' })
     // No website: no page to open.
     expect(productCards([hit('Moon Ring', 1250)], 'EN')[0]).toMatchObject({ subtitle: 'Price ৳1,250', image_url: null, url: null })

@@ -6,7 +6,7 @@
 //   • a change only while the order is pending and its label was never printed (checked again, row locked, when
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
-import { cardOf } from './availability.ts'
+import { cardOf, MAX_CARDS } from './availability.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
@@ -28,7 +28,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ product_id: str('product_id from search_products or match_photo') }, ['product_id']) },
   { name: 'match_photo', description: 'Match a photo or screenshot the customer sent (or the photo of the ad the chat started from) against the shop\'s products.',
     parameters: obj({ message: str('The message number of the photo, like "m3", or "ad" for the ad\'s photo') }, ['message']) },
-  { name: 'send_product_photos', description: 'Send the customer the photos of up to 10 products, each with its name and price: when they ask for pictures ("pic", "chobi", "ছবি", "pic of all"), or the look-alikes to choose from. Never say photos were sent without calling this.',
+  { name: 'send_product_photos', description: 'Send the customer the photos of up to 20 products, each with its name, price and main feature: when they ask for pictures ("pic", "chobi", "ছবি", "pic of all"), every product of the kind they asked about, or the look-alikes to choose from. Never say photos were sent without calling this.',
     parameters: obj({ product_ids: { type: 'array', items: { type: 'string' }, description: 'product_id of each' } }, ['product_ids']) },
   { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
     parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
@@ -75,6 +75,19 @@ export function bdMobile(raw: string | null | undefined): string | null {
   return /^01[3-9][0-9]{8}$/.test(m) ? m : null
 }
 
+/**
+ * A name the customer wrote in this chat (a word of it, of two letters or more, in one of their messages): not the
+ * chat's own name, which the model could otherwise copy from the conversation.
+ */
+export function writtenByCustomer(name: string, messages: Array<{ direction: string; body: string | null; transcript?: string | null }>): boolean {
+  const said = ` ${messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`).join(' ')} `
+    .normalize('NFC').toLowerCase().replace(/[\s,.;:!?()"'\u0964-]+/g, ' ')
+  return name.normalize('NFC').toLowerCase().split(/[\s,.]+/).filter((w) => w.length >= 2).some((w) => said.includes(` ${w} `))
+}
+
+/** A customer's photo counts as this product only from this confidence up (below it the team answers). */
+export const IDENTIFIED = 0.6
+
 /** The name on the chat, usable on an order: not a placeholder ("Website visitor", "Customer") or a number. */
 export function chatName(raw: string | null | undefined): string {
   const n = String(raw ?? '').replace(/\s+/g, ' ').trim()
@@ -98,6 +111,8 @@ export interface ToolState {
   /** The ticket opened (or added to) in this answer. */
   ticket: { id: string; number: string; kind: string } | null
   orderId: string | null
+  /** A customer's photo the catalog does not match with confidence: only the handoff message goes. */
+  unknownPhoto?: string | null
   /** Text the reply must carry (an order number, a summary) if the model left it out. */
   mustSay: string[]
   /** A pre-order passed to the team in this answer (the chat goes to Pre-orders). */
@@ -301,6 +316,14 @@ const TOOLS: Record<string, Tool> = {
     if (!briefCache || briefCache.key !== key || Date.now() - briefCache.at > 60_000) briefCache = { at: Date.now(), key, items: await deps.env.catalogBrief() }
     const r = await matchPhoto(deps.gemini, deps.env, photo, briefCache.items)
     state.memory.photos = { ...(state.memory.photos ?? {}), [ref]: r.matches.map((m) => ({ product_id: m.product_id, name: m.name, confidence: m.confidence })) }
+    // A customer's photo nothing in the catalog matches with confidence (the owner, 8 Dec 2026: a screenshot of another
+    // shop's earphones got "Leaf Open Ring Gold ache"): the team answers it. Never "we do not have it", never another
+    // product: only the shop's handoff message goes, and the chat waits in AI Management → Unreplied.
+    if (ref !== 'ad' && (!r.matches.length || r.matches[0].confidence < IDENTIFIED)) {
+      state.unknownPhoto = r.description || 'a photo'
+      state.handover = `A photo the assistant could not match to a product${r.description ? `: ${r.description.slice(0, 120)}` : ''}`
+      return { photo_shows: r.description, identified: false, advice: 'The photo could not be matched to a product: the chat goes to the team. Write nothing about it.' }
+    }
     if (r.matches.length && !r.ambiguous) state.memory.focus = { product_id: r.matches[0].product_id, name: r.matches[0].name }
     return {
       photo_shows: r.description,
@@ -312,7 +335,7 @@ const TOOLS: Record<string, Tool> = {
   },
 
   async send_product_photos(args, { env, lang }, state) {
-    const ids = [...new Set((Array.isArray(args.product_ids) ? args.product_ids : []).map(String))].slice(0, 10)
+    const ids = [...new Set((Array.isArray(args.product_ids) ? args.product_ids : []).map(String))].slice(0, MAX_CARDS)
     const cards: ProductCard[] = []
     for (const id of ids) {
       // Each photo with its name and selling price ("দাম ৳১,২৫০", or the old price and the new one when on sale), one
@@ -340,9 +363,10 @@ const TOOLS: Record<string, Tool> = {
   async prepare_order(args, deps, state) {
     if (!deps.context.settings.can_take_orders) return { error: 'This shop does not let the assistant take orders: hand over.' }
     const list = asItems(args.items)
-    // The name on the chat (their Messenger, Instagram or WhatsApp name) when they give none: the owner asks only for the
-    // mobile number and the address (8 Dec 2026). The summary shows it, so they can correct it.
-    const name = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim() || chatName(deps.context.conversation.customer_name)
+    // The customer's own name, as they wrote it in this chat (the owner, 8 Dec 2026: ask the name to confirm the order;
+    // the Messenger, Instagram or WhatsApp name is often not the person who receives the parcel).
+    const given = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim()
+    const name = given && writtenByCustomer(given, deps.context.messages) ? given : ''
     const phone = bdMobile(String(args.phone ?? ''))
     const address = String(args.address ?? '').replace(/\s+/g, ' ').trim()
     const missing: string[] = []
@@ -443,7 +467,17 @@ const TOOLS: Record<string, Tool> = {
   async prepare_order_change(args, deps, state) {
     if (!deps.context.settings.can_change_orders) return { error: 'This shop does not let the assistant change orders: hand over.' }
     const r = await deps.env.findOrders(String(args.order_number ?? ''), null)
-    const order = r.orders[0]
+    // Only an order the customer proved is theirs (made or linked in this chat, the WhatsApp sender's own number, or its
+    // number with the mobile on it). One found by a mobile number alone: a locked one is said to be locked (that is its
+    // status), any other needs the order number and the mobile number on it first (the owner, 8 Dec 2026).
+    const order = r.orders.find((o) => !o.status_only)
+    const seen = r.orders[0]
+    if (!order && seen?.lock) {
+      return { can_change: false, order_number: seen.number, reason: lockReason(seen.lock, deps.lang, seen.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
+    }
+    if (!order && seen) {
+      return { found: 0, needs: ['order_number', 'phone'], advice: `${VERIFY_TO_CHANGE} Then call prepare_order_change again with the order number.` }
+    }
     if (!order) return { found: 0, needs: r.needs, advice: 'First find the order (find_orders) with its number and the mobile number used on it.' }
     if (order.lock) return { can_change: false, order_number: order.number, reason: lockReason(order.lock, deps.lang, order.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
     const newItems = asItems(args.items)
@@ -582,6 +616,10 @@ function orderForModel(o: OrderJson, lang: Lang) {
     tracking_link: o.shipment?.tracking_url ?? null,
     items: o.items.map((i) => `${i.name}${i.variant ? ` – ${i.variant}` : ''} × ${i.quantity}`),
     total: Number(o.total), cash_to_pay: o.cod_amount !== null ? Number(o.cod_amount) : undefined,
-    can_change: !o.lock, why_not: o.lock ? lockReason(o.lock, lang, o.number) : undefined,
+    can_change: !o.lock && !o.status_only,
+    why_not: o.lock ? lockReason(o.lock, lang, o.number) : o.status_only ? VERIFY_TO_CHANGE : undefined,
   }
 }
+
+/** An order found by a mobile number alone: its status may be told, a change needs the owner's own proof. */
+const VERIFY_TO_CHANGE = 'Found by a mobile number only, for its status. Before any change, ask for the order number and the mobile number used on the order (both).'

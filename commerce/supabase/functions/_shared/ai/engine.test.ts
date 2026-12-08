@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_HANDOFF, runTurn, splitText } from './engine.ts'
+import { DEFAULT_HANDOFF, geminiAudioForms, runTurn, splitText, transcribe } from './engine.ts'
+import { customerMedia, sniffAudio } from './media.ts'
 import { checkGeminiKey, DEFAULT_MODEL, friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError, KEY_CHECK_PROMPT, suggestedModel } from './gemini.ts'
 import { askedLanguage, detectLanguage, replyLanguage, taka } from './language.ts'
 import { mentionsAmount, statusLine } from './summary.ts'
@@ -279,27 +280,38 @@ describe('AI assistant: orders only after a yes', () => {
     expect(r.state.pending).toBeNull()
     expect(r.state.steps[0].result).toMatch(/mobile number/)
     expect(r.state.steps[0].result).toMatch(/full delivery address/)
-    // The shop's own question goes as written (8 Dec 2026), not the model's.
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Mobile number (01 diye shuru, 11 digit)\n2. Delivery address (area o district soho)' }])
+    // The shop's own question goes as written (8 Dec 2026), not the model's; the name too, since the customer has not
+    // written one (the model's "Nadia Hossain" is not in their messages).
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number (01 diye shuru, 11 digit)\n3. Delivery address (area o district soho)' }])
   })
 
-  it('the product chosen, nothing else: "To place your order, we need: 1. Mobile number 2. Delivery address", with the name on the chat', async () => {
+  it('the product chosen, nothing else: "1. Your name 2. Mobile number 3. Delivery address"; the chat\'s own name is never used', async () => {
     const g = fakeGemini([
       { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }] } }] },
       { text: 'Apnar nam, mobile number ar address din.' },
     ])
     const r = await runTurn(context([msg('m1', 'IN', 'silver ta nibo', 3)]), { env: env(), gemini: gem(g.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)' }])
-    // Then the number and the address: the summary carries the chat's name.
-    const e = env()
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)' }])
+    // The number and the address only: the name is still asked (the owner, 8 Dec 2026), even with the model copying the
+    // chat's Messenger name.
     const g2 = fakeGemini([
-      { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] },
+      { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Rakib Khan', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] },
       { text: 'ok' },
     ])
-    const next = await runTurn(context([msg('m1', 'IN', 'silver ta nibo', 30), msg('m2', 'OUT', 'Order korte amader lagbe: …', 20), msg('m3', 'IN', '01711000701, House 9, Road 2, Mirpur 10, Dhaka', 3)],
-      { conversation: { ...context([]).conversation, customer_name: 'Rakib Khan' } }), { env: e, gemini: gem(g2.f), now: () => now })
-    expect(next.state.pending?.customer).toMatchObject({ name: 'Rakib Khan', phone: '01711000701' })
-    expect(next.outgoing[0].kind === 'text' ? next.outgoing[0].text : '').toContain('Nam: Rakib Khan')
+    const chat = { conversation: { ...context([]).conversation, customer_name: 'Rakib Khan' } }
+    const next = await runTurn(context([msg('m1', 'IN', 'silver ta nibo', 30), msg('m2', 'OUT', 'Order korte amader lagbe: …', 20), msg('m3', 'IN', '01711000701, House 9, Road 2, Mirpur 10, Dhaka', 3)], chat),
+      { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(next.state.pending).toBeNull()
+    expect(next.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Apnar nam' }])
+    // Their own name: the summary carries it.
+    const g3 = fakeGemini([
+      { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Sumaiya Akter', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] },
+      { text: 'ok' },
+    ])
+    const last = await runTurn(context([msg('m1', 'IN', 'silver ta nibo', 40), msg('m2', 'OUT', 'Order korte amader lagbe: …', 30), msg('m3', 'IN', '01711000701, House 9, Road 2, Mirpur 10, Dhaka', 20),
+      msg('m4', 'OUT', 'Order korte amader lagbe:\n1. Apnar nam', 10), msg('m5', 'IN', 'Sumaiya Akter', 3)], chat), { env: env(), gemini: gem(g3.f), now: () => now })
+    expect(last.state.pending?.customer).toMatchObject({ name: 'Sumaiya Akter', phone: '01711000701' })
+    expect(last.outgoing[0].kind === 'text' ? last.outgoing[0].text : '').toContain('Nam: Sumaiya Akter')
   })
 })
 
@@ -325,21 +337,21 @@ describe('AI assistant: coupon codes in the chat', () => {
     const codes: string[] = []
     const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: ' eid10' } }] }, { text: 'Summary ta dekhe confirm korun.' }])
     const e = couponEnv(codes)
-    const r = await runTurn(context([msg('m1', 'IN', 'coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
+    const r = await runTurn(context([msg('m1', 'IN', 'Nadia Hossain, coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
     expect(codes).toEqual(['EID10'])
     expect(r.state.pending).toMatchObject({ coupon: 'EID10', total: 2310 })
     expect(r.state.pending?.summary).toContain('Coupon EID10: ৳250 chhar')
     expect(r.state.pending?.summary).toContain('Total: ৳2,310')
     // Free delivery shows as such.
     const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'FREESHIP' } }] }, { text: 'Confirm korun.' }])
-    const r2 = await runTurn(context([msg('m1', 'IN', 'FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
+    const r2 = await runTurn(context([msg('m1', 'IN', 'Nadia Hossain. FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
     expect(r2.state.pending?.summary).toContain('Coupon FREESHIP: free delivery')
     expect(r2.state.pending?.summary).toContain('Delivery charge (Inside Dhaka): Free')
   })
 
   it('a code that does not work: no summary, the reason for the customer; a made-up shape is refused', async () => {
     const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'OLD' } }] }, { text: 'Ei coupon er meyad shesh. Coupon chara order korben?' }])
-    const r = await runTurn(context([msg('m1', 'IN', 'coupon OLD', 5)]), { env: couponEnv(), gemini: gem(g.f), now: () => now })
+    const r = await runTurn(context([msg('m1', 'IN', 'Nadia Hossain, coupon OLD', 5)]), { env: couponEnv(), gemini: gem(g.f), now: () => now })
     expect(r.state.pending).toBeNull()
     expect(r.state.steps[0].result).toContain('This coupon has expired')
     const g2 = fakeGemini([{ calls: [{ name: 'quote', args: { items: details.items, coupon_code: 'free money please!' } }] }, { text: 'Code ta abar check korun.' }])
@@ -381,6 +393,37 @@ describe('AI assistant: tracking and changes', () => {
       { env: env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [printed], needs: [] }) }), gemini: gem(g.f), now: () => now })
     expect(r.state.pending).toBeNull()
     expect(r.state.steps[0].result).toContain('Order W10501: parcel label print hoye geche, packing cholche, tai ekhon ar change kora jabe na.')
+  })
+
+  it('"this is my order, change it" with only a mobile number in the chat: printed → not possible; otherwise the order number and the mobile first, no summary', async () => {
+    // Found by the chat's mobile number alone (status only): no name or address, and no proof for a change.
+    const byPhone = (over: Partial<OrderJson>) => ({ ...order(over), customer_name: undefined, address: undefined, phone_last_digits: undefined, status_only: true } as unknown as OrderJson)
+    const ask = { calls: [{ name: 'prepare_order_change', args: { address: 'House 4, Road 7, Uttara, Dhaka' } }] }
+    const printed = byPhone({ stage: 'PENDING', lock: 'PRINTED' })
+    const g = fakeGemini([ask, { text: 'Dukkhito apu…' }])
+    const r = await runTurn(context([msg('m1', 'IN', '01711000799', 4), msg('m2', 'IN', 'eta amar order, address change kore den', 3)]),
+      { env: env({ findOrders: async () => ({ verified_by: 'PHONE', orders: [printed], needs: [] }) }), gemini: gem(g.f), now: () => now })
+    expect(r.state.pending).toBeNull()
+    expect(r.state.steps[0].result).toContain('print hoye geche')
+
+    const open = byPhone({})
+    const g2 = fakeGemini([ask, { text: 'Order number ar order er mobile number ta din please.' }])
+    const r2 = await runTurn(context([msg('m1', 'IN', '01711000799', 4), msg('m2', 'IN', 'eta amar order, address change kore den', 3)]),
+      { env: env({ findOrders: async () => ({ verified_by: 'PHONE', orders: [open], needs: [] }) }), gemini: gem(g2.f), now: () => now })
+    expect(r2.state.pending).toBeNull()
+    type Sent = { contents: Array<{ parts: Array<{ functionResponse?: { response: unknown } }> }> }
+    const toolResult = (req: Record<string, unknown>) => (req as unknown as Sent).contents.at(-1)!.parts[0].functionResponse!.response
+    const sent = toolResult(g2.requests[1]) as { needs: string[]; advice: string }
+    expect(sent.needs).toEqual(['order_number', 'phone'])
+    expect(sent.advice).toMatch(/ask for the order number and the mobile number used on the order/)
+    expect(r2.text).toBe('Order number ar order er mobile number ta din please.')
+
+    // find_orders shows the model such an order as one it cannot change.
+    const g3 = fakeGemini([{ calls: [{ name: 'find_orders', args: {} }] }, { text: 'ok' }])
+    await runTurn(context([msg('m1', 'IN', 'amar order ki obostha?', 3)]), { env: env({ findOrders: async () => ({ verified_by: 'PHONE', orders: [open], needs: [] }) }), gemini: gem(g3.f), now: () => now })
+    const shown = (toolResult(g3.requests[1]) as { orders: Array<{ can_change: boolean; why_not: string }> }).orders[0]
+    expect(shown).toMatchObject({ can_change: false })
+    expect(shown.why_not).toMatch(/Found by a mobile number only/)
   })
 
   it('a pending, unprinted order gets a revised summary first; a label printed before the yes still wins', async () => {
@@ -746,8 +789,8 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(r.outgoing).toEqual([
       { kind: 'text', text: 'Ji, ache.\n\n• Moon Ring: ৳1,250 theke ৳1,450\n• Clover Ring: ৳990' },
       { kind: 'cards', cards: [
-        { product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: null, url: null },
-        { product_id: 'p-clover', title: 'Clover Ring', subtitle: 'Dam ৳990', image_url: null, url: null },
+        { product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: null, url: null, feature: 'Sterling silver' },
+        { product_id: 'p-clover', title: 'Clover Ring', subtitle: 'Dam ৳990', image_url: null, url: null, feature: null },
       ] },
       { kind: 'text', text: 'Kon ta confirm korte chan?' },
     ])
@@ -767,8 +810,8 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(r.outgoing).toEqual([
       { kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)\n• Gold Cuff Bracelet: ৳১,২০০' },
       { kind: 'cards', cards: [
-        { product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: 'https://cdn.shopify.com/b1.jpg', url: 'https://sonar.example/products/b1' },
-        { product_id: 'p-b2', title: 'Gold Cuff Bracelet', subtitle: 'দাম ৳১,২০০', image_url: 'https://cdn.shopify.com/b2.jpg', url: null },
+        { product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: 'https://cdn.shopify.com/b1.jpg', url: 'https://sonar.example/products/b1', feature: null },
+        { product_id: 'p-b2', title: 'Gold Cuff Bracelet', subtitle: 'দাম ৳১,২০০', image_url: 'https://cdn.shopify.com/b2.jpg', url: null, feature: null },
       ] },
       { kind: 'text', text: 'কোনটা কনফার্ম করতে চান?' },
     ])
@@ -829,15 +872,21 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(r.state.handover).toBeNull()
   })
 
-  it('more than ten in stock: ten in the list with a line saying there are more, ten photos, then the question', async () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({ product_id: `p-${i + 1}`, name: `Ring ${i + 1}`, category: 'Rings', price_min: 1001 + i, price_max: 1001 + i, in_stock: true, variants: 1, image_url: null }))
+  it('every one of the kind goes (the owner: "send all bracelet pic"), up to twenty; past that, a line saying there are more', async () => {
+    const rings12 = Array.from({ length: 12 }, (_, i) => ({ product_id: `p-${i + 1}`, name: `Ring ${i + 1}`, category: 'Rings', price_min: 1001 + i, price_max: 1001 + i, in_stock: true, variants: 1, image_url: null }))
+    const twelve = await runTurn(context([msg('m1', 'IN', 'do you have rings?', 5)]), { env: env({ searchProducts: async () => rings12 }), gemini: gem(fakeGemini([{ text: 'Yes, we have them.' }]).f), now: () => now })
+    const all = twelve.outgoing.find((o) => o.kind === 'cards')
+    expect(all && all.kind === 'cards' ? all.cards.length : 0).toBe(12)
+    expect(twelve.outgoing[0].kind === 'text' ? twelve.outgoing[0].text.includes('There are more') : true).toBe(false)
+
+    const many = Array.from({ length: 25 }, (_, i) => ({ product_id: `p-${i + 1}`, name: `Ring ${i + 1}`, category: 'Rings', price_min: 1001 + i, price_max: 1001 + i, in_stock: true, variants: 1, image_url: null }))
     const g = fakeGemini([{ text: 'Yes, we have them.' }])
     const r = await runTurn(context([msg('m1', 'IN', 'do you have rings?', 5)]), { env: env({ searchProducts: async () => many }), gemini: gem(g.f), now: () => now })
     expect(r.lang).toBe('EN')
     const cards = r.outgoing.find((o) => o.kind === 'cards')
-    expect(cards && cards.kind === 'cards' ? cards.cards.length : 0).toBe(10)
+    expect(cards && cards.kind === 'cards' ? cards.cards.length : 0).toBe(20)
     const first = r.outgoing[0]
-    expect(first.kind === 'text' ? first.text.split('\n').filter((l) => l.startsWith('• ')).length : 0).toBe(10)
+    expect(first.kind === 'text' ? first.text.split('\n').filter((l) => l.startsWith('• ')).length : 0).toBe(20)
     expect(first.kind === 'text' ? first.text.endsWith('There are more. Tell me your budget or colour and I will pick some for you.') : false).toBe(true)
     expect(r.outgoing.at(-1)).toEqual({ kind: 'text', text: 'Which one would you like to confirm?' })
   })
@@ -855,7 +904,7 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
       gemini: gem(fakeGemini([{ calls: [{ name: 'send_product_photos', args: { product_ids: ['p-ring'] } }] }, { text: 'Kon ta pochondo apu?' }]).f), now: () => now })
     // Each photo carries its name and selling price, one product per message.
     expect(photos.outgoing).toEqual([
-      { kind: 'cards', cards: [{ product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/ring.jpg', url: null }] },
+      { kind: 'cards', cards: [{ product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/ring.jpg', url: null, feature: 'Sterling silver' }] },
       { kind: 'text', text: 'Kon ta pochondo apu?' },
     ])
 
@@ -880,8 +929,8 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(r.outgoing).toEqual([
       { kind: 'text', text: 'Ji, amader kachhe kichu sundor bracelet ache! Ekhane koyekti dekhte paren:\n\n• Four Leaf Clover Bracelet Black: ৳409\n• Four Leaf Clover Bracelet Silver: ৳339' },
       { kind: 'cards', cards: [
-        { product_id: 'p-b1', title: 'Four Leaf Clover Bracelet Black', subtitle: 'Dam ৳409', image_url: 'https://cdn.shopify.com/b1.png', url: null },
-        { product_id: 'p-b2', title: 'Four Leaf Clover Bracelet Silver', subtitle: 'Dam ৳339', image_url: 'https://cdn.shopify.com/b2.png', url: null },
+        { product_id: 'p-b1', title: 'Four Leaf Clover Bracelet Black', subtitle: 'Dam ৳409', image_url: 'https://cdn.shopify.com/b1.png', url: null, feature: null },
+        { product_id: 'p-b2', title: 'Four Leaf Clover Bracelet Silver', subtitle: 'Dam ৳339', image_url: 'https://cdn.shopify.com/b2.png', url: null, feature: null },
       ] },
       { kind: 'text', text: 'Kon ta confirm korte chan?' },
     ])
@@ -932,8 +981,8 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     expect(r.outgoing).toEqual([
       { kind: 'text', text: 'Ei je chobi gulo:' },
       { kind: 'cards', cards: [
-        { product_id: 'p-star', title: 'Star Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/star.jpg', url: null },
-        { product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/ring.jpg', url: null },
+        { product_id: 'p-star', title: 'Star Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/star.jpg', url: null, feature: 'Sterling silver' },
+        { product_id: 'p-ring', title: 'Moon Ring', subtitle: 'Dam ৳1,250 theke ৳1,450', image_url: 'https://cdn.shopify.com/ring.jpg', url: null, feature: 'Sterling silver' },
       ] },
       { kind: 'text', text: 'Kon ta confirm korte chan?' },
     ])
@@ -955,5 +1004,172 @@ describe('AI assistant: "ring ache?" gets yes with the names and prices, in ever
     const g = fakeGemini([{ text: 'Inside Dhaka ৳60, outside ৳120.' }])
     await runTurn(context([msg('m1', 'IN', 'delivery charge koto?', 5)]), { env: env({ searchProducts: async (q) => { queries.push(q); return rings } }), gemini: gem(g.f), now: () => now })
     expect(queries).toEqual([])
+  })
+})
+
+// The owner's live chats on 8 Dec 2026: a number and "order staus ki atat" got nothing (the AI model failed), "Ata" in
+// reply to a bracelet's photo was not understood, a screenshot of another shop's earphones got "Leaf Open Ring ache",
+// and only two bracelets were sent.
+describe('AI assistant: the owner\'s live chats on 8 Dec 2026', () => {
+  const system = (request: unknown) => String((request as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+  const refusing = vi.fn(async () => new Response(JSON.stringify({ error: { code: 403, message: 'API key not allowed' } }), { status: 403 }))
+  const down = { apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: refusing as unknown as typeof fetch }
+  const shipped = order({ id: 'o-1003', number: '1003', stage: 'SHIPPED', status: 'SHIPPED',
+    shipment: { courier: 'Steadfast', tracking_number: 'SF1', tracking_url: 'https://steadfast.com.bd/t/SF1', status: 'in_transit' } })
+
+  it('"01805721839" then "order staus ki atat": the orders on that number are looked up first, and their status goes even with the AI model down', async () => {
+    const asked: Array<[string | null, string | null]> = []
+    const e = env({ findOrders: async (num, phone) => { asked.push([num, phone]); return { verified_by: 'PHONE', orders: [shipped], needs: [] } } })
+    const r = await runTurn(context([msg('m1', 'IN', '01805721839', 10), msg('m2', 'IN', 'order staus ki atat', 5)]), { env: e, gemini: down, now: () => now })
+    expect(asked).toEqual([[null, '01805721839']])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order 1003: courier e ache (Steadfast). Tracking: https://steadfast.com.bd/t/SF1' }])
+    expect(r.state.steps.some((s) => s.tool === 'model' && /could not answer/.test(s.note ?? ''))).toBe(true)
+    expect(r.handoff).toBe(false)
+  })
+
+  it('as it came live: a voice note first, then the number and "order staus ki atat", the AI model down: the note cannot be written down, the status still goes', async () => {
+    const voice = msg('v1', 'IN', null, 20, { attachments: [{ type: 'audio', url: 'https://lookaside.fbsbx.com/voice.mp4' }] })
+    const e = env({ findOrders: async () => ({ verified_by: 'PHONE', orders: [shipped], needs: [] }), customerMedia: async () => ({ mime: 'audio/mp4', data: 'AAAA' }) })
+    const r = await runTurn(context([voice, msg('m1', 'IN', '01805721839', 10), msg('m2', 'IN', 'order staus ki atat', 5)]), { env: e, gemini: down, now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order 1003: courier e ache (Steadfast). Tracking: https://steadfast.com.bd/t/SF1' }])
+    expect(r.transcripts).toEqual([])
+    expect(r.state.steps[0]).toMatchObject({ tool: 'voice_note', note: 'The voice note could not be written down: the rest of the messages were answered' })
+    // With nothing else the store can say, the try still fails (and is tried again, the voice note too).
+    await expect(runTurn(context([voice]), { env: e, gemini: down, now: () => now })).rejects.toThrow(/Gemini refused the key/)
+  })
+
+  it('with the model working: the orders are in its instructions, and a reply without their status gets it', async () => {
+    const g = fakeGemini([{ text: 'Ji, bolun kivabe help korte pari?' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'amar order kothay?', 5)]),
+      { env: env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [shipped], needs: [] }) }), gemini: gem(g.f), now: () => now })
+    expect(system(g.requests[0])).toContain('THE CUSTOMER\'S ORDERS (they ask about an order they placed')
+    expect(system(g.requests[0])).toContain('Order 1003: courier e ache (Steadfast)')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order 1003: courier e ache (Steadfast). Tracking: https://steadfast.com.bd/t/SF1' }])
+    // A reply that gives it already is left as it is.
+    const g2 = fakeGemini([{ text: 'Apnar order 1003 courier e ache, tracking: https://steadfast.com.bd/t/SF1' }])
+    const r2 = await runTurn(context([msg('m1', 'IN', 'amar order kothay?', 5)]),
+      { env: env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [shipped], needs: [] }) }), gemini: gem(g2.f), now: () => now })
+    expect(r2.outgoing).toEqual([{ kind: 'text', text: 'Apnar order 1003 courier e ache, tracking: https://steadfast.com.bd/t/SF1' }])
+  })
+
+  it('the AI model down with nothing from the store to say: the try fails (the chat then waits for a person in Unreplied)', async () => {
+    await expect(runTurn(context([msg('m1', 'IN', 'apnader return policy ki?', 5)]), { env: env(), gemini: down, now: () => now })).rejects.toThrow(/Gemini refused the key/)
+  })
+
+  it('"ring ache?" with the AI model down: the rings with their prices and photos still go', async () => {
+    const r = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env(), gemini: down, now: () => now })
+    expect(r.outgoing[0]).toEqual({ kind: 'text', text: 'Ji, ache.\n\n• Moon Ring: ৳1,250 theke ৳1,450' })
+    expect(r.outgoing[1]).toMatchObject({ kind: 'cards', cards: [{ product_id: 'p-ring', feature: 'Sterling silver' }] })
+  })
+
+  it('"Ata" in reply to the shop\'s photo of a bracelet, or to its words: that product is the one the chat is about', async () => {
+    const photo = msg('o1', 'OUT', '', 60, { attachments: [{ type: 'image', url: 'https://cdn.shopify.com/b2.png', product_id: 'p-b2', name: 'Four Leaf Clover Bracelet White' }] })
+    const words = msg('o2', 'OUT', 'Four Leaf Clover Bracelet White\nDam ৳409', 59)
+    const g = fakeGemini([{ text: 'Ji, Four Leaf Clover Bracelet White ta nite chan?' }])
+    const r = await runTurn(context([photo, words, msg('m1', 'IN', 'Ata', 5, { reply_to: 'o1' })]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.state.memory.focus).toEqual({ product_id: 'p-b2', name: 'Four Leaf Clover Bracelet White' })
+    expect(system(g.requests[0])).toContain('Product the conversation is about: Four Leaf Clover Bracelet White (product_id p-b2)')
+    expect(JSON.stringify(g.requests[0].contents)).toContain('(replying to your message: the photo of Four Leaf Clover Bracelet White) Ata')
+    // In reply to its words (Messenger's second message): found by the product's name.
+    const r2 = await runTurn(context([msg('o3', 'OUT', 'Moon Ring\nDam ৳1,250 theke ৳1,450', 60), msg('m1', 'IN', 'eta', 5, { reply_to: 'o3' })]),
+      { env: env(), gemini: gem(fakeGemini([{ text: 'ok' }]).f), now: () => now })
+    expect(r2.state.memory.focus).toEqual({ product_id: 'p-ring', name: 'Moon Ring' })
+    // In reply to the list of two: it still has to ask which one.
+    const r3 = await runTurn(context([msg('o4', 'OUT', '• Moon Ring: ৳1,250\n• Star Ring: ৳990', 60), msg('m1', 'IN', 'ata', 5, { reply_to: 'o4' })]),
+      { env: env(), gemini: gem(fakeGemini([{ text: 'Kon ta apu?' }]).f), now: () => now })
+    expect(r3.state.memory.focus).toBeUndefined()
+  })
+
+  it('a photo nothing in the catalog matches with confidence (another shop\'s earphones): only the handoff message, Unreplied, never another product', async () => {
+    const shot = msg('m1', 'IN', 'Ata ase', 5, { attachments: [{ type: 'image', url: 'https://cdn.fb/earphones.jpg', mime: 'image/jpeg' }] })
+    const g = fakeGemini([
+      { calls: [{ name: 'match_photo', args: { message: 'm1' } }] },
+      { json: { description: 'Chrome earphones on a grey background', matches: [{ product: 1, confidence: 0.4, why: 'gold colour' }] } },
+      // A model that ignores the advice and looks a product up anyway.
+      { calls: [{ name: 'get_product', args: { product_id: 'p-ring' } }] },
+      { text: 'Ji vaiya, Moon Ring stoke ache, dam ৳1,250.' },
+    ])
+    const r = await runTurn(context([shot]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.handoff).toBe(true)
+    expect(r.route.queue).toBe('UNREPLIED')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
+    expect(r.state.handover).toMatch(/could not match .*earphones/)
+    expect(r.state.memory.focus).toBeUndefined()
+    // Nothing at all in the catalog like it: the same.
+    const g2 = fakeGemini([{ calls: [{ name: 'match_photo', args: { message: 'm1' } }] }, { json: { description: 'earphones', matches: [] } }, { text: 'Dukkhito, eta amader kache nei.' }])
+    const r2 = await runTurn(context([shot]), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(r2.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
+  })
+
+  it('"bracelet nibo": every bracelet, each photo with its name, price and main feature, then which one', async () => {
+    const bracelets = [
+      { product_id: 'p-b1', name: 'Clover Bracelet Black', category: 'Bracelets', price_min: 409, price_max: 409, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/b1.png', link: null },
+      { product_id: 'p-b2', name: 'Clover Bracelet White', category: 'Bracelets', price_min: 409, price_max: 409, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/b2.png', link: null },
+    ]
+    const product = async (id: string) => (id === 'p-b1' ? { ...ring, product_id: 'p-b1', name: 'Clover Bracelet Black', description: '<p>Gold plated stainless steel, tarnish free.</p>' } : null)
+    const r = await runTurn(context([msg('m1', 'IN', 'bracelet nibo', 5)]), { env: env({ searchProducts: async () => bracelets, product }), gemini: gem(fakeGemini([{ text: 'Ji, ache.' }]).f), now: () => now })
+    expect(r.outgoing[0]).toEqual({ kind: 'text', text: 'Ji, ache.\n\n• Clover Bracelet Black: ৳409\n• Clover Bracelet White: ৳409' })
+    expect(r.outgoing[1]).toMatchObject({ kind: 'cards', cards: [{ product_id: 'p-b1', feature: 'Gold plated stainless steel · Tarnish free' }, { product_id: 'p-b2', feature: null }] })
+    expect(r.outgoing.at(-1)).toEqual({ kind: 'text', text: 'Kon ta confirm korte chan?' })
+  })
+
+  it('"Moon Ring nibo" (a product chosen by its name): no list, the order goes on with the shop\'s question', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }] } }] }, { text: 'ok' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Moon Ring nibo', 5)]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)' }])
+  })
+})
+
+// The owner's live chat (8 Dec 2026): both failed tries came right after a Messenger voice note (an .mp4 file), with
+// Gemini's "Request contains an invalid argument". The Gemini API's audio list has AAC, not MP4.
+describe('AI assistant: voice notes Gemini can take', () => {
+  const bytes = (head: number[] | string, size = 64) => {
+    const b = new Uint8Array(size)
+    const h = typeof head === 'string' ? [...head].map((c) => c.charCodeAt(0)) : head
+    b.set(h)
+    return b
+  }
+  const mp4 = () => { const b = bytes([0, 0, 0, 0x20]); b.set([...'ftypM4A '].map((c) => c.charCodeAt(0)), 4); return b }
+
+  it('reads what the file is from its first bytes, whatever the file server calls it', () => {
+    expect(sniffAudio(mp4())).toBe('audio/mp4')
+    expect(sniffAudio(bytes('OggS'))).toBe('audio/ogg')
+    expect(sniffAudio(bytes('ID3'))).toBe('audio/mp3')
+    expect(sniffAudio(bytes([0xff, 0xfb, 0x90]))).toBe('audio/mp3')
+    expect(sniffAudio(bytes([0xff, 0xf1, 0x50]))).toBe('audio/aac')
+    const wav = bytes('RIFF'); wav.set([...'WAVE'].map((c) => c.charCodeAt(0)), 8)
+    expect(sniffAudio(wav)).toBe('audio/wav')
+    expect(sniffAudio(bytes('fLaC'))).toBe('audio/flac')
+    expect(sniffAudio(bytes([0x1a, 0x45, 0xdf, 0xa3]))).toBe('audio/webm')
+    expect(sniffAudio(bytes('hello world!'))).toBeNull()
+  })
+
+  it('a Messenger voice clip (MP4 bytes) is MP4 even when the file server says audio/mpeg or video/mp4', async () => {
+    for (const label of ['audio/mpeg', 'video/mp4', 'application/octet-stream']) {
+      const f = vi.fn(async () => new Response(mp4(), { status: 200, headers: { 'content-type': label } }))
+      const m = await customerMedia(msg('v1', 'IN', null, 5, { attachments: [{ type: 'audio', url: 'https://cdn.fbsbx.com/v/voice.mp4' }] }), null, f as unknown as typeof fetch)
+      expect(m?.mime).toBe('audio/mp4')
+    }
+  })
+
+  it('an MP4 voice note goes as AAC first, then as a video, then as it is; other kinds go once as they are', async () => {
+    expect(geminiAudioForms('audio/mp4')).toEqual(['audio/aac', 'video/mp4', 'audio/mp4'])
+    expect(geminiAudioForms('audio/ogg')).toEqual(['audio/ogg'])
+    // Gemini refuses the first form: the next one is heard.
+    const tried: string[] = []
+    const f = vi.fn(async (_url: string, init: RequestInit) => {
+      const mime = JSON.parse(String(init.body)).contents[0].parts[0].inlineData.mimeType as string
+      tried.push(mime)
+      return mime === 'audio/aac'
+        ? new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Request contains an invalid argument.' } }), { status: 400 })
+        : new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: 'Apu amar order ta kobe pabo?' }] }, finishReason: 'STOP' }] }), { status: 200 })
+    })
+    const t = await transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: f as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })
+    expect(t.text).toBe('Apu amar order ta kobe pabo?')
+    expect(tried).toEqual(['audio/aac', 'video/mp4'])
+    // Refused in every form: the error goes up (and the rest of the messages are still answered, see above).
+    const no = vi.fn(async () => new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Request contains an invalid argument.' } }), { status: 400 }))
+    await expect(transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: no as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })).rejects.toThrow(/invalid argument/)
+    expect(no).toHaveBeenCalledTimes(3)
   })
 })

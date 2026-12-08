@@ -5,7 +5,7 @@ import type { Totals } from './summary.ts'
 
 export type Platform = 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'
 
-export interface AiAttachment { type: string; url?: string; media_id?: string; mime?: string; name?: string; caption?: string }
+export interface AiAttachment { type: string; url?: string; media_id?: string; mime?: string; name?: string; caption?: string; product_id?: string }
 
 export interface AiMessage {
   id: string
@@ -16,6 +16,8 @@ export interface AiMessage {
   created_at: string
   auto_kind: string | null
   staff: boolean
+  /** The message this one answers (Messenger's and WhatsApp's reply to a message). */
+  reply_to?: string | null
 }
 
 export interface PendingItem { variant_id: string; quantity: number }
@@ -111,12 +113,14 @@ export interface AiContext {
     /** The preferences, in words for the prompt ("silver, up to ৳600"). */
     wants?: string | null
   } | null
+  /** "Order er ki obostha?": the status of the customer's own orders, looked up before the answer (set by the engine). */
+  tracked_orders?: string | null
 }
 
 export interface InlineMedia { mime: string; data: string }
 
 /** A product as a card: its photo, name and selling price, and its page where customers buy. */
-export interface ProductCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
+export interface ProductCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null; feature?: string | null }
 
 export type Outgoing = { kind: 'text'; text: string } | { kind: 'image'; url: string; caption?: string } | { kind: 'cards'; cards: ProductCard[] }
 
@@ -150,6 +154,8 @@ export interface OrderJson {
   shipment: { courier?: string | null; tracking_number?: string | null; tracking_url?: string | null; status?: string | null } | null
   last_update: { message?: string | null; status?: string | null; at?: string | null } | null
   lock: string | null
+  /** Found by a mobile number alone (SQL 9): for its status only, no name or address, and no proof for a change. */
+  status_only?: boolean
 }
 export interface FindResult { verified_by: string | null; orders: OrderJson[]; needs: string[] }
 export interface PlaceResult { order_id: string; order_number: string; total: number; delivery_charge?: number; status: string; new: boolean; preview?: boolean }
