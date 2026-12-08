@@ -617,7 +617,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Tested: `tracking.test.ts`, `engine.test.ts` (both live chats replayed: the wrong number in Banglish, Bangla and English, with no order
     number, and the right number; "Bracelet dekhao" and "Pic" with no model call), `inbox.test.ts` (the first photo goes while the fifth still
     uploads), `shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 60, 171 of 171 checks).
-- Products like the owner's video (8 Dec 2026, evening; the owner's screen recording of another tool's test chat, "Give all product pic
+- Products like the owner's video (8 Dec 2026, evening; published on 8 Dec 2026, live e5abe77, its build passed; the owner's screen recording of another tool's test chat, "Give all product pic
   and price", "SHOW ME ALL BRACELET", "SHOW ME RINH", with "just 2 more features like gold plated etc and product web link if have web").
   Products shown to a customer go each as its photo, then its name, its price (each colour or metal with its own price when there are two or
   more, `colourPrices`: the variant's colour, or a first option named colour, metal, material, plating or finish), its main feature
@@ -627,7 +627,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   "Currently out of stock" (", preorder kora jabe" when the shop opened pre-orders), when at least one is in stock. Every product of the
   shop: then "Kon product ta order korte chan?" (the search with no words gives the catalog, in stock first, up to 20).
 - The AI model decides every conversation (8 Dec 2026, night, the owner's words: "pls dont save any words like pic chai when that comes send
-  product pic, i want u to use ai for all conversation, no preset saved"; not published yet). No saved words decide what a customer gets
+  product pic, i want u to use ai for all conversation, no preset saved"; published on 8 Dec 2026, live e5abe77, its build passed). No saved words decide what a customer gets
   while an AI model works: the engine no longer reads "ring ache?", "pic", "bracelet dekhao" or "order staus ki" itself (the checks
   before the model, the answer "from the catalog at once" and the photo and status checks on the customer's words are gone from the normal
   path). The model reads the messages, in any language, wording or spelling, and decides:
@@ -651,13 +651,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     ticket opened when a customer reports damage and the model missed it.
 - Showing products, per shop (8 Dec 2026, night, the owner's words: "if ask for product it will show all pic or show some of them … which
   dont want to show link it can turned off … this feature on the every shop"; SQL 10, `supabase/migrations/20261228000100_ai_show_products.sql`,
-  safe to run again, run after SQL 9; not run on the live database yet, not published yet). AI assistant → Settings → Showing products
+  safe to run again, run after SQL 9; run on the live database by the owner and published on 8 Dec 2026, live e5abe77, its build passed). AI assistant → Settings → Showing products
   (`src/features/inbox/show-products.tsx`, changing it needs inbox.manage; `ai_settings.products`, `ai_products_save`; the settings view and
   `_ai_context` patched in place): how many at once (All of them, up to 20; or 10, 5 or 3 at a time, then "Aro 6 ta ache. Dekhte chaile
   bolun." and the next ones when the customer asks, in any words), Main feature, Product link, Products out of stock, with a small picture
   of what the customer gets. Nothing saved: all of them, each with its feature and link, those out of stock too. The switches apply to every
   product message (a kind, the whole shop, products the model picks). Before SQL 10 is run the card is hidden and the default applies.
-- Photos in batches (8 Dec 2026, night; SQL 10; not published yet). Why: the live log showed an answer with 4 product photos taking 20 to 29
+- Photos in batches (8 Dec 2026, night; SQL 10; published on 8 Dec 2026, live e5abe77, its build passed). Why: the live log showed an answer with 4 product photos taking 20 to 29
   seconds, at the server's 30-second limit, and Cloudflare's free plan allows 50 outgoing requests per server call (wrangler.jsonc's
   SUPABASE_FUNCTIONS list says the Worker is on it; one product takes seven: its photo fetched, uploaded and sent, its words sent, both
   recorded, and the database told it went), so "all" could not arrive with photos in one call. Now the first call sends 3 products
@@ -682,15 +682,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   rest as one text. Each message is recorded right after Meta takes it (`onSent`), and when Meta's own echo of it got there first, the
   row still gets the assistant's name and the product its photo shows (so "ata" in reply to it is understood).
   Not checked live: which Cloudflare plan the Worker is on, how long one photo takes on Messenger, and the database's call back
-  (`ai_kick` uses the same address, header and Vault secret as the every-minute job).
+  (`ai_kick` uses the same address, header and Vault secret as the every-minute job; pg_net and the cron secret are on the live
+  database, checked 8 Dec 2026). No live chat was run after publishing (no real customer is messaged in tests).
   Tested: `availability.test.ts`, `engine.test.ts`, `shop-flow.test.ts`, `inbox.test.ts`, `supabase/tests/db/ai-show-products.test.ts`
   (Postgres and the Cloudflare copy), and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 67: a customer choosing a product,
   one saying "ok", and one who can no longer be reached, while the products are still arriving; the test makes the database's call
   back itself, as the local database cannot).
-- A number before a price (8 Dec 2026, night, found by a test; not published yet): the rule that puts the taka sign before the amount
+- A number before a price (8 Dec 2026, night, found by a test; published on 8 Dec 2026, live e5abe77, its build passed): the rule that puts the taka sign before the amount
   ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already
-  stands before the next amount where it is. Live since 8 Dec 2026 in the assistant's own words (not in the product messages or the
-  order summary, which the engine writes).
+  stands before the next amount where it is. The slip was live for part of 8 Dec 2026, in the assistant's own words only (not in the
+  product messages or the order summary, which the engine writes).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
@@ -772,7 +773,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   model names the one to type; and in use, a model Gemini refuses (404) is swapped once for the model Google names, else the default,
   remembered while the Worker runs (a warning in its log), so customers are still answered; a thinking setting a model refuses (400)
   is dropped once (`_shared/ai/gemini.ts`).
-  A model name typed with a slip (8 Dec 2026, the owner's "ilama-3.3-70b-versatile" for Groq; committed, not published yet): Check & save
+  A model name typed with a slip (8 Dec 2026, the owner's "ilama-3.3-70b-versatile" for Groq; published on 8 Dec 2026, live e5abe77, its build passed): Check & save
   asks with the name typed; when the provider refuses it for its name, the key's own list of models is read and the nearest name is checked
   for real and saved in its place ("Groq has no "ilama-…": saved as llama-3.3-70b-versatile"); nothing near: the refusal with the names the
   key can use (`closestModel`, `nearestModels` in `_shared/ai/openai.ts`). Leaving the Model box empty uses the provider's default.
