@@ -15,6 +15,8 @@ export interface InboxAttachment {
   caption?: string
   lat?: number
   lng?: number
+  /** The shop's own product photo: which product it shows (a customer who replies "ata" to it means this product). */
+  product_id?: string
 }
 
 /**

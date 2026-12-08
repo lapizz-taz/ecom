@@ -4,10 +4,10 @@
 // real order number is added if the model left it out, a reported problem opens a ticket even if the model missed
 // it, a customer asking "ring ache?" hears yes with the products' names and prices, and a chat handed to the team gets
 // the store's own handoff message, once, as the last message.
-import { asksForPhotos, browseMemory, cardOf, closingText, inStockFor, leadFrom, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
+import { asksForPhotos, browseMemory, cardOf, closingText, featureOf, inStockFor, leadFrom, listText, matchingHits, mentionsProducts, moreText, namedIn, narrowed,
   noMatchText, photosLead, productCards, type ProductQuestion, productQuestion, saysNone } from './availability.ts'
 import { findBadWord } from '../inbox/badwords.ts'
-import { type Content, generate, type Part, type ProviderCall, via } from './gemini.ts'
+import { type Content, GeminiError, generate, type Part, type ProviderCall, via } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
 import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
@@ -16,7 +16,8 @@ import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts
 import { humanize } from './style.ts'
 import { paymentText, placedText, preorderText, ticketText } from './summary.ts'
 import { createToolState, noteFor, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
-import type { AiContext, CatalogHit, InlineMedia, Outgoing, ProductCard, ToolEnv } from './types.ts'
+import { asksOrderStatus, mentionsOrders, orderNumberIn, phonesIn, statusText } from './tracking.ts'
+import type { AiContext, AiMessage, CatalogHit, InlineMedia, OrderJson, Outgoing, ProductCard, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
 
 export interface TurnDeps {
@@ -50,6 +51,13 @@ export const DEFAULT_HANDOFF = 'Someone from our team will get back to you as so
 // A goodbye the model wrote itself on handing over ("a team member will reply soon"): the store's message replaces it.
 const OWN_GOODBYE = /(team|someone|colleague|staff|person|agent|get back|reply (you )?(soon|shortly)|contact you|টিম|প্রতিনিধি|যোগাযোগ|শীঘ্রই|team er|janabe|reply dib|kotha bolb|jogajog)/i
 
+/**
+ * The forms a voice note goes to Gemini in. Messenger's voice clips are MP4 files (AAC inside), and the Gemini API's
+ * audio list has AAC but not MP4: as AAC first, then as a video (Gemini hears a video's sound), then as it is. The
+ * owner's live chat on 8 Dec 2026: a Messenger voice note sent as audio/mp4 got "Request contains an invalid argument".
+ */
+export const geminiAudioForms = (mime: string): string[] => (mime === 'audio/mp4' ? ['audio/aac', 'video/mp4', 'audio/mp4'] : [mime])
+
 /** What a Bangla, Banglish or English voice note says, with unclear words marked [?]. */
 export async function transcribe(g: GeminiCtx, audio: InlineMedia): Promise<{ text: string; usage: { input: number; output: number } }> {
   const clean = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 2000)
@@ -62,20 +70,48 @@ export async function transcribe(g: GeminiCtx, audio: InlineMedia): Promise<{ te
   for (const p of able) {
     try {
       if (p.provider === 'OPENAI' || p.provider === 'GROQ') return { text: clean(await openaiTranscribe(p.apiKey, audio, g.fetch, p.provider)), usage: { input: 0, output: 0 } }
-      const out = await generate({
-        provider: 'GEMINI', apiKey: p.apiKey, model: p.model, temperature: 0, maxOutputTokens: 600, thinking: 0, timeoutMs: 30_000,
-        contents: [{ role: 'user', parts: [
-          { inlineData: { mimeType: audio.mime, data: audio.data } },
-          { text: 'This is a voice note from a customer of an online shop in Bangladesh. Write down exactly what they say, in the script of the language spoken: Bangla in Bangla script, English or Banglish in English letters. Write numbers (sizes, quantities, phone numbers, prices) as digits. Mark any word you cannot hear clearly with [?]. Reply with the words only.' },
-        ] }],
-      }, g.fetch)
-      return { text: clean(out.text), usage: out.usage }
+      const forms = geminiAudioForms(audio.mime)
+      for (const [i, mimeType] of forms.entries()) {
+        try {
+          const out = await generate({
+            provider: 'GEMINI', apiKey: p.apiKey, model: p.model, temperature: 0, maxOutputTokens: 600, thinking: 0, timeoutMs: 30_000,
+            contents: [{ role: 'user', parts: [
+              { inlineData: { mimeType, data: audio.data } },
+              { text: 'This is a voice note from a customer of an online shop in Bangladesh. Write down exactly what they say, in the script of the language spoken: Bangla in Bangla script, English or Banglish in English letters. Write numbers (sizes, quantities, phone numbers, prices) as digits. Mark any word you cannot hear clearly with [?]. Reply with the words only.' },
+            ] }],
+          }, g.fetch)
+          return { text: clean(out.text), usage: out.usage }
+        } catch (e) {
+          // Gemini refused the file in this form ("Request contains an invalid argument"): the next form.
+          if (!(e instanceof GeminiError) || e.status !== 400 || i === forms.length - 1) throw e
+        }
+      }
     } catch (e) {
       last = e
     }
   }
   if (last) throw last
   return { text: '', usage: { input: 0, output: 0 } }
+}
+
+/**
+ * The product a customer's newest reply answers: the shop's own photo of it (its record says which product), or the
+ * shop's message that names exactly one product. Null when they replied to nothing, or to something else.
+ */
+export async function repliedProduct(unanswered: AiMessage[], messages: AiMessage[], env: ToolEnv): Promise<{ product_id: string; name: string } | null> {
+  for (const m of [...unanswered].reverse()) {
+    if (!m.reply_to) continue
+    const r = messages.find((x) => x.id === m.reply_to)
+    if (!r || r.direction !== 'OUT') continue
+    const photo = (r.attachments ?? []).find((a) => a.type === 'image' && a.product_id)
+    if (photo?.product_id) return { product_id: photo.product_id, name: photo.name ?? 'the product' }
+    if (r.body?.trim()) {
+      const named = namedIn(r.body, await env.catalogBrief().catch(() => []))
+      if (named.length === 1) return { product_id: named[0].product_id, name: named[0].name }
+    }
+    return null
+  }
+  return null
 }
 
 /** Only hello, salam or a greeting like it (then the store's greeting is the whole answer). */
@@ -111,11 +147,19 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   // The customer messages this answer is for, and their voice notes as text.
   const pre = buildHistory(messages, context.state.answered_until, new Map())
   const transcripts: TurnResult['transcripts'] = []
+  let voiceFailed: string | null = null
   for (const m of pre.unanswered) {
     if (m.transcript || !m.attachments.some((a) => a.type === 'audio')) continue
     const audio = await deps.env.customerMedia(m).catch(() => null)
     if (!audio) continue
-    const t = await transcribe(deps.gemini, audio)
+    // The AI model down (the owner's live chat, 8 Dec 2026: a voice note, a mobile number, "order staus ki atat"): the
+    // rest of what they wrote is still answered; the note is written down on a later try.
+    const t = await transcribe(deps.gemini, audio).catch((e: unknown) => {
+      if (!(e instanceof GeminiError)) throw e
+      voiceFailed = e.message.slice(0, 200)
+      return null
+    })
+    if (!t) continue
     add(t.usage)
     if (t.text) {
       m.transcript = t.text
@@ -137,6 +181,14 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const asked = history.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
   const lang = replyLanguage(context.settings.reply_language, context.state.language, customerTexts)
   const state = createToolState(context.state.memory, context.state.pending)
+  if (voiceFailed) state.steps.push({ tool: 'voice_note', error: voiceFailed, note: 'The voice note could not be written down: the rest of the messages were answered' })
+  // "Ata", "eta", "this one" in reply to the shop's own product photo or its words (Messenger's and WhatsApp's reply):
+  // that product, so the order goes on (the owner, 8 Dec 2026: "Ata" in reply to a bracelet's photo was not understood).
+  const replied = await repliedProduct(history.unanswered, messages, deps.env).catch(() => null)
+  if (replied) {
+    state.memory.focus = replied
+    state.steps.push({ tool: 'reply_to', note: `The customer replied to the message about ${replied.name}` })
+  }
   // The approved answers closest to what the customer asks (the rest for the shop's style).
   const ranked = rankExamples(context.examples ?? [], asked.length ? asked : customerTexts.slice(-2))
   ctx.examples = ranked.picked
@@ -198,29 +250,54 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       }
     }
   }
+  // "Order er ki obostha?", "order staus ki?" (with or without their mobile number): their own orders, looked up before
+  // the model answers, so the reply carries each one's status even when the AI model is down. Not while an order
+  // summary waits for their yes.
+  let tracked: OrderJson[] = []
+  const statusAsked = context.settings.can_track_orders !== false && !context.state.pending
+    && (asked.some(asksOrderStatus) || (phonesIn(asked).length > 0 && customerTexts.slice(-4).some(asksOrderStatus)))
+  if (statusAsked) {
+    const started = Date.now()
+    const found = await deps.env.findOrders(orderNumberIn(asked), phonesIn(asked)[0] ?? null).catch(() => null)
+    if (found?.orders.length) {
+      tracked = found.orders.slice(0, 3)
+      ctx.tracked_orders = statusText(tracked, lang)
+      state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: `Found ${tracked.length} order${tracked.length === 1 ? '' : 's'} for the customer's question`, ms: Date.now() - started })
+    }
+  }
   const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeted: greet })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: context.state.pending }
 
   const contents: Content[] = history.contents
   let text = ''
   let rounds = 0
-  for (; rounds < MAX_ROUNDS; rounds++) {
-    if (deps.deadline && Date.now() > deps.deadline) break
-    const out = await generate({ ...via(deps.gemini),
-      system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
-    add(out.usage)
-    if (!out.calls.length) {
-      text = out.text
-      break
+  try {
+    for (; rounds < MAX_ROUNDS; rounds++) {
+      if (deps.deadline && Date.now() > deps.deadline) break
+      const out = await generate({ ...via(deps.gemini),
+        system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
+      add(out.usage)
+      if (!out.calls.length) {
+        text = out.text
+        break
+      }
+      contents.push({ role: 'model', parts: out.parts })
+      const responses: Part[] = []
+      for (const call of out.calls) {
+        const response = await runTool(call.name, call.args, toolDeps, state)
+        responses.push({ functionResponse: { name: call.name, response, ...(call.id ? { id: call.id } : {}) } })
+      }
+      contents.push({ role: 'user', parts: responses })
+      if (state.spam) break
     }
-    contents.push({ role: 'model', parts: out.parts })
-    const responses: Part[] = []
-    for (const call of out.calls) {
-      const response = await runTool(call.name, call.args, toolDeps, state)
-      responses.push({ functionResponse: { name: call.name, response, ...(call.id ? { id: call.id } : {}) } })
-    }
-    contents.push({ role: 'user', parts: responses })
-    if (state.spam) break
+  } catch (e) {
+    // The AI model could not answer (busy, down, its key refused): what the store's own data answers still goes (their
+    // orders' status, the products asked about). With nothing, the try fails and the chat waits for a person in
+    // Unreplied.
+    const fromStore = tracked.length > 0 || (!!available && inStockFor(available.matches, available.question).length > 0)
+    if (!(e instanceof GeminiError) || !fromStore || state.outgoing.length || state.pending !== context.state.pending || state.orderId) throw e
+    text = ''
+    state.steps.push({ tool: 'model', error: e.message.slice(0, 200), note: 'The AI model could not answer: the reply was made from the store\'s own data' })
   }
 
   // As the shop writes: no dashes, ৳ before the amount.
@@ -229,6 +306,14 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   // Spam (the model saw abuse, a scam or a useless chat): nothing is sent.
   if (state.spam) {
     return { outgoing: [], text: '', state, lang, transcripts, usage, rounds: rounds + 1, handoff: false, route: { queue: 'SPAM', intent: null } }
+  }
+  // A customer's photo nothing in the catalog matches with confidence: only the shop's handoff message goes (never "we
+  // do not have it", never another product's photo or price), and the chat waits for the team in Unreplied.
+  if (state.unknownPhoto) {
+    text = ''
+    state.outgoing = []
+    // Nor does a product the model looked up anyway become the product of the chat.
+    state.memory.focus = context.state.memory?.focus
   }
 
   // A customer who says an item came damaged, wrong or short gets a ticket even if the model missed it.
@@ -255,12 +340,15 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   // budget: say so and offer others.
   let cards: ProductCard[] = []
   let closing = ''
-  if (available && !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment
+  if (available && !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask
       && !state.outgoing.some((o) => o.kind !== 'text')) {
     const list = inStockFor(available.matches, available.question)
     if (list.length && !(text && saysNone(text))) {
       cards = productCards(list, lang)
       const shown = list.slice(0, cards.length)
+      // Each one with its main feature from its own description ("Gold plated stainless steel"), the owner's must.
+      const details = await Promise.all(shown.map((h) => deps.env.product(h.product_id).catch(() => null)))
+      cards = cards.map((c, i) => ({ ...c, feature: featureOf(details[i] ?? { name: shown[i].name, category: shown[i].category }) || null }))
       const q = available.question
       text = q.photos && q.followUp
         ? photosLead(lang)
@@ -291,6 +379,12 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       if (named.length === 1) state.memory.focus = { product_id: named[0].product_id, name: named[0].name }
       state.steps.push({ tool: 'send_product_photos', args: { by: 'the photo request check' }, note: `Sent ${cards.length} photo${cards.length === 1 ? '' : 's'}, each with its name and price` })
     }
+  }
+  // Their orders' status when they asked about it, whatever the model wrote (or when it could not answer).
+  if (tracked.length && !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !cards.length && !state.ticket
+      && !state.preorder && !state.payment && !state.outgoing.length && !mentionsOrders(text, tracked)) {
+    text = statusText(tracked, lang)
+    state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Gave the status of their order' })
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
   if (!text && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment) {

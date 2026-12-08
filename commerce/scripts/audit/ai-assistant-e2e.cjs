@@ -64,6 +64,9 @@ const ring = (metal, shine) => `<ellipse cx="60" cy="98" rx="30" ry="5" fill="#0
 const clover = (stone, chain) => `<path d="M22 18 Q60 62 98 18" stroke="${chain}" stroke-width="1.6" fill="none"/><g transform="translate(60 74)"><g fill="${stone}" stroke="${chain}" stroke-width="1.6"><circle cx="-10" cy="-10" r="10"/><circle cx="10" cy="-10" r="10"/><circle cx="-10" cy="10" r="10"/><circle cx="10" cy="10" r="10"/></g><circle r="2.6" fill="${chain}"/></g>`
 const cuff = (c) => `<path d="M28 76 a32 24 0 1 1 64 0" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M34 70 a26 18 0 0 1 30 -26" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`
 const chain = (c) => `<path d="M22 22 Q60 100 98 22" stroke="${c}" stroke-width="2.4" stroke-dasharray="3 2" fill="none"/><path d="M60 70 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z" fill="${c}"/>`
+const bracelet = (charm, metal) => `<ellipse cx="60" cy="66" rx="34" ry="26" stroke="${metal}" stroke-width="2.2" stroke-dasharray="3 2" fill="none"/>${[[-26, -12], [0, -26], [26, -12], [-20, 16], [20, 16]].map(([x, y]) => `<g transform="translate(${60 + x} ${66 + y})" fill="${charm}" stroke="${metal}" stroke-width=".9"><circle cx="-2.6" cy="-2.6" r="2.6"/><circle cx="2.6" cy="-2.6" r="2.6"/><circle cx="-2.6" cy="2.6" r="2.6"/><circle cx="2.6" cy="2.6" r="2.6"/></g>`).join('')}`
+const snake = (c) => `<ellipse cx="60" cy="66" rx="34" ry="26" stroke="${c}" stroke-width="5" fill="none"/><ellipse cx="60" cy="66" rx="34" ry="26" stroke="#fff4c8" stroke-width="1" fill="none" stroke-dasharray="2 3" opacity=".8"/>`
+const earbuds = `<g fill="#fbfbfd" stroke="#a8a8ad" stroke-width="1.4"><circle cx="46" cy="40" r="7"/><rect x="43.5" y="44" width="5" height="17" rx="2.5"/><circle cx="74" cy="40" r="7"/><rect x="71.5" y="44" width="5" height="17" rx="2.5"/></g><rect x="38" y="68" width="44" height="30" rx="12" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.4"/><path d="M38 80 h44" stroke="#c7c7cc" stroke-width="1"/>`
 const studs = (c) => `<g fill="${c}"><path d="M40 50 q8 -18 16 0 q-8 18 -16 0Z"/><path d="M64 50 q8 -18 16 0 q-8 18 -16 0Z"/></g><g stroke="#8a6d2c" stroke-width="1"><path d="M48 40 v20"/><path d="M72 40 v20"/></g>`
 const IMAGES = [
   ['ring-silver', svg('#ecedf0', ring('#b9bec7', '#ffffff'))],
@@ -73,9 +76,14 @@ const IMAGES = [
   ['cuff-silver', svg('#e6e8ec', cuff('#a7adb7'))],
   ['chain-silver', svg('#e3e4e4', chain('#8e9198'))],
   ['studs-gold', svg('#f3ead7', studs('#c9a24a'))],
+  ['bracelet-white', svg('#f1ece4', bracelet('#fbfaf7', '#c9a24a'))],
+  ['bracelet-black', svg('#ece6dc', bracelet('#1d1d1f', '#c9a24a'))],
+  ['bracelet-snake', svg('#f4ecdc', snake('#c9a24a'))],
   // What customers send: a photo of the ring on a table, and a screenshot of the necklace from someone's post.
   ['customer-ring', svg('#8a7a68', `<rect x="0" y="80" width="120" height="40" fill="#6f604f"/>${ring('#c3c7cf', '#fff')}`), 'ring'],
   ['customer-clover', svg('#ffffff', `<rect width="120" height="14" fill="#1877f2"/><circle cx="8" cy="7" r="4" fill="#fff"/><rect x="16" y="5" width="34" height="4" rx="2" fill="#fff" opacity=".8"/><g transform="translate(0 8)">${clover('#202124', '#c9a24a')}</g><rect x="8" y="108" width="60" height="4" rx="2" fill="#ccd0d5"/>`), 'clover'],
+  // A screenshot of another shop's post (wireless earbuds): nothing like it in this shop (the owner's live chat, 8 Dec 2026).
+  ['customer-earphones', svg('#ffffff', `<rect width="120" height="14" fill="#1877f2"/><circle cx="8" cy="7" r="4" fill="#fff"/><rect x="16" y="5" width="40" height="4" rx="2" fill="#fff" opacity=".8"/>${earbuds}<rect x="8" y="104" width="54" height="4" rx="2" fill="#ccd0d5"/><rect x="8" y="111" width="28" height="4" rx="2" fill="#e4433b"/>`), 'earphones'],
 ]
 const media = (name) => `${base}/media/ai-e2e/${name}.png`
 /** Each drawn photo by the SHA-1 of its bytes: an upload to the stand-in Meta says which photo it carried. */
@@ -98,16 +106,21 @@ async function drawPictures() {
 }
 
 // ------------------------------------------------------------------ the stand-in Gemini and Meta Graph API
-const seen = { gemini: [], geminiModels: [], openai: [], claude: [], claudeKeyChecks: 0, sends: [], uploads: {}, signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [] }
+const seen = { gemini: [], geminiModels: [], openai: [], claude: [], claudeKeyChecks: 0, sends: [], uploads: {}, signatureEchoed: false, keyChecks: 0, openaiKeyChecks: 0, deletes: [], hides: [], commentReplies: [],
+  // Every AI model busy at once (Google's 503 "overloaded"; OpenAI's 503; Claude is always overloaded here): the owner's live
+  // chat on 8 Dec 2026 got no answer while the model failed.
+  modelsDown: false, downCalls: 0 }
 // WhatsApp voice notes: what they "say" rides inside the bytes, read back by the stand-in transcription.
 const VOICE = {
   7000000001: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:আমার অর্ডারটা কোথায় আছে? কবে পাবো?', 'utf8')]),
+  7000000002: Buffer.concat([Buffer.from('OggS\u0000fake-opus\u0000'), Buffer.from('TRANSCRIPT:Apu amar order ta kobe pabo?', 'utf8')]),
 }
 const PROFILES = {
   9001: { first_name: 'Nusrat', last_name: 'Jahan' }, 9002: { first_name: 'Karim', last_name: 'Mia' }, 9003: { first_name: 'Farhana', last_name: 'Rahman' },
   9004: { first_name: 'Tania', last_name: 'Akter' }, 9005: { first_name: 'Sadia', last_name: 'Islam' }, 9006: { first_name: 'Mehedi', last_name: 'Hasan' },
   9007: { first_name: 'Rumana', last_name: 'Chowdhury' }, 9008: { first_name: 'Nabila', last_name: 'Haque' }, 9009: { first_name: 'Shirin', last_name: 'Akter' },
-  9400: { first_name: 'Mitu', last_name: 'Akter' },
+  9400: { first_name: 'Mitu', last_name: 'Akter' }, 9600: { first_name: 'Sharmin', last_name: 'Sultana' }, 9610: { first_name: 'Rubel', last_name: 'Hossain' },
+  9620: { first_name: 'Lamia', last_name: 'Akter' }, 9630: { first_name: 'Rima', last_name: 'Sultana' }, 9700: { first_name: 'Sumaiya', last_name: 'Rahman' },
 }
 const HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 let counter = 0
@@ -183,6 +196,11 @@ function fakeGemini(body) {
       const p = find(/Ancient Ring/)
       return json({ description: 'A silver ring with a small red stone', matches: p ? [{ product: p.n, confidence: 0.91, why: 'same band and red stone' }] : [] })
     }
+    // The owner's live chat: another shop's earphones got "Leaf Open Ring Gold ache". A guess this weak is no match.
+    if (label === 'earphones') {
+      const p = find(/Ancient Ring/)
+      return json({ description: 'White wireless earbuds in a charging case, a screenshot of another shop\'s post', matches: p ? [{ product: p.n, confidence: 0.31, why: 'round shape' }] : [] })
+    }
     if (label === 'clover') {
       const a = find(/Clover Necklace Black/)
       const b = find(/Clover Necklace Onyx/)
@@ -244,10 +262,12 @@ function turn(body) {
     if (/PRODUCTS FOR THE CUSTOMER'S QUESTION \(they ask/.test(system) && !focus) return say(t('জি আপু, আছে!', 'Ji apu, ache! 😊', 'Yes, we have!'))
     if (pendingNew && yes) return call('place_order', { confirmation: customerWords })
     if (pendingChange && yes) return call('apply_order_change', { confirmation: customerWords })
-    if (/(change|bodlate|bodle|poriborton)/.test(low) && number) {
+    if (/(change|bodlate|bodle|poriborton)/.test(low)) {
       const address = latest.split(':').slice(1).join(':').trim()
-      return call('prepare_order_change', { order_number: number, ...(address ? { address } : {}) })
+      return call('prepare_order_change', { ...(number ? { order_number: number } : {}), ...(address ? { address } : {}) })
     }
+    // "Ata" sent as a reply to the shop's photo of a product: that product is chosen.
+    if (focus && /replying to your message: the photo of/.test(latest)) return call('get_product', { product_id: focus[2] })
     if ((/(order|অর্ডার)/.test(low) || number) && /(kothay|koi|kobe|status|track|khobor|কোথায়|কবে)/.test(low)) {
       return call('find_orders', { ...(number ? { order_number: number } : {}), ...(phone ? { phone } : {}) })
     }
@@ -314,7 +334,7 @@ function turn(body) {
       }
       // The product is chosen: prepare_order with it right away (the prompt's rule); the shop's own question for the
       // details goes to the customer.
-      if (/(nibo|nebo)/.test(low) && pick) return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }] })
+      if ((/(nibo|nebo)/.test(low) || /replying to your message: the photo of/.test(latest)) && pick) return call('prepare_order', { items: [{ variant_id: pick.variant_id, quantity: 1 }] })
       const groups = {}
       for (const v of p.variants) {
         const k = v.color ?? v.title
@@ -343,6 +363,7 @@ function turn(body) {
     case 'prepare_order_change':
       if (r.can_change === false) return say(`${r.reason} ${t('চাইলে আমি টিমকে জানিয়ে দিতে পারি।', 'Chaile ami team ke janiye dite pari.', 'I can pass your request to the team if you like.')}`)
       if (r.summary) return say(t('এই পরিবর্তনটা কনফার্ম করবেন?', 'Ei change ta confirm korben?', 'Shall I make this change?'))
+      if (r.needs?.length) return say(t('অর্ডার নম্বর আর অর্ডারে দেওয়া মোবাইল নম্বরটা দিন, চেক করে দেখছি।', 'Order number ar order e deya mobile number ta din please, check kore dekhchi.', 'Please send the order number and the mobile number used on the order, and I will check.'))
       return say(r.error ?? 'Ki change korte chan?')
     case 'apply_order_change':
       if (r.changed) return say(t(`অর্ডার ${r.order.order_number} আপডেট হয়েছে।`, `Order ${r.order.order_number} update hoyeche. Total ৳${Number(r.order.total).toLocaleString('en-IN')}.`, `Order ${r.order.order_number} is updated.`))
@@ -415,6 +436,7 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(raw)
       // Super Admin's Check & save: one tiny request.
       if (textOf(body.contents?.[0]) === 'Reply with the word OK.') { seen.keyChecks++; return reply(200, { candidates: [{ content: { role: 'model', parts: [{ text: 'OK' }] }, finishReason: 'STOP' }] }) }
+      if (seen.modelsDown) { seen.downCalls++; return reply(503, { error: { code: 503, message: 'The model is overloaded. Please try again later.', status: 'UNAVAILABLE' } }) }
       const parts = fakeGemini(body)
       seen.gemini.push({ body, parts })
       return reply(200, { candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: Math.round(raw.length / 4), candidatesTokenCount: 40 } })
@@ -438,6 +460,7 @@ const server = http.createServer(async (req, res) => {
       if (req.headers.authorization !== `Bearer ${OPENAI_KEY}`) return reply(401, { error: { message: 'Incorrect API key provided: sk-proj-****. You can find your API key at https://platform.openai.com/account/api-keys.', type: 'invalid_request_error', code: 'invalid_api_key' } })
       const path = url.pathname.slice('/openai/v1/'.length)
       if (req.method === 'GET' && path.startsWith('models/')) { seen.openaiKeyChecks++; return reply(200, { id: decodeURIComponent(path.slice('models/'.length)), object: 'model', owned_by: 'openai' }) }
+      if (req.method === 'POST' && seen.modelsDown) { seen.downCalls++; return reply(503, { error: { message: 'The engine is currently overloaded, please try again later', type: 'server_error' } }) }
       if (req.method === 'POST' && path === 'chat/completions') {
         const body = JSON.parse(raw)
         const parts = fakeGemini(chatToGemini(body))
@@ -467,7 +490,7 @@ const server = http.createServer(async (req, res) => {
         const to = b.recipient?.id ?? (b.recipient?.comment_id ? `comment:${b.recipient.comment_id}` : b.to)
         const uploadId = b.message?.attachment?.payload?.attachment_id ?? b.image?.id
         const upload = seen.uploads[uploadId]
-        seen.sends.push({ account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
+        seen.sends.push({ id: `m_out_${n}`, account: path.split('/')[0], to, text: b.message?.text ?? b.text?.body ?? b.image?.caption ?? null,
           // A photo by its upload: the drawn photo it carried (ring-silver …).
           image: upload ? `upload:${upload.photo}` : b.message?.attachment?.payload?.url ?? b.image?.link ?? null, photo: upload?.photo ?? null, upload_id: upload ? uploadId : null,
           // Products as cards (Messenger and Instagram's generic template).
@@ -555,8 +578,11 @@ const productsIn = (out) => {
     const next = out[i + 1]
     const words = x.text ?? (next && !next.image && !next.cards ? next.text : null) ?? ''
     if (!x.text && words) i++
-    const [title, subtitle, url] = words.split('\n')
-    list.push({ photo: x.photo ?? x.image, title, subtitle, url: url ?? null })
+    // Name, price, the main feature when the product's description gives one, its link.
+    const lines = words.split('\n')
+    const url = lines.find((l) => /^https?:\/\//.test(l)) ?? null
+    const [title, subtitle, feature] = lines.filter((l) => l !== url)
+    list.push({ photo: x.photo ?? x.image, title, subtitle, feature: feature ?? null, url, id: x.id })
   }
   return list
 }
@@ -567,8 +593,8 @@ const productsIn = (out) => {
 const messengerPage = (shop, items) => {
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   const rows = items.map((x) => (x.photo
-    ? `<div class="row"><img class="ph" src="data:${x.mime};base64,${x.photo}" alt=""></div>`
-    : `<div class="row${x.me ? ' me' : ''}"><div class="b">${esc(x.text)}</div></div>`)).join('')
+    ? `<div class="row${x.me ? ' me' : ''}"><img class="ph" src="data:${x.mime};base64,${x.photo}" alt=""></div>`
+    : `<div class="row${x.me ? ' me' : ''}"><div>${x.reply ? `<div class="q">Replying to ${esc(x.reply)}</div>` : ''}<div class="b">${esc(x.text)}</div></div></div>`)).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     body{margin:0;font:15px/1.38 -apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Bengali',sans-serif;background:#fff;color:#050505}
     header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e4e6eb;background:#fff}
@@ -578,6 +604,8 @@ const messengerPage = (shop, items) => {
     .row{display:flex}.row.me{justify-content:flex-end}
     .b{max-width:78%;padding:8px 12px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0}
     .me .b{background:#0084ff;color:#fff}
+    .row>div{display:flex;flex-direction:column;align-items:flex-start;max-width:78%}.me>div{align-items:flex-end}.row>div>.b{max-width:100%}
+    .q{font-size:12px;color:#65676b;margin:0 12px 2px;padding-left:8px;border-left:2px solid #ccd0d5}
     .ph{width:62%;border-radius:18px;border:1px solid #e4e6eb}
   </style></head><body><header><div class="av">${esc(shop.slice(0, 1))}</div><div><div class="name">${esc(shop)}</div>
   <div class="sub">Messenger · what the customer received (stand-in Meta)</div></div></header><main>${rows}</main></body></html>`
@@ -770,8 +798,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('Banglish customer → Banglish reply (Auto)', /Write this answer in Banglish/.test(lastTurn?.body.systemInstruction.parts[0].text ?? '') && /Apu, eta amader/.test(r.text), r.text)
 
     r = await say(A, messenger(A, 'm.a3', { text: 'silver ta nibo, size 7' }))
-    step('"silver ta nibo, size 7": the shop\'s own question for the details (the name is the one on the chat)', r.run?.status === 'REPLIED'
-      && r.text === 'Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)' && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order'), r.text)
+    step('"silver ta nibo, size 7": the shop\'s own question for the details, the name first (the Messenger name is never used as the order\'s name)', r.run?.status === 'REPLIED'
+      && r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)' && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order'), r.text)
 
     r = await say(A, messenger(A, 'm.a4', { text: 'Nusrat Jahan, 01839382035, House 12, Road 5, Shewrapara, Mirpur, Dhaka' }))
     const conv = r.conv
@@ -1326,8 +1354,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         && flowNotes[0].visibility === 'INTERNAL' && flowNotes[0].created_by_name === 'AI assistant', JSON.stringify(flowNotes))
 
     // ---- the owner's own chat (8 Dec 2026): "Yes akta bracelet chai ami" → the bracelet with its price, then its photo
-    // with the price, then which one; "eta nibo" → the shop's question for the details (the Messenger name is used); the
-    // mobile number and address → the summary with the delivery charge; "ji confirm" → the confirmation in the owner's words.
+    // with the price, then which one; "eta nibo" → the shop's question for the details, the name first (asked since the
+    // owner's word on 8 Dec 2026); the name, mobile number and address → the summary with the delivery charge; "ji confirm"
+    // → the confirmation in the owner's words.
     const OW = '9400'
     // What the customer saw, in order, for the picture of their Messenger.
     const owChat = []
@@ -1347,19 +1376,146 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       r.out.length === 5 && r.out[0].text === greetingText && /\n\n• Irregular C Cuff Bracelet Silver: ৳799$/.test(r.out[1].text ?? '') && cuff.length === 1 && cuff[0].photo === 'cuff-silver'
         && cuff[0].title === 'Irregular C Cuff Bracelet Silver' && cuff[0].subtitle === 'Dam ৳799' && r.out[4].text === 'Eta confirm korte chan?', JSON.stringify(r.out))
     r = await owSay('m.o2', 'eta nibo')
-    step('"eta nibo" (the one bracelet shown): the shop\'s own question for the details, numbered; the Messenger name is used, so only the mobile number and address',
-      r.text === 'Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)', r.text)
-    r = await owSay('m.o3', '01743644301, College road, Sadar, Mymensingh')
-    step('the mobile number and address: the summary with the bracelet, the delivery charge outside Dhaka and the total, before any order',
+    step('"eta nibo" (the one bracelet shown): the shop\'s own question for the details, numbered, the name first',
+      r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)', r.text)
+    r = await owSay('m.o3', 'Mitu Akter, 01743644301, College road, Sadar, Mymensingh')
+    step('the name, mobile number and address: the summary with the bracelet, the delivery charge outside Dhaka and the total, before any order',
       /Irregular C Cuff Bracelet Silver/.test(r.text) && /Delivery charge[^:\n]*: ৳130/.test(r.text) && /Total: ৳929/.test(r.text)
         && (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=id')).body?.length === 0, r.text)
     r = await owSay('m.o4', 'ji confirm')
     const owOrder = (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=order_number,total_amount,customer_name')).body?.[0]
-    step('"ji confirm": the order is placed and the confirmation goes in the owner\'s words (number, item and price, delivery charge, total, phone, address, when, thanks)',
+    step('"ji confirm": the order is placed for the name the customer wrote, and the confirmation goes in the owner\'s words (number, item and price, delivery charge, total, phone, address, when, thanks)',
       !!owOrder && Number(owOrder.total_amount) === 929 && owOrder.customer_name === 'Mitu Akter' && r.out.length === 1 && r.text === [
         'Apnar order successfully place hoyeche ✅', `Order number: ${owOrder.order_number}`, '', 'Irregular C Cuff Bracelet Silver x 1', '799 taka', '',
         'Delivery charge 130 taka', 'Total: 929 taka', '', 'Delivery details', 'Phone number: 01743644301', 'Address: College road, Sadar, Mymensingh', '',
         'Asha kori 3 theke 5 working day er moddhe order ta peye jaben.', 'Order korar jonno dhonnobad'].join('\n'), JSON.stringify({ owOrder, text: r.text }))
+
+    // =========================================================== the owner's live chats (8 Dec 2026), for every store
+    // What each customer saw, in order, for the pictures of their Messenger.
+    const talk = async (thread, list, id, message, shown) => {
+      list.push({ me: true, ...shown })
+      const res = await say(thread, messenger(thread, id, message))
+      for (const x of res.out) {
+        const up = x.upload_id ? seen.uploads[x.upload_id] : null
+        list.push(up ? { photo: up.data, mime: up.mime } : { text: x.text })
+      }
+      return res
+    }
+    const viewOf = async (c) => (await rpc('ai_conversation_view', { p_conversation: c }, T)).body ?? {}
+
+    // ---- every bracelet the shop sells: "bracelet nibo" shows them all (not two), each photo with its name, price and
+    // main feature (from the product's own description); "Ata" sent as a reply to one bracelet's photo means that bracelet
+    const MORE_BRACELETS = [
+      ['Four Leaf Clover Bracelet White', 'bracelet-white', 409, 'BLC-WHT', 'Gold plated stainless steel. Tarnish free, water resistant. Adjustable chain.'],
+      ['Four Leaf Clover Bracelet Black', 'bracelet-black', 409, 'BLC-BLK', 'Gold plated stainless steel, tarnish free.'],
+      ['Snake Chain Bracelet Gold', 'bracelet-snake', 690, 'SNB-GLD', '18K gold plated stainless steel. Hypoallergenic.'],
+    ]
+    for (const [name, img, price, sku, description] of MORE_BRACELETS) {
+      const p = await rpc('admin_save_product', { p_payload: { name, slug: name.toLowerCase().replace(/\s+/g, '-'), status: 'ACTIVE', price, cost_price: Math.round(price * 0.4), track_inventory: true, requires_production: false,
+        variants: [{ sku, title: 'Default', color: null, size: null, price, initial_stock: 12 }] } }, T)
+      products[name] = p.body?.id
+      await call('PATCH', `/rest/v1/products?id=eq.${p.body?.id}`, { body: { description } })
+      await call('POST', '/rest/v1/product_images', { body: { product_id: p.body?.id, url: media(img), position: 0, is_primary: true } })
+    }
+    const BR = '9700'
+    const brChat = []
+    r = await talk(BR, brChat, 'm.br1', { text: 'bracelet nibo' }, { text: 'bracelet nibo' })
+    const bl = productsIn(r.out)
+    const blBy = Object.fromEntries(bl.map((x) => [x.title, x]))
+    step('"bracelet nibo": all four bracelets in the list with their prices, then each one\'s photo (uploaded as a file) with its name and price, then which one',
+      bl.length === 4 && ['Irregular C Cuff Bracelet Silver', 'Four Leaf Clover Bracelet White', 'Four Leaf Clover Bracelet Black', 'Snake Chain Bracelet Gold'].every((n) => blBy[n] && r.text.includes(`• ${n}: ৳`))
+        && blBy['Four Leaf Clover Bracelet White']?.photo === 'bracelet-white' && blBy['Snake Chain Bracelet Gold']?.subtitle === 'Dam ৳690' && blBy['Irregular C Cuff Bracelet Silver']?.subtitle === 'Dam ৳799'
+        && r.out.at(-1)?.text === 'Kon ta confirm korte chan?', JSON.stringify(r.out))
+    step('each bracelet\'s photo comes with its main feature, read from the product\'s own description (none when it has none)',
+      blBy['Four Leaf Clover Bracelet White']?.feature === 'Gold plated stainless steel · Tarnish free · Waterproof' && blBy['Four Leaf Clover Bracelet Black']?.feature === 'Gold plated stainless steel · Tarnish free'
+        && blBy['Snake Chain Bracelet Gold']?.feature === '18K gold plated stainless steel · Skin friendly' && blBy['Irregular C Cuff Bracelet Silver']?.feature === null,
+      JSON.stringify(bl.map((x) => [x.title, x.feature])))
+    const blackPhoto = r.out.find((x) => x.photo === 'bracelet-black')
+    brChat.push({ me: true, text: 'Ata', reply: 'a photo: Four Leaf Clover Bracelet Black' })
+    r = await say(BR, messenger(BR, 'm.br2', { text: 'Ata', reply_to: { mid: blackPhoto?.id } }))
+    for (const x of r.out) brChat.push({ text: x.text })
+    const brState = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=memory`)).body?.[0]
+    const brPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('"Ata" sent as a reply to the black bracelet\'s photo: that bracelet is the chat\'s product, and the shop asks for the order\'s details, the name first',
+      !!blackPhoto && (r.run?.steps ?? []).some((x) => x.tool === 'reply_to' && /Four Leaf Clover Bracelet Black/.test(x.note ?? '')) && brState?.memory?.focus?.name === 'Four Leaf Clover Bracelet Black'
+        && /Product the conversation is about: Four Leaf Clover Bracelet Black/.test(brPrompt) && r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)',
+      JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note]), focus: brState?.memory?.focus }))
+
+    // ---- a voice note, then the mobile number, then "order staus ki atat", while every AI model is down (as it came live:
+    // the chat got nothing and sat in Resolved): the order on that number is looked up first and its status still goes
+    const ST = '9600'
+    const STATUS_PHONE = '01711000799'
+    const stMade = await rpc('admin_create_order', { p_payload: { customer: { full_name: 'Sharmin Sultana', phone: STATUS_PHONE }, shipping: { address: 'House 21, Road 4, Mirpur 2, Dhaka', district: 'Dhaka' },
+      items: [{ variant_id: variants['FLC-BLK'], quantity: 1 }], delivery_method: 'standard', payment_method: 'COD' }, p_confirm: true }, T)
+    const stId = typeof stMade.body === 'string' ? stMade.body : stMade.body?.id ?? stMade.body?.order_id
+    for (const to of ['PROCESSING', 'READY_TO_SHIP']) await rpc('transition_order_status', { p_order_id: stId, p_to: to }, T)
+    const stShip = await rpc('assign_courier', { p_order_id: stId, p_courier_id: courier, p_tracking_number: 'SF2688777', p_shipping_cost: 70 }, T)
+    await rpc('apply_shipment_status', { p_shipment_id: stShip.body?.id, p_status: 'PICKED_UP', p_description: 'Picked up from the shop', p_location: 'Mirpur hub', p_occurred_at: null, p_source: 'WEBHOOK', p_raw: null, p_event_key: `PU-${stShip.body?.id}` })
+    const stNumber = (await ord(stId))?.order_number
+    const stChat = [{ me: true, text: '🎤 Voice message' }, { me: true, text: STATUS_PHONE }]
+    seen.modelsDown = true
+    const down0 = seen.downCalls
+    await hook(messenger(ST, 'm.st1', { attachments: [{ type: 'audio', payload: { url: `${fake}/wa-media/7000000002` } }] }))
+    await hook(messenger(ST, 'm.st2', { text: STATUS_PHONE }))
+    r = await talk(ST, stChat, 'm.st3', { text: 'order staus ki atat' }, { text: 'order staus ki atat' })
+    seen.modelsDown = false
+    const stConv = r.conv
+    const stTools = (r.run?.steps ?? []).map((x) => x.tool)
+    step('every AI model down, a voice note, the number and "order staus ki atat": the greeting, then the order\'s status with its tracking (made from the store\'s own data)',
+      r.run?.status === 'REPLIED' && seen.downCalls > down0 && r.out.length === 2 && r.out[0].text === greetingText && r.out[1].text.startsWith(`Order ${stNumber}: `)
+        && /Steadfast/.test(r.out[1].text) && /SF2688777/.test(r.out[1].text), JSON.stringify({ status: r.run?.status, out: r.out, error: r.run?.error }))
+    step('found by the mobile number alone: the status only (no name or address in the reply); the voice note is noted as not written down; the chat is not left unanswered',
+      !/Sharmin|Mirpur 2|House 21/.test(r.text) && stTools.includes('voice_note') && (r.run?.steps ?? []).some((x) => x.tool === 'find_orders' && x.args?.by === 'the order status check')
+        && (r.run?.steps ?? []).some((x) => x.tool === 'model' && /could not answer/.test(x.note ?? '')) && (await viewOf(stConv)).queue === 'ACTIVE',
+      JSON.stringify({ steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note, x.error]), queue: (await viewOf(stConv)).queue }))
+    r = await talk(ST, stChat, 'm.st4', { text: 'kobe pabo?' }, { text: 'kobe pabo?' })
+    const stPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
+    step('the model back, "kobe pabo?": the number saved on the chat finds the order, it is in the model\'s instructions, and its status goes even though the model\'s own reply missed it',
+      r.run?.status === 'REPLIED' && r.out.length === 1 && r.text.startsWith(`Order ${stNumber}: `) && /THE CUSTOMER'S ORDERS \(they ask about an order they placed/.test(stPrompt), JSON.stringify({ text: r.text }))
+
+    // ---- someone who is not proven the owner asks to change an order: an order found by a mobile number alone is not
+    // changed; printed → not possible; with the order number and the mobile number on it, the change summary
+    const SX = '9610'
+    const sxChat = [{ me: true, text: '01712345058' }]
+    await hook(messenger(SX, 'm.sx1', { text: '01712345058' }))
+    r = await talk(SX, sxChat, 'm.sx2', { text: 'eta amar order, address change kore den: House 3, Road 1, Banani, Dhaka' }, { text: 'eta amar order, address change kore den: House 3, Road 1, Banani, Dhaka' })
+    const sxConv = r.conv
+    step('"this is my order, change the address" with only a mobile number typed: no change summary, the order number and the mobile number on it are asked (nothing about the order told)',
+      r.run?.status === 'REPLIED' && r.out.at(-1)?.text === 'Order number ar order e deya mobile number ta din please, check kore dekhchi.' && !/Rahim|Uttara|Mirpur 10/.test(r.text)
+        && !(await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${sxConv}&select=pending`)).body?.[0]?.pending && (await ord(openId)).shipping_address === changed?.shipping_address,
+      JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note]) }))
+    r = await talk(SX, sxChat, 'm.sx3', { text: `${printed.order_number} er address change kore den: House 3, Road 1, Banani, Dhaka` }, { text: `${printed.order_number} er address change kore den: House 3, Road 1, Banani, Dhaka` })
+    step('the printed order\'s number with that mobile: not possible, the label is printed (nothing changed)', /print hoye geche/.test(r.text) && (await ord(printedId)).shipping_address === printed.shipping_address, r.text)
+    r = await talk(SX, sxChat, 'm.sx4', { text: `${open.order_number} er address change kore den: House 3, Road 1, Banani, Dhaka` }, { text: `${open.order_number} er address change kore den: House 3, Road 1, Banani, Dhaka` })
+    const sxPending = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${sxConv}&select=pending`)).body?.[0]?.pending
+    step('an unprinted order\'s number with that mobile: the revised summary first, for a yes; nothing changed yet', sxPending?.kind === 'CHANGE_ORDER' && sxPending?.order_number === open.order_number
+      && /Banani/.test(r.text) && (await ord(openId)).shipping_address === changed?.shipping_address, JSON.stringify({ text: r.text, pending: sxPending }))
+
+    // ---- a try that fails (every AI model down, nothing in the store's own data answers it): the chat moves to
+    // AI Management → Unreplied at once, with the reason; the assistant keeps trying
+    const FT = '9620'
+    const unreplied0 = (await rpc('ai_inbox_counts', {}, T)).body?.UNREPLIED ?? 0
+    seen.modelsDown = true
+    r = await say(FT, messenger(FT, 'm.ft1', { text: 'Delivery charge koto apu?' }))
+    seen.modelsDown = false
+    const failConv = r.conv
+    const ftView = await viewOf(failConv)
+    step('a failed try: the chat moves to Unreplied at once (counted), with the reason; nothing is sent; the assistant keeps trying',
+      r.run?.status === 'FAILED' && r.out.length === 0 && ftView.queue === 'UNREPLIED' && /^The assistant could not answer/.test(ftView.unreplied_reason ?? '') && ftView.mode === 'AI'
+        && ((await rpc('ai_inbox_counts', {}, T)).body?.UNREPLIED ?? 0) === unreplied0 + 1, JSON.stringify({ status: r.run?.status, error: r.run?.error, view: { queue: ftView.queue, reason: ftView.unreplied_reason, mode: ftView.mode } }))
+
+    // ---- a screenshot of another shop's earphones: not identified, so no "we have it", no other product's photo or
+    // price; only the store's handoff message, and the chat waits in Unreplied
+    const UP = '9630'
+    const upChat = [{ me: true, photo: readFileSync(join(S, 'dist/media/ai-e2e/customer-earphones.png')).toString('base64'), mime: 'image/png' }]
+    r = await say(UP, messenger(UP, 'm.up1', { attachments: [{ type: 'image', payload: { url: media('customer-earphones') } }] }))
+    for (const x of r.out) upChat.push({ text: x.text })
+    const upConv = r.conv
+    const upView = await viewOf(upConv)
+    step('another shop\'s earphones: not taken for a ring; only the greeting and the store\'s handoff message, no product, photo or price; the chat waits in Unreplied',
+      r.run?.status === 'HANDED_OVER' && r.out.length === 2 && r.out[0].text === greetingText && r.out[1].text === HANDOFF && !r.out.some((x) => x.image || x.cards) && !/Ring|৳/.test(r.text)
+        && upView.queue === 'UNREPLIED' && /could not match to a product/.test(upView.unreplied_reason ?? '') && (r.run?.steps ?? []).some((x) => x.tool === 'match_photo'),
+      JSON.stringify({ status: r.run?.status, out: r.out, view: { queue: upView.queue, reason: upView.unreplied_reason } }))
 
     // ---- an advance paid by bKash: the screenshot and the TrxID go to Advance payment
     const PAYER = '8801755000123'
@@ -1524,10 +1680,31 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           await cp.close()
         }
       }
+      if (tag === 'desk') {
+        for (const [file, shop, list] of [['58-status-by-phone-messenger', 'Sonar Jewellery', stChat], ['59-change-needs-proof-messenger', 'Sonar Jewellery', sxChat],
+          ['60-all-bracelets-ata-messenger', 'Sonar Jewellery', brChat], ['61-unknown-photo-messenger', 'Sonar Jewellery', upChat]]) {
+          const cp = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+          await cp.setContent(messengerPage(shop, list))
+          await cp.waitForTimeout(300)
+          await cp.screenshot({ path: join(OUT, `${file}.png`), fullPage: true })
+          shots.push(file)
+          await cp.close()
+        }
+      }
       // Unified Inbox → AI Management: each tab, with a conversation open on the computer.
       for (const [name, queue, id, chat] of [['8-ai-active', 'ACTIVE', dConv, false], ['9-ai-order-requests', 'ORDER_REQUEST', conv, false], ['10-ai-unreplied', 'UNREPLIED', kConv, true],
-        ['10b-ai-preorders', 'PREORDER', pConv, true], ['11-ai-tickets', 'TICKET', fConv, true], ['12-ai-resolved', 'RESOLVED', gConv, true]]) {
+        ['10b-ai-preorders', 'PREORDER', pConv, true], ['11-ai-tickets', 'TICKET', fConv, true], ['12-ai-resolved', 'RESOLVED', gConv, true],
+        ['10c-ai-failed-try', 'UNREPLIED', failConv, true], ['10d-ai-unknown-photo', 'UNREPLIED', upConv, false]]) {
         await go(`/admin/inbox?view=ai&queue=${queue}${tag === 'desk' ? `&c=${id}` : ''}`, 4000)
+        if (tag === 'desk' && name === '10c-ai-failed-try') {
+          const bar = await page.locator('[role=status]').filter({ hasText: 'Unreplied' }).first().innerText().catch(() => '')
+          step('AI Management → Unreplied: the failed try is listed, and above the chat it says it waits for a person and why', /Unreplied/.test(bar) && /The assistant could not answer/.test(bar) && /Last try failed/.test(bar), bar)
+          // In the list: no "Handoff sent" where none went (the failed try); the earphones chat got the handoff message.
+          const failedRow = await page.getByRole('button').filter({ hasText: 'Lamia Akter' }).first().innerText().catch(() => '')
+          const photoRow = await page.getByRole('button').filter({ hasText: 'Rima Sultana' }).first().innerText().catch(() => '')
+          step('the Unreplied list says "Waiting for a person" for the failed try (no handoff message went) and "Handoff sent" where it went',
+            /Waiting for a person/.test(failedRow) && !/Handoff sent/.test(failedRow) && /Handoff sent/.test(photoRow), JSON.stringify({ failedRow, photoRow }))
+        }
         await shoot(page, `${name}-${tag}`)
         if (tag === 'phone' && chat) {
           await go(`/admin/inbox?view=ai&queue=${queue}&c=${id}`, 4000)
@@ -1844,8 +2021,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const aView = await rpc('ai_conversation_view', { p_conversation: conv }, T)
     step('the team approves the order request: the chat moves to Resolved, still linked to the order', approved.status === 200 && aView.body?.queue === 'RESOLVED' && aView.body?.order_request?.approved === true,
       JSON.stringify({ approved: approved.body, view: aView.body }))
+    // The failed try: a minute later (the next try is due after a minute) with the AI model back, the scheduled run
+    // answers the customer and the chat leaves Unreplied.
+    await call('PATCH', `/rest/v1/ai_conversations?conversation_id=eq.${failConv}`, { body: { due_at: new Date(Date.now() - 1000).toISOString() } })
+    const sentBeforeRetry = seen.sends.length
+    const cron2 = await fetch(`${base}/functions/v1/inbox`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SERVICE}` }, body: JSON.stringify({ action: 'ai_cron' }) })
+    let ftRuns = []
+    for (let i = 0; i < 40; i++) { await sleep(500); ftRuns = await runsOf(failConv); if (ftRuns.at(-1)?.status !== 'FAILED') break }
+    const ftAfter = (await rpc('ai_conversation_view', { p_conversation: failConv }, T)).body ?? {}
+    const ftSent = seen.sends.slice(sentBeforeRetry).filter((x) => x.to === '9620')
+    step('the AI model back: the next scheduled try answers the customer (the greeting and the answer), and the chat leaves Unreplied',
+      cron2.status === 200 && ftRuns.at(-1)?.status === 'REPLIED' && ftAfter.queue === 'ACTIVE' && !ftAfter.last_error && ftSent.length >= 2 && ftSent[0].text === greetingText,
+      JSON.stringify({ cron: cron2.status, runs: ftRuns.map((x) => x.status), queue: ftAfter.queue, last_error: ftAfter.last_error, sent: ftSent.map((x) => x.text) }))
     const previewOrders = (await call('GET', '/rest/v1/orders?select=id')).body?.length
-    step('Try it made no order (the seven real ones: three seeded, the Messenger order, the coupon order, the shop-flow order, the owner\'s bracelet order)', previewOrders === 7, String(previewOrders))
+    step('Try it made no order (the eight real ones: three seeded, the Messenger order, the coupon order, the shop-flow order, the owner\'s bracelet order, the order whose status was asked)', previewOrders === 8, String(previewOrders))
     console.log(shots.join('\n'))
   } catch (e) {
     step('run', false, e.stack ?? String(e))

@@ -111,7 +111,8 @@ describe('from the products to a confirmed order, the same total everywhere', ()
       { env: e, gemini: model(fakeModel([{ text: 'জি, আছে।' }]).f), now: () => now })
     expect(browse.outgoing).toEqual([
       { kind: 'text', text: 'জি, আছে।\n\n• Silver Chain Bracelet: ৳৬৯০ (আগের দাম ৳৮৫০)' },
-      { kind: 'cards', cards: [{ product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: bracelet.image_url, url: bracelet.link }] },
+      // With its main feature, from its own description.
+      { kind: 'cards', cards: [{ product_id: 'p-b1', title: 'Silver Chain Bracelet', subtitle: 'আগের দাম ৳৮৫০, এখন মাত্র ৳৬৯০', image_url: bracelet.image_url, url: bracelet.link, feature: 'Sterling silver' }] },
       { kind: 'text', text: 'এটা কনফার্ম করতে চান?' },
     ])
 
@@ -132,7 +133,9 @@ describe('from the products to a confirmed order, the same total everywhere', ()
       { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-b1', quantity: 2 }], customer_name: 'Nadia Rahman', phone: '01711000701', address: 'House 12, Road 5, Mirpur, Dhaka' } }] },
       { text: 'Order ta confirm korben?' },
     ])
-    const r3 = await runTurn(context([msg('m3', 'IN', 'House 12, Road 5, Mirpur, Dhaka', 5)], { settings: { ...context([]).settings, greeting: null } }),
+    // The chat as the assistant sees it: their name and number came in the message before.
+    const r3 = await runTurn(context([msg('m2', 'IN', 'Nadia Rahman, 01711000701, House 12 Road 5', 20), msg('m2a', 'OUT', 'Apnar area ar district ta bolben?', 10),
+      msg('m3', 'IN', 'House 12, Road 5, Mirpur, Dhaka', 5)], { settings: { ...context([]).settings, greeting: null } }),
       { env: e, gemini: model(prepare.f), now: () => now })
     const pending = r3.state.pending!
     expect(pending.total).toBe(1440)

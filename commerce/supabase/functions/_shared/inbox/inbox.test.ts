@@ -300,10 +300,25 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
   it('products go one by one: each photo with its name, price and link (the owner\'s way)', async () => {
     const { g, fetchFn } = world()
     const sent = await sendCards(g, messenger, cards, 'Dekhun')
-    expect(sent.map((s) => s.body)).toEqual(['Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
     expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
-    // The inbox keeps each product's own photo.
+    // The inbox records each message the customer got (the photo, then its words), so a reply to either is understood;
+    // the photo keeps the product's own picture.
+    expect(sent.map((s) => s.body)).toEqual(['', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', '', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
     expect(sent[0].attachments).toEqual([{ type: 'image', url: 'https://cdn.shopify.com/s/files/1/black.png' }])
+    // Each record carries its own Meta message id (the photo's, then its words').
+    expect(new Set(sent.map((s) => s.external_id)).size).toBe(4)
+  })
+
+  it('each photo\'s record says which product it shows, and its main feature goes with the name and price', async () => {
+    const { g, fetchFn } = world()
+    const sent = await sendCards(g, messenger, [{ ...cards[1], product_id: 'p-silver', feature: 'Gold plated stainless steel · Tarnish free' }], 'Dekhun')
+    expect(sent[0].attachments).toEqual([{ type: 'image', url: 'https://cdn.shopify.com/s/files/1/silver.png', product_id: 'p-silver', name: 'Four Leaf Clover Bracelet Silver' }])
+    expect(delivered(fetchFn)).toEqual(['att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339\nGold plated stainless steel · Tarnish free'])
+    // WhatsApp: one message, the photo with its words as the caption.
+    const wa = world()
+    const one = await sendCards(wa.g, whatsapp, [{ ...cards[1], product_id: 'p-silver' }], 'View')
+    expect(one).toHaveLength(1)
+    expect(one[0]).toMatchObject({ body: 'Four Leaf Clover Bracelet Silver\nDam ৳339', attachments: [{ type: 'image', product_id: 'p-silver' }] })
   })
 
   it('the photos are fetched and uploaded side by side, four at a time, and still reach the customer in order', async () => {
@@ -326,7 +341,8 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
       const sent = await sendCards(g, messenger, three, 'Dekhun', { deadline: 3_500 })
       expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black',
         'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339', 'Moon Ring\nDam ৳1,250'])
-      expect(sent).toHaveLength(3)
+      // The photo and its words for the first two, then one text message.
+      expect(sent).toHaveLength(5)
 
       // Already late: no photo is fetched at all, every product in one message.
       const late = world({ clock })
@@ -346,12 +362,17 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(delivered(fetchFn)).toEqual(['Four Leaf Clover Bracelet Silver\nDam ৳339'])
   })
 
-  it('inPool keeps each result in its place and leaves out what fails', async () => {
+  it('inPool keeps each result in its place and leaves out what fails; past the deadline it says so', async () => {
     expect(await inPool([3, 1, 2], 2, async (n) => {
       await new Promise((r) => setTimeout(r, n * 5))
       if (n === 1) throw new Error('refused')
       return n * 10
-    })).toEqual([30, null, 20])
+    })).toEqual({ results: [30, null, 20], cut: false })
+    const late = await inPool([1, 2], 1, async (n) => {
+      await new Promise((r) => setTimeout(r, 40))
+      return n
+    }, Date.now() + 10)
+    expect(late.cut).toBe(true)
   })
 
   it('a shop\'s plain-http photo (WooCommerce) is uploaded as a file; Meta never gets that link, not even on a card', async () => {

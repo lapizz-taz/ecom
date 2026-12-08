@@ -199,7 +199,8 @@ function Meta({ c }: { c: AiInboxItem }) {
       </>)
     case 'UNREPLIED':
       return line(<>
-        <Tag tone="attention">Handoff sent{a.handoff_sent_at ? (shortAgo(a.handoff_sent_at) === 'now' ? ' just now' : ` ${shortAgo(a.handoff_sent_at)} ago`) : ''}</Tag>
+        {/* A try that failed sends nothing: the chat waits for a person without a handoff message. */}
+        <Tag tone="attention">{a.handoff_sent_at ? `Handoff sent${shortAgo(a.handoff_sent_at) === 'now' ? ' just now' : ` ${shortAgo(a.handoff_sent_at)} ago`}` : 'Waiting for a person'}</Tag>
         <span className="min-w-0 truncate">{a.reason ?? (a.mode === 'HUMAN' ? 'Taken over' : '')}</span>
         {c.awaiting_since && <Waiting since={c.awaiting_since} className="ml-auto text-[10px]" />}
       </>)

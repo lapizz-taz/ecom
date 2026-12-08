@@ -274,9 +274,16 @@ describe('AI assistant: the customer’s own orders', () => {
       expect(viaWa.orders[0].items).toHaveLength(1)
 
       const m = await customerSays(db, fb, 'psid-7', 'order status?')
+      // A mobile number alone (the owner, 8 Dec 2026): the latest orders on it, for their status only (no name or
+      // address), and no proof for a change.
       const phoneOnly = await find(m.conversation_id, null, '01711000601')
-      expect(phoneOnly.orders).toEqual([])
-      expect(phoneOnly.needs).toEqual(['order_number'])
+      expect(phoneOnly.verified_by).toBe('PHONE')
+      expect(phoneOnly.orders.map((o) => o.number)).toEqual([mine.order_number])
+      expect(phoneOnly.orders[0]).toMatchObject({ status_only: true })
+      expect(phoneOnly.orders[0]).not.toHaveProperty('address')
+      expect(phoneOnly.orders[0]).not.toHaveProperty('customer_name')
+      expect(phoneOnly.needs).toEqual([])
+      expect((await find(m.conversation_id, null, null)).orders).toEqual([])
       const wrongPhone = await find(m.conversation_id, mine.order_number, '01711000699')
       expect(wrongPhone.orders).toEqual([])
       expect(wrongPhone.needs).toEqual(['check_number_and_phone'])

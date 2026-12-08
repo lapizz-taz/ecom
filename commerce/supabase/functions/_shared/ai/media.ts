@@ -23,6 +23,28 @@ export function geminiMime(mime: string | null | undefined, kind: 'image' | 'aud
   return kind === 'audio' && m === 'application/octet-stream' ? 'audio/ogg' : null
 }
 
+/**
+ * What a voice note really is, from its first bytes (a file server's label can be wrong, and Messenger's voice clips
+ * are MP4 files whatever they are called): MP4 (AAC inside), OGG, MP3, WAV, FLAC, plain AAC, WebM, AMR; null when
+ * unknown.
+ */
+export function sniffAudio(bytes: Uint8Array): string | null {
+  const at = (i: number, s: string) => [...s].every((c, k) => bytes[i + k] === c.charCodeAt(0))
+  if (bytes.length < 12) return null
+  if (at(4, 'ftyp')) return 'audio/mp4'
+  if (at(0, 'OggS')) return 'audio/ogg'
+  if (at(0, 'RIFF') && at(8, 'WAVE')) return 'audio/wav'
+  if (at(0, 'fLaC')) return 'audio/flac'
+  if (at(0, 'FORM') && at(8, 'AIF')) return 'audio/aiff'
+  if (at(0, '#!AMR')) return 'audio/amr'
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return 'audio/webm'
+  if (at(0, 'ID3')) return 'audio/mp3'
+  // A frame's sync bits: AAC (ADTS, layer bits 00) or MP3.
+  if (bytes[0] === 0xff && (bytes[1] & 0xf6) === 0xf0) return 'audio/aac'
+  if (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) return 'audio/mp3'
+  return null
+}
+
 async function fetchCapped(url: string, f: typeof fetch, headers: Record<string, string> = {}): Promise<{ bytes: Uint8Array; mime: string } | null> {
   const r = await f(url, { headers, signal: AbortSignal.timeout(20_000) })
   if (!r.ok) return null
@@ -48,7 +70,7 @@ export async function customerMedia(m: AiMessage, graph: InboxGraph | null, f: t
     file = await fetchCapped(a.url, f)
   }
   if (!file || file.bytes.length > MAX_MEDIA_BYTES) return null
-  const mime = geminiMime(a.mime ?? file.mime, kind) ?? geminiMime(file.mime, kind)
+  const mime = (kind === 'audio' ? sniffAudio(file.bytes) : null) ?? geminiMime(a.mime ?? file.mime, kind) ?? geminiMime(file.mime, kind)
   return mime ? { mime, data: base64(file.bytes) } : null
 }
 

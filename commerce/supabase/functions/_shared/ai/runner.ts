@@ -115,8 +115,9 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
   const autoKind = turn.handoff ? 'AI_HANDOFF' : 'AI'
   for (const o of turn.outgoing) {
     if (o.kind === 'cards') {
-      // The products as cards (photo, name, price, the page to open); each message Meta took is recorded with its words.
-      const cards = o.cards.map((c) => ({ title: c.title, subtitle: c.subtitle, image_url: c.image_url, url: c.url }))
+      // The products one by one (photo, name, price, main feature, the page to open); each message Meta took is recorded
+      // (a photo with the product it shows).
+      const cards = o.cards.map((c) => ({ product_id: c.product_id, title: c.title, subtitle: c.subtitle, feature: c.feature ?? null, image_url: c.image_url, url: c.url }))
       try {
         for (const r of await sendCards(graph, target, cards, VIEW[turn.lang] ?? VIEW.EN, { deadline })) {
           await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body: r.body, auto_kind: autoKind, external_id: r.external_id, attachments: r.attachments }, p_actor: null })

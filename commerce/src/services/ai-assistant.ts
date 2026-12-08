@@ -228,7 +228,7 @@ export interface PreviewState {
   verified_order_ids?: string[]
 }
 /** A product card in Test your assistant (photo, name, price, the store's page). */
-export interface PreviewCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
+export interface PreviewCard { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null; feature?: string | null }
 
 export interface PreviewResult {
   replies: Array<{ kind: 'text' | 'image' | 'cards'; text?: string; url?: string; caption?: string; handoff?: boolean; cards?: PreviewCard[] }>

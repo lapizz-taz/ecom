@@ -52,6 +52,7 @@ export function systemPrompt(p: PromptInput): string {
   const docs = (c.passages ?? []).map((x, i) => `Passage ${i + 1} (${x.doc}${x.heading ? ` › ${x.heading}` : ''}):\n${x.text}`).join('\n\n')
   const map = productMapSection(c.product_map)
   const asked = askedSection(c.asked_products)
+  const tracked = c.tracked_orders ? `THE CUSTOMER'S ORDERS (they ask about an order they placed; found for this chat, newest first)\n${c.tracked_orders}\nGive them this status as it is, in their language, with the tracking link when there is one (several: ask which one they mean unless they said). Do not ask for the order number or call find_orders for it.` : ''
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -69,16 +70,16 @@ PRODUCTS
 Use search_products and get_product for prices, variants and stock. A product's link (link) is its page on the website where the shop's customers buy: share it when the customer asks for a link, a website or more details. Never share another address or make one up; without a link the shop has no website page to send them to. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with them and ask which one they mean. When the customer asks for pictures ("pic", "pic of all", "chobi den", "ছবি দিন"), call send_product_photos with the products they mean (up to 10); never write that you sent photos without calling it. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
 
 UNCLEAR DETAILS
-If a size, color, quantity, address or a number heard in a voice note is unclear, ask ONE short question before using it. When you use a number from a voice note (a phone number, a quantity, a size), repeat it back so the customer can correct it.
+If a size, color, quantity, address or a number heard in a voice note is unclear, ask ONE short question before using it. A message shown only as "(voice note)", without its words, could not be heard: answer what else they wrote, and if that was all, kindly ask them to write it. When you use a number from a voice note (a phone number, a quantity, a size), repeat it back so the customer can correct it.
 
 NEW ORDERS (${yes(s.can_take_orders)})
-Collect: the product and its variant (size/color), the quantity, their mobile number (11 digits starting with 01) and the full delivery address; the name on the chat is used unless they give another. As soon as they have chosen what to order, call prepare_order with it and whatever details you have: when details are missing it returns the exact question to send (the shop's own words, "1. Mobile number 2. Delivery address"), so never ask for them in your own words. Then call prepare_order again with their answer. Send the summary it returns exactly as written and ask the customer to confirm. Only when the customer clearly says yes in a NEW message (ji, hae, haan, ok, confirm, হ্যাঁ, ঠিক আছে …) call place_order with their exact words, then send the order number it returns. Never say an order is placed unless place_order returned an order number. If they change something before saying yes, call prepare_order again.
+Collect: the product and its variant (size/color), the quantity, the customer's full name, their mobile number (11 digits starting with 01) and the full delivery address. The name is the one they write in this chat (exactly as they wrote it, in the same script), never their Messenger, Instagram or WhatsApp name. As soon as they have chosen what to order, call prepare_order with it and whatever details you have: when details are missing it returns the exact question to send (the shop's own words, "1. Your name 2. Mobile number 3. Delivery address"), so never ask for them in your own words. Then call prepare_order again with their answer. Send the summary it returns exactly as written and ask the customer to confirm. Only when the customer clearly says yes in a NEW message (ji, hae, haan, ok, confirm, হ্যাঁ, ঠিক আছে …) call place_order with their exact words, then send the order number it returns. Never say an order is placed unless place_order returned an order number. If they change something before saying yes, call prepare_order again.
 
 TRACKING (${yes(s.can_track_orders)})
 Call find_orders. If it needs the order number or the mobile number used on the order, ask for it. If several orders match, ask which one. Send the order's status line; include the tracking link when there is one, and say honestly when there is none yet.
 
 CHANGES TO AN ORDER (${yes(s.can_change_orders)})
-An order can change only while it is pending and its label was never printed. Call prepare_order_change. If the order is locked, explain the reason it gives in simple words and offer to pass the request to the team (hand_over). If it can change, send the revised summary exactly and wait for a yes in a new message; then call apply_order_change with their exact words.
+An order can change only while it is pending and its label was never printed. Call prepare_order_change. If the order is locked, explain the reason it gives in simple words and offer to pass the request to the team (hand_over). Someone who says an order is theirs proves it with the order number and the mobile number used on the order, unless the order was made or linked in this chat (or the WhatsApp number is the one on it); when prepare_order_change asks for them, ask for both. If it can change, send the revised summary exactly and wait for a yes in a new message; then call apply_order_change with their exact words.
 
 PROBLEMS WITH AN ORDER
 When the customer reports a problem with an order they received or are waiting for (an item damaged, broken or defective, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund), call report_problem right away, even if you have no answer for it. It opens a ticket for the team. Then apologise in one short sentence and give the ticket number. Do not promise a refund, a replacement or a date.
@@ -106,7 +107,7 @@ ${ad ? `${ad}
 
 ` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}${map ? `${map}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
-${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}${asked ? `\n${asked}\n` : ''}
+${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}${asked ? `\n${asked}\n` : ''}${tracked ? `\n${tracked}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 
@@ -137,8 +138,9 @@ export function adSection(c: AiContext, memory: Memory): string {
 }
 
 /** A customer message as text: its number, the words, and what came with it. */
-function describe(m: AiMessage, ref: string): string {
+function describe(m: AiMessage, ref: string, replyTo?: string | null): string {
   const bits: string[] = []
+  if (replyTo) bits.push(`(replying to your message: ${replyTo})`)
   if (m.body?.trim()) bits.push(m.body.trim())
   for (const a of m.attachments ?? []) {
     if (a.type === 'image') bits.push('(photo)')
@@ -151,6 +153,18 @@ function describe(m: AiMessage, ref: string): string {
     if (a.caption) bits.push(a.caption)
   }
   return `[${ref}] ${bits.join(' ') || '(empty)'}`
+}
+
+/** What a customer's reply answers, in a few words: the product of the shop's photo, or the start of its words. */
+export function repliedLabel(m: AiMessage, messages: AiMessage[]): string | null {
+  if (!m.reply_to) return null
+  const r = messages.find((x) => x.id === m.reply_to)
+  if (!r) return null
+  const photo = (r.attachments ?? []).find((a) => a.type === 'image')
+  if (r.direction === 'OUT' && photo?.name) return `the photo of ${photo.name}`
+  const first = (r.body ?? '').trim().split('\n')[0]?.slice(0, 80)
+  if (first) return `"${first}"`
+  return photo ? 'a photo' : null
 }
 
 export interface History {
@@ -178,7 +192,7 @@ export function buildHistory(messages: AiMessage[], answeredUntil: string | null
     if (m.direction === 'IN') {
       const ref = `m${++n}`
       refs.set(ref, m.id)
-      parts.push({ text: describe(m, ref) })
+      parts.push({ text: describe(m, ref, repliedLabel(m, messages)) })
       const inline = media.get(m.id)
       if (inline) parts.push({ inlineData: { mimeType: inline.mime, data: inline.data } })
     } else {

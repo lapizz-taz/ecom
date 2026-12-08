@@ -541,9 +541,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     the question). After a list the model wrote itself (no browse memory), the products the last reply names (by name, from the catalog) go, whatever
     the model says (Activity: "the photo request check"). The prompt and the tool forbid saying photos were sent without sending them.
   - Details: once the product is chosen the model calls prepare_order with it; what is missing goes in the owner's words, never the model's
-    (`detailsAsk`): "Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)" (EN "To place your order, we need:",
-    BN "অর্ডার করতে আমাদের লাগবে:"), the name only when the chat has no real one (the Messenger/Instagram/WhatsApp name is used, not "Customer" or
-    "Website visitor"), just the area question when the address has no area.
+    (`detailsAsk`): "Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)" (EN "To place your
+    order, we need:", BN "অর্ডার করতে আমাদের লাগবে:"), just the area question when the address has no area. The name is asked since the owner's
+    word later on 8 Dec 2026 ("ask name to confirm the order"): only a name the customer writes in the chat is used (`writtenByCustomer` in
+    `tools.ts`), never the Messenger, Instagram or WhatsApp profile name (it was used before).
   - Confirmation after the yes (`placedConfirmation`, from the confirmed summary's own numbers, stored in the pending summary as totals and days):
     "Your Order has been placed successfully ✅ / Order number / each product x quantity and its price in Taka / Delivery Charge / Total / Delivery
     Details: Phone Number, Address / We hope you will receive your order within 1 to 2 working days. / Thank you for ordering", in the customer's
@@ -553,8 +554,45 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     uploads at a time in order, the deadline, a hanging photo, an http photo, WhatsApp's link once), `engine.test.ts` (the owner's three messages,
     one product → the chat's product), `availability.test.ts`, `shop-flow.test.ts`, and `scripts/audit/ai-assistant-e2e.cjs` (the stand-in Meta
     takes uploads and says which photo each carried; the owner's own chat: "Yes akta bracelet chai ami" → the bracelet and its price, its photo
-    with the price, "Eta confirm korte chan?" → "eta nibo" → "1. Mobile number 2. Delivery address" → the summary with ৳130 delivery → "ji confirm"
-    → the confirmation).
+    with the price, "Eta confirm korte chan?" → "eta nibo" → "1. Apnar nam 2. Mobile number 3. Delivery address" → the summary with ৳130
+    delivery → "ji confirm" → the confirmation).
+- Unreplied, order status and the live chats (8 Dec 2026, from the owner's live screenshots; SQL 9, `supabase/migrations/20261227000100_ai_unreplied_tracking.sql`,
+  safe to run again, run after SQL 8; NOT yet run on the live database or published, as of 8 Dec 2026). Live, a customer sent a voice note, her
+  mobile number and "order staus ki atat"; the model failed ("Last try failed: G…"), nobody answered, and the chat sat in Resolved. Every store:
+  - A try that failed goes to AI Management → Unreplied at once (`ai_finish` FAILED; a ticket stays a ticket), with unreplied_reason "The assistant
+    could not answer: …" above the chat (the Unreplied list says "Waiting for a person" where no handoff message went, "Handoff sent … ago" where
+    it went; before, every row said "Handoff sent"); the assistant keeps trying (due again after a minute) and, once it answers, the chat moves on (Order
+    requests while its order waits, else Active). After three failed tries, or a refused key, the team takes it (the handoff message, as before).
+    A run the server stopped (`ai_due_list`) and a message reached after 30 minutes (`ai_claim` TOO_OLD) go to Unreplied too; before, all three
+    were silent. With the model down, what the store's own data answers still goes (`engine.ts`): the customer's order status, and the products
+    asked about with prices and photos; a voice note that cannot be written down is noted ("voice_note" step) and the rest is answered.
+  - Why it failed live (checked 8 Dec 2026, counts and attachment kinds only): in two days 42 answers, 2 hand-overs and 2 failed tries, both
+    right after a Messenger voice note (an .mp4 file), both "Gemini: Request contains an invalid argument." Messenger's voice clips are MP4
+    files (AAC inside) and went to Gemini as audio/mp4, which is not on the Gemini API's audio list (WAV, MP3, AIFF, AAC, OGG, FLAC; only Vertex
+    AI lists audio/mp4); the refusal stopped the whole answer. Now the format is read from the file's first bytes, whatever the file server
+    calls it (`sniffAudio` in `media.ts`), and an MP4 voice note goes to Gemini as audio/aac, then video/mp4, then audio/mp4 (`geminiAudioForms`
+    in `engine.ts`); OpenAI's and Groq's Whisper take it as .m4a. Which form the live Gemini API takes is not checked yet (no live test was run).
+  - Order status (`tracking.ts`, every language and the misspellings seen live: "order staus ki atat", "kobe pabo?", "parcel koi?", "আমার
+    অর্ডার কোথায়?"; not "order korle kobe pabo?"): the customer's orders are looked up before the model answers (THE CUSTOMER'S ORDERS in the
+    prompt), and a reply without their status gets it. Found in this order (`_ai_find_orders_core`): made or linked in the chat (THREAD), the
+    WhatsApp sender's number, the order number with the mobile on it (NUMBER_AND_PHONE), then new: a mobile number they gave, or the one saved on
+    the chat (PHONE), the latest 3 within 120 days, for the status only (`_ai_order_status_json`: no name, address or district, status_only).
+  - Changing an order (the owner's words): someone who says an order is theirs proves it with the order number and the mobile number on it,
+    unless the order was made or linked in the chat or the WhatsApp number is on it. An order found by a mobile number alone is never changed:
+    printed or past pending, the customer is told it cannot change (its status); otherwise both are asked (prepare_order_change, `VERIFY_TO_CHANGE`).
+    `ai_apply_order_change` already refused orders not proven in the chat.
+  - All products of the kind: up to 20 (was 10; `MAX_CARDS`), each photo with its name, price and main feature from the product's own
+    description and name (`featureOf`: "Gold plated stainless steel · Tarnish free", "18K gold plated stainless steel · Skin friendly"; nothing
+    when the description says nothing). "bracelet nibo" (take words with a kind) shows them like "bracelet ache?".
+  - "Ata" sent as a Messenger or WhatsApp reply to the shop's photo of a product (the photo's record keeps its product_id) or to its words that
+    name one product: that product is the chat's product (`repliedProduct`, "reply_to" step); the prompt shows "(replying to your message: the
+    photo of …)" (`_ai_context` gives each message's reply_to).
+  - A customer's photo nothing matches with confidence (below 0.6; live: another shop's earphones got "Leaf Open Ring Gold ache"): no "we do not
+    have it" and no other product's photo or price; only the handoff message, and the chat waits in Unreplied.
+  - Tested: `tracking.test.ts`, `engine.test.ts` (the owner's live chats, the voice note with the model down, the change proof),
+    `availability.test.ts`, `inbox.test.ts`, `supabase/tests/db/ai-unreplied-tracking.test.ts` (Postgres and the Worker's engine), and end to end in
+    `scripts/audit/ai-assistant-e2e.cjs` (every model down: the voice note, the number and "order staus ki atat" → the status; a failed try →
+    Unreplied, then answered when the model is back; a stranger's change; another shop's earphones; all four bracelets with their features and "Ata").
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
