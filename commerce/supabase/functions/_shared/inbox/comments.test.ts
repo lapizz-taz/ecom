@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PRICE_WAYS, type PriceWay, priceWay, withPriceWay } from './comment-price.ts'
 import {
   type CommentAiInput, type CommentAiOutput, commentLanguage, commentPrompt, type CommentRules, decideComment, decideRemoval, fillTemplate, firstName,
-  hasLink, hasPhone, hasPrice, inboxLine, messageUsLine, privatePrice, publicPrice, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
+  hasLink, hasPhone, hasPrice, inboxLine, messageUsLine, pricedProducts, privatePrice, publicPrice, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
 } from './comments.ts'
 
 const removal = (r: Partial<RemovalSettings> = {}): RemovalSettings => ({
@@ -254,9 +254,32 @@ describe('where the price goes: in their inbox, under the comment, or both', () 
     // Praise or a tagged friend: nothing is added to what the AI wrote.
     const praise = await decide('BOTH', { intent: 'PRAISE' })
     expect([praise.public!.text, praise.private!.text]).toEqual(['Thank you apu!', 'Hi Nadia! Thanks for your interest.'])
-    // Products only guessed from the caption are never quoted by the rule.
-    const guessed = await decide('BOTH', {}, [ring], true)
+    // A product only found by a search on the caption is never quoted by the rule ("Moon ring, silver" is the post here,
+    // and Star Chain is not in it)...
+    const guessed = await decide('BOTH', {}, [chain], true)
     expect([guessed.public!.text, guessed.private!.text]).toEqual(['Thank you apu!', 'Hi Nadia! Thanks for your interest.'])
+    // ...but one the caption names in full is the post's product, whether or not the shop named it in Post settings.
+    const named = await decide('BOTH', {}, [chain, ring], true)
+    expect(named.public!.text).toBe('Thank you apu! Dam ৳950.')
+    expect(named.private!.text).toBe('Hi Nadia! Thanks for your interest.\n\nMoon Ring: ৳950')
+    const facts = (products: CommentAiInput['facts']['products'], products_guessed: boolean) =>
+      ({ shop: { name: null }, settings: { reply_language: 'AUTO' as const, shop_notes: '', setup: {} }, delivery: null, products, products_guessed, examples: [], channel: null })
+    const post = (caption: string | null) => ({ ...rules().post, caption })
+    expect(pricedProducts({ facts: facts([ring, chain], true), post: post('New  MOON   ring and more') }).map((p) => p.name)).toEqual(['Moon Ring'])
+    expect(pricedProducts({ facts: facts([ring, chain], true), post: post(null) })).toEqual([])
+    expect(pricedProducts({ facts: facts([{ ...ring, name: 'Set' }], true), post: post('Gift set offer') })).toEqual([])
+    expect(pricedProducts({ facts: facts([ring, { ...chain, price_min: null }], false), post: post(null) }).map((p) => p.name)).toEqual(['Moon Ring'])
+    // Whole words only, whatever stands between them: "earring" does not name Ring, "Star Chain (gold)" names Star Chain - Gold.
+    const named2 = (products: CommentAiInput['facts']['products'], caption: string) => pricedProducts({ facts: facts(products, true), post: post(caption) }).map((p) => p.name)
+    expect(named2([{ ...ring, name: 'Ring' }], 'New earring collection')).toEqual([])
+    expect(named2([{ ...ring, name: 'Ring' }], 'Ring, ৳350 only')).toEqual(['Ring'])
+    expect(named2([{ ...chain, name: 'Star Chain - Gold' }], 'New: STAR chain (gold)!')).toEqual(['Star Chain - Gold'])
+    expect(named2([{ ...ring, name: 'মুন রিং' }], 'নতুন মুন রিং এসেছে।')).toEqual(['মুন রিং'])
+    // The caption names the set, not the ring inside its name; both when it names both.
+    const set = { ...ring, product_id: 'p3', name: 'Moon Ring Set', price_min: 2400, price_max: 2400 }
+    expect(named2([ring, set], 'Moon Ring Set, back in stock')).toEqual(['Moon Ring Set'])
+    expect(named2([ring, set], 'Moon Ring and the Moon Ring Set')).toEqual(['Moon Ring', 'Moon Ring Set'])
+    expect(named2([ring, set], 'Moon Ring, silver')).toEqual(['Moon Ring'])
     // No product with a price on the post: nothing to add.
     expect((await decide('COMMENT', {}, [{ ...ring, price_min: null, price_max: null }])).public!.text).toBe('Thank you apu!')
     // Bangla and English.

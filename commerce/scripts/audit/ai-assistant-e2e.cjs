@@ -150,8 +150,8 @@ function fakeComment(sys, user) {
   // the shop chose; the engine must put both right.
   const lazy = /^pp\b/i.test(comment.trim())
   const pub = lazy ? 'Dam 1250 taka apu'
-    : lang.startsWith('Bangla in') ? 'ধন্যবাদ! আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি।'
-    : lang === 'English' ? 'Thank you! We sent the details to your inbox.'
+    : lang.startsWith('Bangla in') ? (sendsDm ? 'ধন্যবাদ! আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি।' : 'ধন্যবাদ আপু!')
+    : lang === 'English' ? (sendsDm ? 'Thank you! We sent the details to your inbox.' : 'Thank you!')
     : sendsDm ? 'Thank you apu! Inbox e details pathiyechi.' : 'Thank you apu!'
   const priv = lazy ? `Hi ${name}! Thanks for your interest.`
     : product
@@ -1347,21 +1347,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       cview.body?.stats?.deleted === 3 && cview.body?.stats?.hidden === 1 && cview.body?.stats?.public === 1 && cview.body?.stats?.private === 1, JSON.stringify(cview.body?.stats))
 
     // ---- where the price goes (the owner, 8 Dec 2026): in their inbox with "check your inbox" under the comment, under
-    // the comment, or both. The post's own product is named in Post settings, so its price is the shop's own fact.
+    // the comment, or both. The post's caption names its product ("Ancient Ring: silver…"), so its price is the post's.
     const priceRe = /৳\s?[0-9]|[0-9]\s?(?:tk|taka)/i
-    const aboutPost = await rpc('inbox_post_settings_save', { p: { channel_id: fb, post_external_id: POST1, mode: 'DEFAULT', product_ids: [products['Ancient Ring']] } }, T)
     const tryPrice = async (text) => (await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text, name: 'Rafi Hasan' }, T)).body ?? {}
     // In their inbox (public and private replies on, no price in public: the defaults saved above).
     const wayInbox = await tryPrice('pp')
     step('"pp" with the price going to the inbox: the private message carries the product and its price (the AI had left it out), and the reply under the comment says to check the inbox, without the price the AI wrote there',
-      aboutPost.status === 200 && wayInbox.ai?.intent === 'PRICE' && /^Hi Rafi! Thanks for your interest\.\n\nAncient Ring: ৳1,250 theke ৳1,450$/.test(wayInbox.private?.text ?? '')
+      wayInbox.ai?.intent === 'PRICE' && /^Hi Rafi! Thanks for your interest\.\n\nAncient Ring: ৳1,250 theke ৳1,450$/.test(wayInbox.private?.text ?? '')
         && wayInbox.public?.text === 'Apnar inbox e details pathiyechi, ektu check korun.' && !priceRe.test(wayInbox.public?.text ?? ''), JSON.stringify(wayInbox))
     const wayInbox2 = await tryPrice('Inbox price plz')
     step('"Inbox price plz": the private message with the price, and "Inbox e details pathiyechi" under the comment',
       /Ancient Ring er dam ৳1,250/.test(wayInbox2.private?.text ?? '') && /Inbox e details pathiyechi/.test(wayInbox2.public?.text ?? '') && !priceRe.test(wayInbox2.public?.text ?? ''), JSON.stringify(wayInbox2))
     // Under the comment: the price in the public reply, no private message.
     const setComment = await rpc('inbox_comment_settings_save', { p: { public: { on: true, mode: 'AI', say_price: true }, private: { on: false, mode: 'AI' } } }, T)
-    const wayComment = await tryPrice('DM me the price')
+    const wayComment = await tryPrice('DM e dam ta bolun')
     step('the price under the comment: the public reply carries it (added when the AI left it out), and no private message goes',
       setComment.status === 200 && wayComment.public?.text === 'Thank you apu! Dam ৳1,250 theke ৳1,450.' && !wayComment.private, JSON.stringify(wayComment))
     // Both: the price under the comment, and the details in their inbox.

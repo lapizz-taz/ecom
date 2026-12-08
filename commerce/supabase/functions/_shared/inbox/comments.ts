@@ -239,6 +239,30 @@ export const messageUsLine = (lang: Lang): string => ({
 type Priced = { name: string; price_min: number | null; price_max: number | null }
 const range = (p: Priced) => ({ price_min: Number(p.price_min), price_max: Number(p.price_max ?? p.price_min) })
 
+/** Lower case, with everything that is not a letter, digit or mark as one space: "Moon Ring - Silver" → "moon ring silver". */
+const folded = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim()
+
+/**
+ * The products whose price the rule may give for a post: the ones the shop named for it (Post settings); for a post
+ * with none, the ones its caption names in full, as whole words ("Moon Ring, silver" names Moon Ring; "Moon Ring Set"
+ * names the set, not Moon Ring; "earring" does not name Ring). Never one only found by a search.
+ */
+export function pricedProducts(input: Pick<CommentAiInput, 'facts' | 'post'>): Priced[] {
+  const list = input.facts.products.filter((p) => p.price_min !== null)
+  if (!input.facts.products_guessed) return list
+  const caption = ` ${folded(input.post.caption ?? '')} `
+  // Where each name stands in the caption (start, end).
+  const spans = list.map((p) => {
+    const name = folded(p.name)
+    const at: Array<[number, number]> = []
+    if (name.length < 4) return at
+    for (let i = caption.indexOf(` ${name} `); i >= 0; i = caption.indexOf(` ${name} `, i + 1)) at.push([i + 1, i + 1 + name.length])
+    return at
+  })
+  const inside = (a: [number, number], b: [number, number]) => b[0] <= a[0] && a[1] <= b[1] && b[1] - b[0] > a[1] - a[0]
+  return list.filter((_, i) => spans[i].some((a) => !spans.some((other, j) => j !== i && other.some((b) => inside(a, b)))))
+}
+
 /** The post's products with their prices, for the private message: one line, or one line each (up to five). */
 export function privatePrice(products: Priced[], lang: Lang): string {
   const list = products.slice(0, 5)
@@ -397,10 +421,10 @@ export async function decideComment(
     return r.text?.trim() ? { text: fillTemplate(r.text, c.name), by: 'TEXT' } : null
   }
   // The price goes where the shop chose. The AI read what the comment asks (the price, the details, to be messaged,
-  // to order); its replies are then made to keep the choice, from the post's own products (never guessed ones).
+  // to order); its replies are then made to keep the choice, from the post's own products (never ones only guessed).
   const lang = out.ai?.language ?? 'BANGLISH'
   const wantsPrice = !!out.ai && ['PRICE', 'DETAILS', 'ORDER'].includes(out.ai.intent)
-  const known = asked && !asked.facts.products_guessed ? asked.facts.products.filter((p) => p.price_min !== null) : []
+  const known = asked ? pricedProducts(asked) : []
   if (wantPrivate) {
     out.private = pick(reply!.private, out.ai?.private_reply)
     // They asked the price and the AI's message left it out: the products with their prices are added.

@@ -311,7 +311,7 @@ export function PostDialog({ post, defaults, ai, onClose, onSaved }: {
             </>
           )}
           {choice !== 'OFF' && (
-            <Section title="What this post is about" hint="The AI uses these in its replies: the products' prices and stock, and your note.">
+            <Section title="What this post is about" hint="The replies take the price and stock from these products, and the AI reads your note. With no product chosen, a price is given only for a product the caption names in full.">
               <ProductPicker value={products} onChange={setProducts} />
               <div className="space-y-1.5">
                 <Label htmlFor="post-note" className="text-xs">Note for the AI</Label>
