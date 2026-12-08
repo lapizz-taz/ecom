@@ -292,39 +292,127 @@ export async function openaiTranscribe(apiKey: string, audio: { mime: string; da
 }
 
 /** Super Admin's "Check and save": the key can use the model. */
-export async function checkOpenAiKey(apiKey: string, model: string, f: GeminiFetch = fetch): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
+export async function checkOpenAiKey(apiKey: string, model: string, f: GeminiFetch = fetch): Promise<KeyCheck> {
   try {
     const r = await f(`${openaiBase()}/models/${encodeURIComponent(model)}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15_000) })
     const body = await r.json().catch(() => ({})) as { id?: string; error?: { message?: string; code?: string } }
-    if (!r.ok) return { ok: false, error: friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code) }
+    if (!r.ok) {
+      const error = friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code)
+      if (r.status !== 404) return { ok: false, error }
+      // A name OpenAI does not know: the key's own list has the one meant, or the nearest names.
+      const ids = await listModels(openaiBase(), apiKey, f)
+      const near = ids ? closestModel(model, ids) : null
+      return near && near !== model ? { ok: true, name: near, corrected: near } : { ok: false, error: didYouMean(error, model, ids) }
+    }
     return { ok: true, name: body.id ?? model }
   } catch (e) {
     return { ok: false, error: `OpenAI could not be reached: ${(e as Error).message}` }
   }
 }
 
-/** Super Admin's "Check and save" for Groq, OpenRouter and a custom address: one tiny real request (a few tokens), which
- *  shows the address, the key and the model all work together. */
-export async function checkChatKey(provider: Exclude<OpenAiStyle, 'OPENAI'>, apiKey: string, model: string, baseUrl?: string, f: GeminiFetch = fetch): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
-  const name = nameOf(provider)
-  let url: string
+/** Letters and digits people mix up when they copy a model name by eye (l, I, 1 and |; o and 0), and its spacing. */
+const lookalike = (s: string) => s.trim().toLowerCase().replace(/[i1|!]/g, 'l').replace(/0/g, 'o').replace(/[\s_]+/g, '-')
+
+/** How many letters to add, remove or change to turn one name into the other. */
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length]
+}
+
+/**
+ * The model the person meant, among the ones the key can use: the same name once look-alike letters are read alike
+ * ("ilama-3.3-70b-versatile" is "llama-3.3-70b-versatile", seen in Super Admin on 8 Dec 2026), the name without its
+ * prefix ("gpt-4.1-mini" for "openai/gpt-4.1-mini"), or one or two wrong letters. Null when none is that near, or
+ * more than one is.
+ */
+export function closestModel(typed: string, ids: string[]): string | null {
+  const t = lookalike(typed)
+  if (!t) return null
+  const only = (list: string[]) => (list.length === 1 ? list[0] : null)
+  const same = ids.filter((id) => lookalike(id) === t)
+  if (same.length) return only(same)
+  const unprefixed = ids.filter((id) => lookalike(id).endsWith(`/${t}`))
+  if (unprefixed.length) return only(unprefixed)
+  const near = ids.map((id) => ({ id, d: distance(t, lookalike(id)) })).sort((a, b) => a.d - b.d)
+  const limit = t.length >= 12 ? 2 : 1
+  return near.length && near[0].d <= limit && (near.length === 1 || near[1].d > near[0].d) ? near[0].id : null
+}
+
+/** The names nearest to what was typed, for "did you mean" (models that do not chat are left out). */
+export function nearestModels(typed: string, ids: string[], max = 6): string[] {
+  const t = lookalike(typed)
+  return ids.filter((id) => !/whisper|tts|embed|moderation|guard|rerank|transcribe|speech|image|dall-e|sora/i.test(id))
+    .map((id) => ({ id, d: distance(t, lookalike(id)) })).sort((a, b) => a.d - b.d || a.id.localeCompare(b.id)).slice(0, max).map((x) => x.id)
+}
+
+/** The models a key can use at an OpenAI-style address (GET /models); null when the address does not say. */
+async function listModels(base: string, apiKey: string, f: GeminiFetch): Promise<string[] | null> {
   try {
-    url = `${chatBase(provider, baseUrl)}/chat/completions`
+    const r = await f(`${base}/models`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(10_000) })
+    if (!r.ok) return null
+    const body = await r.json().catch(() => ({})) as { data?: Array<{ id?: unknown }> }
+    const ids = (body.data ?? []).map((m) => (typeof m?.id === 'string' ? m.id : '')).filter(Boolean)
+    return ids.length ? ids : null
+  } catch {
+    return null
+  }
+}
+
+/** A provider's answer that says the model's name is the problem (not the key, the credit or the address). */
+const modelRefused = (status: number, message: string, code = '') =>
+  status === 404 || (status === 400 && /model_not_found|model_decommissioned|does not exist|not a valid model|unknown model|invalid model|decommissioned/i.test(`${code} ${message}`))
+
+/** What to tell Super Admin when a model name is refused and no model of the key is near it. */
+const didYouMean = (error: string, typed: string, ids: string[] | null) => {
+  const near = ids ? nearestModels(typed, ids) : []
+  return near.length ? `${error}. Names this key can use: ${near.join(', ')}` : error
+}
+
+export type KeyCheck = { ok: true; name: string; /** The model saved instead of the one typed (a typo put right). */ corrected?: string } | { ok: false; error: string }
+
+/** Super Admin's "Check and save" for Groq, OpenRouter and a custom address: one tiny real request (a few tokens), which
+ *  shows the address, the key and the model all work together. A model name the provider does not know is looked up
+ *  in the key's own list: a near one ("ilama-…" for "llama-…") is checked and used instead, else the nearest are named. */
+export async function checkChatKey(provider: Exclude<OpenAiStyle, 'OPENAI'>, apiKey: string, model: string, baseUrl?: string, f: GeminiFetch = fetch): Promise<KeyCheck> {
+  const name = nameOf(provider)
+  let base: string
+  try {
+    base = chatBase(provider, baseUrl)
   } catch (e) {
     return { ok: false, error: (e as Error).message }
   }
-  try {
-    const r = await f(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply with the word OK.' }], max_tokens: 5 }),
-      signal: AbortSignal.timeout(20_000),
-    })
-    const body = await r.json().catch(() => ({})) as ChatResponse & { model?: string }
-    if (!r.ok || body.error) return { ok: false, error: friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code, name) }
-    if (!body.choices?.length) return { ok: false, error: `${name} answered, but not like OpenAI's API does: check the address` }
-    return { ok: true, name: body.model || model }
-  } catch (e) {
-    return { ok: false, error: `${name} could not be reached: ${(e as Error).message}` }
+  const ask = async (m: string): Promise<{ ok: true; name: string } | { ok: false; error: string; refused: boolean }> => {
+    try {
+      const r = await f(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'Reply with the word OK.' }], max_tokens: 5 }),
+        signal: AbortSignal.timeout(20_000),
+      })
+      const body = await r.json().catch(() => ({})) as ChatResponse & { model?: string }
+      if (!r.ok || body.error) {
+        const message = body.error?.message ?? `HTTP ${r.status}`
+        return { ok: false, error: friendlyOpenAiError(r.status, message, body.error?.code, name), refused: modelRefused(r.status, message, body.error?.code) }
+      }
+      if (!body.choices?.length) return { ok: false, error: `${name} answered, but not like OpenAI's API does: check the address`, refused: false }
+      return { ok: true, name: body.model || m }
+    } catch (e) {
+      return { ok: false, error: `${name} could not be reached: ${(e as Error).message}`, refused: false }
+    }
   }
+  const first = await ask(model)
+  if (first.ok) return first
+  if (!first.refused) return { ok: false, error: first.error }
+  const ids = await listModels(base, apiKey, f)
+  const near = ids ? closestModel(model, ids) : null
+  if (near && near !== model) {
+    const again = await ask(near)
+    if (again.ok) return { ok: true, name: near, corrected: near }
+  }
+  return { ok: false, error: didYouMean(first.error, model, ids) }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { anthropicGenerate, checkAnthropicKey, toClaudeMessages } from './anthropic.ts'
 import { type Content, generate } from './gemini.ts'
-import { chatBase, checkBaseUrl, checkChatKey, friendlyOpenAiError } from './openai.ts'
+import { chatBase, checkBaseUrl, checkChatKey, checkOpenAiKey, closestModel, friendlyOpenAiError, nearestModels } from './openai.ts'
 import { providerChain, savedProviders } from './providers.ts'
 
 // Several AI providers at once (Super Admin's list): the order they answer in, each one's address, key and model, the
@@ -129,6 +129,67 @@ describe('the next provider answers when one fails', () => {
     const bad = await checkChatKey('OPENROUTER', 'sk-or-x', 'nope', undefined, f as unknown as typeof fetch)
     expect(bad).toEqual({ ok: false, error: expect.stringContaining('This OpenRouter model is not available to the key') })
     expect(await checkChatKey('CUSTOM', 'k', 'm', 'http://x.example.com', f as unknown as typeof fetch)).toEqual({ ok: false, error: expect.stringContaining('https') })
+  })
+})
+
+// Super Admin, 8 Dec 2026: Groq's key was refused with "The model `ilama-3.3-70b-versatile` does not exist": the name was
+// typed with an i for the first l.
+describe('a model name typed with a slip', () => {
+  const groqModels = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'whisper-large-v3-turbo', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openai/gpt-oss-120b']
+  /** A stand-in Groq: it knows the models above, lists them for the key, and refuses any other name as the real one does. */
+  const groq = () => {
+    const asked: string[] = []
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/models')) return new Response(JSON.stringify({ object: 'list', data: groqModels.map((id) => ({ id, object: 'model' })) }), { status: 200 })
+      const model = (JSON.parse(String(init?.body)) as { model: string }).model
+      asked.push(model)
+      return groqModels.includes(model) ? chatAnswer('OK')
+        : new Response(JSON.stringify({ error: { message: `The model \`${model}\` does not exist or you do not have access to it. Please pass the full model_id including any prefixes.`, type: 'invalid_request_error', code: 'model_not_found' } }), { status: 404 })
+    })
+    return { f: f as unknown as typeof fetch, asked }
+  }
+
+  it('"ilama-3.3-70b-versatile": the key\'s own list has the model meant, which is checked and saved instead', async () => {
+    const g = groq()
+    expect(await checkChatKey('GROQ', 'gsk_x', 'ilama-3.3-70b-versatile', undefined, g.f)).toEqual({ ok: true, name: 'llama-3.3-70b-versatile', corrected: 'llama-3.3-70b-versatile' })
+    // The name typed, then the one meant: both asked of Groq for real.
+    expect(g.asked).toEqual(['ilama-3.3-70b-versatile', 'llama-3.3-70b-versatile'])
+    // A capital I, a one for an l, a missing letter, a model without its prefix.
+    expect(closestModel('Ilama-3.3-70b-versatile', groqModels)).toBe('llama-3.3-70b-versatile')
+    expect(closestModel('1lama-3.3-70b-versatile', groqModels)).toBe('llama-3.3-70b-versatile')
+    expect(closestModel('llama-3.3-70b-versatle', groqModels)).toBe('llama-3.3-70b-versatile')
+    expect(closestModel('llama-4-scout-17b-16e-instruct', groqModels)).toBe('meta-llama/llama-4-scout-17b-16e-instruct')
+    expect(closestModel('gpt-oss-120b', groqModels)).toBe('openai/gpt-oss-120b')
+    // Nothing near, or two as near: no guess.
+    expect(closestModel('mixtral-8x7b', groqModels)).toBeNull()
+    expect(closestModel('gpt-4', ['gpt-4o', 'gpt-41'])).toBeNull()
+  })
+
+  it('no model near the name: the refusal, with the nearest names the key can use (none that only hears or draws)', async () => {
+    const g = groq()
+    const r = await checkChatKey('GROQ', 'gsk_x', 'llama-9-big', undefined, g.f)
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.error).toMatch(/^This Groq model is not available to the key \(The model `llama-9-big` does not exist.*\)\. Names this key can use: /)
+    expect(r.ok ? '' : r.error).toContain('llama-3.1-8b-instant')
+    expect(r.ok ? '' : r.error).not.toContain('whisper')
+    expect(nearestModels('llama', groqModels)).not.toContain('whisper-large-v3-turbo')
+    // A right name is asked once; a refused key is not a model question (no list is read).
+    const ok = groq()
+    expect(await checkChatKey('GROQ', 'gsk_x', 'llama-3.1-8b-instant', undefined, ok.f)).toEqual({ ok: true, name: 'llama-3.1-8b-instant' })
+    expect(ok.asked).toHaveLength(1)
+    const refused = vi.fn(async () => new Response(JSON.stringify({ error: { message: 'Invalid API Key' } }), { status: 401 }))
+    expect(await checkChatKey('GROQ', 'gsk_x', 'ilama-3.3-70b-versatile', undefined, refused as unknown as typeof fetch)).toEqual({ ok: false, error: 'Groq did not accept the API key' })
+    expect(refused).toHaveBeenCalledTimes(1)
+  })
+
+  it('OpenAI: a name it does not know is put right from the key\'s list too', async () => {
+    const f = vi.fn(async (url: string) => (url.endsWith('/models')
+      ? new Response(JSON.stringify({ data: [{ id: 'gpt-4.1-mini' }, { id: 'gpt-4.1' }, { id: 'whisper-1' }] }), { status: 200 })
+      : url.endsWith('/models/gpt-4.1-mini') ? new Response(JSON.stringify({ id: 'gpt-4.1-mini' }), { status: 200 })
+        : new Response(JSON.stringify({ error: { message: 'The model does not exist', code: 'model_not_found' } }), { status: 404 })))
+    expect(await checkOpenAiKey('sk-test-0000000000000000000000', 'gpt-4.l-mini', f as unknown as typeof fetch)).toEqual({ ok: true, name: 'gpt-4.1-mini', corrected: 'gpt-4.1-mini' })
+    const far = await checkOpenAiKey('sk-test-0000000000000000000000', 'gpt-9', f as unknown as typeof fetch)
+    expect(far).toEqual({ ok: false, error: expect.stringMatching(/Names this key can use: gpt-4\.1/) })
   })
 })
 

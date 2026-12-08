@@ -38,7 +38,7 @@ import {
 import { META_INBOX_APP_KEY, type MetaInboxApp } from '../_shared/inbox/oauth.ts'
 import { checkAnthropicKey } from '../_shared/ai/anthropic.ts'
 import { AI_PROVIDERS as AI_PROVIDER_IDS, type AiProvider, checkGeminiKey } from '../_shared/ai/gemini.ts'
-import { checkBaseUrl, checkChatKey, checkOpenAiKey } from '../_shared/ai/openai.ts'
+import { checkBaseUrl, checkChatKey, checkOpenAiKey, type KeyCheck } from '../_shared/ai/openai.ts'
 import { PROVIDERS as AI_PROVIDERS, type SavedProvider, savedProviders } from '../_shared/ai/providers.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
@@ -131,8 +131,8 @@ const adCredentials = {
 /** The AI assistant's providers: each keeps its own key in Vault, is checked with the provider before it is saved,
  *  and answers in Super Admin's order (the next one steps in when one fails). */
 const keyHint = (key: string) => `${key.slice(0, 4)}…${key.slice(-4)}`
-/** One real check of a provider's key, model and (custom) address. */
-function checkAiProvider(id: AiProvider, apiKey: string, model: string, baseUrl: string | null) {
+/** One real check of a provider's key, model and (custom) address. `corrected`: the model saved instead of a mistyped one. */
+function checkAiProvider(id: AiProvider, apiKey: string, model: string, baseUrl: string | null): Promise<KeyCheck> {
   switch (id) {
     case 'GEMINI': return checkGeminiKey(apiKey, model)
     case 'OPENAI': return checkOpenAiKey(apiKey, model)
@@ -714,22 +714,29 @@ export default (
         if (!apiKey) throw new HttpError(422, `Paste the ${info.name} API key first`, 'VALIDATION')
         const useModel = model ?? info.model
         const test = !!(input.api_key || (was.model ?? info.model) !== useModel || was.base_url !== baseUrl)
+        // A model name typed with a slip ("ilama-…" for "llama-…"): the provider's own name for it is saved instead.
+        let savedModel = model
+        let correctedFrom: string | null = null
         if (test) {
           const check = await checkAiProvider(id, apiKey, useModel, baseUrl)
           if (!check.ok) throw new HttpError(422, check.error, 'CONNECTION_FAILED')
+          if (check.corrected && check.corrected !== useModel) {
+            savedModel = check.corrected
+            correctedFrom = useModel
+          }
         }
         if (input.api_key) {
           await rpc(admin, 'platform_secret_store', { p_key: info.secret, p_value: { api_key: input.api_key }, p_hint: keyHint(input.api_key), p_actor: user.id })
         }
         // A new key switches the provider on; one switched on for the first time joins the list after those in use.
-        const updated: SavedProvider = { ...was, model, base_url: id === 'CUSTOM' ? baseUrl : null, on: input.on ?? (was.on || !!input.api_key) }
+        const updated: SavedProvider = { ...was, model: savedModel, base_url: id === 'CUSTOM' ? baseUrl : null, on: input.on ?? (was.on || !!input.api_key) }
         const rest = saved.filter((x) => x.id !== id)
         const list = was.on ? saved.map((x) => (x.id === id ? updated : x)) : [...rest.filter((x) => x.on), updated, ...rest.filter((x) => !x.on)]
         await rpc(client, 'platform_setting_save', {
           p_key: 'ai_assistant', p_reason: `AI assistant: ${info.name}`,
           p_value: { ...before, providers: list, provider: undefined, model: undefined },
         })
-        return json(req, { ok: true, tested: test })
+        return json(req, { ok: true, tested: test, model: savedModel ?? info.model, ...(correctedFrom ? { corrected_from: correctedFrom } : {}) })
       }
       case 'ai_service_clear': {
         await require(client, 'integrations', 'manage')
