@@ -698,12 +698,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (intent PRICE covers "price?", "pp", "inbox", "DM me"); its replies are then made to keep the shop's choice (`decideComment`): a
   private message that left the price out gets the post's products with their prices, a public reply that left it out gets "Dam
   ৳409." (one product) or the names with theirs (two or three), a price in public when the shop keeps it private is not used ("Apnar
-  inbox e details pathiyechi, ektu check korun." goes instead). Only from the products the shop named for the post (Post settings),
-  never ones guessed from the caption, and only when the comment asks (price, details, order). The private message is sent first;
+  inbox e details pathiyechi, ektu check korun." goes instead). Only from the products the shop named for the post (Post settings)
+  or, for a post with none, the ones its caption names in full as whole words (`pricedProducts`: "Moon Ring, silver" names Moon
+  Ring; "Moon Ring Set" names the set, not Moon Ring; "earring" does not name Ring), never one only found by the search on the
+  caption, and only when the comment asks (price, details, order). The private message is sent first;
   when Meta refuses it, the reply under the comment is "Details er jonno amader page e inbox korun." (with the price when it is
   public), never "check your inbox". The shop's own texts are sent as they are.
   Already there since SQL 7 and on by default in every store: bad words deleted by the list, and the AI check that deletes insults
-  the list misses ("The AI also catches insults the list misses", Edit defaults).
+  the list misses ("The AI also catches insults the list misses", Edit defaults). Find in menu: Price in Comments or Inbox.
   Tested: `comments.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
 - A number before a price (8 Dec 2026, night, found by a test; published on 8 Dec 2026, live e5abe77, its build passed): the rule that puts the taka sign before the amount
   ("149৳" → "৳149", `style.ts`) also moved it in "size 7 ৳1,250", which went out as "size ৳71,250". It now leaves a sign that already

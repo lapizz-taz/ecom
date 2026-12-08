@@ -295,6 +295,7 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Messaging', label: 'Automatic Comment Removal', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
   { parent: 'Messaging', label: 'Bad Word Filter', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
   { parent: 'Messaging', label: 'Post Settings', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
+  { parent: 'Messaging', label: 'Price in Comments or Inbox', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
   { parent: 'Messaging', label: 'Full Check', to: '/admin/inbox/trainer', permission: MESSAGING_SETUP },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
   { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
