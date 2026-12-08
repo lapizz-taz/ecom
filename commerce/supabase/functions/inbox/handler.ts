@@ -282,7 +282,11 @@ async function removeComment(graph: InboxGraph, platform: 'FACEBOOK' | 'INSTAGRA
   }
 }
 
-/** The replies decided for a comment: the public one, then the private one (which starts the person's chat). */
+/**
+ * The replies decided for a comment: the private message first (it starts the person's chat), then the one under the
+ * comment. When both go and Meta refuses the private one, the public reply must not say "check your inbox": the
+ * decision's other line goes instead.
+ */
 async function sendCommentReplies(admin: SupabaseClient, appSecret: string, token: string, c: Channel, r: { conversation_id: string; message_id: string },
   cm: NonNullable<AutomationPlan['comments']>, decision: CommentDecision, fresh: boolean, log: CommentLog): Promise<void> {
   if (decision.ai_error) await log({ kind: 'COMMENT_REPLY', status: 'FAILED', detail: `AI: ${decision.ai_error}`.slice(0, 500) })
@@ -294,9 +298,7 @@ async function sendCommentReplies(admin: SupabaseClient, appSecret: string, toke
     return
   }
   const base = { conversation_id: r.conversation_id, message_id: r.message_id, log_kind: 'COMMENT_REPLY' as const }
-  if (decision.public) {
-    await autoSend(admin, appSecret, token, { ...base, text: decision.public.text, auto: decision.public.by === 'AI' ? 'AI' : 'AUTO_REPLY', action: 'PUBLIC' })
-  }
+  let publicText = decision.public?.text ?? ''
   if (decision.private) {
     const sent = await autoSend(admin, appSecret, token, {
       ...base, text: decision.private.text, auto: decision.private.by === 'AI' ? 'AI' : 'AUTO_REPLY', action: 'PRIVATE', private_reply: true,
@@ -306,6 +308,10 @@ async function sendCommentReplies(admin: SupabaseClient, appSecret: string, toke
       await rpc(admin, 'inbox_referral_save', { p: { channel_id: c.id, thread_key: sent.recipient_id, referral: { source: 'POST', post_id: cm.post.id, ref: 'comment' } } })
         .catch(() => undefined)
     }
+    if (!sent && decision.public_alone) publicText = decision.public_alone
+  }
+  if (decision.public) {
+    await autoSend(admin, appSecret, token, { ...base, text: publicText, auto: decision.public.by === 'AI' ? 'AI' : 'AUTO_REPLY', action: 'PUBLIC' })
   }
 }
 

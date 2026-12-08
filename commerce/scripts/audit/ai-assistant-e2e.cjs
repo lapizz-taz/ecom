@@ -144,12 +144,22 @@ function fakeComment(sys, user) {
   const lang = /Write every reply in (Bangla in Bangla script|English|Banglish)/.exec(sys)?.[1] ?? 'Banglish'
   const product = /PRODUCTS[^:]*:\n- ([^:]+): (৳[0-9,]+)/.exec(user)
   const abusive = /"abusive"/.test(sys) && /\bchor\b/i.test(comment)
-  const pub = lang.startsWith('Bangla in') ? 'ধন্যবাদ! আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি।' : lang === 'English' ? 'Thank you! We sent the details to your inbox.' : 'Thank you apu! Inbox e details pathiyechi.'
-  const priv = product
+  // A private message goes as well (the instructions say so): the reply under the comment points to the inbox.
+  const sendsDm = /tell them to check their inbox|the details are in their inbox/.test(sys)
+  // "pp": a model that does a poor job. Its private message leaves the price out and its public reply has one, whatever
+  // the shop chose; the engine must put both right.
+  const lazy = /^pp\b/i.test(comment.trim())
+  const pub = lazy ? 'Dam 1250 taka apu'
+    : lang.startsWith('Bangla in') ? 'ধন্যবাদ! আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি।'
+    : lang === 'English' ? 'Thank you! We sent the details to your inbox.'
+    : sendsDm ? 'Thank you apu! Inbox e details pathiyechi.' : 'Thank you apu!'
+  const priv = lazy ? `Hi ${name}! Thanks for your interest.`
+    : product
     ? (lang.startsWith('Bangla in') ? `${name ? `${name}, ` : ''}${product[1]} এর দাম ${product[2]}। অর্ডার করতে নাম, মোবাইল নম্বর আর ঠিকানা পাঠান।`
       : `Hi ${name}! ${product[1]} er dam ${product[2]}. Order korte apnar naam, mobile number ar address pathan.`)
     : `Hi ${name}! Details ekhane: amader team ekhoni janabe.`
-  return { abusive, abuse_reason: abusive ? 'calls the seller a thief' : null, intent: /price|dam|koto|দাম/i.test(comment) ? 'PRICE' : 'OTHER',
+  // What the comment asks, in any words: the price, or to be messaged with it ("inbox", "DM me", "pp").
+  return { abusive, abuse_reason: abusive ? 'calls the seller a thief' : null, intent: /price|dam|koto|দাম|inbox|\bdm\b|\bpp\b/i.test(comment) ? 'PRICE' : 'OTHER',
     public_reply: /"public_reply": the reply/.test(sys) ? pub : null, private_reply: /"private_reply": a private message/.test(sys) ? priv : null }
 }
 function fakeProposal(user) {
@@ -1336,6 +1346,41 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('Comment replies counts the last 7 days: deleted, hidden, public replies, private messages',
       cview.body?.stats?.deleted === 3 && cview.body?.stats?.hidden === 1 && cview.body?.stats?.public === 1 && cview.body?.stats?.private === 1, JSON.stringify(cview.body?.stats))
 
+    // ---- where the price goes (the owner, 8 Dec 2026): in their inbox with "check your inbox" under the comment, under
+    // the comment, or both. The post's own product is named in Post settings, so its price is the shop's own fact.
+    const priceRe = /৳\s?[0-9]|[0-9]\s?(?:tk|taka)/i
+    const aboutPost = await rpc('inbox_post_settings_save', { p: { channel_id: fb, post_external_id: POST1, mode: 'DEFAULT', product_ids: [products['Ancient Ring']] } }, T)
+    const tryPrice = async (text) => (await fn('inbox', { action: 'comment_preview', channel_id: fb, post_id: POST1, text, name: 'Rafi Hasan' }, T)).body ?? {}
+    // In their inbox (public and private replies on, no price in public: the defaults saved above).
+    const wayInbox = await tryPrice('pp')
+    step('"pp" with the price going to the inbox: the private message carries the product and its price (the AI had left it out), and the reply under the comment says to check the inbox, without the price the AI wrote there',
+      aboutPost.status === 200 && wayInbox.ai?.intent === 'PRICE' && /^Hi Rafi! Thanks for your interest\.\n\nAncient Ring: ৳1,250 theke ৳1,450$/.test(wayInbox.private?.text ?? '')
+        && wayInbox.public?.text === 'Apnar inbox e details pathiyechi, ektu check korun.' && !priceRe.test(wayInbox.public?.text ?? ''), JSON.stringify(wayInbox))
+    const wayInbox2 = await tryPrice('Inbox price plz')
+    step('"Inbox price plz": the private message with the price, and "Inbox e details pathiyechi" under the comment',
+      /Ancient Ring er dam ৳1,250/.test(wayInbox2.private?.text ?? '') && /Inbox e details pathiyechi/.test(wayInbox2.public?.text ?? '') && !priceRe.test(wayInbox2.public?.text ?? ''), JSON.stringify(wayInbox2))
+    // Under the comment: the price in the public reply, no private message.
+    const setComment = await rpc('inbox_comment_settings_save', { p: { public: { on: true, mode: 'AI', say_price: true }, private: { on: false, mode: 'AI' } } }, T)
+    const wayComment = await tryPrice('DM me the price')
+    step('the price under the comment: the public reply carries it (added when the AI left it out), and no private message goes',
+      setComment.status === 200 && wayComment.public?.text === 'Thank you apu! Dam ৳1,250 theke ৳1,450.' && !wayComment.private, JSON.stringify(wayComment))
+    // Both: the price under the comment, and the details in their inbox.
+    const setBoth = await rpc('inbox_comment_settings_save', { p: { public: { on: true, mode: 'AI', say_price: true }, private: { on: true, mode: 'AI' } } }, T)
+    const wayBoth = await tryPrice('inbox pls')
+    step('both: the price under the comment and in the private message',
+      setBoth.status === 200 && /^Thank you apu! Inbox e details pathiyechi\. Dam ৳1,250 theke ৳1,450\.$/.test(wayBoth.public?.text ?? '') && /Ancient Ring er dam ৳1,250/.test(wayBoth.private?.text ?? ''), JSON.stringify(wayBoth))
+    // A real comment while Meta refuses the private message (the person does not take messages): the reply under the
+    // comment must not send them to an empty inbox.
+    seen.refused = 0
+    seen.refuseTo = `comment:${POST1}_c9`
+    await hook(feed(`${POST1}_c9`, POST1, { id: '8109', name: 'Tania Akter' }, 'inbox pls'))
+    const pub9 = await waitFor(() => seen.commentReplies.find((x) => x.to === `${POST1}_c9`))
+    seen.refuseTo = null
+    step('Meta refuses the private message: the reply under the comment gives the price and asks them to message the page (no "check your inbox")',
+      seen.refused >= 1 && pub9?.text === 'Dam ৳1,250 theke ৳1,450. Details er jonno amader page e inbox korun.' && !seen.sends.some((x) => x.to === `comment:${POST1}_c9`), JSON.stringify({ refused: seen.refused, pub9 }))
+    // Back to the price in the inbox for the screens below.
+    await rpc('inbox_comment_settings_save', { p: { public: { on: true, mode: 'AI', say_price: false }, private: { on: true, mode: 'AI' } } }, T)
+
     // AI Product Map: groups with the words customers use; the assistant's search finds by them.
     const pm = await rpc('ai_product_map_save', { p_groups: [
       { name: 'Ring', words: ['angti', 'আংটি'], product_ids: [products['Ancient Ring']] },
@@ -2219,6 +2264,27 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await go('/admin/inbox/comment-replies', 4000)
       await sideways('Comment replies')
       await shoot(page, `31-comment-replies-${tag}`, tag === 'desk')
+      // Where the price goes: one choice on the card (In their inbox now), saved at a tap.
+      const auto = page.getByTestId('automate-all-posts')
+      const wayPick = auto.getByRole('radiogroup', { name: 'Where the price goes' })
+      const picked = async () => (await wayPick.getByRole('radio', { checked: true }).innerText().catch(() => '')).trim()
+      const wayNow = await picked()
+      await wayPick.getByRole('radio', { name: 'Both' }).click()
+      await page.waitForTimeout(1500)
+      const savedBoth = (await rpc('inbox_comment_settings', {}, T)).body?.settings ?? {}
+      const wayBothNow = await picked()
+      await auto.scrollIntoViewIfNeeded()
+      await page.mouse.move(2, 2)
+      await auto.screenshot({ path: join(OUT, `31b-comment-price-both-${tag}.png`) }).then(() => shots.push(`31b-comment-price-both-${tag}`)).catch(() => {})
+      await wayPick.getByRole('radio', { name: 'In their inbox' }).click()
+      await page.waitForTimeout(1500)
+      const savedInbox = (await rpc('inbox_comment_settings', {}, T)).body?.settings ?? {}
+      await auto.screenshot({ path: join(OUT, `31c-comment-price-inbox-${tag}.png`) }).then(() => shots.push(`31c-comment-price-inbox-${tag}`)).catch(() => {})
+      step(`Comment replies (${tag === 'desk' ? 'computer' : 'phone'}): "When a customer asks the price" is one choice on the card: Both saves the price for under the comment with the private message on, In their inbox takes it out of public again`,
+        wayNow === 'In their inbox' && wayBothNow === 'Both' && savedBoth.public?.say_price === true && savedBoth.private?.on === true && savedBoth.public?.on === true
+          && savedInbox.public?.say_price === false && savedInbox.private?.on === true && (await picked()) === 'In their inbox',
+        JSON.stringify({ wayNow, wayBothNow, both: [savedBoth.public, savedBoth.private], inbox: [savedInbox.public, savedInbox.private] }))
+      await sideways('Comment replies, the price choice')
       const panel = page.getByTestId('comment-test-panel')
       // It starts on the newest post that gets replies: not the live video (live videos are off), not the post turned off.
       const postPick = panel.getByRole('combobox', { name: 'Post' })
@@ -2248,8 +2314,9 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.getByRole('button', { name: 'Edit defaults' }).click()
         await page.waitForTimeout(800)
         const dlg = await page.getByRole('dialog').innerText()
-        step('Edit defaults: removal first (bad words Delete, the AI catches insults, links, phone numbers, your words, allowed words), then the replies and live videos',
-          /Automatic comment removal/.test(dlg) && /Bad words/.test(dlg) && /The AI also catches insults/.test(dlg) && /Allowed words/.test(dlg) && /Public replies/.test(dlg) && /Live videos/.test(dlg), dlg.slice(0, 600))
+        step('Edit defaults: removal first (bad words Delete, the AI catches insults, links, phone numbers, your words, allowed words), then where the price goes, the replies and live videos',
+          /Automatic comment removal/.test(dlg) && /Bad words/.test(dlg) && /The AI also catches insults/.test(dlg) && /Allowed words/.test(dlg) && /When a customer asks the price/.test(dlg)
+            && /In their inbox/.test(dlg) && /Under the comment/.test(dlg) && /Public replies/.test(dlg) && /Live videos/.test(dlg), dlg.slice(0, 900))
         await shoot(page, '34-comment-defaults-desk')
         await page.keyboard.press('Escape')
         await page.waitForTimeout(400)

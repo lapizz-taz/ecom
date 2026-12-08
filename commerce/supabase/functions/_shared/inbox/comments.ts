@@ -7,9 +7,13 @@
 //    written by the AI from the post, its products and the shop's facts.
 // 3. The AI also says whether a comment the lists missed is abusive (insults, threats, slurs); then it is removed
 //    as a bad word would be.
+// 4. The price goes where the shop chose (comment-price.ts): in the person's inbox (the private message carries it and
+//    the reply under the comment says to check the inbox), under the comment, or both. The AI reads what the comment
+//    asks ("price?", "pp", "inbox", "DM me", in any words); what it wrote is then made to keep the shop's choice.
 //
 // The same decision runs for a real comment (the inbox function then does it on Meta) and for "Test a comment"
 // (nothing is posted).
+import { priceOf, priceText } from '../ai/availability.ts'
 import { generate, via } from '../ai/gemini.ts'
 import { detectLanguage, type Lang } from '../ai/language.ts'
 import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../ai/setup.ts'
@@ -108,7 +112,8 @@ export interface CommentAiInput {
   thread: Array<{ direction: 'IN' | 'OUT'; text: string; private?: boolean }>
   post: CommentPost
   facts: CommentFacts
-  want: { public: boolean; private: boolean; check: boolean; say_price: boolean }
+  /** `public` / `private`: the AI writes that reply. `inbox`: a private message goes as well, whoever writes it. */
+  want: { public: boolean; private: boolean; check: boolean; say_price: boolean; inbox?: boolean }
 }
 
 export interface CommentAiOutput {
@@ -155,18 +160,26 @@ export function commentPrompt(input: CommentAiInput): { system: string; user: st
     tasks.push('"abusive": true only if the comment insults, threatens, harasses or uses slurs or sexual abuse against anyone, in any language or spelling (also disguised: letters swapped, spaced out or censored). '
       + 'A complaint, a bad review, "product baje", "fake", a price objection or a question is NOT abusive: those are real customers. "abuse_reason": a few words, or null.')
   }
+  const inbox = input.want.inbox ?? input.want.private
   if (input.want.public) {
     tasks.push('"public_reply": the reply under the comment, seen by everyone. One or two short sentences, at most 200 characters, warm and polite. '
-      + (input.want.private ? 'A private message is sent as well, so say the details were sent to their inbox (in the reply\'s language). ' : 'Invite them to message the page for details. ')
-      + (input.want.say_price ? 'You may say the price if it is in the facts. ' : 'Never write a price, a discount or a phone number in public. ')
+      + (input.want.say_price
+        ? 'When they ask the price, or ask to be messaged ("inbox", "DM me", "pp"), say the price of the post\'s product here, from the facts. '
+        : 'Never write a price, a discount or a phone number in public. ')
+      + (inbox
+        ? (input.want.say_price ? 'A private message with the details is sent as well: you may add that the details are in their inbox. '
+          : 'A private message with the price and the details is sent as well: tell them to check their inbox, the details were sent there (in the reply\'s language). ')
+        : 'Invite them to message the page for details. ')
       + 'No hashtags, no links.')
   }
   if (input.want.private) {
-    tasks.push('"private_reply": a private message to the person who commented. Greet them by first name if you have it, answer what they asked from the facts '
-      + '(price, sizes, stock, delivery charge, payment), then invite them to order here by sending their name, mobile number and address. '
+    tasks.push('"private_reply": a private message to the person who commented. Greet them by first name if you have it and answer what they asked from the facts '
+      + '(price, sizes, stock, delivery charge, payment). When they ask the price or the details, or only ask to be messaged ("inbox", "DM me", "pp", "ইনবক্স"), '
+      + 'give the name and the price of the post\'s product from the facts (each product on its own line when the post has several), and the delivery charge when the facts have it. '
+      + 'Then invite them to order here by sending their name, mobile number and address. '
       + 'At most 600 characters. If the comment is spam, an advert for another business or abusive, use null.')
   }
-  tasks.push('"intent": one of PRICE, ORDER, DETAILS, DELIVERY, COMPLAINT, PRAISE, TAG, SPAM, OTHER.')
+  tasks.push('"intent": one of PRICE (asks the price, or asks to be messaged with it: "price?", "pp", "inbox", "DM me", "দাম?"), ORDER, DETAILS, DELIVERY, COMPLAINT, PRAISE, TAG, SPAM, OTHER.')
 
   const system = [
     `You answer comments on ${f.shop.name ? `${f.shop.name}'s` : 'a shop\'s'} ${where} posts for the shop, a Bangladeshi online shop that delivers with cash on delivery.`,
@@ -205,11 +218,48 @@ const clean = (s: unknown, max: number): string | null => {
   return t ? t.slice(0, max) : null
 }
 
+/** A price written out: ৳409, 409৳, 409 taka, tk 409, ৪০৯ টাকা, BDT 409, 409/-. */
+const PRICE = /৳\s?[0-9০-৯]|[0-9০-৯]\s?৳|[0-9০-৯][0-9০-৯,.]*\s?(?:tk|taka|bdt)(?![a-z])|[0-9০-৯][0-9০-৯,.]*\s?টাকা|(?:\btk|\btaka|\bbdt|টাকা)\.?\s?[0-9০-৯]|[0-9০-৯]{2,}\s?\/[-=]/i
+export const hasPrice = (text: string) => PRICE.test(text)
+
+/** Under the comment, when the price went to their inbox and nothing else was written for there. */
+export const inboxLine = (lang: Lang): string => ({
+  BN: 'আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি, একটু দেখে নিন।',
+  BANGLISH: 'Apnar inbox e details pathiyechi, ektu check korun.',
+  EN: 'Please check your inbox, we have sent you the details.',
+})[lang]
+
+/** Under the comment, when the private message could not be sent after all (Meta refused it). */
+export const messageUsLine = (lang: Lang): string => ({
+  BN: 'বিস্তারিত জানতে আমাদের পেজে ইনবক্স করুন।',
+  BANGLISH: 'Details er jonno amader page e inbox korun.',
+  EN: 'Please message our page for the details.',
+})[lang]
+
+type Priced = { name: string; price_min: number | null; price_max: number | null }
+const range = (p: Priced) => ({ price_min: Number(p.price_min), price_max: Number(p.price_max ?? p.price_min) })
+
+/** The post's products with their prices, for the private message: one line, or one line each (up to five). */
+export function privatePrice(products: Priced[], lang: Lang): string {
+  const list = products.slice(0, 5)
+  if (list.length === 1) return `${list[0].name}: ${priceOf(range(list[0]), lang)}`
+  return list.map((p) => `• ${p.name}: ${priceOf(range(p), lang)}`).join('\n')
+}
+
+/** The price for under the comment: "Dam ৳409." for one product, the names with theirs for two or three; none for more. */
+export function publicPrice(products: Priced[], lang: Lang): string | null {
+  const stop = lang === 'BN' ? '।' : '.'
+  if (products.length === 1) return `${priceText(range(products[0]), lang)}${stop}`
+  if (products.length <= 3) return `${products.map((p) => `${p.name} ${priceOf(range(p), lang)}`).join(', ')}${stop}`
+  return null
+}
+
 /** The model's answer, checked: lengths kept, an empty reply is null, a public reply never carries a phone number. */
 export function readCommentAi(text: string, want: CommentAiInput['want'], lang: Lang): CommentAiOutput {
   const j = parseJson<Record<string, unknown>>(text) ?? {}
   let pub = want.public ? clean(j.public_reply, 300) : null
-  if (pub && (hasPhone(pub) || (!want.say_price && /৳\s?[0-9০-৯]|\b(tk|taka)\s?[0-9০-৯]/i.test(pub)))) pub = null
+  // The shop keeps prices out of public: a reply that carries one is not used (the usual line goes instead).
+  if (pub && (hasPhone(pub) || (!want.say_price && hasPrice(pub)))) pub = null
   return {
     abusive: want.check && j.abusive === true,
     abuse_reason: want.check && j.abusive === true ? clean(j.abuse_reason, 80) : null,
@@ -274,6 +324,8 @@ export interface CommentDecision {
   removal: Removal | null
   public: { text: string; by: 'AI' | 'TEXT' } | null
   private: { text: string; by: 'AI' | 'TEXT' } | null
+  /** The reply under the comment to use when the private message could not be sent after all (it must not say "check your inbox"). */
+  public_alone?: string | null
   /** Why something did not happen (for the log and the preview). */
   notes: string[]
   ai: CommentAiOutput | null
@@ -318,13 +370,16 @@ export async function decideComment(
     private: wantPrivate && reply!.private.mode === 'AI',
     check,
     say_price: !!reply?.public.say_price,
+    inbox: wantPrivate,
   }
+  let asked: CommentAiInput | null = null
   if (want.public || want.private || want.check) {
     if (!flags.ai || !ai) {
       if (want.public || want.private) out.notes.push('The AI model is not available')
     } else {
       try {
-        out.ai = await ai.write(await ai.input(want))
+        asked = await ai.input(want)
+        out.ai = await ai.write(asked)
       } catch (e) {
         out.ai_error = (e instanceof Error ? e.message : String(e)).slice(0, 300)
         out.notes.push(`The AI did not answer: ${out.ai_error}`)
@@ -341,13 +396,33 @@ export async function decideComment(
     // The AI could not write it: the shop's own text, when it gave one.
     return r.text?.trim() ? { text: fillTemplate(r.text, c.name), by: 'TEXT' } : null
   }
-  if (wantPublic) {
-    out.public = pick(reply!.public, out.ai?.public_reply)
-    if (!out.public) out.notes.push('No public reply was written')
-  }
+  // The price goes where the shop chose. The AI read what the comment asks (the price, the details, to be messaged,
+  // to order); its replies are then made to keep the choice, from the post's own products (never guessed ones).
+  const lang = out.ai?.language ?? 'BANGLISH'
+  const wantsPrice = !!out.ai && ['PRICE', 'DETAILS', 'ORDER'].includes(out.ai.intent)
+  const known = asked && !asked.facts.products_guessed ? asked.facts.products.filter((p) => p.price_min !== null) : []
   if (wantPrivate) {
     out.private = pick(reply!.private, out.ai?.private_reply)
+    // They asked the price and the AI's message left it out: the products with their prices are added.
+    if (out.private?.by === 'AI' && wantsPrice && known.length && !hasPrice(out.private.text)) {
+      out.private = { ...out.private, text: `${out.private.text}\n\n${privatePrice(known, lang)}` }
+    }
     if (!out.private) out.notes.push('No private message was written')
+  }
+  if (wantPublic) {
+    out.public = pick(reply!.public, out.ai?.public_reply)
+    const price = want.say_price && wantsPrice && known.length ? publicPrice(known, lang) : null
+    // The shop gives the price under the comment and the AI's reply left it out: it is added.
+    if (out.public?.by === 'AI' && price && !hasPrice(out.public.text)) out.public = { ...out.public, text: `${out.public.text} ${price}` }
+    // The details went to their inbox and nothing usable was written for under the comment: the usual line.
+    if (!out.public && out.private && reply!.public.mode === 'AI') out.public = { text: inboxLine(lang), by: 'AI' }
+    // A private message was meant to go and none was written: the AI's reply must not point them to their inbox.
+    if (wantPrivate && !out.private && out.public?.by === 'AI' && /inbox|ইনবক্স|\bdm\b/i.test(out.public.text)) {
+      out.public = { text: [price, messageUsLine(lang)].filter(Boolean).join(' '), by: 'AI' }
+    }
+    // Should the private message not go after all, the reply must not send them to an empty inbox.
+    if (out.public?.by === 'AI' && out.private) out.public_alone = [price, messageUsLine(lang)].filter(Boolean).join(' ')
+    if (!out.public) out.notes.push('No public reply was written')
   }
   return out
 }

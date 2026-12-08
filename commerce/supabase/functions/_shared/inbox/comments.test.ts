@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
+import { PRICE_WAYS, type PriceWay, priceWay, withPriceWay } from './comment-price.ts'
 import {
   type CommentAiInput, type CommentAiOutput, commentLanguage, commentPrompt, type CommentRules, decideComment, decideRemoval, fillTemplate, firstName,
-  hasLink, hasPhone, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
+  hasLink, hasPhone, hasPrice, inboxLine, messageUsLine, privatePrice, publicPrice, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
 } from './comments.ts'
 
 const removal = (r: Partial<RemovalSettings> = {}): RemovalSettings => ({
@@ -79,7 +80,7 @@ describe('the decision for one comment', () => {
     const ai = aiSays({ abusive: true, abuse_reason: 'insults the seller' })
     const d = await decideComment({ text: 'tui ekta chor, lojja kore na?', name: 'X' }, rules({}, { bad_words: 'HIDE' }), flags, ai)
     expect(d.removal).toEqual({ action: 'HIDE', reason: 'Abusive (AI): insults the seller', kind: 'AI' })
-    expect(ai.input).toHaveBeenCalledWith({ public: true, private: true, check: true, say_price: false })
+    expect(ai.input).toHaveBeenCalledWith({ public: true, private: true, check: true, say_price: false, inbox: true })
   })
 
   it('AI replies, public and private, from one answer', async () => {
@@ -96,7 +97,7 @@ describe('the decision for one comment', () => {
     const d = await decideComment({ text: 'price?', name: 'Nadia Islam' }, r, flags, ai)
     expect(d.public).toEqual({ text: 'Thanks Nadia! Check your inbox', by: 'TEXT' })
     expect(d.private).toEqual({ text: 'Hi Nadia, the price is ৳950', by: 'TEXT' })
-    expect(ai.input).toHaveBeenCalledWith({ public: false, private: false, check: true, say_price: false })
+    expect(ai.input).toHaveBeenCalledWith({ public: false, private: false, check: true, say_price: false, inbox: true })
     const noCheck = aiSays()
     await decideComment({ text: 'price?', name: 'Nadia' }, { ...r, removal: removal({ ai_check: false }) }, flags, noCheck)
     expect(noCheck.write).not.toHaveBeenCalled()
@@ -167,6 +168,153 @@ describe('the AI\'s answer, checked', () => {
     expect(p.user).toContain('Closed on Friday')
     expect(p.user).toContain('COD ache?')
     expect(p.user).not.toContain('quote')
+  })
+})
+
+// The owner, 8 Dec 2026: "when customer asks for DM me, inbox price, a private message goes to the DM with the price, and
+// in the comment write check your DM, we have sent you the details … shop owners want the customer to know the price in
+// comments, or go to inbox, or in the comments as well."
+describe('where the price goes: in their inbox, under the comment, or both', () => {
+  const off = { on: false, mode: 'AI' as const, text: '', say_price: false }
+  const ring = { product_id: 'p1', name: 'Moon Ring', price_min: 950, price_max: 950, in_stock: true }
+  const chain = { product_id: 'p2', name: 'Star Chain', price_min: 820, price_max: 1200, in_stock: true }
+  const way = (w: PriceWay) => rules({ reply: { source: 'DEFAULT', ...withPriceWay(off, { on: false, mode: 'AI', text: '' }, w) } })
+  /** The AI's answer for a comment on a post with these products (guessed: only found from the caption). */
+  const ai = (o: Partial<CommentAiOutput>, products: CommentAiInput['facts']['products'] = [ring], guessed = false) => ({
+    write: vi.fn(async (_i: CommentAiInput): Promise<CommentAiOutput> => ({
+      abusive: false, abuse_reason: null, intent: 'PRICE', public_reply: 'Thank you apu!', private_reply: 'Hi Nadia! Thanks for your interest.', language: 'BANGLISH', ...o,
+    })),
+    input: vi.fn(async (want: CommentAiInput['want']): Promise<CommentAiInput> => ({
+      comment: { text: 'x', name: 'Nadia' }, thread: [], post: rules().post, want,
+      facts: { shop: { name: 'Sonar' }, settings: { reply_language: 'AUTO', shop_notes: '', setup: {} }, delivery: null, products, products_guessed: guessed, examples: [], channel: { platform: 'FACEBOOK' } },
+    })),
+  })
+  const decide = (w: PriceWay, o: Partial<CommentAiOutput> = {}, products?: CommentAiInput['facts']['products'], guessed?: boolean) =>
+    decideComment({ text: 'inbox price pls', name: 'Nadia Islam' }, way(w), flags, ai(o, products, guessed))
+
+  it('one choice turns the replies the shop already has on or off; the shop\'s own texts stay', () => {
+    const mine = { on: false, mode: 'TEXT' as const, text: 'Thanks {name}! We sent the details to your inbox.', say_price: false }
+    const dm = { on: false, mode: 'TEXT' as const, text: 'Hi {name}!' }
+    // In their inbox: the private message is the AI's (it knows the product's price); the words under the comment stay the shop's.
+    expect(withPriceWay(mine, dm, 'INBOX')).toEqual({ public: { ...mine, on: true }, private: { ...dm, on: true, mode: 'AI' } })
+    expect(withPriceWay(mine, dm, 'COMMENT')).toEqual({ public: { ...mine, on: true, mode: 'AI', say_price: true }, private: dm })
+    expect(withPriceWay(mine, { ...dm, on: true }, 'COMMENT').private.on).toBe(false)
+    expect(withPriceWay(mine, dm, 'BOTH')).toEqual({ public: { ...mine, on: true, mode: 'AI', say_price: true }, private: { ...dm, on: true, mode: 'AI' } })
+    for (const w of ['INBOX', 'COMMENT', 'BOTH'] as const) {
+      const r = withPriceWay(off, { on: false, mode: 'AI', text: '' }, w)
+      expect(priceWay(r.public, r.private)).toBe(w)
+    }
+    // Another mix is none of the three: nothing under the comment, or no price anywhere.
+    expect(priceWay(off, { on: true, mode: 'AI', text: '' })).toBeNull()
+    expect(priceWay({ ...off, on: true }, { on: false, mode: 'AI', text: '' })).toBeNull()
+    expect(priceWay(off, { on: false, mode: 'AI', text: '' })).toBeNull()
+    expect(PRICE_WAYS.map((x) => x.value)).toEqual(['INBOX', 'COMMENT', 'BOTH'])
+  })
+
+  it('in their inbox: the private message carries the price, the reply under the comment says to check the inbox and never a price', async () => {
+    // The AI wrote a message without the price: the post's product and its price are added.
+    const d = await decide('INBOX', { intent: 'DETAILS', public_reply: 'Inbox e details pathiyechi apu!' })
+    expect(d.private).toEqual({ text: 'Hi Nadia! Thanks for your interest.\n\nMoon Ring: ৳950', by: 'AI' })
+    expect(d.public).toEqual({ text: 'Inbox e details pathiyechi apu!', by: 'AI' })
+    // Should Meta refuse the private message, the reply must not send them to an empty inbox.
+    expect(d.public_alone).toBe('Details er jonno amader page e inbox korun.')
+    // A price the AI put under the comment is not used (readCommentAi drops the reply): the usual line goes instead.
+    expect(readCommentAi('{"public_reply": "Dam 950 taka apu, inbox e dekhun"}', { public: true, private: true, check: false, say_price: false }, 'BANGLISH').public_reply).toBeNull()
+    const none = await decide('INBOX', { public_reply: null, private_reply: 'Hi Nadia! Moon Ring er dam ৳950.' })
+    expect(none.public).toEqual({ text: 'Apnar inbox e details pathiyechi, ektu check korun.', by: 'AI' })
+    // The AI's message already has the price: nothing is added.
+    expect(none.private!.text).toBe('Hi Nadia! Moon Ring er dam ৳950.')
+    // The model is told a private message goes, so the public reply points to the inbox.
+    const asked = ai({})
+    await decideComment({ text: 'pp', name: 'Nadia' }, way('INBOX'), flags, asked)
+    expect(asked.input).toHaveBeenCalledWith({ public: true, private: true, check: true, say_price: false, inbox: true })
+  })
+
+  it('under the comment: the price in the public reply, no private message', async () => {
+    const d = await decide('COMMENT')
+    expect(d.public).toEqual({ text: 'Thank you apu! Dam ৳950.', by: 'AI' })
+    expect(d.private).toBeNull()
+    expect(d.public_alone).toBeUndefined()
+    // The AI said it already: nothing is added.
+    expect((await decide('COMMENT', { public_reply: 'Apu, Moon Ring er dam 950 taka.' })).public!.text).toBe('Apu, Moon Ring er dam 950 taka.')
+    // Two or three products: each with its price; more than three: the AI's words as they are.
+    expect((await decide('COMMENT', {}, [ring, chain])).public!.text).toBe('Thank you apu! Moon Ring ৳950, Star Chain ৳820 theke ৳1,200.')
+    expect((await decide('COMMENT', {}, [ring, chain, { ...ring, name: 'A' }, { ...ring, name: 'B' }])).public!.text).toBe('Thank you apu!')
+  })
+
+  it('both: the price under the comment and the details in their inbox', async () => {
+    const d = await decide('BOTH', {}, [ring, chain])
+    expect(d.public!.text).toBe('Thank you apu! Moon Ring ৳950, Star Chain ৳820 theke ৳1,200.')
+    expect(d.private!.text).toBe('Hi Nadia! Thanks for your interest.\n\n• Moon Ring: ৳950\n• Star Chain: ৳820 theke ৳1,200')
+    // Without the private message the price still stands under the comment.
+    expect(d.public_alone).toBe('Moon Ring ৳950, Star Chain ৳820 theke ৳1,200. Details er jonno amader page e inbox korun.')
+  })
+
+  it('only when they asked, only from the post\'s own products, and in the reply\'s language', async () => {
+    // Praise or a tagged friend: nothing is added to what the AI wrote.
+    const praise = await decide('BOTH', { intent: 'PRAISE' })
+    expect([praise.public!.text, praise.private!.text]).toEqual(['Thank you apu!', 'Hi Nadia! Thanks for your interest.'])
+    // Products only guessed from the caption are never quoted by the rule.
+    const guessed = await decide('BOTH', {}, [ring], true)
+    expect([guessed.public!.text, guessed.private!.text]).toEqual(['Thank you apu!', 'Hi Nadia! Thanks for your interest.'])
+    // No product with a price on the post: nothing to add.
+    expect((await decide('COMMENT', {}, [{ ...ring, price_min: null, price_max: null }])).public!.text).toBe('Thank you apu!')
+    // Bangla and English.
+    const bn = await decide('BOTH', { language: 'BN', public_reply: 'ধন্যবাদ আপু!', private_reply: 'আসসালামু আলাইকুম!' })
+    expect(bn.public!.text).toBe('ধন্যবাদ আপু! দাম ৳৯৫০।')
+    expect(bn.private!.text).toBe('আসসালামু আলাইকুম!\n\nMoon Ring: ৳৯৫০')
+    expect(bn.public_alone).toBe('দাম ৳৯৫০। বিস্তারিত জানতে আমাদের পেজে ইনবক্স করুন।')
+    const en = await decide('INBOX', { language: 'EN', public_reply: null })
+    expect(en.public!.text).toBe('Please check your inbox, we have sent you the details.')
+    expect(en.public_alone).toBe('Please message our page for the details.')
+    expect([inboxLine('BN'), messageUsLine('EN')]).toEqual(['আপনার ইনবক্সে বিস্তারিত পাঠিয়েছি, একটু দেখে নিন।', 'Please message our page for the details.'])
+  })
+
+  it('no private message was written after all: the reply under the comment does not point to the inbox', async () => {
+    const d = await decide('INBOX', { private_reply: null, public_reply: 'Inbox e details pathiyechi apu!' })
+    expect(d.private).toBeNull()
+    expect(d.public).toEqual({ text: 'Details er jonno amader page e inbox korun.', by: 'AI' })
+    expect(d.notes).toContain('No private message was written')
+    // With the price public, it still stands there.
+    expect((await decide('BOTH', { private_reply: null, public_reply: 'Inbox check korun apu' })).public!.text).toBe('Dam ৳950. Details er jonno amader page e inbox korun.')
+    // A reply that does not mention the inbox is left alone.
+    expect((await decide('INBOX', { private_reply: null, public_reply: 'Thank you apu!' })).public!.text).toBe('Thank you apu!')
+  })
+
+  it('the shop\'s own words are sent as they are', async () => {
+    const r = rules({ reply: { source: 'DEFAULT', public: { on: true, mode: 'TEXT', text: 'Thanks {name}! Check your inbox.', say_price: false }, private: { on: true, mode: 'AI', text: '' } } })
+    const d = await decideComment({ text: 'price?', name: 'Nadia Islam' }, r, flags, ai({}))
+    expect(d.public).toEqual({ text: 'Thanks Nadia! Check your inbox.', by: 'TEXT' })
+    expect(d.private!.text).toBe('Hi Nadia! Thanks for your interest.\n\nMoon Ring: ৳950')
+    expect(d.public_alone).toBeUndefined()
+  })
+
+  it('a price, however it is written', () => {
+    for (const t of ['Dam ৳950', '950৳', 'dam 950 taka', '950tk', 'Tk 950', 'BDT 1,250', 'দাম ৯৫০ টাকা', 'টাকা ৯৫০', '950/-', '৳ ৯৫০']) expect(hasPrice(t), t).toBe(true)
+    for (const t of ['Inbox e details pathiyechi', '2 din e delivery', 'size 38', '100% original', 'call 01712345678', '5 ta stock e ache']) expect(hasPrice(t), t).toBe(false)
+    expect(privatePrice([ring], 'EN')).toBe('Moon Ring: ৳950')
+    expect(publicPrice([ring], 'EN')).toBe('Price ৳950.')
+    expect(publicPrice([ring, chain, ring, chain], 'EN')).toBeNull()
+  })
+
+  it('the AI is told which way: check the inbox, or say the price here', () => {
+    const prompt = (want: CommentAiInput['want']) => commentPrompt({
+      comment: { text: 'inbox pls', name: 'Nadia' }, thread: [], post: rules().post, want,
+      facts: { shop: { name: 'Sonar' }, settings: { reply_language: 'AUTO', shop_notes: '', setup: {} }, delivery: null, products: [ring], examples: [], channel: { platform: 'FACEBOOK' } },
+    }).system
+    const inbox = prompt({ public: true, private: true, check: false, say_price: false, inbox: true })
+    expect(inbox).toContain('tell them to check their inbox')
+    expect(inbox).toContain('Never write a price')
+    expect(inbox).toContain('or only ask to be messaged ("inbox", "DM me", "pp"')
+    expect(inbox).toContain('"intent": one of PRICE (asks the price, or asks to be messaged with it')
+    const comment = prompt({ public: true, private: false, check: false, say_price: true, inbox: false })
+    expect(comment).toContain('say the price of the post\'s product here')
+    expect(comment).toContain('Invite them to message the page for details')
+    expect(comment).not.toContain('Never write a price')
+    const both = prompt({ public: true, private: true, check: false, say_price: true, inbox: true })
+    expect(both).toContain('you may add that the details are in their inbox')
+    // The shop's own private text goes: the AI's public reply still knows a message is sent.
+    expect(prompt({ public: true, private: false, check: false, say_price: false, inbox: true })).toContain('tell them to check their inbox')
   })
 })
 
