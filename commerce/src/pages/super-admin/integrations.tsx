@@ -363,7 +363,9 @@ function AiModelCard() {
     onSuccess: (r, v) => {
       const name = AI_PROVIDER_INFO[v.provider].name
       // A model name typed with a slip ("ilama-…"): saved under the provider's own name for it.
-      toast.success(r.corrected_from ? `${name} has no "${r.corrected_from}": saved as ${r.model}, which it answered with.` : r.tested ? `${name} answered. Saved.` : 'Saved')
+      // The model failed the practice chat: saved, not switched on; the models answering now stay as they are.
+      if (r.held) toast.error(r.held, { duration: 20_000 })
+      else toast.success(r.corrected_from ? `${name} has no "${r.corrected_from}": saved as ${r.model}, which it answered with.` : r.tested ? `${name} answered a practice chat. Saved.` : 'Saved')
       setEditing(null)
       done()
     },

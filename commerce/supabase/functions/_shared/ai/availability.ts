@@ -525,6 +525,29 @@ function colourOf(v: ProductVariant, firstOption: string): string {
   return /^default( title)?$/i.test(first) ? '' : first
 }
 
+/** The colour or metal of one variant of a product ('' when its variants differ by something else, like the size). */
+export function variantColour(d: ProductDetail, v: ProductVariant): string {
+  return colourOf(v, Array.isArray(d.option_names) ? String(d.option_names[0] ?? '') : '')
+}
+
+/** How many colours or metals a product comes in. */
+export function colourCount(d: ProductDetail): number {
+  return new Set(d.variants.map((v) => variantColour(d, v)).filter(Boolean)).size
+}
+
+/**
+ * One colour or size of a product as a picture card: that variant's own photo (or the product's, when its variants look
+ * the same), the product's name with the variant, and the variant's own price.
+ */
+export function variantCard(p: ProductDetail, v: ProductVariant, image: string | null | undefined, lang: Lang): ProductCard | null {
+  const url = image ?? p.images?.[0]
+  if (!url) return null
+  const old = Number(v.compare_at_price) > Number(v.price) ? Number(v.compare_at_price) : null
+  const named = p.variants.length > 1 && !/^default( title)?$/i.test(v.title ?? '')
+  const price = v.in_stock ? priceText({ price_min: Number(v.price), price_max: Number(v.price), compare_at: old }, lang) : OUT_OF_STOCK[lang][p.pre_order ? 'pre' : 'out']
+  return { product_id: p.product_id, title: named ? `${p.name} (${v.title})` : p.name, subtitle: price, image_url: url, url: p.link ?? null, feature: featureOf(p) || null }
+}
+
 /** Each colour or metal with its price, when a product comes in two or more ("• Silver: ৳1,250\n• Gold: ৳1,450"). */
 export function colourPrices(d: ProductDetail | null | undefined, lang: Lang): string | null {
   const first = Array.isArray(d?.option_names) ? String(d!.option_names[0] ?? '') : ''

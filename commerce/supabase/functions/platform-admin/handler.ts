@@ -40,6 +40,7 @@ import { checkAnthropicKey } from '../_shared/ai/anthropic.ts'
 import { AI_PROVIDERS as AI_PROVIDER_IDS, type AiProvider, checkGeminiKey } from '../_shared/ai/gemini.ts'
 import { checkBaseUrl, checkChatKey, checkOpenAiKey, type KeyCheck } from '../_shared/ai/openai.ts'
 import { PROVIDERS as AI_PROVIDERS, type SavedProvider, savedProviders } from '../_shared/ai/providers.ts'
+import { practiceChat } from '../_shared/ai/provider-check.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
 import { normalizeAccountId } from '../_shared/meta/graph.ts'
@@ -725,18 +726,30 @@ export default (
             correctedFrom = useModel
           }
         }
+        // A practice chat before this model answers customers: it must read a chat the team started and send the right
+        // colour's photo. A model that cannot is saved but not switched on (the ones answering now stay as they are);
+        // one already in use keeps its old model. "Use" switches it on anyway, as the owner's own choice.
+        let held: string | null = null
+        if (test && input.on !== false) {
+          const practice = await practiceChat({ provider: id, apiKey, model: savedModel ?? info.model, baseUrl: baseUrl ?? undefined })
+          if (!practice.ok) {
+            if (was.on && !input.api_key) throw new HttpError(422, `${practice.error} ${info.name} keeps the model it had.`, 'PRACTICE_FAILED')
+            held = practice.error
+          }
+        }
         if (input.api_key) {
           await rpc(admin, 'platform_secret_store', { p_key: info.secret, p_value: { api_key: input.api_key }, p_hint: keyHint(input.api_key), p_actor: user.id })
         }
         // A new key switches the provider on; one switched on for the first time joins the list after those in use.
-        const updated: SavedProvider = { ...was, model: savedModel, base_url: id === 'CUSTOM' ? baseUrl : null, on: input.on ?? (was.on || !!input.api_key) }
+        const updated: SavedProvider = { ...was, model: savedModel, base_url: id === 'CUSTOM' ? baseUrl : null, on: held ? false : input.on ?? (was.on || !!input.api_key) }
         const rest = saved.filter((x) => x.id !== id)
         const list = was.on ? saved.map((x) => (x.id === id ? updated : x)) : [...rest.filter((x) => x.on), updated, ...rest.filter((x) => !x.on)]
         await rpc(client, 'platform_setting_save', {
           p_key: 'ai_assistant', p_reason: `AI assistant: ${info.name}`,
           p_value: { ...before, providers: list, provider: undefined, model: undefined },
         })
-        return json(req, { ok: true, tested: test, model: savedModel ?? info.model, ...(correctedFrom ? { corrected_from: correctedFrom } : {}) })
+        return json(req, { ok: true, tested: test, model: savedModel ?? info.model, ...(correctedFrom ? { corrected_from: correctedFrom } : {}),
+          ...(held ? { held: `${held} It is saved but not switched on; the models answering now stay as they are. Try another model name, or press Use to switch it on anyway.` } : {}) })
       }
       case 'ai_service_clear': {
         await require(client, 'integrations', 'manage')

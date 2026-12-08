@@ -4,7 +4,7 @@
 // ("Try it", nothing sent, no order made) and the background descriptions of product photos.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { callsMade } from '../calls.ts'
-import { type CardInput, InboxGraph, inboxChannelKey, sendCardsAsText, sendCardsBatch, sendMessage, type SentCard } from '../inbox/meta.ts'
+import { type CardInput, failureText, InboxGraph, inboxChannelKey, sendCardsAsText, sendCardsBatch, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
@@ -86,6 +86,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     image: (url) => productImage(url),
     customerMedia: (m) => customerMedia(m, graph),
     linkedPhotos: (ids) => linkedPhotos(admin, ids),
+    variantImages: (id) => variantImages(admin, id),
   }
 }
 
@@ -111,6 +112,15 @@ export async function productDetails(client: SupabaseClient, ids: string[]): Pro
 async function linkedPhotos(client: SupabaseClient, ids: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>> {
   if (!ids.length) return []
   return rpc<Array<{ product_id: string; mime: string; data: string }>>(client, 'ai_photo_links_for', { p_product_ids: ids }).catch(() => [])
+}
+
+/**
+ * Each variant's own photo for a product ({variant_id: url}). Before the SQL for it is installed nothing is known:
+ * it throws, and the product's main photo goes under the product's own name.
+ */
+export async function variantImages(client: SupabaseClient, productId: string): Promise<Record<string, string>> {
+  const out = await rpc<Record<string, string> | null>(client, 'ai_variant_images', { p_product_id: productId })
+  return out && typeof out === 'object' ? out : {}
 }
 
 /** The button on a product card. */
@@ -151,13 +161,47 @@ interface Taken { cards: CardInput[]; left: number; lang: string; at: string; tr
 
 type Target = { platform: SendCtx['channel']['platform']; account_id: string; page_id: string | null; kind: 'MESSAGE'; to: string; inside_window: boolean }
 
+/**
+ * A reply that could not be sent (the answer itself was made): Meta refused it, or did not say whether it arrived.
+ * The message is the failure in words with Meta's own numbers (HTTP status, code, subcode, trace id).
+ */
+export class SendError extends Error {
+  constructor(readonly failure: SendFailure, message: string) {
+    super(message)
+  }
+}
+const asSendError = (e: unknown) => (e instanceof SendError ? e : new SendError(sendFailure(e), failureText(e)))
+
+/** What a failed try was: the AI model, sending through Meta, or a send Meta did not confirm (ai_finish's `kind`). */
+const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send failed', UNCONFIRMED: 'Delivery unconfirmed' } as const
+
 async function sendTarget(deps: LiveDeps, conversationId: string): Promise<{ ctx: SendCtx; target: Target }> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
   // Meta's 24-hour rule; the website chat has none.
   const inside = ctx.channel.platform === 'WEB' || insideReplyWindow(ctx.last_customer_message_at)
-  if (!inside) throw new Error('More than 24 hours since the customer wrote: Meta does not allow an automatic reply')
+  if (!inside) throw new SendError({ kind: 'WINDOW', final: true, action: null }, 'More than 24 hours since the customer wrote: Meta does not allow an automatic reply')
   return { ctx, target: { platform: ctx.channel.platform, account_id: ctx.channel.external_id, page_id: ctx.channel.page_id, kind: 'MESSAGE', to: ctx.thread_key, inside_window: inside } }
 }
+
+/**
+ * What Meta's refusal means for the channel, beside it under Messaging → Channels (what the owner does about it); a
+ * send that works again clears it. Only refusals that are about the Page or its connection, not about one customer.
+ */
+async function noteChannel(deps: LiveDeps, channel: { id: string; status: string }, failure: SendFailure | null): Promise<void> {
+  if (failure) {
+    if (!failure.action) return
+    const facts = [failure.status ? `HTTP ${failure.status}` : '', failure.code !== undefined ? `code ${failure.code}` : '', failure.subcode !== undefined ? `subcode ${failure.subcode}` : '', failure.trace ? `trace ${failure.trace}` : ''].filter(Boolean).join(', ')
+    await rpc(deps.admin, 'inbox_channel_status', { p_id: channel.id, p_status: 'FAILED', p_error: `${failure.action}${facts ? ` [${facts}]` : ''}`.slice(0, 500) }).catch(() => undefined)
+  } else if (channel.status === 'FAILED') {
+    await rpc(deps.admin, 'inbox_channel_status', { p_id: channel.id, p_status: 'OK', p_error: null }).catch(() => undefined)
+  }
+}
+
+/** Asked before a reply goes, and before each product photo (none before the SQL for it is installed: then it may go). */
+type MaySend = () => Promise<{ ok: boolean; newer: boolean }>
+const maySendFor = (deps: LiveDeps, conversationId: string, lease: string | undefined, lastCustomerAt: string | undefined): MaySend => () =>
+  rpc<{ ok?: boolean; newer?: boolean } | null>(deps.admin, 'ai_may_send', { p_conversation: conversationId, p_lease: lease ?? null, p_last_customer_at: lastCustomerAt ?? null })
+    .then((r) => ({ ok: r?.ok !== false, newer: r?.newer === true }), () => ({ ok: true, newer: false }))
 
 /**
  * Records one message the assistant sent. When Meta's own echo of it got here first, the row is there already,
@@ -182,8 +226,9 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
     return { sent: out.sent.length, rest: out.rest, stopped: !!out.stopped }
   } catch (e) {
     const body = cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
-    await record(deps, conversationId, autoKind, { body, error: (e as Error).message.slice(0, 400) }).catch(() => undefined)
-    throw e
+    const failed = asSendError(e)
+    await record(deps, conversationId, autoKind, { body, error: failed.message.slice(0, 480) }).catch(() => undefined)
+    throw failed
   }
 }
 
@@ -193,10 +238,19 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
  * Of its products, as many go as this call has room and time for (photos stop at `deadline`); the ones left come back
  * in `rest`, with the words that follow them.
  */
-async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number): Promise<{ sent: number; rest: Unsent | null }> {
-  const { target } = await sendTarget(deps, conversationId)
+async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
+  const { ctx, target } = await sendTarget(deps, conversationId)
+  // A person took the chat over while the answer was being made: nothing of it is sent.
+  if (maySend && !(await maySend()).ok) return { sent: 0, rest: null, cancelled: 'TAKEN_OVER' }
   let sent = 0
   let rest: Unsent | null = null
+  let cleared = false
+  /** The first message Meta took: a refusal noted beside the channel before is over. */
+  const worked = async () => {
+    if (cleared) return
+    cleared = true
+    await noteChannel(deps, ctx.channel, null)
+  }
   const autoKind = turn.handoff ? 'AI_HANDOFF' : 'AI'
   for (const o of turn.outgoing) {
     // After products left for the next call, the words that follow them wait too (the question which one to order).
@@ -206,8 +260,15 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
     }
     if (o.kind === 'cards') {
       const cards = o.cards.map((c) => ({ product_id: c.product_id, title: c.title, subtitle: c.subtitle, feature: c.feature ?? null, image_url: c.image_url, url: c.url }))
-      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH) })
+      // Before the photos, and after each: the customer wrote again (a correction: "gold na, silver") or a person took
+      // the chat over. Then the ones not sent yet are not sent, nor the words after them; the new message is answered.
+      const state = maySend ? await maySend() : { ok: true, newer: false }
+      if (!state.ok || state.newer) return { sent, rest: null, cancelled: state.ok ? 'CUSTOMER_WROTE' : 'TAKEN_OVER' }
+      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
+        next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
       sent += r.sent
+      if (r.sent) await worked()
+      if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
       if (r.rest.length) rest = { cards: r.rest, after: [], lang: turn.lang, at: new Date().toISOString() }
       continue
     }
@@ -216,10 +277,12 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       const r = await sendMessage(graph, target, o.kind === 'text' ? { text: o.text } : { image_url: o.url, text: o.caption })
       await record(deps, conversationId, autoKind, { body, external_id: r.external_id, attachments: r.attachments })
       sent++
+      await worked()
     } catch (e) {
-      await record(deps, conversationId, autoKind, { body, error: (e as Error).message.slice(0, 400) }).catch(() => undefined)
+      const failed = asSendError(e)
+      await record(deps, conversationId, autoKind, { body, error: failed.message.slice(0, 480) }).catch(() => undefined)
       // A photo that could not go is not worth the whole answer.
-      if (o.kind === 'text') throw e
+      if (o.kind === 'text') throw failed
     }
   }
   return { sent, rest }
@@ -268,6 +331,18 @@ export async function continueConversation(deps: LiveDeps, conversationId: strin
       const out = await sendProducts(deps, conversationId, graph, target, part.cards, part.lang, 'AI', { deadline: opts.deadline - 4_000, max: part.cards.length,
         // One product went: the database ticks it off and says whether the next may go.
         next: () => rpc<boolean>(deps.admin, 'ai_unsent_next', { p_conversation: conversationId, p_at: part.at }).then((v) => v === true, () => false) })
+        .catch(async (e) => {
+          // Meta refused the Page (or did not answer): the products still waiting are not tried again and again.
+          // The chat waits for a person, with Meta's reason; the refusal shows beside the channel.
+          const failed = asSendError(e)
+          if (failed.failure.final) {
+            await rpc(deps.admin, 'ai_unsent_stop', { p_conversation: conversationId, p_at: part.at }).catch(() => undefined)
+            await noteChannel(deps, ctx.channel, failed.failure)
+            await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId,
+              p_reason: `${KIND_LABEL[failed.failure.kind === 'UNCONFIRMED' ? 'UNCONFIRMED' : 'SEND_FAILED']}: ${failed.message.slice(0, 240)}` }).catch(() => undefined)
+          }
+          throw failed
+        })
       sent += out.sent
       // The customer wrote again, or a person took the chat over: nothing more of this answer goes.
       if (out.stopped) return { sent, left: 0 }
@@ -336,7 +411,15 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
       // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
-      const out = turn.outgoing.length ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000) : { sent: 0, rest: null }
+      const out: Awaited<ReturnType<typeof sendAll>> = turn.outgoing.length
+        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at))
+        : { sent: 0, rest: null }
+      if (out.cancelled) {
+        turn.state.steps.push({ tool: 'delivery', note: out.cancelled === 'TAKEN_OVER' ? 'A person took the chat over while the answer was being made: nothing more was sent'
+          : 'The customer wrote again before the photos went: they were not sent, and the new message is answered' })
+        // Products that were not sent were not shown.
+        if (out.cancelled === 'CUSTOMER_WROTE') turn.state.memory = { ...turn.state.memory, browse: context.state.memory?.browse }
+      }
       let sent = out.sent
       // Products that did not fit in this call wait for the next one (saved here, sent there). Before the SQL for it
       // is installed they go now, in one message as text.
@@ -355,7 +438,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         p_conversation: conversationId, p_lease: claim.lease,
         p: {
           answered_until: claim.last_customer_at, status: sent ? 'REPLIED' : 'SKIPPED', reply: turn.text.slice(0, 4000),
-          memory: turn.state.memory, pending, language: turn.lang, steps: turn.state.steps.slice(0, 30), model: context.platform.model,
+          memory: turn.state.memory, pending, language: turn.lang, steps: [...turn.state.steps, traceStep(context, turn, sent, out.rest?.cards.length ?? 0)].slice(0, 30), model: context.platform.model,
           input_tokens: turn.usage.input, output_tokens: turn.usage.output, ms: Date.now() - started, order_id: turn.state.orderId,
           // A pre-order or a payment proof waits for the team like a hand-over (the assistant pauses in that chat).
           handover_reason: turn.state.handover ?? (turn.state.preorder ? `Pre-order: ${turn.state.preorder.item}` : turn.state.payment ? `Advance payment: ${turn.state.payment.note.slice(0, 200)}` : null),
@@ -381,19 +464,46 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       return { status: sent ? 'REPLIED' : 'SKIPPED', replies, again: !!finish.again }
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e)
+      // What failed: sending through Meta (the answer was made), a send Meta did not confirm, or the AI model.
+      const send = e instanceof SendError ? e.failure : null
+      const kind = send ? (send.kind === 'UNCONFIRMED' ? 'UNCONFIRMED' : 'SEND_FAILED') : 'AI_FAILED'
+      // Meta refused the Page or the customer, or did not say whether the reply arrived: trying again by itself cannot
+      // help (and could send the same reply twice), so the chat waits for a person at once.
+      const final = !!send?.final
       void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `AI assistant could not answer: ${message}`,
-        context: { conversation_id: conversationId } })
+        context: { conversation_id: conversationId, kind, ...(send ? { meta_status: send.status ?? null, meta_code: send.code ?? null, meta_subcode: send.subcode ?? null, meta_trace: send.trace ?? null } : {}) } })
       await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
-        p: { status: 'FAILED', error: message.slice(0, 500), ms: Date.now() - started, steps: turn?.state.steps.slice(0, 30) ?? [], model: context.platform.model } }).catch(() => undefined)
+        p: { status: 'FAILED', kind, final, error: message.slice(0, 500), ms: Date.now() - started, model: context.platform.model,
+          ...(final ? { answered_until: claim.last_customer_at } : {}),
+          steps: [...(turn?.state.steps ?? []), { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL[kind]}: ${message.slice(0, 200)}` }].slice(0, 30) } }).catch(() => undefined)
+      // A refusal about the Page or its connection shows beside the channel, with what to do.
+      if (send) await noteChannel(deps, { id: context.channel.id, status: context.channel.status ?? 'OK' }, send)
       const { data: state } = await deps.admin.from('ai_conversations').select('attempts').eq('conversation_id', conversationId).maybeSingle()
-      const permanent = e instanceof GeminiError ? !e.retryable : /disconnected|24 hours/i.test(message)
+      const permanent = final || (e instanceof GeminiError ? !e.retryable : /disconnected/i.test(message))
       if (permanent || (state?.attempts ?? 0) >= 3) {
-        await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `The assistant could not answer: ${message.slice(0, 200)}` }).catch(() => undefined)
+        await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `${KIND_LABEL[kind]}: ${message.slice(0, 240)}` }).catch(() => undefined)
       }
       return { status: 'FAILED', replies }
     }
   }
   return { status: 'BUSY', replies }
+}
+
+/**
+ * For tracing a bad reply or a missing photo (Activity): the customer messages this answer was for (Meta's own ids),
+ * the AI model that answered, the products and the colour chosen, and what reached the customer.
+ */
+function traceStep(context: AiContext, turn: TurnResult, sent: number, left: number): TurnResult['state']['steps'][number] {
+  const from = context.state.answered_until
+  const incoming = (context.messages as Array<AiMessage & { external_id?: string | null }>)
+    .filter((m) => m.direction === 'IN' && (!from || m.created_at > from)).map((m) => m.external_id ?? m.id).slice(-5)
+  const products = [...new Set(turn.outgoing.flatMap((o) => (o.kind === 'cards' ? o.cards.map((c) => c.title) : [])))].slice(0, 20)
+  const focus = turn.state.memory.focus
+  return {
+    tool: 'trace',
+    args: { incoming, model: turn.model ?? context.platform.model, products, variant: focus?.variant ?? null, delivered: sent, waiting: left },
+    note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'} with ${turn.model ?? context.platform.model}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}`,
+  }
 }
 
 /** The scheduled run for one store: due conversations, then a few product photos to describe. */
@@ -551,6 +661,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     image: (url) => productImage(url),
     customerMedia: async (m) => uploads.get(m.id) ?? null,
     linkedPhotos: (ids) => linkedPhotos(staff, ids),
+    variantImages: (id) => variantImages(staff, id),
   }
   const turn = await runTurn(context, { env, gemini, deadline: Date.now() + 45_000 })
   const pending = turn.state.pending ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? new Date().toISOString() } : null

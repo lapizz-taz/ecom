@@ -2245,6 +2245,7 @@ CREATE TABLE inbox_messages (
   private_reply INTEGER DEFAULT 0 NOT NULL CHECK (private_reply IN (0, 1)),
   transcript TEXT,
   referral TEXT CHECK (referral IS NULL OR json_valid(referral)),
+  holding INTEGER DEFAULT 0 NOT NULL CHECK (holding IN (0, 1)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
   CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF', 'FLOW')),

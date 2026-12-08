@@ -293,7 +293,8 @@ export const aiServiceSave = (input: { enabled: boolean; providers?: Array<{ id:
 /** One provider's key, model and (custom) address, checked with the provider before it is saved. */
 export const aiProviderSave = (input: { provider: AiProviderName; api_key?: string; model?: string; base_url?: string; on?: boolean }) =>
   // `corrected_from`: the model name typed with a slip; `model` is the provider's own name, saved instead.
-  invokeFunction<{ ok: boolean; tested: boolean; model?: string; corrected_from?: string }>('platform-admin', { action: 'ai_provider_save', ...input })
+  // `held`: the model failed the practice chat, so it is saved but not switched on (why, in words).
+  invokeFunction<{ ok: boolean; tested: boolean; model?: string; corrected_from?: string; held?: string }>('platform-admin', { action: 'ai_provider_save', ...input })
 export const aiServiceClear = (provider?: AiProviderName) =>
   invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear', ...(provider ? { provider } : {}) })
 

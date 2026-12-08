@@ -46,8 +46,13 @@ export interface Pending {
 
 export interface PhotoMatch { product_id: string; name: string; confidence: number }
 export interface Memory {
-  /** The product the conversation is about ("etar price", "silver ta nibo"). */
-  focus?: { product_id: string; name: string }
+  /**
+   * When this chat session started: the customer's first message after 12 hours without one from them. What is
+   * remembered belongs to that session; a later session starts with nothing remembered (the transcript stays for staff).
+   */
+  session?: string
+  /** The product the conversation is about ("etar price", "silver ta nibo"), with the colour or size chosen when one is. */
+  focus?: { product_id: string; name: string; variant_id?: string; variant?: string }
   /** What each customer photo was matched to, by message id. */
   photos?: Record<string, PhotoMatch[]>
   last_order?: { id: string; number: string; total: number }
@@ -178,4 +183,6 @@ export interface ToolEnv {
   customerMedia(message: AiMessage): Promise<InlineMedia | null>
   /** Customers' photos the team linked to these products (Train AI), up to two each. */
   linkedPhotos?(productIds: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>>
+  /** Each variant's own photo for one product ({variant_id: url}); none for a variant without one. */
+  variantImages?(productId: string): Promise<Record<string, string>>
 }

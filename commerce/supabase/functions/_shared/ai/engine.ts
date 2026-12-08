@@ -16,6 +16,7 @@ import { type Lang, replyLanguage } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
+import { focusFromHistory, sessionOf } from './session.ts'
 import { humanize } from './style.ts'
 import { paymentText, placedText, preorderText, ticketText } from './summary.ts'
 import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
@@ -42,6 +43,8 @@ export interface TurnResult {
   rounds: number
   /** The chat goes to the team: every message of this answer is the handoff (the customer still waits for a person). */
   handoff: boolean
+  /** The AI model that answered, when it was not the first in Super Admin's list (that one failed and the next stepped in). */
+  model?: string
   /** Where the conversation goes in AI Management (null: where it is, or Active; an order request is set when placed). */
   route: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | 'PAYMENT' | 'SPAM' | null; intent: Intent | null }
 }
@@ -124,9 +127,12 @@ export async function repliedProduct(unanswered: AiMessage[], messages: AiMessag
   return null
 }
 
-/** Only hello, salam or a greeting like it (then the store's greeting is the whole answer). */
-const HELLO = /^(hi+|hello+|hlw|helo|hey|hy|hii+|salam|salaam|slm|assalamu ?alaikum|asalamu ?alaikum|assalamualaikum|asalamualaikum|asslamualaikum|aslamualaikum|as-?salamu ?alaikum|good (morning|evening|afternoon)|হ্যালো|হাই|সালাম|আসসালামু ?আলাইকুম|আস্সালামু ?আলাইকুম)( (apu|vai|bhai|bhaiya|sir|madam|ji|everyone|আপু|ভাই|ভাইয়া))?$/i
-export const isHello = (text: string) => HELLO.test(text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N} -]+/gu, ' ').replace(/\s+/g, ' ').trim())
+/**
+ * The model's word for "nothing to add" after the shop's greeting (the customer only said hello). No list of greeting
+ * words is kept: the AI model reads the message, in any language, and says so itself (the owner, 9 Dec 2026).
+ */
+export const NOTHING_TO_ADD = 'NONE'
+const saysNothing = (text: string) => /^[\s\p{P}]*none[\s\p{P}]*$/iu.test(text)
 
 /** Long replies split where a paragraph ends (Messenger takes 2,000 characters per message). */
 export function splitText(text: string, max = 1900): string[] {
@@ -148,11 +154,15 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const now = deps.now ?? (() => new Date())
   const usage = { input: 0, output: 0 }
   const add = (u: { input: number; output: number }) => { usage.input += u.input; usage.output += u.output }
-  const messages = context.messages.map((m) => ({ ...m, attachments: m.attachments ?? [] }))
-  const ctx: AiContext = { ...context, messages }
+  // The session these messages belong to: after 12 hours without a message from the customer a new one starts, with
+  // nothing remembered and only its own messages read (the transcript stays for the team).
+  const session = sessionOf(context.messages, context.state.memory)
+  const messages = session.messages.map((m) => ({ ...m, attachments: m.attachments ?? [] }))
+  const ctx: AiContext = { ...context, messages,
+    state: session.fresh ? { ...context.state, memory: {}, pending: null, language: null } : context.state }
 
   // The customer messages this answer is for, and their voice notes as text.
-  const pre = buildHistory(messages, context.state.answered_until, new Map())
+  const pre = buildHistory(messages, ctx.state.answered_until, new Map())
   const transcripts: TurnResult['transcripts'] = []
   let voiceFailed: string | null = null
   for (const m of pre.unanswered) {
@@ -183,11 +193,22 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     if (img) media.set(m.id, img)
   }
 
-  const history = buildHistory(messages, context.state.answered_until, media)
+  const history = buildHistory(messages, ctx.state.answered_until, media)
   const customerTexts = messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
   const asked = history.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
-  const lang = replyLanguage(context.settings.reply_language, context.state.language, customerTexts)
-  const state = createToolState(context.state.memory, context.state.pending)
+  const lang = replyLanguage(context.settings.reply_language, ctx.state.language, customerTexts)
+  const state = createToolState(ctx.state.memory, ctx.state.pending)
+  if (session.start) state.memory.session = session.start
+  if (session.fresh) state.steps.push({ tool: 'session', note: 'A new chat session: the customer was away for 12 hours or more, so earlier messages are not used' })
+  // The product this session is about, when nothing says so yet (the chat began with the team or another AI model):
+  // the one product photo the shop last sent in it.
+  if (!state.memory.focus) {
+    const shown = focusFromHistory(messages)
+    if (shown) {
+      state.memory.focus = shown
+      state.steps.push({ tool: 'history', note: `Read from the chat: it is about ${shown.name}` })
+    }
+  }
   if (voiceFailed) state.steps.push({ tool: 'voice_note', error: voiceFailed, note: 'The voice note could not be written down: the rest of the messages were answered' })
   // "Ata", "eta", "this one" in reply to the shop's own product photo or its words (Messenger's and WhatsApp's reply):
   // that product, so the order goes on (the owner, 8 Dec 2026: "Ata" in reply to a bracelet's photo was not understood).
@@ -222,18 +243,17 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     return { outgoing: [], text: '', state, lang, transcripts, usage, rounds: 0, handoff: false, route: { queue: 'SPAM', intent: null } }
   }
 
-  // The store's own greeting at the start of a chat (nothing went to this customer before); only hello: it is the answer.
+  // The store's own greeting, once per session: before the first reply of a chat, or of a new session after 12 hours
+  // away (nothing reached this customer in it yet, from the assistant or the team). Whatever they wrote goes to the AI
+  // model all the same: it answers their question after the greeting, or says there is nothing to add.
   const greeting = (context.settings.greeting ?? '').trim()
   const greet = !!greeting && !messages.some((m) => m.direction === 'OUT')
   if (greet) state.steps.push({ tool: 'greeting', note: 'Sent your greeting' })
-  if (greet && asked.length > 0 && asked.every((t) => isHello(t))) {
-    return { outgoing: [{ kind: 'text', text: greeting }], text: greeting, state, lang, transcripts, usage, rounds: 0, handoff: false, route: { queue: null, intent: null } }
-  }
 
   // How this shop shows products (AI assistant → Settings → Showing products).
   const show = showProducts(context.settings.products)
-  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeted: greet })
-  const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: context.state.pending }
+  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null })
+  const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: ctx.state.pending }
   /** Products are on their way (send_product_photos). */
   const showing = () => !!state.browse || state.outgoing.some((o) => o.kind === 'cards')
 
@@ -241,12 +261,19 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let text = ''
   let rounds = 0
   let nudged = false
+  let answeredBy = ''
   try {
     for (; rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
       const out = await generate({ ...via(deps.gemini),
         system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
       add(out.usage)
+      // Another model of Super Admin's list answered (the first one failed): noted once, for tracing.
+      const by = (out as { provider?: string; model?: string }).provider
+      if (by && !answeredBy) {
+        answeredBy = `${by} ${(out as { model?: string }).model ?? ''}`.trim()
+        state.steps.push({ tool: 'model', note: `The first AI model did not answer: ${answeredBy} answered instead, with the same chat history and instructions` })
+      }
       if (!out.calls.length) {
         // It wrote that photos were sent and sent none: told so once, it calls send_product_photos (or takes the words back).
         if (!nudged && claimsPhotos(out.text) && !showing() && !(deps.deadline && Date.now() > deps.deadline)) {
@@ -278,7 +305,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     // Every AI model failed (busy, down, its key refused): what the store's own data answers still goes (their orders'
     // status, the products they asked to see), read from their words by fixed rules, the only time those are used. With
     // nothing to answer from, the try fails and the chat waits for a person in Unreplied.
-    if (!(e instanceof GeminiError) || state.outgoing.length || state.browse || state.pending !== context.state.pending || state.orderId) throw e
+    if (!(e instanceof GeminiError) || state.outgoing.length || state.browse || state.pending !== ctx.state.pending || state.orderId) throw e
     const said = await fromStoreData()
     if (said === null) throw e
     text = said
@@ -292,7 +319,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   async function fromStoreData(): Promise<string | null> {
     let any = false
     let words = ''
-    if (context.settings.can_track_orders !== false && !context.state.pending) {
+    if (context.settings.can_track_orders !== false && !ctx.state.pending) {
       const recent = customerTexts.slice(-4)
       const askedPhone = phonesIn(asked)[0] ?? null
       // The order they ask about: named now, or in the message their mobile number answers ("1002 order ?", then "0177…").
@@ -315,7 +342,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     }
     const last = state.memory.browse ?? null
     let question = productQuestion(asked, last, now())
-    if (question?.followUp && context.state.pending) question = null
+    if (question?.followUp && ctx.state.pending) question = null
     if (question && !(question.specific && state.memory.focus)) {
       const started = Date.now()
       const hits = await deps.env.searchProducts(question.query, MAX_CARDS).catch(() => null)
@@ -341,6 +368,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     return any ? words : null
   }
 
+  // After the shop's greeting the model had nothing to add (the customer only said hello): the greeting is the answer.
+  if (greet && saysNothing(text)) text = ''
   // As the shop writes: no dashes, ৳ before the amount.
   text = humanize(text.trim(), lang)
 
@@ -355,7 +384,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.outgoing = []
     state.browse = null
     // Nor does a product the model looked up anyway become the product of the chat.
-    state.memory.focus = context.state.memory?.focus
+    state.memory.focus = ctx.state.memory?.focus
   }
 
   // A customer who says an item came damaged, wrong or short gets a ticket even if the model missed it.
@@ -374,7 +403,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       state.steps.push(step)
     }
   }
-  const newSummary = state.pending && state.pending !== context.state.pending ? state.pending : null
+  const newSummary = state.pending && state.pending !== ctx.state.pending ? state.pending : null
   // The products the model chose to show, as this shop shows them (the owner's video, 8 Dec 2026): each one as its photo,
   // then its name, its price (each colour with its price; "Ekhon stock e nei" for those out of stock, after the others),
   // its main feature and its link, then which one to order; no list before them. What the model answered to another
@@ -403,7 +432,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   } else if (state.browse) {
     // Not shown after all (the chat went to the team, or an order took over): nothing is remembered as shown.
     state.browse = null
-    state.memory.browse = context.state.memory?.browse
+    state.memory.browse = ctx.state.memory?.browse
   }
   // Particular products the model chose (the look-alikes of a customer's photo, products they named): the photos one
   // by one, then its question or "Kon ta order korte chan?".
@@ -417,7 +446,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     text = question ? lines.slice(0, -1).join('\n').trim() : text
     closing = question || closingText(lang, cards.length)
     // One product shown: the chat is about it now ("eta nibo" means this one).
-    if (cards.length === 1) state.memory.focus = { product_id: cards[0].product_id, name: cards[0].title }
+    if (cards.length === 1 && state.memory.focus?.product_id !== cards[0].product_id) state.memory.focus = { product_id: cards[0].product_id, name: cards[0].title }
   }
   // A reply that lists products it looked up, as text: they go as photos instead, like every product shown (seen live on
   // 8 Dec 2026: eleven bracelets as one text and no photo).
@@ -445,7 +474,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Gave the status of their order' })
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
-  if (!text && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment) {
+  if (!text && !greet && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment) {
     state.handover = 'The assistant had no answer'
   }
 
@@ -491,5 +520,5 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const flat = (t: string) => t.split('\n').map((l) => l.replace(/^•\s*/, '').trim()).filter(Boolean).join(', ')
   const photosLine = cards.length ? `Photos: ${cards.map((c) => `${c.title} (${flat(c.subtitle)})`).join('; ')}` : ''
   const logged = [greet ? greeting : '', body, photosLine, closing, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n')
-  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route }
+  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route, ...(answeredBy ? { model: answeredBy } : {}) }
 }

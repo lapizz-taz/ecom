@@ -40,7 +40,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { isCronRequest } from '../_shared/cron.ts'
 import { handle, HttpError, json, readJson, readText } from '../_shared/http.ts'
-import { attachmentType, commentAction, type CommentOp, fetchPost, fetchRecentPosts, hint, InboxGraph, inboxChannelKey, type OutgoingFile, type PostDetails, sendMessage } from '../_shared/inbox/meta.ts'
+import { attachmentType, commentAction, type CommentOp, failureText, fetchPost, fetchRecentPosts, hint, InboxGraph, inboxChannelKey, type OutgoingFile, type PostDetails, sendFailure, sendMessage } from '../_shared/inbox/meta.ts'
 import {
   type CommentAiInput, commentAiInput, type CommentDecision, type CommentFacts, type CommentRules, commentWriter, decideComment, type Removal, SAMPLE_COMMENTS,
 } from '../_shared/inbox/comments.ts'
@@ -132,6 +132,10 @@ const schema = z.discriminatedUnion('action', [
     private_reply: z.boolean().optional(),
     // Comments: also (or only) message the person privately.
     private_text: z.string().max(4000).optional(),
+    // A reply that only holds the customer ("let me check"): the question stays in Unreplied.
+    holding: z.boolean().optional(),
+    // The product a photo shows (Send a product), so "eta nibo" after it is understood by the assistant.
+    product: z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(200) }).optional(),
   }),
   z.object({ action: z.literal('comment_action'), message_id: z.string().uuid(), op: z.enum(['like', 'unlike', 'hide', 'unhide', 'delete']) }),
   z.object({ action: z.literal('post_refresh'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
@@ -1243,10 +1247,13 @@ export default (
           : [{ text: input.text, file: input.file as OutgoingFile | undefined, image_url: input.image_url, private_reply: input.private_reply }]
         let messageId: string | null = null
         for (const part of parts) {
+          // The photo of a product keeps which product it shows.
+          const shown = input.product && part.image_url ? { product_id: input.product.id, name: input.product.name } : {}
           const outgoing = {
             conversation_id: input.conversation_id, body: part.text?.trim() || null, reply_to_id: input.reply_to_id ?? null, private_reply: !!part.private_reply,
+            holding: !!input.holding && ctx.kind !== 'COMMENT',
             attachments: part.file ? [{ type: attachmentType(part.file.mime), name: part.file.name, mime: part.file.mime }]
-              : part.image_url ? [{ type: 'image', url: part.image_url }] : [],
+              : part.image_url ? [{ type: 'image', url: part.image_url, ...shown }] : [],
           }
           try {
             const sent = await sendMessage(g, {
@@ -1254,17 +1261,26 @@ export default (
               inside_window: insideReplyWindow(ctx.last_customer_message_at),
             }, { text: part.text, file: part.file, image_url: part.image_url, reply_to_external_id: replyExternal, private_reply: part.private_reply })
             const r = await rpc<{ message_id: string | null }>(admin, 'inbox_record_outgoing', {
-              p: { ...outgoing, external_id: sent.external_id, attachments: sent.attachments.length ? sent.attachments : outgoing.attachments },
+              p: { ...outgoing, external_id: sent.external_id,
+                attachments: sent.attachments.length ? sent.attachments.map((a) => (a.type === 'image' ? { ...a, ...shown } : a)) : outgoing.attachments },
               p_actor: staff.user.id,
             })
             messageId = r.message_id
+            // A refusal noted beside the channel before is over: Meta took this one.
+            if (ctx.channel.status === 'FAILED') await rpc(admin, 'inbox_channel_status', { p_id: ctx.channel.id, p_status: 'OK', p_error: null }).catch(() => undefined)
           } catch (e) {
-            const message = e instanceof Error ? e.message : String(e)
+            // Meta's reason with its own numbers (HTTP status, code, subcode, trace id) on the message; what the owner
+            // does about it beside the channel, when it is about the Page or its connection.
+            const failure = sendFailure(e)
+            const message = e instanceof MetaApiError || failure.kind === 'UNCONFIRMED' ? failureText(e) : e instanceof Error ? e.message : String(e)
             await rpc(admin, 'inbox_record_outgoing', { p: { ...outgoing, error: message }, p_actor: staff.user.id }).catch(() => undefined)
-            if (e instanceof MetaApiError && e.tokenInvalid) {
-              await rpc(admin, 'inbox_channel_status', { p_id: ctx.channel.id, p_status: 'FAILED', p_error: message }).catch(() => undefined)
+            if (failure.action) {
+              const facts = [failure.status ? `HTTP ${failure.status}` : '', failure.code !== undefined ? `code ${failure.code}` : '', failure.subcode !== undefined ? `subcode ${failure.subcode}` : '', failure.trace ? `trace ${failure.trace}` : ''].filter(Boolean).join(', ')
+              await rpc(admin, 'inbox_channel_status', { p_id: ctx.channel.id, p_status: 'FAILED', p_error: `${failure.action}${facts ? ` [${facts}]` : ''}`.slice(0, 500) }).catch(() => undefined)
             }
-            throw metaError(e)
+            void logEvent({ level: 'WARN', category: 'WEBHOOK', source: 'inbox', merchantId: staff.merchantId, message: `A reply could not be sent: ${message}`,
+              context: { conversation_id: input.conversation_id, kind: failure.kind, meta_status: failure.status ?? null, meta_code: failure.code ?? null, meta_subcode: failure.subcode ?? null, meta_trace: failure.trace ?? null } })
+            throw new HttpError(422, message, 'META_REJECTED')
           }
         }
         return json(req, { ok: true, message_id: messageId })

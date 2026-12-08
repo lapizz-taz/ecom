@@ -56,8 +56,10 @@ describe('tenancy: structure', () => {
       // platform's prices and gateway switches; the website keeps how a visitor arrived with their own sign-up;
       // adding a custom domain checks the platform's reserved names and whether another store holds its www/apex twin;
       // connecting a Shopify or WooCommerce store asks whether another business holds it (yes or no);
-      // the look-only demo keeps its accounts' sign-in details as they are when Supabase Auth writes them.
-      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(127)
+      // the look-only demo keeps its accounts' sign-in details as they are when Supabase Auth writes them;
+      // the assistant's call back for product photos still to send (ai_kick) reads the cron secret, after checking
+      // the conversation is the calling store's.
+      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(128)
     }))
 
   it('turns existing data into Merchant #1', () =>

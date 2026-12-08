@@ -67,7 +67,7 @@ describe('a chat the assistant could not answer waits for a person in Unreplied'
       await asSystem(db)
       const failed = await state(db, m.conversation_id)
       expect(failed).toMatchObject({ queue: 'UNREPLIED', mode: 'AI', last_error: 'Gemini is busy or the key reached its limit; it tries again shortly' })
-      expect(failed.unreplied_reason).toBe('The assistant could not answer: Gemini is busy or the key reached its limit; it tries again shortly')
+      expect(failed.unreplied_reason).toBe('AI generation failed: Gemini is busy or the key reached its limit; it tries again shortly')
       expect(failed.due_at).not.toBeNull()
       // Counted where the team looks (AI Management → Unreplied).
       await asUser(db, owner)
@@ -113,7 +113,7 @@ describe('a chat the assistant could not answer waits for a person in Unreplied'
         const s = await state(db, m.conversation_id)
         expect(s.queue, `try ${stop}`).toBe('UNREPLIED')
         if (stop < 3) {
-          expect(s).toMatchObject({ mode: 'AI', unreplied_reason: 'The assistant stopped while answering' })
+          expect(s).toMatchObject({ mode: 'AI', unreplied_reason: 'AI generation failed: the assistant stopped while answering' })
           expect(s.due_at).not.toBeNull()
         } else {
           expect(s).toMatchObject({ mode: 'HUMAN', last_error: 'The assistant stopped while answering, three times' })
@@ -134,7 +134,7 @@ describe('a chat the assistant could not answer waits for a person in Unreplied'
       await db.query(`update public.ai_conversations set queue = 'RESOLVED', due_at = now() where conversation_id = $1`, [m.conversation_id])
       expect((await claim(db, m.conversation_id)).skip).toBe('TOO_OLD')
       await asSystem(db)
-      expect(await state(db, m.conversation_id)).toMatchObject({ queue: 'UNREPLIED', unreplied_reason: 'The customer waited over 30 minutes and the assistant did not answer' })
+      expect(await state(db, m.conversation_id)).toMatchObject({ queue: 'UNREPLIED', unreplied_reason: 'Needs staff answer: the customer waited over 30 minutes and the assistant did not answer' })
     }))
 })
 
