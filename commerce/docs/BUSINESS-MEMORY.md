@@ -519,7 +519,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     same way (the inbox function's ai_photo_link reads it from Meta; over 450 KB is refused).
   - Tested: `availability.test.ts`, `engine.test.ts`, `shop-flow.test.ts` (greeting → cards → area → summary → yes → the order for the same total,
     payment proof, spam, the writing), `providers.test.ts`, `supabase/tests/db/ai-shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
-- Photos and the order texts (8 Dec 2026, from the owner's live Messenger test; no SQL). Live, "Yes akta bracelet chai ami" got a text list with no
+- Photos and the order texts (8 Dec 2026, from the owner's live Messenger test; no SQL; published 8 Dec 2026, live fa63eda, with the fixes
+  below). Live, "Yes akta bracelet chai ami" got a text list with no
   photos, and "Pic of all" got "pic pathiye dilam" with none sent: the assistant had called send_product_photos and Meta refused every photo sent
   by its link ("(#100) Upload attachment failure", Shopify PNGs on cdn.shopify.com), while the text went anyway. Now:
   - Photos go as files: the Worker fetches a JPEG copy at most 1080 px wide (Shopify's `width=1080&format=jpg` on the same link, `photoSource`),
@@ -557,7 +558,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     with the price, "Eta confirm korte chan?" → "eta nibo" → "1. Apnar nam 2. Mobile number 3. Delivery address" → the summary with ৳130
     delivery → "ji confirm" → the confirmation).
 - Unreplied, order status and the live chats (8 Dec 2026, from the owner's live screenshots; SQL 9, `supabase/migrations/20261227000100_ai_unreplied_tracking.sql`,
-  safe to run again, run after SQL 8; NOT yet run on the live database or published, as of 8 Dec 2026). Live, a customer sent a voice note, her
+  safe to run again, run after SQL 8; run on the live database by the owner and published on 8 Dec 2026, live 03a76a5: the Cloudflare Worker
+  serves the inbox and the assistant (`worker/functions.ts`; there is no Supabase inbox function), and its build passed). Live, a customer sent a voice note, her
   mobile number and "order staus ki atat"; the model failed ("Last try failed: G…"), nobody answered, and the chat sat in Resolved. Every store:
   - A try that failed goes to AI Management → Unreplied at once (`ai_finish` FAILED; a ticket stays a ticket), with unreplied_reason "The assistant
     could not answer: …" above the chat (the Unreplied list says "Waiting for a person" where no handoff message went, "Handoff sent … ago" where
