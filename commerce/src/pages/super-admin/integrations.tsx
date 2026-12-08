@@ -360,7 +360,13 @@ function AiModelCard() {
   })
   const saveProvider = useMutation({
     mutationFn: (v: { provider: AiProviderName; api_key?: string; model?: string; base_url?: string }) => aiProviderSave(v),
-    onSuccess: (r, v) => { toast.success(r.tested ? `${AI_PROVIDER_INFO[v.provider].name} answered. Saved.` : 'Saved'); setEditing(null); done() },
+    onSuccess: (r, v) => {
+      const name = AI_PROVIDER_INFO[v.provider].name
+      // A model name typed with a slip ("ilama-…"): saved under the provider's own name for it.
+      toast.success(r.corrected_from ? `${name} has no "${r.corrected_from}": saved as ${r.model}, which it answered with.` : r.tested ? `${name} answered. Saved.` : 'Saved')
+      setEditing(null)
+      done()
+    },
     onError: (e) => toast.error(toUserMessage(e)),
   })
   const s = status.data
@@ -440,7 +446,14 @@ function AiModelCard() {
                     <div className="space-y-1.5"><Label htmlFor="ai-key">{info.name} API key</Label><Input id="ai-key" type="password" autoComplete="off" value={editing.api_key} onChange={(e) => setEditing({ ...editing, api_key: e.target.value.trim() })} placeholder={p.has_key ? `Saved (${p.key_hint}), paste only to change` : info.placeholder} /></div>
                     <div className="space-y-1.5">
                       <Label htmlFor="ai-model">Model</Label>
-                      <Input id="ai-model" className="font-mono" value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value.trim() })} placeholder={info.model || 'The model name your address uses'} />
+                      <Input id="ai-model" className="font-mono" value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value.trim() })} placeholder={info.model || 'The model name your address uses'}
+                        autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-describedby="ai-model-help" />
+                      {p.id !== 'CUSTOM' && (
+                        <p id="ai-model-help" className="text-xs text-muted-foreground">
+                          Leave it empty to use <button type="button" className="font-mono text-foreground underline underline-offset-2" onClick={() => setEditing({ ...editing, model: '' })}>{info.model}</button>.
+                          {' '}A name typed with a small slip is put right from the key's own list of models.
+                        </p>
+                      )}
                       {p.id === 'GEMINI' && <p className="text-xs text-muted-foreground">Google's choice for new keys: <span className="font-mono">gemini-3.5-flash-lite</span>. New keys can no longer use gemini-2.5-flash.</p>}
                       {!p.voice && <p className="text-xs text-muted-foreground">It does not hear voice notes: Gemini, OpenAI or Groq in the list writes them down.</p>}
                     </div>
