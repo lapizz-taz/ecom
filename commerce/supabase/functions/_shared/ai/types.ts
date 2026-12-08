@@ -115,6 +115,8 @@ export interface AiContext {
   } | null
   /** "Order er ki obostha?": the status of the customer's own orders, looked up before the answer (set by the engine). */
   tracked_orders?: string | null
+  /** They gave a mobile number with no order on it (or not the order they named): what to say (set by the engine). */
+  orders_not_found?: string | null
 }
 
 export interface InlineMedia { mime: string; data: string }

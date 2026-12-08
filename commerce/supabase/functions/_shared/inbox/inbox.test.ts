@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { commentAction, fetchPost, inPool, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendMessage } from './meta.ts'
+import { commentAction, fetchPost, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendMessage, startPool } from './meta.ts'
 import { insideReplyWindow, messengerReferral, parseWebhook, toIso, validSignature, whatsappReferral } from './parse.ts'
 
 describe('inbox webhooks: Messenger and Instagram', () => {
@@ -362,17 +362,44 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(delivered(fetchFn)).toEqual(['Four Leaf Clover Bracelet Silver\nDam ৳339'])
   })
 
-  it('inPool keeps each result in its place and leaves out what fails; past the deadline it says so', async () => {
-    expect(await inPool([3, 1, 2], 2, async (n) => {
-      await new Promise((r) => setTimeout(r, n * 5))
-      if (n === 1) throw new Error('refused')
+  it('startPool gives each item its own result as soon as it is ready, at most so many at a time; none started past the deadline', async () => {
+    let running = 0
+    let most = 0
+    const order: number[] = []
+    const pool = startPool([30, 5, 20, 1], 2, async (n) => {
+      most = Math.max(most, ++running)
+      await new Promise((r) => setTimeout(r, n))
+      running--
+      if (n === 5) throw new Error('refused')
       return n * 10
-    })).toEqual({ results: [30, null, 20], cut: false })
-    const late = await inPool([1, 2], 1, async (n) => {
-      await new Promise((r) => setTimeout(r, 40))
-      return n
-    }, Date.now() + 10)
-    expect(late.cut).toBe(true)
+    })
+    pool.forEach((p, i) => void p.then(() => order.push(i)))
+    expect(await Promise.all(pool)).toEqual([300, null, 200, 10])
+    expect(most).toBe(2)
+    // The second and fourth were ready before the first: nobody waits for the slowest.
+    expect(order.indexOf(1)).toBeLessThan(order.indexOf(0))
+    expect(order.indexOf(3)).toBeLessThan(order.indexOf(0))
+    const fn = vi.fn(async (n: number) => n)
+    expect(await Promise.all(startPool([1, 2], 1, fn, Date.now() - 1))).toEqual([null, null])
+    expect(fn).not.toHaveBeenCalled()
+  })
+
+  it('each product goes as soon as its own photo is uploaded: the first is sent while the others still upload', async () => {
+    const five = ['a', 'b', 'c', 'd', 'e'].map((k) => ({ title: `Ring ${k}`, subtitle: 'Dam ৳500', image_url: `https://cdn.shopify.com/s/files/1/${k}.png`, url: null }))
+    const { g, fetchFn } = world({ photoMs: 40 })
+    const events: string[] = []
+    const real = fetchFn.getMockImplementation()!
+    fetchFn.mockImplementation(async (input, init) => {
+      const r = await real(input, init)
+      const url = String(input)
+      if (url.startsWith('https://cdn.shopify.com/')) events.push(`photo ${url.split('/').pop()!.split('.')[0]} fetched`)
+      if (/\/messages$/.test(url) && typeof init?.body === 'string' && init.body.includes('attachment_id')) events.push(`photo ${JSON.parse(init.body).message.attachment.payload.attachment_id.slice(4)} sent`)
+      return r
+    })
+    await sendCards(g, messenger, five, 'Dekhun')
+    expect(delivered(fetchFn)).toEqual(five.flatMap((c) => [`att-${c.title.slice(-1)}`, `${c.title}\nDam ৳500`]))
+    // The fifth photo is fetched only after one of the first four (four at a time); the first product did not wait for it.
+    expect(events.indexOf('photo a sent')).toBeLessThan(events.indexOf('photo e fetched'))
   })
 
   it('a shop\'s plain-http photo (WooCommerce) is uploaded as a file; Meta never gets that link, not even on a card', async () => {

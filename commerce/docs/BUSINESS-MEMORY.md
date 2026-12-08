@@ -595,6 +595,28 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     `availability.test.ts`, `inbox.test.ts`, `supabase/tests/db/ai-unreplied-tracking.test.ts` (Postgres and the Worker's engine), and end to end in
     `scripts/audit/ai-assistant-e2e.cjs` (every model down: the voice note, the number and "order staus ki atat" → the status; a failed try →
     Unreplied, then answered when the model is back; a stranger's change; another shop's earphones; all four bracelets with their features and "Ata").
+- A wrong number and the photos (8 Dec 2026, evening, from the owner's live screenshots; no SQL; not published yet). Live, "1002?", "1002 order ?",
+  the assistant asked for the mobile number, a wrong number came, and the reply was "Order 1003: cancel hoyeche." (the chat's own order, on
+  another number: the status check had dropped the order number and looked up the chat's orders). "Bracelet dekhao" got "Ji, ache." and 11
+  bracelets as text with no photo, and "Pic" one long text with links: the model had called send_product_photos with 8 (then 6) of them, which
+  skipped the full list, and after three model rounds (about 24 s) the photos ran out of time. Every store:
+  - The status check carries the order number from the message their mobile number answers ("1002 order ?", then the number; `orderNumberIn`
+    in `tracking.ts` reads "1002 order", "1046 er order", and a bare "1002?" in a message about orders), and with a mobile number given keeps
+    only the orders on it (found by it, or its last three digits; `onNumber`). None: the not-found text in the reply language, with the number
+    they typed, never another order's status, whatever the model wrote (`notFoundText`; the model gets NO ORDER ON THE MOBILE NUMBER THEY GAVE):
+    "01770493943 number e order 1002 pacchi na. Order korar somoy je mobile number diyechilen, seta ekbar check kore janaben?" (BN "… নম্বরে
+    অর্ডার 1002 পাচ্ছি না। …", EN "I can't find order 1002 on …"). No "bhaiya" or "apu" in it: the customer may be either.
+  - Asking to see products with nothing else to answer ("bracelet dekhao", "ring ache?", "akta bracelet chai", "Pic" after a list, with "hi"
+    or "ok" alongside; no photo, voice note or order summary waiting) is answered from the catalog at once, without the AI model (`browseOnly` in
+    `engine.ts`, Activity: "Answered from the catalog at once"): the list with prices, every photo with its name, price and feature, then which
+    one. "600 er moddhe?" with none fitting gets the none-fits text the same way. With another question in the same messages the model answers
+    as before, and its own photos of a few of the kind give way to all of them; photos it chooses itself (look-alikes) get the same shape (its
+    words or "Ei je chobi gulo:", the photos, its question or "Kon ta confirm korte chan?"); after send_product_photos no further model round.
+  - Photos are sent as each upload finishes (`sendCards`, `startPool` in `meta.ts`: four uploads at a time, each product as soon as its own photo
+    is ready, in order), not after every upload; out of time, the rest still go as one text. send_product_photos looks its products up side by side.
+  - Tested: `tracking.test.ts`, `engine.test.ts` (both live chats replayed: the wrong number in Banglish, Bangla and English, with no order
+    number, and the right number; "Bracelet dekhao" and "Pic" with no model call), `inbox.test.ts` (the first photo goes while the fifth still
+    uploads), `shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs` (run 60, 171 of 171 checks).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
