@@ -20,7 +20,6 @@ export interface SetupKnowledge {
   return_pays_wrong?: string
   return_pays_mind?: string
   style_example?: string
-  support_hours?: string
   open_parcel?: string
   open_parcel_check?: string
   pickup?: boolean
@@ -104,7 +103,6 @@ export function setupPrompt(k: SetupKnowledge, delivery: DeliveryFacts | null | 
     add(`Pre-orders: ${k.preorder === 'ALL' ? 'any product that is out of stock' : 'only the out-of-stock products get_product marks pre_order'} can be pre-ordered${k.preorder_advance ? `; advance: ${k.preorder_advance}` : ''}${k.preorder_days ? `; it takes ${k.preorder_days}` : ''}.${k.preorder_note ? ` ${k.preorder_note}` : ''}`)
   } else if (k.preorder === 'NO') add('Pre-orders: not taken.')
 
-  add(k.support_hours && `The team's hours: ${k.support_hours}.`)
   add(k.style_example && `Write in the shop's own voice, like this example from the team (in the customer's language, still short): "${k.style_example}"`)
   return lines.join('\n')
 }

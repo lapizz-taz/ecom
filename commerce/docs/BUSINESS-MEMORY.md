@@ -303,7 +303,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   clicked your ad" in Test your assistant (real chats from an ad are understood since SQL 6, below). Activity lists every
   answer with what it looked up. Not yet: replies typed in Meta Business Suite do not pause it; invoices are not recorded as printed (labels
   are). Local end-to-end test with stand-in Gemini and Meta: `scripts/audit/ai-assistant-e2e.cjs`.
-- AI setup (built 7 Dec 2026, from the owner's own list of questions; shortened the same day at the owner's word to 11 questions;
+- AI setup (built 7 Dec 2026, from the owner's own list of questions; shortened the same day at the owner's word to 11 questions, and to
+  10 on 8 Dec 2026 when the owner took out Human support (when to hand over, who receives it, support hours): the assistant hands over by
+  itself when the store, the setup answers, the documents and the approved answers have no answer, or a customer asks for a person, and the
+  chat waits in AI Management → Unreplied; extra hand-over rules stay in Settings → Your team takes over; no store had saved that step;
   `20261223000100_ai_setup.sql` (the long version) was run on 7 Dec, and `20261223000200_ai_setup_shorter.sql` takes out what the owner
   removed and adds pre-orders; the screens published 7 Dec, live commit e116b5d, were the long version): Messaging → AI assistant → Setup
   (the first tab for managers, inbox.manage; `src/features/inbox/ai-setup.tsx`, choices and the prompt text in
@@ -311,8 +314,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   it sells, 2 delivery charges by area (Inside Dhaka, Around Dhaka, Rest of Bangladesh to start; edits the store's real delivery zones,
   settings.manage, and the free-delivery threshold setting, so New Order, the website and the assistant's quote agree), 3 working days
   per area and places not delivered to, 4 payment methods and when an advance is needed, 5 return days, conditions, who pays delivery
-  (damaged, wrong, changed mind), 6 reply language and one example reply in the brand's voice, 7 when to hand over, who receives it
-  (handoff_assignee: a chat that goes to Unreplied or Tickets is assigned to them unless someone has it) and support hours; then three
+  (damaged, wrong, changed mind), 6 reply language and one example reply in the brand's voice (7, when to hand over, who receives it and
+  support hours, was removed on 8 Dec 2026; handoff_assignee still assigns a handed-over chat when set, and none is); then three
   common questions (approved answers, note "From the setup"), opening the parcel before paying, pickup, and pre-orders (the products out
   of stock now are listed, out_of_stock in ai_setup_view; tick some, preorder "SOME" + ai_settings.preorder_products, or Select all,
   preorder "ALL": every product out of stock now or later; the advance, how long it takes, a note). Orders are always taken in the chat.
@@ -487,7 +490,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Greeting: AI assistant → Settings → Greeting (ai_settings.greeting, `ai_greeting_save`, inbox.manage, up to 500 characters): sent first when
     nothing went to the customer before; only hello → the greeting is the whole answer; otherwise the answer follows and the model is told not to
     greet again. Test your assistant uses the saved one.
-  - Products as cards: "Bracelet আছে?" → "জি, আছে।" then every product of that kind in stock as a card (photo, name, selling price, View button to
+  - Products as cards (how they are sent changed on 8 Dec 2026: the list first, then one product per message, see "Photos and the order texts"
+    below): "Bracelet আছে?" → "জি, আছে।" then every product of that kind in stock as a card (photo, name, selling price, View button to
     its link; Messenger and Instagram: a generic template, up to 10; WhatsApp and the website chat: a photo with the name, price and link under it;
     if Meta refuses the template the same goes as text; `sendCards` in `_shared/inbox/meta.ts`), then "আরও আছে…" when there are more. A colour or
     metal and a budget ("৬০০ টাকার মধ্যে", "600 er moddhe", "under 600", "1000 er upore", "500-800") narrow it (budgetIn); a follow-up within a day
@@ -515,6 +519,42 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     same way (the inbox function's ai_photo_link reads it from Meta; over 450 KB is refused).
   - Tested: `availability.test.ts`, `engine.test.ts`, `shop-flow.test.ts` (greeting → cards → area → summary → yes → the order for the same total,
     payment proof, spam, the writing), `providers.test.ts`, `supabase/tests/db/ai-shop-flow.test.ts`, and end to end in `scripts/audit/ai-assistant-e2e.cjs`.
+- Photos and the order texts (8 Dec 2026, from the owner's live Messenger test; no SQL). Live, "Yes akta bracelet chai ami" got a text list with no
+  photos, and "Pic of all" got "pic pathiye dilam" with none sent: the assistant had called send_product_photos and Meta refused every photo sent
+  by its link ("(#100) Upload attachment failure", Shopify PNGs on cdn.shopify.com), while the text went anyway. Now:
+  - Photos go as files: the Worker fetches a JPEG copy at most 1080 px wide (Shopify's `width=1080&format=jpg` on the same link, `photoSource`),
+    without the Meta token (`InboxGraph.photoFile`: JPEG, PNG or GIF, at most 8 MB; WebP and AVIF refused), and uploads it (Messenger and
+    Instagram: message_attachments; WhatsApp: /media); else the link as before. Also for the team's own product photos (sendMessage). A shop's
+    photo on plain http (some WooCommerce shops) is fetched and uploaded too; Meta is only ever given https links (`sendablePhoto`).
+  - One product per message (`sendCards`): the photo, then its name, price and link as text; a photo that cannot go at all becomes a card with the
+    photo's link (Messenger, Instagram: a one-product generic template), refused too, plain text. send_product_photos (up to 10) sends the same way.
+    The photos are fetched and uploaded side by side first (four at a time, `inPool`), then sent by their ids in order. An answer from the webhook
+    has about 27 s (the Worker's limit is about 30 s): photos stop 4 s before that, and the products not sent yet go as one text message with their
+    names, prices and links, so an answer is never cut off (runner `sendAll` deadline). WhatsApp gets the link once when its upload failed.
+  - One product shown (a list of one, or "Pic of all" of one): it becomes the product the chat is about (memory.focus), so "eta nibo" or "ji"
+    goes straight to the order.
+  - Asking to see products, not only "ache?": want, show and picture words (chai, lagbe, dekhan, pic, chobi, want, show, চাই, লাগবে, দেখান, ছবি)
+    with a kind ("akta bracelet chai", "bracelet dekhan", "আংটি চাই"); not "order korte chai", "size 7 lagbe" or "Ancient Ring silver size 7 nibo".
+    The answer (the owner's way): the model's own short yes, every product with its name and price ("• Four Leaf Clover Bracelet Black: ৳409",
+    on sale "৳690 (ager dam ৳850)"), then each one's photo with its price one by one, then "Kon ta confirm korte chan?" (one product: "Eta …").
+  - "Pic of all", "chobi gula den", "ছবি দিন" after a list: the photos of the same kind with the same preferences ("Ei je chobi gulo:", the photos,
+    the question). After a list the model wrote itself (no browse memory), the products the last reply names (by name, from the catalog) go, whatever
+    the model says (Activity: "the photo request check"). The prompt and the tool forbid saying photos were sent without sending them.
+  - Details: once the product is chosen the model calls prepare_order with it; what is missing goes in the owner's words, never the model's
+    (`detailsAsk`): "Order korte amader lagbe:\n1. Mobile number\n2. Delivery address (area o district soho)" (EN "To place your order, we need:",
+    BN "অর্ডার করতে আমাদের লাগবে:"), the name only when the chat has no real one (the Messenger/Instagram/WhatsApp name is used, not "Customer" or
+    "Website visitor"), just the area question when the address has no area.
+  - Confirmation after the yes (`placedConfirmation`, from the confirmed summary's own numbers, stored in the pending summary as totals and days):
+    "Your Order has been placed successfully ✅ / Order number / each product x quantity and its price in Taka / Delivery Charge / Total / Delivery
+    Details: Phone Number, Address / We hope you will receive your order within 1 to 2 working days. / Thank you for ordering", in the customer's
+    language (Banglish "Apnar order successfully place hoyeche ✅", BN "আপনার অর্ডার সফলভাবে হয়েছে ✅"); the model's own words are dropped. It no
+    longer says the team will call to confirm (the owner's template has no such line).
+  - Tested: `inbox.test.ts` (no token to the shop's server, uploads, WebP refused, one product per message, the card and text fallbacks, four
+    uploads at a time in order, the deadline, a hanging photo, an http photo, WhatsApp's link once), `engine.test.ts` (the owner's three messages,
+    one product → the chat's product), `availability.test.ts`, `shop-flow.test.ts`, and `scripts/audit/ai-assistant-e2e.cjs` (the stand-in Meta
+    takes uploads and says which photo each carried; the owner's own chat: "Yes akta bracelet chai ami" → the bracelet and its price, its photo
+    with the price, "Eta confirm korte chan?" → "eta nibo" → "1. Mobile number 2. Delivery address" → the summary with ৳130 delivery → "ji confirm"
+    → the confirmation).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

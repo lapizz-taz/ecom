@@ -103,8 +103,9 @@ interface SendCtx {
 /**
  * Sends the answer in the customer's thread, each message recorded as the assistant's (failed ones too). An answer
  * that hands the chat to the team is recorded as the handoff (AI_HANDOFF): the customer still waits for a person.
+ * Product photos stop at `deadline`: the products left go as one text message, so the answer ends in time.
  */
-async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult): Promise<number> {
+async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number): Promise<number> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
   // Meta's 24-hour rule; the website chat has none.
   const inside = ctx.channel.platform === 'WEB' || insideReplyWindow(ctx.last_customer_message_at)
@@ -117,7 +118,7 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // The products as cards (photo, name, price, the page to open); each message Meta took is recorded with its words.
       const cards = o.cards.map((c) => ({ title: c.title, subtitle: c.subtitle, image_url: c.image_url, url: c.url }))
       try {
-        for (const r of await sendCards(graph, target, cards, VIEW[turn.lang] ?? VIEW.EN)) {
+        for (const r of await sendCards(graph, target, cards, VIEW[turn.lang] ?? VIEW.EN, { deadline })) {
           await rpc(deps.admin, 'inbox_record_outgoing', { p: { conversation_id: conversationId, body: r.body, auto_kind: autoKind, external_id: r.external_id, attachments: r.attachments }, p_actor: null })
           sent++
         }
@@ -173,7 +174,8 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       const graph = new InboxGraph(token, deps.appSecret)
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
-      const sent = turn.outgoing.length ? await sendAll(deps, conversationId, graph, turn) : 0
+      // Photos stop 4 s before the deadline, leaving time for the rest as text and for recording the answer.
+      const sent = turn.outgoing.length ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000) : 0
       replies += sent
       const pending: Pending | null = turn.state.pending
         ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? (sent ? new Date().toISOString() : null) }

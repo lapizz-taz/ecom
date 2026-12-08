@@ -4,7 +4,7 @@
 // have" with the products and their prices.
 import { PRODUCT_TYPES } from '../inbox/product-types.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
-import type { CatalogHit, ProductCard } from './types.ts'
+import type { BriefItem, CatalogHit, ProductCard, ProductDetail } from './types.ts'
 
 export type { ProductCard }
 
@@ -19,6 +19,8 @@ export interface ProductQuestion {
   min?: number | null; max?: number | null
   /** Built on the customer's earlier preferences ("600 er moddhe?" after "silver bracelet ache?"). */
   followUp?: boolean
+  /** They asked for the pictures ("bracelet er pic den", "pic of all" after a list). */
+  photos?: boolean
 }
 
 /** What the customer last asked to see, kept between messages so a follow-up keeps the preferences. */
@@ -33,13 +35,21 @@ export interface BrowseMemory {
 const clean = (s: string) => ` ${s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim()} `
 const wordsOf = (s: string) => new Set(s.normalize('NFC').split(/\s+/).filter(Boolean))
 
-/** Asking whether there is one, or what it costs. */
+/**
+ * Asking whether there is one, or what it costs, or to see them: "ring ache?", "ring er dam koto?", and (8 Dec 2026)
+ * "akta bracelet chai ami", "bracelet dekhan", "bracelet er pic den", "আংটি চাই", "show me rings".
+ */
 const ASKS = [
   / (ache|ase|asey|ace|acy|achy|asay|achhe|acche|achay|achen|available|availabe|avilable|pawa jabe|paowa jabe|paoa jabe|pabo|pawa jay|pawa jaay) /,
   / do (you|u) (have|sell) | have (you|u) got | (you|u) have any | any .{1,30} available /,
   / (dam|daam|price|prices|how much) | (koto|kto) (taka|tk) /,
   new RegExp(' (আছে|আছেন|পাওয়া যাবে|পাওয়া যায়|পাবো|দাম|কত টাকা) '.normalize('NFC')),
+  / (chai|cai|chay|chaai|chacchi|lagbe|lagto|dekhan|dekhaben|dekhao|dekhate|dekhai|dekhabe|dekhte|pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|want|need|looking for|show|see) /,
+  new RegExp(' (চাই|লাগবে|দেখান|দেখাও|দেখাবেন|দেখতে|ছবি|পিক|ফটো) '.normalize('NFC')),
 ]
+
+/** Asking for pictures: "pic of all", "chobi gula den", "ছবি দিন", "photos please". */
+const PHOTO_ASK = new RegExp(' (pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|ছবি|ছবিগুলো|পিক|পিকচার|ফটো) '.normalize('NFC'))
 
 /** Words that say nothing about which product (greetings, "do you have", "price", "the", "your"…). */
 const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader vai bhai bhaiya vaiya apu apa sir madam mam please plz pls
@@ -50,6 +60,9 @@ const FILLER = wordsOf(`ki kono kichu kichhu apnader apnar apnara apni tomader v
   can i get want buy my for with of to it this that what which all item items product products jinis mal kache kase wala wali type model
   shop store page your our we keu kew reply den din dibo diben janaben janan bolen bolben ektu akhon ekhon aj ajke dekhi dekhte pari parbo
   jante chacchi dada still now today more other another else one ones kind kinds types aro onno arekta
+  yes ami amra amio need looking see send pic pics picture pictures photo photos chobi chhobi image images dekhate dekhai dekhabe
+  cai chay chaai lagto kinte ata atar ota otar eitar sob sobgula sobgulo shob gulor
+  আমি আমরা ছবি ছবিগুলো পিক পিকচার ফটো দেখাও দেখাবেন দেখতে সব সবগুলো এইটা ওইটা
   thik thk achha accha acha hmm hum ha haa haan jee jii oke okk dhonnobad thanks thank tnx ty bujhlam bujhchi sure alright fine good nice
   wow sundor shundor darun joss pochondo hoise hoyeche hoye gese geche tumi khub onek admin moderator online active sobai
   taka tk last final fixed kom beshi ace acy achy asay naki kina to toh tho re go ni hoy korbo korben bro vaia apuu plzz k kii currently
@@ -136,12 +149,12 @@ function questionIn(text: string): ProductQuestion | null {
     // The catalog's words are mostly English: the kind's English word, with theirs and the narrowing words.
     const english = hit.v.type.keys[0]
     const query = [...new Set([english, hit.v.phrase, ...extra])].join(' ')
-    return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific, ...budgetIn(text) }
+    return { query, kind: hit.v.type.name, words: [hit.v.phrase], extra, specific, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
   }
   // A kind we do not know ("tasbih ache?"): their own words, when they name something.
   const words = tokens.filter((w) => !FILLER.has(w) && !/^[\d০-৯]+$/.test(w))
   if (!words.length || words.length > 3 || words.some((w) => COLOUR.has(w) || COLOUR_NAMES.has(w)) || !words.some((w) => w.length >= 3)) return null
-  return { query: words.join(' '), kind: null, words, extra: [], specific: false, ...budgetIn(text) }
+  return { query: words.join(' '), kind: null, words, extra: [], specific: false, ...budgetIn(text), ...(PHOTO_ASK.test(t) ? { photos: true } : {}) }
 }
 
 /** Bangla digits as ASCII, "1,200" as 1200, lower case: for reading amounts. */
@@ -184,6 +197,8 @@ function followUpIn(text: string, last: BrowseMemory): ProductQuestion | null {
   if (!tokens.length || tokens.some((w) => OTHER_TOPIC.has(w))) return null
   const base = { query: last.query, kind: last.kind, words: last.words, specific: false, followUp: true }
   if (last.offered && tokens.length <= 4 && YES_SHOW.test(t)) return { ...base, extra: [], min: null, max: null }
+  // "Pic of all", "chobi gula den", "ছবি দিন": the photos of what they last asked to see, with the same preferences.
+  if (PHOTO_ASK.test(t) && tokens.length <= 8 && !/ (ta|ti|টা|টি|eta|etar|ata|atar|eita|eitar|ota|otar|oita|oitar|এটা|এটার|এইটা|ওটা|ওইটা) /.test(t)) return { ...base, extra: last.extra, min: last.min ?? null, max: last.max ?? null, photos: true }
   const budget = budgetIn(text)
   // "silver ta ache?" asks about the product of the chat, not more of the kind.
   const specific = / (ta|ti|টা|টি) /.test(t)
@@ -290,6 +305,29 @@ export function priceText(h: { price_min: number; price_max: number; compare_at?
   return `${PRICE[lang].price} ${priceOf(h, lang)}`
 }
 
+/** Whether a message asks for pictures ("pic of all", "chobi gula den", "ছবি দিন", "photos please"). */
+export const asksForPhotos = (text: string) => PHOTO_ASK.test(clean(text))
+
+/** One product (from get_product) as a picture card: its first photo, name, selling price and page. */
+export function cardOf(p: ProductDetail, lang: Lang): ProductCard | null {
+  const url = p.images?.[0]
+  if (!url) return null
+  const prices = p.variants.map((v) => Number(v.price)).filter((n) => n > 0)
+  const olds = p.variants.filter((v) => Number(v.compare_at_price) > Number(v.price)).map((v) => Number(v.compare_at_price))
+  const price = prices.length ? priceText({ price_min: Math.min(...prices), price_max: Math.max(...prices), compare_at: olds.length ? Math.max(...olds) : null }, lang) : ''
+  return { product_id: p.product_id, title: p.name, subtitle: price, image_url: url, url: p.link ?? null }
+}
+
+/** The products a reply names, in the order it names them (the longest name first when one contains another). */
+export function namedIn(reply: string, products: BriefItem[]): BriefItem[] {
+  const text = reply.normalize('NFC').toLowerCase()
+  const found = products
+    .filter((p) => p.name && p.name.trim().length >= 3)
+    .map((p) => ({ p, at: text.indexOf(p.name.normalize('NFC').toLowerCase().trim()) }))
+    .filter((x) => x.at >= 0)
+  return found.sort((a, b) => a.at - b.at || b.p.name.length - a.p.name.length).map((x) => x.p)
+}
+
 /** Picture cards for the products (Messenger and Instagram show at most 10). */
 export const productCards = (products: CatalogHit[], lang: Lang, max = 10): ProductCard[] =>
   products.slice(0, max).map((h) => ({ product_id: h.product_id, title: h.name, subtitle: priceText(h, lang), image_url: h.image_url ?? null, url: h.link ?? null }))
@@ -303,8 +341,40 @@ const MORE: Record<Lang, string> = {
   BANGLISH: 'Aro ache. Budget ba color bolle beche dite pari.',
   BN: 'আরও আছে। বাজেট বা রং বললে বেছে দিতে পারি।',
 }
-/** After the cards, when there are more than the cards show. */
+/** After the list, when there are more than it shows. */
 export const moreText = (lang: Lang) => MORE[lang]
+
+const WAS: Record<Lang, string> = { EN: 'was', BANGLISH: 'ager dam', BN: 'আগের দাম' }
+/** A product's price in the list: "৳409", "৳1,250 theke ৳1,450", on sale "৳690 (ager dam ৳850)". */
+export function listPrice(h: { price_min: number; price_max: number; compare_at?: number | null }, lang: Lang): string {
+  const old = Number(h.compare_at ?? 0)
+  if (Number(h.price_min) === Number(h.price_max) && old > Number(h.price_min)) return `${taka(h.price_min, lang)} (${WAS[lang]} ${taka(old, lang)})`
+  return priceOf(h, lang)
+}
+
+/** Every product with its name and price, one per line (the owner's "all product price" before the photos). */
+export const listText = (products: CatalogHit[], lang: Lang) => products.map((h) => `• ${h.name}: ${listPrice(h, lang)}`).join('\n')
+
+const CLOSING: Record<Lang, { many: string; one: string }> = {
+  EN: { many: 'Which one would you like to confirm?', one: 'Would you like to confirm this one?' },
+  BANGLISH: { many: 'Kon ta confirm korte chan?', one: 'Eta confirm korte chan?' },
+  BN: { many: 'কোনটা কনফার্ম করতে চান?', one: 'এটা কনফার্ম করতে চান?' },
+}
+/** After the photos: which one they want ("Then which one do u wanna confirm"). */
+export const closingText = (lang: Lang, count: number) => (count === 1 ? CLOSING[lang].one : CLOSING[lang].many)
+
+const PHOTOS: Record<Lang, string> = { EN: 'Here are the photos:', BANGLISH: 'Ei je chobi gulo:', BN: 'এই যে ছবিগুলো:' }
+/** Before the photos when they asked for the pictures of what they already saw listed. */
+export const photosLead = (lang: Lang) => PHOTOS[lang]
+
+/**
+ * The first line of the reply: the model's own short "yes" ("Ji, amader kachhe kichu sundor bracelet ache!"), not a
+ * product line, a price or a question (the list and the question come after it); else "জি, আছে।".
+ */
+export function leadFrom(reply: string, products: CatalogHit[], lang: Lang): string {
+  const first = withoutListedProducts(reply, products).split('\n').map((l) => l.trim()).find(Boolean) ?? ''
+  return first && first.length <= 160 && !/[?？]|৳|\d{3,}/.test(fromBanglaDigits(first)) ? first : leadText(lang)
+}
 
 /** The kind in the customer's language: "ব্রেসলেট", "bracelet". */
 function kindWord(q: ProductQuestion, lang: Lang): string {

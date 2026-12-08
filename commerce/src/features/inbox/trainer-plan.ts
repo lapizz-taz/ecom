@@ -62,7 +62,6 @@ export function trainerPlan(f: TrainerFacts): { stages: PlanStage[]; readiness: 
       { id: 'tried', label: 'Tried it in Test your assistant', done: f.preview_runs_30d > 0, to: '/admin/inbox/assistant' },
       { id: 'check', label: 'Full check scored 70 or more', done: (f.last_check?.score ?? 0) >= 70, to: '#full-check',
         note: f.last_check ? `Last: ${f.last_check.score}` : undefined },
-      { id: 'assignee', label: 'Who gets the chats it hands over', done: f.handoff_assignee, to: SETUP, optional: true },
       { id: 'missed', label: 'Questions it could not answer, taught', done: f.unanswered_14d === 0, to: TRAINING, optional: true,
         note: f.unanswered_14d ? `${f.unanswered_14d} in 14 days` : undefined },
     ] },

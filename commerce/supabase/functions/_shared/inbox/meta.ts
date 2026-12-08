@@ -68,6 +68,26 @@ export class InboxGraph {
     return this.url(path).then((u) => this.call<T>(u, { method: 'POST', body: form }))
   }
 
+  /**
+   * A product photo as a file we upload ourselves, so Meta never has to fetch it: when Meta fetches a Shopify photo by
+   * its link it refuses it ("(#100) Upload attachment failure", seen live on 8 Dec 2026). JPEG, PNG or GIF only (what
+   * Messenger and WhatsApp take), at most 8 MB; null when the photo cannot be had. Never sends the token.
+   */
+  async photoFile(url: string): Promise<OutgoingFile | null> {
+    if (!/^https?:\/\//i.test(url)) return null
+    try {
+      const response = await this.fetchFn(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(15_000) })
+      if (!response.ok) return null
+      const mime = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase().replace('image/jpg', 'image/jpeg')
+      if (!/^image\/(jpeg|png|gif)$/.test(mime)) return null
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      if (!bytes.length || bytes.length > 8_000_000) return null
+      return { name: `photo.${mime === 'image/jpeg' ? 'jpg' : mime.slice(6)}`, mime, data: base64(bytes) }
+    } catch {
+      return null
+    }
+  }
+
   /** A file the Graph API hands out by URL (WhatsApp media), with the same token. */
   async download(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
     const response = await this.fetchFn(url, { headers: { Authorization: `Bearer ${this.token}` }, signal: AbortSignal.timeout(30_000) })
@@ -91,6 +111,40 @@ export function friendly(code: number | undefined, subcode: number | undefined, 
 export const hint = (token: string) => `••••${token.slice(-4)}`
 
 export interface OutgoingFile { name: string; mime: string; data: string /* base64 */ }
+
+/** Bytes as base64, in chunks (a large photo would overflow the call stack in one go). */
+function base64(bytes: Uint8Array): string {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
+/**
+ * A product photo as we fetch it to upload it ourselves: an http or https link (null otherwise, e.g. a drawn
+ * placeholder), a Shopify photo as a JPEG at most 1080 px wide instead of the original (often a large PNG), which
+ * Shopify's image server makes from the same link (`width`, `format`). A WooCommerce shop's photo on plain http is
+ * fetched too: Meta gets the bytes, never that link.
+ */
+export function photoSource(url: string | null | undefined): string | null {
+  if (!url || !/^https?:\/\//i.test(url)) return null
+  let u: URL
+  try {
+    u = new URL(url)
+  } catch {
+    return null
+  }
+  if (u.hostname === 'cdn.shopify.com' || u.pathname.includes('/cdn/shop/')) {
+    if (!u.searchParams.has('width') && !u.searchParams.has('height')) u.searchParams.set('width', '1080')
+    if (!u.searchParams.has('format')) u.searchParams.set('format', 'jpg')
+  }
+  return u.toString()
+}
+
+/** A product photo's link as Meta may be given it (a card's picture, a WhatsApp image by link): https only, else null. */
+export function sendablePhoto(url: string | null | undefined): string | null {
+  const u = photoSource(url)
+  return u && /^https:\/\//i.test(u) ? u : null
+}
 
 export function attachmentType(mime: string): 'image' | 'video' | 'audio' | 'file' {
   if (mime.startsWith('image/')) return 'image'
@@ -122,6 +176,10 @@ export interface SendInput {
   text?: string
   file?: OutgoingFile
   image_url?: string
+  /** A photo already uploaded for this chat (uploadPhoto: Messenger/Instagram attachment id, WhatsApp media id), sent by its id. */
+  media_id?: string
+  /** Send `image_url` by its link only: no copy fetched or uploaded (it was tried already). */
+  by_link?: boolean
   /** WhatsApp: the message this answers. */
   reply_to_external_id?: string
   /** Comments: answer in the customer's inbox instead of under the post. */
@@ -140,19 +198,35 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
     const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to: t.to,
       ...(input.reply_to_external_id ? { context: { message_id: input.reply_to_external_id } } : {}) }
     let attachments: InboxAttachment[] = []
-    let payload: Record<string, unknown>
-    if (input.file) {
+    let payload: Record<string, unknown> | null = null
+    // A photo uploaded beforehand goes by its id; else a product photo goes as a file we upload, like Messenger's (else by
+    // its link, as before).
+    if (input.media_id) {
+      payload = { ...base, type: 'image', image: { id: input.media_id, ...(text ? { caption: text } : {}) } }
+      attachments = input.image_url ? [{ type: 'image', url: input.image_url }] : []
+    }
+    const photo = !payload && !input.file && !input.by_link && input.image_url ? await g.photoFile(photoSource(input.image_url) ?? input.image_url) : null
+    const file = payload ? null : input.file ?? photo
+    if (file) {
       const form = new FormData()
       form.set('messaging_product', 'whatsapp')
-      form.set('type', input.file.mime)
-      form.set('file', blobOf(input.file), input.file.name)
-      const media = await g.postForm<{ id: string }>(`${t.account_id}/media`, form)
-      const type = attachmentType(input.file.mime)
-      const kind = type === 'file' ? 'document' : type
-      payload = { ...base, type: kind, [kind]: { id: media.id, ...(kind === 'document' ? { filename: input.file.name } : {}), ...(text && kind !== 'audio' ? { caption: text } : {}) } }
-      attachments = [{ type, media_id: media.id, mime: input.file.mime, name: input.file.name }]
+      form.set('type', file.mime)
+      form.set('file', blobOf(file), file.name)
+      const media = await g.postForm<{ id: string }>(`${t.account_id}/media`, form).catch((e: unknown) => {
+        if (!photo) throw e
+        return null
+      })
+      if (media) {
+        const type = attachmentType(file.mime)
+        const kind = type === 'file' ? 'document' : type
+        payload = { ...base, type: kind, [kind]: { id: media.id, ...(kind === 'document' ? { filename: file.name } : {}), ...(text && kind !== 'audio' ? { caption: text } : {}) } }
+        attachments = photo ? [{ type: 'image', url: input.image_url! }] : [{ type, media_id: media.id, mime: file.mime, name: file.name }]
+      }
+    }
+    if (payload) {
+      // Sent below.
     } else if (input.image_url) {
-      payload = { ...base, type: 'image', image: { link: input.image_url, ...(text ? { caption: text } : {}) } }
+      payload = { ...base, type: 'image', image: { link: sendablePhoto(input.image_url) ?? input.image_url, ...(text ? { caption: text } : {}) } }
       attachments = [{ type: 'image', url: input.image_url }]
     } else {
       payload = { ...base, type: 'text', text: { body: text ?? '', preview_url: true } }
@@ -177,18 +251,34 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
     ? { messaging_type: 'RESPONSE' }
     : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
   let attachments: InboxAttachment[] = []
-  let message: Record<string, unknown>
-  if (input.file) {
-    const type = attachmentType(input.file.mime)
+  let message: Record<string, unknown> | null = null
+  // A product photo goes as a file we upload: Meta refuses to fetch a Shopify photo by its link ("(#100) Upload
+  // attachment failure"). When it cannot be had or uploaded, the link is tried as before.
+  if (input.media_id) {
+    message = { attachment: { type: 'image', payload: { attachment_id: input.media_id } } }
+    attachments = input.image_url ? [{ type: 'image', url: input.image_url }] : []
+  }
+  const photo = !message && !input.file && !input.by_link && input.image_url ? await g.photoFile(photoSource(input.image_url) ?? input.image_url) : null
+  const file = message ? null : input.file ?? photo
+  if (file) {
+    const type = attachmentType(file.mime)
     const form = new FormData()
     form.set('message', JSON.stringify({ attachment: { type, payload: { is_reusable: true } } }))
     if (t.platform === 'INSTAGRAM') form.set('platform', 'instagram')
-    form.set('filedata', blobOf(input.file), input.file.name)
-    const up = await g.postForm<{ attachment_id: string }>(`${sender}/message_attachments`, form)
-    message = { attachment: { type, payload: { attachment_id: up.attachment_id } } }
-    attachments = [{ type, mime: input.file.mime, name: input.file.name }]
+    form.set('filedata', blobOf(file), file.name)
+    const up = await g.postForm<{ attachment_id: string }>(`${sender}/message_attachments`, form).catch((e: unknown) => {
+      if (!photo) throw e
+      return null
+    })
+    if (up) {
+      message = { attachment: { type, payload: { attachment_id: up.attachment_id } } }
+      attachments = photo ? [{ type: 'image', url: input.image_url! }] : [{ type, mime: file.mime, name: file.name }]
+    }
+  }
+  if (message) {
+    // Sent below.
   } else if (input.image_url) {
-    message = { attachment: { type: 'image', payload: { url: input.image_url, is_reusable: true } } }
+    message = { attachment: { type: 'image', payload: { url: sendablePhoto(input.image_url) ?? input.image_url, is_reusable: true } } }
     attachments = [{ type: 'image', url: input.image_url }]
   } else {
     message = { text: text ?? '' }
@@ -197,7 +287,7 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
     throw t.kind === 'COMMENT' ? privateReplyError(e) : e
   })
   // A file goes as its own message; a caption follows as text.
-  if ((input.file || input.image_url) && text) {
+  if ((input.file || input.image_url || input.media_id) && text) {
     await g.post(`${sender}/messages`, { recipient, ...window, message: { text } })
   }
   // A private reply to a comment: Meta also says who it went to (the chat it starts is theirs).
@@ -212,51 +302,120 @@ const cut = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 1)
 export const cardText = (c: CardInput) => [c.title, c.subtitle, c.url].filter(Boolean).join('\n')
 
 /**
- * Products as cards. Messenger and Instagram show them side by side (a generic template: photo, name, price and a
- * button to the product's page, up to 10); WhatsApp has no such card for a free reply, so each product goes as its
- * photo with the name, price and link under it; the website chat shows the same. Each message sent comes back with
- * its words for the inbox. When Meta refuses the cards, the products go once more as plain text, so the customer still
- * gets every name and price.
+ * Products one by one, each as its photo with the name, price and link under it (the owner's way, 8 Dec 2026: "one by
+ * one product pic and price"). The photo is uploaded as a file (Meta refuses to fetch a Shopify photo by its link,
+ * "(#100) Upload attachment failure"); when it cannot be had, Messenger and Instagram get a card with the photo's link
+ * (Meta shows it from there), else the product goes as text, so the customer always gets every name and price. Each
+ * message sent comes back with its words for the inbox.
  */
-export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string): Promise<Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }>> {
+export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }>> {
   const list = cards.slice(0, 10)
-  if (!list.length) return []
-  if (t.platform === 'WEB' || t.platform === 'WHATSAPP' || t.kind === 'COMMENT') {
-    const out: Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> = []
-    for (const c of list) {
-      const body = cardText(c)
-      // A photo the platform cannot fetch (not https, or refused) does not stop the rest: that product goes as text.
-      const photo = c.image_url?.startsWith('https://') ? c.image_url : null
-      const r = await (photo ? sendMessage(g, t, { image_url: photo, text: body }).catch(() => null) : Promise.resolve(null))
-        ?? await sendMessage(g, t, { text: body })
-      out.push({ ...r, body })
+  // The photos are fetched and uploaded side by side first (four at a time, never past the deadline), then the products
+  // go one by one, in order.
+  const uploaded = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => null) : await inPool(list, 4, async (c) => {
+    const source = photoSource(c.image_url)
+    const file = source ? await g.photoFile(source) : null
+    return file ? uploadPhoto(g, t, file) : null
+  }, opts.deadline)
+  const out: Array<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> = []
+  for (const [i, c] of list.entries()) {
+    // Out of time (the answer must end before the server stops it): the rest in one message as text, so every name and
+    // price still reaches the customer.
+    if (opts.deadline && Date.now() > opts.deadline) {
+      const body = list.slice(i).map(cardText).join('\n\n')
+      const r = await sendMessage(g, t, { text: body.length > 1990 ? `${body.slice(0, 1989)}…` : body })
+      out.push({ external_id: r.external_id, attachments: r.attachments, body })
+      break
     }
+    out.push(await sendCard(g, t, c, view, uploaded[i]))
+  }
+  return out
+}
+
+/**
+ * Runs `fn` over the items, at most `size` at a time, each result in its item's place. At `until` it stops waiting:
+ * items not finished by then (or failed) are null.
+ */
+export async function inPool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R | null>, until?: number): Promise<Array<R | null>> {
+  const out: Array<R | null> = items.map(() => null)
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++
+      if (until && Date.now() > until) continue
+      out[i] = await fn(items[i]).catch(() => null)
+    }
+  }
+  const all = Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
+  if (!until) {
+    await all
     return out
   }
-  const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
-  const window = t.inside_window ? { messaging_type: 'RESPONSE' } : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
-  const elements = list.map((c) => ({
-    title: cut(c.title, 80),
-    subtitle: cut(c.subtitle, 80),
-    ...(c.image_url?.startsWith('https://') ? { image_url: c.image_url } : {}),
-    // Messenger opens the page when the card itself is tapped; Instagram has the button only.
-    ...(c.url && t.platform === 'FACEBOOK' ? { default_action: { type: 'web_url', url: c.url } } : {}),
-    ...(c.url ? { buttons: [{ type: 'web_url', url: c.url, title: cut(view, 20) }] } : {}),
-  }))
-  const body = list.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
-  const attachments: InboxAttachment[] = list.filter((c) => c.image_url).map((c) => ({ type: 'image' as const, url: c.image_url! }))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([all, new Promise<void>((resolve) => { timer = setTimeout(resolve, Math.max(0, until - Date.now())) })])
+  clearTimeout(timer)
+  return [...out]
+}
+
+/** A photo uploaded for this chat: the attachment id (Messenger, Instagram) or the media id (WhatsApp); null when Meta refuses it. */
+export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFile): Promise<string | null> {
+  const form = new FormData()
   try {
-    const r = await g.post<{ message_id?: string }>(`${sender}/messages`, {
-      recipient: { id: t.to }, ...window,
-      message: { attachment: { type: 'template', payload: { template_type: 'generic', elements } } },
-    })
-    return [{ external_id: r.message_id ?? null, attachments, body }]
-  } catch (e) {
-    console.warn(`Product cards refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
-    const text = list.map(cardText).join('\n\n')
-    const r = await sendMessage(g, t, { text: text.length > 1990 ? `${text.slice(0, 1989)}…` : text })
-    return [{ ...r, body: text }]
+    if (t.platform === 'WHATSAPP') {
+      form.set('messaging_product', 'whatsapp')
+      form.set('type', file.mime)
+      form.set('file', blobOf(file), file.name)
+      return (await g.postForm<{ id?: string }>(`${t.account_id}/media`, form)).id ?? null
+    }
+    if (t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') {
+      const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
+      form.set('message', JSON.stringify({ attachment: { type: 'image', payload: { is_reusable: true } } }))
+      if (t.platform === 'INSTAGRAM') form.set('platform', 'instagram')
+      form.set('filedata', blobOf(file), file.name)
+      return (await g.postForm<{ attachment_id?: string }>(`${sender}/message_attachments`, form)).attachment_id ?? null
+    }
+  } catch {
+    return null
   }
+  return null
+}
+
+async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string, uploaded: string | null): Promise<{ external_id: string | null; attachments: InboxAttachment[]; body: string }> {
+  const body = cardText(c)
+  const photo = sendablePhoto(c.image_url)
+  // The photo uploaded beforehand, with the name, price and link under it (the inbox shows the product's own photo).
+  if (uploaded) {
+    const r = await sendMessage(g, t, { media_id: uploaded, image_url: c.image_url ?? undefined, text: body }).catch(() => null)
+    if (r) return { external_id: r.external_id, attachments: r.attachments, body }
+  }
+  // The website chat shows the photo from its link; WhatsApp is given the link when the upload failed (not tried again).
+  if (photo && (t.platform === 'WEB' || t.platform === 'WHATSAPP' || t.kind === 'COMMENT')) {
+    const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(() => null)
+    if (r) return { external_id: r.external_id, attachments: r.attachments, body }
+  }
+  if ((t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') && t.kind !== 'COMMENT') {
+    const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
+    const window = t.inside_window ? { messaging_type: 'RESPONSE' } : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
+    const element = {
+      title: cut(c.title, 80),
+      subtitle: cut(c.subtitle, 80),
+      ...(photo ? { image_url: photo } : {}),
+      // Messenger opens the page when the card itself is tapped; Instagram has the button only.
+      ...(c.url && t.platform === 'FACEBOOK' ? { default_action: { type: 'web_url', url: c.url } } : {}),
+      ...(c.url ? { buttons: [{ type: 'web_url', url: c.url, title: cut(view, 20) }] } : {}),
+    }
+    try {
+      const r = await g.post<{ message_id?: string }>(`${sender}/messages`, {
+        recipient: { id: t.to }, ...window,
+        message: { attachment: { type: 'template', payload: { template_type: 'generic', elements: [element] } } },
+      })
+      return { external_id: r.message_id ?? null, attachments: photo ? [{ type: 'image', url: photo }] : [], body }
+    } catch (e) {
+      console.warn(`A product card was refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
+    }
+  }
+  const r = await sendMessage(g, t, { text: body })
+  return { external_id: r.external_id, attachments: r.attachments, body }
 }
 
 /**
