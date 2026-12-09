@@ -47,6 +47,8 @@ interface World {
 
 type ModelReply = { text?: string; calls?: Array<{ name: string; args: Record<string, unknown> }> } | { status: number }
 interface Setup {
+  /** What the credit check answers (charging on). Without it the SQL for credits is "not installed": no check, no charge. */
+  credits?: { ok: boolean; charging: boolean }
   messages: AiMessage[]
   gemini: ModelReply[]
   openai?: ModelReply[]
@@ -66,6 +68,7 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
     ai_claim: () => w.claims.shift() ?? { lease: 'lease-1', last_customer_at: lastIn.created_at, context: ctx },
     ai_unsent_peek: () => null,
+    ...(s.credits ? { ai_credit_gate: () => s.credits, ai_credit_charge: () => ({ charged: true }) } : {}),
     ai_may_send: () => w.maySend.shift() ?? { ok: true, newer: false },
     platform_secret_get: () => ({ api_key: 'test-key' }),
     integration_secret_get: () => ({ access_token: 'PAGE-TOKEN' }),
@@ -137,6 +140,34 @@ const finished = (w: World) => w.calls.filter((c) => c.fn === 'ai_finish').map((
 const handed = (w: World) => w.calls.filter((c) => c.fn === 'ai_handover').map((c) => String(c.args.p_reason))
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('AI reply credits', () => {
+  it('no credits left: the model is not asked, nothing is sent, and the chat waits for the team with the reason', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }], credits: { ok: false, charging: true } })
+    const r = await run(admin)
+    expect(r).toMatchObject({ status: 'FAILED', replies: 0 })
+    expect(w.asked).toEqual([])
+    expect(w.meta).toEqual([])
+    expect(finished(w)[0]).toMatchObject({ status: 'FAILED', final: true, error: 'No AI reply credits' })
+    expect(handed(w)[0]).toMatch(/AI reply credits ran out/)
+    expect(w.calls.some((c) => c.fn === 'ai_credit_charge')).toBe(false)
+  })
+
+  it('a delivered answer is charged once, named by its lease; before the credits SQL is installed nothing is checked or charged', async () => {
+    const paid = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }], credits: { ok: true, charging: true } })
+    expect(await run(paid.admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
+    expect(paid.w.calls.filter((c) => c.fn === 'ai_credit_charge').map((c) => c.args)).toEqual([{ p_conversation: 'c1', p_key: 'lease-1' }])
+    const before = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }] })
+    expect(await run(before.admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
+    expect(before.w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60 apu.'])
+  })
+
+  it('an answer Meta refused is not charged', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }], credits: { ok: true, charging: true }, metaFails: { status: 400, error: { message: '(#10) You are temporarily restricted from sending messages.', code: 10, error_subcode: 2018300 } } })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+    expect(w.calls.some((c) => c.fn === 'ai_credit_charge')).toBe(false)
+  })
+})
 
 describe('one reply per customer message', () => {
   it('the first AI model times out and the next one answers: the customer gets one reply, from the same chat', async () => {

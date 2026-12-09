@@ -1501,12 +1501,14 @@ CREATE TABLE credit_packages (
   created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  valid_days INTEGER,
   PRIMARY KEY (id),
   CONSTRAINT credit_packages_bonus_credits_check CHECK (bonus_credits >= 0),
   CONSTRAINT credit_packages_credits_check CHECK (credits > 0),
   CONSTRAINT credit_packages_name_check CHECK (length(trim( name )) >= 2 AND length(trim( name )) <= 60),
   CONSTRAINT credit_packages_price_check CHECK (price > 0),
   CONSTRAINT credit_packages_status_check CHECK (status IN ('ACTIVE', 'ARCHIVED')),
+  CONSTRAINT credit_packages_valid_days_check CHECK ((valid_days is null) or ((valid_days >= 1) and (valid_days <= 366))),
   CONSTRAINT credit_packages_credit_type_fkey FOREIGN KEY (credit_type) REFERENCES credit_types (code)
 ) STRICT;
 
@@ -2707,6 +2709,7 @@ CREATE TABLE merchants (
   status_changed_by TEXT CHECK (status_changed_by IS NULL OR length(status_changed_by) = 36),
   deleted_at TEXT CHECK (deleted_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', deleted_at) = deleted_at),
   view_only INTEGER DEFAULT 0 NOT NULL CHECK (view_only IN (0, 1)),
+  ai_unlimited INTEGER DEFAULT 0 NOT NULL CHECK (ai_unlimited IN (0, 1)),
   PRIMARY KEY (id),
   CONSTRAINT merchants_name_check CHECK (length(trim( name )) >= 1 AND length(trim( name )) <= 120),
   CONSTRAINT merchants_status_check CHECK (status IN ('ONBOARDING', 'ACTIVE', 'SUSPENDED', 'CLOSED')),
