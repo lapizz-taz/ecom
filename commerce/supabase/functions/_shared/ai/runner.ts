@@ -454,6 +454,8 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       const pending: Pending | null = turn.state.pending
         ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? (sent ? new Date().toISOString() : null) }
         : null
+      // A customer's photo it could not match: marked in the chat, so the team can train it (nothing before its SQL is installed).
+      if (turn.state.unknownPhotoMessage) await rpc(deps.admin, 'ai_photo_unidentified', { p_conversation: conversationId, p_message: turn.state.unknownPhotoMessage }).catch(() => undefined)
       const finish = await rpc<{ again?: boolean }>(deps.admin, 'ai_finish', {
         p_conversation: conversationId, p_lease: claim.lease,
         p: {

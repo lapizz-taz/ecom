@@ -42,6 +42,8 @@ export interface InboxMessage {
   sender_name: string | null; status: 'RECEIVED' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED'; error: string | null; created_at: string
   hidden: boolean; liked: boolean; removed_at: string | null; filtered: string | null
   auto_kind: 'AUTO_REPLY' | 'FOLLOW_UP' | 'AI' | 'AI_HANDOFF' | 'FLOW' | 'BROADCAST' | null; private_reply: boolean
+  /** A customer's photo the AI agent could not identify (UNIDENTIFIED), or one the team then trained (TRAINED). */
+  ai_photo?: 'UNIDENTIFIED' | 'TRAINED' | null
   /** A voice note's words, written down by the AI assistant. */
   transcript?: string | null
   /** The ad or post this message came from. */
