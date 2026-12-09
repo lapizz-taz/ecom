@@ -616,7 +616,11 @@ async function call(method, path, { body, key = SERVICE, token, merchant = M1, p
   try { out = text ? JSON.parse(text) : null } catch { out = text }
   return { status: res.status, body: out }
 }
-const rpc = (fn, args, token) => call('POST', `/rest/v1/rpc/${fn}`, { body: args, ...(token ? { token, key: ANON } : {}) })
+const rpc = async (fn, args, token) => {
+  // The server's own lookups read the published training: publish what waits first, as before a customer's message.
+  if (!token && /^ai_(product_search|product_recommend|catalog_brief)/.test(fn)) await publishTraining()
+  return call('POST', `/rest/v1/rpc/${fn}`, { body: args, ...(token ? { token, key: ANON } : {}) })
+}
 async function sessionFor(email) {
   const srv = createClient(base, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } })
   const link = await srv.auth.admin.generateLink({ type: 'magiclink', email })
@@ -631,7 +635,19 @@ async function fn(name, body, token) {
   try { out = JSON.parse(text) } catch { out = text }
   return { status: res.status, body: out }
 }
+// Training is a draft until it is published (SQL 12). The scenarios below teach the assistant and then expect customers to get
+// it, as an owner who pressed Publish would: before each webhook, what waits in the draft is published. `holdPublish` keeps a
+// draft unpublished for the check that a draft changes nothing for customers.
+let publishToken = null
+let holdPublish = false
+async function publishTraining() {
+  if (!publishToken || holdPublish) return
+  const view = await rpc('ai_training_view', {}, publishToken)
+  if (view.status !== 200 || !view.body) return
+  if (!view.body.published || (view.body.unpublished?.total ?? 0) > 0) await rpc('ai_training_publish', {}, publishToken)
+}
 async function hook(payload) {
+  await publishTraining()
   const raw = JSON.stringify(payload)
   const res = await fetch(`${base}/functions/v1/inbox`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hub-signature-256': `sha256=${createHmac('sha256', META.app_secret).update(raw).digest('hex')}` }, body: raw })
   return res.status
@@ -768,6 +784,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     }
     const owner = await mk('rakib@example.com', 'Rakib Khan', 'OWNER')
     const T = owner.session?.access_token
+    publishToken = T
     const pu = await call('POST', '/auth/v1/admin/users', { merchant: null, body: { email: 'platform@example.com', email_confirm: true, user_metadata: { full_name: 'Platform Team' } } })
     const role = (await call('GET', '/rest/v1/platform_roles?code=eq.SUPER_ADMIN&select=id', { merchant: null })).body?.[0]?.id
     await call('POST', '/rest/v1/platform_staff', { merchant: null, body: { user_id: pu.body?.id, email: 'platform@example.com', full_name: 'Platform Team', role_id: role, merchant_scope: 'ALL' } })
@@ -2489,6 +2506,103 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.getByTestId('check-results').locator('li').first().click().catch(() => {})
         await page.waitForTimeout(400)
         await shoot(page, '41-trainer-full-check-desk')
+      }
+      // ---------------------------------------------------------------- AI Messaging: its own menu and its 22 pages
+      if (tag === 'desk') {
+        // Something to show on each page, made the way an owner would (nothing is sent to a customer by any of it).
+        const seg = await rpc('ai_segment_save', { p: { name: 'Messenger, no order yet', filter: { platforms: ['FACEBOOK'], has_order: 'NO' } } }, T)
+        const cast = await rpc('ai_broadcast_save', { p: { name: 'Eid offer', body: 'Assalamu alaikum {name}, Eid e sob ring e 10% chhar. Dekhte chaile bolun.', segment_id: seg.body?.id ?? null } }, T)
+        const started = cast.body?.id ? await rpc('ai_broadcast_start', { p_id: cast.body.id, p_at: new Date(Date.now() + 2 * 86400_000).toISOString() }, T) : { status: 0, body: null }
+        const teamNow = await rpc('ai_team', {}, T)
+        const people = (teamNow.body?.members ?? []).map((m) => m.user_id)
+        const rule = await rpc('ai_assignment_save', { p: { mode: 'LEAST_BUSY', members: people, paused: [], new_chat: true, handover: true, only_checked_in: false, max_open: 40 } }, T)
+        const hours = Object.fromEntries(['sat', 'sun', 'mon', 'tue', 'wed', 'thu'].map((d) => [d, ['10:00', '20:00']]))
+        const biz = await rpc('ai_business_save', { p: { type: 'BOTH', hours, slot_minutes: 30, notice_minutes: 60, days_ahead: 30, auto_confirm: false, allow_cancel: true, allow_reschedule: true, change_notice_hours: 2,
+          note: 'Bring the ring for resizing in its box.', contact: { website: 'https://my-store.example', phone: '01711000000' } } }, T)
+        const service = await rpc('ai_service_save', { p: { name: 'Ring resizing', description: 'We resize a ring you bought from us while you wait.', duration_minutes: 30, price: 300, capacity: 1 } }, T)
+        // The next open day, 11:00 in Bangladesh.
+        let when = null
+        for (let d = 1; d <= 8 && !when; d++) {
+          const day = new Date(Date.now() + 6 * 3600_000 + d * 86400_000).toISOString().slice(0, 10)
+          const free = service.body?.id ? (await rpc('ai_slots', { p_service: service.body.id, p_day: day }, T)).body?.free ?? [] : []
+          if (free.includes('11:00')) when = day
+        }
+        const booking = when ? await rpc('ai_booking_save', { p: { service_id: service.body.id, starts_at: `${when}T11:00:00+06:00`, customer_name: 'Salma Akter', customer_phone: '01711000111', confirmed: false } }, T) : { status: 0, body: null }
+        const twice = when ? await rpc('ai_booking_save', { p: { service_id: service.body.id, starts_at: `${when}T11:00:00+06:00`, customer_name: 'Another customer' } }, T) : { status: 0, body: null }
+        step('Growth and team, saved as an owner would: a segment, a broadcast scheduled for later (its audience fixed, nothing sent), and a rule that shares chats out',
+          seg.status === 200 && seg.body?.size?.contacts >= 1 && started.status === 200 && started.body?.audience >= 1 && rule.status === 200 && rule.body?.mode === 'LEAST_BUSY',
+          JSON.stringify({ seg: seg.body ?? seg.status, started: started.body ?? started.status, rule: rule.body ?? rule.status, team: people.length }))
+        step('Business Settings: products and services, opening hours, a service and a booking; the same time cannot be booked twice',
+          biz.status === 200 && biz.body?.type === 'BOTH' && service.status === 200 && booking.status === 200 && booking.body?.number === 1001 && booking.body?.status === 'PENDING'
+            && twice.status >= 400 && /already taken/.test(JSON.stringify(twice.body)),
+          JSON.stringify({ biz: biz.body?.type ?? biz.status, service: service.status, when, booking: booking.body ?? booking.status, twice: twice.body }))
+
+        await go('/admin/ai', 4500)
+        const menu = page.getByTestId('ai-workspace-nav')
+        const links = await menu.getByRole('link').allInnerTexts().catch(() => [])
+        const names = links.map((t) => t.trim().split('\n')[0])
+        const wanted = ['Dashboard', 'Credits', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
+          'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Billing', 'Business Settings']
+        step('AI Messaging has a menu of its own: all 22 pages listed one under the other, in the order asked, with nothing folded away',
+          wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1])
+            && (await menu.locator('[aria-expanded]').count()) === 0 && (await menu.locator('details').count()) === 0,
+          JSON.stringify({ names, expandable: await menu.locator('[aria-expanded]').count() }))
+        const dash = await page.locator('main').innerText().catch(() => '')
+        step('Dashboard: a greeting, yesterday in a sentence, the six main figures, what to do today, leads, chat orders and bookings, from the store\'s own records',
+          /Good (morning|afternoon|evening)/.test(dash) && /Total messages/.test(dash) && /AI handled/.test(dash) && /Human handled/.test(dash) && /Busiest day/.test(dash) && /Remaining credits/.test(dash)
+            && /What to do today/.test(dash) && /Total leads/.test(dash) && /Taken by the AI/.test(dash) && /Bookings/.test(dash) && !/not installed yet/.test(dash),
+          dash.slice(0, 900))
+        await shoot(page, '70-ai-messaging-dashboard-desk')
+        // Every page of the menu opens and shows its own content (none says its SQL is missing, none fails).
+        const opened = []
+        for (const [path, heading] of [['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
+          ['knowledge', 'AI Knowledge'], ['product-map', 'Product Map'], ['performance', 'Performance'], ['leads', 'Lead Center'], ['orders', 'Orders'], ['auto-funnel', 'Auto Funnel'], ['contacts', 'Contacts'],
+          ['segments', 'Segments'], ['broadcast', 'Broadcast'], ['reports', 'Chat reports'], ['team', 'Team Overview'], ['assignment', 'Agent Assignment'], ['team-performance', 'Team Performance'],
+          ['billing', 'Billing'], ['business', 'Business Settings']]) {
+          await go(`/admin/ai/${path}`, 2600)
+          const text = await page.locator('main').innerText().catch(() => '')
+          const bad = /not installed yet|Something went wrong|could not be loaded|permission/i.test(text) || !text.includes(heading) || !(await menu.isVisible().catch(() => false))
+          opened.push(`${path}:${bad ? 'BAD' : 'ok'}`)
+          if (bad) opened.push(text.slice(0, 160).replace(/\s+/g, ' '))
+        }
+        step('each of the other 21 pages opens on its own address, inside the AI Messaging menu, with its content', !opened.some((x) => x.endsWith(':BAD')), opened.join(' | '))
+
+        await go('/admin/ai/trainer?tab=versions', 3500)
+        const versions = await page.locator('main').innerText().catch(() => '')
+        step('AI Trainer → Versions: the published version and the older ones, each with its name, who made it and what changed',
+          /Version \d+/.test(versions) && /Published/.test(versions) && /Initial training/.test(versions), versions.slice(0, 700))
+        await shoot(page, '71-trainer-versions-desk')
+        await go('/admin/ai/chat-reply', 3500)
+        await shoot(page, '72-chat-reply-desk')
+        await go('/admin/ai/meta-ads', 3500)
+        const adsText = await page.locator('main').innerText().catch(() => '')
+        step('Meta Ads: chats, leads and orders per ad, with the chats Meta named no ad for counted apart', /Chats from ads/.test(adsText) && /Not from an ad/.test(adsText) && /Spend \(Meta\)/.test(adsText), adsText.slice(0, 600))
+        await shoot(page, '73-meta-ads-desk')
+        await go('/admin/ai/leads', 3500)
+        await shoot(page, '74-lead-center-desk')
+        await go('/admin/ai/contacts', 3200)
+        await shoot(page, '75-contacts-desk')
+        await go('/admin/ai/broadcast', 3500)
+        const castText = await page.locator('main').innerText().catch(() => '')
+        step('Broadcast: the scheduled broadcast with its audience, and Meta\'s 24-hour rule said plainly', /Eid offer/.test(castText) && /Scheduled/.test(castText) && /24 hours/.test(castText), castText.slice(0, 600))
+        await shoot(page, '76-broadcast-desk')
+        await go('/admin/ai/assignment', 3500)
+        await shoot(page, '77-agent-assignment-desk')
+        await go('/admin/ai/team', 3500)
+        await shoot(page, '78-team-overview-desk')
+        await go('/admin/ai/business', 3500)
+        await shoot(page, '79-business-settings-desk')
+        await go('/admin/ai/business?tab=bookings', 3500)
+        const bookText = await page.locator('main').innerText().catch(() => '')
+        step('Business Settings → Bookings: the booking waits to be confirmed, with Confirm beside it', /Ring resizing/.test(bookText) && /Salma Akter/.test(bookText) && /To confirm/.test(bookText) && /Confirm/.test(bookText), bookText.slice(0, 600))
+        await shoot(page, '80-bookings-desk')
+        await go('/admin/ai/knowledge', 3500)
+        await page.getByTestId('trained-images').scrollIntoViewIfNeeded().catch(() => {})
+        await page.waitForTimeout(600)
+        await shoot(page, '81-ai-knowledge-trained-images-desk')
+        // An old address still works: it opens the new page.
+        await go('/admin/inbox/assistant?tab=settings', 3000)
+        step('an old AI assistant address opens the new page', /\/admin\/ai\/trainer/.test(page.url()), page.url())
       }
       await ctx.close()
     }

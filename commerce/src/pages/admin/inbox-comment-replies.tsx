@@ -56,7 +56,7 @@ export default function InboxCommentRepliesPage() {
     <>
       <MessagingTabs unread={overview.data?.counts.unread} comments={overview.data?.comments?.awaiting} />
       <div className="space-y-0.5">
-        <h1 className="flex items-center gap-2 text-lg font-medium"><MessageSquareReply className="size-5 shrink-0" /> Comment replies</h1>
+        <h1 className="flex items-center gap-2 text-lg font-medium"><MessageSquareReply className="size-5 shrink-0" /> Comment Reply</h1>
         <p className="text-xs text-muted-foreground">Comments on your Facebook and Instagram posts: bad words removed at once, public replies and private messages sent by themselves.</p>
       </div>
     </>
