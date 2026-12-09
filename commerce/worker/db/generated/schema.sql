@@ -37,6 +37,7 @@ CREATE TABLE _vault_secrets (
 CREATE TABLE _sequences (name TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT;
 INSERT INTO _sequences (name, value) VALUES
   ('account_removals_id_seq', 0),
+  ('ai_training_audit_id_seq', 0),
   ('api_request_logs_id_seq', 0),
   ('billing_invoice_seq', 0),
   ('billing_payment_checks_id_seq', 0),
@@ -275,12 +276,16 @@ CREATE TABLE ai_examples (
   answer_message_id TEXT CHECK (answer_message_id IS NULL OR length(answer_message_id) = 36),
   approved_by TEXT CHECK (approved_by IS NULL OR length(approved_by) = 36),
   approved_at TEXT CHECK (approved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', approved_at) = approved_at),
+  category TEXT,
+  explanation TEXT,
   PRIMARY KEY (id),
+  CONSTRAINT ai_examples_category_check CHECK ((category is null) or (length(category) <= 60)),
   CONSTRAINT ai_examples_customer_text_check CHECK (length(trim(customer_text)) >= 1 AND length(trim(customer_text)) <= 1000),
+  CONSTRAINT ai_examples_explanation_check CHECK ((explanation is null) or (length(explanation) <= 1000)),
   CONSTRAINT ai_examples_note_check CHECK (length(note) <= 300),
   CONSTRAINT ai_examples_reply_text_check CHECK (length(trim(reply_text)) >= 1 AND length(trim(reply_text)) <= 2000),
   CONSTRAINT ai_examples_source_check CHECK (source IN ('MANUAL', 'PREVIEW', 'CHAT', 'TRAINER')),
-  CONSTRAINT ai_examples_status_check CHECK (status IN ('APPROVED', 'SUGGESTED')),
+  CONSTRAINT ai_examples_status_check CHECK (status IN ('APPROVED', 'SUGGESTED', 'DRAFT')),
   CONSTRAINT ai_examples_answer_message_id_fkey FOREIGN KEY (answer_message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
   CONSTRAINT ai_examples_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_examples_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
@@ -429,6 +434,7 @@ CREATE TABLE ai_settings (
   preorder_products TEXT DEFAULT '[]' NOT NULL CHECK (json_type(preorder_products) = 'array'),
   greeting TEXT,
   products TEXT CHECK (products IS NULL OR json_valid(products)),
+  config TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(config)),
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
   CONSTRAINT ai_settings_greeting_check CHECK ((greeting is null) or ((length(trim(greeting)) >= 1) and (length(trim(greeting)) <= 500))),
@@ -491,6 +497,49 @@ CREATE TABLE ai_trainer_checks (
   CONSTRAINT ai_trainer_checks_total_check CHECK (total >= 0),
   CONSTRAINT ai_trainer_checks_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_trainer_checks_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE ai_training_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  version_id TEXT CHECK (version_id IS NULL OR length(version_id) = 36),
+  version_number INTEGER,
+  "action" TEXT NOT NULL,
+  detail TEXT,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  CONSTRAINT ai_training_audit_action_check CHECK ("action" IN ('SAVED', 'PUBLISHED', 'RESTORED', 'RENAMED', 'AUTOSAVED', 'INITIAL')),
+  CONSTRAINT ai_training_audit_detail_check CHECK (length(detail) <= 500),
+  CONSTRAINT ai_training_audit_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_training_audit_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_training_audit_version_id_fkey FOREIGN KEY (version_id) REFERENCES ai_training_versions (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE ai_training_versions (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  number INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  note TEXT,
+  status TEXT DEFAULT 'DRAFT' NOT NULL,
+  snapshot TEXT NOT NULL CHECK (json_valid(snapshot)),
+  changes TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(changes)),
+  based_on TEXT CHECK (based_on IS NULL OR length(based_on) = 36),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  published_by TEXT CHECK (published_by IS NULL OR length(published_by) = 36),
+  published_at TEXT CHECK (published_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', published_at) = published_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_training_versions_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 120),
+  CONSTRAINT ai_training_versions_note_check CHECK (length(note) <= 1000),
+  CONSTRAINT ai_training_versions_number_check CHECK (number >= 1),
+  CONSTRAINT ai_training_versions_snapshot_check CHECK (json_type(snapshot) = 'object'),
+  CONSTRAINT ai_training_versions_status_check CHECK (status IN ('DRAFT', 'PUBLISHED', 'ARCHIVED')),
+  CONSTRAINT ai_training_versions_based_on_fkey FOREIGN KEY (based_on) REFERENCES ai_training_versions (id) ON DELETE SET NULL,
+  CONSTRAINT ai_training_versions_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_training_versions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_training_versions_published_by_fkey FOREIGN KEY (published_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_training_versions_merchant_id_number_key UNIQUE (merchant_id, number)
 ) STRICT;
 
 CREATE TABLE api_keys (
@@ -5661,6 +5710,12 @@ CREATE INDEX ai_runs_recent_idx ON ai_runs (merchant_id, created_at desc);
 CREATE INDEX ai_trainer_changes_recent_idx ON ai_trainer_changes (merchant_id, created_at desc);
 
 CREATE INDEX ai_trainer_checks_recent_idx ON ai_trainer_checks (merchant_id, created_at desc);
+
+CREATE INDEX ai_training_audit_recent_idx ON ai_training_audit (merchant_id, created_at desc);
+
+CREATE UNIQUE INDEX ai_training_versions_one_published ON ai_training_versions (merchant_id) WHERE (status = 'PUBLISHED');
+
+CREATE INDEX ai_training_versions_recent_idx ON ai_training_versions (merchant_id, number desc);
 
 CREATE INDEX api_keys_merchant_idx ON api_keys (merchant_id);
 

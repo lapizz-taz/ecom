@@ -1,0 +1,100 @@
+import {
+  BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, LayoutDashboard,
+  Megaphone, MessageCircleReply, MessagesSquare, Receipt, Send, ShoppingBag, Target, UserCheck, Users, UsersRound, Workflow,
+} from 'lucide-react'
+import type { ReactNode } from 'react'
+import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
+
+/**
+ * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is one flat list — every
+ * page is always visible, one under the other, and the group names are headings only (nothing opens or folds).
+ */
+export interface AiNavItem {
+  label: string
+  to: string
+  icon: ReactNode
+  permission?: Access
+}
+
+export interface AiNavGroup {
+  label: string
+  items: AiNavItem[]
+}
+
+export const AI_HOME = '/admin/ai'
+
+/** Who may open the workspace: managers, and staff who work with both chats and orders. */
+export const AI_WORKSPACE: Access = MESSAGING_SETUP
+
+const MANAGE: Access = 'inbox.manage'
+
+export const AI_NAV: AiNavGroup[] = [
+  {
+    label: 'AI Messaging',
+    items: [
+      { label: 'Dashboard', to: AI_HOME, icon: <LayoutDashboard /> },
+      { label: 'Credits', to: `${AI_HOME}/credits`, icon: <Coins />, permission: MANAGE },
+    ],
+  },
+  {
+    label: 'AI Sales Agent',
+    items: [
+      { label: 'AI Trainer', to: `${AI_HOME}/trainer`, icon: <GraduationCap /> },
+      { label: 'Chat Reply', to: `${AI_HOME}/chat-reply`, icon: <Bot /> },
+      { label: 'Comment Reply', to: `${AI_HOME}/comment-reply`, icon: <MessageCircleReply /> },
+      { label: 'Meta Ads', to: `${AI_HOME}/meta-ads`, icon: <Megaphone /> },
+      { label: 'Meta Conversation', to: `${AI_HOME}/meta-conversations`, icon: <MessagesSquare /> },
+      { label: 'AI Knowledge', to: `${AI_HOME}/knowledge`, icon: <BookOpen /> },
+      { label: 'AI Product Map', to: `${AI_HOME}/product-map`, icon: <Boxes /> },
+    ],
+  },
+  {
+    label: 'Sales Funnel',
+    items: [
+      { label: 'Performance', to: `${AI_HOME}/performance`, icon: <ChartNoAxesCombined />, permission: MANAGE },
+      { label: 'Lead Center', to: `${AI_HOME}/leads`, icon: <Target /> },
+      { label: 'Orders', to: `${AI_HOME}/orders`, icon: <ShoppingBag /> },
+      { label: 'Auto Funnel', to: `${AI_HOME}/auto-funnel`, icon: <Workflow /> },
+    ],
+  },
+  {
+    label: 'Growth',
+    items: [
+      { label: 'Contacts', to: `${AI_HOME}/contacts`, icon: <Contact /> },
+      { label: 'Segments', to: `${AI_HOME}/segments`, icon: <Filter />, permission: MANAGE },
+      { label: 'Broadcast', to: `${AI_HOME}/broadcast`, icon: <Send />, permission: MANAGE },
+      { label: 'Reports', to: `${AI_HOME}/reports`, icon: <BarChart3 />, permission: MANAGE },
+    ],
+  },
+  {
+    label: 'My Team',
+    items: [
+      { label: 'Team Overview', to: `${AI_HOME}/team`, icon: <UsersRound />, permission: MANAGE },
+      { label: 'Agent Assignment', to: `${AI_HOME}/assignment`, icon: <UserCheck />, permission: MANAGE },
+      { label: 'Team Performance', to: `${AI_HOME}/team-performance`, icon: <Users />, permission: MANAGE },
+    ],
+  },
+  {
+    label: 'Settings',
+    items: [
+      { label: 'Billing', to: `${AI_HOME}/billing`, icon: <Receipt />, permission: MANAGE },
+      { label: 'Business Settings', to: `${AI_HOME}/business`, icon: <Building2 />, permission: MANAGE },
+    ],
+  },
+]
+
+/** Icons kept for pages that show them outside the menu (the dashboard's shortcuts). */
+export const AI_ICONS = { orders: <ShoppingBag />, bookings: <CalendarClock />, money: <BadgeDollarSign /> }
+
+export const inAiWorkspace = (pathname: string) => pathname === AI_HOME || pathname.startsWith(`${AI_HOME}/`)
+
+/** The workspace menu one person sees: the pages they may open, groups without any left out. */
+export function visibleAiNav(can: (permission: string) => boolean): AiNavGroup[] {
+  return AI_NAV.map((g) => ({ ...g, items: g.items.filter((i) => hasAccess(can, i.permission)) })).filter((g) => g.items.length)
+}
+
+/** The workspace page that is open: the longest link the address starts with. */
+export function currentAiLink(pathname: string): string | null {
+  const links = AI_NAV.flatMap((g) => g.items.map((i) => i.to))
+  return links.filter((to) => pathname === to || (to !== AI_HOME && pathname.startsWith(`${to}/`))).sort((a, b) => b.length - a.length)[0] ?? null
+}

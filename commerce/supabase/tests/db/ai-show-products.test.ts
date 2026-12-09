@@ -62,6 +62,8 @@ describe('how a shop shows its products', () => {
       expect(view.settings.products).toEqual({ show: 5, link: false, feature: true, out_of_stock: true })
       await expectError(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 7 })], /3, 5 or 10 at a time/)
       await expectError(db, `select public.ai_products_save('[]'::jsonb)`, [], /choose how products are shown/)
+      // Customers get what is published (SQL 12): the manager publishes the change.
+      await db.query(`select public.ai_training_publish()`)
 
       // The assistant's context for a chat carries it.
       const m = await customerSays(db, fb, 'psid-s1', 'bracelet dekhao')

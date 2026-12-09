@@ -449,6 +449,8 @@ describe('Training: the handoff message', () => {
       await expectError(db, `select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ handoff_message: 'x'.repeat(501) })], /handoff message/i)
       const saved = await value<{ settings: { handoff_message: string } }>(db, `select public.ai_settings_save('{"handoff_message": "  Amader team apnake shighroi janabe.  "}'::jsonb)`)
       expect(saved.settings.handoff_message).toBe('Amader team apnake shighroi janabe.')
+      // Customers get what is published (SQL 12): the manager publishes the change.
+      await db.query(`select public.ai_training_publish()`)
       await asUser(db, agent)
       await expectError(db, `select public.ai_settings_save('{"handoff_message": "Hi"}'::jsonb)`, [], /inbox\.manage/)
 
@@ -494,6 +496,8 @@ describe('Training: approved answers from past conversations', () => {
       const approved = await value<{ status: string; enabled: boolean; approved_by: string; reply_text: string }>(db, `select public.ai_example_approve($1, $2::jsonb)`,
         [suggestion.id, JSON.stringify({ reply_text: 'Yes, we ship to Japan by DHL in 7 to 10 days. Shipping is Tk 2,500.' })])
       expect(approved).toMatchObject({ status: 'APPROVED', enabled: true, approved_by: owner, reply_text: 'Yes, we ship to Japan by DHL in 7 to 10 days. Shipping is Tk 2,500.' })
+      // Customers get what is published (SQL 12): the manager publishes the change.
+      await db.query(`select public.ai_training_publish()`)
       const r3 = await customerSays(db, fb, 'psid-asks2', 'Do you deliver to Canada?', ago(20))
       await onMessage(db, r3)
       const c3 = await claim(db, r3.conversation_id)

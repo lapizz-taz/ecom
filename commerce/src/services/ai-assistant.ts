@@ -246,6 +246,8 @@ export interface PreviewResult {
   transcripts: Array<{ index: number; text: string }>
   usage: { input: number; output: number }
   ms: number
+  /** The training that answered: a saved version (its number and name) or the draft (number null). */
+  version?: { id: string | null; number: number | null; name: string }
 }
 
 export const aiPreview = (input: {
@@ -253,6 +255,8 @@ export const aiPreview = (input: {
   overrides?: Partial<Pick<AiSettings, 'reply_language' | 'shop_notes' | 'handover_notes' | 'handoff_message' | 'greeting' | 'order_after' | 'can_take_orders' | 'can_track_orders' | 'can_change_orders'>>
   /** Approved answers to try before they are saved (the AI Trainer's changes waiting for Go live). */
   extra_examples?: Array<{ customer: string; reply: string }>
+  /** Which training answers: 'draft' (the default), 'published' or a saved version's id. */
+  training?: string
 }) => invokeFunction<PreviewResult>('inbox', { action: 'ai_preview', ...input })
 
 // ---------------------------------------------------------------- Super Admin

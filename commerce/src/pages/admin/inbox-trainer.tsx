@@ -26,13 +26,14 @@ const KIND_LABEL: Record<TrainerChange['kind'], string> = { RULE: 'Rule', ANSWER
 type ChatLine = { who: 'owner' | 'trainer'; text: string; change?: TrainerChange }
 
 /** AI assistant → AI Trainer: the setup plan by the customer's journey, teaching by chatting, Go live, the Full check. */
-export default function InboxTrainerPage() {
+export default function InboxTrainerPage({ embedded = false }: { embedded?: boolean }) {
   const qc = useQueryClient()
   const overview = useQuery({ queryKey: ['inbox-overview'], queryFn: inboxOverview, staleTime: 60_000 })
   const q = useQuery({ queryKey: ['ai-trainer'], queryFn: trainerView, retry: (n, e) => !notInstalled(e) && n < 2 })
   const teachRef = useRef<HTMLTextAreaElement>(null)
   const [teach, setTeach] = useState('')
-  const head = (
+  // Inside the AI Trainer page (AI Messaging) the page's own heading stands above the tabs.
+  const head = embedded ? null : (
     <>
       <MessagingTabs unread={overview.data?.counts.unread} comments={overview.data?.comments?.awaiting} />
       <div className="space-y-0.5">

@@ -1,5 +1,5 @@
 import {
-  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Settings, Store, UserCog, Users, Wallet,
+  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Settings, Sparkles, Store, UserCog, Users, Wallet,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -160,13 +160,7 @@ export const NAV: NavSection[] = [
               ],
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
-            { label: 'Comment replies', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
-            { label: 'Chat reports', to: '/admin/inbox/reports', permission: 'inbox.manage' },
-            { label: 'AI assistant', to: '/admin/inbox/assistant', permission: MESSAGING_SETUP },
-            { label: 'AI Trainer', to: '/admin/inbox/trainer', permission: MESSAGING_SETUP },
-            { label: 'AI Product Map', to: '/admin/inbox/product-map', permission: MESSAGING_SETUP },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
-            { label: 'Automations', to: '/admin/inbox/automations', permission: MESSAGING_SETUP },
             { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
           ]),
           ...under('sms.view', [{ label: 'SMS', to: '/admin/sms', feature: 'sms' }], 'Messages to customers'),
@@ -176,6 +170,9 @@ export const NAV: NavSection[] = [
           ], 'Messages to customers'),
         ],
       },
+      // The AI sales agent, its training, the sales funnel, growth and the team: a workspace with its own flat menu
+      // (ai-nav.tsx), so it is one row here and has no pages listed under it.
+      { label: 'AI Messaging', to: '/admin/ai', icon: <Sparkles />, permission: MESSAGING_SETUP },
     ],
   },
   {
@@ -292,11 +289,11 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Messaging', label: 'Spam Chats', to: '/admin/inbox?view=ai&queue=SPAM', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Customer Tickets', to: '/admin/inbox?view=ai&queue=TICKET', permission: 'inbox.view' },
   // Comment replies (its parts by the names people look for) and the AI Trainer's Full check.
-  { parent: 'Messaging', label: 'Automatic Comment Removal', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
-  { parent: 'Messaging', label: 'Bad Word Filter', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
-  { parent: 'Messaging', label: 'Post Settings', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
-  { parent: 'Messaging', label: 'Price in Comments or Inbox', to: '/admin/inbox/comment-replies', permission: MESSAGING_SETUP },
-  { parent: 'Messaging', label: 'Full Check', to: '/admin/inbox/trainer', permission: MESSAGING_SETUP },
+  { parent: 'AI Messaging', label: 'Automatic Comment Removal', to: '/admin/ai/comment-reply', permission: MESSAGING_SETUP },
+  { parent: 'AI Messaging', label: 'Bad Word Filter', to: '/admin/ai/comment-reply', permission: MESSAGING_SETUP },
+  { parent: 'AI Messaging', label: 'Post Settings', to: '/admin/ai/comment-reply', permission: MESSAGING_SETUP },
+  { parent: 'AI Messaging', label: 'Price in Comments or Inbox', to: '/admin/ai/comment-reply', permission: MESSAGING_SETUP },
+  { parent: 'AI Messaging', label: 'Full Check', to: '/admin/ai/trainer', permission: MESSAGING_SETUP },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
   { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
   { parent: 'Messaging', label: 'SMS Log', to: '/admin/sms?tab=messages', permission: 'sms.view' },

@@ -59,6 +59,8 @@ describe('the store\'s greeting', () => {
       const view = await value<{ settings: { greeting: string | null } }>(db, `select public.ai_greeting_save($1)`, ['  Assalamu alaikum! Sonar e shagotom.  '])
       expect(view.settings.greeting).toBe('Assalamu alaikum! Sonar e shagotom.')
       await expectError(db, `select public.ai_greeting_save($1)`, ['x'.repeat(501)], /up to 500 characters/)
+      // Customers get what is published (SQL 12): the manager publishes the change.
+      await db.query(`select public.ai_training_publish()`)
 
       const m = await customerSays(db, fb, 'psid-g1', 'hi')
       await asService(db)

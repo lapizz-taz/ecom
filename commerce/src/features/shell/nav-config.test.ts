@@ -7,19 +7,22 @@ const pages = (label: string, ...perms: string[]) => item(label, ...perms)?.chil
 
 describe('the merged menu', () => {
   it('keeps the menu short', () => {
-    expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view').length).toBeLessThanOrEqual(13)
-    // One entry per page: the tabs of a page are found on the page itself (61 pages, then the AI assistant, then
-    // Chat reports and Automations, then Comment replies, AI Trainer and AI Product Map under Messaging on 7 Dec 2026).
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(67)
+    // 13 items, and AI Messaging since 9 Dec 2026: one row here, its own flat menu inside (ai-nav.tsx).
+    expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view').length).toBeLessThanOrEqual(14)
+    // One entry per page: the tabs of a page are found on the page itself. The AI sales agent's six pages left
+    // Messaging for the AI Messaging workspace on 9 Dec 2026 (67 before).
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(61)
   })
 
   it('puts SMS, Email and WhatsApp under Messaging, each behind the permission it had', () => {
     expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual([
-      'Unified Inbox', 'Comments', 'Comment replies', 'AI assistant', 'AI Trainer', 'AI Product Map', 'Auto Replies', 'Automations', 'Channels', 'SMS', 'Email', 'WhatsApp',
+      'Unified Inbox', 'Comments', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
     ])
-    // Chat reports (reply times per team member) are for managers.
-    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Comment replies', 'Chat reports', 'AI assistant', 'AI Trainer',
-      'AI Product Map', 'Auto Replies', 'Automations', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
+    // The AI sales agent has a workspace of its own: one row in the main menu, with no pages listed under it.
+    expect(item('AI Messaging', 'inbox.view', 'inbox.manage')).toMatchObject({ to: '/admin/ai' })
+    expect(item('AI Messaging', 'inbox.view', 'inbox.manage')?.children).toBeUndefined()
+    expect(item('AI Messaging', 'inbox.view')).toBeUndefined()
     // A chat-only moderator sees the chats, not the setup or the other channels.
     expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
     // Someone with SMS only: Messaging opens the SMS page.

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject, useLocation } from 'react-router'
 import { type Access, MESSAGING_SETUP } from '@/lib/access'
 import { currentSite, storeBasename } from '@/lib/merchant'
 import { SUPER_ADMIN_ENTRY, unlockSuperAdmin } from '@/lib/super-admin-gate'
@@ -14,6 +14,22 @@ const admin = (path: string, load: Loader, permission?: Access): RouteObject => 
   handle: { permission },
   ...page(load),
 })
+
+/**
+ * A page that moved into the AI Messaging workspace: its old address opens the new one, with the rest of the address
+ * kept (a chat, a filter). `tabs` sends an old page's tabs to the pages they became.
+ */
+function Moved({ to, tabs }: { to: string; tabs?: Record<string, string> }) {
+  const { search, hash } = useLocation()
+  const query = new URLSearchParams(search)
+  const target = (tabs && tabs[query.get('tab') ?? '']) || to
+  if (tabs) query.delete('tab')
+  const [path, own] = target.split('?')
+  for (const [k, v] of new URLSearchParams(own ?? '')) query.set(k, v)
+  const rest = query.toString()
+  return <Navigate to={`${path}${rest ? `?${rest}` : ''}${hash}`} replace />
+}
+const moved = (path: string, to: string, tabs?: Record<string, string>): RouteObject => ({ path, element: <Moved to={to} tabs={tabs} /> })
 
 // Super Admin pages name their module; the layout and the database both check it.
 const platform = (path: string, module: string, load: Loader): RouteObject => ({
@@ -182,12 +198,24 @@ const shared: RouteObject[] = [
       admin('inbox/channels', () => import('@/pages/admin/inbox-channels'), MESSAGING_SETUP),
       admin('inbox/comments', () => import('@/pages/admin/inbox-comments'), 'inbox.view'),
       admin('inbox/auto-replies', () => import('@/pages/admin/inbox-auto-replies'), MESSAGING_SETUP),
-      admin('inbox/assistant', () => import('@/pages/admin/inbox-assistant'), MESSAGING_SETUP),
-      admin('inbox/reports', () => import('@/pages/admin/inbox-reports'), 'inbox.manage'),
-      admin('inbox/automations', () => import('@/pages/admin/inbox-automations'), MESSAGING_SETUP),
-      admin('inbox/comment-replies', () => import('@/pages/admin/inbox-comment-replies'), MESSAGING_SETUP),
-      admin('inbox/trainer', () => import('@/pages/admin/inbox-trainer'), MESSAGING_SETUP),
-      admin('inbox/product-map', () => import('@/pages/admin/inbox-product-map'), MESSAGING_SETUP),
+      // The AI sales agent's pages moved to the AI Messaging workspace (9 Dec 2026); their old addresses still open them.
+      moved('inbox/assistant', '/admin/ai/trainer', {
+        setup: '/admin/ai/trainer?tab=business', settings: '/admin/ai/trainer?tab=behaviour', training: '/admin/ai/knowledge', examples: '/admin/ai/knowledge',
+        try: '/admin/ai/chat-reply', activity: '/admin/ai/reports?view=activity',
+      }),
+      moved('inbox/reports', '/admin/ai/reports'),
+      moved('inbox/automations', '/admin/ai/auto-funnel'),
+      moved('inbox/comment-replies', '/admin/ai/comment-reply'),
+      moved('inbox/trainer', '/admin/ai/trainer'),
+      moved('inbox/product-map', '/admin/ai/product-map'),
+      // AI Messaging: one flat menu of its own (features/shell/ai-nav.tsx).
+      admin('ai/trainer', () => import('@/pages/admin/ai/trainer'), MESSAGING_SETUP),
+      admin('ai/chat-reply', () => import('@/pages/admin/ai/chat-reply'), MESSAGING_SETUP),
+      admin('ai/comment-reply', () => import('@/pages/admin/inbox-comment-replies'), MESSAGING_SETUP),
+      admin('ai/knowledge', () => import('@/pages/admin/ai/knowledge'), MESSAGING_SETUP),
+      admin('ai/product-map', () => import('@/pages/admin/inbox-product-map'), MESSAGING_SETUP),
+      admin('ai/auto-funnel', () => import('@/pages/admin/inbox-automations'), MESSAGING_SETUP),
+      admin('ai/reports', () => import('@/pages/admin/ai/reports'), 'inbox.manage'),
       admin('inbox/meta-callback', () => import('@/pages/admin/inbox-meta-callback'), 'inbox.manage'),
       admin('coupons', () => import('@/pages/admin/coupons'), 'coupons.manage'),
       admin('settings', () => import('@/pages/admin/settings'), 'settings.view'),
