@@ -67,12 +67,12 @@ const reveal = (expanded: boolean, index: number) => ({
 })
 
 /**
- * The AI Messaging workspace's own menu: the dashboard, then five groups (AI Sales Agent, Sales Funnel, Growth, My Team,
- * Settings). A group's row opens its pages under it, as an item of the main menu does; one group is open at a time, to
+ * The AI Messaging workspace's own menu: the dashboard, Unified Inbox, then five groups (AI Sales Agent, Sales Funnel,
+ * Growth, My Team, Settings). A group's row opens its pages under it, as an item of the main menu does; one group is open at a time, to
  * start with the one the open page is in. A group with one page left for this person is a plain link to it. The first
  * row goes back to the main menu. Folded to icons, a group's icon opens its first page.
  */
-function AiWorkspaceNav({ collapsed, onToggleCollapsed, onNavigate }: Pick<SidebarProps, 'collapsed' | 'onToggleCollapsed' | 'onNavigate'>) {
+function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate }: Pick<SidebarProps, 'counts' | 'collapsed' | 'onToggleCollapsed' | 'onNavigate'>) {
   const { can } = useAuth()
   const { pathname } = useLocation()
   const groups = useMemo(() => visibleAiNav(can), [can])
@@ -111,10 +111,13 @@ function AiWorkspaceNav({ collapsed, onToggleCollapsed, onNavigate }: Pick<Sideb
           if (group.items.length === 1 || collapsed) {
             const item = group.items.find((i) => i.to === current) ?? group.items[0]
             const label = group.items.length === 1 ? item.label : group.label
+            const badge = group.items.length === 1 ? item.badge?.(counts) : undefined
             const link = (
               <Link to={item.to} onClick={onNavigate} className={row(inside)} aria-current={inside && group.items.length === 1 ? 'page' : undefined} aria-label={collapsed ? label : undefined}>
                 {group.items.length === 1 ? item.icon : group.icon}
                 {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+                {!collapsed && <Badge value={badge} />}
+                {collapsed && badge ? <span className="absolute top-1 right-1 size-1.5 rounded-full bg-brand" /> : null}
               </Link>
             )
             return (

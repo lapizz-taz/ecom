@@ -75,10 +75,10 @@ export default function AiDashboardPage() {
                   ['Unanswered messages', d.today.unanswered, '/admin/inbox?view=messages'],
                   ['Follow-ups due', d.today.follow_ups, '/admin/ai/leads?due=1'],
                   ['Pending leads', d.today.pending_leads, '/admin/ai/leads?status=NEW'],
-                  ['Failed AI replies', d.today.failed_ai, '/admin/inbox?view=ai&queue=UNREPLIED'],
-                  ['Chats that need a person', d.today.needs_person, '/admin/inbox?view=ai&queue=UNREPLIED'],
-                  ['Order requests to confirm', d.today.order_requests, '/admin/inbox?view=ai&queue=ORDER_REQUEST'],
-                  ['Open tickets', d.today.tickets, '/admin/inbox?view=ai&queue=TICKET'],
+                  ['Failed AI replies', d.today.failed_ai, '/admin/ai/inbox?queue=UNREPLIED'],
+                  ['Chats that need a person', d.today.needs_person, '/admin/ai/inbox?queue=UNREPLIED'],
+                  ['Order requests to confirm', d.today.order_requests, '/admin/ai/inbox?queue=ORDER_REQUEST'],
+                  ['Open tickets', d.today.tickets, '/admin/ai/inbox?queue=TICKET'],
                   ...(bookings ? [['Bookings to confirm', bookings.pending, '/admin/ai/business?tab=bookings&status=PENDING'] as [string, number, string]] : []),
                 ] as Array<[string, number, string]>).map(([label, n, to]) => (
                   <li key={label}>

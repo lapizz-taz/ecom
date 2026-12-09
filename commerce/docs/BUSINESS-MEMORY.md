@@ -798,6 +798,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     one page left for a person is a plain link; folded to icons, a group's icon opens its first page. Every page and address
     is kept. In the main menu SMS, Email and WhatsApp are Marketing Messages (first under Growth); Messaging was then Unified Inbox,
     Comments, Auto Replies and Channels; a menu item whose first page is still "Soon" for the business (SMS) opens its next page.
+  - Unified Inbox inside AI Messaging (9 Dec 2026, at the owner's word: "in here I want unified inbox like in the normal one,
+    this will full page"; built, not published yet; no SQL): the workspace menu has Unified Inbox right under Dashboard (seven
+    rows), with the count of chats that wait for a person. It opens `/admin/ai/inbox`: the same inbox page showing the AI
+    assistant's lists, without the Messaging tab row and channel chips, so it fills the page under the workspace's own menu
+    (`inAi` in `src/pages/admin/inbox.tsx`). With the assistant off it shows the Messages list. The AI Messaging dashboard's
+    shortcuts (failed AI replies, chats that need a person, order requests, open tickets) open it there. Messaging → Unified
+    Inbox in the main menu is unchanged.
   - The menu as first published (live 4e0ab8c, from the owner's prompt, which asked for no submenus): a new main item AI Messaging
     (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, then flat, 22 pages under six plain headings: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment
     Reply, Meta Ads, Meta Conversation, AI Knowledge, AI Product Map); Sales Funnel (Performance, Lead Center, Orders, Auto

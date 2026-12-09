@@ -2543,14 +2543,14 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         await go('/admin/ai', 4500)
         const menu = page.getByTestId('ai-workspace-nav')
-        const wanted = ['Dashboard', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
+        const wanted = ['Dashboard', 'Unified Inbox', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
           'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Business Settings', 'Credits', 'Billing']
         const clean = (list) => list.map((t) => t.trim().split('\n')[0])
         const names = clean(await menu.getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
         const groupNames = clean(await menu.locator('button[aria-expanded]').allInnerTexts().catch(() => []))
         const openNow = async () => clean(await menu.locator('button[aria-expanded="true"]').allInnerTexts().catch(() => []))
         const pagesOf = async (group) => clean(await menu.getByTestId('ai-nav-group').filter({ has: page.locator('button', { hasText: group }) }).getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
-        step('AI Messaging has a short menu of its own: the dashboard and five groups, nothing open on the dashboard, and all 22 pages still in it',
+        step('AI Messaging has a short menu of its own: the dashboard, Unified Inbox and five groups, nothing open on the dashboard, and all 23 pages in it',
           JSON.stringify(groupNames) === JSON.stringify(['AI Sales Agent', 'Sales Funnel', 'Growth', 'My Team', 'Settings']) && (await openNow()).length === 0
             && wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1]),
           JSON.stringify({ groupNames, open: await openNow(), names }))
@@ -2575,6 +2575,22 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           JSON.stringify({ funnelOpen, funnelPages, growthOpen, onLeads }))
         await page.mouse.move(700, 500).catch(() => {})
         await shoot(page, '82-ai-menu-sales-funnel-open-desk')
+        // Unified Inbox inside the workspace: the assistant's lists fill the page, under the workspace's own menu.
+        await menu.getByRole('link', { name: 'Unified Inbox' }).click()
+        await page.waitForTimeout(3500)
+        const inboxTabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="Unified Inbox"] [role="tab"]')].map((t) => t.textContent.trim()))
+        const inboxHere = clean(await menu.locator('a[aria-current="page"]').allInnerTexts().catch(() => []))
+        const tabsRow = await page.locator('nav[aria-label="Messaging"]').count()
+        const box = await page.locator('main [role="tablist"][aria-label="Unified Inbox"]').first().boundingBox().catch(() => null)
+        step('AI Messaging → Unified Inbox opens the inbox on its own address inside the workspace: its eight lists, no Messaging tab row over it, the menu lit on it',
+          /\/admin\/ai\/inbox/.test(page.url()) && inboxTabs.length === 8 && inboxTabs[0]?.startsWith('Active') && inboxTabs[2]?.startsWith('Unreplied')
+            && inboxHere.length === 1 && inboxHere[0].startsWith('Unified Inbox') && tabsRow === 0 && (await menu.isVisible()) && !!box && box.y < 150,
+          JSON.stringify({ url: page.url(), inboxTabs, inboxHere, tabsRow, y: box?.y }))
+        await page.getByRole('tab', { name: /Unreplied/ }).click().catch(() => {})
+        await page.waitForTimeout(1500)
+        await page.mouse.move(700, 500).catch(() => {})
+        await shoot(page, '84-ai-unified-inbox-desk')
+        step('its lists switch on the same address (Unreplied)', /\/admin\/ai\/inbox\?.*queue=UNREPLIED/.test(page.url()), page.url())
         // The main menu: SMS, Email and WhatsApp are Marketing Messages, an item of its own; Messaging keeps the chats.
         await go('/admin/email', 3500)
         const mainMenu = page.locator('nav[aria-label="Admin"]')
