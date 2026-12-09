@@ -1,12 +1,14 @@
 import {
-  BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, LayoutDashboard,
+  BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, Inbox, LayoutDashboard,
   Megaphone, MessageCircleReply, MessagesSquare, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
+import type { NavCounts } from './nav-config'
 
 /**
- * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is six rows: the dashboard,
+ * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is seven rows: the dashboard,
+ * Unified Inbox (the inbox itself, filling the page; added 9 Dec 2026 at the owner's word, as in the main menu),
  * and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
  * too long). Every page is still in it, under the group it was listed with; Credits sits with Billing under Settings.
  */
@@ -15,6 +17,8 @@ export interface AiNavItem {
   to: string
   icon: ReactNode
   permission?: Access
+  /** A count beside the page's name (Unified Inbox: the chats that wait for a person). */
+  badge?: (c: NavCounts) => number | undefined
 }
 
 export interface AiNavGroup {
@@ -36,6 +40,14 @@ export const AI_NAV: AiNavGroup[] = [
     // One page: a group with a single page is a plain link, not a row that opens.
     label: 'Dashboard', icon: <LayoutDashboard />,
     items: [{ label: 'Dashboard', to: AI_HOME, icon: <LayoutDashboard /> }],
+  },
+  {
+    // The same Unified Inbox as under Messaging in the main menu (the AI assistant's lists), without leaving the workspace.
+    label: 'Unified Inbox', icon: <Inbox />,
+    items: [{
+      label: 'Unified Inbox', to: `${AI_HOME}/inbox`, icon: <Inbox />,
+      badge: (c) => (c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) || undefined,
+    }],
   },
   {
     label: 'AI Sales Agent', icon: <Bot />,

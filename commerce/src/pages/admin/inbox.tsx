@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare, PlugZap } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -13,6 +13,7 @@ import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { OrderDraftDialog } from '@/features/inbox/order-draft'
 import { Thread } from '@/features/inbox/thread'
 import { PlatformIcon } from '@/features/inbox/ui'
+import { inAiWorkspace } from '@/features/shell/ai-nav'
 import { useUrlState } from '@/hooks/use-url-state'
 import { cn } from '@/lib/utils'
 import { aiInboxCounts, type AiQueue } from '@/services/ai-assistant'
@@ -40,7 +41,10 @@ export default function InboxPage() {
   const overview = useQuery({ queryKey: ['inbox-overview'], queryFn: inboxOverview, refetchInterval: 20_000 })
   const aiCounts = useQuery({ queryKey: ['ai-inbox-counts'], queryFn: aiInboxCounts, refetchInterval: 15_000, enabled: can('inbox.view') })
   const aiOn = !!aiCounts.data?.enabled
-  const showAi = aiOn && state.view === 'ai'
+  // AI Messaging → Unified Inbox: the assistant's lists fill the page (the workspace's own menu is the way around, so
+  // no Messaging tab row and no channel chips over it).
+  const inAi = inAiWorkspace(useLocation().pathname)
+  const showAi = aiOn && (state.view === 'ai' || inAi)
   const queue = (QUEUES.includes(state.queue as AiQueue) ? state.queue : 'ACTIVE') as AiQueue
 
   const filters: InboxFilters = {
@@ -63,7 +67,7 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {!inAi && <div className="flex flex-wrap items-center justify-between gap-3">
         <MessagingTabs unread={overview.data!.counts.unread} comments={overview.data!.comments?.awaiting} />
         <div className="hidden items-center gap-2 md:flex">
           {channels.map((c) => (
@@ -72,7 +76,7 @@ export default function InboxPage() {
             </span>
           ))}
         </div>
-      </div>
+      </div>}
 
       {channels.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
@@ -87,7 +91,9 @@ export default function InboxPage() {
         </div>
       ) : (
         // Ends at the screen's bottom edge: header, page padding, the tabs row and its gap above (+ the panel's frame and border on lg).
-        <div className="flex h-[calc(100dvh-7.75rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border bg-card sm:h-[calc(100dvh-9.25rem)] lg:h-[calc(100dvh-10.25rem-2px)]">
+        <div className={cn('flex min-h-[480px] flex-col overflow-hidden rounded-xl border bg-card',
+          // Without the tabs row over it (inside AI Messaging) the inbox takes that space too.
+          inAi ? 'h-[calc(100dvh-4.75rem)] sm:h-[calc(100dvh-6.25rem)] lg:h-[calc(100dvh-7.25rem-2px)]' : 'h-[calc(100dvh-7.75rem)] sm:h-[calc(100dvh-9.25rem)] lg:h-[calc(100dvh-10.25rem-2px)]')}>
           {showAi && (
             <AiQueueTabs counts={aiCounts.data} queue={queue} onQueue={(q) => update({ queue: q }, { resetPage: false })} className={cn(state.c && 'hidden lg:flex')} />
           )}
