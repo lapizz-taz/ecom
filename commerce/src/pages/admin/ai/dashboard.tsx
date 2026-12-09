@@ -11,6 +11,7 @@ import { BarsChart } from '@/features/reports/charts'
 import { type DateRange, rangeFor } from '@/lib/dates'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { duration } from '@/pages/admin/inbox-reports'
+import { aiBusinessView } from '@/services/ai-business'
 import { type AiDashboard, aiDashboard } from '@/services/ai-messaging'
 
 /** One line about yesterday, written from yesterday's own counts. */
@@ -33,6 +34,9 @@ export default function AiDashboardPage() {
   const { user } = useAuth()
   const [range, setRange] = useState<DateRange>(() => rangeFor('7d'))
   const q = useQuery({ queryKey: ['ai-dashboard', range.from, range.to], queryFn: () => aiDashboard(range) })
+  // A business that sells services: its bookings sit beside the orders (nothing before its SQL is installed).
+  const business = useQuery({ queryKey: ['ai-business'], queryFn: aiBusinessView, retry: false })
+  const bookings = business.data && business.data.business.type !== 'PRODUCT' ? business.data.counts : null
   const hour = new Date().getHours()
   const name = String((user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? '').trim().split(/\s+/)[0]
   const greeting = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`
@@ -75,6 +79,7 @@ export default function AiDashboardPage() {
                   ['Chats that need a person', d.today.needs_person, '/admin/inbox?view=ai&queue=UNREPLIED'],
                   ['Order requests to confirm', d.today.order_requests, '/admin/inbox?view=ai&queue=ORDER_REQUEST'],
                   ['Open tickets', d.today.tickets, '/admin/inbox?view=ai&queue=TICKET'],
+                  ...(bookings ? [['Bookings to confirm', bookings.pending, '/admin/ai/business?tab=bookings&status=PENDING'] as [string, number, string]] : []),
                 ] as Array<[string, number, string]>).map(([label, n, to]) => (
                   <li key={label}>
                     <Link to={to} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted">
@@ -110,6 +115,17 @@ export default function AiDashboardPage() {
               <StatCard label="Chat to order" value={rate(d.orders.converted, d.orders.new_chats)} hint={`${formatNumber(d.orders.converted)} of ${formatNumber(d.orders.new_chats)} new chats`} />
             </StatGroup>
           </Panel>
+
+          {bookings && (
+            <Panel title="Bookings" hint="Appointments for your services, taken by the AI or by your team."
+              action={<Link to="/admin/ai/business?tab=bookings" className="text-sm text-primary hover:underline">Bookings</Link>}>
+              <StatGroup>
+                <StatCard label="To confirm" value={formatNumber(bookings.pending)} tone={bookings.pending > 0 ? 'warning' : 'default'} />
+                <StatCard label="Today" value={formatNumber(bookings.today)} />
+                <StatCard label="Upcoming" value={formatNumber(bookings.upcoming)} />
+              </StatGroup>
+            </Panel>
+          )}
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Panel title="Messages" hint="How fast customers get an answer, and when they write.">

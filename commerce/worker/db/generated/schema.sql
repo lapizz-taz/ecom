@@ -37,6 +37,7 @@ CREATE TABLE _vault_secrets (
 CREATE TABLE _sequences (name TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT;
 INSERT INTO _sequences (name, value) VALUES
   ('account_removals_id_seq', 0),
+  ('ai_booking_events_id_seq', 0),
   ('ai_training_audit_id_seq', 0),
   ('api_request_logs_id_seq', 0),
   ('billing_invoice_seq', 0),
@@ -199,6 +200,56 @@ CREATE TABLE ad_platform_stats (
   CONSTRAINT ad_platform_stats_spend_check CHECK (spend >= 0),
   CONSTRAINT ad_platform_stats_account_id_fkey FOREIGN KEY (account_id) REFERENCES ad_accounts (id),
   CONSTRAINT ad_platform_stats_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE ai_booking_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  booking_id TEXT NOT NULL CHECK (length(booking_id) = 36),
+  "action" TEXT NOT NULL,
+  detail TEXT,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  by_ai INTEGER DEFAULT 0 NOT NULL CHECK (by_ai IN (0, 1)),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  CONSTRAINT ai_booking_events_action_check CHECK ("action" IN ('CREATED', 'CONFIRMED', 'RESCHEDULED', 'CANCELLED', 'COMPLETED', 'NO_SHOW', 'EDITED')),
+  CONSTRAINT ai_booking_events_detail_check CHECK (length(detail) <= 500),
+  CONSTRAINT ai_booking_events_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_booking_events_booking_id_fkey FOREIGN KEY (booking_id) REFERENCES ai_bookings (id) ON DELETE CASCADE,
+  CONSTRAINT ai_booking_events_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE ai_bookings (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  number INTEGER NOT NULL,
+  service_id TEXT CHECK (service_id IS NULL OR length(service_id) = 36),
+  service_name TEXT NOT NULL,
+  starts_at TEXT NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', starts_at) = starts_at),
+  ends_at TEXT NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', ends_at) = ends_at),
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT,
+  note TEXT,
+  status TEXT DEFAULT 'PENDING' NOT NULL,
+  source TEXT DEFAULT 'STAFF' NOT NULL,
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  idempotency_key TEXT,
+  cancel_reason TEXT,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_bookings_cancel_reason_check CHECK (length(cancel_reason) <= 300),
+  CONSTRAINT ai_bookings_check CHECK (ends_at > starts_at),
+  CONSTRAINT ai_bookings_customer_name_check CHECK (length(customer_name) >= 1 AND length(customer_name) <= 120),
+  CONSTRAINT ai_bookings_customer_phone_check CHECK (length(customer_phone) <= 30),
+  CONSTRAINT ai_bookings_note_check CHECK (length(note) <= 500),
+  CONSTRAINT ai_bookings_source_check CHECK (source IN ('AI', 'STAFF')),
+  CONSTRAINT ai_bookings_status_check CHECK (status IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED', 'NO_SHOW')),
+  CONSTRAINT ai_bookings_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
+  CONSTRAINT ai_bookings_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_bookings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT ai_bookings_service_id_fkey FOREIGN KEY (service_id) REFERENCES ai_services (id) ON DELETE SET NULL,
+  CONSTRAINT ai_bookings_merchant_id_number_key UNIQUE (merchant_id, number)
 ) STRICT;
 
 CREATE TABLE ai_conversations (
@@ -411,6 +462,27 @@ CREATE TABLE ai_runs (
   CONSTRAINT ai_runs_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL
 ) STRICT;
 
+CREATE TABLE ai_services (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  name TEXT NOT NULL,
+  description TEXT,
+  duration_minutes INTEGER DEFAULT 60 NOT NULL,
+  price REAL,
+  capacity INTEGER DEFAULT 1 NOT NULL,
+  active INTEGER DEFAULT 1 NOT NULL CHECK (active IN (0, 1)),
+  sort INTEGER DEFAULT 0 NOT NULL,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT ai_services_capacity_check CHECK (capacity >= 1 AND capacity <= 500),
+  CONSTRAINT ai_services_description_check CHECK (length(description) <= 1000),
+  CONSTRAINT ai_services_duration_minutes_check CHECK (duration_minutes >= 5 AND duration_minutes <= 1440),
+  CONSTRAINT ai_services_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 120),
+  CONSTRAINT ai_services_price_check CHECK ((price is null) or (price >= 0)),
+  CONSTRAINT ai_services_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
 CREATE TABLE ai_settings (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -436,6 +508,7 @@ CREATE TABLE ai_settings (
   greeting TEXT,
   products TEXT CHECK (products IS NULL OR json_valid(products)),
   config TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(config)),
+  business TEXT CHECK (business IS NULL OR json_valid(business)),
   PRIMARY KEY (id),
   CONSTRAINT ai_settings_channel_ids_check CHECK (json_array_length(channel_ids) <= 50),
   CONSTRAINT ai_settings_greeting_check CHECK ((greeting is null) or ((length(trim(greeting)) >= 1) and (length(trim(greeting)) <= 500))),
@@ -5767,6 +5840,14 @@ CREATE INDEX ad_platform_stats_date_idx ON ad_platform_stats (date);
 
 CREATE INDEX ad_platform_stats_merchant_idx ON ad_platform_stats (merchant_id);
 
+CREATE INDEX ai_booking_events_booking_idx ON ai_booking_events (booking_id, id);
+
+CREATE INDEX ai_bookings_conversation_idx ON ai_bookings (conversation_id) WHERE (conversation_id is not null);
+
+CREATE UNIQUE INDEX ai_bookings_key_idx ON ai_bookings (merchant_id, idempotency_key) WHERE (idempotency_key is not null);
+
+CREATE INDEX ai_bookings_when_idx ON ai_bookings (merchant_id, starts_at);
+
 CREATE INDEX ai_conversations_due_idx ON ai_conversations (due_at) WHERE (due_at is not null);
 
 CREATE INDEX ai_conversations_lease_idx ON ai_conversations (lease_until) WHERE (lease_id is not null);
@@ -5790,6 +5871,8 @@ CREATE INDEX ai_product_map_changes_recent_idx ON ai_product_map_changes (mercha
 CREATE INDEX ai_runs_conversation_idx ON ai_runs (conversation_id, created_at desc) WHERE (conversation_id is not null);
 
 CREATE INDEX ai_runs_recent_idx ON ai_runs (merchant_id, created_at desc);
+
+CREATE INDEX ai_services_merchant_idx ON ai_services (merchant_id, sort, created_at);
 
 CREATE INDEX ai_trainer_changes_recent_idx ON ai_trainer_changes (merchant_id, created_at desc);
 

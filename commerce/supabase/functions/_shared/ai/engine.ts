@@ -19,7 +19,7 @@ import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts
 import { focusFromHistory, sessionOf } from './session.ts'
 import { humanize } from './style.ts'
 import { paymentText, placedText, preorderText, ticketText } from './summary.ts'
-import { createToolState, openTicket, runTool, TOOL_DECLARATIONS, type ToolState } from './tools.ts'
+import { createToolState, openTicket, runTool, toolsFor, type ToolState } from './tools.ts'
 import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
 import type { AiContext, AiMessage, CatalogHit, InlineMedia, Outgoing, ProductCard, ProductDetail, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
@@ -266,7 +266,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     for (; rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
       const out = await generate({ ...via(deps.gemini),
-        system, contents, tools: TOOL_DECLARATIONS, temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
+        system, contents, tools: toolsFor(ctx), temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
       add(out.usage)
       // Another model of Super Admin's list answered (the first one failed): noted once, for tracing.
       const by = (out as { provider?: string; model?: string }).provider

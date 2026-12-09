@@ -13,6 +13,7 @@ import { TICKET_KINDS, type TicketKind } from './routing.ts'
 import { changeSummary, detailsAsk, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
 import { notFoundText, onNumber, phonesIn } from './tracking.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
+import { runServiceTool, SERVICE_TOOLS, serviceNote, takesBookings } from './services.ts'
 import { type GeminiCtx, matchPhoto } from './vision.ts'
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, required })
@@ -75,6 +76,9 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ reason: str('Why, in a few words, for the team (the question you could not answer)') }, ['reason']) },
 ]
 
+/** The tools for one chat: the booking tools only for a store that takes bookings. */
+export const toolsFor = (c: AiContext): FunctionDeclaration[] => (takesBookings(c) ? [...TOOL_DECLARATIONS, ...SERVICE_TOOLS] : TOOL_DECLARATIONS)
+
 const NO = new Set(['na', 'no', 'nah', 'না', 'not now', 'cancel', 'thak', 'thaak', 'lagbe na', 'chai na', 'nibo na', 'না থাক', 'বাতিল'])
 const norm = (s: string) => fromBanglaDigits(s).toLowerCase().replace(/[\s"'“”‘’.,!?।]+/g, ' ').trim()
 
@@ -120,6 +124,8 @@ export interface ToolState {
   handover: string | null
   /** The ticket opened (or added to) in this answer. */
   ticket: { id: string; number: string; kind: string } | null
+  /** The booking made in this answer (a store that sells services). */
+  booked?: import('./services.ts').BookingJson | null
   orderId: string | null
   /** A customer's photo the catalog does not match with confidence: only the handoff message goes. */
   unknownPhoto?: string | null
@@ -170,7 +176,8 @@ export async function runTool(name: string, args: Record<string, unknown>, deps:
   const started = Date.now()
   const step: Step = { tool: name, args: redact(args) }
   try {
-    const result = await TOOLS[name]?.(args, deps, state) ?? { error: `There is no tool called ${name}` }
+    const result = await runServiceTool(name, args, deps, state, { mobile: bdMobile, written: writtenByCustomer })
+      ?? await TOOLS[name]?.(args, deps, state) ?? { error: `There is no tool called ${name}` }
     step.result = shortJson(result)
     step.note = noteFor(name, args, result)
     return result
@@ -190,6 +197,8 @@ const tk = (n: unknown) => taka(Number(n) || 0, 'EN')
 export function noteFor(name: string, args: Record<string, unknown>, r: Record<string, unknown>): string {
   const x = r as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   if (typeof x.error === 'string') return x.error
+  const booking = serviceNote(name, args, r)
+  if (booking !== null) return booking
   const list = (items: string[], max = 4) => items.slice(0, max).join(', ') + (items.length > max ? ` and ${items.length - max} more` : '')
   switch (name) {
     case 'search_products':

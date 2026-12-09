@@ -221,6 +221,7 @@ const shared: RouteObject[] = [
       admin('ai/team', () => import('@/pages/admin/ai/team'), 'inbox.manage'),
       admin('ai/assignment', () => import('@/pages/admin/ai/assignment'), 'inbox.manage'),
       admin('ai/team-performance', () => import('@/pages/admin/ai/team-performance'), 'inbox.manage'),
+      admin('ai/business', () => import('@/pages/admin/ai/business'), 'inbox.manage'),
       admin('ai/credits', () => import('@/pages/admin/ai/credits'), 'inbox.manage'),
       admin('ai/billing', () => import('@/pages/admin/ai/billing'), 'inbox.manage'),
       admin('ai/trainer', () => import('@/pages/admin/ai/trainer'), MESSAGING_SETUP),
