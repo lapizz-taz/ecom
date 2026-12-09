@@ -2269,10 +2269,11 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       await shoot(page, `24-inbox-website-chat-${tag}`)
       await go(`/admin/inbox?c=${flConvId}`, 4500)
       await shoot(page, `26-inbox-automation-${tag}`)
-      await go('/admin/inbox/assistant?tab=training', 3000)
+      await go('/admin/ai/knowledge', 4000)
       const kf = page.getByText('Knowledge files', { exact: true }).first()
       if (await kf.count()) { await kf.evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.evaluate(() => window.scrollBy(0, -90)); await page.waitForTimeout(400) }
-      if (tag === 'desk') step('Training lists the knowledge file', (await page.getByTestId('knowledge-doc').count()) === 1 && /Return policy/.test(await page.getByTestId('knowledge-doc').first().innerText()), '')
+      if (tag === 'desk') step('Training lists the knowledge file', (await page.getByTestId('knowledge-doc').count()) === 1 && /Return policy/.test(await page.getByTestId('knowledge-doc').first().innerText()),
+        JSON.stringify({ url: page.url(), docs: await page.getByTestId('knowledge-doc').count(), page: (await page.locator('main').innerText().catch(() => '')).slice(0, 300) }))
       await shoot(page, `27-knowledge-files-${tag}`)
       {
         // The store's own website, as a visitor (not signed in): the bubble, a question, the assistant's answer.
@@ -2297,7 +2298,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await sctx.close()
       }
       // Try it: the same engine, nothing sent, no order made.
-      await go('/admin/inbox/assistant?tab=try', 2500)
+      await go('/admin/ai/chat-reply?scenario=returns', 3000)
       if (tag === 'phone') {
         // A question to start with is sent as the customer's message; New chat starts over.
         await testChat.getByRole('button', { name: 'Return kora jabe?' }).click()
@@ -2499,7 +2500,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await teachBox.getByTestId('trainer-change').waitFor({ timeout: 20000 }).catch(() => {})
         await page.waitForTimeout(1200)
         const tShown = await page.getByTestId('trainer-changes').innerText().catch(() => '')
-        step('AI Trainer page: teaching by chatting makes a change card that waits for Go live', /1 change ready/.test(tShown) && /Wholesale goes to the team/.test(tShown) && /Go live/.test(tShown), tShown.slice(0, 400))
+        step('AI Trainer page: teaching by chatting makes a change card that waits to be added to the training draft', /1 change ready/.test(tShown) && /Wholesale goes to the team/.test(tShown) && /Add to the draft/.test(tShown), tShown.slice(0, 400))
         await teachBox.scrollIntoViewIfNeeded()
         await shoot(page, '40-trainer-teach-desk')
         await page.locator('#full-check').scrollIntoViewIfNeeded()

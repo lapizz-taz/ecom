@@ -34,7 +34,7 @@ const TYPES: Array<{ key: BusinessType; title: string; text: string }> = [
 ]
 const length = (m: number) => (m % 60 === 0 ? `${m / 60} hour${m === 60 ? '' : 's'}` : m > 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)
 /** Today in Bangladesh, "YYYY-MM-DD". */
-const today = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10)
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
 function Rule({ label, hint, checked, onChange, disabled }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
