@@ -228,6 +228,7 @@ set search_path = public, pg_temp
 as $$
 begin
   perform public._platform_require('credits', 'view');
+  -- A platform employee limited to some stores sees those stores' figures only.
   return jsonb_build_object(
     'enforce', public._platform_ai_billing_on(),
     'packages', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'name', k.name, 'credits', k.credits, 'bonus_credits', k.bonus_credits, 'price', k.price,
@@ -237,12 +238,14 @@ begin
         'replies_d30', count(*) filter (where r.status = 'REPLIED'),
         'failed_d30', count(*) filter (where r.status = 'FAILED'),
         'stores_d30', count(distinct r.merchant_id) filter (where r.status = 'REPLIED'))
-      from public.ai_runs r where not r.preview and r.created_at > now() - interval '30 days'),
-    'credits_used_d30', (select coalesce(-sum(amount), 0) from public.credit_ledger where credit_type = 'AI' and kind = 'USAGE' and created_at > now() - interval '30 days'),
+      from public.ai_runs r where not r.preview and r.created_at > now() - interval '30 days' and r.merchant_id in (select public._platform_merchant_ids())),
+    'credits_used_d30', (select coalesce(-sum(amount), 0) from public.credit_ledger where credit_type = 'AI' and kind = 'USAGE' and created_at > now() - interval '30 days'
+                           and merchant_id in (select public._platform_merchant_ids())),
     'revenue_d30', (select coalesce(sum(i.amount_paid), 0) from public.billing_invoices i
-                    where i.kind = 'CREDITS' and i.status = 'PAID' and i.lines -> 0 ->> 'credit_type' = 'AI' and i.paid_at > now() - interval '30 days'),
+                    where i.kind = 'CREDITS' and i.status = 'PAID' and i.lines -> 0 ->> 'credit_type' = 'AI' and i.paid_at > now() - interval '30 days'
+                      and i.merchant_id in (select public._platform_merchant_ids())),
     'revenue_all', (select coalesce(sum(i.amount_paid), 0) from public.billing_invoices i
-                    where i.kind = 'CREDITS' and i.status = 'PAID' and i.lines -> 0 ->> 'credit_type' = 'AI'),
+                    where i.kind = 'CREDITS' and i.status = 'PAID' and i.lines -> 0 ->> 'credit_type' = 'AI' and i.merchant_id in (select public._platform_merchant_ids())),
     'stores', coalesce((select jsonb_agg(x order by (x ->> 'replies_d30')::int desc, x ->> 'name')
       from (select jsonb_build_object('id', m.id, 'number', m.number, 'name', m.name, 'unlimited', m.ai_unlimited,
               'enabled', coalesce((select s.enabled from public.ai_settings s where s.merchant_id = m.id), false),
@@ -254,7 +257,7 @@ begin
               'paid_all', (select coalesce(sum(i.amount_paid), 0) from public.billing_invoices i where i.merchant_id = m.id and i.kind = 'CREDITS' and i.status = 'PAID'
                              and i.lines -> 0 ->> 'credit_type' = 'AI')) as x
             from public.merchants m
-            where m.deleted_at is null and (m.ai_unlimited or exists (select 1 from public.ai_settings s where s.merchant_id = m.id)
+            where m.deleted_at is null and m.id in (select public._platform_merchant_ids()) and (m.ai_unlimited or exists (select 1 from public.ai_settings s where s.merchant_id = m.id)
               or exists (select 1 from public.credit_ledger l where l.merchant_id = m.id and l.credit_type = 'AI'))) y), '[]'::jsonb));
 end;
 $$;
@@ -270,6 +273,10 @@ declare
   v_before jsonb;
 begin
   perform public._platform_require('credits', 'manage');
+  -- It changes every store, so an employee limited to some stores cannot switch it.
+  if not public._platform_scope_all() then
+    raise exception 'PERMISSION_DENIED: this switch is for every store' using errcode = '42501';
+  end if;
   select value into v_before from public.platform_settings where key = 'ai_billing';
   insert into public.platform_settings (key, value) values ('ai_billing', jsonb_build_object('enforce', coalesce(p_enforce, false)))
   on conflict (key) do update set value = coalesce(public.platform_settings.value, '{}'::jsonb) || jsonb_build_object('enforce', coalesce(p_enforce, false));
@@ -288,7 +295,11 @@ as $$
 declare
   v_before boolean;
 begin
-  perform public._platform_require('credits', 'manage');
+  perform public._platform_require('credits', 'manage', p_merchant);
+  -- Unlimited AI replies is given and taken away by a Super Admin only.
+  if not public._platform_is_super() then
+    raise exception 'PERMISSION_DENIED: only a Super Admin can give or take away unlimited AI replies' using errcode = '42501';
+  end if;
   select ai_unlimited into v_before from public.merchants where id = p_merchant;
   if v_before is null then
     raise exception 'NOT_FOUND: store not found' using errcode = 'P0002';
@@ -311,5 +322,21 @@ revoke all on function public.platform_ai_billing_save(boolean) from public, ano
 revoke all on function public.platform_ai_unlimited(uuid, boolean, text) from public, anon;
 grant execute on function public.ai_credits_view(), public.platform_ai_billing(), public.platform_ai_billing_save(boolean),
   public.platform_ai_unlimited(uuid, boolean, text) to authenticated, service_role;
+
+-- A store's general credit list shows AI reply credits only while AI replies are charged (they have their own page,
+-- AI Messaging → Credits). Patched in place.
+do $$
+declare
+  d text := replace(pg_get_functiondef('public.my_credits()'::regprocedure), E'\r', '');
+  v_at text := 'from public.credit_types t where t.used_by is not null)';
+begin
+  if d !~ '_platform_ai_billing_on' then
+    if position(v_at in d) = 0 then
+      raise notice 'my_credits: its list of credit kinds was not found; AI reply credits show there even while they are free';
+    else
+      execute replace(d, v_at, 'from public.credit_types t where t.used_by is not null and (t.code <> ''AI'' or public._platform_ai_billing_on()))');
+    end if;
+  end if;
+end $$;
 
 select public._tenancy_own_functions();

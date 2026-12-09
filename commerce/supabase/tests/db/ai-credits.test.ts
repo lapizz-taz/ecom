@@ -61,6 +61,10 @@ describe('AI reply credits', () => {
       await asUser(db, owner)
       await expectError(db, `select public.platform_ai_unlimited($1, true)`, [MERCHANT_1], /PERMISSION|permission|not allowed/i)
       await expectError(db, `select public.platform_ai_billing_save(false)`, [], /PERMISSION|permission|not allowed/i)
+      // A platform employee who manages credits but is not a Super Admin cannot give it either.
+      const billing = await createPlatformStaff(db, 'BILLING_MANAGER')
+      await asUser(db, billing, 'billing@platform.example', null)
+      await expectError(db, `select public.platform_ai_unlimited($1, true)`, [MERCHANT_1], /only a Super Admin/)
       const admin = await createPlatformStaff(db, 'SUPER_ADMIN')
       await asUser(db, admin, 'staff@platform.example', null)
       const view = await value<{ enforce: boolean; stores: Array<{ id: string; unlimited: boolean }> }>(db, `select public.platform_ai_unlimited($1, true, 'The founder store')`, [MERCHANT_1])
