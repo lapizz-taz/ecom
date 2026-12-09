@@ -229,7 +229,7 @@ const redirectUri = (req: Request) => `${appBase(req)}/admin/inbox/meta-callback
  * PRIVATE). Sent: the person a private reply went to (their chat starts from it).
  */
 async function autoSend(admin: SupabaseClient, appSecret: string, token: string | null, a: {
-  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP' | 'FLOW' | 'AI'; rule_id?: string | null; message_id?: string | null
+  conversation_id: string; text: string; private_reply?: boolean; auto: 'AUTO_REPLY' | 'FOLLOW_UP' | 'FLOW' | 'AI' | 'BROADCAST'; rule_id?: string | null; message_id?: string | null
   log_kind?: 'COMMENT_REPLY'; action?: 'PUBLIC' | 'PRIVATE'
 }): Promise<false | { recipient_id: string | null }> {
   const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: a.conversation_id })
@@ -384,7 +384,14 @@ async function automationCron(): Promise<Record<string, unknown>> {
     // Automations: waits that are over and chats waiting too long for a reply (none before their SQL is installed).
     const flows = await rpc<{ sends: FlowSend[] }>(admin, 'inbox_flows_tick', {}).catch(() => null)
     sent += await sendFlowMessages(admin, app.app_secret ?? '', flows?.sends)
-    return { due: due.length, sent }
+    // Broadcasts a manager sent or scheduled: a few each minute, each contact once (none before their SQL is installed).
+    const casts = await rpc<Array<{ broadcast_id: string; conversation_id: string; text: string }>>(admin, 'inbox_broadcast_claim', { p_limit: 6 }).catch(() => [])
+    for (const b of casts) {
+      const ok = !!(await autoSend(admin, app.app_secret ?? '', null, { conversation_id: b.conversation_id, text: b.text, auto: 'BROADCAST' }))
+      await rpc(admin, 'inbox_broadcast_sent', { p_broadcast: b.broadcast_id, p_conversation: b.conversation_id, p_ok: ok, p_detail: ok ? null : 'Not sent. The chat shows the reason.' }).catch(() => undefined)
+      if (ok) sent++
+    }
+    return { due: due.length + casts.length, sent }
   })
   const sent = run.results.reduce((n, r) => n + (r.ok ? r.result.sent : 0), 0)
   return { ok: true, merchants: run.merchants, failed: run.failed, sent }
