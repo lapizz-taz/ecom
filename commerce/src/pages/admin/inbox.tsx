@@ -21,10 +21,10 @@ import { type InboxFilters, type InboxPlatform, inboxOverview } from '@/services
 const QUEUES: AiQueue[] = ['ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED', 'PREORDER', 'PAYMENT', 'SPAM']
 
 /**
- * Unified Inbox: every chat and comment from the connected channels. With the AI assistant on, two sections, listed
- * one under the other beneath Unified Inbox in the menu (as LazyChat lists them): Messages (the team reads and
- * replies, as always) and AI Management (what the assistant is doing: Active, Order requests, Unreplied, Tickets,
- * Resolved, as tabs across the top). Both open the same conversation, with the same history.
+ * The inbox: every chat from the connected channels. Two views of it, both in the menu under Messaging and in the tab
+ * row: Messages (the team reads and replies, as always) and, while the AI assistant is on, Unified Inbox (what the
+ * assistant is doing with each chat: Active, Order requests, Unreplied, Tickets, Resolved and the rest, as tabs across
+ * the top; called AI Management until 9 Dec 2026). Both open the same conversation, with the same history.
  */
 export default function InboxPage() {
   const { can } = useAuth()
@@ -95,7 +95,7 @@ export default function InboxPage() {
             <aside className={cn('min-h-0 border-r', state.c && 'hidden lg:block')}>
               {showAi
                 ? <AiManagementList queue={queue} selected={state.c || null} onSelect={open} platforms={platforms} />
-                : <ConversationList overview={overview.data} selected={state.c || null} onSelect={open} filters={filters} onFilters={setFilters} title={aiOn ? 'Messages' : 'Unified Inbox'} />}
+                : <ConversationList overview={overview.data} selected={state.c || null} onSelect={open} filters={filters} onFilters={setFilters} />}
             </aside>
             <section className={cn('min-w-0 min-h-0', !state.c && 'hidden lg:block')}>
               {state.c ? (

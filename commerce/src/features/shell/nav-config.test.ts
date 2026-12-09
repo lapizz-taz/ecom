@@ -13,18 +13,19 @@ describe('the merged menu', () => {
       'sms.view', 'notifications.view').length).toBeLessThanOrEqual(15)
     // One entry per page: the tabs of a page are found on the page itself. The AI sales agent's six pages left
     // Messaging for the AI Messaging workspace on 9 Dec 2026 (67 before).
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(61)
+    // 62 since Messages and Unified Inbox (two views of the one inbox page) are two rows under Messaging, at the owner's word.
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(62)
   })
 
   it('keeps Messaging for chats and comments, and puts SMS, Email and WhatsApp in Marketing Messages, each behind the permission it had', () => {
-    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual(['Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
-    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
     // The AI sales agent has a workspace of its own: one row in the main menu, with no pages listed under it.
     expect(item('AI Messaging', 'inbox.view', 'inbox.manage')).toMatchObject({ to: '/admin/ai' })
     expect(item('AI Messaging', 'inbox.view', 'inbox.manage')?.children).toBeUndefined()
     expect(item('AI Messaging', 'inbox.view')).toBeUndefined()
     // A chat-only moderator sees the chats, not the setup or the other channels.
-    expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
+    expect(pages('Messaging', 'inbox.view')).toEqual(['Messages', 'Unified Inbox', 'Comments'])
     expect(item('Marketing Messages', 'inbox.view')).toBeUndefined()
     // Messaging is for people who see the chats: SMS alone no longer shows it.
     expect(item('Messaging', 'sms.view')).toBeUndefined()
@@ -43,20 +44,23 @@ describe('the merged menu', () => {
     expect(growth?.items.map((i) => i.label)).toEqual(['Marketing Messages', 'Ads & Marketing', 'Customers'])
   })
 
-  it('lists Messages and AI Management under Unified Inbox while the AI assistant is on, as LazyChat does', () => {
-    const inbox = item('Messaging', 'inbox.view')?.children?.find((c) => c.label === 'Unified Inbox')
-    expect(inbox?.sections?.map((v) => [v.label, v.to])).toEqual([['Messages', '/admin/inbox?view=messages'], ['AI Management', '/admin/inbox?view=ai']])
+  it('lists Messages and Unified Inbox (the AI assistant\'s lists) straight under Messaging, the second only while the assistant is on', () => {
+    const kids = item('Messaging', 'inbox.view')?.children ?? []
+    expect(kids.slice(0, 2).map((c) => [c.label, c.to])).toEqual([['Messages', '/admin/inbox'], ['Unified Inbox', '/admin/inbox?view=ai']])
+    // No row over them any more, and nothing listed beneath a page.
+    expect(kids.some((c) => c.sections?.length)).toBe(false)
+    const [messages, unified] = kids
     const ai = { enabled: true, ACTIVE: 4, ORDER_REQUEST: 1, UNREPLIED: 1, TICKET: 2, RESOLVED: 9 }
-    const shown = (c: Parameters<NonNullable<NonNullable<typeof inbox>['badge']>>[0]) => inbox?.sections?.filter((v) => !v.when || v.when(c)).map((v) => v.label)
-    expect(shown({ ai })).toEqual(['Messages', 'AI Management'])
-    expect(shown({ ai: { ...ai, enabled: false } })).toEqual([])
-    expect(shown({ ai: null })).toEqual([])
-    expect(shown({})).toEqual([])
-    // AI Management counts what waits for a person: order requests, unreplied chats and tickets.
-    expect(inbox?.sections?.[1].badge?.({ ai })).toBe(4)
-    expect(inbox?.sections?.[0].badge?.({ ai, inbox: { messages: 5, comments: 0 } })).toBe(5)
-    // Views of one page: still one menu page, and the moderator's list of pages is unchanged.
-    expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
+    const shown = (c: Parameters<NonNullable<typeof unified.when>>[0]) => kids.filter((k) => !k.when || k.when(c)).map((k) => k.label)
+    expect(shown({ ai })).toEqual(['Messages', 'Unified Inbox', 'Comments'])
+    expect(shown({ ai: { ...ai, enabled: false } })).toEqual(['Messages', 'Comments'])
+    expect(shown({ ai: null })).toEqual(['Messages', 'Comments'])
+    expect(shown({})).toEqual(['Messages', 'Comments'])
+    // Unified Inbox counts what waits for a person: order requests, unreplied chats and tickets.
+    expect(unified.badge?.({ ai })).toBe(4)
+    expect(messages.badge?.({ ai, inbox: { messages: 5, comments: 0 } })).toBe(5)
+    // Its old name still finds it (Find in menu, Ctrl K).
+    expect(MORE_PAGES.find((p) => p.label === 'AI Management')).toMatchObject({ parent: 'Messaging', to: '/admin/inbox?view=ai' })
   })
 
   it('shows New Order to anyone who may create orders, a Moderator too', () => {

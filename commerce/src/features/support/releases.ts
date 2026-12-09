@@ -4,6 +4,8 @@ export type ReleaseTag = 'New' | 'Improved' | 'Fixed'
 export interface Release { date: string; title: string; body: string; tag: ReleaseTag; area: string; to?: string; major?: boolean }
 
 export const RELEASES: Release[] = [
+  { date: '2026-12-09', tag: 'Improved', area: 'Menu', title: 'Messaging: Messages and Unified Inbox', to: '/admin/inbox?view=ai',
+    body: 'Under Messaging the row "Unified Inbox" that sat over Messages and AI Management is gone. The two are listed straight under Messaging: Messages is your team\'s inbox, as before, and AI Management is now called Unified Inbox (the AI assistant\'s lists: Active, Order requests, Unreplied, Tickets and the rest), shown while the assistant is on. The tab row at the top of the inbox has the same two names. Nothing else changed: the same chats, the same tabs, and searching "AI Management" in Find in menu still finds it.' },
   { date: '2026-12-09', tag: 'Improved', area: 'Menu', title: 'A shorter AI Messaging menu, and Marketing Messages', to: '/admin/ai',
     body: 'The AI Messaging menu is six rows instead of 22: Dashboard, then AI Sales Agent, Sales Funnel, Growth, My Team and Settings. Click a row to see its pages under it; the one you are working in stays open. Every page is still there, and Credits now sits with Billing under Settings. In the main menu, SMS, Email and WhatsApp moved out of Messaging into their own item, Marketing Messages (under Growth), so Messaging is only chats and comments. Find in menu and Ctrl K find every page by name as before.' },
   { date: '2026-12-09', tag: 'New', area: 'Messaging', title: 'AI Messaging: its own menu with 22 pages', to: '/admin/ai',

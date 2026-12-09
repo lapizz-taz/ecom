@@ -102,7 +102,7 @@ export function ReplyFields({ kind, value, onChange, ai, disabled, idPrefix }: {
   return (
     <Section
       title={pub ? 'Public replies' : 'Private replies'}
-      hint={pub ? 'A reply under each comment, seen by everyone.' : 'A message to the person who commented. Meta allows one per comment, within 7 days; their answer starts a chat in Unified Inbox.'}
+      hint={pub ? 'A reply under each comment, seen by everyone.' : 'A message to the person who commented. Meta allows one per comment, within 7 days; their answer starts a chat in Messages.'}
       right={<Switch checked={value.on} disabled={disabled} aria-label={pub ? 'Public replies' : 'Private replies'} onCheckedChange={(on) => onChange({ ...value, on })} />}>
       {value.on && (
         <div className="space-y-3">

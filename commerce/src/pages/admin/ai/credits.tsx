@@ -43,7 +43,7 @@ export default function AiCreditsPage() {
         <p className="rounded-lg border px-3 py-2 text-sm" data-testid="credits-state"><b className="font-medium">AI replies are not charged yet.</b> Every reply is free for now and no credits are needed. Fullfilio will tell you before charging starts.</p>
       ) : v.available <= 0 ? (
         <p className="flex flex-wrap items-center gap-3 rounded-lg border border-red-500/40 bg-red-500/5 px-3 py-2 text-sm" data-testid="credits-state">
-          <span className="min-w-0 flex-1"><b className="font-medium">No credits left.</b> The agent has stopped answering; new chats wait for your team in AI Management → Unreplied.</span>
+          <span className="min-w-0 flex-1"><b className="font-medium">No credits left.</b> The agent has stopped answering; new chats wait for your team in Unified Inbox → Unreplied.</span>
           <Button asChild size="sm"><Link to="/admin/ai/billing">Buy credits</Link></Button>
         </p>
       ) : null}

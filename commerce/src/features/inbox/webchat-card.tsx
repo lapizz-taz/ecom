@@ -53,7 +53,7 @@ export function WebchatCard() {
               <Badge variant={w.enabled ? 'success' : 'neutral'}>{w.enabled ? 'On' : 'Off'}</Badge>
             </p>
             <p className="text-xs text-muted-foreground">
-              A chat bubble on your website. Visitors write to you there; the chats come to Unified Inbox and the AI assistant can answer them
+              A chat bubble on your website. Visitors write to you there; the chats come to Messages and the AI assistant can answer them
               (turn it on for Website in AI assistant → Settings).
             </p>
             {w.enabled && (

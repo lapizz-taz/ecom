@@ -92,7 +92,7 @@ export default function InboxAssistantPage() {
             <p className="text-sm text-muted-foreground">
               Answers customers in their own Messenger, Instagram or WhatsApp chat from your store's products and the answers your team approved: questions,
               product photos and Bangla voice notes, orders after the customer confirms, tracking, and changes to orders that are still pending. Every chat shows
-              in Unified Inbox → AI Management, where your team takes over.
+              in Messaging → Unified Inbox, where your team takes over.
             </p>
           </div>
 
@@ -217,7 +217,7 @@ export function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setu
           <Label htmlFor="ai-handoff" className="text-sm">Handoff message</Label>
           <p className="text-xs text-muted-foreground">
             Sent once, exactly as written, when the assistant cannot answer from your store or approved answers, or opens a ticket. It then stays quiet in that
-            chat, which waits in AI Management until your team replies; this message does not count as an answer.
+            chat, which waits in Unified Inbox until your team replies; this message does not count as an answer.
           </p>
           <Textarea id="ai-handoff" rows={2} maxLength={500} disabled={!manage} className="mt-2" value={draft.handoff_message}
             onChange={(e) => set({ handoff_message: e.target.value })} placeholder={DEFAULT_HANDOFF} />

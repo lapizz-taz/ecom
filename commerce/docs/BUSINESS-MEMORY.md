@@ -266,6 +266,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - SMS automation.
 
 **Messaging**
+- The names under Messaging (9 Dec 2026, at the owner's word; built, not published yet): the row "Unified Inbox" that sat over
+  Messages and AI Management is gone. Messaging lists Messages (the team's inbox, `/admin/inbox`; it was the page called Unified
+  Inbox), then Unified Inbox (the AI assistant's lists, `/admin/inbox?view=ai`; called AI Management until then; listed only
+  while the assistant is on, `NavChild.when`), Comments, Auto Replies and Channels. The inbox's tab row (MessagingTabs) has the
+  same two names, the lists' headings too ("Messages"; "Unified Inbox · Unreplied"), and the sentences in the admin that named
+  AI Management say Unified Inbox. Find in menu and Ctrl K still find it by "AI Management". Wherever the notes below say "AI
+  Management", it is this Unified Inbox; where they say chats "come to Unified Inbox", that is Messages now.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
@@ -789,7 +796,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     Product Map), Sales Funnel (Performance, Lead Center, Orders, Auto Funnel), Growth (Contacts, Segments, Broadcast, Reports),
     My Team (Team Overview, Agent Assignment, Team Performance), Settings (Business Settings, Credits, Billing). A group with
     one page left for a person is a plain link; folded to icons, a group's icon opens its first page. Every page and address
-    is kept. In the main menu SMS, Email and WhatsApp are Marketing Messages (first under Growth); Messaging is Unified Inbox,
+    is kept. In the main menu SMS, Email and WhatsApp are Marketing Messages (first under Growth); Messaging was then Unified Inbox,
     Comments, Auto Replies and Channels; a menu item whose first page is still "Soon" for the business (SMS) opens its next page.
   - The menu as first published (live 4e0ab8c, from the owner's prompt, which asked for no submenus): a new main item AI Messaging
     (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, then flat, 22 pages under six plain headings: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment

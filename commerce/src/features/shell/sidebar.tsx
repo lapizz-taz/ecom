@@ -193,7 +193,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
   const results = term
     ? sections.flatMap((s) => s.items.flatMap((item) => [
       ...(item.label.toLowerCase().includes(term) ? [{ label: item.label, to: item.to, action: item.action, parent: s.label }] : []),
-      ...(item.children ?? []).filter((c) => c.label.toLowerCase().includes(term)).map((c) => ({ label: c.label, to: c.to, action: undefined, parent: item.label })),
+      ...(item.children ?? []).filter((c) => (!c.when || c.when(counts)) && c.label.toLowerCase().includes(term)).map((c) => ({ label: c.label, to: c.to, action: undefined, parent: item.label })),
     ])).concat(MORE_PAGES.filter((p) => hasAccess(can, p.permission) && p.label.toLowerCase().includes(term))
       .map((p) => ({ label: p.label, to: p.to, action: undefined, parent: p.parent })))
       .concat(visibleAiNav(can).flatMap((g) => g.items).filter((i) => hasAccess(can, AI_WORKSPACE_ACCESS) && i.label.toLowerCase().includes(term))
@@ -239,7 +239,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
           {i > 0 && (collapsed || section.divider) && <div className={cn('border-t border-sidebar-border', collapsed ? 'mx-2 mb-1' : 'mx-2.5 -mt-1.5 mb-2')} />}
           {section.label && !section.divider && !collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{section.label}</p>}
           {section.items.map((item) => {
-            const pages = item.children ?? []
+            const pages = (item.children ?? []).filter((c) => !c.when || c.when(counts))
             const childActive = pages.some((c) => c.to === current || c.sections?.some((v) => v.to === current))
             const inSection = current === `#${item.label}`
             const active = item.to === current || childActive || inSection
@@ -298,7 +298,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
                           const step = reveal(expanded, ci)
                           // Pages that came from a merged menu sit under a small heading, when one is given.
                           const heading = child.group && child.group !== pages[ci - 1]?.group
-                          // Parts of a page listed under it (Unified Inbox: Messages and AI Management) while they apply.
+                          // Parts of a page listed under it, while they apply.
                           // The page's own link opens the first one, so that one lights up then.
                           const views = (child.sections ?? []).filter((v) => !v.when || v.when(counts))
                           const viewIndex = views.findIndex((v) => v.to === current)

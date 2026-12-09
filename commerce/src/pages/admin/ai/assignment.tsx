@@ -107,7 +107,7 @@ export default function AiAssignmentPage() {
                 <Button size="sm" variant="outline" disabled={d.assignment.mode === 'OFF' || changed || now.isPending || d.unassigned.open === 0} onClick={() => now.mutate()}>{now.isPending && <Spinner />} Share them out now</Button>
               </div>
               {changed && <p className="mt-2 text-xs text-muted-foreground">Save the rule first.</p>}
-              <p className="mt-2 text-xs text-muted-foreground">A manager can always give a chat to someone by hand in Unified Inbox; that is written down too (Team Overview → Latest hand-outs).</p>
+              <p className="mt-2 text-xs text-muted-foreground">A manager can always give a chat to someone by hand in Messages; that is written down too (Team Overview → Latest hand-outs).</p>
             </Panel>
           </div>
         </div>
