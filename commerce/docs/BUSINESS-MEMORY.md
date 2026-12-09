@@ -803,8 +803,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     Packages "AI Messaging Starter" ৳5,000 for 6,600 credits and "AI Messaging Pro" ৳7,800 for 10,000, valid 30 days, editable in
     Super Admin → Credits (AI type, "Valid for (days)"). Charging is OFF until Super Admin → Credits → AI replies switches it on
     (`ai_billing.enforce`); with it on, a store with no credits stops answering and its chats wait in Unreplied ("AI reply
-    credits ran out"). `merchants.ai_unlimited` (only Super Admin sets it, `platform_ai_unlimited`): no deduction, never stops.
-    Not charged yet: the AI's comment replies.
+    credits ran out"). `merchants.ai_unlimited` (`platform_ai_unlimited`: only a Super Admin, checked on the server; a platform
+    employee with the credits permission is refused): no deduction, never stops. Super Admin → Credits → AI replies shows an
+    employee only the stores they are allowed to see, and only someone with every store can switch charging on. While charging
+    is off, AI credits are not listed in a store's general credit list (`my_credits`). Not charged yet: the AI's comment replies.
   - Dashboard, Performance, Meta Ads, Meta Conversation, Lead Center, Orders (SQL 14, `20261230000300_ai_messaging_pages.sql`):
     every figure is counted from the store's own rows. A chat is a lead once it has a mobile number or an order
     (`inbox_conversations.lead_status` NEW / CONTACTED / QUALIFIED / WON / LOST, set by a trigger; the team sets status, note and
@@ -850,8 +852,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     documents; bookings per ad on Meta Ads; a WhatsApp-template broadcast; per-person response-time targets.
   - Tested: unit tests (`services.test.ts`, `behaviour.test.ts`, `training-diff.test.ts`, `ai-nav.test.ts`, `runner.test.ts`) and,
     on Postgres and the Cloudflare copy, `ai-training-versions`, `ai-credits`, `ai-messaging-pages`, `ai-growth-team`,
-    `ai-business-services`, `ai-train-message-image` in `supabase/tests/db/`. Not checked live: nothing here has run on the live
-    database, with a real Meta connection or a real AI model.
+    `ai-business-services`, `ai-train-message-image` in `supabase/tests/db/`, and in a real browser on the local copy
+    (`scripts/audit/ai-assistant-e2e.cjs`, run 74, 217 of 217 checks: the 22-page menu with nothing to expand, every page opened,
+    versions, Meta Ads, broadcast, bookings, an old address). The whole database suite then found three faults, fixed the same
+    day: a platform employee limited to some stores could see and set "unlimited AI replies" on other stores; SQL 15's
+    assignment trigger had the name of the setup's `ai_conversations_assign_handover` and replaced it (now
+    `ai_conversations_zz_assign_by_rule`, which runs after it); AI credits showed in every store's credit list while free.
+    Not checked live: nothing here has run on the live database, with a real Meta connection or a real AI model.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
