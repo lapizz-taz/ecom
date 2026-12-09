@@ -1,13 +1,14 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, LayoutDashboard,
-  Megaphone, MessageCircleReply, MessagesSquare, Receipt, Send, ShoppingBag, Target, UserCheck, Users, UsersRound, Workflow,
+  Megaphone, MessageCircleReply, MessagesSquare, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 
 /**
- * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is one flat list — every
- * page is always visible, one under the other, and the group names are headings only (nothing opens or folds).
+ * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is six rows: the dashboard,
+ * and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
+ * too long). Every page is still in it, under the group it was listed with; Credits sits with Billing under Settings.
  */
 export interface AiNavItem {
   label: string
@@ -18,6 +19,8 @@ export interface AiNavItem {
 
 export interface AiNavGroup {
   label: string
+  /** The group's own icon, on its row (its pages are listed by name only). */
+  icon: ReactNode
   items: AiNavItem[]
 }
 
@@ -30,14 +33,12 @@ const MANAGE: Access = 'inbox.manage'
 
 export const AI_NAV: AiNavGroup[] = [
   {
-    label: 'AI Messaging',
-    items: [
-      { label: 'Dashboard', to: AI_HOME, icon: <LayoutDashboard /> },
-      { label: 'Credits', to: `${AI_HOME}/credits`, icon: <Coins />, permission: MANAGE },
-    ],
+    // One page: a group with a single page is a plain link, not a row that opens.
+    label: 'Dashboard', icon: <LayoutDashboard />,
+    items: [{ label: 'Dashboard', to: AI_HOME, icon: <LayoutDashboard /> }],
   },
   {
-    label: 'AI Sales Agent',
+    label: 'AI Sales Agent', icon: <Bot />,
     items: [
       { label: 'AI Trainer', to: `${AI_HOME}/trainer`, icon: <GraduationCap /> },
       { label: 'Chat Reply', to: `${AI_HOME}/chat-reply`, icon: <Bot /> },
@@ -49,7 +50,7 @@ export const AI_NAV: AiNavGroup[] = [
     ],
   },
   {
-    label: 'Sales Funnel',
+    label: 'Sales Funnel', icon: <Target />,
     items: [
       { label: 'Performance', to: `${AI_HOME}/performance`, icon: <ChartNoAxesCombined />, permission: MANAGE },
       { label: 'Lead Center', to: `${AI_HOME}/leads`, icon: <Target /> },
@@ -58,7 +59,7 @@ export const AI_NAV: AiNavGroup[] = [
     ],
   },
   {
-    label: 'Growth',
+    label: 'Growth', icon: <TrendingUp />,
     items: [
       { label: 'Contacts', to: `${AI_HOME}/contacts`, icon: <Contact /> },
       { label: 'Segments', to: `${AI_HOME}/segments`, icon: <Filter />, permission: MANAGE },
@@ -67,7 +68,7 @@ export const AI_NAV: AiNavGroup[] = [
     ],
   },
   {
-    label: 'My Team',
+    label: 'My Team', icon: <UsersRound />,
     items: [
       { label: 'Team Overview', to: `${AI_HOME}/team`, icon: <UsersRound />, permission: MANAGE },
       { label: 'Agent Assignment', to: `${AI_HOME}/assignment`, icon: <UserCheck />, permission: MANAGE },
@@ -75,10 +76,11 @@ export const AI_NAV: AiNavGroup[] = [
     ],
   },
   {
-    label: 'Settings',
+    label: 'Settings', icon: <Settings />,
     items: [
-      { label: 'Billing', to: `${AI_HOME}/billing`, icon: <Receipt />, permission: MANAGE },
       { label: 'Business Settings', to: `${AI_HOME}/business`, icon: <Building2 />, permission: MANAGE },
+      { label: 'Credits', to: `${AI_HOME}/credits`, icon: <Coins />, permission: MANAGE },
+      { label: 'Billing', to: `${AI_HOME}/billing`, icon: <Receipt />, permission: MANAGE },
     ],
   },
 ]
@@ -97,4 +99,10 @@ export function visibleAiNav(can: (permission: string) => boolean): AiNavGroup[]
 export function currentAiLink(pathname: string): string | null {
   const links = AI_NAV.flatMap((g) => g.items.map((i) => i.to))
   return links.filter((to) => pathname === to || (to !== AI_HOME && pathname.startsWith(`${to}/`))).sort((a, b) => b.length - a.length)[0] ?? null
+}
+
+/** The group the open page is listed in (the group that is open when the menu is first shown). */
+export function currentAiGroup(pathname: string): string | null {
+  const here = currentAiLink(pathname)
+  return here ? AI_NAV.find((g) => g.items.some((i) => i.to === here))?.label ?? null : null
 }

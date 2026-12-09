@@ -27,9 +27,10 @@ own, or with the seller's Shopify or WooCommerce store.
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
-- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 14 items since AI Messaging, built and published
-  9 Dec 2026: see "AI Messaging" under Messaging below): 13 items instead of 19 on 6 Dec, every page kept with the
-  permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
+- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 15 items since 9 Dec 2026: AI Messaging, built and
+  published that day (see "AI Messaging" under Messaging below), and Marketing Messages (SMS, Email and WhatsApp, taken out
+  of Messaging the same day at the owner's word; first item under Growth; built 9 Dec 2026, not published yet): 13 items
+  instead of 19 on 6 Dec, every page kept with the permission it had (visibleNav): Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
   Each page is listed once (67 menu pages with the AI assistant since Comment replies, AI Trainer and AI Product Map were added on 7 Dec 2026, 98 before; Messaging's first item is Unified Inbox, with Messages and AI Management under it
@@ -781,12 +782,21 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   ended at "Training data" in its section 18, so what came after that is not known. SQL 12 to 17, each safe to run again, run in
   order after SQL 11; all six run on the live database by the owner and published on 9 Dec 2026, live 4e0ab8c, its build passed.
   Every store with the assistant got its Version 1 (two stores, checked by count); charging for AI replies is off):
-  - The menu: a new main item AI Messaging (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, flat, 22 pages
-    under six plain headings, no submenus: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment
+  - The menu, shortened the same day (9 Dec 2026, after the owner saw it live: "too many menus, merge the related ones and create
+    submenu"; built, not published yet): six rows instead of 22. Dashboard, then five groups whose row opens their pages under
+    it, one group open at a time, to start with the one the open page is in (`AiWorkspaceNav` in `sidebar.tsx`,
+    `currentAiGroup`): AI Sales Agent (AI Trainer, Chat Reply, Comment Reply, Meta Ads, Meta Conversation, AI Knowledge, AI
+    Product Map), Sales Funnel (Performance, Lead Center, Orders, Auto Funnel), Growth (Contacts, Segments, Broadcast, Reports),
+    My Team (Team Overview, Agent Assignment, Team Performance), Settings (Business Settings, Credits, Billing). A group with
+    one page left for a person is a plain link; folded to icons, a group's icon opens its first page. Every page and address
+    is kept. In the main menu SMS, Email and WhatsApp are Marketing Messages (first under Growth); Messaging is Unified Inbox,
+    Comments, Auto Replies and Channels; a menu item whose first page is still "Soon" for the business (SMS) opens its next page.
+  - The menu as first published (live 4e0ab8c, from the owner's prompt, which asked for no submenus): a new main item AI Messaging
+    (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, then flat, 22 pages under six plain headings: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment
     Reply, Meta Ads, Meta Conversation, AI Knowledge, AI Product Map); Sales Funnel (Performance, Lead Center, Orders, Auto
     Funnel); Growth (Contacts, Segments, Broadcast, Reports); My Team (Team Overview, Agent Assignment, Team Performance);
-    Settings (Billing, Business Settings). "Main menu" goes back. The main menu is 14 items. Messaging keeps Unified Inbox (with
-    Messages and AI Management), Comments, Auto Replies, Channels, SMS, Email, WhatsApp. The old AI assistant, Chat reports,
+    Settings (Billing, Business Settings). "Main menu" goes back. The main menu was 14 items then, and Messaging kept Unified
+    Inbox (with Messages and AI Management), Comments, Auto Replies, Channels, SMS, Email and WhatsApp. The old AI assistant, Chat reports,
     Automations, Comment replies, AI Trainer and AI Product Map addresses open the new pages (`moved` in `router.tsx`).
   - Training versions (SQL 12, `20261230000100_ai_training_versions.sql`): what is edited in AI Trainer, AI Knowledge and AI
     Product Map is the draft; the server that answers customers reads the published version's snapshot (`is_system_context()`),

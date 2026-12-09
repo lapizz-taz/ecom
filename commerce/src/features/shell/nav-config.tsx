@@ -1,5 +1,5 @@
 import {
-  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Settings, Sparkles, Store, UserCog, Users, Wallet,
+  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Send, Settings, Sparkles, Store, UserCog, Users, Wallet,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -28,7 +28,7 @@ export interface NavChild {
   /** Only for the website built here: left out while customers buy on Shopify, WooCommerce or nowhere online. */
   website?: boolean
   badge?: (c: NavCounts) => number | undefined
-  /** A small heading over the pages of a menu that was merged into this one (SMS under Messaging). */
+  /** A small heading over the pages of a menu that was merged into this one. */
   group?: string
   /**
    * Parts of this page listed one under the other beneath it, like separate pages (Unified Inbox: Messages and
@@ -75,7 +75,7 @@ const under = (rule: Access, pages: NavChild[], group?: string): NavChild[] =>
 
 /**
  * The admin menu, kept short: related menus share one item (SMS, Email and WhatsApp
- * under Messaging, Purchase under Inventory, Ads with Marketing, Reports with Finance),
+ * as Marketing Messages, Purchase under Inventory, Ads with Marketing, Reports with Finance),
  * and every page is still in it. Web Orders (new orders waiting for a decision) and
  * Approved Orders (fulfilment and couriers) stay apart. Only pages that exist are
  * listed — nothing here is a placeholder.
@@ -146,7 +146,7 @@ export const NAV: NavSection[] = [
         ],
       },
       {
-        // Chats and comments, then the messages that go out by SMS, email and WhatsApp (each one page with its tabs).
+        // Chats and comments. The messages that go out by SMS, email and WhatsApp have an item of their own (Marketing Messages).
         label: 'Messaging', to: '/admin/inbox', icon: <Inbox />, toPermission: 'inbox.view',
         badge: (c) => some(c.inbox && c.inbox.messages + c.inbox.comments),
         children: [
@@ -163,14 +163,9 @@ export const NAV: NavSection[] = [
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
             { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
           ]),
-          ...under('sms.view', [{ label: 'SMS', to: '/admin/sms', feature: 'sms' }], 'Messages to customers'),
-          ...under('notifications.view', [
-            { label: 'Email', to: '/admin/email' },
-            { label: 'WhatsApp', to: '/admin/whatsapp' },
-          ], 'Messages to customers'),
         ],
       },
-      // The AI sales agent, its training, the sales funnel, growth and the team: a workspace with its own flat menu
+      // The AI sales agent, its training, the sales funnel, growth and the team: a workspace with its own menu
       // (ai-nav.tsx), so it is one row here and has no pages listed under it.
       { label: 'AI Messaging', to: '/admin/ai', icon: <Sparkles />, permission: MESSAGING_SETUP },
     ],
@@ -178,6 +173,18 @@ export const NAV: NavSection[] = [
   {
     label: 'Growth',
     items: [
+      {
+        // The messages a business sends its customers: SMS, email and WhatsApp, each one page with its tabs. They sat
+        // under Messaging until 9 Dec 2026. Someone with only one of the two permissions opens the page they have.
+        label: 'Marketing Messages', to: '/admin/sms', icon: <Send />, toPermission: 'sms.view',
+        children: [
+          ...under('sms.view', [{ label: 'SMS', to: '/admin/sms', feature: 'sms' }]),
+          ...under('notifications.view', [
+            { label: 'Email', to: '/admin/email' },
+            { label: 'WhatsApp', to: '/admin/whatsapp' },
+          ]),
+        ],
+      },
       {
         // The ads hub's own views (quality, profit, spend) and tracking setup are tabs of its pages.
         label: 'Ads & Marketing', to: '/admin/ads', icon: <Megaphone />, toPermission: 'marketing.view',
@@ -295,15 +302,15 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'AI Messaging', label: 'Price in Comments or Inbox', to: '/admin/ai/comment-reply', permission: MESSAGING_SETUP },
   { parent: 'AI Messaging', label: 'Full Check', to: '/admin/ai/trainer', permission: MESSAGING_SETUP },
   // Tabs of the SMS, Email and WhatsApp pages, under the names they had in the menu.
-  { parent: 'Messaging', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
-  { parent: 'Messaging', label: 'SMS Log', to: '/admin/sms?tab=messages', permission: 'sms.view' },
-  { parent: 'Messaging', label: 'SMS Automations', to: '/admin/sms?tab=automations', permission: 'sms.view' },
-  { parent: 'Messaging', label: 'Customer Emails', to: '/admin/email', permission: 'notifications.view' },
-  { parent: 'Messaging', label: 'Email Sending', to: '/admin/email?tab=sender', permission: 'notifications.view' },
-  { parent: 'Messaging', label: 'Email Log', to: '/admin/email?tab=activity', permission: 'notifications.view' },
-  { parent: 'Messaging', label: 'WhatsApp Messages', to: '/admin/whatsapp', permission: 'notifications.view' },
-  { parent: 'Messaging', label: 'WhatsApp Setup', to: '/admin/whatsapp?tab=setup', permission: 'notifications.view' },
-  { parent: 'Messaging', label: 'WhatsApp Log', to: '/admin/whatsapp?tab=activity', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'Send SMS', to: '/admin/sms', permission: 'sms.view' },
+  { parent: 'Marketing Messages', label: 'SMS Log', to: '/admin/sms?tab=messages', permission: 'sms.view' },
+  { parent: 'Marketing Messages', label: 'SMS Automations', to: '/admin/sms?tab=automations', permission: 'sms.view' },
+  { parent: 'Marketing Messages', label: 'Customer Emails', to: '/admin/email', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'Email Sending', to: '/admin/email?tab=sender', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'Email Log', to: '/admin/email?tab=activity', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'WhatsApp Messages', to: '/admin/whatsapp', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'WhatsApp Setup', to: '/admin/whatsapp?tab=setup', permission: 'notifications.view' },
+  { parent: 'Marketing Messages', label: 'WhatsApp Log', to: '/admin/whatsapp?tab=activity', permission: 'notifications.view' },
   // Tabs of the ads hub and of Attribution.
   { parent: 'Ads & Marketing', label: 'Campaign Quality', to: '/admin/ads?tab=quality', permission: 'marketing.view' },
   { parent: 'Ads & Marketing', label: 'Ad Profit Analysis', to: '/admin/ads?tab=profit', permission: 'marketing.view' },

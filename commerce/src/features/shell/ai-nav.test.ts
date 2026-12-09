@@ -1,21 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { AI_NAV, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
+import { AI_NAV, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
 
 const can = (...have: string[]) => (p: string) => have.includes(p)
 
 describe('the AI Messaging menu', () => {
-  it('is one flat list in the owner\'s order: headings with pages under them, nothing nested', () => {
+  it('is six rows: the dashboard, then five groups that open to show their pages', () => {
     expect(AI_NAV.map((g) => [g.label, g.items.map((i) => i.label)])).toEqual([
-      ['AI Messaging', ['Dashboard', 'Credits']],
+      ['Dashboard', ['Dashboard']],
       ['AI Sales Agent', ['AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map']],
       ['Sales Funnel', ['Performance', 'Lead Center', 'Orders', 'Auto Funnel']],
       ['Growth', ['Contacts', 'Segments', 'Broadcast', 'Reports']],
       ['My Team', ['Team Overview', 'Agent Assignment', 'Team Performance']],
-      ['Settings', ['Billing', 'Business Settings']],
+      ['Settings', ['Business Settings', 'Credits', 'Billing']],
     ])
-    // An item is a link and nothing else: no pages of its own, no group that opens.
+    // A group has an icon for its row; a page is a link and nothing else (one level of pages, no deeper).
+    for (const group of AI_NAV) expect(group.icon).toBeTruthy()
     for (const item of AI_NAV.flatMap((g) => g.items)) expect(Object.keys(item).sort()).toEqual(expect.arrayContaining(['icon', 'label', 'to']))
     for (const item of AI_NAV.flatMap((g) => g.items)) expect('children' in item || 'sections' in item).toBe(false)
+  })
+
+  it('opens the group the open page is in', () => {
+    expect(currentAiGroup('/admin/ai')).toBe('Dashboard')
+    expect(currentAiGroup('/admin/ai/meta-ads')).toBe('AI Sales Agent')
+    expect(currentAiGroup('/admin/ai/leads/123')).toBe('Sales Funnel')
+    expect(currentAiGroup('/admin/ai/broadcast')).toBe('Growth')
+    expect(currentAiGroup('/admin/ai/assignment')).toBe('My Team')
+    expect(currentAiGroup('/admin/ai/credits')).toBe('Settings')
+    expect(currentAiGroup('/admin/ai/billing')).toBe('Settings')
+    expect(currentAiGroup('/admin/ai/unknown')).toBeNull()
   })
 
   it('gives every page its own address inside the workspace', () => {
@@ -39,7 +51,9 @@ describe('the AI Messaging menu', () => {
     expect(staff).toContain('AI Trainer')
     expect(staff).not.toContain('Credits')
     expect(staff).not.toContain('Billing')
-    expect(visibleAiNav(can('inbox.view', 'orders.view')).map((g) => g.label)).not.toContain('My Team')
+    expect(visibleAiNav(can('inbox.view', 'orders.view')).map((g) => g.label)).toEqual(['Dashboard', 'AI Sales Agent', 'Sales Funnel', 'Growth'])
+    // Growth has one page left for them (Contacts): the menu shows it as a plain link.
+    expect(visibleAiNav(can('inbox.view', 'orders.view')).find((g) => g.label === 'Growth')?.items.map((i) => i.label)).toEqual(['Contacts'])
     expect(visibleAiNav(can('inbox.manage')).flatMap((g) => g.items).length).toBe(22)
   })
 })
