@@ -25,7 +25,7 @@ const KIND_LABEL: Record<TrainerChange['kind'], string> = { RULE: 'Rule', ANSWER
 
 type ChatLine = { who: 'owner' | 'trainer'; text: string; change?: TrainerChange }
 
-/** AI assistant → AI Trainer: the setup plan by the customer's journey, teaching by chatting, Go live, the Full check. */
+/** AI assistant → AI Trainer: the setup plan by the customer's journey, teaching by chatting, adding what was taught to the training draft, the Full check. */
 export default function InboxTrainerPage({ embedded = false }: { embedded?: boolean }) {
   const qc = useQueryClient()
   const overview = useQuery({ queryKey: ['inbox-overview'], queryFn: inboxOverview, staleTime: 60_000 })
@@ -38,7 +38,7 @@ export default function InboxTrainerPage({ embedded = false }: { embedded?: bool
       <MessagingTabs unread={overview.data?.counts.unread} comments={overview.data?.comments?.awaiting} />
       <div className="space-y-0.5">
         <h1 className="flex items-center gap-2 text-lg font-medium"><GraduationCap className="size-5 shrink-0" /> AI Trainer</h1>
-        <p className="text-xs text-muted-foreground">Get your AI sales agent ready step by step, and teach it by chatting. Changes wait for Go live.</p>
+        <p className="text-xs text-muted-foreground">Get your AI sales agent ready step by step, and teach it by chatting. What you teach joins the training draft; customers get it once you publish (Versions).</p>
       </div>
     </>
   )
@@ -169,7 +169,7 @@ function TeachByChatting({ v, text, setText, inputRef, onChanged }: {
     <Card data-testid="teach-by-chatting">
       <CardHeader>
         <CardTitle>Teach it by chatting</CardTitle>
-        <CardDescription>Say what it should do, in your own words. Each one becomes a change you can check before Go live.</CardDescription>
+        <CardDescription>Say what it should do, in your own words. Each one becomes a change you can check before it joins the draft.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!!lines.length && (
@@ -226,7 +226,7 @@ function Changes({ v, onChanged }: { v: TrainerView; onChanged: () => void }) {
     <Card data-testid="trainer-changes">
       <CardHeader>
         <CardTitle>{v.pending.length ? `${v.pending.length} ${v.pending.length === 1 ? 'change' : 'changes'} ready` : 'No changes waiting'}</CardTitle>
-        <CardDescription>{v.pending.length ? 'The assistant uses them after Go live.' : 'Teach it by chatting; what you teach waits here.'}</CardDescription>
+        <CardDescription>{v.pending.length ? 'Add them to the training draft, test in Chat Reply, then publish.' : 'Teach it by chatting; what you teach waits here.'}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {v.pending.map((c) => (
@@ -236,7 +236,7 @@ function Changes({ v, onChanged }: { v: TrainerView; onChanged: () => void }) {
         ))}
         {!!v.pending.length && v.can_manage && (
           <div className="flex gap-2">
-            <Button className="flex-1" disabled={live.isPending} onClick={() => live.mutate()}>{live.isPending ? <Spinner /> : <Rocket />} Go live</Button>
+            <Button className="flex-1" disabled={live.isPending} onClick={() => live.mutate()}>{live.isPending ? <Spinner /> : <Rocket />} Add to the draft</Button>
             <Button variant="outline" disabled={discard.isPending} onClick={() => discard.mutate(undefined)}><Undo2 /> Undo all changes</Button>
           </div>
         )}

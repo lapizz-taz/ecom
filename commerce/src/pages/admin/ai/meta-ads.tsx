@@ -26,7 +26,17 @@ export default function AiMetaAdsPage() {
   const q = useQuery({ queryKey: ['ai-meta-ads', range.from, range.to, campaign], queryFn: () => aiMetaAds(range, campaign) })
   const d = q.data
   const rows = useMemo(() => [...(d?.ads ?? [])].sort((a, b) => (Number(b[sort] ?? 0) - Number(a[sort] ?? 0)) || b.chats - a.chats), [d, sort])
-  const best = rows.find((r) => r.orders > 0) ?? null
+  // The ads that lead on each count, from the ads listed (none is named where nothing was counted).
+  const top = (score: (r: AdRow) => number | null, lowest = false) => (d?.ads ?? []).map((r) => ({ r, v: score(r) })).filter((x): x is { r: AdRow; v: number } => x.v != null && x.v > 0)
+    .sort((a, b) => (lowest ? a.v - b.v : b.v - a.v))[0] ?? null
+  const leaders: Array<[string, { r: AdRow; v: number } | null, (v: number) => string]> = [
+    ['Most messages', top((r) => r.chats), (v) => `${formatNumber(v)} chats`],
+    ['Most leads', top((r) => r.leads), (v) => `${formatNumber(v)} leads`],
+    ['Most orders', top((r) => r.orders), (v) => `${formatNumber(v)} orders`],
+    ['Best chat to order', top((r) => (r.chats >= 5 ? r.orders / r.chats : null)), (v) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}% of chats (5 chats or more)`],
+    ['Lowest cost per lead', top((r) => (r.spend && r.leads ? r.spend / r.leads : null), true), (v) => formatMoney(v)],
+    ['Lowest cost per order', top((r) => (r.spend && r.orders ? r.spend / r.orders : null), true), (v) => formatMoney(v)],
+  ]
 
   const columns: Column<AdRow>[] = [
     { key: 'ad', header: 'Ad', primary: true, cell: (r) => (
@@ -72,10 +82,16 @@ export default function AiMetaAdsPage() {
               Spend, campaign and ad set names come from your Meta ad account. Connect it in <Link className="text-primary hover:underline" to="/admin/marketing?tab=meta">Ads & Marketing</Link> to see them here; chats, leads and orders are counted either way.
             </p>
           )}
-          {best && (
-            <p className="rounded-lg border px-3 py-2 text-sm" data-testid="best-ad">
-              <b className="font-medium">Most orders:</b> {best.ad_name ?? best.title ?? best.ad_id}, {formatNumber(best.orders)} order{best.orders === 1 ? '' : 's'} from {formatNumber(best.chats)} chat{best.chats === 1 ? '' : 's'} ({formatMoney(best.sales)}).
-            </p>
+          {leaders.some(([, x]) => x) && (
+            <dl className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 xl:grid-cols-3" data-testid="best-ads">
+              {leaders.map(([label, x, text]) => (
+                <div key={label} className="bg-background px-4 py-3">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="truncate text-sm font-medium">{x ? x.r.ad_name ?? x.r.title ?? x.r.ad_id : '—'}</dd>
+                  <dd className="font-mono text-xs tabular-nums text-muted-foreground">{x ? text(x.v) : 'Nothing counted yet'}</dd>
+                </div>
+              ))}
+            </dl>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">An order counts for the ad its chat came from. Each chat and each order is counted once.</p>
