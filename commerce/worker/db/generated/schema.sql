@@ -47,6 +47,7 @@ INSERT INTO _sequences (name, value) VALUES
   ('credit_ledger_id_seq', 0),
   ('credit_lots_id_seq', 0),
   ('finance_txn_seq', 100000),
+  ('inbox_assignments_id_seq', 0),
   ('merchant_deletion_requests_number_seq', 0),
   ('merchants_number_seq', 0),
   ('order_call_events_id_seq', 0),
@@ -2073,6 +2074,23 @@ CREATE TABLE hr_sops (
 CREATE TRIGGER hr_sops_updated_at AFTER UPDATE ON hr_sops FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE hr_sops SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
 
+CREATE TABLE inbox_assignments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  conversation_id TEXT NOT NULL CHECK (length(conversation_id) = 36),
+  assigned_to TEXT CHECK (assigned_to IS NULL OR length(assigned_to) = 36),
+  how TEXT NOT NULL,
+  event TEXT,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  CONSTRAINT inbox_assignments_event_check CHECK (length(event) <= 40),
+  CONSTRAINT inbox_assignments_how_check CHECK (how IN ('RULE', 'MANUAL')),
+  CONSTRAINT inbox_assignments_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_assignments_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_assignments_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_assignments_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
 CREATE TABLE inbox_auto_replies (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -2123,13 +2141,53 @@ CREATE TABLE inbox_automation_log (
   PRIMARY KEY (id),
   CONSTRAINT inbox_automation_log_action_check CHECK (("action" is null) or ("action" IN ('DELETE', 'HIDE', 'PUBLIC', 'PRIVATE'))),
   CONSTRAINT inbox_automation_log_detail_check CHECK (length(detail) <= 500),
-  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION', 'FLOW', 'COMMENT_REPLY')),
+  CONSTRAINT inbox_automation_log_kind_check CHECK (kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'MODERATION', 'COMMENT_ACTION', 'FLOW', 'COMMENT_REPLY', 'BROADCAST')),
   CONSTRAINT inbox_automation_log_status_check CHECK (status IN ('SENT', 'FAILED', 'SKIPPED', 'DONE', 'SCHEDULED', 'CANCELLED')),
   CONSTRAINT inbox_automation_log_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_automation_log_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
   CONSTRAINT inbox_automation_log_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_automation_log_message_id_fkey FOREIGN KEY (message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
   CONSTRAINT inbox_automation_log_rule_id_fkey FOREIGN KEY (rule_id) REFERENCES inbox_auto_replies (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE inbox_broadcast_recipients (
+  broadcast_id TEXT NOT NULL CHECK (length(broadcast_id) = 36),
+  conversation_id TEXT NOT NULL CHECK (length(conversation_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  status TEXT DEFAULT 'PENDING' NOT NULL,
+  detail TEXT,
+  claimed_at TEXT CHECK (claimed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', claimed_at) = claimed_at),
+  sent_at TEXT CHECK (sent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', sent_at) = sent_at),
+  PRIMARY KEY (broadcast_id, conversation_id),
+  CONSTRAINT inbox_broadcast_recipients_detail_check CHECK (length(detail) <= 300),
+  CONSTRAINT inbox_broadcast_recipients_status_check CHECK (status IN ('PENDING', 'SENDING', 'SENT', 'FAILED', 'SKIPPED')),
+  CONSTRAINT inbox_broadcast_recipients_broadcast_id_fkey FOREIGN KEY (broadcast_id) REFERENCES inbox_broadcasts (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_broadcast_recipients_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_broadcast_recipients_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TABLE inbox_broadcasts (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  segment_id TEXT CHECK (segment_id IS NULL OR length(segment_id) = 36),
+  segment_name TEXT,
+  "filter" TEXT DEFAULT '{}' NOT NULL CHECK (json_valid("filter")),
+  status TEXT DEFAULT 'DRAFT' NOT NULL,
+  scheduled_at TEXT CHECK (scheduled_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', scheduled_at) = scheduled_at),
+  started_at TEXT CHECK (started_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
+  finished_at TEXT CHECK (finished_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', finished_at) = finished_at),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_broadcasts_body_check CHECK (length(trim(body)) >= 1 AND length(trim(body)) <= 1000),
+  CONSTRAINT inbox_broadcasts_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 80),
+  CONSTRAINT inbox_broadcasts_status_check CHECK (status IN ('DRAFT', 'SCHEDULED', 'SENDING', 'DONE', 'CANCELLED')),
+  CONSTRAINT inbox_broadcasts_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_broadcasts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT inbox_broadcasts_segment_id_fkey FOREIGN KEY (segment_id) REFERENCES inbox_segments (id) ON DELETE SET NULL
 ) STRICT;
 
 CREATE TABLE inbox_channels (
@@ -2204,6 +2262,8 @@ CREATE TABLE inbox_conversations (
   lead_status TEXT,
   lead_at TEXT CHECK (lead_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', lead_at) = lead_at),
   lead_note TEXT,
+  marketing_opt_out INTEGER DEFAULT 0 NOT NULL CHECK (marketing_opt_out IN (0, 1)),
+  marketing_opt_out_at TEXT CHECK (marketing_opt_out_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', marketing_opt_out_at) = marketing_opt_out_at),
   PRIMARY KEY (id),
   CONSTRAINT inbox_conversations_ad_referral_check CHECK ((ad_referral is null) or ((json_type(ad_referral) = 'object') and (length((ad_referral)) <= 6000))),
   CONSTRAINT inbox_conversations_auto_follow_up_text_check CHECK (length(auto_follow_up_text) <= 2000),
@@ -2304,7 +2364,7 @@ CREATE TABLE inbox_messages (
   holding INTEGER DEFAULT 0 NOT NULL CHECK (holding IN (0, 1)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
-  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF', 'FLOW')),
+  CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF', 'FLOW', 'BROADCAST')),
   CONSTRAINT inbox_messages_body_check CHECK (length(body) <= 8000),
   CONSTRAINT inbox_messages_direction_check CHECK (direction IN ('IN', 'OUT')),
   CONSTRAINT inbox_messages_error_check CHECK (length(error) <= 500),
@@ -2423,6 +2483,21 @@ CREATE TABLE inbox_saved_replies (
   CONSTRAINT inbox_saved_replies_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
+CREATE TABLE inbox_segments (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  name TEXT NOT NULL,
+  "filter" TEXT DEFAULT '{}' NOT NULL CHECK (json_valid("filter")),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_segments_filter_check CHECK (json_type(filter) = 'object' AND length((filter)) <= 2000),
+  CONSTRAINT inbox_segments_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 80),
+  CONSTRAINT inbox_segments_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_segments_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
 CREATE TABLE inbox_settings (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -2433,6 +2508,7 @@ CREATE TABLE inbox_settings (
   updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   comments TEXT CHECK (comments IS NULL OR json_valid(comments)),
+  assignment TEXT CHECK (assignment IS NULL OR json_valid(assignment)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_settings_auto_reply_channels_check CHECK (json_array_length(auto_reply_channels) <= 50),
   CONSTRAINT inbox_settings_comments_check CHECK ((comments is null) or (json_type(comments) = 'object')),
@@ -5991,6 +6067,10 @@ CREATE INDEX hr_sops_department_idx ON hr_sops (department_id);
 
 CREATE INDEX hr_sops_merchant_idx ON hr_sops (merchant_id);
 
+CREATE INDEX inbox_assignments_recent_idx ON inbox_assignments (merchant_id, created_at desc);
+
+CREATE INDEX inbox_assignments_user_idx ON inbox_assignments (merchant_id, assigned_to, created_at desc);
+
 CREATE UNIQUE INDEX inbox_auto_replies_one_default ON inbox_auto_replies (merchant_id) WHERE is_default;
 
 CREATE INDEX inbox_automation_log_conv_idx ON inbox_automation_log (conversation_id, created_at desc);
@@ -5998,6 +6078,14 @@ CREATE INDEX inbox_automation_log_conv_idx ON inbox_automation_log (conversation
 CREATE INDEX inbox_automation_log_kind_idx ON inbox_automation_log (merchant_id, kind, created_at desc);
 
 CREATE INDEX inbox_automation_log_recent_idx ON inbox_automation_log (merchant_id, created_at desc);
+
+CREATE INDEX inbox_broadcast_recipients_conversation_idx ON inbox_broadcast_recipients (conversation_id, sent_at desc) WHERE (status = 'SENT');
+
+CREATE INDEX inbox_broadcast_recipients_pending_idx ON inbox_broadcast_recipients (broadcast_id) WHERE (status IN ('PENDING', 'SENDING'));
+
+CREATE INDEX inbox_broadcasts_due_idx ON inbox_broadcasts (scheduled_at) WHERE (status IN ('SCHEDULED', 'SENDING'));
+
+CREATE INDEX inbox_broadcasts_merchant_idx ON inbox_broadcasts (merchant_id, created_at desc);
 
 CREATE UNIQUE INDEX inbox_channels_one_store_idx ON inbox_channels (platform, external_id) WHERE (status <> 'DISCONNECTED');
 
@@ -6034,6 +6122,8 @@ CREATE INDEX inbox_messages_thread_idx ON inbox_messages (conversation_id, creat
 CREATE INDEX inbox_notes_thread_idx ON inbox_notes (conversation_id, created_at desc);
 
 CREATE INDEX inbox_referral_pending_age_idx ON inbox_referral_pending (received_at);
+
+CREATE INDEX inbox_segments_merchant_idx ON inbox_segments (merchant_id, created_at);
 
 CREATE INDEX inbox_tickets_conversation_idx ON inbox_tickets (conversation_id) WHERE (conversation_id is not null);
 
