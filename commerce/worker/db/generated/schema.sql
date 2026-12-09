@@ -2201,6 +2201,9 @@ CREATE TABLE inbox_conversations (
   remind_note TEXT,
   ad_referral TEXT CHECK (ad_referral IS NULL OR json_valid(ad_referral)),
   ad_referral_at TEXT CHECK (ad_referral_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', ad_referral_at) = ad_referral_at),
+  lead_status TEXT,
+  lead_at TEXT CHECK (lead_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', lead_at) = lead_at),
+  lead_note TEXT,
   PRIMARY KEY (id),
   CONSTRAINT inbox_conversations_ad_referral_check CHECK ((ad_referral is null) or ((json_type(ad_referral) = 'object') and (length((ad_referral)) <= 6000))),
   CONSTRAINT inbox_conversations_auto_follow_up_text_check CHECK (length(auto_follow_up_text) <= 2000),
@@ -2213,6 +2216,8 @@ CREATE TABLE inbox_conversations (
   CONSTRAINT inbox_conversations_labels_check CHECK (json_array_length(labels) <= 20),
   CONSTRAINT inbox_conversations_last_message_direction_check CHECK (last_message_direction IN ('IN', 'OUT')),
   CONSTRAINT inbox_conversations_last_message_preview_check CHECK (length(last_message_preview) <= 200),
+  CONSTRAINT inbox_conversations_lead_note_check CHECK ((lead_note is null) or (length(lead_note) <= 500)),
+  CONSTRAINT inbox_conversations_lead_status_check CHECK ((lead_status is null) or (lead_status IN ('NEW', 'CONTACTED', 'QUALIFIED', 'WON', 'LOST'))),
   CONSTRAINT inbox_conversations_post_check CHECK ((post is null) or (json_type(post) = 'object')),
   CONSTRAINT inbox_conversations_post_external_id_check CHECK (length(post_external_id) <= 200),
   CONSTRAINT inbox_conversations_remind_note_check CHECK (length(remind_note) <= 300),
@@ -6001,6 +6006,8 @@ CREATE INDEX inbox_conversations_ad_idx ON inbox_conversations (merchant_id, ((a
 CREATE INDEX inbox_conversations_awaiting_idx ON inbox_conversations (awaiting_since) WHERE (awaiting_since is not null);
 
 CREATE INDEX inbox_conversations_follow_up_idx ON inbox_conversations (auto_follow_up_at) WHERE (auto_follow_up_at is not null);
+
+CREATE INDEX inbox_conversations_leads_idx ON inbox_conversations (merchant_id, lead_at desc) WHERE (lead_at is not null);
 
 CREATE INDEX inbox_conversations_phone_idx ON inbox_conversations (merchant_id, customer_phone) WHERE (customer_phone is not null);
 

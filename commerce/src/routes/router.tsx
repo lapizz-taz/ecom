@@ -209,6 +209,12 @@ const shared: RouteObject[] = [
       moved('inbox/trainer', '/admin/ai/trainer'),
       moved('inbox/product-map', '/admin/ai/product-map'),
       // AI Messaging: one flat menu of its own (features/shell/ai-nav.tsx).
+      admin('ai', () => import('@/pages/admin/ai/dashboard'), MESSAGING_SETUP),
+      admin('ai/meta-ads', () => import('@/pages/admin/ai/meta-ads'), MESSAGING_SETUP),
+      admin('ai/meta-conversations', () => import('@/pages/admin/ai/meta-conversations'), MESSAGING_SETUP),
+      admin('ai/performance', () => import('@/pages/admin/ai/performance'), 'inbox.manage'),
+      admin('ai/leads', () => import('@/pages/admin/ai/leads'), MESSAGING_SETUP),
+      admin('ai/orders', () => import('@/pages/admin/ai/orders'), MESSAGING_SETUP),
       admin('ai/credits', () => import('@/pages/admin/ai/credits'), 'inbox.manage'),
       admin('ai/billing', () => import('@/pages/admin/ai/billing'), 'inbox.manage'),
       admin('ai/trainer', () => import('@/pages/admin/ai/trainer'), MESSAGING_SETUP),
