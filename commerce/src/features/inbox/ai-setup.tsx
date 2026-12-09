@@ -73,7 +73,7 @@ const STEPS: StepDef[] = [
   { id: 'pickup', group: 'Every store', title: 'Pickup', question: 'Can customers pick up an order? If yes, what address, opening hours, and pickup instructions should the AI share?',
     keys: ['pickup', 'pickup_address', 'pickup_hours', 'pickup_note'], done: (d) => d.k.pickup !== undefined },
   { id: 'preorders', group: 'Every store', title: 'Pre-orders', question: 'Which out-of-stock products can customers pre-order, how much advance do you take, and how long does a pre-order take?',
-    hint: 'Only products that are out of stock are listed. The assistant offers a pre-order only for these, collects the customer\'s details, and the chat waits for your team in AI Management → Pre-orders.',
+    hint: 'Only products that are out of stock are listed. The assistant offers a pre-order only for these, collects the customer\'s details, and the chat waits for your team in Unified Inbox → Pre-orders.',
     keys: ['preorder', 'preorder_advance', 'preorder_days', 'preorder_note'], done: (d) => has(d.k.preorder) },
 ]
 

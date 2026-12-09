@@ -65,7 +65,7 @@ function useNavCounts(enabled: boolean, canFraud: boolean, canInbox: boolean): N
   const queue = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, enabled, staleTime: 30_000, refetchInterval: 120_000 })
   const status = useQuery({ queryKey: ['orders', 'status-counts'], queryFn: statusCounts, enabled: enabled && canFraud, staleTime: 30_000, refetchInterval: 120_000 })
   const inbox = useQuery({ queryKey: ['inbox-unread'], queryFn: inboxUnread, enabled: canInbox, staleTime: 20_000, refetchInterval: 30_000 })
-  // Whether the AI assistant is on (Unified Inbox then lists Messages and AI Management) and what waits for a person.
+  // Whether the AI assistant is on (Messaging then lists Unified Inbox, its lists) and what waits for a person.
   const ai = useQuery({ queryKey: ['ai-inbox-counts'], queryFn: aiInboxCounts, enabled: canInbox, staleTime: 20_000, refetchInterval: 30_000 })
   return { queue: queue.data, status: status.data, inbox: inbox.data, ai: ai.data }
 }

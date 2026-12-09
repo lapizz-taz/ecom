@@ -63,7 +63,7 @@ export function AiQueueTabs({ counts, queue, onQueue, className }: {
   }, [queue])
   return (
     <div className={cn('flex min-w-0 border-b px-2 py-1.5', className)}>
-      <div ref={row} className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" role="tablist" aria-label="AI Management">
+      <div ref={row} className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" role="tablist" aria-label="Unified Inbox">
         {AI_QUEUES.filter((t) => !OPTIONAL.has(t.value) || (counts != null && t.value in counts)).map((t) => {
           const n = counts?.[t.value] ?? 0
           const on = queue === t.value
@@ -108,7 +108,7 @@ export function AiManagementList({ queue, selected, onSelect, platforms }: {
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-3 border-b p-3">
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-sm font-medium">AI Management <span className="font-normal text-muted-foreground">· {current.label}</span></h2>
+          <h2 className="flex-1 text-sm font-medium">Unified Inbox <span className="font-normal text-muted-foreground">· {current.label}</span></h2>
           {can('inbox.manage') && (
             <Button asChild size="icon-sm" variant="ghost" aria-label="AI assistant settings and training">
               <Link to="/admin/inbox/assistant"><Settings2 /></Link>

@@ -1,5 +1,5 @@
 import {
-  Bot, Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Search, Send, Settings, Sparkles, Store, UserCog, Users, Wallet,
+  Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, Search, Send, Settings, Sparkles, Store, UserCog, Users, Wallet,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -12,7 +12,7 @@ export interface NavCounts {
   status?: Record<string, number>
   /** Open conversations with unread messages (direct messages and comments apart). */
   inbox?: { messages: number; comments: number }
-  /** AI Management: whether the AI assistant is on, and its five lists. */
+  /** Unified Inbox (the AI assistant's lists): whether the assistant is on, and what waits in each list. */
   ai?: AiInboxCounts | null
 }
 
@@ -31,11 +31,11 @@ export interface NavChild {
   /** A small heading over the pages of a menu that was merged into this one. */
   group?: string
   /**
-   * Parts of this page listed one under the other beneath it, like separate pages (Unified Inbox: Messages and
-   * AI Management, as LazyChat lists them). They are views of the one page, so they do not count as menu pages.
+   * Parts of this page listed one under the other beneath it, like separate pages. They are views of the one page,
+   * so they do not count as menu pages. (No page uses them since 9 Dec 2026.)
    */
   sections?: NavChild[]
-  /** Listed only while this is true (AI Management: while the AI assistant is on). */
+  /** Listed only while this is true (Unified Inbox: while the AI assistant is on). */
   when?: (c: NavCounts) => boolean
   icon?: ReactNode
 }
@@ -151,13 +151,13 @@ export const NAV: NavSection[] = [
         badge: (c) => some(c.inbox && c.inbox.messages + c.inbox.comments),
         children: [
           ...under('inbox.view', [
+            // Two views of the one inbox page (since 9 Dec 2026, at the owner's word: no "Unified Inbox" row over them).
+            // Messages is the team's own inbox. Unified Inbox (called AI Management before) is what the AI assistant is
+            // doing with each chat: its lists, shown while the assistant is on.
+            { label: 'Messages', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages) },
             {
-              label: 'Unified Inbox', to: '/admin/inbox', badge: (c) => some(c.inbox?.messages),
-              // With the AI assistant on: the team's chats and what the assistant is doing, one under the other.
-              sections: [
-                { label: 'Messages', to: '/admin/inbox?view=messages', icon: <MessagesSquare />, when: aiOn, badge: (c) => some(c.inbox?.messages) },
-                { label: 'AI Management', to: '/admin/inbox?view=ai', icon: <Bot />, when: aiOn, badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) },
-              ],
+              label: 'Unified Inbox', to: '/admin/inbox?view=ai', when: aiOn,
+              badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET),
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
@@ -287,7 +287,7 @@ export const MORE_PAGES: (NavChild & { parent: string })[] = [
   { parent: 'Inventory', label: 'Stock Movements', to: '/admin/inventory/movements', permission: 'inventory.view' },
   { parent: 'Inventory', label: 'New Purchase', to: '/admin/purchases/new', permission: all('purchases.view', 'purchases.manage') },
   { parent: 'Store', label: 'Channel Imports', to: '/admin/channels?imports=FAILED', permission: all('settings.view', 'orders.view') },
-  // Unified Inbox → AI Management (listed under Unified Inbox while the AI assistant is on) and its tabs.
+  // Unified Inbox (the AI assistant's lists; found by its old name too) and its tabs.
   { parent: 'Messaging', label: 'AI Management', to: '/admin/inbox?view=ai', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Order Requests', to: '/admin/inbox?view=ai&queue=ORDER_REQUEST', permission: 'inbox.view' },
   { parent: 'Messaging', label: 'Unreplied Chats', to: '/admin/inbox?view=ai&queue=UNREPLIED', permission: 'inbox.view' },

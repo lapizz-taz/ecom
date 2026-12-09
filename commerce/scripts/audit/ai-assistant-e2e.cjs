@@ -945,7 +945,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const attribution = (await call('GET', `/rest/v1/order_attributions?order_id=eq.${made[0]?.id}&select=channel,source`)).body?.[0]
     step('the order goes to Web Orders, linked to the chat, source Messenger', !!made[0]?.id && link === made[0].id && attribution?.channel === 'messaging', JSON.stringify({ link, attribution }))
     const reqView = await rpc('ai_conversation_view', { p_conversation: conv }, T)
-    step('a confirmed order with every detail is one order request linked to the chat (AI Management → Order requests)',
+    step('a confirmed order with every detail is one order request linked to the chat (Unified Inbox → Order requests)',
       reqView.body?.queue === 'ORDER_REQUEST' && reqView.body?.order_request?.id === made[0]?.id && reqView.body?.intent === 'ORDER' && reqView.body?.order_request?.approved === false, JSON.stringify(reqView.body))
 
     const sentBefore = seen.sends.length
@@ -1094,7 +1094,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const gOut = (await call('GET', `/rest/v1/inbox_messages?conversation_id=eq.${gConv}&direction=eq.OUT&select=body,auto_kind,sender_name`)).body ?? []
     step('an unanswered question: only the store\'s handoff message goes, once, in the customer\'s thread', r.out.length === 1 && r.out[0].text === HANDOFF && r.out[0].to === G && r.out[0].account === PAGE
       && gOut.length === 1 && gOut[0].auto_kind === 'AI_HANDOFF' && gOut[0].sender_name === 'AI assistant', JSON.stringify({ out: r.out, gOut }))
-    step('it shows in AI Management → Unreplied, the assistant paused in that chat', gView.body?.queue === 'UNREPLIED' && gView.body?.mode === 'HUMAN' && !!gView.body?.handoff_sent_at
+    step('it shows in Unified Inbox → Unreplied, the assistant paused in that chat', gView.body?.queue === 'UNREPLIED' && gView.body?.mode === 'HUMAN' && !!gView.body?.handoff_sent_at
       && ((await rpc('ai_inbox_list', { p: { queue: 'UNREPLIED' } }, T)).body?.items ?? []).some((x) => x.id === gConv), JSON.stringify(gView.body))
     const awaitingNow = (await rpc('inbox_list', { p: { awaiting: true } }, T)).body?.items ?? []
     step('the handoff message does not mark it as answered (still Awaiting in Messages, no reply counted)', !!g0?.awaiting_since && awaitingNow.some((x) => x.id === gConv) && gView.body?.replies === 0,
@@ -1145,12 +1145,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       r.run?.status === 'HANDED_OVER' && /Moon Pendant Gold × 1/.test(r.text) && /50% by bKash/.test(r.text) && /team/.test(r.text) && r.out.length === 1 && !r.out.some((x) => x.text === HANDOFF)
         && (r.run?.steps ?? []).some((x) => x.tool === 'request_preorder') && /^Pre-order: Moon Pendant Gold × 1/.test(pView?.handover_reason ?? ''),
       JSON.stringify({ status: r.run?.status, tools: (r.run?.steps ?? []).map((x) => x.tool), reason: pView?.handover_reason, text: r.text, sent: r.out.length }))
-    step('it waits in AI Management → Pre-orders, written down for the team, the assistant paused there', pView?.queue === 'PREORDER' && pView?.mode === 'HUMAN'
+    step('it waits in Unified Inbox → Pre-orders, written down for the team, the assistant paused there', pView?.queue === 'PREORDER' && pView?.mode === 'HUMAN'
       && /Moon Pendant Gold × 1\. Shirin Akter, 01711000702\. House 4, Road 2, Dhanmondi, Dhaka/.test(pView?.preorder_note ?? '') && (pRow?.labels ?? []).includes('Pre-order')
       && ((await rpc('ai_inbox_list', { p: { queue: 'PREORDER' } }, T)).body?.items ?? []).some((x) => x.id === pConv), JSON.stringify({ pView, pRow }))
 
     const aiCounts = (await rpc('ai_inbox_counts', {}, T)).body
-    step('AI Management counts: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
+    step('Unified Inbox counts: Active, Order requests, Unreplied, Pre-orders, Tickets, Resolved', aiCounts?.enabled === true && aiCounts.ORDER_REQUEST === 1 && aiCounts.UNREPLIED === 1 && aiCounts.TICKET === 2
       && aiCounts.PREORDER === 1 && aiCounts.RESOLVED >= 1 && aiCounts.ACTIVE >= 2, JSON.stringify(aiCounts))
 
     // ---- Super Admin chooses OpenAI: its own key (checked first), the same engine through Chat Completions, then back
@@ -1994,7 +1994,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
     r = await say(PAYER, whatsapp(PAYER, 'Rumana', 'wamid.p1', { type: 'image', image: { id: '9988776655', mime_type: 'image/jpeg', caption: 'bkash e 200 taka advance dilam, TrxID 9A7B6C5D4E' } }))
     const payState = (await call('GET', `/rest/v1/ai_conversations?conversation_id=eq.${r.conv}&select=queue,payment_note,mode`)).body?.[0]
-    step('a bKash screenshot with the TrxID: passed to the team (AI Management → Advance payment), the customer told the team will check it',
+    step('a bKash screenshot with the TrxID: passed to the team (Unified Inbox → Advance payment), the customer told the team will check it',
       // The run counts as a hand-over (the chat waits for the team), like a pre-order.
       r.run?.status === 'HANDED_OVER' && payState?.queue === 'PAYMENT' && payState?.mode === 'HUMAN' && /TrxID 9A7B6C5D4E/.test(payState?.payment_note ?? '')
         && /(Amader team payment ta check kore apnake janabe|Our team will check the payment|পেমেন্টটি যাচাই করে)/.test(r.text) && (r.text.match(/Dhonnobad/g) ?? []).length <= 1,
@@ -2008,7 +2008,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     step('abuse: nothing sent, the chat goes to Spam and the assistant stops there', spamState?.queue === 'SPAM' && spamState?.mode === 'HUMAN' && seen.sends.length === sendsBeforeSpam,
       JSON.stringify({ spamState, sent: seen.sends.length - sendsBeforeSpam }))
     const counts8 = (await rpc('ai_inbox_counts', {}, T)).body
-    step('AI Management counts Advance payment and Spam', counts8?.PAYMENT === 1 && counts8?.SPAM === 1, JSON.stringify(counts8))
+    step('Unified Inbox counts Advance payment and Spam', counts8?.PAYMENT === 1 && counts8?.SPAM === 1, JSON.stringify(counts8))
     const SP2 = '9301'
     r = await say(SP2, messenger(SP2, 'm.s2', { text: 'Boost your page 10k followers only 500tk' }))
     const marked = await rpc('ai_mark_spam', { p_conversation: r.conv, p_spam: true }, T)
@@ -2194,7 +2194,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await go(`/admin/inbox?view=ai&queue=${queue}${tag === 'desk' ? `&c=${id}` : ''}`, 4000)
         if (tag === 'desk' && name === '10c-ai-failed-try') {
           const bar = await page.locator('[role=status]').filter({ hasText: 'Unreplied' }).first().innerText().catch(() => '')
-          step('AI Management → Unreplied: the failed try is listed, and above the chat it says it waits for a person and why', /Unreplied/.test(bar) && /AI generation failed/.test(bar) && /Last try failed/.test(bar), bar)
+          step('Unified Inbox → Unreplied: the failed try is listed, and above the chat it says it waits for a person and why', /Unreplied/.test(bar) && /AI generation failed/.test(bar) && /Last try failed/.test(bar), bar)
           // In the list: no "Handoff sent" where none went (the failed try); the earphones chat got the handoff message.
           const failedRow = await page.getByRole('button').filter({ hasText: 'Lamia Akter' }).first().innerText().catch(() => '')
           const photoRow = await page.getByRole('button').filter({ hasText: 'Rima Sultana' }).first().innerText().catch(() => '')
@@ -2209,7 +2209,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       }
       await go('/admin/inbox', 3500)
       await shoot(page, `13-messages-${tag}`)
-      // The menu: Unified Inbox → Messages and AI Management, one under the other (as LazyChat lists them).
+      // The menu: Messages and Unified Inbox (the assistant's lists), one under the other, straight under Messaging.
       if (tag === 'phone') {
         await go('/admin/inbox?view=ai&queue=UNREPLIED', 3500)
         await page.getByRole('button', { name: 'Open navigation' }).click()
@@ -2223,12 +2223,15 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         const onAi = await menuNow()
         const names = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Admin"] a')].map((a) => a.textContent.trim()))
         const at = (n) => names.findIndex((x) => x.startsWith(n))
-        step('the menu lists Messages and AI Management under Unified Inbox, before Comments, and lights up the one open',
-          at('Unified Inbox') >= 0 && at('Messages') === at('Unified Inbox') + 1 && at('AI Management') === at('Unified Inbox') + 2 && at('Comments') === at('Unified Inbox') + 3
-            && onMessages.some((x) => x.startsWith('Messages')) && onAi.some((x) => x.startsWith('AI Management')) && !onAi.some((x) => x.startsWith('Messages')),
-          JSON.stringify({ names: names.slice(0, 40), onMessages, onAi }))
-        const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="AI Management"] [role="tab"]')].map((t) => t.textContent.trim()))
-        step('AI Management\'s eight tabs sit in one row across the top: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
+        const tabRow = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Messaging"] a')].map((a) => `${a.textContent.trim()}${a.getAttribute('aria-current') ? '*' : ''}`))
+        step('the menu lists Messages and Unified Inbox straight under Messaging, before Comments, with no row over them, and lights up the one open; the tab row says the same',
+          at('Messages') >= 0 && at('Unified Inbox') === at('Messages') + 1 && at('Comments') === at('Messages') + 2 && !names.some((x) => x.startsWith('AI Management'))
+            && names.filter((x) => x.startsWith('Unified Inbox')).length === 1
+            && onMessages.some((x) => x.startsWith('Messages')) && onAi.some((x) => x.startsWith('Unified Inbox')) && !onAi.some((x) => x.startsWith('Messages'))
+            && tabRow[0]?.startsWith('Messages') && /^Unified Inbox.*\*$/.test(tabRow[1] ?? '') && !tabRow[0].endsWith('*'),
+          JSON.stringify({ names: names.slice(0, 40), onMessages, onAi, tabRow }))
+        const tabs = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"][aria-label="Unified Inbox"] [role="tab"]')].map((t) => t.textContent.trim()))
+        step('Unified Inbox\'s eight tabs sit in one row across the top: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
           tabs.length === 8 && ['Active', 'Order requests', 'Unreplied', 'Tickets', 'Resolved', 'Pre-orders', 'Advance payment', 'Spam'].every((name, n) => tabs[n]?.startsWith(name)),
           JSON.stringify(tabs))
       }
@@ -2376,8 +2379,8 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       const firstPay = page.getByRole('button', { name: /Rumana/ }).first()
       if (await firstPay.count()) { await firstPay.click(); await page.waitForTimeout(1500) }
       if (tag === 'desk') {
-        const tabs = await page.getByRole('tablist', { name: 'AI Management' }).innerText().catch(() => '')
-        step('AI Management tabs in order: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
+        const tabs = await page.getByRole('tablist', { name: 'Unified Inbox' }).innerText().catch(() => '')
+        step('Unified Inbox tabs in order: Active, Order requests, Unreplied, Tickets, Resolved, Pre-orders, Advance payment, Spam',
           /Active[\s\S]*Order requests[\s\S]*Unreplied[\s\S]*Tickets[\s\S]*Resolved[\s\S]*Pre-orders[\s\S]*Advance payment[\s\S]*Spam/.test(tabs), tabs)
       }
       await shoot(page, `51-advance-payment-${tag}`)
@@ -2731,7 +2734,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         await go('/admin/inbox?view=ai&queue=UNREPLIED', 3500)
         const listText = await page.locator('main').innerText().catch(() => '')
-        if (tag === 'desk') step('AI Management → Unreplied: each chat says why it waits ("Meta send failed" on the reply Meta refused)', /Meta send failed/.test(listText), listText.slice(0, 500))
+        if (tag === 'desk') step('Unified Inbox → Unreplied: each chat says why it waits ("Meta send failed" on the reply Meta refused)', /Meta send failed/.test(listText), listText.slice(0, 500))
         await shoot(page, `62-unreplied-reasons-${tag}`)
         await go(`/admin/inbox?view=ai&queue=UNREPLIED&c=${held.conv}`, 4500)
         const chatText = await page.locator('main').innerText().catch(() => '')

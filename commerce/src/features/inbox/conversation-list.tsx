@@ -23,13 +23,13 @@ const TABS: Array<{ value: ConversationStatus; label: string; count: keyof Inbox
   { value: 'DONE', label: 'Done', count: 'done' },
 ]
 
-export function ConversationList({ overview, selected, onSelect, filters, onFilters, title = 'Unified Inbox' }: {
+export function ConversationList({ overview, selected, onSelect, filters, onFilters, title = 'Messages' }: {
   overview: InboxOverview | undefined
   selected: string | null
   onSelect: (id: string) => void
   filters: InboxFilters
   onFilters: (f: InboxFilters) => void
-  /** "Unified Inbox", or "Messages" next to AI Management. */
+  /** The list's heading: the team's inbox is called Messages. */
   title?: string
 }) {
   const qc = useQueryClient()
