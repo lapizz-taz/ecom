@@ -27,7 +27,8 @@ own, or with the seller's Shopify or WooCommerce store.
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
-- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`): 13 items instead of 19, every page kept with the
+- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 14 items once AI Messaging, built 9 Dec 2026 and not
+  published yet, is live: see "AI Messaging" under Messaging below): 13 items instead of 19, every page kept with the
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
@@ -776,6 +777,81 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Not checked on a live Meta connection (no real customer is messaged in tests): Meta's real code and subcode for the hold and
     whether slower sending avoids it; Meta's echo for an unconfirmed delivery; variant photo links from a live Shopify store; how each
     real model follows the NONE instruction and the practice chat (only stand-in models answered them here).
+- AI Messaging (built 9 Dec 2026 from the owner's "Final master development prompt"; the prompt arrived twice and both times
+  ended at "Training data" in its section 18, so what came after that is not known. SQL 12 to 17, each safe to run again, run in
+  order after SQL 11. Not published yet: none of these is on the live database and nothing is pushed):
+  - The menu: a new main item AI Messaging (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, flat, 22 pages
+    under six plain headings, no submenus: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment
+    Reply, Meta Ads, Meta Conversation, AI Knowledge, AI Product Map); Sales Funnel (Performance, Lead Center, Orders, Auto
+    Funnel); Growth (Contacts, Segments, Broadcast, Reports); My Team (Team Overview, Agent Assignment, Team Performance);
+    Settings (Billing, Business Settings). "Main menu" goes back. The main menu is 14 items. Messaging keeps Unified Inbox (with
+    Messages and AI Management), Comments, Auto Replies, Channels, SMS, Email, WhatsApp. The old AI assistant, Chat reports,
+    Automations, Comment replies, AI Trainer and AI Product Map addresses open the new pages (`moved` in `router.tsx`).
+  - Training versions (SQL 12, `20261230000100_ai_training_versions.sql`): what is edited in AI Trainer, AI Knowledge and AI
+    Product Map is the draft; the server that answers customers reads the published version's snapshot (`is_system_context()`),
+    staff and the test chat read the draft. `ai_training_versions` (number, name, note, status, snapshot, changes, based_on, who,
+    when; one PUBLISHED per store) and `ai_training_audit`. Publish, save a draft version, rename, compare two (what changed),
+    restore (makes a new version from the old one; nothing is deleted). Every store with the assistant got Version 1 "Initial
+    training" from what it had, so nothing changes for customers when SQL 12 is run. From then on an edit reaches customers only
+    after Publish (the PublishBar on those pages says how many changes wait). Photo references are not versioned (below).
+    Behaviour and rules (`ai_settings.config`, `_shared/ai/behaviour.ts`): personality, tone, short or detailed, sales behaviour,
+    customer handling, recommendations, order collection, hand-over, things never to say, custom instructions.
+  - Chat Reply (`/admin/ai/chat-reply`): the test chat with 11 kinds of starter questions and a choice of version (draft,
+    published, any older one); each reply says which version answered; nothing is sent, ordered, booked or charged.
+  - Credits and Billing (SQL 13, `20261230000200_ai_credits.sql`): one delivered AI answer is one credit (ledger key
+    `ai-reply:<claim lease>`, so a retry is not charged twice; failed answers, failed deliveries and test chats cost nothing).
+    Packages "AI Messaging Starter" ৳5,000 for 6,600 credits and "AI Messaging Pro" ৳7,800 for 10,000, valid 30 days, editable in
+    Super Admin → Credits (AI type, "Valid for (days)"). Charging is OFF until Super Admin → Credits → AI replies switches it on
+    (`ai_billing.enforce`); with it on, a store with no credits stops answering and its chats wait in Unreplied ("AI reply
+    credits ran out"). `merchants.ai_unlimited` (only Super Admin sets it, `platform_ai_unlimited`): no deduction, never stops.
+    Not charged yet: the AI's comment replies.
+  - Dashboard, Performance, Meta Ads, Meta Conversation, Lead Center, Orders (SQL 14, `20261230000300_ai_messaging_pages.sql`):
+    every figure is counted from the store's own rows. A chat is a lead once it has a mobile number or an order
+    (`inbox_conversations.lead_status` NEW / CONTACTED / QUALIFIED / WON / LOST, set by a trigger; the team sets status, note and
+    follow-up). Meta Ads: chats, leads, orders and sales per ad from Meta's referral on the chat (first-party), spend, campaign
+    and ad set names from the synced ad account (Meta's figures, shown as "Spend (Meta)"); chats with no ad are counted as "Not
+    from an ad"; each chat and order once. "Time saved" on the dashboard is an estimate (1 minute a reply) and says so.
+  - Contacts, Segments, Broadcast, the team pages (SQL 15, `20261230000400_ai_growth_team.sql`): a contact is one chat; a segment
+    is a saved filter (channel, labels, lead status, has an order, gave a number, from an ad, wrote in or quiet for N days), up
+    to 50. Broadcast: one message ({name} = first name) to a segment or everyone, now or at a time; the audience is fixed when
+    Send is pressed (up to 5,000, without those who opted out); the every-minute job sends 6 per store per minute
+    (`inbox_broadcast_claim`, `inbox_broadcast_sent`), only to chats inside Meta's 24 hours (website chat any time), never to an
+    opted-out contact, never twice (a message handed out and not confirmed in 10 minutes is marked failed, not sent again), and
+    at most one broadcast per contact in 20 hours; a reply within 72 hours is counted. No WhatsApp templates and no Meta
+    message tags are used, so a contact who has been quiet for more than 24 hours cannot be reached by a broadcast. Agent
+    Assignment (`inbox_settings.assignment`): Off, In turn, or Fewest open chats, for new chats and for chats the AI hands
+    over; chosen members, paused members, only people checked in (HR attendance), a most-open-chats limit; "Share them out
+    now"; every change of who has a chat is in `inbox_assignments` (RULE or MANUAL, who). Team Performance: each person's
+    replies, chats, first replies and median first reply time, chat orders. Not built: who closed a chat, and response-time
+    targets per person.
+  - Business Settings (SQL 16, `20261230000500_ai_business_services.sql`): Products, Services or Both (`ai_settings.business`),
+    website, phone, e-mail and address (the AI gives them to a customer who asks), opening hours per day (Bangladesh time),
+    booking rules (confirm at once or the team confirms, times every 15 / 30 / 60 / 120 minutes, notice to book, days ahead, may
+    the AI move or cancel, notice for that), services (`ai_services`: name, what it is, minutes, price, how many at one time)
+    and bookings (`ai_bookings`, numbered from 1001, PENDING / CONFIRMED / CANCELLED / COMPLETED / NO_SHOW, source AI or STAFF,
+    history in `ai_booking_events`). For Services or Both the AI gets four tools (`_shared/ai/services.ts`): check_availability,
+    book_service, my_bookings, change_booking; it books only with a name and number the customer wrote, only after a yes, and
+    changes only bookings made in its own chat. The server checks every booking (inside the hours, notice, days ahead, capacity,
+    one at a time under a lock), and the same request twice gives the same booking. The chat gets the label "Booking". Currency
+    is taka and the time zone Bangladesh for every store (not settings).
+  - Train this message and Train this image (SQL 17, `20261230000600_ai_train_message_image.sql`): in a chat, the menu above it
+    and the icons beside a message. A trained message (`ai_train_message`): the customer's question, the right answer, why, a
+    category (Product, Price, Stock size and colour, Delivery, Payment, Returns, Orders, Services, Other), Draft or Approved (a
+    team member who is not a manager suggests); AI Knowledge shows Draft / Approved / Published (Published = in the published
+    training). The prompt tells the AI these are guides and that the tools' prices and stock win. A trained image
+    (`ai_photo_links` with variant, notes, status, where it came from): a photo the AI could not match (below 0.6) is marked
+    `inbox_messages.ai_photo` UNIDENTIFIED ("Unable to identify" under the photo), the AI says nothing about it and the store's
+    handoff message goes; the manager picks the product and the size or colour, adds a note, saves a Draft or approves. Approved
+    ones are compared at once with new customer photos of the same store (three newest per product go to the model with the
+    variant and the note); a Draft is compared with nothing. Up to 6 per product and 500 per store, and at the limit it says so
+    (before, the oldest was deleted silently). AI Knowledge → Trained images: approve, stop using, change the product, remove,
+    history (`ai_photo_link_events`). No image embeddings: the AI model compares the photos itself.
+  - Not built from the prompt: human approval before an AI comment reply goes out; categories, search and preview for knowledge
+    documents; bookings per ad on Meta Ads; a WhatsApp-template broadcast; per-person response-time targets.
+  - Tested: unit tests (`services.test.ts`, `behaviour.test.ts`, `training-diff.test.ts`, `ai-nav.test.ts`, `runner.test.ts`) and,
+    on Postgres and the Cloudflare copy, `ai-training-versions`, `ai-credits`, `ai-messaging-pages`, `ai-growth-team`,
+    `ai-business-services`, `ai-train-message-image` in `supabase/tests/db/`. Not checked live: nothing here has run on the live
+    database, with a real Meta connection or a real AI model.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
