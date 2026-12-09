@@ -51,7 +51,7 @@ export default function AiDashboardPage() {
         <>
           <StatGroup>
             <StatCard label="Total messages" value={formatNumber(d.messages.total)} hint={`${formatNumber(d.messages.incoming)} from customers`} />
-            <StatCard label="AI handled" value={formatNumber(d.messages.ai_handled)} hint={`chats answered by the AI alone · ${rate(d.messages.ai_handled, d.messages.chats, 0)}`} />
+            <StatCard label="AI handled" value={formatNumber(d.messages.ai_handled)} hint={`by the AI alone · ${rate(d.messages.ai_handled, d.messages.chats, 0)} of chats`} />
             <StatCard label="Human handled" value={formatNumber(d.messages.human_handled)} hint="chats your team replied in" />
             <StatCard label="AI replies" value={formatNumber(d.messages.ai_replies)} hint={`${formatNumber(d.messages.human_replies)} from your team`} />
             <StatCard label="Busiest day" value={d.messages.busiest_day ? formatDate(d.messages.busiest_day.day).replace(/ \d{4}$/, '') : '—'}
