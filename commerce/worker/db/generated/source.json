@@ -1,5 +1,5 @@
 {
-  "migrations": 245,
-  "last": "20261230000500_ai_business_services.sql",
-  "sha256": "ce784be98b22c8bcbbdb7f36b2459d73531fd2f49927b9f575790e285fb23918"
+  "migrations": 246,
+  "last": "20261230000600_ai_train_message_image.sql",
+  "sha256": "675bcaef6addea2e2846876801f0bb33b8291c84b37ba18c76d3513d3f9ac22e"
 }

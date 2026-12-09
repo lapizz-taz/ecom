@@ -23,12 +23,12 @@ import { TrainDialog, type TrainTarget } from '@/features/inbox/train-dialog'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { useUrlState } from '@/hooks/use-url-state'
 import { toUserMessage } from '@/lib/errors'
-import { formatNumber, timeAgo } from '@/lib/format'
+import { formatDate, formatNumber, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
   type AiChannel, type AiExample, aiExampleApprove, aiExampleDelete, aiExamples, aiExampleSave, aiGreetingSave, aiPhotosRequest, aiPreview, aiProductsSave, type AiRun, aiRunsRecent, type AiSettings,
-  aiSettingsSave, aiSettingsView, type AiSettingsView, aiSetupView, type AiStep, aiUnanswered, DEFAULT_HANDOFF, fileToMedia, type PreviewMedia, type PreviewMessage,
+  aiSettingsSave, aiSettingsView, type AiSettingsView, aiSetupView, type AiStep, aiTrainMessage, aiUnanswered, DEFAULT_HANDOFF, EXAMPLE_CATEGORIES, fileToMedia, type PreviewMedia, type PreviewMessage,
   type PreviewCard, type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
@@ -482,8 +482,13 @@ function ApprovedAnswers({ manage }: { manage: boolean }) {
   if (list.isLoading) return <LoadingState />
   if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
   const items = (list.data ?? []).filter((e) => e.status !== 'SUGGESTED')
+  const approve = useMutation({
+    mutationFn: (e: AiExample) => aiTrainMessage({ id: e.id, customer_text: e.customer_text, reply_text: e.reply_text, explanation: e.explanation ?? e.note ?? undefined, category: e.category ?? undefined, status: 'APPROVED' }),
+    onSuccess: () => { toast.success('Approved. It answers customers once you publish the training'); void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-training'] }) },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
   return (
-    <Section title="Approved answers" hint="When a customer asks the same thing, in any words or language, the assistant answers this way. Teach one from any chat: the cap icon on a reply, or Teach above.">
+    <Section title="Trained answers" hint="When a customer asks the same thing, in any words or language, the AI answers this way. Train one from any chat: the cap icon on a reply, or Train this message in the chat's menu. Published: it answers customers now. Approved: it does once you publish the training. Draft: kept for later.">
       <div className="-mt-1 mb-3 flex justify-end">
         {manage && <Button size="sm" variant="outline" onClick={() => setEditing({ customer_text: '', reply_text: '' })}><Plus /> Add answer</Button>}
       </div>
@@ -496,10 +501,18 @@ function ApprovedAnswers({ manage }: { manage: boolean }) {
         <ul className="divide-y">
           {items.map((e) => (
             <li key={e.id} className={cn('grid gap-2 py-3 first:pt-0 sm:grid-cols-[1fr_1fr_auto] sm:gap-4', !e.enabled && 'opacity-60')}>
-              <QA label={`Customer${e.source === 'CHAT' ? ' · from a chat' : ''}`} text={e.customer_text} />
+              <div className="space-y-1">
+                <p className="flex flex-wrap items-center gap-1.5" data-testid="example-state">
+                  <Badge variant={e.status === 'DRAFT' ? 'outline' : e.published ? 'success' : 'info'}>{e.status === 'DRAFT' ? 'Draft' : e.published ? 'Published' : 'Approved'}</Badge>
+                  {e.category && <Badge variant="neutral">{EXAMPLE_CATEGORIES.find(([k]) => k === e.category)?.[1] ?? e.category}</Badge>}
+                  {e.created_by_name && <span className="text-xs text-muted-foreground">{e.created_by_name} · {formatDate(e.created_at)}</span>}
+                </p>
+                <QA label={`Customer${e.source === 'CHAT' ? ' · from a chat' : ''}`} text={e.customer_text} />
+              </div>
               <QA label={`Reply${e.note ? ` · ${e.note}` : ''}`} text={e.reply_text} />
               {manage && (
                 <div className="flex items-start gap-1 sm:flex-col sm:items-end">
+                  {e.status === 'DRAFT' && <Button size="sm" variant="outline" disabled={approve.isPending} onClick={() => approve.mutate(e)}>Approve</Button>}
                   <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => setEditing(e)}><Pencil /></Button>
                   <Button size="icon-sm" variant="ghost" aria-label="Delete" disabled={remove.isPending} onClick={() => remove.mutate(e.id)}><Trash2 /></Button>
                 </div>

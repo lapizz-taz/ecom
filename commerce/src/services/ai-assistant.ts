@@ -65,7 +65,9 @@ export interface AiSettingsView {
 
 export interface AiExample {
   id: string; customer_text: string; reply_text: string; note: string | null; enabled: boolean
-  status: 'APPROVED' | 'SUGGESTED'
+  status: 'APPROVED' | 'SUGGESTED' | 'DRAFT'
+  /** What it is about, why it is right, and whether it is in the published training (so it answers customers now). */
+  category?: string | null; explanation?: string | null; published?: boolean
   source: 'MANUAL' | 'PREVIEW' | 'CHAT'; created_at: string; updated_at: string; created_by_name: string | null
   conversation_id?: string | null; question_message_id?: string | null; answer_message_id?: string | null
   approved_at?: string | null; approved_by_name?: string | null
@@ -199,7 +201,7 @@ export const aiExampleDelete = (id: string) => rpc<void>('ai_example_delete', { 
 export interface AiProductHit { product_id: string; name: string; price_min: number; price_max: number; in_stock: boolean; image_url: string | null }
 export const aiProductSearch = (q: string) => rpc<AiProductHit[]>('ai_catalog_search', { p_query: q, p_limit: 8 })
 /** Train AI: a customer's photo linked to the product it shows (the photo itself, or one in a chat). */
-export const aiPhotoLink = (input: { product_id: string; image?: { mime: string; data: string }; conversation_id?: string; message_id?: string }) =>
+export const aiPhotoLink = (input: { product_id: string; variant_id?: string | null; notes?: string; description?: string; status?: 'DRAFT' | 'APPROVED'; image?: { mime: string; data: string }; conversation_id?: string; message_id?: string }) =>
   invokeFunction<{ id: string; product_id: string; product_name: string; photos: number }>('inbox', { action: 'ai_photo_link', ...input })
 export const aiConversation = (id: string) => rpc<AiConversationView | null>('ai_conversation_view', { p_conversation: id })
 export const aiTakeOver = (id: string) => rpc<AiConversationView>('ai_take_over', { p_conversation: id })
@@ -338,3 +340,27 @@ export const aiKnowledgeDelete = (id: string) => rpc<KnowledgeList>('ai_knowledg
 /** A PDF read into text by the AI model, for the team to check before saving. */
 export const aiKnowledgeReadPdf = (file: { name: string; mime: 'application/pdf'; data: string }) =>
   invokeFunction<{ text: string; name: string }>('inbox', { action: 'ai_knowledge_read', file })
+
+// ---------------------------------------------------------------- Train This Message / Train This Image
+export const EXAMPLE_CATEGORIES: Array<[string, string]> = [['PRODUCT', 'Product'], ['PRICE', 'Price'], ['AVAILABILITY', 'Stock, size and colour'], ['DELIVERY', 'Delivery'],
+  ['PAYMENT', 'Payment'], ['RETURNS', 'Returns and refunds'], ['ORDER', 'Orders'], ['SERVICE', 'Services and bookings'], ['OTHER', 'Something else']]
+/** Saves a trained message: a manager's as a Draft or Approved; anyone else's as a suggestion. Live once the training is published. */
+export const aiTrainMessage = (p: { id?: string; conversation_id?: string; question_message_id?: string | null; answer_message_id?: string | null; customer_text: string; reply_text: string
+  explanation?: string; category?: string; status: 'DRAFT' | 'APPROVED' }) =>
+  rpc<{ id: string; status: 'DRAFT' | 'APPROVED' | 'SUGGESTED'; category: string | null; published: boolean }>('ai_train_message', { p })
+
+export interface TrainedImage {
+  id: string; product_id: string; product_name: string | null; product_status: string | null; variant_id: string | null; variant: string | null
+  description: string | null; notes: string | null; status: 'DRAFT' | 'APPROVED'; mime: string; conversation_id: string | null; message_id: string | null
+  created_at: string; updated_at: string; created_by: string | null; approved_by: string | null; approved_at: string | null
+}
+export interface TrainedImagesView {
+  can_manage: boolean; total: number; counts: { approved: number; draft: number }; max: number; max_per_product: number; rows: TrainedImage[]
+  history: Array<{ at: string; action: 'CREATED' | 'APPROVED' | 'UPDATED' | 'REMOVED'; detail: string | null; product: string | null; by: string | null }>
+}
+export const aiTrainedImages = (p: { product_id?: string; status?: string; q?: string; limit?: number; offset?: number } = {}) => rpc<TrainedImagesView>('ai_photo_links_list', { p })
+export const aiTrainedImage = (id: string) => rpc<{ id: string; mime: string; data: string } | null>('ai_photo_link_image', { p_id: id })
+export const aiTrainedImageUpdate = (id: string, p: { product_id?: string; variant_id?: string | null; notes?: string; description?: string; status?: 'DRAFT' | 'APPROVED' }) => rpc<TrainedImage>('ai_photo_link_update', { p_id: id, p })
+export const aiTrainedImageDelete = (id: string) => rpc<null>('ai_photo_link_delete', { p_id: id })
+/** A product's sizes and colours, for choosing which one a photo shows. */
+export const aiProductVariants = async (productId: string) => (await rpc<{ variants?: Array<{ variant_id: string; title: string; price: number; in_stock: boolean }> } | null>('ai_product', { p_product_id: productId }))?.variants ?? []

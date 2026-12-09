@@ -3,16 +3,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { type AiProductHit, aiExampleSave, aiPhotoLink } from '@/services/ai-assistant'
+import { aiTrainMessage, EXAMPLE_CATEGORIES } from '@/services/ai-assistant'
 import { type InboxMessage, inboxThread } from '@/services/inbox'
-import { ProductPicker } from './product-picker'
 
 const words = (m: InboxMessage) => (m.body?.trim() || m.transcript?.trim() || '')
 const wordCount = (m: InboxMessage) => words(m).split(/\s+/).filter(Boolean).length
@@ -31,9 +30,10 @@ function questionFor(messages: InboxMessage[], answer: InboxMessage | undefined)
 const time = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 /**
- * Teach the assistant from a real conversation: pick what the customer asked and a reply that worked, edit it, and
- * save it as an approved answer for similar questions. A manager's answer is used at once; anyone else who replies
- * to customers suggests one, and a manager approves it under AI assistant → Training.
+ * Train this message: from a real conversation, pick what the customer asked and the reply the AI gave, write the
+ * answer it should have given, say why and what it is about, and keep it as a Draft or approve it. An approved answer
+ * joins the training draft and answers customers once that training is published; a team member who is not a manager
+ * suggests one for a manager to approve. Prices and stock are never taken from an answer: the agent reads them fresh.
  */
 export function TeachDialog({ conversationId, open, onOpenChange, answerId, questionId }: {
   conversationId: string
@@ -54,10 +54,7 @@ export function TeachDialog({ conversationId, open, onOpenChange, answerId, ques
   const [question, setQuestion] = useState('')
   const [reply, setReply] = useState('')
   const [note, setNote] = useState('')
-  // Train AI with a photo: a customer's photo it did not recognise, and the product it shows (managers).
-  const photos = useMemo(() => (thread.data?.messages ?? []).filter((m) => m.direction === 'IN' && m.attachments.some((a) => a.type === 'image')).slice(-6).reverse(), [thread.data])
-  const [photoId, setPhotoId] = useState<string | null>(null)
-  const [product, setProduct] = useState<AiProductHit | null>(null)
+  const [category, setCategory] = useState('OTHER')
 
   // Start where the team member pointed: a reply and the customer's message before it, or the latest question.
   useEffect(() => {
@@ -70,27 +67,23 @@ export function TeachDialog({ conversationId, open, onOpenChange, answerId, ques
     setAId(a?.id ?? null)
     setReply(a ? words(a) : '')
     setNote('')
-    setPhotoId(null)
-    setProduct(null)
+    setCategory('OTHER')
   }, [open, messages, answerId, questionId])
 
   const qMsg = messages.find((m) => m.id === qId)
   const replies = messages.filter((m) => m.direction === 'OUT' && m.auto_kind !== 'AI_HANDOFF' && (!qMsg || m.created_at >= qMsg.created_at)).slice(0, 6)
-  const teachText = !!question.trim() && !!reply.trim()
-  const linkPhoto = manager && !!photoId && !!product
+  const ready = !!question.trim() && !!reply.trim()
   const save = useMutation({
-    mutationFn: async () => {
-      const e = teachText ? await aiExampleSave({ source: 'CHAT', conversation_id: conversationId, question_message_id: qId, answer_message_id: aId,
-        customer_text: question.trim(), reply_text: reply.trim(), note: note.trim() || null }) : null
-      if (linkPhoto) await aiPhotoLink({ product_id: product!.product_id, conversation_id: conversationId, message_id: photoId! })
-      return e
-    },
+    mutationFn: (status: 'DRAFT' | 'APPROVED') => aiTrainMessage({ conversation_id: conversationId, question_message_id: qId, answer_message_id: aId,
+      customer_text: question.trim(), reply_text: reply.trim(), explanation: note.trim() || undefined, category, status }),
     onSuccess: (e) => {
-      toast.success(!e ? `Saved. It knows this photo is ${product?.name ?? 'the product'} now`
-        : e.status === 'APPROVED' ? 'Saved. The assistant answers similar questions this way now' : 'Suggested. A manager approves it under AI assistant → Training')
+      toast.success(e.status === 'DRAFT' ? 'Saved as a draft. It changes nothing until you approve it'
+        : e.status === 'SUGGESTED' ? 'Suggested. A manager approves it under AI Knowledge'
+        : 'Approved. It answers customers once you publish the training (AI Trainer)')
       void qc.invalidateQueries({ queryKey: ['ai-examples'] })
       void qc.invalidateQueries({ queryKey: ['ai-settings'] })
       void qc.invalidateQueries({ queryKey: ['ai-unanswered'] })
+      void qc.invalidateQueries({ queryKey: ['ai-training'] })
       onOpenChange(false)
     },
     onError: (e) => toast.error(toUserMessage(e)),
@@ -100,10 +93,11 @@ export function TeachDialog({ conversationId, open, onOpenChange, answerId, ques
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Teach the assistant</DialogTitle>
+          <DialogTitle>Train this message</DialogTitle>
           <DialogDescription>
-            Pick what the customer asked and a reply that worked. Edit the reply if you like; the assistant answers similar questions the same way.
-            {!manager && ' A manager approves it before the assistant uses it.'}
+            Pick what the customer asked and the reply that went out, then write the answer the AI should give. It uses your answer as a guide for
+            similar questions, and still checks prices and stock fresh each time.
+            {!manager && ' A manager approves it before the AI uses it.'}
           </DialogDescription>
         </DialogHeader>
         {thread.isLoading ? (
@@ -118,37 +112,28 @@ export function TeachDialog({ conversationId, open, onOpenChange, answerId, ques
               <Textarea aria-label="Question" rows={2} maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="What the customer asks" />
             </fieldset>
             <fieldset className="space-y-1.5">
-              <legend className="text-sm font-medium">Answer with</legend>
+              <legend className="text-sm font-medium">The right answer</legend>
               {replies.length > 0 && <Picker items={replies} value={aId} onPick={(m) => { setAId(m.id); setReply(words(m)) }} />}
-              <Textarea aria-label="Reply" rows={4} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="The reply that worked, as the assistant should send it" />
+              <Textarea aria-label="Reply" rows={4} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="The answer the AI should give" />
             </fieldset>
-            {manager && photos.length > 0 && (
-              <fieldset className="space-y-1.5">
-                <legend className="text-sm font-medium">A photo it did not recognise <span className="font-normal text-muted-foreground">(optional)</span></legend>
-                <p className="text-xs text-muted-foreground">Pick the customer's photo and the product it shows: the photo is kept with that product and compared next time.</p>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Customer photos">
-                  {photos.map((m) => {
-                    const a = m.attachments.find((x) => x.type === 'image')
-                    return (
-                      <button key={m.id} type="button" role="radio" aria-checked={photoId === m.id} onClick={() => setPhotoId(photoId === m.id ? null : m.id)}
-                        className={cn('overflow-hidden rounded-md border text-[11px] text-muted-foreground', photoId === m.id && 'ring-2 ring-primary')}>
-                        {a?.url ? <img src={a.url} alt="" className="size-16 object-cover" loading="lazy" /> : <span className="flex size-16 items-center justify-center">Photo</span>}
-                        <span className="block px-1 py-0.5">{time(m.created_at)}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-                {photoId && <ProductPicker value={product} onPick={setProduct} />}
-              </fieldset>
-            )}
-            <div>
-              <Label htmlFor="teach-note" className="text-sm">Note for the team <span className="font-normal text-muted-foreground">(optional)</span></Label>
-              <Input id="teach-note" maxLength={300} className="mt-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Shipping abroad" />
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
+              <div>
+                <Label htmlFor="teach-note" className="text-sm">Why this is right <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                <Textarea id="teach-note" rows={2} maxLength={1000} className="mt-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Colour questions: look at the product's variants first" />
+              </div>
+              <div>
+                <Label className="text-sm">About</Label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger className="mt-1" aria-label="Category"><SelectValue /></SelectTrigger>
+                  <SelectContent>{EXAMPLE_CATEGORIES.map(([k, label]) => <SelectItem key={k} value={k}>{label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button disabled={save.isPending || (!teachText && !linkPhoto)} onClick={() => save.mutate()}>
-                {save.isPending && <Spinner />} {manager ? 'Save answer' : 'Suggest answer'}
+              <Button variant="outline" disabled={save.isPending || !ready} onClick={() => save.mutate('DRAFT')}>Save as a draft</Button>
+              <Button disabled={save.isPending || !ready} onClick={() => save.mutate('APPROVED')}>
+                {save.isPending && <Spinner />} {manager ? 'Approve' : 'Suggest'}
               </Button>
             </div>
           </div>

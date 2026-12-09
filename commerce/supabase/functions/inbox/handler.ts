@@ -153,6 +153,10 @@ const schema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('ai_photo_link'),
     product_id: z.string().uuid(),
+    variant_id: z.string().uuid().nullish(),
+    notes: z.string().max(500).optional(),
+    description: z.string().max(400).optional(),
+    status: z.enum(['DRAFT', 'APPROVED']).optional(),
     image: previewMedia.optional(),
     conversation_id: z.string().uuid().optional(),
     message_id: z.string().uuid().optional(),
@@ -1091,9 +1095,11 @@ export default (
         const view = await rpc<{ platform: { model: string; has_key: boolean } }>(staff.client, 'ai_settings_view', {})
         const g = view.platform.has_key ? await geminiFor(admin, view.platform.model) : null
         const product = await rpc<{ name?: string } | null>(staff.client, 'ai_product', { p_product_id: input.product_id }).catch(() => null)
-        const description = g ? await describeProductPhoto(g, product?.name ?? 'the product', image).catch(() => '') : ''
+        // The team's own words for what the photo shows, or the AI model's (best effort).
+        const description = input.description?.trim() || (g ? await describeProductPhoto(g, product?.name ?? 'the product', image).catch(() => '') : '')
         const saved = await rpc<Record<string, unknown>>(staff.client, 'ai_photo_link_save', {
-          p: { product_id: input.product_id, mime: image.mime, data: image.data, description: description.slice(0, 400) || null },
+          p: { product_id: input.product_id, variant_id: input.variant_id ?? null, mime: image.mime, data: image.data, description: description.slice(0, 400) || null,
+            notes: input.notes?.trim() || null, status: input.status ?? 'APPROVED', conversation_id: input.conversation_id ?? null, message_id: input.message_id ?? null },
         })
         return json(req, saved)
       }

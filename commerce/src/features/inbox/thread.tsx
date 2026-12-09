@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
+  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, ImagePlus, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
   Star, UserRound,
 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -18,6 +18,7 @@ import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
 import { TeachDialog } from './teach-dialog'
+import { TrainImageDialog } from './train-image'
 import { waitingMessages } from './unreplied'
 import { ChatAvatar, dayLabel, PLATFORM } from './ui'
 
@@ -36,6 +37,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   const qc = useQueryClient()
   const { can } = useAuth()
   const [teachFrom, setTeachFrom] = useState<string | null>(null)
+  const [trainImage, setTrainImage] = useState<string | null>(null)
   const thread = useQuery({ queryKey: ['inbox-thread', id], queryFn: () => inboxThread(id), refetchInterval: 5_000 })
   const staff = useQuery({ queryKey: ['inbox-staff'], queryFn: inboxStaff, staleTime: 5 * 60_000 })
   const [older, setOlder] = useState<InboxMessage[]>([])
@@ -58,6 +60,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
     setOlder([])
     setReplyTo(null)
     setTeachFrom(null)
+    setTrainImage(null)
     pinnedToBottom.current = true
   }, [id])
   const c = thread.data?.conversation
@@ -183,7 +186,8 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
                 <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff} waiting={waits}
                   onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
-                  onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined} />
+                  onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined}
+                  onTrainImage={c.kind === 'MESSAGE' && can('inbox.manage') && m.direction === 'IN' && m.attachments.some((a) => a.type === 'image') ? () => setTrainImage(m.id) : undefined} />
               </Fragment>
             )
           })}
@@ -199,11 +203,12 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
         </p>
       )}
       {teachFrom && <TeachDialog conversationId={id} open={!!teachFrom} onOpenChange={(o) => !o && setTeachFrom(null)} answerId={teachFrom} />}
+      {trainImage && <TrainImageDialog conversationId={id} open={!!trainImage} onOpenChange={(o) => !o && setTrainImage(null)} messageId={trainImage} />}
     </div>
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply, onPin, onTeach }: {
+function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply, onPin, onTeach, onTrainImage }: {
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
   /** A customer message still waiting for an answer, in a chat that waits in Unreplied. */
   waiting?: boolean
@@ -211,6 +216,8 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply,
   handoff: boolean
   /** Save this reply as an approved answer for the assistant. */
   onTeach?: () => void
+  /** Link this customer photo to the product it shows. */
+  onTrainImage?: () => void
 }) {
   const out = m.direction === 'OUT'
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -235,6 +242,12 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply,
           {out && m.sender_name && <span>{m.sender_name} ·</span>}
           {handoff && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
           {!out && m.sender_name && m.sender_name !== customerName && <span>{m.sender_name} ·</span>}
+          {m.ai_photo === 'UNIDENTIFIED' && (
+            <span className="font-medium text-amber-600 dark:text-amber-400" data-testid="photo-unidentified" title="The AI could not match this photo to one of your products, so it said nothing about it and the chat came to your team">
+              Unable to identify{onTrainImage ? <> · <button type="button" className="underline underline-offset-2" onClick={onTrainImage}>Train this image</button></> : null} ·
+            </span>
+          )}
+          {m.ai_photo === 'TRAINED' && <span title="Your team told the AI which product this photo shows">Trained image ·</span>}
           {waiting && <span className="font-medium text-primary" title="The customer still waits for an answer to this">Waiting for an answer ·</span>}
           {out && m.holding && <span title="Sent as “still checking”: the customer’s question stays in Unreplied">Still checking ·</span>}
           <span>{time}</span>
@@ -243,15 +256,16 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply,
         </div>
         {m.status === 'FAILED' && m.error && <p className="flex items-start gap-1 px-1 text-[11px] text-destructive"><AlertCircle className="mt-0.5 size-3 shrink-0" /> {m.error}</p>}
       </div>
-      {!out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} />}
+      {!out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} onTrainImage={onTrainImage} />}
     </div>
   )
 }
 
-function Actions({ onReply, onPin, pinned, body, onTeach }: { onReply: () => void; onPin: () => void; pinned: boolean; body: string | null; onTeach?: () => void }) {
+function Actions({ onReply, onPin, pinned, body, onTeach, onTrainImage }: { onReply: () => void; onPin: () => void; pinned: boolean; body: string | null; onTeach?: () => void; onTrainImage?: () => void }) {
   return (
     <div className="mb-5 flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-      {onTeach && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Teach the assistant this reply" title="Teach the assistant this reply" onClick={onTeach}><GraduationCap className="size-3.5" /></Button>}
+      {onTeach && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Train this message" title="Train this message" onClick={onTeach}><GraduationCap className="size-3.5" /></Button>}
+      {onTrainImage && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Train this image" title="Train this image" onClick={onTrainImage}><ImagePlus className="size-3.5" /></Button>}
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Reply" onClick={onReply}><Reply className="size-3.5" /></Button>
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label={pinned ? 'Unpin' : 'Pin'} onClick={onPin}>{pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}</Button>
       {body && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Copy" onClick={() => { void navigator.clipboard.writeText(body).then(() => toast.success('Copied')).catch(() => undefined) }}><Copy className="size-3.5" /></Button>}

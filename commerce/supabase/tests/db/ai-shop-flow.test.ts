@@ -154,7 +154,7 @@ describe('prices and links in the assistant\'s catalog', () => {
 })
 
 describe('Train AI: customers\' photos linked to products', () => {
-  it('a manager links a photo; three are kept per product, two are compared; the descriptions help find it', () =>
+  it('a manager links a photo; up to six are kept per product, three are compared; the descriptions help find it', () =>
     inTx(async (db) => {
       const { productId } = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 4 })
       const owner = await createStaff(db, 'OWNER')
@@ -163,10 +163,10 @@ describe('Train AI: customers\' photos linked to products', () => {
       for (let n = 1; n <= 4; n++) {
         const saved = await value<{ product_name: string; photos: number }>(db, `select public.ai_photo_link_save($1::jsonb)`, [JSON.stringify(photo(n))])
         expect(saved.product_name).toBe('Moon Ring')
-        expect(saved.photos).toBe(Math.min(n, 3))
+        expect(saved.photos).toBe(n)
       }
       const linked = await value<Array<{ product_id: string; description: string }>>(db, `select public.ai_photo_links_for($1::uuid[])`, [[productId]])
-      expect(linked.map((l) => l.description)).toEqual(['A silver moon ring, photo 4', 'A silver moon ring, photo 3'])
+      expect(linked.map((l) => l.description)).toEqual(['A silver moon ring, photo 4', 'A silver moon ring, photo 3', 'A silver moon ring, photo 2'])
       const brief = await value<Array<{ product_id: string; linked: string[] | null }>>(db, `select public.ai_catalog_brief(50)`)
       expect(brief.find((b) => b.product_id === productId)?.linked).toEqual(['A silver moon ring, photo 4', 'A silver moon ring, photo 3'])
 

@@ -191,7 +191,7 @@ export interface ToolEnv {
   /** The photo (or voice note) a customer sent in a message. */
   customerMedia(message: AiMessage): Promise<InlineMedia | null>
   /** Customers' photos the team linked to these products (Train AI), up to two each. */
-  linkedPhotos?(productIds: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>>
+  linkedPhotos?(productIds: string[]): Promise<Array<{ product_id: string; mime: string; data: string; variant_id?: string | null; variant?: string | null; notes?: string | null }>>
   /** Each variant's own photo for one product ({variant_id: url}); none for a variant without one. */
   variantImages?(productId: string): Promise<Record<string, string>>
   /** Bookings (a store that sells services): the free times of a day, a booking for this chat, its bookings, a change to one. */

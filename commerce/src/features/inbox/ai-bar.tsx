@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Bot, CircleCheck, ExternalLink, GraduationCap, Hand, MoreHorizontal, Play, TicketPlus, Undo2 } from 'lucide-react'
+import { Ban, Bot, CircleCheck, ExternalLink, GraduationCap, Hand, ImagePlus, MoreHorizontal, Play, TicketPlus, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
@@ -21,6 +21,7 @@ import {
 import { Tag } from './ai-management-list'
 import { unrepliedReason } from './unreplied'
 import { TeachDialog } from './teach-dialog'
+import { TrainImageDialog } from './train-image'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
@@ -34,6 +35,7 @@ export function AiBar({ conversationId }: { conversationId: string }) {
   const qc = useQueryClient()
   const { can } = useAuth()
   const [teach, setTeach] = useState(false)
+  const [trainImage, setTrainImage] = useState(false)
   const [ticket, setTicket] = useState(false)
   const state = useQuery({ queryKey: ['ai-conversation', conversationId], queryFn: () => aiConversation(conversationId), refetchInterval: 10_000 })
   const done = () => {
@@ -57,6 +59,7 @@ export function AiBar({ conversationId }: { conversationId: string }) {
   if (!s || (!s.available && s.mode === 'AI' && !s.queue)) return null
 
   const reply = can('inbox.reply')
+  const manage = can('inbox.manage')
   const busy = take.isPending || back.isPending || resolve.isPending || spam.isPending
   // Advance payment and Spam come with SQL 8: the view then carries their fields.
   const spamReady = 'spam_reason' in s
@@ -88,7 +91,8 @@ export function AiBar({ conversationId }: { conversationId: string }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" className="size-7" aria-label="More for the AI assistant"><MoreHorizontal /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={() => setTeach(true)}><GraduationCap /> Teach the assistant</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTeach(true)}><GraduationCap /> Train this message</DropdownMenuItem>
+              {manage && <DropdownMenuItem onClick={() => setTrainImage(true)}><ImagePlus /> Train this image</DropdownMenuItem>}
               {!openTicket && <DropdownMenuItem onClick={() => setTicket(true)}><TicketPlus /> Open a ticket</DropdownMenuItem>}
               {s.queue && s.queue !== 'RESOLVED' && s.queue !== 'SPAM' && <DropdownMenuItem onClick={() => resolve.mutate()}><CircleCheck /> Resolve</DropdownMenuItem>}
               {spamReady && (s.queue === 'SPAM'
@@ -101,6 +105,7 @@ export function AiBar({ conversationId }: { conversationId: string }) {
       <QueueLine s={s} reply={reply} busy={busy} onResolve={() => resolve.mutate()} onNotSpam={() => spam.mutate(false)}
         onStatus={(id, next) => status.mutate({ id, status: next })} statusBusy={status.isPending} />
       {teach && <TeachDialog conversationId={conversationId} open={teach} onOpenChange={setTeach} />}
+      {trainImage && <TrainImageDialog conversationId={conversationId} open={trainImage} onOpenChange={setTrainImage} />}
       <TicketDialog conversationId={conversationId} open={ticket} onOpenChange={setTicket} onDone={done} />
     </div>
   )

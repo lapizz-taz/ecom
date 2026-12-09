@@ -129,6 +129,8 @@ export interface ToolState {
   orderId: string | null
   /** A customer's photo the catalog does not match with confidence: only the handoff message goes. */
   unknownPhoto?: string | null
+  /** The message whose photo it was: marked "Unable to identify" in the chat, for the team to train. */
+  unknownPhotoMessage?: string | null
   /** Text the reply must carry (an order number, a summary) if the model left it out. */
   mustSay: string[]
   /** A pre-order passed to the team in this answer (the chat goes to Pre-orders). */
@@ -356,6 +358,7 @@ const TOOLS: Record<string, Tool> = {
     // product: only the shop's handoff message goes, and the chat waits in AI Management → Unreplied.
     if (ref !== 'ad' && (!r.matches.length || r.matches[0].confidence < IDENTIFIED)) {
       state.unknownPhoto = r.description || 'a photo'
+      state.unknownPhotoMessage = deps.refs.get(ref) ?? null
       state.handover = `A photo the assistant could not match to a product${r.description ? `: ${r.description.slice(0, 120)}` : ''}`
       return { photo_shows: r.description, identified: false, advice: 'The photo could not be matched to a product: the chat goes to the team. Write nothing about it.' }
     }

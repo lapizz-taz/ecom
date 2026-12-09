@@ -57,7 +57,7 @@ export async function matchPhoto(g: GeminiCtx, env: ToolEnv, photo: InlineMedia,
   const loaded = (await Promise.all(candidates.map(async (c) => ({
     c,
     img: c.image_url ? await env.image(c.image_url).catch(() => null) : null,
-    taught: linked.filter((l) => l.product_id === c.product_id).slice(0, 2),
+    taught: linked.filter((l) => l.product_id === c.product_id).slice(0, 3),
   })))).filter((x) => x.img || x.taught.length)
   if (!loaded.length) return { matches: [], ambiguous: false, description }
   const parts: Content['parts'] = [{ text: 'Customer photo:' }, { inlineData: { mimeType: photo.mime, data: photo.data } }]
@@ -65,7 +65,8 @@ export async function matchPhoto(g: GeminiCtx, env: ToolEnv, photo: InlineMedia,
     parts.push({ text: `Product ${i + 1}: ${x.c.name}` })
     if (x.img) parts.push({ inlineData: { mimeType: x.img.mime, data: x.img.data } })
     for (const t of x.taught) {
-      parts.push({ text: `A customer's photo of product ${i + 1} (the shop confirmed it is this product):` })
+      const more = [t.variant && t.variant !== 'Default' ? `it shows the ${t.variant} one` : '', t.notes ? `how to tell: ${t.notes.slice(0, 200)}` : ''].filter(Boolean).join('; ')
+      parts.push({ text: `A customer's photo of product ${i + 1} (the shop confirmed it is this product${more ? `; ${more}` : ''}):` })
       parts.push({ inlineData: { mimeType: t.mime, data: t.data } })
     }
   })

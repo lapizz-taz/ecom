@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
 import { ErrorState, LoadingState } from '@/components/common/states'
+import { TrainedImages } from '@/features/inbox/trained-images'
 import { PublishBar } from '@/features/inbox/training-versions'
 import { TrainingTab } from '@/pages/admin/inbox-assistant'
 import { aiSettingsView } from '@/services/ai-assistant'
@@ -22,6 +23,7 @@ export default function AiKnowledgePage() {
       </div>
       <PublishBar />
       <TrainingTab v={view.data!} />
+      <TrainedImages />
     </div>
   )
 }

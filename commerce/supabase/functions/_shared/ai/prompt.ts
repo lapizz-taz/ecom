@@ -140,7 +140,7 @@ ${behaviour ? `${behaviour}
 
 ` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}${map ? `${map}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}
-${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use)\n${examples}\n` : ''}
+${docs ? `\nFROM THE SHOP'S DOCUMENTS (passages from the shop's own FAQs and policies that may answer this; facts you may use, in the customer's language; prices, stock and delivery charges still come from the tools)\n${docs}\n` : ''}${examples ? `\nAPPROVED ANSWERS FROM THE TEAM (when the customer asks the same thing, even in other words or another language, answer the same way, in the customer's language; these count as facts you may use. They were written earlier: when one names a price, a stock level or a size or colour being available, check with the tools first, and what the tools return now wins)\n${examples}\n` : ''}
 REMEMBERED IN THIS CONVERSATION
 ${memory.join('\n') || '(nothing yet)'}
 

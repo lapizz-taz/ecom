@@ -38,6 +38,7 @@ CREATE TABLE _sequences (name TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT;
 INSERT INTO _sequences (name, value) VALUES
   ('account_removals_id_seq', 0),
   ('ai_booking_events_id_seq', 0),
+  ('ai_photo_link_events_id_seq', 0),
   ('ai_training_audit_id_seq', 0),
   ('api_request_logs_id_seq', 0),
   ('billing_invoice_seq', 0),
@@ -368,6 +369,22 @@ CREATE TABLE ai_knowledge_docs (
   CONSTRAINT ai_knowledge_docs_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL
 ) STRICT;
 
+CREATE TABLE ai_photo_link_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  link_id TEXT CHECK (link_id IS NULL OR length(link_id) = 36),
+  product_id TEXT CHECK (product_id IS NULL OR length(product_id) = 36),
+  product_name TEXT,
+  "action" TEXT NOT NULL,
+  detail TEXT,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  CONSTRAINT ai_photo_link_events_action_check CHECK ("action" IN ('CREATED', 'APPROVED', 'UPDATED', 'REMOVED')),
+  CONSTRAINT ai_photo_link_events_detail_check CHECK (length(detail) <= 500),
+  CONSTRAINT ai_photo_link_events_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_photo_link_events_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
 CREATE TABLE ai_photo_links (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -377,13 +394,27 @@ CREATE TABLE ai_photo_links (
   description TEXT,
   created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  variant_id TEXT CHECK (variant_id IS NULL OR length(variant_id) = 36),
+  notes TEXT,
+  status TEXT DEFAULT 'APPROVED' NOT NULL,
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  message_id TEXT CHECK (message_id IS NULL OR length(message_id) = 36),
+  approved_by TEXT CHECK (approved_by IS NULL OR length(approved_by) = 36),
+  approved_at TEXT CHECK (approved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', approved_at) = approved_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   PRIMARY KEY (id),
   CONSTRAINT ai_photo_links_data_check CHECK (length(data) >= 100 AND length(data) <= 600000),
   CONSTRAINT ai_photo_links_description_check CHECK ((description is null) or (length(description) <= 400)),
   CONSTRAINT ai_photo_links_mime_check CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp')),
+  CONSTRAINT ai_photo_links_notes_check CHECK ((notes is null) or (length(notes) <= 500)),
+  CONSTRAINT ai_photo_links_status_check CHECK (status IN ('DRAFT', 'APPROVED')),
+  CONSTRAINT ai_photo_links_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_photo_links_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
   CONSTRAINT ai_photo_links_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_photo_links_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ai_photo_links_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+  CONSTRAINT ai_photo_links_message_id_fkey FOREIGN KEY (message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
+  CONSTRAINT ai_photo_links_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+  CONSTRAINT ai_photo_links_variant_id_fkey FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE SET NULL
 ) STRICT;
 
 CREATE TABLE ai_product_map (
@@ -2435,7 +2466,9 @@ CREATE TABLE inbox_messages (
   transcript TEXT,
   referral TEXT CHECK (referral IS NULL OR json_valid(referral)),
   holding INTEGER DEFAULT 0 NOT NULL CHECK (holding IN (0, 1)),
+  ai_photo TEXT,
   PRIMARY KEY (id),
+  CONSTRAINT inbox_messages_ai_photo_check CHECK ((ai_photo is null) or (ai_photo IN ('UNIDENTIFIED', 'TRAINED'))),
   CONSTRAINT inbox_messages_attachments_check CHECK (json_type(attachments) = 'array'),
   CONSTRAINT inbox_messages_auto_kind_check CHECK (auto_kind IN ('AUTO_REPLY', 'FOLLOW_UP', 'AI', 'AI_HANDOFF', 'FLOW', 'BROADCAST')),
   CONSTRAINT inbox_messages_body_check CHECK (length(body) <= 8000),
@@ -5864,7 +5897,11 @@ CREATE INDEX ai_examples_recent_idx ON ai_examples (merchant_id, created_at desc
 
 CREATE INDEX ai_knowledge_docs_merchant_idx ON ai_knowledge_docs (merchant_id, created_at desc);
 
+CREATE INDEX ai_photo_link_events_recent_idx ON ai_photo_link_events (merchant_id, created_at desc);
+
 CREATE INDEX ai_photo_links_product_idx ON ai_photo_links (merchant_id, product_id, created_at desc);
+
+CREATE INDEX ai_photo_links_status_idx ON ai_photo_links (merchant_id, status, created_at desc);
 
 CREATE INDEX ai_product_map_changes_recent_idx ON ai_product_map_changes (merchant_id, created_at desc);
 
