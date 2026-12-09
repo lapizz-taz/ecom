@@ -29,7 +29,7 @@ own, or with the seller's Shopify or WooCommerce store.
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
 - The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 15 items since 9 Dec 2026: AI Messaging, built and
   published that day (see "AI Messaging" under Messaging below), and Marketing Messages (SMS, Email and WhatsApp, taken out
-  of Messaging the same day at the owner's word; first item under Growth; built 9 Dec 2026, not published yet): 13 items
+  of Messaging the same day at the owner's word; first item under Growth; published 9 Dec 2026, live 10a2d80, its build passed): 13 items
   instead of 19 on 6 Dec, every page kept with the permission it had (visibleNav): Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
@@ -783,7 +783,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   order after SQL 11; all six run on the live database by the owner and published on 9 Dec 2026, live 4e0ab8c, its build passed.
   Every store with the assistant got its Version 1 (two stores, checked by count); charging for AI replies is off):
   - The menu, shortened the same day (9 Dec 2026, after the owner saw it live: "too many menus, merge the related ones and create
-    submenu"; built, not published yet): six rows instead of 22. Dashboard, then five groups whose row opens their pages under
+    submenu"; published 9 Dec 2026, live 10a2d80, its build passed; no SQL): six rows instead of 22. Dashboard, then five groups whose row opens their pages under
     it, one group open at a time, to start with the one the open page is in (`AiWorkspaceNav` in `sidebar.tsx`,
     `currentAiGroup`): AI Sales Agent (AI Trainer, Chat Reply, Comment Reply, Meta Ads, Meta Conversation, AI Knowledge, AI
     Product Map), Sales Funnel (Performance, Lead Center, Orders, Auto Funnel), Growth (Contacts, Segments, Broadcast, Reports),
