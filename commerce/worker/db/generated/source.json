@@ -1,5 +1,5 @@
 {
-  "migrations": 244,
-  "last": "20261230000400_ai_growth_team.sql",
-  "sha256": "3fdaacc707932f9625bf9ed7df2a41fe207cfa12babd8c8846d0202287e48dc9"
+  "migrations": 245,
+  "last": "20261230000500_ai_business_services.sql",
+  "sha256": "ce784be98b22c8bcbbdb7f36b2459d73531fd2f49927b9f575790e285fb23918"
 }

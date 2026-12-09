@@ -4,6 +4,7 @@
 // ("Try it", nothing sent, no order made) and the background descriptions of product photos.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { callsMade } from '../calls.ts'
+import type { BookingJson, BookResult, BusinessInfo, DaySlots } from './services.ts'
 import { type CardInput, failureText, InboxGraph, inboxChannelKey, sendCardsAsText, sendCardsBatch, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
@@ -87,6 +88,10 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     customerMedia: (m) => customerMedia(m, graph),
     linkedPhotos: (ids) => linkedPhotos(admin, ids),
     variantImages: (id) => variantImages(admin, id),
+    slots: (service, day) => rpc<DaySlots>(admin, 'ai_service_slots', { p_service: service, p_day: day }),
+    book: (service, local, name, phone, note) => rpc<BookResult>(admin, 'ai_book', { p_conversation: conversationId, p_service: service, p_local: local, p_name: name, p_phone: phone, p_note: note }),
+    bookings: () => rpc<BookingJson[]>(admin, 'ai_bookings_for', { p_conversation: conversationId }),
+    changeBooking: (id, action, local, reason) => rpc<BookResult>(admin, 'ai_booking_change', { p_conversation: conversationId, p_booking: id, p_action: action, p_local: local, p_reason: reason }),
   }
 }
 
@@ -636,6 +641,9 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const documents = await rpc<Array<{ id: string; title: string; body: string }>>(staff, 'ai_knowledge_docs', {}).catch(() => [])
   // What the shop sells, from the AI Product Map (none before its SQL is installed).
   const productMap = await rpc<AiContext['product_map']>(staff, 'ai_product_map_brief', {}).catch(() => [])
+  // A store that sells services (none before its SQL is installed, or for a store that only sells products).
+  const brief = await rpc<{ business: BusinessInfo | null; contact: AiContext['contact'] } | null>(staff, 'ai_business_brief', {}).catch(() => null)
+  const business = brief?.business ?? null
   // A saved version (or the published one) instead of the draft: its settings, answers, documents and product groups.
   const wanted = (input.training ?? 'draft').toLowerCase()
   const version = wanted === 'draft' ? null : await rpc<TrainingVersionRow>(staff, 'ai_training_get', { p_version: wanted })
@@ -652,6 +660,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   input.messages.forEach((m, i) => { const media = m.image ?? m.audio; if (media) uploads.set(`p${i + 1}`, media) })
   const verified = new Set(input.state?.verified_order_ids ?? [])
   const context: AiContext = {
+    business, contact: brief?.contact ?? null,
     conversation: { id: 'preview', thread_key: input.phone ?? 'preview', customer_name: 'Test customer', customer_phone: input.platform === 'WHATSAPP' ? input.phone ?? null : null, customer_address: null, linked_order_id: null },
     channel: { id: 'preview', platform: input.platform, name: 'Preview', external_id: '0', page_id: null },
     shop: { name: view.shop_name ?? 'the shop' },
@@ -704,6 +713,12 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     customerMedia: async (m) => uploads.get(m.id) ?? null,
     linkedPhotos: (ids) => linkedPhotos(staff, ids),
     variantImages: (id) => variantImages(staff, id),
+    // Bookings in a test chat: the real free times, and nothing is booked or changed.
+    slots: (service, day) => rpc<DaySlots>(staff, 'ai_slots', { p_service: service, p_day: day }),
+    book: async (service, local) => ({ ok: true, preview: true, booking: { id: 'preview', number: 'PREVIEW', service: business?.services.find((x) => x.service_id === service)?.name ?? 'Service',
+      day: local.slice(0, 10), time: local.slice(11, 16), status: business?.auto_confirm ? 'CONFIRMED' : 'PENDING' } }),
+    bookings: async () => [],
+    changeBooking: async () => ({ ok: false, reason: 'NOT_THEIRS' }),
   }
   const turn = await runTurn(context, { env, gemini, deadline: Date.now() + 45_000 })
   const pending = turn.state.pending ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? new Date().toISOString() } : null

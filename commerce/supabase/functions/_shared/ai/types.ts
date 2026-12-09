@@ -85,6 +85,10 @@ export interface AdContext {
 }
 
 export interface AiContext {
+  /** A store that sells services: its services, opening hours and booking rules (null for one that only sells products). */
+  business?: import('./services.ts').BusinessInfo | null
+  /** How customers reach the business (Business Settings): told to a customer who asks. */
+  contact?: { website?: string; phone?: string; email?: string; address?: string } | null
   conversation: { id: string; thread_key: string; customer_name: string | null; customer_phone: string | null; customer_address: string | null; linked_order_id: string | null }
   /** Where the chat came from, when Meta said (an ad, a post, a link). */
   ad?: AdContext | null
@@ -190,4 +194,9 @@ export interface ToolEnv {
   linkedPhotos?(productIds: string[]): Promise<Array<{ product_id: string; mime: string; data: string }>>
   /** Each variant's own photo for one product ({variant_id: url}); none for a variant without one. */
   variantImages?(productId: string): Promise<Record<string, string>>
+  /** Bookings (a store that sells services): the free times of a day, a booking for this chat, its bookings, a change to one. */
+  slots?(serviceId: string, day: string): Promise<import('./services.ts').DaySlots>
+  book?(serviceId: string, local: string, name: string, phone: string, note: string | null): Promise<import('./services.ts').BookResult>
+  bookings?(): Promise<Array<import('./services.ts').BookingJson>>
+  changeBooking?(bookingId: string, action: 'CANCEL' | 'RESCHEDULE', local: string | null, reason: string | null): Promise<import('./services.ts').BookResult>
 }

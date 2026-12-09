@@ -2,6 +2,7 @@
 // examples, what it remembers, and the conversation itself. Customer messages are numbered (m1, m2, …) so a tool can
 // name the photo it means; the latest customer messages carry their photos inline.
 import { behaviourText } from './behaviour.ts'
+import { contactText, servicesText } from './services.ts'
 import type { Content, Part } from './gemini.ts'
 import type { Lang } from './language.ts'
 import { setupPrompt } from './setup.ts'
@@ -68,6 +69,9 @@ export function systemPrompt(p: PromptInput): string {
   const map = productMapSection(c.product_map)
   // The shop's own choices for how the agent behaves (from the published training).
   const behaviour = behaviourText(s.config)
+  // A store that sells services: what it offers, when it is open and how bookings go.
+  const services = servicesText(c.business)
+  const contact = contactText(c.contact)
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -127,6 +131,10 @@ ${p.greeting ? `GREETING\nThe shop's own greeting goes to the customer just befo
 Call hand_over when the answer is not in the tools, the shop setup, the shop notes or the approved answers, when the customer asks for a person, is angry, or has a payment problem. The shop's handoff message is sent for you after your reply: do not write your own goodbye or promise when someone will reply. You may first answer the parts of the question you are sure of from the tools, or write nothing.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
 
 ${behaviour ? `${behaviour}
+
+` : ''}${services ? `${services}
+
+` : ''}${contact ? `${contact}
 
 ` : ''}${ad ? `${ad}
 
