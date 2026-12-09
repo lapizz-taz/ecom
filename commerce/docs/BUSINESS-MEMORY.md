@@ -266,7 +266,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - SMS automation.
 
 **Messaging**
-- The names under Messaging (9 Dec 2026, at the owner's word; built, not published yet): the row "Unified Inbox" that sat over
+- The names under Messaging (9 Dec 2026, at the owner's word; published 9 Dec 2026, live e3469e0, its build passed; no SQL): the row "Unified Inbox" that sat over
   Messages and AI Management is gone. Messaging lists Messages (the team's inbox, `/admin/inbox`; it was the page called Unified
   Inbox), then Unified Inbox (the AI assistant's lists, `/admin/inbox?view=ai`; called AI Management until then; listed only
   while the assistant is on, `NavChild.when`), Comments, Auto Replies and Channels. The inbox's tab row (MessagingTabs) has the
