@@ -391,6 +391,18 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     const context = claim.context!
     const started = Date.now()
     let turn: TurnResult | null = null
+    // AI reply credits (only once Super Admin has turned charging on, and never for a store marked unlimited): with
+    // none left the assistant does not answer. The chat waits for the team with the reason, so no customer is lost.
+    // Before the SQL for credits is installed there is nothing to check.
+    const credits = await rpc<{ ok: boolean; charging?: boolean }>(deps.admin, 'ai_credit_gate', { p_conversation: conversationId }).catch(() => ({ ok: true }))
+    if (!credits.ok) {
+      const reason = 'AI reply credits ran out. Buy credits in AI Messaging → Credits, then press Let AI reply.'
+      await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
+        p: { status: 'FAILED', kind: 'AI_FAILED', final: true, error: 'No AI reply credits', ms: 0, model: context.platform.model, answered_until: claim.last_customer_at,
+          steps: [{ tool: 'credits', note: 'No AI reply credits left: nothing was written or sent' }] } }).catch(() => undefined)
+      await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: reason }).catch(() => undefined)
+      return { status: 'FAILED', replies }
+    }
     try {
       // The customer wrote again: products an earlier answer still had to send are not sent any more (no call takes
       // them while a message waits; none before the SQL for it is installed). The assistant is told they were not
@@ -431,6 +443,9 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       // What the earlier answer still had to send is over (this answer's own rest took its place when it has one).
       if (waiting && !later) await rpc(deps.admin, 'ai_unsent_stop', { p_conversation: conversationId, p_at: waiting.at }).catch(() => undefined)
       replies += sent
+      // One delivered answer, one credit (however many messages or photos it took). The lease names the answer, so a
+      // retry or a repeated webhook is never charged twice; nothing delivered, nothing charged.
+      if (sent > 0 && claim.lease) await rpc(deps.admin, 'ai_credit_charge', { p_conversation: conversationId, p_key: claim.lease }).catch(() => undefined)
       const pending: Pending | null = turn.state.pending
         ? { ...turn.state.pending, presented_at: turn.state.pending.presented_at ?? (sent ? new Date().toISOString() : null) }
         : null

@@ -1,3 +1,4 @@
+import { AiBillingPanel } from '@/features/platform/ai-billing'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -31,12 +32,14 @@ function PackageDialog({ pkg, onClose }: { pkg: CreditPackage | null; onClose: (
   const [form, setForm] = useState({
     name: pkg?.name ?? '', credit_type: pkg?.credit_type ?? 'SMS',
     credits: pkg ? String(money ? pkg.credits / 100 : pkg.credits) : '', bonus: String(pkg ? (money ? pkg.bonus_credits / 100 : pkg.bonus_credits) : 0), price: String(pkg?.price ?? ''),
+    valid_days: pkg?.valid_days ? String(pkg.valid_days) : '',
   })
   // Balance packages are entered in Tk and stored in poisha.
   const unit = isMoneyCredit(form.credit_type) ? 100 : 1
   const save = useMutation({
     mutationFn: () => savePackage({ ...(pkg ? { id: pkg.id } : { credit_type: form.credit_type }), name: form.name.trim(),
-      credits: Math.round(Number(form.credits) * unit), bonus_credits: Math.round((Number(form.bonus) || 0) * unit), price: Number(form.price) }),
+      credits: Math.round(Number(form.credits) * unit), bonus_credits: Math.round((Number(form.bonus) || 0) * unit), price: Number(form.price),
+      valid_days: form.valid_days.trim() ? Math.round(Number(form.valid_days)) : '' }),
     onSuccess: () => { toast.success('Package saved'); void queryClient.invalidateQueries({ queryKey: ['platform-credits'] }); onClose() },
     onError: (e) => toast.error((e as Error).message),
   })
@@ -52,12 +55,16 @@ function PackageDialog({ pkg, onClose }: { pkg: CreditPackage | null; onClose: (
             <SelectContent>
               <SelectItem value="BALANCE">Balance (Tk) — pays the order fee</SelectItem>
               <SelectItem value="SMS">SMS credits</SelectItem><SelectItem value="COURIER">Courier check credits</SelectItem>
+              <SelectItem value="AI">AI reply credits</SelectItem>
             </SelectContent>
           </Select>
         </Field>
         <Field label={unit === 100 ? 'Balance added (Tk)' : 'Credits'} required><Input type="number" min={1} value={form.credits} onChange={(e) => setForm((f) => ({ ...f, credits: e.target.value }))} /></Field>
         <Field label={unit === 100 ? 'Bonus (Tk)' : 'Bonus credits'}><Input type="number" min={0} value={form.bonus} onChange={(e) => setForm((f) => ({ ...f, bonus: e.target.value }))} /></Field>
         <Field label="Price (BDT)" required><Input type="number" min={1} step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} /></Field>
+        <Field label="Valid for (days)" hint="Leave empty for credits that do not run out. An AI reply plan for a month is 30.">
+          <Input type="number" min={1} max={366} value={form.valid_days} onChange={(e) => setForm((f) => ({ ...f, valid_days: e.target.value }))} placeholder="No expiry" />
+        </Field>
         {unit === 1 && Number(form.credits) > 0 && Number(form.price) > 0 && (
           <p className="self-end pb-2 text-xs text-muted-foreground">{formatMoney(Number(form.price) / (Number(form.credits) + (Number(form.bonus) || 0)))} per credit</p>
         )}
@@ -95,8 +102,10 @@ export default function CreditsPage() {
           <TabsTrigger value="order-fee">Order fee</TabsTrigger>
           <TabsTrigger value="ledger">Latest changes</TabsTrigger>
           <TabsTrigger value="packages">Recharge packages</TabsTrigger>
+          <TabsTrigger value="ai">AI replies</TabsTrigger>
           <TabsTrigger value="settings">Rules</TabsTrigger>
         </TabsList>
+        <TabsContent value="ai"><AiBillingPanel /></TabsContent>
         <TabsContent value="balances" className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder="Merchant name or number" />

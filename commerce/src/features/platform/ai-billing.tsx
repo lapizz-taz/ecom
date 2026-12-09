@@ -1,0 +1,113 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
+import { ErrorState, LoadingState } from '@/components/common/states'
+import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
+import { usePlatform } from '@/features/platform/platform-context'
+import { toUserMessage } from '@/lib/errors'
+import { formatMoney, formatNumber } from '@/lib/format'
+import { toast } from '@/lib/toast'
+import { platformAiBilling, platformAiBillingSave, platformAiUnlimited, type PlatformAiStore } from '@/services/credits'
+
+/**
+ * Super Admin → Credits & Wallets → AI replies: whether stores are charged for AI replies, what was used and paid,
+ * and which stores have unlimited replies (only set here).
+ */
+export function AiBillingPanel() {
+  const { can } = usePlatform()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['platform-ai-billing'], queryFn: platformAiBilling })
+  const [switching, setSwitching] = useState<boolean | null>(null)
+  const [marking, setMarking] = useState<PlatformAiStore | null>(null)
+  const manage = can('credits', 'manage')
+  const done = (next: Awaited<ReturnType<typeof platformAiBilling>>) => { qc.setQueryData(['platform-ai-billing'], next); void qc.invalidateQueries({ queryKey: ['platform-credits'] }) }
+  const charge = useMutation({ mutationFn: (on: boolean) => platformAiBillingSave(on), onSuccess: (v) => { done(v); toast.success(v.enforce ? 'AI replies are charged now' : 'AI replies are free again') }, onError: (e) => toast.error(toUserMessage(e)) })
+  const unlimited = useMutation({ mutationFn: (s: PlatformAiStore) => platformAiUnlimited(s.id, !s.unlimited), onSuccess: (v) => { done(v); toast.success('Saved') }, onError: (e) => toast.error(toUserMessage(e)) })
+  if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
+  if (!q.data) return <LoadingState />
+  const v = q.data
+
+  return (
+    <div className="space-y-4" data-testid="platform-ai-billing">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">Charge stores for AI replies</p>
+          <p className="text-sm text-muted-foreground">
+            {v.enforce ? 'On: one credit per AI reply delivered. A store with no credits is not answered by the AI; its chats wait for its team in Unreplied.'
+              : 'Off: every AI reply is free, nothing is deducted and no store is stopped. Turn it on once stores have been told and have bought a plan.'}
+          </p>
+        </div>
+        <Switch checked={v.enforce} disabled={!manage || charge.isPending} onCheckedChange={(on) => setSwitching(on)} aria-label="Charge stores for AI replies" />
+      </div>
+
+      <StatGroup>
+        <StatCard label="AI replies in 30 days" value={formatNumber(v.totals.replies_d30)} hint={`${formatNumber(v.totals.stores_d30)} store${v.totals.stores_d30 === 1 ? '' : 's'}`} />
+        <StatCard label="Failed, not charged" value={formatNumber(v.totals.failed_d30)} hint="in 30 days" />
+        <StatCard label="Credits used" value={formatNumber(v.credits_used_d30)} hint="in 30 days" />
+        <StatCard label="Paid for AI plans" value={formatMoney(v.revenue_d30)} hint={`in 30 days · ${formatMoney(v.revenue_all)} in all`} />
+      </StatGroup>
+
+      <section className="rounded-xl border">
+        <h2 className="border-b px-4 py-2.5 text-sm font-medium">Plans on sale</h2>
+        <ul className="divide-y text-sm">
+          {v.packages.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
+              <span className="min-w-0 flex-1 font-medium">{p.name}</span>
+              <span>{formatNumber(p.credits + p.bonus_credits)} replies</span>
+              <span className="font-mono tabular-nums">{formatMoney(p.price)}</span>
+              <span className="text-muted-foreground">{p.valid_days ? `${p.valid_days} days` : 'no expiry'}</span>
+              {p.status !== 'ACTIVE' && <Badge variant="neutral">Not on sale</Badge>}
+            </li>
+          ))}
+          {v.packages.length === 0 && <li className="px-4 py-3 text-muted-foreground">No AI reply plan yet. Add one under Recharge packages.</li>}
+        </ul>
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Change the names, credits, prices and validity under Recharge packages. A change applies to new purchases only.</p>
+      </section>
+
+      <section className="rounded-xl border">
+        <h2 className="border-b px-4 py-2.5 text-sm font-medium">Stores</h2>
+        {v.stores.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">No store uses the AI assistant yet.</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th className="px-4 py-2 font-medium">Store</th><th className="px-3 py-2 text-right font-medium">Replies, 30 days</th><th className="px-3 py-2 text-right font-medium">Failed</th>
+                  <th className="px-3 py-2 text-right font-medium">Credits used</th><th className="px-3 py-2 text-right font-medium">Credits left</th><th className="px-3 py-2 text-right font-medium">Paid in all</th>
+                  <th className="px-4 py-2 text-right font-medium">Unlimited</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {v.stores.map((s) => (
+                  <tr key={s.id} data-testid="platform-ai-store">
+                    <td className="px-4 py-2"><span className="font-medium">{s.name}</span> <span className="font-mono text-xs text-muted-foreground">#{s.number}</span>{!s.enabled && <span className="ml-2 text-xs text-muted-foreground">assistant off</span>}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.replies_d30)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.failed_d30)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.used_d30)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{s.unlimited ? '∞' : formatNumber(s.available)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatMoney(s.paid_all)}</td>
+                    <td className="px-4 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Unlimited AI replies for ${s.name}`} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">An unlimited store is never charged and never stopped. Only people who manage credits here can set it; a store cannot.</p>
+      </section>
+
+      <ConfirmDialog open={switching !== null} onOpenChange={(o) => !o && setSwitching(null)}
+        title={switching ? 'Start charging for AI replies?' : 'Stop charging for AI replies?'}
+        description={switching ? 'From now on each AI reply delivered costs the store one credit. A store without credits (and not marked unlimited) is no longer answered by the AI: its chats wait for its team in Unreplied.'
+          : 'Every AI reply becomes free again. Credits stores already bought stay on their balance.'}
+        confirmLabel={switching ? 'Start charging' : 'Stop charging'}
+        onConfirm={() => { if (switching !== null) charge.mutate(switching); setSwitching(null) }} />
+      <ConfirmDialog open={!!marking} onOpenChange={(o) => !o && setMarking(null)}
+        title={marking?.unlimited ? `Take unlimited AI replies away from ${marking?.name}?` : `Give ${marking?.name} unlimited AI replies?`}
+        description={marking?.unlimited ? 'It will need credits like every other store while charging is on.' : 'It is never charged for AI replies and never stopped for lack of credits. The change is written to the audit log.'}
+        confirmLabel={marking?.unlimited ? 'Take away' : 'Give unlimited'}
+        onConfirm={() => { if (marking) unlimited.mutate(marking); setMarking(null) }} />
+    </div>
+  )
+}

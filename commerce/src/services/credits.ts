@@ -39,7 +39,10 @@ export interface LedgerEntry {
   merchant?: { id: string; number: number; name: string }
 }
 
-export interface CreditPackage { id: string; credit_type: CreditType; name: string; credits: number; bonus_credits: number; price: number; currency: string; status?: 'ACTIVE' | 'ARCHIVED'; sort_order?: number }
+export interface CreditPackage { id: string; credit_type: CreditType; name: string; credits: number; bonus_credits: number; price: number; currency: string; status?: 'ACTIVE' | 'ARCHIVED'; sort_order?: number
+  /** Credits bought with it expire this many days after the purchase (none: they do not expire). */
+  valid_days?: number | null
+}
 
 export interface UsageState {
   service: Service
@@ -230,3 +233,19 @@ export async function payInvoice(invoiceId: string, provider: PlatformGateway) {
   const r = await invokeFunction<{ redirect_url: string }>('billing', { action: 'checkout', invoice_id: invoiceId, provider })
   window.location.assign(r.redirect_url)
 }
+
+// ---------------------------------------------------------------- AI reply credits (Super Admin)
+export interface PlatformAiStore { id: string; number: number; name: string; unlimited: boolean; enabled: boolean; available: number; replies_d30: number; failed_d30: number; used_d30: number; paid_all: number }
+export interface PlatformAiBilling {
+  /** Whether stores are charged for AI replies at all. */
+  enforce: boolean
+  packages: Array<{ id: string; name: string; credits: number; bonus_credits: number; price: number; status: string; valid_days: number | null; sort_order: number }>
+  totals: { replies_d30: number; failed_d30: number; stores_d30: number }
+  credits_used_d30: number
+  revenue_d30: number
+  revenue_all: number
+  stores: PlatformAiStore[]
+}
+export const platformAiBilling = () => platformRpc<PlatformAiBilling>('platform_ai_billing')
+export const platformAiBillingSave = (enforce: boolean) => platformRpc<PlatformAiBilling>('platform_ai_billing_save', { p_enforce: enforce })
+export const platformAiUnlimited = (merchant: string, on: boolean, note = '') => platformRpc<PlatformAiBilling>('platform_ai_unlimited', { p_merchant: merchant, p_on: on, p_note: note || null })
