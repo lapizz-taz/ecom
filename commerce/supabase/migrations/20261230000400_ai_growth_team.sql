@@ -721,8 +721,10 @@ begin
   return null;
 end;
 $$;
-drop trigger if exists ai_conversations_assign_handover on public.ai_conversations;
-create trigger ai_conversations_assign_handover after update of queue on public.ai_conversations
+-- Named to run after the setup's own trigger (ai_conversations_assign_handover, which gives a handed-over chat to the
+-- person chosen in the setup): that person keeps it, and the rule only takes a chat nobody has.
+drop trigger if exists ai_conversations_zz_assign_by_rule on public.ai_conversations;
+create trigger ai_conversations_zz_assign_by_rule after update of queue on public.ai_conversations
   for each row execute function public._inbox_assign_handover();
 
 create or replace function public.ai_assignment_save(p jsonb)
