@@ -479,14 +479,14 @@ function ApprovedAnswers({ manage }: { manage: boolean }) {
   const list = useExamples()
   const [editing, setEditing] = useState<Partial<AiExample> | null>(null)
   const remove = useMutation({ mutationFn: aiExampleDelete, onSuccess: () => { void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-settings'] }) }, onError: (e) => toast.error(toUserMessage(e)) })
-  if (list.isLoading) return <LoadingState />
-  if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
-  const items = (list.data ?? []).filter((e) => e.status !== 'SUGGESTED')
   const approve = useMutation({
     mutationFn: (e: AiExample) => aiTrainMessage({ id: e.id, customer_text: e.customer_text, reply_text: e.reply_text, explanation: e.explanation ?? e.note ?? undefined, category: e.category ?? undefined, status: 'APPROVED' }),
     onSuccess: () => { toast.success('Approved. It answers customers once you publish the training'); void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-training'] }) },
     onError: (e) => toast.error(toUserMessage(e)),
   })
+  if (list.isLoading) return <LoadingState />
+  if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
+  const items = (list.data ?? []).filter((e) => e.status !== 'SUGGESTED')
   return (
     <Section title="Trained answers" hint="When a customer asks the same thing, in any words or language, the AI answers this way. Train one from any chat: the cap icon on a reply, or Train this message in the chat's menu. Published: it answers customers now. Approved: it does once you publish the training. Draft: kept for later.">
       <div className="-mt-1 mb-3 flex justify-end">
