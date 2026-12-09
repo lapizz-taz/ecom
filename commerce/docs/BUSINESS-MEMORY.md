@@ -27,8 +27,8 @@ own, or with the seller's Shopify or WooCommerce store.
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
-- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 14 items once AI Messaging, built 9 Dec 2026 and not
-  published yet, is live: see "AI Messaging" under Messaging below): 13 items instead of 19, every page kept with the
+- The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 14 items since AI Messaging, built and published
+  9 Dec 2026: see "AI Messaging" under Messaging below): 13 items instead of 19 on 6 Dec, every page kept with the
   permission it had (visibleNav): SMS, Email and WhatsApp under Messaging, Purchase under Inventory, Ads with Marketing (Ads &
   Marketing: Coupons, SMS Automations), Reports in Finance & Reports. Pages from a merged menu sit under a small heading; Settings
   and Support & Logs sit under a hairline. Someone with only one old menu's permission (SMS only) opens that page from the item.
@@ -718,7 +718,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   refused: You are temporarily restricted from sending messages"; "Amr kichu product lgbe", "Hey", "Hey" answered with every product's
   photo; AI assistant → Settings → Channels: the Page "Off on this channel" and the toast "a chosen channel is not connected to this
   store"). Built 9 Dec 2026, every store; SQL 11, `supabase/migrations/20261229000100_ai_inbox_reliability.sql`, safe to run again, run
-  after SQL 10. Not published yet: SQL 11 is not on the live database and nothing is pushed.
+  after SQL 10; run on the live database by the owner and published on 9 Dec 2026, live 4e0ab8c, its build passed.
   - What was wrong (checked on the live database, counts, settings and the audit log only):
     - The Page was removed and connected again at 02:19 Dhaka time, which made a new connection (a new id). `ai_settings.channel_ids`
       still held the removed one, and `ai_settings_save` refused every save while any chosen channel was missing or disconnected, so AI
@@ -779,7 +779,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     real model follows the NONE instruction and the practice chat (only stand-in models answered them here).
 - AI Messaging (built 9 Dec 2026 from the owner's "Final master development prompt"; the prompt arrived twice and both times
   ended at "Training data" in its section 18, so what came after that is not known. SQL 12 to 17, each safe to run again, run in
-  order after SQL 11. Not published yet: none of these is on the live database and nothing is pushed):
+  order after SQL 11; all six run on the live database by the owner and published on 9 Dec 2026, live 4e0ab8c, its build passed.
+  Every store with the assistant got its Version 1 (two stores, checked by count); charging for AI replies is off):
   - The menu: a new main item AI Messaging (`/admin/ai`, `src/features/shell/ai-nav.tsx`) opens a menu of its own, flat, 22 pages
     under six plain headings, no submenus: AI Messaging (Dashboard, Credits); AI Sales Agent (AI Trainer, Chat Reply, Comment
     Reply, Meta Ads, Meta Conversation, AI Knowledge, AI Product Map); Sales Funnel (Performance, Lead Center, Orders, Auto
@@ -858,7 +859,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     day: a platform employee limited to some stores could see and set "unlimited AI replies" on other stores; SQL 15's
     assignment trigger had the name of the setup's `ai_conversations_assign_handover` and replaced it (now
     `ai_conversations_zz_assign_by_rule`, which runs after it); AI credits showed in every store's credit list while free.
-    Not checked live: nothing here has run on the live database, with a real Meta connection or a real AI model.
+    Not checked live: after publishing, no live chat, broadcast, booking or charge was run (no real customer is messaged in
+    tests), so nothing here has been seen working with a real Meta connection or a real AI model.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
