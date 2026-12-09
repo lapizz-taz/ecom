@@ -162,6 +162,8 @@ const schema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('ai_preview'),
     platform: z.enum(['FACEBOOK', 'INSTAGRAM', 'WHATSAPP']).default('FACEBOOK'),
+    // Which training answers: the draft (default), the published version or a saved version's id.
+    training: z.union([z.enum(['draft', 'published']), z.string().uuid()]).optional(),
     phone: z.string().trim().max(20).nullish(),
     messages: z.array(z.object({
       role: z.enum(['customer', 'assistant']),
@@ -1056,6 +1058,7 @@ export default (
           return json(req, await previewTurn(staff.client, admin, {
             platform: input.platform, phone: input.phone ?? null, messages: input.messages,
             state: input.state as Parameters<typeof previewTurn>[2]['state'], overrides: input.overrides, extra_examples: input.extra_examples,
+            training: input.training ?? 'draft',
           }))
         } catch (e) {
           if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')

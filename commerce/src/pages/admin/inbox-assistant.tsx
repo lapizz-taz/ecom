@@ -165,7 +165,7 @@ function Toggle({ label, hint, checked, disabled, onChange }: { label: string; h
   )
 }
 
-function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: boolean; onSetup: () => void }) {
+export function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: boolean; onSetup: () => void }) {
   const qc = useQueryClient()
   const manage = v.can_manage
   const [draft, setDraft] = useState<AiSettings>(v.settings)
@@ -335,7 +335,7 @@ function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setupDone: 
 // ---------------------------------------------------------------- training
 /** What the assistant knows: the connected store's catalog, answers the team approved (and suggested), and the
  *  questions it could not answer, to teach it from. */
-function TrainingTab({ v }: { v: AiSettingsView }) {
+export function TrainingTab({ v }: { v: AiSettingsView }) {
   return (
     <div className="space-y-3">
       <StoreKnowledge v={v} />
@@ -563,6 +563,8 @@ interface ChatItem {
   handoff?: boolean
   /** A photo or voice note sent earlier in a kept chat (the file itself is not kept). */
   kept?: 'photo' | 'voice'
+  /** Which training wrote this reply ("Version 3", "Draft"). */
+  version?: string
   at: string
 }
 
@@ -611,9 +613,13 @@ function useSavedTest(key: string | null) {
 
 /** Test your assistant: the real engine on messages written as a customer, nothing sent and no order made. Docked beside
  *  the tabs on a computer; the Test tab on a phone. */
-function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }) {
+/**
+ * The test chat. `training` chooses what answers: the draft being edited (the default), the published version or a
+ * saved version's id; `starters` are the questions offered before the first message.
+ */
+export function TestChat({ v, docked = false, training: trainingVersion = 'draft', starters = STARTERS }: { v: AiSettingsView; docked?: boolean; training?: string; starters?: string[] }) {
   const { can, access } = useAuth()
-  const { initial, save } = useSavedTest(access ? `ai-test-chat:${access.merchant_id}:${access.user_id}` : null)
+  const { initial, save } = useSavedTest(access ? `ai-test-chat:${access.merchant_id}:${access.user_id}${trainingVersion === 'draft' ? '' : `:${trainingVersion}`}` : null)
   const [platform, setPlatform] = useState<TestPlatform>(initial?.platform ?? 'FACEBOOK')
   const [phone, setPhone] = useState(initial?.phone ?? '')
   const [language, setLanguage] = useState<ReplyLanguage | 'SAVED'>(initial?.language ?? 'SAVED')
@@ -642,13 +648,15 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
         ...(n > lastAssistant && i.image ? { image: { mime: i.image.mime, data: i.image.data } } : {}),
         ...(n > lastAssistant && i.audio ? { audio: { mime: i.audio.mime, data: i.audio.data } } : {}),
       }))
-      return aiPreview({ platform, phone: platform === 'WHATSAPP' ? phone : null, messages, state, overrides: language === 'SAVED' ? undefined : { reply_language: language } })
+      return aiPreview({ platform, phone: platform === 'WHATSAPP' ? phone : null, messages, state, overrides: language === 'SAVED' ? undefined : { reply_language: language },
+        ...(trainingVersion === 'draft' ? {} : { training: trainingVersion }) })
     },
     onSuccess: (r: PreviewResult) => {
       setState(r.state)
       setHandedOver(r.state.handed_over)
       setRoute(r.route ?? null)
       const at = new Date().toISOString()
+      const version = r.version ? (r.version.number ? `Version ${r.version.number}` : 'Draft') : undefined
       setChat((c) => {
         const next = [...c]
         for (const t of r.transcripts) {
@@ -657,10 +665,11 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
           if (item) item.transcript = t.text
         }
         r.replies.forEach((x, i) => next.push(x.kind === 'image'
-          ? { role: 'assistant', imageUrl: x.url, caption: x.caption, at, steps: i === r.replies.length - 1 ? r.steps : undefined }
-          : x.kind === 'cards' ? { role: 'assistant', cards: x.cards ?? [], at, steps: i === r.replies.length - 1 ? r.steps : undefined }
-          : { role: 'assistant', text: x.text, at, handoff: !!x.handoff && i === r.replies.length - 1, steps: i === r.replies.length - 1 ? r.steps : undefined }))
-        if (!r.replies.length) next.push({ role: 'assistant', text: '(no reply)', at, steps: r.steps })
+          ? { role: 'assistant', imageUrl: x.url, caption: x.caption, at, steps: i === r.replies.length - 1 ? r.steps : undefined, version: i === r.replies.length - 1 ? version : undefined }
+          : x.kind === 'cards' ? { role: 'assistant', cards: x.cards ?? [], at, steps: i === r.replies.length - 1 ? r.steps : undefined, version: i === r.replies.length - 1 ? version : undefined }
+          : { role: 'assistant', text: x.text, at, handoff: !!x.handoff && i === r.replies.length - 1, steps: i === r.replies.length - 1 ? r.steps : undefined,
+              version: i === r.replies.length - 1 ? version : undefined }))
+        if (!r.replies.length) next.push({ role: 'assistant', text: '(no reply)', at, steps: r.steps, version })
         return next
       })
     },
@@ -757,7 +766,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-1.5">
-                  {STARTERS.map((q) => (
+                  {starters.map((q) => (
                     <Button key={q} size="sm" variant="outline" className="h-7 px-2.5 text-xs font-normal" disabled={send.isPending}
                       onClick={() => post({ role: 'customer', text: q, at: new Date().toISOString() })}>{q}</Button>
                   ))}
@@ -765,7 +774,7 @@ function TestChat({ v, docked = false }: { v: AiSettingsView; docked?: boolean }
               </div>
             )}
             {chat.map((m, i) => (
-              <TryBubble key={i} m={m} onTrain={m.role === 'assistant' && !!m.steps && v.can_manage ? () => trainAnswer(i) : undefined} />
+              <TryBubble key={i} m={m} onTrain={m.role === 'assistant' && !!m.steps && v.can_manage && trainingVersion === 'draft' ? () => trainAnswer(i) : undefined} />
             ))}
             {send.isPending && <div className="flex justify-end"><span className="inline-flex items-center gap-2 rounded-2xl rounded-br-md bg-muted px-3 py-2 text-sm text-muted-foreground"><Spinner /> Thinking…</span></div>}
             {(pending || handedOver || route) && (
@@ -856,13 +865,14 @@ function TryBubble({ m, onTrain }: { m: ChatItem; onTrain?: () => void }) {
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] text-muted-foreground">“{m.transcript}”</p>}
         </div>}
         {m.cards && m.cards.length > 0 && <ProductCards cards={m.cards} />}
-        {!customer && (m.steps?.length || onTrain || m.handoff || m.trained) && (
+        {!customer && (m.steps?.length || onTrain || m.handoff || m.trained || m.version) && (
           <div className="flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-muted-foreground">
             {!!m.steps?.length && (
               <button type="button" className="inline-flex items-center gap-0.5 hover:text-foreground" onClick={() => setOpen(!open)} aria-expanded={open}>
                 What it did <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
               </button>
             )}
+            {m.version && <span data-testid="answered-by" title="The training that wrote this reply">{m.version}</span>}
             {m.handoff && <span>Handoff message</span>}
             {m.trained && <span>Trained</span>}
             {onTrain && (
@@ -983,7 +993,7 @@ const RUN_BADGE: Record<AiRun['status'], { label: string; variant: 'success' | '
 const runBadge = (r: AiRun) => r.status === 'HANDED_OVER' && (r.steps ?? []).some((x) => x.tool === 'request_preorder')
   ? { label: 'Pre-order', variant: 'warning' as const } : RUN_BADGE[r.status]
 
-function ActivityTab() {
+export function ActivityTab() {
   const runs = useQuery({ queryKey: ['ai-runs'], queryFn: () => aiRunsRecent(50), refetchInterval: 15_000 })
   const [open, setOpen] = useState<string | null>(null)
   const items = useMemo(() => (runs.data ?? []).filter((r) => !r.preview), [runs.data])
@@ -1016,7 +1026,7 @@ function ActivityTab() {
 }
 
 /** Whether the screen matches a media query now, following it as it changes. */
-function useMedia(query: string): boolean {
+export function useMedia(query: string): boolean {
   const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches)
   useEffect(() => {
     const media = window.matchMedia?.(query)

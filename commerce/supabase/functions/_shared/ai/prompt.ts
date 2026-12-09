@@ -1,6 +1,7 @@
 // What the assistant is told: its rules (in English, which models follow best), the store's own notes and
 // examples, what it remembers, and the conversation itself. Customer messages are numbered (m1, m2, …) so a tool can
 // name the photo it means; the latest customer messages carry their photos inline.
+import { behaviourText } from './behaviour.ts'
 import type { Content, Part } from './gemini.ts'
 import type { Lang } from './language.ts'
 import { setupPrompt } from './setup.ts'
@@ -65,6 +66,8 @@ export function systemPrompt(p: PromptInput): string {
   const setup = setupPrompt(s.setup ?? {}, c.delivery)
   const docs = (c.passages ?? []).map((x, i) => `Passage ${i + 1} (${x.doc}${x.heading ? ` › ${x.heading}` : ''}):\n${x.text}`).join('\n\n')
   const map = productMapSection(c.product_map)
+  // The shop's own choices for how the agent behaves (from the published training).
+  const behaviour = behaviourText(s.config)
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -123,7 +126,9 @@ COMMON SENSE (what a good shop assistant does without asking the shop)
 ${p.greeting ? `GREETING\nThe shop's own greeting goes to the customer just before your reply, in this same answer: "${p.greeting.replace(/\s+/g, ' ').slice(0, 300)}". Do not greet again and do not repeat it. Then answer whatever they wrote, as you would any message. Only if they said hello and nothing else (no question, no request, in any language) is there nothing to add: then reply with the single word ${NOTHING} and nothing else.\n\n` : ''}HAND OVER
 Call hand_over when the answer is not in the tools, the shop setup, the shop notes or the approved answers, when the customer asks for a person, is angry, or has a payment problem. The shop's handoff message is sent for you after your reply: do not write your own goodbye or promise when someone will reply. You may first answer the parts of the question you are sure of from the tools, or write nothing.${s.handover_notes ? `\nAlso hand over when: ${s.handover_notes}` : ''}
 
-${ad ? `${ad}
+${behaviour ? `${behaviour}
+
+` : ''}${ad ? `${ad}
 
 ` : ''}${setup ? `SHOP SETUP (the shop's own answers: facts you may tell customers, and how the shop wants things done)\n${setup}\n\n` : ''}${map ? `${map}\n\n` : ''}SHOP NOTES FROM THE TEAM (follow them; they win over your own ideas)
 ${s.shop_notes || '(none)'}

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PostThumb, WordInput } from '@/features/inbox/comment-replies-parts'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
+import { PublishBar } from '@/features/inbox/training-versions'
 import { buildGroups, describeMapChange } from '@/features/inbox/product-map-build'
 import { toUserMessage } from '@/lib/errors'
 import { formatMoney, formatNumber, timeAgo } from '@/lib/format'
@@ -62,6 +63,8 @@ export default function InboxProductMapPage() {
         <h1 className="flex items-center gap-2 text-lg font-medium"><MapIcon className="size-5 shrink-0" /> AI Product Map</h1>
         <p className="text-xs text-muted-foreground">Your products in groups with the words customers use for them, so the AI finds the right ones however they ask (ring, angti, আংটি).</p>
       </div>
+      {/* The groups are part of the training: a change is a draft until it is published. */}
+      <PublishBar />
     </>
   )
   if (q.isLoading) return <div className="space-y-4">{head}<LoadingState /></div>

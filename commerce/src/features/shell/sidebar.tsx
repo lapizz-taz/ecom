@@ -1,4 +1,4 @@
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -7,6 +7,7 @@ import { useMerchantFeatures } from '@/features/billing/use-features'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { hasAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
+import { AI_WORKSPACE as AI_WORKSPACE_ACCESS, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
 import { linkMatches, MORE_PAGES, NAV, type NavCounts, type NavItem, visibleNav } from './nav-config'
 
 export type ShellAction = NonNullable<NavItem['action']>
@@ -65,7 +66,70 @@ const reveal = (expanded: boolean, index: number) => ({
   style: { transitionDelay: expanded ? `${Math.min(index, 8) * 25}ms` : '0ms' },
 })
 
-export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }: SidebarProps) {
+/**
+ * The AI Messaging workspace's own menu: one flat list, every page always visible under its heading. Nothing
+ * opens, folds or nests; the headings are text only. The first row goes back to the main menu.
+ */
+function AiWorkspaceNav({ collapsed, onToggleCollapsed, onNavigate }: Pick<SidebarProps, 'collapsed' | 'onToggleCollapsed' | 'onNavigate'>) {
+  const { can } = useAuth()
+  const { pathname } = useLocation()
+  const groups = useMemo(() => visibleAiNav(can), [can])
+  const current = currentAiLink(pathname)
+  const row = (active: boolean) => cn(
+    'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-[17px] [&_svg]:shrink-0',
+    active ? 'bg-sidebar-active font-medium text-sidebar-foreground ring-1 ring-sidebar-border [&_svg]:text-brand' : 'text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:text-sidebar-muted',
+    collapsed && 'justify-center px-0 py-2',
+  )
+  return (
+    <nav className={cn('grid gap-4 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="AI Messaging" data-testid="ai-workspace-nav">
+      {collapsed ? (
+        <Tooltip>
+          <TooltipTrigger asChild><Link to="/admin" onClick={onNavigate} className={row(false)} aria-label="Back to the main menu"><ArrowLeft /></Link></TooltipTrigger>
+          <TooltipContent side="right">Main menu</TooltipContent>
+        </Tooltip>
+      ) : (
+        <Link to="/admin" onClick={onNavigate} className={cn(PLAIN_ROW, 'border border-sidebar-border')}>
+          <ArrowLeft />
+          <span className="flex-1">Main menu</span>
+        </Link>
+      )}
+      {groups.map((group, gi) => (
+        <div key={group.label} className="grid gap-0.5">
+          {collapsed ? gi > 0 && <div className="mx-2 mb-1 border-t border-sidebar-border" /> : <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{group.label}</p>}
+          {group.items.map((item) => {
+            const active = item.to === current
+            const link = (
+              <Link key={item.to} to={item.to} onClick={onNavigate} className={row(active)} aria-current={active ? 'page' : undefined}>
+                {item.icon}
+                {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+              </Link>
+            )
+            return collapsed ? (
+              <Tooltip key={item.to}>
+                <TooltipTrigger asChild>{link}</TooltipTrigger>
+                <TooltipContent side="right">{item.label}</TooltipContent>
+              </Tooltip>
+            ) : link
+          })}
+        </div>
+      ))}
+      {onToggleCollapsed && (
+        <button type="button" onClick={onToggleCollapsed} className={cn(PLAIN_ROW, collapsed && 'justify-center px-0 py-2', 'mt-1')} aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}>
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          {!collapsed && <span className="flex-1">Collapse menu</span>}
+          {!collapsed && <kbd className="text-[10px] text-sidebar-muted/70">Ctrl B</kbd>}
+        </button>
+      )}
+    </nav>
+  )
+}
+
+export function SidebarNav(props: SidebarProps) {
+  const { pathname } = useLocation()
+  return inAiWorkspace(pathname) ? <AiWorkspaceNav {...props} /> : <MainNav {...props} />
+}
+
+function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }: SidebarProps) {
   const { can } = useAuth()
   const { isOff } = useMerchantFeatures()
   // Theme and SEO only matter while customers buy on the website built here.
@@ -84,6 +148,8 @@ export function SidebarNav({ counts, collapsed, onToggleCollapsed, onNavigate, o
       ...(item.children ?? []).filter((c) => c.label.toLowerCase().includes(term)).map((c) => ({ label: c.label, to: c.to, action: undefined, parent: item.label })),
     ])).concat(MORE_PAGES.filter((p) => hasAccess(can, p.permission) && p.label.toLowerCase().includes(term))
       .map((p) => ({ label: p.label, to: p.to, action: undefined, parent: p.parent })))
+      .concat(visibleAiNav(can).flatMap((g) => g.items).filter((i) => hasAccess(can, AI_WORKSPACE_ACCESS) && i.label.toLowerCase().includes(term))
+        .map((i) => ({ label: i.label, to: i.to, action: undefined, parent: 'AI Messaging' })))
     : []
 
   return (

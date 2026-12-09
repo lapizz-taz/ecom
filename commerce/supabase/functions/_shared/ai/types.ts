@@ -1,4 +1,5 @@
 // Shapes shared by the assistant's engine, tools and preview.
+import type { AgentConfig } from './behaviour.ts'
 import type { Lang, ReplySetting } from './language.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { Totals } from './summary.ts'
@@ -96,6 +97,8 @@ export interface AiContext {
     handoff_message?: string
     /** The store's greeting, sent at the start of a chat (none: the assistant greets in its own words). */
     greeting?: string | null
+    /** How the shop wants the agent to behave (AI Trainer → Behaviour and rules). */
+    config?: AgentConfig | null
     /** The store's answers to the setup (delivery, payment, returns, order updates, …). */
     setup?: SetupKnowledge
     /**
@@ -108,6 +111,8 @@ export interface AiContext {
   delivery?: DeliveryFacts | null
   platform: { enabled: boolean; model: string; provider?: 'GEMINI' | 'OPENAI' }
   state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null }
+  /** The training version this chat is answered from (none before a store's first version, or in a draft test). */
+  training?: { version_id?: string; number: number | null; name: string } | null
   messages: AiMessage[]
   /** The team's approved answers, newest first. */
   examples: Array<{ id?: string; customer: string; reply: string; note?: string | null }>

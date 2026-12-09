@@ -501,7 +501,8 @@ function traceStep(context: AiContext, turn: TurnResult, sent: number, left: num
   const focus = turn.state.memory.focus
   return {
     tool: 'trace',
-    args: { incoming, model: turn.model ?? context.platform.model, products, variant: focus?.variant ?? null, delivered: sent, waiting: left },
+    args: { incoming, model: turn.model ?? context.platform.model, products, variant: focus?.variant ?? null, delivered: sent, waiting: left,
+      training: context.training?.number ?? null },
     note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'} with ${turn.model ?? context.platform.model}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}`,
   }
 }
@@ -571,6 +572,22 @@ export interface PreviewInput {
   overrides?: Partial<AiContext['settings']>
   /** Approved answers to try before they are saved (the AI Trainer's changes waiting for Go live). */
   extra_examples?: Array<{ customer: string; reply: string }>
+  /**
+   * Which training answers: 'draft' (what is being edited now, the default), 'published' (what customers get) or a
+   * saved version's id. Nothing is sent and no order is made whichever it is.
+   */
+  training?: string | null
+}
+
+/** One saved version of the training, as ai_training_get returns it. */
+type TrainingVersionRow = {
+  id: string; number: number | null; name: string
+  snapshot: {
+    settings?: Record<string, unknown>
+    examples?: Array<{ id: string; customer: string; reply: string; note?: string | null }>
+    documents?: Array<{ id: string; title: string; body: string }>
+    product_map?: Array<{ name: string; words?: string[]; product_ids?: string[] }>
+  }
 }
 type PreviewCard = { product_id: string; title: string; subtitle: string; image_url: string | null; url: string | null }
 export interface PreviewOutput {
@@ -582,6 +599,8 @@ export interface PreviewOutput {
   transcripts: Array<{ index: number; text: string }>
   usage: { input: number; output: number }
   ms: number
+  /** The training that answered: a saved version's number and name, or the draft (number null). */
+  version: { id: string | null; number: number | null; name: string }
 }
 
 /**
@@ -602,7 +621,11 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   const documents = await rpc<Array<{ id: string; title: string; body: string }>>(staff, 'ai_knowledge_docs', {}).catch(() => [])
   // What the shop sells, from the AI Product Map (none before its SQL is installed).
   const productMap = await rpc<AiContext['product_map']>(staff, 'ai_product_map_brief', {}).catch(() => [])
-  const s = view.settings as Record<string, unknown>
+  // A saved version (or the published one) instead of the draft: its settings, answers, documents and product groups.
+  const wanted = (input.training ?? 'draft').toLowerCase()
+  const version = wanted === 'draft' ? null : await rpc<TrainingVersionRow>(staff, 'ai_training_get', { p_version: wanted })
+  const snap = version?.snapshot ?? null
+  const s = { ...(view.settings as Record<string, unknown>), ...(snap?.settings ?? {}) }
   const t0 = Date.now() - input.messages.length * 1000
   const messages: AiMessage[] = input.messages.map((m, i) => ({
     id: `p${i + 1}`, direction: m.role === 'customer' ? 'IN' : 'OUT', body: m.text ?? null,
@@ -623,19 +646,23 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       shop_notes: String(s.shop_notes ?? ''), handover_notes: String(s.handover_notes ?? ''), handoff_message: String(s.handoff_message ?? ''),
       greeting: typeof s.greeting === 'string' ? s.greeting : null,
       products: s.products && typeof s.products === 'object' ? s.products as AiContext['settings']['products'] : null,
-      setup: setup?.knowledge ?? {},
+      config: s.config && typeof s.config === 'object' ? s.config as AiContext['settings']['config'] : null,
+      setup: (snap ? snap.settings?.knowledge as SetupKnowledge | undefined : setup?.knowledge) ?? {},
       ...(input.overrides ?? {}),
     },
+    training: version ? { version_id: version.id, number: version.number, name: version.name } : { number: null, name: 'Draft' },
     delivery: setup ? { zones: setup.delivery.zones, free_over: Number(setup.delivery.free_over) || 0 } : null,
     platform: { enabled: true, model: view.platform.model },
     state: { memory: input.state?.memory ?? {}, pending: input.state?.pending ?? null, language: input.state?.language ?? null, verified_order_ids: [...verified], answered_until: lastOut?.created_at ?? null },
     messages,
     examples: [
       ...(input.extra_examples ?? []).map((e) => ({ customer: e.customer, reply: e.reply, note: 'Waiting for Go live' })),
-      ...examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note })),
+      ...(snap ? [...(snap.examples ?? [])].reverse().map((e) => ({ id: e.id, customer: e.customer, reply: e.reply, note: e.note ?? null }))
+        : examples.filter((e) => e.enabled && (e.status ?? 'APPROVED') === 'APPROVED').map((e) => ({ id: e.id, customer: e.customer_text, reply: e.reply_text, note: e.note }))),
     ],
-    documents: Array.isArray(documents) ? documents : [],
-    product_map: Array.isArray(productMap) ? productMap : [],
+    documents: snap ? (snap.documents ?? []).map((d) => ({ id: d.id, title: d.title, body: d.body })) : Array.isArray(documents) ? documents : [],
+    product_map: snap ? (snap.product_map ?? []).slice(0, 120).map((g) => ({ name: g.name, words: (g.words ?? []).slice(0, 6), count: (g.product_ids ?? []).length }))
+      : Array.isArray(productMap) ? productMap : [],
   }
   const env: ToolEnv = {
     preview: true,
@@ -675,5 +702,6 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     transcripts: turn.transcripts.map((t) => ({ index: Number(t.message_id.slice(1)) - 1, text: t.text })),
     usage: turn.usage,
     ms: Date.now() - started,
+    version: { id: version?.id ?? null, number: version?.number ?? null, name: version?.name ?? 'Draft' },
   }
 }
