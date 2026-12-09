@@ -107,7 +107,7 @@ export default function InboxAutomationsPage() {
       <MessagingTabs unread={overview.data?.counts.unread} comments={overview.data?.comments?.awaiting} />
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1 space-y-0.5">
-          <h1 className="flex items-center gap-2 text-lg font-medium"><Workflow className="size-5 shrink-0" /> Automations</h1>
+          <h1 className="flex items-center gap-2 text-lg font-medium"><Workflow className="size-5 shrink-0" /> Auto Funnel</h1>
           <p className="text-xs text-muted-foreground">Steps that run by themselves when chats come in: send a message, label, assign, wait, hand the chat to your team.</p>
         </div>
         {v?.can_manage && (
