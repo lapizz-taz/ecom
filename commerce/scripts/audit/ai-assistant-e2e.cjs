@@ -2540,20 +2540,56 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         await go('/admin/ai', 4500)
         const menu = page.getByTestId('ai-workspace-nav')
-        const links = await menu.getByRole('link').allInnerTexts().catch(() => [])
-        const names = links.map((t) => t.trim().split('\n')[0])
-        const wanted = ['Dashboard', 'Credits', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
-          'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Billing', 'Business Settings']
-        step('AI Messaging has a menu of its own: all 22 pages listed one under the other, in the order asked, with nothing folded away',
-          wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1])
-            && (await menu.locator('[aria-expanded]').count()) === 0 && (await menu.locator('details').count()) === 0,
-          JSON.stringify({ names, expandable: await menu.locator('[aria-expanded]').count() }))
+        const wanted = ['Dashboard', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
+          'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Business Settings', 'Credits', 'Billing']
+        const clean = (list) => list.map((t) => t.trim().split('\n')[0])
+        const names = clean(await menu.getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
+        const groupNames = clean(await menu.locator('button[aria-expanded]').allInnerTexts().catch(() => []))
+        const openNow = async () => clean(await menu.locator('button[aria-expanded="true"]').allInnerTexts().catch(() => []))
+        const pagesOf = async (group) => clean(await menu.getByTestId('ai-nav-group').filter({ has: page.locator('button', { hasText: group }) }).getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
+        step('AI Messaging has a short menu of its own: the dashboard and five groups, nothing open on the dashboard, and all 22 pages still in it',
+          JSON.stringify(groupNames) === JSON.stringify(['AI Sales Agent', 'Sales Funnel', 'Growth', 'My Team', 'Settings']) && (await openNow()).length === 0
+            && wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1]),
+          JSON.stringify({ groupNames, open: await openNow(), names }))
+        await shoot(page, '70-ai-messaging-dashboard-desk')
+        // A group opens its pages under it; one group is open at a time; a page keeps its group open.
+        await menu.locator('button', { hasText: 'Sales Funnel' }).click()
+        await page.waitForTimeout(500)
+        const funnelOpen = await openNow()
+        const funnelPages = await pagesOf('Sales Funnel')
+        await menu.locator('button', { hasText: 'Growth' }).click()
+        await page.waitForTimeout(500)
+        const growthOpen = await openNow()
+        await menu.locator('button', { hasText: 'Sales Funnel' }).click()
+        await page.waitForTimeout(400)
+        await menu.getByRole('link', { name: 'Lead Center' }).click()
+        await page.waitForTimeout(2500)
+        const onLeads = { url: page.url(), open: await openNow(), here: clean(await menu.locator('a[aria-current="page"]').allInnerTexts().catch(() => [])) }
+        step('a group opens to show its pages, one group at a time, and stays open on the page chosen from it',
+          JSON.stringify(funnelOpen) === JSON.stringify(['Sales Funnel']) && JSON.stringify(funnelPages) === JSON.stringify(['Performance', 'Lead Center', 'Orders', 'Auto Funnel'])
+            && JSON.stringify(growthOpen) === JSON.stringify(['Growth']) && /\/admin\/ai\/leads$/.test(onLeads.url) && JSON.stringify(onLeads.open) === JSON.stringify(['Sales Funnel'])
+            && JSON.stringify(onLeads.here) === JSON.stringify(['Lead Center']),
+          JSON.stringify({ funnelOpen, funnelPages, growthOpen, onLeads }))
+        await page.mouse.move(700, 500).catch(() => {})
+        await shoot(page, '82-ai-menu-sales-funnel-open-desk')
+        // The main menu: SMS, Email and WhatsApp are Marketing Messages, an item of its own; Messaging keeps the chats.
+        await go('/admin/email', 3500)
+        const mainMenu = page.locator('nav[aria-label="Admin"]')
+        const mainText = (await mainMenu.innerText().catch(() => '')).replace(/\s+/g, ' ')
+        const at = (w) => mainText.indexOf(w)
+        const mmOpen = await mainMenu.locator('button[aria-label="Collapse Marketing Messages"]').count()
+        step('the main menu has Marketing Messages (SMS, Email, WhatsApp) as its own item under Growth, open on the Email page, and Messaging no longer lists them',
+          at('Marketing Messages') > at('AI Messaging') && at('SMS') > at('Marketing Messages') && at('Email') > at('SMS') && at('WhatsApp') > at('Email') && at('Ads & Marketing') > at('WhatsApp')
+            && !/Messages to customers/.test(mainText) && !/WhatsApp|SMS|Email/.test(mainText.slice(at('Unified Inbox'), at('AI Messaging'))) && mmOpen === 1
+            && /Email/.test((await page.locator('main').innerText().catch(() => '')).slice(0, 300)),
+          JSON.stringify({ mainText: mainText.slice(0, 700), mmOpen }))
+        await shoot(page, '83-marketing-messages-menu-desk')
+        await go('/admin/ai', 4000)
         const dash = await page.locator('main').innerText().catch(() => '')
         step('Dashboard: a greeting, yesterday in a sentence, the six main figures, what to do today, leads, chat orders and bookings, from the store\'s own records',
           /Good (morning|afternoon|evening)/.test(dash) && /Total messages/.test(dash) && /AI handled/.test(dash) && /Human handled/.test(dash) && /Busiest day/.test(dash) && /Remaining credits/.test(dash)
             && /What to do today/.test(dash) && /Total leads/.test(dash) && /Taken by the AI/.test(dash) && /Bookings/.test(dash) && !/not installed yet/.test(dash),
           dash.slice(0, 900))
-        await shoot(page, '70-ai-messaging-dashboard-desk')
         // Every page of the menu opens and shows its own content (none says its SQL is missing, none fails).
         const opened = []
         for (const [path, heading] of [['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],

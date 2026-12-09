@@ -7,17 +7,17 @@ const pages = (label: string, ...perms: string[]) => item(label, ...perms)?.chil
 
 describe('the merged menu', () => {
   it('keeps the menu short', () => {
-    // 13 items, and AI Messaging since 9 Dec 2026: one row here, its own flat menu inside (ai-nav.tsx).
-    expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view').length).toBeLessThanOrEqual(14)
+    // 13 items, AI Messaging since 9 Dec 2026 (one row here, its own menu inside, ai-nav.tsx) and Marketing Messages
+    // (SMS, Email and WhatsApp, out of Messaging the same day).
+    expect(menu('dashboard.view', 'orders.view', 'inventory.view', 'settings.view', 'inbox.view', 'marketing.view', 'customers.view', 'finance.view',
+      'sms.view', 'notifications.view').length).toBeLessThanOrEqual(15)
     // One entry per page: the tabs of a page are found on the page itself. The AI sales agent's six pages left
     // Messaging for the AI Messaging workspace on 9 Dec 2026 (67 before).
     expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(61)
   })
 
-  it('puts SMS, Email and WhatsApp under Messaging, each behind the permission it had', () => {
-    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual([
-      'Unified Inbox', 'Comments', 'Auto Replies', 'Channels', 'SMS', 'Email', 'WhatsApp',
-    ])
+  it('keeps Messaging for chats and comments, and puts SMS, Email and WhatsApp in Marketing Messages, each behind the permission it had', () => {
+    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual(['Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
     expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Unified Inbox', 'Comments', 'Auto Replies', 'Channels'])
     // The AI sales agent has a workspace of its own: one row in the main menu, with no pages listed under it.
     expect(item('AI Messaging', 'inbox.view', 'inbox.manage')).toMatchObject({ to: '/admin/ai' })
@@ -25,10 +25,22 @@ describe('the merged menu', () => {
     expect(item('AI Messaging', 'inbox.view')).toBeUndefined()
     // A chat-only moderator sees the chats, not the setup or the other channels.
     expect(pages('Messaging', 'inbox.view')).toEqual(['Unified Inbox', 'Comments'])
-    // Someone with SMS only: Messaging opens the SMS page.
-    expect(item('Messaging', 'sms.view')).toMatchObject({ to: '/admin/sms' })
-    expect(pages('Messaging', 'sms.view')).toEqual(['SMS'])
+    expect(item('Marketing Messages', 'inbox.view')).toBeUndefined()
+    // Messaging is for people who see the chats: SMS alone no longer shows it.
+    expect(item('Messaging', 'sms.view')).toBeUndefined()
     expect(item('Messaging')).toBeUndefined()
+
+    expect(pages('Marketing Messages', 'sms.view', 'notifications.view')).toEqual(['SMS', 'Email', 'WhatsApp'])
+    expect(item('Marketing Messages', 'sms.view', 'notifications.view')).toMatchObject({ to: '/admin/sms' })
+    // Someone with SMS only opens the SMS page; with the other permission only, Email.
+    expect(pages('Marketing Messages', 'sms.view')).toEqual(['SMS'])
+    expect(item('Marketing Messages', 'sms.view')).toMatchObject({ to: '/admin/sms' })
+    expect(pages('Marketing Messages', 'notifications.view')).toEqual(['Email', 'WhatsApp'])
+    expect(item('Marketing Messages', 'notifications.view')).toMatchObject({ to: '/admin/email' })
+    expect(item('Marketing Messages')).toBeUndefined()
+    // It sits in Growth, above Ads & Marketing.
+    const growth = visibleNav(() => true, true).find((sec) => sec.label === 'Growth')
+    expect(growth?.items.map((i) => i.label)).toEqual(['Marketing Messages', 'Ads & Marketing', 'Customers'])
   })
 
   it('lists Messages and AI Management under Unified Inbox while the AI assistant is on, as LazyChat does', () => {
@@ -92,6 +104,7 @@ describe('the merged menu', () => {
       expect(more.get(name), name).toBeTruthy()
     }
     expect(more.get('Cash Flow')).toMatchObject({ parent: 'Finance & Reports', permission: 'finance.view' })
+    for (const name of ['Send SMS', 'SMS Log', 'Email Log', 'WhatsApp Setup']) expect(more.get(name)).toMatchObject({ parent: 'Marketing Messages' })
     expect(item('Customers', 'customers.view')?.children).toBeUndefined()
     // Every page kept out of the menu names a menu item, which lights up while the page is open.
     const labels = new Set(NAV.flatMap((s) => s.items.map((i) => i.label)))

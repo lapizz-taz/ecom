@@ -7,7 +7,7 @@ import { useMerchantFeatures } from '@/features/billing/use-features'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { hasAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
-import { AI_WORKSPACE as AI_WORKSPACE_ACCESS, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
+import { AI_WORKSPACE as AI_WORKSPACE_ACCESS, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
 import { linkMatches, MORE_PAGES, NAV, type NavCounts, type NavItem, visibleNav } from './nav-config'
 
 export type ShellAction = NonNullable<NavItem['action']>
@@ -67,24 +67,34 @@ const reveal = (expanded: boolean, index: number) => ({
 })
 
 /**
- * The AI Messaging workspace's own menu: one flat list, every page always visible under its heading. Nothing
- * opens, folds or nests; the headings are text only. The first row goes back to the main menu.
+ * The AI Messaging workspace's own menu: the dashboard, then five groups (AI Sales Agent, Sales Funnel, Growth, My Team,
+ * Settings). A group's row opens its pages under it, as an item of the main menu does; one group is open at a time, to
+ * start with the one the open page is in. A group with one page left for this person is a plain link to it. The first
+ * row goes back to the main menu. Folded to icons, a group's icon opens its first page.
  */
 function AiWorkspaceNav({ collapsed, onToggleCollapsed, onNavigate }: Pick<SidebarProps, 'collapsed' | 'onToggleCollapsed' | 'onNavigate'>) {
   const { can } = useAuth()
   const { pathname } = useLocation()
   const groups = useMemo(() => visibleAiNav(can), [can])
   const current = currentAiLink(pathname)
+  const home = currentAiGroup(pathname)
+  // What the person opened or closed by hand holds until they go to a page of another group.
+  const [picked, setPicked] = useState<{ from: string | null; open: string | null } | null>(null)
+  const openGroup = picked && picked.from === home ? picked.open : home
   const row = (active: boolean) => cn(
-    'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-[17px] [&_svg]:shrink-0',
-    active ? 'bg-sidebar-active font-medium text-sidebar-foreground ring-1 ring-sidebar-border [&_svg]:text-brand' : 'text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:text-sidebar-muted',
+    'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-[17px] [&_svg]:shrink-0',
+    active ? 'font-medium text-sidebar-foreground [&_svg]:text-brand' : 'text-sidebar-foreground/72 group-hover/row:text-sidebar-foreground [&_svg]:text-sidebar-muted',
     collapsed && 'justify-center px-0 py-2',
   )
+  const surface = (active: boolean) => cn('group/row relative flex items-center rounded-lg transition-[background-color,box-shadow] duration-150',
+    active ? 'bg-sidebar-active ring-1 ring-sidebar-border' : 'hover:bg-sidebar-accent')
   return (
     <nav className={cn('grid gap-4 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="AI Messaging" data-testid="ai-workspace-nav">
       {collapsed ? (
         <Tooltip>
-          <TooltipTrigger asChild><Link to="/admin" onClick={onNavigate} className={row(false)} aria-label="Back to the main menu"><ArrowLeft /></Link></TooltipTrigger>
+          <TooltipTrigger asChild>
+            <Link to="/admin" onClick={onNavigate} className={cn(PLAIN_ROW, 'justify-center px-0 py-2')} aria-label="Back to the main menu"><ArrowLeft /></Link>
+          </TooltipTrigger>
           <TooltipContent side="right">Main menu</TooltipContent>
         </Tooltip>
       ) : (
@@ -93,26 +103,64 @@ function AiWorkspaceNav({ collapsed, onToggleCollapsed, onNavigate }: Pick<Sideb
           <span className="flex-1">Main menu</span>
         </Link>
       )}
-      {groups.map((group, gi) => (
-        <div key={group.label} className="grid gap-0.5">
-          {collapsed ? gi > 0 && <div className="mx-2 mb-1 border-t border-sidebar-border" /> : <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{group.label}</p>}
-          {group.items.map((item) => {
-            const active = item.to === current
+      <div className="grid gap-0.5">
+        {!collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">AI Messaging</p>}
+        {groups.map((group) => {
+          const inside = group.items.some((i) => i.to === current)
+          // One page (the dashboard, or the only page of a group this person may open): a link, nothing to open.
+          if (group.items.length === 1 || collapsed) {
+            const item = group.items.find((i) => i.to === current) ?? group.items[0]
+            const label = group.items.length === 1 ? item.label : group.label
             const link = (
-              <Link key={item.to} to={item.to} onClick={onNavigate} className={row(active)} aria-current={active ? 'page' : undefined}>
-                {item.icon}
-                {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+              <Link to={item.to} onClick={onNavigate} className={row(inside)} aria-current={inside && group.items.length === 1 ? 'page' : undefined} aria-label={collapsed ? label : undefined}>
+                {group.items.length === 1 ? item.icon : group.icon}
+                {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
               </Link>
             )
-            return collapsed ? (
-              <Tooltip key={item.to}>
-                <TooltipTrigger asChild>{link}</TooltipTrigger>
-                <TooltipContent side="right">{item.label}</TooltipContent>
-              </Tooltip>
-            ) : link
-          })}
-        </div>
-      ))}
+            return (
+              <div key={group.label} className={surface(inside)}>
+                {collapsed ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>{link}</TooltipTrigger>
+                    <TooltipContent side="right">{label}</TooltipContent>
+                  </Tooltip>
+                ) : link}
+              </div>
+            )
+          }
+          const expanded = openGroup === group.label
+          return (
+            <div key={group.label} data-testid="ai-nav-group">
+              <div className={surface(inside)}>
+                <button type="button" className={row(inside)} aria-expanded={expanded}
+                  onClick={() => setPicked({ from: home, open: expanded ? null : group.label })}>
+                  {group.icon}
+                  <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                  <ChevronDown className={cn('!size-3.5 !text-sidebar-muted transition-transform duration-200 ease-out', expanded && 'rotate-180')} />
+                </button>
+              </div>
+              {/* Height animates with grid rows 0fr → 1fr; links are inert while closed. */}
+              <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
+                expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')} inert={!expanded}>
+                <div className="overflow-hidden">
+                  <div className="my-1 ml-[19px] grid gap-px border-l border-sidebar-border pl-2.5">
+                    {group.items.map((item, i) => {
+                      const step = reveal(expanded, i)
+                      const here = item.to === current
+                      return (
+                        <Link key={item.to} to={item.to} onClick={onNavigate} aria-current={here ? 'page' : undefined} style={step.style}
+                          className={cn(step.className, PAGE_ROW, here && PAGE_HERE)}>
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
       {onToggleCollapsed && (
         <button type="button" onClick={onToggleCollapsed} className={cn(PLAIN_ROW, collapsed && 'justify-center px-0 py-2', 'mt-1')} aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}>
           {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
@@ -210,8 +258,11 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
                 {collapsed && badge ? <span className="absolute top-1 right-1 size-1.5 rounded-full bg-brand" /> : null}
               </>
             )
-            const control = item.to ? (
-              <Link to={item.to} onClick={() => { if (pages.length) setOpen((o) => ({ ...o, [item.label]: true })); onNavigate?.() }}
+            // An item whose own page is still "Soon" for this business (SMS) opens its first page that is not.
+            const soon = (c: { feature?: string }) => !!c.feature && isOff(c.feature)
+            const to = item.to && pages.some((c) => c.to === item.to && soon(c)) ? pages.find((c) => !soon(c))?.to ?? item.to : item.to
+            const control = to ? (
+              <Link to={to} onClick={() => { if (pages.length) setOpen((o) => ({ ...o, [item.label]: true })); onNavigate?.() }}
                 className={linkClass} aria-current={item.to === current ? 'page' : undefined}>{inner}</Link>
             ) : (
               <button type="button" onClick={() => onAction(item.action!)} className={linkClass}>{inner}</button>
@@ -245,7 +296,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
                       <div className="my-1 ml-[19px] grid gap-px border-l border-sidebar-border pl-2.5">
                         {pages.map((child, ci) => {
                           const step = reveal(expanded, ci)
-                          // Pages that came from a merged menu (SMS under Messaging) sit under a small heading.
+                          // Pages that came from a merged menu sit under a small heading, when one is given.
                           const heading = child.group && child.group !== pages[ci - 1]?.group
                           // Parts of a page listed under it (Unified Inbox: Messages and AI Management) while they apply.
                           // The page's own link opens the first one, so that one lights up then.
