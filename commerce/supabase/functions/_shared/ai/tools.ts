@@ -82,7 +82,14 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
 ]
 
 /** The tools for one chat: the booking tools only for a store that takes bookings. */
-export const toolsFor = (c: AiContext): FunctionDeclaration[] => (takesBookings(c) ? [...TOOL_DECLARATIONS, ...SERVICE_TOOLS] : TOOL_DECLARATIONS)
+export const toolsFor = (c: AiContext): FunctionDeclaration[] => {
+  const all = takesBookings(c) ? [...TOOL_DECLARATIONS, ...SERVICE_TOOLS] : TOOL_DECLARATIONS
+  // A chat the team took out of Spam is a real customer's: the assistant never puts it back (the team can).
+  return spamCleared(c) ? all.filter((t) => t.name !== 'mark_spam') : all
+}
+
+/** The team took this chat out of Spam (Not spam, or Let AI reply on a spam chat): it is never marked spam by itself again. */
+export const spamCleared = (c: AiContext): boolean => !!c.state?.spam_cleared_at
 
 const NO = new Set(['na', 'no', 'nah', 'না', 'not now', 'cancel', 'thak', 'thaak', 'lagbe na', 'chai na', 'nibo na', 'না থাক', 'বাতিল'])
 const norm = (s: string) => fromBanglaDigits(s).toLowerCase().replace(/[\s"'“”‘’.,!?।]+/g, ' ').trim()
@@ -876,7 +883,8 @@ const TOOLS: Record<string, Tool> = {
     return { submitted: true, note, advice: 'Thank the customer and say the team will check the payment and confirm. Never say the payment is received or confirmed.' }
   },
 
-  async mark_spam(args, _deps, state) {
+  async mark_spam(args, deps, state) {
+    if (spamCleared(deps.context)) return { error: 'Your team took this chat out of Spam: it is a real customer. Answer them.' }
     state.spam = String(args.reason ?? 'Not a real customer chat').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Not a real customer chat'
     return { done: true, advice: 'Write nothing more: nothing is sent and the chat goes to Spam.' }
   },

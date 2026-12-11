@@ -126,7 +126,9 @@ export interface AiContext {
   /** The store's delivery areas and free-delivery offer (its delivery settings). */
   delivery?: DeliveryFacts | null
   platform: { enabled: boolean; model: string; provider?: 'GEMINI' | 'OPENAI' }
-  state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null }
+  state: { memory: Memory; pending: Pending | null; language: Lang | null; verified_order_ids: string[]; answered_until: string | null; queue?: string | null
+    /** When the team took this chat out of Spam (SQL 22); the assistant never moves it back. */
+    spam_cleared_at?: string | null }
   /** The training version this chat is answered from (none before a store's first version, or in a draft test). */
   training?: { version_id?: string; number: number | null; name: string } | null
   messages: AiMessage[]

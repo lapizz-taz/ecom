@@ -255,6 +255,22 @@ describe('advance payments and spam', () => {
     expect(m.f).not.toHaveBeenCalled()
   })
 
+  // SQL 22 (11 Dec 2026): live, the owner took a chat out of Spam and the waiting abusive message put it straight back.
+  it('a chat the team took out of Spam is never put back: the model answers it, and mark_spam is not offered', async () => {
+    const m = fakeModel([{ text: 'Apu, kivabe help korte pari?' }])
+    const base = context([msg('m1', 'IN', 'khankir pola', 5)], { settings: { ...context([]).settings, greeting: null } })
+    const cleared = { ...base, state: { ...base.state, spam_cleared_at: new Date(now.getTime() - 60_000).toISOString() } }
+    const r = await runTurn(cleared, { env: env(), gemini: model(m.f), now: () => now })
+    expect(r.route.queue).not.toBe('SPAM')
+    expect(r.state.spam).toBeFalsy()
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Apu, kivabe help korte pari?' }])
+    expect(JSON.stringify(m.requests[0])).not.toContain('"mark_spam"')
+    // Even a model that calls it anyway (an older tool list) cannot.
+    const again = fakeModel([{ calls: [{ name: 'mark_spam', args: { reason: 'Abuse' } }] }, { text: 'Ji bolun.' }])
+    const r2 = await runTurn(cleared, { env: env(), gemini: model(again.f), now: () => now })
+    expect(r2.route.queue).not.toBe('SPAM')
+  })
+
   it('a customer who swears while asking about an order is answered, not sent to Spam', async () => {
     const m = fakeModel([{ text: 'Apu, order number ta din, ami dekhe janacchi.' }])
     const r = await runTurn(context([msg('m1', 'IN', 'bal er service, amar order ta kothay?', 5)], { settings: { ...context([]).settings, greeting: null } }), { env: env(), gemini: model(m.f), now: () => now })
