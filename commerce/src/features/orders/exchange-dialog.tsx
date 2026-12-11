@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftRight, Check, Copy, CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
+import { Check, Copy, CornerDownRight, Minus, Plus, Undo2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Field } from '@/components/common/field'
@@ -20,6 +20,7 @@ import { searchVariants, type VariantSearchRow } from '@/services/catalog'
 import { createExchange, exchangeOnCourier } from '@/services/cod-wallet'
 import { listCouriers } from '@/services/couriers'
 import { assignCourier, bookWithCourierApi } from '@/services/orders'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 // Exchange (asked for on 1 Dec 2026): from a delivered order, what comes back and what goes out. It makes a
 // new order numbered after this one (1046-E1) for the difference plus the delivery the customer pays, and
@@ -380,7 +381,7 @@ export function PathaoExchangeChoice({ consignment, value, onChange }: { consign
     <div className="grid gap-1 rounded-lg bg-muted p-1 sm:grid-cols-[1.4fr_1fr]">
       <button type="button" onClick={() => onChange(true)} aria-pressed={value}
         className={cn('flex min-w-0 flex-col items-start rounded-md px-2.5 py-1.5 text-left', value ? 'bg-background shadow-xs' : 'text-muted-foreground')}>
-        <span className="flex items-center gap-1.5 text-sm font-medium"><ArrowLeftRight className="size-3.5 text-red-500" /> Pathao exchange</span>
+        <span className="flex items-center gap-1.5 text-sm font-medium"><BrandLogo brand="pathao" size={16} decorative /> Pathao exchange</span>
         <span className="truncate font-mono text-[11px] text-muted-foreground">on {consignment}</span>
       </button>
       <button type="button" onClick={() => onChange(false)} aria-pressed={!value}

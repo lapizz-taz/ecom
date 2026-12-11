@@ -4,6 +4,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { BrandName } from '@/components/brand/brand-logo'
 
 /** Ad-platform URL parameters that let every order show its campaign, ad set and ad. */
 const TRACKING_TEMPLATES = [
@@ -42,7 +43,7 @@ export function TrackingSetup({ className }: { className?: string }) {
           <div key={t.key} className="min-w-0 rounded-lg border p-3">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-medium">{t.name}</p>
+                <BrandName value={t.key} className="text-sm font-medium">{t.name}</BrandName>
                 <p className="text-xs text-muted-foreground">{t.where}</p>
               </div>
               <Button size="sm" variant="ghost" onClick={() => copy(t.key, t.value)} aria-label={`Copy ${t.name} parameters`}>

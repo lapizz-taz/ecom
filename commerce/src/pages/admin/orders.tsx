@@ -62,6 +62,7 @@ import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -882,7 +883,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
           <span className="font-mono font-medium">{o.order_number}</span>
           <ExchangeBadge o={o} className="ml-2 align-[1px]" />
           <span className="ml-2 text-xs text-muted-foreground" title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
-          {o.sales_channel && <span className="ml-2 text-xs text-muted-foreground">{o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}</span>}
+          {o.sales_channel && <BrandName value={o.sales_channel.platform} size={14} className="ml-2 text-xs text-muted-foreground">{o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}</BrandName>}
         </p>
         <Money value={o.total_amount} className="shrink-0 font-mono font-medium tabular-nums" />
       </div>
@@ -1343,8 +1344,8 @@ function StoreBadge({ o }: { o: OrderListItem }) {
   const n = o.sales_channel.number
   const same = !n || n.replace(/^#+\s*/, '').toUpperCase() === o.order_number
   return (
-    <Badge variant="outline" className="text-[10px]" title={o.sales_channel.name}>
-      {o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}{same ? '' : ` ${n}`}
+    <Badge variant="outline" className="gap-1 text-[10px]" title={o.sales_channel.name}>
+      <BrandLogoFor value={o.sales_channel.platform} size={12} />{o.sales_channel.platform === 'SHOPIFY' ? 'Shopify' : 'Woo'}{same ? '' : ` ${n}`}
     </Badge>
   )
 }

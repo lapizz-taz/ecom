@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SettingCard, TextareaSetting, TextSetting, useSettingDraft } from './setting-form'
+import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
 interface PayoutAccount { type: string; account_name: string; account_number: string; bank?: string; branch?: string; routing?: string; is_default?: boolean }
 const TYPES = [
@@ -39,7 +40,7 @@ export function MerchantProfile() {
               <Field label="Type">
                 <Select value={a.type} onValueChange={(v) => patch(i, { type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                  <SelectContent>{TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{brandOf(t.value) && <BrandLogoFor value={t.value} size={16} />}{t.label}</SelectItem>)}</SelectContent>
                 </Select>
               </Field>
               <Field label="Account name"><Input value={a.account_name ?? ''} onChange={(e) => patch(i, { account_name: e.target.value })} /></Field>

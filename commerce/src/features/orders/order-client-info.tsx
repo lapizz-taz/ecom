@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { toast } from '@/lib/toast'
 import { addBlock } from '@/services/order-tools'
 import { ordersFromIp } from '@/services/orders'
+import { brandIn, BrandLogo } from '@/components/brand/brand-logo'
 
 /** "Chrome on Android", "Facebook app on iPhone" … from a browser's user agent. */
 export function describeDevice(ua: string | null | undefined): { label: string; mobile: boolean } | null {
@@ -67,7 +68,7 @@ export function OrderClientInfo({ orderId, ip, userAgent }: { orderId: string; i
       )}
       {device && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground" title={userAgent ?? undefined}>
-          {device.mobile ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />} {device.label}
+          {brandIn(device.label) ? <BrandLogo brand={brandIn(device.label)!} size={14} decorative /> : device.mobile ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />} {device.label}
         </p>
       )}
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title={`Block ${ip}?`}

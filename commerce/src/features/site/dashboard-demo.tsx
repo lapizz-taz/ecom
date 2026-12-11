@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, CircleDot, Globe, Inbox, LayoutGrid, Loader2, Package, Phone, Search, ShieldCheck, Truck, X } from 'lucide-react'
 import { useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
-import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
+import { brandIn, BrandLogoFor, BrandName, brandOf } from '@/components/brand/brand-logo'
 import { cn } from '@/lib/utils'
 import { DEMO_COURIERS, DEMO_ORDERS, DEMO_RANGES, type DemoOrder, type DemoRange, type DemoStatus } from './demo-data'
 
@@ -258,7 +258,7 @@ function Detail({ o, busy, act, onClose }: { o: DemoOrder; busy: boolean; act: A
         <p className="flex text-[10px]">Courier history<span className={cn('ml-auto', risky ? 'text-(--d-bad)' : 'text-(--d-ok)')}>{rate}% · {risky ? 'high risk' : 'good'}</span></p>
         {o.history.map(([c, v]) => (
           <div key={c} className="flex items-center gap-2">
-            <span className="w-14">{c}</span>
+            <BrandName brand={brandIn(c)} size={12} className="w-14">{c}</BrandName>
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${v}%`, background: v < 70 ? 'var(--d-bad)' : 'var(--d-ok)' }} /></span>
             <span className="w-8 text-right tabular-nums">{v}%</span>
           </div>
@@ -290,7 +290,7 @@ function Couriers({ counts, onOpen }: { counts: Record<DemoStatus, number>; onOp
       <div className="mt-3 divide-y divide-(--d-line-3) rounded-lg border border-(--d-line-2)">
         {DEMO_COURIERS.map((c) => (
           <div key={c.name} className="flex items-center gap-3 px-3 py-2.5">
-            <span className="w-16 text-(--d-fg)">{c.name}</span>
+            <BrandName brand={brandIn(c.name)} size={14} className="w-16 text-(--d-fg)">{c.name}</BrandName>
             <span className={cn('w-16 tabular-nums', muted)}>{c.parcels} parcels</span>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--d-tint-4)"><span className="block h-full rounded-full bg-(--d-ok)" style={{ width: `${c.delivered}%` }} /></span>
             <span className="w-9 text-right tabular-nums">{c.delivered}%</span>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pagesNotInstalled } from '@/services/ai-messaging'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 /** A workspace page's title line, with its controls (period, filters) on the right. */
 export function PageHead({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children?: ReactNode }) {
@@ -50,7 +51,7 @@ export function Choice({ label, value, onChange, options, className }: { label: 
       <SelectTrigger className={className ?? 'h-9 w-auto min-w-36'} aria-label={label}><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="ALL">{label}: all</SelectItem>
-        {options.map(([v, text]) => <SelectItem key={v} value={v}>{text}</SelectItem>)}
+        {options.map(([v, text]) => <SelectItem key={v} value={v}><BrandName brand={brandIn(text)}>{text}</BrandName></SelectItem>)}
       </SelectContent>
     </Select>
   )

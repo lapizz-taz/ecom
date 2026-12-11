@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, ExternalLink, KeyRound, Lightbulb, Link2, PlugZap, RefreshCw, ShieldCheck, Unplug } from 'lucide-react'
+import { Copy, ExternalLink, KeyRound, Lightbulb, Link2, RefreshCw, ShieldCheck, Unplug } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -25,6 +25,7 @@ import {
   type AdAccount, adAuthUrl, type AdCampaignRow, type AdDayRow, type AdPlatform, adPlatformOverview, adPlatformReport, adRedirectUri,
   disconnectAdConnection, saveAdApp, syncAdPlatform, updateAdAccount,
 } from '@/services/ad-platforms'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 const INFO: Record<AdPlatform, {
   name: string; description: string; docs: string; docsLabel: string
@@ -77,7 +78,7 @@ export function AdPlatformPage({ platform }: { platform: AdPlatform }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={info.name} description={info.description} />
+      <PageHeader title={<BrandName value={platform} size={28} className="gap-2.5">{info.name}</BrandName>} description={info.description} />
       <Tabs value={state.tab} onValueChange={(v) => update({ tab: v })}>
         <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <TabsList>{info.tabs.map((t) => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
@@ -226,7 +227,7 @@ function Connection({ platform, overview, loading, error }: {
 
       <Card className="min-w-0">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><Link2 className="size-4" /> {platform === 'google' ? 'Google Ads OAuth Connection' : 'TikTok connection'}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base"><BrandLogoFor value={platform} size={20} /> {platform === 'google' ? 'Google Ads OAuth Connection' : 'TikTok connection'}</CardTitle>
           <CardDescription>
             {overview.connections.length ? `${info.name} is connected.` : `${info.name} is not connected. Connect, then choose accounts before numbers and expenses are synced.`}
           </CardDescription>
@@ -251,7 +252,7 @@ function Connection({ platform, overview, loading, error }: {
           {manage && (
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => connect.mutate()} disabled={!app.configured || connect.isPending}>
-                {connect.isPending ? <Spinner /> : <PlugZap />} {overview.connections.length ? 'Connect another' : `Connect ${platform === 'google' ? 'Google Ads' : 'TikTok'}`}
+                {connect.isPending ? <Spinner /> : <BrandLogoFor value={platform} size={16} />} {overview.connections.length ? 'Connect another' : `Connect ${platform === 'google' ? 'Google Ads' : 'TikTok'}`}
               </Button>
               {!app.configured && <p className="self-center text-xs text-muted-foreground">Save your developer app above first.</p>}
             </div>

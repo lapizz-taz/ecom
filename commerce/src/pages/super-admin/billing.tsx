@@ -28,6 +28,7 @@ import {
   type PaymentStatus, PURPOSE_LABEL, recheckPayment, reconcilePayments, refundPayment, resolveBillingReview, saveBillingControls,
 } from '@/services/billing-payments'
 import { isoDate } from '@/lib/dates'
+import { BrandLogo, BrandName } from '@/components/brand/brand-logo'
 
 const iso = (d: Date) => isoDate(d)
 const PAGE = 50
@@ -118,7 +119,7 @@ function Payments() {
                     <TableRow key={r.id} className="cursor-pointer" onClick={() => setOpen(r.id)}>
                       <TableCell className="whitespace-nowrap text-sm">{formatDateTime(r.created_at)}</TableCell>
                       <TableCell className="text-sm">{r.merchant.name}<span className="block text-xs text-muted-foreground">#{r.merchant.number}</span></TableCell>
-                      <TableCell className="text-sm">{r.purpose ? PURPOSE_LABEL[r.purpose] : '—'}<span className="block text-xs text-muted-foreground">{r.provider === 'bkash' ? 'bKash' : r.provider ?? r.method}</span></TableCell>
+                      <TableCell className="text-sm">{r.purpose ? PURPOSE_LABEL[r.purpose] : '—'}<BrandName value={r.provider} size={14} className="flex text-xs text-muted-foreground">{r.provider === 'bkash' ? 'bKash' : r.provider ?? r.method}</BrandName></TableCell>
                       <TableCell className="font-mono text-xs">{r.reference}<span className="block text-muted-foreground">{r.transaction ?? r.invoice_number}</span></TableCell>
                       <TableCell className="text-right tabular-nums">{formatMoney(r.amount)}{r.refunded_amount > 0 && <span className="block text-xs text-muted-foreground">−{formatMoney(r.refunded_amount)}</span>}</TableCell>
                       <TableCell>
@@ -176,7 +177,7 @@ function PaymentDialog({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="flex flex-wrap gap-2">
             {d.data.can_manage && d.data.payment.method === 'GATEWAY' && d.data.payment.provider_session && (
               <Button size="sm" variant="outline" disabled={recheck.isPending} onClick={() => recheck.mutate()}>
-                {recheck.isPending ? <Spinner /> : <RefreshCw />} Re-check with {d.data.payment.provider === 'bkash' ? 'bKash' : 'the gateway'}
+                {recheck.isPending ? <Spinner /> : d.data.payment.provider === 'bkash' ? <BrandLogo brand="bkash" size={16} decorative /> : <RefreshCw />} Re-check with {d.data.payment.provider === 'bkash' ? 'bKash' : 'the gateway'}
               </Button>
             )}
             {d.data.can_refund && d.data.payment.status === 'SUCCEEDED' && (
@@ -214,7 +215,7 @@ function PaymentBody({ d, actions }: { d: BillingPaymentDetail; actions: React.R
       <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">For</dt><dd>{p.purpose ? PURPOSE_LABEL[p.purpose] : '—'} · invoice <span className="font-mono">{d.invoice.number}</span> ({d.invoice.status.toLowerCase()})</dd>
         <dt className="text-muted-foreground">Reference</dt><dd className="font-mono">{p.reference}</dd>
-        <dt className="text-muted-foreground">Gateway</dt><dd>{p.provider === 'bkash' ? 'bKash' : p.provider ?? p.method}{p.provider_session && <span className="font-mono text-xs text-muted-foreground"> · {p.provider_session}</span>}</dd>
+        <dt className="text-muted-foreground">Gateway</dt><dd><BrandName value={p.provider}>{p.provider === 'bkash' ? 'bKash' : p.provider ?? p.method}</BrandName>{p.provider_session && <span className="font-mono text-xs text-muted-foreground"> · {p.provider_session}</span>}</dd>
         <dt className="text-muted-foreground">Transaction</dt><dd className="font-mono">{p.provider_txn_id ?? '—'}</dd>
         <dt className="text-muted-foreground">Started</dt><dd>{formatDateTime(p.created_at)}</dd>
         <dt className="text-muted-foreground">Verified</dt><dd>{p.verified_at ? formatDateTime(p.verified_at) : '—'}</dd>
@@ -345,7 +346,7 @@ function Reconcile() {
             {run.data.rows.length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader><TableRow><TableHead>Reference</TableHead><TableHead>Ours before</TableHead><TableHead>bKash</TableHead><TableHead>Result</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Reference</TableHead><TableHead>Ours before</TableHead><TableHead><BrandName brand="bkash" size={14}>bKash</BrandName></TableHead><TableHead>Result</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {run.data.rows.map((r) => (
                       <TableRow key={r.reference}>

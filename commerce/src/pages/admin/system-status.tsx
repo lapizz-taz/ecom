@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { type HealthState, pingFunction, systemStatus } from '@/services/support'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 const FUNCTIONS = [
   { name: 'checkout', label: 'Checkout' }, { name: 'courier', label: 'Courier booking' }, { name: 'courier-webhook', label: 'Courier webhooks' },
@@ -85,7 +86,7 @@ export default function SystemStatusPage() {
               {(pings.data ?? []).map((p) => (
                 <div key={p.name} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                   <span className={cn('size-2 rounded-full', p.ok ? 'bg-emerald-500' : 'bg-red-500')} />
-                  <span className="flex-1">{p.label}</span>
+                  <BrandName brand={brandIn(p.label)} className="flex-1">{p.label}</BrandName>
                   <span className="text-xs text-muted-foreground tabular-nums">{p.ok ? `${p.ms} ms` : 'unreachable'}</span>
                 </div>
               ))}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogoMark } from '@/components/brand/logo'
-import { BrandLogo } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandName } from '@/components/brand/brand-logo'
 import { AlertTriangle, ArrowLeftRight, Check, ChevronDown, Copy, Download, ExternalLink, Pause, Plug, PlugZap, Radar, RefreshCw, Stethoscope, Unplug, Webhook, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -483,7 +483,7 @@ function ShopifyDialog({ onClose }: { onClose: () => void }) {
   if (result) return <ResultDialog result={result} onClose={onClose} />
   const app = mode !== 'token'
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} wide title="Connect Shopify" busy={run.isPending}
+    <FormDialog open onOpenChange={(o) => !o && onClose()} wide title={<BrandName brand="shopify" size={24}>Connect Shopify</BrandName>} busy={run.isPending}
       submitLabel={mode === 'oauth' ? 'Continue to Shopify' : 'Connect and test'} onSubmit={() => run.mutate()}
       disabled={!f.shop || (app ? !f.client_id || !f.client_secret : !f.access_token || !f.api_secret)}>
       <Tabs value={mode} onChange={setMode} options={[['client', 'App keys (easiest)'], ['oauth', 'Approve on Shopify'], ['token', 'Admin API token']]} />
@@ -608,7 +608,7 @@ function WooDialog({ onClose }: { onClose: () => void }) {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   if (result) return <ResultDialog result={result} onClose={onClose} />
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} wide title="Connect WooCommerce" busy={run.isPending}
+    <FormDialog open onOpenChange={(o) => !o && onClose()} wide title={<BrandName brand="woocommerce" size={24}>Connect WooCommerce</BrandName>} busy={run.isPending}
       submitLabel={mode === 'click' ? 'Continue to my site' : 'Connect and test'} onSubmit={() => run.mutate()}
       disabled={!f.url || (mode === 'keys' && (!f.consumer_key || !f.consumer_secret))}>
       <ol className="space-y-3 text-sm">

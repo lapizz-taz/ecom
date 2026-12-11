@@ -21,6 +21,7 @@ import { formatMoney, formatNumber, formatPercent, isoDateToday } from '@/lib/fo
 import { type SmsOverview, smsOverview, updateSmsSettings } from '@/services/sms'
 import { TestSmsDialog } from './sms-provider'
 import { eventLabel } from './sms-text'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 export function useSmsOverview(from: string, to: string, enabled = true) {
   return useQuery({ queryKey: ['sms-overview', from, to], placeholderData: keepPreviousData, queryFn: () => smsOverview(from, to), enabled })
@@ -137,7 +138,7 @@ function ConnectionCard({ overview }: { overview: SmsOverview }) {
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-base">
-            SMS service {available ? <Badge variant="success">Available</Badge> : <Badge variant="neutral">{u.feature_enabled ? 'Temporarily unavailable' : 'Not in your plan'}</Badge>}
+            <BrandLogo brand="sms" size={20} decorative />SMS service {available ? <Badge variant="success">Available</Badge> : <Badge variant="neutral">{u.feature_enabled ? 'Temporarily unavailable' : 'Not in your plan'}</Badge>}
           </CardTitle>
           <CardDescription>Provided by the platform — no provider account needed.{s.sender_id ? ` Messages come from ${s.sender_id}.` : ''}</CardDescription>
         </div>

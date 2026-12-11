@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 // The official icon files of the brands Fullfilio works with, served from public/brand-icons/ (the owner's pack of
@@ -82,4 +82,41 @@ export function BrandLogo({ brand, size = 28, className, decorative, title }: {
 export function BrandLogoFor({ value, size = 20, className, decorative = true }: { value: string | null | undefined; size?: number; className?: string; decorative?: boolean }) {
   const brand = brandOf(value)
   return brand ? <BrandLogo brand={brand} size={size} className={className} decorative={decorative} /> : null
+}
+
+/** The brand a label starts with ("Pathao (API)", "Meta Ads", "bKash Merchant", "Carrybee", "Google"), or null. */
+const LEADING: Array<[RegExp, Brand]> = [
+  [/^meta business suite/i, 'meta-business-suite'], [/^(facebook|fb)\b/i, 'facebook'], [/^instagram\b/i, 'instagram'],
+  [/^messenger\b/i, 'messenger'], [/^meta\b/i, 'meta'], [/^tik ?tok\b/i, 'tiktok'], [/^shopify\b/i, 'shopify'],
+  [/^woo(commerce)?\b/i, 'woocommerce'], [/^google\b/i, 'google-ads'], [/^pathao\b/i, 'pathao'], [/^steadfast\b/i, 'steadfast'],
+  [/^carry ?bee\b/i, 'carrybee'], [/^red ?x\b/i, 'redx'], [/^b-?kash\b/i, 'bkash'], [/^pay ?station\b/i, 'paystation'],
+  [/^sslcommerz\b/i, 'sslcommerz'], [/^website api\b/i, 'website-api'], [/^cloud calling\b/i, 'cloud-calling'],
+  [/^(courier history|bd courier)\b/i, 'courier-history'], [/^sms\b/, 'sms'],
+]
+export function brandIn(label: string | null | undefined): Brand | null {
+  const t = String(label ?? '').trim()
+  return brandOf(t) ?? LEADING.find(([re]) => re.test(t))?.[1] ?? null
+}
+
+/**
+ * A brand's name with its logo in front: `<BrandName>Shopify</BrandName>`, `<BrandName value={o.channel}>{label}</BrandName>`.
+ * The brand comes from `brand`, else `value` (the app's own key), else the words themselves; with none it is just the words.
+ */
+export function BrandName({ brand, value, size = 16, className, children }: {
+  brand?: Brand | null; value?: string | null; size?: number; className?: string; children: ReactNode
+}) {
+  const b = brand ?? brandOf(value) ?? (typeof children === 'string' ? brandIn(children) : null)
+  if (!b) return <>{children}</>
+  return <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle', className)}><BrandLogo brand={b} size={size} decorative />{children}</span>
+}
+
+/** A brand's logo as a component that takes a className, for menus built around icon components (the Super Admin menu). */
+const ICONS = new Map<Brand, (p: { className?: string }) => ReactNode>()
+export function brandIcon(brand: Brand) {
+  let C = ICONS.get(brand)
+  if (!C) {
+    C = function BrandIcon({ className }: { className?: string }) { return <BrandLogo brand={brand} size={17} decorative className={cn(className, 'object-contain')} /> }
+    ICONS.set(brand, C)
+  }
+  return C
 }

@@ -67,7 +67,7 @@ export default function MarketingHome() {
               <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
               <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
-            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span>Steadfast, Pathao, RedX and Carrybee</span><span>Shopify and WooCommerce</span></p>
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span className="inline-flex items-center gap-1.5">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={18} />)}Steadfast, Pathao, RedX and Carrybee</span><span className="inline-flex items-center gap-1.5"><BrandLogo brand="shopify" size={18} /><BrandLogo brand="woocommerce" size={18} />Shopify and WooCommerce</span></p>
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-24 lg:pt-16">
             <Reveal>

@@ -26,6 +26,7 @@ import {
   disconnectMetaAccount, financeAccounts, type MetaAccountInput, type MetaAdAccount, metaAdAccounts, metaPerformance, type MetaPerformanceRow,
   type MetaSyncRun, type MetaTestResult, saveMetaAccount, setMetaTax, syncMeta, testMetaAccount,
 } from '@/services/marketing'
+import { BrandName } from '@/components/brand/brand-logo'
 
 const SYNC_PROBLEM: Record<string, string> = {
   TOKEN_INVALID: 'The access token stopped working (expired or revoked). Edit the account and paste a new one.',
@@ -141,7 +142,7 @@ export function MetaAccounts() {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle className="text-base">Meta Ads accounts</CardTitle>
+        <CardTitle className="text-base"><BrandName brand="meta" size={20}>Meta Ads accounts</BrandName></CardTitle>
         <CardDescription>
           Spend, impressions, clicks and conversions for every campaign, ad set and ad, synced every 3 hours and posted to Advertising
           expenses in Finance. Tokens and app secrets stay on the server.

@@ -36,6 +36,7 @@ import { abandonedCheckoutDraft, type CheckoutDraft, linkAbandonedCheckout, upda
 import { variantsByIds } from '@/services/catalog'
 import { findCustomerByPhone } from '@/services/customers'
 import { adminQuote, createManualOrder, phoneCustomerRecord, setOrderSource } from '@/services/orders'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 // Web Orders → Incomplete (selling on Shopify or WooCommerce): a checkout opens on its own page, laid out like a web
 // order's (4 Dec 2026): the call card (Call, WhatsApp, Approve; the status with "What did the customer say?"), the
@@ -195,7 +196,7 @@ function View({ d }: { d: CheckoutDraft }) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-medium">{f.name || 'No name yet'}</h1>
             <Badge variant="outline">{recovered ? 'Ordered' : STATUS_LABEL[status]}</Badge>
-            <Badge variant="neutral">{platform} checkout{d.name ? ` ${d.name}` : ''}</Badge>
+            <Badge variant="neutral" className="gap-1"><BrandLogoFor value={d.platform ?? 'SHOPIFY'} size={12} />{platform} checkout{d.name ? ` ${d.name}` : ''}</Badge>
             <Badge variant="neutral">Cash on delivery</Badge>
             {(d.contact_count ?? 0) > 0 && <Badge variant="warning">Called {d.contact_count}×</Badge>}
           </div>
@@ -404,7 +405,7 @@ function View({ d }: { d: CheckoutDraft }) {
           <Card>
             <CardHeader><CardTitle className="text-sm">Source</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <p><span className="font-medium">{platform} checkout</span>{d.name ? ` ${d.name}` : ''}<span className="text-muted-foreground"> · left {d.shop_created_at ? timeAgo(d.shop_created_at) : 'earlier'}</span></p>
+              <p><BrandName value={d.platform ?? 'SHOPIFY'} className="font-medium">{platform} checkout</BrandName>{d.name ? ` ${d.name}` : ''}<span className="text-muted-foreground"> · left {d.shop_created_at ? timeAgo(d.shop_created_at) : 'earlier'}</span></p>
               {can('orders.create') && open && (
                 <Field label="Where did this order come from?" htmlFor="io-source" hint="Saved on the order when you approve">
                   <Select value={source} onValueChange={setSource}>

@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils'
 import { exchangeOnCourier, type ExchangeFilter, type ExchangeRow, type ExchangeState, listExchanges } from '@/services/cod-wallet'
 import { listCouriers } from '@/services/couriers'
 import { assignCourier, bookWithCourierApi, getOrder, searchOrders } from '@/services/orders'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 // Approved Orders → Exchanges (asked for on 1 Dec 2026, its own page in the menu): every exchange and where it
 // stands, and New exchange, which finds the delivered order. A courier with an API (Steadfast, Pathao, RedX) books it with the
@@ -303,7 +304,7 @@ function BookExchangeDialog({ row, open, onOpenChange, onDone }: { row: Exchange
         </div>
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button disabled={busy || !courier} onClick={() => void save()}>{busy && <Spinner />} {viaPathao ? 'Create exchange on Pathao' : byApi ? `Book on ${courier?.name}` : 'Save'}</Button>
+          <Button disabled={busy || !courier} onClick={() => void save()}>{busy && <Spinner />} {viaPathao ? <><BrandLogo brand="pathao" size={16} decorative />Create exchange on Pathao</> : byApi ? `Book on ${courier?.name}` : 'Save'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { AlertTriangle, CreditCard, Siren, LifeBuoy, MessageSquare, PhoneCall, ShoppingBag, Store, Truck, UserPlus, Wallet } from 'lucide-react'
+import { AlertTriangle, CreditCard, Siren, LifeBuoy, ShoppingBag, Store, Truck, UserPlus, Wallet } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { PageHeader } from '@/components/common/page-header'
@@ -16,6 +16,7 @@ import { formatMoney, formatNumber, formatShortDate, timeAgo } from '@/lib/forma
 import { overviewBusiness } from '@/services/analytics'
 import { platformOverview } from '@/services/platform'
 import { listIncidents } from '@/services/platform-ops'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const SEVERITY_TONE = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'info', LOW: 'neutral' } as const
 
@@ -68,9 +69,9 @@ export default function PlatformOverviewPage() {
             <StatCard label="Quiet for 30 days" value={formatNumber(o.merchants.quiet_30d)} tone={o.merchants.quiet_30d ? 'warning' : 'default'}
               hint="Active, ordered before, no order since — a signal, not a churn decision" />
             <StatCard label="Orders processed" value={formatNumber(o.orders.count)} icon={<ShoppingBag />} hint={`${formatMoney(o.orders.value)} order value (merchants' sales)`} />
-            <StatCard label="SMS sent" value={formatNumber(o.sms.sent)} icon={<MessageSquare />}
+            <StatCard label="SMS sent" value={formatNumber(o.sms.sent)} icon={<BrandLogo brand="sms" size={16} decorative />}
               hint={`${formatNumber(o.sms.segments)} parts · ${formatNumber(o.sms.failed)} failed · ${formatNumber(o.sms.queued)} waiting`} tone={o.sms.failed ? 'warning' : 'default'} />
-            <StatCard label="Courier history checks" value={formatNumber(o.courier.history_checks)} icon={<Truck />}
+            <StatCard label="Courier history checks" value={formatNumber(o.courier.history_checks)} icon={<BrandLogo brand="courier-history" size={16} decorative />}
               hint={`${formatNumber(o.courier.bookings)} parcels booked by API · ${formatNumber(o.courier.accounts_connected)} courier accounts`} />
             <StatCard label="Integration errors" value={formatNumber(o.integrations.errors)} icon={<AlertTriangle />}
               tone={o.integrations.errors ? 'negative' : 'positive'} to={can('health') ? '/super-admin/health' : undefined}
@@ -133,7 +134,7 @@ export default function PlatformOverviewPage() {
                   </div>
                 ))}
                 <div className="border-t pt-3">
-                  <div className="flex items-center justify-between"><span className="flex items-center gap-2"><PhoneCall className="size-4" /> Cloud Calling gateway</span>
+                  <div className="flex items-center justify-between"><span className="flex items-center gap-2"><BrandLogo brand="cloud-calling" size={16} decorative /> Cloud Calling gateway</span>
                     <Badge variant={o.pbx.gateway_seen_at ? (gatewaySeen ? 'success' : 'danger') : 'neutral'}>
                       {o.pbx.gateway_seen_at ? (gatewaySeen ? 'Reporting' : `Last seen ${timeAgo(o.pbx.gateway_seen_at)}`) : 'Never reported'}
                     </Badge>

@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { type BillingPayment, type Invoice, PAYMENT_METHODS, recordPayment, verifyPayment, voidInvoice } from '@/services/billing'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const INVOICE_STATUS = { OPEN: 'warning', PAID: 'success', VOID: 'neutral' } as const
 const PAYMENT_STATUS = { PENDING: 'warning', SUCCEEDED: 'success', FAILED: 'danger', REJECTED: 'neutral' } as const
@@ -42,7 +43,7 @@ function RecordPaymentDialog({ invoice, open, onOpenChange, onDone }: { invoice:
         <Field label="Method">
           <Select value={form.method} onValueChange={(method) => setForm((f) => ({ ...f, method }))}>
             <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>{PAYMENT_METHODS.map((m) => <SelectItem key={m} value={m}>{m === 'BKASH' ? 'bKash' : m === 'NAGAD' ? 'Nagad' : m.charAt(0) + m.slice(1).toLowerCase()}</SelectItem>)}</SelectContent>
+            <SelectContent>{PAYMENT_METHODS.map((m) => <SelectItem key={m} value={m}>{m === 'BKASH' && <BrandLogo brand="bkash" size={16} decorative />}{m === 'BKASH' ? 'bKash' : m === 'NAGAD' ? 'Nagad' : m.charAt(0) + m.slice(1).toLowerCase()}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
         <Field label="Transaction or receipt reference" required className="sm:col-span-2" hint="Each reference can be recorded once per method"><Input value={form.reference} onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))} /></Field>

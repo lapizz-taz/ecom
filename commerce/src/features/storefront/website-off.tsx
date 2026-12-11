@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight, ExternalLink, MessageCircle, Phone, Store } f
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LogoMark } from '@/components/brand/logo'
-import { BrandLogo } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor } from '@/components/brand/brand-logo'
 import { LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -169,7 +169,7 @@ export function WebsiteOffNotice({ page }: { page: Page }) {
 
       <div className="mt-7">
         {first
-          ? <Button asChild><a href={first} target="_blank" rel="noreferrer">{copy.open[page]} <ExternalLink /></a></Button>
+          ? <Button asChild><a href={first} target="_blank" rel="noreferrer"><BrandLogoFor value={mode} size={16} />{copy.open[page]} <ExternalLink /></a></Button>
           : <Button asChild><Link to="/admin/channels">{mode === 'OFF' ? copy.open[page] : `Connect ${copy.platform}`}</Link></Button>}
       </div>
       {mode !== 'OFF' && (

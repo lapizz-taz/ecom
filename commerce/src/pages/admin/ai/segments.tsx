@@ -17,6 +17,7 @@ import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { aiSegmentDelete, aiSegmentPreview, aiSegments, aiSegmentSave, LEAD_STATUS, type LeadStatus, type Segment, type SegmentFilter, segmentText } from '@/services/ai-messaging'
 import type { InboxPlatform } from '@/services/inbox'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 const PLATFORMS: Array<[InboxPlatform, string]> = [['FACEBOOK', 'Messenger'], ['INSTAGRAM', 'Instagram'], ['WHATSAPP', 'WhatsApp'], ['WEB', 'Website chat']]
 const LEADS = Object.keys(LEAD_STATUS) as LeadStatus[]
@@ -30,7 +31,7 @@ function Chips<T extends string>({ options, value, onChange }: { options: Array<
         return (
           <button key={k} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== k) : [...value, k])}
             className={cn('rounded-[6px] border px-2.5 py-1 text-sm', on ? 'border-transparent bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:text-foreground')}>
-            {label}
+            <BrandName brand={brandIn(label)}>{label}</BrandName>
           </button>
         )
       })}

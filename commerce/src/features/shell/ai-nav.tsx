@@ -1,10 +1,11 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, History, Inbox, LayoutDashboard,
-  Megaphone, MessageCircleReply, MessagesSquare, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
+  MessageCircleReply, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import type { NavCounts } from './nav-config'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /**
  * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is nine rows: the dashboard,
@@ -66,8 +67,8 @@ export const AI_NAV: AiNavGroup[] = [
       { label: 'AI Trainer', to: `${AI_HOME}/trainer`, icon: <GraduationCap /> },
       { label: 'Chat Reply', to: `${AI_HOME}/chat-reply`, icon: <Bot /> },
       { label: 'Comment Reply', to: `${AI_HOME}/comment-reply`, icon: <MessageCircleReply /> },
-      { label: 'Meta Ads', to: `${AI_HOME}/meta-ads`, icon: <Megaphone /> },
-      { label: 'Meta Conversation', to: `${AI_HOME}/meta-conversations`, icon: <MessagesSquare /> },
+      { label: 'Meta Ads', to: `${AI_HOME}/meta-ads`, icon: <BrandLogo brand="meta" size={16} decorative /> },
+      { label: 'Meta Conversation', to: `${AI_HOME}/meta-conversations`, icon: <BrandLogo brand="messenger" size={16} decorative /> },
       { label: 'AI Knowledge', to: `${AI_HOME}/knowledge`, icon: <BookOpen /> },
       { label: 'AI Product Map', to: `${AI_HOME}/product-map`, icon: <Boxes /> },
     ],

@@ -21,6 +21,7 @@ import { formatDateTime, formatNumber, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { savePlatformSetting } from '@/services/billing'
 import { type GlobalSettings, globalSettings, saveStoreDomains } from '@/services/platform-data'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 // Where each platform setting lives. Settings with their own page are changed
 // there (they have their own checks); this page is the index.
@@ -223,7 +224,7 @@ function Index({ d }: { d: GlobalSettings }) {
               const s = d.settings[c.key]
               return (
                 <TableRow key={c.key}>
-                  <TableCell className="max-w-xs whitespace-normal"><p className="text-sm font-medium">{c.label} {c.system && <Badge variant="neutral" className="ml-1 text-[10px]">set by the platform</Badge>}</p><p className="text-xs text-muted-foreground">{c.what}</p></TableCell>
+                  <TableCell className="max-w-xs whitespace-normal"><p className="text-sm font-medium"><BrandName brand={brandIn(c.label.replace(/^Platform /, ''))}>{c.label}</BrandName> {c.system && <Badge variant="neutral" className="ml-1 text-[10px]">set by the platform</Badge>}</p><p className="text-xs text-muted-foreground">{c.what}</p></TableCell>
                   <TableCell className="max-w-sm text-xs break-words whitespace-normal text-muted-foreground">{summary(s?.value)}</TableCell>
                   <TableCell className="max-w-56 text-xs whitespace-normal">{s?.last_change ? <>{timeAgo(s.last_change.at)} · {s.last_change.by ?? 'system'}{s.last_change.note && <p className="text-muted-foreground">“{s.last_change.note}”</p>}</> : s ? formatDateTime(s.updated_at) : '—'}</TableCell>
                   <TableCell className="text-right">{c.to && <Button size="sm" variant="ghost" asChild><Link to={c.to}>Open <ArrowRight /></Link></Button>}</TableCell>

@@ -32,6 +32,7 @@ import {
   type PreviewCard, type PreviewResult, type PreviewState, type ReplyLanguage,
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
+import { BrandName } from '@/components/brand/brand-logo'
 
 const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Test'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
@@ -365,7 +366,7 @@ function StoreKnowledge({ v }: { v: AiSettingsView }) {
       {store ? (
         <div className="space-y-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-            <Fact label={`In ${name}`} value={`${formatNumber(store.store_products)} ${store.store_products === 1 ? 'product' : 'products'}`} />
+            <Fact label={<BrandName value={store.platform} size={14}>In {name}</BrandName>} value={`${formatNumber(store.store_products)} ${store.store_products === 1 ? 'product' : 'products'}`} />
             <Fact label="Linked to Fullfilio" value={`${formatNumber(store.linked_products)} ${store.linked_products === 1 ? 'product' : 'products'}`} />
             <Fact label="Stock from" value={store.stock_from_store ? name : 'Fullfilio'} hint={store.stock_from_store ? `${name} keeps the stock` : `Fullfilio sends stock to ${name}`} />
             <Fact label="Last change" value={store.last_change_at ? timeAgo(store.last_change_at) : 'None yet'} hint={store.last_sync_at ? `Full sync ${timeAgo(store.last_sync_at)}` : undefined} />
@@ -388,7 +389,7 @@ function StoreKnowledge({ v }: { v: AiSettingsView }) {
   )
 }
 
-function Fact({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Fact({ label, value, hint }: { label: React.ReactNode; value: React.ReactNode; hint?: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -736,7 +737,7 @@ export function TestChat({ v, docked = false, training: trainingVersion = 'draft
             <Select value={platform} onValueChange={(x) => setPlatform(x as TestPlatform)}>
               <SelectTrigger className="mt-1 w-full bg-background"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {(Object.keys(PLATFORM_NAME) as TestPlatform[]).map((p) => <SelectItem key={p} value={p}>{PLATFORM_NAME[p]}</SelectItem>)}
+                {(Object.keys(PLATFORM_NAME) as TestPlatform[]).map((p) => <SelectItem key={p} value={p}><PlatformIcon platform={p} size={16} />{PLATFORM_NAME[p]}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

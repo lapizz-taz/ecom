@@ -16,6 +16,7 @@ import { StatusChangeDialog } from '@/features/platform/status-change-dialog'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDate, formatNumber, timeAgo } from '@/lib/format'
 import { listMerchants, type MerchantListItem } from '@/services/platform'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const PAGE_SIZE = 25
 
@@ -77,8 +78,8 @@ export default function MerchantsPage() {
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="any">Any store</SelectItem>
-            <SelectItem value="SHOPIFY">Shopify</SelectItem>
-            <SelectItem value="WOOCOMMERCE">WooCommerce</SelectItem>
+            <SelectItem value="SHOPIFY"><BrandLogo brand="shopify" size={16} decorative />Shopify</SelectItem>
+            <SelectItem value="WOOCOMMERCE"><BrandLogo brand="woocommerce" size={16} decorative />WooCommerce</SelectItem>
             <SelectItem value="none">No connected store</SelectItem>
           </SelectContent>
         </Select>

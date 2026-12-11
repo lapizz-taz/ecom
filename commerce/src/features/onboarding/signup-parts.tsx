@@ -1,5 +1,5 @@
 import { Check, MessageCircle } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Field } from '@/components/common/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -7,6 +7,7 @@ import { formatMoney, formatNumber } from '@/lib/format'
 import { isValidWhatsapp, normalizePhone, normalizeWhatsapp } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { BUSINESS_TYPES, ORDER_VOLUMES, planOfferText, planThenText, SELLS_ON, type SignupBusiness, type SignupOptions, type SignupPlan } from '@/services/onboarding'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 const BD_MOBILE = /^01[3-9][0-9]{8}$/
 
@@ -91,7 +92,7 @@ export function PlanPicker({ options, value, onChange }: { options: SignupOption
   )
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={active} onClick={onClick}
       className={cn('rounded-full border bg-card px-3 py-1.5 text-[13px] transition-colors hover:border-foreground/25',
@@ -140,7 +141,7 @@ export function BusinessFields({ value, onChange, errors, showErrors }: {
         <div className="flex flex-wrap gap-2">
           {SELLS_ON.map((o) => {
             const on = value.sells_on.includes(o.value)
-            return <Chip key={o.value} active={on} onClick={() => set('sells_on', on ? value.sells_on.filter((x) => x !== o.value) : [...value.sells_on, o.value])}>{o.label}</Chip>
+            return <Chip key={o.value} active={on} onClick={() => set('sells_on', on ? value.sells_on.filter((x) => x !== o.value) : [...value.sells_on, o.value])}><BrandName brand={brandIn(o.label)}>{o.label}</BrandName></Chip>
           })}
         </div>
       </fieldset>

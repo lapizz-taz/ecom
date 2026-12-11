@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { PlatformIcon } from '@/features/inbox/ui'
 import { cn } from '@/lib/utils'
 import type { MetaConnectKind } from '@/services/inbox'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 interface Step { icon: typeof LogIn; title: string; text: string; points: string[] }
 
@@ -73,7 +74,7 @@ export function ConnectGuide({ kind, onClose, onConnect }: { kind: MetaConnectKi
     <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{guide.title}</DialogTitle>
+          <DialogTitle><BrandName brand={brandIn(guide.title.replace(/^Connect (a |an )?/, ''))}>{guide.title}</BrandName></DialogTitle>
           <DialogDescription>{s.title}</DialogDescription>
         </DialogHeader>
         <div className="rounded-[10px] border bg-muted/40 p-4">

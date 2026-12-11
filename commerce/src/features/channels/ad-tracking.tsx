@@ -5,7 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleDashed, Loader2, Radar, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { BrandLogo } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandName } from '@/components/brand/brand-logo'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { ErrorState, Spinner } from '@/components/common/states'
@@ -238,7 +238,7 @@ function RecentPurchases({ rows }: { rows: AdQueueRow[] }) {
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-xs">
             <thead className="bg-muted/40 text-left text-muted-foreground">
-              <tr><th className="px-2.5 py-1.5 font-medium">Order</th><th className="px-2.5 py-1.5 font-medium">Status</th><th className="px-2.5 py-1.5 font-medium">Meta</th><th className="px-2.5 py-1.5 font-medium">TikTok</th><th className="px-2.5 py-1.5 font-medium">Google</th><th className="px-2.5 py-1.5 font-medium">When</th></tr>
+              <tr><th className="px-2.5 py-1.5 font-medium">Order</th><th className="px-2.5 py-1.5 font-medium">Status</th><th className="px-2.5 py-1.5 font-medium"><BrandName brand="meta" size={14}>Meta</BrandName></th><th className="px-2.5 py-1.5 font-medium"><BrandName brand="tiktok" size={14}>TikTok</BrandName></th><th className="px-2.5 py-1.5 font-medium"><BrandName brand="google-ads" size={14}>Google</BrandName></th><th className="px-2.5 py-1.5 font-medium">When</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (

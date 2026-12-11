@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, MessageSquare, Printer, Receipt as ReceiptIcon, ShieldCheck, Sparkles, Wallet, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Printer, Receipt as ReceiptIcon, Sparkles, Wallet, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Field } from '@/components/common/field'
 import { ErrorState, LoadingState } from '@/components/common/states'
@@ -16,6 +16,7 @@ import {
 } from '@/services/billing-payments'
 import { payInvoice } from '@/services/credits'
 import { CreditPackages, GATEWAY_SHORT, PayDialog, useMyCredits } from './credits-section'
+import { BrandLogo, BrandName } from '@/components/brand/brand-logo'
 
 export function useMyBilling() {
   return useQuery({ queryKey: ['my-billing'], queryFn: myBilling, staleTime: 15_000 })
@@ -32,7 +33,7 @@ function BuyCard({ type, pricing, billing, balance, packages }: { type: BuyType;
     <Card className="h-full">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
-          {money ? <Wallet className="size-4 text-muted-foreground" /> : type === 'SMS' ? <MessageSquare className="size-4 text-muted-foreground" /> : <ShieldCheck className="size-4 text-muted-foreground" />}
+          {money ? <Wallet className="size-4 text-muted-foreground" /> : type === 'SMS' ? <BrandLogo brand="sms" size={20} decorative /> : <BrandLogo brand="courier-history" size={20} decorative />}
           {money ? 'Top up balance' : type === 'SMS' ? 'Buy SMS credits' : 'Buy courier check credits'}
         </CardTitle>
         <CardDescription>
@@ -259,7 +260,7 @@ function ReceiptDialog({ paymentId, onClose }: { paymentId: string; onClose: () 
               <dt className="text-muted-foreground">Invoice</dt><dd className="font-mono">{r.data.invoice.number}</dd>
               <dt className="text-muted-foreground">Reference</dt><dd className="font-mono">{r.data.payment.reference}</dd>
               <dt className="text-muted-foreground">Paid</dt><dd>{formatDateTime(r.data.payment.paid_at)}</dd>
-              <dt className="text-muted-foreground">Method</dt><dd>{r.data.payment.provider === 'bkash' ? 'bKash' : r.data.payment.provider ?? r.data.payment.method}</dd>
+              <dt className="text-muted-foreground">Method</dt><dd><BrandName value={r.data.payment.provider}>{r.data.payment.provider === 'bkash' ? 'bKash' : r.data.payment.provider ?? r.data.payment.method}</BrandName></dd>
               {r.data.payment.transaction && <><dt className="text-muted-foreground">Transaction</dt><dd className="font-mono">{r.data.payment.transaction}</dd></>}
               {r.data.invoice.period_start && <><dt className="text-muted-foreground">Period</dt><dd>{formatDate(r.data.invoice.period_start)} – {formatDate(r.data.invoice.period_end)}</dd></>}
             </dl>

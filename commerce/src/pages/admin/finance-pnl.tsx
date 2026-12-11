@@ -31,6 +31,7 @@ import {
   type FinancialOrderRow, type FinancialsBasis, type OrderFinancials,
   orderFinancials, orderFinancialsOrders, rebuildCost, recalculateOrders,
 } from '@/services/finance'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 const QUICK = ['today', 'yesterday', '7d', '30d', 'month'] as const
 const BASIS: Array<{ value: FinancialsBasis; label: string; hint: string }> = [
@@ -219,7 +220,7 @@ function Summary({ r }: { r: OrderFinancials }) {
               <ul className="space-y-2.5 text-sm">
                 {r.channels.slice(0, 5).map((c) => (
                   <li key={c.key} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate">{c.name} <span className="text-xs text-muted-foreground">· {PLATFORM[c.platform] ?? c.platform}</span></span>
+                    <span className="min-w-0 flex-1 truncate">{c.name} <BrandName value={c.platform} size={14} className="text-xs text-muted-foreground">· {PLATFORM[c.platform] ?? c.platform}</BrandName></span>
                     <span className="text-xs text-muted-foreground tabular-nums">{formatMoney(c.sales)}</span>
                     <span className={cn('w-24 text-right font-medium tabular-nums', toNumber(c.profit) < 0 && 'text-red-600')}>{formatMoney(c.profit)}</span>
                   </li>
@@ -466,7 +467,7 @@ function Channels({ r }: { r: OrderFinancials }) {
                 <td className="py-2">
                   <div className="font-medium">{c.name}</div>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {PLATFORM[c.platform] ?? c.platform}
+                    <BrandName value={c.platform} size={14}>{PLATFORM[c.platform] ?? c.platform}</BrandName>
                     {c.missing_cost_orders > 0 && <span className="text-amber-700">· {c.missing_cost_orders} without product cost</span>}
                   </div>
                 </td>
@@ -593,7 +594,7 @@ function DeliveredOrders({ range, basis }: { range: DateRange; basis: Financials
                       <div className="max-w-48 truncate text-xs text-muted-foreground">{o.customer ?? o.phone ?? ''}</div>
                     </td>
                     <td className="py-2 text-muted-foreground">{formatDate(o.day)}</td>
-                    <td className="py-2">{o.channel}{o.platform !== 'OWN' && <Badge variant="outline" className="ml-1.5 text-[10px]">{PLATFORM[o.platform] ?? o.platform}</Badge>}</td>
+                    <td className="py-2">{o.channel}{o.platform !== 'OWN' && <Badge variant="outline" className="ml-1.5 gap-1 text-[10px]"><BrandLogoFor value={o.platform} size={12} />{PLATFORM[o.platform] ?? o.platform}</Badge>}</td>
                     <td className="py-2 text-right tabular-nums">{formatMoney(o.sales)}</td>
                     <td className="py-2 text-right tabular-nums">{o.missing_cost ? <span className="inline-flex items-center gap-1.5">{formatMoney(o.product_cost)} <CertaintyBadge value="unavailable" /></span> : formatMoney(o.product_cost)}</td>
                     <td className="py-2 text-right tabular-nums">{o.delivery_estimated ? <span className="inline-flex items-center gap-1.5">{formatMoney(o.delivery_cost)} <CertaintyBadge value="estimated" /></span> : formatMoney(o.delivery_cost)}</td>
