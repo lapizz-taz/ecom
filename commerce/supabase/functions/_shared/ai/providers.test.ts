@@ -292,12 +292,12 @@ describe('a thinking setting Gemini refuses without saying so', () => {
   }
   const zeroBudget = (b: { generationConfig: Record<string, unknown> }) => (b.generationConfig.thinkingConfig as { thinkingBudget?: number } | undefined)?.thinkingBudget === 0
 
-  it('thinking off refused: asked again without it, and the comment reply is written', async () => {
+  it('thinking off refused: asked again with the least budget the chat answers use, and the comment reply is written', async () => {
     const { f, bodies } = refuses(zeroBudget)
     const out = await generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t1', json: true, thinking: 0, contents: [{ role: 'user', parts: [{ text: 'Price koto?' }] }] }, f as unknown as typeof fetch)
     expect(JSON.parse(out.text)).toMatchObject({ intent: 'PRICE' })
     expect(bodies).toHaveLength(2)
-    expect(bodies[1].generationConfig.thinkingConfig).toBeUndefined()
+    expect(bodies[1].generationConfig.thinkingConfig).toEqual({ thinkingBudget: 512 })
     // Remembered: the next call goes without it at once.
     await generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t1', thinking: 0, contents: [{ role: 'user', parts: [{ text: 'hi' }] }] }, f as unknown as typeof fetch)
     expect(bodies).toHaveLength(3)

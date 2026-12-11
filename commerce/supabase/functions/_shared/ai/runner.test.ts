@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { answerConversation } from './runner.ts'
+import { answerConversation, clearAnswerCaches } from './runner.ts'
 import type { AiContext, AiMessage } from './types.ts'
 
 // A real conversation answered end to end against a stand-in database, AI models and Meta (the owner's acceptance
@@ -139,7 +139,7 @@ const run = (admin: SupabaseClient) => answerConversation({ admin, merchantId: '
 const finished = (w: World) => w.calls.filter((c) => c.fn === 'ai_finish').map((c) => c.args.p as Record<string, unknown>)
 const handed = (w: World) => w.calls.filter((c) => c.fn === 'ai_handover').map((c) => String(c.args.p_reason))
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => { vi.unstubAllGlobals(); clearAnswerCaches() })
 
 describe('AI reply credits', () => {
   it('no credits left: the model is not asked, nothing is sent, and the chat waits for the team with the reason', async () => {
@@ -286,5 +286,47 @@ describe('what was about to be sent stops when a person or the customer steps in
     expect(w.meta.filter((m) => m.attachment)).toHaveLength(1)
     const photo = w.recorded.find((x) => (x.attachments ?? []).length)
     expect(photo?.attachments?.[0]).toMatchObject({ type: 'image', product_id: 'p-leaf', name: 'Leaf Bracelet (Silver)' })
+  })
+})
+
+// 12 Dec 2026, the owner: "this chat for taking orders took long time to reply". Live, answers took 9 to 16 seconds: the
+// reads before the AI model ran one after another (about half a second each), and the keys were read on every answer.
+describe('answering fast', () => {
+  /** The same stand-in database, each call taking `ms`; counts how many run at the same time. */
+  const slow = (admin: SupabaseClient, ms: number) => {
+    let now = 0
+    const peaks: number[] = []
+    const rpc = admin.rpc.bind(admin)
+    return {
+      admin: { ...admin, from: admin.from.bind(admin), rpc: async (fn: string, args?: Record<string, unknown>) => {
+        now++
+        peaks.push(now)
+        await new Promise((r) => setTimeout(r, ms))
+        now--
+        return rpc(fn, args)
+      } } as unknown as SupabaseClient,
+      peak: () => Math.max(...peaks),
+    }
+  }
+
+  it('the reads before the AI model run side by side, and the trace says where the time went', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60.' }], credits: { ok: true, charging: true } })
+    const s = slow(admin, 30)
+    expect(await run(s.admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
+    // The credit check, the model's key, products still to send and the channel's token: at the same time.
+    expect(s.peak()).toBeGreaterThanOrEqual(4)
+    const trace = (finished(w)[0].steps as Array<{ tool: string; note?: string; args?: { timing?: { model_ms: number[]; setup_ms: number; sent_ms: number } } }>).find((x) => x.tool === 'trace')!
+    expect(trace.args?.timing?.model_ms).toHaveLength(1)
+    expect(trace.args?.timing?.setup_ms).toBeGreaterThan(0)
+    expect(trace.note).toMatch(/times: ready \d+\.\d s, AI \d+\.\d s, answer made at \d+\.\d s, sent at \d+\.\d s/)
+  })
+
+  it('the model\'s keys and the channel\'s token are read once a minute, not on every answer (each webhook has its own database client)', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60.' }, { text: 'Ji.' }] })
+    await run(admin)
+    await run({ ...admin, rpc: admin.rpc.bind(admin), from: admin.from.bind(admin) } as unknown as SupabaseClient)
+    expect(w.calls.filter((c) => c.fn === 'platform_secret_get')).toHaveLength(1)
+    expect(w.calls.filter((c) => c.fn === 'integration_secret_get')).toHaveLength(1)
+    expect(w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60.', 'Ji.'])
   })
 })

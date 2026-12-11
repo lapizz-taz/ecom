@@ -264,7 +264,10 @@ describe('AI assistant: orders only after a yes', () => {
     expect(r.state.pending).toBeNull()
     expect(r.state.orderId).toBe('o-1')
     expect(r.text).toContain('W10501')
-    expect(r.state.steps.filter((s) => s.tool === 'place_order')[1].result).toMatch(/no order summary/i)
+    // A plain yes to the summary they saw is done at once, without asking the AI model (12 Dec 2026: answers were slow).
+    expect(g.f).not.toHaveBeenCalled()
+    expect(r.state.steps.filter((s) => s.tool === 'place_order')).toHaveLength(1)
+    expect(r.state.steps.some((s) => s.tool === 'confirmation')).toBe(true)
   })
 
   it('a "yes" the customer never wrote, or a "na", places nothing', async () => {

@@ -51,6 +51,8 @@ export interface TurnResult {
   model?: string
   /** Where the conversation goes in AI Management (null: where it is, or Active; an order request is set when placed). */
   route: { queue: 'TICKET' | 'UNREPLIED' | 'PREORDER' | 'PAYMENT' | 'SPAM' | null; intent: Intent | null }
+  /** Where the time went: each call to the AI model, and the whole turn (tools and checks included). */
+  timing?: { model_ms: number[]; turn_ms: number; setup_ms?: number; answered_ms?: number; sent_ms?: number }
 }
 
 const MAX_ROUNDS = 6
@@ -191,6 +193,7 @@ export function splitText(text: string, max = 1900): string[] {
 }
 
 export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnResult> {
+  const turnStarted = Date.now()
   const now = deps.now ?? (() => new Date())
   const usage = { input: 0, output: 0 }
   const add = (u: { input: number; output: number }) => { usage.input += u.input; usage.output += u.output }
@@ -311,16 +314,24 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let text = ''
   let rounds = 0
   let nudged = false
+  /** How long each call to the AI model took (for Activity: where an answer's time goes). */
+  const modelMs: number[] = []
   let answeredBy = ''
   /** The model's last answer when it was words only, no tool call (the output check asks again after it). */
   let lastOut: string | null = null
+  // A plain yes to the summary they were shown places the order (or applies the change) at once, without asking the AI
+  // model first (12 Dec 2026, the owner: the order took too long to come; the model's turn alone was seconds).
+  const quickYes = await confirmYes()
+  if (quickYes) state.steps.push({ tool: 'confirmation', note: 'A plain yes to the summary: done at once, without the AI model' })
   try {
-    for (; rounds < MAX_ROUNDS; rounds++) {
+    for (; !quickYes && rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
       // A server call has a fixed number of outgoing requests: the last ones are kept for sending and saving the answer.
       if (rounds > 0 && callsMade() >= MODEL_CALLS) break
+      const askedAt = Date.now()
       const out = await generate({ ...via(deps.gemini),
         system, contents, tools: toolsFor(ctx), temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
+      modelMs.push(Date.now() - askedAt)
       add(out.usage)
       // Another model of Super Admin's list answered (the first one failed): noted once, for tracing.
       const by = (out as { provider?: string; model?: string }).provider
@@ -719,5 +730,6 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const flat = (t: string) => t.split('\n').map((l) => l.replace(/^•\s*/, '').trim()).filter(Boolean).join(', ')
   const photosLine = cards.length ? `Photos: ${cards.map((c) => `${c.title} (${flat(c.subtitle)})`).join('; ')}` : ''
   const logged = [greet ? greeting : '', body, photosLine, closing, handoff ? handoffMessage : ''].filter(Boolean).join('\n\n')
-  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route, ...(answeredBy ? { model: answeredBy } : {}) }
+  return { outgoing, text: logged, state, lang, transcripts, usage, rounds: rounds + 1, handoff, route, ...(answeredBy ? { model: answeredBy } : {}),
+    timing: { model_ms: modelMs, turn_ms: Date.now() - turnStarted } }
 }
