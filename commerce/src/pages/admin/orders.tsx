@@ -500,9 +500,11 @@ export function OrdersPage({ view }: { view: View }) {
         </div>
       )}
 
-      {/* One track for both lists: the open tab is a small raised step, not a black pill. */}
+      {/* One track for both lists: the open tab is a small raised step, not a black pill.
+          On a computer the tabs wrap so every one shows (Cancelled and All used to sit out of sight past
+          Advance due, with no scrollbar to tell); on a phone the row still swipes sideways. */}
       {tabs.length > 0 && (
-        <div className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1" role="tablist">
+        <div className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1 sm:flex-wrap sm:overflow-x-visible" role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
               className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
