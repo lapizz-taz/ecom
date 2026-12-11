@@ -50,6 +50,7 @@ import {
 } from '../_shared/inbox/oauth.ts'
 import { type InboxEvent, insideReplyWindow, parseWebhook, validSignature } from '../_shared/inbox/parse.ts'
 import { HISTORY_CHATS_PER_CALL, historyFields, parseHistory } from '../_shared/inbox/history.ts'
+import { webhookProblem } from '../_shared/inbox/webhook-log.ts'
 import { MetaApiError } from '../_shared/meta/graph.ts'
 import { logEvent } from '../_shared/monitoring.ts'
 import { REPLY_TEXTS, WHATSAPP_BUTTONS } from '../_shared/notifications/defaults.ts'
@@ -710,15 +711,15 @@ async function webhook(req: Request): Promise<Response> {
   }
   // One line per delivery, so "messages are not arriving" can be told apart from "Meta sends nothing".
   const root = body && typeof body === 'object' ? body as { object?: unknown; entry?: Array<{ id?: unknown }> } : {}
-  // Written to the error log only when something Meta sent was not stored (11 Dec 2026: a line for every delivery was
-  // 16,000 entries of "1 event(s), 1 stored" in the Error Tracker and one more database write per webhook). The
-  // function's own log still has every delivery.
-  const line = `Meta webhook: ${events.length} event(s), ${stored} stored`
-  if (stored < events.length) {
-    void logEvent({ level: 'INFO', category: 'WEBHOOK', source: 'inbox', message: line,
+  // Written to the error log only when something Meta sent could not be handled (an account or channel no store has).
+  // Read receipts, statuses, referrals, edits and Meta's repeats store no new message and are not errors (#1508: every
+  // "seen" receipt wrote "1 event(s), 0 stored"). The function's own log still has every delivery.
+  const problem = webhookProblem({ events: events.length, stored, ...skipped })
+  if (problem) {
+    void logEvent({ level: 'INFO', category: 'WEBHOOK', source: 'inbox', message: problem,
       context: { object: root.object ?? null, accounts: (root.entry ?? []).slice(0, 5).map((x) => String(x?.id ?? '')), types: [...new Set(events.map((e) => e.type))], ...skipped } })
   } else {
-    console.warn(`[INFO] WEBHOOK/inbox: ${line}`)
+    console.warn(`[INFO] WEBHOOK/inbox: Meta webhook: ${events.length} event(s), ${stored} stored`)
   }
   return json(req, { ok: true, events: events.length, stored })
 }
