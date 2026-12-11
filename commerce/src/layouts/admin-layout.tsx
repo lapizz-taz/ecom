@@ -35,7 +35,7 @@ import { type AdminTheme, setAdminTheme, useAdminTheme, useAdminThemePreference 
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { type Access, hasAccess } from '@/lib/access'
 import { deviceLabel } from '@/lib/device'
-import { batcher } from '@/lib/batch'
+import { batcher, refresher } from '@/lib/batch'
 import { usePresence } from '@/lib/presence'
 import { formatMoney, initials } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
@@ -160,11 +160,13 @@ function useNewOrderAlerts(enabled: boolean, me: string | undefined, sound: bool
         }
       })
     }, 1500)
-    const changes = batcher<true>(() => { void queryClient.invalidateQueries({ queryKey: ['orders'] }) })
+    // Order updates (courier syncs change hundreds of them, one by one): every order list and count re-read at most
+    // once every 15 seconds, and not at all while the tab is hidden (error #16103).
+    const changes = refresher(() => { void queryClient.invalidateQueries({ queryKey: ['orders'] }) })
     const channel = supabase
       .channel('admin-new-orders')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => arrivals.push(payload.new as NewOrder))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => changes.push(true))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => changes.push())
       .subscribe()
     return () => {
       arrivals.cancel()
