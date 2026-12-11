@@ -71,3 +71,24 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 - **Player stats are hidden during play** (they would show who was imposter in a round in progress)
   and appear in the end-of-game summary. MVP, Best Liar and Sharp Eye list everyone tied for the
   top; an award with a top of 0 goes to nobody.
+
+## Content (phase 2)
+
+- **One validator for all packs** (`packages/content/src/validate.ts`): built-in packs get the
+  strict rules (close word on every word, 60 words free / 30 premium); custom packs (phase 7) get
+  the same checks with a minimum of 5 and no close word required.
+- **A word appears in one pack only**, across all built-in packs (English or Bangla form), so a game
+  with several packs never deals the same word twice in a deck. Aliases may not match another word
+  of the same pack (a Last Gasp guess must not match two words).
+- **Every built-in word has two hints**: `hints[0]` vague (a category or feeling, 1–3 words),
+  `hints[1]` stronger (2–5 words). Neither may contain the word; the validator checks.
+- **Brand names** are refused by a blocklist (case-insensitive, whole word). Everyday words that are
+  also brand names (apple, yellow, rocket, keya) are not on it.
+- **The 18+ pack** ("Spicy") is premium and `adult: true`; `catalogFor()` leaves it out unless
+  Settings → Show 18+ packs is on. It is cheeky, not explicit.
+- **Party Pass**: `PARTY_PASS_ENFORCED = false` lives in `@lukochuri/content`; `isPackLocked()` is
+  the one place that reads it. No payment code.
+- **UI dictionaries** live in `@lukochuri/content/i18n` (English and Bangla, same keys and
+  placeholders, checked by the type and a test). Bangla uses the friendly তুমি form, as people talk
+  at a party. Numbers in the Bangla UI use Bangla digits (০–৯). Plurals are `.one` / `.other` keys.
+  Engine error codes and notices each have a message.
