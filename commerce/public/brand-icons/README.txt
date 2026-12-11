@@ -14,3 +14,6 @@ PayStation: no app or separate icon exists, so this is its main "Pay station" lo
 No SVG exists for the 7 Bangladesh / Meta Business Suite icons.
 
 All icons are trademarks of their owners.
+
+WhatsApp Business (png/whatsapp-business.png, 223 x 224 px): the owner's icon of 11 Dec 2026,
+  cut from the dark backdrop it was sent on; the icon itself is unchanged.

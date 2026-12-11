@@ -7,7 +7,7 @@ const PUBLIC = join(__dirname, '../../../public')
 
 describe('brand icons', () => {
   it('has the owner’s file for every brand and service, SVG where there is one and PNG for the rest', () => {
-    expect(BRANDS).toHaveLength(20)
+    expect(BRANDS).toHaveLength(21)
     for (const b of BRANDS) expect(existsSync(join(PUBLIC, brandSrc(b))), b).toBe(true)
     const svg = ['facebook', 'instagram', 'messenger', 'meta', 'tiktok', 'shopify', 'woocommerce', 'sms', 'cloud-calling', 'website-api', 'courier-history']
     for (const b of BRANDS) expect(brandSrc(b).endsWith(svg.includes(b) ? '.svg' : '.png'), b).toBe(true)
@@ -26,6 +26,7 @@ describe('brand icons', () => {
     expect(brandOf('Carry Bee')).toBe('carrybee')
     expect(brandOf('carrybee')).toBe('carrybee')
     expect(brandOf('REDX')).toBe('redx')
+    expect(brandOf('WHATSAPP')).toBe('whatsapp')
     expect(brandOf('bkash')).toBe('bkash')
     expect(brandOf('PayStation')).toBe('paystation')
     expect(brandOf('SHOPIFY')).toBe('shopify')
@@ -36,6 +37,6 @@ describe('brand icons', () => {
     expect(brandOf('Meta Business Suite')).toBe('meta-business-suite')
     expect(brandOf('sslcommerz')).toBe('sslcommerz')
     expect(brandOf('GOOGLE')).toBe('google-ads')
-    for (const other of ['WHATSAPP', 'nagad', 'WEB', 'OTHER', '', null, undefined]) expect(brandOf(other)).toBeNull()
+    for (const other of ['nagad', 'WEB', 'OTHER', '', null, undefined]) expect(brandOf(other)).toBeNull()
   })
 })
