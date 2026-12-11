@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import type { NavCounts } from './nav-config'
 import { BrandLogo } from '@/components/brand/brand-logo'
+import { LogoMark } from '@/components/brand/logo'
 
 /**
  * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is nine rows: the dashboard,
@@ -67,7 +68,8 @@ export const AI_NAV: AiNavGroup[] = [
     label: 'AI Sales Agent', icon: <Bot />,
     items: [
       { label: 'AI Trainer', to: `${AI_HOME}/trainer`, icon: <GraduationCap /> },
-      { label: 'Chat Reply', to: `${AI_HOME}/chat-reply`, icon: <Bot /> },
+      // Was "Chat Reply" (renamed 12 Dec 2026, at the owner's word): the test chat with the shop's own assistant.
+      { label: 'Fullfilio AI', to: `${AI_HOME}/chat-reply`, icon: <LogoMark className="size-4 rounded-[4px] dark:ring-0" /> },
       { label: 'Comment Reply', to: `${AI_HOME}/comment-reply`, icon: <MessageCircleReply /> },
       { label: 'Meta Ads', to: `${AI_HOME}/meta-ads`, icon: <BrandLogo brand="meta" size={16} decorative /> },
       { label: 'Meta Conversation', to: `${AI_HOME}/meta-conversations`, icon: <BrandLogo brand="messenger" size={16} decorative /> },

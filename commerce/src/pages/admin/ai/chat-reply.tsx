@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot } from 'lucide-react'
+import { LogoMark } from '@/components/brand/logo'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -25,7 +25,7 @@ export const SCENARIOS: Array<{ id: string; label: string; questions: string[] }
 ]
 
 /**
- * AI Messaging → Chat Reply: a chat with the AI sales agent as a customer would have it, to see how it answers before
+ * AI Messaging → Fullfilio AI (was Chat Reply): a chat with the AI sales agent as a customer would have it, to see how it answers before
  * anything is published. Nothing is sent to anyone, no order is made and no credit is used.
  */
 export default function AiChatReplyPage() {
@@ -45,7 +45,7 @@ export default function AiChatReplyPage() {
   return (
     <div className="mx-auto flex h-[calc(100dvh-7.5rem)] min-h-[520px] max-w-4xl flex-col gap-3 in-data-[phone-bar]:h-[calc(100dvh-12rem)]">
       <div className="space-y-0.5">
-        <h1 className="flex items-center gap-2 text-lg font-medium"><Bot className="size-5 shrink-0" /> Chat Reply</h1>
+        <h1 className="flex items-center gap-2 text-lg font-medium"><LogoMark className="size-5 rounded-[5px]" /> Fullfilio AI</h1>
         <p className="text-sm text-muted-foreground">Write as a customer and see how your AI sales agent answers. Nothing is sent to anyone, no order is made and no credit is used.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
