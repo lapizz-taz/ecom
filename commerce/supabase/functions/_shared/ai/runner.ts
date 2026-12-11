@@ -539,7 +539,12 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       // Meta refused the Page or the customer, or did not say whether the reply arrived: trying again by itself cannot
       // help (and could send the same reply twice), so the chat waits for a person at once.
       const final = !!send?.final
-      void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `AI assistant could not answer: ${message}`,
+      // Meta refusing for a reason that is the store's Page, connection or customer (on hold, signed out, a missing
+      // permission, the 24 hours, a customer who blocked the Page) is not a fault in Fullfilio: the store sees it beside
+      // the channel and the chat waits in Unreplied, so it is a warning. A model failure, an unknown refusal or a send
+      // Meta did not confirm stays an error (error #17765: a Page hold reopened the Error Tracker with every message).
+      const storeSide = !!send && ['RESTRICTED', 'TOKEN', 'PERMISSION', 'WINDOW', 'UNREACHABLE'].includes(send.kind)
+      void logEvent({ level: storeSide ? 'WARN' : 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `AI assistant could not answer: ${message}`,
         context: { conversation_id: conversationId, kind, ...(send ? { meta_status: send.status ?? null, meta_code: send.code ?? null, meta_subcode: send.subcode ?? null, meta_trace: send.trace ?? null } : {}) } })
       await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
         p: { status: 'FAILED', kind, final, error: message.slice(0, 500), ms: Date.now() - started, model: context.platform.model,

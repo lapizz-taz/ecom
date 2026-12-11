@@ -224,6 +224,26 @@ describe('Meta refuses the send', () => {
     expect(JSON.stringify(w.calls)).not.toContain('PAGE-TOKEN')
   })
 
+  // Error #17765 (Sonar, 9 and 11 Dec 2026: HTTP 400, code 10, subcode 1893063): Meta's hold on the Page is the store's
+  // to see (Channels → Needs attention, the chat in Unreplied), not a fault in Fullfilio, so it is a warning in the
+  // log. Logged as an error it opened the Error Tracker again with every customer message that came in during the hold.
+  it('a Page on hold at Meta is a warning in the log, not a Fullfilio error; a model failure still is an error', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const warns = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const live = { status: 400, error: { ...restricted.error, error_subcode: 1893063, fbtrace_id: 'AKJnRzOBXstirphG6jMff6Z' } }
+    const { admin } = world({ messages: [msg('m1', 'IN', 'Ata koto?', 5)], gemini: [{ text: 'Dam ৳690.' }], metaFails: live })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+    const said = (spy: typeof errors) => spy.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('AI assistant could not answer'))
+    expect(said(errors)).toEqual([])
+    expect(said(warns)).toEqual([expect.stringMatching(/^\[WARN\] JOB\/ai-assistant: AI assistant could not answer: Meta has temporarily stopped this Page/)])
+
+    errors.mockClear(); warns.mockClear()
+    const failing = world({ messages: [msg('m1', 'IN', 'wholesale den?', 5)], gemini: [{ status: 503 }, { status: 503 }, { status: 503 }, { status: 503 }] })
+    await run(failing.admin)
+    expect(said(errors)).toHaveLength(1)
+    errors.mockRestore(); warns.mockRestore()
+  })
+
   it('Meta does not answer (a timeout): "Delivery unconfirmed", and the reply is not sent a second time by itself', async () => {
     const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690 apu.' }], metaFails: 'timeout' })
     expect(await run(admin)).toMatchObject({ status: 'FAILED' })
