@@ -1,0 +1,1484 @@
+{
+  "id": "places",
+  "name": {
+    "en": "Places",
+    "bn": "জায়গা"
+  },
+  "emoji": "🏞️",
+  "premium": false,
+  "words": [
+    {
+      "id": "hospital",
+      "en": "Hospital",
+      "bn": "হাসপাতাল",
+      "close": {
+        "en": "Clinic",
+        "bn": "ক্লিনিক"
+      },
+      "hints": [
+        {
+          "en": "Long queues",
+          "bn": "লম্বা লাইন"
+        },
+        {
+          "en": "Doctors, wards, emergency",
+          "bn": "ডাক্তার, ওয়ার্ড, জরুরি বিভাগ"
+        }
+      ],
+      "aliases": [
+        "haspatal",
+        "medical"
+      ]
+    },
+    {
+      "id": "bus-stand",
+      "en": "Bus Stand",
+      "bn": "বাসস্ট্যান্ড",
+      "close": {
+        "en": "Railway Station",
+        "bn": "রেলস্টেশন"
+      },
+      "hints": [
+        {
+          "en": "Travel point",
+          "bn": "যাত্রার জায়গা"
+        },
+        {
+          "en": "Counters, helpers shouting routes",
+          "bn": "কাউন্টার, হেলপারের হাঁকডাক"
+        }
+      ],
+      "aliases": [
+        "bus stop",
+        "bus terminal",
+        "bas stand"
+      ]
+    },
+    {
+      "id": "railway-station",
+      "en": "Railway Station",
+      "bn": "রেলস্টেশন",
+      "close": {
+        "en": "Bus Stand",
+        "bn": "বাসস্ট্যান্ড"
+      },
+      "hints": [
+        {
+          "en": "Travel point",
+          "bn": "যাত্রার জায়গা"
+        },
+        {
+          "en": "Platforms, porters, a long whistle",
+          "bn": "প্ল্যাটফর্ম, কুলি, লম্বা হুইসেল"
+        }
+      ],
+      "aliases": [
+        "rail station",
+        "train station",
+        "station"
+      ]
+    },
+    {
+      "id": "nodir-ghat",
+      "en": "Nodir Ghat",
+      "bn": "নদীর ঘাট",
+      "close": {
+        "en": "Pukur Par",
+        "bn": "পুকুরপাড়"
+      },
+      "hints": [
+        {
+          "en": "Water's edge",
+          "bn": "পানির ধারে"
+        },
+        {
+          "en": "Boats tied up, steps into water",
+          "bn": "নৌকা বাঁধা, সিঁড়ি নেমে গেছে জলে"
+        }
+      ],
+      "aliases": [
+        "river ghat",
+        "ghat",
+        "nodir ghaat"
+      ]
+    },
+    {
+      "id": "ferry-ghat",
+      "en": "Ferry Ghat",
+      "bn": "ফেরিঘাট",
+      "close": {
+        "en": "Launch Ghat",
+        "bn": "লঞ্চঘাট"
+      },
+      "hints": [
+        {
+          "en": "River crossing",
+          "bn": "নদী পারাপার"
+        },
+        {
+          "en": "Vehicles queue to board",
+          "bn": "গাড়ির লম্বা সারি, ওঠার অপেক্ষা"
+        }
+      ],
+      "aliases": [
+        "ferry ghaat",
+        "ferighat",
+        "ferry terminal"
+      ]
+    },
+    {
+      "id": "tea-stall",
+      "en": "Tea Stall",
+      "bn": "চায়ের দোকান",
+      "close": {
+        "en": "Mudir Dokan",
+        "bn": "মুদি দোকান"
+      },
+      "hints": [
+        {
+          "en": "Adda spot",
+          "bn": "আড্ডার জায়গা"
+        },
+        {
+          "en": "Bench, kettle, biscuit jars",
+          "bn": "বেঞ্চ, কেতলি, বয়ামে বিস্কুট"
+        }
+      ],
+      "aliases": [
+        "tong",
+        "cha er dokan",
+        "tong dokan",
+        "chayer dokan"
+      ]
+    },
+    {
+      "id": "mudir-dokan",
+      "en": "Mudir Dokan",
+      "bn": "মুদি দোকান",
+      "close": {
+        "en": "Tea Stall",
+        "bn": "চায়ের দোকান"
+      },
+      "hints": [
+        {
+          "en": "Neighbourhood buying",
+          "bn": "পাড়ার কেনাকাটা"
+        },
+        {
+          "en": "Rice, oil, sold on credit",
+          "bn": "চাল, তেল, বাকিতে বিক্রি"
+        }
+      ],
+      "aliases": [
+        "grocery",
+        "mudi dokan",
+        "grocery shop"
+      ]
+    },
+    {
+      "id": "rooftop",
+      "en": "Rooftop",
+      "bn": "ছাদ",
+      "close": {
+        "en": "Baranda",
+        "bn": "বারান্দা"
+      },
+      "hints": [
+        {
+          "en": "House top",
+          "bn": "বাড়ির মাথা"
+        },
+        {
+          "en": "Clothes drying, evening adda, tank",
+          "bn": "শুকাতে দেওয়া কাপড়, সন্ধ্যার আড্ডা, পানির ট্যাংক"
+        }
+      ],
+      "aliases": [
+        "chad",
+        "chhad",
+        "roof",
+        "chhaad"
+      ]
+    },
+    {
+      "id": "village-haat",
+      "en": "Village Haat",
+      "bn": "গ্রামের হাট",
+      "close": {
+        "en": "Macher Bazar",
+        "bn": "মাছের বাজার"
+      },
+      "hints": [
+        {
+          "en": "Twice a week",
+          "bn": "সপ্তাহে দুদিন"
+        },
+        {
+          "en": "Open ground, farmers, haggling",
+          "bn": "খোলা মাঠ, চাষির পসরা, দরদাম"
+        }
+      ],
+      "aliases": [
+        "haat",
+        "hat",
+        "gramer haat"
+      ]
+    },
+    {
+      "id": "macher-bazar",
+      "en": "Macher Bazar",
+      "bn": "মাছের বাজার",
+      "close": {
+        "en": "Village Haat",
+        "bn": "গ্রামের হাট"
+      },
+      "hints": [
+        {
+          "en": "Wet floor",
+          "bn": "ভেজা মেঝে"
+        },
+        {
+          "en": "Scales, ice, prices shouted",
+          "bn": "আঁশ, বরফ, চিৎকার করে দাম"
+        }
+      ],
+      "aliases": [
+        "fish market",
+        "macher bajar"
+      ]
+    },
+    {
+      "id": "post-office",
+      "en": "Post Office",
+      "bn": "পোস্ট অফিস",
+      "close": {
+        "en": "Bank",
+        "bn": "ব্যাংক"
+      },
+      "hints": [
+        {
+          "en": "Government counter",
+          "bn": "সরকারি কাউন্টার"
+        },
+        {
+          "en": "Stamps, letters, a red box",
+          "bn": "ডাকটিকিট, চিঠি, লাল বাক্স"
+        }
+      ],
+      "aliases": [
+        "dakghor",
+        "dak ghor",
+        "dakghar"
+      ]
+    },
+    {
+      "id": "thana",
+      "en": "Thana",
+      "bn": "থানা",
+      "close": {
+        "en": "Adalot",
+        "bn": "আদালত"
+      },
+      "hints": [
+        {
+          "en": "Uniform place",
+          "bn": "ইউনিফর্মের জায়গা"
+        },
+        {
+          "en": "You file a GD here",
+          "bn": "এখানে জিডি করতে হয়"
+        }
+      ],
+      "aliases": [
+        "police station",
+        "thana office"
+      ]
+    },
+    {
+      "id": "adalot",
+      "en": "Adalot",
+      "bn": "আদালত",
+      "close": {
+        "en": "Thana",
+        "bn": "থানা"
+      },
+      "hints": [
+        {
+          "en": "Formal building",
+          "bn": "গম্ভীর ভবন"
+        },
+        {
+          "en": "Lawyers in black, a judge",
+          "bn": "কালো কোটের উকিল, বিচারক"
+        }
+      ],
+      "aliases": [
+        "court",
+        "adalat",
+        "kort"
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "en": "Pharmacy",
+      "bn": "ফার্মেসি",
+      "close": {
+        "en": "Clinic",
+        "bn": "ক্লিনিক"
+      },
+      "hints": [
+        {
+          "en": "Small shop",
+          "bn": "ছোট দোকান"
+        },
+        {
+          "en": "Strips of tablets, open late",
+          "bn": "ট্যাবলেটের পাতা, রাত পর্যন্ত খোলা"
+        }
+      ],
+      "aliases": [
+        "oshudher dokan",
+        "medicine shop",
+        "farmacy"
+      ]
+    },
+    {
+      "id": "shopping-mall",
+      "en": "Shopping Mall",
+      "bn": "শপিং মল",
+      "close": {
+        "en": "Market",
+        "bn": "মার্কেট"
+      },
+      "hints": [
+        {
+          "en": "Big building",
+          "bn": "বড় ভবন"
+        },
+        {
+          "en": "Escalators, food court, AC",
+          "bn": "চলন্ত সিঁড়ি, ফুড কোর্ট, এসি"
+        }
+      ],
+      "aliases": [
+        "mall",
+        "shoping mall"
+      ]
+    },
+    {
+      "id": "park",
+      "en": "Park",
+      "bn": "পার্ক",
+      "close": {
+        "en": "Chiriyakhana",
+        "bn": "চিড়িয়াখানা"
+      },
+      "hints": [
+        {
+          "en": "Open green",
+          "bn": "খোলা সবুজ"
+        },
+        {
+          "en": "Morning walkers, benches, shade",
+          "bn": "সকালের হাঁটা, বেঞ্চ, গাছের ছায়া"
+        }
+      ],
+      "aliases": [
+        "udyan",
+        "uddan"
+      ]
+    },
+    {
+      "id": "chiriyakhana",
+      "en": "Chiriyakhana",
+      "bn": "চিড়িয়াখানা",
+      "close": {
+        "en": "Safari Park",
+        "bn": "সাফারি পার্ক"
+      },
+      "hints": [
+        {
+          "en": "Family day out",
+          "bn": "পরিবার নিয়ে ঘোরা"
+        },
+        {
+          "en": "Cages, tickets, monkeys",
+          "bn": "খাঁচা, টিকিট, বানর"
+        }
+      ],
+      "aliases": [
+        "zoo",
+        "chiriakhana"
+      ]
+    },
+    {
+      "id": "safari-park",
+      "en": "Safari Park",
+      "bn": "সাফারি পার্ক",
+      "close": {
+        "en": "Chiriyakhana",
+        "bn": "চিড়িয়াখানা"
+      },
+      "hints": [
+        {
+          "en": "Day trip",
+          "bn": "একদিনের ঘোরা"
+        },
+        {
+          "en": "Animals roam, you ride a bus",
+          "bn": "প্রাণীরা খোলা, মানুষ বাসে"
+        }
+      ],
+      "aliases": [
+        "safari"
+      ]
+    },
+    {
+      "id": "pukur-par",
+      "en": "Pukur Par",
+      "bn": "পুকুরপাড়",
+      "close": {
+        "en": "Nodir Ghat",
+        "bn": "নদীর ঘাট"
+      },
+      "hints": [
+        {
+          "en": "Village spot",
+          "bn": "গ্রামের কোণ"
+        },
+        {
+          "en": "Still water, bathing steps, rods",
+          "bn": "স্থির পানি, শান বাঁধানো সিঁড়ি, ছিপ"
+        }
+      ],
+      "aliases": [
+        "pukurpar",
+        "pond side",
+        "pukur paar"
+      ]
+    },
+    {
+      "id": "dhan-khet",
+      "en": "Dhan Khet",
+      "bn": "ধানখেত",
+      "close": {
+        "en": "Shorshe Khet",
+        "bn": "সরষেখেত"
+      },
+      "hints": [
+        {
+          "en": "Green fields",
+          "bn": "সবুজ মাঠ"
+        },
+        {
+          "en": "Scarecrow, harvest, ankle-deep mud",
+          "bn": "কাকতাড়ুয়া, ফসল কাটা, কাদাপানি"
+        }
+      ],
+      "aliases": [
+        "dhankhet",
+        "dhaner khet",
+        "dhan khet",
+        "rice field",
+        "paddy field"
+      ]
+    },
+    {
+      "id": "bash-jhar",
+      "en": "Bash Jhar",
+      "bn": "বাঁশঝাড়",
+      "close": {
+        "en": "Aam Bagan",
+        "bn": "আমবাগান"
+      },
+      "hints": [
+        {
+          "en": "Village shade",
+          "bn": "গ্রামের ছায়া"
+        },
+        {
+          "en": "Tall stalks creak in the wind",
+          "bn": "লম্বা কাণ্ড, বাতাসে ক্যাঁচক্যাঁচ"
+        }
+      ],
+      "aliases": [
+        "bamboo grove",
+        "basher jhar",
+        "bashjhar"
+      ]
+    },
+    {
+      "id": "rannaghor",
+      "en": "Rannaghor",
+      "bn": "রান্নাঘর",
+      "close": {
+        "en": "Khabar Ghor",
+        "bn": "খাবার ঘর"
+      },
+      "hints": [
+        {
+          "en": "Inside the house",
+          "bn": "বাড়ির ভেতর"
+        },
+        {
+          "en": "Stove, spice smell, cooker whistle",
+          "bn": "চুলা, মসলার গন্ধ, প্রেশার কুকারের সিটি"
+        }
+      ],
+      "aliases": [
+        "kitchen",
+        "rannaghar",
+        "ranna ghor"
+      ]
+    },
+    {
+      "id": "uthan",
+      "en": "Uthan",
+      "bn": "উঠান",
+      "close": {
+        "en": "Rooftop",
+        "bn": "ছাদ"
+      },
+      "hints": [
+        {
+          "en": "Village home",
+          "bn": "গ্রামের বাড়ি"
+        },
+        {
+          "en": "Open yard, paddy drying, hens",
+          "bn": "বাড়ির মাঝের খোলা জায়গা, ধান শুকানো"
+        }
+      ],
+      "aliases": [
+        "courtyard",
+        "uthon",
+        "uthaan"
+      ]
+    },
+    {
+      "id": "nanu-bari",
+      "en": "Nanu Bari",
+      "bn": "নানুবাড়ি",
+      "close": {
+        "en": "Dadu Bari",
+        "bn": "দাদুবাড়ি"
+      },
+      "hints": [
+        {
+          "en": "Holiday trip",
+          "bn": "ছুটিতে বেড়ানো"
+        },
+        {
+          "en": "Where mum's parents live",
+          "bn": "মায়ের বাবা-মা যেখানে থাকেন"
+        }
+      ],
+      "aliases": [
+        "nanabari",
+        "nanar bari",
+        "nanir bari"
+      ]
+    },
+    {
+      "id": "airport",
+      "en": "Airport",
+      "bn": "বিমানবন্দর",
+      "close": {
+        "en": "Railway Station",
+        "bn": "রেলস্টেশন"
+      },
+      "hints": [
+        {
+          "en": "Travel point",
+          "bn": "যাত্রার জায়গা"
+        },
+        {
+          "en": "Boarding pass, runway, goodbyes",
+          "bn": "বোর্ডিং পাস, রানওয়ে, বিদায়"
+        }
+      ],
+      "aliases": [
+        "biman bondor",
+        "bimanbondor"
+      ]
+    },
+    {
+      "id": "petrol-pump",
+      "en": "Petrol Pump",
+      "bn": "পেট্রল পাম্প",
+      "close": {
+        "en": "Garage",
+        "bn": "গ্যারেজ"
+      },
+      "hints": [
+        {
+          "en": "Roadside stop",
+          "bn": "রাস্তার পাশে থামা"
+        },
+        {
+          "en": "Fill the tank, smell of fuel",
+          "bn": "ট্যাংক ভরা, জ্বালানির গন্ধ"
+        }
+      ],
+      "aliases": [
+        "filling station",
+        "gas station",
+        "petrol pamp"
+      ]
+    },
+    {
+      "id": "salon",
+      "en": "Salon",
+      "bn": "সেলুন",
+      "close": {
+        "en": "Parlour",
+        "bn": "পার্লার"
+      },
+      "hints": [
+        {
+          "en": "Grooming",
+          "bn": "সাজগোজ"
+        },
+        {
+          "en": "Barber chair, mirror, a shave",
+          "bn": "নাপিতের চেয়ার, আয়না, দাড়ি কামানো"
+        }
+      ],
+      "aliases": [
+        "saloon",
+        "selun",
+        "barber shop",
+        "napiter dokan"
+      ]
+    },
+    {
+      "id": "parlour",
+      "en": "Parlour",
+      "bn": "পার্লার",
+      "close": {
+        "en": "Salon",
+        "bn": "সেলুন"
+      },
+      "hints": [
+        {
+          "en": "Grooming",
+          "bn": "সাজগোজ"
+        },
+        {
+          "en": "Facial, threading, bridal makeup",
+          "bn": "ফেসিয়াল, ভ্রু প্লাক, কনের সাজ"
+        }
+      ],
+      "aliases": [
+        "beauty parlour",
+        "parlor",
+        "beauty parlor"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "en": "Restaurant",
+      "bn": "রেস্টুরেন্ট",
+      "close": {
+        "en": "Bhaater Hotel",
+        "bn": "ভাতের হোটেল"
+      },
+      "hints": [
+        {
+          "en": "Eating out",
+          "bn": "বাইরে খাওয়া"
+        },
+        {
+          "en": "Menu, waiter, bill at the end",
+          "bn": "মেনু, ওয়েটার, শেষে বিল"
+        }
+      ],
+      "aliases": [
+        "resturant",
+        "restora",
+        "restaurent"
+      ]
+    },
+    {
+      "id": "jail",
+      "en": "Jail",
+      "bn": "জেলখানা",
+      "close": {
+        "en": "Thana",
+        "bn": "থানা"
+      },
+      "hints": [
+        {
+          "en": "Locked place",
+          "bn": "তালাবন্ধ জায়গা"
+        },
+        {
+          "en": "Bars, guards, prisoners",
+          "bn": "লোহার শিক, পাহারা, কয়েদি"
+        }
+      ],
+      "aliases": [
+        "jel",
+        "jailkhana",
+        "prison",
+        "karagar"
+      ]
+    },
+    {
+      "id": "resort",
+      "en": "Resort",
+      "bn": "রিসোর্ট",
+      "close": {
+        "en": "Cottage",
+        "bn": "কটেজ"
+      },
+      "hints": [
+        {
+          "en": "Weekend getaway",
+          "bn": "ছুটির দিনের ঘোরা"
+        },
+        {
+          "en": "Pool, lawn, a booked room",
+          "bn": "সুইমিং পুল, সবুজ লন, বুক করা রুম"
+        }
+      ],
+      "aliases": [
+        "rishort",
+        "risort"
+      ]
+    },
+    {
+      "id": "char",
+      "en": "Char",
+      "bn": "চর",
+      "close": {
+        "en": "Dwip",
+        "bn": "দ্বীপ"
+      },
+      "hints": [
+        {
+          "en": "River land",
+          "bn": "নদীর জমি"
+        },
+        {
+          "en": "Sandbank that rises and sinks",
+          "bn": "বালুর জমি, জেগে ওঠে আবার ডোবে"
+        }
+      ],
+      "aliases": [
+        "chor",
+        "river island",
+        "sandbar"
+      ]
+    },
+    {
+      "id": "itbhata",
+      "en": "Itbhata",
+      "bn": "ইটভাটা",
+      "close": {
+        "en": "Chal Kol",
+        "bn": "চালকল"
+      },
+      "hints": [
+        {
+          "en": "Smoky place",
+          "bn": "ধোঁয়ার জায়গা"
+        },
+        {
+          "en": "Tall chimney, red stacks",
+          "bn": "উঁচু চিমনি, লাল সারি সারি"
+        }
+      ],
+      "aliases": [
+        "brick kiln",
+        "brick field",
+        "it bhata",
+        "eet bhata"
+      ]
+    },
+    {
+      "id": "pahar",
+      "en": "Pahar",
+      "bn": "পাহাড়",
+      "close": {
+        "en": "Tila",
+        "bn": "টিলা"
+      },
+      "hints": [
+        {
+          "en": "High ground",
+          "bn": "উঁচু জায়গা"
+        },
+        {
+          "en": "Steep climb, clouds below",
+          "bn": "খাড়া চড়াই, নিচে মেঘ"
+        }
+      ],
+      "aliases": [
+        "hill",
+        "mountain"
+      ]
+    },
+    {
+      "id": "gram",
+      "en": "Gram",
+      "bn": "গ্রাম",
+      "close": {
+        "en": "Mofossol",
+        "bn": "মফস্বল"
+      },
+      "hints": [
+        {
+          "en": "Outside the city",
+          "bn": "শহরের বাইরে"
+        },
+        {
+          "en": "Mud roads, ponds, everyone knows you",
+          "bn": "কাঁচা রাস্তা, পুকুর, সবাই সবাইকে চেনে"
+        }
+      ],
+      "aliases": [
+        "village",
+        "gaon",
+        "gaa"
+      ]
+    },
+    {
+      "id": "basher-shako",
+      "en": "Basher Shako",
+      "bn": "বাঁশের সাঁকো",
+      "close": {
+        "en": "Kheya Ghat",
+        "bn": "খেয়াঘাট"
+      },
+      "hints": [
+        {
+          "en": "Over a canal",
+          "bn": "খালের ওপর"
+        },
+        {
+          "en": "Thin, shaky, hold the rail",
+          "bn": "সরু, দুলে ওঠে, হাতল ধরে হাঁটা"
+        }
+      ],
+      "aliases": [
+        "shako",
+        "bamboo bridge",
+        "sanko",
+        "bash er shako"
+      ]
+    },
+    {
+      "id": "tea-garden",
+      "en": "Tea Garden",
+      "bn": "চা-বাগান",
+      "close": {
+        "en": "Rubber Bagan",
+        "bn": "রাবার বাগান"
+      },
+      "hints": [
+        {
+          "en": "Green slopes",
+          "bn": "সবুজ ঢাল"
+        },
+        {
+          "en": "Workers picking leaves, Sylhet",
+          "bn": "পাতা তোলা শ্রমিক, সিলেট"
+        }
+      ],
+      "aliases": [
+        "cha bagan",
+        "tea estate",
+        "cha-bagan"
+      ]
+    },
+    {
+      "id": "coxs-bazar",
+      "en": "Cox's Bazar",
+      "bn": "কক্সবাজার",
+      "close": {
+        "en": "Kuakata",
+        "bn": "কুয়াকাটা"
+      },
+      "hints": [
+        {
+          "en": "Sea trip",
+          "bn": "সাগরে ঘোরা"
+        },
+        {
+          "en": "Longest sea beach",
+          "bn": "সবচেয়ে লম্বা সমুদ্রসৈকত"
+        }
+      ],
+      "aliases": [
+        "coxs bazar",
+        "cox bazar",
+        "koxbazar",
+        "cox's bazar beach"
+      ]
+    },
+    {
+      "id": "kuakata",
+      "en": "Kuakata",
+      "bn": "কুয়াকাটা",
+      "close": {
+        "en": "Cox's Bazar",
+        "bn": "কক্সবাজার"
+      },
+      "hints": [
+        {
+          "en": "Southern beach",
+          "bn": "দক্ষিণের সৈকত"
+        },
+        {
+          "en": "Sunrise and sunset, both",
+          "bn": "সূর্যোদয় আর সূর্যাস্ত দুটোই"
+        }
+      ],
+      "aliases": [
+        "kuakata beach",
+        "kuwakata"
+      ]
+    },
+    {
+      "id": "sundarbans",
+      "en": "Sundarbans",
+      "bn": "সুন্দরবন",
+      "close": {
+        "en": "Lawachara",
+        "bn": "লাউয়াছড়া"
+      },
+      "hints": [
+        {
+          "en": "Deep jungle",
+          "bn": "ঘন জঙ্গল"
+        },
+        {
+          "en": "Mangroves, tigers, boat trips",
+          "bn": "ম্যানগ্রোভ, বাঘ, নৌকায় ঘোরা"
+        }
+      ],
+      "aliases": [
+        "sundarban",
+        "sundorbon",
+        "sundarbon"
+      ]
+    },
+    {
+      "id": "saint-martin",
+      "en": "Saint Martin's",
+      "bn": "সেন্টমার্টিন",
+      "close": {
+        "en": "Nijhum Dwip",
+        "bn": "নিঝুম দ্বীপ"
+      },
+      "hints": [
+        {
+          "en": "Trip by sea",
+          "bn": "সাগরের মাঝে ঘোরা"
+        },
+        {
+          "en": "Coral, coconuts, Teknaf ship",
+          "bn": "প্রবাল, ডাব, টেকনাফের জাহাজ"
+        }
+      ],
+      "aliases": [
+        "saint martin",
+        "st martin",
+        "saint martin island",
+        "narikel jinjira"
+      ]
+    },
+    {
+      "id": "nijhum-dwip",
+      "en": "Nijhum Dwip",
+      "bn": "নিঝুম দ্বীপ",
+      "close": {
+        "en": "Saint Martin's",
+        "bn": "সেন্টমার্টিন"
+      },
+      "hints": [
+        {
+          "en": "Quiet getaway",
+          "bn": "নিরিবিলি ঘোরা"
+        },
+        {
+          "en": "Spotted deer, Noakhali coast",
+          "bn": "চিত্রা হরিণ, নোয়াখালীর উপকূল"
+        }
+      ],
+      "aliases": [
+        "nijhum dip",
+        "nijhum island"
+      ]
+    },
+    {
+      "id": "jaflong",
+      "en": "Jaflong",
+      "bn": "জাফলং",
+      "close": {
+        "en": "Bisanakandi",
+        "bn": "বিছানাকান্দি"
+      },
+      "hints": [
+        {
+          "en": "Sylhet trip",
+          "bn": "সিলেট ভ্রমণ"
+        },
+        {
+          "en": "Stones in clear water, hills",
+          "bn": "স্বচ্ছ পানিতে পাথর, ওপারে পাহাড়"
+        }
+      ],
+      "aliases": [
+        "jaflang"
+      ]
+    },
+    {
+      "id": "ratargul",
+      "en": "Ratargul",
+      "bn": "রাতারগুল",
+      "close": {
+        "en": "Tanguar Haor",
+        "bn": "টাঙ্গুয়ার হাওর"
+      },
+      "hints": [
+        {
+          "en": "Swamp",
+          "bn": "জলাভূমি"
+        },
+        {
+          "en": "Trees standing in water, small boats",
+          "bn": "পানিতে দাঁড়ানো গাছ, ডিঙিতে ঘোরা"
+        }
+      ],
+      "aliases": [
+        "ratargul swamp forest",
+        "ratargool"
+      ]
+    },
+    {
+      "id": "tanguar-haor",
+      "en": "Tanguar Haor",
+      "bn": "টাঙ্গুয়ার হাওর",
+      "close": {
+        "en": "Ratargul",
+        "bn": "রাতারগুল"
+      },
+      "hints": [
+        {
+          "en": "Wetland",
+          "bn": "জলাভূমি"
+        },
+        {
+          "en": "Houseboats, birds, Sunamganj",
+          "bn": "হাউসবোট, পাখি, সুনামগঞ্জ"
+        }
+      ],
+      "aliases": [
+        "tanguar hawor",
+        "tangua haor"
+      ]
+    },
+    {
+      "id": "sajek",
+      "en": "Sajek",
+      "bn": "সাজেক",
+      "close": {
+        "en": "Nilgiri",
+        "bn": "নীলগিরি"
+      },
+      "hints": [
+        {
+          "en": "Hill trip",
+          "bn": "পাহাড়ে ঘোরা"
+        },
+        {
+          "en": "Above the clouds, Rangamati",
+          "bn": "মেঘের ওপরে, রাঙামাটি"
+        }
+      ],
+      "aliases": [
+        "sajek valley",
+        "shajek"
+      ]
+    },
+    {
+      "id": "nilgiri",
+      "en": "Nilgiri",
+      "bn": "নীলগিরি",
+      "close": {
+        "en": "Sajek",
+        "bn": "সাজেক"
+      },
+      "hints": [
+        {
+          "en": "Hill trip",
+          "bn": "পাহাড়ে ঘোরা"
+        },
+        {
+          "en": "Bandarban's high viewpoint",
+          "bn": "বান্দরবানের উঁচু চূড়া"
+        }
+      ],
+      "aliases": [
+        "neelgiri",
+        "nilgiri bandarban"
+      ]
+    },
+    {
+      "id": "kaptai-lake",
+      "en": "Kaptai Lake",
+      "bn": "কাপ্তাই লেক",
+      "close": {
+        "en": "Foy's Lake",
+        "bn": "ফয়েজ লেক"
+      },
+      "hints": [
+        {
+          "en": "Big water",
+          "bn": "বিশাল জলরাশি"
+        },
+        {
+          "en": "Hanging bridge, Rangamati boats",
+          "bn": "ঝুলন্ত সেতু, রাঙামাটির নৌকা"
+        }
+      ],
+      "aliases": [
+        "kaptai",
+        "kaptai hrod"
+      ]
+    },
+    {
+      "id": "foys-lake",
+      "en": "Foy's Lake",
+      "bn": "ফয়েজ লেক",
+      "close": {
+        "en": "Kaptai Lake",
+        "bn": "কাপ্তাই লেক"
+      },
+      "hints": [
+        {
+          "en": "Chattogram fun",
+          "bn": "চট্টগ্রামের বিনোদন"
+        },
+        {
+          "en": "Rides by the water, hills",
+          "bn": "পানির ধারে রাইড, পাহাড়"
+        }
+      ],
+      "aliases": [
+        "foys lake",
+        "foy lake",
+        "foyes lake"
+      ]
+    },
+    {
+      "id": "patenga",
+      "en": "Patenga",
+      "bn": "পতেঙ্গা",
+      "close": {
+        "en": "Inani Beach",
+        "bn": "ইনানী সৈকত"
+      },
+      "hints": [
+        {
+          "en": "Port city beach",
+          "bn": "বন্দরনগরীর সৈকত"
+        },
+        {
+          "en": "Ships waiting, near the airport",
+          "bn": "নোঙর করা জাহাজ, বিমানবন্দরের পাশে"
+        }
+      ],
+      "aliases": [
+        "patenga beach",
+        "potenga"
+      ]
+    },
+    {
+      "id": "inani",
+      "en": "Inani Beach",
+      "bn": "ইনানী সৈকত",
+      "close": {
+        "en": "Patenga",
+        "bn": "পতেঙ্গা"
+      },
+      "hints": [
+        {
+          "en": "Sea trip",
+          "bn": "সাগরে ঘোরা"
+        },
+        {
+          "en": "Rocks on the sand, Marine Drive",
+          "bn": "বালুতে পাথর, মেরিন ড্রাইভ"
+        }
+      ],
+      "aliases": [
+        "inani",
+        "inani sea beach"
+      ]
+    },
+    {
+      "id": "paharpur",
+      "en": "Paharpur",
+      "bn": "পাহাড়পুর",
+      "close": {
+        "en": "Mahasthangarh",
+        "bn": "মহাস্থানগড়"
+      },
+      "hints": [
+        {
+          "en": "Old ruins",
+          "bn": "প্রাচীন নিদর্শন"
+        },
+        {
+          "en": "Brick monastery ruins, Naogaon",
+          "bn": "ইটের বিহারের ধ্বংসাবশেষ, নওগাঁ"
+        }
+      ],
+      "aliases": [
+        "somapura",
+        "paharpur bihar"
+      ]
+    },
+    {
+      "id": "mahasthangarh",
+      "en": "Mahasthangarh",
+      "bn": "মহাস্থানগড়",
+      "close": {
+        "en": "Paharpur",
+        "bn": "পাহাড়পুর"
+      },
+      "hints": [
+        {
+          "en": "Old ruins",
+          "bn": "প্রাচীন নিদর্শন"
+        },
+        {
+          "en": "Ancient city walls, Bogura",
+          "bn": "প্রাচীন নগরের দেয়াল, বগুড়া"
+        }
+      ],
+      "aliases": [
+        "mohasthangarh",
+        "mahasthan",
+        "mahasthangar"
+      ]
+    },
+    {
+      "id": "panam-nagar",
+      "en": "Panam Nagar",
+      "bn": "পানাম নগর",
+      "close": {
+        "en": "Lalbagh Kella",
+        "bn": "লালবাগ কেল্লা"
+      },
+      "hints": [
+        {
+          "en": "Old street",
+          "bn": "পুরোনো রাস্তা"
+        },
+        {
+          "en": "Abandoned mansions, Sonargaon",
+          "bn": "পরিত্যক্ত বাড়ি, সোনারগাঁও"
+        }
+      ],
+      "aliases": [
+        "panam city",
+        "panam"
+      ]
+    },
+    {
+      "id": "lalbagh-kella",
+      "en": "Lalbagh Kella",
+      "bn": "লালবাগ কেল্লা",
+      "close": {
+        "en": "Ahsan Manzil",
+        "bn": "আহসান মঞ্জিল"
+      },
+      "hints": [
+        {
+          "en": "Old Dhaka sight",
+          "bn": "পুরান ঢাকার দর্শনীয়"
+        },
+        {
+          "en": "Mughal era, never finished",
+          "bn": "মোগল আমলের, কাজ শেষ হয়নি"
+        }
+      ],
+      "aliases": [
+        "lalbagh fort",
+        "lalbag kella",
+        "lalbagh"
+      ]
+    },
+    {
+      "id": "ahsan-manzil",
+      "en": "Ahsan Manzil",
+      "bn": "আহসান মঞ্জিল",
+      "close": {
+        "en": "Lalbagh Kella",
+        "bn": "লালবাগ কেল্লা"
+      },
+      "hints": [
+        {
+          "en": "Old Dhaka sight",
+          "bn": "পুরান ঢাকার দর্শনীয়"
+        },
+        {
+          "en": "Pink, by the Buriganga",
+          "bn": "বুড়িগঙ্গার ধারে গোলাপি ভবন"
+        }
+      ],
+      "aliases": [
+        "ahsan monjil",
+        "pink palace",
+        "ahsan manjil"
+      ]
+    },
+    {
+      "id": "shohid-minar",
+      "en": "Shohid Minar",
+      "bn": "শহীদ মিনার",
+      "close": {
+        "en": "Smriti Soudho",
+        "bn": "স্মৃতিসৌধ"
+      },
+      "hints": [
+        {
+          "en": "Monument",
+          "bn": "স্মারক"
+        },
+        {
+          "en": "Flowers laid at dawn in February",
+          "bn": "ফেব্রুয়ারির ভোরে ফুল দেওয়া"
+        }
+      ],
+      "aliases": [
+        "shaheed minar",
+        "central shaheed minar",
+        "shahid minar"
+      ]
+    },
+    {
+      "id": "smriti-soudho",
+      "en": "Smriti Soudho",
+      "bn": "স্মৃতিসৌধ",
+      "close": {
+        "en": "Shohid Minar",
+        "bn": "শহীদ মিনার"
+      },
+      "hints": [
+        {
+          "en": "Monument",
+          "bn": "স্মারক"
+        },
+        {
+          "en": "Savar, seven pairs of triangles",
+          "bn": "সাভার, সাত জোড়া ত্রিভুজ"
+        }
+      ],
+      "aliases": [
+        "smritishoudho",
+        "national memorial",
+        "jatiyo smriti soudho"
+      ]
+    },
+    {
+      "id": "madhabkunda",
+      "en": "Madhabkunda",
+      "bn": "মাধবকুণ্ড",
+      "close": {
+        "en": "Nafakhum",
+        "bn": "নাফাখুম"
+      },
+      "hints": [
+        {
+          "en": "Waterfall",
+          "bn": "জলপ্রপাত"
+        },
+        {
+          "en": "Moulvibazar, water falling from high",
+          "bn": "মৌলভীবাজার, উঁচু থেকে ঝরে পড়া পানি"
+        }
+      ],
+      "aliases": [
+        "madhabkundo",
+        "madhobkundo",
+        "madhabkunda waterfall"
+      ]
+    },
+    {
+      "id": "srimangal",
+      "en": "Srimangal",
+      "bn": "শ্রীমঙ্গল",
+      "close": {
+        "en": "Jaflong",
+        "bn": "জাফলং"
+      },
+      "hints": [
+        {
+          "en": "Green town",
+          "bn": "সবুজ শহর"
+        },
+        {
+          "en": "Seven-layer tea, tea capital",
+          "bn": "সাত রঙের চা, চায়ের রাজধানী"
+        }
+      ],
+      "aliases": [
+        "sreemangal",
+        "sremangal",
+        "shrimangal"
+      ]
+    },
+    {
+      "id": "lawachara",
+      "en": "Lawachara",
+      "bn": "লাউয়াছড়া",
+      "close": {
+        "en": "Sundarbans",
+        "bn": "সুন্দরবন"
+      },
+      "hints": [
+        {
+          "en": "Forest walk",
+          "bn": "বনের পথে হাঁটা"
+        },
+        {
+          "en": "Gibbons, a rail line through trees",
+          "bn": "উল্লুক, গাছের মাঝে রেললাইন"
+        }
+      ],
+      "aliases": [
+        "lauachara",
+        "lawachara national park"
+      ]
+    },
+    {
+      "id": "chalan-beel",
+      "en": "Chalan Beel",
+      "bn": "চলনবিল",
+      "close": {
+        "en": "Tanguar Haor",
+        "bn": "টাঙ্গুয়ার হাওর"
+      },
+      "hints": [
+        {
+          "en": "Monsoon water",
+          "bn": "বর্ষার পানি"
+        },
+        {
+          "en": "Huge marsh, Natore and Pabna",
+          "bn": "বিশাল জলা, নাটোর-পাবনা"
+        }
+      ],
+      "aliases": [
+        "chalanbeel",
+        "cholon bil",
+        "chalan bil"
+      ]
+    }
+  ]
+}
