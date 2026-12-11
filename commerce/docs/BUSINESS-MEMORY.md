@@ -961,8 +961,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 
 - The owner's second list of 11 Dec 2026 (11 points, a picture of the Error Tracker with 14 open errors, and "new tab version
   control … trash … keep there for 14 days, after that deleted"; built 11 Dec 2026, every store; SQL 19,
-  `supabase/migrations/20261231000200_ai_version_trash_usage.sql`, safe to run again, run after SQL 18. NOT RUN ON THE LIVE
-  DATABASE YET AND NOT PUBLISHED: it waits for the owner to run SQL 19 and say push).
+  `supabase/migrations/20261231000200_ai_version_trash_usage.sql`, safe to run again, run after SQL 18; run on the live
+  database by the owner and published on 11 Dec 2026, live 4e3a034, its build passed. Checked on the live database after
+  SQL 19 (schema and counts only): the trash columns, the six functions, the daily job, AI Messaging Pro ৳7,000, the
+  version-number patch, and no version in the trash yet).
   - Version Control (`/admin/ai/versions`, a page of its own under AI Controls in the AI Messaging menu, managers only; the
     menu is nine rows and 25 pages): the version bar (which version customers get, Publish), every saved version (open,
     compare, test, new version from it, rename) and the trash. ⋯ → Move to trash on any version but the published one
