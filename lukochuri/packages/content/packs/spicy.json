@@ -1,0 +1,763 @@
+{
+  "id": "spicy",
+  "name": {
+    "en": "Spicy (18+)",
+    "bn": "ঝাল (১৮+)"
+  },
+  "emoji": "🌶️",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "crush",
+      "en": "Crush",
+      "bn": "ক্রাশ",
+      "close": {
+        "en": "Secret admirer",
+        "bn": "গোপন ভক্ত"
+      },
+      "hints": [
+        {
+          "en": "Heartbeat",
+          "bn": "বুকে ধুকপুক"
+        },
+        {
+          "en": "Can't stop looking at them",
+          "bn": "বারবার তার দিকেই চোখ যায়"
+        }
+      ]
+    },
+    {
+      "id": "first-date",
+      "en": "First date",
+      "bn": "প্রথম ডেট",
+      "close": {
+        "en": "Second date",
+        "bn": "সেকেন্ড ডেট"
+      },
+      "hints": [
+        {
+          "en": "Nervous",
+          "bn": "নার্ভাস"
+        },
+        {
+          "en": "Awkward talk, both trying to impress",
+          "bn": "অস্বস্তির আলাপ, দুজনেই ইমপ্রেস করতে চায়"
+        }
+      ],
+      "aliases": [
+        "first dating"
+      ]
+    },
+    {
+      "id": "ex",
+      "en": "Ex",
+      "bn": "এক্স",
+      "close": {
+        "en": "Old flame",
+        "bn": "পুরোনো প্রেম"
+      },
+      "hints": [
+        {
+          "en": "The past",
+          "bn": "অতীত"
+        },
+        {
+          "en": "Still texts on your birthday",
+          "bn": "এখনো জন্মদিনে মেসেজ দেয়"
+        }
+      ],
+      "aliases": [
+        "ex-boyfriend",
+        "ex-girlfriend"
+      ]
+    },
+    {
+      "id": "breakup",
+      "en": "Breakup",
+      "bn": "ব্রেকআপ",
+      "close": {
+        "en": "Divorce",
+        "bn": "ডিভোর্স"
+      },
+      "hints": [
+        {
+          "en": "The end",
+          "bn": "ইতি টানা"
+        },
+        {
+          "en": "'It's not you, it's me'",
+          "bn": "'দোষটা তোমার না, আমার'"
+        }
+      ],
+      "aliases": [
+        "break up",
+        "break-up"
+      ]
+    },
+    {
+      "id": "love-letter",
+      "en": "Love letter",
+      "bn": "প্রেমপত্র",
+      "close": {
+        "en": "Love poem",
+        "bn": "প্রেমের কবিতা"
+      },
+      "hints": [
+        {
+          "en": "Old-school romance",
+          "bn": "পুরোনো দিনের রোমান্স"
+        },
+        {
+          "en": "Handwritten, hidden inside a book",
+          "bn": "হাতে লেখা, বইয়ের ভাঁজে লুকানো"
+        }
+      ],
+      "aliases": [
+        "prem potro",
+        "premer chithi"
+      ]
+    },
+    {
+      "id": "flirting",
+      "en": "Flirting",
+      "bn": "ফ্লার্টিং",
+      "close": {
+        "en": "Teasing",
+        "bn": "খুনসুটি"
+      },
+      "hints": [
+        {
+          "en": "Playful",
+          "bn": "দুষ্টুমি"
+        },
+        {
+          "en": "Winks and sweet talk",
+          "bn": "চোখ টিপে মিষ্টি কথা"
+        }
+      ],
+      "aliases": [
+        "flirt"
+      ]
+    },
+    {
+      "id": "honeymoon",
+      "en": "Honeymoon",
+      "bn": "হানিমুন",
+      "close": {
+        "en": "Couple trip",
+        "bn": "কাপল ট্যুর"
+      },
+      "hints": [
+        {
+          "en": "Holiday",
+          "bn": "ছুটি"
+        },
+        {
+          "en": "Getaway right after the wedding",
+          "bn": "বিয়ের ঠিক পরের বেড়ানো"
+        }
+      ],
+      "aliases": [
+        "honey moon"
+      ]
+    },
+    {
+      "id": "kiss",
+      "en": "Kiss",
+      "bn": "চুমু",
+      "close": {
+        "en": "Hug",
+        "bn": "জড়িয়ে ধরা"
+      },
+      "hints": [
+        {
+          "en": "Affection",
+          "bn": "আদর"
+        },
+        {
+          "en": "The movie moment where the camera looks away",
+          "bn": "সিনেমার যে মুহূর্তে ক্যামেরা অন্যদিকে ঘোরে"
+        }
+      ],
+      "aliases": [
+        "chumu"
+      ]
+    },
+    {
+      "id": "blind-date",
+      "en": "Blind date",
+      "bn": "ব্লাইন্ড ডেট",
+      "close": {
+        "en": "Arranged meeting",
+        "bn": "পাত্র-পাত্রী দেখা"
+      },
+      "hints": [
+        {
+          "en": "Surprise",
+          "bn": "চমক"
+        },
+        {
+          "en": "A friend sets you up with a stranger",
+          "bn": "বন্ধু অচেনা কারো সাথে দেখা করিয়ে দেয়"
+        }
+      ]
+    },
+    {
+      "id": "red-flag",
+      "en": "Red flag",
+      "bn": "রেড ফ্ল্যাগ",
+      "close": {
+        "en": "Green flag",
+        "bn": "গ্রিন ফ্ল্যাগ"
+      },
+      "hints": [
+        {
+          "en": "Warning",
+          "bn": "সতর্ক সংকেত"
+        },
+        {
+          "en": "Checks your phone, then says 'just joking'",
+          "bn": "তোমার ফোন ঘাঁটে, তারপর বলে 'মজা করছিলাম'"
+        }
+      ]
+    },
+    {
+      "id": "ghosting",
+      "en": "Ghosting",
+      "bn": "ঘোস্টিং",
+      "close": {
+        "en": "Left on seen",
+        "bn": "সিন করে রাখা"
+      },
+      "hints": [
+        {
+          "en": "Vanishing act",
+          "bn": "হঠাৎ উধাও"
+        },
+        {
+          "en": "Stops replying without a word",
+          "bn": "কিছু না বলেই রিপ্লাই বন্ধ"
+        }
+      ],
+      "aliases": [
+        "ghosted"
+      ]
+    },
+    {
+      "id": "situationship",
+      "en": "Situationship",
+      "bn": "সিচুয়েশনশিপ",
+      "close": {
+        "en": "Talking stage",
+        "bn": "টকিং স্টেজ"
+      },
+      "hints": [
+        {
+          "en": "Confusing",
+          "bn": "গোলমেলে"
+        },
+        {
+          "en": "More than friends, but no label",
+          "bn": "বন্ধুর চেয়ে বেশি, কিন্তু কোনো নাম নেই"
+        }
+      ]
+    },
+    {
+      "id": "jealous-partner",
+      "en": "Jealous partner",
+      "bn": "হিংসুটে পার্টনার",
+      "close": {
+        "en": "Possessive partner",
+        "bn": "পজেসিভ পার্টনার"
+      },
+      "hints": [
+        {
+          "en": "Burning inside",
+          "bn": "ভেতরে জ্বলুনি"
+        },
+        {
+          "en": "'Who liked your photo?'",
+          "bn": "'তোমার ছবিতে লাইক দিল কে?'"
+        }
+      ],
+      "aliases": [
+        "jealous lover"
+      ]
+    },
+    {
+      "id": "proposal",
+      "en": "Proposal",
+      "bn": "প্রপোজ",
+      "close": {
+        "en": "Confession",
+        "bn": "মনের কথা বলা"
+      },
+      "hints": [
+        {
+          "en": "Big question",
+          "bn": "বড় প্রশ্ন"
+        },
+        {
+          "en": "Down on one knee with a ring",
+          "bn": "হাঁটু গেড়ে, হাতে আংটি"
+        }
+      ],
+      "aliases": [
+        "propose"
+      ]
+    },
+    {
+      "id": "secret-relationship",
+      "en": "Secret relationship",
+      "bn": "গোপন সম্পর্ক",
+      "close": {
+        "en": "Forbidden love",
+        "bn": "নিষিদ্ধ প্রেম"
+      },
+      "hints": [
+        {
+          "en": "Hush hush",
+          "bn": "চুপিচুপি"
+        },
+        {
+          "en": "Nobody at home knows yet",
+          "bn": "বাসার কেউ এখনো জানে না"
+        }
+      ],
+      "aliases": [
+        "secret affair"
+      ]
+    },
+    {
+      "id": "pickup-line",
+      "en": "Pickup line",
+      "bn": "পিকআপ লাইন",
+      "close": {
+        "en": "Cheesy compliment",
+        "bn": "চিজি প্রশংসা"
+      },
+      "hints": [
+        {
+          "en": "Corny",
+          "bn": "ন্যাকামি"
+        },
+        {
+          "en": "A smooth first sentence to start talking",
+          "bn": "আলাপ জমানোর চালাক প্রথম বাক্য"
+        }
+      ],
+      "aliases": [
+        "pick-up line",
+        "pick up line"
+      ]
+    },
+    {
+      "id": "couple-selfie",
+      "en": "Couple selfie",
+      "bn": "কাপল সেলফি",
+      "close": {
+        "en": "Matching outfits",
+        "bn": "ম্যাচিং ড্রেস"
+      },
+      "hints": [
+        {
+          "en": "Posing",
+          "bn": "পোজ দেওয়া"
+        },
+        {
+          "en": "Two faces, one phone, arm stretched out",
+          "bn": "দুই মুখ, এক ফোন, হাত লম্বা করে ধরা"
+        }
+      ]
+    },
+    {
+      "id": "dumped",
+      "en": "Dumped",
+      "bn": "ছ্যাঁকা খাওয়া",
+      "close": {
+        "en": "Heartbroken",
+        "bn": "মন ভাঙা"
+      },
+      "hints": [
+        {
+          "en": "Sad songs",
+          "bn": "দুঃখের গান"
+        },
+        {
+          "en": "Left by the one you loved",
+          "bn": "যাকে ভালোবাসতে, সে-ই ছেড়ে গেছে"
+        }
+      ],
+      "aliases": [
+        "cheka khawa",
+        "chheka khawa"
+      ]
+    },
+    {
+      "id": "rebound",
+      "en": "Rebound",
+      "bn": "রিবাউন্ড",
+      "close": {
+        "en": "Moving on",
+        "bn": "মুভ অন"
+      },
+      "hints": [
+        {
+          "en": "Too soon",
+          "bn": "খুব তাড়াতাড়ি"
+        },
+        {
+          "en": "A new romance right after a breakup",
+          "bn": "ব্রেকআপের ঠিক পরেই নতুন প্রেম"
+        }
+      ],
+      "aliases": [
+        "rebound relationship"
+      ]
+    },
+    {
+      "id": "friendzone",
+      "en": "Friendzone",
+      "bn": "ফ্রেন্ডজোন",
+      "close": {
+        "en": "Bhaiya-zoned",
+        "bn": "ভাইয়া জোন"
+      },
+      "hints": [
+        {
+          "en": "Ouch",
+          "bn": "আহা রে"
+        },
+        {
+          "en": "They love you... as a buddy",
+          "bn": "সে তোমাকে ভালোবাসে... শুধু দোস্ত হিসেবে"
+        }
+      ],
+      "aliases": [
+        "friend zone",
+        "friendzoned"
+      ]
+    },
+    {
+      "id": "late-night-call",
+      "en": "Late-night call",
+      "bn": "রাত জেগে ফোনালাপ",
+      "close": {
+        "en": "Video call",
+        "bn": "ভিডিও কল"
+      },
+      "hints": [
+        {
+          "en": "Whispers",
+          "bn": "ফিসফিস"
+        },
+        {
+          "en": "Talking till 3 a.m. under the blanket",
+          "bn": "কম্বলের নিচে রাত তিনটা পর্যন্ত কথা"
+        }
+      ],
+      "aliases": [
+        "late night call",
+        "night call"
+      ]
+    },
+    {
+      "id": "anniversary",
+      "en": "Anniversary",
+      "bn": "অ্যানিভার্সারি",
+      "close": {
+        "en": "Birthday surprise",
+        "bn": "জন্মদিনের সারপ্রাইজ"
+      },
+      "hints": [
+        {
+          "en": "A date to remember",
+          "bn": "মনে রাখার তারিখ"
+        },
+        {
+          "en": "One year together, 'Forgot again?'",
+          "bn": "একসাথে এক বছর, 'আবার ভুলে গেছ?'"
+        }
+      ]
+    },
+    {
+      "id": "love-at-first-sight",
+      "en": "Love at first sight",
+      "bn": "প্রথম দেখায় প্রেম",
+      "close": {
+        "en": "Instant chemistry",
+        "bn": "ইনস্ট্যান্ট কেমিস্ট্রি"
+      },
+      "hints": [
+        {
+          "en": "Magic",
+          "bn": "জাদু"
+        },
+        {
+          "en": "One look and the heart is gone",
+          "bn": "এক নজরেই মন শেষ"
+        }
+      ]
+    },
+    {
+      "id": "profile-stalking",
+      "en": "Profile stalking",
+      "bn": "প্রোফাইল ঘাঁটা",
+      "close": {
+        "en": "Checking last seen",
+        "bn": "লাস্ট সিন দেখা"
+      },
+      "hints": [
+        {
+          "en": "Detective mode",
+          "bn": "গোয়েন্দাগিরি"
+        },
+        {
+          "en": "Scrolling their old photos at 2 a.m.",
+          "bn": "রাত দুইটায় তার পুরোনো ছবি স্ক্রল করা"
+        }
+      ],
+      "aliases": [
+        "stalking",
+        "profile stalk"
+      ]
+    },
+    {
+      "id": "two-timing",
+      "en": "Two-timing",
+      "bn": "দুই নৌকায় পা",
+      "close": {
+        "en": "Cheating",
+        "bn": "চিটিং"
+      },
+      "hints": [
+        {
+          "en": "Busted",
+          "bn": "ধরা খাওয়া"
+        },
+        {
+          "en": "Dating more than one person at once",
+          "bn": "একই সময়ে একাধিক প্রেম"
+        }
+      ],
+      "aliases": [
+        "two timing",
+        "dui naukay pa"
+      ]
+    },
+    {
+      "id": "pet-name",
+      "en": "Pet name",
+      "bn": "আদুরে নাম",
+      "close": {
+        "en": "Nickname",
+        "bn": "ডাকনাম"
+      },
+      "hints": [
+        {
+          "en": "Sweet",
+          "bn": "মিষ্টি"
+        },
+        {
+          "en": "'Babu', 'jaan', 'shona'",
+          "bn": "'বাবু', 'জান', 'সোনা'"
+        }
+      ]
+    },
+    {
+      "id": "love-triangle",
+      "en": "Love triangle",
+      "bn": "ত্রিভুজ প্রেম",
+      "close": {
+        "en": "Rival in love",
+        "bn": "প্রেমের প্রতিদ্বন্দ্বী"
+      },
+      "hints": [
+        {
+          "en": "Complicated",
+          "bn": "জটিল ব্যাপার"
+        },
+        {
+          "en": "Two people after the same heart",
+          "bn": "একই মনের জন্য দুজন"
+        }
+      ]
+    },
+    {
+      "id": "wingman",
+      "en": "Wingman",
+      "bn": "উইংম্যান",
+      "close": {
+        "en": "Matchmaker",
+        "bn": "ঘটক"
+      },
+      "hints": [
+        {
+          "en": "Backup",
+          "bn": "পেছনের সাপোর্ট"
+        },
+        {
+          "en": "The friend who hypes you up in front of them",
+          "bn": "যে বন্ধু তার সামনে তোমার গুণগান গায়"
+        }
+      ],
+      "aliases": [
+        "wing man"
+      ]
+    },
+    {
+      "id": "dating-app",
+      "en": "Dating app",
+      "bn": "ডেটিং অ্যাপ",
+      "close": {
+        "en": "Matrimonial site",
+        "bn": "ম্যাট্রিমনি সাইট"
+      },
+      "hints": [
+        {
+          "en": "Swipe",
+          "bn": "সোয়াইপ"
+        },
+        {
+          "en": "Profiles, matches, and a 'Hi' with no reply",
+          "bn": "প্রোফাইল, ম্যাচ, আর উত্তরহীন 'হাই'"
+        }
+      ]
+    },
+    {
+      "id": "commitment-issues",
+      "en": "Commitment issues",
+      "bn": "কমিটমেন্ট ফোবিয়া",
+      "close": {
+        "en": "Cold feet",
+        "bn": "পিছিয়ে যাওয়া"
+      },
+      "hints": [
+        {
+          "en": "Scared",
+          "bn": "ভয় পাওয়া"
+        },
+        {
+          "en": "Runs away whenever 'future' comes up",
+          "bn": "'ভবিষ্যৎ' শুনলেই পালায়"
+        }
+      ],
+      "aliases": [
+        "commitment phobia"
+      ]
+    },
+    {
+      "id": "meeting-the-parents",
+      "en": "Meeting the parents",
+      "bn": "বাবা-মায়ের সাথে পরিচয়",
+      "close": {
+        "en": "Proposal sent home",
+        "bn": "বাসায় প্রস্তাব পাঠানো"
+      },
+      "hints": [
+        {
+          "en": "Big step",
+          "bn": "বড় ধাপ"
+        },
+        {
+          "en": "Sweating while their dad asks about your job",
+          "bn": "হবু শ্বশুর চাকরির খোঁজ নেন, তুমি ঘামছ"
+        }
+      ],
+      "aliases": [
+        "meet the parents"
+      ]
+    },
+    {
+      "id": "blushing",
+      "en": "Blushing",
+      "bn": "লজ্জায় লাল",
+      "close": {
+        "en": "Butterflies",
+        "bn": "পেটে প্রজাপতি"
+      },
+      "hints": [
+        {
+          "en": "Shy",
+          "bn": "লাজুক"
+        },
+        {
+          "en": "Face turns pink when they look",
+          "bn": "তাকালেই মুখ গোলাপি"
+        }
+      ],
+      "aliases": [
+        "blush"
+      ]
+    },
+    {
+      "id": "long-distance",
+      "en": "Long-distance relationship",
+      "bn": "লং ডিস্টেন্স রিলেশনশিপ",
+      "close": {
+        "en": "Online love",
+        "bn": "অনলাইন প্রেম"
+      },
+      "hints": [
+        {
+          "en": "Missing them",
+          "bn": "মিস করা"
+        },
+        {
+          "en": "Different cities, a video call every night",
+          "bn": "আলাদা শহর, প্রতিরাতে ভিডিও কল"
+        }
+      ],
+      "aliases": [
+        "ldr",
+        "long distance"
+      ]
+    },
+    {
+      "id": "eloping",
+      "en": "Eloping",
+      "bn": "পালিয়ে বিয়ে",
+      "close": {
+        "en": "Court marriage",
+        "bn": "কোর্ট ম্যারেজ"
+      },
+      "hints": [
+        {
+          "en": "Daring",
+          "bn": "দুঃসাহস"
+        },
+        {
+          "en": "Families said no, so off they ran",
+          "bn": "পরিবার রাজি না, তাই দুজনে উধাও"
+        }
+      ],
+      "aliases": [
+        "paliye biye",
+        "elope"
+      ]
+    },
+    {
+      "id": "clingy",
+      "en": "Clingy",
+      "bn": "চিপকু",
+      "close": {
+        "en": "Overprotective",
+        "bn": "ওভারপ্রোটেক্টিভ"
+      },
+      "hints": [
+        {
+          "en": "Too close",
+          "bn": "একটু বেশিই কাছে"
+        },
+        {
+          "en": "Texts 'where are you?' every five minutes",
+          "bn": "প্রতি পাঁচ মিনিটে মেসেজ: 'কোথায় তুমি?'"
+        }
+      ],
+      "aliases": [
+        "chipku"
+      ]
+    }
+  ]
+}

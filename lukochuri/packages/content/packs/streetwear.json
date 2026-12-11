@@ -1,0 +1,779 @@
+{
+  "id": "streetwear",
+  "name": {
+    "en": "Streetwear",
+    "bn": "স্ট্রিটওয়্যার"
+  },
+  "emoji": "🧢",
+  "premium": true,
+  "words": [
+    {
+      "id": "hoodie",
+      "en": "Hoodie",
+      "bn": "হুডি",
+      "close": {
+        "en": "Sweatshirt",
+        "bn": "সোয়েটশার্ট"
+      },
+      "hints": [
+        {
+          "en": "Winter wear",
+          "bn": "শীতের পোশাক"
+        },
+        {
+          "en": "Has a cap at the back",
+          "bn": "পেছনে টুপি লাগানো"
+        }
+      ],
+      "aliases": [
+        "hoody"
+      ]
+    },
+    {
+      "id": "sneakers",
+      "en": "Sneakers",
+      "bn": "স্নিকার্স",
+      "close": {
+        "en": "Running shoes",
+        "bn": "রানিং শু"
+      },
+      "hints": [
+        {
+          "en": "Street style",
+          "bn": "স্ট্রিট স্টাইল"
+        },
+        {
+          "en": "Laces and thick rubber soles",
+          "bn": "ফিতা আর মোটা রাবারের সোল"
+        }
+      ],
+      "aliases": [
+        "sneaker"
+      ]
+    },
+    {
+      "id": "cargo-pants",
+      "en": "Cargo pants",
+      "bn": "কার্গো প্যান্ট",
+      "close": {
+        "en": "Chinos",
+        "bn": "চিনোস"
+      },
+      "hints": [
+        {
+          "en": "Utility look",
+          "bn": "কাজের লুক"
+        },
+        {
+          "en": "Big pockets on the sides of the legs",
+          "bn": "পায়ের পাশে বড় বড় পকেট"
+        }
+      ],
+      "aliases": [
+        "cargo",
+        "cargos"
+      ]
+    },
+    {
+      "id": "bucket-hat",
+      "en": "Bucket hat",
+      "bn": "বাকেট হ্যাট",
+      "close": {
+        "en": "Sun hat",
+        "bn": "সান হ্যাট"
+      },
+      "hints": [
+        {
+          "en": "Headwear",
+          "bn": "মাথায় পরার"
+        },
+        {
+          "en": "Soft brim all around, sloping down",
+          "bn": "চারপাশে নরম, নিচে ঝোলা কিনারা"
+        }
+      ]
+    },
+    {
+      "id": "panjabi",
+      "en": "Panjabi",
+      "bn": "পাঞ্জাবি",
+      "close": {
+        "en": "Kurta",
+        "bn": "কুর্তা"
+      },
+      "hints": [
+        {
+          "en": "Traditional",
+          "bn": "ঐতিহ্যবাহী"
+        },
+        {
+          "en": "Long collared top men wear on special days",
+          "bn": "বিশেষ দিনে ছেলেদের লম্বা জামা"
+        }
+      ],
+      "aliases": [
+        "punjabi"
+      ]
+    },
+    {
+      "id": "lungi",
+      "en": "Lungi",
+      "bn": "লুঙ্গি",
+      "close": {
+        "en": "Pajama",
+        "bn": "পায়জামা"
+      },
+      "hints": [
+        {
+          "en": "Home comfort",
+          "bn": "ঘরোয়া আরাম"
+        },
+        {
+          "en": "Tube of checked cloth tied at the waist",
+          "bn": "কোমরে গিঁট দেওয়া চেক কাপড়"
+        }
+      ],
+      "aliases": [
+        "loongi"
+      ]
+    },
+    {
+      "id": "fotua",
+      "en": "Fotua",
+      "bn": "ফতুয়া",
+      "close": {
+        "en": "Half shirt",
+        "bn": "হাফ শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Casual top",
+          "bn": "হালকা ঢিলা জামা"
+        },
+        {
+          "en": "Short cotton top with side slits",
+          "bn": "পাশে কাটা ছোট সুতি জামা"
+        }
+      ],
+      "aliases": [
+        "fatua",
+        "fotuya"
+      ]
+    },
+    {
+      "id": "saree",
+      "en": "Saree",
+      "bn": "শাড়ি",
+      "close": {
+        "en": "Lehenga",
+        "bn": "লেহেঙ্গা"
+      },
+      "hints": [
+        {
+          "en": "Draped",
+          "bn": "জড়িয়ে পরা"
+        },
+        {
+          "en": "Long cloth worn with a blouse",
+          "bn": "ব্লাউজের সাথে পরা লম্বা কাপড়"
+        }
+      ],
+      "aliases": [
+        "sari",
+        "shari"
+      ]
+    },
+    {
+      "id": "salwar-kameez",
+      "en": "Salwar kameez",
+      "bn": "সালোয়ার কামিজ",
+      "close": {
+        "en": "Kurti",
+        "bn": "কুর্তি"
+      },
+      "hints": [
+        {
+          "en": "Everyday outfit",
+          "bn": "রোজকার পোশাক"
+        },
+        {
+          "en": "Long top, loose trousers and an orna",
+          "bn": "লম্বা জামা, ঢোলা পায়জামা আর ওড়না"
+        }
+      ],
+      "aliases": [
+        "shalwar kameez",
+        "three piece"
+      ]
+    },
+    {
+      "id": "sunglasses",
+      "en": "Sunglasses",
+      "bn": "সানগ্লাস",
+      "close": {
+        "en": "Eyeglasses",
+        "bn": "চশমা"
+      },
+      "hints": [
+        {
+          "en": "Cool look",
+          "bn": "কুল লুক"
+        },
+        {
+          "en": "Dark lenses for a bright day",
+          "bn": "ঝলমলে দিনের জন্য কালো কাচ"
+        }
+      ],
+      "aliases": [
+        "shades",
+        "sunglass"
+      ]
+    },
+    {
+      "id": "bomber-jacket",
+      "en": "Bomber jacket",
+      "bn": "বোম্বার জ্যাকেট",
+      "close": {
+        "en": "Varsity jacket",
+        "bn": "ভার্সিটি জ্যাকেট"
+      },
+      "hints": [
+        {
+          "en": "Outer layer",
+          "bn": "ওপরে পরার জামা"
+        },
+        {
+          "en": "Short, puffy, zip front, ribbed cuffs",
+          "bn": "ছোট, ফোলা, সামনে জিপার, রিব করা হাতা"
+        }
+      ],
+      "aliases": [
+        "bomber"
+      ]
+    },
+    {
+      "id": "crop-top",
+      "en": "Crop top",
+      "bn": "ক্রপ টপ",
+      "close": {
+        "en": "Tank top",
+        "bn": "ট্যাংক টপ"
+      },
+      "hints": [
+        {
+          "en": "Summer fashion",
+          "bn": "গরমের ফ্যাশন"
+        },
+        {
+          "en": "Ends well above the waist",
+          "bn": "কোমরের অনেক ওপরে শেষ"
+        }
+      ]
+    },
+    {
+      "id": "ripped-jeans",
+      "en": "Ripped jeans",
+      "bn": "রিপড জিন্স",
+      "close": {
+        "en": "Skinny jeans",
+        "bn": "স্কিনি জিন্স"
+      },
+      "hints": [
+        {
+          "en": "Rough look",
+          "bn": "রাফ লুক"
+        },
+        {
+          "en": "Holes at the knees on purpose",
+          "bn": "ইচ্ছে করে হাঁটুতে ছেঁড়া"
+        }
+      ],
+      "aliases": [
+        "torn jeans"
+      ]
+    },
+    {
+      "id": "chain",
+      "en": "Chain",
+      "bn": "চেইন",
+      "close": {
+        "en": "Pendant",
+        "bn": "লকেট"
+      },
+      "hints": [
+        {
+          "en": "Bling",
+          "bn": "ঝকমকে সাজ"
+        },
+        {
+          "en": "Metal links hanging round the neck",
+          "bn": "গলায় ঝোলানো ধাতুর গয়না"
+        }
+      ],
+      "aliases": [
+        "neck chain"
+      ]
+    },
+    {
+      "id": "bandana",
+      "en": "Bandana",
+      "bn": "ব্যান্ডানা",
+      "close": {
+        "en": "Headband",
+        "bn": "হেডব্যান্ড"
+      },
+      "hints": [
+        {
+          "en": "Cloth square",
+          "bn": "চারকোনা কাপড়"
+        },
+        {
+          "en": "Patterned, tied on the head or neck",
+          "bn": "নকশা করা, মাথায় বা গলায় বাঁধা"
+        }
+      ]
+    },
+    {
+      "id": "tote-bag",
+      "en": "Tote bag",
+      "bn": "টোট ব্যাগ",
+      "close": {
+        "en": "Shopping bag",
+        "bn": "শপিং ব্যাগ"
+      },
+      "hints": [
+        {
+          "en": "Carry-all",
+          "bn": "সব কিছু বহনের জন্য"
+        },
+        {
+          "en": "Flat cloth with two handles",
+          "bn": "দুই হাতলওয়ালা কাপড়ের ঝোলা"
+        }
+      ],
+      "aliases": [
+        "tote"
+      ]
+    },
+    {
+      "id": "oversized-t-shirt",
+      "en": "Oversized T-shirt",
+      "bn": "ওভারসাইজড টি-শার্ট",
+      "close": {
+        "en": "Polo shirt",
+        "bn": "পোলো শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Loose fit",
+          "bn": "ঢিলেঢালা ফিট"
+        },
+        {
+          "en": "Drop shoulders, a size too big on purpose",
+          "bn": "কাঁধ ঝুলে পড়া, ইচ্ছে করে এক সাইজ বড়"
+        }
+      ],
+      "aliases": [
+        "oversized tee",
+        "oversized tshirt"
+      ]
+    },
+    {
+      "id": "joggers",
+      "en": "Joggers",
+      "bn": "জগার্স",
+      "close": {
+        "en": "Sweatpants",
+        "bn": "সোয়েটপ্যান্ট"
+      },
+      "hints": [
+        {
+          "en": "Comfy bottoms",
+          "bn": "আরামদায়ক নিচের পোশাক"
+        },
+        {
+          "en": "Elastic at the ankles",
+          "bn": "গোড়ালিতে ইলাস্টিক"
+        }
+      ],
+      "aliases": [
+        "jogger",
+        "jogger pants"
+      ]
+    },
+    {
+      "id": "slides",
+      "en": "Slides",
+      "bn": "স্লাইডস",
+      "close": {
+        "en": "Flip-flops",
+        "bn": "ফ্লিপ-ফ্লপ"
+      },
+      "hints": [
+        {
+          "en": "Summer footwear",
+          "bn": "গরমের জুতা"
+        },
+        {
+          "en": "One wide strap, toes out",
+          "bn": "একটা চওড়া ফিতা, আঙুল খোলা"
+        }
+      ],
+      "aliases": [
+        "slide sandals"
+      ]
+    },
+    {
+      "id": "beanie",
+      "en": "Beanie",
+      "bn": "বিনি টুপি",
+      "close": {
+        "en": "Monkey cap",
+        "bn": "মাংকি টুপি"
+      },
+      "hints": [
+        {
+          "en": "Cold days",
+          "bn": "শীতের দিন"
+        },
+        {
+          "en": "Knitted and hugs the head",
+          "bn": "উলে বোনা, মাথায় এঁটে থাকে"
+        }
+      ],
+      "aliases": [
+        "beanie hat"
+      ]
+    },
+    {
+      "id": "cap",
+      "en": "Cap",
+      "bn": "ক্যাপ",
+      "close": {
+        "en": "Visor",
+        "bn": "ভাইজার"
+      },
+      "hints": [
+        {
+          "en": "Sporty",
+          "bn": "খেলাধুলার ছাপ"
+        },
+        {
+          "en": "Front peak, often worn backwards",
+          "bn": "সামনে শেড, অনেকে উল্টো করে পরে"
+        }
+      ],
+      "aliases": [
+        "baseball cap"
+      ]
+    },
+    {
+      "id": "denim-jacket",
+      "en": "Denim jacket",
+      "bn": "ডেনিম জ্যাকেট",
+      "close": {
+        "en": "Leather jacket",
+        "bn": "লেদার জ্যাকেট"
+      },
+      "hints": [
+        {
+          "en": "Rugged layer",
+          "bn": "রাফ টাফ জামা"
+        },
+        {
+          "en": "Made of the same blue cloth as jeans",
+          "bn": "জিন্সের নীল কাপড়েই বানানো"
+        }
+      ],
+      "aliases": [
+        "jean jacket"
+      ]
+    },
+    {
+      "id": "shawl",
+      "en": "Shawl",
+      "bn": "শাল",
+      "close": {
+        "en": "Muffler",
+        "bn": "মাফলার"
+      },
+      "hints": [
+        {
+          "en": "Winter wrap",
+          "bn": "শীতের আবরণ"
+        },
+        {
+          "en": "Wrapped round the shoulders",
+          "bn": "কাঁধে জড়িয়ে রাখা"
+        }
+      ],
+      "aliases": [
+        "shal"
+      ]
+    },
+    {
+      "id": "wristband",
+      "en": "Wristband",
+      "bn": "রিস্টব্যান্ড",
+      "close": {
+        "en": "Bracelet",
+        "bn": "ব্রেসলেট"
+      },
+      "hints": [
+        {
+          "en": "On the wrist",
+          "bn": "কবজিতে"
+        },
+        {
+          "en": "Rubber or cloth loop, often with words",
+          "bn": "রাবার বা কাপড়ের রিং, অনেক সময় লেখা থাকে"
+        }
+      ],
+      "aliases": [
+        "wrist band"
+      ]
+    },
+    {
+      "id": "jhumka",
+      "en": "Jhumka",
+      "bn": "ঝুমকা",
+      "close": {
+        "en": "Earrings",
+        "bn": "কানের দুল"
+      },
+      "hints": [
+        {
+          "en": "Jewellery",
+          "bn": "গয়না"
+        },
+        {
+          "en": "Little bells that dangle and swing",
+          "bn": "ছোট ঘণ্টার মতো, দোলে আর ঝোলে"
+        }
+      ],
+      "aliases": [
+        "jhumki"
+      ]
+    },
+    {
+      "id": "nose-pin",
+      "en": "Nose pin",
+      "bn": "নাকফুল",
+      "close": {
+        "en": "Nath",
+        "bn": "নথ"
+      },
+      "hints": [
+        {
+          "en": "Tiny sparkle",
+          "bn": "ছোট্ট ঝিলিক"
+        },
+        {
+          "en": "A small stone on one side of the face",
+          "bn": "মুখের এক পাশে ছোট্ট পাথর"
+        }
+      ],
+      "aliases": [
+        "nakful",
+        "nakphul",
+        "nose stud"
+      ]
+    },
+    {
+      "id": "bangles",
+      "en": "Bangles",
+      "bn": "চুড়ি",
+      "close": {
+        "en": "Bala",
+        "bn": "বালা"
+      },
+      "hints": [
+        {
+          "en": "Glass or metal",
+          "bn": "কাচ বা ধাতু"
+        },
+        {
+          "en": "A row of rings that jingle on the wrist",
+          "bn": "হাতে সারি সারি, রিনিঝিনি বাজে"
+        }
+      ],
+      "aliases": [
+        "churi",
+        "bangle"
+      ]
+    },
+    {
+      "id": "leggings",
+      "en": "Leggings",
+      "bn": "লেগিংস",
+      "close": {
+        "en": "Jeggings",
+        "bn": "জেগিংস"
+      },
+      "hints": [
+        {
+          "en": "Stretchy",
+          "bn": "টানটান"
+        },
+        {
+          "en": "Skin-tight bottoms under a kurti",
+          "bn": "কুর্তির নিচে আঁটসাঁট প্যান্ট"
+        }
+      ],
+      "aliases": [
+        "legging"
+      ]
+    },
+    {
+      "id": "palazzo",
+      "en": "Palazzo",
+      "bn": "প্লাজো",
+      "close": {
+        "en": "Skirt",
+        "bn": "স্কার্ট"
+      },
+      "hints": [
+        {
+          "en": "Flowy",
+          "bn": "হাওয়ায় দোলে"
+        },
+        {
+          "en": "Very wide legs, down to the ankles",
+          "bn": "পা খুব চওড়া, গোড়ালি পর্যন্ত"
+        }
+      ],
+      "aliases": [
+        "palazzo pants",
+        "plazo"
+      ]
+    },
+    {
+      "id": "check-shirt",
+      "en": "Check shirt",
+      "bn": "চেক শার্ট",
+      "close": {
+        "en": "Denim shirt",
+        "bn": "ডেনিম শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Weekend look",
+          "bn": "ছুটির দিনের লুক"
+        },
+        {
+          "en": "Squares all over, worn open like a jacket",
+          "bn": "ঘর ঘর নকশা, জ্যাকেটের মতো খোলা রেখে পরে"
+        }
+      ],
+      "aliases": [
+        "flannel shirt",
+        "checked shirt"
+      ]
+    },
+    {
+      "id": "cardigan",
+      "en": "Cardigan",
+      "bn": "কার্ডিগান",
+      "close": {
+        "en": "Sweater",
+        "bn": "সোয়েটার"
+      },
+      "hints": [
+        {
+          "en": "Cosy",
+          "bn": "উষ্ণ আরাম"
+        },
+        {
+          "en": "Woolly top with buttons down the front",
+          "bn": "সামনে বোতামওয়ালা উলের জামা"
+        }
+      ]
+    },
+    {
+      "id": "blazer",
+      "en": "Blazer",
+      "bn": "ব্লেজার",
+      "close": {
+        "en": "Suit",
+        "bn": "স্যুট"
+      },
+      "hints": [
+        {
+          "en": "Smart look",
+          "bn": "ফিটফাট লুক"
+        },
+        {
+          "en": "Worn over a shirt to look formal",
+          "bn": "ফরমাল দেখাতে শার্টের ওপর পরে"
+        }
+      ]
+    },
+    {
+      "id": "boots",
+      "en": "Boots",
+      "bn": "বুট",
+      "close": {
+        "en": "Loafers",
+        "bn": "লোফার"
+      },
+      "hints": [
+        {
+          "en": "Tough footwear",
+          "bn": "শক্তপোক্ত জুতা"
+        },
+        {
+          "en": "Covers the ankle, heavy sole",
+          "bn": "গোড়ালি ঢাকা, ভারী সোল"
+        }
+      ],
+      "aliases": [
+        "boot"
+      ]
+    },
+    {
+      "id": "scrunchie",
+      "en": "Scrunchie",
+      "bn": "স্ক্রাঞ্চি",
+      "close": {
+        "en": "Hair clip",
+        "bn": "চুলের ক্লিপ"
+      },
+      "hints": [
+        {
+          "en": "Ponytail helper",
+          "bn": "পনিটেইলের সঙ্গী"
+        },
+        {
+          "en": "Ruffled cloth loop with elastic",
+          "bn": "কুঁচি দেওয়া কাপড়ের ইলাস্টিক"
+        }
+      ],
+      "aliases": [
+        "scrunchy"
+      ]
+    },
+    {
+      "id": "tie-dye",
+      "en": "Tie-dye",
+      "bn": "টাই-ডাই",
+      "close": {
+        "en": "Batik",
+        "bn": "বাটিক"
+      },
+      "hints": [
+        {
+          "en": "Colourful pattern",
+          "bn": "রঙিন নকশা"
+        },
+        {
+          "en": "Cloth twisted, knotted and dipped in colour",
+          "bn": "কাপড় পেঁচিয়ে বেঁধে রঙে ডোবানো"
+        }
+      ],
+      "aliases": [
+        "tie dye",
+        "tiedye"
+      ]
+    }
+  ]
+}
