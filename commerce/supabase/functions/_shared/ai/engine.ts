@@ -12,17 +12,18 @@ import { browseCard, browseMemory, browsePage, closingFor, closingText, leftText
 import { findBadWord } from '../inbox/badwords.ts'
 import { type Content, GeminiError, generate, type Part, type ProviderCall, via } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
-import { type Lang, replyLanguage } from './language.ts'
+import { type Lang, replyLanguage, wrongScript } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
 import { focusFromHistory, sessionOf } from './session.ts'
 import { humanize } from './style.ts'
-import { paymentText, placedText, preorderText, ticketText } from './summary.ts'
+import { notOursText, paymentText, placedText, preorderText, ticketText } from './summary.ts'
 import { createToolState, openTicket, runTool, toolsFor, type ToolState } from './tools.ts'
 import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
 import type { AiContext, AiMessage, CatalogHit, InlineMedia, Outgoing, ProductCard, ProductDetail, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
+import { callsMade } from '../calls.ts'
 
 export interface TurnDeps {
   env: ToolEnv
@@ -50,6 +51,8 @@ export interface TurnResult {
 }
 
 const MAX_ROUNDS = 6
+/** Outgoing requests after which no new round of the model starts (Cloudflare stops a server call at 50). */
+const MODEL_CALLS = 38
 const MAX_INLINE_PHOTOS = 3
 /**
  * A reply that says photos went ("pic pathiye dilam", "here are the photos", "ছবি পাঠিয়ে দিলাম"): the model's own words,
@@ -114,17 +117,49 @@ export async function transcribe(g: GeminiCtx, audio: InlineMedia): Promise<{ te
 export async function repliedProduct(unanswered: AiMessage[], messages: AiMessage[], env: ToolEnv): Promise<{ product_id: string; name: string } | null> {
   for (const m of [...unanswered].reverse()) {
     if (!m.reply_to) continue
-    const r = messages.find((x) => x.id === m.reply_to)
-    if (!r || r.direction !== 'OUT') continue
+    // The shop's message it points at. A reply to their own earlier message ("ata order krbo" on their "want to order
+    // this", itself a reply to the shop's photo) is followed back to the shop's message.
+    let r: AiMessage | undefined
+    let from: AiMessage = m
+    for (let hop = 0; hop < 4 && from.reply_to; hop++) {
+      const next = messages.find((x) => x.id === from.reply_to)
+      if (!next) break
+      if (next.direction === 'OUT') { r = next; break }
+      from = next
+    }
+    if (!r) continue
     const photo = (r.attachments ?? []).find((a) => a.type === 'image' && a.product_id)
     if (photo?.product_id) return { product_id: photo.product_id, name: photo.name ?? 'the product' }
+    const brief = await env.catalogBrief().catch(() => [])
     if (r.body?.trim()) {
-      const named = namedIn(r.body, await env.catalogBrief().catch(() => []))
+      const named = namedIn(r.body, brief)
       if (named.length === 1) return { product_id: named[0].product_id, name: named[0].name }
+    }
+    // A photo whose record does not say which product it shows (sent by the team, from Meta's own inbox, or before the
+    // records kept it): the shop's words right after it (a product goes as its photo, then its name and price), or
+    // right before it, name the product (the owner's live chat, 9 Dec 2026: "want to order this" on such a photo).
+    if ((r.attachments ?? []).some((a) => a.type === 'image')) {
+      const at = Date.parse(r.created_at)
+      const i = messages.findIndex((x) => x.id === r!.id)
+      const near = [messages[i + 1], messages[i - 1]].filter((x): x is AiMessage => !!x && x.direction === 'OUT' && !!x.body?.trim()
+        && !(x.attachments ?? []).some((a) => a.type === 'image') && Math.abs(Date.parse(x.created_at) - at) <= 30_000)
+      for (const x of near) {
+        const named = namedIn(x.body!, brief)
+        if (named.length === 1) return { product_id: named[0].product_id, name: named[0].name }
+      }
     }
     return null
   }
   return null
+}
+
+/** The answer in the language it should be in, when the model wrote it in another script; the same words otherwise. */
+async function inLanguage(g: GeminiCtx, text: string, lang: Lang): Promise<{ text: string; usage: { input: number; output: number } }> {
+  const target = lang === 'EN' ? 'English' : lang === 'BN' ? 'Bangla, in Bangla script'
+    : 'Banglish: Bangla written in English letters, the way people in Bangladesh chat ("Ji, ei ring ta ache. Dam 1250 taka."). No Bangla script at all'
+  const out = await generate({ ...via(g), temperature: 0.2, maxOutputTokens: 900, thinking: 0, timeoutMs: 15_000,
+    contents: [{ role: 'user', parts: [{ text: `Rewrite this message from a shop to its customer in ${target}. Keep the meaning and the tone, and keep every number, price, link, order number and product name exactly as written. Add nothing and leave nothing out. Reply with the message only.\n\n${text}` }] }] }, g.fetch)
+  return { text: out.text.trim(), usage: out.usage }
 }
 
 /**
@@ -252,7 +287,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
 
   // How this shop shows products (AI assistant → Settings → Showing products).
   const show = showProducts(context.settings.products)
-  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null })
+  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: ctx.state.pending }
   /** Products are on their way (send_product_photos). */
   const showing = () => !!state.browse || state.outgoing.some((o) => o.kind === 'cards')
@@ -265,6 +300,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   try {
     for (; rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
+      // A server call has a fixed number of outgoing requests: the last ones are kept for sending and saving the answer.
+      if (rounds > 0 && callsMade() >= MODEL_CALLS) break
       const out = await generate({ ...via(deps.gemini),
         system, contents, tools: toolsFor(ctx), temperature: 0.5, maxOutputTokens: 1200, thinking: 512 }, deps.gemini.fetch)
       add(out.usage)
@@ -294,6 +331,13 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       }
       contents.push({ role: 'user', parts: responses })
       if (state.spam) break
+      // The answer is complete (an order summary, the question for the details, a confirmation, a cancelled order, a
+      // hand-over): the engine's own words go, at once. No further round of the model (the owner's live chat, 10 Dec
+      // 2026: a change was applied and the customer heard nothing, because the words waited for another round).
+      if (state.done) {
+        text = out.text
+        break
+      }
       // Products on their way: they are the answer, after the words the model gave for before them. No further round
       // (it would only cost the time the photos need to go).
       if (showing()) {
@@ -372,6 +416,16 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (greet && saysNothing(text)) text = ''
   // As the shop writes: no dashes, ৳ before the amount.
   text = humanize(text.trim(), lang)
+  // In the customer's language: a reply the model wrote in the other script is written again in the right one (the
+  // owner's live chat, 9 Dec 2026: English messages answered in Bangla script).
+  if (text && wrongScript(text, lang) && !(deps.deadline && Date.now() > deps.deadline)) {
+    const fixed = await inLanguage(deps.gemini, text, lang).catch(() => null)
+    if (fixed) add(fixed.usage)
+    if (fixed?.text && !wrongScript(fixed.text, lang)) {
+      text = humanize(fixed.text, lang)
+      state.steps.push({ tool: 'language', note: `The reply was in the wrong language: written again in ${lang === 'EN' ? 'English' : lang === 'BN' ? 'Bangla' : 'Banglish'}` })
+    }
+  }
 
   // Spam (the model saw abuse, a scam or a useless chat): nothing is sent.
   if (state.spam) {
@@ -379,6 +433,14 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   }
   // A customer's photo nothing in the catalog matches with confidence: only the shop's handoff message goes (never "we
   // do not have it", never another product's photo or price), and the chat waits for the team in Unreplied.
+  // A photo of something the shop does not sell at all: the customer is told so, in the shop's words (no person needed).
+  if (state.notOurs && !state.unknownPhoto && !state.ticket && !state.orderId) {
+    text = notOursText(lang, (context.product_map ?? []).map((g) => g.name))
+    state.outgoing = []
+    state.browse = null
+    state.handover = null
+    state.memory.focus = ctx.state.memory?.focus
+  }
   if (state.unknownPhoto) {
     text = ''
     state.outgoing = []
@@ -412,7 +474,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let closing = ''
   const modelCards = () => state.outgoing.flatMap((o) => (o.kind === 'cards' ? o.cards : []))
   const dropModelCards = () => { state.outgoing = state.outgoing.filter((o) => o.kind !== 'cards') }
-  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask
+  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask && !state.changed && !state.cancelled && !state.notOurs
   /** Each product's own details (its colours and prices, its description for the feature), in one call when there is one. */
   const detailsOf = (ids: string[]): Promise<Array<ProductDetail | null>> => (deps.env.products
     ? deps.env.products(ids).catch(() => ids.map(() => null))
@@ -461,7 +523,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       state.steps.push({ tool: 'send_product_photos', args: { by: 'the list check' }, note: `It listed ${cards.length} products as text: sent as photos with their names and prices instead` })
     }
   }
-  const plain = !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !state.ticket && !state.preorder && !state.payment
+  const plain = !state.handover && !newSummary && !state.ask && !state.orderId && !state.pending && !state.ticket && !state.preorder && !state.payment && !state.changed && !state.cancelled
   // No order on the mobile number they gave (find_orders): said plainly in the shop's language, whatever the model wrote
   // (it may have repeated another order's status from earlier in the chat).
   if (state.notFound && plain && text !== state.notFound) {
@@ -474,7 +536,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.steps.push({ tool: 'find_orders', args: { by: 'the order status check' }, note: 'Gave the status of their order' })
   }
   // Nothing to say at all (no answer, nothing sent): the team takes it.
-  if (!text && !greet && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment) {
+  if (!text && !greet && !state.handover && !state.outgoing.length && !cards.length && !newSummary && !state.orderId && !state.preorder && !state.payment && !state.changed && !state.cancelled && !state.ask) {
     state.handover = 'The assistant had no answer'
   }
 
@@ -488,12 +550,16 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   // confirmation once it is in go as the owner wrote them (8 Dec 2026), never the model's version.
   if (!handoff && !newSummary && state.ask && !state.orderId) text = state.ask
   if (!handoff && state.placed) text = ''
+  // An order changed or cancelled in this answer: the customer hears it in the engine's words, whatever the model wrote.
+  if (state.changed || state.cancelled) text = ''
   // What must reach the customer, whatever the model wrote.
   const extra: string[] = []
   if (state.ticket && !text.includes(state.ticket.number)) extra.push(ticketText(state.ticket.number, lang, !text))
   if (state.preorder && !state.ticket && !/team|টিম|confirm|কনফার্ম/i.test(text)) extra.push(preorderText(lang))
   if (state.payment && !/team|টিম|check|যাচাই|confirm|কনফার্ম/i.test(text)) extra.push(paymentText(lang, !text))
   if (!handoff && newSummary) extra.push(newSummary.summary)
+  if (state.changed) extra.push(state.changed)
+  if (state.cancelled) extra.push(state.cancelled)
   if (state.placed) extra.push(state.placed)
   else if (state.memory.last_order && state.orderId && !text.includes(state.memory.last_order.number)) {
     extra.push(placedText(state.memory.last_order.number, state.memory.last_order.total, lang))

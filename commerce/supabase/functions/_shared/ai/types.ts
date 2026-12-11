@@ -57,6 +57,8 @@ export interface Memory {
   /** What each customer photo was matched to, by message id. */
   photos?: Record<string, PhotoMatch[]>
   last_order?: { id: string; number: string; total: number }
+  /** The products the order details were last asked for (variant and quantity): the same ask is not introduced twice. */
+  asked_for?: string
   /** What the customer last asked to see ("silver bracelet, under ৳600"), so a follow-up keeps the preferences. */
   browse?: { query: string; kind: string | null; words: string[]; extra: string[]; min?: number | null; max?: number | null; at: string; offered?: boolean; all?: boolean
     /** The products already shown of it, and how many are left ("aro dekhan" gives the next ones). */
@@ -184,6 +186,8 @@ export interface ToolEnv {
   findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>
   placeOrder(pending: Pending): Promise<PlaceResult>
   applyChange(pending: Pending): Promise<OrderJson>
+  /** Cancels an order the customer proved is theirs, while it is pending and never printed (ORDER_LOCKED otherwise). */
+  cancelOrder?(orderId: string, words: string): Promise<OrderJson>
   /** Opens a ticket for the team (or adds to this conversation's open one). */
   createTicket(kind: string, summary: string, orderNumber: string | null): Promise<TicketResult>
   /** A product photo, small, for comparing with a customer's photo. */

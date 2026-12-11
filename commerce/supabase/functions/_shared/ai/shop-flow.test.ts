@@ -139,7 +139,8 @@ describe('from the products to a confirmed order, the same total everywhere', ()
     expect(r2.state.pending).toBeNull()
     expect(JSON.stringify(r2.state.steps)).toContain('the area and district of the address')
     // The shop's own question for the area, not the model's words.
-    expect(r2.outgoing).toEqual([{ kind: 'text', text: 'Delivery charge er jonno apnar area ar district ta bolben? (Jemon: Mirpur, Dhaka)' }])
+    // What is being ordered first (nothing was asked before in this chat), then the question.
+    expect(r2.outgoing).toEqual([{ kind: 'text', text: 'Ji, apnar jonno confirm korchi:\n• Silver Chain Bracelet × 2\n\nDelivery charge er jonno apnar area ar district ta bolben? (Jemon: Mirpur, Dhaka)' }])
 
     // 3. With the area: the summary shows the products' price, the delivery charge for Mirpur, Dhaka, and the total.
     const prepare = fakeModel([

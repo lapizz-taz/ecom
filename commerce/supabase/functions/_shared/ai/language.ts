@@ -2,7 +2,8 @@
 // which language the assistant answers in, and money in taka for each.
 
 export type Lang = 'BN' | 'EN' | 'BANGLISH'
-export type ReplySetting = 'AUTO' | Lang
+/** BANGLISH_EN: the customer's language like Auto, but never Bangla script (Banglish or English only). */
+export type ReplySetting = 'AUTO' | 'BANGLISH_EN' | Lang
 
 const BANGLA = /[ঀ-৿]/g
 const LATIN = /[A-Za-z]/g
@@ -74,14 +75,28 @@ export function askedLanguage(text: string | null | undefined): Lang | null {
 
 /** The language of the answer: the store's choice, or (Auto) the customer's — their latest clear message, a request to switch winning. */
 export function replyLanguage(setting: ReplySetting, previous: Lang | null, customerTexts: string[]): Lang {
-  if (setting !== 'AUTO') return setting
+  if (setting !== 'AUTO' && setting !== 'BANGLISH_EN') return setting
+  // Banglish + English: a customer writing in Bangla script is answered in Banglish.
+  const allowed = (l: Lang): Lang => (setting === 'BANGLISH_EN' && l === 'BN' ? 'BANGLISH' : l)
   for (let i = customerTexts.length - 1; i >= 0; i--) {
     const asked = askedLanguage(customerTexts[i])
-    if (asked) return asked
+    if (asked) return allowed(asked)
     const seen = detectLanguage(customerTexts[i])
-    if (seen) return seen
+    if (seen) return allowed(seen)
   }
-  return previous ?? 'BANGLISH'
+  return allowed(previous ?? 'BANGLISH')
+}
+
+/**
+ * A reply written in the wrong script: Bangla letters in an answer that should be English or Banglish (the owner's
+ * live chat, 9 Dec 2026: the customer wrote in English and was answered in Bangla), or none in one that should be
+ * Bangla. A Bangla product name inside an English sentence does not count (letters, not a word or two, decide).
+ */
+export function wrongScript(text: string, lang: Lang): boolean {
+  const bangla = (text.match(/[\u0980-\u09E5]/g) ?? []).length
+  const latin = (text.replace(/https?:\/\/\S+/g, '').match(LATIN) ?? []).length
+  if (lang === 'BN') return bangla === 0 && latin >= 20
+  return bangla >= 4 && bangla > (bangla + latin) * 0.3
 }
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯'

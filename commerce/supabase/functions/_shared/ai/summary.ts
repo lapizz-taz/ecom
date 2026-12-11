@@ -80,6 +80,12 @@ const ASK = {
     address: 'ডেলিভারি ঠিকানা (এলাকা ও জেলা সহ)', area: 'ডেলিভারি চার্জ জানাতে আপনার এলাকা আর জেলাটা বলবেন? (যেমন: মিরপুর, ঢাকা)' },
 } as const
 
+/** The shop's last few messages already ask for the order details (in any language): the question is not introduced again. */
+export function detailsAsked(messages: Array<{ direction: string; body: string | null }>): boolean {
+  const heads = (Object.values(ASK) as Array<{ head: string; area: string }>).flatMap((w) => [w.head, w.area])
+  return messages.filter((m) => m.direction === 'OUT').slice(-3).some((m) => heads.some((h) => (m.body ?? '').includes(h.slice(0, 24))))
+}
+
 export interface MissingDetails { name?: boolean; phone?: boolean | 'invalid'; address?: boolean; area?: boolean }
 export function detailsAsk(m: MissingDetails, lang: Lang): string | null {
   const w = ASK[lang]
@@ -232,3 +238,57 @@ const PAYMENT = {
 } as const
 /** Who checks the payment; with the thanks when nothing else was said. */
 export const paymentText = (lang: Lang, alone = true) => `${alone ? PAYMENT[lang].thanks : ''}${PAYMENT[lang].text}`
+
+// ---------------------------------------------------------------------------------------------------------------
+// Texts the engine writes itself, so the customer always hears them, in their language, whatever the AI model wrote
+// (the owner's live chat, 10 Dec 2026: a quantity change was applied and nothing was said; "cancel" got no answer).
+
+const DONE = {
+  EN: {
+    changed: (n: string) => `Done, order ${n} is updated ✅`,
+    cancelled: (n: string) => `Order ${n} is cancelled ✅ Nothing will be sent and there is nothing to pay. Tell us any time you would like to order again.`,
+    dropped: 'No problem, nothing was ordered. Tell us any time you would like to order.',
+    confirming: 'Sure, confirming this for you:',
+    notOurs: 'Sorry, this is not one of our products. We do not sell this kind of product.',
+    weHave: (kinds: string) => `We have: ${kinds}. Tell us which one you would like to see.`,
+  },
+  BN: {
+    changed: (n: string) => `জি, অর্ডার ${n} আপডেট হয়ে গেছে ✅`,
+    cancelled: (n: string) => `অর্ডার ${n} বাতিল করা হয়েছে ✅ কিছু পাঠানো হবে না, কোনো টাকাও লাগবে না। আবার অর্ডার করতে চাইলে জানাবেন।`,
+    dropped: 'ঠিক আছে, কোনো অর্ডার করা হয়নি। অর্ডার করতে চাইলে জানাবেন।',
+    confirming: 'জি, আপনার জন্য কনফার্ম করছি:',
+    notOurs: 'দুঃখিত, এটা আমাদের পণ্য না। আমরা এই ধরনের পণ্য বিক্রি করি না।',
+    weHave: (kinds: string) => `আমাদের আছে: ${kinds}। কোনটা দেখতে চান জানাবেন।`,
+  },
+  BANGLISH: {
+    changed: (n: string) => `Ji, order ${n} update hoye geche ✅`,
+    cancelled: (n: string) => `Order ${n} cancel kore deya hoyeche ✅ Kichu pathano hobe na, kono taka o lagbe na. Abar order korte chaile janaben.`,
+    dropped: 'Thik ache, kono order kora hoyni. Order korte chaile janaben.',
+    confirming: 'Ji, apnar jonno confirm korchi:',
+    notOurs: 'Sorry, eta amader product na. Amra ei dhoroner product sell kori na.',
+    weHave: (kinds: string) => `Amader ache: ${kinds}. Kon ta dekhte chan janaben.`,
+  },
+} as const
+
+/** The order as it is after a change the customer confirmed: its products, the delivery charge and the new total. */
+export function changedConfirmation(orderNumber: string, t: Totals | null | undefined, total: number, lang: Lang): string {
+  if (!t) return [DONE[lang].changed(orderNumber), `${T[lang].total}: ${taka(total, lang)} (${T[lang].cod})`].join('\n')
+  return [DONE[lang].changed(orderNumber), ...totalsBlock(t, lang)].join('\n')
+}
+
+/** An order cancelled at the customer's word. */
+export const cancelledText = (orderNumber: string, lang: Lang) => DONE[lang].cancelled(orderNumber)
+/** A summary the customer did not want after all: nothing was ordered. */
+export const droppedText = (lang: Lang) => DONE[lang].dropped
+
+/** What is being ordered, said before the details are asked ("Ji, apnar jonno confirm korchi: • Moon Ring × 1"). */
+export function confirmingLine(lines: Array<{ name: string; variant?: string | null; quantity: number }>, lang: Lang): string {
+  const items = lines.map((l) => `• ${l.name}${l.variant ? ` (${l.variant})` : ''} × ${qty(l.quantity, lang)}`)
+  return items.length ? [DONE[lang].confirming, ...items].join('\n') : ''
+}
+
+/** A photo of something the shop does not sell at all (another shop's earphones in a jewellery shop). */
+export function notOursText(lang: Lang, kinds: string[] = []): string {
+  const have = kinds.map((k) => k.trim()).filter(Boolean).slice(0, 6)
+  return [DONE[lang].notOurs, have.length ? DONE[lang].weHave(have.join(', ')) : ''].filter(Boolean).join(' ')
+}

@@ -85,7 +85,7 @@ describe('the setup told to the assistant', () => {
         'and the transaction ID (TrxID)',
         'call submit_payment_proof and say the team will check the payment and confirm',
         'Spam: call mark_spam (and write nothing) only when the chat is not a real customer',
-        'Cancelling an order: take the request and call hand_over',
+        'call cancel_order with their exact words',
         'A late parcel, or the rider cannot reach them: look the order up (find_orders)',
         'A damaged or wrong item: ask for clear photos',
       ]) expect(text, rule).toContain(rule)
