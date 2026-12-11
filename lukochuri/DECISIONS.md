@@ -118,7 +118,38 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 - **Look:** the visual direction is the spec's own (dark, one bright accent, rounded cards, a hooded
   mascot). Inter and Hind Siliguri (Bangla text uses Hind Siliguri first). Icons, the 12 avatars and
   the mascot are drawn as SVG here; pack emoji come from the pack data. Online room, How to play,
-  Packs and Settings arrive with their phases (4, 6, 7) and are not on Home yet.
+  Packs and Settings arrive with their phases (4, 6, 7) and are not on Home yet. (How to play and
+  Settings came in phase 4.)
+
+## Polish (phase 4)
+
+- **Sounds are synthesized** with the Web Audio API (`src/lib/feedback.ts`): short tones and noise,
+  no audio files, nothing to download or license. They start only after the first tap (browsers
+  require it) and follow Settings → Sound. One sound per moment: a tap, peeking a card, passing,
+  the last five seconds of a timer, discussion and vote starting, a revote drum, caught or escaped
+  on the result flip, a right or wrong last gasp, and a fanfare at game over.
+- **Haptics** use `navigator.vibrate` (Android Chrome; iPhones ignore it) and follow Settings →
+  Vibration.
+- **Wake lock** keeps the screen on during a game (not on Game over) and takes the lock again when
+  the page comes back into view. Browsers without it just let the phone sleep.
+- **Light theme:** Settings → Theme is Dark (default), Light or Same as phone. Light swaps the same
+  tokens (`html[data-theme='light']`); the lantern yellow stays for buttons, and `glow` (the accent
+  used on text, rings and icons) is darkened there so it keeps contrast on paper.
+- **How to play** is four cards (swipe, arrows or Next); the last button goes straight to a new game.
+  The examples are i18n keys, so they read naturally in both languages.
+- **Settings:** language, theme, sound, vibration, 18+ packs (off by default; turning it off also
+  takes adult packs out of the setup draft) and Reset all data (asks first; keeps the language).
+- **PWA:** `vite-plugin-pwa` with Workbox. Every built file is precached, the update applies on the
+  next visit (`autoUpdate`), and a toast says "Ready to play offline." the first time. Only the Latin
+  and Bengali font subsets are loaded (about 1 MB precached in all). Words, React and motion are
+  separate chunks. Icons (192, 512, maskable 512, Apple touch) are drawn from `public/icon.svg` by
+  `scripts/make-icons.cjs`. Home shows Install only when the browser offers it.
+- **Proof of installable:** Lighthouse 12 and later no longer has a PWA category, so installability is
+  checked with Chrome's own check (DevTools Protocol `Page.getInstallabilityErrors`) in the e2e test.
+  That check answers [] for any page in Playwright's headless shell, so the test uses the full
+  Chromium build in a normal profile, and first checks that a page with no manifest does fail
+  (`no-manifest`). Lighthouse 13 (mobile) on the built app: performance, accessibility and best
+  practices 100 each (11 Dec 2026).
 
 ## Deploy (decided 11 Dec 2026, for phase 8)
 

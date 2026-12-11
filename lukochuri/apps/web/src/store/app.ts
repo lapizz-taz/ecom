@@ -10,13 +10,13 @@ import {
   type GameState,
 } from '@lukochuri/engine';
 import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
-import type { UiLang } from '@lukochuri/content/i18n';
+import type { MessageKey, UiLang } from '@lukochuri/content/i18n';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { buildGame, defaultDraft, type Draft } from '../lib/onePhone';
 
-export type Screen = 'home' | 'setup' | 'game';
+export type Screen = 'home' | 'setup' | 'game' | 'how' | 'settings';
 
 export interface Group {
   id: string;
@@ -24,10 +24,23 @@ export interface Group {
   names: string[];
 }
 
+export type Theme = 'dark' | 'light' | 'system';
+
 export interface Prefs {
   lang: UiLang;
   adult: boolean;
+  sound: boolean;
+  vibration: boolean;
+  theme: Theme;
 }
+
+export const DEFAULT_PREFS: Prefs = {
+  lang: 'en',
+  adult: false,
+  sound: true,
+  vibration: true,
+  theme: 'dark',
+};
 
 export interface AppState {
   screen: Screen;
@@ -41,9 +54,15 @@ export interface AppState {
   error: GameError | null;
   /** The "Leave game?" dialog is open. Not persisted. */
   leaveOpen: boolean;
+  /** A short confirmation shown once as a toast. Not persisted. */
+  notice: MessageKey | null;
+  setNotice: (notice: MessageKey | null) => void;
 
   go: (screen: Screen) => void;
   setLang: (lang: UiLang) => void;
+  setPrefs: (patch: Partial<Prefs>) => void;
+  /** Settings → Reset all data: back to a fresh install on this phone. */
+  resetAll: () => void;
   setDraft: (change: (draft: Draft) => Draft) => void;
   saveGroup: (name: string, names: string[]) => void;
   deleteGroup: (id: string) => void;
@@ -74,16 +93,43 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       screen: 'home',
-      prefs: { lang: 'en', adult: false },
+      prefs: DEFAULT_PREFS,
       draft: defaultDraft(DEFAULT_PACK_IDS),
       groups: [],
       game: null,
       voteStyle: 'secret',
       error: null,
       leaveOpen: false,
+      notice: null,
+      setNotice: (notice) => set({ notice }),
 
       go: (screen) => set({ screen }),
       setLang: (lang) => set((s) => ({ prefs: { ...s.prefs, lang } })),
+      setPrefs: (patch) =>
+        set((s) => {
+          const prefs = { ...s.prefs, ...patch };
+          // Turning 18+ packs off takes them out of the next game too.
+          if (patch.adult === false) {
+            const adultIds = new Set(
+              catalogFor({ adult: true })
+                .packs.filter((p) => p.adult)
+                .map((p) => p.id),
+            );
+            const packIds = s.draft.settings.packIds.filter((id) => !adultIds.has(id));
+            return { prefs, draft: { ...s.draft, settings: { ...s.draft.settings, packIds } } };
+          }
+          return { prefs };
+        }),
+      resetAll: () =>
+        set((s) => ({
+          prefs: { ...DEFAULT_PREFS, lang: s.prefs.lang },
+          draft: defaultDraft(DEFAULT_PACK_IDS),
+          groups: [],
+          game: null,
+          voteStyle: 'secret',
+          screen: 'home',
+          notice: 'settings.resetDone',
+        })),
       setDraft: (change) => set((s) => ({ draft: change(s.draft) })),
 
       saveGroup: (name, names) =>
@@ -145,6 +191,7 @@ export const useApp = create<AppState>()(
       // A saved game screen with no game (or the reverse) falls back to a safe screen.
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<AppState>) };
+        merged.prefs = { ...DEFAULT_PREFS, ...merged.prefs };
         if (merged.screen === 'game' && !merged.game) merged.screen = 'home';
         return merged;
       },

@@ -40,6 +40,8 @@ export const en = {
   'home.packs': 'Word packs',
   'home.settings': 'Settings',
   'home.resume': 'Continue the game',
+  'home.install': 'Install the app',
+  'home.installHint': 'Plays offline, like any other app.',
   'home.resumeHint': 'Round {round} with {players} players',
 
   // How to play
@@ -55,6 +57,11 @@ export const en = {
   'how.4.title': 'The last gasp',
   'how.4.body':
     'Caught imposters get one guess at the word. Guess right and they still steal points.',
+  'how.example.word': 'Fuchka',
+  'how.example.clue1': '“Tangy”',
+  'how.example.clue2': '“Crunchy”',
+  'how.example.clue3': '“Uh… round?”',
+  'how.example.guess': 'Fu…?',
   'how.start': 'Let’s play',
 
   // Setup (one phone)
@@ -139,6 +146,8 @@ export const en = {
   'settings.about': 'About',
   'settings.aboutBody':
     'Free, no ads, no accounts. Nothing you type leaves your phone in one-phone mode.',
+
+  'settings.offlineReady': 'Ready to play offline.',
 
   // Pass-the-phone reveal
   'reveal.giveTo': 'Give the phone to',

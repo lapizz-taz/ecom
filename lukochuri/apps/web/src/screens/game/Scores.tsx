@@ -90,7 +90,7 @@ export function Scores({ view }: { view: PlayerView }) {
               <p className="mt-0.5">
                 <span className="text-fog">{t('scores.guessLabel')}: </span>
                 <strong>{out.lastGaspGuess || '—'}</strong>
-                <span className={out.lastGaspCorrect ? 'text-lantern' : 'text-mist'}>
+                <span className={out.lastGaspCorrect ? 'text-glow' : 'text-mist'}>
                   {' · '}
                   {out.lastGaspCorrect ? t('lastGasp.right') : t('lastGasp.wrong')}
                 </span>
@@ -128,7 +128,7 @@ export function Scores({ view }: { view: PlayerView }) {
                       stiffness: 500,
                       damping: 24,
                     }}
-                    className="tabular rounded-lg bg-lantern/15 px-2 py-0.5 text-sm font-bold text-lantern"
+                    className="tabular rounded-lg bg-glow/15 px-2 py-0.5 text-sm font-bold text-glow"
                   >
                     +{n(d)}
                   </motion.span>

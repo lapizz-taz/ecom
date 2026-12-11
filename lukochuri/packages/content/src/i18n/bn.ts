@@ -41,6 +41,8 @@ export const bn: Dictionary = {
   'home.packs': 'শব্দের প্যাক',
   'home.settings': 'সেটিংস',
   'home.resume': 'খেলা চালিয়ে যাও',
+  'home.install': 'অ্যাপটা ইনস্টল করো',
+  'home.installHint': 'অন্য অ্যাপের মতোই ইন্টারনেট ছাড়া চলে।',
   'home.resumeHint': '{players} জন খেলোয়াড়, রাউন্ড {round}',
 
   // How to play
@@ -54,6 +56,11 @@ export const bn: Dictionary = {
   'how.3.body': 'জমিয়ে তর্ক করো, তারপর সবাই ভোট দাও কে ইমপোস্টার।',
   'how.4.title': 'শেষ সুযোগ',
   'how.4.body': 'ধরা পড়া ইমপোস্টার শব্দটা একবার আন্দাজ করতে পারবে। মিলে গেলে সে-ও পয়েন্ট নিয়ে যাবে।',
+  'how.example.word': 'ফুচকা',
+  'how.example.clue1': '“টক-ঝাল”',
+  'how.example.clue2': '“মুচমুচে”',
+  'how.example.clue3': '“উম… গোল?”',
+  'how.example.guess': 'ফু…?',
   'how.start': 'চলো খেলি',
 
   // Setup (one phone)
@@ -137,6 +144,8 @@ export const bn: Dictionary = {
   'settings.about': 'পরিচিতি',
   'settings.aboutBody':
     'বিনা পয়সায়, বিজ্ঞাপন ছাড়া, অ্যাকাউন্ট ছাড়া। এক ফোনের খেলায় তোমার লেখা কিছুই ফোনের বাইরে যায় না।',
+
+  'settings.offlineReady': 'এখন ইন্টারনেট ছাড়াও খেলা যাবে।',
 
   // Pass-the-phone reveal
   'reveal.giveTo': 'ফোনটা দাও',

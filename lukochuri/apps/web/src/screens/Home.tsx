@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { Button } from '../components/ui';
 import { useT } from '../lib/i18n';
+import { useInstall } from '../lib/pwa';
 import { useApp } from '../store/app';
 
 export function Home() {
@@ -11,6 +12,7 @@ export function Home() {
   const game = useApp((s) => s.game);
   const go = useApp((s) => s.go);
   const resumable = game && game.phase !== 'gameOver';
+  const install = useInstall();
 
   return (
     <Frame
@@ -23,7 +25,7 @@ export function Home() {
               onClick={() => go('game')}
               className="flex min-h-16 w-full items-center gap-4 rounded-2xl bg-dusk-2 px-4 text-left transition-colors hover:bg-dusk-3"
             >
-              <span className="grid size-10 place-items-center rounded-xl bg-dusk-3 text-lantern">
+              <span className="grid size-10 place-items-center rounded-xl bg-dusk-3 text-glow">
                 <Icon name="play" size={18} />
               </span>
               <span className="flex-1">
@@ -41,7 +43,24 @@ export function Home() {
           <Button variant="primary" icon="phone" className="w-full" onClick={() => go('setup')}>
             {t('home.onePhone')}
           </Button>
-          <p className="pb-1 text-center text-sm text-fog">{t('home.onePhoneHint')}</p>
+          <p className="text-center text-sm text-fog">{t('home.onePhoneHint')}</p>
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            <Button icon="spark" className="px-3! whitespace-nowrap" onClick={() => go('how')}>
+              {t('home.howToPlay')}
+            </Button>
+            <Button
+              icon="sliders"
+              className="px-3! whitespace-nowrap"
+              onClick={() => go('settings')}
+            >
+              {t('home.settings')}
+            </Button>
+          </div>
+          {install && (
+            <Button variant="ghost" icon="phone" className="w-full" onClick={() => void install()}>
+              {t('home.install')}
+            </Button>
+          )}
         </>
       }
     >

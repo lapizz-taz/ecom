@@ -3,6 +3,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { buzz, play } from '../lib/feedback';
 import { Icon, type IconName } from './Icon';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -238,6 +239,13 @@ export function TimerRing({
   const c = 2 * Math.PI * r;
   const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
   const low = left <= 5;
+  // The last five seconds tick.
+  useEffect(() => {
+    if (left > 0 && left <= 5) {
+      play('tick');
+      buzz('tick');
+    }
+  }, [left]);
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
@@ -247,7 +255,7 @@ export function TimerRing({
           cy="50"
           r={r}
           fill="none"
-          stroke={low ? 'var(--color-paper)' : 'var(--color-lantern)'}
+          stroke={low ? 'var(--color-paper)' : 'var(--color-glow)'}
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={c}

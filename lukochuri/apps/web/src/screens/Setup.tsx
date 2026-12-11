@@ -212,16 +212,16 @@ export function Setup() {
                   onClick={() => chooseMode(mode)}
                   className={`flex w-full items-start gap-3 rounded-2xl px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200 ${
                     on
-                      ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-lantern)]'
+                      ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
                       : 'bg-dusk hover:bg-dusk-2'
                   } disabled:opacity-45`}
                 >
                   <span
                     className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 ${
-                      on ? 'border-lantern' : 'border-line'
+                      on ? 'border-glow' : 'border-line'
                     }`}
                   >
-                    {on && <span className="size-2 rounded-full bg-lantern" />}
+                    {on && <span className="size-2 rounded-full bg-glow" />}
                   </span>
                   <span className="flex-1">
                     <span className="flex items-center gap-2 font-semibold">
@@ -266,7 +266,7 @@ export function Setup() {
                     }
                     className={`relative flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl p-3 text-left transition-[background-color,box-shadow] duration-200 ${
                       on
-                        ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-lantern)]'
+                        ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
                         : 'bg-dusk hover:bg-dusk-2'
                     }`}
                   >
@@ -274,7 +274,7 @@ export function Setup() {
                       <span className="text-xl leading-none" aria-hidden="true">
                         {p.emoji}
                       </span>
-                      {on && <Icon name="check" size={18} className="text-lantern" />}
+                      {on && <Icon name="check" size={18} className="text-glow" />}
                     </span>
                     <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
                       {text(p.name)}

@@ -4,6 +4,7 @@ import { Avatar } from '../../components/Avatar';
 import { Button, TimerRing } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
+import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
 import { GameFrame, playerOf } from './shared';
 
@@ -27,7 +28,10 @@ export function Clues({ view }: { view: PlayerView }) {
             variant="primary"
             icon="forward"
             className="w-full"
-            onClick={() => dispatch({ type: 'nextClue' })}
+            onClick={() => {
+              feedback('tap');
+              dispatch({ type: 'nextClue' });
+            }}
           >
             {t('clues.next')}
           </Button>

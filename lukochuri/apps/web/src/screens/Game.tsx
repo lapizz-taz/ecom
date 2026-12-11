@@ -1,5 +1,7 @@
 import type { Phase, PlayerView } from '@lukochuri/engine';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useWakeLock } from '../lib/device';
+import { buzz, play } from '../lib/feedback';
 import { useApp, useTableView } from '../store/app';
 import { Clues } from './game/Clues';
 import { Discussion } from './game/Discussion';
@@ -42,6 +44,29 @@ export function Game() {
   useEffect(() => {
     if (!view || view.phase === 'lobby') go('home');
   }, [view, go]);
+
+  // Keep the screen on while the phone is being passed around.
+  useWakeLock(!!view && view.phase !== 'gameOver');
+
+  // A sound when the game moves on. Not on the first render, so a reload stays quiet.
+  const phase = view?.phase;
+  const outcome = view?.round?.outcome;
+  const prev = useRef(phase);
+  useEffect(() => {
+    if (!phase || prev.current === phase) return;
+    prev.current = phase;
+    if (phase === 'discussion' || phase === 'vote') play('chime');
+    if (phase === 'revote') play('drum');
+    if (phase === 'reveal') play('pass');
+    if (phase === 'scoreboard' && outcome && outcome.lastGaspCorrect !== null) {
+      play(outcome.lastGaspCorrect ? 'right' : 'wrong');
+      buzz(outcome.lastGaspCorrect ? 'confirm' : 'reveal');
+    }
+    if (phase === 'gameOver') {
+      play('fanfare');
+      buzz('win');
+    }
+  }, [phase, outcome]);
 
   if (!view) return null;
   const Screen = SCREENS[view.phase];

@@ -37,7 +37,7 @@ export function Avatar({
       aria-hidden={label ? undefined : true}
       className={[
         'relative inline-grid shrink-0 place-items-center rounded-full bg-dusk-3 transition-[box-shadow,opacity] duration-300',
-        ring ? 'text-lantern shadow-[0_0_0_2px_var(--color-lantern)]' : 'text-mist',
+        ring ? 'text-glow shadow-[0_0_0_2px_var(--color-glow)]' : 'text-mist',
         dim ? 'opacity-40' : '',
       ].join(' ')}
       style={{ width: size, height: size }}

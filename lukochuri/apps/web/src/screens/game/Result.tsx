@@ -5,6 +5,7 @@ import { Avatar } from '../../components/Avatar';
 import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT, wordIn } from '../../lib/i18n';
+import { buzz, play } from '../../lib/feedback';
 import { useApp } from '../../store/app';
 import { GameFrame, namesOf, playerOf, WordText } from './shared';
 
@@ -41,15 +42,26 @@ export function Result({ view }: { view: PlayerView }) {
           {out_eliminated ? t('result.voted', { name: out_eliminated.name }) : t('result.nobody')}
         </h1>
 
+        {/* The card shrinks on short phones so the word and the footer both fit. */}
         {out_eliminated && (
-          <div className="mt-6 w-full max-w-[17rem] [perspective:1200px]">
+          <div className="mt-6 w-[clamp(13rem,calc((100svh-470px)*0.8),17rem)] [perspective:1200px]">
             <motion.button
               type="button"
               data-testid="result-card"
               aria-label={t('result.tapToFlip')}
               aria-pressed={flipped}
               disabled={flipped}
-              onClick={() => setFlipped(true)}
+              onClick={() => {
+                setFlipped(true);
+                play('drum');
+                window.setTimeout(
+                  () => {
+                    play(caught ? 'caught' : 'escaped');
+                    buzz('reveal');
+                  },
+                  reduced ? 0 : 520,
+                );
+              }}
               animate={{ rotateY: flipped ? 180 : 0 }}
               transition={
                 reduced
@@ -64,7 +76,7 @@ export function Result({ view }: { view: PlayerView }) {
                 <span className="max-w-full truncate text-2xl font-bold">
                   {out_eliminated.name}
                 </span>
-                <span className="text-sm font-semibold text-lantern">{t('result.tapToFlip')}</span>
+                <span className="text-sm font-semibold text-glow">{t('result.tapToFlip')}</span>
               </span>
               {/* Face: the role. */}
               <span

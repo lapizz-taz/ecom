@@ -7,6 +7,7 @@ import { Button } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
 import { nextVoter, seated, voteOptions } from '../../lib/onePhone';
+import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
 import { GameFrame, namesOf, PassPhone, playerOf } from './shared';
 
@@ -64,7 +65,7 @@ function Choices({
               onClick={() => onChoose(id)}
               className={`flex min-h-16 w-full items-center gap-3 rounded-2xl px-3 text-left transition-[background-color,box-shadow] duration-200 ${
                 on
-                  ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-lantern)]'
+                  ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
                   : 'bg-dusk-2 hover:bg-dusk-3'
               }`}
             >
@@ -130,6 +131,7 @@ function SecretBallot({ view }: { view: PlayerView }) {
           disabled={!target}
           onClick={() => {
             if (!target) return;
+            feedback('vote', 'confirm');
             setHolder(null);
             dispatch({ type: 'castVote', voterId: voter.id, targetId: target.id });
           }}
@@ -172,9 +174,10 @@ function QuickVote({ view }: { view: PlayerView }) {
           icon="check"
           className="w-full"
           disabled={chosen === null}
-          onClick={() =>
-            dispatch({ type: 'decideVote', targetId: chosen === 'tie' ? null : chosen })
-          }
+          onClick={() => {
+            feedback('vote', 'confirm');
+            dispatch({ type: 'decideVote', targetId: chosen === 'tie' ? null : chosen });
+          }}
         >
           {target
             ? t('vote.confirm', { name: target.name })
@@ -185,7 +188,7 @@ function QuickVote({ view }: { view: PlayerView }) {
       }
     >
       <div className="flex flex-1 flex-col justify-center">
-        <div className="flex justify-center text-lantern">
+        <div className="flex justify-center text-glow">
           <Icon name="hand" size={40} />
         </div>
         <h1 className="mt-3 text-center text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-balance">
@@ -205,7 +208,7 @@ function QuickVote({ view }: { view: PlayerView }) {
                 onClick={() => setChosen('tie')}
                 className={`flex min-h-14 w-full items-center justify-center rounded-2xl px-3 font-semibold transition-[background-color,box-shadow] duration-200 ${
                   chosen === 'tie'
-                    ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-lantern)]'
+                    ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
                     : 'bg-dusk hover:bg-dusk-2'
                 }`}
               >

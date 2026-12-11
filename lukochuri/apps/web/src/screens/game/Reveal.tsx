@@ -5,6 +5,7 @@ import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { nextToReveal, seated } from '../../lib/onePhone';
+import { feedback } from '../../lib/feedback';
 import { useApp, usePrivateView } from '../../store/app';
 import { GameFrame, PassPhone, playerOf, WordText } from './shared';
 
@@ -32,6 +33,7 @@ export function Reveal({ view }: { view: PlayerView }) {
             variant="primary"
             className="w-full"
             onClick={() => {
+              feedback('tap');
               setHolder(player.id);
               setPeeked(false);
             }}
@@ -67,6 +69,7 @@ export function Reveal({ view }: { view: PlayerView }) {
           className="w-full"
           disabled={!peeked}
           onClick={() => {
+            feedback('pass');
             setHolder(null);
             dispatch({ type: 'revealDone', playerId: player.id });
           }}
@@ -114,7 +117,10 @@ function PeekCard({
   const { t, text } = useT();
   const [open, setOpen] = useState(false);
   const show = (v: boolean) => {
-    setOpen(v);
+    setOpen((was) => {
+      if (v && !was) feedback('peek', 'peek');
+      return v;
+    });
     if (v) onPeek();
   };
   const imposter = card.kind === 'imposter';

@@ -74,7 +74,7 @@ export function GameOver({ view }: { view: PlayerView }) {
             key={a.title}
             className="flex flex-col items-center rounded-2xl bg-dusk-2 px-2 py-4 text-center"
           >
-            <Icon name={a.icon} size={24} className="text-lantern" />
+            <Icon name={a.icon} size={24} className="text-glow" />
             <span className="mt-2 text-sm font-bold">{a.title}</span>
             <span className="mt-1 line-clamp-2 min-h-[2.5em] text-sm font-semibold break-words text-paper">
               {a.ids.length ? namesOf(view, a.ids) : '—'}

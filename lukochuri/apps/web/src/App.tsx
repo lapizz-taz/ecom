@@ -2,8 +2,12 @@ import { MotionConfig } from 'framer-motion';
 import { useEffect } from 'react';
 import { Dialog, Toast } from './components/ui';
 import { useT } from './lib/i18n';
+import { unlockAudio } from './lib/feedback';
+import { useTheme } from './lib/device';
 import { Game } from './screens/Game';
 import { Home } from './screens/Home';
+import { HowToPlay } from './screens/HowToPlay';
+import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { useApp } from './store/app';
 
@@ -16,6 +20,16 @@ export function App() {
   const leaveOpen = useApp((s) => s.leaveOpen);
   const askLeave = useApp((s) => s.askLeave);
   const leaveGame = useApp((s) => s.leaveGame);
+  const notice = useApp((s) => s.notice);
+  const setNotice = useApp((s) => s.setNotice);
+  useTheme();
+
+  // Browsers keep audio locked until the first tap.
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -49,6 +63,8 @@ export function App() {
       {screen === 'home' && <Home />}
       {screen === 'setup' && <Setup />}
       {screen === 'game' && <Game />}
+      {screen === 'how' && <HowToPlay />}
+      {screen === 'settings' && <Settings />}
       <Dialog
         open={leaveOpen}
         title={t('leave.title')}
@@ -59,6 +75,7 @@ export function App() {
         onCancel={() => askLeave(false)}
       />
       <Toast message={error ? t(`error.${error.code}`) : null} onDone={clearError} />
+      <Toast message={notice ? t(notice) : null} onDone={() => setNotice(null)} />
     </MotionConfig>
   );
 }

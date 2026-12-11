@@ -12,6 +12,8 @@
   --color-fog: #908aa6;
   --color-lantern: #ffb321;
   --color-lantern-soft: #ffd27a;
+  /* The accent as text, rings and icons (the light theme darkens it to keep contrast). */
+  --color-glow: #ffb321;
   --color-ember: #2a1a02;
 
   --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
@@ -19,6 +21,21 @@
 
   --radius-card: 1.75rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Light: warm paper by day. Same names, so every screen follows. */
+html[data-theme='light'] {
+  --color-night: #f7f2e8;
+  --color-dusk: #efe8da;
+  --color-dusk-2: #e6decd;
+  --color-dusk-3: #dbd1bc;
+  --color-line: #cbbfa7;
+  --color-paper: #17151f;
+  --color-mist: #45404f;
+  --color-fog: #615b6e;
+  --color-lantern-soft: #8a5200;
+  --color-glow: #9a5800;
+  color-scheme: light;
 }
 
 @layer base {
@@ -45,10 +62,10 @@
   }
   input,
   textarea {
-    caret-color: var(--color-lantern);
+    caret-color: var(--color-glow);
   }
   :focus-visible {
-    outline: 2px solid var(--color-lantern);
+    outline: 2px solid var(--color-glow);
     outline-offset: 3px;
     border-radius: 0.75rem;
   }
