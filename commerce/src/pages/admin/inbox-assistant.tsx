@@ -38,6 +38,7 @@ type Tab = (typeof TABS)[number][0]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
   { value: 'AUTO', label: 'Auto', hint: 'Follows the customer: Bangla script, Banglish or English, and switches when they ask.' },
+  { value: 'BANGLISH_EN', label: 'Banglish + English', hint: 'Follows the customer, in English letters only: English to English, Banglish to Banglish or Bangla. Never Bangla script.' },
   { value: 'BN', label: 'বাংলা', hint: 'Always in Bangla script, whatever the customer writes.' },
   { value: 'EN', label: 'English', hint: 'Always in English.' },
   { value: 'BANGLISH', label: 'Banglish', hint: 'Always Bangla in English letters ("Apu, ring ta ache, dam 1,250 taka").' },
@@ -58,7 +59,7 @@ const STEP_LABEL: Record<string, string> = {
 
 const BLOCK_TEXT: Record<string, string> = {
   PLATFORM_OFF: 'Waiting for the AI model to be connected', OFF: 'The assistant is off', DISCONNECTED: 'Disconnected',
-  CHANNEL_OFF: 'Off on this channel',
+  CHANNEL_OFF: 'Off on this channel', FEATURE_OFF: 'AI Messaging is switched off for your business by Fullfilio',
 }
 
 export default function InboxAssistantPage() {

@@ -249,3 +249,15 @@ export interface PlatformAiBilling {
 export const platformAiBilling = () => platformRpc<PlatformAiBilling>('platform_ai_billing')
 export const platformAiBillingSave = (enforce: boolean) => platformRpc<PlatformAiBilling>('platform_ai_billing_save', { p_enforce: enforce })
 export const platformAiUnlimited = (merchant: string, on: boolean, note = '') => platformRpc<PlatformAiBilling>('platform_ai_unlimited', { p_merchant: merchant, p_on: on, p_note: note || null })
+
+/** Super Admin: the AI answers that failed across stores (the error only, never a customer's words), and which stores may use AI Messaging. */
+export interface PlatformAiHealth {
+  days: number
+  /** store id → may it use AI Messaging (the feature switch: the catalogue, the store's own exception, its plan). */
+  features: Record<string, boolean>
+  kinds: Array<{ error: string; count: number; stores: number; last_at: string }>
+  recent: Array<{ id: string; at: string; store: string; store_id: string; error: string; model: string | null; ms: number | null }>
+  waiting: Array<{ store: string; store_id: string; unreplied: number }>
+}
+/** Null before SQL 18 is installed. */
+export const platformAiHealth = (days = 7) => platformRpc<PlatformAiHealth>('platform_ai_health', { p_days: days }).catch(() => null)

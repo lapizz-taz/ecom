@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
+import { AiControls } from '@/features/ai-messaging/ai-controls'
 import { PageHead, Panel, rate, Waiting } from '@/features/ai-messaging/parts'
 import { useAuth } from '@/features/auth/auth-context'
 import { PLATFORM } from '@/features/inbox/ui'
@@ -47,6 +48,7 @@ export default function AiDashboardPage() {
       <PageHead icon={<LayoutDashboard />} title={greeting} description={d ? yesterdayLine(d.yesterday) : 'Your AI sales agent, your leads and your chat orders.'}>
         <DateRangeFilter value={range} onChange={setRange} align="end" />
       </PageHead>
+      <AiControls />
       {!d ? <Waiting loading={q.isLoading} error={q.error} onRetry={() => q.refetch()} icon={<LayoutDashboard />} /> : (
         <>
           <StatGroup>

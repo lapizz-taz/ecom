@@ -9,7 +9,11 @@ import { usePlatform } from '@/features/platform/platform-context'
 import { toUserMessage } from '@/lib/errors'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { toast } from '@/lib/toast'
-import { platformAiBilling, platformAiBillingSave, platformAiUnlimited, type PlatformAiStore } from '@/services/credits'
+import { Button } from '@/components/ui/button'
+import { AdjustCreditsDialog } from '@/features/platform/services/adjust-credits-dialog'
+import { formatDateTime, timeAgo } from '@/lib/format'
+import { setMerchantFeature } from '@/services/billing'
+import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiUnlimited, type PlatformAiStore } from '@/services/credits'
 
 /**
  * Super Admin → Credits & Wallets → AI replies: whether stores are charged for AI replies, what was used and paid,
@@ -21,13 +25,23 @@ export function AiBillingPanel() {
   const q = useQuery({ queryKey: ['platform-ai-billing'], queryFn: platformAiBilling })
   const [switching, setSwitching] = useState<boolean | null>(null)
   const [marking, setMarking] = useState<PlatformAiStore | null>(null)
+  // AI Messaging for one store (a feature like the others), its credits by hand, and the answers that failed.
+  const health = useQuery({ queryKey: ['platform-ai-health'], queryFn: () => platformAiHealth(7) })
+  const [featuring, setFeaturing] = useState<{ store: PlatformAiStore; on: boolean } | null>(null)
+  const [crediting, setCrediting] = useState<PlatformAiStore | null>(null)
   const manage = can('credits', 'manage')
   const done = (next: Awaited<ReturnType<typeof platformAiBilling>>) => { qc.setQueryData(['platform-ai-billing'], next); void qc.invalidateQueries({ queryKey: ['platform-credits'] }) }
   const charge = useMutation({ mutationFn: (on: boolean) => platformAiBillingSave(on), onSuccess: (v) => { done(v); toast.success(v.enforce ? 'AI replies are charged now' : 'AI replies are free again') }, onError: (e) => toast.error(toUserMessage(e)) })
+  const feature = useMutation({
+    mutationFn: (x: { store: PlatformAiStore; on: boolean }) => setMerchantFeature(x.store.id, 'ai_messaging', x.on, x.on ? 'AI Messaging switched on for this store' : 'AI Messaging switched off for this store'),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['platform-ai-health'] }); toast.success('Saved') }, onError: (e) => toast.error(toUserMessage(e)),
+  })
   const unlimited = useMutation({ mutationFn: (s: PlatformAiStore) => platformAiUnlimited(s.id, !s.unlimited), onSuccess: (v) => { done(v); toast.success('Saved') }, onError: (e) => toast.error(toUserMessage(e)) })
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   if (!q.data) return <LoadingState />
   const v = q.data
+  const h = health.data ?? null
+  const allowed = (id: string) => h?.features[id] !== false
 
   return (
     <div className="space-y-4" data-testid="platform-ai-billing">
@@ -75,7 +89,8 @@ export function AiBillingPanel() {
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   <th className="px-4 py-2 font-medium">Store</th><th className="px-3 py-2 text-right font-medium">Replies, 30 days</th><th className="px-3 py-2 text-right font-medium">Failed</th>
                   <th className="px-3 py-2 text-right font-medium">Credits used</th><th className="px-3 py-2 text-right font-medium">Credits left</th><th className="px-3 py-2 text-right font-medium">Paid in all</th>
-                  <th className="px-4 py-2 text-right font-medium">Unlimited</th>
+                  {h && <th className="px-3 py-2 text-right font-medium">AI Messaging</th>}
+                  <th className="px-3 py-2 text-right font-medium">Unlimited</th><th className="px-4 py-2 text-right font-medium">Credits</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -87,15 +102,57 @@ export function AiBillingPanel() {
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.used_d30)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{s.unlimited ? '∞' : formatNumber(s.available)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatMoney(s.paid_all)}</td>
-                    <td className="px-4 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Unlimited AI replies for ${s.name}`} /></td>
+                    {h && <td className="px-3 py-2 text-right"><Switch checked={allowed(s.id)} disabled={!can('features', 'edit') || feature.isPending} onCheckedChange={(on) => setFeaturing({ store: s, on })} aria-label={`AI Messaging for ${s.name}`} /></td>}
+                    <td className="px-3 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Unlimited AI replies for ${s.name}`} /></td>
+                    <td className="px-4 py-2 text-right">{(can('credits', 'create') || manage) && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setCrediting(s)}>Add or remove</Button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="border-t px-4 py-2 text-xs text-muted-foreground">An unlimited store is never charged and never stopped. Only people who manage credits here can set it; a store cannot.</p>
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">An unlimited store is never charged and never stopped. Only people who manage credits here can set it; a store cannot.{h ? ' AI Messaging off: the AI answers no chat in that store, and its team\'s inbox works as before. It can also be switched per plan under Features.' : ''}</p>
       </section>
+
+      {h && (
+        <section className="rounded-xl border" data-testid="platform-ai-errors">
+          <div className="flex flex-wrap items-baseline gap-x-3 border-b px-4 py-2.5">
+            <h2 className="text-sm font-medium">AI answers that failed</h2>
+            <p className="text-xs text-muted-foreground">Last {h.days} days, every store. The error only: no customer message is shown here.</p>
+          </div>
+          {h.kinds.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">No AI answer failed in the last {h.days} days.</p> : (
+            <>
+              <ul className="divide-y text-sm">
+                {h.kinds.map((k) => (
+                  <li key={k.error} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-4 py-2">
+                    <span className="min-w-0 flex-1 break-words">{k.error}</span>
+                    <span className="font-mono tabular-nums">{formatNumber(k.count)}×</span>
+                    <span className="text-xs text-muted-foreground">{k.stores} store{k.stores === 1 ? '' : 's'} · last {timeAgo(k.last_at)}</span>
+                  </li>
+                ))}
+              </ul>
+              <details className="border-t">
+                <summary className="cursor-pointer px-4 py-2 text-xs text-muted-foreground hover:text-foreground">The latest {h.recent.length} one by one</summary>
+                <ul className="max-h-80 divide-y overflow-y-auto text-xs">
+                  {h.recent.map((r) => (
+                    <li key={r.id} className="flex flex-wrap gap-x-3 gap-y-0.5 px-4 py-1.5">
+                      <span className="font-mono text-muted-foreground">{formatDateTime(r.at)}</span>
+                      <span className="font-medium">{r.store}</span>
+                      <span className="min-w-0 flex-1 break-words">{r.error || 'No error text'}</span>
+                      {r.model && <span className="text-muted-foreground">{r.model}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </>
+          )}
+          {h.waiting.length > 0 && (
+            <p className="border-t px-4 py-2 text-xs text-muted-foreground">
+              Chats waiting for a person now: {h.waiting.map((w) => `${w.store} ${formatNumber(w.unreplied)}`).join(' · ')}
+            </p>
+          )}
+        </section>
+      )}
 
       <ConfirmDialog open={switching !== null} onOpenChange={(o) => !o && setSwitching(null)}
         title={switching ? 'Start charging for AI replies?' : 'Stop charging for AI replies?'}
@@ -103,6 +160,13 @@ export function AiBillingPanel() {
           : 'Every AI reply becomes free again. Credits stores already bought stay on their balance.'}
         confirmLabel={switching ? 'Start charging' : 'Stop charging'}
         onConfirm={() => { if (switching !== null) charge.mutate(switching); setSwitching(null) }} />
+      <ConfirmDialog open={!!featuring} onOpenChange={(o) => !o && setFeaturing(null)}
+        title={featuring?.on ? `Switch AI Messaging on for ${featuring?.store.name}?` : `Switch AI Messaging off for ${featuring?.store.name}?`}
+        description={featuring?.on ? 'The store can use the AI again, with the settings and training it had.' : 'The AI stops answering this store\'s chats at once. Nothing is deleted: its training, chats and credits stay, and its team\'s inbox works as before.'}
+        confirmLabel={featuring?.on ? 'Switch on' : 'Switch off'}
+        onConfirm={() => { if (featuring) feature.mutate(featuring); setFeaturing(null) }} />
+      {crediting && <AdjustCreditsDialog open onOpenChange={(o) => { if (!o) { setCrediting(null); void qc.invalidateQueries({ queryKey: ['platform-ai-billing'] }) } }}
+        merchant={{ id: crediting.id, number: crediting.number, name: crediting.name }} type="AI" />}
       <ConfirmDialog open={!!marking} onOpenChange={(o) => !o && setMarking(null)}
         title={marking?.unlimited ? `Take unlimited AI replies away from ${marking?.name}?` : `Give ${marking?.name} unlimited AI replies?`}
         description={marking?.unlimited ? 'It will need credits like every other store while charging is on.' : 'It is never charged for AI replies and never stopped for lack of credits. The change is written to the audit log.'}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, ImagePlus, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
+  CornerUpLeft,  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, ImagePlus, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
   Star, UserRound,
 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -13,10 +13,12 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { aiConversation } from '@/services/ai-assistant'
 import { type Attachment, type ConversationStatus, inboxMarkRead, inboxStaff, type InboxMessage, type InboxThread, inboxThread, inboxUpdate, whatsappMedia } from '@/services/inbox'
+import { AI_NAME } from '@/features/ai-messaging/ai-controls'
 import { AdCard } from './ad-card'
 import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
 import { Composer } from './composer'
+import { type Replied, repliedTo } from './replied'
 import { TeachDialog } from './teach-dialog'
 import { TrainImageDialog } from './train-image'
 import { waitingMessages } from './unreplied'
@@ -185,6 +187,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
               <Fragment key={m.id}>
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
                 <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff} waiting={waits}
+                  replied={repliedTo(m, messages)}
                   onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
                   onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined}
                   onTrainImage={c.kind === 'MESSAGE' && can('inbox.manage') && m.direction === 'IN' && m.attachments.some((a) => a.type === 'image') ? () => setTrainImage(m.id) : undefined} />
@@ -208,7 +211,9 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply, onPin, onTeach, onTrainImage }: {
+function Bubble({ m, channelId, pinned, customerName, handoff, waiting, replied, onReply, onPin, onTeach, onTrainImage }: {
+  /** The message this one was a reply to (Messenger's and WhatsApp's reply), for the quote above it. */
+  replied?: Replied | null
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
   /** A customer message still waiting for an answer, in a chat that waits in Unreplied. */
   waiting?: boolean
@@ -222,15 +227,10 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply,
   const out = m.direction === 'OUT'
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   return (
-    <div id={`msg-${m.id}`} className={cn('group flex items-end gap-2', out ? 'justify-end' : 'justify-start')}>
+    <div id={`msg-${m.id}`} className={cn('group flex items-end gap-2 rounded-lg transition-colors data-[found=true]:bg-primary/10', out ? 'justify-end' : 'justify-start')}>
       {out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} onTeach={onTeach} />}
       <div className={cn('max-w-[78%] space-y-1 sm:max-w-[65%]')}>
-        {m.reply_to && (
-          <div className={cn('rounded-lg border-l-2 px-2.5 py-1 text-[11px] text-muted-foreground', out ? 'ml-auto border-primary/60 bg-primary/5' : 'border-muted-foreground/40 bg-muted/60')}>
-            <span className="font-medium">{m.reply_to.direction === 'IN' ? (customerName ?? 'Customer') : 'You'}</span>
-            <span className="line-clamp-2">{m.reply_to.body}</span>
-          </div>
-        )}
+        {replied && <RepliedQuote replied={replied} channelId={channelId} out={out} customerName={customerName} />}
         <div className={cn('rounded-2xl px-3.5 py-2 text-sm', out ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-muted',
           m.status === 'FAILED' && 'bg-destructive/10 text-foreground ring-1 ring-destructive/40', pinned && 'ring-2 ring-amber-400/60',
           waiting && !pinned && 'ring-2 ring-primary/50')} data-waiting={waiting ? 'true' : undefined}>
@@ -239,7 +239,7 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, onReply,
           {m.transcript && <p className="mt-1 border-l-2 border-foreground/15 pl-2 text-[13px] break-words text-muted-foreground" title="What the voice note says, written down by the AI assistant">“{m.transcript}”</p>}
         </div>
         <div className={cn('flex items-center gap-1 px-1 text-[10px] text-muted-foreground', out && 'justify-end')}>
-          {out && m.sender_name && <span>{m.sender_name} ·</span>}
+          {out && m.sender_name && <span>{m.sender_name === 'AI assistant' ? AI_NAME : m.sender_name} ·</span>}
           {handoff && <span title="Sent when the assistant handed the chat to your team; the customer still waits for a person">Handoff message ·</span>}
           {!out && m.sender_name && m.sender_name !== customerName && <span>{m.sender_name} ·</span>}
           {m.ai_photo === 'UNIDENTIFIED' && (
@@ -297,6 +297,40 @@ function useMediaUrl(a: Attachment, channelId: string) {
     },
   })
   return { url: a.url ?? q.data, loading: q.isLoading && !!a.media_id && !a.url, error: q.error }
+}
+
+/**
+ * The message this one answers, as a small quote above it: who wrote it, its photo (small) and its words or the
+ * product the photo shows. Pressing it goes to that message in the chat and marks it for a moment.
+ */
+function RepliedQuote({ replied, channelId, out, customerName }: { replied: Replied; channelId: string; out: boolean; customerName: string | null }) {
+  const image = replied.message?.attachments.find((a) => a.type === 'image')
+  const go = () => {
+    const el = replied.message ? document.getElementById(`msg-${replied.message.id}`) : null
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.setAttribute('data-found', 'true')
+    window.setTimeout(() => el.removeAttribute('data-found'), 1600)
+  }
+  return (
+    <button type="button" onClick={go} disabled={!replied.message} data-testid="replied-quote"
+      aria-label={`Reply to: ${replied.text}`}
+      className={cn('flex w-full max-w-full items-center gap-2 rounded-md border-l-2 px-2 py-1.5 text-left text-[11px] text-muted-foreground',
+        replied.message && 'hover:bg-muted', out ? 'ml-auto border-primary/60 bg-primary/5' : 'border-muted-foreground/40 bg-muted/60')}>
+      {image && <QuoteThumb a={image} channelId={channelId} />}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1 font-medium text-foreground/80"><CornerUpLeft className="size-3 shrink-0" /> Reply to {replied.from === 'IN' ? (customerName ?? 'the customer') : 'your message'}</span>
+        <span className="line-clamp-2 break-words">{replied.text}</span>
+      </span>
+    </button>
+  )
+}
+
+function QuoteThumb({ a, channelId }: { a: Attachment; channelId: string }) {
+  const media = useMediaUrl(a, channelId)
+  const url = media.url ? safeHref(media.url) : undefined
+  if (!url) return <span className="flex size-10 shrink-0 items-center justify-center rounded bg-background/60"><FileText className="size-3.5" /></span>
+  return <img src={url} alt="" className="size-10 shrink-0 rounded object-cover" loading="lazy" />
 }
 
 function AttachmentView({ a, channelId, out }: { a: Attachment; channelId: string; out: boolean }) {

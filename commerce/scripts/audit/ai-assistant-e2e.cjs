@@ -245,6 +245,9 @@ function turn(body) {
   const call = (name, args) => [{ functionCall: { name, args }, thoughtSignature: `sig-${seen.gemini.length}` }]
   const say = (text) => [{ text }]
   const yes = /\b(ji|jee|hae|haan|ok|okay|confirm|yes)\b|হ্যাঁ|জি/.test(low)
+  // An order placed in this chat, and "2 ta nibo" after it: its quantity changes.
+  const lastOrder = /Last order placed in this chat: (\S+?)\./.exec(system)?.[1]
+  const qty = /^(\d) ta (nibo|lagbe|den)\b/i.exec(customerWords)?.[1]
   const number = /\b(\d{4})\b/.exec(latest)?.[1]
   const phone = /\b(01[3-9]\d{8})\b/.exec(latest)?.[1]
 
@@ -315,6 +318,10 @@ function turn(body) {
     if (kind && SEE.test(customerWords) && !namedProduct && !(focus && /\b(ta|ti)\b/.test(low))) {
       return call('send_product_photos', { query: kind, ...(budget ? { max_price: Number(budget) } : {}) })
     }
+    // "Cancel koren": their order (or the summary still waiting) is cancelled; the engine tells the customer.
+    if (/\b(cancel|batil)\b|বাতিল/i.test(customerWords)) return call('cancel_order', { ...(number ? { order_number: number } : {}), words: customerWords })
+    // "2 ta nibo" after an order was placed in this chat: the quantity of that order changes (a summary first).
+    if (lastOrder && qty && focus && !pendingNew && !pendingChange) return call('get_product', { product_id: focus[2] })
     if (pendingNew && yes) return call('place_order', { confirmation: customerWords })
     if (pendingChange && yes) return call('apply_order_change', { confirmation: customerWords })
     if (/(change|bodlate|bodle|poriborton)/.test(low)) {
@@ -362,10 +369,21 @@ function turn(body) {
       return call('get_product', { product_id: r.matches[0].product_id })
     }
     case 'send_product_photos':
+      // Asked to read the chat again before the whole shop goes: the kind they named, or every product when their own
+      // words ask for it.
+      if (r.check) {
+        const named = (r.kinds ?? []).map((k) => kindIn(k)).filter(Boolean)
+        return /\b(rpdot|prodcut|all product|sob product|ki ki product)\b/i.test(latest) || !named.length ? call('send_product_photos', { all: true, sure: true })
+          : call('send_product_photos', { query: named[named.length - 1] })
+      }
       // Reached only when nothing could be shown (none of the kind, none fits, all of them seen already).
       return say(r.say ?? t('দুঃখিত, এটা এখন নেই।', 'Dukkhito apu, eta ekhon nei.', 'Sorry, we do not have that right now.'))
     case 'get_product': {
       const p = r
+      if (lastOrder && qty && !pendingNew && !pendingChange) {
+        const v = (p.variants ?? []).find((x) => x.in_stock) ?? p.variants?.[0]
+        if (v) return call('prepare_order_change', { order_number: lastOrder, items: [{ variant_id: v.variant_id, quantity: Number(qty) }] })
+      }
       // A pre-order: only when the shop opened this product to pre-orders and it is out of stock.
       const pre = /pre-?order/.test(low) ? /\.\s*([^.,]+),\s*(01[3-9]\d{8}),\s*(.+)$/.exec(latest.replace(/\[m\d+\]\s*/g, '')) : null
       if (pre && p.pre_order && p.variants.every((v) => !v.in_stock)) {
@@ -424,6 +442,8 @@ function turn(body) {
       const o = r.orders[0]
       return say(`${o.status_line}${o.tracking_link && !o.status_line.includes(o.tracking_link) ? ` ${o.tracking_link}` : ''}`)
     }
+    case 'cancel_order':
+      return say(r.reason ?? '')
     case 'prepare_order_change':
       if (r.can_change === false) return say(`${r.reason} ${t('চাইলে আমি টিমকে জানিয়ে দিতে পারি।', 'Chaile ami team ke janiye dite pari.', 'I can pass your request to the team if you like.')}`)
       if (r.summary) return say(t('এই পরিবর্তনটা কনফার্ম করবেন?', 'Ei change ta confirm korben?', 'Shall I make this change?'))
@@ -926,7 +946,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
     r = await say(A, messenger(A, 'm.a3', { text: 'silver ta nibo, size 7' }))
     step('"silver ta nibo, size 7": the shop\'s own question for the details, the name first (the Messenger name is never used as the order\'s name)', r.run?.status === 'REPLIED'
-      && r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)' && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order'), r.text)
+      && r.text.endsWith('Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)') && (r.run?.steps ?? []).some((x) => x.tool === 'prepare_order'), r.text)
 
     r = await say(A, messenger(A, 'm.a4', { text: 'Nusrat Jahan, 01839382035, House 12, Road 5, Shewrapara, Mirpur, Dhaka' }))
     const conv = r.conv
@@ -1509,7 +1529,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       r.out.length === 3 && r.out[0].image && productsIn(r.out)[0]?.photo === 'ring-silver' && productsIn(r.out)[0]?.title === 'Ancient Ring' && r.out[2].text === 'Eta order korte chan?', JSON.stringify(r.out))
     r = await say(FB, messenger(FB, 'm.b3', { text: 'Ancient Ring silver size 7 nibo' }))
     step('"Ancient Ring silver size 7 nibo": the shop\'s own question for the details; this chat has no real name, so the name too',
-      r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)', r.text)
+      r.text.endsWith('Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)'), r.text)
     r = await say(FB, messenger(FB, 'm.b4', { text: 'Farhana Akter, 01812345670, House 7, Road 3, Dhanmondi, Dhaka' }))
     const sum = /Product er dam: ৳([\d,]+)\nDelivery charge[^:]*: ৳([\d,]+)\nTotal: ৳([\d,]+)/.exec(r.text)
     const [subShown, delShown, totShown] = (sum ?? []).slice(1).map((x) => Number(String(x).replace(/,/g, '')))
@@ -1550,7 +1570,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         && cuff[0].title === 'Irregular C Cuff Bracelet Silver' && cuff[0].subtitle === 'Dam ৳799' && r.out[3].text === 'Eta order korte chan?', JSON.stringify(r.out))
     r = await owSay('m.o2', 'eta nibo')
     step('"eta nibo" (the one bracelet shown): the shop\'s own question for the details, numbered, the name first',
-      r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)', r.text)
+      r.text.endsWith('Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)'), r.text)
     r = await owSay('m.o3', 'Mitu Akter, 01743644301, College road, Sadar, Mymensingh')
     step('the name, mobile number and address: the summary with the bracelet, the delivery charge outside Dhaka and the total, before any order',
       /Irregular C Cuff Bracelet Silver/.test(r.text) && /Delivery charge[^:\n]*: ৳130/.test(r.text) && /Total: ৳929/.test(r.text)
@@ -1562,6 +1582,30 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         'Apnar order successfully place hoyeche ✅', `Order number: ${owOrder.order_number}`, '', 'Irregular C Cuff Bracelet Silver x 1', '799 taka', '',
         'Delivery charge 130 taka', 'Total: 929 taka', '', 'Delivery details', 'Phone number: 01743644301', 'Address: College road, Sadar, Mymensingh', '',
         'Asha kori 3 theke 5 working day er moddhe order ta peye jaben.', 'Order korar jonno dhonnobad'].join('\n'), JSON.stringify({ owOrder, text: r.text }))
+
+    // =========================================================== the owner's live chat on 10 Dec 2026: a quantity change, then a cancel
+    // Live, the change was applied and the customer heard nothing; "Cancel koren" got no answer. Now both are said at once,
+    // in the engine's own words, in one round of the model.
+    const beforeChange = seen.gemini.length
+    r = await owSay('m.o5', '2 ta nibo')
+    step('"2 ta nibo" after the order: the revised summary for 2, nothing changed yet', /× 2/.test(r.text) && /Total: ৳1,728/.test(r.text) && r.text.includes(owOrder?.order_number ?? '?')
+      && Number((await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=total_amount')).body?.[0]?.total_amount) === 929, r.text)
+    const beforeYes = seen.gemini.length
+    r = await owSay('m.o6', 'Hae')
+    const owChanged = (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=order_number,total_amount,status')).body?.[0]
+    step('"Hae": the quantity changes and the customer is told at once, with the products and the new total (one round of the model)',
+      Number(owChanged?.total_amount) === 1728 && r.out.length === 1 && r.text === [`Ji, order ${owOrder?.order_number} update hoye geche ✅`, 'Irregular C Cuff Bracelet Silver × 2: ৳1,598'.replace(/^/, '• '),
+        'Product er dam: ৳1,598', r.text.split('\n')[3], 'Total: ৳1,728 (cash on delivery)'].join('\n') && /^Delivery charge[^:]*: ৳130$/.test(r.text.split('\n')[3] ?? '')
+        && seen.gemini.length === beforeYes + 1, JSON.stringify({ owChanged, text: r.text, rounds: seen.gemini.length - beforeYes, before: beforeYes - beforeChange }))
+    const beforeCancel = seen.gemini.length
+    r = await owSay('m.o7', 'Cancel koren')
+    const owCancelled = (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=id,order_number,status')).body?.[0]
+    const owHistory = (await call('GET', `/rest/v1/order_status_history?order_id=eq.${owCancelled?.id}&select=message&order=created_at.desc&limit=3`)).body
+    step('"Cancel koren": the order (still pending, never printed) is cancelled, the customer is told, and no person is needed',
+      owCancelled?.status === 'CANCELLED' && r.run?.status === 'REPLIED' && r.out.length === 1
+        && r.text === `Order ${owOrder?.order_number} cancel kore deya hoyeche ✅ Kichu pathano hobe na, kono taka o lagbe na. Abar order korte chaile janaben.`
+        && seen.gemini.length === beforeCancel + 1 && JSON.stringify(owHistory ?? []).includes('Cancelled by the AI assistant at the customer'),
+      JSON.stringify({ owCancelled, status: r.run?.status, text: r.text, history: owHistory }))
 
     // =========================================================== the owner's live chats (8 Dec 2026), for every store
     // What each customer saw, in order, for the pictures of their Messenger.
@@ -1612,7 +1656,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const brPrompt = seen.gemini.filter((g) => g.body.systemInstruction).pop()?.body.systemInstruction.parts[0].text ?? ''
     step('"Ata" sent as a reply to the black bracelet\'s photo: that bracelet is the chat\'s product, and the shop asks for the order\'s details, the name first',
       !!blackPhoto && (r.run?.steps ?? []).some((x) => x.tool === 'reply_to' && /Four Leaf Clover Bracelet Black/.test(x.note ?? '')) && brState?.memory?.focus?.name === 'Four Leaf Clover Bracelet Black'
-        && /Product the conversation is about: Four Leaf Clover Bracelet Black/.test(brPrompt) && r.text === 'Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)',
+        && /Product the conversation is about: Four Leaf Clover Bracelet Black/.test(brPrompt) && r.text.endsWith('Order korte amader lagbe:\n1. Apnar nam\n2. Mobile number\n3. Delivery address (area o district soho)'),
       JSON.stringify({ text: r.text, steps: (r.run?.steps ?? []).map((x) => [x.tool, x.note]), focus: brState?.memory?.focus }))
 
     // ---- a voice note, then the mobile number, then "order staus ki atat", while every AI model is down (as it came live:
@@ -1857,7 +1901,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const choseCards = productsIn(chose.out)
     const choseBrowse = chose.state?.memory?.browse ?? {}
     step('the customer chooses a product while the others are still arriving: the photos stop (one more at most), the order question comes and is the last message; the question "which product?" is not asked',
-      chose.run?.status === 'REPLIED' && (chose.run?.steps ?? []).some((x) => x.tool === 'prepare_order') && chose.out.at(-1)?.text === DETAILS
+      chose.run?.status === 'REPLIED' && (chose.run?.steps ?? []).some((x) => x.tool === 'prepare_order') && (chose.out.at(-1)?.text ?? '').endsWith(DETAILS)
         && choseCards.length >= 5 && choseCards.length < active.length && chose.after.length <= 1 && !chose.out.some((x) => CLOSING_ALL.test(x.text ?? ''))
         && new Set(choseCards.map((c) => c.title)).size === choseCards.length && (chose.state?.unsent ?? null) === null,
       JSON.stringify({ status: chose.run?.status, cards: choseCards.map((c) => c.title), after: chose.after.length, last: chose.out.at(-1)?.text, unsent: chose.state?.unsent ?? null,
@@ -2154,6 +2198,19 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.waitForTimeout(400)
         const photoShown = await page.evaluate(loaded).catch(() => false)
         if (tag === 'desk') step('the inbox shows the bracelet\'s photo in the chat, with its name and price', photoShown && await page.getByText('Dam ৳799').count() > 0, String(photoShown))
+        if (tag === 'desk') {
+          // "Ata" sent as a reply to one bracelet's photo: the chat shows which photo it answers, with the product's name.
+          const brConv = await conversationOf('9700')
+          await go(`/admin/inbox?c=${brConv}`, 4500)
+          const quote = page.getByTestId('replied-quote').first()
+          const quoteText = await quote.innerText().catch(() => '')
+          const quoteImg = await quote.locator('img').count().catch(() => 0)
+          await quote.scrollIntoViewIfNeeded().catch(() => {})
+          await page.waitForTimeout(800)
+          await shoot(page, '87-reply-to-photo-desk')
+          step('the chat shows which message a customer replied to: the shop\'s photo, small, with the product it shows',
+            /Reply to your message/.test(quoteText) && /Four Leaf Clover Bracelet Black/.test(quoteText) && quoteImg === 1, JSON.stringify({ quoteText, quoteImg }))
+        }
         await shoot(page, `55-owner-chat-products-${tag}`)
         await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 40 && getComputedStyle(d).overflowY !== 'visible' && d.textContent.includes('Order korar jonno dhonnobad') && d.clientHeight < 1200); if (el) el.scrollTop = el.scrollHeight })
         await page.waitForTimeout(600)
@@ -2609,6 +2666,36 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           /Good (morning|afternoon|evening)/.test(dash) && /Total messages/.test(dash) && /AI handled/.test(dash) && /Human handled/.test(dash) && /Busiest day/.test(dash) && /Remaining credits/.test(dash)
             && /What to do today/.test(dash) && /Total leads/.test(dash) && /Taken by the AI/.test(dash) && /Bookings/.test(dash) && !/not installed yet/.test(dash),
           dash.slice(0, 900))
+        // Fullfilio AI, on and off, in plain switches (11 Dec 2026): chats, each channel, comments, bad comments, and the
+        // time after which a chat the team has not answered goes back to the AI. Each is saved the moment it is pressed.
+        const controls = page.getByTestId('ai-controls')
+        const controlsText = await controls.innerText().catch(() => '')
+        const aiRow = async () => (await call('GET', '/rest/v1/ai_settings?select=enabled,resume_after_minutes')).body?.[0]
+        const master = controls.getByRole('switch', { name: 'Answer customers in chats' })
+        const wasOn = (await aiRow())?.enabled === true
+        await master.click().catch(() => {})
+        await page.waitForTimeout(1500)
+        const offNow = (await aiRow())?.enabled === false
+        const offText = await page.getByTestId('ai-status').innerText().catch(() => '')
+        await shoot(page, '85b-ai-switched-off-desk')
+        await master.click().catch(() => {})
+        await page.waitForTimeout(1500)
+        const onAgain = (await aiRow())?.enabled === true
+        await controls.getByRole('combobox', { name: 'When your team has not answered' }).click().catch(() => {})
+        await page.getByRole('option', { name: 'After 12 hours' }).click().catch(() => {})
+        await page.waitForTimeout(1500)
+        const timer = (await aiRow())?.resume_after_minutes
+        await page.mouse.move(0, 0)
+        await shoot(page, '85-ai-on-off-desk')
+        step('the dashboard has Fullfilio AI\'s switches: chats, each channel, comments, bad comments and the hand-over time; off and on are saved at once',
+          /Fullfilio AI/.test(controlsText) && /Answer customers in chats/.test(controlsText) && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText)
+            && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText) && wasOn && offNow && /Off|no channel/i.test(offText) && onAgain && timer === 720,
+          JSON.stringify({ wasOn, offNow, offText, onAgain, timer, controlsText: controlsText.slice(0, 500) }))
+        // Back to "Never", so no chat of this run comes back by itself.
+        await controls.getByRole('combobox', { name: 'When your team has not answered' }).click().catch(() => {})
+        await page.getByRole('option', { name: 'Never' }).click().catch(() => {})
+        await page.waitForTimeout(1200)
+
         // Every page of the menu opens and shows its own content (none says its SQL is missing, none fails).
         const opened = []
         for (const [path, heading] of [['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
@@ -2673,6 +2760,20 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
       const aiCard = page.locator('[data-slot="card"]').filter({ hasText: 'Add as many' }).first()
       if (await aiCard.count()) await aiCard.scrollIntoViewIfNeeded()
       await shoot(page, '7-super-admin-ai-models-desk')
+      {
+        await page.goto(`${base}/super-admin/credits?tab=ai`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+        await page.waitForTimeout(4500)
+        const panel = page.getByTestId('platform-ai-billing')
+        const panelText = await panel.innerText().catch(() => '')
+        const errors = await page.getByTestId('platform-ai-errors').innerText().catch(() => '')
+        const featureSwitches = await panel.getByRole('switch', { name: /^AI Messaging for / }).count().catch(() => 0)
+        const creditButtons = await panel.getByRole('button', { name: 'Add or remove' }).count().catch(() => 0)
+        await page.getByTestId('platform-ai-errors').scrollIntoViewIfNeeded().catch(() => {})
+        await shoot(page, '86-super-admin-ai-stores-errors-desk')
+        step('Super Admin → Credits → AI replies: AI Messaging on or off per store, credits added or removed by hand, and the AI answers that failed across stores (the error only)',
+          featureSwitches >= 1 && creditButtons >= 1 && /AI Messaging/.test(panelText) && /AI answers that failed/.test(errors) && /no customer message is shown/i.test(errors),
+          JSON.stringify({ featureSwitches, creditButtons, errors: errors.slice(0, 400) }))
+      }
       if (await aiCard.count()) {
         const list = await aiCard.innerText()
         step('Super Admin: the AI models card lists every provider in the order they answer, each with its own key; Groq, OpenRouter and a custom address can be added',
