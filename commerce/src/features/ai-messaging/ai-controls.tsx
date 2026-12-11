@@ -78,7 +78,6 @@ export function AiControls() {
           <span className={cn('size-1.5 rounded-full', status.on ? 'bg-emerald-500' : 'bg-muted-foreground/50')} aria-hidden />
           {allowed ? status.text : 'Switched off for your business by Fullfilio'}
         </p>
-        <Link to="/admin/ai/trainer?tab=settings" className="ml-auto text-xs text-primary hover:underline">All settings</Link>
       </div>
       {!allowed && (
         <p className="mt-3 rounded-md bg-muted/60 px-3 py-2 text-sm">

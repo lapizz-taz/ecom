@@ -926,7 +926,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     call only then).
   - Hand over only when it really cannot help: the prompt names what is never handed over (price, sizes, stock, delivery
     charge, how to order, order status, taking, changing or cancelling an order).
-  - Hand-over timer (`ai_settings.resume_after_minutes`, off by default; AI Messaging → Dashboard → "When your team has not
+  - Hand-over timer (`ai_settings.resume_after_minutes`, off by default; AI Messaging → AI Controls → "When your team has not
     answered": 1, 3, 6, 12 hours or 23 hours 30 minutes): a chat the assistant itself passed to the team (not one a person took
     over), still in Unreplied, with no team reply since, goes back to the assistant (`ai_resume_due`, called by the every-minute
     list, once per store as that store; once per hand-over; only inside Meta's 24 hours). It says sorry for the wait and answers
@@ -937,9 +937,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     `ai-cancel-timer-feature.test.ts` proves two stores with delivery charges ৳80 and ৳120 and different notes each get only
     their own in the assistant's context, that one store's server call cannot open another store's chat, and that one store's
     timer never brings back another store's chat.
-  - On and off, easy to find: AI Messaging → Dashboard starts with "Fullfilio AI" (`src/features/ai-messaging/ai-controls.tsx`):
-    Answer customers in chats, each channel, the hand-over time, Reply under comments, Send the answer to their inbox, Remove
-    bad comments; each saved when pressed, with one line saying what the AI does now. The AI's messages in the inbox are
+  - On and off, easy to find: AI Messaging → AI Controls (`/admin/ai/controls`, a page of its own right under Unified Inbox in
+    the AI Messaging menu, managers only; the menu is eight rows and 24 pages). First built on the dashboard; the owner said
+    the same day "I don't want it on dashboard, create a new side tab", so the dashboard is as it was. The page: "Fullfilio
+    AI" switches (`src/features/ai-messaging/ai-controls.tsx`: Answer customers in chats, each channel, the hand-over time,
+    Reply under comments, Send the answer to their inbox, Remove bad comments; each saved when pressed, with one line saying
+    what the AI does now), then How it replies (reply language; Take orders, Track orders, Change and cancel orders) and
+    Showing products (all or 3, 5, 10 at a time; feature, link, out of stock). The last two are part of the training
+    versions: the page carries the Publish bar. The AI's messages in the inbox are
     signed "Fullfilio AI" (the record still says "AI assistant").
   - Super Admin: AI Messaging is in the feature catalogue (`ai_messaging`; every plan got it, a store with no plan on record
     keeps it), so Features and a store's own page switch it per plan or per store; switched off, the assistant answers no chat
