@@ -191,17 +191,18 @@ export function DefaultsDialog({ view, onClose, onSaved }: { view: CommentSettin
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm">Bad words</p>
+                    <p className="text-sm">Bad words and spam</p>
                     <p className="text-xs text-muted-foreground">
                       English, Bangla, Banglish and Hindi, however they are spelt: f*ck, f u c k, sh1t, খা**কি, kh**kir… The list has {words.en + words.bn + words.banglish + words.hindi} words
                       ({words.en} English, {words.bn} Bangla, {words.banglish} Banglish, {words.hindi} Hindi) with their endings.
+                      Adverts for somewhere else are removed the same way: a link with selling words ("Cheaper here: bit.ly/…"), a WhatsApp or Telegram group invite.
                     </p>
                   </div>
                   <Choice label="Bad words" value={r.bad_words} options={REMOVE_OPTIONS} onChange={(v) => setR({ bad_words: v })} />
                 </div>
                 {r.bad_words !== 'OFF' && (
                   <label className="flex items-center justify-between gap-3 text-sm">
-                    <span>The AI also catches insults the list misses<span className="block text-xs text-muted-foreground">Threats, slurs and abuse written without a listed word. Complaints and bad reviews stay.{!view.ai.available && ' Works once the AI model is connected.'}</span></span>
+                    <span>The AI also catches insults and spam the list misses<span className="block text-xs text-muted-foreground">Threats, slurs and abuse written without a listed word, and adverts for other pages, scams and offers of money. Complaints and bad reviews stay.{!view.ai.available && ' Works once the AI model is connected.'}</span></span>
                     <Switch checked={r.ai_check} onCheckedChange={(on) => setR({ ai_check: on })} />
                   </label>
                 )}
