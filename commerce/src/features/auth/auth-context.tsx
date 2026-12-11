@@ -21,6 +21,8 @@ interface AuthState {
   isStaff: boolean
   can: (permission: string) => boolean
   signOut: () => Promise<void>
+  /** Sign out was pressed: pages show "Signing out…", never the dashboard, until the sign-in page opens. */
+  signingOut: boolean
   /** Clerk is the sign-in on this page (otherwise the built-in sign-in is used). */
   usesClerk: boolean
   /** After a Clerk sign-in: resolves once the account is open in this browser. */
@@ -48,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [usesClerk] = useState(clerkEnabled)
   const [clerk, setClerk] = useState<ClerkLink | null>(null)
+  const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -104,11 +107,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         && (access.access_mode !== 'READ_ONLY' || /\.(view|export)$/.test(permission))
         && (access.role === 'OWNER' || access.permissions.includes(permission))),
       signOut: async () => {
-        // New-order notifications belong to the person signed in on this device.
-        await disablePush().catch(() => undefined)
-        if (clerk) await clerk.signOut()
-        else await supabase.auth.signOut()
+        setSigningOut(true)
+        try {
+          // New-order notifications belong to the person signed in on this device.
+          await disablePush().catch(() => undefined)
+          if (clerk) await clerk.signOut()
+          else await supabase.auth.signOut()
+        } finally {
+          // Clerk's sign-out usually reloads the page on the sign-in page first; otherwise the caller goes there now.
+          setSigningOut(false)
+        }
       },
+      signingOut,
       usesClerk,
       syncClerk: () => clerk?.sync() ?? Promise.resolve(),
       clerkError: clerk?.error ?? null,
@@ -118,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recheckAccess: () => accessQuery.refetch().then(() => undefined),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, loading, userId, accessQuery.data, accessQuery.isLoading, accessQuery.isLoadingError, accessQuery.error, usesClerk, clerk])
+  }, [session, loading, userId, accessQuery.data, accessQuery.isLoading, accessQuery.isLoadingError, accessQuery.error, usesClerk, clerk, signingOut])
 
   return (
     <AuthContext.Provider value={value}>

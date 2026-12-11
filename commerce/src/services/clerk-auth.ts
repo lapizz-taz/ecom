@@ -23,5 +23,9 @@ export async function currentClerkLink(): Promise<string | null> {
  * everywhere when the person signs out, only in this browser when it follows Clerk.
  */
 export async function endSupabaseSession(scope: 'global' | 'local' = 'global'): Promise<void> {
-  await supabase.auth.signOut({ scope })
+  // A global sign-out that fails (network, a busy server) keeps the session in this browser and only returns the error:
+  // the sign-in page then saw an open account and showed the dashboard until Clerk's sign-out was noticed 2 s later.
+  // The account here always closes.
+  const { error } = await supabase.auth.signOut({ scope }).catch((e: unknown) => ({ error: e }))
+  if (error && scope !== 'local') await supabase.auth.signOut({ scope: 'local' })
 }
