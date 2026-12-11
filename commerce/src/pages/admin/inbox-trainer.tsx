@@ -75,36 +75,74 @@ export default function InboxTrainerPage({ embedded = false }: { embedded?: bool
 }
 
 // ------------------------------------------------------------------ the plan
-function Ring({ value }: { value: number }) {
-  const r = 26
+// "Getting started" (12 Dec 2026, the owner's reference video): one row per step of a customer's journey with its
+// status (a green tick when done, an orange dashed circle when started, a grey one when not), a progress ring under
+// the card, and the card folds into a small "Getting started: 40%" pill (remembered on this device).
+const FOLDED = 'ai-trainer-plan-folded'
+const readFolded = () => { try { return localStorage.getItem(FOLDED) === '1' } catch { return false } }
+
+function Ring({ value, size = 28, stroke = 3.5 }: { value: number; size?: number; stroke?: number }) {
+  const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
-    <svg viewBox="0 0 64 64" className="size-16 shrink-0" role="img" aria-label={`${value}% ready`}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeWidth="6" className="text-muted" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" className="text-primary"
-        strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform="rotate(-90 32 32)" />
-      <text x="32" y="36.5" textAnchor="middle" className="fill-foreground font-mono text-[13px] font-medium">{value}%</text>
+    <svg viewBox={`0 0 ${size} ${size}`} style={{ width: size, height: size }} className="shrink-0" aria-hidden>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-muted" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" className="text-brand transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none"
+        strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+    </svg>
+  )
+}
+
+/** Done: a green disc with a tick. Started: an orange dashed circle. Not started: a grey dashed circle. */
+function StageStatus({ s }: { s: PlanStage }) {
+  if (s.done === s.total) {
+    return (
+      <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" role="img" aria-label="Done">
+        <circle cx="10" cy="10" r="9" className="fill-emerald-500" />
+        <path d="M6 10.4l2.6 2.5L14 7.6" fill="none" stroke="white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+  const started = s.done > 0
+  return (
+    <svg viewBox="0 0 20 20" className={cn('size-[18px] shrink-0', started ? 'text-amber-500' : 'text-muted-foreground/60')} role="img" aria-label={started ? 'Started' : 'Not started'}>
+      <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3.2 2.6" />
     </svg>
   )
 }
 
 function Plan({ v }: { v: TrainerView }) {
   const plan = trainerPlan(v.facts)
-  const [open, setOpen] = useState<string | null>(() => plan.stages.find((s) => s.done < s.total)?.id ?? null)
+  const [open, setOpen] = useState<string | null>(null)
+  const [folded, setFolded] = useState(readFolded)
+  const fold = (f: boolean) => { setFolded(f); try { localStorage.setItem(FOLDED, f ? '1' : '0') } catch { /* this visit only */ } }
+
+  if (folded) {
+    return (
+      <div className="flex justify-center py-1" data-testid="setup-plan">
+        <button type="button" onClick={() => fold(false)} aria-expanded={false}
+          className="inline-flex items-center gap-3 rounded-full border bg-card py-1.5 pr-1.5 pl-4 text-[13px] font-medium shadow-[0_8px_24px_-10px_rgb(0_0_0/0.18)] transition-transform duration-200 ease-out animate-in fade-in-0 zoom-in-95 hover:-translate-y-px active:scale-[0.98] motion-reduce:animate-none motion-reduce:transition-none">
+          <span>Getting started: <span className="tabular-nums">{plan.readiness}%</span></span>
+          <span className="rounded-full bg-background p-1"><Ring value={plan.readiness} size={22} stroke={3} /></span>
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <Card data-testid="setup-plan">
-      <CardHeader className="flex flex-row items-center gap-4">
-        <Ring value={plan.readiness} />
-        <div className="min-w-0 space-y-1">
-          <CardTitle>Your AI is {plan.readiness}% ready</CardTitle>
-          <CardDescription className="tabular-nums">{plan.done} of {plan.total} things done for each step of a customer's journey. Open a step to see what customers ask there.</CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent className="px-0">
-        <ol className="divide-y border-t">
-          {plan.stages.map((s, i) => <StageRow key={s.id} n={i + 1} s={s} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />)}
+    <div className="space-y-3" data-testid="setup-plan">
+      <section className="overflow-hidden rounded-[18px] border bg-muted/40 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.18)] animate-in fade-in-0 zoom-in-[0.98] duration-200 motion-reduce:animate-none">
+        <button type="button" onClick={() => fold(true)} aria-expanded className="flex w-full items-center gap-3 px-5 pt-4 pb-3 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-medium tracking-[-0.01em]">Getting started</span>
+            <span className="block text-xs text-muted-foreground tabular-nums">Your AI is {plan.readiness}% ready · {plan.done} of {plan.total} done</span>
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-label="Fold" />
+        </button>
+        <ol className="divide-y overflow-hidden rounded-t-[16px] bg-card">
+          {plan.stages.map((s) => <StageRow key={s.id} s={s} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />)}
         </ol>
-        <div className="space-y-2 border-t px-4 pt-3">
+        <div className="space-y-2 border-t bg-card px-5 pt-3 pb-4">
           <p className="text-xs text-muted-foreground">More you can set up</p>
           <div className="flex flex-wrap gap-1.5">
             {[['Knowledge files', '/admin/inbox/assistant?tab=training'], ['Comment replies', '/admin/inbox/comment-replies'], ['AI Product Map', '/admin/inbox/product-map'],
@@ -113,25 +151,30 @@ function Plan({ v }: { v: TrainerView }) {
             ))}
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </section>
+      <div className="flex justify-center">
+        <button type="button" onClick={() => fold(true)} aria-label={`Your AI is ${plan.readiness}% ready. Fold the list`}
+          className="rounded-full border bg-card p-2 shadow-[0_8px_20px_-8px_rgb(0_0_0/0.2)] transition-transform duration-200 ease-out hover:-translate-y-px active:scale-95 motion-reduce:transition-none">
+          <Ring value={plan.readiness} />
+        </button>
+      </div>
+    </div>
   )
 }
 
-function StageRow({ n, s, open, onToggle }: { n: number; s: PlanStage; open: boolean; onToggle: () => void }) {
+function StageRow({ s, open, onToggle }: { s: PlanStage; open: boolean; onToggle: () => void }) {
   const complete = s.done === s.total
   return (
     <li data-testid="plan-stage">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/40">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px]', complete ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground')}>
-          {complete ? <Check className="size-3.5" /> : n}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.title}</span>
-        <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{s.done}/{s.total}</span>
-        {open ? <ChevronDown className="size-4 text-muted-foreground" /> : <ChevronRight className="size-4 text-muted-foreground" />}
+      <button type="button" onClick={onToggle} aria-expanded={open}
+        className={cn('group flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-muted/50', open && 'bg-muted/50')}>
+        <StageStatus s={s} />
+        <span className={cn('min-w-0 flex-1 truncate text-sm', complete ? 'text-muted-foreground' : 'font-medium')}>{s.title}</span>
+        {!complete && <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{s.done}/{s.total}</span>}
+        <ChevronRight className={cn('size-4 shrink-0 text-muted-foreground/60 transition-[color,transform] duration-200 group-hover:text-foreground motion-reduce:transition-none', open && 'rotate-90 text-foreground')} />
       </button>
       {open && (
-        <div className="space-y-3 bg-muted/30 px-4 py-3 sm:pl-13">
+        <div className="space-y-3 bg-muted/30 px-5 py-3 pl-12 animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none">
           {!!s.asks.length && (
             <p className="text-xs text-muted-foreground">Customers often ask: {s.asks.map((a) => <span key={a} className="mr-1 inline-block rounded-[5px] bg-background px-1.5 py-0.5 text-foreground">{a}</span>)}</p>
           )}
