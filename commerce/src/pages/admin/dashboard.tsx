@@ -239,17 +239,22 @@ function BusinessDashboard() {
       <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
-      {/* The parcel's way leads with what is waiting under it; the team's help stands beside them as one picture,
-          shown in full (it carries its own headline and arrow), about as tall as the two cards. */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        {can('orders.view') && <OrdersNow />}
         <div className="grid min-w-0 content-start gap-4">
-          {can('orders.view') && <OrdersNow />}
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
+          <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
+            className="group hidden items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
+            {/* The whole picture, small (it is square, so nothing is cut off). */}
+            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">Our team, on your side</span>
+              <span className="block text-xs text-muted-foreground">Real people help you set up, connect couriers and fix any issue</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
-        <Link to="/admin/help" aria-label="Our team, on your side: get help from the Fullfilio team"
-          className="group hidden overflow-hidden rounded-xl border bg-card transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md xl:block">
-          <img src="/media/support-team.webp" alt="" width={640} height={640} className="block aspect-square h-auto w-full" />
-        </Link>
       </div>
 
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
