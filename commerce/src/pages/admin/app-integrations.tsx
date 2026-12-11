@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Globe, Megaphone, MessageSquare, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { type Brand, BrandLogo } from '@/components/brand/brand-logo'
@@ -39,7 +39,7 @@ function items(o: IntegrationsOverview): Item[] {
     })
   }
   out.push({
-    key: 'website', group: 'Sales channels', icon: <Globe />, name: 'Website API & domains',
+    key: 'website', group: 'Sales channels', brand: 'website-api', name: 'Website API & domains',
     state: o.site_keys > 0 || o.domains.length ? 'connected' : 'off',
     detail: o.domains.length || o.site_keys
       ? [o.domains.length ? `${o.domains.map((d) => d.domain).join(', ')}` : null, o.site_keys ? `${o.site_keys} API key(s)` : null].filter(Boolean).join(' · ')
@@ -63,7 +63,7 @@ function items(o: IntegrationsOverview): Item[] {
     const conns = o.ads.filter((a) => a.platform.toLowerCase() === platform)
     const err = conns.find((a) => a.status === 'ERROR' || a.last_error)
     out.push({
-      key: `ads-${platform}`, group: 'Marketing', ...(platform === 'google' ? { icon: <Megaphone /> } : { brand: platform }), name,
+      key: `ads-${platform}`, group: 'Marketing', brand: platform === 'google' ? 'google-ads' : platform, name,
       state: err ? 'error' : conns.length ? 'connected' : 'off',
       detail: err ? (err.last_error ?? 'Connection error') : conns.length ? conns.map((a) => a.name ?? 'Account').join(', ') : 'Ad spend, campaigns and profit per order',
       to: platform === 'meta' ? '/admin/marketing' : `/admin/marketing/${platform}`,
@@ -71,18 +71,18 @@ function items(o: IntegrationsOverview): Item[] {
   }
   // SMS and the courier history check run on the platform's accounts: nothing to connect here.
   out.push({
-    key: 'sms', group: 'Messaging', icon: <MessageSquare />, name: 'SMS (provided by the platform)',
+    key: 'sms', group: 'Messaging', brand: 'sms', name: 'SMS (provided by the platform)',
     state: o.sms?.connected ? 'connected' : 'off',
     detail: o.sms?.connected ? `Order and shipping SMS${o.sms?.enabled === false ? ' · automatic SMS is off' : ''} · free SMS, then credits` : 'Not available right now',
     to: '/admin/sms', platform: true,
   })
   out.push({
-    key: 'pbx', group: 'Messaging', icon: <Phone />, name: o.pbx?.provider && o.pbx.provider !== 'VoiceDrive' ? `${o.pbx.provider} PBX` : 'Cloud Calling',
+    key: 'pbx', group: 'Messaging', brand: 'cloud-calling', name: o.pbx?.provider && o.pbx.provider !== 'VoiceDrive' ? `${o.pbx.provider} PBX` : 'Cloud Calling',
     state: o.pbx?.enabled ? 'connected' : 'off',
     detail: o.pbx?.enabled ? `${o.pbx.mode === 'api' ? 'Click-to-call' : 'Phone links'} · ${formatNumber(o.pbx.calls_7d)} calls in 7 days` : 'Call log and click-to-call',
     to: '/admin/settings/pbx',
   })
-  out.push({ key: 'fraud', group: 'Fraud check', icon: <ShieldCheck />, name: 'Courier history check (BD Courier, provided by the platform)',
+  out.push({ key: 'fraud', group: 'Fraud check', brand: 'courier-history', name: 'Courier history check (BD Courier, provided by the platform)',
     state: o.bd_courier?.connected && o.bd_courier.enabled ? 'connected' : 'off',
     detail: o.bd_courier?.connected ? (o.bd_courier.enabled ? 'Parcel history of a phone number across couriers · free checks, then credits' : 'Not included in your plan') : 'Not available right now',
     to: '/admin/settings?tab=fraud', platform: true })

@@ -169,7 +169,8 @@ export function FeaturesCard({ plan: p }: { plan: MyPlan }) {
     <Card>
       <CardHeader className="pb-3"><CardTitle className="text-sm font-normal text-muted-foreground">What your plan includes</CardTitle></CardHeader>
       <CardContent className="grid gap-x-8 sm:grid-cols-2">
-        {Object.entries(p.features).map(([code, f]) => (
+        {/* A feature the platform has switched off for every store is the platform's own business: not listed. */}
+        {Object.entries(p.features).filter(([, f]) => f.state !== 'DISABLED_GLOBALLY').map(([code, f]) => (
           <div key={code} className="flex items-center justify-between gap-2 py-1.5 text-sm">
             <span>{f.name}</span>
             <Badge variant={ENTITLEMENT[f.state].variant}>{f.state === 'CORE' ? 'Included' : ENTITLEMENT[f.state].label}</Badge>

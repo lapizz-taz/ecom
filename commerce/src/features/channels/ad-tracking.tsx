@@ -137,7 +137,7 @@ export function AdTrackingDialog({ manage, onClose }: { manage: boolean; onClose
             <TokenField label="Events API access token" hint="Your pixel → Settings → Events API → Generate access token" {...token('tiktok_token')} />
           </Platform>
 
-          <Platform platform="google" title="Google (Analytics 4, Ads)" mark={<GoogleMark />} manage={manage} saved={!!s?.tokens.ga4}>
+          <Platform platform="google" title="Google (Analytics 4, Ads)" mark={<BrandLogo brand="google-ads" size={28} decorative />} manage={manage} saved={!!s?.tokens.ga4}>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="GA4 Measurement ID">
                 <Input value={c.google.ga4_id} placeholder="G-XXXXXXXXXX" autoComplete="off" onChange={(e) => set({ google: { ...c.google, ga4_id: e.target.value.trim().toUpperCase() } })} />
@@ -264,7 +264,3 @@ function Outcome({ r }: { r?: { ok: boolean; error?: string; skipped?: string } 
   return <span className="inline-flex items-center gap-1" title={r.error}><X className="size-3" /> Failed</span>
 }
 
-// Google has no file in the brand-icons pack, so its small monochrome mark stays.
-function GoogleMark() {
-  return <svg viewBox="0 0 24 24" className="size-4" aria-hidden><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3ZM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Zm-5.6-8a6 6 0 0 1 0-3.9V7.4H3.1a10 10 0 0 0 0 9.1L6.4 14ZM12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.7 9.7 0 0 0 12 2a10 10 0 0 0-8.9 5.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9Z" /></svg>
-}

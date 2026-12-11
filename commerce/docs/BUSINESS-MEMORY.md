@@ -48,13 +48,16 @@ own, or with the seller's Shopify or WooCommerce store.
   icon-library stand-ins, emoji or letters in a circle; own colours and shape, never stretched or recoloured, alt text with the name.
   `platform-logos.tsx` (drawn Shopify and WooCommerce) and the drawn Facebook, Instagram, Meta, TikTok and courier marks were
   removed. PayStation's file is a dark mark on a transparent background, so in the dark admin it sits on a small white tile (its
-  colours untouched). Brands not in the pack (Google, WhatsApp, Nagad, SSLCommerz, website chat) keep their old marks or text; a
-  courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
+  colours untouched). Added the same day from the owner's second pack (`extra-icons_3.zip`) and pictures: Google Ads (png, every
+  Google ad spot: App integrations, Ads hub, ad tracking), SSLCommerz (png) and Fullfilio's own services as blue tiles (svg: sms,
+  cloud-calling, website-api, courier-history) on App integrations. Not in any pack (WhatsApp, Nagad, website chat) keep their old
+  marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
 - Settings → Billing & Payments redesigned (11 Dec 2026; built, not published yet; no SQL): one strip of figures (plan, next
   payment, account balance, SMS credits, courier checks), then tabs Overview (plan with Renew or Pay and "Pay with" bKash,
   PayStation, SSLCommerz; usage; balances with the order fee), Buy credits (SMS, balance and courier check forms, each with its
   packages; packages of other listed credits on their own), History (invoices with Pay, payments with receipts, recharges, credit
-  history) and Plan & features (features, close the account). `?tab=buy` opens Buy credits (Fraud settings' "Buy check credits";
+  history) and Plan & features (features, close the account; a feature the platform switched off for every store is not listed,
+  at the owner's word: "Off for everyone" is the platform's own business). The buy cards are the same height, Pay on one line. `?tab=buy` opens Buy credits (Fraud settings' "Buy check credits";
   the old `#credits` link too). PlanSummary stays for the restricted-account screen.
 - The admin's main panel and its top bar have 6px corners (since 6 Dec 2026), and the top bar's wallet, icon buttons and counts
   5–6px like the other small labels; only the profile picture and dots stay round.
