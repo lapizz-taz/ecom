@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, ChevronDown, RefreshCw, TriangleAlert, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { BrandLogo, brandOf } from '@/components/brand/brand-logo'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -13,15 +14,16 @@ import { getWalletOverview, refreshWallet, type WalletCourier, type WalletOvervi
 // The COD wallet in the top bar: what the couriers owe, collected today and in 7 days, on the way, the next
 // payouts and the last one. A dropdown on a computer, a sheet from the bottom on a phone.
 
-const PROVIDER_TONE: Record<string, string> = {
-  steadfast: 'bg-emerald-600', pathao: 'bg-red-500', redx: 'bg-rose-700', carrybee: 'bg-sky-600',
-}
-
-export function CourierDot({ provider, name, className }: { provider: string; name: string; className?: string }) {
+/**
+ * A courier's official icon (public/brand-icons). A courier added by hand that is named after one ("Carry Bee",
+ * "RedX") gets that one's icon; any other courier added by hand gets a plain grey circle with its first letter.
+ */
+export function CourierDot({ provider, name, className, size = 20 }: { provider: string; name: string; className?: string; size?: number }) {
+  const brand = brandOf(provider) ?? brandOf(name)
+  if (brand) return <BrandLogo brand={brand} size={size} className={className} decorative />
   return (
-    <span aria-hidden className={cn('inline-grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-medium text-white',
-      // A courier added by hand keeps its colour when named after one ("Carrybee", "Carry Bee", "RedX").
-      PROVIDER_TONE[provider] ?? PROVIDER_TONE[name.toLowerCase().replace(/[^a-z]/g, '')] ?? 'bg-zinc-500', className)}>
+    <span aria-hidden className={cn('inline-grid shrink-0 place-items-center rounded-full bg-zinc-500 text-[10px] font-medium text-white', className)}
+      style={{ width: size, height: size }}>
       {name.trim().charAt(0).toUpperCase()}
     </span>
   )
@@ -130,7 +132,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
             {data.couriers.map((c) => (
               <span key={c.id} className="flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-2.5 pl-1 text-xs tabular-nums"
                 title={owedTitle(c)}>
-                <CourierDot provider={c.provider} name={c.name} className="size-[18px]" />{c.name} {plain(c.owed)}
+                <CourierDot provider={c.provider} name={c.name} size={18} />{c.name} {plain(c.owed)}
               </span>
             ))}
           </div>
@@ -153,7 +155,7 @@ function WalletPanel({ data, loading, onNavigate, inSheet }: { data?: WalletOver
           <p className="mb-1.5 text-xs font-medium text-muted-foreground">Next payouts</p>
           {next.map((c) => (
             <div key={c.id} className="flex items-center gap-2.5 py-1.5">
-              <CourierDot provider={c.provider} name={c.name} className="size-[22px]" />
+              <CourierDot provider={c.provider} name={c.name} size={22} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 font-medium">{c.name}
                   <span className={cn('rounded-full px-1.5 text-[11px] font-medium', c.next_payout!.status === 'READY' ? 'bg-brand-soft text-brand' : 'bg-muted text-muted-foreground')}>

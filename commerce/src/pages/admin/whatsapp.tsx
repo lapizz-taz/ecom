@@ -91,7 +91,7 @@ export default function WhatsappPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="WhatsApp" icon={<PlatformIcon platform="WHATSAPP" className="size-4" />}
+      <PageHeader title="WhatsApp" icon={<PlatformIcon platform="WHATSAPP" size={16} />}
         description="Send order confirmations, shipping updates and payment alerts over WhatsApp, from your own business number."
         actions={s && (
           <>

@@ -240,7 +240,7 @@ export function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setu
               const on = draft.channel_ids.includes(c.id)
               return (
                 <li key={c.id} className="flex items-center gap-3 py-2.5">
-                  <PlatformIcon platform={c.platform} className="size-5" />
+                  <PlatformIcon platform={c.platform} size={20} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{c.name}{c.username && <span className="text-muted-foreground"> @{c.username}</span>}</p>
                     <p className="text-xs text-muted-foreground">
@@ -443,7 +443,7 @@ function Unanswered() {
           {items.map((u) => (
             <li key={`${u.conversation_id}-${u.handoff_at}`} className="grid gap-2 py-3 first:pt-0 sm:grid-cols-[1fr_1fr_auto] sm:gap-4">
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><PlatformIcon platform={u.platform} className="size-3.5" />
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><PlatformIcon platform={u.platform} size={14} />
                   <Link to={`/admin/inbox?c=${u.conversation_id}&view=ai`} className="truncate hover:underline">{u.customer_name ?? 'Customer'}</Link> · {timeAgo(u.handoff_at)}</p>
                 <p className="text-sm break-words">{u.question?.text ?? '(no words)'}</p>
               </div>

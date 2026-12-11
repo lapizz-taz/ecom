@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Check, MessageCircle, PlayCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { DashboardDemo } from '@/features/site/dashboard-demo'
 import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
@@ -132,7 +132,7 @@ export default function MarketingHome() {
           <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
             <Reveal className="grid gap-6 md:grid-cols-2 md:items-end">
               <div>
-                <p className="flex items-center gap-2 font-mono text-[12px] text-(--s-muted)"><ShopifyLogo className="size-4" /><WooLogo className="h-3.5 w-5" /> Shopify · WooCommerce</p>
+                <p className="flex items-center gap-2 font-mono text-[12px] text-(--s-muted)"><BrandLogo brand="shopify" size={20} decorative /><BrandLogo brand="woocommerce" size={20} decorative /> Shopify · WooCommerce</p>
                 <h2 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.02em] sm:text-[44px]">Keep your store,<br />run the rest here</h2>
               </div>
               <p className="text-[15px] leading-relaxed text-(--s-fg2)">Connect Shopify or WooCommerce in a minute. Orders come in, couriers get booked, and every status, refund and restock goes back to your store, including parcels that come back. Press play to follow one order.</p>

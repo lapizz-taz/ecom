@@ -33,7 +33,7 @@ export function NotificationSettings() {
             <>
               <Row to="/admin/email" icon={<Mail className="size-4" />} title="Email" state={state(email.data?.enabled, email.data?.ready)}
                 text="Order confirmations, shipping and payment emails, from your own mailbox or Fullfilio's email service. Edit their code like Shopify's." />
-              <Row to="/admin/whatsapp" icon={<PlatformIcon platform="WHATSAPP" className="size-4" />} title="WhatsApp" state={state(whatsapp.data?.enabled, whatsapp.data?.ready)}
+              <Row to="/admin/whatsapp" icon={<PlatformIcon platform="WHATSAPP" size={16} />} title="WhatsApp" state={state(whatsapp.data?.enabled, whatsapp.data?.ready)}
                 text="Order updates over WhatsApp from your business number, with texts Meta approved." />
             </>
           )}

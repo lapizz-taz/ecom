@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { AlertTriangle, CheckCircle2, FileDown, FileUp, Trash2, Wallet } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { CourierDot } from '@/features/finance/cod-wallet'
 import { DatePicker } from '@/components/ui/date-picker'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -128,7 +129,7 @@ export function CourierStatements({ hideUpload }: { hideUpload?: boolean } = {})
       <div className="flex flex-wrap items-center gap-2">
         <Select value={state.courier || 'all'} onValueChange={(v) => update({ courier: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><CourierDot provider={c.provider} name={c.name} size={16} />{c.name}</span></SelectItem>)}</SelectContent>
         </Select>
         <Select value={state.sstatus || 'all'} onValueChange={(v) => update({ sstatus: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
@@ -216,7 +217,7 @@ export function UploadStatementDialog({ onClose, onImported, initialFile }: { on
         <Field label="Courier">
           <Select value={courier} onValueChange={setCourierId}>
             <SelectTrigger><SelectValue placeholder="Choose courier" /></SelectTrigger>
-            <SelectContent>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+            <SelectContent>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><CourierDot provider={c.provider} name={c.name} size={16} />{c.name}</span></SelectItem>)}</SelectContent>
           </Select>
         </Field>
         <Field label="Statement file" htmlFor="st-file">

@@ -72,7 +72,7 @@ export default function InboxPage() {
         <div className="hidden items-center gap-2 md:flex">
           {channels.map((c) => (
             <span key={c.id} className={cn('inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs', c.status === 'FAILED' && 'border-destructive/50 text-destructive')} title={c.status_error ?? undefined}>
-              <PlatformIcon platform={c.platform} className="size-3.5" /> {c.name}
+              <PlatformIcon platform={c.platform} size={14} /> {c.name}
             </span>
           ))}
         </div>
@@ -81,7 +81,7 @@ export default function InboxPage() {
       {channels.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
           <span className="flex gap-2">
-            <PlatformIcon platform="FACEBOOK" className="size-7" /><PlatformIcon platform="INSTAGRAM" className="size-7" /><PlatformIcon platform="WHATSAPP" className="size-7" />
+            <PlatformIcon platform="FACEBOOK" size={28} /><PlatformIcon platform="INSTAGRAM" size={28} /><PlatformIcon platform="WHATSAPP" size={28} />
           </span>
           <h2 className="text-base font-medium">Bring every customer message into one inbox</h2>
           <p className="max-w-md text-sm text-muted-foreground">

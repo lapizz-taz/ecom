@@ -35,7 +35,7 @@ export default function AiMetaConversationsPage() {
   const columns: Column<MetaConversation>[] = [
     { key: 'customer', header: 'Customer', primary: true, cell: (r) => (
       <div className="flex min-w-0 items-center gap-2.5">
-        <PlatformIcon platform={r.platform} className="size-5 shrink-0" />
+        <PlatformIcon platform={r.platform} className="shrink-0" size={20} />
         <div className="min-w-0">
           <p className="truncate font-medium">{r.name ?? 'Customer'}</p>
           <p className="truncate text-xs text-muted-foreground">{r.last_message ?? r.channel}</p>

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, MessageSquare, Printer, Receipt as ReceiptIcon, Wallet, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, MessageSquare, Printer, Receipt as ReceiptIcon, ShieldCheck, Sparkles, Wallet, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Field } from '@/components/common/field'
 import { ErrorState, LoadingState } from '@/components/common/states'
@@ -15,7 +15,7 @@ import {
   billingReceipt, buyCredits, type BuyType, type MyBilling, myBilling, PAYMENT_STATUS, priceFor, type Pricing, PURPOSE_LABEL,
 } from '@/services/billing-payments'
 import { payInvoice } from '@/services/credits'
-import { GATEWAY_SHORT, PayDialog, useMyCredits } from './credits-section'
+import { CreditPackages, GATEWAY_SHORT, PayDialog, useMyCredits } from './credits-section'
 
 export function useMyBilling() {
   return useQuery({ queryKey: ['my-billing'], queryFn: myBilling, staleTime: 15_000 })
@@ -26,13 +26,13 @@ export function useMyBilling() {
  * The total shown is worked out here for the customer to see; the database
  * prices the purchase again from the quantity alone.
  */
-function BuyCard({ type, pricing, billing, balance }: { type: BuyType; pricing: Pricing; billing: MyBilling; balance: string }) {
+function BuyCard({ type, pricing, billing, balance, packages }: { type: BuyType; pricing: Pricing; billing: MyBilling; balance: string; packages: boolean }) {
   const money = type === 'BALANCE'
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
-          {money ? <Wallet className="size-4" /> : <MessageSquare className="size-4" />}
+          {money ? <Wallet className="size-4 text-muted-foreground" /> : type === 'SMS' ? <MessageSquare className="size-4 text-muted-foreground" /> : <ShieldCheck className="size-4 text-muted-foreground" />}
           {money ? 'Top up balance' : type === 'SMS' ? 'Buy SMS credits' : 'Buy courier check credits'}
         </CardTitle>
         <CardDescription>
@@ -42,7 +42,10 @@ function BuyCard({ type, pricing, billing, balance }: { type: BuyType; pricing: 
           {' '}You have <span className="font-medium text-foreground tabular-nums">{balance}</span>.
         </CardDescription>
       </CardHeader>
-      <CardContent><BuyForm type={type} pricing={pricing} billing={billing} /></CardContent>
+      <CardContent className="space-y-4">
+        <BuyForm type={type} pricing={pricing} billing={billing} />
+        {packages && <CreditPackages type={type} />}
+      </CardContent>
     </Card>
   )
 }
@@ -89,7 +92,7 @@ function BuyForm({ type, pricing, billing, onStarted }: { type: BuyType; pricing
       {canBuy ? (
         <p className="text-center text-xs text-muted-foreground">With {billing.gateways.map((g) => GATEWAY_SHORT[g]).join(', ')}</p>
       ) : (
-        <p className="text-xs text-muted-foreground">{billing.can_pay ? 'Online payment is not available yet — e-mail help@fullfilio.com to recharge.' : 'Only the owner or staff who manage settings can pay.'}</p>
+        <p className="text-xs text-muted-foreground">{billing.can_pay ? 'Online payment is not available yet. E-mail help@fullfilio.com to recharge.' : 'Only the owner or staff who manage settings can pay.'}</p>
       )}
       {paying != null && (
         <PayDialog title={money ? `Top up ${formatMoney(paying)}` : `Buy ${formatNumber(paying)} ${type === 'SMS' ? 'SMS' : 'courier check'} credits`}
@@ -129,35 +132,51 @@ export function AddSmsBalanceDialog({ onClose }: { onClose: () => void }) {
         )}
         {billing.error ? <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
           : !b ? <LoadingState />
-            : !b.pricing.SMS.enabled ? <p className="text-sm text-muted-foreground">SMS cannot be bought online right now — e-mail help@fullfilio.com to recharge.</p>
+            : !b.pricing.SMS.enabled ? <p className="text-sm text-muted-foreground">SMS cannot be bought online right now. E-mail help@fullfilio.com to recharge.</p>
               : <BuyForm type="SMS" pricing={b.pricing.SMS} billing={b} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-/** SMS credits and balance top-up, side by side. */
+/** Buy SMS credits, top up the balance or buy courier checks, each with its packages; packages of other credits on their own. */
 export function BuySection() {
   const billing = useMyBilling()
   const credits = useMyCredits()
   if (billing.error) return <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
+  if (credits.error) return <ErrorState error={credits.error} onRetry={() => credits.refetch()} />
   if (!billing.data || !credits.data) return <LoadingState />
   const b = billing.data
-  const bal = (code: string) => credits.data.balances.find((x) => x.code === code)?.available ?? 0
-  const smsIncluded = !!credits.data.usage.sms?.unmetered
+  const c = credits.data
+  const bal = (code: string) => c.balances.find((x) => x.code === code)?.available ?? 0
+  const smsIncluded = !!c.usage.sms?.unmetered
+  const unmetered = (code: string) => (code === 'SMS' ? smsIncluded : code === 'COURIER' ? !!c.usage.bd_courier?.unmetered : false)
   const cards: Array<{ type: BuyType; pricing: Pricing; balance: string }> = [
     ...(b.pricing.SMS.enabled ? [{ type: 'SMS' as const, pricing: b.pricing.SMS, balance: `${formatNumber(bal('SMS'))} SMS credits${smsIncluded ? ' (your plan includes SMS right now)' : ''}` }] : []),
     ...(b.pricing.BALANCE.enabled ? [{ type: 'BALANCE' as const, pricing: b.pricing.BALANCE, balance: formatMoney(bal('BALANCE') / 100) }] : []),
     ...(b.pricing.COURIER.enabled ? [{ type: 'COURIER' as const, pricing: b.pricing.COURIER, balance: `${formatNumber(bal('COURIER'))} checks` }] : []),
   ]
-  if (cards.length === 0) return null
+  // Packages whose credit has no buy card above (its price per credit is off, or AI replies).
+  const loose = [...new Set(c.packages.map((k) => k.credit_type))].filter((t) => c.balances.some((x) => x.code === t) && !unmetered(t) && !cards.some((x) => x.type === t))
+  if (cards.length === 0 && loose.length === 0) {
+    return <Card><CardContent className="p-4 text-sm text-muted-foreground">Nothing can be bought online right now. E-mail help@fullfilio.com to recharge.</CardContent></Card>
+  }
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium">Buy credits</h2>
-      <div className={cn('grid gap-4', cards.length > 1 && 'lg:grid-cols-2', cards.length > 2 && 'xl:grid-cols-3')}>
-        {cards.map((c) => <BuyCard key={c.type} type={c.type} pricing={c.pricing} billing={b} balance={c.balance} />)}
-      </div>
-    </section>
+    <div className={cn('grid items-start gap-4', cards.length + loose.length > 1 && 'lg:grid-cols-2', cards.length + loose.length > 2 && 'xl:grid-cols-3')}>
+      {cards.map((x) => <BuyCard key={x.type} type={x.type} pricing={x.pricing} billing={b} balance={x.balance} packages={!unmetered(x.type)} />)}
+      {loose.map((t) => {
+        const name = c.balances.find((x) => x.code === t)?.name ?? (t === 'AI' ? 'AI reply credits' : t)
+        return (
+          <Card key={t}>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-sm">{t === 'AI' ? <Sparkles className="size-4 text-muted-foreground" /> : <Wallet className="size-4 text-muted-foreground" />}{name}</CardTitle>
+              <CardDescription>You have <span className="font-medium text-foreground tabular-nums">{formatNumber(bal(t))}</span>.</CardDescription>
+            </CardHeader>
+            <CardContent><CreditPackages type={t} /></CardContent>
+          </Card>
+        )
+      })}
+    </div>
   )
 }
 
@@ -169,11 +188,11 @@ export function PaymentHistory() {
   if (!billing.data) return <LoadingState />
   const rows = billing.data.payments
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium">Payments</h2>
+    <section>
       <Card>
+        <CardHeader className="pb-3"><CardTitle className="text-sm font-normal text-muted-foreground">Payments</CardTitle></CardHeader>
         <CardContent className="p-0">
-          {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No payments yet.</p> : (
+          {rows.length === 0 ? <p className="px-4 pb-4 text-sm text-muted-foreground">No payments yet.</p> : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>

@@ -81,7 +81,7 @@ function CourierHistorySettings() {
                 {connected && live.data && !live.data.enabled && <span className="block text-amber-700">Turned off for checks — tick “Courier history” under Providers below.</span>}
               </p>
             </div>
-            {connected && u && !u.unmetered && u.feature_enabled && <Button size="sm" variant="outline" asChild><Link to="/admin/settings/billing#credits">Buy check credits</Link></Button>}
+            {connected && u && !u.unmetered && u.feature_enabled && <Button size="sm" variant="outline" asChild><Link to="/admin/settings/billing?tab=buy">Buy check credits</Link></Button>}
           </div>
         )}
         {connected && u?.feature_enabled && can('fraud.review') && (

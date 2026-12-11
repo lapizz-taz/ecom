@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { CircleCheck, Copy, KeyRound, Pencil, Plug, PlugZap, Plus, RefreshCw, Settings2, Unplug, Wallet, Webhook } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { CourierDot } from '@/features/finance/cod-wallet'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { type Column, DataTable } from '@/components/common/data-table'
@@ -47,22 +48,22 @@ const LOGIN_FIELDS: CredentialField[] = [
   { key: 'panel_email', label: 'Account email', placeholder: 'you@shop.com', optional: true, login: true },
   { key: 'panel_password', label: 'Account password', secret: true, optional: true, login: true },
 ]
-const INTEGRATIONS: Array<{ code: CourierProviderCode; name: string; color: string; blurb: string; where: string; sandbox?: boolean; fields: CredentialField[] }> = [
+const INTEGRATIONS: Array<{ code: CourierProviderCode; name: string; blurb: string; where: string; sandbox?: boolean; fields: CredentialField[] }> = [
   {
-    code: 'steadfast', name: 'Steadfast', color: 'bg-[#00b795] text-white', blurb: 'Book parcels, print tracking on labels, live status updates.',
+    code: 'steadfast', name: 'Steadfast', blurb: 'Book parcels, print tracking on labels, live status updates.',
     where: 'Steadfast portal → Settings → API', fields: [
       { key: 'api_key', label: 'API key' }, { key: 'secret_key', label: 'Secret key', secret: true }, ...LOGIN_FIELDS,
     ],
   },
   {
-    code: 'pathao', name: 'Pathao', color: 'bg-[#e1252e] text-white', blurb: 'Merchant API — city and zone are matched from the order address.',
+    code: 'pathao', name: 'Pathao', blurb: 'Merchant API — city and zone are matched from the order address.',
     where: 'Pathao merchant panel → Developers API', sandbox: true, fields: [
       { key: 'client_id', label: 'Client ID' }, { key: 'client_secret', label: 'Client secret', secret: true },
       { key: 'username', label: 'Account email', placeholder: 'you@shop.com', login: true }, { key: 'password', label: 'Account password', secret: true, login: true },
     ],
   },
   {
-    code: 'redx', name: 'RedX', color: 'bg-[#e8202a] text-white', blurb: 'Open API — delivery area is matched from the order address.',
+    code: 'redx', name: 'RedX', blurb: 'Open API — delivery area is matched from the order address.',
     where: 'RedX merchant panel → Developer / API access', sandbox: true, fields: [
       { key: 'access_token', label: 'API access token', secret: true }, ...LOGIN_FIELDS,
     ],
@@ -130,7 +131,7 @@ function Shipments() {
         <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder="Tracking number" />
         <Select value={state.courier || 'all'} onValueChange={(v) => update({ courier: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><CourierDot provider={c.provider} name={c.name} size={16} />{c.name}</span></SelectItem>)}</SelectContent>
         </Select>
         <Select value={state.status || 'all'} onValueChange={(v) => update({ status: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
@@ -176,7 +177,7 @@ function CodReceivable() {
       <div className="flex flex-wrap items-center gap-2">
         <Select value={courierId || 'all'} onValueChange={(v) => { setCourierId(v === 'all' ? '' : v); setSelected(new Set()) }}>
           <SelectTrigger size="sm" className="w-44"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><CourierDot provider={c.provider} name={c.name} size={16} />{c.name}</span></SelectItem>)}</SelectContent>
         </Select>
         <span className="text-sm text-muted-foreground">Outstanding: <strong className="text-foreground">{formatMoney(total)}</strong></span>
         {selected.size > 0 && can('payments.record') && (
@@ -230,7 +231,7 @@ function CourierList() {
         return (
           <Card key={integration.code} className="gap-3 p-5">
             <div className="flex items-center gap-3">
-              <span className={`flex size-10 items-center justify-center rounded-xl text-sm font-semibold ${integration.color}`}>{integration.name[0]}</span>
+              <CourierDot provider={integration.code} name={integration.name} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{integration.name}</p>
                 {connected
@@ -278,7 +279,7 @@ function CourierList() {
           {(couriers.data ?? []).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div>
-                <p className="flex items-center gap-2 font-medium">{c.name}
+                <p className="flex items-center gap-2 font-medium"><CourierDot provider={c.provider} name={c.name} size={20} />{c.name}
                   {!c.is_active && <Badge variant="neutral">inactive</Badge>}
                   {c.api_enabled && <Badge variant={c.api_status === 'CONNECTED' ? 'success' : c.api_status === 'ERROR' ? 'danger' : 'neutral'}>API {c.api_status.toLowerCase().replace('_', ' ')}</Badge>}
                 </p>

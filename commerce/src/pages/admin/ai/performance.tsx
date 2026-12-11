@@ -70,7 +70,7 @@ export default function AiPerformancePage() {
                   if (!leads && !orders && !chats) return null
                   return (
                     <li key={p} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
-                      <span className="flex min-w-0 flex-1 items-center gap-2"><PlatformIcon platform={p} className="size-5" /> {PLATFORM[p].label}</span>
+                      <span className="flex min-w-0 flex-1 items-center gap-2"><PlatformIcon platform={p} size={20} /> {PLATFORM[p].label}</span>
                       {r && <span className="text-muted-foreground"><span className="font-mono tabular-nums text-foreground">{formatNumber(chats)}</span> chats</span>}
                       <span className="text-muted-foreground"><span className="font-mono tabular-nums text-foreground">{formatNumber(leads)}</span> leads</span>
                       <span className="text-muted-foreground"><span className="font-mono tabular-nums text-foreground">{formatNumber(orders)}</span> orders</span>

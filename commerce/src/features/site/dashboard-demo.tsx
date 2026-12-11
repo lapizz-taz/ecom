@@ -1,5 +1,6 @@
 import { ArrowLeft, Check, CircleDot, Globe, Inbox, LayoutGrid, Loader2, Package, Phone, Search, ShieldCheck, Truck, X } from 'lucide-react'
 import { useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 import { cn } from '@/lib/utils'
 import { DEMO_COURIERS, DEMO_ORDERS, DEMO_RANGES, type DemoOrder, type DemoRange, type DemoStatus } from './demo-data'
 
@@ -264,7 +265,7 @@ function Detail({ o, busy, act, onClose }: { o: DemoOrder; busy: boolean; act: A
         ))}
       </div>
       {risky && o.status === 'NEW' && <p className="mt-2 rounded-md border border-(--d-bad)/30 bg-(--d-bad)/[0.06] p-2 text-(--d-fg)">Ask for a ৳55 advance before shipping</p>}
-      {o.tracking && <p className={cn('mt-2 flex items-center gap-1.5', muted)}><CircleDot className="size-3" />{o.courier} · <span className="font-mono text-(--d-fg2)">{o.tracking}</span></p>}
+      {o.tracking && <p className={cn('mt-2 flex items-center gap-1.5', muted)}>{brandOf(o.courier) ? <BrandLogoFor value={o.courier} size={16} /> : <CircleDot className="size-3" />}{o.courier} · <span className="font-mono text-(--d-fg2)">{o.tracking}</span></p>}
       <div className="mt-3 flex flex-wrap gap-2">{actions[o.status]}</div>
     </div>
   )

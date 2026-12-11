@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight, ExternalLink, MessageCircle, Phone, Store } f
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LogoMark } from '@/components/brand/logo'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -120,8 +120,8 @@ export function WebsiteOffNotice({ page }: { page: Page }) {
         <div aria-hidden className="mt-7 flex w-10 items-center text-muted-foreground/60 sm:mt-8 sm:w-16">
           <span className="h-px flex-1 border-t border-dashed border-current" /><ArrowRight className="-ml-1 size-4" />
         </div>
-        {mode === 'SHOPIFY' && <Tile label={domain ?? 'Shopify'} state="Customers buy here" live><ShopifyLogo className="size-9 sm:size-10" /></Tile>}
-        {mode === 'WOOCOMMERCE' && <Tile label={domain ?? 'WooCommerce'} state="Customers buy here" live><WooLogo className="h-7 w-10 sm:h-8 sm:w-12" /></Tile>}
+        {mode === 'SHOPIFY' && <Tile label={domain ?? 'Shopify'} state="Customers buy here" live><BrandLogo brand="shopify" size={40} decorative /></Tile>}
+        {mode === 'WOOCOMMERCE' && <Tile label={domain ?? 'WooCommerce'} state="Customers buy here" live><BrandLogo brand="woocommerce" size={40} decorative /></Tile>}
         {mode === 'OFF' && (
           <Tile label="Phone, Facebook, walk-in" state="Orders come here" live>
             <span className="flex items-center gap-1 text-muted-foreground [&_svg]:size-5"><Phone /><MessageCircle /><Store /></span>

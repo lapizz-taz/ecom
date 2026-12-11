@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ArrowRight, Copy, KeyRound, RefreshCw, Webhook } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { CourierDot } from '@/features/finance/cod-wallet'
 import { toast } from '@/lib/toast'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Field } from '@/components/common/field'
@@ -106,7 +107,7 @@ export function CourierWebhookLog() {
         <SearchInput value={state.wq} onChange={(wq) => update({ wq })} placeholder="Consignment or order" />
         <Select value={state.wcourier || 'all'} onValueChange={(v) => update({ wcourier: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+          <SelectContent><SelectItem value="all">All couriers</SelectItem>{(couriers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><CourierDot provider={c.provider} name={c.name} size={16} />{c.name}</span></SelectItem>)}</SelectContent>
         </Select>
         <Select value={state.result || 'all'} onValueChange={(v) => update({ result: v === 'all' ? '' : v })}>
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>

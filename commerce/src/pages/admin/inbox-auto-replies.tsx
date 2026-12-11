@@ -244,7 +244,7 @@ function RuleEditor({ a, rule, manage, onClose, onSaved }: { a: InboxAutomation;
             return (
               <button key={c.id} type="button" disabled={!manage} onClick={() => set({ channel_ids: on ? channels.filter((x) => x !== c.id) : [...channels, c.id] })}
                 className={cn('inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-0.5 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground')}>
-                <PlatformIcon platform={c.platform} className="size-3" /> {c.name}{!c.auto_reply && ' (off)'}
+                <PlatformIcon platform={c.platform} size={12} /> {c.name}{!c.auto_reply && ' (off)'}
               </button>
             )
           })}
@@ -280,7 +280,7 @@ function Channels({ a, manage, onChanged }: { a: InboxAutomation; manage: boolea
     <div className="divide-y rounded-xl border bg-card">
       {a.channels.map((c) => (
         <div key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <PlatformIcon platform={c.platform} className="size-6" />
+          <PlatformIcon platform={c.platform} size={24} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{c.name}</p>
             <p className="text-xs text-muted-foreground">{c.platform === 'WHATSAPP' ? 'Messages' : c.receive_comments ? 'Messages and comments' : 'Messages (comments are off for this channel)'}</p>
@@ -400,7 +400,7 @@ function Activity() {
             <Badge variant={STATUS_VARIANT[i.status]} className="shrink-0">{i.status.toLowerCase()}</Badge>
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5">
-                {i.platform && <PlatformIcon platform={i.platform} className="size-3.5" />}
+                {i.platform && <PlatformIcon platform={i.platform} size={14} />}
                 {i.conversation_id ? (
                   <Link className="font-medium hover:underline" to={i.conversation_kind === 'COMMENT' ? `/admin/inbox/comments?view=comments&state=all&c=${i.conversation_id}` : `/admin/inbox?c=${i.conversation_id}`}>
                     {i.customer_name ?? 'Customer'}

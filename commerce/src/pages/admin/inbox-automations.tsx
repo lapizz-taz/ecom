@@ -289,7 +289,7 @@ function FlowEditor({ draft, view, onClose, onSaved }: { draft: Draft; view: Flo
                 <label key={p} className="flex items-center gap-2 text-sm">
                   <Checkbox checked={platforms.includes(p)}
                     onCheckedChange={(on) => patch({ conditions: { ...d.conditions, platforms: on ? [...platforms, p] : platforms.filter((x) => x !== p) } })} />
-                  <PlatformIcon platform={p} className="size-3.5" /> {PLATFORM[p].label}
+                  <PlatformIcon platform={p} size={14} /> {PLATFORM[p].label}
                 </label>
               ))}
             </div>

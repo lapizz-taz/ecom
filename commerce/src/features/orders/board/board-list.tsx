@@ -1,5 +1,6 @@
 import { Eye } from 'lucide-react'
 import { Link } from 'react-router'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
 import { Pagination } from '@/components/common/pagination'
@@ -137,7 +138,7 @@ function OrderCell({ o, dateBy }: { o: BoardOrder; dateBy: DateBy }) {
       <Link to={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} className="font-medium underline-offset-2 hover:text-sky-600 hover:underline">
         {o.order_number}
       </Link>
-      {store && o.store_number && o.store_number !== o.order_number && <p className="text-xs text-muted-foreground">{store} {o.store_number}</p>}
+      {store && o.store_number && o.store_number !== o.order_number && <p className="flex items-center gap-1 text-xs text-muted-foreground"><BrandLogoFor value={o.channel} size={14} />{store} {o.store_number}</p>}
       <p className="text-xs text-muted-foreground tabular-nums">
         {o.date ? `${DATE_WORD[dateBy]} ${formatDateTime(o.date)}` : `Ordered ${formatDateTime(o.created_at)}`}
       </p>

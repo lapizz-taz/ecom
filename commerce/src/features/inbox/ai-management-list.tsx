@@ -13,7 +13,7 @@ import {
   type AiInboxCounts, type AiInboxItem, aiInboxList, type AiIntent, type AiQueue, TICKET_KIND_LABEL, TICKET_STATUS_LABEL,
 } from '@/services/ai-assistant'
 import type { InboxPlatform } from '@/services/inbox'
-import { ChatAvatar, chatTime, PLATFORM, shortAgo, Waiting } from './ui'
+import { ChatAvatar, chatTime, PLATFORM, PlatformIcon, shortAgo, Waiting } from './ui'
 import { unrepliedReason } from './unreplied'
 
 /** The places a conversation with the assistant can be, in the order the team works through them. */
@@ -123,7 +123,7 @@ export function AiManagementList({ queue, selected, onSelect, platforms }: {
         {platforms.length > 1 && (
           <div className="flex gap-1 overflow-x-auto no-scrollbar">
             <Chip on={!platform} onClick={() => setPlatform('')}>All</Chip>
-            {platforms.map((p) => <Chip key={p} on={platform === p} onClick={() => setPlatform(platform === p ? '' : p)}>{PLATFORM[p].short}</Chip>)}
+            {platforms.map((p) => <Chip key={p} on={platform === p} onClick={() => setPlatform(platform === p ? '' : p)}><span className="inline-flex items-center gap-1.5"><PlatformIcon platform={p} size={14} />{PLATFORM[p].short}</span></Chip>)}
           </div>
         )}
       </div>

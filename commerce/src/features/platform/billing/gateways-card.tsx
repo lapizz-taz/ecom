@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { formatDateTime } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { billingGateways, connectGateway, disconnectGateway, type PlatformGateway, toggleBillingGateway } from '@/services/credits'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 
 type Code = PlatformGateway
 const GATEWAYS: Record<Code, { name: string; fields: Array<{ key: string; label: string; secret?: boolean }> }> = {
@@ -63,7 +64,7 @@ export function GatewaysCard() {
           return (
             <div key={code} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
               <span className="min-w-0">
-                <span className="font-medium">{GATEWAYS[code].name}</span>{' '}
+                <span className="inline-flex items-center gap-2 font-medium align-middle"><BrandLogoFor value={code} size={20} />{GATEWAYS[code].name}</span>{' '}
                 {g.connected ? <Badge variant={g.enabled ? 'success' : 'neutral'}>{g.enabled ? 'taking payments' : 'connected, off'}</Badge> : <Badge variant="neutral">not connected</Badge>}
                 {g.sandbox && g.connected && <Badge variant="warning" className="ml-1">sandbox</Badge>}
                 {g.connected && <span className="block text-xs text-muted-foreground">{g.hint} · since {formatDateTime(g.connected_at ?? null)} · last verified payment {g.last_verified_at ? formatDateTime(g.last_verified_at) : 'none yet'}</span>}

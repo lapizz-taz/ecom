@@ -108,7 +108,7 @@ function Details({ id, onClose }: { id: string | null; onClose: () => void }) {
             <ul className="divide-y rounded-lg border text-sm">
               {b.recipients.map((r) => (
                 <li key={r.conversation_id} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                  <PlatformIcon platform={r.platform} className="size-4 shrink-0" />
+                  <PlatformIcon platform={r.platform} className="shrink-0" size={16} />
                   <span className="min-w-0 flex-1 truncate">{r.name ?? 'Customer'}</span>
                   {r.replied && <Badge variant="info">Replied</Badge>}
                   <StatusBadge value={r.status} map={RECIPIENT} />

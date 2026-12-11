@@ -15,7 +15,7 @@ import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type ConversationStatus, inboxBulk, type InboxFilters, inboxList, type InboxOverview, type InboxPlatform } from '@/services/inbox'
-import { ChatAvatar, chatTime, PLATFORM, Waiting } from './ui'
+import { ChatAvatar, chatTime, PLATFORM, PlatformIcon, Waiting } from './ui'
 
 const TABS: Array<{ value: ConversationStatus; label: string; count: keyof InboxOverview['counts'] }> = [
   { value: 'OPEN', label: 'Open', count: 'open' },
@@ -88,7 +88,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>Channel</DropdownMenuLabel>
               {(['FACEBOOK', 'INSTAGRAM', 'WHATSAPP'] as InboxPlatform[]).map((p) => (
-                <DropdownMenuCheckboxItem key={p} checked={filters.platform === p} onCheckedChange={(v) => set({ platform: v ? p : '' })}>{PLATFORM[p].label}</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem key={p} checked={filters.platform === p} onCheckedChange={(v) => set({ platform: v ? p : '' })}><PlatformIcon platform={p} size={16} />{PLATFORM[p].label}</DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Type</DropdownMenuLabel>
@@ -133,7 +133,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
         {platforms.length > 1 && (
           <div className="flex gap-1 overflow-x-auto no-scrollbar">
             <Chip on={!filters.platform} onClick={() => set({ platform: '' })}>All</Chip>
-            {platforms.map((p) => <Chip key={p} on={filters.platform === p} onClick={() => set({ platform: filters.platform === p ? '' : p })}>{PLATFORM[p].short}</Chip>)}
+            {platforms.map((p) => <Chip key={p} on={filters.platform === p} onClick={() => set({ platform: filters.platform === p ? '' : p })}><span className="inline-flex items-center gap-1.5"><PlatformIcon platform={p} size={14} />{PLATFORM[p].short}</span></Chip>)}
           </div>
         )}
       </div>

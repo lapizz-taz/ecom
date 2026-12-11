@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { AutoOrderBar, useAutoOrder } from '@/features/orders/auto-order'
 import { AddressDistrict } from '@/features/orders/address-district'
 import { toast } from '@/lib/toast'
@@ -1105,7 +1106,7 @@ function ChannelOrderCard({ orderId, status }: { orderId: string; status?: strin
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">{c.channel.platform === 'SHOPIFY' ? 'Shopify' : c.channel.name}</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-sm"><BrandLogoFor value={c.channel.platform} size={20} />{c.channel.platform === 'SHOPIFY' ? 'Shopify' : c.channel.name}</CardTitle>
         <CardAction>
           {adminUrl && <a href={adminUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs underline">Order {c.external_order_number ?? c.external_order_id} <ExternalLink className="size-3" /></a>}
         </CardAction>

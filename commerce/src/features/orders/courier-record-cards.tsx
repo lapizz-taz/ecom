@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Gauge, RefreshCw, Store } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { Reveal } from '@/components/common/reveal'
 import { useAuth } from '@/features/auth/auth-context'
 import { invokeFunction } from '@/lib/functions'
@@ -15,25 +16,12 @@ import { deliveryRisk, type RiskLevel } from './delivery-risk'
 // The figures come from the latest courier check (BD Courier and the couriers'
 // own panels, merged per courier).
 
-/** Simple marks in each courier's colours (not the couriers' official artwork). */
+/** Each courier's official icon (public/brand-icons). */
 const MARKS: Record<string, ReactNode> = {
-  pathao: (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden><circle cx="12" cy="12" r="12" fill="#e4312b" />
-      <path d="M9 17.5V7h3.6a3.3 3.3 0 0 1 0 6.6H9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-  ),
-  steadfast: (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden><circle cx="12" cy="12" r="12" fill="#13a281" />
-      <path d="M6.5 11.6 17.5 7l-4.6 11-2-4.4-4.4-2Z" fill="#fff" /></svg>
-  ),
-  redx: (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden><rect width="24" height="24" rx="6" fill="#e01e26" />
-      <path d="m8 8 8 8M16 8l-8 8" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
-  ),
-  carrybee: (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden><circle cx="12" cy="12" r="12" fill="#f2c200" />
-      <ellipse cx="12" cy="13" rx="4.2" ry="5" fill="#1c1917" /><path d="M8 11.5h8M8 14.5h8" stroke="#f2c200" strokeWidth="1.4" />
-      <ellipse cx="8.4" cy="7.6" rx="2.4" ry="1.6" fill="#fff" opacity=".9" /><ellipse cx="15.6" cy="7.6" rx="2.4" ry="1.6" fill="#fff" opacity=".9" /></svg>
-  ),
+  pathao: <BrandLogo brand="pathao" size={20} decorative />,
+  steadfast: <BrandLogo brand="steadfast" size={20} decorative />,
+  redx: <BrandLogo brand="redx" size={20} decorative />,
+  carrybee: <BrandLogo brand="carrybee" size={20} decorative />,
 }
 
 const COURIERS: Record<string, { name: string; color: string }> = {

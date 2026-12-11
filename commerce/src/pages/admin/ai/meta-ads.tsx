@@ -44,7 +44,7 @@ export default function AiMetaAdsPage() {
         {r.thumbnail_url ? <img src={r.thumbnail_url} alt="" className="size-9 shrink-0 rounded-[6px] border object-cover" loading="lazy" /> : <span className="grid size-9 shrink-0 place-items-center rounded-[6px] border text-muted-foreground"><Megaphone className="size-4" /></span>}
         <div className="min-w-0">
           <p className="truncate font-medium">{r.ad_name ?? r.title ?? 'Ad'}</p>
-          <p className="flex items-center gap-1.5 truncate font-mono text-xs text-muted-foreground">{r.platforms.map((p) => <PlatformIcon key={p} platform={p} className="size-3.5" />)} {r.ad_id}</p>
+          <p className="flex items-center gap-1.5 truncate font-mono text-xs text-muted-foreground">{r.platforms.map((p) => <PlatformIcon key={p} platform={p} size={14} />)} {r.ad_id}</p>
         </div>
       </div>
     ) },

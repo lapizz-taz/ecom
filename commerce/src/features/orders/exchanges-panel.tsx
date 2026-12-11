@@ -171,7 +171,7 @@ export function ExchangesPanel({ onNew }: { onNew: () => void }) {
             <p className="truncate text-xs"><span className="text-muted-foreground">Take back</span> {items(x.items_back)}</p>
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                {x.courier ? <><CourierDot provider={x.courier.provider} name={x.courier.name} className="size-4 text-[9px]" /><span className="truncate">{x.courier.name}{x.tracking_number ? ` · ${x.tracking_number}` : x.exchange_of ? ` · exchange on ${x.exchange_of}` : ''}</span></> : 'Not booked'}
+                {x.courier ? <><CourierDot provider={x.courier.provider} name={x.courier.name} size={16} /><span className="truncate">{x.courier.name}{x.tracking_number ? ` · ${x.tracking_number}` : x.exchange_of ? ` · exchange on ${x.exchange_of}` : ''}</span></> : 'Not booked'}
                 <span className="font-medium text-foreground tabular-nums">· Collect {money(x.collect)}</span>
               </span>
               {actions(x)}
