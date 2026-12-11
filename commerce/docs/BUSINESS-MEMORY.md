@@ -1127,6 +1127,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     under 4 price choices (60 of 60 with a careless stand-in writer).
   - Web Orders and Approved Orders: the tab row wraps on a computer, so Cancelled and All (past Advance due) show; on a
     phone it still swipes.
+- Error #17765 (live d88f4bd, 12 Dec 2026; no SQL): Meta put Sonar's Page on hold again (HTTP 400, code 10, subcode
+  1893063; 9 Dec four times, 11 Dec once). That is Meta's, shown in Channels → Needs attention with the chat in
+  Unreplied; the fault was the log: every refusal was an error, so the Error Tracker reopened with each message. Meta
+  refusals about the store's Page, connection or customer (RESTRICTED, TOKEN, PERMISSION, WINDOW, UNREACHABLE) are now
+  warnings; a model failure, an unknown refusal or an unconfirmed send stays an error (`runner.ts`, test in
+  `runner.test.ts`). The owner checks Page Quality in Meta Business Suite; both holds followed bursts of product photos
+  (not proven to be the cause).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
