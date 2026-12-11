@@ -135,8 +135,8 @@ export default function SalesChannelsPage() {
 
 const MODES: Array<{ value: StoreMode; title: string; detail: string; mark: ReactNode }> = [
   { value: 'OWN', title: 'Our store', detail: 'Customers order on this website. Shopify and WooCommerce pause.', mark: <LogoMark className="size-5" /> },
-  { value: 'SHOPIFY', title: 'Shopify', detail: 'You sell on Shopify. This website closes and sends visitors there; WooCommerce pauses.', mark: <BrandLogo brand="shopify" size={28} decorative /> },
-  { value: 'WOOCOMMERCE', title: 'WooCommerce', detail: 'You sell on your WordPress store. This website closes and sends visitors there; Shopify pauses.', mark: <BrandLogo brand="woocommerce" size={28} decorative /> },
+  { value: 'SHOPIFY', title: 'Shopify', detail: 'You sell on Shopify. This website closes and sends visitors there; WooCommerce pauses.', mark: <BrandLogo brand="shopify" size={20} decorative /> },
+  { value: 'WOOCOMMERCE', title: 'WooCommerce', detail: 'You sell on your WordPress store. This website closes and sends visitors there; Shopify pauses.', mark: <BrandLogo brand="woocommerce" size={20} decorative /> },
   { value: 'OFF', title: 'No website', detail: 'Phone, Facebook and walk-in orders only. This website closes and connected stores pause.', mark: <Unplug className="size-4 text-muted-foreground" /> },
 ]
 
@@ -254,12 +254,12 @@ function SyncFlow({ platform, live }: { platform: ChannelPlatform; live: boolean
   const items = [['Orders', '→'], ['Status', '←'], ['Stock', '⇄'], ['Returns', '←']] as const
   return (
     <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-2.5 py-2">
-      <span className="grid size-6 shrink-0 place-items-center">{PLATFORM[platform].mark}</span>
+      <span className="grid size-4 shrink-0 place-items-center"><BrandLogo brand={platform === 'SHOPIFY' ? 'shopify' : 'woocommerce'} size={16} decorative /></span>
       <span className="relative h-px flex-1 bg-border">
         <span className={cn('absolute -top-[2px] size-[5px] rounded-full bg-foreground/70', live ? 'animate-[sync-dot_2.2s_linear_infinite]' : 'left-0 opacity-0 group-hover:animate-[sync-dot_2.2s_linear_infinite] group-hover:opacity-100')} />
         <span className={cn('absolute -top-[2px] size-[5px] rounded-full bg-foreground/40', live ? 'animate-[sync-dot-back_2.2s_linear_infinite_1.1s]' : 'opacity-0 group-hover:animate-[sync-dot-back_2.2s_linear_infinite_1.1s] group-hover:opacity-100')} />
       </span>
-      <LogoMark className="size-5 shrink-0" />
+      <LogoMark className="size-4 shrink-0" />
       <span className="ml-1 hidden gap-1 xl:flex">
         {items.map(([l, d]) => <span key={l} className="rounded-md border bg-card px-1.5 py-px text-[10px] text-muted-foreground">{d} {l}</span>)}
       </span>
