@@ -156,7 +156,7 @@ export function ConversationList({ overview, selected, onSelect, filters, onFilt
                 )}
                 <button type="button" onClick={() => onSelect(c.id)}
                   className={cn('flex min-w-0 flex-1 gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50', selected === c.id && 'bg-muted')}>
-                  <ChatAvatar name={c.customer_name} src={c.customer_avatar} platform={c.platform} />
+                  <ChatAvatar name={c.customer_name} src={c.customer_avatar} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className={cn('truncate text-sm', c.unread_count > 0 ? 'font-medium' : 'font-medium')}>{c.customer_name ?? c.customer_phone ?? 'Customer'}</span>
