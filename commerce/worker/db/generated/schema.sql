@@ -290,6 +290,7 @@ CREATE TABLE ai_conversations (
   unsent_at TEXT CHECK (unsent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', unsent_at) = unsent_at),
   unsent_saved_at TEXT CHECK (unsent_saved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', unsent_saved_at) = unsent_saved_at),
   resumed_at TEXT CHECK (resumed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', resumed_at) = resumed_at),
+  spam_cleared_at TEXT CHECK (spam_cleared_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', spam_cleared_at) = spam_cleared_at),
   PRIMARY KEY (conversation_id),
   CONSTRAINT ai_conversations_attempts_check CHECK (attempts >= 0),
   CONSTRAINT ai_conversations_handover_reason_check CHECK (length(handover_reason) <= 300),

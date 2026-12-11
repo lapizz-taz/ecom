@@ -286,6 +286,35 @@ describe('AI Management: Advance payment and Spam', () => {
       await asSystem(db)
       expect(await value<string[]>(db, `select labels from public.inbox_conversations where id = $1`, [other.conversation_id])).toContain('Spam')
     }))
+
+  // SQL 22 (11 Dec 2026): live, a chat the owner took out of Spam went straight back in, because the assistant answered
+  // its waiting (abusive) messages and marked it spam again.
+  it('a chat the team took out of Spam stays out: the assistant cannot put it back, only the team can', () =>
+    inTx(async (db) => {
+      await platform(db)
+      const fb = await channel(db, '5558302')
+      const owner = await turnOn(db, [fb])
+      const m = await customerSays(db, fb, 'psid-s3', 'abusive words')
+      await finish(db, m.conversation_id, { status: 'SKIPPED', queue: 'SPAM', spam_reason: 'Abusive words', answered_until: ago(5) })
+      await asUser(db, owner)
+      await db.query(`select public.ai_mark_spam($1, false)`, [m.conversation_id])
+
+      // The assistant is told (its chat state), and its next run reports Spam again: the chat stays in Active.
+      await asSystem(db)
+      const ctx = await value<{ state: { spam_cleared_at: string | null } }>(db, `select public._ai_context($1)`, [m.conversation_id])
+      expect(ctx.state.spam_cleared_at).not.toBeNull()
+      await customerSays(db, fb, 'psid-s3', 'more abusive words')
+      await finish(db, m.conversation_id, { status: 'SKIPPED', queue: 'SPAM', spam_reason: 'Abusive words', answered_until: ago(0) })
+      await asUser(db, owner)
+      expect(await value<{ queue: string; mode: string }>(db, `select public.ai_conversation_view($1)`, [m.conversation_id])).toMatchObject({ queue: 'ACTIVE', mode: 'AI' })
+
+      // The team can still mark it spam; that clears the mark, and Not spam sets it again.
+      expect(await value<{ queue: string }>(db, `select public.ai_mark_spam($1, true)`, [m.conversation_id])).toMatchObject({ queue: 'SPAM' })
+      await asSystem(db)
+      expect(await value(db, `select spam_cleared_at from public.ai_conversations where conversation_id = $1`, [m.conversation_id])).toBeNull()
+      await asUser(db, owner)
+      expect(await value<{ queue: string }>(db, `select public.ai_mark_spam($1, false)`, [m.conversation_id])).toMatchObject({ queue: 'ACTIVE' })
+    }))
 })
 
 describe('several AI providers at once', () => {

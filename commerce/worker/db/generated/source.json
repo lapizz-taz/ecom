@@ -1,5 +1,5 @@
 {
-  "migrations": 250,
-  "last": "20261231000400_channel_sync_title_match.sql",
-  "sha256": "578a40c53b2b0f32889a4766c9977a3d6b7e7a315d3a8f746f4dff823013a4e7"
+  "migrations": 251,
+  "last": "20261231000500_ai_spam_cleared.sql",
+  "sha256": "459799c8945b3ad63f784669322f5538555414bcf50a62baeed5f4f1754ab91a"
 }

@@ -22,7 +22,7 @@ import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts
 import { focusFromHistory, sessionOf } from './session.ts'
 import { humanize } from './style.ts'
 import { notOursText, paymentText, placedText, preorderText, stillCheckingText, ticketText } from './summary.ts'
-import { createToolState, openTicket, runTool, toolsFor, type ToolState } from './tools.ts'
+import { createToolState, openTicket, runTool, spamCleared, toolsFor, type ToolState } from './tools.ts'
 import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
 import type { AiContext, AiMessage, CatalogHit, InlineMedia, Outgoing, ProductCard, ProductDetail, ToolEnv } from './types.ts'
 import type { GeminiCtx } from './vision.ts'
@@ -284,7 +284,10 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const abusive = asked.map((t) => ({ t, hit: findBadWord(t) }))
   const onlyAbuse = abusive.length > 0 && abusive.every((x) => x.hit && x.t.trim().split(/\s+/).length <= 5) && !detectProblem(asked)
   const abuse = onlyAbuse ? abusive[0].hit : null
-  if (abuse) {
+  // The team took this chat out of Spam (11 Dec 2026, the owner: it went straight back, because the waiting messages
+  // were the same abusive ones): it stays where the team put it, and the assistant answers it as a real customer.
+  if (abuse && spamCleared(ctx)) state.steps.push({ tool: 'mark_spam', args: { by: 'the bad word check' }, note: 'Abusive words, but your team took this chat out of Spam: not moved back' })
+  else if (abuse) {
     state.spam = `Abusive words (${abuse.label})`
     state.steps.push({ tool: 'mark_spam', args: { by: 'the bad word check' }, note: `Marked as spam: ${state.spam}` })
     return { outgoing: [], text: '', state, lang, transcripts, usage, rounds: 0, handoff: false, route: { queue: 'SPAM', intent: null } }
@@ -538,7 +541,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.steps.push({ tool: 'website', note: 'The reply said the shop has no website: the connected website was given instead' })
   }
 
-  // Spam (the model saw abuse, a scam or a useless chat): nothing is sent.
+  // Spam (the model saw abuse, a scam or a useless chat): nothing is sent. Never for a chat the team took out of Spam.
+  if (state.spam && spamCleared(ctx)) state.spam = null
   if (state.spam) {
     return { outgoing: [], text: '', state, lang, transcripts, usage, rounds: rounds + 1, handoff: false, route: { queue: 'SPAM', intent: null } }
   }
