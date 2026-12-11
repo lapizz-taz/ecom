@@ -87,6 +87,14 @@ export type GeminiFetch = (url: string, init: RequestInit) => Promise<Response>
 
 const thinks = (model: string) => /gemini-(2\.5|[3-9])/i.test(model)
 
+/**
+ * Models that refused a thinking setting (model + budget), remembered while the Worker runs so later calls do not pay
+ * for the refusal again. Gemini answers some refusals only with "Request contains an invalid argument." (11 Dec 2026:
+ * every call that turned thinking off, thinkingBudget 0, failed so on the live model: comment replies, photo matching,
+ * voice notes; the chat answers, with a budget of 512, went through).
+ */
+const refusedThinking = new Set<string>()
+
 /** The model Google names in a "model not available" answer ("… Please update your code to use
  *  models/gemini-3.5-flash-lite …"), when it is a Gemini model other than the one asked for. */
 export function suggestedModel(message: string, asked: string): string | null {
@@ -148,17 +156,18 @@ const forGemini = (contents: Content[]): Content[] => contents.map((c) => ({
 async function geminiGenerate(input: GenerateInput, f: GeminiFetch, sleep: (ms: number) => Promise<unknown>): Promise<GenerateOutput> {
   let model = replaced.get(input.model) ?? input.model
   let thinking = input.thinking
+  let json = input.json
   let swapped = false
   let busyRetried = false
   let last: GeminiError | null = null
   for (let tries = 0; tries < 4; tries++) {
-    const sendsThinking = thinks(model) && thinking !== undefined
+    const sendsThinking = thinks(model) && thinking !== undefined && !refusedThinking.has(`${model}:${thinking}`)
     const body: Record<string, unknown> = {
       contents: forGemini(input.contents),
       generationConfig: {
         temperature: input.temperature ?? 0.4,
         maxOutputTokens: input.maxOutputTokens ?? 1024,
-        ...(input.json ? { responseMimeType: 'application/json' } : {}),
+        ...(json ? { responseMimeType: 'application/json' } : {}),
         ...(sendsThinking ? { thinkingConfig: { thinkingBudget: thinking } } : {}),
       },
     }
@@ -204,9 +213,17 @@ async function geminiGenerate(input: GenerateInput, f: GeminiFetch, sleep: (ms: 
           continue
         }
       }
-      // A thinking setting this model does not take: once more without it.
-      if (status === 400 && sendsThinking && /thinking/i.test(message)) {
+      // A thinking setting this model does not take: once more without it (Gemini may only say "invalid argument").
+      if (status === 400 && sendsThinking && /thinking|invalid argument/i.test(message)) {
+        console.warn(`Gemini refused thinking ${thinking} on ${model} (${message.slice(0, 120)}); asked again without it`)
+        refusedThinking.add(`${model}:${thinking}`)
         thinking = undefined
+        continue
+      }
+      // Still refused with a JSON answer asked for: once more without (the prompt asks for JSON all the same).
+      if (status === 400 && json && /invalid argument/i.test(message)) {
+        console.warn(`Gemini refused a JSON answer on ${model} (${message.slice(0, 120)}); asked again without it`)
+        json = false
         continue
       }
       last = new GeminiError(friendlyGeminiError(status, message), status, status === 429 || status >= 500)

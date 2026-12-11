@@ -1350,12 +1350,14 @@ describe('AI assistant: voice notes Gemini can take', () => {
         ? new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Request contains an invalid argument.' } }), { status: 400 })
         : new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: 'Apu amar order ta kobe pabo?' }] }, finishReason: 'STOP' }] }), { status: 200 })
     })
-    const t = await transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: f as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })
+    const t = await transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite-voice', fetch: f as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })
     expect(t.text).toBe('Apu amar order ta kobe pabo?')
-    expect(tried).toEqual(['audio/aac', 'video/mp4'])
+    // The first refusal is first tried without thinking off (Gemini says only "invalid argument"), then the next form.
+    expect(tried).toEqual(['audio/aac', 'audio/aac', 'video/mp4'])
     // Refused in every form: the error goes up (and the rest of the messages are still answered, see above).
     const no = vi.fn(async () => new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Request contains an invalid argument.' } }), { status: 400 }))
-    await expect(transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: no as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })).rejects.toThrow(/invalid argument/)
+    await expect(transcribe({ apiKey: 'k', model: 'gemini-3.5-flash-lite-voice', fetch: no as unknown as typeof fetch }, { mime: 'audio/mp4', data: 'AAAA' })).rejects.toThrow(/invalid argument/)
+    // The model is remembered as refusing thinking off: each form once.
     expect(no).toHaveBeenCalledTimes(3)
   })
 })
