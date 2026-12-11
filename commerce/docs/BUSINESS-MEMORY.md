@@ -1053,6 +1053,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Not checked live: nothing here was run with a real AI model or a real Meta connection; the daily delete job on the live
     database; whether a larger Supabase compute ends the stalls.
 
+- The shop's website and store sync (11 Dec 2026, from the owner's live chat on the Shopify jewellery store; SQL 20
+  `20261231000300_ai_store_website.sql` and SQL 21 `20261231000400_channel_sync_title_match.sql`, both run on the live
+  database by the owner; published 11 Dec 2026, live 8c066b0, its build passed). Live, "Web link ta dio" got "Amader kono website nei": the
+  assistant's context never named the shop's website (only a product's own link, when it looked one up, and the prompt said
+  "without a link the shop has no website page"). Now `_ai_store_link` gives it the website from the shop's own connection only
+  (own store: its primary domain; Shopify / WooCommerce: the address typed under "Where do customers buy?", else the public
+  domain of the products' own pages, else the store's domain; No website: none), as context.website (customers' chats and the
+  test chat). The prompt says THE SHOP'S WEBSITE: give it for "website", "link", "where to see all products", a product's own
+  link for one product; with none, offer the chat. A reply that still says there is no website while one is connected is
+  replaced by the shop's sentence with the address (`_shared/ai/website.ts`). Store sync: a store product with no SKU (or one
+  we do not have) is linked to our product of the same name (normalised; only one candidate, not already linked) before one is
+  created (`_channel_match_by_title`, patched into `_channel_catalog_adopt`), and the channels-sync job runs every 15 minutes
+  (:07, :22, :37, :52) instead of hourly. Webhooks for products and stock, matching by store id and SKU, and two-way stock were
+  already in place (checked live: 140 product and 19 stock webhooks, every linked item in step). Also: the chat list has no
+  platform badge on the avatar; Orders now's labels are darker and the help card's picture covers the card; the AI Messaging
+  dashboard's lead and chat-order figures have no brand logos.
+
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
