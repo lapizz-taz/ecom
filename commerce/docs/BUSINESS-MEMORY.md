@@ -52,7 +52,7 @@ own, or with the seller's Shopify or WooCommerce store.
   Google ad spot: App integrations, Ads hub, ad tracking), SSLCommerz (png) and Fullfilio's own services as blue tiles (svg: sms,
   cloud-calling, website-api, courier-history) on App integrations. Not in any pack (WhatsApp, Nagad, website chat) keep their old
   marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
-  Brand logo audit (11 Dec 2026, step 2 to 5 of the owner's list; built, not published yet): every visible string naming a brand
+  Brand logo audit (11 Dec 2026, step 2 to 5 of the owner's list; published 11 Dec 2026, live c9cccfc, its build passed): every visible string naming a brand
   (1,339 places) read from the code; the logo now sits next to the name wherever it is a label (BrandName and brandIn in
   `brand-logo.tsx`, brandIcon for the Super Admin menu); sentences, popups, tooltips, tab titles, Meta as the approver, and SMS
   as a count stay text. The report with every place before and after was given to the owner as an HTML file.
