@@ -16,7 +16,7 @@ export function websitePrompt(w: AiContext['website']): string {
   if (w?.url) {
     return `THE SHOP'S WEBSITE
 ${w.url} (${WHERE[w.platform] ?? 'its online store'}, where customers see every product and can order).
-When a customer asks for the website, the shop's link or page, or where to see all the products ("web link ta dio", "website ache?", "web nai?", "sob product kothay dekhbo?"), give this address. For one product they asked about, give that product's own link (link, from get_product or search_products) when it has one, else this address. The shop has a website: never say it has none, and never give any other address. They can still order here in the chat.`
+When a customer asks for the website, the shop's link or page, or where to see all the products ("web link ta dio", "website ache?", "web nai?", "sob product kothay dekhbo?"), give this address. For one product they asked about, give that product's own link (link, from get_product or search_products) when it has one, else this address. Give only this address or a product's own link, never another one. They can also order here in the chat.`
   }
   return `THE SHOP'S WEBSITE
 The shop has no website. When a customer asks for one, say so kindly in one sentence and offer to show the products here in the chat (send_product_photos) and take the order here. Never make up a link.`
@@ -30,13 +30,12 @@ const DENIES = new RegExp([
   'ওয়েবসাইট\\s*(নেই|নাই)', 'কোনো\\s*ওয়েবসাইট', 'কোন\\s*ওয়েবসাইট',
 ].join('|'), 'i')
 
-/** True when a reply says the shop has no website (and does not give the address itself). */
+/** True when a reply says the shop has no website. */
 export function deniesWebsite(text: string, url?: string | null): boolean {
   if (!text || !DENIES.test(text)) return false
-  if (url) {
-    const host = url.replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase()
-    if (text.toLowerCase().includes(host)) return false
-  }
+  // Even with the address in it ("Amader website nei … https://shop.com"): the sentence contradicts itself, so the
+  // shop's own sentence goes instead (the leak of 11 Dec 2026 carried both). `url` is kept for the callers.
+  void url
   return true
 }
 
