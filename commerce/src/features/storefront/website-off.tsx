@@ -22,7 +22,7 @@ export function useWebsiteMode(): { mode: StoreMode; known: boolean; own: boolea
   return { mode, known: config.data !== undefined, own: config.data === undefined || mode === 'OWN' }
 }
 
-type Page = 'theme' | 'seo'
+type Page = 'theme' | 'seo' | 'coupons'
 type Away = Exclude<StoreMode, 'OWN'>
 /** A place in the other store's admin: how to get there, and its address there (from the admin's root). */
 interface Step { trail: string[]; note?: string; path?: string }
@@ -38,6 +38,7 @@ const COPY: Record<Away, { platform: string; text: Record<Page, string>; steps: 
     text: {
       theme: 'Customers buy on your Shopify store, so this website is closed and sends its visitors there. Nobody sees its theme: your store\'s look is set in Shopify.',
       seo: 'Customers buy on your Shopify store, so this website is closed and Google shows your Shopify store instead. Its titles and descriptions are set in Shopify.',
+      coupons: 'Customers buy on your Shopify store, so codes made here are never used at its checkout. Make discount codes in Shopify.',
     },
     steps: {
       theme: [{ trail: ['Online Store', 'Themes', 'Customize'], note: 'Colours, sections, menus and the product page', path: '/themes' }],
@@ -45,14 +46,16 @@ const COPY: Record<Away, { platform: string; text: Record<Page, string>; steps: 
         { trail: ['Online Store', 'Preferences'], note: 'The home page title and description', path: '/online_store/preferences' },
         { trail: ['Products', 'a product', 'Search engine listing'], note: 'Each product\'s title, description and address', path: '/products' },
       ],
+      coupons: [{ trail: ['Discounts', 'Create discount'], note: 'Discount codes for your Shopify checkout', path: '/discounts' }],
     },
-    open: { theme: 'Open Shopify themes', seo: 'Open Shopify preferences' },
+    open: { theme: 'Open Shopify themes', seo: 'Open Shopify preferences', coupons: 'Open Shopify discounts' },
   },
   WOOCOMMERCE: {
     platform: 'WooCommerce',
     text: {
       theme: 'Customers buy on your WordPress store, so this website is closed and sends its visitors there. Nobody sees its theme: your store\'s look is set in WordPress.',
       seo: 'Customers buy on your WordPress store, so this website is closed and Google shows your WordPress store instead. Its titles and descriptions are set in WordPress.',
+      coupons: 'Customers buy on your WordPress store, so codes made here are never used at its checkout. Make coupons in WooCommerce.',
     },
     steps: {
       theme: [{ trail: ['Appearance', 'Themes'], note: 'Or Appearance → Editor for a block theme', path: '/themes.php' }],
@@ -60,20 +63,23 @@ const COPY: Record<Away, { platform: string; text: Record<Page, string>; steps: 
         { trail: ['Your SEO plugin'], note: 'Yoast or Rank Math: the home page and the defaults', path: '/' },
         { trail: ['Products', 'a product'], note: 'Each product\'s title and description, in the plugin\'s box', path: '/edit.php?post_type=product' },
       ],
+      coupons: [{ trail: ['Marketing', 'Coupons'], note: 'Coupon codes for your WooCommerce checkout', path: '/edit.php?post_type=shop_coupon' }],
     },
-    open: { theme: 'Open WordPress themes', seo: 'Open WordPress' },
+    open: { theme: 'Open WordPress themes', seo: 'Open WordPress', coupons: 'Open WooCommerce coupons' },
   },
   OFF: {
     platform: 'No website',
     text: {
       theme: 'You chose "No website": orders come by phone, Facebook and walk-in, so this website is closed and nobody sees its theme.',
       seo: 'You chose "No website": orders come by phone, Facebook and walk-in, so this website is closed and search engines are not shown it.',
+      coupons: 'You chose "No website": orders come by phone, Facebook and walk-in, so this website is closed and has no checkout for codes.',
     },
     steps: {
       theme: [{ trail: ['Sales channels', 'Where do customers buy?', 'Our store'], note: 'Opens this website again, with its theme' }],
       seo: [{ trail: ['Sales channels', 'Where do customers buy?', 'Our store'], note: 'Opens this website again to search engines' }],
+      coupons: [{ trail: ['Sales channels', 'Where do customers buy?', 'Our store'], note: 'Opens this website and its checkout again' }],
     },
-    open: { theme: 'Open Sales channels', seo: 'Open Sales channels' },
+    open: { theme: 'Open Sales channels', seo: 'Open Sales channels', coupons: 'Open Sales channels' },
   },
 }
 
