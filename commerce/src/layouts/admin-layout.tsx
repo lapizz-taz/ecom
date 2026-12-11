@@ -23,7 +23,7 @@ import { AccountRestricted, ReadOnlyBanner, RenewalBanner } from '@/features/bil
 import { SupportViewBanner } from '@/features/support/support-view-banner'
 import { CommandPalette } from '@/features/shell/command-palette'
 import { GO_SHORTCUTS, type NavCounts } from '@/features/shell/nav-config'
-import { type ShellAction, SidebarNav } from '@/features/shell/sidebar'
+import { AiPagesPanel, type ShellAction, SidebarNav } from '@/features/shell/sidebar'
 import { ContactDialog, HelpDialog, ReportIssueDialog } from '@/features/shell/support-dialogs'
 import { AnnouncementBanner, AnnouncementsButton } from '@/features/shell/platform-announcements'
 import { MajorUpdateNotice } from '@/features/shell/major-update-notice'
@@ -360,7 +360,7 @@ export default function AdminLayout() {
   const onAction = (action: ShellAction) => { setMobileOpen(false); setDialog(action) }
   const ThemeIcon = THEMES.find((t) => t.value === theme)?.icon ?? Moon
 
-  const sidebar = (rail: boolean) => (
+  const sidebar = (rail: boolean, desktop = false) => (
     <div className="flex h-full flex-col text-sidebar-foreground">
       <div className={cn('flex h-16 shrink-0 items-center', rail ? 'justify-center px-2' : 'px-4')}>
         <Link to="/admin" onClick={() => setMobileOpen(false)} aria-label="Fullfilio — dashboard" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
@@ -379,7 +379,7 @@ export default function AdminLayout() {
         </div>
       )}
       <div className="flex-1 overflow-y-auto pb-4">
-        <SidebarNav counts={counts} collapsed={rail} onAction={onAction}
+        <SidebarNav counts={counts} collapsed={rail} onAction={onAction} pagesPanel={desktop}
           onToggleCollapsed={mobileOpen ? undefined : toggleCollapsed} onNavigate={() => setMobileOpen(false)} />
       </div>
     </div>
@@ -390,8 +390,9 @@ export default function AdminLayout() {
     <div className="flex min-h-dvh bg-shell" style={{ '--shell-menu': collapsed ? '4.25rem' : '16rem' } as CSSProperties}>
       <aside className={cn('no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar transition-[width] duration-200 ease-out lg:flex',
         collapsed ? 'w-[4.25rem]' : 'w-64')}>
-        {sidebar(collapsed)}
+        {sidebar(collapsed, true)}
       </aside>
+      <AiPagesPanel counts={counts} />
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-72 max-w-[85vw] gap-0 border-0 bg-sidebar p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
           <SheetTitle className="sr-only">Navigation</SheetTitle>
