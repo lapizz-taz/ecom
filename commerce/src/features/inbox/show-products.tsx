@@ -1,21 +1,33 @@
 // AI assistant → Settings → Showing products: how this shop's products go to a customer who wants to see them. The
-// assistant decides when (from what the customer means, in any words); this decides how: all of them or a few at a
-// time, and what comes under each photo.
+// assistant decides when (from what the customer means, in any words); this decides how: as a carousel or one by one,
+// all of them or a few at a time, and what comes with each photo.
 import { ImageIcon } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import type { AiShowProducts } from '@/services/ai-assistant'
+import type { AiProductSend, AiShowProducts } from '@/services/ai-assistant'
 
-export const SHOW_DEFAULT: AiShowProducts = { show: 0, link: true, feature: true, out_of_stock: true }
+export const SHOW_DEFAULT: AiShowProducts = { show: 0, link: true, feature: true, out_of_stock: true, send: 'CAROUSEL_LIMIT' }
 
-/** The saved choice with the defaults for what is missing (nothing saved: every product, with its feature and link). */
+/**
+ * The saved choice with the defaults for what is missing (nothing saved: every product, with its feature and link, as a
+ * carousel with the safety limit).
+ */
 export function showOf(saved: Partial<AiShowProducts> | null | undefined): AiShowProducts {
   const show = Number(saved?.show)
-  return { show: [0, 3, 5, 10].includes(show) ? show : 0, link: saved?.link !== false, feature: saved?.feature !== false, out_of_stock: saved?.out_of_stock !== false }
+  const send: AiProductSend = saved?.send === 'CAROUSEL' || saved?.send === 'ONE_BY_ONE' ? saved.send : 'CAROUSEL_LIMIT'
+  return { show: [0, 3, 5, 10].includes(show) ? show : 0, link: saved?.link !== false, feature: saved?.feature !== false, out_of_stock: saved?.out_of_stock !== false, send }
 }
 
+// Error #17765 (12 Dec 2026): sending every product as its own photo and words put a Page on hold at Meta, so that way
+// is gone; one by one now stops at 5.
+const SENDS: Array<{ value: AiProductSend; label: string; hint: string }> = [
+  { value: 'CAROUSEL_LIMIT', label: 'Carousel + safety limit', hint: 'Up to 10 products in one message the customer swipes through, and never more than 15 messages to one customer in 15 minutes (anything more goes as one text list). Recommended: Meta puts a Page on hold when it sends many messages at once.' },
+  { value: 'CAROUSEL', label: 'Carousel', hint: 'Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words.' },
+  { value: 'ONE_BY_ONE', label: 'One by one', hint: 'Each product as its photo, then its name and price, for the first 5. Any more go together in one text message.' },
+]
+
 const AMOUNTS: Array<{ value: number; label: string; hint: string }> = [
-  { value: 0, label: 'All of them', hint: 'Every product of the kind they asked about, up to 20. The photos arrive a few at a time, one after another.' },
+  { value: 0, label: 'All of them', hint: 'Every product of the kind they asked about, up to 20.' },
   { value: 10, label: '10 at a time', hint: 'The first 10, then how many more there are. The next ones go when the customer asks for them.' },
   { value: 5, label: '5 at a time', hint: 'The first 5, then how many more there are. The next ones go when the customer asks for them.' },
   { value: 3, label: '3 at a time', hint: 'The first 3, then how many more there are. The next ones go when the customer asks for them.' },
@@ -30,6 +42,25 @@ function Row({ label, hint, checked, disabled, onChange }: { label: string; hint
       </span>
       <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} className="mt-0.5 shrink-0" />
     </label>
+  )
+}
+
+/** Two products as one carousel message: each card with its photo, words and button. */
+function Carousel({ feature, link }: { feature: boolean; link: boolean }) {
+  const cards = [{ name: 'Four Leaf Clover Bracelet', price: '৳690', feature: 'Tarnish free' }, { name: 'Snake Chain Bracelet', price: '৳550', feature: 'Waterproof' }]
+  return (
+    <div className="flex max-w-full gap-2 overflow-hidden">
+      {cards.map((c) => (
+        <div key={c.name} className="w-36 shrink-0 overflow-hidden rounded-md border">
+          <div className="grid h-16 place-items-center bg-muted text-muted-foreground" aria-hidden><ImageIcon className="size-5" strokeWidth={1.5} /></div>
+          <div className="px-2 py-1.5 text-[13px] leading-snug">
+            <p className="truncate font-medium">{c.name}</p>
+            <p className="truncate text-muted-foreground">{c.price}{feature ? ` · ${c.feature}` : ''}</p>
+          </div>
+          {link && <p className="border-t py-1 text-center text-[13px] font-medium text-primary">View</p>}
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -53,9 +84,21 @@ function Product({ name, price, feature, link, muted }: { name: string; price: s
 export function ShowProductsFields({ value, onChange, disabled }: { value: AiShowProducts; onChange: (next: AiShowProducts) => void; disabled?: boolean }) {
   const set = (p: Partial<AiShowProducts>) => onChange({ ...value, ...p })
   const amount = AMOUNTS.find((a) => a.value === value.show) ?? AMOUNTS[0]
+  const send = SENDS.find((x) => x.value === value.send) ?? SENDS[0]
+  const carousel = value.send !== 'ONE_BY_ONE'
   return (
     <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_15rem]">
       <div className="min-w-0">
+        <p className="mb-1.5 text-xs text-muted-foreground">How they are sent on Messenger and Instagram</p>
+        <div className="inline-flex flex-wrap gap-0.5 rounded-lg bg-muted p-0.5" role="radiogroup" aria-label="How products are sent">
+          {SENDS.map((x) => (
+            <button key={x.value} type="button" role="radio" aria-checked={value.send === x.value} disabled={disabled} onClick={() => set({ send: x.value })}
+              className={cn('rounded-md px-3 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-60', value.send === x.value && 'bg-background font-medium text-foreground shadow-xs')}>
+              {x.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 mb-4 text-xs text-muted-foreground">{send.hint}</p>
         <p className="mb-1.5 text-xs text-muted-foreground">How many at once</p>
         <div className="inline-flex flex-wrap gap-0.5 rounded-lg bg-muted p-0.5" role="radiogroup" aria-label="How many products at once">
           {AMOUNTS.map((a) => (
@@ -78,9 +121,10 @@ export function ShowProductsFields({ value, onChange, disabled }: { value: AiSho
       <div className="min-w-0">
         <p className="mb-1.5 text-xs text-muted-foreground">What the customer gets</p>
         <div className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3 rounded-lg border p-3">
-          <Product name="Four Leaf Clover Bracelet" price="Price ৳690" feature={value.feature ? 'Gold plated stainless steel · Tarnish free' : undefined}
-            link={value.link ? 'yourshop.com/products/four-leaf-clover' : undefined} />
-          {value.out_of_stock && (
+          {carousel && <Carousel feature={value.feature} link={value.link} />}
+          {!carousel && <Product name="Four Leaf Clover Bracelet" price="Price ৳690" feature={value.feature ? 'Gold plated stainless steel · Tarnish free' : undefined}
+            link={value.link ? 'yourshop.com/products/four-leaf-clover' : undefined} />}
+          {!carousel && value.out_of_stock && (
             <Product name="Snake Chain Bracelet" price="Currently out of stock" feature={value.feature ? 'Stainless steel · Waterproof' : undefined}
               link={value.link ? 'yourshop.com/products/snake-chain' : undefined} muted />
           )}

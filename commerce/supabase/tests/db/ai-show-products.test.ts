@@ -59,7 +59,7 @@ describe('how a shop shows its products', () => {
       expect(before.settings.products).toBeNull()
 
       const view = await value<{ settings: { products: Show } }>(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 5, link: false })])
-      expect(view.settings.products).toEqual({ show: 5, link: false, feature: true, out_of_stock: true })
+      expect(view.settings.products).toEqual({ show: 5, link: false, feature: true, out_of_stock: true, send: 'CAROUSEL_LIMIT' })
       await expectError(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 7 })], /3, 5 or 10 at a time/)
       await expectError(db, `select public.ai_products_save('[]'::jsonb)`, [], /choose how products are shown/)
       // Customers get what is published (SQL 12): the manager publishes the change.
@@ -69,14 +69,20 @@ describe('how a shop shows its products', () => {
       const m = await customerSays(db, fb, 'psid-s1', 'bracelet dekhao')
       await asService(db)
       const claim = await value<{ context: { settings: { products: Show; greeting: string | null } } }>(db, `select public.ai_claim($1, 0)`, [m.conversation_id])
-      expect(claim.context.settings.products).toEqual({ show: 5, link: false, feature: true, out_of_stock: true })
+      expect(claim.context.settings.products).toEqual({ show: 5, link: false, feature: true, out_of_stock: true, send: 'CAROUSEL_LIMIT' })
 
       // Saving the other settings leaves it alone; all of them again.
       await asUser(db, owner)
       await db.query(`select public.ai_settings_save($1::jsonb)`, [JSON.stringify({ shop_notes: 'Delivery in 2 days.' })])
       expect((await value<{ settings: { products: Show } }>(db, `select public.ai_settings_view()`)).settings.products.show).toBe(5)
       const all = await value<{ settings: { products: Show } }>(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, link: true, feature: false, out_of_stock: false })])
-      expect(all.settings.products).toEqual({ show: 0, link: true, feature: false, out_of_stock: false })
+      expect(all.settings.products).toEqual({ show: 0, link: true, feature: false, out_of_stock: false, send: 'CAROUSEL_LIMIT' })
+      // How several products are sent (SQL 24, error #17765): carousel and the limit unless the store chose otherwise.
+      const oneByOne = await value<{ settings: { products: Show } }>(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'ONE_BY_ONE' })])
+      expect(oneByOne.settings.products).toMatchObject({ send: 'ONE_BY_ONE' })
+      const carousel = await value<{ settings: { products: Show } }>(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'CAROUSEL' })])
+      expect(carousel.settings.products).toMatchObject({ send: 'CAROUSEL' })
+      await expectError(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'EVERY_PHOTO' })], /carousel .* or one by one/)
 
       const moderator = await createStaff(db, 'MODERATOR')
       await asUser(db, moderator)
