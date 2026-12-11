@@ -15,6 +15,7 @@ import { openaiTranscribe } from './openai.ts'
 import { isYes } from './confirm.ts'
 import { type Lang, replyLanguage, wrongScript } from './language.ts'
 import { deniesWebsite, websiteText } from './website.ts'
+import { readReply, unsafeReply } from './output.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
@@ -64,6 +65,8 @@ const PIC = '(pic|pics|picture|pictures|photo|photos|chobi|chhobi|image|images|�
 const SENT = '(pathi|pathal|pathano|pathacchi|dilam|dicchi|diyechi|diyesi|sent|sending|here (are|is)|পাঠি|পাঠা|দিলাম|দিচ্ছি|দিয়েছি)'
 const CLAIMS_PHOTOS = new RegExp(`${PIC}[^\\n.।?]{0,40}${SENT}|${SENT}[^\\n.।?]{0,40}${PIC}`.normalize('NFC'), 'i')
 export const claimsPhotos = (reply: string) => CLAIMS_PHOTOS.test(reply.normalize('NFC'))
+/** The output check's one retry: the model's last answer carried notes, instructions or the same words twice. */
+const OUTPUT_RETRY = '(Your last answer was not sent: it contained notes, instructions or reasoning, or the same words twice. Write only the message for the customer, once, between <reply> and </reply>. No notes, no explanation, no section names.)'
 const NO_PHOTOS_SENT = '(No photos went to the customer: send_product_photos was not called. Call it now, with query for a kind of product, all: true for every product, more: true for the next ones, or product_ids; or answer without saying photos were sent.)'
 export const DEFAULT_HANDOFF = 'Someone from our team will get back to you as soon as possible.'
 // A goodbye the model wrote itself on handing over ("a team member will reply soon"): the store's message replaces it.
@@ -161,7 +164,7 @@ async function inLanguage(g: GeminiCtx, text: string, lang: Lang): Promise<{ tex
     : 'Banglish: Bangla written in English letters, the way people in Bangladesh chat ("Ji, ei ring ta ache. Dam 1250 taka."). No Bangla script at all'
   const out = await generate({ ...via(g), temperature: 0.2, maxOutputTokens: 900, thinking: 0, timeoutMs: 15_000,
     contents: [{ role: 'user', parts: [{ text: `Rewrite this message from a shop to its customer in ${target}. Keep the meaning and the tone, and keep every number, price, link, order number and product name exactly as written. Add nothing and leave nothing out. Reply with the message only.\n\n${text}` }] }] }, g.fetch)
-  return { text: out.text.trim(), usage: out.usage }
+  return { text: readReply(out.text).text, usage: out.usage }
 }
 
 /**
@@ -306,6 +309,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let rounds = 0
   let nudged = false
   let answeredBy = ''
+  /** The model's last answer when it was words only, no tool call (the output check asks again after it). */
+  let lastOut: string | null = null
   try {
     for (; rounds < MAX_ROUNDS; rounds++) {
       if (deps.deadline && Date.now() > deps.deadline) break
@@ -330,6 +335,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
           continue
         }
         text = out.text
+        lastOut = out.text
         break
       }
       contents.push({ role: 'model', parts: out.parts })
@@ -466,6 +472,49 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     return any ? words : null
   }
 
+  // Only the message for the customer leaves (11 Dec 2026, the leak on Sonar: the model wrote its instructions and its
+  // reasoning, and all of it was sent). The model writes it between <reply> tags; what is outside them never goes. A
+  // reply that still carries instructions, reasoning, tool names, code or the same words twice is not sent: the model is
+  // asked once more for the message alone, and if that fails too, nothing it wrote goes and the team takes the chat.
+  text = await checkedReply(text)
+
+  async function checkedReply(raw: string): Promise<string> {
+    if (!raw.trim()) return ''
+    const first = readReply(raw)
+    const why = unsafeReply(first.text)
+    if (!why) {
+      if (!first.tagged && lastOut !== null) state.steps.push({ tool: 'output', note: 'The reply came without its reply tags; it passed the check and was sent' })
+      return first.text
+    }
+    // Words that came with tool calls (before products, with an order summary or a hand-over): they are dropped, and
+    // what the tools prepared still goes (with nothing left to say, the team takes it further down).
+    if (lastOut === null) {
+      state.steps.push({ tool: 'output', error: why, note: 'Words the AI model wrote with its tool calls were not sent: they carried text that is not for the customer' })
+      state.words = null
+      return ''
+    }
+    state.steps.push({ tool: 'output', error: why, note: 'The reply was not sent: it carried text that is not for the customer. The AI model was asked again for the message alone' })
+    if (!(deps.deadline && Date.now() > deps.deadline) && callsMade() < MODEL_CALLS + 2) {
+      try {
+        const again = await generate({ ...via(deps.gemini), system, temperature: 0.3, maxOutputTokens: 600, thinking: 0,
+          contents: [...contents, { role: 'model', parts: [{ text: lastOut }] }, { role: 'user', parts: [{ text: OUTPUT_RETRY }] }] }, deps.gemini.fetch)
+        add(again.usage)
+        const second = readReply(again.text)
+        const still = again.calls.length ? 'it called a tool instead of writing the message' : second.text ? unsafeReply(second.text) : 'it wrote nothing'
+        if (!still) {
+          state.steps.push({ tool: 'output', note: 'The second try was clean and was sent' })
+          return second.text
+        }
+        state.steps.push({ tool: 'output', error: still, note: 'The second try failed too' })
+      } catch (e) {
+        state.steps.push({ tool: 'output', error: (e as Error).message.slice(0, 200), note: 'The second try failed' })
+      }
+    }
+    // Nothing the model wrote goes: the team answers (the shop's handoff message, the chat in Unreplied).
+    state.handover = state.handover ?? `The AI reply was blocked: ${why}`
+    return ''
+  }
+
   // After the shop's greeting the model had nothing to add (the customer only said hello): the greeting is the answer.
   if (greet && saysNothing(text)) text = ''
   // As the shop writes: no dashes, ৳ before the amount.
@@ -475,7 +524,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (text && wrongScript(text, lang) && !(deps.deadline && Date.now() > deps.deadline)) {
     const fixed = await inLanguage(deps.gemini, text, lang).catch(() => null)
     if (fixed) add(fixed.usage)
-    if (fixed?.text && !wrongScript(fixed.text, lang)) {
+    if (fixed?.text && !wrongScript(fixed.text, lang) && !unsafeReply(fixed.text)) {
       text = humanize(fixed.text, lang)
       state.steps.push({ tool: 'language', note: `The reply was in the wrong language: written again in ${lang === 'EN' ? 'English' : lang === 'BN' ? 'Bangla' : 'Banglish'}` })
     }

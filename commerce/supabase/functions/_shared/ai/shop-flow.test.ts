@@ -87,7 +87,7 @@ describe('the store\'s greeting', () => {
     expect(r.route.queue).toBeNull()
     // The model is told the greeting goes first, and what to answer when there is nothing to add.
     const system = String((m.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
-    expect(system).toContain('reply with the single word NONE')
+    expect(system).toContain('reply with <reply>NONE</reply>')
     expect(system).toContain('Sonar এ স্বাগতম')
   })
 

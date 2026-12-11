@@ -10,6 +10,7 @@ import { detectProblem, rankExamples, similarity } from './routing.ts'
 import { chunkDocument, rankPassages } from './knowledge.ts'
 import { bdMobile } from './tools.ts'
 import type { AiContext, AiMessage, FindResult, OrderJson, Pending, PlaceResult, TicketResult, ToolEnv } from './types.ts'
+import { LIVE_LEAK } from './live-leak.fixture.ts'
 
 // The AI assistant's engine against a scripted Gemini: what it remembers across messages, the order rules the code
 // enforces whatever the model says, voice notes, languages and money.
@@ -1807,7 +1808,8 @@ describe('the shop website', () => {
     const prompt = JSON.stringify(g.requests[0])
     expect(prompt).toContain("THE SHOP'S WEBSITE")
     expect(prompt).toContain('https://getfromsonar.com')
-    expect(prompt).toContain('never say it has none')
+    expect(prompt).toContain('Give only this address')
+    expect(prompt).not.toContain('never say it has none')
     expect(prompt).not.toContain('The shop has no website')
     expect(r.text).toContain('https://getfromsonar.com')
   })
@@ -1837,5 +1839,55 @@ describe('the shop website', () => {
     expect(JSON.stringify(g.requests[0])).toContain('The shop has no website')
     expect(r.text).toContain('website nei')
     expect(r.text).not.toMatch(/https?:\/\//)
+  })
+})
+
+// Only the message for the customer leaves (11 Dec 2026: on Sonar's Messenger the model wrote its instructions and its
+// reasoning, and all of it was sent). The live answer is replayed here.
+describe('the output check', () => {
+  const site = { url: 'https://maisondesonar.com', platform: 'SHOPIFY' as const }
+  const ask = (text: string) => msg('m-out', 'IN', text, 5)
+
+  it('the live leak is never sent: asked once more, the clean reply goes', async () => {
+    const g = fakeGemini([{ text: LIVE_LEAK }, { text: '<reply>Ji, amader website: https://maisondesonar.com 😊</reply>' }])
+    const r = await runTurn(context([ask('Web link ta dio')], { website: site }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.text).toBe('Ji, amader website: https://maisondesonar.com 😊')
+    expect(r.text).not.toMatch(/SHOP'S WEBSITE|Wait,|So I must|Language:/)
+    expect(r.handoff).toBe(false)
+    expect(g.requests).toHaveLength(2)
+    expect(JSON.stringify(g.requests[1])).toContain('Your last answer was not sent')
+  })
+
+  it('a second bad answer: nothing the model wrote goes, the team takes the chat', async () => {
+    const g = fakeGemini([{ text: LIVE_LEAK }, { text: 'So I must give the link. <reply>Wait, the facts state the website.</reply>' }])
+    const r = await runTurn(context([ask('Web link ta dio')], { website: site }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.handoff).toBe(true)
+    expect(r.route.queue).toBe('UNREPLIED')
+    const sent = r.outgoing.map((o) => (o.kind === 'text' ? o.text : '')).join('\n')
+    expect(sent).not.toMatch(/SHOP'S WEBSITE|Wait|So I must|facts state/)
+    expect(r.outgoing).toHaveLength(1)
+    expect(r.state.handover).toMatch(/The AI reply was blocked/)
+  })
+
+  it('notes outside the reply tags are dropped without asking again', async () => {
+    const g = fakeGemini([{ text: 'Language: Banglish. Style: short.\n<reply>Ji apu, delivery 2 theke 3 din lage.</reply>' }])
+    const r = await runTurn(context([ask('Delivery koto din?')]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.text).toBe('Ji apu, delivery 2 theke 3 din lage.')
+    expect(g.requests).toHaveLength(1)
+  })
+
+  it('the same words twice are not sent', async () => {
+    const twice = 'Apnar jonno ei ring ta perfect hobe, dam ৳1,250 matro.'
+    const g = fakeGemini([{ text: `"${twice}"${twice}` }, { text: `<reply>${twice}</reply>` }])
+    const r = await runTurn(context([ask('Ring ta kemon?')]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.text).toBe(twice)
+  })
+
+  it('the prompt asks for the reply between tags and says earlier replies may be wrong', async () => {
+    const g = fakeGemini([{ text: '<reply>Ji.</reply>' }])
+    await runTurn(context([ask('Hello')]), { env: env(), gemini: gem(g.f), now: () => now })
+    const system = JSON.stringify(g.requests[0])
+    expect(system).toContain('between <reply> and </reply>')
+    expect(system).toContain('may contain mistakes')
   })
 })

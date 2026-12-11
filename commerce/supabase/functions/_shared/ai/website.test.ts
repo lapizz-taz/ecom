@@ -10,8 +10,8 @@ describe('deniesWebsite', () => {
     for (const t of ['Ji, amader website: https://shop.com', 'Eta order korte chan?', 'Website e giye order korte parben', 'Delivery charge ৳60'])
       expect(deniesWebsite(t, 'https://shop.com')).toBe(false)
   })
-  it('a reply that gives the address is not a denial', () => {
-    expect(deniesWebsite('Website nei bolle bhul hobe, amader website: https://shop.com/', 'https://shop.com')).toBe(false)
+  it('a reply that says there is none is a denial even with the address in it (the leak of 11 Dec 2026 had both)', () => {
+    expect(deniesWebsite('Na apu, amader kono website nei. https://shop.com', 'https://shop.com')).toBe(true)
   })
 })
 
