@@ -1593,9 +1593,10 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const beforeYes = seen.gemini.length
     r = await owSay('m.o6', 'Hae')
     const owChanged = (await call('GET', '/rest/v1/orders?customer_phone=eq.01743644301&select=order_number,total_amount,status')).body?.[0]
-    step('"Hae": the quantity changes and the customer is told at once, with the products and the new total (one round of the model)',
-      Number(owChanged?.total_amount) === 1728 && r.out.length === 1 && r.text === [`Ji, order ${owOrder?.order_number} update hoye geche ✅`, 'Irregular C Cuff Bracelet Silver × 2: ৳1,598'.replace(/^/, '• '),
-        'Product er dam: ৳1,598', r.text.split('\n')[3], 'Total: ৳1,728 (cash on delivery)'].join('\n') && /^Delivery charge[^:]*: ৳130$/.test(r.text.split('\n')[3] ?? '')
+    step('"Hae": the quantity changes and the customer is told at once: the item and "from 1 to 2", the products and the new total (one round of the model)',
+      Number(owChanged?.total_amount) === 1728 && r.out.length === 1 && r.text === [`Ji, order ${owOrder?.order_number} update hoye geche ✅`, 'Irregular C Cuff Bracelet Silver er quantity 1 ta theke 2 ta kora hoyeche.',
+        'Irregular C Cuff Bracelet Silver × 2: ৳1,598'.replace(/^/, '• '),
+        'Product er dam: ৳1,598', r.text.split('\n')[4], 'Total: ৳1,728 (cash on delivery)'].join('\n') && /^Delivery charge[^:]*: ৳130$/.test(r.text.split('\n')[4] ?? '')
         && seen.gemini.length === beforeYes + 1, JSON.stringify({ owChanged, text: r.text, rounds: seen.gemini.length - beforeYes, before: beforeYes - beforeChange }))
     const beforeCancel = seen.gemini.length
     r = await owSay('m.o7', 'Cancel koren')
@@ -1729,10 +1730,21 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
     const upChat = [{ me: true, photo: readFileSync(join(S, 'dist/media/ai-e2e/customer-earphones.png')).toString('base64'), mime: 'image/png' }]
     r = await say(UP, messenger(UP, 'm.up1', { attachments: [{ type: 'image', payload: { url: media('customer-earphones') } }] }))
     for (const x of r.out) upChat.push({ text: x.text })
+    // The first photo it cannot place (the owner's list, 11 Dec 2026): one focused question, no person yet.
+    const PHOTO_ASK = 'Chobi ta dekhe thik bujhte parchi na kon product ta. Product er nam ta, ba amader kon post e dekhechen, ektu bolben?'
+    const askView = await viewOf(r.conv)
+    step('another shop\'s earphones, the first time: one question which product it is; no product, photo or price, and no hand-over yet',
+      r.run?.status === 'REPLIED' && r.out.length === 2 && r.out[0].text === greetingText && r.out[1].text === PHOTO_ASK && !r.out.some((x) => x.image || x.cards) && !/Ring|৳/.test(r.text)
+        && askView.queue !== 'UNREPLIED' && (r.run?.steps ?? []).some((x) => x.tool === 'match_photo'),
+      JSON.stringify({ status: r.run?.status, out: r.out, queue: askView.queue }))
+    // The customer sends the photo again: still not identified, so now the team takes it.
+    upChat.push({ me: true, photo: upChat[0].photo, mime: 'image/png' })
+    r = await say(UP, messenger(UP, 'm.up2', { attachments: [{ type: 'image', payload: { url: media('customer-earphones') } }] }))
+    for (const x of r.out) upChat.push({ text: x.text })
     const upConv = r.conv
     const upView = await viewOf(upConv)
-    step('another shop\'s earphones: not taken for a ring; only the greeting and the store\'s handoff message, no product, photo or price; the chat waits in Unreplied',
-      r.run?.status === 'HANDED_OVER' && r.out.length === 2 && r.out[0].text === greetingText && r.out[1].text === HANDOFF && !r.out.some((x) => x.image || x.cards) && !/Ring|৳/.test(r.text)
+    step('the same photo again: still not identified, so only the store\'s handoff message goes (no product, photo or price) and the chat waits in Unreplied',
+      r.run?.status === 'HANDED_OVER' && r.out.length === 1 && r.out[0].text === HANDOFF && !r.out.some((x) => x.image || x.cards) && !/Ring|৳/.test(r.text)
         && upView.queue === 'UNREPLIED' && /could not match to a product/.test(upView.unreplied_reason ?? '') && (r.run?.steps ?? []).some((x) => x.tool === 'match_photo'),
       JSON.stringify({ status: r.run?.status, out: r.out, view: { queue: upView.queue, reason: upView.unreplied_reason } }))
 
@@ -2600,14 +2612,14 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         await go('/admin/ai', 4500)
         const menu = page.getByTestId('ai-workspace-nav')
-        const wanted = ['Dashboard', 'Unified Inbox', 'AI Controls', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
+        const wanted = ['Dashboard', 'Unified Inbox', 'AI Controls', 'Version Control', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
           'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Business Settings', 'Credits', 'Billing']
         const clean = (list) => list.map((t) => t.trim().split('\n')[0])
         const names = clean(await menu.getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
         const groupNames = clean(await menu.locator('button[aria-expanded]').allInnerTexts().catch(() => []))
         const openNow = async () => clean(await menu.locator('button[aria-expanded="true"]').allInnerTexts().catch(() => []))
         const pagesOf = async (group) => clean(await menu.getByTestId('ai-nav-group').filter({ has: page.locator('button', { hasText: group }) }).getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
-        step('AI Messaging has a short menu of its own: the dashboard, Unified Inbox, AI Controls and five groups, nothing open on the dashboard, and all 24 pages in it',
+        step('AI Messaging has a short menu of its own: the dashboard, Unified Inbox, AI Controls, Version Control and five groups, nothing open on the dashboard, and all 25 pages in it',
           JSON.stringify(groupNames) === JSON.stringify(['AI Sales Agent', 'Sales Funnel', 'Growth', 'My Team', 'Settings']) && (await openNow()).length === 0
             && wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1]),
           JSON.stringify({ groupNames, open: await openNow(), names }))
@@ -2675,35 +2687,92 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         const controls = page.getByTestId('ai-controls')
         const controlsText = await controls.innerText().catch(() => '')
         const aiRow = async () => (await call('GET', '/rest/v1/ai_settings?select=enabled,resume_after_minutes')).body?.[0]
-        const master = controls.getByRole('switch', { name: 'Answer customers in chats' })
+        // Two switches at the top (the owner's list, 11 Dec 2026): AI replies and AI comment replies, each saying what it
+        // is doing now; everything else is below under Advanced settings. The publish bar is on Version Control now.
+        const master = controls.getByRole('switch', { name: 'AI replies', exact: true })
+        const commentsMaster = controls.getByRole('switch', { name: 'AI comment replies', exact: true })
         const wasOn = (await aiRow())?.enabled === true
+        const onText = await page.getByTestId('ai-replies-status').innerText().catch(() => '')
         await master.click().catch(() => {})
         await page.waitForTimeout(1500)
         const offNow = (await aiRow())?.enabled === false
-        const offText = await page.getByTestId('ai-status').innerText().catch(() => '')
+        const offText = await page.getByTestId('ai-replies-status').innerText().catch(() => '')
         await shoot(page, '85b-ai-switched-off-desk')
         await master.click().catch(() => {})
         await page.waitForTimeout(1500)
         const onAgain = (await aiRow())?.enabled === true
+        // AI comment replies: one switch turns both kinds of reply off, and on again.
+        const commentsBefore = await page.getByTestId('ai-comment-replies-status').innerText().catch(() => '')
+        const commentsWereOn = await commentsMaster.isChecked().catch(() => false)
+        await commentsMaster.click().catch(() => {})
+        await page.waitForTimeout(1500)
+        const commentsFlipped = await page.getByTestId('ai-comment-replies-status').innerText().catch(() => '')
+        const under = await controls.getByRole('switch', { name: 'Reply under comments' }).isChecked().catch(() => null)
+        const inbox = await controls.getByRole('switch', { name: 'Send the answer to their inbox' }).isChecked().catch(() => null)
+        await commentsMaster.click().catch(() => {})
+        await page.waitForTimeout(1500)
+        const commentsBack = await page.getByTestId('ai-comment-replies-status').innerText().catch(() => '')
         await controls.getByRole('combobox', { name: 'When your team has not answered' }).click().catch(() => {})
         await page.getByRole('option', { name: 'After 12 hours' }).click().catch(() => {})
         await page.waitForTimeout(1500)
         const timer = (await aiRow())?.resume_after_minutes
+        const barOnControls = await page.getByTestId('publish-bar').count()
+        const note = await page.getByTestId('controls-versions-note').innerText().catch(() => '')
         await page.mouse.move(0, 0)
         await shoot(page, '85-ai-controls-desk', true)
-        step('AI Controls (its own page in the side menu, not on the dashboard) has Fullfilio AI\'s switches, how it replies and how it shows products; off and on are saved at once',
+        step('AI Controls: two switches at the top, AI replies and AI comment replies, each with what it is doing now; off and on are saved at once; the rest is under Advanced settings',
           dashHasSwitches === 0 && /AI Controls/.test(controlsPage) && /How it replies/.test(controlsPage) && /Banglish \+ English/.test(controlsPage) && /Change and cancel orders/.test(controlsPage)
-            && /Showing products/.test(controlsPage) && /How many at once/.test(controlsPage) && /Fullfilio AI/.test(controlsText) && /Answer customers in chats/.test(controlsText) && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText)
-            && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText) && wasOn && offNow && /^(Off|Answering comments only)/.test(offText.trim()) && onAgain && timer === 720,
-          JSON.stringify({ dashHasSwitches, wasOn, offNow, offText, onAgain, timer, controlsText: controlsText.slice(0, 300), page: controlsPage.slice(0, 300) }))
+            && /Showing products/.test(controlsPage) && /How many at once/.test(controlsPage) && /AI replies/.test(controlsText) && /AI comment replies/.test(controlsText) && /Advanced settings/.test(controlsText)
+            && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText) && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText)
+            && wasOn && /^On: answering chats on \d+ channel/.test(onText.trim()) && offNow && /^Off: your team answers every chat/.test(offText.trim()) && onAgain && timer === 720
+            && commentsWereOn !== null && (commentsWereOn ? /^Off/.test(commentsFlipped.trim()) && under === false && inbox === false : /^On: replies under the comment and in their inbox/.test(commentsFlipped.trim()) && under === true && inbox === true)
+            && (commentsWereOn ? /^On/.test(commentsBack.trim()) : /^Off/.test(commentsBack.trim())),
+          JSON.stringify({ dashHasSwitches, wasOn, onText, offNow, offText, onAgain, timer, commentsWereOn, commentsBefore, commentsFlipped, under, inbox, commentsBack, controlsText: controlsText.slice(0, 300) }))
+        step('AI Controls no longer carries the version bar: a line at the bottom points to Version Control',
+          barOnControls === 0 && /Version Control/.test(note), JSON.stringify({ barOnControls, note }))
         // Back to "Never", so no chat of this run comes back by itself.
         await controls.getByRole('combobox', { name: 'When your team has not answered' }).click().catch(() => {})
         await page.getByRole('option', { name: 'Never' }).click().catch(() => {})
         await page.waitForTimeout(1200)
 
+        // Version Control, a page of its own (11 Dec 2026, at the owner's word): the version bar, every version, and
+        // the trash. An old version is moved to the trash, waits there 14 days, and can be put back.
+        await go('/admin/ai/versions', 4000)
+        const vcPage = await page.locator('main').innerText().catch(() => '')
+        const vcBar = await page.getByTestId('publish-bar').count()
+        const versionRows = page.getByTestId('training-version')
+        const rowCount = await versionRows.count()
+        let trashedName = ''
+        for (let i = 0; i < rowCount && !trashedName; i++) {
+          const row = versionRows.nth(i)
+          const text = await row.innerText().catch(() => '')
+          if (/Published\n|\nPublished$|Published\s*$/m.test(text.split('\n').slice(0, 3).join('\n'))) continue
+          await row.getByRole('button', { name: /^Actions for Version/ }).click().catch(() => {})
+          const item = page.getByRole('menuitem', { name: 'Move to trash' })
+          if (!(await item.count())) { await page.keyboard.press('Escape'); continue }
+          trashedName = text.split('\n').map((l) => l.trim()).find((l) => l && !/^v\d+$/.test(l)) ?? 'a version'
+          await item.click().catch(() => {})
+          await page.getByRole('dialog').getByRole('button', { name: 'Move to trash' }).click().catch(() => {})
+          await page.waitForTimeout(1800)
+        }
+        const trashText = await page.getByTestId('training-trash').innerText().catch(() => '')
+        const inTrash = await page.getByTestId('trashed-version').count()
+        const rowsAfter = await versionRows.count()
+        await page.getByTestId('training-trash').scrollIntoViewIfNeeded().catch(() => {})
+        await page.mouse.move(0, 0)
+        await shoot(page, '88-version-control-trash-desk', true)
+        await page.getByTestId('trashed-version').first().getByRole('button', { name: 'Put back' }).click().catch(() => {})
+        await page.waitForTimeout(1800)
+        const inTrashAfter = await page.getByTestId('trashed-version').count()
+        const rowsBack = await versionRows.count()
+        step('Version Control (its own page in the side menu): the version bar, every version, and the trash; an old version moved to the trash is kept 14 days and can be put back',
+          /Version Control/.test(vcPage) && vcBar === 1 && rowCount >= 2 && !!trashedName && inTrash === 1 && rowsAfter === rowCount - 1 && /Deleted in 14 days/.test(trashText)
+            && /kept for 14 days, then deleted for good/.test(trashText) && inTrashAfter === 0 && rowsBack === rowCount,
+          JSON.stringify({ vcBar, rowCount, trashedName, inTrash, rowsAfter, trashText: trashText.slice(0, 300), inTrashAfter, rowsBack }))
+
         // Every page of the menu opens and shows its own content (none says its SQL is missing, none fails).
         const opened = []
-        for (const [path, heading] of [['controls', 'AI Controls'], ['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
+        for (const [path, heading] of [['controls', 'AI Controls'], ['versions', 'Version Control'], ['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
           ['knowledge', 'AI Knowledge'], ['product-map', 'Product Map'], ['performance', 'Performance'], ['leads', 'Lead Center'], ['orders', 'Orders'], ['auto-funnel', 'Auto Funnel'], ['contacts', 'Contacts'],
           ['segments', 'Segments'], ['broadcast', 'Broadcast'], ['reports', 'Chat reports'], ['team', 'Team Overview'], ['assignment', 'Agent Assignment'], ['team-performance', 'Team Performance'],
           ['billing', 'Billing'], ['business', 'Business Settings']]) {
@@ -2778,6 +2847,19 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         step('Super Admin → Credits → AI replies: AI Messaging on or off per store, credits added or removed by hand, and the AI answers that failed across stores (the error only)',
           featureSwitches >= 1 && creditButtons >= 1 && /AI Messaging/.test(panelText) && /AI answers that failed/.test(errors) && /no customer message is shown/i.test(errors),
           JSON.stringify({ featureSwitches, creditButtons, errors: errors.slice(0, 400) }))
+        // The owner's list, 11 Dec 2026: the Owner plan (free, unlimited), the ৳7,000 plan, one store's usage history,
+        // and the answers that were slow or are missing.
+        const slow = await page.getByTestId('platform-ai-slow').innerText().catch(() => '')
+        const missing = await page.getByTestId('platform-ai-missing').innerText().catch(() => '')
+        await panel.getByRole('button', { name: 'History' }).first().click().catch(() => {})
+        await page.waitForTimeout(2500)
+        const usage = await page.getByTestId('platform-ai-usage').innerText().catch(() => '')
+        await shoot(page, '89-super-admin-ai-usage-desk')
+        await page.keyboard.press('Escape')
+        step('Super Admin → AI replies: the Owner plan (free, unlimited), the ৳7,000 plan, slow answers, missing replies, and one store\'s usage with every credit added or taken away',
+          /Owner plan/.test(panelText) && /7,000/.test(panelText) && /5,000/.test(panelText) && !/7,800/.test(panelText) && /Slow answers/.test(slow) && /20 seconds or more/.test(slow)
+            && /Missing replies/.test(missing) && /more than 30 minutes/.test(missing) && /AI usage:/.test(usage) && /Per day/.test(usage) && /Credits added and taken away/.test(usage) && /no customer message is shown/i.test(usage),
+          JSON.stringify({ slow: slow.slice(0, 200), missing: missing.slice(0, 200), usage: usage.slice(0, 400), plans: (panelText.match(/AI Messaging (Starter|Pro)[^\n]*\n[^\n]*\n[^\n]*/g) ?? []).join(' | ') }))
       }
       if (await aiCard.count()) {
         const list = await aiCard.innerText()

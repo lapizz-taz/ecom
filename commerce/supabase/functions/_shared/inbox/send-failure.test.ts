@@ -50,4 +50,10 @@ describe('a send Meta refused, or did not answer', () => {
     expect(failureText(e)).not.toContain('SECRET-PAGE-TOKEN')
     expect(JSON.stringify(sendFailure(e))).not.toContain('SECRET-PAGE-TOKEN')
   })
+
+  it('a private reply Meta will not take (one per comment, within 7 days) is said plainly, with Meta\'s numbers', () => {
+    const text = failureText(meta('(#100) The comment is invalid for a private reply', 100, 2534025))
+    expect(text).toContain('a comment can get one private reply only, within 7 days of the comment. Reply under the comment instead')
+    expect(text).toContain('[HTTP 400, code 100, subcode 2534025, trace AbCdEf123]')
+  })
 })

@@ -7,10 +7,11 @@
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
 import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, colourCount, matchingHits, MAX_CARDS, noMatchText, type ProductQuestion, productQuestion, questionOf, showProducts, variantCard, variantColour } from './availability.ts'
+import { quantityWritten } from './confirm.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
-import { cancelledText, changedConfirmation, changeSummary, confirmingLine, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
+import { cancelledText, changedConfirmation, changeSummary, confirmingLine, photoAskText, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
 import { notFoundText, onNumber, phonesIn } from './tracking.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
 import { runServiceTool, SERVICE_TOOLS, serviceNote, takesBookings } from './services.ts'
@@ -47,7 +48,8 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   { name: 'prepare_order', description: 'Make the order summary for the customer to confirm. Call it as soon as the customer has chosen what to order, with whatever details you have: the quantity is 1 unless they gave a number (never ask how many). It returns the summary, or the question for the details still missing; either goes to the customer for you exactly as written, so write nothing yourself and call no other tool after it.',
     parameters: obj({ items, customer_name: str('Full name, if the customer gave one (leave it out to use the name on the chat)'), phone: str('Mobile number, 11 digits starting with 01'),
       address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)'),
-      coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
+      coupon_code: str('A coupon or promo code the customer gave (optional)'),
+      again: { type: 'boolean', description: 'Only when the customer clearly asks to order the same products once more, right after an order of them was placed in this chat' } }, ['items']) },
   { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order') }, ['confirmation']) },
   { name: 'find_orders', description: 'Find the customer\'s own orders: call it whenever they ask about an order they placed (where it is, when it comes, its status), in any wording. Pass the order number and the mobile number when they gave them (now or earlier in the chat); with neither, it still finds the orders made in this chat (and on WhatsApp, those on the sender\'s number).',
@@ -102,8 +104,10 @@ export function writtenByCustomer(name: string, messages: Array<{ direction: str
   return name.normalize('NFC').toLowerCase().split(/[\s,.]+/).filter((w) => w.length >= 2).some((w) => said.includes(` ${w} `))
 }
 
-/** A customer's photo counts as this product only from this confidence up (below it the team answers). */
+/** A customer's photo counts as this product only from this confidence up (below it the customer is asked once, then the team answers). */
 export const IDENTIFIED = 0.6
+/** A product this close to a customer's photo is named in the question "do you mean …?" (never shown or priced). */
+export const CLOSE = 0.45
 
 /** The name on the chat, usable on an order: not a placeholder ("Website visitor", "Customer") or a number. */
 export function chatName(raw: string | null | undefined): string {
@@ -134,6 +138,8 @@ export interface ToolState {
   unknownPhoto?: string | null
   /** The message whose photo it was: marked "Unable to identify" in the chat, for the team to train. */
   unknownPhotoMessage?: string | null
+  /** A photo that could be one of the shop's products but matches none with confidence: one question to the customer (in the shop's words) before a person is asked. */
+  photoAsk?: string | null
   /** Text the reply must carry (an order number, a summary) if the model left it out. */
   mustSay: string[]
   /** A pre-order passed to the team in this answer (the chat goes to Pre-orders). */
@@ -319,6 +325,9 @@ export function metaImageUrl(url: string): boolean {
   }
 }
 
+/** How long after an order the same products are not ordered again without the customer asking to. */
+const REORDER_MS = 30 * 60_000
+
 let briefCache: { at: number; key: string; items: BriefItem[] } | null = null
 
 const TOOLS: Record<string, Tool> = {
@@ -381,12 +390,23 @@ const TOOLS: Record<string, Tool> = {
     }
     if (ref !== 'ad' && (!r.matches.length || r.matches[0].confidence < IDENTIFIED)) {
       state.done = true
-      state.unknownPhoto = r.description || 'a photo'
       state.unknownPhotoMessage = deps.refs.get(ref) ?? null
+      // It could be one of the shop's products, but which one is not clear: one focused question first (the owner,
+      // 11 Dec 2026: "ask one focused question; send it to the human team only if it still can't identify it"). The
+      // products it came closest to are named in the question, never shown or priced. Asked once per chat session:
+      // a photo nobody can place after that goes to the team.
+      if (!state.memory.photo_asked) {
+        state.memory.photo_asked = state.unknownPhotoMessage ?? ref
+        const close = r.matches.filter((m) => m.confidence >= CLOSE).slice(0, 2).map((m) => m.name)
+        state.photoAsk = photoAskText(deps.lang, close)
+        return { photo_shows: r.description, identified: false, asked: true, advice: 'The photo could not be matched with confidence: the customer is asked which product it is, for you. Write nothing about it.' }
+      }
+      state.unknownPhoto = r.description || 'a photo'
       state.handover = `A photo the assistant could not match to a product${r.description ? `: ${r.description.slice(0, 120)}` : ''}`
       return { photo_shows: r.description, identified: false, advice: 'The photo could not be matched to a product: the chat goes to the team. Write nothing about it.' }
     }
     if (r.matches.length && !r.ambiguous) state.memory.focus = { product_id: r.matches[0].product_id, name: r.matches[0].name }
+    delete state.memory.photo_asked
     return {
       photo_shows: r.description,
       matches: r.matches.map((m) => ({ product_id: m.product_id, name: m.name, confidence: Math.round(m.confidence * 100) / 100, why: m.why })),
@@ -502,6 +522,31 @@ const TOOLS: Record<string, Tool> = {
   async prepare_order(args, deps, state) {
     if (!deps.context.settings.can_take_orders) return { error: 'This shop does not let the assistant take orders: hand over.' }
     const list = asItems(args.items)
+    // "Two Stone Ring" is a name, not two of them: a quantity above 1 needs a number the customer wrote themselves,
+    // outside the product's name. Without one the quantity is 1.
+    let quantityNote: string | null = null
+    if (list.some((i) => i.quantity > 1 && i.quantity <= 20)) {
+      const texts = deps.context.messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`)
+      const named = await quoteFor(deps.env, list, null, null).then((r) => r.quote.lines).catch(() => null)
+      if (named) {
+        for (const item of list) {
+          if (item.quantity <= 1) continue
+          const line = named.find((l) => l.variant_id === item.variant_id)
+          const names = line ? [line.name, `${line.name} ${line.variant ?? ''}`] : []
+          if (!quantityWritten(texts, item.quantity, names)) {
+            quantityNote = `The customer gave no number for ${line?.name ?? 'the product'}: quantity 1 is used (a number inside a product's name is not a quantity).`
+            item.quantity = 1
+          }
+        }
+      }
+    }
+    // The same products as the order just placed in this chat (the owner, 11 Dec 2026: a customer who asks for the
+    // product's link after ordering must get the link, not a new checkout): not started again unless they ask to.
+    const orderKey = list.map((i) => `${i.variant_id}x${i.quantity}`).sort().join(',')
+    const last = state.memory.last_order
+    if (list.length && last?.key === orderKey && last.at && deps.now().getTime() - Date.parse(last.at) < REORDER_MS && args.again !== true) {
+      return { already_ordered: last.number, advice: `Order ${last.number} with these products was placed in this chat just now. Do not order it again. Answer what the customer asked instead (for the product's link, photo or details call get_product; for the order's status call find_orders). Only if they clearly ask to order the same again, call prepare_order with again: true.` }
+    }
     // The customer's own name, as they wrote it in this chat (the owner, 8 Dec 2026: ask the name to confirm the order;
     // the Messenger, Instagram or WhatsApp name is often not the person who receives the parcel).
     const given = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim()
@@ -535,7 +580,7 @@ const TOOLS: Record<string, Tool> = {
         state.done = true
       }
       state.ask = ask
-      return ask ? { missing, ask, advice: 'This question goes to the customer as written; add nothing to it.' } : { missing, advice: 'Ask the customer for what is missing, one short question.' }
+      return ask ? { ...(quantityNote ? { quantity_note: quantityNote } : {}), missing, ask, advice: 'This question goes to the customer as written; add nothing to it.' } : { missing, advice: 'Ask the customer for what is missing, one short question.' }
     }
     state.ask = null
     const { quote, district } = await quoteFor(deps.env, list, address, phone, coupon)
@@ -556,7 +601,7 @@ const TOOLS: Record<string, Tool> = {
     state.pending = pending
     state.mustSay = [pending.summary]
     state.done = true
-    return { summary: pending.summary, total: pending.total, advice: 'This summary goes to the customer for you, exactly as written, with the question to confirm. Write nothing and do not call place_order now.' }
+    return { ...(quantityNote ? { quantity_note: quantityNote } : {}), summary: pending.summary, total: pending.total, advice: 'This summary goes to the customer for you, exactly as written, with the question to confirm. Write nothing and do not call place_order now.' }
   },
 
   async place_order(args, deps, state) {
@@ -585,7 +630,9 @@ const TOOLS: Record<string, Tool> = {
     }
     state.pending = null
     state.orderId = r.order_id
-    state.memory.last_order = { id: r.order_id, number: r.order_number, total: Number(r.total) }
+    state.memory.last_order = { id: r.order_id, number: r.order_number, total: Number(r.total),
+      key: (pending.items ?? []).map((i) => `${i.variant_id}x${i.quantity}`).sort().join(','), at: deps.now().toISOString() }
+    delete state.memory.photo_asked
     state.mustSay = [r.order_number]
     // The confirmation as the owner wrote it, from the summary the customer said yes to (same total: the order is
     // refused otherwise). A summary made before this existed has no totals: the short confirmation then.
@@ -651,6 +698,14 @@ const TOOLS: Record<string, Tool> = {
     if (!order) return { found: 0, needs: r.needs, advice: 'First find the order (find_orders) with its number and the mobile number used on it.' }
     if (order.lock) return { can_change: false, order_number: order.number, reason: lockReason(order.lock, deps.lang, order.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
     const newItems = asItems(args.items)
+    // A new quantity above 1 is the customer's own number ("2 ta nibo"), never one read out of a product's name.
+    const texts = deps.context.messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`)
+    for (const item of newItems) {
+      const was = order.items.find((i) => i.variant_id === item.variant_id)
+      if (item.quantity > 1 && item.quantity <= 20 && item.quantity !== (was?.quantity ?? 0) && !quantityWritten(texts, item.quantity, order.items.map((i) => i.name))) {
+        return { error: `The customer did not write the number ${item.quantity} themselves (a number inside a product's name is not a quantity). Ask how many they want, one short question.` }
+      }
+    }
     const list = newItems.length ? newItems : order.items.filter((i) => i.variant_id).map((i) => ({ variant_id: i.variant_id!, quantity: i.quantity }))
     if (list.some((i) => i.quantity < 1 || i.quantity > 20)) return { error: 'Quantities must be between 1 and 20.' }
     const address = typeof args.address === 'string' && args.address.trim().length >= 10 ? args.address.replace(/\s+/g, ' ').trim() : null
@@ -674,8 +729,9 @@ const TOOLS: Record<string, Tool> = {
       id: crypto.randomUUID(), kind: 'CHANGE_ORDER', order_id: order.id, order_number: order.number,
       ...(newItems.length ? { items: newItems } : {}), changes, total: Number(quote.total),
       summary: changeSummary(order.number, totals, { name: name ?? order.customer_name, phone: phone ?? `…${order.phone_last_digits}`, address: address ?? order.address }, deps.lang),
-      // For the words once they say yes: the order as it will be.
+      // For the words once they say yes: the order as it will be, and the quantities it had ("from 1 to 2").
       totals,
+      ...(newItems.length ? { before: order.items.map((i) => ({ name: i.name, variant: i.variant ?? null, quantity: i.quantity })) } : {}),
       created_at: deps.now().toISOString(), presented_at: null,
     }
     state.pending = pending
@@ -698,7 +754,7 @@ const TOOLS: Record<string, Tool> = {
       state.mustSay = [o.number]
       // The customer hears it at once, in the engine's own words (the owner's live chat, 10 Dec 2026: the quantity was
       // changed and nothing was said, because the words waited for another round of the model).
-      state.changed = changedConfirmation(o.number, pending.totals ?? null, Number(o.total ?? pending.total), deps.lang)
+      state.changed = changedConfirmation(o.number, pending.totals ?? null, Number(o.total ?? pending.total), deps.lang, pending.before ?? null)
       state.done = true
       return { changed: true, order: orderForModel(o, deps.lang), advice: 'The customer is told the order is updated, with its products and the new total, for you. Write nothing.' }
     } catch (e) {

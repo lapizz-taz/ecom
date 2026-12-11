@@ -1,5 +1,5 @@
 import {
-  BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, Inbox, LayoutDashboard,
+  BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, History, Inbox, LayoutDashboard,
   Megaphone, MessageCircleReply, MessagesSquare, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -7,9 +7,9 @@ import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import type { NavCounts } from './nav-config'
 
 /**
- * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is seven rows: the dashboard,
+ * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is nine rows: the dashboard,
  * Unified Inbox (the inbox itself, filling the page; added 9 Dec 2026 at the owner's word, as in the main menu),
- * and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
+ * AI Controls and Version Control (managers; 11 Dec 2026), and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
  * too long). Every page is still in it, under the group it was listed with; Credits sits with Billing under Settings.
  */
 export interface AiNavItem {
@@ -53,6 +53,12 @@ export const AI_NAV: AiNavGroup[] = [
     // Fullfilio AI on and off, how it replies and how it shows products, on one page (11 Dec 2026, at the owner's word).
     label: 'AI Controls', icon: <Power />,
     items: [{ label: 'AI Controls', to: `${AI_HOME}/controls`, icon: <Power />, permission: MANAGE }],
+  },
+  {
+    // The training's versions on a page of their own (11 Dec 2026, at the owner's word): which version customers get,
+    // Publish, every saved version, and the trash (a trashed version is deleted after 14 days).
+    label: 'Version Control', icon: <History />,
+    items: [{ label: 'Version Control', to: `${AI_HOME}/versions`, icon: <History />, permission: MANAGE }],
   },
   {
     label: 'AI Sales Agent', icon: <Bot />,

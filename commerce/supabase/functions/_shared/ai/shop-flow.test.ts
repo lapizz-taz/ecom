@@ -134,7 +134,7 @@ describe('from the products to a confirmed order, the same total everywhere', ()
       { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-b1', quantity: 2 }], customer_name: 'Nadia Rahman', phone: '01711000701', address: 'House 12 Road 5' } }] },
       { text: 'Apnar area ar district ta bolben? Delivery charge er jonno.' },
     ])
-    const r2 = await runTurn(context([msg('m2', 'IN', 'Nadia Rahman, 01711000701, House 12 Road 5', 5)], { settings: { ...context([]).settings, greeting: null } }),
+    const r2 = await runTurn(context([msg('m2', 'IN', '2 ta nibo. Nadia Rahman, 01711000701, House 12 Road 5', 5)], { settings: { ...context([]).settings, greeting: null } }),
       { env: e, gemini: model(askArea.f), now: () => now })
     expect(r2.state.pending).toBeNull()
     expect(JSON.stringify(r2.state.steps)).toContain('the area and district of the address')
@@ -148,7 +148,7 @@ describe('from the products to a confirmed order, the same total everywhere', ()
       { text: 'Order ta confirm korben?' },
     ])
     // The chat as the assistant sees it: their name and number came in the message before.
-    const r3 = await runTurn(context([msg('m2', 'IN', 'Nadia Rahman, 01711000701, House 12 Road 5', 20), msg('m2a', 'OUT', 'Apnar area ar district ta bolben?', 10),
+    const r3 = await runTurn(context([msg('m2', 'IN', '2 ta nibo. Nadia Rahman, 01711000701, House 12 Road 5', 20), msg('m2a', 'OUT', 'Apnar area ar district ta bolben?', 10),
       msg('m3', 'IN', 'House 12, Road 5, Mirpur, Dhaka', 5)], { settings: { ...context([]).settings, greeting: null } }),
       { env: e, gemini: model(prepare.f), now: () => now })
     const pending = r3.state.pending!
@@ -168,7 +168,7 @@ describe('from the products to a confirmed order, the same total everywhere', ()
     { env: e, gemini: model(yes.f), now: () => now })
     expect(e.placed).toHaveLength(1)
     expect(e.placed[0].total).toBe(1440)
-    expect(r4.state.memory.last_order).toEqual({ id: 'o-1', number: 'W10501', total: 1440 })
+    expect(r4.state.memory.last_order).toMatchObject({ id: 'o-1', number: 'W10501', total: 1440, key: 'v-b1x2' })
     // The confirmation as the owner wrote it (8 Dec 2026), from the summary the customer said yes to, not the model's words.
     expect(r4.outgoing).toHaveLength(1)
     const confirmation = r4.outgoing[0].kind === 'text' ? r4.outgoing[0].text : ''

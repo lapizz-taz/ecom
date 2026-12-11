@@ -12,6 +12,7 @@ import { browseCard, browseMemory, browsePage, closingFor, closingText, leftText
 import { findBadWord } from '../inbox/badwords.ts'
 import { type Content, GeminiError, generate, type Part, type ProviderCall, via } from './gemini.ts'
 import { openaiTranscribe } from './openai.ts'
+import { isYes } from './confirm.ts'
 import { type Lang, replyLanguage, wrongScript } from './language.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { rankPassages } from './knowledge.ts'
@@ -357,10 +358,55 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     // status, the products they asked to see), read from their words by fixed rules, the only time those are used. With
     // nothing to answer from, the try fails and the chat waits for a person in Unreplied.
     if (!(e instanceof GeminiError) || state.outgoing.length || state.browse || state.pending !== ctx.state.pending || state.orderId) throw e
-    const said = await fromStoreData()
-    if (said === null) throw e
-    text = said
-    state.steps.push({ tool: 'model', error: e.message.slice(0, 200), note: 'The AI model could not answer: the reply was made from the store\'s own data' })
+    // Their yes to the summary they were shown needs no model: the order is placed (or the change applied).
+    if (await confirmYes()) {
+      state.steps.push({ tool: 'model', error: e.message.slice(0, 200), note: 'The AI model could not answer: the customer\'s yes was acted on all the same' })
+    } else {
+      const said = await fromStoreData()
+      if (said === null) throw e
+      text = said
+      state.steps.push({ tool: 'model', error: e.message.slice(0, 200), note: 'The AI model could not answer: the reply was made from the store\'s own data' })
+    }
+  }
+  // The model answered a plain yes with something else (the owner's live chat, 9 Dec 2026: "Yes" got ring photos).
+  await confirmYes()
+
+  /**
+   * The customer said yes, and only yes, to the summary they were shown, and this answer neither placed the order
+   * nor applied the change (the owner, 11 Dec 2026: "when confirmation is the pending question, understand yes,
+   * confirm, জি or হ্যাঁ; create the order once and return its order number"). The engine does it, through the same
+   * tool the model would call (the same checks, the summary's id as the order's key, so never twice). Anything else
+   * in their messages (a question, a change, a photo) is left to the model.
+   */
+  async function confirmYes(): Promise<boolean> {
+    const p = ctx.state.pending
+    if (!p || !p.presented_at || state.pending?.id !== p.id) return false
+    if (state.orderId || state.changed || state.cancelled || state.handover || state.ticket || state.spam || state.ask || state.preorder || state.payment) return false
+    const waiting = history.unanswered
+    const after = Date.parse(p.presented_at)
+    const said = waiting.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim())
+    if (!waiting.length || waiting.some((m) => m.attachments?.length || Date.parse(m.created_at) <= after) || !said.every((t) => isYes(t))) return false
+    // The summary is what their yes answers: nothing else was said to them between it and the yes (a later question
+    // of the shop's, from the assistant or the team, may be what they answer; the model decides then).
+    const first = Date.parse(waiting[0].created_at)
+    if (messages.some((m) => m.direction === 'OUT' && Date.parse(m.created_at) > after + 15_000 && Date.parse(m.created_at) < first)) return false
+    const by = 'the confirmation check'
+    const r = await runTool(p.kind === 'NEW_ORDER' ? 'place_order' : 'apply_order_change', { confirmation: said[said.length - 1], by }, toolDeps, state)
+    // The price or the delivery charge changed since the summary: a new summary, for a new yes.
+    if (p.kind === 'NEW_ORDER' && !state.orderId && !state.pending && p.items?.length && p.customer && /changed since the summary/i.test(String(r.error ?? ''))) {
+      await runTool('prepare_order', { items: p.items, customer_name: p.customer.name, phone: p.customer.phone, address: p.customer.address,
+        ...(p.note ? { note: p.note } : {}), ...(p.coupon ? { coupon_code: p.coupon } : {}), again: true, by }, toolDeps, state)
+    }
+    // The order locked meanwhile (printed, booked) or the coupon ran out: the customer hears why, not something else.
+    const reason = typeof r.reason === 'string' ? r.reason : null
+    const made = !!state.orderId || !!state.changed || (!!state.pending && state.pending.id !== p.id)
+    if (!made && !reason) return false
+    // Whatever the model wrote or queued instead (photos, a question) does not go: the engine's own words do.
+    state.outgoing = []
+    state.browse = null
+    state.words = null
+    text = made ? '' : reason!
+    return true
   }
 
   /**
@@ -448,6 +494,15 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.handover = null
     state.memory.focus = ctx.state.memory?.focus
   }
+  // A photo that could be one of the shop's products but matches none with confidence: one question, in the shop's
+  // words (the products it came closest to are named, never shown or priced). The team is asked only if that fails.
+  if (state.photoAsk && !state.unknownPhoto && !state.notOurs && !state.ticket && !state.orderId) {
+    text = state.photoAsk
+    state.outgoing = []
+    state.browse = null
+    state.handover = null
+    state.memory.focus = ctx.state.memory?.focus
+  }
   if (state.unknownPhoto) {
     text = ''
     state.outgoing = []
@@ -481,7 +536,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   let closing = ''
   const modelCards = () => state.outgoing.flatMap((o) => (o.kind === 'cards' ? o.cards : []))
   const dropModelCards = () => { state.outgoing = state.outgoing.filter((o) => o.kind !== 'cards') }
-  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask && !state.changed && !state.cancelled && !state.notOurs
+  const free = !state.handover && !state.ticket && !state.preorder && !state.orderId && !newSummary && !state.payment && !state.ask && !state.changed && !state.cancelled && !state.notOurs && !state.photoAsk
   /** Each product's own details (its colours and prices, its description for the feature), in one call when there is one. */
   const detailsOf = (ids: string[]): Promise<Array<ProductDetail | null>> => (deps.env.products
     ? deps.env.products(ids).catch(() => ids.map(() => null))

@@ -21,6 +21,10 @@ const EXPECTED = new Set([
   'INSUFFICIENT_STOCK', 'DUPLICATE', 'INVALID_TRANSITION', 'NETWORK', 'ORDER_BLOCKED', 'NOT_CONNECTED',
   'FEATURE_OFF', 'LIMIT_REACHED', 'ACCOUNT_RESTRICTED', 'SUPPORT_READ_ONLY', 'SESSION_EXPIRED',
   'CONFLICT', 'CHECK_IN_REQUIRED', 'ON_BREAK', 'REAUTH_REQUIRED', 'INSUFFICIENT_CREDITS', 'DISTRICT_UNKNOWN',
+  // The AI setup is not finished, or the version is the live one: the screen says what to do (11 Dec 2026: these were
+  // in the Error Tracker as errors). META_REJECTED: Meta refused a message; the person is told why in Meta's words,
+  // and the server's own log has Meta's numbers.
+  'SETUP_INCOMPLETE', 'SETUP_NEEDED', 'VERSION_LIVE', 'META_REJECTED',
 ])
 /** Browser noise that is not ours to fix: extensions, cross-origin scripts, a known harmless warning. */
 const NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension:\/\/|moz-extension:\/\/|safari-(web-)?extension:\/\//i
@@ -77,9 +81,10 @@ export function setMonitoringPlatform(on: boolean) {
 }
 
 function isExpected(error: unknown): boolean {
-  if (error instanceof AppError) return EXPECTED.has(error.code)
   const message = (error as { message?: string } | null)?.message ?? ''
+  // The database's own "CODE: what to do" messages count by their code, whatever the error was wrapped in.
   const code = /^([A-Z_]+): /.exec(message)?.[1]
+  if (error instanceof AppError) return EXPECTED.has(error.code) || (!!code && EXPECTED.has(code))
   if (code && EXPECTED.has(code)) return true
   return /permission denied|JWT expired|Failed to fetch|NetworkError|Load failed/i.test(message)
 }

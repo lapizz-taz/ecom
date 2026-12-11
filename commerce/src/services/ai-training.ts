@@ -62,7 +62,23 @@ export interface TrainingView {
   counts: TrainingCounts
   versions: TrainingVersion[]
   audit: Array<{ action: string; version_number: number | null; detail: string | null; at: string; by_name: string | null }>
+  /** Versions in the trash (absent until SQL 19 is run): kept `trash_days` days, then deleted. */
+  trash?: TrashedVersion[]
+  trash_days?: number
   saved?: string
+}
+
+export interface TrashedVersion {
+  id: string
+  number: number
+  name: string
+  note: string | null
+  status: 'DRAFT' | 'ARCHIVED'
+  created_at: string
+  trashed_at: string
+  trashed_by_name: string | null
+  delete_at: string
+  days_left: number
 }
 
 export interface TrainingVersionFull { id: string; number: number | null; name: string; note?: string | null; status: string; snapshot: TrainingSnapshot }
@@ -75,6 +91,10 @@ export const trainingPublish = (version: string | null, name = '', note = '') =>
   rpc<TrainingView>('ai_training_publish', { p_version: version, p_name: name || null, p_note: note || null })
 export const trainingRestore = (version: string, name = '') => rpc<TrainingView>('ai_training_restore', { p_version: version, p_name: name || null })
 export const trainingRename = (version: string, name: string, note: string) => rpc<TrainingView>('ai_training_rename', { p_version: version, p_name: name, p_note: note || null })
+/** Move a version to the trash (never the published one): it waits there 14 days, then it is deleted. */
+export const trainingTrash = (version: string) => rpc<TrainingView>('ai_training_trash', { p_version: version })
+/** Put a version back from the trash. */
+export const trainingUntrash = (version: string) => rpc<TrainingView>('ai_training_untrash', { p_version: version })
 export const trainingConfigSave = (config: TrainingConfig) => rpc<TrainingView>('ai_training_config_save', { p: config })
 
 /** True before SQL 12 is run: the pages then leave versions out and nothing else changes. */

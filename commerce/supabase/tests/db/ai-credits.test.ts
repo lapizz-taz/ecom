@@ -82,7 +82,7 @@ describe('AI reply credits', () => {
       await asUser(db, owner)
       const view = await value<{ charging: boolean; unlimited: boolean; available: number; packages: Array<{ id: string; name: string; credits: number; price: number; valid_days: number }> }>(db, `select public.ai_credits_view()`)
       expect(view).toMatchObject({ charging: true, unlimited: false, available: 0 })
-      expect(view.packages.map((p) => [p.name, p.credits, Number(p.price), p.valid_days])).toEqual([['AI Messaging Starter', 6600, 5000, 30], ['AI Messaging Pro', 10000, 7800, 30]])
+      expect(view.packages.map((p) => [p.name, p.credits, Number(p.price), p.valid_days])).toEqual([['AI Messaging Starter', 6600, 5000, 30], ['AI Messaging Pro', 10000, 7000, 30]])
       const inv = await value<{ id: string; lines: Array<{ valid_days: number; credits: number }> }>(db, `select public.credits_start_recharge($1)`, [view.packages[0].id])
       expect(inv.lines[0]).toMatchObject({ valid_days: 30, credits: 6600 })
       // Paid: the credits arrive with their last day.

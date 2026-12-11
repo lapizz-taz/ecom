@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { notShown } from './availability.ts'
+import { quantityWritten } from './confirm.ts'
 import { DEFAULT_HANDOFF, geminiAudioForms, runTurn, splitText, transcribe } from './engine.ts'
 import { customerMedia, sniffAudio } from './media.ts'
 import { checkGeminiKey, DEFAULT_MODEL, friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError, KEY_CHECK_PROMPT, suggestedModel } from './gemini.ts'
@@ -281,7 +282,7 @@ describe('AI assistant: orders only after a yes', () => {
       { calls: [{ name: 'prepare_order', args: { ...details, phone: '01711', address: 'Mirpur' } }] },
       { text: 'Apnar 11 digit mobile number ta din?' },
     ])
-    const r = await runTurn(context([msg('m1', 'IN', 'mirpur e pathan 01711', 3)]), { env: env(), gemini: gem(g.f), now: () => now })
+    const r = await runTurn(context([msg('m1', 'IN', '2 ta nibo, mirpur e pathan 01711', 3)]), { env: env(), gemini: gem(g.f), now: () => now })
     expect(r.state.pending).toBeNull()
     expect(r.state.steps[0].result).toMatch(/mobile number/)
     expect(r.state.steps[0].result).toMatch(/full delivery address/)
@@ -345,14 +346,14 @@ describe('AI assistant: coupon codes in the chat', () => {
     const codes: string[] = []
     const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: ' eid10' } }] }, { text: 'Summary ta dekhe confirm korun.' }])
     const e = couponEnv(codes)
-    const r = await runTurn(context([msg('m1', 'IN', 'Nadia Hossain, coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
+    const r = await runTurn(context([msg('m1', 'IN', '2 ta nibo. Nadia Hossain, coupon eid10 use korbo', 5)]), { env: e, gemini: gem(g.f), now: () => now })
     expect(codes).toEqual(['EID10'])
     expect(r.state.pending).toMatchObject({ coupon: 'EID10', total: 2310 })
     expect(r.state.pending?.summary).toContain('Coupon EID10: ৳250 chhar')
     expect(r.state.pending?.summary).toContain('Total: ৳2,310')
     // Free delivery shows as such.
     const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { ...details, coupon_code: 'FREESHIP' } }] }, { text: 'Confirm korun.' }])
-    const r2 = await runTurn(context([msg('m1', 'IN', 'Nadia Hossain. FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
+    const r2 = await runTurn(context([msg('m1', 'IN', '2 ta nibo. Nadia Hossain. FREESHIP', 5)]), { env: couponEnv(), gemini: gem(g2.f), now: () => now })
     expect(r2.state.pending?.summary).toContain('Coupon FREESHIP: free delivery')
     expect(r2.state.pending?.summary).toContain('Delivery charge (Inside Dhaka): Free')
   })
@@ -1253,16 +1254,27 @@ describe('AI assistant: the owner\'s live chats on 8 Dec 2026', () => {
     expect(r3.state.memory.focus).toBeUndefined()
   })
 
-  it('a photo nothing in the catalog matches with confidence (another shop\'s earphones): only the handoff message, Unreplied, never another product', async () => {
+  it('a photo nothing in the catalog matches with confidence (another shop\'s earphones): one question first, then the handoff message and Unreplied; never another product', async () => {
     const shot = msg('m1', 'IN', 'Ata ase', 5, { attachments: [{ type: 'image', url: 'https://cdn.fb/earphones.jpg', mime: 'image/jpeg' }] })
-    const g = fakeGemini([
+    const script = () => fakeGemini([
       { calls: [{ name: 'match_photo', args: { message: 'm1' } }] },
       { json: { description: 'Chrome earphones on a grey background', matches: [{ product: 1, confidence: 0.4, why: 'gold colour' }] } },
       // A model that ignores the advice and looks a product up anyway.
       { calls: [{ name: 'get_product', args: { product_id: 'p-ring' } }] },
       { text: 'Ji vaiya, Moon Ring stoke ache, dam ৳1,250.' },
     ])
-    const r = await runTurn(context([shot]), { env: env(), gemini: gem(g.f), now: () => now })
+    // The first photo nobody can place (the owner, 11 Dec 2026): one focused question, in the shop's words. The ring
+    // it is a little like (40%) is not named, shown or priced, and no person is asked yet.
+    const first = await runTurn(context([shot]), { env: env(), gemini: gem(script().f), now: () => now })
+    expect(first.handoff).toBe(false)
+    expect(first.outgoing).toEqual([{ kind: 'text', text: 'Chobi ta dekhe thik bujhte parchi na kon product ta. Product er nam ta, ba amader kon post e dekhechen, ektu bolben?' }])
+    expect(first.state.memory.photo_asked).toBe('m1')
+    expect(first.state.memory.focus).toBeUndefined()
+    expect(first.state.unknownPhotoMessage).toBe('m1')
+    expect(first.rounds).toBe(1)
+    // Asked already in this chat and still not identified: the team takes it, with the shop's handoff message only.
+    const asked = { memory: { photo_asked: 'm0' }, pending: null, language: null, verified_order_ids: [], answered_until: null }
+    const r = await runTurn(context([shot], { state: asked }), { env: env(), gemini: gem(script().f), now: () => now })
     expect(r.handoff).toBe(true)
     expect(r.route.queue).toBe('UNREPLIED')
     expect(r.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
@@ -1270,7 +1282,7 @@ describe('AI assistant: the owner\'s live chats on 8 Dec 2026', () => {
     expect(r.state.memory.focus).toBeUndefined()
     // Nothing at all in the catalog like it: the same.
     const g2 = fakeGemini([{ calls: [{ name: 'match_photo', args: { message: 'm1' } }] }, { json: { description: 'earphones', matches: [] } }, { text: 'Dukkhito, eta amader kache nei.' }])
-    const r2 = await runTurn(context([shot]), { env: env(), gemini: gem(g2.f), now: () => now })
+    const r2 = await runTurn(context([shot], { state: asked }), { env: env(), gemini: gem(g2.f), now: () => now })
     expect(r2.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
   })
 
@@ -1495,17 +1507,19 @@ describe('AI assistant: the owner\'s live chat on 9 and 10 Dec 2026', () => {
     expect(r.handoff).toBe(false)
     expect(r.outgoing).toEqual([{ kind: 'text', text: 'Sorry, eta amader product na. Amra ei dhoroner product sell kori na. Amader ache: Rings. Kon ta dekhte chan janaben.' }])
     expect(r.rounds).toBe(1)
-    // The kind is sold here, but which product it is cannot be told: only the shop's handoff message, and the team answers.
+    // The kind is sold here, but which product it is cannot be told, and the customer was already asked once: only the
+    // shop's handoff message, and the team answers.
     const g2 = fakeGemini([
       { calls: [{ name: 'match_photo', args: { message: 'm1' } }] },
       { json: { description: 'a thin gold ring', matches: [{ product: 1, confidence: 0.4, why: 'similar band' }], sold_here: true } },
     ])
-    const r2 = await runTurn(context([photo]), { env: env(), gemini: gem(g2.f), now: () => now })
+    const asked = { memory: { photo_asked: 'm0' }, pending: null, language: null, verified_order_ids: [], answered_until: null }
+    const r2 = await runTurn(context([photo], { state: asked }), { env: env(), gemini: gem(g2.f), now: () => now })
     expect(r2.handoff).toBe(true)
     expect(r2.outgoing).toEqual([{ kind: 'text', text: DEFAULT_HANDOFF }])
     // The model saying nothing about whether the shop sells it is never read as "not ours".
     const g3 = fakeGemini([{ calls: [{ name: 'match_photo', args: { message: 'm1' } }] }, { json: { description: 'a phone case', matches: [] } }])
-    const r3 = await runTurn(context([photo]), { env: env(), gemini: gem(g3.f), now: () => now })
+    const r3 = await runTurn(context([photo], { state: asked }), { env: env(), gemini: gem(g3.f), now: () => now })
     expect(r3.handoff).toBe(true)
   })
 
@@ -1584,5 +1598,199 @@ describe('AI assistant: back from the team after the store\'s hand-over time', (
     expect(r.handoff).toBe(false)
     expect(r.state.handover).toBeNull()
     expect(r.route.queue).toBe('UNREPLIED')
+  })
+})
+
+// The owner's list of 11 Dec 2026 (11 points): each scenario with the reply expected and the order or inbox state after it.
+describe('AI assistant: the owner\'s list of 11 Dec 2026', () => {
+  const systemOf = (request: unknown) => String((request as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+  const refusing = vi.fn(async () => new Response(JSON.stringify({ error: { code: 503, message: 'The model is overloaded.', status: 'UNAVAILABLE' } }), { status: 503 }))
+  const down = { apiKey: 'k', model: 'gemini-3.5-flash-lite', fetch: refusing as unknown as typeof fetch }
+  const summary = 'Order summary:\n• Moon Ring (Silver) × 1: ৳1,250\nTotal: ৳1,310'
+  const waiting = (): Pending => ({ id: 'sum-1', kind: 'NEW_ORDER', items: [{ variant_id: 'v-silver', quantity: 1 }], customer: { name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka', district: 'Dhaka' },
+    total: 1310, summary, created_at: at(60), presented_at: at(50),
+    totals: { lines: [{ name: 'Moon Ring', variant: 'Silver', quantity: 1, unit_price: 1250, line_total: 1250 }], subtotal: 1250, delivery_charge: 60, discount: 0, total: 1310, delivery_zone: 'Inside Dhaka' }, days: '1-2' })
+  const withSummary = (yes: string, memory = {}) => context([msg('s1', 'OUT', summary, 50), msg('m1', 'IN', yes, 5)],
+    { state: { memory, pending: waiting(), language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } })
+
+  it('2. a reply to the third photo with "এটার দাম কত?": the third product, with its own selling price', async () => {
+    const photo = (id: string, product: string, name: string, ago: number) => msg(id, 'OUT', '', ago, { attachments: [{ type: 'image', url: `https://cdn.shopify.com/${product}.png`, product_id: product, name }] })
+    const third = { ...ring, product_id: 'p-c', name: 'Leaf Bracelet', variants: [{ variant_id: 'v-c', title: 'Default', price: 409, in_stock: true, available: 4 }] }
+    const g = fakeGemini([{ calls: [{ name: 'get_product', args: { product_id: 'p-c' } }] }, { text: 'Leaf Bracelet এর দাম ৳৪০৯।' }])
+    const r = await runTurn(context([photo('o1', 'p-a', 'Moon Ring', 62), photo('o2', 'p-b', 'Star Ring', 61), photo('o3', 'p-c', 'Leaf Bracelet', 60), msg('m1', 'IN', 'এটার দাম কত?', 5, { reply_to: 'o3' })]),
+      { env: env({ product: async (id) => (id === 'p-c' ? third : ring) }), gemini: gem(g.f), now: () => now })
+    expect(r.state.memory.focus).toEqual({ product_id: 'p-c', name: 'Leaf Bracelet' })
+    expect(systemOf(g.requests[0])).toContain('The customer\'s latest message is a reply to your message about Leaf Bracelet (product_id p-c)')
+    expect(JSON.stringify(g.requests[0].contents)).toContain('(replying to your message: the photo of Leaf Bracelet) এটার দাম কত?')
+    expect(r.lang).toBe('BN')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Leaf Bracelet এর দাম ৳৪০৯।' }])
+  })
+
+  it('3. a photo that could be the shop\'s but is unclear: one question naming the closest product; never its photo or price', async () => {
+    const photo = msg('m1', 'IN', 'eta ache?', 5, { attachments: [{ type: 'image', url: 'https://cdn.fb/x.jpg', mime: 'image/jpeg' }] })
+    const g = fakeGemini([
+      { calls: [{ name: 'match_photo', args: { message: 'm1' } }] },
+      { json: { description: 'a thin silver ring', matches: [{ product: 1, confidence: 0.5, why: 'similar band' }], sold_here: true } },
+      { text: 'Ji, Moon Ring ache, dam ৳1,250.' },
+    ])
+    const r = await runTurn(context([photo]), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Chobi ta dekhe thik bujhte parchi na kon product ta. Apni ki Moon Ring er kotha bolchen?' }])
+    expect(r.handoff).toBe(false)
+    expect(r.route.queue).not.toBe('UNREPLIED')
+    // The next answer knows the question was asked: an answer that names the product carries on, anything else goes to the team.
+    const g2 = fakeGemini([{ text: 'Ji, Moon Ring. Silver ৳1,250.' }])
+    await runTurn(context([photo, msg('s1', 'OUT', 'Apni ki Moon Ring er kotha bolchen?', 4), msg('m2', 'IN', 'ji oita', 2)],
+      { state: { memory: r.state.memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: at(4) } }), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(systemOf(g2.requests[0])).toContain('You asked the customer which product their photo shows')
+  })
+
+  it('4. a short "yes", "ji" or "জি" keeps the language the chat is in', async () => {
+    expect(replyLanguage('AUTO', 'EN', ['How much is the delivery charge?', 'ji'])).toBe('EN')
+    expect(replyLanguage('AUTO', 'EN', ['How much is the delivery charge?', 'জি'])).toBe('EN')
+    expect(replyLanguage('AUTO', 'BANGLISH', ['dam koto?', 'yes'])).toBe('BANGLISH')
+    expect(replyLanguage('AUTO', 'BN', ['দাম কত?', 'ok thanks'])).toBe('BN')
+    expect(replyLanguage('AUTO', 'EN', ['ji'])).toBe('EN')
+    // A real sentence still changes it, and Banglish + English never answers in Bangla script.
+    expect(replyLanguage('AUTO', 'EN', ['How much?', 'ami nibo, dam koto?'])).toBe('BANGLISH')
+    expect(replyLanguage('BANGLISH_EN', 'EN', ['How much is it?', 'জি'])).toBe('EN')
+    expect(replyLanguage('BANGLISH_EN', null, ['দাম কত?'])).toBe('BANGLISH')
+    const g = fakeGemini([{ text: 'Great, anything else?' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'How much is the delivery charge?', 60), msg('s1', 'OUT', 'It is ৳60 inside Dhaka.', 50), msg('m2', 'IN', 'ji', 5)],
+      { state: { memory: {}, pending: null, language: 'EN', verified_order_ids: [], answered_until: at(50) } }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.lang).toBe('EN')
+  })
+
+  it('5. "Two Stone Ring" is the product\'s name, not two of them; their own "2 ta" is', async () => {
+    const two = { quote: async (items: Array<{ variant_id: string; quantity: number }>) => {
+      const lines = items.map((i) => ({ variant_id: i.variant_id, product_id: 'p-two', name: 'Two Stone Ring', variant: null, quantity: i.quantity, unit_price: 800, line_total: 800 * i.quantity }))
+      return { lines, subtotal: lines[0].line_total, discount: 0, delivery_charge: 60, total: lines[0].line_total + 60, delivery_zone: 'Inside Dhaka', stock_errors: [] }
+    } }
+    const call = () => fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-two', quantity: 2 }] } }] }])
+    const r = await runTurn(context([msg('m1', 'IN', 'Two Stone Ring nibo', 5)]), { env: env(two), gemini: gem(call().f), now: () => now })
+    expect(r.outgoing[0]).toMatchObject({ kind: 'text' })
+    expect(r.text).toContain('• Two Stone Ring × 1')
+    expect(r.state.steps.find((s) => s.tool === 'prepare_order')?.result).toContain('quantity 1 is used')
+    // "two stone ring 2 ta", "duita two stone ring": two of them.
+    for (const words of ['Two Stone Ring 2 ta nibo', 'duita two stone ring den', 'Two Stone Ring দুইটা']) {
+      const r2 = await runTurn(context([msg('m1', 'IN', words, 5)]), { env: env(two), gemini: gem(call().f), now: () => now })
+      expect(r2.text, words).toContain('Two Stone Ring × 2')
+    }
+    expect(quantityWritten(['Two-Stone Ring ta nibo'], 2, ['Two Stone Ring'])).toBe(false)
+    expect(quantityWritten(['2 stone ring'], 2, ['Two Stone Ring'])).toBe(false)
+    expect(quantityWritten(['House 2, Road 5'], 2, ['Two Stone Ring'])).toBe(true)
+  })
+
+  it('5. "yes", "confirm", "জি", "হ্যাঁ" to the summary: the order is placed once and its number returned, whatever the model does', async () => {
+    for (const yes of ['yes', 'Yes confirm', 'জি', 'হ্যাঁ', 'ji', 'ok', 'thik ache']) {
+      const e = env()
+      // Live (9 Dec 2026) a "Yes" got ring photos: the model shows products instead of placing the order.
+      const g = fakeGemini([{ calls: [{ name: 'send_product_photos', args: { query: 'ring' } }] }])
+      const r = await runTurn(withSummary(yes), { env: e, gemini: gem(g.f), now: () => now })
+      expect(e.placed, yes).toHaveLength(1)
+      expect(e.placed[0].id).toBe('sum-1')
+      expect(r.outgoing, yes).toHaveLength(1)
+      expect(r.text, yes).toContain('W10501')
+      expect(r.state.pending).toBeNull()
+      expect(r.state.steps.find((s) => s.tool === 'place_order')?.args).toMatchObject({ by: 'the confirmation check' })
+    }
+    // A model that places it itself is not helped twice.
+    const e = env()
+    const g = fakeGemini([{ calls: [{ name: 'place_order', args: { confirmation: 'ji' } }] }])
+    await runTurn(withSummary('ji'), { env: e, gemini: gem(g.f), now: () => now })
+    expect(e.placed).toHaveLength(1)
+    // Every AI model down: their yes still places the order.
+    const e2 = env()
+    const r2 = await runTurn(withSummary('জি'), { env: e2, gemini: down, now: () => now })
+    expect(e2.placed).toHaveLength(1)
+    expect(r2.text).toContain('W10501')
+  })
+
+  it('5. a yes with something else in it, or after a later question of the shop\'s, is left to the model', async () => {
+    const e = env()
+    const g = fakeGemini([{ text: 'Gold plated ta ৳1,450. Seta diye summary dibo?' }])
+    const r = await runTurn(withSummary('yes but gold ta den'), { env: e, gemini: gem(g.f), now: () => now })
+    expect(e.placed).toHaveLength(0)
+    expect(r.text).toContain('Gold plated')
+    // The shop asked something else after the summary: "ji" answers that, so the model decides.
+    const e2 = env()
+    const g2 = fakeGemini([{ text: 'Thik ache, gift wrap kore dibo.' }])
+    await runTurn(context([msg('s1', 'OUT', summary, 50), msg('s2', 'OUT', 'Gift wrap lagbe?', 20), msg('m1', 'IN', 'ji', 5)],
+      { state: { memory: {}, pending: waiting(), language: 'BANGLISH', verified_order_ids: [], answered_until: at(20) } }), { env: e2, gemini: gem(g2.f), now: () => now })
+    expect(e2.placed).toHaveLength(0)
+    // A summary that never reached the customer (Meta refused it) is not confirmed by a "yes".
+    const e3 = env()
+    const g3 = fakeGemini([{ text: 'Summary ta abar pathacchi.' }])
+    await runTurn(context([msg('m1', 'IN', 'yes', 5)], { state: { memory: {}, pending: { ...waiting(), presented_at: null }, language: 'BANGLISH', verified_order_ids: [], answered_until: at(20) } }),
+      { env: e3, gemini: gem(g3.f), now: () => now })
+    expect(e3.placed).toHaveLength(0)
+  })
+
+  it('5. the product link asked after the order: the link, and no new checkout', async () => {
+    const memory = { focus: { product_id: 'p-ring', name: 'Moon Ring' }, last_order: { id: 'o-1', number: 'W10501', total: 1310, key: 'v-silverx1', at: at(120) } }
+    const state = { memory, pending: null, language: 'BANGLISH' as const, verified_order_ids: ['o-1'], answered_until: at(100) }
+    const e = env({ product: async () => ({ ...ring, link: 'https://shop.example/product/moon-ring' }) })
+    // A model that starts the same order again is told it was placed just now, and then answers the question.
+    const g = fakeGemini([
+      { calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] },
+      { calls: [{ name: 'get_product', args: { product_id: 'p-ring' } }] },
+      { text: 'Ei je link: https://shop.example/product/moon-ring' },
+    ])
+    const r = await runTurn(context([msg('s1', 'OUT', 'Apnar order successfully place hoyeche ✅ Order number: W10501', 100), msg('m1', 'IN', 'product er link ta den', 5)], { state }), { env: e, gemini: gem(g.f), now: () => now })
+    expect(r.state.steps.find((s) => s.tool === 'prepare_order')?.result).toContain('already_ordered')
+    expect(r.state.pending).toBeNull()
+    expect(e.placed).toHaveLength(0)
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ei je link: https://shop.example/product/moon-ring' }])
+    expect(systemOf(g.requests[0])).toContain('a new order is started only when the customer asks to order again')
+    // The customer asks for another one: the model says so (again), and the summary is made.
+    const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka', again: true } }] }])
+    const r2 = await runTurn(context([msg('m0', 'IN', 'Nadia Hossain', 300), msg('m1', 'IN', 'arekta order korbo same ta', 5)], { state }), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(r2.state.pending).toMatchObject({ kind: 'NEW_ORDER', total: 1310 })
+    // Half an hour later the same products are an ordinary new order.
+    const later = { ...state, memory: { ...memory, last_order: { ...memory.last_order, at: at(3600) } } }
+    const g3 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] }])
+    const r3 = await runTurn(context([msg('m0', 'IN', 'Nadia Hossain', 300), msg('m1', 'IN', 'Moon Ring silver ta abar nibo', 5)], { state: later }), { env: env(), gemini: gem(g3.f), now: () => now })
+    expect(r3.state.pending).toMatchObject({ kind: 'NEW_ORDER' })
+  })
+
+  it('6. a quantity change, once saved: the item and "from 1 to 2", in the customer\'s language; nothing said when the save fails', async () => {
+    const change = (): Pending => ({ id: 'chg-1', kind: 'CHANGE_ORDER', order_id: 'o1', order_number: 'W10501', items: [{ variant_id: 'v-silver', quantity: 2 }], changes: {}, total: 2560,
+      summary: 'Order W10501, change er por …', created_at: at(60), presented_at: at(50), before: [{ name: 'Moon Ring', variant: 'Silver', quantity: 1 }],
+      totals: { lines: [{ name: 'Moon Ring', variant: 'Silver', quantity: 2, unit_price: 1250, line_total: 2500 }], subtotal: 2500, delivery_charge: 60, discount: 0, total: 2560, delivery_zone: 'Inside Dhaka' } })
+    const turn = (lang: 'BANGLISH' | 'BN' | 'EN', yes: string, e = env()) => runTurn(context([msg('s1', 'OUT', 'Order W10501, change er por …', 50), msg('m2', 'IN', yes, 5)],
+      { state: { memory: {}, pending: change(), language: lang, verified_order_ids: ['o1'], answered_until: at(50) } }),
+    { env: e, gemini: gem(fakeGemini([{ text: 'ok' }]).f), now: () => now })
+    // The model only says "ok": the engine applies the change at their yes and says what changed.
+    expect((await turn('BANGLISH', 'ji')).text).toContain('Ji, order W10501 update hoye geche ✅\nMoon Ring (Silver) er quantity 1 ta theke 2 ta kora hoyeche.\n• Moon Ring (Silver) × 2: ৳2,500')
+    expect((await turn('BN', 'জি')).text).toContain('Moon Ring (Silver) এর পরিমাণ ১টা থেকে ২টা করা হয়েছে।')
+    expect((await turn('EN', 'yes')).text).toContain('Moon Ring (Silver): quantity changed from 1 to 2.')
+    // The save fails (the order was printed meanwhile): no "updated", the reason instead.
+    const locked = env({ applyChange: async () => { throw Object.assign(new Error('PRINTED'), { code: 'ORDER_LOCKED' }) } })
+    const failed = await turn('BANGLISH', 'ji', locked)
+    expect(failed.text).not.toContain('update hoye geche')
+  })
+
+  it('6. a new quantity read out of a product\'s name is refused: the customer is asked', async () => {
+    const two = order({ items: [{ variant_id: 'v-two', name: 'Two Stone Ring', variant: null, quantity: 1, unit_price: 800, line_total: 800 }] })
+    const g = fakeGemini([{ calls: [{ name: 'prepare_order_change', args: { order_number: 'W10501', items: [{ variant_id: 'v-two', quantity: 2 }] } }] }, { text: 'Koyta nite chan?' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'two stone ring er address change korbo', 5)], { state: { memory: {}, pending: null, language: 'BANGLISH', verified_order_ids: ['o1'], answered_until: null } }),
+      { env: env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [two], needs: [] }) }), gemini: gem(g.f), now: () => now })
+    expect(r.state.pending).toBeNull()
+    expect(r.state.steps.find((s) => s.tool === 'prepare_order_change')?.result).toContain('did not write the number 2')
+  })
+})
+
+describe('AI assistant: a yes that cannot go through', () => {
+  it('the order was printed after the change summary: the customer hears why, nothing else is sent', async () => {
+    const change: Pending = { id: 'chg-9', kind: 'CHANGE_ORDER', order_id: 'o1', order_number: 'W10501', items: [{ variant_id: 'v-silver', quantity: 2 }], changes: {}, total: 2560,
+      summary: 'Order W10501, change er por …', created_at: at(60), presented_at: at(50) }
+    const locked = env({ applyChange: async () => { throw Object.assign(new Error('PRINTED'), { code: 'ORDER_LOCKED' }) } })
+    const g = fakeGemini([{ calls: [{ name: 'send_product_photos', args: { query: 'ring' } }] }])
+    const r = await runTurn(context([msg('s1', 'OUT', change.summary, 50), msg('m1', 'IN', 'ji', 5)],
+      { state: { memory: {}, pending: change, language: 'BANGLISH', verified_order_ids: ['o1'], answered_until: at(50) } }), { env: locked, gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toHaveLength(1)
+    expect(r.outgoing[0]).toMatchObject({ kind: 'text' })
+    expect(r.text).not.toContain('update hoye geche')
+    expect(r.text).toMatch(/W10501/)
+    expect(r.state.pending).toBeNull()
   })
 })

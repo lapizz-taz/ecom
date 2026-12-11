@@ -53,6 +53,8 @@ export function systemPrompt(p: PromptInput): string {
     memory.push(`Photo ${ref} matched: ${matches.map((m) => `${m.name} (product_id ${m.product_id}, ${Math.round(m.confidence * 100)}%)`).join('; ')}.`)
   }
   if (p.memory.last_order) memory.push(`Last order placed in this chat: ${p.memory.last_order.number}.`)
+  if (p.memory.last_order) memory.push('A question about that order\'s product after it (its link, a photo, details) is answered with get_product; a new order is started only when the customer asks to order again.')
+  if (p.memory.photo_asked) memory.push('You asked the customer which product their photo shows (it matched none with confidence). If their answer names or picks a product, carry on with that product. If you still cannot tell which product it is, call hand_over.')
   const b = p.memory.browse
   if (b && (b.shown?.length || (b.cut && b.left)) && p.now.getTime() - Date.parse(b.at) < 24 * 3600_000) {
     const what = b.all ? 'the shop\'s products' : [b.extra.join(' '), b.kind ?? b.words.join(' ')].filter(Boolean).join(' ')

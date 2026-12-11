@@ -171,7 +171,11 @@ export function sendFailure(e: unknown): SendFailure {
 export function failureText(e: unknown): string {
   const f = sendFailure(e)
   const message = e instanceof Error ? e.message : String(e)
-  const head = f.kind === 'RESTRICTED' ? 'Meta has temporarily stopped this Page from sending messages'
+  // A private reply to a comment that Meta will not take (code 100, subcode 2534025): a comment gets one private
+  // reply only, within 7 days, so a second one, or one on an old comment, is refused. Said plainly (11 Dec 2026).
+  const privateReply = e instanceof MetaApiError && (e.subcode === 2534025 || /invalid for a private reply/i.test(`${e.detail ?? ''} ${e.message}`))
+  const head = privateReply ? 'Meta did not take the private message: a comment can get one private reply only, within 7 days of the comment. Reply under the comment instead'
+    : f.kind === 'RESTRICTED' ? 'Meta has temporarily stopped this Page from sending messages'
     : f.kind === 'UNCONFIRMED' ? 'Delivery unconfirmed: Meta did not answer in time, so the message may or may not have arrived' : message
   const facts = [f.status ? `HTTP ${f.status}` : '', f.code !== undefined ? `code ${f.code}` : '', f.subcode !== undefined ? `subcode ${f.subcode}` : '', f.trace ? `trace ${f.trace}` : ''].filter(Boolean).join(', ')
   const said = f.kind === 'RESTRICTED' && e instanceof MetaApiError && e.detail ? ` Meta said: "${e.detail.slice(0, 160)}"` : ''

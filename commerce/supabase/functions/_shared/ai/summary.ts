@@ -271,9 +271,46 @@ const DONE = {
 } as const
 
 /** The order as it is after a change the customer confirmed: its products, the delivery charge and the new total. */
-export function changedConfirmation(orderNumber: string, t: Totals | null | undefined, total: number, lang: Lang): string {
+export function changedConfirmation(orderNumber: string, t: Totals | null | undefined, total: number, lang: Lang,
+  before?: Array<{ name: string; variant?: string | null; quantity: number }> | null): string {
   if (!t) return [DONE[lang].changed(orderNumber), `${T[lang].total}: ${taka(total, lang)} (${T[lang].cod})`].join('\n')
-  return [DONE[lang].changed(orderNumber), ...totalsBlock(t, lang)].join('\n')
+  return [DONE[lang].changed(orderNumber), ...quantityChanges(t, before, lang), ...totalsBlock(t, lang)].join('\n')
+}
+
+const QUANTITY = {
+  EN: (name: string, from: string, to: string) => `${name}: quantity changed from ${from} to ${to}.`,
+  BN: (name: string, from: string, to: string) => `${name} এর পরিমাণ ${from}টা থেকে ${to}টা করা হয়েছে।`,
+  BANGLISH: (name: string, from: string, to: string) => `${name} er quantity ${from} ta theke ${to} ta kora hoyeche.`,
+} as const
+/**
+ * What changed, said plainly (the owner, 11 Dec 2026: "state the item and new quantity"): one line for each product
+ * whose quantity is not what it was, "Moon Ring er quantity 1 ta theke 2 ta kora hoyeche." No "bhaiya" or "apu": the
+ * customer may be either.
+ */
+function quantityChanges(t: Totals, before: Array<{ name: string; variant?: string | null; quantity: number }> | null | undefined, lang: Lang): string[] {
+  if (!before?.length) return []
+  const same = (a: { name: string; variant?: string | null }, b: { name: string; variant?: string | null }) => a.name === b.name && (a.variant ?? '') === (b.variant ?? '')
+  return t.lines
+    .map((l) => ({ l, was: before.find((b) => same(b, l)) }))
+    .filter((x) => x.was && x.was.quantity !== x.l.quantity)
+    .map((x) => QUANTITY[lang](`${x.l.name}${x.l.variant ? ` (${x.l.variant})` : ''}`, qty(x.was!.quantity, lang), qty(x.l.quantity, lang)))
+}
+
+const PHOTO_ASK = {
+  EN: { one: (a: string) => `I can't tell from the photo which product this is. Do you mean ${a}?`, two: (a: string, b: string) => `I can't tell from the photo which product this is. Do you mean ${a} or ${b}?`,
+    none: 'I can\'t tell from the photo which product this is. Could you tell me its name, or which of our posts you saw it in?' },
+  BN: { one: (a: string) => `ছবিটা দেখে ঠিক বুঝতে পারছি না কোন প্রোডাক্টটা। আপনি কি ${a} এর কথা বলছেন?`, two: (a: string, b: string) => `ছবিটা দেখে ঠিক বুঝতে পারছি না কোন প্রোডাক্টটা। আপনি কি ${a} নাকি ${b} এর কথা বলছেন?`,
+    none: 'ছবিটা দেখে ঠিক বুঝতে পারছি না কোন প্রোডাক্টটা। প্রোডাক্টের নামটা, বা আমাদের কোন পোস্টে দেখেছেন, একটু বলবেন?' },
+  BANGLISH: { one: (a: string) => `Chobi ta dekhe thik bujhte parchi na kon product ta. Apni ki ${a} er kotha bolchen?`, two: (a: string, b: string) => `Chobi ta dekhe thik bujhte parchi na kon product ta. Apni ki ${a} naki ${b} er kotha bolchen?`,
+    none: 'Chobi ta dekhe thik bujhte parchi na kon product ta. Product er nam ta, ba amader kon post e dekhechen, ektu bolben?' },
+} as const
+/**
+ * One focused question for a photo that could be one of the shop's products but matches none with confidence: the one
+ * or two it came closest to are named (never shown or priced); with none close, the product's name is asked.
+ */
+export function photoAskText(lang: Lang, close: string[]): string {
+  const p = PHOTO_ASK[lang]
+  return close.length >= 2 ? p.two(close[0], close[1]) : close.length === 1 ? p.one(close[0]) : p.none
 }
 
 /** An order cancelled at the customer's word. */

@@ -4,7 +4,8 @@ import { Switch } from '@/components/ui/switch'
 import { AiControls } from '@/features/ai-messaging/ai-controls'
 import { PageHead, Panel, Waiting } from '@/features/ai-messaging/parts'
 import { ShowProductsFields, showOf } from '@/features/inbox/show-products'
-import { PublishBar } from '@/features/inbox/training-versions'
+import { Link } from 'react-router'
+import { trainingView } from '@/services/ai-training'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -33,13 +34,17 @@ function Row({ label, hint, checked, disabled, onChange }: { label: string; hint
 
 /**
  * AI Messaging → AI Controls: everything that turns Fullfilio AI on or off and decides how it answers, on one page
- * (11 Dec 2026, at the owner's word: not on the dashboard, a page of its own in the side menu). The switches at the top
- * work at once. The reply language, what it may do with orders and how it shows products are part of the training, so
- * they reach customers after Publish (the bar says when something waits).
+ * (11 Dec 2026, at the owner's word: not on the dashboard, a page of its own in the side menu). Two switches at the
+ * top, AI replies and AI comment replies, each with what it is doing now; the rest is below as advanced settings. The
+ * reply language, what it may do with orders and how it shows products are part of the training, so they reach
+ * customers after Publish, which lives on its own page, Version Control (the note at the bottom says when something waits).
  */
 export default function AiControlsPage() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
+  // How many changes to the training wait to be published (the versions live on their own page, Version Control).
+  const training = useQuery({ queryKey: ['ai-training'], queryFn: trainingView, retry: false })
+  const waiting = training.data?.unpublished?.total ?? 0
   const v = view.data
   const done = (next: Awaited<ReturnType<typeof aiSettingsView>>) => {
     qc.setQueryData(['ai-settings'], next)
@@ -56,7 +61,6 @@ export default function AiControlsPage() {
       {!v ? <Waiting loading={view.isLoading} error={view.error} onRetry={() => view.refetch()} icon={<Power />} sql="the AI assistant's SQL" /> : (
         <>
           <AiControls />
-          <PublishBar />
           <div className="grid gap-4 xl:grid-cols-2">
             <Panel title="How it replies" hint="The language of its answers, and what it may do with orders.">
               <p className="mb-1.5 text-xs text-muted-foreground">Reply language</p>
@@ -88,8 +92,10 @@ export default function AiControlsPage() {
               </Panel>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            The switches at the top work the moment you press them. How it replies and Showing products are part of your AI training: after a change, press Publish above so customers get it.
+          <p className="text-xs text-muted-foreground" data-testid="controls-versions-note">
+            The switches at the top work the moment you press them. How it replies and Showing products are part of your AI training: customers get a change after you publish it in{' '}
+            <Link to="/admin/ai/versions" className="text-primary hover:underline">Version Control</Link>
+            {waiting > 0 ? ` (${waiting} change${waiting === 1 ? '' : 's'} not published yet).` : '.'}
           </p>
         </>
       )}

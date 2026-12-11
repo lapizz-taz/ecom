@@ -258,6 +258,25 @@ export interface PlatformAiHealth {
   kinds: Array<{ error: string; count: number; stores: number; last_at: string }>
   recent: Array<{ id: string; at: string; store: string; store_id: string; error: string; model: string | null; ms: number | null }>
   waiting: Array<{ store: string; store_id: string; unreplied: number }>
+  /** Answers that took 20 seconds or more, per store (absent before SQL 19). */
+  slow?: Array<{ store: string; store_id: string; replies: number; slow: number; median_ms: number | null; max_ms: number | null }>
+  /** Chats that have waited more than 30 minutes for a person, per store, with why (absent before SQL 19). */
+  missing?: Array<{ store: string; store_id: string; count: number; oldest_at: string | null; reasons: Array<{ reason: string; count: number }> | null }>
 }
+
+/** Super Admin: one store's AI usage, per day, with every credit added or taken away (never a customer's words). */
+export interface PlatformAiUsage {
+  store: string
+  store_id: string
+  days: number
+  unlimited: boolean
+  feature_on: boolean
+  balance: number
+  credits_used: number
+  totals: { replies: number; failed: number; handed_over: number; slow: number; median_ms: number | null }
+  by_day: Array<{ day: string; replies: number; failed: number; handed_over: number; credits: number }>
+  ledger: Array<{ id: number; kind: string; amount: number; balance_after: number; reason: string | null; by: string; expires_at: string | null; created_at: string }>
+}
+export const platformAiUsage = (merchant: string, days = 30) => platformRpc<PlatformAiUsage>('platform_ai_usage', { p_merchant: merchant, p_days: days })
 /** Null before SQL 18 is installed. */
 export const platformAiHealth = (days = 7) => platformRpc<PlatformAiHealth>('platform_ai_health', { p_days: days }).catch(() => null)
