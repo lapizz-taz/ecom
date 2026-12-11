@@ -1107,6 +1107,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - AI Sales Agent → Chat Reply is called Fullfilio AI, with the Fullfilio logo (same page, /admin/ai/chat-reply).
   - Dashboard: Needs your attention fills the column beside Orders now (no gap); the stage most active orders wait at is
     drawn in the logo's blue (green means only Delivered; the owner, 12 Dec 2026, replacing "keep that green").
+- 12 Dec 2026, second publish (live ad6035b; SQL 23 `20261231000600_realtime_trim.sql` run on the live database by the
+  owner, checked: checkout_leads is out of the supabase_realtime publication):
+  - Faster AI replies (the owner: an order chat took long, aim 3 to 5 s; live runs were 9.5 to 16 s): the run's setup
+    reads (credit gate, model key, unsent products, the channel's token) go side by side, keys and tokens are kept a
+    minute (`runner.ts` remember, clearAnswerCaches), where to send is looked up while the model answers, and a plain yes
+    to a waiting summary places the order without asking the model (`confirmYes` before the loop). Each run's trace in
+    Activity gives its times (ready, AI, answer made, sent). The 3 to 5 s target is not proven: no live timing read yet;
+    `ai_place_order` itself takes about 4 s in the database.
+  - Error #16103 (statement timeouts): the whole database was saturated, not one query. Every open admin tab refetched
+    on each live order or money change, up to twice a second; now at most every 15 s after the first (600 ms), and a
+    hidden tab waits until it is shown (`refresher` in `src/lib/batch.ts`, use-realtime, admin-layout). SQL 23 takes
+    checkout_leads out of the live feed. A larger Supabase compute is still advised.
+  - Comment replies: comments that advertise somewhere else (wa.me, t.me, WhatsApp group links, a link with selling words)
+    are removed like bad words ("Spam: …"), and the AI check flags spam too ("Spam (AI): …"). The store's price choice
+    holds whatever the AI writes (a phone number or a price the store keeps private is dropped from the public reply;
+    "check your inbox" added when the price went privately). A price no longer reads as a phone number. A model key that
+    could not be read (database slow) is an error, not "No AI model key". `scripts/ai-harness/comments.ts`: 15 comments
+    under 4 price choices (60 of 60 with a careless stand-in writer).
+  - Web Orders and Approved Orders: the tab row wraps on a computer, so Cancelled and All (past Advance due) show; on a
+    phone it still swipes.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
