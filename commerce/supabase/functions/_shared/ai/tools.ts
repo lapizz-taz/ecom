@@ -10,7 +10,7 @@ import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, colourCoun
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
-import { changeSummary, detailsAsk, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
+import { cancelledText, changedConfirmation, changeSummary, confirmingLine, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
 import { notFoundText, onNumber, phonesIn } from './tracking.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
 import { runServiceTool, SERVICE_TOOLS, serviceNote, takesBookings } from './services.ts'
@@ -33,7 +33,8 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   { name: 'send_product_photos', description: 'Show the customer products. This is the only way products are shown: each one goes as its photo with its name, price and details, and the question which one they want to order is added after them, so you write none of that. Call it whenever the customer wants to see products, asks what the shop has, asks whether it has a kind of product or what that kind costs, or asks for pictures, in any language, wording or spelling. Only when the customer\'s latest messages ask for it: never because products were shown or discussed earlier. Give query for one kind (every one of it goes, never a few), all: true for the whole shop (only when they ask to see everything), more: true for the next ones after those already shown, or product_ids for particular products (the look-alikes of their photo, products they named, the one being discussed). Call it last: after it you write nothing more. Never say photos were sent without calling it.',
     parameters: obj({
       query: str('The kind of product in English, with a colour or metal if they said one ("bracelet", "silver ring", "saree")'),
-      all: { type: 'boolean', description: 'true only when they ask, in their own words, to see all the products or everything the shop sells. Not when they just want "something" or ask what the shop has: then ask which kind' },
+      all: { type: 'boolean', description: 'true only when they ask, in their own words, to see every product the shop sells, of every kind. Not when they just want "something" or ask what the shop has: then ask which kind. And not "show all", "sob dekhan", "all pic" after they named a kind or you showed one: that means all of THAT kind, so give query with the kind' },
+      sure: { type: 'boolean', description: 'Only with all: true, after this tool asked you to check: true when the customer\'s own words ask for every product of the shop, not all of one kind' },
       more: { type: 'boolean', description: 'true when they want the next ones of what you last showed ("aro dekhan", "more", "baki gula")' },
       max_price: { type: 'number', description: 'Their budget in taka, when they gave one ("600 er moddhe" → 600)' },
       min_price: { type: 'number', description: 'The least they want to pay in taka, when they said so ("1000 er upore" → 1000)' },
@@ -43,7 +44,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     }) },
   { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
     parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
-  { name: 'prepare_order', description: 'Make the order summary for the customer to confirm, once you have the products, the quantity, their name, mobile number and full address. Returns the summary to send exactly, or what is missing or wrong (a coupon that does not work, with why).',
+  { name: 'prepare_order', description: 'Make the order summary for the customer to confirm. Call it as soon as the customer has chosen what to order, with whatever details you have: the quantity is 1 unless they gave a number (never ask how many). It returns the summary, or the question for the details still missing; either goes to the customer for you exactly as written, so write nothing yourself and call no other tool after it.',
     parameters: obj({ items, customer_name: str('Full name, if the customer gave one (leave it out to use the name on the chat)'), phone: str('Mobile number, 11 digits starting with 01'),
       address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)'),
       coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
@@ -56,6 +57,8 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note for the order, if any') }, ['order_number']) },
   { name: 'apply_order_change', description: 'Apply the change the customer just confirmed. Only after they said yes to the revised summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the change') }, ['confirmation']) },
+  { name: 'cancel_order', description: 'The customer asks to cancel an order they placed, or says they do not want the order whose summary is waiting for their yes. Cancels it when it is still pending and its label was never printed, and tells the customer for you; write nothing yourself. An order that is printed, booked or on its way cannot be cancelled here: it says why, and the request goes to the team.',
+    parameters: obj({ order_number: str('The order to cancel, if they named one; leave it out for the order made in this chat'), words: str('The customer\'s exact words that ask to cancel') }, ['words']) },
   { name: 'report_problem', description: 'The customer reports a problem with an order they received or are waiting for: a damaged, broken or defective item, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund. Opens a ticket for the team (more details on the same problem go to the same ticket). Call it even when you have no answer for the problem.',
     parameters: obj({
       kind: { type: 'string', enum: TICKET_KINDS, description: 'DAMAGED, MISSING_ITEM, WRONG_ITEM, DELIVERY, RETURN_REFUND or OTHER' },
@@ -155,6 +158,14 @@ export interface ToolState {
   notFound?: string | null
   /** The mobile number they gave in this answer (later lookups keep to it). */
   phoneGiven?: string | null
+  /** The order as it is after the change applied in this answer: goes to the customer as written. */
+  changed?: string | null
+  /** The order cancelled in this answer (or the summary dropped): goes to the customer as written. */
+  cancelled?: string | null
+  /** A customer's photo of something the shop does not sell at all: the customer is told so (no hand-over). */
+  notOurs?: string | null
+  /** The answer is complete (a summary, a question, a confirmation the engine writes): no further model round. */
+  done?: boolean
 }
 
 export interface ToolDeps {
@@ -209,9 +220,11 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return `${x.name}: ${list((x.variants ?? []).map((v: { title: string; price: number; in_stock: boolean }) => `${v.title} ${tk(v.price)}${v.in_stock ? '' : ' (out of stock)'}`), 6)}`
     case 'match_photo':
       return x.matches?.length ? `${list(x.matches.map((m: { name: string; confidence: number }) => `${m.name} ${Math.round(m.confidence * 100)}%`))}${x.matches.length > 1 && /More than one/.test(x.advice ?? '') ? ' (look alike: asks the customer)' : ''}`
+        : x.sold_here === false ? `Not a product of this shop${x.photo_shows ? ` (${x.photo_shows})` : ''}: the customer is told so`
         : `No product matches${x.photo_shows ? ` (${x.photo_shows})` : ''}`
     case 'send_product_photos':
       if (x.no_photo_of_this_colour) return `${x.product} has no photo of its own for ${x.colour}: no other colour's photo was sent`
+      if (x.check) return `Asked to check: "all" after a kind means all of that kind${x.kinds?.length ? ` (${list(x.kinds)})` : ''}`
       return x.sending ? `Showing ${x.sending} product${x.sending === 1 ? '' : 's'}${x.left ? ` (${x.left} more to show after)` : ''}: ${list((x.products ?? []).map(String))}`
         : x.sent ? `${x.sent} photo${x.sent === 1 ? '' : 's'} sent, each with its name and price` : x.none ? 'None fits what they asked' : 'No photos to send'
     case 'quote':
@@ -229,6 +242,8 @@ export function noteFor(name: string, args: Record<string, unknown>, r: Record<s
       return x.can_change === false ? `Locked: ${x.reason}` : x.summary ? 'Revised summary sent' : x.needs ? 'The order was not found' : 'No change'
     case 'apply_order_change':
       return x.changed ? `${x.order?.order_number} changed, total ${tk(x.order?.total)}` : `Not changed: ${x.reason ?? ''}`
+    case 'cancel_order':
+      return x.cancelled ? `${x.order_number} cancelled at the customer's word` : x.dropped ? 'The waiting summary was dropped: nothing was ordered' : x.can_cancel === false ? `Not cancelled: ${x.reason ?? ''}` : x.needs ? 'The order was not found' : 'Not cancelled'
     case 'report_problem':
       return `Ticket ${x.ticket_number}${x.new === false ? ' (added to it)' : ' opened'}: ${String(args.summary ?? '').slice(0, 120)}`
     case 'request_preorder':
@@ -356,7 +371,16 @@ const TOOLS: Record<string, Tool> = {
     // A customer's photo nothing in the catalog matches with confidence (the owner, 8 Dec 2026: a screenshot of another
     // shop's earphones got "Leaf Open Ring Gold ache"): the team answers it. Never "we do not have it", never another
     // product: only the shop's handoff message goes, and the chat waits in AI Management → Unreplied.
+    // A photo of something the shop does not sell at all (the owner, 11 Dec 2026: "if the product is not from us, we
+    // don't sell that type of category, then show that this product is not from us"): the customer is told so, and no
+    // person is needed. Only when nothing in the catalog is even close and the model says the shop sells no such thing.
+    if (ref !== 'ad' && !r.matches.length && r.sold === false) {
+      state.notOurs = r.description || 'a photo'
+      state.done = true
+      return { photo_shows: r.description, identified: false, sold_here: false, advice: 'The shop does not sell this kind of product: the customer is told so for you. Write nothing about it.' }
+    }
     if (ref !== 'ad' && (!r.matches.length || r.matches[0].confidence < IDENTIFIED)) {
+      state.done = true
       state.unknownPhoto = r.description || 'a photo'
       state.unknownPhotoMessage = deps.refs.get(ref) ?? null
       state.handover = `A photo the assistant could not match to a product${r.description ? `: ${r.description.slice(0, 120)}` : ''}`
@@ -380,6 +404,14 @@ const TOOLS: Record<string, Tool> = {
     const all = args.all === true || /^(all|everything|all products?|every product)$/i.test(query)
     const last = context.state.memory?.browse ?? null
     const more = args.more === true && !!last
+    // "Show all" after a kind was asked means all of that kind (the owner's live chat, 9 Dec 2026: bracelets asked,
+    // then "show all", and every product of the shop went). The model reads the chat again before the whole shop goes.
+    if (all && !ids.length && !more && args.sure !== true) {
+      const said = context.messages.filter((m) => m.direction === 'IN').slice(-12).map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean)
+      const kinds = [...new Set([...said.map((t) => productQuestion([t])?.kind ?? null), last?.kind ?? null].filter((k): k is string => !!k))]
+      return { check: true, kinds,
+        advice: `Read the chat again before sending every product. ${kinds.length ? `In this chat the customer named: ${kinds.join(', ')}. ` : ''}"Show all", "sob dekhan", "all pic" after a kind was asked or shown means all of THAT kind: call send_product_photos with query (the kind), not all. Only if the customer's own words ask for every product of the shop, of every kind, call it again with all: true and sure: true.` }
+    }
     if (!ids.length && (query || all || more)) {
       // Every product of a kind ("bracelet"), of the shop, or the next ones of what was last shown: all of them (or as
       // many at a time as the shop chose), in stock first; the answer carries each one's photo, name, price, feature and
@@ -489,7 +521,19 @@ const TOOLS: Record<string, Tool> = {
     if (args.coupon_code && !coupon) missing.push('a coupon code that looks right (letters and numbers)')
     if (missing.length) {
       // Only the customer's details missing (the products are chosen): the owner's question, sent as written.
-      const ask = list.length && !list.some((i) => i.quantity < 1 || i.quantity > 20) && !(args.coupon_code && !coupon) ? detailsAsk(need, deps.lang) : null
+      let ask = list.length && !list.some((i) => i.quantity < 1 || i.quantity > 20) && !(args.coupon_code && !coupon) ? detailsAsk(need, deps.lang) : null
+      // What is being ordered goes first (the owner, 11 Dec 2026: "I am confirming one ring … for you", then the
+      // details), unless the details were already asked for these same products.
+      if (ask) {
+        const key = list.map((i) => `${i.variant_id}x${i.quantity}`).sort().join(',')
+        if (state.memory.asked_for !== key && !detailsAsked(deps.context.messages)) {
+          const lines = await quoteFor(deps.env, list, null, null).then((r) => r.quote.lines).catch(() => [])
+          const line = confirmingLine(lines.map((l) => ({ name: l.name, variant: l.variant, quantity: l.quantity })), deps.lang)
+          if (line) ask = `${line}\n\n${ask}`
+          state.memory.asked_for = key
+        }
+        state.done = true
+      }
       state.ask = ask
       return ask ? { missing, ask, advice: 'This question goes to the customer as written; add nothing to it.' } : { missing, advice: 'Ask the customer for what is missing, one short question.' }
     }
@@ -511,7 +555,8 @@ const TOOLS: Record<string, Tool> = {
     }
     state.pending = pending
     state.mustSay = [pending.summary]
-    return { summary: pending.summary, total: pending.total, advice: 'Send this summary exactly as written and ask the customer to confirm. Do not call place_order now.' }
+    state.done = true
+    return { summary: pending.summary, total: pending.total, advice: 'This summary goes to the customer for you, exactly as written, with the question to confirm. Write nothing and do not call place_order now.' }
   },
 
   async place_order(args, deps, state) {
@@ -548,6 +593,7 @@ const TOOLS: Record<string, Tool> = {
       ? placedConfirmation({ number: r.order_number, lines: pending.totals.lines, delivery_charge: pending.totals.delivery_charge, discount: pending.totals.discount,
         coupon: pending.totals.coupon ?? null, total: Number(r.total), phone: pending.customer.phone, address: pending.customer.address, days: pending.days ?? null }, deps.lang)
       : null
+    state.done = true
     return { order_number: r.order_number, total: Number(r.total), advice: 'The confirmation with the order number, the products, the delivery charge and the total goes to the customer for you: add nothing to it.' }
   },
 
@@ -628,11 +674,14 @@ const TOOLS: Record<string, Tool> = {
       id: crypto.randomUUID(), kind: 'CHANGE_ORDER', order_id: order.id, order_number: order.number,
       ...(newItems.length ? { items: newItems } : {}), changes, total: Number(quote.total),
       summary: changeSummary(order.number, totals, { name: name ?? order.customer_name, phone: phone ?? `…${order.phone_last_digits}`, address: address ?? order.address }, deps.lang),
+      // For the words once they say yes: the order as it will be.
+      totals,
       created_at: deps.now().toISOString(), presented_at: null,
     }
     state.pending = pending
     state.mustSay = [pending.summary]
-    return { can_change: true, summary: pending.summary, advice: 'Send this summary exactly and ask the customer to confirm. Do not apply it now.' }
+    state.done = true
+    return { can_change: true, summary: pending.summary, advice: 'This summary goes to the customer for you, exactly as written, with the question to confirm. Write nothing and do not apply it now.' }
   },
 
   async apply_order_change(args, deps, state) {
@@ -647,13 +696,75 @@ const TOOLS: Record<string, Tool> = {
       const o = await deps.env.applyChange(pending)
       state.pending = null
       state.mustSay = [o.number]
-      return { changed: true, order: orderForModel(o, deps.lang), advice: 'Tell the customer the order is updated, with the new total.' }
+      // The customer hears it at once, in the engine's own words (the owner's live chat, 10 Dec 2026: the quantity was
+      // changed and nothing was said, because the words waited for another round of the model).
+      state.changed = changedConfirmation(o.number, pending.totals ?? null, Number(o.total ?? pending.total), deps.lang)
+      state.done = true
+      return { changed: true, order: orderForModel(o, deps.lang), advice: 'The customer is told the order is updated, with its products and the new total, for you. Write nothing.' }
     } catch (e) {
       state.pending = null
       const err = e as { code?: string; message: string }
       const lock = err.code === 'ORDER_LOCKED' ? err.message.trim() : /ORDER_LOCKED:\s*([A-Z_]+)/.exec(err.message)?.[1]
       if (lock) return { changed: false, reason: lockReason(lock, deps.lang, pending.order_number ?? ''), advice: 'The order locked meanwhile: explain and offer to pass the request to the team.' }
       throw e
+    }
+  },
+
+  async cancel_order(args, deps, state) {
+    const words = String(args.words ?? '')
+    // Their own words, in the messages this answer is for (a cancel is never the model's idea).
+    const said = norm(words)
+    const theirs = !!said && deps.unanswered.some((m) => norm(`${m.body ?? ''} ${m.transcript ?? ''}`).includes(said))
+    if (!theirs) return { error: 'Give the customer\'s exact words that ask to cancel, from their latest messages. If they did not ask to cancel, do not call this.' }
+    const number = typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim() : null
+    // A change waiting for their yes: the change, or the whole order? One short question settles it.
+    if (!number && deps.pendingAtStart?.kind === 'CHANGE_ORDER' && state.pending?.id === deps.pendingAtStart.id) {
+      return { ask: true, advice: `A change to order ${deps.pendingAtStart.order_number ?? ''} is waiting for their yes. Ask one short question: do they want to leave the order as it was, or cancel the whole order? If the whole order, call cancel_order again with its order_number.` }
+    }
+    // A summary waiting for their yes and no order named: nothing was ordered yet, so there is nothing to cancel.
+    if (!number && deps.pendingAtStart && state.pending?.id === deps.pendingAtStart.id && deps.pendingAtStart.kind === 'NEW_ORDER') {
+      state.pending = null
+      state.cancelled = droppedText(deps.lang)
+      state.done = true
+      return { dropped: true, advice: 'Nothing was ordered yet: the customer is told so for you. Write nothing.' }
+    }
+    if (!deps.context.settings.can_change_orders) return { error: 'This shop does not let the assistant cancel orders: call hand_over.' }
+    const r = await deps.env.findOrders(number, null)
+    // Only an order the customer proved is theirs (made or linked in this chat, or its number with the mobile on it).
+    const proven = r.orders.filter((o) => !o.status_only)
+    const lastId = state.memory.last_order?.id
+    const order = number ? proven[0] : proven.find((o) => o.id === lastId) ?? (proven.length === 1 ? proven[0] : null)
+    if (!order && proven.length > 1) return { found: proven.length, orders: proven.map((o) => o.number), advice: 'Several orders: ask which order number they want to cancel.' }
+    if (!order && r.orders[0]) return { found: 0, needs: ['order_number', 'phone'], advice: `${VERIFY_TO_CHANGE} Then call cancel_order again with the order number.` }
+    if (!order) return { found: 0, needs: r.needs, advice: 'No order of this customer was found: ask for the order number and the mobile number used on it.' }
+    if (order.lock === 'CANCELLED') {
+      state.cancelled = cancelledText(order.number, deps.lang)
+      state.done = true
+      return { cancelled: true, order_number: order.number, already: true, advice: 'It was cancelled already: the customer is told so for you. Write nothing.' }
+    }
+    if (order.lock) {
+      state.handover = `The customer asks to cancel order ${order.number} (${order.lock.toLowerCase().replace(/_/g, ' ')}): ${words.slice(0, 120)}`
+      state.pending = null
+      return { can_cancel: false, order_number: order.number, reason: lockReason(order.lock, deps.lang, order.number), advice: 'Explain the reason in one short sentence. The request goes to the team for you: do not promise that it will be cancelled.' }
+    }
+    if (!deps.env.cancelOrder) {
+      state.handover = `The customer asks to cancel order ${order.number}: ${words.slice(0, 120)}`
+      state.pending = null
+      return { can_cancel: false, order_number: order.number, advice: 'The request goes to the team for you. Say the team will cancel it and confirm; write nothing more.' }
+    }
+    try {
+      const o = await deps.env.cancelOrder(order.id, words.slice(0, 200))
+      state.pending = null
+      state.cancelled = cancelledText(o.number ?? order.number, deps.lang)
+      state.done = true
+      return { cancelled: true, order_number: o.number ?? order.number, advice: 'The customer is told the order is cancelled for you. Write nothing.' }
+    } catch (e) {
+      const err = e as { code?: string; message: string }
+      const lock = err.code === 'ORDER_LOCKED' ? err.message.trim() : /ORDER_LOCKED:\s*([A-Z_]+)/.exec(err.message)?.[1]
+      if (!lock) throw e
+      state.handover = `The customer asks to cancel order ${order.number} (${lock.toLowerCase().replace(/_/g, ' ')}): ${words.slice(0, 120)}`
+      state.pending = null
+      return { can_cancel: false, order_number: order.number, reason: lockReason(lock, deps.lang, order.number), advice: 'Explain the reason in one short sentence. The request goes to the team for you.' }
     }
   },
 
@@ -717,6 +828,7 @@ const TOOLS: Record<string, Tool> = {
   async hand_over(args, _deps, state) {
     state.handover = String(args.reason ?? 'The assistant asked for a person').slice(0, 300)
     state.pending = null
+    state.done = true
     return { done: true, advice: 'The shop\'s handoff message is sent for you. Do not write your own goodbye or promise a time; answer only the parts you are sure of from the tools, or write nothing.' }
   },
 }

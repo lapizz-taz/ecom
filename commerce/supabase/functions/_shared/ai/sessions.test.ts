@@ -248,7 +248,9 @@ describe('photos only when the message asks', () => {
     const rules = system(m)
     expect(rules).toContain('Send photos only when those messages ask to see products or pictures')
     expect(rules).toContain('Products or photos shown or talked about earlier are never a reason to send photos again')
-    expect(rules).toContain('Use it only when the customer asks, in their own words, to see all of them or everything')
+    expect(rules).toContain('Use it only when the customer asks, in their own words, to see every product of the shop')
+    // "Show all" after a kind means that kind (the owner's live chat, 9 Dec 2026).
+    expect(rules).toContain('means all of THAT kind')
     expect(rules).toContain('do not send photos yet')
     // The kinds the shop sells are there to answer with.
     expect(rules).toContain('- Bracelet (4 products)')
