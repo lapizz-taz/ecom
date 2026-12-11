@@ -1,5 +1,5 @@
 {
-  "migrations": 251,
-  "last": "20261231000500_ai_spam_cleared.sql",
-  "sha256": "459799c8945b3ad63f784669322f5538555414bcf50a62baeed5f4f1754ab91a"
+  "migrations": 252,
+  "last": "20261231000600_realtime_trim.sql",
+  "sha256": "128804ae271f2ab289c32934fea16dd3204a82042822cf79c02998ba6bfc1121"
 }
