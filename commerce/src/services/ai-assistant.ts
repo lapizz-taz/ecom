@@ -7,8 +7,10 @@ import type { SetupKnowledge } from '../../supabase/functions/_shared/ai/setup.t
 import { supabase } from '@/lib/supabase'
 import type { ConversationRow } from '@/services/inbox'
 
-export type ReplyLanguage = 'AUTO' | 'BN' | 'EN' | 'BANGLISH'
-export type ChannelBlock = 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'COMMENT'
+/** BANGLISH_EN: the customer's language, never Bangla script (Banglish or English). */
+export type ReplyLanguage = 'AUTO' | 'BANGLISH_EN' | 'BN' | 'EN' | 'BANGLISH'
+/** FEATURE_OFF: Fullfilio has switched AI Messaging off for this business. */
+export type ChannelBlock = 'FEATURE_OFF' | 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'COMMENT'
 
 /** How products are shown to a customer who wants to see them: all of them (0) or 3, 5 or 10 at a time, and what goes under each photo. */
 export interface AiShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean }
@@ -30,6 +32,11 @@ export interface AiSettings {
   greeting?: string | null
   /** Showing products (null: all of them, each with its feature and link; absent before SQL 10). */
   products?: Partial<AiShowProducts> | null
+  /**
+   * Minutes after the assistant passed a chat to the team, with no answer from the team, after which the assistant
+   * answers again (null: never; absent before SQL 18).
+   */
+  resume_after_minutes?: number | null
   updated_at?: string | null
 }
 
@@ -162,6 +169,12 @@ export const aiSettingsSave = (patch: Partial<AiSettings>) => rpc<AiSettingsView
 export const aiGreetingSave = (text: string) => rpc<AiSettingsView>('ai_greeting_save', { p_text: text })
 /** How this shop shows its products. */
 export const aiProductsSave = (p: AiShowProducts) => rpc<AiSettingsView>('ai_products_save', { p })
+/** The hand-over timer: the assistant answers again after this many minutes without an answer from the team (null: never). */
+export const aiResumeSave = (minutes: number | null) => rpc<AiSettingsView>('ai_resume_save', { p_minutes: minutes ?? 0 })
+/** The choices for the hand-over timer. 23 hours 30 minutes: just before Meta closes the chat to the Page (24 hours). */
+export const RESUME_CHOICES: Array<[number, string]> = [[0, 'Never'], [60, 'After 1 hour'], [180, 'After 3 hours'], [360, 'After 6 hours'], [720, 'After 12 hours'], [1410, 'After 23 hours 30 minutes']]
+/** May this business use AI Messaging (Fullfilio switches it per plan or per business)? True before SQL 18. */
+export const aiAccess = () => rpc<{ allowed: boolean }>('ai_access').catch(() => ({ allowed: true }))
 export const aiPhotosRequest = () => rpc<AiSettingsView>('ai_photos_request')
 export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
 

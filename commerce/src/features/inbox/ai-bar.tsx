@@ -68,7 +68,7 @@ export function AiBar({ conversationId }: { conversationId: string }) {
   const label = human
     ? (s.handover_by_name ? `${s.handover_by_name} took over` : 'The assistant handed over')
     : paused ? `Paused until ${time(s.paused_until!)}${s.paused_by_name ? `, ${s.paused_by_name} replied` : ''}`
-    : s.available ? 'The AI assistant replies here' : 'The AI assistant is off here'
+    : s.available ? 'Fullfilio AI replies here' : 'Fullfilio AI is off here'
   const detail = human && s.handover_reason && !s.handover_by_name && s.queue !== 'UNREPLIED' && s.queue !== 'PREORDER' && s.queue !== 'PAYMENT' && s.queue !== 'SPAM' && s.queue !== 'TICKET' ? s.handover_reason
     : !human && s.pending ? (s.pending.kind === 'NEW_ORDER' ? 'Waiting for the customer to confirm an order' : `Waiting for the customer to confirm a change to ${s.pending.order_number}`)
     : !human && s.last_error ? `Last try failed: ${s.last_error}` : null

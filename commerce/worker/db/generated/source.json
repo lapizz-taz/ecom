@@ -1,5 +1,5 @@
 {
-  "migrations": 246,
-  "last": "20261230000600_ai_train_message_image.sql",
-  "sha256": "93c0e2917362b74be22d8c42b67251d3825fb05a85f0e79cb1ad73c835947d2a"
+  "migrations": 247,
+  "last": "20261231000100_ai_cancel_timer_feature.sql",
+  "sha256": "d424c36f7461f058fd35b84b6d6362492a623ac522fd31ee2216f359a97d278a"
 }

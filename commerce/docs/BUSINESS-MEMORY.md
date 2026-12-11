@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 9 Dec 2026.
+Last updated: 11 Dec 2026.
 
 ## What Fullfilio is
 
@@ -885,6 +885,72 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     `ai_conversations_zz_assign_by_rule`, which runs after it); AI credits showed in every store's credit list while free.
     Not checked live: after publishing, no live chat, broadcast, booking or charge was run (no real customer is messaged in
     tests), so nothing here has been seen working with a real Meta connection or a real AI model.
+
+- The owner's live chat and list of 11 Dec 2026 (eight screenshots of one store's Messenger chat, 9 and 10 Dec; built 11 Dec 2026,
+  every store; SQL 18, `supabase/migrations/20261231000100_ai_cancel_timer_feature.sql`, safe to run again, run after SQL 17.
+  NOT published yet and SQL 18 NOT run on the live database yet: waits for the owner's "push").
+  - What went wrong live (read from that store's chat with the owner's leave): eight unanswered messages were answered together
+    and the model sent every product ("show all" after "bracelet"); "want to order this" was a reply to a shop photo whose
+    record named no product, so the model matched the photo twice and asked "which product" in Bangla script to an English
+    message; Meta put the Page on hold about 80 minutes after a burst of 36 messages (HTTP 400, code 10, subcode 1893063; that
+    the photos caused it is not proven), so the order summary never arrived and the customer's "Yes" got ring photos; on 10 Dec
+    two runs stopped midway (a reply sent with no run recorded, then a quantity change applied with nothing said), each holding
+    the chat for the 2-minute lease; "Cancel koren" was handed to the team. Why the runs stopped is not known (no Worker logs
+    here); the likeliest cause is Cloudflare's limit of 50 outgoing requests per call on the free plan (a photo match fetches
+    up to 24 product photos).
+  - "Show all" means the kind: `send_product_photos` with `all: true` first answers "read the chat again" (with the kinds the
+    customer named), and sends the whole shop only on `all: true, sure: true` (the model's word that the customer asked for
+    every product). Still the model's decision; one extra round only for "all".
+  - Replies to a message: a reply to the customer's own message is followed back to the shop's message; a shop photo whose
+    record names no product is named by the shop's words within 30 seconds of it (`repliedProduct` in `engine.ts`); the model
+    is told "the customer's latest message is a reply to your message about …". In the inbox the quote above a message shows
+    the photo replied to, small, with the product it shows, and jumps to it (`src/features/inbox/replied.ts`, RepliedQuote).
+  - Orders: the quantity is 1 unless the customer gives a number (never "how many?"); a customer who says they want a product
+    is not asked again whether they want it. What is being ordered goes first, in the engine's words ("Ji, apnar jonno confirm
+    korchi: • Moon Ring × 1", EN "Sure, confirming this for you:", BN "জি, আপনার জন্য কনফার্ম করছি:"), then the details
+    question; not repeated once the details were asked. A "yes" with no summary waiting prepares the order again, never photos.
+  - One round where the engine writes the words: after an order summary, the details question, an order placed, a change
+    summary, a change applied, a cancel or a hand-over, no further round of the model (`state.done`). A change the customer
+    confirmed is said at once ("Ji, order 1003 update hoye geche ✅" with the products, delivery charge and new total).
+  - Cancel in chat (`cancel_order`, `ai_cancel_order`): the customer's own words must ask for it; only an order proven theirs
+    in the chat, pending and never printed, where "Change orders" is on; cancelled through `_transition_order` with the reason
+    on the order ("Cancelled by the AI assistant at the customer's request in the chat"). Printed, booked or on its way: the
+    reason is said and the team takes it. A summary still waiting: "nothing was ordered". Found by a mobile number alone: the
+    order number and mobile are asked first.
+  - Photos: a photo of something the shop does not sell at all (the vision model's `sold_here: false` and no product even
+    close) gets "Sorry, eta amader product na. Amra ei dhoroner product sell kori na." with the kinds the shop has, and no
+    hand-over; a photo it cannot place among the shop's own kinds still goes to the team. A photo match keeps the call under
+    30 outgoing requests when they are counted (fewer candidates compared), and no model round starts after 38.
+  - Language: reply language "Banglish + English" (`BANGLISH_EN`: the customer's language, never Bangla script). In every
+    setting a reply in the wrong script is written again in the right one before it is sent (`wrongScript`, one extra model
+    call only then).
+  - Hand over only when it really cannot help: the prompt names what is never handed over (price, sizes, stock, delivery
+    charge, how to order, order status, taking, changing or cancelling an order).
+  - Hand-over timer (`ai_settings.resume_after_minutes`, off by default; AI Messaging → Dashboard → "When your team has not
+    answered": 1, 3, 6, 12 hours or 23 hours 30 minutes): a chat the assistant itself passed to the team (not one a person took
+    over), still in Unreplied, with no team reply since, goes back to the assistant (`ai_resume_due`, called by the every-minute
+    list, once per store as that store; once per hand-over; only inside Meta's 24 hours). It says sorry for the wait and answers
+    the waiting message; with still no answer it says the team is still checking (no second handoff message) and the chat
+    stays in Unreplied while the assistant answers what comes next.
+  - A run that stopped holds the chat 75 seconds (was 2 minutes).
+  - Each store its own assistant: every AI function runs as one store (row-level security by the server's store header), and
+    `ai-cancel-timer-feature.test.ts` proves two stores with delivery charges ৳80 and ৳120 and different notes each get only
+    their own in the assistant's context, that one store's server call cannot open another store's chat, and that one store's
+    timer never brings back another store's chat.
+  - On and off, easy to find: AI Messaging → Dashboard starts with "Fullfilio AI" (`src/features/ai-messaging/ai-controls.tsx`):
+    Answer customers in chats, each channel, the hand-over time, Reply under comments, Send the answer to their inbox, Remove
+    bad comments; each saved when pressed, with one line saying what the AI does now. The AI's messages in the inbox are
+    signed "Fullfilio AI" (the record still says "AI assistant").
+  - Super Admin: AI Messaging is in the feature catalogue (`ai_messaging`; every plan got it, a store with no plan on record
+    keeps it), so Features and a store's own page switch it per plan or per store; switched off, the assistant answers no chat
+    there (`_ai_channel_block` FEATURE_OFF) and the store's dashboard says so. Credits → AI replies: per store an AI Messaging
+    switch, Unlimited, and "Add or remove" credits (the existing Change credits dialog, AI type), and "AI answers that failed"
+    across stores in 7 days (`platform_ai_health`: the error only, never a customer's words; chats waiting per store).
+  - Tested: `engine.test.ts` (the live chat replayed, 15 new cases), `replied.test.ts`, `ai-controls.test.ts`,
+    `supabase/tests/db/ai-cancel-timer-feature.test.ts` (9 cases), and the browser run (`scripts/audit/ai-assistant-e2e.cjs`).
+    Not checked live: nothing here was run with a real AI model or a real Meta connection; whether the Worker's request limit
+    is what stopped the two runs; whether a slower pace of product photos avoids Meta's hold (the pace was not changed: the
+    default is still every product of the kind, up to 20; Settings → Showing products can set 3, 5 or 10 at a time).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

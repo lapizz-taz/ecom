@@ -266,12 +266,12 @@ where not (coalesce(features, '{}'::jsonb) ? 'ai_messaging');
 -- migration owner (named here before they are created).
 insert into public.tenancy_exempt_functions (name, reason) values
   ('platform_ai_health', 'Super Admin: failed AI answers and the AI Messaging feature across stores; checks the platform permission and the stores the employee may see'),
-  ('_ai_feature_on', 'Reads one store''s AI Messaging feature (the catalogue, that store''s exception, that store''s plan); always by the store it is given')
+  ('_platform_ai_feature', 'Reads one store''s AI Messaging feature (the catalogue, that store''s exception, that store''s plan); always by the store it is given')
 on conflict (name) do nothing;
 
 -- Whether one store may use it: the catalogue's switch, then the store's own exception, then its plan. A store with
 -- no plan on record keeps the assistant (as before this feature existed).
-create or replace function public._ai_feature_on(p_merchant uuid)
+create or replace function public._platform_ai_feature(p_merchant uuid)
 returns boolean
 language sql
 stable
@@ -300,7 +300,7 @@ stable
 set search_path = public, pg_temp
 as $$
   select case
-    when not public._ai_feature_on(coalesce(p_settings.merchant_id, p_channel.merchant_id)) then 'FEATURE_OFF'
+    when not public._platform_ai_feature(coalesce(p_settings.merchant_id, p_channel.merchant_id)) then 'FEATURE_OFF'
     when not coalesce((p_platform ->> 'enabled')::boolean, false) or not coalesce((p_platform ->> 'has_key')::boolean, false) then 'PLATFORM_OFF'
     when not coalesce(p_settings.enabled, false) then 'OFF'
     when p_channel.id is null or p_channel.status = 'DISCONNECTED' then 'DISCONNECTED'
@@ -316,7 +316,7 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select jsonb_build_object('allowed', public._ai_feature_on(public.current_merchant_id()))
+  select jsonb_build_object('allowed', public._platform_ai_feature(public.current_merchant_id()))
 $$;
 
 -- ---------------------------------------------------------------- 7. Super Admin: AI answers that failed, and the feature per store
@@ -333,7 +333,7 @@ begin
   return jsonb_build_object(
     'days', least(greatest(coalesce(p_days, 7), 1), 30),
     -- May each store use AI Messaging (the feature switch)?
-    'features', coalesce((select jsonb_object_agg(m.id, public._ai_feature_on(m.id)) from public.merchants m
+    'features', coalesce((select jsonb_object_agg(m.id, public._platform_ai_feature(m.id)) from public.merchants m
                           where m.deleted_at is null and m.id in (select public._platform_merchant_ids())), '{}'::jsonb),
     -- The same failure counted across stores, most frequent first (no customer text: the error only).
     'kinds', coalesce((select jsonb_agg(k order by (k ->> 'count')::int desc) from (
@@ -361,10 +361,10 @@ $$;
 -- ---------------------------------------------------------------- grants
 revoke all on function public.ai_cancel_order(uuid, uuid, text) from public, anon, authenticated;
 revoke all on function public.ai_resume_due() from public, anon, authenticated;
-revoke all on function public._ai_feature_on(uuid) from public, anon, authenticated;
+revoke all on function public._platform_ai_feature(uuid) from public, anon, authenticated;
 revoke all on function public._ai_answered_label() from public, anon, authenticated;
 grant execute on function public.ai_cancel_order(uuid, uuid, text), public.ai_resume_due() to service_role;
-grant execute on function public._ai_feature_on(uuid) to service_role, app_owner;
+grant execute on function public._platform_ai_feature(uuid) to service_role, app_owner;
 revoke all on function public.ai_resume_save(int) from public, anon;
 revoke all on function public.ai_access() from public, anon;
 revoke all on function public.platform_ai_health(int) from public, anon;
