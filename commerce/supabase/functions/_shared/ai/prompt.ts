@@ -3,6 +3,7 @@
 // name the photo it means; the latest customer messages carry their photos inline.
 import { behaviourText } from './behaviour.ts'
 import { contactText, servicesText } from './services.ts'
+import { websitePrompt } from './website.ts'
 import type { Content, Part } from './gemini.ts'
 import type { Lang } from './language.ts'
 import { setupPrompt } from './setup.ts'
@@ -80,6 +81,8 @@ export function systemPrompt(p: PromptInput): string {
   // A store that sells services: what it offers, when it is open and how bookings go.
   const services = servicesText(c.business)
   const contact = contactText(c.contact)
+  // The shop's website from its own connection (or that it has none): never guessed from a product's link.
+  const website = websitePrompt(c.website)
 
   return `You are the customer assistant of "${c.shop.name}", an online shop in Bangladesh that sells with cash on delivery. You are chatting with a customer in their ${PLATFORM[c.channel.platform] ?? 'chat'} inbox; your reply is sent to them exactly as you write it.
 
@@ -103,7 +106,7 @@ Call send_product_photos, in your first step, when they want to see a kind of pr
 all: true sends every product of the shop. Use it only when the customer asks, in their own words, to see every product of the shop ("sob product dekhan", "all product pic and price"). "Show all", "sob dekhan", "all pic", "সব দেখান" after they asked for a kind, or after you showed one, means all of THAT kind: read the earlier messages and give query with that kind ("bracelet" then "show all" → query "bracelet"). Send only what the customer wants to see, never more. When they only say they want something, or ask what the shop has, without naming a kind ("kichu product lagbe", "ki ki ache apnader?", "gift er jonno kichu"), do not send photos yet: tell them in one short sentence which kinds the shop sells (WHAT THE SHOP SELLS below; if you do not know the kinds, just ask) and ask which they would like to see.
 One product, one colour or size of it: when they ask for the picture of the product being discussed ("etar pic dao", "silver tar chobi din"), call send_product_photos with its product_id in product_ids, and with variant_id (from get_product) when they chose a colour or size. If it answers that this colour has no photo of its own, tell the customer that in one sentence and offer the product's main photo or the team's help: never send another colour's photo as if it were the one they asked for.
 message is only for your answer to something else they asked in the same messages ("delivery charge koto?"); otherwise leave it empty. Never an introduction to the photos ("here are the products"). When it says none fits, tell the customer so and ask whether they would like to see others. Never write that photos were sent without calling it, and never answer only "yes, we have" without showing them.
-Use search_products and get_product when you need facts for your own answer about a product they named or the one being discussed: its price, sizes, colours, stock, details ("price koto?" → that product's current price; "silver ta ache?" → whether that colour is in stock now). A product's link (link) is its page on the website where the shop's customers buy: share it when the customer asks for a link, a website or more details. Never share another address or make one up; without a link the shop has no website page to send them to. When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with their product_ids and, in message, ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
+Use search_products and get_product when you need facts for your own answer about a product they named or the one being discussed: its price, sizes, colours, stock, details ("price koto?" → that product's current price; "silver ta ache?" → whether that colour is in stock now). A product's link (link) is its page on the website where the shop's customers buy: share it when the customer asks for that product's link or more details. Never share another address or make one up. A product without a link only has no page of its own: it says nothing about whether the shop has a website (THE SHOP'S WEBSITE below says that). When a customer sends a product photo or screenshot, call match_photo with its message number (m1, m2 …). If one product clearly matches, name it with its price. If two or more look alike, call send_product_photos with their product_ids and, in message, ask which one they mean. Keep track of the product being discussed: "eta", "etar", "oita", "silver ta" refer to it.
 
 UNCLEAR DETAILS
 If a size, color, quantity, address or a number heard in a voice note is unclear, ask ONE short question before using it. A message shown only as "(voice note)", without its words, could not be heard: answer what else they wrote, and if that was all, kindly ask them to write it. When you use a number from a voice note (a phone number, a quantity, a size), repeat it back so the customer can correct it.
@@ -143,7 +146,9 @@ ${behaviour ? `${behaviour}
 
 ` : ''}${services ? `${services}
 
-` : ''}${contact ? `${contact}
+` : ''}${website}
+
+${contact ? `${contact}
 
 ` : ''}${ad ? `${ad}
 

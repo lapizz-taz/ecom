@@ -98,6 +98,9 @@ export interface AiContext {
   business?: import('./services.ts').BusinessInfo | null
   /** How customers reach the business (Business Settings): told to a customer who asks. */
   contact?: { website?: string; phone?: string; email?: string; address?: string } | null
+  /** The website where the shop's customers buy, from its own connection (its own store's domain, Shopify or
+   *  WooCommerce); null when it sells without one. Never made up. */
+  website?: { url: string; platform: 'OWN' | 'SHOPIFY' | 'WOOCOMMERCE' } | null
   conversation: { id: string; thread_key: string; customer_name: string | null; customer_phone: string | null; customer_address: string | null; linked_order_id: string | null }
   /** Where the chat came from, when Meta said (an ad, a post, a link). */
   ad?: AdContext | null
