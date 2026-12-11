@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, type ReactNode, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/features/auth/auth-context'
@@ -181,57 +181,77 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, page
 const PANEL_KEY = 'ai-pages-panel-hidden'
 const readHidden = () => { try { return localStorage.getItem(PANEL_KEY) === '1' } catch { return false } }
 
+interface PanelPage { label: string; to: string; icon?: ReactNode; badge?: number; soon?: boolean }
+
 /**
- * AI Messaging on a computer (11 Dec 2026, at the owner's word, from LazyChat's Conversation menu): the menu lists the
- * groups, and the open group's pages stand in a panel of their own beside it, under the group's name. A group with one
- * page has no panel. The panel folds to a thin strip (remembered on this device).
+ * A menu item's pages in a panel of their own beside the menu, on a computer (11 Dec 2026, at the owner's word, from
+ * LazyChat's Conversation menu): AI Messaging's groups, and the main menu's items marked `panel` (Marketing Messages,
+ * Settings). Only while one of their pages is open, and only for two pages or more. The panel folds to a thin strip
+ * (remembered on this device) and slides in when another item opens.
  */
-export function AiPagesPanel({ counts }: { counts: NavCounts }) {
+export function MenuPagesPanel({ counts }: { counts: NavCounts }) {
   const { can } = useAuth()
   const { pathname } = useLocation()
+  const { isOff } = useMerchantFeatures()
+  const { own } = useWebsiteMode()
+  const mainCurrent = useCurrentLink()
   const [hidden, setHidden] = useState(readHidden)
-  const current = currentAiLink(pathname)
-  const group = useMemo(() => visibleAiNav(can).find((g) => g.items.some((i) => i.to === current)), [can, current])
-  if (!inAiWorkspace(pathname) || !group || group.items.length < 2) return null
+  const ai = inAiWorkspace(pathname)
+  const current = ai ? currentAiLink(pathname) : mainCurrent
+  const panel = useMemo((): { title: string; pages: PanelPage[] } | null => {
+    if (ai) {
+      const group = visibleAiNav(can).find((g) => g.items.some((i) => i.to === current))
+      return group ? { title: group.label, pages: group.items.map((i) => ({ label: i.label, to: i.to, icon: i.icon, badge: i.badge?.(counts) })) } : null
+    }
+    for (const section of visibleNav(can, own)) for (const item of section.items) {
+      if (!item.panel) continue
+      const pages = (item.children ?? []).filter((c) => !c.when || c.when(counts))
+      if (current === `#${item.label}` || pages.some((c) => c.to === current)) {
+        return { title: item.label, pages: pages.map((c) => ({ label: c.label, to: c.to, icon: c.icon, badge: c.badge?.(counts), soon: !!c.feature && isOff(c.feature) })) }
+      }
+    }
+    return null
+  }, [ai, can, own, current, counts, isOff])
+  if (!panel || panel.pages.length < 2) return null
   const toggle = () => setHidden((h) => { try { localStorage.setItem(PANEL_KEY, h ? '0' : '1') } catch { /* storage off */ } return !h })
   if (hidden) {
     return (
       <div className="no-print sticky top-0 hidden h-dvh w-11 shrink-0 flex-col items-center border-l border-sidebar-border bg-sidebar pt-4 lg:flex">
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" onClick={toggle} aria-label={`Show the ${group.label} pages`}
+            <button type="button" onClick={toggle} aria-label={`Show the ${panel.title} pages`}
               className="grid size-8 place-items-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-4">
               <PanelLeftOpen />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">{group.label}</TooltipContent>
+          <TooltipContent side="right">{panel.title}</TooltipContent>
         </Tooltip>
       </div>
     )
   }
   return (
-    <nav aria-label={group.label} data-testid="ai-pages-panel"
+    <nav aria-label={panel.title} data-testid="ai-pages-panel"
       className="no-print sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-l border-sidebar-border bg-sidebar lg:flex">
-      {/* Opening another group slides its pages in (keyed by the group). */}
-      <div key={group.label} className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 slide-in-from-left-1 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
+      {/* Opening another item slides its pages in (keyed by the item). */}
+      <div key={panel.title} className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 slide-in-from-left-1 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
-        <h2 className="truncate text-[15px] font-medium text-sidebar-foreground">{group.label}</h2>
-        <button type="button" onClick={toggle} aria-label={`Hide the ${group.label} pages`}
+        <h2 className="truncate text-[15px] font-medium text-sidebar-foreground">{panel.title}</h2>
+        <button type="button" onClick={toggle} aria-label={`Hide the ${panel.title} pages`}
           className="grid size-7 shrink-0 place-items-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-4">
           <PanelLeftClose />
         </button>
       </div>
       <div className="grid gap-0.5 overflow-y-auto px-3 pb-4">
-        {group.items.map((item) => {
-          const here = item.to === current
+        {panel.pages.map((page) => {
+          const here = page.to === current
           return (
-            <Link key={item.to} to={item.to} aria-current={here ? 'page' : undefined}
+            <Link key={page.to} to={page.to} aria-current={here ? 'page' : undefined}
               className={cn('flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4 [&_svg]:shrink-0',
                 here ? 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border [&_svg]:text-brand'
                   : 'text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:text-sidebar-muted')}>
-              {item.icon}
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              <Badge value={item.badge?.(counts)} />
+              {page.icon}
+              <span className="min-w-0 flex-1 truncate">{page.label}</span>
+              {page.soon ? <span className="ml-auto text-[11px] text-sidebar-muted/80">Soon</span> : <Badge value={page.badge} />}
             </Link>
           )
         })}
@@ -246,7 +266,7 @@ export function SidebarNav(props: SidebarProps) {
   return inAiWorkspace(pathname) ? <AiWorkspaceNav {...props} /> : <MainNav {...props} />
 }
 
-function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }: SidebarProps) {
+function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, pagesPanel }: SidebarProps) {
   const { can } = useAuth()
   const { isOff } = useMerchantFeatures()
   // Theme and SEO only matter while customers buy on the website built here.
@@ -308,8 +328,10 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
           {i > 0 && (collapsed || section.divider) && <div className={cn('border-t border-sidebar-border', collapsed ? 'mx-2 mb-1' : 'mx-2.5 -mt-1.5 mb-2')} />}
           {section.label && !section.divider && !collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{section.label}</p>}
           {section.items.map((item) => {
-            const pages = (item.children ?? []).filter((c) => !c.when || c.when(counts))
-            const childActive = pages.some((c) => c.to === current || c.sections?.some((v) => v.to === current))
+            const all = (item.children ?? []).filter((c) => !c.when || c.when(counts))
+            // On a computer an item marked `panel` lists its pages in the panel beside the menu (MenuPagesPanel), not under its row.
+            const pages = pagesPanel && item.panel ? [] : all
+            const childActive = all.some((c) => c.to === current || c.sections?.some((v) => v.to === current))
             const inSection = current === `#${item.label}`
             const active = item.to === current || childActive || inSection
             const expanded = !collapsed && pages.length > 0 && (open[item.label] ?? (childActive || inSection))
@@ -329,7 +351,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction }:
             )
             // An item whose own page is still "Soon" for this business (SMS) opens its first page that is not.
             const soon = (c: { feature?: string }) => !!c.feature && isOff(c.feature)
-            const to = item.to && pages.some((c) => c.to === item.to && soon(c)) ? pages.find((c) => !soon(c))?.to ?? item.to : item.to
+            const to = item.to && all.some((c) => c.to === item.to && soon(c)) ? all.find((c) => !soon(c))?.to ?? item.to : item.to
             const control = to ? (
               <Link to={to} onClick={() => { if (pages.length) setOpen((o) => ({ ...o, [item.label]: true })); onNavigate?.() }}
                 className={linkClass} aria-current={item.to === current ? 'page' : undefined}>{inner}</Link>

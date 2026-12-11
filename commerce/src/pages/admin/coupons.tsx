@@ -25,6 +25,7 @@ import { formatDateTime, formatMoney, formatNumber, toNumber } from '@/lib/forma
 import { ORDER_STATUS } from '@/lib/status'
 import { couponUsage, type CouponRow, deleteCoupon, listCoupons, saveCoupon, setCouponActive } from '@/services/coupons'
 import type { OrderStatus } from '@/types/domain'
+import { WebsiteGate } from '@/features/storefront/website-off'
 
 function couponState(c: CouponRow): { label: string; variant: 'success' | 'neutral' | 'warning' | 'secondary' } {
   const now = Date.now()
@@ -41,7 +42,12 @@ function couponSummary(c: Pick<CouponRow, 'discount_type' | 'discount_value' | '
   return toNumber(c.min_order_value) > 0 ? `${base} on orders over ${formatMoney(c.min_order_value)}` : base
 }
 
+/** Codes are entered at this website's checkout: only while customers buy here (as Theme and SEO). */
 export default function CouponsPage() {
+  return <WebsiteGate page="coupons"><CouponsPageInner /></WebsiteGate>
+}
+
+function CouponsPageInner() {
   const queryClient = useQueryClient()
   const [state, update] = useUrlState({ status: '' })
   const coupons = useQuery({ queryKey: ['coupons'], queryFn: listCoupons })

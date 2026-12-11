@@ -1,6 +1,8 @@
 import {
-  Boxes, ClipboardCheck, Globe, HelpCircle, Inbox, LayoutDashboard, Megaphone, Search, Send, Settings, Sparkles, Store, UserCog, Users, Wallet,
+  Boxes, ClipboardCheck, Code2, CreditCard, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageSquareText, PhoneCall, Plug, Search, Send, Settings,
+  Settings2, ShieldCheck, Sparkles, Store, Truck, UserCog, Users, Wallet,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
 import type { AiInboxCounts } from '@/services/ai-assistant'
@@ -54,6 +56,11 @@ export interface NavItem {
   shortcut?: string
   badge?: (c: NavCounts) => number | undefined
   children?: NavChild[]
+  /**
+   * On a computer the item's pages stand in a panel of their own beside the menu, as AI Messaging's do (11 Dec 2026, at
+   * the owner's word, like LazyChat); the row itself opens its first page. On a phone they open under the row.
+   */
+  panel?: boolean
 }
 
 export interface NavSection {
@@ -176,12 +183,12 @@ export const NAV: NavSection[] = [
       {
         // The messages a business sends its customers: SMS, email and WhatsApp, each one page with its tabs. They sat
         // under Messaging until 9 Dec 2026. Someone with only one of the two permissions opens the page they have.
-        label: 'Marketing Messages', to: '/admin/sms', icon: <Send />, toPermission: 'sms.view',
+        label: 'Marketing Messages', to: '/admin/sms', icon: <Send />, toPermission: 'sms.view', panel: true,
         children: [
-          ...under('sms.view', [{ label: 'SMS', to: '/admin/sms', feature: 'sms' }]),
+          ...under('sms.view', [{ label: 'SMS', to: '/admin/sms', feature: 'sms', icon: <MessageSquareText /> }]),
           ...under('notifications.view', [
-            { label: 'Email', to: '/admin/email' },
-            { label: 'WhatsApp', to: '/admin/whatsapp' },
+            { label: 'Email', to: '/admin/email', icon: <Mail /> },
+            { label: 'WhatsApp', to: '/admin/whatsapp', icon: <BrandLogo brand="whatsapp" size={16} decorative /> },
           ]),
         ],
       },
@@ -196,7 +203,7 @@ export const NAV: NavSection[] = [
             { label: 'TikTok Ads', to: '/admin/marketing/tiktok' },
             { label: 'Google Ads', to: '/admin/marketing/google' },
           ]),
-          ...under('coupons.manage', [{ label: 'Coupons', to: '/admin/coupons' }]),
+          ...under('coupons.manage', [{ label: 'Coupons', to: '/admin/coupons', website: true }]),
         ],
       },
       // The district map is a tab of the customer list.
@@ -236,15 +243,15 @@ export const NAV: NavSection[] = [
     items: [
       {
         // Business profile, customer messages, order sources and the rest are tabs of General Settings.
-        label: 'Settings', to: '/admin/settings', icon: <Settings />, permission: 'settings.view',
+        label: 'Settings', to: '/admin/settings', icon: <Settings />, permission: 'settings.view', panel: true,
         children: [
-          { label: 'General Settings', to: '/admin/settings' },
-          { label: 'Billing & Payments', to: '/admin/settings/billing' },
-          { label: 'Courier Integration', to: '/admin/couriers', permission: 'couriers.view' },
-          { label: 'App Integration', to: '/admin/settings/apps' },
-          { label: 'Developers & API', to: '/admin/settings/developers' },
-          { label: 'Device Approvals', to: '/admin/settings/devices', permission: 'devices.manage' },
-          { label: 'Cloud Calling', to: '/admin/settings/voicedrive-pbx', feature: 'pbx' },
+          { label: 'General Settings', to: '/admin/settings', icon: <Settings2 /> },
+          { label: 'Billing & Payments', to: '/admin/settings/billing', icon: <CreditCard /> },
+          { label: 'Courier Integration', to: '/admin/couriers', permission: 'couriers.view', icon: <Truck /> },
+          { label: 'App Integration', to: '/admin/settings/apps', icon: <Plug /> },
+          { label: 'Developers & API', to: '/admin/settings/developers', icon: <Code2 /> },
+          { label: 'Device Approvals', to: '/admin/settings/devices', permission: 'devices.manage', icon: <ShieldCheck /> },
+          { label: 'Cloud Calling', to: '/admin/settings/voicedrive-pbx', feature: 'pbx', icon: <PhoneCall /> },
         ],
       },
       {

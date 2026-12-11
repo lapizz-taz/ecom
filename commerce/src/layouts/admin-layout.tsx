@@ -23,7 +23,7 @@ import { AccountRestricted, ReadOnlyBanner, RenewalBanner } from '@/features/bil
 import { SupportViewBanner } from '@/features/support/support-view-banner'
 import { CommandPalette } from '@/features/shell/command-palette'
 import { GO_SHORTCUTS, type NavCounts } from '@/features/shell/nav-config'
-import { AiPagesPanel, type ShellAction, SidebarNav } from '@/features/shell/sidebar'
+import { MenuPagesPanel, type ShellAction, SidebarNav } from '@/features/shell/sidebar'
 import { ContactDialog, HelpDialog, ReportIssueDialog } from '@/features/shell/support-dialogs'
 import { AnnouncementBanner, AnnouncementsButton } from '@/features/shell/platform-announcements'
 import { MajorUpdateNotice } from '@/features/shell/major-update-notice'
@@ -392,7 +392,7 @@ export default function AdminLayout() {
         collapsed ? 'w-[4.25rem]' : 'w-64')}>
         {sidebar(collapsed, true)}
       </aside>
-      <AiPagesPanel counts={counts} />
+      <MenuPagesPanel counts={counts} />
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-72 max-w-[85vw] gap-0 border-0 bg-sidebar p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
           <SheetTitle className="sr-only">Navigation</SheetTitle>

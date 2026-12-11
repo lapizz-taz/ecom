@@ -242,10 +242,11 @@ function BusinessDashboard() {
       {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         {can('orders.view') && <OrdersNow />}
-        <div className="grid min-w-0 content-start gap-4">
+        {/* The column is as tall as Orders now: the help card takes the rest, so no gap is left under it. */}
+        <div className="flex min-w-0 flex-col gap-4">
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
           <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className="group hidden items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
+            className="group hidden flex-1 items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
             {/* The whole picture, small (it is square, so nothing is cut off). */}
             <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover" />
             <span className="min-w-0 flex-1">
