@@ -25,7 +25,11 @@ own, or with the seller's Shopify or WooCommerce store.
   a plain icon instead of a framed tile, no gradients, glows or emoji in the interface. The dashboard is titled with the business's name ("Figures
   for today"): one strip of four headline numbers with the change against the period before, "Orders now" (every order's stage in
   one bar, Pending (web) → Pending → Ready (RTS) → Shipped → Delivered, returns, cancelled, preorders and lost below it, each a
-  link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). No row of quick-action
+  link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). Since 11 Dec 2026
+  (the owner's marked area of the Apple-skill redesign; published 11 Dec 2026, live a2b12c3, its build passed; no SQL): "Orders now" is the widest card
+  with 28 px counts, the stage most active orders wait at (of the first four) is drawn in green with a line "Most active orders are at …" linking to it
+  (the owner: "keep that green"), and "Needs your attention" sits above a compact help link card in the column beside it. The rest of that redesign
+  (grouped Business overview, View all links, Sales as the main chart) and the audit fixes (44 px touch targets, AA status colours) are not published. No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
 - The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 15 items since 9 Dec 2026: AI Messaging, built and
   published that day (see "AI Messaging" under Messaging below), and Marketing Messages (SMS, Email and WhatsApp, taken out
@@ -50,8 +54,9 @@ own, or with the seller's Shopify or WooCommerce store.
   removed. PayStation's file is a dark mark on a transparent background, so in the dark admin it sits on a small white tile (its
   colours untouched). Added the same day from the owner's second pack (`extra-icons_3.zip`) and pictures: Google Ads (png, every
   Google ad spot: App integrations, Ads hub, ad tracking), SSLCommerz (png) and Fullfilio's own services as blue tiles (svg: sms,
-  cloud-calling, website-api, courier-history) on App integrations. Not in any pack (WhatsApp, Nagad, website chat) keep their old
-  marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
+  cloud-calling, website-api, courier-history) on App integrations. WhatsApp since 11 Dec 2026 (live a2b12c3): the owner's WhatsApp Business icon
+  (png/whatsapp-business.png, cut from the backdrop it was sent on), brand key whatsapp, shown for WhatsApp chats in the inbox and beside
+  "WhatsApp" labels. Not in any pack (Nagad, website chat) keep their old marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
   Brand logo audit (11 Dec 2026, step 2 to 5 of the owner's list; published 11 Dec 2026, live c9cccfc, its build passed): every visible string naming a brand
   (1,339 places) read from the code; the logo now sits next to the name wherever it is a label (BrandName and brandIn in
   `brand-logo.tsx`, brandIcon for the Super Admin menu); sentences, popups, tooltips, tab titles, Meta as the approver, and SMS
