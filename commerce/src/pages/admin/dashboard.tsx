@@ -245,13 +245,18 @@ function BusinessDashboard() {
         <div className="grid min-w-0 content-start gap-4">
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
           <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className="group hidden items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
-            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover object-left-top" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">Our team, on your side</span>
-              <span className="block text-xs text-muted-foreground">Real people help you set up, connect couriers and fix any issue</span>
+            className="group relative hidden min-h-40 overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-sm xl:block">
+            {/* The picture covers the whole card; the words sit on a dark fade at its foot so they read on any part of it. */}
+            <img src="/media/support-team.webp" alt="" width={640} height={640}
+              className="absolute inset-0 size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" aria-hidden />
+            <span className="absolute inset-x-0 bottom-0 flex items-end gap-2 p-3 text-white">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">Our team, on your side</span>
+                <span className="block text-xs text-white/80">Real people help you set up, connect couriers and fix any issue</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" />
             </span>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>
@@ -362,7 +367,7 @@ function OrdersNow() {
       <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
         {way.map((w) => (
           <Link key={w.label} to={w.to} className="group min-w-0 rounded-lg py-1">
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+            <span className="flex items-center gap-1.5 text-[13px] text-foreground/85 transition-colors group-hover:text-foreground">
               <span className={cn('size-2 shrink-0 rounded-[2px]', fill(w))} /><span className="truncate">{w.label}</span>
             </span>
             <span className="mt-1.5 block text-[28px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? formatNumber(w.n) : '—'}</span>
@@ -372,7 +377,7 @@ function OrdersNow() {
       <div className="mt-auto pt-4">
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-3 text-[13px]">
           {aside.map((x) => (
-            <Link key={x.label} to={x.to} className="text-muted-foreground transition-colors hover:text-foreground">
+            <Link key={x.label} to={x.to} className="text-foreground/85 transition-colors hover:text-foreground">
               {x.label} <span className={cn('ml-0.5 font-mono text-foreground tabular-nums', x.n > 0 && x.tone)}>{loaded ? formatNumber(x.n) : '—'}</span>
             </Link>
           ))}

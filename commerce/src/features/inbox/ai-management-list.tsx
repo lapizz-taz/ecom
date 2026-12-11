@@ -142,7 +142,7 @@ export function AiManagementList({ queue, selected, onSelect, platforms }: {
               <li key={c.id} className="border-b">
                 <button type="button" onClick={() => onSelect(c.id)}
                   className={cn('flex w-full min-w-0 gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50', selected === c.id && 'bg-muted')}>
-                  <ChatAvatar name={c.customer_name} src={c.customer_avatar} platform={c.platform} />
+                  <ChatAvatar name={c.customer_name} src={c.customer_avatar} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate text-sm font-medium">{c.customer_name ?? c.customer_phone ?? 'Customer'}</span>
