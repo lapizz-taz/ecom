@@ -69,6 +69,24 @@ import {
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
 /** Work that finishes after the response (Meta wants its webhook answered fast); the scheduled run picks up anything cut short. */
+
+/**
+ * A failure in words that say what failed (11 Dec 2026: the Error Tracker had "AI assistant run failed: Something went
+ * wrong. Please try again." with nothing else): the message, then the error's code, HTTP status and what it wraps.
+ */
+export function failureDetail(err: unknown): string {
+  const e = err as { message?: string; code?: unknown; status?: unknown; detail?: unknown; cause?: unknown } | null
+  const message = String(e?.message ?? err ?? 'unknown error')
+  const cause = e?.cause as { message?: string; code?: unknown } | undefined
+  const facts = [
+    e?.code !== undefined && e?.code !== null ? `code ${String(e.code)}` : '',
+    e?.status !== undefined && e?.status !== null ? `status ${String(e.status)}` : '',
+    typeof e?.detail === 'string' && e.detail && e.detail !== message ? e.detail.slice(0, 200) : '',
+    cause?.message && cause.message !== message ? `cause: ${cause.message.slice(0, 200)}${cause.code !== undefined ? ` (${String(cause.code)})` : ''}` : '',
+  ].filter(Boolean)
+  return `${message}${facts.length ? ` [${facts.join('; ')}]` : ''}`.slice(0, 600)
+}
+
 const background = (task: Promise<unknown>) => { if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(task) }
 
 const channelKey = inboxChannelKey
@@ -661,7 +679,7 @@ async function webhook(req: Request): Promise<Response> {
         if (byAssistant && !assistantRuns.has(r.conversation_id)) {
           assistantRuns.add(r.conversation_id)
           background(answerConversation({ admin, merchantId, appSecret: app.app_secret ?? '' }, r.conversation_id, { settleMs: 2500, deadline: Date.now() + 27_000 })
-            .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
+            .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${failureDetail(err)}`, error: err })))
         }
       }
       // Comments: removal (a late one too), then the replies.
@@ -692,8 +710,16 @@ async function webhook(req: Request): Promise<Response> {
   }
   // One line per delivery, so "messages are not arriving" can be told apart from "Meta sends nothing".
   const root = body && typeof body === 'object' ? body as { object?: unknown; entry?: Array<{ id?: unknown }> } : {}
-  void logEvent({ level: 'INFO', category: 'WEBHOOK', source: 'inbox', message: `Meta webhook: ${events.length} event(s), ${stored} stored`,
-    context: { object: root.object ?? null, accounts: (root.entry ?? []).slice(0, 5).map((x) => String(x?.id ?? '')), types: [...new Set(events.map((e) => e.type))], ...skipped } })
+  // Written to the error log only when something Meta sent was not stored (11 Dec 2026: a line for every delivery was
+  // 16,000 entries of "1 event(s), 1 stored" in the Error Tracker and one more database write per webhook). The
+  // function's own log still has every delivery.
+  const line = `Meta webhook: ${events.length} event(s), ${stored} stored`
+  if (stored < events.length) {
+    void logEvent({ level: 'INFO', category: 'WEBHOOK', source: 'inbox', message: line,
+      context: { object: root.object ?? null, accounts: (root.entry ?? []).slice(0, 5).map((x) => String(x?.id ?? '')), types: [...new Set(events.map((e) => e.type))], ...skipped } })
+  } else {
+    console.warn(`[INFO] WEBHOOK/inbox: ${line}`)
+  }
   return json(req, { ok: true, events: events.length, stored })
 }
 
@@ -810,7 +836,7 @@ async function webchat(req: Request): Promise<Response> {
   const app = app0
   if (ai.handle) {
     background(answerConversation({ admin, merchantId, appSecret: app.app_secret ?? '' }, r.conversation_id, { settleMs: 2500, deadline: Date.now() + 27_000 })
-      .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${(err as Error).message}` })))
+      .catch((err) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId, message: `AI assistant run failed: ${failureDetail(err)}`, error: err })))
   } else if (!flowSent) {
     const plan = await rpc<AutomationPlan>(admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id }).catch(() => null)
     for (const rule of plan?.replies ?? []) {

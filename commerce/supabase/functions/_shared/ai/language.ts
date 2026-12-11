@@ -73,6 +73,18 @@ export function askedLanguage(text: string | null | undefined): Lang | null {
   return null
 }
 
+const SHORT_ANSWER = new Set([
+  'yes', 'yeah', 'yep', 'yup', 'ya', 'ok', 'okay', 'okey', 'k', 'kk', 'sure', 'confirm', 'confirmed', 'done', 'right', 'alright', 'no', 'nope', 'na', 'nah',
+  'ji', 'jee', 'jii', 'g', 'hae', 'haa', 'haan', 'han', 'ha', 'hya', 'hmm', 'hm', 'hum', 'accha', 'acha', 'achha', 'thik', 'ache', 'ase',
+  'জি', 'জ্বি', 'জী', 'জ্বী', 'হ্যাঁ', 'হ্যা', 'হা', 'হাঁ', 'হুম', 'ঠিক', 'আছে', 'আচ্ছা', 'ওকে', 'কনফার্ম', 'না',
+  'please', 'pls', 'plz', 'thanks', 'thank', 'you', 'dhonnobad', 'vai', 'bhai', 'vaiya', 'bhaiya', 'apu', 'sir', 'ধন্যবাদ', 'ভাই', 'ভাইয়া', 'আপু',
+])
+/** "yes", "ji", "জি", "ok thanks": too short to say which language the chat is in. */
+function shortAnswer(text: string): boolean {
+  const w = text.toLowerCase().replace(/[^a-z\u0980-\u09ff\s]/g, ' ').split(/\s+/).filter(Boolean)
+  return w.length > 0 && w.length <= 4 && w.every((x) => SHORT_ANSWER.has(x))
+}
+
 /** The language of the answer: the store's choice, or (Auto) the customer's — their latest clear message, a request to switch winning. */
 export function replyLanguage(setting: ReplySetting, previous: Lang | null, customerTexts: string[]): Lang {
   if (setting !== 'AUTO' && setting !== 'BANGLISH_EN') return setting
@@ -81,6 +93,8 @@ export function replyLanguage(setting: ReplySetting, previous: Lang | null, cust
   for (let i = customerTexts.length - 1; i >= 0; i--) {
     const asked = askedLanguage(customerTexts[i])
     if (asked) return allowed(asked)
+    // "yes", "ji", "জি", "ok": a short answer keeps the language the chat is in (the owner, 11 Dec 2026).
+    if (shortAnswer(customerTexts[i])) continue
     const seen = detectLanguage(customerTexts[i])
     if (seen) return allowed(seen)
   }

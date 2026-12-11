@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/button'
 import { AdjustCreditsDialog } from '@/features/platform/services/adjust-credits-dialog'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { setMerchantFeature } from '@/services/billing'
-import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiUnlimited, type PlatformAiStore } from '@/services/credits'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiUnlimited, platformAiUsage, type PlatformAiStore } from '@/services/credits'
 
 /**
  * Super Admin → Credits & Wallets → AI replies: whether stores are charged for AI replies, what was used and paid,
@@ -29,6 +30,7 @@ export function AiBillingPanel() {
   const health = useQuery({ queryKey: ['platform-ai-health'], queryFn: () => platformAiHealth(7) })
   const [featuring, setFeaturing] = useState<{ store: PlatformAiStore; on: boolean } | null>(null)
   const [crediting, setCrediting] = useState<PlatformAiStore | null>(null)
+  const [usageOf, setUsageOf] = useState<PlatformAiStore | null>(null)
   const manage = can('credits', 'manage')
   const done = (next: Awaited<ReturnType<typeof platformAiBilling>>) => { qc.setQueryData(['platform-ai-billing'], next); void qc.invalidateQueries({ queryKey: ['platform-credits'] }) }
   const charge = useMutation({ mutationFn: (on: boolean) => platformAiBillingSave(on), onSuccess: (v) => { done(v); toast.success(v.enforce ? 'AI replies are charged now' : 'AI replies are free again') }, onError: (e) => toast.error(toUserMessage(e)) })
@@ -90,7 +92,7 @@ export function AiBillingPanel() {
                   <th className="px-4 py-2 font-medium">Store</th><th className="px-3 py-2 text-right font-medium">Replies, 30 days</th><th className="px-3 py-2 text-right font-medium">Failed</th>
                   <th className="px-3 py-2 text-right font-medium">Credits used</th><th className="px-3 py-2 text-right font-medium">Credits left</th><th className="px-3 py-2 text-right font-medium">Paid in all</th>
                   {h && <th className="px-3 py-2 text-right font-medium">AI Messaging</th>}
-                  <th className="px-3 py-2 text-right font-medium">Unlimited</th><th className="px-4 py-2 text-right font-medium">Credits</th>
+                  <th className="px-3 py-2 text-right font-medium">Owner plan</th><th className="px-4 py-2 text-right font-medium">Credits</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -100,18 +102,19 @@ export function AiBillingPanel() {
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.replies_d30)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.failed_d30)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatNumber(s.used_d30)}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{s.unlimited ? '∞' : formatNumber(s.available)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{s.unlimited ? 'Unlimited' : formatNumber(s.available)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatMoney(s.paid_all)}</td>
                     {h && <td className="px-3 py-2 text-right"><Switch checked={allowed(s.id)} disabled={!can('features', 'edit') || feature.isPending} onCheckedChange={(on) => setFeaturing({ store: s, on })} aria-label={`AI Messaging for ${s.name}`} /></td>}
-                    <td className="px-3 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Unlimited AI replies for ${s.name}`} /></td>
-                    <td className="px-4 py-2 text-right">{(can('credits', 'create') || manage) && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setCrediting(s)}>Add or remove</Button>}</td>
+                    <td className="px-3 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Owner plan (free, unlimited AI replies) for ${s.name}`} /></td>
+                    <td className="px-4 py-2 text-right">{(can('credits', 'create') || manage) && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setCrediting(s)}>Add or remove</Button>}{' '}
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setUsageOf(s)}>History</Button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="border-t px-4 py-2 text-xs text-muted-foreground">An unlimited store is never charged and never stopped. Only people who manage credits here can set it; a store cannot.{h ? ' AI Messaging off: the AI answers no chat in that store, and its team\'s inbox works as before. It can also be switched per plan under Features.' : ''}</p>
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Owner plan: free and unlimited, for your own in-house brands. Such a store is never charged and never stopped. Only people who manage credits here can set it; a store cannot. History shows a store's answers per day and every credit added or taken away.{h ? ' AI Messaging off: the AI answers no chat in that store, and its team\'s inbox works as before. It can also be switched per plan under Features.' : ''}</p>
       </section>
 
       {h && (
@@ -154,6 +157,50 @@ export function AiBillingPanel() {
         </section>
       )}
 
+      {h?.slow && h.missing && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-xl border" data-testid="platform-ai-slow">
+            <div className="border-b px-4 py-2.5">
+              <h2 className="text-sm font-medium">Slow answers</h2>
+              <p className="text-xs text-muted-foreground">Answers that took 20 seconds or more, last {h.days} days.</p>
+            </div>
+            {h.slow.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">No answer took 20 seconds or more.</p> : (
+              <ul className="divide-y text-sm">
+                {h.slow.map((x) => (
+                  <li key={x.store_id} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-4 py-2">
+                    <span className="min-w-0 flex-1 font-medium">{x.store}</span>
+                    <span className="font-mono tabular-nums">{formatNumber(x.slow)} of {formatNumber(x.replies)}</span>
+                    <span className="text-xs text-muted-foreground">usually {seconds(x.median_ms)} · longest {seconds(x.max_ms)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="rounded-xl border" data-testid="platform-ai-missing">
+            <div className="border-b px-4 py-2.5">
+              <h2 className="text-sm font-medium">Missing replies</h2>
+              <p className="text-xs text-muted-foreground">Chats that have waited more than 30 minutes for a person, now.</p>
+            </div>
+            {h.missing.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">No chat has waited more than 30 minutes.</p> : (
+              <ul className="divide-y text-sm">
+                {h.missing.map((x) => (
+                  <li key={x.store_id} className="px-4 py-2">
+                    <p className="flex flex-wrap items-baseline gap-x-4">
+                      <span className="min-w-0 flex-1 font-medium">{x.store}</span>
+                      <span className="font-mono tabular-nums">{formatNumber(x.count)}</span>
+                      {x.oldest_at && <span className="text-xs text-muted-foreground">longest wait {timeAgo(x.oldest_at)}</span>}
+                    </p>
+                    {(x.reasons ?? []).map((r) => (
+                      <p key={r.reason} className="text-xs break-words text-muted-foreground">{formatNumber(r.count)}× {r.reason}</p>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
+
       <ConfirmDialog open={switching !== null} onOpenChange={(o) => !o && setSwitching(null)}
         title={switching ? 'Start charging for AI replies?' : 'Stop charging for AI replies?'}
         description={switching ? 'From now on each AI reply delivered costs the store one credit. A store without credits (and not marked unlimited) is no longer answered by the AI: its chats wait for its team in Unreplied.'
@@ -167,11 +214,77 @@ export function AiBillingPanel() {
         onConfirm={() => { if (featuring) feature.mutate(featuring); setFeaturing(null) }} />
       {crediting && <AdjustCreditsDialog open onOpenChange={(o) => { if (!o) { setCrediting(null); void qc.invalidateQueries({ queryKey: ['platform-ai-billing'] }) } }}
         merchant={{ id: crediting.id, number: crediting.number, name: crediting.name }} type="AI" />}
+      {usageOf && <UsageDialog store={usageOf} onClose={() => setUsageOf(null)} />}
       <ConfirmDialog open={!!marking} onOpenChange={(o) => !o && setMarking(null)}
-        title={marking?.unlimited ? `Take unlimited AI replies away from ${marking?.name}?` : `Give ${marking?.name} unlimited AI replies?`}
-        description={marking?.unlimited ? 'It will need credits like every other store while charging is on.' : 'It is never charged for AI replies and never stopped for lack of credits. The change is written to the audit log.'}
-        confirmLabel={marking?.unlimited ? 'Take away' : 'Give unlimited'}
+        title={marking?.unlimited ? `Take the Owner plan away from ${marking?.name}?` : `Put ${marking?.name} on the Owner plan?`}
+        description={marking?.unlimited ? 'It will need credits like every other store while charging is on.' : 'The Owner plan is free and unlimited, for your own in-house brands: the store is never charged for AI replies and never stopped for lack of credits. The change is written to the audit log.'}
+        confirmLabel={marking?.unlimited ? 'Take away' : 'Put on the Owner plan'}
         onConfirm={() => { if (marking) unlimited.mutate(marking); setMarking(null) }} />
     </div>
+  )
+}
+
+const seconds = (ms: number | null | undefined) => (ms == null ? 'not known' : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`)
+const LEDGER: Record<string, string> = { RECHARGE: 'Bought', PROMO: 'Gift', ADJUSTMENT: 'Changed by hand', REFUND: 'Refund', EXPIRY: 'Expired', USAGE: 'Used' }
+
+/** One store's AI usage: answers per day, and every credit added or taken away, with who and why. */
+function UsageDialog({ store, onClose }: { store: PlatformAiStore; onClose: () => void }) {
+  const q = useQuery({ queryKey: ['platform-ai-usage', store.id], queryFn: () => platformAiUsage(store.id, 30), retry: false })
+  const u = q.data
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-2xl" data-testid="platform-ai-usage">
+        <DialogHeader>
+          <DialogTitle>AI usage: {store.name}</DialogTitle>
+          <DialogDescription>The last 30 days. Counts only: no customer message is shown here.</DialogDescription>
+        </DialogHeader>
+        {q.error ? <p className="text-sm text-muted-foreground">The history is not installed yet: run the latest SQL (SQL 19), then open this again.</p> : !u ? <LoadingState /> : (
+          <div className="max-h-[70vh] space-y-4 overflow-y-auto">
+            <StatGroup>
+              <StatCard label="Answers" value={formatNumber(u.totals.replies)} hint={u.totals.median_ms ? `usually ${seconds(u.totals.median_ms)}` : 'in 30 days'} />
+              <StatCard label="Failed" value={formatNumber(u.totals.failed)} hint={`${formatNumber(u.totals.slow)} slow`} />
+              <StatCard label="Passed to the team" value={formatNumber(u.totals.handed_over)} hint="in 30 days" />
+              <StatCard label="Credits" value={u.unlimited ? 'Owner plan' : formatNumber(u.balance)} hint={`${formatNumber(u.credits_used)} used`} />
+            </StatGroup>
+            <section>
+              <h3 className="mb-1 text-sm font-medium">Per day</h3>
+              {u.by_day.length === 0 ? <p className="text-sm text-muted-foreground">The AI answered nothing in this store in the last 30 days.</p> : (
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-left text-xs text-muted-foreground">
+                    <th className="py-1.5 font-medium">Day</th><th className="py-1.5 text-right font-medium">Answers</th><th className="py-1.5 text-right font-medium">Failed</th>
+                    <th className="py-1.5 text-right font-medium">To the team</th><th className="py-1.5 text-right font-medium">Credits used</th>
+                  </tr></thead>
+                  <tbody className="divide-y">
+                    {u.by_day.map((d) => (
+                      <tr key={d.day}>
+                        <td className="py-1.5 font-mono text-xs">{d.day}</td>
+                        <td className="py-1.5 text-right font-mono tabular-nums">{formatNumber(d.replies)}</td>
+                        <td className="py-1.5 text-right font-mono tabular-nums">{formatNumber(d.failed)}</td>
+                        <td className="py-1.5 text-right font-mono tabular-nums">{formatNumber(d.handed_over)}</td>
+                        <td className="py-1.5 text-right font-mono tabular-nums">{formatNumber(d.credits)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+            <section>
+              <h3 className="mb-1 text-sm font-medium">Credits added and taken away</h3>
+              {u.ledger.length === 0 ? <p className="text-sm text-muted-foreground">No AI credit was ever added to or taken from this store.</p> : (
+                <ul className="divide-y text-sm">
+                  {u.ledger.map((l) => (
+                    <li key={l.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-1.5">
+                      <span className={`w-16 shrink-0 text-right font-mono tabular-nums ${l.amount < 0 ? 'text-destructive' : ''}`}>{l.amount > 0 ? '+' : ''}{formatNumber(l.amount)}</span>
+                      <span className="min-w-0 flex-1 break-words">{LEDGER[l.kind] ?? l.kind}{l.reason ? `: ${l.reason}` : ''}</span>
+                      <span className="text-xs text-muted-foreground" title={formatDateTime(l.created_at)}>{l.by} · {timeAgo(l.created_at)} · {formatNumber(l.balance_after)} left</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }

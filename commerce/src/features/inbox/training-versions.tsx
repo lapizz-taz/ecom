@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Eye, GitCompareArrows, History, MoreHorizontal, Pencil, Play, RotateCcw, Rocket, Save } from 'lucide-react'
+import { ArrowRight, Eye, GitCompareArrows, History, MoreHorizontal, Pencil, Play, RotateCcw, Rocket, Save, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
@@ -16,7 +16,8 @@ import { formatDateTime, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
-  trainingGet, trainingPublish, trainingRename, trainingRestore, trainingSave, type TrainingVersion, type TrainingView, trainingView, versionsNotInstalled,
+  trainingGet, trainingPublish, trainingRename, trainingRestore, trainingSave, trainingTrash, trainingUntrash, type TrainingVersion, type TrainingView, trainingView,
+  type TrashedVersion, versionsNotInstalled,
 } from '@/services/ai-training'
 import { changesText, compareTraining, CONFIG_LABELS, type DiffLine, show } from './training-diff'
 
@@ -129,6 +130,24 @@ export function TrainingVersions() {
   const [open, setOpen] = useState<TrainingVersion | null>(null)
   const [compare, setCompare] = useState<{ a: string; b: string } | null>(null)
   const [restoring, setRestoring] = useState<TrainingVersion | null>(null)
+  const [trashing, setTrashing] = useState<TrainingVersion | null>(null)
+  const trash = useMutation({
+    mutationFn: (version: TrainingVersion) => trainingTrash(version.id),
+    onSuccess: (v, version) => {
+      refresh(v)
+      toast.success(`Version ${version.number} is in the trash. It is deleted in ${v.trash_days ?? 14} days; until then you can put it back.`)
+      setTrashing(null)
+    },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
+  const untrash = useMutation({
+    mutationFn: (version: TrashedVersion) => trainingUntrash(version.id),
+    onSuccess: (v, version) => {
+      refresh(v)
+      toast.success(`Version ${version.number} is back with your versions.`)
+    },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
   const restore = useMutation({
     mutationFn: (version: TrainingVersion) => trainingRestore(version.id),
     onSuccess: (v, version) => {
@@ -197,6 +216,13 @@ export function TrainingVersions() {
                         <DropdownMenuItem onSelect={() => setRestoring(ver)}><RotateCcw /> {ver.status === 'ARCHIVED' ? 'Restore as a new version' : 'New version from this one'}</DropdownMenuItem>
                         {ver.status !== 'PUBLISHED' && <DropdownMenuItem onSelect={() => setAsk({ mode: 'publish', version: ver })}><Rocket /> Publish this version</DropdownMenuItem>}
                         <DropdownMenuItem onSelect={() => setAsk({ mode: 'rename', version: ver })}><Pencil /> Rename</DropdownMenuItem>
+                        {/* The trash (SQL 19): any version but the one customers are answered from. */}
+                        {v.trash && ver.status !== 'PUBLISHED' && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem variant="destructive" onSelect={() => setTrashing(ver)}><Trash2 /> Move to trash</DropdownMenuItem>
+                          </>
+                        )}
                       </>
                     )}
                   </DropdownMenuContent>
@@ -205,6 +231,42 @@ export function TrainingVersions() {
             )
           })}
         </ul>
+      )}
+
+      {v.trash && (
+        <section className="space-y-2" data-testid="training-trash">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="flex items-center gap-2 text-sm font-medium"><Trash2 className="size-4 text-muted-foreground" /> Trash</h3>
+            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+              A version in the trash is kept for {v.trash_days ?? 14} days, then deleted for good. Put it back any time before that.
+            </p>
+          </div>
+          {v.trash.length === 0 ? (
+            <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
+              The trash is empty. To remove an old version, open its ⋯ menu and choose Move to trash.
+            </p>
+          ) : (
+            <ul className="divide-y rounded-xl border">
+              {v.trash.map((t) => (
+                <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" data-testid="trashed-version">
+                  <span className="w-10 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">v{t.number}</span>
+                  <div className="min-w-0 flex-1 basis-56">
+                    <p className="text-sm font-medium break-words">{t.name}</p>
+                    <p className="text-xs text-muted-foreground" title={formatDateTime(t.trashed_at)}>
+                      Moved to the trash {timeAgo(t.trashed_at)}{t.trashed_by_name ? ` by ${t.trashed_by_name}` : ''}
+                    </p>
+                  </div>
+                  <span className={cn('shrink-0 text-xs tabular-nums', t.days_left <= 2 ? 'text-destructive' : 'text-muted-foreground')} title={`Deleted on ${formatDateTime(t.delete_at)}`}>
+                    {t.days_left <= 0 ? 'Deleted today' : `Deleted in ${t.days_left} day${t.days_left === 1 ? '' : 's'}`}
+                  </span>
+                  {v.can_manage && (
+                    <Button variant="outline" size="sm" disabled={untrash.isPending} onClick={() => untrash.mutate(t)}><Undo2 /> Put back</Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
 
       {v.audit.length > 0 && (
@@ -225,6 +287,23 @@ export function TrainingVersions() {
       {ask && <NameDialog ask={ask} view={v} onClose={() => setAsk(null)} />}
       {open && <VersionDialog version={open} onClose={() => setOpen(null)} />}
       {compare && <CompareDialog view={v} start={compare} onClose={() => setCompare(null)} />}
+      {trashing && (
+        <Dialog open onOpenChange={(o) => !o && setTrashing(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Move Version {trashing.number} to the trash?</DialogTitle>
+              <DialogDescription>
+                {trashing.name} leaves your list of versions and waits in the trash for {v.trash_days ?? 14} days. You can put it back any time before that.
+                After {v.trash_days ?? 14} days it is deleted for good. Customers are not affected{v.published ? `: they keep getting Version ${v.published.number}` : ''}.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setTrashing(null)}>Cancel</Button>
+              <Button variant="destructive" disabled={trash.isPending} onClick={() => trash.mutate(trashing)}>{trash.isPending ? <Spinner /> : <Trash2 />} Move to trash</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
       {restoring && (
         <Dialog open onOpenChange={(o) => !o && setRestoring(null)}>
           <DialogContent className="sm:max-w-md">
@@ -247,7 +326,8 @@ export function TrainingVersions() {
   )
 }
 
-const AUDIT: Record<string, string> = { SAVED: 'Saved', PUBLISHED: 'Published', RESTORED: 'Made', RENAMED: 'Renamed', AUTOSAVED: 'Kept the draft as', INITIAL: 'First version:' }
+const AUDIT: Record<string, string> = { SAVED: 'Saved', PUBLISHED: 'Published', RESTORED: 'Made', RENAMED: 'Renamed', AUTOSAVED: 'Kept the draft as', INITIAL: 'First version:',
+  TRASHED: 'Moved to the trash:', UNTRASHED: 'Put back from the trash:', DELETED: 'Deleted' }
 
 function Lines({ lines }: { lines: DiffLine[] }) {
   if (!lines.length) return <p className="py-6 text-center text-sm text-muted-foreground">These two have the same training.</p>

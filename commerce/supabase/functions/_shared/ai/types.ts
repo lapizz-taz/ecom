@@ -40,6 +40,8 @@ export interface Pending {
   totals?: Totals
   /** The delivery area's working days ("1-2"), for the confirmation. */
   days?: string | null
+  /** A change: the order's products as they were before it (name and quantity), so the customer hears "from 1 to 2". */
+  before?: Array<{ name: string; variant?: string | null; quantity: number }>
   created_at: string
   /** When the summary reached the customer (set once the reply is sent). */
   presented_at?: string | null
@@ -56,7 +58,10 @@ export interface Memory {
   focus?: { product_id: string; name: string; variant_id?: string; variant?: string }
   /** What each customer photo was matched to, by message id. */
   photos?: Record<string, PhotoMatch[]>
-  last_order?: { id: string; number: string; total: number }
+  /** The order last placed in this chat; `key` (its products and quantities) and `at` keep the same order from being started again by a question about it. */
+  last_order?: { id: string; number: string; total: number; key?: string; at?: string }
+  /** The customer was asked which product their photo shows (it matched none with confidence): the message id of that photo. A second photo nobody can place goes to the team. */
+  photo_asked?: string
   /** Set by the database when the store's hand-over time passed with no answer from the team: the assistant answers again (once). */
   resumed?: string
   /** The products the order details were last asked for (variant and quantity): the same ask is not introduced twice. */

@@ -616,7 +616,7 @@ CREATE TABLE ai_training_audit (
   detail TEXT,
   actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
-  CONSTRAINT ai_training_audit_action_check CHECK ("action" IN ('SAVED', 'PUBLISHED', 'RESTORED', 'RENAMED', 'AUTOSAVED', 'INITIAL')),
+  CONSTRAINT ai_training_audit_action_check CHECK ("action" IN ('SAVED', 'PUBLISHED', 'RESTORED', 'RENAMED', 'AUTOSAVED', 'INITIAL', 'TRASHED', 'UNTRASHED', 'DELETED')),
   CONSTRAINT ai_training_audit_detail_check CHECK (length(detail) <= 500),
   CONSTRAINT ai_training_audit_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_training_audit_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
@@ -637,6 +637,8 @@ CREATE TABLE ai_training_versions (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   published_by TEXT CHECK (published_by IS NULL OR length(published_by) = 36),
   published_at TEXT CHECK (published_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', published_at) = published_at),
+  trashed_at TEXT CHECK (trashed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', trashed_at) = trashed_at),
+  trashed_by TEXT CHECK (trashed_by IS NULL OR length(trashed_by) = 36),
   PRIMARY KEY (id),
   CONSTRAINT ai_training_versions_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 120),
   CONSTRAINT ai_training_versions_note_check CHECK (length(note) <= 1000),
@@ -647,6 +649,7 @@ CREATE TABLE ai_training_versions (
   CONSTRAINT ai_training_versions_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_training_versions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT ai_training_versions_published_by_fkey FOREIGN KEY (published_by) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT ai_training_versions_trashed_by_fkey FOREIGN KEY (trashed_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_training_versions_merchant_id_number_key UNIQUE (merchant_id, number)
 ) STRICT;
 
@@ -5923,6 +5926,8 @@ CREATE INDEX ai_training_audit_recent_idx ON ai_training_audit (merchant_id, cre
 CREATE UNIQUE INDEX ai_training_versions_one_published ON ai_training_versions (merchant_id) WHERE (status = 'PUBLISHED');
 
 CREATE INDEX ai_training_versions_recent_idx ON ai_training_versions (merchant_id, number desc);
+
+CREATE INDEX ai_training_versions_trash_idx ON ai_training_versions (trashed_at) WHERE (trashed_at is not null);
 
 CREATE INDEX api_keys_merchant_idx ON api_keys (merchant_id);
 

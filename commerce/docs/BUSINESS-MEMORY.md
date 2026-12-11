@@ -825,7 +825,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     published, any older one); each reply says which version answered; nothing is sent, ordered, booked or charged.
   - Credits and Billing (SQL 13, `20261230000200_ai_credits.sql`): one delivered AI answer is one credit (ledger key
     `ai-reply:<claim lease>`, so a retry is not charged twice; failed answers, failed deliveries and test chats cost nothing).
-    Packages "AI Messaging Starter" ৳5,000 for 6,600 credits and "AI Messaging Pro" ৳7,800 for 10,000, valid 30 days, editable in
+    Packages "AI Messaging Starter" ৳5,000 for 6,600 credits and "AI Messaging Pro" ৳7,800 for 10,000 (৳7,000 once SQL 19 is run, at the owner's word on 11 Dec 2026), valid 30 days, editable in
     Super Admin → Credits (AI type, "Valid for (days)"). Charging is OFF until Super Admin → Credits → AI replies switches it on
     (`ai_billing.enforce`); with it on, a store with no credits stops answering and its chats wait in Unreplied ("AI reply
     credits ran out"). `merchants.ai_unlimited` (`platform_ai_unlimited`: only a Super Admin, checked on the server; a platform
@@ -958,6 +958,67 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     Not checked live: nothing here was run with a real AI model or a real Meta connection; whether the Worker's request limit
     is what stopped the two runs; whether a slower pace of product photos avoids Meta's hold (the pace was not changed: the
     default is still every product of the kind, up to 20; Settings → Showing products can set 3, 5 or 10 at a time).
+
+- The owner's second list of 11 Dec 2026 (11 points, a picture of the Error Tracker with 14 open errors, and "new tab version
+  control … trash … keep there for 14 days, after that deleted"; built 11 Dec 2026, every store; SQL 19,
+  `supabase/migrations/20261231000200_ai_version_trash_usage.sql`, safe to run again, run after SQL 18. NOT RUN ON THE LIVE
+  DATABASE YET AND NOT PUBLISHED: it waits for the owner to run SQL 19 and say push).
+  - Version Control (`/admin/ai/versions`, a page of its own under AI Controls in the AI Messaging menu, managers only; the
+    menu is nine rows and 25 pages): the version bar (which version customers get, Publish), every saved version (open,
+    compare, test, new version from it, rename) and the trash. ⋯ → Move to trash on any version but the published one
+    (`ai_training_trash`); the trash lists each with "Deleted in N days" and Put back (`ai_training_untrash`); 14 days after it
+    was trashed a version is deleted for good (`ai_training_versions.trashed_at`; the daily job `ai-training-trash`,
+    `_platform_ai_training_purge`, and whenever someone uses the trash, `_ai_training_purge_store`), with a line in "Who did
+    what" (TRASHED, UNTRASHED, DELETED). The published version can never be trashed (VERSION_LIVE), a version that is
+    published leaves the trash by itself (a trigger), and a version number is never used twice (the next number is above
+    every number in the history). The version bar is no longer on AI Controls (a line at the bottom points here; it stays on
+    AI Trainer, AI Knowledge and AI Product Map, and AI Trainer → Version history shows the same list).
+  - AI Controls: two switches at the top, AI replies and AI comment replies, each with what it is doing now ("On: answering
+    chats on 2 channels", "On, but no channel is chosen below", "Off: your team answers comments"; `topSwitches` in
+    `ai-controls.tsx`). AI replies turned on with no channel chosen chooses every connected channel. AI comment replies is
+    one switch for both kinds (under the comment, in their inbox). The rest is below under Advanced settings (each channel,
+    the hand-over time, the two comment switches, bad comments), then How it replies and Showing products.
+  - The assistant (`_shared/ai/`):
+    - A photo that could be the shop's but matches none with confidence (below 0.6): one question first, in the shop's words
+      (`photoAskText`: "Chobi ta dekhe thik bujhte parchi na kon product ta. Apni ki Moon Ring er kotha bolchen?", naming up
+      to two products it came close to, 0.45 or more, never showing or pricing them; with none close it asks the product's
+      name or the post). Asked once per chat session (`memory.photo_asked`); a second photo nobody can place goes to the
+      team as before. A photo of something the shop does not sell at all still gets "not our product".
+    - A short answer ("yes", "ji", "জি", "ok thanks", "na") keeps the language the chat is in (`replyLanguage`).
+    - "Two Stone Ring" is a name, not two of them: a quantity above 1 needs a number the customer wrote themselves outside
+      the product's name (`quantityWritten` in `confirm.ts`); without one the order is for 1, and a change of quantity is
+      refused until they say how many.
+    - A plain yes ("yes", "confirm", "জি", "হ্যাঁ", "ji", "ok", "thik ache") to the summary they were shown always places the
+      order, or applies the change, once: when the model does something else (live, a "Yes" got ring photos) or every model
+      is down, the engine calls the same tool itself (`confirmYes` in `engine.ts`; the summary's id is the order's key).
+      Not when their message says more than yes, when the shop asked something else after the summary, or when the
+      summary never reached them.
+    - Right after an order, the same products are not ordered again unless the customer asks to (30 minutes;
+      `memory.last_order.key`, prepare_order's `again`): "product er link den" gets the link (get_product).
+    - A quantity change, once saved: "Moon Ring er quantity 1 ta theke 2 ta kora hoyeche." (BN "… এর পরিমাণ ১টা থেকে ২টা
+      করা হয়েছে।", EN "quantity changed from 1 to 2."), then the products and the new total. No "bhaiya" or "apu" (the
+      owner's example had "ভাইয়া"): the customer may be either, as decided on 8 Dec.
+    - Already there and tested again for this list: "show all" after a kind means that kind; a reply to the third photo is
+      about the third product; cancel in chat by the order's status; each store its own assistant; the hand-over timer; a
+      fallback model reads the same chat (the history is kept in Fullfilio, not in the model).
+  - Super Admin → Credits → AI replies: the "Unlimited" column is "Owner plan" (free and unlimited, for in-house brands;
+    still `merchants.ai_unlimited`, set by a Super Admin only). AI Messaging Pro is ৳7,000 (it was ৳7,800; changed only where
+    the price was still ৳7,800). History per store (`platform_ai_usage`): answers, failed tries, hand-overs and credits used
+    per day, and every credit added or taken away with who and why. "Slow answers" (20 seconds or more, per store, with the
+    usual and the longest time) and "Missing replies" (chats that have waited over 30 minutes for a person, with why) in
+    `platform_ai_health`. Counts and the error only, never a customer's words.
+  - The Error Tracker's 14 open errors (read on the live database, the entries only): the statement timeouts (57014) and
+    "Something went wrong" entries all fall in the same minutes across unrelated pages (9 Dec 10:13 and 21:08 UTC, 10 Dec
+    08:23 to 08:34 UTC = 14:23 to 14:34 in Dhaka, when the owner's test chat stalled): the whole database was slow then, not
+    one query. The database is a small one (60 connections, 224 MB of shared memory, 22 scheduled jobs, 6 of them every
+    minute); what made it stall is not proven. Fixed in code: the line "Meta webhook: 1 event(s), 1 stored" (16,199
+    entries) is written to the error log only when something was not stored; an unfinished AI setup, a version that is
+    live and a message Meta refused are no longer reported as errors by the admin; a private reply Meta refuses (code 100,
+    subcode 2534025) says why (one private reply per comment, within 7 days); "AI assistant run failed" names the error's
+    code, status and cause. The Page-on-hold entries are Meta's own (Channels → Needs attention).
+  - Tested: unit 1,759 passed (`engine.test.ts`: the owner's 11 points, each with the reply expected and the order or inbox state after it, and a yes to a change on an order printed meanwhile; `ai-controls.test.ts`, `ai-nav.test.ts`, `send-failure.test.ts`, `monitoring.test.ts`); database 1,029 of 1,030 on Postgres, the one failure the old ৳7,800 price in `ai-credits.test.ts`, updated, then that file passed; `supabase/tests/db/ai-version-trash-usage.test.ts` 9 of 9 on Postgres and the Cloudflare copy (the trash, 14 days, the live version never trashed or deleted, numbers never reused, one store's trash untouched by another's, managers only, the ৳7,000 package, usage history, slow and missing replies, and two stores with different catalogs and delivery charges, ৳80 and ৳120, also after a Page is removed and connected again); the browser run (`scripts/audit/ai-assistant-e2e.cjs`, run 81, 230 of 230: the earphones photo asked about once, then the team; the two switches; Version Control's trash; Super Admin's usage).
+  - Not checked live: nothing here was run with a real AI model or a real Meta connection; the daily delete job on the live
+    database; whether a larger Supabase compute ends the stalls.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

@@ -59,6 +59,11 @@ describe('reports to the Super Admin error tracker', () => {
 
   it('skips expected outcomes, browser noise, repeats within 30 seconds, and people who are not staff', () => {
     reportError(new AppError('Phone is required', 'VALIDATION'))
+    // The database's own "CODE: what to do" answers are not errors either, whatever they came wrapped in (11 Dec 2026:
+    // an unfinished AI setup and a private reply Meta refused were in the Error Tracker).
+    reportError(new AppError('SETUP_INCOMPLETE: still to answer: Payment methods (P0001)', 'UNKNOWN'))
+    reportError(new AppError('Meta did not take the private message', 'META_REJECTED'))
+    reportError(new Error('VERSION_LIVE: customers are answered from Version 3.'))
     reportError(new Error('ResizeObserver loop completed with undelivered notifications.'))
     reportError(new Error('This Page is already connected'), {})
     reportError(new Error('This Page is already connected'), {})

@@ -213,6 +213,7 @@ const shared: RouteObject[] = [
       // The inbox itself inside the workspace: the AI assistant's lists, filling the page (no Messaging tab row).
       admin('ai/inbox', () => import('@/pages/admin/inbox'), MESSAGING_SETUP),
       admin('ai/controls', () => import('@/pages/admin/ai/controls'), 'inbox.manage'),
+      admin('ai/versions', () => import('@/pages/admin/ai/versions'), 'inbox.manage'),
       admin('ai/meta-ads', () => import('@/pages/admin/ai/meta-ads'), MESSAGING_SETUP),
       admin('ai/meta-conversations', () => import('@/pages/admin/ai/meta-conversations'), MESSAGING_SETUP),
       admin('ai/performance', () => import('@/pages/admin/ai/performance'), 'inbox.manage'),
