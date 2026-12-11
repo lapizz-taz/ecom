@@ -13,7 +13,6 @@ import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { duration } from '@/pages/admin/inbox-reports'
 import { aiBusinessView } from '@/services/ai-business'
 import { type AiDashboard, aiDashboard } from '@/services/ai-messaging'
-import { BrandLogo } from '@/components/brand/brand-logo'
 
 /** One line about yesterday, written from yesterday's own counts. */
 export function yesterdayLine(y: AiDashboard['yesterday']): string {
@@ -98,8 +97,8 @@ export default function AiDashboardPage() {
             action={<Link to="/admin/ai/leads" className="text-sm text-primary hover:underline">Lead Center</Link>}>
             <StatGroup>
               <StatCard label="Total leads" value={formatNumber(d.leads.total)} hint={`${formatNumber(d.leads.won)} became an order`} />
-              <StatCard label="Facebook leads" icon={<BrandLogo brand="facebook" size={16} decorative />} value={formatNumber(d.leads.by_platform.FACEBOOK ?? 0)} />
-              <StatCard label="Instagram leads" icon={<BrandLogo brand="instagram" size={16} decorative />} value={formatNumber(d.leads.by_platform.INSTAGRAM ?? 0)} />
+              <StatCard label="Facebook leads" value={formatNumber(d.leads.by_platform.FACEBOOK ?? 0)} />
+              <StatCard label="Instagram leads" value={formatNumber(d.leads.by_platform.INSTAGRAM ?? 0)} />
               <StatCard label="WhatsApp leads" value={formatNumber(d.leads.by_platform.WHATSAPP ?? 0)} />
               <StatCard label="Most leads from" value={d.leads.best_source ? PLATFORM[d.leads.best_source]?.label ?? d.leads.best_source : '—'} />
             </StatGroup>
@@ -110,9 +109,9 @@ export default function AiDashboardPage() {
             <StatGroup>
               <StatCard label="Taken by the AI" value={formatNumber(d.orders.by_ai)} hint={formatMoney(d.orders.ai_value)} />
               <StatCard label="All chat orders" value={formatNumber(d.orders.total)} hint={formatMoney(d.orders.value)} />
-              <StatCard label="Messenger" icon={<BrandLogo brand="messenger" size={16} decorative />} value={formatNumber(d.orders.by_platform.FACEBOOK ?? 0)} />
-              <StatCard label="Instagram" icon={<BrandLogo brand="instagram" size={16} decorative />} value={formatNumber(d.orders.by_platform.INSTAGRAM ?? 0)} />
-              <StatCard label="WhatsApp" icon={<BrandLogo brand="whatsapp" size={16} decorative />} value={formatNumber(d.orders.by_platform.WHATSAPP ?? 0)} />
+              <StatCard label="Messenger" value={formatNumber(d.orders.by_platform.FACEBOOK ?? 0)} />
+              <StatCard label="Instagram" value={formatNumber(d.orders.by_platform.INSTAGRAM ?? 0)} />
+              <StatCard label="WhatsApp" value={formatNumber(d.orders.by_platform.WHATSAPP ?? 0)} />
               <StatCard label="Chat to order" value={rate(d.orders.converted, d.orders.new_chats)} hint={`${formatNumber(d.orders.converted)} of ${formatNumber(d.orders.new_chats)} new chats`} />
             </StatGroup>
           </Panel>
