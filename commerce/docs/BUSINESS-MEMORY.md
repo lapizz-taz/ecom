@@ -1073,6 +1073,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   already in place (checked live: 140 product and 19 stock webhooks, every linked item in step). Also: the chat list has no
   platform badge on the avatar; Orders now's labels are darker and the help card's picture covers the card; the AI Messaging
   dashboard's lead and chat-order figures have no brand logos.
+- Only the reply reaches the customer (11 Dec 2026, after a live leak on Sonar's Messenger: Gemini wrote its instructions
+  ("THE SHOP'S WEBSITE … never say it has none"), its reasoning ("Wait, … So I must give the link") and the reply twice, and
+  all of it was sent; the only such leak in three days of runs; published 11 Dec 2026, live e28c54d; no SQL). Every store, every
+  model: the model writes its message between <reply> and </reply> and only that is read (`_shared/ai/output.ts`, readReply);
+  what would be sent is checked (unsafeReply: the prompt's section names, reasoning, tool names, code or JSON, leftover tags,
+  the same words twice). A reply that fails is not sent: the model is asked once more for the message alone, and if that fails
+  too nothing it wrote goes, the handoff message does, and the chat waits in Unreplied ("The AI reply was blocked: …";
+  Activity shows the "output" steps). Words written with tool calls that fail the check are dropped (photos, summaries still
+  go). The prompt now says earlier messages may be wrong (answer right, without mentioning it) and no longer says "never say
+  it has none"; a "no website" reply is replaced by the shop's website sentence even when it has the address in it. The live
+  answer is replayed in `output.test.ts` and `engine.test.ts` (live-leak.fixture.ts). Test harness for the agent:
+  `scripts/ai-harness` (run.ts: 37 test chats on a store snapshot with a real model, every reply checked; replay.ts: a logged
+  answer through the engine). Not yet run with real Gemini before and after: the session's Gemini key was refused (400).
+- Menus (11 Dec 2026, live e28c54d): Marketing Messages and Settings open their pages in the side panel beside the menu on a
+  computer, like AI Messaging (MenuPagesPanel in `sidebar.tsx`, NavItem.panel). Coupons shows only while customers buy on the
+  Fullfilio website; selling on Shopify or WooCommerce it says where to make discounts there (WebsiteGate page "coupons"). No
+  gap under the dashboard's help card (it fills the column).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
