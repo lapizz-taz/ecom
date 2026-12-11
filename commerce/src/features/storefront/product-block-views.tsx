@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Check, ClipboardCopy, Clock, Plus, ShieldCheck, Star, Truck, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { adEvent } from '@/features/storefront/ad-pixels'
 import { useCart } from '@/features/cart/cart-store'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -297,14 +298,17 @@ function PaymentIcons({ settings }: { settings: Record<string, unknown> }) {
   const { data: config } = useStoreConfig()
   const pills: Array<[string, string]> = []
   if (settings.cod !== false && config?.payments.cod_enabled !== false) pills.push(['Cash on delivery', 'border text-foreground'])
-  if (settings.bkash !== false) pills.push(['bKash', 'bg-[#e2136e] text-white'])
+  const bkash = settings.bkash !== false
   if (settings.nagad !== false) pills.push(['Nagad', 'bg-[#f6921e] text-white'])
   if (settings.card === true) pills.push(['Visa', 'bg-[#1a1f71] text-white'], ['Mastercard', 'bg-[#eb001b] text-white'])
-  if (!pills.length) return null
+  if (!pills.length && !bkash) return null
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[calc(11px*var(--fs-body,1))]">
       {s(settings.text) && <span className="mr-1 text-muted-foreground">{s(settings.text)}</span>}
-      {pills.map(([l, c]) => <span key={l} className={cn('rounded px-2 py-1 font-semibold', c)}>{l}</span>)}
+      {pills.filter(([l]) => l === 'Cash on delivery').map(([l, c]) => <span key={l} className={cn('rounded px-2 py-1 font-semibold', c)}>{l}</span>)}
+      {/* bKash: its official icon (public/brand-icons), not a coloured pill. */}
+      {bkash && <BrandLogo brand="bkash" size={28} />}
+      {pills.filter(([l]) => l !== 'Cash on delivery').map(([l, c]) => <span key={l} className={cn('rounded px-2 py-1 font-semibold', c)}>{l}</span>)}
     </div>
   )
 }

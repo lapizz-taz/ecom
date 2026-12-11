@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogoMark } from '@/components/brand/logo'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { AlertTriangle, ArrowLeftRight, Check, ChevronDown, Copy, Download, ExternalLink, Pause, Plug, PlugZap, Radar, RefreshCw, Stethoscope, Unplug, Webhook, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -31,8 +31,8 @@ import {
 } from '@/services/channels'
 
 const PLATFORM: Record<ChannelPlatform, { name: string; mark: ReactNode }> = {
-  SHOPIFY: { name: 'Shopify', mark: <ShopifyLogo /> },
-  WOOCOMMERCE: { name: 'WooCommerce', mark: <WooLogo /> },
+  SHOPIFY: { name: 'Shopify', mark: <BrandLogo brand="shopify" size={28} decorative /> },
+  WOOCOMMERCE: { name: 'WooCommerce', mark: <BrandLogo brand="woocommerce" size={28} decorative /> },
 }
 
 const STATUS: Record<SalesChannel['status'], { label: string; className: string }> = {
@@ -135,8 +135,8 @@ export default function SalesChannelsPage() {
 
 const MODES: Array<{ value: StoreMode; title: string; detail: string; mark: ReactNode }> = [
   { value: 'OWN', title: 'Our store', detail: 'Customers order on this website. Shopify and WooCommerce pause.', mark: <LogoMark className="size-5" /> },
-  { value: 'SHOPIFY', title: 'Shopify', detail: 'You sell on Shopify. This website closes and sends visitors there; WooCommerce pauses.', mark: <ShopifyLogo className="size-5" /> },
-  { value: 'WOOCOMMERCE', title: 'WooCommerce', detail: 'You sell on your WordPress store. This website closes and sends visitors there; Shopify pauses.', mark: <WooLogo className="h-4 w-6" /> },
+  { value: 'SHOPIFY', title: 'Shopify', detail: 'You sell on Shopify. This website closes and sends visitors there; WooCommerce pauses.', mark: <BrandLogo brand="shopify" size={28} decorative /> },
+  { value: 'WOOCOMMERCE', title: 'WooCommerce', detail: 'You sell on your WordPress store. This website closes and sends visitors there; Shopify pauses.', mark: <BrandLogo brand="woocommerce" size={28} decorative /> },
   { value: 'OFF', title: 'No website', detail: 'Phone, Facebook and walk-in orders only. This website closes and connected stores pause.', mark: <Unplug className="size-4 text-muted-foreground" /> },
 ]
 

@@ -39,7 +39,7 @@ export default function AiOrdersPage() {
     ) },
     { key: 'customer', header: 'Customer', cell: (r) => (
       <div className="flex min-w-0 items-center gap-2">
-        <PlatformIcon platform={r.platform} className="size-4 shrink-0" />
+        <PlatformIcon platform={r.platform} className="shrink-0" size={16} />
         <div className="min-w-0"><p className="truncate">{r.customer_name ?? 'Customer'}</p><p className="truncate font-mono text-xs text-muted-foreground">{r.customer_phone ?? ''}{r.shipping_district ? ` · ${r.shipping_district}` : ''}</p></div>
       </div>
     ) },

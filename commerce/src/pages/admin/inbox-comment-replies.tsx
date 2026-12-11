@@ -211,7 +211,7 @@ function PostSettings({ view, onPosts, onTest }: { view: CommentSettingsView; on
               <Select value={channel} onValueChange={(c) => { setChannel(c); setLimit(PAGE) }}>
                 <SelectTrigger size="sm" aria-label="Page" className="w-48"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {channels.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><PlatformIcon platform={c.platform} />{c.name}</span></SelectItem>)}
+                  {channels.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><PlatformIcon as="page" platform={c.platform} />{c.name}</span></SelectItem>)}
                 </SelectContent>
               </Select>
             )}
@@ -244,7 +244,7 @@ function PostSettings({ view, onPosts, onTest }: { view: CommentSettingsView; on
                   <PostThumb src={p.image_url} className="size-14" />
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                      <PlatformIcon platform={p.platform} />
+                      <PlatformIcon as="page" platform={p.platform} />
                       <span>{p.posted_at ? formatDate(p.posted_at) : 'Date unknown'}</span>
                       <Badge variant={MODE_BADGE[p.mode].variant}>{MODE_BADGE[p.mode].label}</Badge>
                       {p.is_live && <Badge variant="danger">Live</Badge>}
@@ -309,7 +309,7 @@ function Activity({ rows }: { rows: CommentActivity[] }) {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-1.5">
                     <span className="font-medium">{activityTitle(a)}</span>
-                    {a.platform && <PlatformIcon platform={a.platform} className="size-3.5" />}
+                    {a.platform && <PlatformIcon as="page" platform={a.platform} size={14} />}
                     <span className="text-xs text-muted-foreground">{a.name ?? 'Customer'}</span>
                   </p>
                   {a.comment && <p className="truncate text-xs text-muted-foreground">“{a.comment}”</p>}

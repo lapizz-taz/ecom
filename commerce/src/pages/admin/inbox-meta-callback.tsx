@@ -128,10 +128,10 @@ function PagePicker({ data, onDone }: { data: Exclude<MetaFinish, { kind: 'WHATS
           <ul className="divide-y rounded-[10px] border">
             {data.pages.map((p) => (
               <li key={p.id} className="space-y-2 px-3 py-3">
-                <Row id={`fb:${p.id}`} checked={picked.has(`fb:${p.id}`)} onChange={toggle} icon={<PlatformIcon platform="FACEBOOK" className="size-5" />}
+                <Row id={`fb:${p.id}`} checked={picked.has(`fb:${p.id}`)} onChange={toggle} icon={<PlatformIcon as="page" platform="FACEBOOK" size={20} />}
                   picture={p.picture} name={p.name} hint="Facebook Page · Messenger and comments" connected={p.connected} />
                 {p.instagram ? (
-                  <Row id={`ig:${p.id}`} checked={picked.has(`ig:${p.id}`)} onChange={toggle} icon={<PlatformIcon platform="INSTAGRAM" className="size-5" />}
+                  <Row id={`ig:${p.id}`} checked={picked.has(`ig:${p.id}`)} onChange={toggle} icon={<PlatformIcon as="page" platform="INSTAGRAM" size={20} />}
                     picture={p.instagram.picture} name={p.instagram.username ? `@${p.instagram.username}` : 'Instagram account'} hint="Instagram · DMs and comments" connected={p.instagram.connected} indent />
                 ) : (
                   <p className="pl-9 text-xs text-muted-foreground">No Instagram professional account is linked to this Page.</p>
@@ -178,7 +178,7 @@ function NumberPicker({ data, onDone }: { data: Extract<MetaFinish, { kind: 'WHA
           <ul className="divide-y rounded-[10px] border">
             {data.numbers.map((n) => (
               <li key={n.id} className="px-3 py-3">
-                <Row id={n.id} checked={picked.has(n.id)} onChange={toggle} icon={<PlatformIcon platform="WHATSAPP" className="size-5" />}
+                <Row id={n.id} checked={picked.has(n.id)} onChange={toggle} icon={<PlatformIcon as="page" platform="WHATSAPP" size={20} />}
                   picture={null} name={n.name ?? n.display_phone ?? n.id} hint={n.display_phone ?? 'WhatsApp Business'} connected={n.connected} />
               </li>
             ))}

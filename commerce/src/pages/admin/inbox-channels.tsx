@@ -21,6 +21,7 @@ import { ConnectGuide, guideSkipped } from '@/features/inbox/connect-guide'
 import { listenForMetaAnswer, openMetaWindow } from '@/features/inbox/meta-popup'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { WebchatCard } from '@/features/inbox/webchat-card'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
@@ -128,11 +129,11 @@ export default function InboxChannelsPage() {
           <Card key={c.id} className="flex flex-col">
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
-                {c.avatar_url ? <img src={c.avatar_url} alt="" className="size-9 rounded-full object-cover" /> : <PlatformIcon platform={c.platform} className="size-9" />}
+                {c.avatar_url ? <img src={c.avatar_url} alt="" className="size-9 rounded-full object-cover" /> : <PlatformIcon as="page" platform={c.platform} size={36} />}
                 <Badge variant={c.status === 'OK' ? 'success' : c.status === 'FAILED' ? 'danger' : 'neutral'}>{c.status === 'OK' ? 'Connected' : c.status === 'FAILED' ? 'Needs attention' : 'Disconnected'}</Badge>
               </div>
               <div>
-                <p className="flex items-center gap-1.5 text-sm font-medium"><PlatformIcon platform={c.platform} className="size-3.5" /> {TITLE[c.platform]} {n}</p>
+                <p className="flex items-center gap-1.5 text-sm font-medium"><PlatformIcon as="page" platform={c.platform} size={14} /> {TITLE[c.platform]} {n}</p>
                 <p className="text-xs text-muted-foreground">{BLURB[c.platform]}</p>
               </div>
               <div className="rounded-[10px] bg-muted/50 px-3 py-2">
@@ -173,7 +174,7 @@ export default function InboxChannelsPage() {
         {adds.map((p) => (
           <Card key={`add-${p}`} className="flex flex-col border-dashed">
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
-              <PlatformIcon platform={p} className="size-9" />
+              <PlatformIcon as="page" platform={p} size={36} />
               <div>
                 <p className="text-sm font-medium">{channels.some((c) => c.platform === p) ? `Add another ${TITLE[p]}` : TITLE[p]}</p>
                 <p className="text-xs text-muted-foreground">{BLURB[p]}</p>
@@ -302,7 +303,7 @@ function WhatsAppConnectDialog({ open, onOpenChange, onContinue, busy }: {
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><PlatformIcon platform="WHATSAPP" className="size-5" /> Connect WhatsApp</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><PlatformIcon as="page" platform="WHATSAPP" size={20} /> Connect WhatsApp</DialogTitle>
           <DialogDescription>Keep using your WhatsApp Business app and reply from Fullfilio too, or connect a number only Fullfilio uses.</DialogDescription>
         </DialogHeader>
         {!ready ? (
@@ -342,7 +343,7 @@ function WhatsAppConnectDialog({ open, onOpenChange, onContinue, busy }: {
             <DialogFooter className="gap-2 sm:justify-between">
               <Button variant="ghost" onClick={() => setReady(false)}>Back</Button>
               <Button className="gap-2 bg-[#25D366] text-white hover:bg-[#25D366]/90" disabled={busy} onClick={() => onContinue(mode === 'COEXIST')}>
-                {busy ? <Spinner /> : <PlatformIcon platform="WHATSAPP" className="size-4 brightness-0 invert" />} Continue with Meta
+                {busy ? <Spinner /> : <BrandLogo brand="meta" size={18} decorative />} Continue with Meta
               </Button>
             </DialogFooter>
           </div>

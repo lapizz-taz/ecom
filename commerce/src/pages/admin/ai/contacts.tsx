@@ -36,7 +36,7 @@ export default function AiContactsPage() {
   const columns: Column<ContactRow>[] = [
     { key: 'contact', header: 'Contact', primary: true, cell: (r) => (
       <div className="flex min-w-0 items-center gap-2.5">
-        <PlatformIcon platform={r.platform} className="size-5 shrink-0" />
+        <PlatformIcon platform={r.platform} className="shrink-0" size={20} />
         <div className="min-w-0"><p className="truncate font-medium">{r.name ?? 'Customer'}</p><p className="truncate font-mono text-xs text-muted-foreground">{r.phone ?? r.channel}</p></div>
       </div>
     ) },

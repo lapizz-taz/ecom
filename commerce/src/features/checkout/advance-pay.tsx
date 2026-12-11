@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { Money } from '@/components/common/money'
 import { cn } from '@/lib/utils'
 import type { PaymentAccount } from '@/types/domain'
@@ -54,6 +55,7 @@ export function AdvancePay({ title, note, amount, gateways, accounts, via, onVia
               className={cn('press group flex items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-colors hover:bg-muted data-[active=true]:border-foreground',
                 ACCENT[o.code])}>
               <span className="size-4 shrink-0 rounded-full border-2 border-muted-foreground/30 transition-all group-data-[active=true]:border-[5px] group-data-[active=true]:border-foreground" aria-hidden />
+              <BrandLogoFor value={o.code} size={28} />
               <span className="min-w-0">
                 <span className="block font-medium">{o.label}</span>
                 <span className="block text-xs text-muted-foreground">{o.hint}</span>

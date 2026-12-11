@@ -168,7 +168,7 @@ export default function InboxCommentsPage() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search comments or people" className="h-8 pl-8 text-sm" />
         </div>
         <Segmented value={s.platform} onChange={(v) => update({ platform: v, post: '', c: '' }, { resetPage: false })}
-          options={[['', 'All'], ['FACEBOOK', <PlatformIcon key="f" platform="FACEBOOK" className="size-3.5" />], ['INSTAGRAM', <PlatformIcon key="i" platform="INSTAGRAM" className="size-3.5" />]]} />
+          options={[['', 'All'], ['FACEBOOK', <PlatformIcon as="page" key="f" platform="FACEBOOK" size={14} />], ['INSTAGRAM', <PlatformIcon as="page" key="i" platform="INSTAGRAM" size={14} />]]} />
         <Segmented className="ml-auto" value={s.view} onChange={(v) => update({ view: v, c: '' }, { resetPage: false })}
           options={[['post', 'Posts'], ['comments', 'All']]} />
       </div>
@@ -340,7 +340,7 @@ function PostRow({ p, on, onClick }: { p: CommentPost; on: boolean; onClick: () 
         on && 'border-l-primary bg-muted/60')}>
         <PostThumb src={p.image_url} className="size-10" />
         <span className="min-w-0 flex-1 space-y-0.5">
-          <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><PlatformIcon platform={p.platform} className="size-3" /> <span className="truncate">{p.channel_name}</span>{p.is_ad && <Badge variant="info" className="px-1 py-0 text-[9px]">Ad</Badge>}</span>
+          <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><PlatformIcon as="page" platform={p.platform} size={12} /> <span className="truncate">{p.channel_name}</span>{p.is_ad && <Badge variant="info" className="px-1 py-0 text-[9px]">Ad</Badge>}</span>
           <span className="line-clamp-2 text-sm font-medium">{p.caption || (p.post_id ? `Post ${p.post_id.split('_').pop()}` : 'A post or ad')}</span>
           {p.latest && <span className="line-clamp-1 text-[11px] text-muted-foreground"><span className="text-primary">•</span> Matching comment · {p.latest}</span>}
           <span className="flex items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
@@ -366,7 +366,7 @@ function PostHeader({ p, canManage }: { p: CommentPost; canManage: boolean }) {
       <PostThumb src={p.image_url} className="size-16 sm:h-40 sm:w-32" />
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start gap-2">
-          <PlatformIcon platform={p.platform} className="mt-0.5" />
+          <PlatformIcon as="page" platform={p.platform} className="mt-0.5" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{p.channel_name}</p>
             <p className="truncate text-[11px] text-muted-foreground">{p.posted_at ? `Posted ${formatDate(p.posted_at)}` : p.is_ad ? 'Ad' : 'Post'}{p.media_type ? ` · ${p.media_type.toLowerCase().replace(/_/g, ' ')}` : ''}</p>

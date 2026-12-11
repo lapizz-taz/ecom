@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CourierHistoryLine, CourierHistoryResult } from '@/services/settings'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 
 const COURIER_NAMES: Record<string, string> = {
   pathao: 'Pathao', steadfast: 'Steadfast', redx: 'RedX', paperfly: 'Paperfly', parceldex: 'ParcelDex', courrierfast: 'CourierFast', carrybee: 'CarryBee',
@@ -78,7 +79,7 @@ export function CourierHistoryTable({ result, className }: { result: CourierHist
               const empty = c.orders === 0 && !c.rate_only
               return (
                 <tr key={c.courier} className={empty ? 'text-muted-foreground' : undefined} title={c.notice ?? undefined}>
-                  <td className="px-2.5 py-1.5">{COURIER_NAMES[c.courier] ?? c.name ?? c.courier}</td>
+                  <td className="px-2.5 py-1.5"><span className="inline-flex items-center gap-2"><BrandLogoFor value={c.courier} size={16} />{COURIER_NAMES[c.courier] ?? c.name ?? c.courier}</span></td>
                   <td className="px-2 py-1.5 text-right">{c.rate_only ? (c.parcel_range ?? '—') : c.orders}</td>
                   <td className="px-2 py-1.5 text-right text-emerald-700">{c.rate_only ? '—' : <span className={empty ? 'text-muted-foreground' : undefined}>{c.delivered}</span>}</td>
                   <td className={cn('px-2 py-1.5 text-right', !c.rate_only && c.cancelled > 0 && 'text-red-700')}>{c.rate_only ? '—' : c.cancelled}</td>

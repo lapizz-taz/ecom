@@ -86,7 +86,7 @@ export function CustomerPanel({ id, onDraft, onOpen, onClose, onOrderDraft }: {
           <ChatAvatar name={c.customer_name} src={c.customer_avatar} size="lg" />
           <div>
             <p className="font-medium">{c.customer_name ?? 'Customer'}</p>
-            <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><PlatformIcon platform={c.platform} className="size-3.5" /> {PLATFORM[c.platform].label} · since {formatDate(c.created_at)}</p>
+            <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><PlatformIcon platform={c.platform} size={14} /> {PLATFORM[c.platform].label} · since {formatDate(c.created_at)}</p>
           </div>
           {customer && (
             <div className="flex flex-wrap justify-center gap-1">

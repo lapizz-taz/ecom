@@ -1,6 +1,7 @@
 import { ExternalLink, Menu, MessageCircle, RefreshCw, Search, ShoppingBag, Store, User } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
+import { BrandLogo, brandName, brandOf } from '@/components/brand/brand-logo'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/features/auth/auth-context'
@@ -272,8 +273,11 @@ function StoreFooter({ theme, config, storeName, footerText }: { theme: StoreThe
           </div>
           <div className="flex items-start gap-4 px-4 py-8 sm:px-8">
             {social.map(([k, v]) => {
-              const Icon = k === 'instagram' ? Instagram : k === 'facebook' ? Facebook : MessageCircle
-              return <a key={k} href={String(v).startsWith('http') ? String(v) : `https://${k}.com/${String(v).replace(/^@/, '')}`} target="_blank" rel="noreferrer" aria-label={k} className="opacity-80 hover:opacity-100"><Icon className="size-4" /></a>
+              // The network's official icon where Fullfilio has it (public/brand-icons), else a plain chat mark.
+              const brand = brandOf(k)
+              return <a key={k} href={String(v).startsWith('http') ? String(v) : `https://${k}.com/${String(v).replace(/^@/, '')}`} target="_blank" rel="noreferrer" aria-label={brand ? brandName(brand) : k}
+                className={brand ? 'transition-transform hover:scale-110' : 'opacity-80 hover:opacity-100'}>
+                {brand ? <BrandLogo brand={brand} size={24} decorative /> : <MessageCircle className="size-4" />}</a>
             })}
           </div>
           <nav className="flex flex-wrap content-start gap-x-5 gap-y-2 px-4 py-8 sm:px-8" aria-label="Footer">
@@ -341,22 +345,6 @@ function StoreClosed({ name, logo, url, phone, style, data }: { name: string; lo
         </div>
       </div>
     </div>
-  )
-}
-
-function Instagram({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={className} aria-hidden>
-      <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-    </svg>
-  )
-}
-
-function Facebook({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9Z" />
-    </svg>
   )
 }
 

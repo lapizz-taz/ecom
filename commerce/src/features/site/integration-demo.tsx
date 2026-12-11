@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw, Truck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useReducer } from 'react'
 import { LogoMark } from '@/components/brand/logo'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { cn } from '@/lib/utils'
 
 // The product site's integration section: one order travelling between a
@@ -92,7 +92,7 @@ export function IntegrationDemo() {
           {(['SHOPIFY', 'WOOCOMMERCE'] as const).map((p) => (
             <button key={p} type="button" role="radio" aria-checked={s.platform === p} onClick={() => dispatch({ type: 'platform', platform: p })}
               className={cn('flex items-center gap-1.5 rounded-md px-2.5 py-1', s.platform === p ? 'bg-(--d-tint-4) text-(--d-strong)' : muted)}>
-              {p === 'SHOPIFY' ? <ShopifyLogo className="size-4" /> : <WooLogo className="h-3.5 w-5" />}{p === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'}
+              <BrandLogo brand={p === 'SHOPIFY' ? 'shopify' : 'woocommerce'} size={20} decorative />{p === 'SHOPIFY' ? 'Shopify' : 'WooCommerce'}
             </button>
           ))}
         </div>
@@ -115,7 +115,7 @@ export function IntegrationDemo() {
 
       {/* The three places the order lives */}
       <div className="grid gap-3 p-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-0">
-        <Panel lit={active('store')} title={`${storeName} admin`} icon={s.platform === 'SHOPIFY' ? <ShopifyLogo className="size-4" /> : <WooLogo className="h-3.5 w-5" />}>
+        <Panel lit={active('store')} title={`${storeName} admin`} icon={<BrandLogo brand={s.platform === 'SHOPIFY' ? 'shopify' : 'woocommerce'} size={20} decorative />}>
           <Row k="Order" v="#1046" />
           <Row k="Payment" v={v.store.payment} tone={v.store.payment === 'Paid' ? 'ok' : v.store.payment === 'Voided' ? 'bad' : 'wait'} />
           <Row k="Fulfillment" v={v.store.fulfillment} tone={v.store.fulfillment === 'Delivered' ? 'ok' : v.store.fulfillment === 'Returned' ? 'bad' : v.store.fulfillment === 'Fulfilled' ? 'info' : 'wait'} />
@@ -128,7 +128,7 @@ export function IntegrationDemo() {
           <p key={v.app.detail} className={cn('mt-1 animate-[enter_.3s_ease-out]', muted)}>{v.app.detail}</p>
         </Panel>
         <Wire lanes={lanes} from={step.from} to={step.to} at={1} stepKey={`${s.path}-${s.step}`} />
-        <Panel lit={active('courier')} title="Courier · Steadfast" icon={<Truck className="size-4 text-(--d-fg2)" />}>
+        <Panel lit={active('courier')} title="Courier · Steadfast" icon={<BrandLogo brand="steadfast" size={20} decorative />}>
           <p key={v.courier.status} className="animate-[enter_.3s_ease-out] text-[15px] font-medium text-(--d-strong)">{v.courier.status}</p>
           {v.courier.detail && <p className={cn('mt-1 font-mono text-[11px]', muted)}>{v.courier.detail}</p>}
         </Panel>

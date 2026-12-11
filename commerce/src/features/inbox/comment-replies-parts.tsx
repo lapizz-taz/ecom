@@ -240,7 +240,7 @@ export function DefaultsDialog({ view, onClose, onSaved }: { view: CommentSettin
                   <label key={ch.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
                     <Checkbox checked={d.channel_ids.includes(ch.id)}
                       onCheckedChange={(on) => setD({ ...d, channel_ids: on ? [...d.channel_ids, ch.id] : d.channel_ids.filter((x) => x !== ch.id) })} />
-                    <PlatformIcon platform={ch.platform} />
+                    <PlatformIcon as="page" platform={ch.platform} />
                     <span className="truncate">{ch.name}</span>
                   </label>
                 ))}

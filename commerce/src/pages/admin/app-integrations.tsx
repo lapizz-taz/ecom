@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, CreditCard, Globe, Megaphone, MessageSquare, Phone, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
+import { ArrowRight, Globe, Megaphone, MessageSquare, Phone, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { type Brand, BrandLogo } from '@/components/brand/brand-logo'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { CardsSkeleton, ErrorState } from '@/components/common/states'
@@ -13,14 +14,14 @@ import { cn } from '@/lib/utils'
 import { integrationsOverview, type IntegrationsOverview } from '@/services/support'
 
 type State = 'connected' | 'error' | 'off'
-interface Item { key: string; name: string; group: string; icon: ReactNode; state: State; detail: string; to: string; manage?: string; platform?: boolean }
+interface Item { key: string; name: string; group: string; icon?: ReactNode; brand?: Brand; state: State; detail: string; to: string; manage?: string; platform?: boolean }
 
 const STATE: Record<State, { label: string; variant: 'success' | 'danger' | 'neutral'; dot: string }> = {
   connected: { label: 'Connected', variant: 'success', dot: 'bg-emerald-500' },
   error: { label: 'Needs attention', variant: 'danger', dot: 'bg-red-500' },
   off: { label: 'Not connected', variant: 'neutral', dot: 'bg-zinc-300' },
 }
-const COURIERS = [['pathao', 'Pathao'], ['steadfast', 'Steadfast'], ['redx', 'RedX'], ['carrybee', 'Carrybee']] as const
+const COURIERS = [['pathao', 'Pathao'], ['steadfast', 'Steadfast'], ['redx', 'RedX'], ['carrybee', 'Carry Bee']] as const
 
 function items(o: IntegrationsOverview): Item[] {
   const out: Item[] = []
@@ -29,7 +30,7 @@ function items(o: IntegrationsOverview): Item[] {
     const chans = o.channels.filter((c) => c.platform === platform)
     const err = chans.find((c) => c.status === 'ERROR')
     out.push({
-      key: platform, group: 'Sales channels', icon: <ShoppingBag />, name: platform === 'shopify' ? 'Shopify' : 'WooCommerce',
+      key: platform, group: 'Sales channels', brand: platform, name: platform === 'shopify' ? 'Shopify' : 'WooCommerce',
       state: err ? 'error' : chans.some((c) => c.status === 'CONNECTED') ? 'connected' : 'off',
       detail: err ? (err.last_error ?? 'Connection error') : chans.length
         ? `${chans.map((c) => c.domain).join(', ')} · ${formatNumber(chans.reduce((n, c) => n + c.orders, 0))} orders imported${chans[0].last_sync_at ? ` · synced ${timeAgo(chans[0].last_sync_at)}` : ''}`
@@ -48,21 +49,21 @@ function items(o: IntegrationsOverview): Item[] {
   for (const [provider, name] of COURIERS) {
     const c = o.couriers.find((x) => x.provider === provider)
     out.push({
-      key: `courier-${provider}`, group: 'Couriers', icon: <Truck />, name, state: c ? 'connected' : 'off',
+      key: `courier-${provider}`, group: 'Couriers', brand: provider, name, state: c ? 'connected' : 'off',
       detail: c ? `${c.hint}${c.last_event_at ? ` · last update ${timeAgo(c.last_event_at)}` : ''}` : 'Book parcels and receive status updates',
       to: '/admin/couriers',
     })
   }
   for (const [code, name] of [['bkash', 'bKash Merchant'], ['paystation', 'PayStation']] as const) {
     const c = cred(`payments.${code}`)
-    out.push({ key: `pay-${code}`, group: 'Payments', icon: <CreditCard />, name, state: c ? 'connected' : 'off',
+    out.push({ key: `pay-${code}`, group: 'Payments', brand: code, name, state: c ? 'connected' : 'off',
       detail: c ? `${c.hint} · since ${timeAgo(c.at)}` : 'Collect advance payments online', to: '/admin/settings?tab=payments' })
   }
   for (const [platform, name] of [['meta', 'Meta (Facebook & Instagram) Ads'], ['tiktok', 'TikTok Ads'], ['google', 'Google Ads']] as const) {
     const conns = o.ads.filter((a) => a.platform.toLowerCase() === platform)
     const err = conns.find((a) => a.status === 'ERROR' || a.last_error)
     out.push({
-      key: `ads-${platform}`, group: 'Marketing', icon: <Megaphone />, name,
+      key: `ads-${platform}`, group: 'Marketing', ...(platform === 'google' ? { icon: <Megaphone /> } : { brand: platform }), name,
       state: err ? 'error' : conns.length ? 'connected' : 'off',
       detail: err ? (err.last_error ?? 'Connection error') : conns.length ? conns.map((a) => a.name ?? 'Account').join(', ') : 'Ad spend, campaigns and profit per order',
       to: platform === 'meta' ? '/admin/marketing' : `/admin/marketing/${platform}`,
@@ -109,8 +110,8 @@ export default function AppIntegrationsPage() {
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {all.filter((i) => i.group === g).map((i) => (
                   <Card key={i.key} className={cn('flex-row items-start gap-3 p-4', i.state === 'error' && 'border-red-200')}>
-                    <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-5">
-                      {i.icon}<span className={cn('absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card', STATE[i.state].dot)} />
+                    <span className={cn('relative flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5', !i.brand && 'bg-muted')}>
+                      {i.brand ? <BrandLogo brand={i.brand} size={32} decorative /> : i.icon}<span className={cn('absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card', STATE[i.state].dot)} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{i.name}</p><Badge variant={STATE[i.state].variant}>{STATE[i.state].label}</Badge></div>

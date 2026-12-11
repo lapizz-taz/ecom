@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { LogoMark } from '@/components/brand/logo'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -73,7 +73,7 @@ export function OnlineStoreChoice() {
       <p className="mt-0.5 text-xs text-muted-foreground">Choose once; you can change it later under Sales channels.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup">
         {option(true, <LogoMark className="size-7" />, 'Yes, open my online store', 'A ready store with checkout, courier booking and its own address.')}
-        {option(false, <><ShopifyLogo className="size-5" /><WooLogo className="h-4 w-6" /></>, 'No, I sell elsewhere', 'Facebook, Shopify or WooCommerce only. No store address is created.')}
+        {option(false, <><BrandLogo brand="shopify" size={24} /><BrandLogo brand="woocommerce" size={24} /></>, 'No, I sell elsewhere', 'Facebook, Shopify or WooCommerce only. No store address is created.')}
       </div>
       {open === true && (
         <div className="mt-2 grid gap-1.5 rounded-lg border bg-muted/30 p-3">

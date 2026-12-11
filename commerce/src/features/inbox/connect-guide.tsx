@@ -101,7 +101,7 @@ export function ConnectGuide({ kind, onClose, onConnect }: { kind: MetaConnectKi
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="outline" onClick={go}>Skip &amp; connect</Button>
           {last
-            ? <Button className="bg-[#1877F2] text-white hover:bg-[#1877F2]/90" onClick={go}><PlatformIcon platform="FACEBOOK" className="size-4 brightness-0 invert" /> Continue with Facebook</Button>
+            ? <Button className="bg-[#1877F2] text-white hover:bg-[#1877F2]/90" onClick={go}><PlatformIcon as="page" platform="FACEBOOK" size={16} /> Continue with Facebook</Button>
             : <Button onClick={() => setStep(step + 1)}>Next step</Button>}
         </DialogFooter>
       </DialogContent>

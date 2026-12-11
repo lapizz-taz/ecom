@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/features/auth/auth-context'
 import { formatDateTime } from '@/lib/format'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import {
   connectGateway, disconnectGateway, type Gateway, type GatewayCredentials, getSettings, integrationStatus, testGateway,
 } from '@/services/settings'
@@ -105,7 +106,7 @@ function GatewayRow({ gateway, canManage, info, config }: {
         <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${connected && config?.enabled ? 'bg-emerald-500' : 'bg-zinc-300'}`} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium">{gateway.name}</p>
+            <p className="inline-flex items-center gap-2 font-medium"><BrandLogoFor value={gateway.code} size={24} />{gateway.name}</p>
             {connected && <Badge variant={sandboxOf(gateway.code, config) ? 'warning' : 'success'}>{sandboxOf(gateway.code, config) ? 'Sandbox' : 'Live'}</Badge>}
             {connected && !config?.enabled && <Badge variant="neutral">Off</Badge>}
           </div>

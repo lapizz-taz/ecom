@@ -6,7 +6,7 @@ import { type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from '@/lib/toast'
 import { LogoMark } from '@/components/brand/logo'
-import { ShopifyLogo, WooLogo } from '@/components/brand/platform-logos'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
@@ -64,7 +64,7 @@ export default function AbandonedCartsPage() {
       {!away && <Tabs value={src} onValueChange={(v) => update({ src: v })}>
         <TabsList>
           <TabsTrigger value="store"><LogoMark className="size-4 rounded-[4px]" /> Our store{counts.data?.store ? <Badge variant="warning" className="ml-1">{counts.data.store}</Badge> : null}</TabsTrigger>
-          <TabsTrigger value="shopify"><ShopifyLogo className="size-4" /><WooLogo className="h-3 w-[18px]" /> Shopify &amp; WooCommerce{counts.data?.shopify ? <Badge variant="warning" className="ml-1">{counts.data.shopify}</Badge> : null}</TabsTrigger>
+          <TabsTrigger value="shopify"><BrandLogo brand="shopify" size={18} decorative /><BrandLogo brand="woocommerce" size={18} decorative /> Shopify &amp; WooCommerce{counts.data?.shopify ? <Badge variant="warning" className="ml-1">{counts.data.shopify}</Badge> : null}</TabsTrigger>
         </TabsList>
       </Tabs>}
       {src === 'shopify' ? <ShopifySection platform={away} /> : <StoreSection />}

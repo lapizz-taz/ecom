@@ -46,7 +46,7 @@ export function WebchatCard() {
     <Card data-testid="webchat-card">
       <CardContent className="flex flex-col gap-4 p-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <PlatformIcon platform="WEB" className="size-9" />
+          <PlatformIcon platform="WEB" size={36} />
           <div className="min-w-0 space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
               Website chat

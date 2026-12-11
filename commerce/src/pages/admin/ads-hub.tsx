@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
@@ -150,7 +151,7 @@ function Dashboard({ r, onTab }: { r: AdsReport; onTab: (t: Tab) => void }) {
           return (
             <div key={p.platform} className="rounded-xl border bg-card p-4">
               <div className="flex items-center justify-between">
-                <p className="flex items-center gap-2 font-medium"><span className={cn('size-2.5 rounded-full', s.dot)} />{s.label}</p>
+                <p className="flex items-center gap-2 font-medium">{brandOf(s.label) ? <BrandLogoFor value={s.label} size={20} /> : <span className={cn('size-2.5 rounded-full', s.dot)} />}{s.label}</p>
                 {s.page && <Link to={s.page} className="text-xs text-muted-foreground hover:text-foreground">Open <ArrowRight className="inline size-3" /></Link>}
               </div>
               <p className="mt-2 text-lg font-medium tabular-nums"><Money value={p.spend} /></p>
@@ -237,7 +238,7 @@ function Quality({ campaigns }: { campaigns: AdsCampaign[] }) {
           <Grade c={c} />
           <div className="min-w-0">
             <p className={cn('truncate font-medium', c.unknown && 'text-muted-foreground italic')} title={c.name}>{c.name}</p>
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={cn('size-1.5 rounded-full', PLATFORM_STYLE[c.platform].dot)} />{PLATFORM_STYLE[c.platform].label}{c.score !== null ? ` · score ${c.score}` : ''}</p>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{brandOf(c.platform) ? <BrandLogoFor value={c.platform} size={14} /> : <span className={cn('size-1.5 rounded-full', PLATFORM_STYLE[c.platform].dot)} />}{PLATFORM_STYLE[c.platform].label}{c.score !== null ? ` · score ${c.score}` : ''}</p>
           </div>
         </div>
       ),

@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { Money } from '@/components/common/money'
@@ -64,8 +65,8 @@ export function AdvancePaymentFields({ title, note, amount, accounts, value, onC
         {wallets.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={value.channel === c} data-active={value.channel === c}
             onClick={() => onChange({ ...value, channel: c })}
-            className={cn('rounded-lg border bg-card px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted', WALLET[c].cls)}>
-            {WALLET[c].name}
+            className={cn('inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted', WALLET[c].cls)}>
+            <BrandLogoFor value={c} size={20} />{WALLET[c].name}
           </button>
         ))}
       </div>

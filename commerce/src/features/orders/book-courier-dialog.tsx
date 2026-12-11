@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, RotateCcw, Square, Truck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -151,7 +152,7 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
               <div className="grid gap-2 sm:grid-cols-2">
                 <Select value={chosen?.id} onValueChange={(v) => { setCourierId(v); setStoreId('') }}>
                   <SelectTrigger aria-label="Courier" className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>{connected.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                  <SelectContent>{connected.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><BrandLogoFor value={c.provider} size={18} />{c.name}</span></SelectItem>)}</SelectContent>
                 </Select>
                 {stores.length > 1 && (
                   <Select value={store} onValueChange={(v) => { if (v) setStoreId(v) }}>

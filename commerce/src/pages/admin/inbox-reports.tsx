@@ -113,7 +113,7 @@ export default function InboxReportsPage() {
                     <tbody>
                       {r.channels.map((c) => (
                         <tr key={c.channel_id} className="border-b last:border-0 [&>td]:px-4 [&>td]:py-2.5">
-                          <td className="max-w-56"><span className="flex min-w-0 items-center gap-2"><PlatformIcon platform={c.platform} className="size-4 shrink-0" /><span className="truncate">{c.name}</span></span></td>
+                          <td className="max-w-56"><span className="flex min-w-0 items-center gap-2"><PlatformIcon platform={c.platform} className="shrink-0" size={16} /><span className="truncate">{c.name}</span></span></td>
                           <td className="text-right">{n(c.chats)}</td>
                           <td className="text-right tabular-nums">{duration(c.first_reply_median_s)}</td>
                           <td className="text-right tabular-nums">{share(c.within_1h, c.chats)}</td>
