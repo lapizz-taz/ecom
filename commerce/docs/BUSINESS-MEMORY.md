@@ -28,7 +28,7 @@ own, or with the seller's Shopify or WooCommerce store.
   link), "Needs your attention" beside it, the team's help picture, then the same cards as before (Customize still moves and hides them). Since 11 Dec 2026
   (the owner's marked area of the Apple-skill redesign; published 11 Dec 2026, live a2b12c3, its build passed; no SQL): "Orders now" is the widest card
   with 28 px counts, the stage most active orders wait at (of the first four) is drawn in green with a line "Most active orders are at …" linking to it
-  (the owner: "keep that green"), and "Needs your attention" sits above a compact help link card in the column beside it. The rest of that redesign
+  (the owner: "keep that green"), and "Needs your attention" sits above a compact help link card in the column beside it. Since live f7bdd0a (11 Dec 2026): Orders now's text is smaller (title 15 px, counts 22 px) and it comes in on an ease-out curve (the bar grows stage by stage, the counts count up, labels fade in; none with reduced motion); the help card keeps its small whole picture beside the text (the owner tried the picture over the whole card and chose this). The rest of that redesign
   (grouped Business overview, View all links, Sales as the main chart) and the audit fixes (44 px touch targets, AA status colours) are not published. No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
 - The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 15 items since 9 Dec 2026: AI Messaging, built and
@@ -829,6 +829,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     one page left for a person is a plain link; folded to icons, a group's icon opens its first page. Every page and address
     is kept. In the main menu SMS, Email and WhatsApp are Marketing Messages (first under Growth); Messaging was then Unified Inbox,
     Comments, Auto Replies and Channels; a menu item whose first page is still "Soon" for the business (SMS) opens its next page.
+  - The menu like LazyChat's (11 Dec 2026, at the owner's word, from LazyChat's Conversation menu; published 11 Dec 2026, build passed, live
+    f7bdd0a): on a computer the AI Messaging menu lists the groups only, and the open group's pages stand in a panel of their own
+    beside it, under the group's name (AiPagesPanel in `sidebar.tsx`; a group with one page has none). The panel folds to a thin
+    strip (remembered on that device) and slides in when another group opens. On a phone the pages still open under the row.
   - Unified Inbox inside AI Messaging (9 Dec 2026, at the owner's word: "in here I want unified inbox like in the normal one,
     this will full page"; published 11 Dec 2026, live 773ff7d, its build passed; no SQL): the workspace menu has Unified Inbox right under Dashboard (seven
     rows), with the count of chats that wait for a person. It opens `/admin/ai/inbox`: the same inbox page showing the AI
