@@ -242,11 +242,12 @@ function BusinessDashboard() {
       {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         {can('orders.view') && <OrdersNow />}
-        {/* The column is as tall as Orders now: the help card takes the rest, so no gap is left under it. */}
+        {/* The column is as tall as Orders now: Needs your attention takes the room the help card leaves, so both
+            cards end level with Orders now and no gap is left under them. */}
         <div className="flex min-w-0 flex-col gap-4">
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
           <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className="group hidden flex-1 items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
+            className="group hidden shrink-0 items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
             {/* The whole picture, small (it is square, so nothing is cut off). */}
             <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover" />
             <span className="min-w-0 flex-1">
@@ -428,7 +429,7 @@ function NeedsAttention({ actions, loading }: { actions: DashboardOverview['acti
   ].filter((x) => x.n > 0) : []
   if (!actions && !loading) return null
   return (
-    <section aria-label="Needs your attention" className="min-w-0 rounded-xl border bg-card p-4">
+    <section aria-label="Needs your attention" className="min-w-0 flex-1 rounded-xl border bg-card p-4">
       <h2 className="text-[15px] font-medium">Needs your attention</h2>
       {!actions ? <CardsSkeleton count={2} /> : items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is waiting.</p> : (
         <ul className="-mx-2 mt-2">
