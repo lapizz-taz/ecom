@@ -1794,3 +1794,48 @@ describe('AI assistant: a yes that cannot go through', () => {
     expect(r.state.pending).toBeNull()
   })
 })
+
+// The shop's website (11 Dec 2026, the owner's live chat on a store selling on Shopify: "Web link ta dio" got
+// "Amader kono website nei").
+describe('the shop website', () => {
+  const site = { url: 'https://getfromsonar.com', platform: 'SHOPIFY' as const }
+  const ask = (text: string) => msg('m-web', 'IN', text, 5)
+
+  it('a connected website is in the instructions, and the reply gives it', async () => {
+    const g = fakeGemini([{ text: 'Ji, amader website: https://getfromsonar.com 🙂' }])
+    const r = await runTurn(context([ask('Web link ta dio')], { website: site }), { env: env(), gemini: gem(g.f), now: () => now })
+    const prompt = JSON.stringify(g.requests[0])
+    expect(prompt).toContain("THE SHOP'S WEBSITE")
+    expect(prompt).toContain('https://getfromsonar.com')
+    expect(prompt).toContain('never say it has none')
+    expect(prompt).not.toContain('The shop has no website')
+    expect(r.text).toContain('https://getfromsonar.com')
+  })
+
+  it('a reply that says there is no website while one is connected is replaced by the website', async () => {
+    const g = fakeGemini([{ text: 'Amader kono website nei, apnake amra ekhanei shob collection dekhiye order nite parbo.' }])
+    const r = await runTurn(context([ask('Web nai?')], { website: site }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.text).not.toMatch(/website nei/i)
+    expect(r.text).toContain('https://getfromsonar.com')
+    expect(r.text).toMatch(/^Ji, amader website:/)
+    expect(r.state.steps?.some((s) => s.tool === 'website') ?? true).toBe(true)
+  })
+
+  it('in English and Bangla too', async () => {
+    const en = fakeGemini([{ text: "Sorry, we don't have a website. We can show you everything here." }])
+    const r1 = await runTurn(context([ask('Do you have a website?')], { website: site }), { env: env(), gemini: gem(en.f), now: () => now })
+    expect(r1.text).toBe('Yes, here is our website: https://getfromsonar.com\nYou can see all our products there, or order right here in the chat.')
+    const bn = fakeGemini([{ text: 'দুঃখিত, আমাদের কোনো ওয়েবসাইট নেই।' }])
+    const r2 = await runTurn(context([ask('আপনাদের ওয়েবসাইট আছে?')], { website: site }), { env: env(), gemini: gem(bn.f), now: () => now })
+    expect(r2.text).toContain('https://getfromsonar.com')
+    expect(r2.text).toContain('আমাদের ওয়েবসাইট')
+  })
+
+  it('with no website connected, the assistant may say so and offer the chat', async () => {
+    const g = fakeGemini([{ text: 'Amader kono website nei, apnake ekhanei shob collection dekhiye order nite parbo.' }])
+    const r = await runTurn(context([ask('Web link ta dio')], { website: null }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(JSON.stringify(g.requests[0])).toContain('The shop has no website')
+    expect(r.text).toContain('website nei')
+    expect(r.text).not.toMatch(/https?:\/\//)
+  })
+})

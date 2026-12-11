@@ -645,7 +645,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   // What the shop sells, from the AI Product Map (none before its SQL is installed).
   const productMap = await rpc<AiContext['product_map']>(staff, 'ai_product_map_brief', {}).catch(() => [])
   // A store that sells services (none before its SQL is installed, or for a store that only sells products).
-  const brief = await rpc<{ business: BusinessInfo | null; contact: AiContext['contact'] } | null>(staff, 'ai_business_brief', {}).catch(() => null)
+  const brief = await rpc<{ business: BusinessInfo | null; contact: AiContext['contact']; website?: AiContext['website'] } | null>(staff, 'ai_business_brief', {}).catch(() => null)
   const business = brief?.business ?? null
   // A saved version (or the published one) instead of the draft: its settings, answers, documents and product groups.
   const wanted = (input.training ?? 'draft').toLowerCase()
@@ -663,7 +663,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
   input.messages.forEach((m, i) => { const media = m.image ?? m.audio; if (media) uploads.set(`p${i + 1}`, media) })
   const verified = new Set(input.state?.verified_order_ids ?? [])
   const context: AiContext = {
-    business, contact: brief?.contact ?? null,
+    business, contact: brief?.contact ?? null, website: brief?.website ?? null,
     conversation: { id: 'preview', thread_key: input.phone ?? 'preview', customer_name: 'Test customer', customer_phone: input.platform === 'WHATSAPP' ? input.phone ?? null : null, customer_address: null, linked_order_id: null },
     channel: { id: 'preview', platform: input.platform, name: 'Preview', external_id: '0', page_id: null },
     shop: { name: view.shop_name ?? 'the shop' },

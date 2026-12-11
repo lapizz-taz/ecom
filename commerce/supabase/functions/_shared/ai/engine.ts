@@ -14,6 +14,7 @@ import { type Content, GeminiError, generate, type Part, type ProviderCall, via 
 import { openaiTranscribe } from './openai.ts'
 import { isYes } from './confirm.ts'
 import { type Lang, replyLanguage, wrongScript } from './language.ts'
+import { deniesWebsite, websiteText } from './website.ts'
 import { buildHistory, systemPrompt } from './prompt.ts'
 import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
@@ -478,6 +479,14 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       text = humanize(fixed.text, lang)
       state.steps.push({ tool: 'language', note: `The reply was in the wrong language: written again in ${lang === 'EN' ? 'English' : lang === 'BN' ? 'Bangla' : 'Banglish'}` })
     }
+  }
+
+  // The shop has a website (its own connection says so): a reply that says it has none is never sent. The shop's own
+  // sentence with the address goes instead (live, 11 Dec 2026: "Amader kono website nei" on a store selling on Shopify).
+  const site = context.website?.url
+  if (text && site && deniesWebsite(text, site)) {
+    text = websiteText(lang, site)
+    state.steps.push({ tool: 'website', note: 'The reply said the shop has no website: the connected website was given instead' })
   }
 
   // Spam (the model saw abuse, a scam or a useless chat): nothing is sent.
