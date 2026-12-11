@@ -32,6 +32,7 @@ import {
   type CampaignPerformance, campaignPerformance, deleteSpend, listCampaigns, listSpend, saveCampaign, saveSpend, type SpendRow,
 } from '@/services/marketing'
 import type { Enums, Tables } from '@/types/database'
+import { BrandLogo, BrandName } from '@/components/brand/brand-logo'
 
 const PLATFORMS: Record<Enums<'marketing_platform'>, string> = { META: 'Meta (Facebook / Instagram)', GOOGLE: 'Google', TIKTOK: 'TikTok', OTHER: 'Other' }
 const STATUS_VARIANT = { ACTIVE: 'success', PAUSED: 'warning', ENDED: 'neutral' } as const
@@ -59,7 +60,7 @@ export default function MarketingPage() {
       cell: (c) => (
         <div>
           <p className="font-medium">{c.name}</p>
-          <p className="text-xs text-muted-foreground">{c.platform ? PLATFORMS[c.platform] : ''}{c.utm_campaign ? ` · utm: ${c.utm_campaign}` : ''}</p>
+          <p className="text-xs text-muted-foreground">{c.platform ? <BrandName value={c.platform} size={14}>{PLATFORMS[c.platform]}</BrandName> : ''}{c.utm_campaign ? ` · utm: ${c.utm_campaign}` : ''}</p>
         </div>
       ),
     },
@@ -100,7 +101,7 @@ export default function MarketingPage() {
         <div className="no-scrollbar -mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <TabsList>
             <TabsTrigger value="overview">Attribution & profit</TabsTrigger>
-            <TabsTrigger value="meta">Meta Ads</TabsTrigger>
+            <TabsTrigger value="meta"><BrandLogo brand="meta" size={16} decorative />Meta Ads</TabsTrigger>
             <TabsTrigger value="campaigns">Campaigns & spend</TabsTrigger>
             <TabsTrigger value="tracking">Tracking setup</TabsTrigger>
           </TabsList>

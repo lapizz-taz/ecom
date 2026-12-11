@@ -2,6 +2,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CHECKOUT_FIELDS, checkoutFieldModes } from '@/features/checkout/fields'
 import type { CheckoutFieldMode } from '@/types/domain'
 import { ListSetting, SettingCard, TextareaSetting, TextSetting, useSettingDraft } from './setting-form'
+import { BrandName } from '@/components/brand/brand-logo'
 
 const MODE_LABEL: Record<CheckoutFieldMode, string> = { hidden: 'Off', optional: 'Optional', required: 'Required' }
 
@@ -23,8 +24,8 @@ export function StoreSettings() {
           <TextSetting s={store} path={['address']} label="Address" className="sm:col-span-2" />
           <TextSetting s={store} path={['website_url']} label="Website" placeholder="https://" />
           <TextSetting s={store} path={['logo_url']} label="Logo URL" nullable placeholder="https://" />
-          <TextSetting s={store} path={['social', 'facebook']} label="Facebook page" placeholder="https://facebook.com/…" />
-          <TextSetting s={store} path={['social', 'instagram']} label="Instagram" placeholder="https://instagram.com/…" />
+          <TextSetting s={store} path={['social', 'facebook']} label={<BrandName brand="facebook">Facebook page</BrandName>} placeholder="https://facebook.com/…" />
+          <TextSetting s={store} path={['social', 'instagram']} label={<BrandName brand="instagram">Instagram</BrandName>} placeholder="https://instagram.com/…" />
         </div>
         <p className="text-xs text-muted-foreground">Currency, time zone, order numbers and phone rules are in <a className="underline" href="/admin/settings?tab=advanced">Advanced settings</a>.</p>
       </SettingCard>

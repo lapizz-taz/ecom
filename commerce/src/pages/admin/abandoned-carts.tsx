@@ -6,7 +6,7 @@ import { type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from '@/lib/toast'
 import { LogoMark } from '@/components/brand/logo'
-import { BrandLogo } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor } from '@/components/brand/brand-logo'
 import { type Column, DataTable } from '@/components/common/data-table'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
@@ -367,7 +367,7 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
 
   if (q.data && !channels.length) {
     return (
-      <EmptyState icon={<ShoppingBag />} title={`No ${storeName} store connected`}
+      <EmptyState icon={platform ? <BrandLogoFor value={platform} size={28} /> : <ShoppingBag />} title={`No ${storeName} store connected`}
         description={`Connect your store to see the checkouts customers started there but didn't finish.${platform !== 'SHOPIFY' ? ' WooCommerce stores need the Fullfilio Connect plugin.' : ''}`}
         action={can('settings.view') ? <Button asChild><Link to="/admin/channels">Connect a store</Link></Button> : undefined} />
     )

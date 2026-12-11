@@ -34,6 +34,7 @@ import {
   listCategories, reverseTransaction, saveCategory, updateCategoryLook, updateEntry,
 } from '@/services/finance'
 import { financeAccounts } from '@/services/marketing'
+import { BrandName } from '@/components/brand/brand-logo'
 
 type Tab = 'overview' | 'expense' | 'income' | 'settings'
 const TABS: Array<{ key: Tab; label: string; icon: typeof Receipt }> = [
@@ -429,7 +430,7 @@ function AdExpenseDialog({ entry, onClose }: { entry?: LedgerEntry; onClose: () 
           <div className="flex flex-wrap gap-1.5">
             {AD_PLATFORMS.map((p) => (
               <button key={p} type="button" onClick={() => setForm({ ...form, platform: p })} aria-pressed={form.platform === p}
-                className={cn('press rounded-full border px-3 py-1 text-sm', form.platform === p ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>{p}</button>
+                className={cn('press rounded-full border px-3 py-1 text-sm', form.platform === p ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}><BrandName value={p} size={14}>{p}</BrandName></button>
             ))}
           </div>
         </Field>

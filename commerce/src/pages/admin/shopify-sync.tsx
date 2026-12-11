@@ -31,6 +31,7 @@ import {
   type CatalogSummary, saveSyncSettings, type SyncItem, type SyncOverview, syncOverview, storeProducts,
 } from '@/services/channels'
 import { formatMoney } from '@/lib/format'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 const status = (store: string): Record<string, { label: string; tone: 'ok' | 'warn' | 'muted' }> => ({
   OK: { label: 'In step', tone: 'ok' }, PENDING: { label: 'Updating', tone: 'muted' }, MISMATCH: { label: `Changed in ${store}`, tone: 'warn' },
@@ -108,12 +109,12 @@ function SyncBody({ channelId, shops, tab, onTab, onChannel }: {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={`${store} sync`} description={`Orders, stock and products kept in step with ${store} automatically.`}
+      <PageHeader title={<BrandName value={shops.find((s) => s.id === channelId)?.platform ?? 'SHOPIFY'} size={28} className="gap-2.5">{store} sync</BrandName>} description={`Orders, stock and products kept in step with ${store} automatically.`}
         actions={<>
           {shops.length > 1 && (
             <Select value={channelId} onValueChange={onChannel}>
               <SelectTrigger size="sm" className="w-full sm:w-52"><SelectValue /></SelectTrigger>
-              <SelectContent>{shops.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} · {storeName(s.platform)}</SelectItem>)}</SelectContent>
+              <SelectContent>{shops.map((s) => <SelectItem key={s.id} value={s.id}><BrandLogoFor value={s.platform} size={16} />{s.name} · {storeName(s.platform)}</SelectItem>)}</SelectContent>
             </Select>
           )}
           <Button size="sm" variant="outline" asChild><Link to="/admin/channels"><HelpCircle /> Guide</Link></Button>

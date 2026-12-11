@@ -6,6 +6,7 @@ import { usePhone } from '@/features/voicedrive/phone-context'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { recordCallTap } from '@/services/calls'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /** Copies text; when the browser refuses, says so and shows the number so it can be typed. */
 export async function copyText(text: string, what: string) {
@@ -54,7 +55,7 @@ export function PhoneMenu({ orderId, phone, name, kind, className }: {
           <DropdownMenuSeparator />
           {canCall ? (
             <DropdownMenuItem disabled={call.isPending} onSelect={() => { recordCallTap(orderId, source); call.mutate() }}>
-              <Phone className="text-sky-600" /> Call with Cloud Calling
+              <BrandLogo brand="cloud-calling" size={16} decorative /> Call with Cloud Calling
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem asChild>

@@ -29,6 +29,7 @@ import {
   createIncident, getIncident, type Incident, INCIDENT_INTEGRATIONS, type IncidentDetail, type IncidentList, type IncidentSeverity, type IncidentStatus,
   listIncidents, noteIncident, UNAVAILABLE_CAPABLE, updateIncident,
 } from '@/services/platform-ops'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 export const SEVERITY: Record<IncidentSeverity, { label: string; variant: BadgeVariant }> = {
   CRITICAL: { label: 'Critical', variant: 'danger' }, HIGH: { label: 'High', variant: 'warning' },
@@ -72,7 +73,7 @@ function NewIncidentDialog({ list, onClose }: { list: IncidentList; onClose: () 
         <Field label="Integration affected">
           <Select value={f.integration} onValueChange={(v) => setF({ ...f, integration: v, mark_unavailable: f.mark_unavailable && UNAVAILABLE_CAPABLE.includes(v) })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="none">None in particular</SelectItem>{INCIDENT_INTEGRATIONS.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}</SelectContent>
+            <SelectContent><SelectItem value="none">None in particular</SelectItem>{INCIDENT_INTEGRATIONS.map((i) => <SelectItem key={i.value} value={i.value}><BrandName brand={brandIn(i.label)}>{i.label}</BrandName></SelectItem>)}</SelectContent>
           </Select>
         </Field>
         <Field label="Owner">

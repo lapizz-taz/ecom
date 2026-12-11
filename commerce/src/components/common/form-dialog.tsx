@@ -11,7 +11,7 @@ import type { Enums } from '@/types/database'
 export function FormDialog({ open, onOpenChange, title, description, children, submitLabel, onSubmit, busy, disabled, wide, destructive }: {
   open: boolean
   onOpenChange: (o: boolean) => void
-  title: string
+  title: ReactNode
   description?: ReactNode
   children: ReactNode
   submitLabel: string

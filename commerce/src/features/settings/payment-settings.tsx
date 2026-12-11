@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ADVANCE_TYPE, PAYMENT_CHANNEL } from '@/lib/status'
 import { PaymentGateways } from './payment-gateways'
 import { NumberSetting, SelectSetting, SettingCard, SwitchSetting, TextareaSetting, TextSetting, useSettingDraft } from './setting-form'
+import { BrandName } from '@/components/brand/brand-logo'
 
 interface Account { channel: string; label: string; number: string }
 
@@ -36,19 +37,19 @@ export function PaymentSettings() {
         </div>
 
         <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
-          <TextSetting s={s} path={['providers', 'bkash', 'label']} label="bKash button at checkout" placeholder="Pay with bKash" />
-          <TextSetting s={s} path={['providers', 'paystation', 'label']} label="PayStation button at checkout" placeholder="Nagad, Rocket or card" />
-          <SwitchSetting s={s} path={['providers', 'paystation', 'pay_with_charge']} label="Customer pays the PayStation fee"
+          <TextSetting s={s} path={['providers', 'bkash', 'label']} label={<BrandName brand="bkash">bKash button at checkout</BrandName>} placeholder="Pay with bKash" />
+          <TextSetting s={s} path={['providers', 'paystation', 'label']} label={<BrandName brand="paystation">PayStation button at checkout</BrandName>} placeholder="Nagad, Rocket or card" />
+          <SwitchSetting s={s} path={['providers', 'paystation', 'pay_with_charge']} label={<BrandName brand="paystation">Customer pays the PayStation fee</BrandName>}
             hint="Off: the store absorbs the gateway charge" />
-          <NumberSetting s={s} path={['providers', 'bkash', 'fee_percent']} label="bKash fee you pay (%)" min={0} max={20} step={0.01}
+          <NumberSetting s={s} path={['providers', 'bkash', 'fee_percent']} label={<BrandName brand="bkash">bKash fee you pay (%)</BrandName>} min={0} max={20} step={0.01}
             hint="Posted to Payment fees in Finance for every bKash payment, e.g. 1.5" />
-          <NumberSetting s={s} path={['providers', 'paystation', 'fee_percent']} label="PayStation fee you pay (%)" min={0} max={20} step={0.01}
+          <NumberSetting s={s} path={['providers', 'paystation', 'fee_percent']} label={<BrandName brand="paystation">PayStation fee you pay (%)</BrandName>} min={0} max={20} step={0.01}
             hint="Leave 0 when the customer pays the fee" />
         </div>
 
         <div className="rounded-lg border p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="font-medium">bKash / Nagad / Rocket (manual)</p>
+            <BrandName brand="bkash" className="font-medium">bKash / Nagad / Rocket (manual)</BrandName>
             <SwitchSetting s={s} path={['providers', 'manual', 'enabled']} label="Enabled" />
           </div>
           <div className="grid gap-4">
@@ -76,7 +77,7 @@ export function PaymentSettings() {
 
         <div className="rounded-lg border p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="font-medium">SSLCommerz (cards & mobile banking)</p>
+            <BrandName brand="sslcommerz" className="font-medium">SSLCommerz (cards & mobile banking)</BrandName>
             <SwitchSetting s={s} path={['providers', 'sslcommerz', 'enabled']} label="Enabled" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

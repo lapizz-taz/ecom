@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Code2, Copy, Globe, KeyRound, Plus, ShieldAlert } from 'lucide-react'
+import { Check, Copy, Globe, KeyRound, Plus, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
@@ -23,6 +23,7 @@ import {
   addDomain, checkDomain, createSiteKey, listDomains, listSiteKeys, makePrimaryDomain, removeDomain, revokeSiteKey, setStoreSlug, type SiteKey, siteApiBase, type StoreDomain,
 } from '@/services/website'
 import { CloudflareSteps, DomainDetail, DomainList } from '@/features/website/domain-status'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const copy = (v: string, what = 'Copied') => void navigator.clipboard.writeText(v).then(() => toast.success(what))
 
@@ -35,7 +36,7 @@ export default function WebsitePage() {
       <Tabs value={state.tab} onValueChange={(tab) => update({ tab }, { resetPage: false })}>
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="domain"><Globe /> Custom domain</TabsTrigger>
-          <TabsTrigger value="api"><Code2 /> <span className="sm:hidden">Website API</span><span className="hidden sm:inline">Custom-coded website</span></TabsTrigger>
+          <TabsTrigger value="api"><BrandLogo brand="website-api" size={16} decorative /> <span className="sm:hidden">Website API</span><span className="hidden sm:inline">Custom-coded website</span></TabsTrigger>
         </TabsList>
         <TabsContent value="domain" className="animate-in fade-in-0"><DomainsTab /></TabsContent>
         <TabsContent value="api" className="animate-in fade-in-0"><ApiTab /></TabsContent>

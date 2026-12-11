@@ -8,13 +8,14 @@ import { SmsAutomationsTab } from '@/features/sms/sms-automations'
 import { SmsMessagesTab } from '@/features/sms/sms-messages'
 import { SmsHeaderActions, SmsOverviewTab } from '@/features/sms/sms-overview'
 import { useUrlState } from '@/hooks/use-url-state'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 export default function SmsPage() {
   const { isOff, loading } = useMerchantFeatures()
   const [state, update] = useUrlState({ tab: 'overview' })
   return (
     <div className="space-y-4">
-      <PageHeader title="SMS" description="Text customers automatically as their order moves along. Every message and its cost is logged; costs go to Finance."
+      <PageHeader title="SMS" icon={<BrandLogo brand="sms" size={24} decorative />} description="Text customers automatically as their order moves along. Every message and its cost is logged; costs go to Finance."
         actions={loading ? undefined : <SmsHeaderActions smsOn={!isOff('sms')} />} />
       {loading ? <LoadingState /> : isOff('sms') ? (
         // Super Admin → Features & Access has SMS switched off (for everyone or this business).

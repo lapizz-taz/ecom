@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/features/auth/auth-context'
 import { formatDateTime } from '@/lib/format'
-import { BrandLogoFor } from '@/components/brand/brand-logo'
+import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 import {
   connectGateway, disconnectGateway, type Gateway, type GatewayCredentials, getSettings, integrationStatus, testGateway,
 } from '@/services/settings'
@@ -149,7 +149,7 @@ function ConnectGatewayDialog({ gateway, sandbox: initialSandbox, onClose, onCon
   })
   const missing = gateway.fields.some((f) => !f.optional && !values[f.key]?.trim())
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={`Connect ${gateway.name}`} submitLabel="Test and connect"
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title={<BrandName value={gateway.code} size={24}>Connect {gateway.name}</BrandName>} submitLabel="Test and connect"
       busy={connect.isPending} disabled={missing} onSubmit={() => connect.mutate()}
       description={`From your ${gateway.name} merchant account. We test them with ${gateway.name} before saving.`}>
       {gateway.fields.map((f) => (

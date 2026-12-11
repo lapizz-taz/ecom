@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { aiAccess, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
 import { commentSettings, commentSettingsSave, type CommentSettingsView } from '@/services/comment-replies'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /** Fullfilio's AI for this business: on or off, in plain switches. Each one is saved the moment it is pressed. */
 export const AI_NAME = 'Fullfilio AI'
@@ -164,7 +165,7 @@ export function AiControls() {
             </div>
           </div>
           <div>
-            <h3 className="mt-2 border-b pb-1.5 text-xs text-muted-foreground">Comments on Facebook and Instagram</h3>
+            <h3 className="mt-2 flex items-center gap-1.5 border-b pb-1.5 text-xs text-muted-foreground"><BrandLogo brand="facebook" size={14} decorative /><BrandLogo brand="instagram" size={14} decorative />Comments on Facebook and Instagram</h3>
             {!c ? (
               <p className="py-3 text-xs text-muted-foreground">{comments.isLoading ? 'Loading…' : 'Comment replies are not set up for this business yet.'}</p>
             ) : (

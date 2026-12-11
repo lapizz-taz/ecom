@@ -37,6 +37,7 @@ import {
   platformCategories, type PlatformCategory, platformEntries, type PlatformEntry, type PlatformLedger, platformLedger, platformOverview, saveAdAccount,
   type LeadSource, saveCategory, saveEntry, syncAdAccounts, testAdAccount,
 } from '@/services/platform-finance'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 type Tab = 'overview' | 'expense' | 'income' | 'report' | 'ads' | 'categories'
 const TABS: Array<{ key: Tab; label: string; icon: typeof Wallet }> = [
@@ -562,7 +563,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
         {(Object.entries(R.leads.by_source) as Array<[LeadSource, number]>).sort((a, b) => b[1] - a[1]).map(([src, n]) => (
           <button key={src} type="button" onClick={() => setLeadFilter({ source: src, campaign: null })}
             className={cn('press rounded-full border px-2.5 py-0.5', leadFilter.source === src && !leadFilter.campaign ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
-            {SOURCE[src] ?? src} · {n}
+            <BrandName brand={brandIn(SOURCE[src])} size={14}>{SOURCE[src] ?? src} · {n}</BrandName>
           </button>
         ))}
         {R.leads.meta_unmatched > 0 && <span className="text-amber-600">{R.leads.meta_unmatched} from Meta could not be matched to a campaign — add the tracking link below</span>}
@@ -662,7 +663,7 @@ function AdsReportTab({ from, to }: { from: string; to: string }) {
                     <td className="max-w-56 px-3 py-2"><div className="truncate font-medium">{l.business ?? l.merchant ?? l.name ?? '—'}</div><div className="truncate text-xs text-muted-foreground">{[l.name, l.phone, l.email].filter(Boolean).join(' · ')}</div></td>
                     <td className="px-3 py-2 text-xs"><div>{KIND[l.kind] ?? l.kind}</div><div className="text-muted-foreground">{l.status.toLowerCase()}</div></td>
                     <td className="max-w-72 px-3 py-2 text-xs">
-                      <div className="font-medium">{SOURCE[l.source] ?? l.source}</div>
+                      <div className="font-medium"><BrandName brand={brandIn(SOURCE[l.source])} size={14}>{SOURCE[l.source] ?? l.source}</BrandName></div>
                       {(l.campaign || l.utm_campaign) && <div className="truncate text-muted-foreground" title={[l.campaign ?? l.utm_campaign, l.adset, l.ad].filter(Boolean).join(' › ')}>{[l.campaign ?? l.utm_campaign, l.adset, l.ad].filter(Boolean).join(' › ')}</div>}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">{l.paying ? <span className="font-medium text-emerald-600">{formatMoney(l.revenue)}</span> : <span className="text-muted-foreground">—</span>}</td>
@@ -722,7 +723,7 @@ function AdAccountsTab() {
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <CardTitle className="text-sm">Fullfilio's Meta ad accounts</CardTitle>
+            <CardTitle className="text-sm"><BrandName brand="meta" size={20}>Fullfilio's Meta ad accounts</BrandName></CardTitle>
             <CardDescription>The money Fullfilio spends on its own ads. Each day's spend becomes one Ads expense, converted to taka at the account's rate, updated every 3 hours.</CardDescription>
           </div>
           {manage && (

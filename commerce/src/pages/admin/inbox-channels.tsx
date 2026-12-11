@@ -113,8 +113,8 @@ export default function InboxChannelsPage() {
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
             <TabsTrigger value="ALL">All</TabsTrigger>
-            <TabsTrigger value="FACEBOOK">Facebook</TabsTrigger>
-            <TabsTrigger value="INSTAGRAM">Instagram</TabsTrigger>
+            <TabsTrigger value="FACEBOOK"><BrandLogo brand="facebook" size={16} decorative />Facebook</TabsTrigger>
+            <TabsTrigger value="INSTAGRAM"><BrandLogo brand="instagram" size={16} decorative />Instagram</TabsTrigger>
             <TabsTrigger value="WHATSAPP">WhatsApp</TabsTrigger>
           </TabsList>
         </Tabs>
@@ -197,7 +197,7 @@ export default function InboxChannelsPage() {
                   )}
                   {p === 'INSTAGRAM' && (
                     <Button className="gap-2" disabled={!ready || start.isPending} onClick={() => begin('PAGES')}>
-                      {busy('PAGES') ? <Spinner /> : <Link2 />} Connect Instagram
+                      {busy('PAGES') ? <Spinner /> : <BrandLogo brand="instagram" size={16} decorative />} Connect Instagram
                     </Button>
                   )}
                   {p === 'WHATSAPP' && (

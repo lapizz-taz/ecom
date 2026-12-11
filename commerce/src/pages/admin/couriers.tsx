@@ -35,6 +35,7 @@ import {
   settleCod, type ShipmentRow, syncAllShipments, syncShipment, testCourierConnection,
 } from '@/services/couriers'
 import type { CodReceivableItem } from '@/types/domain'
+import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
 const PROVIDERS = [
   { value: 'manual', label: 'Manual (no API)' },
@@ -306,7 +307,7 @@ function CourierList() {
             <Field label="Integration">
               <Select value={editing?.provider ?? 'manual'} onValueChange={(v) => setEditing((c) => ({ ...c, provider: v, api_enabled: v !== 'manual' && (c?.api_enabled ?? false) }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{PROVIDERS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                <SelectContent>{PROVIDERS.map((p) => <SelectItem key={p.value} value={p.value}>{brandOf(p.value) && <BrandLogoFor value={p.value} size={16} />}{p.label}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
             <Field label="Tracking URL" htmlFor="cr-url" hint="Use {tracking} as placeholder" className="sm:col-span-2">

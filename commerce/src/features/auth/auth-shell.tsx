@@ -3,16 +3,17 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
 import { LabelTag } from '@/features/site/parcel-label'
 import { cn } from '@/lib/utils'
+import { brandIn, BrandLogo, BrandName, type Brand } from '@/components/brand/brand-logo'
 
 /** The website (sign-in also opens on a store's own domain, where these pages are not the store's). */
 const SITE = 'https://fullfilio.com'
 
 /** What Fullfilio does (sign-in). Facts only: no made-up counts. */
 const TILES = [
-  { icon: Truck, title: 'Steadfast · Pathao · RedX · Carrybee', text: 'Couriers booked in bulk' },
-  { icon: ShieldCheck, title: 'Fake-order check', text: 'Courier success rate on every order' },
-  { icon: MessagesSquare, title: 'Messenger · Instagram · WhatsApp', text: 'One inbox for every chat' },
-  { icon: Store, title: 'Shopify · WooCommerce', text: 'Orders and stock in sync' },
+  { icon: Truck, title: 'Steadfast · Pathao · RedX · Carrybee', text: 'Couriers booked in bulk', logos: ['steadfast', 'pathao', 'redx', 'carrybee'] as Brand[] },
+  { icon: ShieldCheck, title: 'Fake-order check', text: 'Courier success rate on every order', logos: undefined as Brand[] | undefined },
+  { icon: MessagesSquare, title: 'Messenger · Instagram · WhatsApp', text: 'One inbox for every chat', logos: ['messenger', 'instagram'] as Brand[] },
+  { icon: Store, title: 'Shopify · WooCommerce', text: 'Orders and stock in sync', logos: ['shopify', 'woocommerce'] as Brand[] },
   { icon: Wallet, title: 'Real profit', text: 'After courier and ad costs' },
   { icon: RotateCcw, title: 'Returns and RTS', text: 'Every parcel followed home' },
 ]
@@ -57,8 +58,9 @@ function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
         <ul className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-6">
           {TILES.map((t) => (
             <li key={t.title} className="flex gap-3">
-              <t.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />
+              {t.logos ? null : <t.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />}
               <span className="min-w-0">
+                {t.logos && <span className="mb-1.5 flex gap-1">{t.logos.map((b) => <BrandLogo key={b} brand={b} size={18} />)}</span>}
                 <span className="block text-[13px] leading-snug font-medium">{t.title}</span>
                 <span className="mt-1 block text-[12px] leading-snug text-(--s-muted)">{t.text}</span>
               </span>
@@ -98,7 +100,9 @@ function PhoneHeader({ kind }: { kind: 'signin' | 'signup' }) {
       </a>
       <h1 className="mt-10 text-[28px] leading-[1.12] font-medium tracking-[-0.025em] text-balance">{h.title}</h1>
       <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-(--s-fg2)">{h.text}</p>
-      <p className="mt-4 text-[12px] text-(--s-muted)">{h.chips.join(' · ')}</p>
+      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-(--s-muted)">
+        {h.chips.flatMap((c) => c.split(' · ')).map((c, i) => <span key={c} className="inline-flex items-center gap-1.5">{i > 0 && <span aria-hidden>·</span>}<BrandName brand={brandIn(c)} size={14}>{c}</BrandName></span>)}
+      </p>
     </header>
   )
 }

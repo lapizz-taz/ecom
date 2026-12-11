@@ -1,5 +1,6 @@
 import { Check, Circle, Truck } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { brandIn, BrandName } from '@/components/brand/brand-logo'
 
 // Product mock-ups for the marketing page, drawn in HTML so they stay sharp
 // and match the real app. The data shown is illustrative sample data.
@@ -33,7 +34,7 @@ export function OrdersBoard() {
                 <p className="mt-0.5 text-(--d-fg)">{it.name}</p>
                 <div className="mt-2 flex gap-1.5">
                   <span className="rounded border border-(--d-line-strong) px-1.5 text-[10px]">COD</span>
-                  {it.tag && <span className={cn('rounded border px-1.5 text-[10px]', it.warn ? 'border-(--d-warn)/40 text-(--d-warn)' : 'border-(--d-line-strong) text-(--d-fg2)')}>{it.tag}</span>}
+                  {it.tag && <span className={cn('rounded border px-1.5 text-[10px]', it.warn ? 'border-(--d-warn)/40 text-(--d-warn)' : 'border-(--d-line-strong) text-(--d-fg2)')}><BrandName brand={brandIn(it.tag)} size={12}>{it.tag}</BrandName></span>}
                 </div>
               </div>
             ))}
@@ -58,7 +59,7 @@ export function CourierBooking() {
         {rows.map(([o, c, t, s]) => (
           <div key={o} className="flex items-center gap-3 py-2.5">
             <span className={cn('w-16 font-mono', muted)}>{o}</span>
-            <span className="w-20 text-(--d-fg)">{c}</span>
+            <BrandName brand={brandIn(c)} size={14} className="w-20 text-(--d-fg)">{c}</BrandName>
             <span className="flex-1 font-mono">{t || <span className={muted}>—</span>}</span>
             {s === 'done' ? <Check className="size-3.5 text-(--d-ok)" /> : s === 'busy' ? <span className="size-3.5 animate-spin rounded-full border-2 border-(--d-line-x) border-t-(--d-strong) motion-reduce:animate-none" /> : <Circle className={cn('size-3.5', muted)} />}
           </div>
@@ -83,7 +84,7 @@ export function FraudCheck() {
         <p className="mb-3 text-(--d-fg)">Delivered vs returned, by courier</p>
         {[['Steadfast', 6, 4], ['Pathao', 4, 3], ['RedX', 2, 1], ['Carrybee', 1, 0]].map(([c, a, b]) => (
           <div key={c as string} className="mb-3 flex items-center gap-3">
-            <span className="w-16">{c}</span>
+            <BrandName brand={brandIn(c as string)} size={14} className="w-16">{c}</BrandName>
             <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-(--d-tint-3)">
               <span className="bg-(--d-ok)" style={{ width: `${((a as number) - (b as number)) / 6 * 100}%` }} />
               <span className="bg-(--d-bad)" style={{ width: `${(b as number) / 6 * 100}%` }} />

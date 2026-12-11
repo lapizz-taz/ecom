@@ -10,6 +10,7 @@ import { invokeFunction } from '@/lib/functions'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { type CourierLineRecord, knownPhoneRecord, type OrderCustomerRecord, orderCustomerRecord } from '@/services/orders'
+import { BrandName } from '@/components/brand/brand-logo'
 
 const COURIER_NAME: Record<string, string> = {
   pathao: 'Pathao', steadfast: 'Steadfast', redx: 'RedX', carrybee: 'CarryBee', paperfly: 'Paperfly', parceldex: 'ParcelDex', courierfast: 'CourierFast',
@@ -70,7 +71,7 @@ export function SuccessPanel({ orderId, phone, compact }: { orderId: string; pho
               <ul className="space-y-1">
                 {couriers.map((c) => (
                   <li key={c.courier} className="flex justify-between gap-3">
-                    <span>{courierName(c)}</span>
+                    <BrandName value={c.courier.replace(/[^a-z]/gi, '')}>{courierName(c)}</BrandName>
                     <span className="font-medium tabular-nums">{c.rate_only ? (c.parcel_range ?? '—') : `${c.delivered}/${c.orders}`}</span>
                   </li>
                 ))}

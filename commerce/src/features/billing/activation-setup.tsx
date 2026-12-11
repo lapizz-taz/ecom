@@ -11,6 +11,7 @@ import { choosePlan, type MyPlan } from '@/services/billing'
 import { payInvoice } from '@/services/credits'
 import { offerPeriod, signupOptions, type SignupPlan } from '@/services/onboarding'
 import { PayDialog, useMyCredits } from './credits-section'
+import { BrandName } from '@/components/brand/brand-logo'
 
 const STEPS = ['Account', 'Business info', 'Plan & payment']
 const GATEWAY_LABEL: Record<string, string> = { bkash: 'bKash', paystation: 'PayStation', sslcommerz: 'SSLCommerz' }
@@ -177,7 +178,8 @@ export function ActivationSetup({ plan, email, returned, checking, onCheck, onSi
             </footer>
             {credits.data && (gateways.length === 0
               ? <p className="border-t px-6 py-2 text-center text-xs text-muted-foreground">Online payment is not switched on yet. Contact the Fullfilio team to pay another way.</p>
-              : <p className="sr-only">Pay with {gateways.map((g) => GATEWAY_LABEL[g] ?? g).join(', ')}</p>)}
+              : <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t px-6 py-2 text-xs text-muted-foreground">Pay with
+                {gateways.map((g) => <BrandName key={g} value={g} className="text-foreground">{GATEWAY_LABEL[g] ?? g}</BrandName>)}</p>)}
           </div>
         </div>
       </div>

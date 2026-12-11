@@ -23,6 +23,7 @@ import {
   courierWebhookUrl, type CourierRow, listCouriers, listWebhookEvents, retryWebhookEvent, setCourierWebhookSecret,
   type WebhookEventRow, type WebhookResult,
 } from '@/services/couriers'
+import { BrandName } from '@/components/brand/brand-logo'
 
 function StatusChange({ from, to, applied = true }: { from: string | null; to: string | null; applied?: boolean }) {
   if (!to) return <span className="text-muted-foreground">—</span>
@@ -179,7 +180,7 @@ export function WebhookSetupDialog({ courier, provider, onClose, onSaved }: {
   })
   const name = provider === 'pathao' ? 'Pathao' : 'Steadfast'
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={`${name} webhook`} submitLabel="Save secret" busy={save.isPending}
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title={<BrandName value={provider} size={24}>{name} webhook</BrandName>} submitLabel="Save secret" busy={save.isPending}
       disabled={secret.trim().length < 16} onSubmit={() => save.mutate()}
       description={provider === 'pathao'
         ? 'In the Pathao merchant panel → Developers → Webhook, add this callback URL and the same secret. Pathao then sends every status change here and orders update on their own.'

@@ -29,6 +29,7 @@ import {
 } from '@/services/voicedrive'
 import { useMerchantFeatures } from '@/features/billing/use-features'
 import { ComingSoon } from '@/components/common/coming-soon'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const tk = (n: number | null | undefined, d = 2) => `${formatNumber(Number(n ?? 0), d)} tk`
 const TABS = ['package', 'agents', 'groups', 'setup', 'missed', 'reports', 'admin'] as const
@@ -66,7 +67,7 @@ function VoiceDrivePbxPageContent() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Cloud Calling" description="Browser phone for your team. Outgoing calls use a prepaid balance; incoming calls are free." />
+      <PageHeader title="Cloud Calling" icon={<BrandLogo brand="cloud-calling" size={24} decorative />} description="Browser phone for your team. Outgoing calls use a prepaid balance; incoming calls are free." />
       <StatusStrip ov={ov} />
       {ov.maintenance.state !== 'none' && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-sm">
@@ -211,7 +212,7 @@ function PackageTab({ ov, list }: { ov: Overview; list: PackageList }) {
             <Input aria-label="Amount (tk)" className="h-8 w-24" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))} />
             <Button size="sm" disabled={!ov.canManage || pay.isPending || !(amountNum >= list.minTopupTk && amountNum <= list.maxTopupTk)}
               onClick={() => pay.mutate({ type: 'TOPUP', amount_tk: amountNum })}>
-              {pay.isPending ? <Spinner /> : <Wallet />} Pay with bKash
+              {pay.isPending ? <Spinner /> : <BrandLogo brand="bkash" size={16} decorative />} Pay with bKash
             </Button>
           </div>
           {!ov.canManage && <p className="text-xs text-muted-foreground">Only a manager of this business can recharge.</p>}

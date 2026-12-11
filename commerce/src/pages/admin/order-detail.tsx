@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { BrandLogoFor } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor, BrandName, brandOf } from '@/components/brand/brand-logo'
 import { AutoOrderBar, useAutoOrder } from '@/features/orders/auto-order'
 import { AddressDistrict } from '@/features/orders/address-district'
 import { toast } from '@/lib/toast'
@@ -232,7 +232,7 @@ export default function OrderDetailPage() {
             {o.merged_count > 0 && <Badge variant="info" className="gap-1"><Layers className="size-3" /> {o.merged_count} checkout{o.merged_count === 1 ? '' : 's'} merged in</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">
-            {formatDateTime(o.created_at)} · {o.customer_name} · <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={isWeb ? 'WEB_ORDER' : 'APPROVED_ORDER'} /> · {PAYMENT_METHOD[o.payment_method]}
+            {formatDateTime(o.created_at)} · {o.customer_name} · <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={isWeb ? 'WEB_ORDER' : 'APPROVED_ORDER'} /> · <BrandName value={o.payment_method} size={14}>{PAYMENT_METHOD[o.payment_method]}</BrandName>
             {o.attribution && o.attribution.channel !== 'unknown' && <> · from <span className="font-medium text-foreground">{o.attribution.source}</span>{o.attribution.campaign && <> · {o.attribution.campaign}</>}</>}
           </p>
         </div>
@@ -501,7 +501,7 @@ export default function OrderDetailPage() {
                   ))}
                   {o.payments.filter((p) => !['SUCCEEDED', 'REQUIRES_VERIFICATION'].includes(p.status)).map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-muted-foreground">
-                      <span className="min-w-0">{GATEWAY_NAME[p.provider] ?? p.provider} attempt · {titleCase(p.status)}{p.failure_reason ? ` · ${p.failure_reason}` : ''}</span>
+                      <span className="min-w-0"><BrandName value={p.provider}>{GATEWAY_NAME[p.provider] ?? p.provider}</BrandName> attempt · {titleCase(p.status)}{p.failure_reason ? ` · ${p.failure_reason}` : ''}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         {GATEWAY_NAME[p.provider] && can('payments.verify')
                           && (p.status === 'PENDING' || (p.status === 'FAILED' && !o.payments.some((x) => x.status === 'SUCCEEDED'))) && (
@@ -532,7 +532,7 @@ export default function OrderDetailPage() {
               {!shipment ? <p className="text-sm text-muted-foreground">No courier assigned yet.</p> : (
                 <div className="space-y-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{shipment.couriers?.name}</span>
+                    <BrandName value={shipment.couriers?.provider} className="font-medium">{shipment.couriers?.name}</BrandName>
                     <StatusBadge value={shipment.status} map={SHIPMENT_STATUS} />
                     {shipment.tracking_number && <span className="font-mono">{shipment.tracking_number}</span>}
                     {shipment.couriers?.tracking_url_template && shipment.tracking_number && (
@@ -550,7 +550,7 @@ export default function OrderDetailPage() {
                   <CourierCharges charges={shipment.shipment_charges} />
                   {(shipment.tracking_number || shipment.consignment_id || shipment.shipment_events.length > 0) && (
                     <div className="space-y-2 border-t pt-3">
-                      <p className="flex items-center gap-1.5 text-sm font-medium"><Route className="size-4 text-muted-foreground" /> {shipment.couriers?.name ?? 'Courier'}'s journey</p>
+                      <p className="flex items-center gap-1.5 text-sm font-medium">{brandOf(shipment.couriers?.provider) ? <BrandLogoFor value={shipment.couriers?.provider} size={16} /> : <Route className="size-4 text-muted-foreground" />} {shipment.couriers?.name ?? 'Courier'}'s journey</p>
                       <CourierJourney shipmentId={shipment.id} />
                     </div>
                   )}
@@ -681,7 +681,7 @@ export default function OrderDetailPage() {
                     </dl>
                     {courierHistoryOf(fc.provider_response) && (
                       <div className="border-t pt-3">
-                        <p className="mb-2 text-xs text-muted-foreground">Courier history</p>
+                        <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground"><BrandLogo brand="courier-history" size={16} decorative />Courier history</p>
                         <CourierHistoryTable result={courierHistoryOf(fc.provider_response)!} />
                       </div>
                     )}

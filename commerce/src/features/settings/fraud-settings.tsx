@@ -26,6 +26,7 @@ import {
 import type { Enums } from '@/types/database'
 import { ADVANCE_OPTIONS } from './payment-settings'
 import { NumberSetting, SelectSetting, SettingCard, SwitchSetting, TextareaSetting, TextSetting, useSettingDraft } from './setting-form'
+import { BrandName } from '@/components/brand/brand-logo'
 
 export function FraudSettings() {
   return (
@@ -61,7 +62,7 @@ function CourierHistorySettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Courier history check</CardTitle>
+        <CardTitle className="text-base"><BrandName brand="courier-history" size={20}>Courier history check</BrandName></CardTitle>
         <CardDescription>
           Looks up the customer's parcels on Pathao, Steadfast, RedX, Paperfly and other couriers the moment they type their number at checkout.
           The delivery success check below uses it to decide cash on delivery or advance. Customers never see these numbers.

@@ -23,6 +23,7 @@ import {
 } from '@/services/integrations-hub'
 import type { MerchantRef } from '@/services/platform'
 import { aiProviderSave, aiServiceClear, aiServiceSave, aiServiceStatus, type AiProviderName, type AiProviderRow } from '@/services/ai-assistant'
+import { brandIn, BrandLogo, BrandName } from '@/components/brand/brand-logo'
 
 const ok = (s: string | null | undefined) => /^(CONNECTED|ACTIVE|OK|online)$/i.test(s ?? '')
 function State({ value, error }: { value: string | null | undefined; error?: boolean }) {
@@ -35,7 +36,7 @@ function Platform({ p }: { p: IntegrationsOverview['platform'] }) {
   // Gemini's state comes from its own card's query (the overview's "ai" entry predates it).
   const ai = useQuery({ queryKey: ['platform-ai-service'], queryFn: aiServiceStatus }).data
   const row = (name: string, status: ReactNode, detail: ReactNode, to?: string) => (
-    <TableRow key={name}><TableCell className="font-medium">{to ? <Link className="hover:underline" to={to}>{name}</Link> : name}</TableCell><TableCell>{status}</TableCell><TableCell className="text-xs text-muted-foreground">{detail}</TableCell></TableRow>
+    <TableRow key={name}><TableCell className="font-medium"><BrandName brand={brandIn(name)}>{to ? <Link className="hover:underline" to={to}>{name}</Link> : name}</BrandName></TableCell><TableCell>{status}</TableCell><TableCell className="text-xs text-muted-foreground">{detail}</TableCell></TableRow>
   )
   return (
     <Card className="gap-0 overflow-hidden py-0">
@@ -90,7 +91,7 @@ export default function OtherIntegrationsPage() {
           <EmailServiceCard />
           <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
             <TabsList>
-              <TabsTrigger value="stores">Shopify & WooCommerce</TabsTrigger>
+              <TabsTrigger value="stores"><BrandLogo brand="shopify" size={16} decorative /><BrandLogo brand="woocommerce" size={16} decorative />Shopify & WooCommerce</TabsTrigger>
               <TabsTrigger value="couriers">Couriers</TabsTrigger>
               <TabsTrigger value="payments">Payment gateways</TabsTrigger>
               <TabsTrigger value="ads">Ads</TabsTrigger>
@@ -220,7 +221,7 @@ function MetaAppCard() {
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-sm">Meta app (Messaging)</CardTitle>
+          <CardTitle className="text-sm"><BrandName brand="meta" size={20}>Meta app (Messaging)</BrandName></CardTitle>
           <CardDescription>Stores connect Facebook Pages, Instagram and WhatsApp through this app with “Continue with Facebook”. The App Secret is kept encrypted and never shown.</CardDescription>
         </div>
         <Badge variant={saved ? 'success' : 'neutral'}>{saved ? (s.whatsapp_config_id ? 'Pages, Instagram & WhatsApp' : 'Pages & Instagram') : 'Not set up'}</Badge>

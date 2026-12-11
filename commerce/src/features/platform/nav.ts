@@ -1,13 +1,16 @@
 import {
-  Activity, Banknote, BarChart3, Bug, CreditCard, Database, Globe2, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, MessageSquare, PhoneCall, Plug, ScrollText,
-  Radio, Receipt, Settings2, ShieldCheck, Siren, Store, ToggleRight, Truck, UsersRound, Wallet, Workflow,
+  Activity, Banknote, BarChart3, Bug, CreditCard, Database, Globe2, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, Plug, ScrollText,
+  Radio, Receipt, Settings2, ShieldCheck, Siren, Store, ToggleRight, UsersRound, Wallet, Workflow,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { brandIcon } from '@/components/brand/brand-logo'
 
 export interface PlatformNavItem {
   module: string
   label: string
   to: string
-  icon: LucideIcon
+  /** A lucide icon, or an official logo for a service that has one (brandIcon). */
+  icon: LucideIcon | ((p: { className?: string }) => ReactNode)
 }
 
 /** The Super Admin sidebar, in the agreed order. */
@@ -22,12 +25,12 @@ export const PLATFORM_NAV: PlatformNavItem[] = [
   { module: 'subscriptions', label: 'Fullfilio Payments', to: '/super-admin/subscriptions?tab=payments', icon: Banknote },
   { module: 'finance', label: 'Income & Expenses', to: '/super-admin/finance', icon: Landmark },
   { module: 'credits', label: 'Credits & Wallets', to: '/super-admin/credits', icon: Wallet },
-  { module: 'sms', label: 'SMS Management', to: '/super-admin/sms', icon: MessageSquare },
-  { module: 'bd_courier', label: 'BD Courier Integration', to: '/super-admin/bd-courier', icon: Truck },
+  { module: 'sms', label: 'SMS Management', to: '/super-admin/sms', icon: brandIcon('sms') },
+  { module: 'bd_courier', label: 'BD Courier Integration', to: '/super-admin/bd-courier', icon: brandIcon('courier-history') },
   { module: 'integrations', label: 'Other Integrations', to: '/super-admin/integrations', icon: Plug },
   { module: 'features', label: 'Features & Access', to: '/super-admin/features', icon: ToggleRight },
   { module: 'support', label: 'Support & Issues', to: '/super-admin/support', icon: LifeBuoy },
-  { module: 'pbx', label: 'Cloud Calling', to: '/super-admin/pbx', icon: PhoneCall },
+  { module: 'pbx', label: 'Cloud Calling', to: '/super-admin/pbx', icon: brandIcon('cloud-calling') },
   { module: 'usage', label: 'Usage & Analytics', to: '/super-admin/usage', icon: BarChart3 },
   { module: 'automation', label: 'Automation Rules', to: '/super-admin/automation', icon: Workflow },
   { module: 'health', label: 'System Health', to: '/super-admin/health', icon: Activity },
