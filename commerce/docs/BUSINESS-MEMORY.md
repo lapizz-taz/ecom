@@ -59,7 +59,7 @@ own, or with the seller's Shopify or WooCommerce store.
   d8d7fd3 (11 Dec 2026, build passed): also on every WhatsApp button and link in place of the green chat-bubble icon (order rows, phone
   menu, search, call centre, abandoned carts, incomplete checkout, store order confirm, sign-up, Super Admin), the WhatsApp tab on
   Channels (the four tabs stay on one row on a phone), the AI Messaging dashboard figure, the Customer messages badge and channel pickers.
-  Connect Instagram has the link icon like the other connect buttons (the owner: no Instagram logo on that button). Not in any pack (Nagad, website chat) keep their old marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
+  Connect Instagram has the link icon like the other connect buttons (the owner: no Instagram logo on that button). Sales channels (11 Dec 2026, live 481d710, its build passed): the Shopify and WooCommerce logos are smaller in "Where do customers buy?" (20 px, like the Our store mark) and in each card's sync row (16 px, with the Fullfilio mark); the card headings keep theirs. Not in any pack (Nagad, website chat) keep their old marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
   Brand logo audit (11 Dec 2026, step 2 to 5 of the owner's list; published 11 Dec 2026, live c9cccfc, its build passed): every visible string naming a brand
   (1,339 places) read from the code; the logo now sits next to the name wherever it is a label (BrandName and brandIn in
   `brand-logo.tsx`, brandIcon for the Super Admin menu); sentences, popups, tooltips, tab titles, Meta as the approver, and SMS
