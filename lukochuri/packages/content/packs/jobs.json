@@ -1,0 +1,1248 @@
+{
+  "id": "jobs",
+  "name": {
+    "en": "Jobs",
+    "bn": "পেশা"
+  },
+  "emoji": "💼",
+  "premium": false,
+  "words": [
+    {
+      "id": "doctor",
+      "en": "Doctor",
+      "bn": "ডাক্তার",
+      "close": {
+        "en": "Nurse",
+        "bn": "নার্স"
+      },
+      "hints": [
+        {
+          "en": "Healing",
+          "bn": "চিকিৎসা"
+        },
+        {
+          "en": "Stethoscope and a prescription pad",
+          "bn": "স্টেথোস্কোপ আর প্রেসক্রিপশন"
+        }
+      ],
+      "aliases": ["daktar"]
+    },
+    {
+      "id": "nurse",
+      "en": "Nurse",
+      "bn": "নার্স",
+      "close": {
+        "en": "Doctor",
+        "bn": "ডাক্তার"
+      },
+      "hints": [
+        {
+          "en": "Caring",
+          "bn": "সেবা"
+        },
+        {
+          "en": "Injections, night duty on the ward",
+          "bn": "ইনজেকশন, ওয়ার্ডে রাতের ডিউটি"
+        }
+      ],
+      "aliases": ["sister"]
+    },
+    {
+      "id": "dentist",
+      "en": "Dentist",
+      "bn": "দাঁতের ডাক্তার",
+      "close": {
+        "en": "Eye doctor",
+        "bn": "চোখের ডাক্তার"
+      },
+      "hints": [
+        {
+          "en": "Smile",
+          "bn": "হাসি"
+        },
+        {
+          "en": "A drill and \"open wide\"",
+          "bn": "ড্রিল আর \"হাঁ করুন\""
+        }
+      ],
+      "aliases": ["daater daktar"]
+    },
+    {
+      "id": "vet",
+      "en": "Vet",
+      "bn": "পশুচিকিৎসক",
+      "close": {
+        "en": "Zookeeper",
+        "bn": "চিড়িয়াখানার রক্ষী"
+      },
+      "hints": [
+        {
+          "en": "Animal care",
+          "bn": "প্রাণীর যত্ন"
+        },
+        {
+          "en": "Treats cows, cats and chickens",
+          "bn": "গরু, বিড়াল, মুরগি সারিয়ে তোলেন"
+        }
+      ],
+      "aliases": ["veterinarian", "animal doctor"]
+    },
+    {
+      "id": "pharmacist",
+      "en": "Pharmacist",
+      "bn": "ফার্মাসিস্ট",
+      "close": {
+        "en": "Lab technician",
+        "bn": "ল্যাব টেকনিশিয়ান"
+      },
+      "hints": [
+        {
+          "en": "Medicine",
+          "bn": "ওষুধ"
+        },
+        {
+          "en": "Reads the doctor's messy handwriting",
+          "bn": "ডাক্তারের জড়ানো হাতের লেখা পড়েন"
+        }
+      ],
+      "aliases": ["chemist"]
+    },
+    {
+      "id": "rickshaw-puller",
+      "en": "Rickshaw puller",
+      "bn": "রিকশাচালক",
+      "close": {
+        "en": "Van puller",
+        "bn": "ভ্যানচালক"
+      },
+      "hints": [
+        {
+          "en": "Pedalling",
+          "bn": "প্যাডেল মারা"
+        },
+        {
+          "en": "A bell, sweat, a bargained fare",
+          "bn": "ঘণ্টি, ঘাম, দরদামের ভাড়া"
+        }
+      ],
+      "aliases": ["rickshawala", "rickshaw wala", "rickshaw driver"]
+    },
+    {
+      "id": "tailor",
+      "en": "Tailor",
+      "bn": "দর্জি",
+      "close": {
+        "en": "Weaver",
+        "bn": "তাঁতশিল্পী"
+      },
+      "hints": [
+        {
+          "en": "Measurements",
+          "bn": "মাপজোক"
+        },
+        {
+          "en": "Sewing machine and a measuring tape",
+          "bn": "সেলাই মেশিন আর মাপের ফিতা"
+        }
+      ],
+      "aliases": ["dorji", "darzi"]
+    },
+    {
+      "id": "barber",
+      "en": "Barber",
+      "bn": "নাপিত",
+      "close": {
+        "en": "Beautician",
+        "bn": "বিউটিশিয়ান"
+      },
+      "hints": [
+        {
+          "en": "Scissors",
+          "bn": "কাঁচি"
+        },
+        {
+          "en": "Haircut, shave, a chair that spins",
+          "bn": "চুল কাটা, শেভ, ঘোরানো চেয়ার"
+        }
+      ],
+      "aliases": ["napit", "hair cutter"]
+    },
+    {
+      "id": "beautician",
+      "en": "Beautician",
+      "bn": "বিউটিশিয়ান",
+      "close": {
+        "en": "Barber",
+        "bn": "নাপিত"
+      },
+      "hints": [
+        {
+          "en": "Makeover",
+          "bn": "সাজগোজ"
+        },
+        {
+          "en": "Bridal makeup, threading, facials",
+          "bn": "বউ সাজানো, ভ্রু প্লাক, ফেসিয়াল"
+        }
+      ],
+      "aliases": ["makeup artist", "parlour artist"]
+    },
+    {
+      "id": "garment-worker",
+      "en": "Garment worker",
+      "bn": "পোশাকশ্রমিক",
+      "close": {
+        "en": "Factory worker",
+        "bn": "কারখানার শ্রমিক"
+      },
+      "hints": [
+        {
+          "en": "Export",
+          "bn": "রপ্তানি"
+        },
+        {
+          "en": "Sewing lines, shifts, overtime",
+          "bn": "সেলাইয়ের লাইন, শিফট, ওভারটাইম"
+        }
+      ],
+      "aliases": ["garments worker", "rmg worker"]
+    },
+    {
+      "id": "farmer",
+      "en": "Farmer",
+      "bn": "কৃষক",
+      "close": {
+        "en": "Farm labourer",
+        "bn": "খেতমজুর"
+      },
+      "hints": [
+        {
+          "en": "Fields",
+          "bn": "মাঠ"
+        },
+        {
+          "en": "Plough, paddy, waiting for rain",
+          "bn": "লাঙল, ধান, বৃষ্টির অপেক্ষা"
+        }
+      ],
+      "aliases": ["krishok", "chashi"]
+    },
+    {
+      "id": "fisherman",
+      "en": "Fisherman",
+      "bn": "জেলে",
+      "close": {
+        "en": "Boatman",
+        "bn": "মাঝি"
+      },
+      "hints": [
+        {
+          "en": "River",
+          "bn": "নদী"
+        },
+        {
+          "en": "Casting nets at dawn",
+          "bn": "ভোরে জাল ফেলা"
+        }
+      ],
+      "aliases": ["jele", "fisher"]
+    },
+    {
+      "id": "boatman",
+      "en": "Boatman",
+      "bn": "মাঝি",
+      "close": {
+        "en": "Fisherman",
+        "bn": "জেলে"
+      },
+      "hints": [
+        {
+          "en": "Oars",
+          "bn": "বৈঠা"
+        },
+        {
+          "en": "Takes people across the river",
+          "bn": "মানুষকে নদী পার করান"
+        }
+      ],
+      "aliases": ["majhi"]
+    },
+    {
+      "id": "banker",
+      "en": "Banker",
+      "bn": "ব্যাংকার",
+      "close": {
+        "en": "Accountant",
+        "bn": "হিসাবরক্ষক"
+      },
+      "hints": [
+        {
+          "en": "Money",
+          "bn": "টাকা"
+        },
+        {
+          "en": "Counter, loans, deposits",
+          "bn": "কাউন্টার, ঋণ, জমা"
+        }
+      ],
+      "aliases": ["bank officer"]
+    },
+    {
+      "id": "teacher",
+      "en": "Teacher",
+      "bn": "শিক্ষক",
+      "close": {
+        "en": "Professor",
+        "bn": "অধ্যাপক"
+      },
+      "hints": [
+        {
+          "en": "School",
+          "bn": "স্কুল"
+        },
+        {
+          "en": "Chalk, lessons, checking copies",
+          "bn": "চক, পাঠদান, খাতা দেখা"
+        }
+      ],
+      "aliases": ["shikkhok", "school teacher"]
+    },
+    {
+      "id": "professor",
+      "en": "Professor",
+      "bn": "অধ্যাপক",
+      "close": {
+        "en": "Teacher",
+        "bn": "শিক্ষক"
+      },
+      "hints": [
+        {
+          "en": "University",
+          "bn": "বিশ্ববিদ্যালয়"
+        },
+        {
+          "en": "Lectures, research, supervising students",
+          "bn": "লেকচার, গবেষণা, ছাত্রদের তত্ত্বাবধান"
+        }
+      ],
+      "aliases": ["prof", "lecturer"]
+    },
+    {
+      "id": "delivery-rider",
+      "en": "Delivery rider",
+      "bn": "ডেলিভারি রাইডার",
+      "close": {
+        "en": "Courier man",
+        "bn": "কুরিয়ারম্যান"
+      },
+      "hints": [
+        {
+          "en": "Always rushing",
+          "bn": "সারাক্ষণ ছুটোছুটি"
+        },
+        {
+          "en": "A bike, a big bag, the customer's call",
+          "bn": "বাইক, বড় ব্যাগ, কাস্টমারের ফোন"
+        }
+      ],
+      "aliases": ["delivery man", "delivery boy"]
+    },
+    {
+      "id": "security-guard",
+      "en": "Security guard",
+      "bn": "সিকিউরিটি গার্ড",
+      "close": {
+        "en": "Caretaker",
+        "bn": "কেয়ারটেকার"
+      },
+      "hints": [
+        {
+          "en": "At the gate",
+          "bn": "গেটে"
+        },
+        {
+          "en": "Night whistle, visitor book",
+          "bn": "রাতের বাঁশি, ভিজিটর খাতা"
+        }
+      ],
+      "aliases": ["guard", "darwan", "daroan"]
+    },
+    {
+      "id": "electrician",
+      "en": "Electrician",
+      "bn": "ইলেকট্রিশিয়ান",
+      "close": {
+        "en": "Lineman",
+        "bn": "লাইনম্যান"
+      },
+      "hints": [
+        {
+          "en": "Wires",
+          "bn": "তার"
+        },
+        {
+          "en": "Fixes switches, a tester in the pocket",
+          "bn": "সুইচ সারায়, পকেটে টেস্টার"
+        }
+      ],
+      "aliases": ["electric mistri"]
+    },
+    {
+      "id": "plumber",
+      "en": "Plumber",
+      "bn": "প্লাম্বার",
+      "close": {
+        "en": "Electrician",
+        "bn": "ইলেকট্রিশিয়ান"
+      },
+      "hints": [
+        {
+          "en": "Leaks",
+          "bn": "লিক"
+        },
+        {
+          "en": "Pipes, taps and a wrench",
+          "bn": "পাইপ, কল আর রেঞ্চ"
+        }
+      ],
+      "aliases": ["plumber mistri"]
+    },
+    {
+      "id": "mechanic",
+      "en": "Mechanic",
+      "bn": "মেকানিক",
+      "close": {
+        "en": "Welder",
+        "bn": "ওয়েল্ডার"
+      },
+      "hints": [
+        {
+          "en": "Grease",
+          "bn": "গ্রিজ"
+        },
+        {
+          "en": "Under the car with a spanner",
+          "bn": "স্প্যানার হাতে গাড়ির নিচে"
+        }
+      ],
+      "aliases": ["mistri", "motor mechanic"]
+    },
+    {
+      "id": "phone-repairer",
+      "en": "Phone repairer",
+      "bn": "মোবাইল মেকানিক",
+      "close": {
+        "en": "Computer technician",
+        "bn": "কম্পিউটার টেকনিশিয়ান"
+      },
+      "hints": [
+        {
+          "en": "Tiny screws",
+          "bn": "ছোট্ট স্ক্রু"
+        },
+        {
+          "en": "Fixes cracked screens and charging ports",
+          "bn": "ভাঙা স্ক্রিন আর চার্জিং পোর্ট সারায়"
+        }
+      ],
+      "aliases": ["mobile mechanic", "phone technician"]
+    },
+    {
+      "id": "journalist",
+      "en": "Journalist",
+      "bn": "সাংবাদিক",
+      "close": {
+        "en": "Newsreader",
+        "bn": "সংবাদ পাঠক"
+      },
+      "hints": [
+        {
+          "en": "Deadlines",
+          "bn": "ডেডলাইন"
+        },
+        {
+          "en": "Notepad, press card, breaking news",
+          "bn": "নোটপ্যাড, প্রেস কার্ড, সর্বশেষ খবর"
+        }
+      ],
+      "aliases": ["sangbadik", "reporter"]
+    },
+    {
+      "id": "lawyer",
+      "en": "Lawyer",
+      "bn": "আইনজীবী",
+      "close": {
+        "en": "Judge",
+        "bn": "বিচারক"
+      },
+      "hints": [
+        {
+          "en": "Court",
+          "bn": "আদালত"
+        },
+        {
+          "en": "Black coat, arguing a case",
+          "bn": "কালো কোট, মামলা লড়া"
+        }
+      ],
+      "aliases": ["ukil", "advocate"]
+    },
+    {
+      "id": "judge",
+      "en": "Judge",
+      "bn": "বিচারক",
+      "close": {
+        "en": "Lawyer",
+        "bn": "আইনজীবী"
+      },
+      "hints": [
+        {
+          "en": "Verdict",
+          "bn": "রায়"
+        },
+        {
+          "en": "A gavel and \"order, order\"",
+          "bn": "হাতুড়ি আর \"অর্ডার, অর্ডার\""
+        }
+      ],
+      "aliases": ["bicharok"]
+    },
+    {
+      "id": "chef",
+      "en": "Chef",
+      "bn": "শেফ",
+      "close": {
+        "en": "Baburchi",
+        "bn": "বাবুর্চি"
+      },
+      "hints": [
+        {
+          "en": "Kitchen",
+          "bn": "রান্নাঘর"
+        },
+        {
+          "en": "White hat, plating in a restaurant",
+          "bn": "সাদা টুপি, রেস্তোরাঁয় প্লেট সাজানো"
+        }
+      ]
+    },
+    {
+      "id": "baburchi",
+      "en": "Baburchi",
+      "bn": "বাবুর্চি",
+      "close": {
+        "en": "Chef",
+        "bn": "শেফ"
+      },
+      "hints": [
+        {
+          "en": "Big pots",
+          "bn": "বড় ডেকচি"
+        },
+        {
+          "en": "Cooks for weddings over a wood fire",
+          "bn": "বিয়েবাড়িতে লাকড়ির চুলায় রান্না"
+        }
+      ],
+      "aliases": ["bawarchi", "wedding cook", "cook"]
+    },
+    {
+      "id": "pilot",
+      "en": "Pilot",
+      "bn": "পাইলট",
+      "close": {
+        "en": "Cabin crew",
+        "bn": "কেবিন ক্রু"
+      },
+      "hints": [
+        {
+          "en": "Sky",
+          "bn": "আকাশ"
+        },
+        {
+          "en": "Cockpit and a captain's cap",
+          "bn": "ককপিট আর ক্যাপ্টেনের টুপি"
+        }
+      ],
+      "aliases": ["boimanik"]
+    },
+    {
+      "id": "cabin-crew",
+      "en": "Cabin crew",
+      "bn": "কেবিন ক্রু",
+      "close": {
+        "en": "Pilot",
+        "bn": "পাইলট"
+      },
+      "hints": [
+        {
+          "en": "In the air",
+          "bn": "আকাশপথে"
+        },
+        {
+          "en": "Seat belts, a trolley, the safety demo",
+          "bn": "সিটবেল্ট, ট্রলি, নিরাপত্তার নির্দেশনা"
+        }
+      ],
+      "aliases": ["air hostess", "flight attendant", "steward"]
+    },
+    {
+      "id": "engineer",
+      "en": "Engineer",
+      "bn": "প্রকৌশলী",
+      "close": {
+        "en": "Architect",
+        "bn": "স্থপতি"
+      },
+      "hints": [
+        {
+          "en": "Building things",
+          "bn": "নির্মাণ"
+        },
+        {
+          "en": "Hard hat, drawings, calculations",
+          "bn": "হেলমেট, ড্রয়িং, হিসাবনিকাশ"
+        }
+      ],
+      "aliases": ["prokoushali"]
+    },
+    {
+      "id": "architect",
+      "en": "Architect",
+      "bn": "স্থপতি",
+      "close": {
+        "en": "Engineer",
+        "bn": "প্রকৌশলী"
+      },
+      "hints": [
+        {
+          "en": "Design",
+          "bn": "নকশা"
+        },
+        {
+          "en": "Draws buildings before they exist",
+          "bn": "ভবন হওয়ার আগেই এঁকে ফেলেন"
+        }
+      ],
+      "aliases": ["sthopoti"]
+    },
+    {
+      "id": "police-officer",
+      "en": "Police officer",
+      "bn": "পুলিশ",
+      "close": {
+        "en": "Detective",
+        "bn": "গোয়েন্দা"
+      },
+      "hints": [
+        {
+          "en": "Law",
+          "bn": "আইন"
+        },
+        {
+          "en": "Uniform, thana, patrol",
+          "bn": "উর্দি, থানা, টহল"
+        }
+      ],
+      "aliases": ["police", "cop"]
+    },
+    {
+      "id": "traffic-police",
+      "en": "Traffic police",
+      "bn": "ট্রাফিক পুলিশ",
+      "close": {
+        "en": "Police officer",
+        "bn": "পুলিশ"
+      },
+      "hints": [
+        {
+          "en": "Crossroads",
+          "bn": "মোড়"
+        },
+        {
+          "en": "Whistle and hand signals",
+          "bn": "বাঁশি আর হাতের ইশারা"
+        }
+      ],
+      "aliases": ["traffic sergeant", "sergeant"]
+    },
+    {
+      "id": "firefighter",
+      "en": "Firefighter",
+      "bn": "দমকলকর্মী",
+      "close": {
+        "en": "Rescue worker",
+        "bn": "উদ্ধারকর্মী"
+      },
+      "hints": [
+        {
+          "en": "Brave",
+          "bn": "সাহসী"
+        },
+        {
+          "en": "Hose, ladder, siren",
+          "bn": "পানির পাইপ, মই, সাইরেন"
+        }
+      ],
+      "aliases": ["fireman", "fire service"]
+    },
+    {
+      "id": "soldier",
+      "en": "Soldier",
+      "bn": "সৈনিক",
+      "close": {
+        "en": "Sailor",
+        "bn": "নাবিক"
+      },
+      "hints": [
+        {
+          "en": "Duty",
+          "bn": "কর্তব্য"
+        },
+        {
+          "en": "Camouflage, salute, parade",
+          "bn": "ছোপছোপ উর্দি, স্যালুট, কুচকাওয়াজ"
+        }
+      ],
+      "aliases": ["army", "sena"]
+    },
+    {
+      "id": "driver",
+      "en": "Driver",
+      "bn": "ড্রাইভার",
+      "close": {
+        "en": "Bus conductor",
+        "bn": "বাসের কন্ডাক্টর"
+      },
+      "hints": [
+        {
+          "en": "Steering",
+          "bn": "স্টিয়ারিং"
+        },
+        {
+          "en": "Waits outside the office all day",
+          "bn": "সারাদিন অফিসের বাইরে অপেক্ষা"
+        }
+      ],
+      "aliases": ["gari chalok", "chauffeur"]
+    },
+    {
+      "id": "bus-conductor",
+      "en": "Bus conductor",
+      "bn": "বাসের কন্ডাক্টর",
+      "close": {
+        "en": "Bus helper",
+        "bn": "বাসের হেলপার"
+      },
+      "hints": [
+        {
+          "en": "Fares",
+          "bn": "ভাড়া"
+        },
+        {
+          "en": "Hangs at the door calling the stops",
+          "bn": "দরজায় ঝুলে স্টপেজের নাম হাঁকে"
+        }
+      ],
+      "aliases": ["conductor", "helper"]
+    },
+    {
+      "id": "shopkeeper",
+      "en": "Shopkeeper",
+      "bn": "দোকানদার",
+      "close": {
+        "en": "Salesperson",
+        "bn": "বিক্রয়কর্মী"
+      },
+      "hints": [
+        {
+          "en": "Counter",
+          "bn": "কাউন্টার"
+        },
+        {
+          "en": "A credit book, change in the drawer",
+          "bn": "বাকির খাতা, ড্রয়ারে খুচরা"
+        }
+      ],
+      "aliases": ["dokandar"]
+    },
+    {
+      "id": "salesperson",
+      "en": "Salesperson",
+      "bn": "বিক্রয়কর্মী",
+      "close": {
+        "en": "Shopkeeper",
+        "bn": "দোকানদার"
+      },
+      "hints": [
+        {
+          "en": "Convincing",
+          "bn": "বোঝানো"
+        },
+        {
+          "en": "Targets, samples, a ready smile",
+          "bn": "টার্গেট, স্যাম্পল, মুখে হাসি"
+        }
+      ],
+      "aliases": ["salesman", "sales rep"]
+    },
+    {
+      "id": "potter",
+      "en": "Potter",
+      "bn": "মৃৎশিল্পী",
+      "close": {
+        "en": "Weaver",
+        "bn": "তাঁতশিল্পী"
+      },
+      "hints": [
+        {
+          "en": "Clay",
+          "bn": "মাটি"
+        },
+        {
+          "en": "A spinning wheel, pots and pitchers",
+          "bn": "ঘুরন্ত চাকা, হাঁড়ি-কলসি"
+        }
+      ]
+    },
+    {
+      "id": "weaver",
+      "en": "Weaver",
+      "bn": "তাঁতশিল্পী",
+      "close": {
+        "en": "Potter",
+        "bn": "মৃৎশিল্পী"
+      },
+      "hints": [
+        {
+          "en": "Threads",
+          "bn": "সুতা"
+        },
+        {
+          "en": "A clacking shuttle, a saree takes days",
+          "bn": "মাকুর খটখট, শাড়ি বুনতে দিন লাগে"
+        }
+      ],
+      "aliases": ["tati", "tanti"]
+    },
+    {
+      "id": "carpenter",
+      "en": "Carpenter",
+      "bn": "কাঠমিস্ত্রি",
+      "close": {
+        "en": "Mason",
+        "bn": "রাজমিস্ত্রি"
+      },
+      "hints": [
+        {
+          "en": "Sawdust",
+          "bn": "করাতের গুঁড়া"
+        },
+        {
+          "en": "Chisel, hammer, a new cupboard",
+          "bn": "বাটাল, হাতুড়ি, নতুন আলমারি"
+        }
+      ],
+      "aliases": ["kath mistri"]
+    },
+    {
+      "id": "mason",
+      "en": "Mason",
+      "bn": "রাজমিস্ত্রি",
+      "close": {
+        "en": "Carpenter",
+        "bn": "কাঠমিস্ত্রি"
+      },
+      "hints": [
+        {
+          "en": "Bricks",
+          "bn": "ইট"
+        },
+        {
+          "en": "Cement, trowel, a wall going up",
+          "bn": "সিমেন্ট, কর্নি, দেয়াল উঠছে"
+        }
+      ],
+      "aliases": ["raj mistri"]
+    },
+    {
+      "id": "day-labourer",
+      "en": "Day labourer",
+      "bn": "দিনমজুর",
+      "close": {
+        "en": "Porter",
+        "bn": "কুলি"
+      },
+      "hints": [
+        {
+          "en": "Hard work",
+          "bn": "কঠোর পরিশ্রম"
+        },
+        {
+          "en": "Paid each evening for the day",
+          "bn": "সন্ধ্যায় সারাদিনের টাকা"
+        }
+      ],
+      "aliases": ["day laborer", "dinmojur"]
+    },
+    {
+      "id": "gardener",
+      "en": "Gardener",
+      "bn": "মালী",
+      "close": {
+        "en": "Farmer",
+        "bn": "কৃষক"
+      },
+      "hints": [
+        {
+          "en": "Plants",
+          "bn": "গাছপালা"
+        },
+        {
+          "en": "Watering can, trimming hedges",
+          "bn": "ঝাঁঝরি, বেড়া ছাঁটা"
+        }
+      ],
+      "aliases": ["mali"]
+    },
+    {
+      "id": "photographer",
+      "en": "Photographer",
+      "bn": "ফটোগ্রাফার",
+      "close": {
+        "en": "Videographer",
+        "bn": "ভিডিওগ্রাফার"
+      },
+      "hints": [
+        {
+          "en": "Moments",
+          "bn": "মুহূর্ত"
+        },
+        {
+          "en": "Wedding shoots, \"smile please\"",
+          "bn": "বিয়ের শুট, \"একটু হাসুন\""
+        }
+      ],
+      "aliases": ["cameraman"]
+    },
+    {
+      "id": "artist",
+      "en": "Artist",
+      "bn": "চিত্রশিল্পী",
+      "close": {
+        "en": "Sculptor",
+        "bn": "ভাস্কর"
+      },
+      "hints": [
+        {
+          "en": "Colours",
+          "bn": "রং"
+        },
+        {
+          "en": "Canvas, brushes, an exhibition",
+          "bn": "ক্যানভাস, তুলি, প্রদর্শনী"
+        }
+      ],
+      "aliases": ["painter"]
+    },
+    {
+      "id": "graphic-designer",
+      "en": "Graphic designer",
+      "bn": "গ্রাফিক ডিজাইনার",
+      "close": {
+        "en": "Video editor",
+        "bn": "ভিডিও এডিটর"
+      },
+      "hints": [
+        {
+          "en": "Screen",
+          "bn": "স্ক্রিন"
+        },
+        {
+          "en": "Logos, posters, endless revisions",
+          "bn": "লোগো, পোস্টার, বারবার সংশোধন"
+        }
+      ],
+      "aliases": ["designer"]
+    },
+    {
+      "id": "programmer",
+      "en": "Programmer",
+      "bn": "প্রোগ্রামার",
+      "close": {
+        "en": "Software tester",
+        "bn": "সফটওয়্যার টেস্টার"
+      },
+      "hints": [
+        {
+          "en": "Computer",
+          "bn": "কম্পিউটার"
+        },
+        {
+          "en": "Code, bugs, coffee at midnight",
+          "bn": "কোড, বাগ, মাঝরাতে কফি"
+        }
+      ],
+      "aliases": ["software engineer", "developer", "coder"]
+    },
+    {
+      "id": "freelancer",
+      "en": "Freelancer",
+      "bn": "ফ্রিল্যান্সার",
+      "close": {
+        "en": "Remote worker",
+        "bn": "রিমোট কর্মী"
+      },
+      "hints": [
+        {
+          "en": "Own boss",
+          "bn": "নিজেই নিজের বস"
+        },
+        {
+          "en": "Foreign clients, dollars, night work",
+          "bn": "বিদেশি ক্লায়েন্ট, ডলার, রাতের কাজ"
+        }
+      ],
+      "aliases": ["freelance"]
+    },
+    {
+      "id": "call-centre-agent",
+      "en": "Call centre agent",
+      "bn": "কল সেন্টার এজেন্ট",
+      "close": {
+        "en": "Receptionist",
+        "bn": "রিসেপশনিস্ট"
+      },
+      "hints": [
+        {
+          "en": "Headset",
+          "bn": "হেডসেট"
+        },
+        {
+          "en": "\"Hello, how may I help you?\"",
+          "bn": "\"হ্যালো, কীভাবে সাহায্য করতে পারি?\""
+        }
+      ],
+      "aliases": ["call center agent", "customer care"]
+    },
+    {
+      "id": "office-assistant",
+      "en": "Office assistant",
+      "bn": "অফিস সহায়ক",
+      "close": {
+        "en": "Receptionist",
+        "bn": "রিসেপশনিস্ট"
+      },
+      "hints": [
+        {
+          "en": "Errands",
+          "bn": "ফাইফরমাশ"
+        },
+        {
+          "en": "Tea, files, the boss's bell",
+          "bn": "চা, ফাইল, বসের ঘণ্টি"
+        }
+      ],
+      "aliases": ["peon", "office boy"]
+    },
+    {
+      "id": "street-cleaner",
+      "en": "Street cleaner",
+      "bn": "পরিচ্ছন্নতাকর্মী",
+      "close": {
+        "en": "Garbage collector",
+        "bn": "ময়লা সংগ্রাহক"
+      },
+      "hints": [
+        {
+          "en": "Unsung heroes",
+          "bn": "নীরব নায়ক"
+        },
+        {
+          "en": "Sweeping the roads at dawn",
+          "bn": "ভোরে রাস্তা ঝাড়ু দেন"
+        }
+      ],
+      "aliases": ["sweeper", "cleaner"]
+    },
+    {
+      "id": "postman",
+      "en": "Postman",
+      "bn": "ডাকপিয়ন",
+      "close": {
+        "en": "Courier man",
+        "bn": "কুরিয়ারম্যান"
+      },
+      "hints": [
+        {
+          "en": "Letters",
+          "bn": "চিঠি"
+        },
+        {
+          "en": "Khaki bag, a bicycle bell",
+          "bn": "খাকি ব্যাগ, সাইকেলের ঘণ্টি"
+        }
+      ],
+      "aliases": ["dakpion", "mailman"]
+    },
+    {
+      "id": "waiter",
+      "en": "Waiter",
+      "bn": "ওয়েটার",
+      "close": {
+        "en": "Restaurant manager",
+        "bn": "রেস্তোরাঁর ম্যানেজার"
+      },
+      "hints": [
+        {
+          "en": "Tables",
+          "bn": "টেবিল"
+        },
+        {
+          "en": "Menu, order pad, a tip",
+          "bn": "মেনু, অর্ডারের খাতা, বকশিশ"
+        }
+      ],
+      "aliases": ["bearer"]
+    },
+    {
+      "id": "scientist",
+      "en": "Scientist",
+      "bn": "বিজ্ঞানী",
+      "close": {
+        "en": "Researcher",
+        "bn": "গবেষক"
+      },
+      "hints": [
+        {
+          "en": "Discovery",
+          "bn": "আবিষ্কার"
+        },
+        {
+          "en": "Lab, experiments, new formulas",
+          "bn": "ল্যাব, পরীক্ষা-নিরীক্ষা, নতুন সূত্র"
+        }
+      ],
+      "aliases": ["biggani"]
+    },
+    {
+      "id": "bcs-cadre",
+      "en": "BCS cadre",
+      "bn": "বিসিএস ক্যাডার",
+      "close": {
+        "en": "Bank officer",
+        "bn": "ব্যাংক কর্মকর্তা"
+      },
+      "hints": [
+        {
+          "en": "Dream job",
+          "bn": "স্বপ্নের চাকরি"
+        },
+        {
+          "en": "Years of study for a government post",
+          "bn": "সরকারি পদের জন্য বছরের পর বছর প্রস্তুতি"
+        }
+      ],
+      "aliases": ["bcs", "cadre", "government officer"]
+    },
+    {
+      "id": "tea-worker",
+      "en": "Tea garden worker",
+      "bn": "চা-শ্রমিক",
+      "close": {
+        "en": "Farmer",
+        "bn": "কৃষক"
+      },
+      "hints": [
+        {
+          "en": "Hills",
+          "bn": "পাহাড়"
+        },
+        {
+          "en": "Plucking two leaves and a bud",
+          "bn": "দুটি পাতা একটি কুঁড়ি তোলা"
+        }
+      ],
+      "aliases": ["tea picker", "cha shromik"]
+    },
+    {
+      "id": "migrant-worker",
+      "en": "Migrant worker",
+      "bn": "প্রবাসী শ্রমিক",
+      "close": {
+        "en": "Student abroad",
+        "bn": "বিদেশে পড়ুয়া"
+      },
+      "hints": [
+        {
+          "en": "Far away",
+          "bn": "দূরদেশে"
+        },
+        {
+          "en": "Sends money home from the Gulf",
+          "bn": "মধ্যপ্রাচ্য থেকে দেশে টাকা পাঠান"
+        }
+      ],
+      "aliases": ["probashi", "expat worker"]
+    },
+    {
+      "id": "content-creator",
+      "en": "Content creator",
+      "bn": "কনটেন্ট ক্রিয়েটর",
+      "close": {
+        "en": "Video editor",
+        "bn": "ভিডিও এডিটর"
+      },
+      "hints": [
+        {
+          "en": "Online fame",
+          "bn": "অনলাইন খ্যাতি"
+        },
+        {
+          "en": "Like, share, subscribe",
+          "bn": "লাইক, শেয়ার, সাবস্ক্রাইব"
+        }
+      ],
+      "aliases": ["vlogger", "influencer"]
+    },
+    {
+      "id": "decorator",
+      "en": "Decorator",
+      "bn": "ডেকোরেটর",
+      "close": {
+        "en": "Event planner",
+        "bn": "ইভেন্ট প্ল্যানার"
+      },
+      "hints": [
+        {
+          "en": "Celebrations",
+          "bn": "আয়োজন"
+        },
+        {
+          "en": "Shamiana, lights, chairs for weddings",
+          "bn": "শামিয়ানা, বাতি, বিয়েবাড়ির চেয়ার"
+        }
+      ]
+    },
+    {
+      "id": "online-seller",
+      "en": "Online seller",
+      "bn": "অনলাইন উদ্যোক্তা",
+      "close": {
+        "en": "Shopkeeper",
+        "bn": "দোকানদার"
+      },
+      "hints": [
+        {
+          "en": "Own page",
+          "bn": "নিজের পেজ"
+        },
+        {
+          "en": "Live videos, inbox orders, courier booking",
+          "bn": "লাইভ ভিডিও, ইনবক্সে অর্ডার, কুরিয়ার বুকিং"
+        }
+      ],
+      "aliases": ["f-commerce seller", "online entrepreneur"]
+    }
+  ]
+}

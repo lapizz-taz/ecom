@@ -25,9 +25,7 @@
           "bn": "বড় মারামারির আগে শয়তানি হাসি"
         }
       ],
-      "aliases": [
-        "villian"
-      ]
+      "aliases": ["villian"]
     },
     {
       "id": "hero-entry",
@@ -47,10 +45,7 @@
           "bn": "বাতাস বয়, মিউজিক বাজে, হলজুড়ে তালি"
         }
       ],
-      "aliases": [
-        "hero entry",
-        "heros entry"
-      ]
+      "aliases": ["hero entry", "heros entry"]
     },
     {
       "id": "item-song",
@@ -70,9 +65,7 @@
           "bn": "গল্পের সাথে সম্পর্কহীন ঝলমলে নাচ"
         }
       ],
-      "aliases": [
-        "item number"
-      ]
+      "aliases": ["item number"]
     },
     {
       "id": "slow-motion",
@@ -92,10 +85,7 @@
           "bn": "চুল উড়ছে, এক সেকেন্ড যেন এক মিনিট"
         }
       ],
-      "aliases": [
-        "slow-mo",
-        "slowmo"
-      ]
+      "aliases": ["slow-mo", "slowmo"]
     },
     {
       "id": "flashback",
@@ -115,9 +105,7 @@
           "bn": "পর্দা ঢেউ খেলে, কয়েক বছর আগের ঘটনা"
         }
       ],
-      "aliases": [
-        "flash back"
-      ]
+      "aliases": ["flash back"]
     },
     {
       "id": "lost-twin",
@@ -137,9 +125,7 @@
           "bn": "আলাদা বড় হয়, শেষে লকেট দেখে চেনা"
         }
       ],
-      "aliases": [
-        "long-lost twin"
-      ]
+      "aliases": ["long-lost twin"]
     },
     {
       "id": "amnesia",
@@ -159,9 +145,7 @@
           "bn": "জেগে উঠে বলে, 'আমি কে?'"
         }
       ],
-      "aliases": [
-        "memory loss"
-      ]
+      "aliases": ["memory loss"]
     },
     {
       "id": "rain-song",
@@ -200,9 +184,7 @@
           "bn": "অর্ধেকে আলো জ্বলে, সবাই উঠে দাঁড়ায়"
         }
       ],
-      "aliases": [
-        "intermission"
-      ]
+      "aliases": ["intermission"]
     },
     {
       "id": "cinema-hall",
@@ -222,10 +204,7 @@
           "bn": "অন্ধকার ঘর, সারি সারি সিট, শিস"
         }
       ],
-      "aliases": [
-        "movie theatre",
-        "movie hall"
-      ]
+      "aliases": ["movie theatre", "movie hall"]
     },
     {
       "id": "black-ticket",
@@ -245,10 +224,7 @@
           "bn": "কাউন্টারের বাইরে দ্বিগুণ দামে বিক্রি"
         }
       ],
-      "aliases": [
-        "ticket in black",
-        "black market ticket"
-      ]
+      "aliases": ["ticket in black", "black market ticket"]
     },
     {
       "id": "eid-natok",
@@ -268,10 +244,7 @@
           "bn": "উৎসবের ছুটিতে টিভির বিশেষ আয়োজন"
         }
       ],
-      "aliases": [
-        "eid drama",
-        "eider natok"
-      ]
+      "aliases": ["eid drama", "eider natok"]
     },
     {
       "id": "mother-in-law-drama",
@@ -291,10 +264,7 @@
           "bn": "রান্নাঘরে ঝগড়া, প্রতিটা মুখে ক্যামেরা জুম"
         }
       ],
-      "aliases": [
-        "saas bahu",
-        "saas-bahu serial"
-      ]
+      "aliases": ["saas bahu", "saas-bahu serial"]
     },
     {
       "id": "cliffhanger",
@@ -314,9 +284,7 @@
           "bn": "ঠিক আসল মুহূর্তে পর্ব শেষ"
         }
       ],
-      "aliases": [
-        "cliff hanger"
-      ]
+      "aliases": ["cliff hanger"]
     },
     {
       "id": "climax",
@@ -355,9 +323,7 @@
           "bn": "ঠোঁট নড়ে, ভাষা অন্য"
         }
       ],
-      "aliases": [
-        "dubbed"
-      ]
+      "aliases": ["dubbed"]
     },
     {
       "id": "stunt-double",
@@ -377,10 +343,7 @@
           "bn": "তারকার বদলে ছাদ থেকে লাফ দেয়"
         }
       ],
-      "aliases": [
-        "stuntman",
-        "stunt man"
-      ]
+      "aliases": ["stuntman", "stunt man"]
     },
     {
       "id": "extra",
@@ -400,9 +363,7 @@
           "bn": "ভিড়ে দাঁড়ায়, একটাও সংলাপ নেই"
         }
       ],
-      "aliases": [
-        "film extra"
-      ]
+      "aliases": ["film extra"]
     },
     {
       "id": "trailer",
@@ -422,9 +383,7 @@
           "bn": "দুই মিনিটে সেরা দৃশ্য, 'শিগগিরই আসছে'"
         }
       ],
-      "aliases": [
-        "trailor"
-      ]
+      "aliases": ["trailor"]
     },
     {
       "id": "award-night",
@@ -444,10 +403,7 @@
           "bn": "খাম খোলা হয়, মঞ্চে কেউ কাঁদে"
         }
       ],
-      "aliases": [
-        "award show",
-        "awards night"
-      ]
+      "aliases": ["award show", "awards night"]
     },
     {
       "id": "sequel",
@@ -467,9 +423,7 @@
           "bn": "একই গল্প চলে, নামের পাশে '২'"
         }
       ],
-      "aliases": [
-        "part 2"
-      ]
+      "aliases": ["part 2"]
     },
     {
       "id": "horror-movie",
@@ -489,11 +443,7 @@
           "bn": "ক্যাঁচক্যাঁচ দরজা, অন্ধকারে চিৎকার"
         }
       ],
-      "aliases": [
-        "horror film",
-        "horror",
-        "bhuter chobi"
-      ]
+      "aliases": ["horror film", "horror", "bhuter chobi"]
     },
     {
       "id": "action-movie",
@@ -513,9 +463,7 @@
           "bn": "গাড়ি ধাওয়া, বিস্ফোরণ, উড়ন্ত লাথি"
         }
       ],
-      "aliases": [
-        "action film"
-      ]
+      "aliases": ["action film"]
     },
     {
       "id": "romantic-comedy",
@@ -535,10 +483,7 @@
           "bn": "হাসি, ভুল বোঝাবুঝি, শেষে মিলন"
         }
       ],
-      "aliases": [
-        "romcom",
-        "rom-com"
-      ]
+      "aliases": ["romcom", "rom-com"]
     },
     {
       "id": "tearjerker",
@@ -558,10 +503,7 @@
           "bn": "শেষে পুরো হলের চোখে পানি"
         }
       ],
-      "aliases": [
-        "tear jerker",
-        "sad movie"
-      ]
+      "aliases": ["tear jerker", "sad movie"]
     },
     {
       "id": "comic-sidekick",
@@ -581,10 +523,7 @@
           "bn": "সবসময় প্রধান চরিত্রের পাশে, চড়ও খায় সবসময়"
         }
       ],
-      "aliases": [
-        "comic sidekick",
-        "sidekick"
-      ]
+      "aliases": ["comic sidekick", "sidekick"]
     },
     {
       "id": "double-role",
@@ -623,10 +562,7 @@
           "bn": "পুরো হল একসাথে চেঁচিয়ে বলে"
         }
       ],
-      "aliases": [
-        "mass dialogue",
-        "punch line dialogue"
-      ]
+      "aliases": ["mass dialogue", "punch line dialogue"]
     },
     {
       "id": "background-music",
@@ -646,10 +582,7 @@
           "bn": "নায়ক ঘুরলেই ঢাকের গর্জন"
         }
       ],
-      "aliases": [
-        "bgm",
-        "background score"
-      ]
+      "aliases": ["bgm", "background score"]
     },
     {
       "id": "shooting-spot",
@@ -669,9 +602,7 @@
           "bn": "লাইট, ক্যামেরা, দূর থেকে ভিড়ের উঁকি"
         }
       ],
-      "aliases": [
-        "shooting"
-      ]
+      "aliases": ["shooting"]
     },
     {
       "id": "clapperboard",
@@ -691,10 +622,7 @@
           "bn": "প্রতিটা টেকের আগে খট করে বন্ধ হয়"
         }
       ],
-      "aliases": [
-        "clapper",
-        "clapper board"
-      ]
+      "aliases": ["clapper", "clapper board"]
     },
     {
       "id": "retake",
@@ -714,9 +642,7 @@
           "bn": "সংলাপ গুলিয়ে গেলে, 'আবার!'"
         }
       ],
-      "aliases": [
-        "re-take"
-      ]
+      "aliases": ["re-take"]
     },
     {
       "id": "film-poster",
@@ -736,10 +662,7 @@
           "bn": "হাতে আঁকা মুখ, বিশাল অক্ষর"
         }
       ],
-      "aliases": [
-        "movie poster",
-        "poster"
-      ]
+      "aliases": ["movie poster", "poster"]
     },
     {
       "id": "spoiler",
@@ -759,9 +682,7 @@
           "bn": "দেখার আগেই শেষটা বলে দেওয়া"
         }
       ],
-      "aliases": [
-        "spoilers"
-      ]
+      "aliases": ["spoilers"]
     },
     {
       "id": "happy-ending",

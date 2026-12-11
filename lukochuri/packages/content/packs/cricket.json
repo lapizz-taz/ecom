@@ -25,9 +25,7 @@
           "bn": "হাতল আর চওড়া ফলা, মারার জন্য"
         }
       ],
-      "aliases": [
-        "cricket bat"
-      ]
+      "aliases": ["cricket bat"]
     },
     {
       "id": "ball",
@@ -47,10 +45,7 @@
           "bn": "লাল বা সাদা, মাঝখানে সেলাই"
         }
       ],
-      "aliases": [
-        "cricket ball",
-        "leather ball"
-      ]
+      "aliases": ["cricket ball", "leather ball"]
     },
     {
       "id": "stumps",
@@ -70,10 +65,7 @@
           "bn": "বোলার যে তিন কাঠিতে লাগাতে চায়"
         }
       ],
-      "aliases": [
-        "stump",
-        "wickets"
-      ]
+      "aliases": ["stump", "wickets"]
     },
     {
       "id": "bails",
@@ -93,9 +85,7 @@
           "bn": "ওপরে বসানো, লাগলেই পড়ে যায়"
         }
       ],
-      "aliases": [
-        "bail"
-      ]
+      "aliases": ["bail"]
     },
     {
       "id": "pitch",
@@ -115,9 +105,7 @@
           "bn": "বাইশ গজের লম্বা জমি"
         }
       ],
-      "aliases": [
-        "22 yards"
-      ]
+      "aliases": ["22 yards"]
     },
     {
       "id": "crease",
@@ -137,10 +125,7 @@
           "bn": "এর ভেতরে থাকলে ব্যাটার নিরাপদ"
         }
       ],
-      "aliases": [
-        "popping crease",
-        "kreej"
-      ]
+      "aliases": ["popping crease", "kreej"]
     },
     {
       "id": "yorker",
@@ -160,10 +145,7 @@
           "bn": "একদম পায়ের আঙুলে গিয়ে পড়ে"
         }
       ],
-      "aliases": [
-        "jorker",
-        "toe crusher"
-      ]
+      "aliases": ["jorker", "toe crusher"]
     },
     {
       "id": "bouncer",
@@ -183,9 +165,7 @@
           "bn": "খাটো, মাথা বরাবর লাফিয়ে ওঠে"
         }
       ],
-      "aliases": [
-        "bumper"
-      ]
+      "aliases": ["bumper"]
     },
     {
       "id": "sixer",
@@ -205,11 +185,7 @@
           "bn": "মাটি না ছুঁয়ে দড়ির ওপারে"
         }
       ],
-      "aliases": [
-        "six",
-        "chokka",
-        "chhokka"
-      ]
+      "aliases": ["six", "chokka", "chhokka"]
     },
     {
       "id": "four",
@@ -229,11 +205,7 @@
           "bn": "গড়িয়ে গড়িয়ে দড়ি ছোঁয়"
         }
       ],
-      "aliases": [
-        "char",
-        "chaar",
-        "boundary four"
-      ]
+      "aliases": ["char", "chaar", "boundary four"]
     },
     {
       "id": "lbw",
@@ -253,10 +225,7 @@
           "bn": "স্টাম্পের সামনে প্যাড"
         }
       ],
-      "aliases": [
-        "leg before wicket",
-        "leg before"
-      ]
+      "aliases": ["leg before wicket", "leg before"]
     },
     {
       "id": "bowled",
@@ -276,9 +245,7 @@
           "bn": "বল সোজা স্টাম্প ভেঙে দেয়"
         }
       ],
-      "aliases": [
-        "clean bowled"
-      ]
+      "aliases": ["clean bowled"]
     },
     {
       "id": "run-out",
@@ -298,9 +265,7 @@
           "bn": "ক্রিজে পৌঁছানোর আগেই থ্রো স্টাম্পে"
         }
       ],
-      "aliases": [
-        "runout"
-      ]
+      "aliases": ["runout"]
     },
     {
       "id": "stumping",
@@ -320,9 +285,7 @@
           "bn": "ব্যাটার এগিয়ে গেলে কিপার বেইল ফেলে দেয়"
         }
       ],
-      "aliases": [
-        "stumped"
-      ]
+      "aliases": ["stumped"]
     },
     {
       "id": "caught-behind",
@@ -342,10 +305,7 @@
           "bn": "ব্যাটের কানায় লেগে কিপারের গ্লাভসে"
         }
       ],
-      "aliases": [
-        "edged",
-        "nick"
-      ]
+      "aliases": ["edged", "nick"]
     },
     {
       "id": "golden-duck",
@@ -365,10 +325,7 @@
           "bn": "প্রথম বলেই শূন্য রানে বিদায়"
         }
       ],
-      "aliases": [
-        "duck",
-        "ডাক"
-      ]
+      "aliases": ["duck", "ডাক"]
     },
     {
       "id": "hat-trick",
@@ -388,10 +345,7 @@
           "bn": "টানা তিন বলে তিন উইকেট"
         }
       ],
-      "aliases": [
-        "hat trick",
-        "hattrick"
-      ]
+      "aliases": ["hat trick", "hattrick"]
     },
     {
       "id": "maiden-over",
@@ -411,9 +365,7 @@
           "bn": "ছয় বলে একটাও রান নেই"
         }
       ],
-      "aliases": [
-        "maiden"
-      ]
+      "aliases": ["maiden"]
     },
     {
       "id": "dot-ball",
@@ -433,9 +385,7 @@
           "bn": "ওই ডেলিভারিতে কোনো রান হয়নি"
         }
       ],
-      "aliases": [
-        "dot"
-      ]
+      "aliases": ["dot"]
     },
     {
       "id": "no-ball",
@@ -455,9 +405,7 @@
           "bn": "সামনের পা দাগ পেরিয়ে গেছে"
         }
       ],
-      "aliases": [
-        "noball"
-      ]
+      "aliases": ["noball"]
     },
     {
       "id": "wide",
@@ -477,9 +425,7 @@
           "bn": "নাগালের বাইরে, আম্পায়ার দুই হাত মেলে দেন"
         }
       ],
-      "aliases": [
-        "wide ball"
-      ]
+      "aliases": ["wide ball"]
     },
     {
       "id": "free-hit",
@@ -499,9 +445,7 @@
           "bn": "এই বলে ক্যাচ বা বোল্ড হলেও আউট না"
         }
       ],
-      "aliases": [
-        "freehit"
-      ]
+      "aliases": ["freehit"]
     },
     {
       "id": "umpire",
@@ -521,10 +465,7 @@
           "bn": "আঙুল তুলে আউট দেন"
         }
       ],
-      "aliases": [
-        "ampire",
-        "ampayar"
-      ]
+      "aliases": ["ampire", "ampayar"]
     },
     {
       "id": "drs",
@@ -544,10 +485,7 @@
           "bn": "অধিনায়ক হাতে T দেখান"
         }
       ],
-      "aliases": [
-        "review",
-        "decision review system"
-      ]
+      "aliases": ["review", "decision review system"]
     },
     {
       "id": "powerplay",
@@ -567,9 +505,7 @@
           "bn": "বৃত্তের বাইরে মাত্র দুজন ফিল্ডার"
         }
       ],
-      "aliases": [
-        "power play"
-      ]
+      "aliases": ["power play"]
     },
     {
       "id": "death-overs",
@@ -589,10 +525,7 @@
           "bn": "ইনিংসের শেষ দিকে ধুমধাড়াক্কা মার"
         }
       ],
-      "aliases": [
-        "death over",
-        "slog overs"
-      ]
+      "aliases": ["death over", "slog overs"]
     },
     {
       "id": "super-over",
@@ -612,10 +545,7 @@
           "bn": "ম্যাচ টাই হলে দুই দলের ছয় বলের লড়াই"
         }
       ],
-      "aliases": [
-        "superover",
-        "eliminator"
-      ]
+      "aliases": ["superover", "eliminator"]
     },
     {
       "id": "tape-tennis-ball",
@@ -635,11 +565,7 @@
           "bn": "কালো আঠালো ফিতা পেঁচানো, খুব সুইং করে"
         }
       ],
-      "aliases": [
-        "tape tennis",
-        "tape ball",
-        "tep tenis"
-      ]
+      "aliases": ["tape tennis", "tape ball", "tep tenis"]
     },
     {
       "id": "para-cricket",
@@ -659,11 +585,7 @@
           "bn": "গলিতে ইট দিয়ে উইকেট"
         }
       ],
-      "aliases": [
-        "gully cricket",
-        "street cricket",
-        "para khela"
-      ]
+      "aliases": ["gully cricket", "street cricket", "para khela"]
     },
     {
       "id": "one-tip-one-hand",
@@ -683,10 +605,7 @@
           "bn": "মাটিতে একবার পড়ার পর এক হাতে লুফে নিলেই আউট"
         }
       ],
-      "aliases": [
-        "one tip",
-        "ek tip ek hat"
-      ]
+      "aliases": ["one tip", "ek tip ek hat"]
     },
     {
       "id": "wicketkeeper",
@@ -706,11 +625,7 @@
           "bn": "স্টাম্পের পেছনে বড় গ্লাভস পরে"
         }
       ],
-      "aliases": [
-        "keeper",
-        "wk",
-        "wicket keeper"
-      ]
+      "aliases": ["keeper", "wk", "wicket keeper"]
     },
     {
       "id": "slip",
@@ -730,10 +645,7 @@
           "bn": "কিপারের পাশে খোঁচার অপেক্ষায়"
         }
       ],
-      "aliases": [
-        "first slip",
-        "slips"
-      ]
+      "aliases": ["first slip", "slips"]
     },
     {
       "id": "silly-point",
@@ -772,11 +684,7 @@
           "bn": "এটা পেরোলে চার বা ছয়"
         }
       ],
-      "aliases": [
-        "boundary",
-        "rope",
-        "boundary line"
-      ]
+      "aliases": ["boundary", "rope", "boundary line"]
     },
     {
       "id": "sight-screen",
@@ -796,9 +704,7 @@
           "bn": "ব্যাটার যাতে বল দেখতে পায় সেই বড় পর্দা"
         }
       ],
-      "aliases": [
-        "sightscreen"
-      ]
+      "aliases": ["sightscreen"]
     },
     {
       "id": "scoreboard",
@@ -818,9 +724,7 @@
           "bn": "রান, উইকেট আর ওভার দেখায়"
         }
       ],
-      "aliases": [
-        "score board"
-      ]
+      "aliases": ["score board"]
     },
     {
       "id": "batting-pads",
@@ -840,11 +744,7 @@
           "bn": "দুই পায়ে বাঁধা থাকে"
         }
       ],
-      "aliases": [
-        "pads",
-        "pad",
-        "leg pads"
-      ]
+      "aliases": ["pads", "pad", "leg pads"]
     },
     {
       "id": "spinner",
@@ -864,10 +764,7 @@
           "bn": "বল ঘুরিয়ে দেয়"
         }
       ],
-      "aliases": [
-        "spin bowler",
-        "spin"
-      ]
+      "aliases": ["spin bowler", "spin"]
     },
     {
       "id": "pacer",
@@ -887,11 +784,7 @@
           "bn": "খুব জোরে বল করে"
         }
       ],
-      "aliases": [
-        "fast bowler",
-        "pace bowler",
-        "pace"
-      ]
+      "aliases": ["fast bowler", "pace bowler", "pace"]
     },
     {
       "id": "googly",
@@ -911,10 +804,7 @@
           "bn": "লেগস্পিনারের উল্টো দিকে ঘোরা বল"
         }
       ],
-      "aliases": [
-        "googli",
-        "wrong'un"
-      ]
+      "aliases": ["googli", "wrong'un"]
     },
     {
       "id": "swing",
@@ -934,11 +824,7 @@
           "bn": "নতুন বল বাতাসে বাঁক খায়"
         }
       ],
-      "aliases": [
-        "inswing",
-        "outswing",
-        "swing bowling"
-      ]
+      "aliases": ["inswing", "outswing", "swing bowling"]
     },
     {
       "id": "howzat",
@@ -958,10 +844,7 @@
           "bn": "ফিল্ডাররা আম্পায়ারের দিকে চেঁচিয়ে বলে"
         }
       ],
-      "aliases": [
-        "how's that",
-        "howzaat"
-      ]
+      "aliases": ["how's that", "howzaat"]
     },
     {
       "id": "toss",
@@ -981,9 +864,7 @@
           "bn": "কয়েন ছুড়ে ব্যাটিং না বোলিং ঠিক করা"
         }
       ],
-      "aliases": [
-        "coin toss"
-      ]
+      "aliases": ["coin toss"]
     },
     {
       "id": "captain",
@@ -1003,11 +884,7 @@
           "bn": "ফিল্ডিং সাজান, সিদ্ধান্ত নেন"
         }
       ],
-      "aliases": [
-        "skipper",
-        "kaptan",
-        "ক্যাপ্টেন"
-      ]
+      "aliases": ["skipper", "kaptan", "ক্যাপ্টেন"]
     },
     {
       "id": "twelfth-man",
@@ -1027,11 +904,7 @@
           "bn": "পানি নিয়ে আসে, দরকারে ফিল্ডিং করে"
         }
       ],
-      "aliases": [
-        "twelfth man",
-        "substitute",
-        "দ্বাদশ খেলোয়াড়"
-      ]
+      "aliases": ["twelfth man", "substitute", "দ্বাদশ খেলোয়াড়"]
     },
     {
       "id": "innings",
@@ -1051,10 +924,7 @@
           "bn": "একটা দলের ব্যাট করার পালা"
         }
       ],
-      "aliases": [
-        "inning",
-        "inings"
-      ]
+      "aliases": ["inning", "inings"]
     },
     {
       "id": "over",
@@ -1074,9 +944,7 @@
           "bn": "এক প্রান্ত থেকে টানা ছয় বল"
         }
       ],
-      "aliases": [
-        "ovar"
-      ]
+      "aliases": ["ovar"]
     },
     {
       "id": "century",
@@ -1096,12 +964,7 @@
           "bn": "একশো রান, ব্যাট উঁচিয়ে উদযাপন"
         }
       ],
-      "aliases": [
-        "hundred",
-        "ton",
-        "শতক",
-        "sencuri"
-      ]
+      "aliases": ["hundred", "ton", "শতক", "sencuri"]
     },
     {
       "id": "half-century",
@@ -1121,11 +984,7 @@
           "bn": "পঞ্চাশ রান"
         }
       ],
-      "aliases": [
-        "fifty",
-        "half century",
-        "অর্ধশতক"
-      ]
+      "aliases": ["fifty", "half century", "অর্ধশতক"]
     },
     {
       "id": "nightwatchman",
@@ -1145,9 +1004,7 @@
           "bn": "দিনের শেষ বেলায় আগে নামানো নিচের সারির ব্যাটার"
         }
       ],
-      "aliases": [
-        "night watchman"
-      ]
+      "aliases": ["night watchman"]
     },
     {
       "id": "tailender",
@@ -1167,10 +1024,7 @@
           "bn": "দশ-এগারোতে নামা বোলাররা"
         }
       ],
-      "aliases": [
-        "tail ender",
-        "tail"
-      ]
+      "aliases": ["tail ender", "tail"]
     },
     {
       "id": "opener",
@@ -1190,10 +1044,7 @@
           "bn": "একদম নতুন বলের মুখোমুখি"
         }
       ],
-      "aliases": [
-        "opening batter",
-        "opening batsman"
-      ]
+      "aliases": ["opening batter", "opening batsman"]
     },
     {
       "id": "reverse-sweep",
@@ -1213,9 +1064,7 @@
           "bn": "ব্যাট উল্টে অন্য দিকে মারে"
         }
       ],
-      "aliases": [
-        "reverse"
-      ]
+      "aliases": ["reverse"]
     },
     {
       "id": "cover-drive",
@@ -1235,9 +1084,7 @@
           "bn": "অফ সাইড দিয়ে মাটি ঘেঁষে শট"
         }
       ],
-      "aliases": [
-        "drive"
-      ]
+      "aliases": ["drive"]
     },
     {
       "id": "pull-shot",
@@ -1257,9 +1104,7 @@
           "bn": "খাটো বল লেগ সাইডে মারা"
         }
       ],
-      "aliases": [
-        "pull"
-      ]
+      "aliases": ["pull"]
     },
     {
       "id": "leg-bye",
@@ -1279,10 +1124,7 @@
           "bn": "প্যাডে লেগে নেওয়া রান"
         }
       ],
-      "aliases": [
-        "legbye",
-        "leg byes"
-      ]
+      "aliases": ["legbye", "leg byes"]
     },
     {
       "id": "follow-on",
@@ -1302,10 +1144,7 @@
           "bn": "অনেক পিছিয়ে থাকায় সঙ্গে সঙ্গে আবার ব্যাটিং"
         }
       ],
-      "aliases": [
-        "follow on",
-        "followon"
-      ]
+      "aliases": ["follow on", "followon"]
     },
     {
       "id": "run-rate",
@@ -1325,10 +1164,7 @@
           "bn": "প্রতি ওভারে গড়ে কত হলো"
         }
       ],
-      "aliases": [
-        "rr",
-        "runrate"
-      ]
+      "aliases": ["rr", "runrate"]
     },
     {
       "id": "thirty-yard-circle",
@@ -1348,11 +1184,7 @@
           "bn": "সাদা দাগ, ফিল্ডাররা কোথায় দাঁড়াবে ঠিক করে"
         }
       ],
-      "aliases": [
-        "inner circle",
-        "thirty yard circle",
-        "30 yard circle"
-      ]
+      "aliases": ["inner circle", "thirty yard circle", "30 yard circle"]
     },
     {
       "id": "player-of-the-match",
@@ -1372,12 +1204,7 @@
           "bn": "দিনের সেরা পারফর্মার"
         }
       ],
-      "aliases": [
-        "man of the match",
-        "mom",
-        "potm",
-        "ম্যান অব দ্য ম্যাচ"
-      ]
+      "aliases": ["man of the match", "mom", "potm", "ম্যান অব দ্য ম্যাচ"]
     },
     {
       "id": "overthrow",
@@ -1397,9 +1224,7 @@
           "bn": "ফিল্ডারের ছোড়া বল স্টাম্প ফসকে দূরে চলে যায়"
         }
       ],
-      "aliases": [
-        "overthrows"
-      ]
+      "aliases": ["overthrows"]
     },
     {
       "id": "floodlights",
@@ -1419,10 +1244,7 @@
           "bn": "দিবারাত্রির ম্যাচে মাঠ আলো করে"
         }
       ],
-      "aliases": [
-        "floodlight",
-        "flood lights"
-      ]
+      "aliases": ["floodlight", "flood lights"]
     }
   ]
 }

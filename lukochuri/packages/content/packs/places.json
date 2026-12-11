@@ -25,10 +25,7 @@
           "bn": "ডাক্তার, ওয়ার্ড, জরুরি বিভাগ"
         }
       ],
-      "aliases": [
-        "haspatal",
-        "medical"
-      ]
+      "aliases": ["haspatal", "medical"]
     },
     {
       "id": "bus-stand",
@@ -48,11 +45,7 @@
           "bn": "কাউন্টার, হেলপারের হাঁকডাক"
         }
       ],
-      "aliases": [
-        "bus stop",
-        "bus terminal",
-        "bas stand"
-      ]
+      "aliases": ["bus stop", "bus terminal", "bas stand"]
     },
     {
       "id": "railway-station",
@@ -72,11 +65,7 @@
           "bn": "প্ল্যাটফর্ম, কুলি, লম্বা হুইসেল"
         }
       ],
-      "aliases": [
-        "rail station",
-        "train station",
-        "station"
-      ]
+      "aliases": ["rail station", "train station", "station"]
     },
     {
       "id": "nodir-ghat",
@@ -96,11 +85,7 @@
           "bn": "নৌকা বাঁধা, সিঁড়ি নেমে গেছে জলে"
         }
       ],
-      "aliases": [
-        "river ghat",
-        "ghat",
-        "nodir ghaat"
-      ]
+      "aliases": ["river ghat", "ghat", "nodir ghaat"]
     },
     {
       "id": "ferry-ghat",
@@ -120,11 +105,7 @@
           "bn": "গাড়ির লম্বা সারি, ওঠার অপেক্ষা"
         }
       ],
-      "aliases": [
-        "ferry ghaat",
-        "ferighat",
-        "ferry terminal"
-      ]
+      "aliases": ["ferry ghaat", "ferighat", "ferry terminal"]
     },
     {
       "id": "tea-stall",
@@ -144,12 +125,7 @@
           "bn": "বেঞ্চ, কেতলি, বয়ামে বিস্কুট"
         }
       ],
-      "aliases": [
-        "tong",
-        "cha er dokan",
-        "tong dokan",
-        "chayer dokan"
-      ]
+      "aliases": ["tong", "cha er dokan", "tong dokan", "chayer dokan"]
     },
     {
       "id": "mudir-dokan",
@@ -169,11 +145,7 @@
           "bn": "চাল, তেল, বাকিতে বিক্রি"
         }
       ],
-      "aliases": [
-        "grocery",
-        "mudi dokan",
-        "grocery shop"
-      ]
+      "aliases": ["grocery", "mudi dokan", "grocery shop"]
     },
     {
       "id": "rooftop",
@@ -193,12 +165,7 @@
           "bn": "শুকাতে দেওয়া কাপড়, সন্ধ্যার আড্ডা, পানির ট্যাংক"
         }
       ],
-      "aliases": [
-        "chad",
-        "chhad",
-        "roof",
-        "chhaad"
-      ]
+      "aliases": ["chad", "chhad", "roof", "chhaad"]
     },
     {
       "id": "village-haat",
@@ -218,11 +185,7 @@
           "bn": "খোলা মাঠ, চাষির পসরা, দরদাম"
         }
       ],
-      "aliases": [
-        "haat",
-        "hat",
-        "gramer haat"
-      ]
+      "aliases": ["haat", "hat", "gramer haat"]
     },
     {
       "id": "macher-bazar",
@@ -242,10 +205,7 @@
           "bn": "আঁশ, বরফ, চিৎকার করে দাম"
         }
       ],
-      "aliases": [
-        "fish market",
-        "macher bajar"
-      ]
+      "aliases": ["fish market", "macher bajar"]
     },
     {
       "id": "post-office",
@@ -265,11 +225,7 @@
           "bn": "ডাকটিকিট, চিঠি, লাল বাক্স"
         }
       ],
-      "aliases": [
-        "dakghor",
-        "dak ghor",
-        "dakghar"
-      ]
+      "aliases": ["dakghor", "dak ghor", "dakghar"]
     },
     {
       "id": "thana",
@@ -289,10 +245,7 @@
           "bn": "এখানে জিডি করতে হয়"
         }
       ],
-      "aliases": [
-        "police station",
-        "thana office"
-      ]
+      "aliases": ["police station", "thana office"]
     },
     {
       "id": "adalot",
@@ -312,11 +265,7 @@
           "bn": "কালো কোটের উকিল, বিচারক"
         }
       ],
-      "aliases": [
-        "court",
-        "adalat",
-        "kort"
-      ]
+      "aliases": ["court", "adalat", "kort"]
     },
     {
       "id": "pharmacy",
@@ -336,11 +285,7 @@
           "bn": "ট্যাবলেটের পাতা, রাত পর্যন্ত খোলা"
         }
       ],
-      "aliases": [
-        "oshudher dokan",
-        "medicine shop",
-        "farmacy"
-      ]
+      "aliases": ["oshudher dokan", "medicine shop", "farmacy"]
     },
     {
       "id": "shopping-mall",
@@ -360,10 +305,7 @@
           "bn": "চলন্ত সিঁড়ি, ফুড কোর্ট, এসি"
         }
       ],
-      "aliases": [
-        "mall",
-        "shoping mall"
-      ]
+      "aliases": ["mall", "shoping mall"]
     },
     {
       "id": "park",
@@ -383,10 +325,7 @@
           "bn": "সকালের হাঁটা, বেঞ্চ, গাছের ছায়া"
         }
       ],
-      "aliases": [
-        "udyan",
-        "uddan"
-      ]
+      "aliases": ["udyan", "uddan"]
     },
     {
       "id": "chiriyakhana",
@@ -406,10 +345,7 @@
           "bn": "খাঁচা, টিকিট, বানর"
         }
       ],
-      "aliases": [
-        "zoo",
-        "chiriakhana"
-      ]
+      "aliases": ["zoo", "chiriakhana"]
     },
     {
       "id": "safari-park",
@@ -429,9 +365,7 @@
           "bn": "প্রাণীরা খোলা, মানুষ বাসে"
         }
       ],
-      "aliases": [
-        "safari"
-      ]
+      "aliases": ["safari"]
     },
     {
       "id": "pukur-par",
@@ -451,11 +385,7 @@
           "bn": "স্থির পানি, শান বাঁধানো সিঁড়ি, ছিপ"
         }
       ],
-      "aliases": [
-        "pukurpar",
-        "pond side",
-        "pukur paar"
-      ]
+      "aliases": ["pukurpar", "pond side", "pukur paar"]
     },
     {
       "id": "dhan-khet",
@@ -475,13 +405,7 @@
           "bn": "কাকতাড়ুয়া, ফসল কাটা, কাদাপানি"
         }
       ],
-      "aliases": [
-        "dhankhet",
-        "dhaner khet",
-        "dhan khet",
-        "rice field",
-        "paddy field"
-      ]
+      "aliases": ["dhankhet", "dhaner khet", "dhan khet", "rice field", "paddy field"]
     },
     {
       "id": "bash-jhar",
@@ -501,11 +425,7 @@
           "bn": "লম্বা কাণ্ড, বাতাসে ক্যাঁচক্যাঁচ"
         }
       ],
-      "aliases": [
-        "bamboo grove",
-        "basher jhar",
-        "bashjhar"
-      ]
+      "aliases": ["bamboo grove", "basher jhar", "bashjhar"]
     },
     {
       "id": "rannaghor",
@@ -525,11 +445,7 @@
           "bn": "চুলা, মসলার গন্ধ, প্রেশার কুকারের সিটি"
         }
       ],
-      "aliases": [
-        "kitchen",
-        "rannaghar",
-        "ranna ghor"
-      ]
+      "aliases": ["kitchen", "rannaghar", "ranna ghor"]
     },
     {
       "id": "uthan",
@@ -549,11 +465,7 @@
           "bn": "বাড়ির মাঝের খোলা জায়গা, ধান শুকানো"
         }
       ],
-      "aliases": [
-        "courtyard",
-        "uthon",
-        "uthaan"
-      ]
+      "aliases": ["courtyard", "uthon", "uthaan"]
     },
     {
       "id": "nanu-bari",
@@ -573,11 +485,7 @@
           "bn": "মায়ের বাবা-মা যেখানে থাকেন"
         }
       ],
-      "aliases": [
-        "nanabari",
-        "nanar bari",
-        "nanir bari"
-      ]
+      "aliases": ["nanabari", "nanar bari", "nanir bari"]
     },
     {
       "id": "airport",
@@ -597,10 +505,7 @@
           "bn": "বোর্ডিং পাস, রানওয়ে, বিদায়"
         }
       ],
-      "aliases": [
-        "biman bondor",
-        "bimanbondor"
-      ]
+      "aliases": ["biman bondor", "bimanbondor"]
     },
     {
       "id": "petrol-pump",
@@ -620,11 +525,7 @@
           "bn": "ট্যাংক ভরা, জ্বালানির গন্ধ"
         }
       ],
-      "aliases": [
-        "filling station",
-        "gas station",
-        "petrol pamp"
-      ]
+      "aliases": ["filling station", "gas station", "petrol pamp"]
     },
     {
       "id": "salon",
@@ -644,12 +545,7 @@
           "bn": "নাপিতের চেয়ার, আয়না, দাড়ি কামানো"
         }
       ],
-      "aliases": [
-        "saloon",
-        "selun",
-        "barber shop",
-        "napiter dokan"
-      ]
+      "aliases": ["saloon", "selun", "barber shop", "napiter dokan"]
     },
     {
       "id": "parlour",
@@ -669,11 +565,7 @@
           "bn": "ফেসিয়াল, ভ্রু প্লাক, কনের সাজ"
         }
       ],
-      "aliases": [
-        "beauty parlour",
-        "parlor",
-        "beauty parlor"
-      ]
+      "aliases": ["beauty parlour", "parlor", "beauty parlor"]
     },
     {
       "id": "restaurant",
@@ -693,11 +585,7 @@
           "bn": "মেনু, ওয়েটার, শেষে বিল"
         }
       ],
-      "aliases": [
-        "resturant",
-        "restora",
-        "restaurent"
-      ]
+      "aliases": ["resturant", "restora", "restaurent"]
     },
     {
       "id": "jail",
@@ -717,12 +605,7 @@
           "bn": "লোহার শিক, পাহারা, কয়েদি"
         }
       ],
-      "aliases": [
-        "jel",
-        "jailkhana",
-        "prison",
-        "karagar"
-      ]
+      "aliases": ["jel", "jailkhana", "prison", "karagar"]
     },
     {
       "id": "resort",
@@ -742,10 +625,7 @@
           "bn": "সুইমিং পুল, সবুজ লন, বুক করা রুম"
         }
       ],
-      "aliases": [
-        "rishort",
-        "risort"
-      ]
+      "aliases": ["rishort", "risort"]
     },
     {
       "id": "char",
@@ -765,11 +645,7 @@
           "bn": "বালুর জমি, জেগে ওঠে আবার ডোবে"
         }
       ],
-      "aliases": [
-        "chor",
-        "river island",
-        "sandbar"
-      ]
+      "aliases": ["chor", "river island", "sandbar"]
     },
     {
       "id": "itbhata",
@@ -789,12 +665,7 @@
           "bn": "উঁচু চিমনি, লাল সারি সারি"
         }
       ],
-      "aliases": [
-        "brick kiln",
-        "brick field",
-        "it bhata",
-        "eet bhata"
-      ]
+      "aliases": ["brick kiln", "brick field", "it bhata", "eet bhata"]
     },
     {
       "id": "pahar",
@@ -814,10 +685,7 @@
           "bn": "খাড়া চড়াই, নিচে মেঘ"
         }
       ],
-      "aliases": [
-        "hill",
-        "mountain"
-      ]
+      "aliases": ["hill", "mountain"]
     },
     {
       "id": "gram",
@@ -837,11 +705,7 @@
           "bn": "কাঁচা রাস্তা, পুকুর, সবাই সবাইকে চেনে"
         }
       ],
-      "aliases": [
-        "village",
-        "gaon",
-        "gaa"
-      ]
+      "aliases": ["village", "gaon", "gaa"]
     },
     {
       "id": "basher-shako",
@@ -861,12 +725,7 @@
           "bn": "সরু, দুলে ওঠে, হাতল ধরে হাঁটা"
         }
       ],
-      "aliases": [
-        "shako",
-        "bamboo bridge",
-        "sanko",
-        "bash er shako"
-      ]
+      "aliases": ["shako", "bamboo bridge", "sanko", "bash er shako"]
     },
     {
       "id": "tea-garden",
@@ -886,11 +745,7 @@
           "bn": "পাতা তোলা শ্রমিক, সিলেট"
         }
       ],
-      "aliases": [
-        "cha bagan",
-        "tea estate",
-        "cha-bagan"
-      ]
+      "aliases": ["cha bagan", "tea estate", "cha-bagan"]
     },
     {
       "id": "coxs-bazar",
@@ -910,12 +765,7 @@
           "bn": "সবচেয়ে লম্বা সমুদ্রসৈকত"
         }
       ],
-      "aliases": [
-        "coxs bazar",
-        "cox bazar",
-        "koxbazar",
-        "cox's bazar beach"
-      ]
+      "aliases": ["coxs bazar", "cox bazar", "koxbazar", "cox's bazar beach"]
     },
     {
       "id": "kuakata",
@@ -935,10 +785,7 @@
           "bn": "সূর্যোদয় আর সূর্যাস্ত দুটোই"
         }
       ],
-      "aliases": [
-        "kuakata beach",
-        "kuwakata"
-      ]
+      "aliases": ["kuakata beach", "kuwakata"]
     },
     {
       "id": "sundarbans",
@@ -958,11 +805,7 @@
           "bn": "ম্যানগ্রোভ, বাঘ, নৌকায় ঘোরা"
         }
       ],
-      "aliases": [
-        "sundarban",
-        "sundorbon",
-        "sundarbon"
-      ]
+      "aliases": ["sundarban", "sundorbon", "sundarbon"]
     },
     {
       "id": "saint-martin",
@@ -982,12 +825,7 @@
           "bn": "প্রবাল, ডাব, টেকনাফের জাহাজ"
         }
       ],
-      "aliases": [
-        "saint martin",
-        "st martin",
-        "saint martin island",
-        "narikel jinjira"
-      ]
+      "aliases": ["saint martin", "st martin", "saint martin island", "narikel jinjira"]
     },
     {
       "id": "nijhum-dwip",
@@ -1007,10 +845,7 @@
           "bn": "চিত্রা হরিণ, নোয়াখালীর উপকূল"
         }
       ],
-      "aliases": [
-        "nijhum dip",
-        "nijhum island"
-      ]
+      "aliases": ["nijhum dip", "nijhum island"]
     },
     {
       "id": "jaflong",
@@ -1030,9 +865,7 @@
           "bn": "স্বচ্ছ পানিতে পাথর, ওপারে পাহাড়"
         }
       ],
-      "aliases": [
-        "jaflang"
-      ]
+      "aliases": ["jaflang"]
     },
     {
       "id": "ratargul",
@@ -1052,10 +885,7 @@
           "bn": "পানিতে দাঁড়ানো গাছ, ডিঙিতে ঘোরা"
         }
       ],
-      "aliases": [
-        "ratargul swamp forest",
-        "ratargool"
-      ]
+      "aliases": ["ratargul swamp forest", "ratargool"]
     },
     {
       "id": "tanguar-haor",
@@ -1075,10 +905,7 @@
           "bn": "হাউসবোট, পাখি, সুনামগঞ্জ"
         }
       ],
-      "aliases": [
-        "tanguar hawor",
-        "tangua haor"
-      ]
+      "aliases": ["tanguar hawor", "tangua haor"]
     },
     {
       "id": "sajek",
@@ -1098,10 +925,7 @@
           "bn": "মেঘের ওপরে, রাঙামাটি"
         }
       ],
-      "aliases": [
-        "sajek valley",
-        "shajek"
-      ]
+      "aliases": ["sajek valley", "shajek"]
     },
     {
       "id": "nilgiri",
@@ -1121,10 +945,7 @@
           "bn": "বান্দরবানের উঁচু চূড়া"
         }
       ],
-      "aliases": [
-        "neelgiri",
-        "nilgiri bandarban"
-      ]
+      "aliases": ["neelgiri", "nilgiri bandarban"]
     },
     {
       "id": "kaptai-lake",
@@ -1144,10 +965,7 @@
           "bn": "ঝুলন্ত সেতু, রাঙামাটির নৌকা"
         }
       ],
-      "aliases": [
-        "kaptai",
-        "kaptai hrod"
-      ]
+      "aliases": ["kaptai", "kaptai hrod"]
     },
     {
       "id": "foys-lake",
@@ -1167,11 +985,7 @@
           "bn": "পানির ধারে রাইড, পাহাড়"
         }
       ],
-      "aliases": [
-        "foys lake",
-        "foy lake",
-        "foyes lake"
-      ]
+      "aliases": ["foys lake", "foy lake", "foyes lake"]
     },
     {
       "id": "patenga",
@@ -1191,10 +1005,7 @@
           "bn": "নোঙর করা জাহাজ, বিমানবন্দরের পাশে"
         }
       ],
-      "aliases": [
-        "patenga beach",
-        "potenga"
-      ]
+      "aliases": ["patenga beach", "potenga"]
     },
     {
       "id": "inani",
@@ -1214,10 +1025,7 @@
           "bn": "বালুতে পাথর, মেরিন ড্রাইভ"
         }
       ],
-      "aliases": [
-        "inani",
-        "inani sea beach"
-      ]
+      "aliases": ["inani", "inani sea beach"]
     },
     {
       "id": "paharpur",
@@ -1237,10 +1045,7 @@
           "bn": "ইটের বিহারের ধ্বংসাবশেষ, নওগাঁ"
         }
       ],
-      "aliases": [
-        "somapura",
-        "paharpur bihar"
-      ]
+      "aliases": ["somapura", "paharpur bihar"]
     },
     {
       "id": "mahasthangarh",
@@ -1260,11 +1065,7 @@
           "bn": "প্রাচীন নগরের দেয়াল, বগুড়া"
         }
       ],
-      "aliases": [
-        "mohasthangarh",
-        "mahasthan",
-        "mahasthangar"
-      ]
+      "aliases": ["mohasthangarh", "mahasthan", "mahasthangar"]
     },
     {
       "id": "panam-nagar",
@@ -1284,10 +1085,7 @@
           "bn": "পরিত্যক্ত বাড়ি, সোনারগাঁও"
         }
       ],
-      "aliases": [
-        "panam city",
-        "panam"
-      ]
+      "aliases": ["panam city", "panam"]
     },
     {
       "id": "lalbagh-kella",
@@ -1307,11 +1105,7 @@
           "bn": "মোগল আমলের, কাজ শেষ হয়নি"
         }
       ],
-      "aliases": [
-        "lalbagh fort",
-        "lalbag kella",
-        "lalbagh"
-      ]
+      "aliases": ["lalbagh fort", "lalbag kella", "lalbagh"]
     },
     {
       "id": "ahsan-manzil",
@@ -1331,11 +1125,7 @@
           "bn": "বুড়িগঙ্গার ধারে গোলাপি ভবন"
         }
       ],
-      "aliases": [
-        "ahsan monjil",
-        "pink palace",
-        "ahsan manjil"
-      ]
+      "aliases": ["ahsan monjil", "pink palace", "ahsan manjil"]
     },
     {
       "id": "shohid-minar",
@@ -1355,11 +1145,7 @@
           "bn": "ফেব্রুয়ারির ভোরে ফুল দেওয়া"
         }
       ],
-      "aliases": [
-        "shaheed minar",
-        "central shaheed minar",
-        "shahid minar"
-      ]
+      "aliases": ["shaheed minar", "central shaheed minar", "shahid minar"]
     },
     {
       "id": "smriti-soudho",
@@ -1379,11 +1165,7 @@
           "bn": "সাভার, সাত জোড়া ত্রিভুজ"
         }
       ],
-      "aliases": [
-        "smritishoudho",
-        "national memorial",
-        "jatiyo smriti soudho"
-      ]
+      "aliases": ["smritishoudho", "national memorial", "jatiyo smriti soudho"]
     },
     {
       "id": "madhabkunda",
@@ -1403,11 +1185,7 @@
           "bn": "মৌলভীবাজার, উঁচু থেকে ঝরে পড়া পানি"
         }
       ],
-      "aliases": [
-        "madhabkundo",
-        "madhobkundo",
-        "madhabkunda waterfall"
-      ]
+      "aliases": ["madhabkundo", "madhobkundo", "madhabkunda waterfall"]
     },
     {
       "id": "srimangal",
@@ -1427,11 +1205,7 @@
           "bn": "সাত রঙের চা, চায়ের রাজধানী"
         }
       ],
-      "aliases": [
-        "sreemangal",
-        "sremangal",
-        "shrimangal"
-      ]
+      "aliases": ["sreemangal", "sremangal", "shrimangal"]
     },
     {
       "id": "lawachara",
@@ -1451,10 +1225,7 @@
           "bn": "উল্লুক, গাছের মাঝে রেললাইন"
         }
       ],
-      "aliases": [
-        "lauachara",
-        "lawachara national park"
-      ]
+      "aliases": ["lauachara", "lawachara national park"]
     },
     {
       "id": "chalan-beel",
@@ -1474,11 +1245,7 @@
           "bn": "বিশাল জলা, নাটোর-পাবনা"
         }
       ],
-      "aliases": [
-        "chalanbeel",
-        "cholon bil",
-        "chalan bil"
-      ]
+      "aliases": ["chalanbeel", "cholon bil", "chalan bil"]
     }
   ]
 }

@@ -25,11 +25,7 @@
           "bn": "বড়রা দেয়, ছোটরা জমায়"
         }
       ],
-      "aliases": [
-        "salami",
-        "eidi",
-        "eid selami"
-      ]
+      "aliases": ["salami", "eidi", "eid selami"]
     },
     {
       "id": "chand-raat",
@@ -49,11 +45,7 @@
           "bn": "মেহেদি, শেষ কেনাকাটা, ছাদে ভিড়"
         }
       ],
-      "aliases": [
-        "chaand raat",
-        "chand rat",
-        "chandrat"
-      ]
+      "aliases": ["chaand raat", "chand rat", "chandrat"]
     },
     {
       "id": "mehendi",
@@ -73,11 +65,7 @@
           "bn": "সবুজ বাটা, কমলা নকশা"
         }
       ],
-      "aliases": [
-        "mehndi",
-        "mehedi",
-        "henna"
-      ]
+      "aliases": ["mehndi", "mehedi", "henna"]
     },
     {
       "id": "alta",
@@ -97,9 +85,7 @@
           "bn": "লাল রং, বৈশাখে আর বিয়েতে"
         }
       ],
-      "aliases": [
-        "altaa"
-      ]
+      "aliases": ["altaa"]
     },
     {
       "id": "gorur-haat",
@@ -119,12 +105,7 @@
           "bn": "শিং, দড়ি আর দরদাম"
         }
       ],
-      "aliases": [
-        "goru haat",
-        "gorur hat",
-        "cattle market",
-        "pashur haat"
-      ]
+      "aliases": ["goru haat", "gorur hat", "cattle market", "pashur haat"]
     },
     {
       "id": "semai",
@@ -144,11 +125,7 @@
           "bn": "চিকন সুতার মতো, দুধে-চিনিতে"
         }
       ],
-      "aliases": [
-        "shemai",
-        "vermicelli",
-        "shemui"
-      ]
+      "aliases": ["shemai", "vermicelli", "shemui"]
     },
     {
       "id": "firni",
@@ -168,9 +145,7 @@
           "bn": "বাটা চাল, মাটির বাটিতে"
         }
       ],
-      "aliases": [
-        "phirni"
-      ]
+      "aliases": ["phirni"]
     },
     {
       "id": "notun-jama",
@@ -190,10 +165,7 @@
           "bn": "বড় দিনের আগে লুকিয়ে রাখা"
         }
       ],
-      "aliases": [
-        "new clothes",
-        "notun kapor"
-      ]
+      "aliases": ["new clothes", "notun kapor"]
     },
     {
       "id": "eid-card",
@@ -213,9 +185,7 @@
           "bn": "হাতে বানানো, ঝিকিমিকি, বন্ধুকে পাঠানো"
         }
       ],
-      "aliases": [
-        "eid greeting card"
-      ]
+      "aliases": ["eid greeting card"]
     },
     {
       "id": "kolakuli",
@@ -235,10 +205,7 @@
           "bn": "তিনবার বুকে বুক মেলানো"
         }
       ],
-      "aliases": [
-        "kolakoli",
-        "eid hug"
-      ]
+      "aliases": ["kolakoli", "eid hug"]
     },
     {
       "id": "bari-fera",
@@ -258,11 +225,7 @@
           "bn": "ভিড়ে ঠাসা বাস, ট্রেন, লঞ্চ"
         }
       ],
-      "aliases": [
-        "going home",
-        "bari jawa",
-        "barifera"
-      ]
+      "aliases": ["going home", "bari jawa", "barifera"]
     },
     {
       "id": "iftar-party",
@@ -282,10 +245,7 @@
           "bn": "বন্ধুরা মিলে সূর্য ডোবার অপেক্ষা"
         }
       ],
-      "aliases": [
-        "iftar",
-        "iftari"
-      ]
+      "aliases": ["iftar", "iftari"]
     },
     {
       "id": "eid-shopping",
@@ -305,10 +265,7 @@
           "bn": "রাত জেগে দরদাম, নতুন জামা"
         }
       ],
-      "aliases": [
-        "eid market",
-        "eider kenakata"
-      ]
+      "aliases": ["eid market", "eider kenakata"]
     },
     {
       "id": "attor",
@@ -328,11 +285,7 @@
           "bn": "ছোট শিশি, কানে তুলা"
         }
       ],
-      "aliases": [
-        "attar",
-        "ator",
-        "itr"
-      ]
+      "aliases": ["attar", "ator", "itr"]
     },
     {
       "id": "notun-taka",
@@ -352,11 +305,7 @@
           "bn": "কড়কড়ে নোট, ভাঁজ পড়েনি"
         }
       ],
-      "aliases": [
-        "new notes",
-        "new money",
-        "kochkoche taka"
-      ]
+      "aliases": ["new notes", "new money", "kochkoche taka"]
     },
     {
       "id": "pohela-boishakh",
@@ -376,12 +325,7 @@
           "bn": "লাল-সাদা, এপ্রিলের মাঝামাঝি"
         }
       ],
-      "aliases": [
-        "pohela baishakh",
-        "boishakh",
-        "bangla new year",
-        "poyla boishakh"
-      ]
+      "aliases": ["pohela baishakh", "boishakh", "bangla new year", "poyla boishakh"]
     },
     {
       "id": "panta-ilish",
@@ -401,11 +345,7 @@
           "bn": "পানিতে ভেজানো ভাত, ভাজা মাছ, কাঁচা মরিচ"
         }
       ],
-      "aliases": [
-        "panta ilish",
-        "panta bhat",
-        "pantabhat ilish"
-      ]
+      "aliases": ["panta ilish", "panta bhat", "pantabhat ilish"]
     },
     {
       "id": "halkhata",
@@ -425,10 +365,7 @@
           "bn": "নতুন হিসাবের বই, খদ্দেরকে মিষ্টি"
         }
       ],
-      "aliases": [
-        "haalkhata",
-        "hal khata"
-      ]
+      "aliases": ["haalkhata", "hal khata"]
     },
     {
       "id": "boishakhi-mela",
@@ -448,10 +385,7 @@
           "bn": "মাটির খেলনা, নাগরদোলা, মিষ্টি"
         }
       ],
-      "aliases": [
-        "baishakhi mela",
-        "boishakhi fair"
-      ]
+      "aliases": ["baishakhi mela", "boishakhi fair"]
     },
     {
       "id": "boi-mela",
@@ -471,11 +405,7 @@
           "bn": "নতুন প্রকাশনা, লেখকের অটোগ্রাফ"
         }
       ],
-      "aliases": [
-        "boimela",
-        "book fair",
-        "ekushey boimela"
-      ]
+      "aliases": ["boimela", "book fair", "ekushey boimela"]
     },
     {
       "id": "lal-par-shari",
@@ -495,11 +425,7 @@
           "bn": "সাদা জমিন, বৈশাখের দিনে পরা"
         }
       ],
-      "aliases": [
-        "lal par saree",
-        "lalpar shari",
-        "red border saree"
-      ]
+      "aliases": ["lal par saree", "lalpar shari", "red border saree"]
     },
     {
       "id": "mukhosh",
@@ -519,10 +445,7 @@
           "bn": "বড় রঙিন চেহারা, পেঁচা বা বাঘ"
         }
       ],
-      "aliases": [
-        "mask",
-        "mukhos"
-      ]
+      "aliases": ["mask", "mukhos"]
     },
     {
       "id": "ektara",
@@ -542,10 +465,7 @@
           "bn": "বাউলের হাতে, টুংটাং বাজে"
         }
       ],
-      "aliases": [
-        "ek tara",
-        "ektaara"
-      ]
+      "aliases": ["ek tara", "ektaara"]
     },
     {
       "id": "nagordola",
@@ -565,10 +485,7 @@
           "bn": "বড় চাকা, ওপরে উঠলে চিৎকার"
         }
       ],
-      "aliases": [
-        "nagor dola",
-        "ferris wheel"
-      ]
+      "aliases": ["nagor dola", "ferris wheel"]
     },
     {
       "id": "putul-nach",
@@ -588,10 +505,7 @@
           "bn": "সুতার টানে কাঠের শিল্পী"
         }
       ],
-      "aliases": [
-        "puppet show",
-        "putulnach"
-      ]
+      "aliases": ["puppet show", "putulnach"]
     },
     {
       "id": "matir-putul",
@@ -611,10 +525,7 @@
           "bn": "কুমারের হাতে গড়া, রং করা"
         }
       ],
-      "aliases": [
-        "clay doll",
-        "matir putul toy"
-      ]
+      "aliases": ["clay doll", "matir putul toy"]
     },
     {
       "id": "batasha",
@@ -634,10 +545,7 @@
           "bn": "হালকা চিনির ফোঁটা, মুখে গলে"
         }
       ],
-      "aliases": [
-        "batasa",
-        "bataasha"
-      ]
+      "aliases": ["batasa", "bataasha"]
     },
     {
       "id": "shakrain",
@@ -657,10 +565,7 @@
           "bn": "ঘুড়ি, আগুন খেলা, ছাদে ছাদে"
         }
       ],
-      "aliases": [
-        "sakrain",
-        "poush sankranti"
-      ]
+      "aliases": ["sakrain", "poush sankranti"]
     },
     {
       "id": "ghuri",
@@ -680,10 +585,7 @@
           "bn": "কাগজ, সুতা, কাটাকাটি"
         }
       ],
-      "aliases": [
-        "kite",
-        "ghuddi"
-      ]
+      "aliases": ["kite", "ghuddi"]
     },
     {
       "id": "fanush",
@@ -703,11 +605,7 @@
           "bn": "আগুনে ভেসে ওঠা কাগজের বাতি"
         }
       ],
-      "aliases": [
-        "sky lantern",
-        "fanus",
-        "phanush"
-      ]
+      "aliases": ["sky lantern", "fanus", "phanush"]
     },
     {
       "id": "atoshbaji",
@@ -727,11 +625,7 @@
           "bn": "আকাশে রঙিন ঝলক আর শব্দ"
         }
       ],
-      "aliases": [
-        "fireworks",
-        "atashbaji",
-        "atosbaji"
-      ]
+      "aliases": ["fireworks", "atashbaji", "atosbaji"]
     },
     {
       "id": "pohela-falgun",
@@ -751,11 +645,7 @@
           "bn": "হলুদ শাড়ি, ফুলের মুকুট"
         }
       ],
-      "aliases": [
-        "falgun",
-        "boshonto utshob",
-        "basanta utsab"
-      ]
+      "aliases": ["falgun", "boshonto utshob", "basanta utsab"]
     },
     {
       "id": "phuler-mukut",
@@ -775,10 +665,7 @@
           "bn": "মাথায় গাঁদার গোল মালা"
         }
       ],
-      "aliases": [
-        "flower crown",
-        "fuler mukut"
-      ]
+      "aliases": ["flower crown", "fuler mukut"]
     },
     {
       "id": "bhalobasha-dibosh",
@@ -798,11 +685,7 @@
           "bn": "গোলাপ, কার্ড, ফেব্রুয়ারির মাঝামাঝি"
         }
       ],
-      "aliases": [
-        "valentine's day",
-        "valentines day",
-        "bhalobasha dibos"
-      ]
+      "aliases": ["valentine's day", "valentines day", "bhalobasha dibos"]
     },
     {
       "id": "nobanno",
@@ -822,10 +705,7 @@
           "bn": "নতুন ধানের প্রথম রান্না"
         }
       ],
-      "aliases": [
-        "nabanna",
-        "nobanna"
-      ]
+      "aliases": ["nabanna", "nobanna"]
     },
     {
       "id": "pitha-utshob",
@@ -845,11 +725,7 @@
           "bn": "ভাপা আর পাটিসাপটার স্টল"
         }
       ],
-      "aliases": [
-        "pitha utsob",
-        "pitha festival",
-        "pitha utsab"
-      ]
+      "aliases": ["pitha utsob", "pitha festival", "pitha utsab"]
     },
     {
       "id": "pandal",
@@ -869,11 +745,7 @@
           "bn": "বাঁশ-কাপড়ে গড়া, রাতে আলো আর ভিড়"
         }
       ],
-      "aliases": [
-        "pandel",
-        "mondop",
-        "mandap"
-      ]
+      "aliases": ["pandel", "mondop", "mandap"]
     },
     {
       "id": "dhak",
@@ -893,9 +765,7 @@
           "bn": "পালক বাঁধা, পূজায় বাজে"
         }
       ],
-      "aliases": [
-        "dhaak"
-      ]
+      "aliases": ["dhaak"]
     },
     {
       "id": "dhol",
@@ -915,9 +785,7 @@
           "bn": "গলায় ঝোলানো, বিয়ে আর মেলায়"
         }
       ],
-      "aliases": [
-        "dhool"
-      ]
+      "aliases": ["dhool"]
     },
     {
       "id": "pujar-chuti",
@@ -937,11 +805,7 @@
           "bn": "মণ্ডপে মণ্ডপে ঘোরা, অফিস বন্ধ"
         }
       ],
-      "aliases": [
-        "pujor chuti",
-        "puja vacation",
-        "puja holiday"
-      ]
+      "aliases": ["pujor chuti", "puja vacation", "puja holiday"]
     },
     {
       "id": "borodin",
@@ -961,11 +825,7 @@
           "bn": "কেক, তারা, ২৫ তারিখ"
         }
       ],
-      "aliases": [
-        "christmas",
-        "boro din",
-        "x-mas"
-      ]
+      "aliases": ["christmas", "boro din", "x-mas"]
     },
     {
       "id": "thirty-first-night",
@@ -985,11 +845,7 @@
           "bn": "মাঝরাতে উলটো গোনা"
         }
       ],
-      "aliases": [
-        "31st night",
-        "new year's eve",
-        "thirty first"
-      ]
+      "aliases": ["31st night", "new year's eve", "thirty first"]
     },
     {
       "id": "christmas-tree",
@@ -1009,10 +865,7 @@
           "bn": "সবুজ, মাথায় তারা"
         }
       ],
-      "aliases": [
-        "x-mas tree",
-        "borodiner gach"
-      ]
+      "aliases": ["x-mas tree", "borodiner gach"]
     },
     {
       "id": "morich-bati",
@@ -1032,10 +885,7 @@
           "bn": "বিয়েবাড়িতে ঝোলানো ছোট বাল্ব"
         }
       ],
-      "aliases": [
-        "fairy lights",
-        "morichbati"
-      ]
+      "aliases": ["fairy lights", "morichbati"]
     },
     {
       "id": "gaye-holud",
@@ -1055,11 +905,7 @@
           "bn": "গালে বাটা মাখানো, সবাই এক রঙে"
         }
       ],
-      "aliases": [
-        "gae holud",
-        "holud",
-        "holud shondha"
-      ]
+      "aliases": ["gae holud", "holud", "holud shondha"]
     },
     {
       "id": "borjatri",
@@ -1079,10 +925,7 @@
           "bn": "জামাইয়ের সাথে দল বেঁধে আসে"
         }
       ],
-      "aliases": [
-        "barjatri",
-        "bor jatri"
-      ]
+      "aliases": ["barjatri", "bor jatri"]
     },
     {
       "id": "gate-dhora",
@@ -1102,10 +945,7 @@
           "bn": "শ্যালিকারা পথ আটকে টাকা চায়"
         }
       ],
-      "aliases": [
-        "gate dhara",
-        "gate money"
-      ]
+      "aliases": ["gate dhara", "gate money"]
     },
     {
       "id": "juta-churi",
@@ -1125,11 +965,7 @@
           "bn": "জামাইয়ের পাদুকা উধাও, টাকা দিলে ফেরত"
         }
       ],
-      "aliases": [
-        "juta chori",
-        "shoe stealing",
-        "joota churi"
-      ]
+      "aliases": ["juta chori", "shoe stealing", "joota churi"]
     },
     {
       "id": "bou-bhat",
@@ -1149,10 +985,7 @@
           "bn": "বরপক্ষের দাওয়াত, নববধূর প্রথম আপ্যায়ন"
         }
       ],
-      "aliases": [
-        "boubhat",
-        "bou bhaat"
-      ]
+      "aliases": ["boubhat", "bou bhaat"]
     },
     {
       "id": "pagri",
@@ -1172,10 +1005,7 @@
           "bn": "মাথায় পেঁচানো, ঝলমলে ব্রোচ"
         }
       ],
-      "aliases": [
-        "turban",
-        "pagdi"
-      ]
+      "aliases": ["turban", "pagdi"]
     },
     {
       "id": "benarosi",
@@ -1195,11 +1025,7 @@
           "bn": "লাল রেশম, সোনালি জরি"
         }
       ],
-      "aliases": [
-        "benarasi",
-        "banarasi saree",
-        "benarosi shari"
-      ]
+      "aliases": ["benarasi", "banarasi saree", "benarosi shari"]
     },
     {
       "id": "biyer-card",
@@ -1219,10 +1045,7 @@
           "bn": "নাম, তারিখ, ভেন্যু, সোনালি ছাপা"
         }
       ],
-      "aliases": [
-        "wedding card",
-        "biye card"
-      ]
+      "aliases": ["wedding card", "biye card"]
     },
     {
       "id": "shanai",
@@ -1242,10 +1065,7 @@
           "bn": "ফুঁ দেওয়া বাজনা, মন কেমন করা সুর"
         }
       ],
-      "aliases": [
-        "shehnai",
-        "sanai"
-      ]
+      "aliases": ["shehnai", "sanai"]
     },
     {
       "id": "ekushey-february",
@@ -1265,12 +1085,7 @@
           "bn": "কালো ব্যাজ, মাতৃভাষার সম্মান"
         }
       ],
-      "aliases": [
-        "ekushe february",
-        "21 february",
-        "ekushey",
-        "mother language day"
-      ]
+      "aliases": ["ekushe february", "21 february", "ekushey", "mother language day"]
     },
     {
       "id": "prabhat-feri",
@@ -1290,11 +1105,7 @@
           "bn": "খালি পায়ে গান গেয়ে, হাতে ফুল"
         }
       ],
-      "aliases": [
-        "provat feri",
-        "probhat feri",
-        "prabhatferi"
-      ]
+      "aliases": ["provat feri", "probhat feri", "prabhatferi"]
     },
     {
       "id": "bijoy-dibosh",
@@ -1314,11 +1125,7 @@
           "bn": "ডিসেম্বরে চারদিকে লাল-সবুজ"
         }
       ],
-      "aliases": [
-        "victory day",
-        "bijoy dibos",
-        "16 december"
-      ]
+      "aliases": ["victory day", "bijoy dibos", "16 december"]
     },
     {
       "id": "shadhinota-dibosh",
@@ -1338,11 +1145,7 @@
           "bn": "মার্চে কুচকাওয়াজ আর পতাকা"
         }
       ],
-      "aliases": [
-        "independence day",
-        "shadhinota dibos",
-        "26 march"
-      ]
+      "aliases": ["independence day", "shadhinota dibos", "26 march"]
     },
     {
       "id": "jonmodin",
@@ -1362,11 +1165,7 @@
           "bn": "কেক, মোমবাতি, গান"
         }
       ],
-      "aliases": [
-        "jonmodin",
-        "jonmo din",
-        "happy birthday"
-      ]
+      "aliases": ["jonmodin", "jonmo din", "happy birthday"]
     },
     {
       "id": "nouka-baich",
@@ -1386,11 +1185,7 @@
           "bn": "লম্বা ডিঙি, সারি সারি বৈঠা, ঢোলের তাল"
         }
       ],
-      "aliases": [
-        "boat race",
-        "noukabaich",
-        "nouka bais"
-      ]
+      "aliases": ["boat race", "noukabaich", "nouka bais"]
     },
     {
       "id": "phuljhuri",
@@ -1410,11 +1205,7 @@
           "bn": "তারের কাঠি, চড়চড় করে জ্বলে"
         }
       ],
-      "aliases": [
-        "sparkler",
-        "fuljhuri",
-        "phooljhuri"
-      ]
+      "aliases": ["sparkler", "fuljhuri", "phooljhuri"]
     },
     {
       "id": "alpona",
@@ -1434,10 +1225,7 @@
           "bn": "উৎসবে রাস্তায় রঙিন নকশা"
         }
       ],
-      "aliases": [
-        "alpana",
-        "alponaa"
-      ]
+      "aliases": ["alpana", "alponaa"]
     },
     {
       "id": "chorki",
@@ -1457,10 +1245,7 @@
           "bn": "বাতাসে ঘোরা কাগজের ফুল"
         }
       ],
-      "aliases": [
-        "pinwheel",
-        "phirki"
-      ]
+      "aliases": ["pinwheel", "phirki"]
     }
   ]
 }

@@ -12,7 +12,14 @@ import {
 } from '../src';
 
 const FREE = [
-  'deshi-food', 'dhaka-life', 'animals', 'cricket', 'campus', 'eid-festivals', 'jobs', 'places',
+  'deshi-food',
+  'dhaka-life',
+  'animals',
+  'cricket',
+  'campus',
+  'eid-festivals',
+  'jobs',
+  'places',
   'objects',
 ];
 const PREMIUM = ['streetwear', 'movies-drama', 'spicy'];
@@ -29,7 +36,9 @@ describe('built-in packs', () => {
       const premium = PREMIUM.includes(p.id);
       expect(p.premium, p.id).toBe(premium);
       expect(p.adult === true, p.id).toBe(p.id === 'spicy');
-      expect(p.words.length, p.id).toBeGreaterThanOrEqual(premium ? MIN_PREMIUM_WORDS : MIN_FREE_WORDS);
+      expect(p.words.length, p.id).toBeGreaterThanOrEqual(
+        premium ? MIN_PREMIUM_WORDS : MIN_FREE_WORDS,
+      );
       for (const w of p.words) {
         expect(w.close, `${p.id}/${w.id}`).toBeDefined();
         expect(w.hints.length, `${p.id}/${w.id}`).toBeGreaterThanOrEqual(1);
@@ -72,7 +81,12 @@ describe('every pack plays in every mode', () => {
     it(pack.id, () => {
       for (const mode of [...modes, 'ghostRound' as Mode]) {
         const online = mode === 'ghostRound';
-        let s: GameState = createGame({ id: 'g', seed: 7, online, settings: { packIds: [pack.id], mode, rounds: 'endless' } });
+        let s: GameState = createGame({
+          id: 'g',
+          seed: 7,
+          online,
+          settings: { packIds: [pack.id], mode, rounds: 'endless' },
+        });
         const step = (a: Parameters<typeof applyAction>[1]) => {
           const r = applyAction(s, a, { now: 0, catalog });
           if (!r.ok) throw new Error(`${pack.id} ${mode} ${a.type}: ${r.error.code}`);

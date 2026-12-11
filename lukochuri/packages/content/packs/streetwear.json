@@ -25,9 +25,7 @@
           "bn": "পেছনে টুপি লাগানো"
         }
       ],
-      "aliases": [
-        "hoody"
-      ]
+      "aliases": ["hoody"]
     },
     {
       "id": "sneakers",
@@ -47,9 +45,7 @@
           "bn": "ফিতা আর মোটা রাবারের সোল"
         }
       ],
-      "aliases": [
-        "sneaker"
-      ]
+      "aliases": ["sneaker"]
     },
     {
       "id": "cargo-pants",
@@ -69,10 +65,7 @@
           "bn": "পায়ের পাশে বড় বড় পকেট"
         }
       ],
-      "aliases": [
-        "cargo",
-        "cargos"
-      ]
+      "aliases": ["cargo", "cargos"]
     },
     {
       "id": "bucket-hat",
@@ -111,9 +104,7 @@
           "bn": "বিশেষ দিনে ছেলেদের লম্বা জামা"
         }
       ],
-      "aliases": [
-        "punjabi"
-      ]
+      "aliases": ["punjabi"]
     },
     {
       "id": "lungi",
@@ -133,9 +124,7 @@
           "bn": "কোমরে গিঁট দেওয়া চেক কাপড়"
         }
       ],
-      "aliases": [
-        "loongi"
-      ]
+      "aliases": ["loongi"]
     },
     {
       "id": "fotua",
@@ -155,10 +144,7 @@
           "bn": "পাশে কাটা ছোট সুতি জামা"
         }
       ],
-      "aliases": [
-        "fatua",
-        "fotuya"
-      ]
+      "aliases": ["fatua", "fotuya"]
     },
     {
       "id": "saree",
@@ -178,10 +164,7 @@
           "bn": "ব্লাউজের সাথে পরা লম্বা কাপড়"
         }
       ],
-      "aliases": [
-        "sari",
-        "shari"
-      ]
+      "aliases": ["sari", "shari"]
     },
     {
       "id": "salwar-kameez",
@@ -201,10 +184,7 @@
           "bn": "লম্বা জামা, ঢোলা পায়জামা আর ওড়না"
         }
       ],
-      "aliases": [
-        "shalwar kameez",
-        "three piece"
-      ]
+      "aliases": ["shalwar kameez", "three piece"]
     },
     {
       "id": "sunglasses",
@@ -224,10 +204,7 @@
           "bn": "ঝলমলে দিনের জন্য কালো কাচ"
         }
       ],
-      "aliases": [
-        "shades",
-        "sunglass"
-      ]
+      "aliases": ["shades", "sunglass"]
     },
     {
       "id": "bomber-jacket",
@@ -247,9 +224,7 @@
           "bn": "ছোট, ফোলা, সামনে জিপার, রিব করা হাতা"
         }
       ],
-      "aliases": [
-        "bomber"
-      ]
+      "aliases": ["bomber"]
     },
     {
       "id": "crop-top",
@@ -288,9 +263,7 @@
           "bn": "ইচ্ছে করে হাঁটুতে ছেঁড়া"
         }
       ],
-      "aliases": [
-        "torn jeans"
-      ]
+      "aliases": ["torn jeans"]
     },
     {
       "id": "chain",
@@ -310,9 +283,7 @@
           "bn": "গলায় ঝোলানো ধাতুর গয়না"
         }
       ],
-      "aliases": [
-        "neck chain"
-      ]
+      "aliases": ["neck chain"]
     },
     {
       "id": "bandana",
@@ -351,9 +322,7 @@
           "bn": "দুই হাতলওয়ালা কাপড়ের ঝোলা"
         }
       ],
-      "aliases": [
-        "tote"
-      ]
+      "aliases": ["tote"]
     },
     {
       "id": "oversized-t-shirt",
@@ -373,10 +342,7 @@
           "bn": "কাঁধ ঝুলে পড়া, ইচ্ছে করে এক সাইজ বড়"
         }
       ],
-      "aliases": [
-        "oversized tee",
-        "oversized tshirt"
-      ]
+      "aliases": ["oversized tee", "oversized tshirt"]
     },
     {
       "id": "joggers",
@@ -396,10 +362,7 @@
           "bn": "গোড়ালিতে ইলাস্টিক"
         }
       ],
-      "aliases": [
-        "jogger",
-        "jogger pants"
-      ]
+      "aliases": ["jogger", "jogger pants"]
     },
     {
       "id": "slides",
@@ -419,9 +382,7 @@
           "bn": "একটা চওড়া ফিতা, আঙুল খোলা"
         }
       ],
-      "aliases": [
-        "slide sandals"
-      ]
+      "aliases": ["slide sandals"]
     },
     {
       "id": "beanie",
@@ -441,9 +402,7 @@
           "bn": "উলে বোনা, মাথায় এঁটে থাকে"
         }
       ],
-      "aliases": [
-        "beanie hat"
-      ]
+      "aliases": ["beanie hat"]
     },
     {
       "id": "cap",
@@ -463,9 +422,7 @@
           "bn": "সামনে শেড, অনেকে উল্টো করে পরে"
         }
       ],
-      "aliases": [
-        "baseball cap"
-      ]
+      "aliases": ["baseball cap"]
     },
     {
       "id": "denim-jacket",
@@ -485,9 +442,7 @@
           "bn": "জিন্সের নীল কাপড়েই বানানো"
         }
       ],
-      "aliases": [
-        "jean jacket"
-      ]
+      "aliases": ["jean jacket"]
     },
     {
       "id": "shawl",
@@ -507,9 +462,7 @@
           "bn": "কাঁধে জড়িয়ে রাখা"
         }
       ],
-      "aliases": [
-        "shal"
-      ]
+      "aliases": ["shal"]
     },
     {
       "id": "wristband",
@@ -529,9 +482,7 @@
           "bn": "রাবার বা কাপড়ের রিং, অনেক সময় লেখা থাকে"
         }
       ],
-      "aliases": [
-        "wrist band"
-      ]
+      "aliases": ["wrist band"]
     },
     {
       "id": "jhumka",
@@ -551,9 +502,7 @@
           "bn": "ছোট ঘণ্টার মতো, দোলে আর ঝোলে"
         }
       ],
-      "aliases": [
-        "jhumki"
-      ]
+      "aliases": ["jhumki"]
     },
     {
       "id": "nose-pin",
@@ -573,11 +522,7 @@
           "bn": "মুখের এক পাশে ছোট্ট পাথর"
         }
       ],
-      "aliases": [
-        "nakful",
-        "nakphul",
-        "nose stud"
-      ]
+      "aliases": ["nakful", "nakphul", "nose stud"]
     },
     {
       "id": "bangles",
@@ -597,10 +542,7 @@
           "bn": "হাতে সারি সারি, রিনিঝিনি বাজে"
         }
       ],
-      "aliases": [
-        "churi",
-        "bangle"
-      ]
+      "aliases": ["churi", "bangle"]
     },
     {
       "id": "leggings",
@@ -620,9 +562,7 @@
           "bn": "কুর্তির নিচে আঁটসাঁট প্যান্ট"
         }
       ],
-      "aliases": [
-        "legging"
-      ]
+      "aliases": ["legging"]
     },
     {
       "id": "palazzo",
@@ -642,10 +582,7 @@
           "bn": "পা খুব চওড়া, গোড়ালি পর্যন্ত"
         }
       ],
-      "aliases": [
-        "palazzo pants",
-        "plazo"
-      ]
+      "aliases": ["palazzo pants", "plazo"]
     },
     {
       "id": "check-shirt",
@@ -665,10 +602,7 @@
           "bn": "ঘর ঘর নকশা, জ্যাকেটের মতো খোলা রেখে পরে"
         }
       ],
-      "aliases": [
-        "flannel shirt",
-        "checked shirt"
-      ]
+      "aliases": ["flannel shirt", "checked shirt"]
     },
     {
       "id": "cardigan",
@@ -726,9 +660,7 @@
           "bn": "গোড়ালি ঢাকা, ভারী সোল"
         }
       ],
-      "aliases": [
-        "boot"
-      ]
+      "aliases": ["boot"]
     },
     {
       "id": "scrunchie",
@@ -748,9 +680,7 @@
           "bn": "কুঁচি দেওয়া কাপড়ের ইলাস্টিক"
         }
       ],
-      "aliases": [
-        "scrunchy"
-      ]
+      "aliases": ["scrunchy"]
     },
     {
       "id": "tie-dye",
@@ -770,10 +700,7 @@
           "bn": "কাপড় পেঁচিয়ে বেঁধে রঙে ডোবানো"
         }
       ],
-      "aliases": [
-        "tie dye",
-        "tiedye"
-      ]
+      "aliases": ["tie dye", "tiedye"]
     }
   ]
 }

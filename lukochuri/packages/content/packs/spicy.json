@@ -45,9 +45,7 @@
           "bn": "অস্বস্তির আলাপ, দুজনেই ইমপ্রেস করতে চায়"
         }
       ],
-      "aliases": [
-        "first dating"
-      ]
+      "aliases": ["first dating"]
     },
     {
       "id": "ex",
@@ -67,10 +65,7 @@
           "bn": "এখনো জন্মদিনে মেসেজ দেয়"
         }
       ],
-      "aliases": [
-        "ex-boyfriend",
-        "ex-girlfriend"
-      ]
+      "aliases": ["ex-boyfriend", "ex-girlfriend"]
     },
     {
       "id": "breakup",
@@ -90,10 +85,7 @@
           "bn": "'দোষটা তোমার না, আমার'"
         }
       ],
-      "aliases": [
-        "break up",
-        "break-up"
-      ]
+      "aliases": ["break up", "break-up"]
     },
     {
       "id": "love-letter",
@@ -113,10 +105,7 @@
           "bn": "হাতে লেখা, বইয়ের ভাঁজে লুকানো"
         }
       ],
-      "aliases": [
-        "prem potro",
-        "premer chithi"
-      ]
+      "aliases": ["prem potro", "premer chithi"]
     },
     {
       "id": "flirting",
@@ -136,9 +125,7 @@
           "bn": "চোখ টিপে মিষ্টি কথা"
         }
       ],
-      "aliases": [
-        "flirt"
-      ]
+      "aliases": ["flirt"]
     },
     {
       "id": "honeymoon",
@@ -158,9 +145,7 @@
           "bn": "বিয়ের ঠিক পরের বেড়ানো"
         }
       ],
-      "aliases": [
-        "honey moon"
-      ]
+      "aliases": ["honey moon"]
     },
     {
       "id": "kiss",
@@ -180,9 +165,7 @@
           "bn": "সিনেমার যে মুহূর্তে ক্যামেরা অন্যদিকে ঘোরে"
         }
       ],
-      "aliases": [
-        "chumu"
-      ]
+      "aliases": ["chumu"]
     },
     {
       "id": "blind-date",
@@ -240,9 +223,7 @@
           "bn": "কিছু না বলেই রিপ্লাই বন্ধ"
         }
       ],
-      "aliases": [
-        "ghosted"
-      ]
+      "aliases": ["ghosted"]
     },
     {
       "id": "situationship",
@@ -281,9 +262,7 @@
           "bn": "'তোমার ছবিতে লাইক দিল কে?'"
         }
       ],
-      "aliases": [
-        "jealous lover"
-      ]
+      "aliases": ["jealous lover"]
     },
     {
       "id": "proposal",
@@ -303,9 +282,7 @@
           "bn": "হাঁটু গেড়ে, হাতে আংটি"
         }
       ],
-      "aliases": [
-        "propose"
-      ]
+      "aliases": ["propose"]
     },
     {
       "id": "secret-relationship",
@@ -325,9 +302,7 @@
           "bn": "বাসার কেউ এখনো জানে না"
         }
       ],
-      "aliases": [
-        "secret affair"
-      ]
+      "aliases": ["secret affair"]
     },
     {
       "id": "pickup-line",
@@ -347,10 +322,7 @@
           "bn": "আলাপ জমানোর চালাক প্রথম বাক্য"
         }
       ],
-      "aliases": [
-        "pick-up line",
-        "pick up line"
-      ]
+      "aliases": ["pick-up line", "pick up line"]
     },
     {
       "id": "couple-selfie",
@@ -389,10 +361,7 @@
           "bn": "যাকে ভালোবাসতে, সে-ই ছেড়ে গেছে"
         }
       ],
-      "aliases": [
-        "cheka khawa",
-        "chheka khawa"
-      ]
+      "aliases": ["cheka khawa", "chheka khawa"]
     },
     {
       "id": "rebound",
@@ -412,9 +381,7 @@
           "bn": "ব্রেকআপের ঠিক পরেই নতুন প্রেম"
         }
       ],
-      "aliases": [
-        "rebound relationship"
-      ]
+      "aliases": ["rebound relationship"]
     },
     {
       "id": "friendzone",
@@ -434,10 +401,7 @@
           "bn": "সে তোমাকে ভালোবাসে... শুধু দোস্ত হিসেবে"
         }
       ],
-      "aliases": [
-        "friend zone",
-        "friendzoned"
-      ]
+      "aliases": ["friend zone", "friendzoned"]
     },
     {
       "id": "late-night-call",
@@ -457,10 +421,7 @@
           "bn": "কম্বলের নিচে রাত তিনটা পর্যন্ত কথা"
         }
       ],
-      "aliases": [
-        "late night call",
-        "night call"
-      ]
+      "aliases": ["late night call", "night call"]
     },
     {
       "id": "anniversary",
@@ -518,10 +479,7 @@
           "bn": "রাত দুইটায় তার পুরোনো ছবি স্ক্রল করা"
         }
       ],
-      "aliases": [
-        "stalking",
-        "profile stalk"
-      ]
+      "aliases": ["stalking", "profile stalk"]
     },
     {
       "id": "two-timing",
@@ -541,10 +499,7 @@
           "bn": "একই সময়ে একাধিক প্রেম"
         }
       ],
-      "aliases": [
-        "two timing",
-        "dui naukay pa"
-      ]
+      "aliases": ["two timing", "dui naukay pa"]
     },
     {
       "id": "pet-name",
@@ -602,9 +557,7 @@
           "bn": "যে বন্ধু তার সামনে তোমার গুণগান গায়"
         }
       ],
-      "aliases": [
-        "wing man"
-      ]
+      "aliases": ["wing man"]
     },
     {
       "id": "dating-app",
@@ -643,9 +596,7 @@
           "bn": "'ভবিষ্যৎ' শুনলেই পালায়"
         }
       ],
-      "aliases": [
-        "commitment phobia"
-      ]
+      "aliases": ["commitment phobia"]
     },
     {
       "id": "meeting-the-parents",
@@ -665,9 +616,7 @@
           "bn": "হবু শ্বশুর চাকরির খোঁজ নেন, তুমি ঘামছ"
         }
       ],
-      "aliases": [
-        "meet the parents"
-      ]
+      "aliases": ["meet the parents"]
     },
     {
       "id": "blushing",
@@ -687,9 +636,7 @@
           "bn": "তাকালেই মুখ গোলাপি"
         }
       ],
-      "aliases": [
-        "blush"
-      ]
+      "aliases": ["blush"]
     },
     {
       "id": "long-distance",
@@ -709,10 +656,7 @@
           "bn": "আলাদা শহর, প্রতিরাতে ভিডিও কল"
         }
       ],
-      "aliases": [
-        "ldr",
-        "long distance"
-      ]
+      "aliases": ["ldr", "long distance"]
     },
     {
       "id": "eloping",
@@ -732,10 +676,7 @@
           "bn": "পরিবার রাজি না, তাই দুজনে উধাও"
         }
       ],
-      "aliases": [
-        "paliye biye",
-        "elope"
-      ]
+      "aliases": ["paliye biye", "elope"]
     },
     {
       "id": "clingy",
@@ -755,9 +696,7 @@
           "bn": "প্রতি পাঁচ মিনিটে মেসেজ: 'কোথায় তুমি?'"
         }
       ],
-      "aliases": [
-        "chipku"
-      ]
+      "aliases": ["chipku"]
     }
   ]
 }

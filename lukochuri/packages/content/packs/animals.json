@@ -25,12 +25,7 @@
           "bn": "ম্যানগ্রোভে ডোরাকাটা শরীর"
         }
       ],
-      "aliases": [
-        "tiger",
-        "bengal tiger",
-        "bagh",
-        "বাঘ"
-      ]
+      "aliases": ["tiger", "bengal tiger", "bagh", "বাঘ"]
     },
     {
       "id": "elephant",
@@ -50,10 +45,7 @@
           "bn": "লম্বা শুঁড়, কুলার মতো কান"
         }
       ],
-      "aliases": [
-        "hati",
-        "haati"
-      ]
+      "aliases": ["hati", "haati"]
     },
     {
       "id": "lion",
@@ -73,10 +65,7 @@
           "bn": "ঘাড়ে ঘন কেশর"
         }
       ],
-      "aliases": [
-        "singho",
-        "shingho"
-      ]
+      "aliases": ["singho", "shingho"]
     },
     {
       "id": "monkey",
@@ -96,11 +85,7 @@
           "bn": "এক ডাল থেকে আরেক ডালে লাফায়"
         }
       ],
-      "aliases": [
-        "banor",
-        "bandor",
-        "বাঁদর"
-      ]
+      "aliases": ["banor", "bandor", "বাঁদর"]
     },
     {
       "id": "cow",
@@ -120,11 +105,7 @@
           "bn": "দুধ দেয়, হাম্বা ডাকে"
         }
       ],
-      "aliases": [
-        "goru",
-        "gai",
-        "গাভী"
-      ]
+      "aliases": ["goru", "gai", "গাভী"]
     },
     {
       "id": "goat",
@@ -144,10 +125,7 @@
           "bn": "থুতনিতে দাড়ি, যা পায় তাই চিবায়"
         }
       ],
-      "aliases": [
-        "chagol",
-        "chhagol"
-      ]
+      "aliases": ["chagol", "chhagol"]
     },
     {
       "id": "buffalo",
@@ -167,10 +145,7 @@
           "bn": "কাদাপানিতে গা ডুবিয়ে থাকে"
         }
       ],
-      "aliases": [
-        "mohish",
-        "moish"
-      ]
+      "aliases": ["mohish", "moish"]
     },
     {
       "id": "horse",
@@ -190,9 +165,7 @@
           "bn": "পিঠে সওয়ার বসে"
         }
       ],
-      "aliases": [
-        "ghora"
-      ]
+      "aliases": ["ghora"]
     },
     {
       "id": "donkey",
@@ -212,10 +185,7 @@
           "bn": "লম্বা কান, ভারী বোঝা বয়"
         }
       ],
-      "aliases": [
-        "gadha",
-        "gaadha"
-      ]
+      "aliases": ["gadha", "gaadha"]
     },
     {
       "id": "camel",
@@ -235,10 +205,7 @@
           "bn": "পিঠে কুঁজ"
         }
       ],
-      "aliases": [
-        "ut",
-        "oot"
-      ]
+      "aliases": ["ut", "oot"]
     },
     {
       "id": "dog",
@@ -258,9 +225,7 @@
           "bn": "রাতে অচেনা লোক দেখলে ঘেউ ঘেউ করে"
         }
       ],
-      "aliases": [
-        "kukur"
-      ]
+      "aliases": ["kukur"]
     },
     {
       "id": "cat",
@@ -280,11 +245,7 @@
           "bn": "রান্নাঘর থেকে মাছ চুরি করে, মিউ মিউ ডাকে"
         }
       ],
-      "aliases": [
-        "biral",
-        "beral",
-        "বেড়াল"
-      ]
+      "aliases": ["biral", "beral", "বেড়াল"]
     },
     {
       "id": "rat",
@@ -304,11 +265,7 @@
           "bn": "চালের বস্তা কেটে ফুটো করে"
         }
       ],
-      "aliases": [
-        "mouse",
-        "idur",
-        "indur"
-      ]
+      "aliases": ["mouse", "idur", "indur"]
     },
     {
       "id": "squirrel",
@@ -328,10 +285,7 @@
           "bn": "ঝোপালো লেজ, গাছে বসে বাদাম খায়"
         }
       ],
-      "aliases": [
-        "kathbirali",
-        "kaathbirali"
-      ]
+      "aliases": ["kathbirali", "kaathbirali"]
     },
     {
       "id": "rabbit",
@@ -351,10 +305,7 @@
           "bn": "লম্বা কান, গাজর খুব পছন্দ"
         }
       ],
-      "aliases": [
-        "khorgosh",
-        "khargosh"
-      ]
+      "aliases": ["khorgosh", "khargosh"]
     },
     {
       "id": "spotted-deer",
@@ -374,12 +325,7 @@
           "bn": "গায়ে সাদা ফোঁটা, সুন্দরবনে ছুটে বেড়ায়"
         }
       ],
-      "aliases": [
-        "deer",
-        "horin",
-        "হরিণ",
-        "chitra horin"
-      ]
+      "aliases": ["deer", "horin", "হরিণ", "chitra horin"]
     },
     {
       "id": "jackal",
@@ -399,13 +345,7 @@
           "bn": "রাতে হুক্কা-হুয়া ডাকে"
         }
       ],
-      "aliases": [
-        "shial",
-        "sheyal",
-        "shiyal",
-        "শেয়াল",
-        "fox"
-      ]
+      "aliases": ["shial", "sheyal", "shiyal", "শেয়াল", "fox"]
     },
     {
       "id": "bear",
@@ -425,11 +365,7 @@
           "bn": "মধু ভালোবাসে, দুই পায়ে দাঁড়ায়"
         }
       ],
-      "aliases": [
-        "bhaluk",
-        "bhalluk",
-        "ভাল্লুক"
-      ]
+      "aliases": ["bhaluk", "bhalluk", "ভাল্লুক"]
     },
     {
       "id": "mongoose",
@@ -449,11 +385,7 @@
           "bn": "সাপের সাথে লড়াই করে জেতে"
         }
       ],
-      "aliases": [
-        "beji",
-        "neul",
-        "নেউল"
-      ]
+      "aliases": ["beji", "neul", "নেউল"]
     },
     {
       "id": "fishing-cat",
@@ -473,13 +405,7 @@
           "bn": "বুনো প্রাণী, পানিতে ঝাঁপিয়ে মাছ ধরে"
         }
       ],
-      "aliases": [
-        "mecho biral",
-        "mecho beral",
-        "baghrol",
-        "বাঘরোল",
-        "মেছোবাঘ"
-      ]
+      "aliases": ["mecho biral", "mecho beral", "baghrol", "বাঘরোল", "মেছোবাঘ"]
     },
     {
       "id": "dolphin",
@@ -499,11 +425,7 @@
           "bn": "নদীতে ভেসে উঠে শ্বাস নেয়"
         }
       ],
-      "aliases": [
-        "shushuk",
-        "ডলফিন",
-        "river dolphin"
-      ]
+      "aliases": ["shushuk", "ডলফিন", "river dolphin"]
     },
     {
       "id": "whale",
@@ -523,9 +445,7 @@
           "bn": "মাথা দিয়ে পানির ফোয়ারা ছোড়ে"
         }
       ],
-      "aliases": [
-        "timi"
-      ]
+      "aliases": ["timi"]
     },
     {
       "id": "rhinoceros",
@@ -545,11 +465,7 @@
           "bn": "নাকের ওপর শিং"
         }
       ],
-      "aliases": [
-        "rhino",
-        "gondar",
-        "গণ্ডার"
-      ]
+      "aliases": ["rhino", "gondar", "গণ্ডার"]
     },
     {
       "id": "giraffe",
@@ -569,9 +485,7 @@
           "bn": "সবচেয়ে লম্বা গলা, গাছের মাথার পাতা খায়"
         }
       ],
-      "aliases": [
-        "jiraf"
-      ]
+      "aliases": ["jiraf"]
     },
     {
       "id": "kangaroo",
@@ -591,9 +505,7 @@
           "bn": "পেটের থলিতে বাচ্চা রাখে"
         }
       ],
-      "aliases": [
-        "kangaru"
-      ]
+      "aliases": ["kangaru"]
     },
     {
       "id": "porcupine",
@@ -613,11 +525,7 @@
           "bn": "গায়ে লম্বা লম্বা কাঁটা"
         }
       ],
-      "aliases": [
-        "sojaru",
-        "shojaru",
-        "শজারু"
-      ]
+      "aliases": ["sojaru", "shojaru", "শজারু"]
     },
     {
       "id": "otter",
@@ -637,11 +545,7 @@
           "bn": "জেলেরা পোষ মানিয়ে জালে মাছ তাড়ায়"
         }
       ],
-      "aliases": [
-        "vodor",
-        "bhodor",
-        "ভোঁদর"
-      ]
+      "aliases": ["vodor", "bhodor", "ভোঁদর"]
     },
     {
       "id": "pangolin",
@@ -661,10 +565,7 @@
           "bn": "বলের মতো গুটিয়ে যায়, পিঁপড়া খায়"
         }
       ],
-      "aliases": [
-        "bonrui",
-        "bon rui"
-      ]
+      "aliases": ["bonrui", "bon rui"]
     },
     {
       "id": "fruit-bat",
@@ -684,11 +585,7 @@
           "bn": "উল্টো হয়ে ঝুলে ঘুমায়"
         }
       ],
-      "aliases": [
-        "badur",
-        "baadur",
-        "flying fox"
-      ]
+      "aliases": ["badur", "baadur", "flying fox"]
     },
     {
       "id": "shark",
@@ -708,10 +605,7 @@
           "bn": "ধারালো দাঁত, পানির ওপর পাখনা"
         }
       ],
-      "aliases": [
-        "hangor",
-        "হাঙ্গর"
-      ]
+      "aliases": ["hangor", "হাঙ্গর"]
     },
     {
       "id": "crocodile",
@@ -731,10 +625,7 @@
           "bn": "বিশাল চোয়াল নিয়ে নদীর পাড়ে শুয়ে থাকে"
         }
       ],
-      "aliases": [
-        "kumir",
-        "croc"
-      ]
+      "aliases": ["kumir", "croc"]
     },
     {
       "id": "monitor-lizard",
@@ -754,12 +645,7 @@
           "bn": "চেরা জিভ, খোঁয়াড় থেকে ডিম চুরি করে"
         }
       ],
-      "aliases": [
-        "gui shap",
-        "guisap",
-        "gui",
-        "গুই সাপ"
-      ]
+      "aliases": ["gui shap", "guisap", "gui", "গুই সাপ"]
     },
     {
       "id": "tiktiki",
@@ -779,11 +665,7 @@
           "bn": "পোকা খায়, বিপদে লেজ খসিয়ে পালায়"
         }
       ],
-      "aliases": [
-        "house lizard",
-        "lizard",
-        "gecko"
-      ]
+      "aliases": ["house lizard", "lizard", "gecko"]
     },
     {
       "id": "cobra",
@@ -803,15 +685,7 @@
           "bn": "ফণা তুলে দাঁড়ায়"
         }
       ],
-      "aliases": [
-        "gokhra",
-        "gokhro",
-        "গোখরো",
-        "king cobra",
-        "snake",
-        "shap",
-        "সাপ"
-      ]
+      "aliases": ["gokhra", "gokhro", "গোখরো", "king cobra", "snake", "shap", "সাপ"]
     },
     {
       "id": "python",
@@ -831,11 +705,7 @@
           "bn": "শিকার আস্ত গিলে ফেলে"
         }
       ],
-      "aliases": [
-        "ojogor",
-        "ojgor",
-        "ajgar"
-      ]
+      "aliases": ["ojogor", "ojgor", "ajgar"]
     },
     {
       "id": "frog",
@@ -855,11 +725,7 @@
           "bn": "পুকুরপাড়ে সারারাত ঘ্যাঙর ঘ্যাঙ"
         }
       ],
-      "aliases": [
-        "bang",
-        "beng",
-        "toad"
-      ]
+      "aliases": ["bang", "beng", "toad"]
     },
     {
       "id": "turtle",
@@ -879,13 +745,7 @@
           "bn": "খোলসের ভেতর মাথা লুকায়"
         }
       ],
-      "aliases": [
-        "kochchhop",
-        "kochhop",
-        "kasim",
-        "কাছিম",
-        "tortoise"
-      ]
+      "aliases": ["kochchhop", "kochhop", "kasim", "কাছিম", "tortoise"]
     },
     {
       "id": "snail",
@@ -905,9 +765,7 @@
           "bn": "পিছলা দাগ রেখে যায়"
         }
       ],
-      "aliases": [
-        "shamuk"
-      ]
+      "aliases": ["shamuk"]
     },
     {
       "id": "octopus",
@@ -946,9 +804,7 @@
           "bn": "স্বচ্ছ শরীর, সৈকতে ছুঁলে জ্বালা করে"
         }
       ],
-      "aliases": [
-        "jelly fish"
-      ]
+      "aliases": ["jelly fish"]
     },
     {
       "id": "doel",
@@ -968,11 +824,7 @@
           "bn": "সাদা-কালো, আমাদের জাতীয় পাখি"
         }
       ],
-      "aliases": [
-        "doyel",
-        "magpie robin",
-        "oriental magpie robin"
-      ]
+      "aliases": ["doyel", "magpie robin", "oriental magpie robin"]
     },
     {
       "id": "shalik",
@@ -992,12 +844,7 @@
           "bn": "হলুদ ঠোঁট, জোড়ায় জোড়ায় হেঁটে বেড়ায়"
         }
       ],
-      "aliases": [
-        "myna",
-        "mynah",
-        "common myna",
-        "salik"
-      ]
+      "aliases": ["myna", "mynah", "common myna", "salik"]
     },
     {
       "id": "crow",
@@ -1017,10 +864,7 @@
           "bn": "ভোরে ছাদে বসে কা কা করে"
         }
       ],
-      "aliases": [
-        "kak",
-        "kaak"
-      ]
+      "aliases": ["kak", "kaak"]
     },
     {
       "id": "kingfisher",
@@ -1040,10 +884,7 @@
           "bn": "পুকুরে ঝাঁপ দিয়ে শিকার ধরে"
         }
       ],
-      "aliases": [
-        "machranga",
-        "maachranga"
-      ]
+      "aliases": ["machranga", "maachranga"]
     },
     {
       "id": "heron",
@@ -1063,11 +904,7 @@
           "bn": "ধানক্ষেতে এক পায়ে দাঁড়িয়ে থাকে"
         }
       ],
-      "aliases": [
-        "bok",
-        "bog",
-        "egret"
-      ]
+      "aliases": ["bok", "bog", "egret"]
     },
     {
       "id": "owl",
@@ -1087,11 +924,7 @@
           "bn": "বড় গোল চোখ, মাথা পেছনে ঘোরায়"
         }
       ],
-      "aliases": [
-        "pecha",
-        "pencha",
-        "প্যাঁচা"
-      ]
+      "aliases": ["pecha", "pencha", "প্যাঁচা"]
     },
     {
       "id": "parrot",
@@ -1111,12 +944,7 @@
           "bn": "লাল ঠোঁট, কথা নকল করে"
         }
       ],
-      "aliases": [
-        "tia",
-        "tiya",
-        "tota",
-        "টিয়াপাখি"
-      ]
+      "aliases": ["tia", "tiya", "tota", "টিয়াপাখি"]
     },
     {
       "id": "moyna",
@@ -1136,10 +964,7 @@
           "bn": "চকচকে কালো, মানুষের মতো কথা বলে"
         }
       ],
-      "aliases": [
-        "moina",
-        "hill myna"
-      ]
+      "aliases": ["moina", "hill myna"]
     },
     {
       "id": "pigeon",
@@ -1159,11 +984,7 @@
           "bn": "বাকবাকুম ডাকে, একসময় চিঠি বয়ে নিত"
         }
       ],
-      "aliases": [
-        "kobutor",
-        "paira",
-        "পায়রা"
-      ]
+      "aliases": ["kobutor", "paira", "পায়রা"]
     },
     {
       "id": "sparrow",
@@ -1183,10 +1004,7 @@
           "bn": "ঘরের ঘুলঘুলিতে বাসা বাঁধে"
         }
       ],
-      "aliases": [
-        "chorui",
-        "choroi"
-      ]
+      "aliases": ["chorui", "choroi"]
     },
     {
       "id": "tailorbird",
@@ -1206,10 +1024,7 @@
           "bn": "পাতা সেলাই করে বাসা বানায়"
         }
       ],
-      "aliases": [
-        "tuntuni",
-        "tailor bird"
-      ]
+      "aliases": ["tuntuni", "tailor bird"]
     },
     {
       "id": "weaver-bird",
@@ -1229,11 +1044,7 @@
           "bn": "তালগাছে ঝুলন্ত বাসা বোনে"
         }
       ],
-      "aliases": [
-        "babui",
-        "babui pakhi",
-        "baya weaver"
-      ]
+      "aliases": ["babui", "babui pakhi", "baya weaver"]
     },
     {
       "id": "cuckoo",
@@ -1253,10 +1064,7 @@
           "bn": "লুকিয়ে বসে মিষ্টি সুরে কুহু ডাকে"
         }
       ],
-      "aliases": [
-        "kokil",
-        "koel"
-      ]
+      "aliases": ["kokil", "koel"]
     },
     {
       "id": "peacock",
@@ -1276,10 +1084,7 @@
           "bn": "বৃষ্টিতে পেখম মেলে নাচে"
         }
       ],
-      "aliases": [
-        "moyur",
-        "peafowl"
-      ]
+      "aliases": ["moyur", "peafowl"]
     },
     {
       "id": "duck",
@@ -1299,11 +1104,7 @@
           "bn": "প্যাঁক প্যাঁক করে, হেলেদুলে হাঁটে"
         }
       ],
-      "aliases": [
-        "hash",
-        "haash",
-        "hansh"
-      ]
+      "aliases": ["hash", "haash", "hansh"]
     },
     {
       "id": "vulture",
@@ -1323,10 +1124,7 @@
           "bn": "টাকমাথা, অনেক উঁচুতে চক্কর দেয়"
         }
       ],
-      "aliases": [
-        "shokun",
-        "shakun"
-      ]
+      "aliases": ["shokun", "shakun"]
     },
     {
       "id": "eagle",
@@ -1346,10 +1144,7 @@
           "bn": "বড় নখে ছোঁ মেরে শিকার ধরে"
         }
       ],
-      "aliases": [
-        "igol",
-        "hawk"
-      ]
+      "aliases": ["igol", "hawk"]
     },
     {
       "id": "bulbul",
@@ -1369,9 +1164,7 @@
           "bn": "মাথায় ঝুঁটি, লেজের নিচে লাল"
         }
       ],
-      "aliases": [
-        "bulbuli"
-      ]
+      "aliases": ["bulbuli"]
     },
     {
       "id": "penguin",
@@ -1391,9 +1184,7 @@
           "bn": "বরফে হেলেদুলে হাঁটে, উড়তে পারে না"
         }
       ],
-      "aliases": [
-        "pengguin"
-      ]
+      "aliases": ["pengguin"]
     },
     {
       "id": "firefly",
@@ -1413,11 +1204,7 @@
           "bn": "ঝোপে মিটমিট করে জ্বলে"
         }
       ],
-      "aliases": [
-        "jonaki",
-        "jonaki poka",
-        "জোনাকি পোকা"
-      ]
+      "aliases": ["jonaki", "jonaki poka", "জোনাকি পোকা"]
     },
     {
       "id": "mosquito",
@@ -1437,10 +1224,7 @@
           "bn": "কানের কাছে ভনভন করে, তারপর কামড়ায়"
         }
       ],
-      "aliases": [
-        "mosha",
-        "masha"
-      ]
+      "aliases": ["mosha", "masha"]
     },
     {
       "id": "fly",
@@ -1460,10 +1244,7 @@
           "bn": "মিষ্টির ওপর বসে হাত ঘষে"
         }
       ],
-      "aliases": [
-        "machi",
-        "housefly"
-      ]
+      "aliases": ["machi", "housefly"]
     },
     {
       "id": "butterfly",
@@ -1483,9 +1264,7 @@
           "bn": "রঙিন ডানা, ফুলে ফুলে ওড়ে"
         }
       ],
-      "aliases": [
-        "projapoti"
-      ]
+      "aliases": ["projapoti"]
     },
     {
       "id": "dragonfly",
@@ -1505,10 +1284,7 @@
           "bn": "পুকুরের ওপর চারটা স্বচ্ছ ডানা"
         }
       ],
-      "aliases": [
-        "foring",
-        "phoring"
-      ]
+      "aliases": ["foring", "phoring"]
     },
     {
       "id": "honeybee",
@@ -1528,12 +1304,7 @@
           "bn": "চাকে থাকে, হুল ফোটায়"
         }
       ],
-      "aliases": [
-        "bee",
-        "honey bee",
-        "moumachi",
-        "mou machi"
-      ]
+      "aliases": ["bee", "honey bee", "moumachi", "mou machi"]
     },
     {
       "id": "ant",
@@ -1553,11 +1324,7 @@
           "bn": "সারি বেঁধে চিনির দিকে যায়"
         }
       ],
-      "aliases": [
-        "pipra",
-        "pimpra",
-        "পিঁপড়ে"
-      ]
+      "aliases": ["pipra", "pimpra", "পিঁপড়ে"]
     },
     {
       "id": "termite",
@@ -1577,11 +1344,7 @@
           "bn": "কাঠের আসবাব ভেতর থেকে খেয়ে ফেলে"
         }
       ],
-      "aliases": [
-        "uipoka",
-        "ui poka",
-        "উই"
-      ]
+      "aliases": ["uipoka", "ui poka", "উই"]
     },
     {
       "id": "cockroach",
@@ -1601,11 +1364,7 @@
           "bn": "বাদামি, হঠাৎ উড়ে গায়ে এসে পড়ে"
         }
       ],
-      "aliases": [
-        "telapoka",
-        "tela poka",
-        "roach"
-      ]
+      "aliases": ["telapoka", "tela poka", "roach"]
     },
     {
       "id": "spider",
@@ -1625,11 +1384,7 @@
           "bn": "আট পা, জাল বোনে"
         }
       ],
-      "aliases": [
-        "makorsha",
-        "makorsa",
-        "মাকড়শা"
-      ]
+      "aliases": ["makorsha", "makorsa", "মাকড়শা"]
     },
     {
       "id": "earthworm",
@@ -1649,11 +1404,7 @@
           "bn": "বৃষ্টির পর বেরিয়ে কিলবিল করে"
         }
       ],
-      "aliases": [
-        "kecho",
-        "kencho",
-        "worm"
-      ]
+      "aliases": ["kecho", "kencho", "worm"]
     }
   ]
 }

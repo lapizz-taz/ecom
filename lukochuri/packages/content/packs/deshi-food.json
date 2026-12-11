@@ -25,11 +25,7 @@
           "bn": "মচমচে খোল, টক পানি"
         }
       ],
-      "aliases": [
-        "phuchka",
-        "puchka",
-        "fuska"
-      ]
+      "aliases": ["phuchka", "puchka", "fuska"]
     },
     {
       "id": "chotpoti",
@@ -49,11 +45,7 @@
           "bn": "মটর, ডিম আর তেঁতুল"
         }
       ],
-      "aliases": [
-        "chatpati",
-        "chotpati",
-        "chatpoti"
-      ]
+      "aliases": ["chatpati", "chotpati", "chatpoti"]
     },
     {
       "id": "jhal-muri",
@@ -73,11 +65,7 @@
           "bn": "টিনের কৌটায় পেঁয়াজ দিয়ে ঝাঁকানো"
         }
       ],
-      "aliases": [
-        "jhalmuri",
-        "jhal moori",
-        "jhaal muri"
-      ]
+      "aliases": ["jhalmuri", "jhal moori", "jhaal muri"]
     },
     {
       "id": "chanachur",
@@ -97,10 +85,7 @@
           "bn": "মচমচে, ঝাল, নোনতা মিশেল"
         }
       ],
-      "aliases": [
-        "chanachoor",
-        "chanachur mix"
-      ]
+      "aliases": ["chanachoor", "chanachur mix"]
     },
     {
       "id": "singara",
@@ -120,11 +105,7 @@
           "bn": "তিনকোনা, ভেতরে আলু"
         }
       ],
-      "aliases": [
-        "shingara",
-        "singhara",
-        "shingra"
-      ]
+      "aliases": ["shingara", "singhara", "shingra"]
     },
     {
       "id": "somucha",
@@ -144,11 +125,7 @@
           "bn": "পাতলা চ্যাপ্টা খোল, ভেতরে কিমা"
         }
       ],
-      "aliases": [
-        "samosa",
-        "somusa",
-        "shomucha"
-      ]
+      "aliases": ["samosa", "somusa", "shomucha"]
     },
     {
       "id": "piyaju",
@@ -168,11 +145,7 @@
           "bn": "ডাল বাটার ছোট গোল বড়া"
         }
       ],
-      "aliases": [
-        "piyazu",
-        "peyaju",
-        "piaju"
-      ]
+      "aliases": ["piyazu", "peyaju", "piaju"]
     },
     {
       "id": "beguni",
@@ -192,10 +165,7 @@
           "bn": "বেসনে ডোবানো সবজির লম্বা ফালি"
         }
       ],
-      "aliases": [
-        "begooni",
-        "begoni"
-      ]
+      "aliases": ["begooni", "begoni"]
     },
     {
       "id": "alur-chop",
@@ -215,11 +185,7 @@
           "bn": "ভেতরে মসলা ভর্তা, বাইরে মচমচে"
         }
       ],
-      "aliases": [
-        "alu chop",
-        "aloo chop",
-        "alur chap"
-      ]
+      "aliases": ["alu chop", "aloo chop", "alur chap"]
     },
     {
       "id": "halim",
@@ -239,10 +205,7 @@
           "bn": "ডাল, গম আর মাংস"
         }
       ],
-      "aliases": [
-        "halim",
-        "hallim"
-      ]
+      "aliases": ["halim", "hallim"]
     },
     {
       "id": "nihari",
@@ -262,11 +225,7 @@
           "bn": "সারারাত জ্বাল দেওয়া পায়ার ঝোল"
         }
       ],
-      "aliases": [
-        "nehari",
-        "nahari",
-        "nihari curry"
-      ]
+      "aliases": ["nehari", "nahari", "nihari curry"]
     },
     {
       "id": "kacchi-biryani",
@@ -286,11 +245,7 @@
           "bn": "খাসি আর আলু, মুখবন্ধ হাঁড়ি"
         }
       ],
-      "aliases": [
-        "kacchi",
-        "kachchi",
-        "kachi biriyani"
-      ]
+      "aliases": ["kacchi", "kachchi", "kachi biriyani"]
     },
     {
       "id": "tehari",
@@ -310,10 +265,7 @@
           "bn": "গরুর ছোট টুকরা, সরিষার তেল, কাঁচা মরিচ"
         }
       ],
-      "aliases": [
-        "tehri",
-        "tehary"
-      ]
+      "aliases": ["tehri", "tehary"]
     },
     {
       "id": "morog-polao",
@@ -333,11 +285,7 @@
           "bn": "সুগন্ধি চালে আস্ত মুরগি"
         }
       ],
-      "aliases": [
-        "morog pulao",
-        "morog polaw",
-        "murgh polao"
-      ]
+      "aliases": ["morog pulao", "morog polaw", "murgh polao"]
     },
     {
       "id": "khichuri",
@@ -357,11 +305,7 @@
           "bn": "চাল আর ডাল একসাথে"
         }
       ],
-      "aliases": [
-        "khichdi",
-        "khichury",
-        "khichuri bhuna"
-      ]
+      "aliases": ["khichdi", "khichury", "khichuri bhuna"]
     },
     {
       "id": "kala-bhuna",
@@ -381,11 +325,7 @@
           "bn": "শুকনো, গাঢ় রঙের, চট্টগ্রামের ধরন"
         }
       ],
-      "aliases": [
-        "kalabhuna",
-        "kala vuna",
-        "kala bhuna beef"
-      ]
+      "aliases": ["kalabhuna", "kala vuna", "kala bhuna beef"]
     },
     {
       "id": "rezala",
@@ -405,10 +345,7 @@
           "bn": "দই আর পোস্তের সাদা ঝোল"
         }
       ],
-      "aliases": [
-        "rejala",
-        "rezalla"
-      ]
+      "aliases": ["rejala", "rezalla"]
     },
     {
       "id": "korma",
@@ -428,11 +365,7 @@
           "bn": "হালকা মিষ্টি, ঘি-দুধের ঝোল"
         }
       ],
-      "aliases": [
-        "qorma",
-        "kurma",
-        "murgir korma"
-      ]
+      "aliases": ["qorma", "kurma", "murgir korma"]
     },
     {
       "id": "shorshe-ilish",
@@ -452,11 +385,7 @@
           "bn": "জাতীয় মাছ, ঝাঁঝালো বাটা"
         }
       ],
-      "aliases": [
-        "sorshe ilish",
-        "shorisha ilish",
-        "hilsa in mustard"
-      ]
+      "aliases": ["sorshe ilish", "shorisha ilish", "hilsa in mustard"]
     },
     {
       "id": "chingri-malaikari",
@@ -476,11 +405,7 @@
           "bn": "নারকেলের দুধ, লম্বা দাঁড়া"
         }
       ],
-      "aliases": [
-        "malaikari",
-        "chingri malai curry",
-        "prawn malaikari"
-      ]
+      "aliases": ["malaikari", "chingri malai curry", "prawn malaikari"]
     },
     {
       "id": "macher-jhol",
@@ -500,10 +425,7 @@
           "bn": "পাতলা তরকারি, ভাতের সাথে"
         }
       ],
-      "aliases": [
-        "fish curry",
-        "macher jhool"
-      ]
+      "aliases": ["fish curry", "macher jhool"]
     },
     {
       "id": "shutki-bhorta",
@@ -523,11 +445,7 @@
           "bn": "শুকানো মাছ, কড়া গন্ধ"
         }
       ],
-      "aliases": [
-        "shutki vorta",
-        "sutki bhorta",
-        "shutki"
-      ]
+      "aliases": ["shutki vorta", "sutki bhorta", "shutki"]
     },
     {
       "id": "alu-bhorta",
@@ -547,12 +465,7 @@
           "bn": "পেঁয়াজ-মরিচ দিয়ে মাখা"
         }
       ],
-      "aliases": [
-        "aloo bhorta",
-        "alu vorta",
-        "alubhorta",
-        "aloo bharta"
-      ]
+      "aliases": ["aloo bhorta", "alu vorta", "alubhorta", "aloo bharta"]
     },
     {
       "id": "dal",
@@ -572,11 +485,7 @@
           "bn": "হলুদ ঝোল, ভাতের ওপর ঢালা"
         }
       ],
-      "aliases": [
-        "daal",
-        "dhal",
-        "lentil"
-      ]
+      "aliases": ["daal", "dhal", "lentil"]
     },
     {
       "id": "porota",
@@ -596,11 +505,7 @@
           "bn": "ভাঁজে ভাঁজে, তাওয়ায় ভাজা"
         }
       ],
-      "aliases": [
-        "paratha",
-        "parata",
-        "porotta"
-      ]
+      "aliases": ["paratha", "parata", "porotta"]
     },
     {
       "id": "ruti",
@@ -620,10 +525,7 @@
           "bn": "তেল ছাড়া, সবজি ভাজির সাথে"
         }
       ],
-      "aliases": [
-        "roti",
-        "chapati"
-      ]
+      "aliases": ["roti", "chapati"]
     },
     {
       "id": "dal-puri",
@@ -643,10 +545,7 @@
           "bn": "চ্যাপ্টা গোল, ভেতরে মসলা, ভাজা"
         }
       ],
-      "aliases": [
-        "dalpuri",
-        "daal puri"
-      ]
+      "aliases": ["dalpuri", "daal puri"]
     },
     {
       "id": "luchi",
@@ -666,10 +565,7 @@
           "bn": "সাদা, ডুবো তেলে ফোলে, আলুর দমের সাথে"
         }
       ],
-      "aliases": [
-        "loochi",
-        "luchie"
-      ]
+      "aliases": ["loochi", "luchie"]
     },
     {
       "id": "bhapa-pitha",
@@ -689,11 +585,7 @@
           "bn": "কাপড়ে ঢেকে সেদ্ধ, ভেতরে গুড়"
         }
       ],
-      "aliases": [
-        "vapa pitha",
-        "bhapa pita",
-        "bhapa"
-      ]
+      "aliases": ["vapa pitha", "bhapa pita", "bhapa"]
     },
     {
       "id": "chitoi-pitha",
@@ -713,11 +605,7 @@
           "bn": "মাটির খোলায় বানানো, ভর্তা দিয়ে খায়"
         }
       ],
-      "aliases": [
-        "chitai pitha",
-        "chitoi pita",
-        "chitoi"
-      ]
+      "aliases": ["chitai pitha", "chitoi pita", "chitoi"]
     },
     {
       "id": "patishapta",
@@ -737,10 +625,7 @@
           "bn": "মোড়ানো পিঠা, ভেতরে ক্ষীর"
         }
       ],
-      "aliases": [
-        "patisapta",
-        "patishapta pitha"
-      ]
+      "aliases": ["patisapta", "patishapta pitha"]
     },
     {
       "id": "rosogolla",
@@ -760,11 +645,7 @@
           "bn": "সাদা, নরম, শিরায় ডোবা"
         }
       ],
-      "aliases": [
-        "rasgulla",
-        "roshogolla",
-        "rosgolla"
-      ]
+      "aliases": ["rasgulla", "roshogolla", "rosgolla"]
     },
     {
       "id": "chomchom",
@@ -784,11 +665,7 @@
           "bn": "লম্বাটে, টাঙ্গাইলের নামকরা"
         }
       ],
-      "aliases": [
-        "chamcham",
-        "chom chom",
-        "cham cham"
-      ]
+      "aliases": ["chamcham", "chom chom", "cham cham"]
     },
     {
       "id": "mishti-doi",
@@ -808,11 +685,7 @@
           "bn": "মাটির পাত্র, বগুড়ার নামকরা"
         }
       ],
-      "aliases": [
-        "misti doi",
-        "mishti dohi",
-        "sweet yogurt"
-      ]
+      "aliases": ["misti doi", "mishti dohi", "sweet yogurt"]
     },
     {
       "id": "payesh",
@@ -832,10 +705,7 @@
           "bn": "দুধে ফোটানো চাল, গুড় বা চিনি"
         }
       ],
-      "aliases": [
-        "payes",
-        "paayesh"
-      ]
+      "aliases": ["payes", "paayesh"]
     },
     {
       "id": "kalojam",
@@ -855,11 +725,7 @@
           "bn": "গাঢ় খয়েরি, ওপরে চিনি"
         }
       ],
-      "aliases": [
-        "kala jam",
-        "kalo jam",
-        "kalajam"
-      ]
+      "aliases": ["kala jam", "kalo jam", "kalajam"]
     },
     {
       "id": "sandesh",
@@ -879,10 +745,7 @@
           "bn": "শুকনো, ছানা চেপে বানানো"
         }
       ],
-      "aliases": [
-        "shondesh",
-        "sondesh"
-      ]
+      "aliases": ["shondesh", "sondesh"]
     },
     {
       "id": "jilapi",
@@ -902,11 +765,7 @@
           "bn": "কমলা প্যাঁচ, রসে ডোবা"
         }
       ],
-      "aliases": [
-        "jalebi",
-        "jilipi",
-        "jilebi"
-      ]
+      "aliases": ["jalebi", "jilipi", "jilebi"]
     },
     {
       "id": "roshmalai",
@@ -926,10 +785,7 @@
           "bn": "কুমিল্লার নামকরা, ঘন দুধ"
         }
       ],
-      "aliases": [
-        "rasmalai",
-        "rosmalai"
-      ]
+      "aliases": ["rasmalai", "rosmalai"]
     },
     {
       "id": "borhani",
@@ -949,10 +805,7 @@
           "bn": "ঝাল টক দই, কাচ্চির পরে"
         }
       ],
-      "aliases": [
-        "burhani",
-        "borhanee"
-      ]
+      "aliases": ["burhani", "borhanee"]
     },
     {
       "id": "lacchi",
@@ -972,11 +825,7 @@
           "bn": "মিষ্টি ঘোল, ওপরে ফেনা"
         }
       ],
-      "aliases": [
-        "lassi",
-        "lachhi",
-        "lacci"
-      ]
+      "aliases": ["lassi", "lachhi", "lacci"]
     },
     {
       "id": "dudh-cha",
@@ -996,11 +845,7 @@
           "bn": "মিষ্টি, ঘন, ছোট কাপে"
         }
       ],
-      "aliases": [
-        "milk tea",
-        "dudh chaa",
-        "doodh cha"
-      ]
+      "aliases": ["milk tea", "dudh chaa", "doodh cha"]
     },
     {
       "id": "akher-rosh",
@@ -1020,11 +865,7 @@
           "bn": "রাস্তায় মেশিনে মাড়াই, মিষ্টি"
         }
       ],
-      "aliases": [
-        "sugarcane juice",
-        "akh er rosh",
-        "akher ros"
-      ]
+      "aliases": ["sugarcane juice", "akh er rosh", "akher ros"]
     },
     {
       "id": "daber-pani",
@@ -1044,11 +885,7 @@
           "bn": "সবুজ খোসা, ভেতরে স্ট্র"
         }
       ],
-      "aliases": [
-        "daab",
-        "dab er pani",
-        "coconut water"
-      ]
+      "aliases": ["daab", "dab er pani", "coconut water"]
     },
     {
       "id": "lebur-shorbot",
@@ -1068,11 +905,7 @@
           "bn": "টক-মিষ্টি, এক চিমটি লবণ"
         }
       ],
-      "aliases": [
-        "lemon sharbat",
-        "lebu shorbot",
-        "lebur sharbat"
-      ]
+      "aliases": ["lemon sharbat", "lebu shorbot", "lebur sharbat"]
     },
     {
       "id": "aam",
@@ -1092,10 +925,7 @@
           "bn": "রাজশাহীর, ফলের রাজা"
         }
       ],
-      "aliases": [
-        "mango",
-        "am"
-      ]
+      "aliases": ["mango", "am"]
     },
     {
       "id": "kathal",
@@ -1115,10 +945,7 @@
           "bn": "জাতীয় ফল, কাঁটা কাঁটা খোসা"
         }
       ],
-      "aliases": [
-        "jackfruit",
-        "kanthal"
-      ]
+      "aliases": ["jackfruit", "kanthal"]
     },
     {
       "id": "lichu",
@@ -1138,11 +965,7 @@
           "bn": "লাল খোসা, সাদা শাঁস, দিনাজপুর"
         }
       ],
-      "aliases": [
-        "litchi",
-        "lychee",
-        "lichi"
-      ]
+      "aliases": ["litchi", "lychee", "lichi"]
     },
     {
       "id": "peyara",
@@ -1162,11 +985,7 @@
           "bn": "সবুজ, কচকচে, ভাসমান হাট"
         }
       ],
-      "aliases": [
-        "guava",
-        "peara",
-        "pyara"
-      ]
+      "aliases": ["guava", "peara", "pyara"]
     },
     {
       "id": "anaros",
@@ -1186,11 +1005,7 @@
           "bn": "মাথায় পাতার মুকুট, খসখসে খোসা"
         }
       ],
-      "aliases": [
-        "pineapple",
-        "anarosh",
-        "anaras"
-      ]
+      "aliases": ["pineapple", "anarosh", "anaras"]
     },
     {
       "id": "jambura",
@@ -1210,11 +1025,7 @@
           "bn": "সবচেয়ে বড়, ভেতরে গোলাপি"
         }
       ],
-      "aliases": [
-        "pomelo",
-        "batabi lebu",
-        "jambura lebu"
-      ]
+      "aliases": ["pomelo", "batabi lebu", "jambura lebu"]
     },
     {
       "id": "boroi",
@@ -1234,11 +1045,7 @@
           "bn": "ছোট, টক, আচার হয়"
         }
       ],
-      "aliases": [
-        "kul",
-        "jujube",
-        "borai"
-      ]
+      "aliases": ["kul", "jujube", "borai"]
     },
     {
       "id": "amra",
@@ -1258,10 +1065,7 @@
           "bn": "খোসা ছাড়িয়ে লবণ-মরিচ"
         }
       ],
-      "aliases": [
-        "hog plum",
-        "amrah"
-      ]
+      "aliases": ["hog plum", "amrah"]
     },
     {
       "id": "dim-bhaji",
@@ -1281,12 +1085,7 @@
           "bn": "পেঁয়াজ-মরিচ দিয়ে কড়াইয়ে চ্যাপ্টা"
         }
       ],
-      "aliases": [
-        "omelette",
-        "dim vaji",
-        "mamlet",
-        "omlet"
-      ]
+      "aliases": ["omelette", "dim vaji", "mamlet", "omlet"]
     },
     {
       "id": "bakorkhani",
@@ -1306,11 +1105,7 @@
           "bn": "খাস্তা, শুকনো, চায়ে ডুবিয়ে"
         }
       ],
-      "aliases": [
-        "bakarkhani",
-        "bakharkhani",
-        "bakorkhani ruti"
-      ]
+      "aliases": ["bakarkhani", "bakharkhani", "bakorkhani ruti"]
     },
     {
       "id": "shik-kabab",
@@ -1330,11 +1125,7 @@
           "bn": "লোহার শলায় কয়লার আগুনে"
         }
       ],
-      "aliases": [
-        "seekh kabab",
-        "shik kebab",
-        "sheek kabab"
-      ]
+      "aliases": ["seekh kabab", "shik kebab", "sheek kabab"]
     },
     {
       "id": "chap",
@@ -1354,10 +1145,7 @@
           "bn": "চ্যাপ্টা করা মাংস, পরোটার সাথে"
         }
       ],
-      "aliases": [
-        "chaap",
-        "beef chap"
-      ]
+      "aliases": ["chaap", "beef chap"]
     },
     {
       "id": "achar",
@@ -1377,10 +1165,7 @@
           "bn": "রোদে শুকানো, তেলে মাখা টক"
         }
       ],
-      "aliases": [
-        "achaar",
-        "pickle"
-      ]
+      "aliases": ["achaar", "pickle"]
     },
     {
       "id": "shil-pata",
@@ -1400,11 +1185,7 @@
           "bn": "মসলা বাটার পাথর"
         }
       ],
-      "aliases": [
-        "shilpata",
-        "sil pata",
-        "shil nora"
-      ]
+      "aliases": ["shilpata", "sil pata", "shil nora"]
     },
     {
       "id": "panch-phoron",
@@ -1424,11 +1205,7 @@
           "bn": "গরম তেলে ছাড়ার মিশ্র দানা"
         }
       ],
-      "aliases": [
-        "panch foron",
-        "panchphoron",
-        "five spice"
-      ]
+      "aliases": ["panch foron", "panchphoron", "five spice"]
     },
     {
       "id": "tejpata",
@@ -1448,11 +1225,7 @@
           "bn": "শুকনো, সুগন্ধি, পোলাওয়ে দেয়"
         }
       ],
-      "aliases": [
-        "tej pata",
-        "bay leaf",
-        "tejpatta"
-      ]
+      "aliases": ["tej pata", "bay leaf", "tejpatta"]
     },
     {
       "id": "paan",
@@ -1472,11 +1245,7 @@
           "bn": "সবুজ পাতা ভাঁজ করা, ঠোঁট লাল"
         }
       ],
-      "aliases": [
-        "pan",
-        "betel leaf",
-        "khili paan"
-      ]
+      "aliases": ["pan", "betel leaf", "khili paan"]
     },
     {
       "id": "murir-moa",
@@ -1496,11 +1265,7 @@
           "bn": "গুড়ে বাঁধা মচমচে গোল বল"
         }
       ],
-      "aliases": [
-        "moa",
-        "murir moya",
-        "muri moa"
-      ]
+      "aliases": ["moa", "murir moya", "muri moa"]
     },
     {
       "id": "mezbani-mangsho",
@@ -1520,11 +1285,7 @@
           "bn": "বড় ডেকচিতে গরু, শত মেহমানের জন্য"
         }
       ],
-      "aliases": [
-        "mezbani",
-        "mejbani mangsho",
-        "mezbani gosht"
-      ]
+      "aliases": ["mezbani", "mejbani mangsho", "mezbani gosht"]
     },
     {
       "id": "mughlai-porota",
@@ -1544,11 +1305,7 @@
           "bn": "ডিম-কিমা ভরা, চারকোনা ভাজা"
         }
       ],
-      "aliases": [
-        "moglai",
-        "mughlai paratha",
-        "moglai porota"
-      ]
+      "aliases": ["moglai", "mughlai paratha", "moglai porota"]
     },
     {
       "id": "khejurer-rosh",
@@ -1568,11 +1325,7 @@
           "bn": "গাছ থেকে নামানো, মাটির হাঁড়িতে"
         }
       ],
-      "aliases": [
-        "khejur rosh",
-        "date juice",
-        "khejur er rosh"
-      ]
+      "aliases": ["khejur rosh", "date juice", "khejur er rosh"]
     },
     {
       "id": "roast",
@@ -1592,11 +1345,7 @@
           "bn": "মুরগির রান, মিষ্টি ঘন ঝোল"
         }
       ],
-      "aliases": [
-        "chicken roast",
-        "rost",
-        "murgir roast"
-      ]
+      "aliases": ["chicken roast", "rost", "murgir roast"]
     },
     {
       "id": "faluda",
@@ -1616,10 +1365,7 @@
           "bn": "লম্বা গ্লাসে স্তরে স্তরে"
         }
       ],
-      "aliases": [
-        "falooda",
-        "phaluda"
-      ]
+      "aliases": ["falooda", "phaluda"]
     },
     {
       "id": "kulfi",
@@ -1639,10 +1385,7 @@
           "bn": "শঙ্কু আকার, দুধের, কাঠিতে"
         }
       ],
-      "aliases": [
-        "kulfi malai",
-        "kulpi"
-      ]
+      "aliases": ["kulfi malai", "kulpi"]
     },
     {
       "id": "chola-bhuna",
@@ -1662,11 +1405,7 @@
           "bn": "মসলাদার, মুড়ির সাথে মাখা"
         }
       ],
-      "aliases": [
-        "chola",
-        "chhola bhuna",
-        "chickpea bhuna"
-      ]
+      "aliases": ["chola", "chhola bhuna", "chickpea bhuna"]
     }
   ]
 }

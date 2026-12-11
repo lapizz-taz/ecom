@@ -25,13 +25,7 @@
           "bn": "ভাত-তরকারি রাঁধার পাত্র"
         }
       ],
-      "aliases": [
-        "hari patil",
-        "haripatil",
-        "pots",
-        "hari",
-        "হাঁড়ি"
-      ]
+      "aliases": ["hari patil", "haripatil", "pots", "hari", "হাঁড়ি"]
     },
     {
       "id": "kadai",
@@ -51,11 +45,7 @@
           "bn": "দুই হাতলওয়ালা গভীর লোহার পাত্র"
         }
       ],
-      "aliases": [
-        "korai",
-        "karahi",
-        "wok"
-      ]
+      "aliases": ["korai", "karahi", "wok"]
     },
     {
       "id": "tawa",
@@ -75,10 +65,7 @@
           "bn": "রুটি সেঁকার লোহার চাটু"
         }
       ],
-      "aliases": [
-        "taoa",
-        "griddle"
-      ]
+      "aliases": ["taoa", "griddle"]
     },
     {
       "id": "boti",
@@ -98,11 +85,7 @@
           "bn": "পা দিয়ে চেপে বসে কুটনো কাটা"
         }
       ],
-      "aliases": [
-        "bonti",
-        "bothi",
-        "বটি"
-      ]
+      "aliases": ["bonti", "bothi", "বটি"]
     },
     {
       "id": "nail-cutter",
@@ -122,10 +105,7 @@
           "bn": "আঙুলের মাথার বাড়তি অংশ কাটে"
         }
       ],
-      "aliases": [
-        "nailcutter",
-        "nail clipper"
-      ]
+      "aliases": ["nailcutter", "nail clipper"]
     },
     {
       "id": "hamandista",
@@ -145,11 +125,7 @@
           "bn": "ধাতুর বাটি আর দণ্ড, ছেঁচে গুঁড়া করে"
         }
       ],
-      "aliases": [
-        "mortar and pestle",
-        "haman dista",
-        "hamam dista"
-      ]
+      "aliases": ["mortar and pestle", "haman dista", "hamam dista"]
     },
     {
       "id": "hand-fan",
@@ -169,12 +145,7 @@
           "bn": "কারেন্ট গেলে নাড়ানো বোনা জিনিস"
         }
       ],
-      "aliases": [
-        "hatpakha",
-        "haat pakha",
-        "pakha",
-        "তালপাখা"
-      ]
+      "aliases": ["hatpakha", "haat pakha", "pakha", "তালপাখা"]
     },
     {
       "id": "ceiling-fan",
@@ -194,10 +165,7 @@
           "bn": "রডে ঝোলানো তিনটা ডানা ঘোরে"
         }
       ],
-      "aliases": [
-        "fan",
-        "ফ্যান"
-      ]
+      "aliases": ["fan", "ফ্যান"]
     },
     {
       "id": "mosquito-net",
@@ -217,10 +185,7 @@
           "bn": "খাটের চার কোনায় টানানো হয়"
         }
       ],
-      "aliases": [
-        "moshari",
-        "mashari"
-      ]
+      "aliases": ["moshari", "mashari"]
     },
     {
       "id": "hurricane-lamp",
@@ -240,11 +205,7 @@
           "bn": "কাচের চিমনি, কেরোসিনের শিখা"
         }
       ],
-      "aliases": [
-        "hariken",
-        "lantern",
-        "kerosene lamp"
-      ]
+      "aliases": ["hariken", "lantern", "kerosene lamp"]
     },
     {
       "id": "kupi",
@@ -264,11 +225,7 @@
           "bn": "সলতে দেওয়া টিনের ছোট বাতি"
         }
       ],
-      "aliases": [
-        "kupi bati",
-        "oil lamp",
-        "কুপিবাতি"
-      ]
+      "aliases": ["kupi bati", "oil lamp", "কুপিবাতি"]
     },
     {
       "id": "pillow",
@@ -288,9 +245,7 @@
           "bn": "মাথা রেখে ঘুমাই"
         }
       ],
-      "aliases": [
-        "balish"
-      ]
+      "aliases": ["balish"]
     },
     {
       "id": "kolbalish",
@@ -310,11 +265,7 @@
           "bn": "লম্বা গোল, ঘুমের সময় জড়িয়ে ধরি"
         }
       ],
-      "aliases": [
-        "kol balish",
-        "bolster",
-        "side pillow"
-      ]
+      "aliases": ["kol balish", "bolster", "side pillow"]
     },
     {
       "id": "kantha",
@@ -334,11 +285,7 @@
           "bn": "পুরনো শাড়ি স্তরে স্তরে সেলাই"
         }
       ],
-      "aliases": [
-        "katha",
-        "nakshi kantha",
-        "নকশিকাঁথা"
-      ]
+      "aliases": ["katha", "nakshi kantha", "নকশিকাঁথা"]
     },
     {
       "id": "lep",
@@ -358,10 +305,7 @@
           "bn": "তুলা ভরা শীতের গায়ের ঢাকনা"
         }
       ],
-      "aliases": [
-        "leap",
-        "quilt"
-      ]
+      "aliases": ["leap", "quilt"]
     },
     {
       "id": "umbrella",
@@ -381,10 +325,7 @@
           "bn": "মাথার ওপর মেলে ধরি"
         }
       ],
-      "aliases": [
-        "chata",
-        "chhata"
-      ]
+      "aliases": ["chata", "chhata"]
     },
     {
       "id": "bucket",
@@ -404,9 +345,7 @@
           "bn": "হাতল ধরে পানি বয়ে আনা"
         }
       ],
-      "aliases": [
-        "balti"
-      ]
+      "aliases": ["balti"]
     },
     {
       "id": "mug",
@@ -426,9 +365,7 @@
           "bn": "গোসলের সময় গায়ে পানি ঢালার পাত্র"
         }
       ],
-      "aliases": [
-        "plastic mug"
-      ]
+      "aliases": ["plastic mug"]
     },
     {
       "id": "bodna",
@@ -448,10 +385,7 @@
           "bn": "টয়লেটের পাশে নলওয়ালা প্লাস্টিকের পাত্র"
         }
       ],
-      "aliases": [
-        "lota",
-        "badna"
-      ]
+      "aliases": ["lota", "badna"]
     },
     {
       "id": "kolshi",
@@ -471,11 +405,7 @@
           "bn": "কাঁখে নিয়ে আসা মাটির পাত্র"
         }
       ],
-      "aliases": [
-        "kolsi",
-        "kolosh",
-        "clay pitcher"
-      ]
+      "aliases": ["kolsi", "kolosh", "clay pitcher"]
     },
     {
       "id": "comb",
@@ -495,9 +425,7 @@
           "bn": "অনেক দাঁত, জট ছাড়ায়"
         }
       ],
-      "aliases": [
-        "chiruni"
-      ]
+      "aliases": ["chiruni"]
     },
     {
       "id": "mirror",
@@ -517,10 +445,7 @@
           "bn": "বাইরে যাওয়ার আগে নিজেকে দেখি"
         }
       ],
-      "aliases": [
-        "aina",
-        "ayna"
-      ]
+      "aliases": ["aina", "ayna"]
     },
     {
       "id": "alarm-clock",
@@ -540,10 +465,7 @@
           "bn": "বেজে উঠে ঘুম ভাঙায়"
         }
       ],
-      "aliases": [
-        "alarm",
-        "alarm ghori"
-      ]
+      "aliases": ["alarm", "alarm ghori"]
     },
     {
       "id": "wall-clock",
@@ -563,10 +485,7 @@
           "bn": "উঁচুতে ঝোলানো, সারাদিন সময় বলে"
         }
       ],
-      "aliases": [
-        "clock",
-        "deyal ghori"
-      ]
+      "aliases": ["clock", "deyal ghori"]
     },
     {
       "id": "remote-control",
@@ -586,10 +505,7 @@
           "bn": "সোফায় বসে চ্যানেল বদলায়"
         }
       ],
-      "aliases": [
-        "remote",
-        "tv remote"
-      ]
+      "aliases": ["remote", "tv remote"]
     },
     {
       "id": "television",
@@ -609,11 +525,7 @@
           "bn": "রাতে নাটক আর খবর দেখা"
         }
       ],
-      "aliases": [
-        "tv",
-        "tele",
-        "টিভি"
-      ]
+      "aliases": ["tv", "tele", "টিভি"]
     },
     {
       "id": "radio",
@@ -633,9 +545,7 @@
           "bn": "নব ঘুরিয়ে স্টেশন ধরা"
         }
       ],
-      "aliases": [
-        "transistor"
-      ]
+      "aliases": ["transistor"]
     },
     {
       "id": "pressure-cooker",
@@ -655,9 +565,7 @@
           "bn": "শিস দিয়ে তাড়াতাড়ি মাংস সেদ্ধ করে"
         }
       ],
-      "aliases": [
-        "cooker"
-      ]
+      "aliases": ["cooker"]
     },
     {
       "id": "rice-cooker",
@@ -677,9 +585,7 @@
           "bn": "ভাত হলে নিজেই ওয়ার্মে চলে যায়"
         }
       ],
-      "aliases": [
-        "ricecooker"
-      ]
+      "aliases": ["ricecooker"]
     },
     {
       "id": "jharu",
@@ -699,10 +605,7 @@
           "bn": "কাঠি বাঁধা, ঘর ঝাঁট দিই"
         }
       ],
-      "aliases": [
-        "broom",
-        "jhadu"
-      ]
+      "aliases": ["broom", "jhadu"]
     },
     {
       "id": "pati",
@@ -722,13 +625,7 @@
           "bn": "মেঝেতে বিছিয়ে বসার বোনা জিনিস"
         }
       ],
-      "aliases": [
-        "mat",
-        "madur",
-        "মাদুর",
-        "shital pati",
-        "শীতলপাটি"
-      ]
+      "aliases": ["mat", "madur", "মাদুর", "shital pati", "শীতলপাটি"]
     },
     {
       "id": "iron",
@@ -748,10 +645,7 @@
           "bn": "কুঁচকানো কাপড় টানটান করে"
         }
       ],
-      "aliases": [
-        "istri",
-        "clothes iron"
-      ]
+      "aliases": ["istri", "clothes iron"]
     },
     {
       "id": "khat",
@@ -771,9 +665,7 @@
           "bn": "চার পায়া, ওপরে তোশক"
         }
       ],
-      "aliases": [
-        "bed"
-      ]
+      "aliases": ["bed"]
     },
     {
       "id": "chowki",
@@ -793,10 +685,7 @@
           "bn": "নকশা ছাড়া সাদামাটা তক্তার বিছানা"
         }
       ],
-      "aliases": [
-        "choki",
-        "chouki"
-      ]
+      "aliases": ["choki", "chouki"]
     },
     {
       "id": "almirah",
@@ -816,11 +705,7 @@
           "bn": "গোপন লকারওয়ালা স্টিলের কাপড় রাখার জিনিস"
         }
       ],
-      "aliases": [
-        "almari",
-        "wardrobe",
-        "steel almari"
-      ]
+      "aliases": ["almari", "wardrobe", "steel almari"]
     },
     {
       "id": "showcase",
@@ -840,9 +725,7 @@
           "bn": "ভালো প্লেট আর শোপিস রাখার কাচের তাক"
         }
       ],
-      "aliases": [
-        "show case"
-      ]
+      "aliases": ["show case"]
     },
     {
       "id": "mora",
@@ -862,10 +745,7 @@
           "bn": "বেতের গোল টুল"
         }
       ],
-      "aliases": [
-        "morha",
-        "moda"
-      ]
+      "aliases": ["morha", "moda"]
     },
     {
       "id": "piri",
@@ -885,9 +765,7 @@
           "bn": "রান্নাঘরে বসার কাঠের ছোট্ট তক্তা"
         }
       ],
-      "aliases": [
-        "pinri"
-      ]
+      "aliases": ["pinri"]
     },
     {
       "id": "plate",
@@ -907,11 +785,7 @@
           "bn": "ভাত খাওয়ার চ্যাপ্টা পাত্র"
         }
       ],
-      "aliases": [
-        "thala",
-        "thal",
-        "থালা"
-      ]
+      "aliases": ["thala", "thal", "থালা"]
     },
     {
       "id": "bowl",
@@ -931,9 +805,7 @@
           "bn": "ডাল-তরকারি রাখার গোল পাত্র"
         }
       ],
-      "aliases": [
-        "bati"
-      ]
+      "aliases": ["bati"]
     },
     {
       "id": "jug",
@@ -953,10 +825,7 @@
           "bn": "টেবিলে সবার জন্য পানি ঢালা"
         }
       ],
-      "aliases": [
-        "jog",
-        "water jug"
-      ]
+      "aliases": ["jog", "water jug"]
     },
     {
       "id": "glass",
@@ -976,10 +845,7 @@
           "bn": "পানি খাওয়ার পাত্র"
         }
       ],
-      "aliases": [
-        "drinking glass",
-        "steel glass"
-      ]
+      "aliases": ["drinking glass", "steel glass"]
     },
     {
       "id": "flask",
@@ -999,11 +865,7 @@
           "bn": "চা ঘণ্টার পর ঘণ্টা গরম থাকে"
         }
       ],
-      "aliases": [
-        "flusk",
-        "vacuum flask",
-        "tea flask"
-      ]
+      "aliases": ["flusk", "vacuum flask", "tea flask"]
     },
     {
       "id": "kettle",
@@ -1023,9 +885,7 @@
           "bn": "চায়ের পানি ফোটানোর নলওয়ালা পাত্র"
         }
       ],
-      "aliases": [
-        "ketli"
-      ]
+      "aliases": ["ketli"]
     },
     {
       "id": "matchbox",
@@ -1045,14 +905,7 @@
           "bn": "পাশে ঘষে কাঠি জ্বালাই"
         }
       ],
-      "aliases": [
-        "match",
-        "match box",
-        "deshlai",
-        "diyashlai",
-        "দেশলাই",
-        "ম্যাচ"
-      ]
+      "aliases": ["match", "match box", "deshlai", "diyashlai", "দেশলাই", "ম্যাচ"]
     },
     {
       "id": "candle",
@@ -1072,9 +925,7 @@
           "bn": "জ্বলতে জ্বলতে গলে যায়"
         }
       ],
-      "aliases": [
-        "mombati"
-      ]
+      "aliases": ["mombati"]
     },
     {
       "id": "torch",
@@ -1094,10 +945,7 @@
           "bn": "হাতে ধরা ব্যাটারির আলো"
         }
       ],
-      "aliases": [
-        "torchlight",
-        "flashlight"
-      ]
+      "aliases": ["torchlight", "flashlight"]
     },
     {
       "id": "charger-light",
@@ -1117,10 +965,7 @@
           "bn": "কারেন্ট গেলে নিজে নিজে জ্বলে ওঠা বাতি"
         }
       ],
-      "aliases": [
-        "emergency light",
-        "rechargeable light"
-      ]
+      "aliases": ["emergency light", "rechargeable light"]
     },
     {
       "id": "fridge",
@@ -1140,10 +985,7 @@
           "bn": "বাড়তি খাবার আর পানির বোতল ঠান্ডা রাখে"
         }
       ],
-      "aliases": [
-        "refrigerator",
-        "frij"
-      ]
+      "aliases": ["refrigerator", "frij"]
     },
     {
       "id": "water-filter",
@@ -1163,11 +1005,7 @@
           "bn": "ভেতরে ক্যান্ডেল, নিচে ট্যাপ"
         }
       ],
-      "aliases": [
-        "filter",
-        "water purifier",
-        "panir filter"
-      ]
+      "aliases": ["filter", "water purifier", "panir filter"]
     },
     {
       "id": "padlock",
@@ -1187,10 +1025,7 @@
           "bn": "রাতে গেটে ঝুলিয়ে দিই"
         }
       ],
-      "aliases": [
-        "tala",
-        "lock"
-      ]
+      "aliases": ["tala", "lock"]
     },
     {
       "id": "key",
@@ -1210,9 +1045,7 @@
           "bn": "ঘোরালেই খুলে যায়"
         }
       ],
-      "aliases": [
-        "chabi"
-      ]
+      "aliases": ["chabi"]
     },
     {
       "id": "calling-bell",
@@ -1232,10 +1065,7 @@
           "bn": "দরজায় চাপলে টুংটাং বাজে"
         }
       ],
-      "aliases": [
-        "doorbell",
-        "door bell"
-      ]
+      "aliases": ["doorbell", "door bell"]
     },
     {
       "id": "doormat",
@@ -1255,10 +1085,7 @@
           "bn": "এখানে পা মুছি"
         }
       ],
-      "aliases": [
-        "paposh",
-        "door mat"
-      ]
+      "aliases": ["paposh", "door mat"]
     },
     {
       "id": "soap",
@@ -1278,9 +1105,7 @@
           "bn": "ফেনা তোলা টুকরো, হাত ধুই"
         }
       ],
-      "aliases": [
-        "saban"
-      ]
+      "aliases": ["saban"]
     },
     {
       "id": "toothbrush",
@@ -1300,10 +1125,7 @@
           "bn": "দাঁত ঘষে পরিষ্কার করার জিনিস"
         }
       ],
-      "aliases": [
-        "brush",
-        "tooth brush"
-      ]
+      "aliases": ["brush", "tooth brush"]
     },
     {
       "id": "towel",
@@ -1323,10 +1145,7 @@
           "bn": "গা মোছার নরম কাপড়"
         }
       ],
-      "aliases": [
-        "toyale",
-        "towal"
-      ]
+      "aliases": ["toyale", "towal"]
     },
     {
       "id": "hanger",
@@ -1346,10 +1165,7 @@
           "bn": "শার্ট ঝুলিয়ে রাখি"
         }
       ],
-      "aliases": [
-        "cloth hanger",
-        "clothes hanger"
-      ]
+      "aliases": ["cloth hanger", "clothes hanger"]
     },
     {
       "id": "sewing-machine",
@@ -1369,10 +1185,7 @@
           "bn": "পা দিয়ে চাকা ঘুরিয়ে কাপড় জোড়া লাগায়"
         }
       ],
-      "aliases": [
-        "selai machine",
-        "silai machine"
-      ]
+      "aliases": ["selai machine", "silai machine"]
     },
     {
       "id": "sui-suta",
@@ -1392,12 +1205,7 @@
           "bn": "ছেঁড়া বোতাম লাগাই"
         }
       ],
-      "aliases": [
-        "needle and thread",
-        "needle",
-        "sui",
-        "sui suta"
-      ]
+      "aliases": ["needle and thread", "needle", "sui", "sui suta"]
     },
     {
       "id": "dhenki",
@@ -1417,9 +1225,7 @@
           "bn": "পা দিয়ে চাপলে কাঠ ওঠানামা করে ধান ভানে"
         }
       ],
-      "aliases": [
-        "dheki"
-      ]
+      "aliases": ["dheki"]
     },
     {
       "id": "kula",
@@ -1439,11 +1245,7 @@
           "bn": "ঝেড়ে চাল পরিষ্কার করার চ্যাপ্টা পাত্র"
         }
       ],
-      "aliases": [
-        "kulo",
-        "কুলো",
-        "winnowing tray"
-      ]
+      "aliases": ["kulo", "কুলো", "winnowing tray"]
     }
   ]
 }
