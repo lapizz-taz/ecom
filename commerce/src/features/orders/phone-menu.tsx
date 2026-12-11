@@ -41,7 +41,7 @@ export function PhoneMenu({ orderId, phone, name, kind, className }: {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button type="button" aria-label={`Phone ${phone}: call, WhatsApp or copy`} title="Call, WhatsApp or copy"
-            className={cn('inline-flex shrink-0 items-center gap-0.5 font-medium whitespace-nowrap text-foreground tabular-nums underline-offset-4',
+            className={cn('hit-44 inline-flex shrink-0 items-center gap-0.5 font-medium whitespace-nowrap text-foreground tabular-nums underline-offset-4',
               'hover:text-sky-700 hover:underline data-[state=open]:text-sky-700 data-[state=open]:underline', call.isPending && 'animate-pulse', className)}>
             {phone}
             <ChevronDown className="size-3 shrink-0 text-muted-foreground" />

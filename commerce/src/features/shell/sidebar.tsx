@@ -171,7 +171,7 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, page
         <button type="button" onClick={onToggleCollapsed} className={cn(PLAIN_ROW, collapsed && 'justify-center px-0 py-2', 'mt-1')} aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}>
           {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           {!collapsed && <span className="flex-1">Collapse menu</span>}
-          {!collapsed && <kbd className="text-[10px] text-sidebar-muted/70">Ctrl B</kbd>}
+          {!collapsed && <kbd className="text-[11px] text-sidebar-muted">Ctrl B</kbd>}
         </button>
       )}
     </nav>
@@ -316,7 +316,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
           {results.map((r) => r.to ? (
             <Link key={`${r.parent}-${r.label}`} to={r.to} onClick={() => { setFilter(''); onNavigate?.() }} className={PLAIN_ROW}>
               <span className="min-w-0 flex-1 truncate">{r.label}</span>
-              {r.parent && <span className="truncate text-[11px] text-sidebar-muted/70">{r.parent}</span>}
+              {r.parent && <span className="truncate text-[11px] text-sidebar-muted">{r.parent}</span>}
             </Link>
           ) : (
             <button key={r.label} type="button" onClick={() => { setFilter(''); if (r.action) onAction(r.action) }} className={PLAIN_ROW}>{r.label}</button>
@@ -436,7 +436,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
         <button type="button" onClick={onToggleCollapsed} className={cn(PLAIN_ROW, collapsed && 'justify-center px-0 py-2', 'mt-1')} aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}>
           {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           {!collapsed && <span className="flex-1">Collapse menu</span>}
-          {!collapsed && <kbd className="text-[10px] text-sidebar-muted/70">Ctrl B</kbd>}
+          {!collapsed && <kbd className="text-[11px] text-sidebar-muted">Ctrl B</kbd>}
         </button>
       )}
     </nav>

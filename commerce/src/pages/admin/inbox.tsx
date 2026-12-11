@@ -67,6 +67,8 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-3">
+      {/* One heading per screen for screen readers; the tab row is the visible title. */}
+      <h1 className="sr-only">{showAi ? 'Unified Inbox' : 'Messages'}</h1>
       {!inAi && <div className="flex flex-wrap items-center justify-between gap-3">
         <MessagingTabs unread={overview.data!.counts.unread} comments={overview.data!.comments?.awaiting} />
         <div className="hidden items-center gap-2 md:flex">

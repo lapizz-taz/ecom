@@ -207,6 +207,7 @@ function ThemeEditor() {
 
   return (
     <div data-theme-editor className="fixed inset-0 z-[60] flex flex-col bg-[#f1f1f1] text-[13px] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <h1 className="sr-only">Theme editor</h1>
       {/* Top bar */}
       <header className="flex h-12 shrink-0 items-center gap-0.5 border-b border-zinc-200 bg-white px-1.5 whitespace-nowrap sm:gap-1 sm:px-2 dark:border-black/10 dark:bg-zinc-900">
         <IconButton label="Exit" onClick={exit}><ArrowLeft /></IconButton>
@@ -215,17 +216,17 @@ function ThemeEditor() {
         <IconButton label="Theme settings" active={tab === 'settings'} onClick={() => { setTab('settings'); setMobileView('edit') }}><Paintbrush /></IconButton>
 
         <div className="mx-auto flex min-w-0 flex-1 items-center justify-center gap-2 sm:flex-none">
-          <span className="hidden items-center gap-1.5 font-medium sm:flex"><Store className="size-3.5 text-zinc-500" />{config?.store.name ?? 'Store'}</span>
+          <span className="hidden items-center gap-1.5 font-medium sm:flex"><Store className="size-3.5 text-[#52525b]" />{config?.store.name ?? 'Store'}</span>
           {store.state && (
             <span className={cn('hidden rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline', store.state.online
-              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15'
+              ? 'bg-[#d1fae5] text-[#065f46]'
               : 'bg-zinc-100 text-zinc-600 dark:bg-black/[0.07] dark:text-zinc-300')}>
               {store.state.label}
             </span>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 font-medium hover:bg-zinc-100 dark:hover:bg-black/[0.06] [&>svg]:shrink-0">
-              <span className="max-sm:hidden">{PAGES.find((p) => p.value === page)?.icon}</span><span className="truncate sm:hidden">{PAGES.find((p) => p.value === page)?.short ?? PAGES.find((p) => p.value === page)?.label}</span><span className="truncate max-sm:hidden">{PAGES.find((p) => p.value === page)?.label}</span><ChevronDown className="size-3.5 text-zinc-500" />
+              <span className="max-sm:hidden">{PAGES.find((p) => p.value === page)?.icon}</span><span className="truncate sm:hidden">{PAGES.find((p) => p.value === page)?.short ?? PAGES.find((p) => p.value === page)?.label}</span><span className="truncate max-sm:hidden">{PAGES.find((p) => p.value === page)?.label}</span><ChevronDown className="size-3.5 text-[#52525b]" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" className="z-[70] w-48">
               {PAGES.map((p) => <DropdownMenuItem key={p.value} onClick={() => { setPage(p.value); setSelected(null) }}>{p.icon}{p.label}</DropdownMenuItem>)}
@@ -265,7 +266,7 @@ function ThemeEditor() {
             <DropdownMenuItem onClick={() => { if (window.confirm('Reset the theme to the default look? You can still discard before saving.')) commit({ ...draft, theme: structuredClone(DEFAULT_THEME) as unknown as Record<string, unknown> }) }}>Reset to default theme</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className={cn('ml-1 hidden items-center gap-1.5 text-[12px] md:flex', s.dirty ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-500')} role="status">
+        <span className={cn('ml-1 hidden items-center gap-1.5 text-[12px] md:flex', s.dirty ? 'text-amber-700 dark:text-amber-400' : 'text-[#52525b]')} role="status">
           <span className={cn('size-1.5 rounded-full', s.dirty ? 'bg-amber-500' : s.unpublished ? 'bg-[#2c6ecb]' : 'bg-emerald-500')} />
           {s.dirty ? 'Unsaved changes' : s.unpublished ? 'Draft saved · not live' : 'Live'}
         </span>
@@ -276,7 +277,7 @@ function ThemeEditor() {
         </button>
         <button type="button" onClick={() => { if (window.confirm('Publish these changes? Your store shows them straight away.')) s.publish.mutate() }}
           disabled={(!s.dirty && !s.unpublished) || !s.canEdit || s.publish.isPending || s.save.isPending}
-          className="ml-1 flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 sm:px-3.5 text-[13px] font-medium text-white shadow-[inset_0_-1px_0_rgb(255_255_255/.15)] transition-opacity disabled:bg-zinc-200 disabled:text-zinc-500 dark:bg-white dark:text-zinc-900 dark:disabled:bg-zinc-800">
+          className="ml-1 flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 sm:px-3.5 text-[13px] font-medium text-white shadow-[inset_0_-1px_0_rgb(255_255_255/.15)] transition-opacity disabled:bg-zinc-200 disabled:text-[#52525b] dark:bg-white dark:text-zinc-900 dark:disabled:bg-zinc-800">
           {s.publish.isPending && <Spinner className="size-3.5" />} Publish
         </button>
       </header>
@@ -286,12 +287,12 @@ function ThemeEditor() {
         <div role="tablist" aria-label="View" className="grid flex-1 grid-cols-2 rounded-lg bg-zinc-100 p-0.5 dark:bg-black/[0.07]">
           {(['edit', 'preview'] as const).map((v) => (
             <button key={v} type="button" role="tab" aria-selected={mobileView === v} onClick={() => setMobileView(v)}
-              className={cn('h-8 rounded-md text-[13px] font-medium transition-colors', mobileView === v ? 'bg-white shadow-sm dark:bg-zinc-950' : 'text-zinc-500')}>
+              className={cn('h-8 rounded-md text-[13px] font-medium transition-colors', mobileView === v ? 'bg-white shadow-sm dark:bg-zinc-950' : 'text-[#52525b]')}>
               {v === 'edit' ? 'Edit' : 'Preview'}
             </button>
           ))}
         </div>
-        <span className={cn('flex items-center gap-1.5 px-1 text-[12px]', s.dirty ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-500')} role="status">
+        <span className={cn('flex items-center gap-1.5 px-1 text-[12px]', s.dirty ? 'text-amber-700 dark:text-amber-400' : 'text-[#52525b]')} role="status">
           <span className={cn('size-1.5 rounded-full', s.dirty ? 'bg-amber-500' : s.unpublished ? 'bg-[#2c6ecb]' : 'bg-emerald-500')} />
           {s.dirty ? 'Unsaved' : s.unpublished ? 'Draft' : 'Live'}
         </span>
@@ -327,7 +328,7 @@ function ThemeEditor() {
         {selected && (
           <aside className={cn('absolute inset-0 z-10 flex flex-col bg-white sm:left-auto sm:w-[340px] sm:border-l sm:border-zinc-200 sm:shadow-xl lg:static lg:w-[300px] lg:shadow-none dark:border-black/10 dark:bg-zinc-900', mobileView === 'preview' && 'max-lg:hidden')}>
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-3 dark:border-black/10">
-              <span className="text-zinc-500">{current ? SECTION_ICON[current.type] : currentBlock ? BLOCK_ICON[currentBlock.type] : <PanelBottom className="size-4" />}</span>
+              <span className="text-[#52525b]">{current ? SECTION_ICON[current.type] : currentBlock ? BLOCK_ICON[currentBlock.type] : <PanelBottom className="size-4" />}</span>
               <p className="min-w-0 flex-1 truncate font-medium">
                 {current ? SECTIONS[current.type].label : currentBlock ? (currentBlock.type === 'buttons' ? 'Buy buttons' : PRODUCT_BLOCKS[currentBlock.type].label) : (selected && Object.hasOwn(FIXED, selected) ? FIXED[selected] : 'Settings')}
               </p>
@@ -401,11 +402,11 @@ function TreeItem({ icon, label, sub, active, hidden, onClick, actions, drag }: 
       className={cn('group/item relative flex h-8 items-center gap-1.5 rounded-lg pr-1 pl-1.5 text-zinc-900 transition-colors dark:text-zinc-100',
         active ? 'bg-[#e8f0fe] font-medium shadow-[inset_3px_0_0_#2c6ecb] dark:bg-[#2c6ecb]/25' : 'hover:bg-zinc-100 dark:hover:bg-black/[0.06]',
         drag?.over && 'before:absolute before:inset-x-2 before:-top-px before:h-0.5 before:bg-[#2c6ecb]')}>
-      <span className={cn('grid w-4 place-items-center text-zinc-500 opacity-0 group-hover/item:opacity-100', !drag && 'invisible')}><GripVertical className="size-3.5 cursor-grab" /></span>
+      <span className={cn('grid w-4 place-items-center text-[#52525b] opacity-0 group-hover/item:opacity-100', !drag && 'invisible')}><GripVertical className="size-3.5 cursor-grab" /></span>
       <button type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <span className={cn('shrink-0', active ? 'text-[#2c6ecb]' : 'text-zinc-500', hidden && 'opacity-60')}>{icon}</span>
-        <span className={cn('min-w-0 truncate', hidden && 'text-zinc-500 line-through decoration-zinc-400')}>
-          {label}{sub && <span className="ml-1 font-normal text-zinc-500 no-underline">{sub}</span>}
+        <span className={cn('shrink-0', active ? 'text-[#1f5bb5]' : 'text-[#52525b]', hidden && 'opacity-60')}>{icon}</span>
+        <span className={cn('min-w-0 truncate', hidden && 'text-[#52525b] line-through decoration-zinc-400')}>
+          {label}{sub && <span className="ml-1 font-normal text-[#52525b] no-underline">{sub}</span>}
         </span>
         {hidden && <span className="shrink-0 rounded bg-zinc-200 px-1.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">Hidden</span>}
       </button>
@@ -451,7 +452,7 @@ function SectionTree({ page, theme, sections, selected, onSelect, onSections, pi
         className={cn('h-1 rounded', overBlock === blocks.length && dragBlock !== null && 'bg-[#2c6ecb]')} />
       <Popover open={blockPicker} onOpenChange={setBlockPicker}>
         <PopoverTrigger asChild>
-          <button type="button" className="flex h-8 w-full items-center gap-2 rounded-lg px-2 font-medium text-[#2c6ecb] hover:bg-zinc-100 dark:hover:bg-black/[0.06]">
+          <button type="button" className="flex h-8 w-full items-center gap-2 rounded-lg px-2 font-medium text-[#1f5bb5] hover:bg-zinc-100 dark:hover:bg-black/[0.06]">
             <span className="grid size-4 place-items-center rounded-full border border-current"><Plus className="size-3" /></span> Add block
           </button>
         </PopoverTrigger>
@@ -499,7 +500,7 @@ function SectionTree({ page, theme, sections, selected, onSelect, onSections, pi
         className={cn('h-1 rounded', over === sections.length && dragging !== null && 'bg-[#2c6ecb]')} />
       <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
         <PopoverTrigger asChild>
-          <button type="button" className="flex h-8 w-full items-center gap-2 rounded-lg px-2 font-medium text-[#2c6ecb] hover:bg-zinc-100 dark:hover:bg-black/[0.06]">
+          <button type="button" className="flex h-8 w-full items-center gap-2 rounded-lg px-2 font-medium text-[#1f5bb5] hover:bg-zinc-100 dark:hover:bg-black/[0.06]">
             <span className="grid size-4 place-items-center rounded-full border border-current"><Plus className="size-3" /></span> Add section
           </button>
         </PopoverTrigger>
@@ -532,7 +533,7 @@ function SectionTree({ page, theme, sections, selected, onSelect, onSections, pi
             <>
               <TreeItem icon={<LayoutTemplate className="size-4" />} label="Cart page" sub={theme.cart_page.title ? `: ${theme.cart_page.title}` : undefined} active={selected === 'cart-page'} onClick={() => onSelect('cart-page')} />
               <TreeItem icon={<ShoppingCart className="size-4" />} label="Cart drawer" active={selected === 'cart-drawer'} onClick={() => onSelect('cart-drawer')} />
-              <p className="px-2 py-1.5 text-xs leading-relaxed text-zinc-500">The cart page is /cart. The cart drawer opens when something is added.</p>
+              <p className="px-2 py-1.5 text-xs leading-relaxed text-[#52525b]">The cart page is /cart. The cart drawer opens when something is added.</p>
             </>
           )}
       </TreeGroup>
@@ -568,7 +569,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
         <FieldRow label="See-through over the hero" inline><Switch checked={h.transparent} onCheckedChange={(v) => setTheme({ header: { ...h, transparent: v } })} /></FieldRow>
         <ListField label="Menu" item={[{ key: 'label', label: 'Label' }, { key: 'link', label: 'Link, e.g. /collection/belts' }]} max={10}
           value={h.menu.map((m) => ({ label: m.label, link: m.link }))} onChange={(v) => setTheme({ header: { ...h, menu: toLinks(v) } })} />
-        <p className="text-[11px] leading-snug text-zinc-500">Leave the menu empty to list your categories automatically, with sub-categories in a drop-down. The logo is set in Settings → Business profile.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">Leave the menu empty to list your categories automatically, with sub-categories in a drop-down. The logo is set in Settings → Business profile.</p>
         <SchemaField field={{ key: 'favicon_url', label: 'Favicon (browser tab icon)', type: 'image', hint: 'A square image, at least 48 × 48 px. Empty uses the default icon.' }}
           settings={{ favicon_url: theme.favicon_url }} onChange={(_, v) => setTheme({ favicon_url: String(v ?? '') })} />
       </>
@@ -634,7 +635,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
             {toggle('Delivery timeline', 'show_delivery', 'Purchased → Processing → Delivered, dated from today.')}
             {pp.show_delivery && (
               <FieldRow label="Delivered in (days)">
-                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">{dayInput('delivery_min_days')}<span className="text-zinc-500">to</span>{dayInput('delivery_max_days')}</div>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">{dayInput('delivery_min_days')}<span className="text-[#52525b]">to</span>{dayInput('delivery_max_days')}</div>
               </FieldRow>
             )}
             <ListField label="Highlights" item={[{ key: 'text', label: 'e.g. 600+ Happy Customers' }]} max={4} value={pp.highlights.map((text) => ({ text }))}
@@ -654,20 +655,20 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
                         onChange={(e) => setRow(i, { text: e.target.value })} />
                     )}
                     <span className="flex items-center justify-end gap-3 text-[11px]">
-                      {i > 0 && <button type="button" className="text-zinc-500 hover:underline" onClick={() => set({ accordions: [...rows.slice(0, i - 1), row, rows[i - 1], ...rows.slice(i + 1)] })}>Move up</button>}
+                      {i > 0 && <button type="button" className="text-[#52525b] hover:underline" onClick={() => set({ accordions: [...rows.slice(0, i - 1), row, rows[i - 1], ...rows.slice(i + 1)] })}>Move up</button>}
                       <button type="button" className="flex items-center gap-1 text-red-600 hover:underline" onClick={() => set({ accordions: rows.filter((_, j) => j !== i) })}><Trash2 className="size-3" /> Remove</button>
                     </span>
                   </div>
                 ))}
                 {rows.length < 8 && (
                   <button type="button" onClick={() => set({ accordions: [...rows, { title: '', content: 'custom', text: '' }] })}
-                    className="flex items-center gap-1.5 text-[13px] font-medium text-[#2c6ecb] hover:underline"><Plus className="size-3.5" /> Add row</button>
+                    className="flex items-center gap-1.5 text-[13px] font-medium text-[#1f5bb5] hover:underline"><Plus className="size-3.5" /> Add row</button>
                 )}
               </div>
             </FieldRow>
           </>
         )}
-        <p className="text-[11px] leading-snug text-zinc-500">Photos, options, prices and text are set on each product.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">Photos, options, prices and text are set on each product.</p>
       </>
     )
   }
@@ -722,7 +723,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
         <FieldRow label="Button colour"><ThemeColor value={k.button_bg} fallback={theme.accent} onChange={(v) => set({ button_bg: v })} /></FieldRow>
         <FieldRow label="Button text" hint="Empty: white or black, whichever reads on the button."><ThemeColor value={k.button_text} fallback={onColor(k.button_bg || theme.accent)} onChange={(v) => set({ button_text: v })} /></FieldRow>
         <FieldRow label="Button corners"><RangeInput value={k.button_radius} min={0} max={28} unit="px" onChange={(v) => set({ button_radius: v })} /></FieldRow>
-        <p className="text-[11px] leading-snug text-zinc-500">The drawer stays open in the preview while it is selected. With an empty cart it shows two sample products.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">The drawer stays open in the preview while it is selected. With an empty cart it shows two sample products.</p>
       </>
     )
   }
@@ -762,7 +763,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
         <FieldRow label="Button colour"><ThemeColor value={k.button_bg} fallback={theme.accent} onChange={(v) => set({ button_bg: v })} /></FieldRow>
         <FieldRow label="Button text" hint="Empty: white or black, whichever reads on the button."><ThemeColor value={k.button_text} fallback={onColor(k.button_bg || theme.accent)} onChange={(v) => set({ button_text: v })} /></FieldRow>
         <FieldRow label="Button corners"><RangeInput value={k.button_radius} min={0} max={28} unit="px" onChange={(v) => set({ button_radius: v })} /></FieldRow>
-        <p className="text-[11px] leading-snug text-zinc-500">With an empty cart the preview shows two sample products.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">With an empty cart the preview shows two sample products.</p>
       </>
     )
   }
@@ -772,7 +773,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
       <>
         <FieldRow label="Show related products" inline><Switch checked={pp.show_related} onCheckedChange={(v) => setTheme({ product_page: { ...pp, show_related: v } })} /></FieldRow>
         <FieldRow label="Heading"><input className={inputClass} value={pp.related_title} placeholder="You may also like" onChange={(e) => setTheme({ product_page: { ...pp, related_title: e.target.value } })} /></FieldRow>
-        <p className="text-[11px] leading-snug text-zinc-500">Products from the same category.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">Products from the same category.</p>
       </>
     )
   }
@@ -781,7 +782,7 @@ function FixedSettings({ id, theme, setTheme, draft, setSf }: { id: string; them
     return (
       <>
         <FieldRow label="Show the collection banner" inline><Switch checked={c.banner} onCheckedChange={(v) => setTheme({ collection: { ...c, banner: v } })} /></FieldRow>
-        <p className="text-[11px] leading-snug text-zinc-500">The banner uses the category's image, set on the category.</p>
+        <p className="text-[11px] leading-snug text-[#52525b]">The banner uses the category's image, set on the category.</p>
         <FieldRow label="Products per row on desktop"><RangeInput value={c.columns} min={2} max={5} onChange={(v) => setTheme({ collection: { ...c, columns: v as 2 | 3 | 4 | 5 } })} /></FieldRow>
       </>
     )
@@ -794,7 +795,7 @@ function Accordion({ title, children, defaultOpen }: { title: string; children: 
   return (
     <div className="border-b border-zinc-200 dark:border-black/10">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-11 w-full items-center justify-between px-4 font-medium hover:bg-zinc-50 dark:hover:bg-black/[0.06]">
-        {title}<ChevronDown className={cn('size-4 text-zinc-500 transition-transform', open && 'rotate-180')} />
+        {title}<ChevronDown className={cn('size-4 text-[#52525b] transition-transform', open && 'rotate-180')} />
       </button>
       {open && <div className="space-y-4 px-4 pb-4">{children}</div>}
     </div>
@@ -821,7 +822,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
       <p className="px-4 pt-3 pb-2 text-sm font-medium">Theme settings</p>
       <Accordion title="Logo" >
         <FieldRow label="Logo position"><SelectInput value={theme.logo_position} onChange={(v) => setTheme({ logo_position: v as StoreTheme['logo_position'] })} options={[{ value: 'center', label: 'Center' }, { value: 'left', label: 'Left' }]} /></FieldRow>
-        <p className="text-[11px] text-zinc-500">Upload the logo in Settings → Business profile.</p>
+        <p className="text-[11px] text-[#52525b]">Upload the logo in Settings → Business profile.</p>
       </Accordion>
       <Accordion title="Colors" defaultOpen>
         <FieldRow label="Buttons and accents">
@@ -848,7 +849,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
         <FieldRow label="Body text size" hint="Also buttons, prices and menus."><RangeInput value={theme.text_size} min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={5} unit="%" onChange={(v) => setTheme({ text_size: v })} /></FieldRow>
         <TypeSample theme={theme} />
         {(theme.text_size !== 100 || theme.heading_size !== 100) && (
-          <button type="button" onClick={() => setTheme({ text_size: 100, heading_size: 100 })} className="text-xs font-medium text-[#2c6ecb] hover:underline">Reset sizes to 100%</button>
+          <button type="button" onClick={() => setTheme({ text_size: 100, heading_size: 100 })} className="text-xs font-medium text-[#1f5bb5] hover:underline">Reset sizes to 100%</button>
         )}
       </Accordion>
       <Accordion title="Buttons and corners">
@@ -856,7 +857,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
           {Object.entries(RADII).map(([k, r]) => (
             <button key={k} type="button" aria-pressed={theme.radius_px === null && theme.radius === k} onClick={() => setTheme({ radius: k as StoreTheme['radius'], radius_px: null })}
               className={cn('grid justify-items-center gap-1.5 rounded-lg border px-2 py-2.5', theme.radius_px === null && theme.radius === k ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-100 dark:bg-black/[0.05]' : 'border-zinc-200 hover:bg-zinc-50 dark:border-zinc-700')}>
-              <span className="h-5 w-10 border-2 border-current" style={{ borderRadius: r.value }} /><span className="text-[11px] text-zinc-500">{r.label}</span>
+              <span className="h-5 w-10 border-2 border-current" style={{ borderRadius: r.value }} /><span className="text-[11px] text-[#52525b]">{r.label}</span>
             </button>
           ))}
         </div>
@@ -874,7 +875,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
       <Accordion title="Chat button">
         <FieldRow label="WhatsApp chat button" inline><Switch checked={!!theme.whatsapp} onCheckedChange={(v) => setTheme({ whatsapp: v ? '01' : '' })} /></FieldRow>
         {!!theme.whatsapp && <input className={inputClass} inputMode="tel" value={theme.whatsapp} onChange={(e) => setTheme({ whatsapp: e.target.value })} placeholder="01XXXXXXXXX" />}
-        <p className="text-[11px] text-zinc-500">A “Chat” button on every page opens WhatsApp with your number.</p>
+        <p className="text-[11px] text-[#52525b]">A “Chat” button on every page opens WhatsApp with your number.</p>
       </Accordion>
       <Accordion title="Collection page">
         <FieldRow label="Banner with the category image" inline><Switch checked={theme.collection.banner} onCheckedChange={(v) => setTheme({ collection: { ...theme.collection, banner: v } })} /></FieldRow>
@@ -886,7 +887,7 @@ function ThemeSettings({ theme, setTheme }: { theme: StoreTheme; setTheme: (p: P
 
 /** A heading between groups of settings in the right-hand panel. */
 function PanelGroup({ children }: { children: ReactNode }) {
-  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-medium text-zinc-500 first:border-0 first:pt-0 dark:border-black/10">{children}</p>
+  return <p className="border-t border-zinc-200 pt-3 text-[11px] font-medium text-[#52525b] first:border-0 first:pt-0 dark:border-black/10">{children}</p>
 }
 
 /** A colour that follows the theme until one is picked; "Use theme colour" goes back. */
@@ -894,8 +895,8 @@ function ThemeColor({ value, fallback, onChange }: { value: string; fallback: st
   return (
     <div className="grid gap-1">
       <ColorInput value={value || fallback} onChange={onChange} />
-      {value ? <button type="button" onClick={() => onChange('')} className="justify-self-start text-[11px] text-[#2c6ecb] hover:underline">Use theme colour</button>
-        : <span className="text-[11px] text-zinc-500">Theme colour</span>}
+      {value ? <button type="button" onClick={() => onChange('')} className="justify-self-start text-[11px] text-[#1f5bb5] hover:underline">Use theme colour</button>
+        : <span className="text-[11px] text-[#52525b]">Theme colour</span>}
     </div>
   )
 }

@@ -34,7 +34,7 @@ function useReveal<T extends HTMLElement>() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  return { ref, className: cn('transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0') }
+  return { ref, className: cn('transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100') }
 }
 
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {

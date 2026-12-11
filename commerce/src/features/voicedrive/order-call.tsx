@@ -54,9 +54,9 @@ export function OrderCallLink({ orderId, phone, name, kind, className, children 
   const call = useMutation({ mutationFn: () => dial({ phone, orderId, kind }), onError: (e) => toast.error((e as Error).message) })
   const content = children ?? <Phone className="size-3.5" />
   const source = kind === 'WEB_ORDER' ? 'web orders' : 'approved orders'
-  if (!canCall) return <a href={`tel:${phone}`} className={className} aria-label={`Call ${name}`} onClick={() => recordCallTap(orderId, source)}>{content}</a>
+  if (!canCall) return <a href={`tel:${phone}`} className={cn('hit-44', className)} aria-label={`Call ${name}`} onClick={() => recordCallTap(orderId, source)}>{content}</a>
   return (
-    <button type="button" className={cn(className, call.isPending && 'animate-pulse')} disabled={call.isPending} aria-label={`Call ${name} with Cloud Calling`}
+    <button type="button" className={cn('hit-44', className, call.isPending && 'animate-pulse')} disabled={call.isPending} aria-label={`Call ${name} with Cloud Calling`}
       onClick={(e) => { e.stopPropagation(); recordCallTap(orderId, source); call.mutate() }}>
       {content}
     </button>

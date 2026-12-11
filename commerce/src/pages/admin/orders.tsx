@@ -359,7 +359,7 @@ export function OrdersPage({ view }: { view: View }) {
       key: 'print', header: 'Print', align: 'center',
       cell: (o) => o.label_printed_at
         ? <span title={`Printed ${o.label_print_count}× · last ${formatDateTime(o.label_printed_at)}`} className="inline-flex text-emerald-600"><Check className="size-5" aria-label="Printed" /></span>
-        : <span className="text-muted-foreground/40" aria-label="Not printed">—</span>,
+        : <span className="text-muted-foreground" aria-label="Not printed">—</span>,
     },
     {
       key: 'total', header: 'Total', align: 'right',
@@ -372,7 +372,7 @@ export function OrdersPage({ view }: { view: View }) {
       ),
     },
     { key: 'upload', header: 'Upload', cell: (o) => <UploadCell o={o} /> },
-    { key: 'user', header: 'User', hideOnMobile: true, cell: (o) => o.handled_by ? <span className="text-xs">{o.handled_by}</span> : <span className="text-xs text-muted-foreground/40">—</span> },
+    { key: 'user', header: 'User', hideOnMobile: true, cell: (o) => o.handled_by ? <span className="text-xs">{o.handled_by}</span> : <span className="text-xs text-muted-foreground">—</span> },
     {
       key: 'actions', header: '', align: 'right',
       cell: (o) => (
@@ -507,10 +507,10 @@ export function OrdersPage({ view }: { view: View }) {
         <div className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1 sm:flex-wrap sm:overflow-x-visible" role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
-              className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
+              className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 pointer-coarse:min-h-11 text-[13px] transition-[color,background-color,box-shadow]',
                 state.tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {t.label}
-              {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key ? 'text-muted-foreground' : 'opacity-80')}>{t.count}</span>}
+              {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key && 'text-muted-foreground')}>{t.count}</span>}
             </button>
           ))}
         </div>
@@ -1399,7 +1399,7 @@ function CustomerCell({ o }: { o: OrderListItem }) {
         <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="font-normal" />
         {tone && rate !== null && <SuccessRateButton orderId={o.id} phone={o.customer_phone} rate={rate} />}
         <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="text-sky-600 hover:opacity-80" />
-        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:opacity-80" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={14} decorative /></a>}
+        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="hit-44 text-emerald-600 hover:opacity-80" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={14} decorative /></a>}
       </p>
       <OrderCallBadge orderId={o.id} />
       <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !o.shipping_address.includes(o.shipping_district) ? `, ${o.shipping_district}` : ''}</p>
@@ -1411,7 +1411,7 @@ function NoteCell({ o }: { o: OrderListItem }) {
   const note = o.customer_note || o.review_note
   return note
     ? <p className="line-clamp-3 max-w-40 text-xs" title={note}>{note}</p>
-    : <span className="text-xs text-muted-foreground/40">—</span>
+    : <span className="text-xs text-muted-foreground">—</span>
 }
 
 const STAGE_DOT: Record<string, string> = {
@@ -1481,7 +1481,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
 /** ✓✓ and the tracking link once the parcel is booked with a courier's API. */
 function UploadCell({ o }: { o: OrderListItem }) {
   const s = o.shipment
-  if (!s) return <span className="text-xs text-muted-foreground/40">—</span>
+  if (!s) return <span className="text-xs text-muted-foreground">—</span>
   const code = s.tracking_number ?? s.consignment_id
   return (
     <div className="max-w-44 text-xs" onClick={(e) => e.stopPropagation()}>

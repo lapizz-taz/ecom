@@ -194,7 +194,7 @@ function Matrix({ categories, days, total, selectedCat, onCell }: {
                           <span className="block font-medium tabular-nums">{formatMoney(cell.amount)}</span>
                           {cell.usd ? <span className="block text-[11px] text-muted-foreground tabular-nums">{usd(cell.usd)}</span> : null}
                         </button>
-                      ) : <span className="block px-2 text-muted-foreground/40">—</span>}
+                      ) : <span className="block px-2 text-muted-foreground">—</span>}
                     </td>
                   )
                 })}

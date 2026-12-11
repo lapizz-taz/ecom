@@ -5,8 +5,13 @@ import {
 import { EmptyState } from '@/components/common/states'
 import { formatMoney, formatNumber, formatShortDate } from '@/lib/format'
 
+// Legend names in the text colour (the dot carries the series colour): series colours on white are
+// below 4.5:1 as text.
+const legendText = (value: string) => <span style={{ color: 'var(--muted-foreground)' }}>{value}</span>
+
 // Categorical slots in their validated order. A series keeps its slot no
 // matter which other series are visible.
+
 const SERIES_COLORS = Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1})`)
 
 export type ValueFormat = 'money' | 'number' | 'percent'
@@ -86,7 +91,7 @@ export function TrendChart({
       <XAxis dataKey={xKey} {...axisProps} tickFormatter={xFormat} minTickGap={24} />
       <YAxis {...axisProps} width={48} tickFormatter={(v: number) => compact(v, format)} />
       <Tooltip content={<ChartTooltip format={format} labelFormat={xFormat} />} cursor={{ stroke: 'var(--muted-foreground)', strokeDasharray: '3 3' }} />
-      {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: 'var(--muted-foreground)' }} />}
+      {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
     </>
   )
   return (
@@ -143,7 +148,7 @@ export function BarsChart({
           </>
         )}
         <Tooltip content={<ChartTooltip format={format} labelFormat={xFormat} />} cursor={{ fill: 'var(--muted)', opacity: 0.6 }} />
-        {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: 'var(--muted-foreground)' }} />}
+        {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
         {series.map((s, i) => (
           <Bar key={s.key} dataKey={s.key} name={s.label} fill={SERIES_COLORS[s.slot - 1]} stackId={stacked ? 'a' : undefined}
             stroke="var(--card)" strokeWidth={stacked ? 1 : 0} maxBarSize={36}

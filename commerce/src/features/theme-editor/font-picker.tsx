@@ -36,7 +36,7 @@ export function FontPicker({ value, onChange, label }: { value: ThemeFont; onCha
           className="flex h-10 w-full items-center gap-3 rounded-lg border border-zinc-300 bg-white px-3 text-left hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900">
           <span className="w-7 text-lg leading-none" style={{ fontFamily: FONTS[value].family }}>{FONTS[value].sample}</span>
           <span className="min-w-0 flex-1 truncate text-[13px]">{FONTS[value].label}</span>
-          <ChevronDown className="size-4 text-zinc-500" />
+          <ChevronDown className="size-4 text-[#52525b]" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="z-[70] w-[var(--radix-popover-trigger-width)] min-w-64 overflow-hidden border-[#e4e4e7] bg-white p-0 text-[#18181b] shadow-xl">

@@ -34,7 +34,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus:outline-hidden">
+        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-lg p-1 pointer-coarse:top-2 pointer-coarse:right-2 pointer-coarse:p-3.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus:outline-hidden">
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>

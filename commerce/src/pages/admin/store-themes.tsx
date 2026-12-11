@@ -98,7 +98,7 @@ function ThemesPage() {
             <p className="text-[13px] text-muted-foreground">{count} of {BLOCK_TYPES.length} on. Switch a block on here; change its text, colours and order in <Link to="/admin/store/theme/editor?page=product" className="underline underline-offset-2">Edit theme</Link>.</p>
           </div>
           <label className="flex h-9 w-full items-center gap-2 rounded-lg border bg-background px-3 text-sm sm:w-64">
-            <Search className="size-4 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search blocks" className="min-w-0 flex-1 bg-transparent outline-none" />
+            <Search className="size-4 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search blocks" placeholder="Search blocks" className="min-w-0 flex-1 bg-transparent outline-none" />
           </label>
         </div>
         {!draft ? <div className="grid place-items-center py-16"><Spinner /></div> : (
@@ -108,7 +108,7 @@ function ThemesPage() {
               const added = blocks.find((b) => b.type === t)
               return (
                 <article key={t} className={cn('flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow', active && 'ring-1 ring-foreground/70')}>
-                  <div className="grid h-28 place-items-center bg-[#fafafa] text-[#18181b]"><BlockThumb type={t} /></div>
+                  <div aria-hidden className="grid h-28 place-items-center bg-[#fafafa] text-[#18181b]"><BlockThumb type={t} /></div>
                   <div className="flex flex-1 flex-col gap-1 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[13px] font-medium">{PRODUCT_BLOCKS[t].label}</h3>
@@ -116,7 +116,7 @@ function ThemesPage() {
                         onCheckedChange={(v) => setBlocks(toggleBlock(blocks, t, v))} />
                     </div>
                     <p className="flex-1 text-xs leading-snug text-muted-foreground">{PRODUCT_BLOCKS[t].description}</p>
-                    {added && <Link to={`/admin/store/theme/editor?page=product&block=${encodeURIComponent(added.id)}`} className="mt-1 self-start text-xs font-medium text-[#2c6ecb] hover:underline">Edit block</Link>}
+                    {added && <Link to={`/admin/store/theme/editor?page=product&block=${encodeURIComponent(added.id)}`} className="mt-1 self-start text-xs font-medium text-brand hover:underline">Edit block</Link>}
                   </div>
                 </article>
               )

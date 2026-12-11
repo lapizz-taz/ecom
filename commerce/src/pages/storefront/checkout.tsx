@@ -433,6 +433,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="relative">
+      <h1 className="sr-only">Checkout</h1>
       {/* The order summary's grey panel runs to the right edge on wide screens. */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 border-l bg-muted/50 lg:block" />
       <form id="checkout" onSubmit={submit} noValidate

@@ -389,6 +389,8 @@ export default function AdminLayout() {
         <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-md lg:border lg:shadow-xs print:border-0 print:shadow-none">
         {access.support_session && <SupportViewBanner access={access} />}
         <header className={cn('no-print sticky z-30 flex h-14 items-center gap-1 border-b bg-background/85 px-2 backdrop-blur-md sm:gap-1.5 sm:px-4 lg:rounded-t-md',
+          // Phones: nine actions share 374 px, so each is a 40 px square with no gap (44 px would not fit).
+          'max-sm:pointer-coarse:gap-0 max-sm:pointer-coarse:[&_:is(button,a)]:size-10',
           access.support_session ? 'top-10' : 'top-0 lg:top-2')}>
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></Button>
           <Button variant="ghost" size="sm" className="text-muted-foreground lg:hidden" onClick={() => setDialog('search')} aria-label="Quick search (Ctrl K)">
@@ -402,7 +404,7 @@ export default function AdminLayout() {
             {can('orders.view') && <Button variant="ghost" size="sm" asChild><Link to="/admin/orders/approved"><ClipboardCheck /> Order List</Link></Button>}
             {can('orders.fulfill') && <Button variant="ghost" size="sm" asChild className="hidden xl:inline-flex"><Link to="/admin/scan"><ScanBarcode /> Scan</Link></Button>}
           </nav>
-          <div className="ml-auto flex items-center gap-0.5 [&>[data-slot=button][data-size=icon]]:rounded-md">
+          <div className="ml-auto flex items-center gap-0.5 max-sm:pointer-coarse:gap-0 [&>[data-slot=button][data-size=icon]]:rounded-md">
             {can('orders.create') && (
               <Button size="icon" variant="ghost" asChild className="lg:hidden" aria-label="New order"><Link to="/admin/orders/new"><Plus /></Link></Button>
             )}

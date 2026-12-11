@@ -114,8 +114,11 @@ export default function AppIntegrationsPage() {
                       {i.brand ? <BrandLogo brand={i.brand} size={32} decorative /> : i.icon}<span className={cn('absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card', STATE[i.state].dot)} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{i.name}</p><Badge variant={STATE[i.state].variant}>{STATE[i.state].label}</Badge></div>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{i.detail}</p>
+                      {/* Name, then the status on its own line, then what it does: the same order on every card,
+                          whatever the length of the name. */}
+                      <p className="font-medium leading-snug">{i.name}</p>
+                      <Badge variant={STATE[i.state].variant} className="mt-1">{STATE[i.state].label}</Badge>
+                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{i.detail}</p>
                     </div>
                     <Button size="sm" variant={i.state === 'off' ? 'outline' : 'ghost'} asChild className="shrink-0">
                       <Link to={i.to}>{i.platform ? 'Open' : i.state === 'off' ? 'Connect' : 'Manage'} <ArrowRight /></Link>

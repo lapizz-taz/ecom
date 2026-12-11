@@ -18,7 +18,7 @@ export function FieldRow({ label, hint, children, inline }: { label: string; hin
     <div className={cn('grid gap-1.5', inline && 'flex items-center justify-between gap-3')}>
       <span className="text-[13px] text-zinc-700 dark:text-zinc-300">{label}</span>
       {children}
-      {hint && !inline && <span className="text-[11px] leading-snug text-zinc-500">{hint}</span>}
+      {hint && !inline && <span className="text-[11px] leading-snug text-[#52525b]">{hint}</span>}
     </div>
   )
 }
@@ -145,10 +145,10 @@ function CategoriesField({ label, hint, value, onChange }: { label: string; hint
           <label key={c.id} className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-[13px]">
             <Checkbox checked={value.includes(c.slug)} onCheckedChange={(on) => onChange(on ? [...value, c.slug] : value.filter((x) => x !== c.slug))} />
             <span className="min-w-0 flex-1 truncate">{c.name}</span>
-            <span className="text-[11px] text-zinc-500">{c.product_count}</span>
+            <span className="text-[11px] text-[#52525b]">{c.product_count}</span>
           </label>
         ))}
-        {!categories.data?.length && <p className="p-2.5 text-xs text-zinc-500">No categories yet.</p>}
+        {!categories.data?.length && <p className="p-2.5 text-xs text-[#52525b]">No categories yet.</p>}
       </div>
     </FieldRow>
   )
@@ -166,7 +166,7 @@ export function ListField({ label, item, max, value, onChange, hint }: { label: 
               : <input key={f.key} className={inputClass} aria-label={`${f.label} ${i + 1}`} placeholder={f.label} value={row[f.key] ?? ''}
                   onChange={(e) => onChange(value.map((r, j) => (j === i ? { ...r, [f.key]: e.target.value } : r)))} />)}
             {value.length > 1 && (
-              <div className="flex gap-3 justify-self-start text-[11px] text-zinc-500">
+              <div className="flex gap-3 justify-self-start text-[11px] text-[#52525b]">
                 {i > 0 && <button type="button" className="hover:underline" onClick={() => onChange([...value.slice(0, i - 1), row, value[i - 1], ...value.slice(i + 1)])}>Move up</button>}
                 {i < value.length - 1 && <button type="button" className="hover:underline" onClick={() => onChange([...value.slice(0, i), value[i + 1], row, ...value.slice(i + 2)])}>Move down</button>}
               </div>
@@ -178,7 +178,7 @@ export function ListField({ label, item, max, value, onChange, hint }: { label: 
         ))}
         {value.length < max && (
           <button type="button" onClick={() => onChange([...value, Object.fromEntries(item.map((f) => [f.key, '']))])}
-            className="flex items-center gap-1.5 text-[13px] font-medium text-[#2c6ecb] hover:underline"><Plus className="size-3.5" /> Add</button>
+            className="flex items-center gap-1.5 text-[13px] font-medium text-[#1f5bb5] hover:underline"><Plus className="size-3.5" /> Add</button>
         )}
       </div>
     </FieldRow>

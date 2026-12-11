@@ -178,7 +178,7 @@ export function PhoneWidget() {
 function BarButton({ label, active, disabled, onClick, children }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
-      className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40', active && 'bg-accent text-foreground')}>
+      className={cn('flex size-8 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40', active && 'bg-accent text-foreground')}>
       {children}
     </button>
   )
@@ -209,7 +209,7 @@ function SettingsButton() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Phone settings" title="Phone settings" className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+        <button type="button" aria-label="Phone settings" title="Phone settings" className="flex size-8 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
           <SlidersHorizontal className="size-4" />
         </button>
       </PopoverTrigger>
@@ -273,11 +273,11 @@ function Dialer({ onDone }: { onDone: () => void }) {
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {KEYS.map((k) => (
-          <button key={k} type="button" onClick={() => setNumber((n) => n + k)} className="h-9 rounded-md bg-muted font-medium hover:bg-accent">{k}</button>
+          <button key={k} type="button" onClick={() => setNumber((n) => n + k)} className="h-9 pointer-coarse:h-11 rounded-md bg-muted font-medium hover:bg-accent">{k}</button>
         ))}
       </div>
       <button type="button" disabled={!valid || go.isPending} onClick={() => go.mutate()}
-        className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40">
+        className="flex h-9 pointer-coarse:h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40">
         <PhoneOutgoing className="size-4" /> {go.isPending ? 'Calling…' : 'Call'}
       </button>
     </div>
@@ -360,8 +360,8 @@ function CallView({ state, autoShow }: { state: PhoneState; autoShow: boolean })
 
       {call.state === 'incoming' && (
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => void engine?.decline()} className="flex h-9 items-center justify-center gap-2 rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-500"><PhoneOff className="size-4" /> Decline</button>
-          <button type="button" onClick={() => void engine?.answer()} className="flex h-9 items-center justify-center gap-2 rounded-md bg-emerald-600 text-sm font-medium text-white hover:bg-emerald-500"><Phone className="size-4" /> Answer</button>
+          <button type="button" onClick={() => void engine?.decline()} className="flex h-9 pointer-coarse:h-11 items-center justify-center gap-2 rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-500"><PhoneOff className="size-4" /> Decline</button>
+          <button type="button" onClick={() => void engine?.answer()} className="flex h-9 pointer-coarse:h-11 items-center justify-center gap-2 rounded-md bg-emerald-600 text-sm font-medium text-white hover:bg-emerald-500"><Phone className="size-4" /> Answer</button>
         </div>
       )}
 
@@ -369,16 +369,16 @@ function CallView({ state, autoShow }: { state: PhoneState; autoShow: boolean })
         <>
           <div className="grid grid-cols-3 gap-1.5">
             <button type="button" disabled={call.state !== 'active'} onClick={() => engine?.mute(!call.muted)}
-              className={cn('flex h-9 items-center justify-center gap-1.5 rounded-md text-sm hover:bg-accent disabled:opacity-40', call.muted ? 'bg-amber-500/20 text-amber-700' : 'bg-muted')}>
+              className={cn('flex h-9 pointer-coarse:h-11 items-center justify-center gap-1.5 rounded-md text-sm hover:bg-accent disabled:opacity-40', call.muted ? 'bg-amber-500/20 text-amber-700' : 'bg-muted')}>
               {call.muted ? <MicOff className="size-4" /> : <Mic className="size-4" />} {call.muted ? 'Unmute' : 'Mute'}
             </button>
             <button type="button" disabled={call.state !== 'active'} onClick={() => setKeypad((k) => !k)}
-              className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-muted text-sm hover:bg-accent disabled:opacity-40"><Grip className="size-4" /> Keypad</button>
-            <button type="button" onClick={() => void engine?.hangup()} className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-500"><PhoneOff className="size-4" /> End</button>
+              className="flex h-9 pointer-coarse:h-11 items-center justify-center gap-1.5 rounded-md bg-muted text-sm hover:bg-accent disabled:opacity-40"><Grip className="size-4" /> Keypad</button>
+            <button type="button" onClick={() => void engine?.hangup()} className="flex h-9 pointer-coarse:h-11 items-center justify-center gap-1.5 rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-500"><PhoneOff className="size-4" /> End</button>
           </div>
           {keypad && (
             <div className="grid grid-cols-3 gap-1.5">
-              {KEYS.map((k) => <button key={k} type="button" onClick={() => engine?.sendDtmf(k)} className="h-8 rounded-md bg-muted font-medium hover:bg-accent">{k}</button>)}
+              {KEYS.map((k) => <button key={k} type="button" onClick={() => engine?.sendDtmf(k)} className="h-8 pointer-coarse:h-11 rounded-md bg-muted font-medium hover:bg-accent">{k}</button>)}
             </div>
           )}
         </>

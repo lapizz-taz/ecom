@@ -66,7 +66,7 @@ export function BlockPicker({ onPick, has }: { onPick: (type: BlockKind) => void
   return (
     <div className="w-[300px] overflow-hidden rounded-xl border border-[#e4e4e7] bg-white text-[13px] text-[#18181b] shadow-xl">
       <label className="flex items-center gap-2 border-b border-[#e4e4e7] px-3"><Search className="size-3.5 text-[#71717a]" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search blocks" className="h-10 flex-1 bg-transparent outline-none" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search blocks" placeholder="Search blocks" className="h-10 flex-1 bg-transparent outline-none" />
       </label>
       <div className="max-h-[380px] overflow-y-auto p-1.5">
         {types.map((t) => (

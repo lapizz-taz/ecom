@@ -510,6 +510,14 @@
   --sidebar-active: #ffffff;
   --sidebar-border: #e3e1dc;
   --selection: rgb(33 66 231 / 0.14);
+  /* Status colours used as text ("Maybe duplicate", tracking links, figures in green) reach WCAG AA
+     (4.5:1) on white and on their own tinted chips: each 600 shade takes the 700 value here.
+     amber 3.2 → 5.0, sky 4.0 → 5.9, emerald 3.7 → 5.4, rose 4.4 → 6.0 on white. Dark mode has its own
+     ramp above. */
+  --color-amber-600: #bb4d00;
+  --color-sky-600: #0069a8;
+  --color-emerald-600: #007a55;
+  --color-rose-600: #c70036;
 }
 /* The admin's type: Instrument Sans (the website's face, narrower and calmer than Poppins at table
    sizes) with Geist Mono for order numbers, tracking codes and figures; Bangla falls back to Noto. */
@@ -520,6 +528,23 @@ html.admin {
 /* One stroke for every line icon in the admin. */
 html.admin svg.lucide {
   stroke-width: 1.75;
+}
+
+/* Touch screens: every small control gets a 44 × 44 px hit region (Apple HIG, Accessibility ›
+   Mobility) without growing on the screen. Used where the control itself must stay small:
+   checkboxes, switches and compact icon buttons. A control that is already positioned keeps its
+   position; only static ones become the anchor of the larger region. */
+@media (pointer: coarse) {
+  .hit-44:not(.absolute):not(.fixed):not(.sticky) { position: relative; }
+  .hit-44::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* Two-handle range: two range inputs stacked; only the thumbs take pointer input. */
@@ -639,7 +664,7 @@ html.admin svg.lucide {
   --s-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --s-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --s-bg: #12110f; --s-panel: #181715; --s-fg: #efe9de; --s-fg2: #c4bdb1; --s-muted: #8f887d;
-  --s-subtle: #6f695f; --s-art: #4a4640; --s-accent: #8ea0ff;
+  --s-subtle: #8a8378; --s-art: #4a4640; --s-accent: #8ea0ff;
   --s-line: rgb(239 233 222 / 0.08); --s-line-strong: rgb(239 233 222 / 0.13);
   --s-tint: rgb(239 233 222 / 0.035); --s-tint-strong: rgb(239 233 222 / 0.07);
   --s-raised: #262421;
@@ -659,7 +684,7 @@ html.admin svg.lucide {
   --s-cta-band: none;
   /* The product demos (features/site): a miniature of the app, dark like the app. */
   --d-panel: #171615; --d-canvas: #1e1d1b; --d-pop: #1e1d1b;
-  --d-strong: #f6f2ea; --d-fg: #efe9de; --d-fg2: #c9c2b6; --d-muted: #8f887d; --d-subtle: #6f695f;
+  --d-strong: #f6f2ea; --d-fg: #efe9de; --d-fg2: #c9c2b6; --d-muted: #8f887d; --d-subtle: #8a8378;
   --d-line: rgb(239 233 222 / 0.08); --d-line-2: rgb(239 233 222 / 0.06); --d-line-3: rgb(239 233 222 / 0.05);
   --d-line-strong: rgb(239 233 222 / 0.1); --d-line-x: rgb(239 233 222 / 0.15);
   --d-tint-1: rgb(239 233 222 / 0.02); --d-tint-2: rgb(239 233 222 / 0.04); --d-tint-3: rgb(239 233 222 / 0.06); --d-tint-4: rgb(239 233 222 / 0.1);
@@ -674,7 +699,7 @@ html.admin svg.lucide {
    blue-grey shadows (not the black version's drop shadows). */
 .site[data-site-theme="light"] {
   --s-bg: #f7f4ee; --s-panel: #efe9df; --s-fg: #1f1b16; --s-fg2: #4f473d; --s-muted: #6f675b;
-  --s-subtle: #958c7f; --s-art: #c9bfb0; --s-accent: #2142e7;
+  --s-subtle: #756c60; --s-art: #c9bfb0; --s-accent: #2142e7;
   --s-line: rgb(31 27 22 / 0.09); --s-line-strong: rgb(31 27 22 / 0.15);
   --s-tint: rgb(31 27 22 / 0.03); --s-tint-strong: rgb(31 27 22 / 0.055);
   --s-raised: #efe9df;
@@ -684,11 +709,11 @@ html.admin svg.lucide {
   --s-hero-bg: none;
   --s-cta-band: none;
   --d-panel: #ffffff; --d-canvas: #f2f4f7; --d-pop: #ffffff;
-  --d-strong: #0b0d12; --d-fg: #161a22; --d-fg2: #3a404a; --d-muted: #697080; --d-subtle: #9aa1ad;
+  --d-strong: #0b0d12; --d-fg: #161a22; --d-fg2: #3a404a; --d-muted: #697080; --d-subtle: #6b7280;
   --d-line: rgb(15 23 42 / 0.09); --d-line-2: rgb(15 23 42 / 0.07); --d-line-3: rgb(15 23 42 / 0.06);
   --d-line-strong: rgb(15 23 42 / 0.11); --d-line-x: rgb(15 23 42 / 0.16);
   --d-tint-1: rgb(15 23 42 / 0.02); --d-tint-2: rgb(15 23 42 / 0.035); --d-tint-3: rgb(15 23 42 / 0.05); --d-tint-4: rgb(15 23 42 / 0.07);
-  --d-ok: #16925a; --d-bad: #d23f3b; --d-warn: #b7791f; --d-info: #2142e7; --d-sky: #0b86b5; --d-bar-hi: #2142e7;
+  --d-ok: #12784a; --d-bad: #d23f3b; --d-warn: #8f5c12; --d-info: #2142e7; --d-sky: #0b86b5; --d-bar-hi: #2142e7;
   --d-bar: #cdc6bb; --d-bar-on: #2142e7;
   --d-shadow: 0 0 0 1px rgb(31 27 22 / 0.03), 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);
   --d-shadow-soft: 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);

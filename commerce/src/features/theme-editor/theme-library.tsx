@@ -52,7 +52,7 @@ export function ThemeLibrary({ current, canEdit }: { current: string; canEdit: b
           const active = p.id === current
           return (
             <article key={p.id} className={cn('flex flex-col overflow-hidden rounded-xl border bg-card', active && 'ring-1 ring-foreground/70')}>
-              <div className="aspect-[4/3] border-b"><PresetThumb preset={p} /></div>
+              <div aria-hidden className="aspect-[4/3] border-b"><PresetThumb preset={p} /></div>
               <div className="flex flex-1 flex-col gap-1.5 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-[13px] font-semibold">{p.name}</h3>

@@ -144,17 +144,17 @@ export default function StorefrontLayout() {
           centered ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-[1fr_auto_1fr] lg:grid-cols-[auto_1fr_auto]')}>
           <div className="flex min-w-0 items-center gap-1">
             <div className="flex items-center gap-1 lg:hidden">
-              <button type="button" className="grid size-9 place-items-center" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu className="size-5" strokeWidth={1.5} /></button>
-              <button type="button" className="grid size-9 place-items-center" onClick={() => setSearchOpen((v) => !v)} aria-label="Search"><Search className="size-[18px]" strokeWidth={1.5} /></button>
+              <button type="button" className="grid size-9 pointer-coarse:size-11 place-items-center" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu className="size-5" strokeWidth={1.5} /></button>
+              <button type="button" className="grid size-9 pointer-coarse:size-11 place-items-center" onClick={() => setSearchOpen((v) => !v)} aria-label="Search"><Search className="size-[18px]" strokeWidth={1.5} /></button>
             </div>
             {centered ? <MainNav menu={menu} linkClass={linkClass} /> : <div className="hidden lg:block">{logo}</div>}
           </div>
           <div className={cn('justify-self-center', !centered && 'lg:hidden')}>{logo}</div>
           {!centered && <div className="hidden min-w-0 lg:block"><MainNav menu={menu} linkClass={linkClass} /></div>}
           <div className="flex items-center justify-end gap-0.5">
-            <button type="button" className="hidden size-9 place-items-center lg:grid" onClick={() => setSearchOpen((v) => !v)} aria-label="Search"><Search className="size-[18px]" strokeWidth={1.5} /></button>
-            <Link to={user ? '/account' : '/login'} className="grid size-9 place-items-center" aria-label="Account"><User className="size-[18px]" strokeWidth={1.5} /></Link>
-            <button type="button" className="relative grid size-9 place-items-center" onClick={() => setOpen(true)} aria-label={`Cart, ${count} items`}>
+            <button type="button" className="hidden size-9 pointer-coarse:size-11 place-items-center lg:grid" onClick={() => setSearchOpen((v) => !v)} aria-label="Search"><Search className="size-[18px]" strokeWidth={1.5} /></button>
+            <Link to={user ? '/account' : '/login'} className="grid size-9 pointer-coarse:size-11 place-items-center" aria-label="Account"><User className="size-[18px]" strokeWidth={1.5} /></Link>
+            <button type="button" className="relative grid size-9 pointer-coarse:size-11 place-items-center" onClick={() => setOpen(true)} aria-label={`Cart, ${count} items`}>
               <ShoppingBag className="size-[18px]" strokeWidth={1.5} />
               {count > 0 && (
                 <span className="absolute top-0.5 right-0 flex size-4 items-center justify-center rounded-full bg-primary text-[calc(9px*var(--fs-body,1))] font-medium text-primary-foreground">{count}</span>
@@ -281,7 +281,7 @@ function StoreFooter({ theme, config, storeName, footerText }: { theme: StoreThe
             })}
           </div>
           <nav className="flex flex-wrap content-start gap-x-5 gap-y-2 px-4 py-8 sm:px-8" aria-label="Footer">
-            {links.map((l) => <Link key={l.label + l.link} to={l.link} className="opacity-80 hover:underline hover:opacity-100">{l.label}</Link>)}
+            {links.map((l) => <Link key={l.label + l.link} to={l.link} className="opacity-80 hover:underline hover:opacity-100 pointer-coarse:inline-block pointer-coarse:py-3.5">{l.label}</Link>)}
           </nav>
         </div>
         {theme.payment_badges && payments.length > 0 && (

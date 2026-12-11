@@ -43,7 +43,7 @@ export function ActivityTimeline({ items, searchable, empty = 'Nothing has happe
       {searchable && items.length > 5 && (
         <label className="flex h-9 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15">
           <Search className="size-4 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search activity by person or event" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search activity" placeholder="Search activity by person or event" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
         </label>
       )}
       {shown.length === 0 ? <p className="py-4 text-sm text-muted-foreground">{term ? 'Nothing matches.' : empty}</p> : (
@@ -57,7 +57,7 @@ export function ActivityTimeline({ items, searchable, empty = 'Nothing has happe
               <div className="min-w-0 flex-1 pt-0.5">
                 <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-6">
                   <span className="inline-flex items-center gap-1.5 font-medium">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-muted-foreground">{initials(i.actor || 'System')}</span>
+                    <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-muted-foreground">{initials(i.actor || 'System')}</span>
                     {i.actor || 'System'}
                   </span>
                   <span className="text-muted-foreground">{i.action}</span>
