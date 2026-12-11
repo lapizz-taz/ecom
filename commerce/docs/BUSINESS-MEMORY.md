@@ -40,7 +40,7 @@ own, or with the seller's Shopify or WooCommerce store.
   panel (green done, amber already done or partly delivered, red a problem) with the order it found. New order's After creating
   is one choice (Approve now, Run the fraud check first, Send to Web Orders) and the button names it ("Create and approve", "Create
   and run the check", "Create and send to Web Orders"). Rows of tabs and chips that swipe sideways hide their scrollbar (no-scrollbar).
-- Brand icons (11 Dec 2026, from the owner's pack `brand-icons_1.zip`; built, not published yet): the official files in
+- Brand icons (11 Dec 2026, from the owner's pack `brand-icons_1.zip`; published 11 Dec 2026, live 1b1fb97, its build passed; no SQL): the official files in
   `public/brand-icons/` (svg: facebook, instagram, messenger, meta, tiktok, shopify, woocommerce; png, 1024 px: meta-business-suite,
   pathao, steadfast, carrybee, redx, bkash, paystation; README there). One component shows them everywhere,
   `src/components/brand/brand-logo.tsx` (BrandLogo with a brand and a size, BrandLogoFor with the name the app uses: a courier
@@ -52,7 +52,7 @@ own, or with the seller's Shopify or WooCommerce store.
   Google ad spot: App integrations, Ads hub, ad tracking), SSLCommerz (png) and Fullfilio's own services as blue tiles (svg: sms,
   cloud-calling, website-api, courier-history) on App integrations. Not in any pack (WhatsApp, Nagad, website chat) keep their old
   marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
-- Settings → Billing & Payments redesigned (11 Dec 2026; built, not published yet; no SQL): one strip of figures (plan, next
+- Settings → Billing & Payments redesigned (11 Dec 2026; published 11 Dec 2026, live 1b1fb97, its build passed; no SQL): one strip of figures (plan, next
   payment, account balance, SMS credits, courier checks), then tabs Overview (plan with Renew or Pay and "Pay with" bKash,
   PayStation, SSLCommerz; usage; balances with the order fee), Buy credits (SMS, balance and courier check forms, each with its
   packages; packages of other listed credits on their own), History (invoices with Pay, payments with receipts, recharges, credit
