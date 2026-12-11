@@ -51,6 +51,8 @@ interface SidebarProps {
   onToggleCollapsed?: () => void
   onNavigate?: () => void
   onAction: (action: ShellAction) => void
+  /** Desktop: an AI Messaging group's pages open in their own panel beside the menu (AiPagesPanel), not under its row. */
+  pagesPanel?: boolean
 }
 
 /** A plain row (menu search results, Collapse menu): its own hover surface. */
@@ -72,7 +74,7 @@ const reveal = (expanded: boolean, index: number) => ({
  * start with the one the open page is in. A group with one page left for this person is a plain link to it. The first
  * row goes back to the main menu. Folded to icons, a group's icon opens its first page.
  */
-function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate }: Pick<SidebarProps, 'counts' | 'collapsed' | 'onToggleCollapsed' | 'onNavigate'>) {
+function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, pagesPanel }: Pick<SidebarProps, 'counts' | 'collapsed' | 'onToggleCollapsed' | 'onNavigate' | 'pagesPanel'>) {
   const { can } = useAuth()
   const { pathname } = useLocation()
   const groups = useMemo(() => visibleAiNav(can), [can])
@@ -107,8 +109,9 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate }: Pi
         {!collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">AI Messaging</p>}
         {groups.map((group) => {
           const inside = group.items.some((i) => i.to === current)
-          // One page (the dashboard, or the only page of a group this person may open): a link, nothing to open.
-          if (group.items.length === 1 || collapsed) {
+          // One page (the dashboard, or the only page of a group this person may open): a link, nothing to open. On a
+          // computer every group is a link too: its pages are listed in the panel beside the menu (like LazyChat's).
+          if (group.items.length === 1 || collapsed || pagesPanel) {
             const item = group.items.find((i) => i.to === current) ?? group.items[0]
             const label = group.items.length === 1 ? item.label : group.label
             const badge = group.items.length === 1 ? item.badge?.(counts) : undefined
@@ -171,6 +174,69 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate }: Pi
           {!collapsed && <kbd className="text-[10px] text-sidebar-muted/70">Ctrl B</kbd>}
         </button>
       )}
+    </nav>
+  )
+}
+
+const PANEL_KEY = 'ai-pages-panel-hidden'
+const readHidden = () => { try { return localStorage.getItem(PANEL_KEY) === '1' } catch { return false } }
+
+/**
+ * AI Messaging on a computer (11 Dec 2026, at the owner's word, from LazyChat's Conversation menu): the menu lists the
+ * groups, and the open group's pages stand in a panel of their own beside it, under the group's name. A group with one
+ * page has no panel. The panel folds to a thin strip (remembered on this device).
+ */
+export function AiPagesPanel({ counts }: { counts: NavCounts }) {
+  const { can } = useAuth()
+  const { pathname } = useLocation()
+  const [hidden, setHidden] = useState(readHidden)
+  const current = currentAiLink(pathname)
+  const group = useMemo(() => visibleAiNav(can).find((g) => g.items.some((i) => i.to === current)), [can, current])
+  if (!inAiWorkspace(pathname) || !group || group.items.length < 2) return null
+  const toggle = () => setHidden((h) => { try { localStorage.setItem(PANEL_KEY, h ? '0' : '1') } catch { /* storage off */ } return !h })
+  if (hidden) {
+    return (
+      <div className="no-print sticky top-0 hidden h-dvh w-11 shrink-0 flex-col items-center border-l border-sidebar-border bg-sidebar pt-4 lg:flex">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" onClick={toggle} aria-label={`Show the ${group.label} pages`}
+              className="grid size-8 place-items-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-4">
+              <PanelLeftOpen />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">{group.label}</TooltipContent>
+        </Tooltip>
+      </div>
+    )
+  }
+  return (
+    <nav aria-label={group.label} data-testid="ai-pages-panel"
+      className="no-print sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-l border-sidebar-border bg-sidebar lg:flex">
+      {/* Opening another group slides its pages in (keyed by the group). */}
+      <div key={group.label} className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 slide-in-from-left-1 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
+      <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+        <h2 className="truncate text-[15px] font-medium text-sidebar-foreground">{group.label}</h2>
+        <button type="button" onClick={toggle} aria-label={`Hide the ${group.label} pages`}
+          className="grid size-7 shrink-0 place-items-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:size-4">
+          <PanelLeftClose />
+        </button>
+      </div>
+      <div className="grid gap-0.5 overflow-y-auto px-3 pb-4">
+        {group.items.map((item) => {
+          const here = item.to === current
+          return (
+            <Link key={item.to} to={item.to} aria-current={here ? 'page' : undefined}
+              className={cn('flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4 [&_svg]:shrink-0',
+                here ? 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border [&_svg]:text-brand'
+                  : 'text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:text-sidebar-muted')}>
+              {item.icon}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <Badge value={item.badge?.(counts)} />
+            </Link>
+          )
+        })}
+      </div>
+      </div>
     </nav>
   )
 }

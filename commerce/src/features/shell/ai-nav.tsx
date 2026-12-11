@@ -12,6 +12,8 @@ import { BrandLogo } from '@/components/brand/brand-logo'
  * Unified Inbox (the inbox itself, filling the page; added 9 Dec 2026 at the owner's word, as in the main menu),
  * AI Controls and Version Control (managers; 11 Dec 2026), and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
  * too long). Every page is still in it, under the group it was listed with; Credits sits with Billing under Settings.
+ * On a computer (11 Dec 2026, at the owner's word, like LazyChat's Conversation menu) the menu lists the groups and the
+ * open group's pages stand in a panel of their own beside it (AiPagesPanel in sidebar.tsx); on a phone they open under the row.
  */
 export interface AiNavItem {
   label: string
