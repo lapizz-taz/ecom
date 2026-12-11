@@ -43,8 +43,10 @@ interface Ctx {
 interface Widget {
   id: string
   title: string
-  span: 'full' | 'half' | 'third'
+  span: 'full' | 'wide' | 'half' | 'third'
   permission?: string
+  /** The page with everything behind the card ("View all" in its header). */
+  link?: { to: string; permission?: string }
   render: (ctx: Ctx) => ReactNode
 }
 
@@ -52,9 +54,9 @@ const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm t
 
 const WIDGETS: Widget[] = [
   { id: 'business', title: 'Business overview', span: 'full', render: (x) => <BusinessOverview {...x} /> },
-  { id: 'couriers', title: 'Courier overview', span: 'full', permission: 'orders.view', render: (x) => <CourierOverview c={x.c} /> },
+  { id: 'couriers', title: 'Courier overview', span: 'full', permission: 'orders.view', link: { to: '/admin/couriers?tab=performance', permission: 'couriers.view' }, render: (x) => <CourierOverview c={x.c} /> },
   {
-    id: 'sales', title: 'Sales', span: 'half', permission: 'reports.view',
+    id: 'sales', title: 'Sales', span: 'wide', permission: 'reports.view', link: { to: '/admin/reports' },
     render: ({ d, series }) => (
       <TrendChart data={series ?? []} xKey="bucket" format="money"
         series={d.finance ? [{ key: 'revenue', label: 'Revenue', slot: 1 }, { key: 'expenses', label: 'Expenses', slot: 2 }, { key: 'profit', label: 'Profit', slot: 3 }]
@@ -62,13 +64,13 @@ const WIDGETS: Widget[] = [
     ),
   },
   {
-    id: 'orders-chart', title: 'Orders', span: 'half', permission: 'reports.view',
+    id: 'orders-chart', title: 'Orders', span: 'third', permission: 'reports.view', link: { to: '/admin/orders/dashboard', permission: 'orders.view' },
     render: ({ series }) => (
       <BarsChart data={series ?? []} xKey="bucket" dateAxis stacked series={[{ key: 'orders', label: 'Orders', slot: 1 }, { key: 'cancelled', label: 'Cancelled', slot: 2 }]} />
     ),
   },
   {
-    id: 'status', title: 'Order status', span: 'third',
+    id: 'status', title: 'Order status', span: 'third', link: { to: '/admin/orders/dashboard', permission: 'orders.view' },
     render: ({ d }) => {
       const items = Object.entries(d.status_distribution).map(([k, v]) => ({ label: ORDER_STATUS[k as OrderStatus]?.label ?? k, value: v }))
         .sort((a, b) => b.value - a.value)
@@ -76,7 +78,7 @@ const WIDGETS: Widget[] = [
       return <ShareList items={rest > 0 ? [...items.slice(0, 7), { label: 'Other', value: rest }] : items} />
     },
   },
-  { id: 'marketing', title: 'Marketing performance', span: 'third', permission: 'marketing.view', render: ({ c }) => <MarketingWidget c={c} /> },
+  { id: 'marketing', title: 'Marketing performance', span: 'third', permission: 'marketing.view', link: { to: '/admin/marketing' }, render: ({ c }) => <MarketingWidget c={c} /> },
   {
     id: 'rates', title: 'Delivery & risk', span: 'third',
     render: ({ d }) => (
@@ -94,10 +96,10 @@ const WIDGETS: Widget[] = [
       </dl>
     ),
   },
-  { id: 'recent-orders', title: 'Recent orders', span: 'half', permission: 'orders.view', render: ({ c }) => <RecentOrders c={c} /> },
-  { id: 'recent-customers', title: 'Recent customers', span: 'half', permission: 'customers.view', render: ({ c }) => <RecentCustomers c={c} /> },
+  { id: 'recent-orders', title: 'Recent orders', span: 'half', permission: 'orders.view', link: { to: '/admin/orders' }, render: ({ c }) => <RecentOrders c={c} /> },
+  { id: 'recent-customers', title: 'Recent customers', span: 'half', permission: 'customers.view', link: { to: '/admin/customers' }, render: ({ c }) => <RecentCustomers c={c} /> },
   {
-    id: 'top-products', title: 'Top products', span: 'half',
+    id: 'top-products', title: 'Top products', span: 'third', link: { to: '/admin/products', permission: 'products.view' },
     render: ({ d }) => d.top_products.length === 0 ? <Empty>No sales in this period.</Empty> : (
       <ul className="divide-y text-sm">
         {d.top_products.map((p) => (
@@ -110,7 +112,7 @@ const WIDGETS: Widget[] = [
     ),
   },
   {
-    id: 'low-stock', title: 'Low stock', span: 'half', permission: 'inventory.view',
+    id: 'low-stock', title: 'Low stock', span: 'third', permission: 'inventory.view', link: { to: '/admin/inventory?view=alerts' },
     render: ({ d }) => d.low_stock.length === 0 ? <Empty>All products are well stocked.</Empty> : (
       <ul className="divide-y text-sm">
         {d.low_stock.map((s) => (
@@ -123,7 +125,7 @@ const WIDGETS: Widget[] = [
     ),
   },
   {
-    id: 'top-customers', title: 'Top customers', span: 'half', permission: 'customers.view',
+    id: 'top-customers', title: 'Top customers', span: 'third', permission: 'customers.view', link: { to: '/admin/customers' },
     render: ({ d }) => d.top_customers.length === 0 ? <Empty>No orders in this period.</Empty> : (
       <ul className="divide-y text-sm">
         {d.top_customers.map((c) => (
@@ -137,7 +139,7 @@ const WIDGETS: Widget[] = [
   },
 ]
 const DEFAULT_ORDER = WIDGETS.map((w) => w.id)
-const SPAN = { full: 'lg:col-span-6', half: 'lg:col-span-3', third: 'lg:col-span-2' }
+const SPAN = { full: 'lg:col-span-6', wide: 'lg:col-span-4', half: 'lg:col-span-3', third: 'lg:col-span-2' }
 
 /** The period in words for the page's subtitle: "today", "the last 7 days", "1 Dec – 6 Dec 2026". */
 function rangeLabel(range: DateRange) {
@@ -285,8 +287,16 @@ function BusinessDashboard() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-1.5 text-[15px]">
                       {editing && <GripVertical className="size-4 cursor-grab text-muted-foreground" aria-hidden />}
-                      {w.title}
+                      <h2 className="text-[15px] font-medium">{w.title}</h2>
                     </CardTitle>
+                    {!editing && !hidden && w.link && (!w.link.permission || can(w.link.permission)) && (
+                      <CardAction>
+                        <Link to={w.link.to} aria-label={`View all: ${w.title}`}
+                          className="-my-1 inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:min-h-11">
+                          View all <ChevronRight className="size-3.5" />
+                        </Link>
+                      </CardAction>
+                    )}
                     {editing && (
                       <CardAction className="flex gap-0.5">
                         <Button size="icon-sm" variant="ghost" aria-label={`Move ${w.title} up`} disabled={index === 0}
@@ -469,24 +479,39 @@ function BusinessOverview({ d, c, can, onProfit }: Ctx) {
   const f = c.finance
   const est = f?.estimate
   const returning = c.period.orders > 0 ? (100 * c.period.returning_orders) / c.period.orders : null
+  // The same figures as before, grouped by what they answer: how today is going, where the money is, who buys.
+  const groups: Array<{ title: string; tiles: ReactNode[] }> = [
+    { title: 'Today', tiles: [
+      <Tile key="sales" label="Sales" value={formatMoney(c.today.sales)} hint={`${formatNumber(c.today.orders)} orders · ${formatNumber(c.today.delivered)} delivered`} to="/admin/orders" />,
+      <Tile key="orders" label="Orders" value={formatNumber(c.today.orders)} hint={`${formatNumber(c.today.approved)} approved`} to="/admin/orders/web" />,
+      f && (f.today_estimate
+        ? <Tile key="profit" label="Profit" value={formatMoney(f.today_estimate.profit)} tone={toNumber(f.today_estimate.profit) < 0 ? 'negative' : 'positive'} hint="approved today, after costs" onClick={onProfit} />
+        : <Tile key="profit" label="Profit" value={formatMoney(f.today_profit)} tone={toNumber(f.today_profit) < 0 ? 'negative' : 'positive'} hint="delivered today, after costs" to="/admin/finance/profit-loss" />),
+    ] },
+    { title: 'Money', tiles: [
+      <Tile key="cod" label="COD with couriers" value={formatMoney(c.cod_in_transit)} hint={f ? `${formatMoney(f.cod_receivable)} delivered, not yet settled` : 'shipped, not yet delivered'} to={can('couriers.view') ? '/admin/couriers?tab=cod' : undefined} />,
+      f && <Tile key="fees" label="Courier fees" value={formatMoney(f.courier_fees)} hint="delivery, COD and return charges" to="/admin/couriers?tab=performance" />,
+      c.ad_spend !== null && <Tile key="ads" label="Ad spend" value={formatMoney(c.ad_spend)} hint="Synced from your ad accounts, plus ad costs entered in Finance" to="/admin/marketing" />,
+      f && (est
+        ? <Tile key="net" label="Profit" value={formatMoney(est.totals.profit)} tone={toNumber(est.totals.profit) < 0 ? 'negative' : 'positive'} hint={`${formatNumber(est.orders.approved)} approved orders, after all costs`} onClick={onProfit} />
+        : <Tile key="net" label="Net profit" value={formatMoney(f.net_profit)} tone={toNumber(f.net_profit) < 0 ? 'negative' : 'positive'} hint={`gross profit ${formatMoney(f.gross_profit)}`} to="/admin/finance" />),
+    ] },
+    { title: 'Customers', tiles: [
+      <Tile key="conv" label="Conversion rate" value={c.period.conversion_rate === null ? '—' : formatPercent(c.period.conversion_rate)}
+        hint={c.period.sessions ? `${formatNumber(c.period.sessions)} store visits` : 'no store visits recorded'} />,
+      <Tile key="aov" label="Average order value" value={formatMoney(c.period.average_order_value)} hint={`${formatNumber(c.period.orders)} orders · ${formatMoney(c.period.sales)}`} />,
+      <Tile key="ret" label="Returning customers" value={returning === null ? '—' : formatPercent(returning)} hint={`${formatNumber(c.period.returning_orders)} repeat orders`} to="/admin/customers" />,
+      !f && <Tile key="del" label="Delivered in period" value={formatNumber(d.delivered)} />,
+    ] },
+  ]
   return (
-    <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-      <Tile label="Today's sales" value={formatMoney(c.today.sales)} hint={`${formatNumber(c.today.orders)} orders today · ${formatNumber(c.today.delivered)} delivered`} to="/admin/orders" />
-      <Tile label="Today's orders" value={formatNumber(c.today.orders)} hint={`${formatNumber(c.today.approved)} approved today`} to="/admin/orders/web" />
-      {f && (f.today_estimate
-        ? <Tile label="Today's profit" value={formatMoney(f.today_estimate.profit)} tone={toNumber(f.today_estimate.profit) < 0 ? 'negative' : 'positive'} hint="approved today, after costs" onClick={onProfit} />
-        : <Tile label="Today's profit" value={formatMoney(f.today_profit)} tone={toNumber(f.today_profit) < 0 ? 'negative' : 'positive'} hint="delivered today, after costs" to="/admin/finance/profit-loss" />)}
-      <Tile label="COD with couriers" value={formatMoney(c.cod_in_transit)} hint={f ? `${formatMoney(f.cod_receivable)} delivered, not yet settled` : 'shipped, not yet delivered'} to={can('couriers.view') ? '/admin/couriers?tab=cod' : undefined} />
-      {f && <Tile label="Courier fees" value={formatMoney(f.courier_fees)} hint="delivery, COD and return charges" to="/admin/couriers?tab=performance" />}
-      {c.ad_spend !== null && <Tile label="Ad spend" value={formatMoney(c.ad_spend)} hint="Synced from your ad accounts, plus ad costs entered in Finance" to="/admin/marketing" />}
-      {f && (est
-        ? <Tile label="Profit" value={formatMoney(est.totals.profit)} tone={toNumber(est.totals.profit) < 0 ? 'negative' : 'positive'} hint={`${formatNumber(est.orders.approved)} approved orders, after all costs`} onClick={onProfit} />
-        : <Tile label="Net profit" value={formatMoney(f.net_profit)} tone={toNumber(f.net_profit) < 0 ? 'negative' : 'positive'} hint={`gross profit ${formatMoney(f.gross_profit)}`} to="/admin/finance" />)}
-      <Tile label="Conversion rate" value={c.period.conversion_rate === null ? '—' : formatPercent(c.period.conversion_rate)}
-        hint={c.period.sessions ? `${formatNumber(c.period.sessions)} store visits` : 'no store visits recorded'} />
-      <Tile label="Average order value" value={formatMoney(c.period.average_order_value)} hint={`${formatNumber(c.period.orders)} orders · ${formatMoney(c.period.sales)}`} />
-      <Tile label="Returning customers" value={returning === null ? '—' : formatPercent(returning)} hint={`${formatNumber(c.period.returning_orders)} repeat orders`} to="/admin/customers" />
-      {!f && <Tile label="Delivered in period" value={formatNumber(d.delivered)} />}
+    <div className="divide-y">
+      {groups.map((g) => (
+        <section key={g.title} aria-label={g.title} className="grid gap-1 py-3 first:pt-0 last:pb-0 md:grid-cols-[112px_minmax(0,1fr)]">
+          <h3 className="px-2.5 pt-2.5 text-[13px] font-medium text-muted-foreground md:px-0">{g.title}</h3>
+          <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">{g.tiles.filter(Boolean)}</div>
+        </section>
+      ))}
     </div>
   )
 }
