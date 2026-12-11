@@ -276,3 +276,43 @@ describe('Claude behind the same input and output', () => {
     expect(await checkAnthropicKey('sk-ant-test', 'nope', f as unknown as typeof fetch)).toEqual({ ok: false, error: expect.stringContaining('Anthropic has no model called nope') })
   })
 })
+
+// 11 Dec 2026: every call that turned thinking off (comment replies, photo matching, voice notes) failed on the live
+// model with only "Request contains an invalid argument."; the chat answers, with thinking on, went through.
+describe('a thinking setting Gemini refuses without saying so', () => {
+  const refuses = (rule: (body: { generationConfig: Record<string, unknown> }) => boolean) => {
+    const bodies: Array<{ generationConfig: Record<string, unknown> }> = []
+    const f = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as { generationConfig: Record<string, unknown> }
+      bodies.push(body)
+      if (rule(body)) return new Response(JSON.stringify({ error: { code: 400, message: 'Request contains an invalid argument.', status: 'INVALID_ARGUMENT' } }), { status: 400 })
+      return new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: '{"intent":"PRICE","public_reply":"Inbox e details dilam"}' }] }, finishReason: 'STOP' }] }), { status: 200 })
+    })
+    return { f, bodies }
+  }
+  const zeroBudget = (b: { generationConfig: Record<string, unknown> }) => (b.generationConfig.thinkingConfig as { thinkingBudget?: number } | undefined)?.thinkingBudget === 0
+
+  it('thinking off refused: asked again without it, and the comment reply is written', async () => {
+    const { f, bodies } = refuses(zeroBudget)
+    const out = await generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t1', json: true, thinking: 0, contents: [{ role: 'user', parts: [{ text: 'Price koto?' }] }] }, f as unknown as typeof fetch)
+    expect(JSON.parse(out.text)).toMatchObject({ intent: 'PRICE' })
+    expect(bodies).toHaveLength(2)
+    expect(bodies[1].generationConfig.thinkingConfig).toBeUndefined()
+    // Remembered: the next call goes without it at once.
+    await generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t1', thinking: 0, contents: [{ role: 'user', parts: [{ text: 'hi' }] }] }, f as unknown as typeof fetch)
+    expect(bodies).toHaveLength(3)
+  })
+
+  it('a JSON answer refused too: asked again without it', async () => {
+    const { f, bodies } = refuses((b) => zeroBudget(b) || b.generationConfig.responseMimeType === 'application/json')
+    const out = await generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t2', json: true, thinking: 0, contents: [{ role: 'user', parts: [{ text: 'Price koto?' }] }] }, f as unknown as typeof fetch)
+    expect(out.text).toContain('PRICE')
+    expect(bodies).toHaveLength(3)
+  })
+
+  it('any other invalid argument is still an error', async () => {
+    const { f } = refuses(() => true)
+    await expect(generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t3', thinking: 512, contents: [{ role: 'user', parts: [{ text: 'x' }] }] }, f as unknown as typeof fetch))
+      .rejects.toThrow(/invalid argument/)
+  })
+})
