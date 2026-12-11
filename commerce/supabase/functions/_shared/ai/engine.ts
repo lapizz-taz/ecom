@@ -18,7 +18,7 @@ import { rankPassages } from './knowledge.ts'
 import { detectProblem, type Intent, intentOf, rankExamples } from './routing.ts'
 import { focusFromHistory, sessionOf } from './session.ts'
 import { humanize } from './style.ts'
-import { notOursText, paymentText, placedText, preorderText, ticketText } from './summary.ts'
+import { notOursText, paymentText, placedText, preorderText, stillCheckingText, ticketText } from './summary.ts'
 import { createToolState, openTicket, runTool, toolsFor, type ToolState } from './tools.ts'
 import { asksOrderStatus, mentionsOrders, notFoundText, onNumber, orderNumberIn, phonesIn, statusText } from './tracking.ts'
 import type { AiContext, AiMessage, CatalogHit, InlineMedia, Outgoing, ProductCard, ProductDetail, ToolEnv } from './types.ts'
@@ -234,6 +234,13 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const lang = replyLanguage(context.settings.reply_language, ctx.state.language, customerTexts)
   const state = createToolState(ctx.state.memory, ctx.state.pending)
   if (session.start) state.memory.session = session.start
+  // The store's hand-over time passed and the team has not answered: the assistant answers the waiting messages again
+  // (the database gave the chat back and says so in the memory; said once).
+  const resumed = !!context.state.memory?.resumed
+  if (resumed) {
+    delete state.memory.resumed
+    state.steps.push({ tool: 'resumed', note: 'The team had not answered in the time the store set: the assistant answers again' })
+  }
   if (session.fresh) state.steps.push({ tool: 'session', note: 'A new chat session: the customer was away for 12 hours or more, so earlier messages are not used' })
   // The product this session is about, when nothing says so yet (the chat began with the team or another AI model):
   // the one product photo the shop last sent in it.
@@ -287,7 +294,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
 
   // How this shop shows products (AI assistant → Settings → Showing products).
   const show = showProducts(context.settings.products)
-  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied })
+  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied, resumed })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: ctx.state.pending }
   /** Products are on their way (send_product_photos). */
   const showing = () => !!state.browse || state.outgoing.some((o) => o.kind === 'cards')
@@ -540,6 +547,15 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     state.handover = 'The assistant had no answer'
   }
 
+  // Back from the team after the store's time, and still no answer to give: the customer already has the handoff
+  // message, so they are told the team is still checking; the chat stays in Unreplied and the assistant keeps answering.
+  let holding = false
+  if (resumed && state.handover && !state.ticket && !state.preorder && !state.payment) {
+    holding = true
+    state.handover = null
+    if (!text || (text.length <= 200 && OWN_GOODBYE.test(text))) text = stillCheckingText(lang)
+    state.steps.push({ tool: 'resumed', note: 'It still has no answer: the customer was told the team is still checking; the chat stays in Unreplied' })
+  }
   // A pre-order or a payment proof goes to the team with the assistant's own words, not the handoff message.
   const handoff = state.handover !== null && !state.preorder && !state.payment
   // On handing over, the model's own goodbye gives way to the store's message.
@@ -579,7 +595,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   if (handoff) outgoing.push({ kind: 'text', text: handoffMessage })
 
   const route = {
-    queue: state.ticket ? 'TICKET' as const : state.preorder ? 'PREORDER' as const : state.payment ? 'PAYMENT' as const : handoff ? 'UNREPLIED' as const : null,
+    queue: state.ticket ? 'TICKET' as const : state.preorder ? 'PREORDER' as const : state.payment ? 'PAYMENT' as const : handoff || holding ? 'UNREPLIED' as const : null,
     intent: intentOf(state.steps, { ticket: !!state.ticket, handoff, pending: state.pending, orderPlaced: !!state.orderId }),
   }
   // For Activity: the words sent, with the photos named (their prices are in the list, or on each photo).

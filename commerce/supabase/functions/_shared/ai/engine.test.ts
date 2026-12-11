@@ -1553,3 +1553,36 @@ describe('AI assistant: the owner\'s live chat on 9 and 10 Dec 2026', () => {
     expect(two).not.toContain('Sonar')
   })
 })
+
+// The hand-over timer (11 Dec 2026): the team has not answered in the store's time, so the assistant answers again.
+describe('AI assistant: back from the team after the store\'s hand-over time', () => {
+  const systemOf = (request: unknown) => String((request as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+  const waiting = (memory: Record<string, unknown>) => context(
+    [msg('m1', 'IN', 'apnader warranty policy ki?', 43_200), msg('s1', 'OUT', DEFAULT_HANDOFF, 43_190, { auto_kind: 'AI_HANDOFF' })],
+    { state: { memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: at(43_201) } })
+
+  it('it answers the waiting message, told to apologise for the wait; said once', async () => {
+    const g = fakeGemini([{ text: 'Deri hoyar jonno dukkhito. Amader sob product e 6 mash warranty ache.' }])
+    const r = await runTurn(waiting({ resumed: at(5) }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(systemOf(g.requests[0])).toContain('THE TEAM HAS NOT ANSWERED YET')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Deri hoyar jonno dukkhito. Amader sob product e 6 mash warranty ache.' }])
+    expect(r.handoff).toBe(false)
+    expect(r.route.queue).toBeNull()
+    // The mark is gone from what is remembered: the next answer is an ordinary one.
+    expect(r.state.memory.resumed).toBeUndefined()
+    expect(r.state.steps.find((s) => s.tool === 'resumed')?.note).toMatch(/answers again/)
+    // An ordinary answer is not told any of this.
+    const g2 = fakeGemini([{ text: 'Ji.' }])
+    await runTurn(waiting({}), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(systemOf(g2.requests[0])).not.toContain('THE TEAM HAS NOT ANSWERED YET')
+  })
+
+  it('still no answer: no second handoff message; the customer hears the team is still checking and the chat stays in Unreplied', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'hand_over', args: { reason: 'warranty policy is not in the shop\'s answers' } }] }])
+    const r = await runTurn(waiting({ resumed: at(5) }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Deri hoyar jonno dukkhito. Amader team bishoy ta dekhche, ekhanei janabe. Er moddhe ar kichu jante chaile bolun.' }])
+    expect(r.handoff).toBe(false)
+    expect(r.state.handover).toBeNull()
+    expect(r.route.queue).toBe('UNREPLIED')
+  })
+})

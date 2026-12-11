@@ -287,6 +287,14 @@ export function confirmingLine(lines: Array<{ name: string; variant?: string | n
   return items.length ? [DONE[lang].confirming, ...items].join('\n') : ''
 }
 
+const STILL = {
+  EN: 'Sorry for the wait. Our team is still checking this for you and will reply here. Meanwhile, tell us if there is anything else we can help with.',
+  BN: 'দেরি হওয়ার জন্য দুঃখিত। আমাদের টিম বিষয়টি দেখছে, এখানেই জানাবে। এর মধ্যে আর কিছু জানতে চাইলে বলুন।',
+  BANGLISH: 'Deri hoyar jonno dukkhito. Amader team bishoy ta dekhche, ekhanei janabe. Er moddhe ar kichu jante chaile bolun.',
+} as const
+/** The team has not answered in the store's time and the assistant still has no answer: the customer is not left in silence. */
+export const stillCheckingText = (lang: Lang) => STILL[lang]
+
 /** A photo of something the shop does not sell at all (another shop's earphones in a jewellery shop). */
 export function notOursText(lang: Lang, kinds: string[] = []): string {
   const have = kinds.map((k) => k.trim()).filter(Boolean).slice(0, 6)

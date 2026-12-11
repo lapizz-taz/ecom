@@ -57,6 +57,8 @@ export interface Memory {
   /** What each customer photo was matched to, by message id. */
   photos?: Record<string, PhotoMatch[]>
   last_order?: { id: string; number: string; total: number }
+  /** Set by the database when the store's hand-over time passed with no answer from the team: the assistant answers again (once). */
+  resumed?: string
   /** The products the order details were last asked for (variant and quantity): the same ask is not introduced twice. */
   asked_for?: string
   /** What the customer last asked to see ("silver bracelet, under ৳600"), so a follow-up keeps the preferences. */
