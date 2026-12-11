@@ -4,10 +4,11 @@ import { AI_NAV, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } fr
 const can = (...have: string[]) => (p: string) => have.includes(p)
 
 describe('the AI Messaging menu', () => {
-  it('is seven rows: the dashboard, Unified Inbox, then five groups that open to show their pages', () => {
+  it('is eight rows: the dashboard, Unified Inbox, AI Controls, then five groups that open to show their pages', () => {
     expect(AI_NAV.map((g) => [g.label, g.items.map((i) => i.label)])).toEqual([
       ['Dashboard', ['Dashboard']],
       ['Unified Inbox', ['Unified Inbox']],
+      ['AI Controls', ['AI Controls']],
       ['AI Sales Agent', ['AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map']],
       ['Sales Funnel', ['Performance', 'Lead Center', 'Orders', 'Auto Funnel']],
       ['Growth', ['Contacts', 'Segments', 'Broadcast', 'Reports']],
@@ -23,6 +24,7 @@ describe('the AI Messaging menu', () => {
   it('opens the group the open page is in', () => {
     expect(currentAiGroup('/admin/ai')).toBe('Dashboard')
     expect(currentAiGroup('/admin/ai/inbox')).toBe('Unified Inbox')
+    expect(currentAiGroup('/admin/ai/controls')).toBe('AI Controls')
     expect(currentAiGroup('/admin/ai/meta-ads')).toBe('AI Sales Agent')
     expect(currentAiGroup('/admin/ai/leads/123')).toBe('Sales Funnel')
     expect(currentAiGroup('/admin/ai/broadcast')).toBe('Growth')
@@ -34,7 +36,7 @@ describe('the AI Messaging menu', () => {
 
   it('gives every page its own address inside the workspace', () => {
     const links = AI_NAV.flatMap((g) => g.items.map((i) => i.to))
-    expect(new Set(links).size).toBe(23)
+    expect(new Set(links).size).toBe(24)
     expect(links.every((to) => inAiWorkspace(to))).toBe(true)
     expect(inAiWorkspace('/admin/inbox')).toBe(false)
     expect(inAiWorkspace('/admin/airports')).toBe(false)
@@ -57,7 +59,10 @@ describe('the AI Messaging menu', () => {
     expect(visibleAiNav(can('inbox.view', 'orders.view')).map((g) => g.label)).toEqual(['Dashboard', 'Unified Inbox', 'AI Sales Agent', 'Sales Funnel', 'Growth'])
     // Growth has one page left for them (Contacts): the menu shows it as a plain link.
     expect(visibleAiNav(can('inbox.view', 'orders.view')).find((g) => g.label === 'Growth')?.items.map((i) => i.label)).toEqual(['Contacts'])
-    expect(visibleAiNav(can('inbox.manage')).flatMap((g) => g.items).length).toBe(23)
+    expect(visibleAiNav(can('inbox.manage')).flatMap((g) => g.items).length).toBe(24)
+    // AI Controls (on and off, how it replies, how it shows products) is a manager's page.
+    expect(staff).not.toContain('AI Controls')
+    expect(visibleAiNav(can('inbox.manage')).map((g) => g.label).slice(0, 3)).toEqual(['Dashboard', 'Unified Inbox', 'AI Controls'])
   })
 
   it('counts beside Unified Inbox what waits for a person, as the main menu does', () => {

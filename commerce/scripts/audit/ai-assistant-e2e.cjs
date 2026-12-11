@@ -2600,14 +2600,14 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         await go('/admin/ai', 4500)
         const menu = page.getByTestId('ai-workspace-nav')
-        const wanted = ['Dashboard', 'Unified Inbox', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
+        const wanted = ['Dashboard', 'Unified Inbox', 'AI Controls', 'AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map', 'Performance', 'Lead Center', 'Orders',
           'Auto Funnel', 'Contacts', 'Segments', 'Broadcast', 'Reports', 'Team Overview', 'Agent Assignment', 'Team Performance', 'Business Settings', 'Credits', 'Billing']
         const clean = (list) => list.map((t) => t.trim().split('\n')[0])
         const names = clean(await menu.getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
         const groupNames = clean(await menu.locator('button[aria-expanded]').allInnerTexts().catch(() => []))
         const openNow = async () => clean(await menu.locator('button[aria-expanded="true"]').allInnerTexts().catch(() => []))
         const pagesOf = async (group) => clean(await menu.getByTestId('ai-nav-group').filter({ has: page.locator('button', { hasText: group }) }).getByRole('link', { includeHidden: true }).allInnerTexts().catch(() => []))
-        step('AI Messaging has a short menu of its own: the dashboard, Unified Inbox and five groups, nothing open on the dashboard, and all 23 pages in it',
+        step('AI Messaging has a short menu of its own: the dashboard, Unified Inbox, AI Controls and five groups, nothing open on the dashboard, and all 24 pages in it',
           JSON.stringify(groupNames) === JSON.stringify(['AI Sales Agent', 'Sales Funnel', 'Growth', 'My Team', 'Settings']) && (await openNow()).length === 0
             && wanted.every((w) => names.includes(w)) && wanted.map((w) => names.indexOf(w)).every((n, i, a) => i === 0 || n > a[i - 1]),
           JSON.stringify({ groupNames, open: await openNow(), names }))
@@ -2666,8 +2666,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           /Good (morning|afternoon|evening)/.test(dash) && /Total messages/.test(dash) && /AI handled/.test(dash) && /Human handled/.test(dash) && /Busiest day/.test(dash) && /Remaining credits/.test(dash)
             && /What to do today/.test(dash) && /Total leads/.test(dash) && /Taken by the AI/.test(dash) && /Bookings/.test(dash) && !/not installed yet/.test(dash),
           dash.slice(0, 900))
-        // Fullfilio AI, on and off, in plain switches (11 Dec 2026): chats, each channel, comments, bad comments, and the
-        // time after which a chat the team has not answered goes back to the AI. Each is saved the moment it is pressed.
+        // AI Controls, a page of its own in the side menu (11 Dec 2026, at the owner's word: not on the dashboard): Fullfilio
+        // AI on and off in plain switches (chats, each channel, comments, bad comments, the time after which a chat the team
+        // has not answered goes back to the AI), how it replies, and how it shows products.
+        const dashHasSwitches = await page.getByTestId('ai-controls').count()
+        await go('/admin/ai/controls', 4000)
+        const controlsPage = await page.locator('main').innerText().catch(() => '')
         const controls = page.getByTestId('ai-controls')
         const controlsText = await controls.innerText().catch(() => '')
         const aiRow = async () => (await call('GET', '/rest/v1/ai_settings?select=enabled,resume_after_minutes')).body?.[0]
@@ -2686,11 +2690,12 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         await page.waitForTimeout(1500)
         const timer = (await aiRow())?.resume_after_minutes
         await page.mouse.move(0, 0)
-        await shoot(page, '85-ai-on-off-desk')
-        step('the dashboard has Fullfilio AI\'s switches: chats, each channel, comments, bad comments and the hand-over time; off and on are saved at once',
-          /Fullfilio AI/.test(controlsText) && /Answer customers in chats/.test(controlsText) && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText)
-            && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText) && wasOn && offNow && /Off|no channel/i.test(offText) && onAgain && timer === 720,
-          JSON.stringify({ wasOn, offNow, offText, onAgain, timer, controlsText: controlsText.slice(0, 500) }))
+        await shoot(page, '85-ai-controls-desk', true)
+        step('AI Controls (its own page in the side menu, not on the dashboard) has Fullfilio AI\'s switches, how it replies and how it shows products; off and on are saved at once',
+          dashHasSwitches === 0 && /AI Controls/.test(controlsPage) && /How it replies/.test(controlsPage) && /Banglish \+ English/.test(controlsPage) && /Change and cancel orders/.test(controlsPage)
+            && /Showing products/.test(controlsPage) && /How many at once/.test(controlsPage) && /Fullfilio AI/.test(controlsText) && /Answer customers in chats/.test(controlsText) && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText)
+            && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText) && wasOn && offNow && /^(Off|Answering comments only)/.test(offText.trim()) && onAgain && timer === 720,
+          JSON.stringify({ dashHasSwitches, wasOn, offNow, offText, onAgain, timer, controlsText: controlsText.slice(0, 300), page: controlsPage.slice(0, 300) }))
         // Back to "Never", so no chat of this run comes back by itself.
         await controls.getByRole('combobox', { name: 'When your team has not answered' }).click().catch(() => {})
         await page.getByRole('option', { name: 'Never' }).click().catch(() => {})
@@ -2698,7 +2703,7 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
 
         // Every page of the menu opens and shows its own content (none says its SQL is missing, none fails).
         const opened = []
-        for (const [path, heading] of [['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
+        for (const [path, heading] of [['controls', 'AI Controls'], ['credits', 'Credits'], ['trainer', 'AI Trainer'], ['chat-reply', 'Chat Reply'], ['comment-reply', 'Comment Reply'], ['meta-ads', 'Meta Ads'], ['meta-conversations', 'Meta Conversation'],
           ['knowledge', 'AI Knowledge'], ['product-map', 'Product Map'], ['performance', 'Performance'], ['leads', 'Lead Center'], ['orders', 'Orders'], ['auto-funnel', 'Auto Funnel'], ['contacts', 'Contacts'],
           ['segments', 'Segments'], ['broadcast', 'Broadcast'], ['reports', 'Chat reports'], ['team', 'Team Overview'], ['assignment', 'Agent Assignment'], ['team-performance', 'Team Performance'],
           ['billing', 'Billing'], ['business', 'Business Settings']]) {

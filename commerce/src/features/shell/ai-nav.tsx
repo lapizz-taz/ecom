@@ -1,6 +1,6 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, Inbox, LayoutDashboard,
-  Megaphone, MessageCircleReply, MessagesSquare, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
+  Megaphone, MessageCircleReply, MessagesSquare, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -48,6 +48,11 @@ export const AI_NAV: AiNavGroup[] = [
       label: 'Unified Inbox', to: `${AI_HOME}/inbox`, icon: <Inbox />,
       badge: (c) => (c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) || undefined,
     }],
+  },
+  {
+    // Fullfilio AI on and off, how it replies and how it shows products, on one page (11 Dec 2026, at the owner's word).
+    label: 'AI Controls', icon: <Power />,
+    items: [{ label: 'AI Controls', to: `${AI_HOME}/controls`, icon: <Power />, permission: MANAGE }],
   },
   {
     label: 'AI Sales Agent', icon: <Bot />,
