@@ -7,7 +7,9 @@ import { cn } from '@/lib/utils'
 // colours and shape, never stretched, recoloured or cropped.
 
 export type Brand = 'facebook' | 'instagram' | 'messenger' | 'meta' | 'tiktok' | 'shopify' | 'woocommerce' | 'meta-business-suite'
-  | 'pathao' | 'steadfast' | 'carrybee' | 'redx' | 'bkash' | 'paystation'
+  | 'pathao' | 'steadfast' | 'carrybee' | 'redx' | 'bkash' | 'paystation' | 'sslcommerz' | 'google-ads'
+  // Fullfilio's own services, from the owner's extra-icons pack (blue tiles).
+  | 'sms' | 'cloud-calling' | 'website-api' | 'courier-history'
 
 /**
  * Vector files where the brand has one; the others are 1024 px PNGs with a transparent background. `tile`: a dark mark
@@ -29,6 +31,12 @@ const FILES: Record<Brand, { name: string; file: string; tile?: boolean }> = {
   redx: { name: 'RedX', file: 'png/redx.png' },
   bkash: { name: 'bKash', file: 'png/bkash.png' },
   paystation: { name: 'PayStation', file: 'png/paystation.png', tile: true },
+  sslcommerz: { name: 'SSLCommerz', file: 'png/sslcommerz.png' },
+  'google-ads': { name: 'Google Ads', file: 'png/google-ads.png' },
+  sms: { name: 'SMS', file: 'svg/sms.svg' },
+  'cloud-calling': { name: 'Cloud Calling', file: 'svg/cloud-calling.svg' },
+  'website-api': { name: 'Website API', file: 'svg/website-api.svg' },
+  'courier-history': { name: 'Courier history check', file: 'svg/courier-history.svg' },
 }
 
 export const BRANDS = Object.keys(FILES) as Brand[]
@@ -50,6 +58,7 @@ export function brandOf(value: string | null | undefined): Brand | null {
   if (k === 'metabusinesssuite' || k === 'businesssuite') return 'meta-business-suite'
   if (k === 'fb') return 'facebook'
   if (k === 'ig') return 'instagram'
+  if (k === 'google' || k === 'googleads') return 'google-ads'
   return (k in FILES ? k : null) as Brand | null
 }
 

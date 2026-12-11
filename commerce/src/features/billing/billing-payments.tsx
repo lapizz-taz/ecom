@@ -29,7 +29,7 @@ export function useMyBilling() {
 function BuyCard({ type, pricing, billing, balance, packages }: { type: BuyType; pricing: Pricing; billing: MyBilling; balance: string; packages: boolean }) {
   const money = type === 'BALANCE'
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           {money ? <Wallet className="size-4 text-muted-foreground" /> : type === 'SMS' ? <MessageSquare className="size-4 text-muted-foreground" /> : <ShieldCheck className="size-4 text-muted-foreground" />}
@@ -42,7 +42,7 @@ function BuyCard({ type, pricing, billing, balance, packages }: { type: BuyType;
           {' '}You have <span className="font-medium text-foreground tabular-nums">{balance}</span>.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="flex flex-1 flex-col gap-4">
         <BuyForm type={type} pricing={pricing} billing={billing} />
         {packages && <CreditPackages type={type} />}
       </CardContent>
@@ -63,7 +63,7 @@ function BuyForm({ type, pricing, billing, onStarted }: { type: BuyType; pricing
   const canBuy = billing.can_pay && billing.gateways.length > 0
   const invalid = !Number.isFinite(n) || tooFew || tooMany || overLimit
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       <div className="flex flex-wrap gap-1.5">
         {pricing.presets.map((p) => (
           <button key={p} type="button" onClick={() => setQty(String(p))}
@@ -86,14 +86,17 @@ function BuyForm({ type, pricing, billing, onStarted }: { type: BuyType; pricing
         <p className="text-xs text-destructive">Choose between {formatNumber(pricing.min)} and {formatNumber(pricing.max)}.</p>
       )}
       {overLimit && !tooMany && <p className="text-xs text-destructive">One online payment can be at most {formatMoney(billing.max_payment_tk)}.</p>}
-      <Button className="w-full" disabled={!canBuy || invalid} onClick={() => setPaying(n)}>
-        Pay {formatMoney(Number.isFinite(total) ? total : 0)}
-      </Button>
-      {canBuy ? (
-        <p className="text-center text-xs text-muted-foreground">With {billing.gateways.map((g) => GATEWAY_SHORT[g]).join(', ')}</p>
-      ) : (
-        <p className="text-xs text-muted-foreground">{billing.can_pay ? 'Online payment is not available yet. E-mail help@fullfilio.com to recharge.' : 'Only the owner or staff who manage settings can pay.'}</p>
-      )}
+      {/* Pay and the line under it sit at the bottom, so cards side by side line up. */}
+      <div className="mt-auto space-y-2 pt-1">
+        <Button className="w-full" disabled={!canBuy || invalid} onClick={() => setPaying(n)}>
+          Pay {formatMoney(Number.isFinite(total) ? total : 0)}
+        </Button>
+        {canBuy ? (
+          <p className="text-center text-xs text-muted-foreground">With {billing.gateways.map((g) => GATEWAY_SHORT[g]).join(', ')}</p>
+        ) : (
+          <p className="min-h-8 text-xs text-muted-foreground">{billing.can_pay ? 'Online payment is not available yet. E-mail help@fullfilio.com to recharge.' : 'Only the owner or staff who manage settings can pay.'}</p>
+        )}
+      </div>
       {paying != null && (
         <PayDialog title={money ? `Top up ${formatMoney(paying)}` : `Buy ${formatNumber(paying)} ${type === 'SMS' ? 'SMS' : 'courier check'} credits`}
           amount={money ? paying : priceFor(paying, pricing.unit_price ?? 0)} gateways={billing.gateways} onClose={() => setPaying(null)}
@@ -162,7 +165,7 @@ export function BuySection() {
     return <Card><CardContent className="p-4 text-sm text-muted-foreground">Nothing can be bought online right now. E-mail help@fullfilio.com to recharge.</CardContent></Card>
   }
   return (
-    <div className={cn('grid items-start gap-4', cards.length + loose.length > 1 && 'lg:grid-cols-2', cards.length + loose.length > 2 && 'xl:grid-cols-3')}>
+    <div className={cn('grid gap-4', cards.length + loose.length > 1 && 'lg:grid-cols-2', cards.length + loose.length > 2 && 'xl:grid-cols-3')}>
       {cards.map((x) => <BuyCard key={x.type} type={x.type} pricing={x.pricing} billing={b} balance={x.balance} packages={!unmetered(x.type)} />)}
       {loose.map((t) => {
         const name = c.balances.find((x) => x.code === t)?.name ?? (t === 'AI' ? 'AI reply credits' : t)
