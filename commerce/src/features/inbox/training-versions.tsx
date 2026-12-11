@@ -69,7 +69,7 @@ function NameDialog({ ask, view, onClose }: { ask: Ask; view: TrainingView; onCl
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {ask.mode === 'rename' ? 'The name and note help you find this version later. Its training does not change.'
-              : ask.mode === 'save' ? 'A saved version is not live. Test it in Chat Reply, then publish it when you are happy.'
+              : ask.mode === 'save' ? 'A saved version is not live. Test it in Fullfilio AI, then publish it when you are happy.'
                 : publishingOld ? `Customers will be answered from Version ${ask.version!.number} at once. What you are editing now is kept as a draft version first, so nothing is lost.`
                   : `It becomes Version ${next} and customers are answered from it at once. ${view.published ? `Version ${view.published.number} stays in the history.` : ''}`}
           </DialogDescription>
@@ -209,7 +209,7 @@ export function TrainingVersions() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => setOpen(ver)}><Eye /> Open</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setCompare({ a: ver.id, b: v.published && v.published.id !== ver.id ? v.published.id : 'draft' })}><GitCompareArrows /> Compare with…</DropdownMenuItem>
-                    <DropdownMenuItem asChild><Link to={`/admin/ai/chat-reply?version=${ver.id}`}><Play /> Test in Chat Reply</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link to={`/admin/ai/chat-reply?version=${ver.id}`}><Play /> Test in Fullfilio AI</Link></DropdownMenuItem>
                     {v.can_manage && (
                       <>
                         <DropdownMenuSeparator />

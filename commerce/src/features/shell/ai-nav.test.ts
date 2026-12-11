@@ -10,7 +10,7 @@ describe('the AI Messaging menu', () => {
       ['Unified Inbox', ['Unified Inbox']],
       ['AI Controls', ['AI Controls']],
       ['Version Control', ['Version Control']],
-      ['AI Sales Agent', ['AI Trainer', 'Chat Reply', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map']],
+      ['AI Sales Agent', ['AI Trainer', 'Fullfilio AI', 'Comment Reply', 'Meta Ads', 'Meta Conversation', 'AI Knowledge', 'AI Product Map']],
       ['Sales Funnel', ['Performance', 'Lead Center', 'Orders', 'Auto Funnel']],
       ['Growth', ['Contacts', 'Segments', 'Broadcast', 'Reports']],
       ['My Team', ['Team Overview', 'Agent Assignment', 'Team Performance']],

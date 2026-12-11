@@ -226,7 +226,7 @@ function Changes({ v, onChanged }: { v: TrainerView; onChanged: () => void }) {
     <Card data-testid="trainer-changes">
       <CardHeader>
         <CardTitle>{v.pending.length ? `${v.pending.length} ${v.pending.length === 1 ? 'change' : 'changes'} ready` : 'No changes waiting'}</CardTitle>
-        <CardDescription>{v.pending.length ? 'Add them to the training draft, test in Chat Reply, then publish.' : 'Teach it by chatting; what you teach waits here.'}</CardDescription>
+        <CardDescription>{v.pending.length ? 'Add them to the training draft, test in Fullfilio AI, then publish.' : 'Teach it by chatting; what you teach waits here.'}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {v.pending.map((c) => (
