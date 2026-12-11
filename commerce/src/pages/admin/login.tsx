@@ -1,6 +1,7 @@
 import { SignIn } from '@clerk/clerk-react'
 import { ArrowRight } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { BrandLoader } from '@/components/brand/logo'
 import { Spinner } from '@/components/common/states'
 import { AuthShell, useDarkPage } from '@/features/auth/auth-shell'
 import { authPageAppearance } from '@/features/auth/clerk'
@@ -16,11 +17,12 @@ const CANONICAL_ORIGIN = 'https://fullfilio.com'
 export default function AdminLoginPage() {
   useAdminTheme()
   const dark = useDarkPage()
-  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk } = useAuth()
+  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk, signingOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next') ?? '/admin'
+  if (signingOut) return <BrandLoader label="Signing out…" />
   if (session && access) return <Navigate to={next} replace />
 
   // Signed in but not on a team yet (or the check failed): checked again by itself, so this page goes on to the

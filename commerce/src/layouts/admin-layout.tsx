@@ -297,7 +297,7 @@ function ViewStoreItem() {
 }
 
 export default function AdminLayout() {
-  const { session, loading, access, accessLoading, accessError, can, signOut, usesClerk } = useAuth()
+  const { session, loading, access, accessLoading, accessError, can, signOut, usesClerk, signingOut } = useAuth()
   const { data: config } = useStoreConfig()
   const location = useLocation()
   const navigate = useNavigate()
@@ -333,6 +333,7 @@ export default function AdminLayout() {
     if (config?.store.name) setPageTitle('admin', `${config.store.name} · Fullfilio`)
   }, [config?.store.name])
 
+  if (signingOut) return <BrandLoader label="Signing out…" />
   if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label="Loading your workspace…" />
   if (!session) return <Navigate to={`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   // Platform team members without a business of their own work in the Super Admin panel.

@@ -2,7 +2,7 @@ import { SignIn } from '@clerk/clerk-react'
 import { dark } from '@clerk/themes'
 import { Lock, ShieldCheck } from 'lucide-react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { LogoMark, Wordmark } from '@/components/brand/logo'
+import { BrandLoader, LogoMark, Wordmark } from '@/components/brand/logo'
 import { Spinner } from '@/components/common/states'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
@@ -19,12 +19,13 @@ const safeNext = (next: string | null) => (next && next.startsWith('/super-admin
  * address; who may use the panel is still decided by the database.
  */
 export default function SuperAdminLoginPage() {
-  const { session, loading, clerkError, usesClerk } = useAuth()
+  const { session, loading, clerkError, usesClerk, signingOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   if (!superAdminUnlocked()) return <MarketingNotFound />
+  if (signingOut) return <BrandLoader label="Signing out…" />
   if (session) return <Navigate to={next} replace />
 
   return (

@@ -254,10 +254,11 @@ function Panel() {
 
 export default function SuperAdminLayout() {
   usePanelTheme()
-  const { session, loading } = useAuth()
+  const { session, loading, signingOut } = useAuth()
   const location = useLocation()
   // Not entered through the secret address on this device: look like any missing page.
   if (!superAdminUnlocked()) return <MarketingNotFound />
+  if (signingOut) return <BrandLoader label="Signing out…" />
   if (loading) return <BrandLoader label="Loading the Super Admin…" />
   if (!session) return <Navigate to={`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return (
