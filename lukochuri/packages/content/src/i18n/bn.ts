@@ -28,6 +28,10 @@ export const bn: Dictionary = {
   'common.or': 'অথবা',
   'common.loading': 'লোড হচ্ছে…',
 
+  // খেলার মধ্যে
+  'game.round': 'রাউন্ড {n}/{total}',
+  'game.roundEndless': 'রাউন্ড {n}',
+
   // Home
   'home.onePhone': 'এক ফোনে',
   'home.onePhoneHint': 'ফোন হাতে হাতে ঘুরবে। ইন্টারনেট লাগবে না।',
@@ -176,6 +180,7 @@ export const bn: Dictionary = {
   'vote.prompt': 'ইমপোস্টার কে?',
   'vote.revoteTitle': 'টাই! আবার ভোট',
   'vote.revotePrompt': 'শুধু {names}-এর মধ্যে।',
+  'vote.giveTo': 'এবার ভোট দেবে',
   'vote.passTo': 'ভোট দিতে ফোনটা {name}-কে দাও',
   'vote.secretHint': 'কেউ যেন না দেখে এমনভাবে ভোট দাও, তারপর ফোন পরের জনকে দাও।',
   'vote.confirm': '{name}-কে ভোট দাও',
@@ -218,6 +223,9 @@ export const bn: Dictionary = {
   'scores.nextRound': 'পরের রাউন্ড',
   'scores.endGame': 'খেলা শেষ করো',
   'scores.finalRound': 'বিজয়ী দেখো',
+  'scores.imposterLabel': 'ইমপোস্টার',
+  'scores.impostersLabel': 'ইমপোস্টাররা',
+  'scores.guessLabel': 'তার আন্দাজ',
   'scores.voided': 'এই রাউন্ড গোনা হয়নি: একজন ইমপোস্টার চলে গেছে।',
   'scores.points.one': '{count} পয়েন্ট',
   'scores.points.other': '{count} পয়েন্ট',

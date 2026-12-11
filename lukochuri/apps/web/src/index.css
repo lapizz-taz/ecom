@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+/* Lukochuri: hide-and-seek after dark. Ink-violet night, warm paper text, one marigold lantern. */
+@theme {
+  --color-night: #100f18;
+  --color-dusk: #191826;
+  --color-dusk-2: #222132;
+  --color-dusk-3: #2c2a40;
+  --color-line: #34324b;
+  --color-paper: #f6f1e7;
+  --color-mist: #bdb7cd;
+  --color-fog: #908aa6;
+  --color-lantern: #ffb321;
+  --color-lantern-soft: #ffd27a;
+  --color-ember: #2a1a02;
+
+  --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
+
+  --radius-card: 1.75rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
+  }
+  /* Bangla script sits taller: give it the Bangla face first and more line height. */
+  html:lang(bn) {
+    font-family: var(--font-bangla);
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.5;
+    overscroll-behavior-y: none;
+  }
+  ::selection {
+    background: var(--color-lantern);
+    color: var(--color-ember);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-lantern);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lantern);
+    outline-offset: 3px;
+    border-radius: 0.75rem;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-callout {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .safe-top {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The mascot blinks now and then; still for people who ask for less motion. */
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.8s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-eyes {
+    animation: none;
+  }
+}

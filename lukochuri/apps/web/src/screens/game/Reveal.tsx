@@ -1,0 +1,214 @@
+import type { Card, PlayerView } from '@lukochuri/engine';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
+import { Mascot } from '../../components/Mascot';
+import { Button } from '../../components/ui';
+import { useT } from '../../lib/i18n';
+import { nextToReveal, seated } from '../../lib/onePhone';
+import { useApp, usePrivateView } from '../../store/app';
+import { GameFrame, PassPhone, playerOf, WordText } from './shared';
+
+export function Reveal({ view }: { view: PlayerView }) {
+  const { t, n } = useT();
+  const dispatch = useApp((s) => s.dispatch);
+  const nextId = nextToReveal(view);
+  const [holder, setHolder] = useState<string | null>(null);
+  const [peeked, setPeeked] = useState(false);
+  const mine = usePrivateView(holder === nextId ? holder : null);
+  const player = playerOf(view, nextId);
+  if (!player || !view.round) return null;
+
+  const total = seated(view).length;
+  const done = view.round.revealedIds.length;
+  const notices = done === 0 ? view.round.notices : [];
+  const reshuffled = done === 0 && view.round.deckReshuffled;
+
+  if (holder !== player.id || !mine?.me?.card) {
+    return (
+      <GameFrame
+        view={view}
+        footer={
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => {
+              setHolder(player.id);
+              setPeeked(false);
+            }}
+          >
+            {t('reveal.imReady', { name: player.name })}
+          </Button>
+        }
+      >
+        <AnimatePresence mode="wait">
+          <PassPhone key={player.id} player={player} lead={t('reveal.giveTo')}>
+            <Progress done={done} total={total} />
+            {(notices.length > 0 || reshuffled) && (
+              <div className="mt-6 space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
+                {reshuffled && <p>{t('notice.reshuffled')}</p>}
+                {notices.map((code) => (
+                  <p key={code}>{t(`notice.${code}`)}</p>
+                ))}
+              </div>
+            )}
+            <p className="sr-only">{t('reveal.waiting', { count: n(total - done) })}</p>
+          </PassPhone>
+        </AnimatePresence>
+      </GameFrame>
+    );
+  }
+
+  return (
+    <GameFrame
+      view={view}
+      footer={
+        <Button
+          variant="primary"
+          className="w-full"
+          disabled={!peeked}
+          onClick={() => {
+            setHolder(null);
+            dispatch({ type: 'revealDone', playerId: player.id });
+          }}
+        >
+          {t('reveal.next')}
+        </Button>
+      }
+    >
+      <div className="flex flex-1 flex-col items-center justify-center gap-6">
+        <p className="text-center text-mist">{player.name}</p>
+        <PeekCard
+          card={mine.me.card}
+          language={view.settings.language}
+          onPeek={() => setPeeked(true)}
+        />
+        <p className="text-center text-sm text-fog">{t('reveal.releaseToHide')}</p>
+      </div>
+    </GameFrame>
+  );
+}
+
+function Progress({ done, total }: { done: number; total: number }) {
+  return (
+    <div className="mt-8 flex gap-1.5" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={`h-1.5 w-5 rounded-full transition-colors ${i < done ? 'bg-lantern' : 'bg-dusk-3'}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The secret card: visible only while pressed. Letting go hides it again. */
+function PeekCard({
+  card,
+  language,
+  onPeek,
+}: {
+  card: Card;
+  language: 'en' | 'bn' | 'both';
+  onPeek: () => void;
+}) {
+  const { t, text } = useT();
+  const [open, setOpen] = useState(false);
+  const show = (v: boolean) => {
+    setOpen(v);
+    if (v) onPeek();
+  };
+  const imposter = card.kind === 'imposter';
+
+  return (
+    <button
+      type="button"
+      data-testid="peek-card"
+      aria-label={t('reveal.holdToPeek')}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        show(true);
+      }}
+      onPointerUp={() => show(false)}
+      onPointerCancel={() => show(false)}
+      onLostPointerCapture={() => show(false)}
+      onKeyDown={(e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          show(true);
+        }
+      }}
+      onKeyUp={() => show(false)}
+      onBlur={() => show(false)}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`no-callout relative aspect-[3/4] w-full max-w-[18rem] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
+        open && imposter ? 'bg-lantern text-ember' : 'bg-dusk-2 text-paper'
+      }`}
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        {open ? (
+          <motion.div
+            key="face"
+            data-testid="card-face"
+            initial={{ opacity: 0, filter: 'blur(10px)', scale: 1.04 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+            exit={{ opacity: 0, filter: 'blur(10px)' }}
+            transition={{ duration: 0.18 }}
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center"
+          >
+            {card.kind === 'word' && (
+              <>
+                <span className="sr-only">{t('reveal.yourWord')}</span>
+                <span data-testid="card-word">
+                  <WordText word={card.word} language={language} />
+                </span>
+                <span className="mt-2 text-sm text-mist">
+                  {card.pack.emoji} {text(card.pack.name)}
+                </span>
+              </>
+            )}
+            {card.kind === 'imposter' && (
+              <>
+                <Mascot size={88} mood="sly" tone="light" />
+                <span
+                  data-testid="card-imposter"
+                  className="text-[1.75rem] leading-tight font-extrabold text-balance"
+                >
+                  {t('reveal.youAreImposter')}
+                </span>
+                <span className="text-sm">
+                  {t('reveal.category')}:{' '}
+                  <strong>
+                    {card.pack.emoji} {text(card.pack.name)}
+                  </strong>
+                </span>
+                {card.hint && (
+                  <span className="text-sm">
+                    {t('reveal.hint')}: <strong>{text(card.hint)}</strong>
+                  </span>
+                )}
+                <span className="mt-1 text-sm text-pretty opacity-80">{t('reveal.blendIn')}</span>
+              </>
+            )}
+            {card.kind === 'spectator' && (
+              <span className="text-mist">{t('reveal.spectator')}</span>
+            )}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="back"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
+            className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"
+          >
+            <Mascot size={104} />
+            <span className="max-w-[16ch] font-semibold text-balance text-mist">
+              {t('reveal.holdToPeek')}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}

@@ -1,0 +1,156 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// A full one-phone game for 4 players over 2 rounds at 360x740: setup, pass-and-peek reveal,
+// clues, discussion, secret ballot, the result flip, Last Gasp, scores and the end screen.
+// Also: the imposter's card never shows the word, and a reload mid-round keeps the game.
+
+const NAMES = ['Rafi', 'তাসনিম', 'Mitu', 'Joy'];
+
+async function holdCard(page: Page) {
+  const card = page.getByTestId('peek-card');
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  const face = page.getByTestId('card-face');
+  await expect(face).toBeVisible();
+  const imposter = await page.getByTestId('card-imposter').isVisible();
+  const word = imposter
+    ? null
+    : await page.getByTestId('card-word').locator('[lang=en]').innerText();
+  const all = await face.innerText();
+  await page.mouse.up();
+  await expect(face).toBeHidden();
+  return { imposter, word, all };
+}
+
+async function revealAll(page: Page) {
+  const cards: Record<string, { imposter: boolean; word: string | null; all: string }> = {};
+  for (let i = 0; i < NAMES.length; i++) {
+    const name = await page.getByTestId('pass-name').innerText();
+    expect(cards[name]).toBeUndefined();
+    await page.getByRole('button', { name: `I’m ${name}` }).click();
+    // The card is covered until pressed.
+    await expect(page.getByTestId('card-face')).toBeHidden();
+    const hide = page.getByRole('button', { name: 'Hide and pass on' });
+    await expect(hide).toBeDisabled();
+    cards[name] = await holdCard(page);
+    await hide.click();
+  }
+  const imposters = Object.keys(cards).filter((n) => cards[n]!.imposter);
+  const civilians = Object.keys(cards).filter((n) => !cards[n]!.imposter);
+  expect(imposters).toHaveLength(1);
+  const words = new Set(civilians.map((n) => cards[n]!.word));
+  expect(words.size).toBe(1);
+  const word = [...words][0]!;
+  // Secrecy: the imposter's card never holds the word.
+  expect(cards[imposters[0]!]!.all.toLowerCase()).not.toContain(word.toLowerCase());
+  return { imposter: imposters[0]!, word };
+}
+
+async function playRound(page: Page, round: number, opts: { reloadMidRound?: boolean } = {}) {
+  await expect(page.getByText(`Round ${round} of 3`).first()).toBeVisible();
+  const { imposter, word } = await revealAll(page);
+
+  // Clues: 4 players x 2 clue rounds.
+  await expect(page.getByTestId('speaker')).toBeVisible();
+  for (let turn = 0; turn < 8; turn++) {
+    if (opts.reloadMidRound && turn === 3) {
+      const speaker = await page.getByTestId('speaker-now').innerText();
+      await page.reload();
+      await expect(page.getByTestId('speaker-now')).toHaveText(speaker);
+    }
+    await page.getByRole('button', { name: 'Next player' }).click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Discuss' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go to the vote' }).click();
+
+  // Secret ballot: everyone votes for the imposter; the imposter votes for someone else.
+  for (let i = 0; i < NAMES.length; i++) {
+    const voter = await page.getByTestId('pass-name').innerText();
+    await page.getByRole('button', { name: `I’m ${voter}` }).click();
+    const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
+    await expect(page.getByRole('radio', { name: voter, exact: true })).toHaveCount(0);
+    await page.getByRole('radio', { name: target, exact: true }).click();
+    await page.getByRole('button', { name: `Vote for ${target}` }).click();
+  }
+
+  // Result: the voted player's card flips to show the role.
+  await expect(page.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();
+  await page.getByTestId('result-card').click();
+  await expect(page.getByTestId('result-role')).toHaveText('…and was the imposter!');
+  // The word stays hidden until the Last Gasp is over.
+  await expect(page.getByTestId('result-word')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Last gasp' }).click();
+
+  // Last Gasp: wrong in round 1, right in round 2.
+  await page.getByRole('button', { name: `I’m ${imposter}` }).click();
+  await page.getByPlaceholder('The secret word').fill(round === 1 ? 'definitely not it' : word);
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Scores' })).toBeVisible();
+  await expect(
+    page.getByText(
+      round === 1 ? 'Wrong! The civilians win.' : 'Right! The imposter steals points.',
+    ),
+  ).toBeVisible();
+  return { imposter };
+}
+
+test('a 4-player one-phone game over 2 rounds', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Bangla and back: the switch works on every screen.
+  await page.getByRole('radio', { name: 'বাং' }).click();
+  await expect(page.getByRole('heading', { name: 'লুকোচুরি' })).toBeVisible();
+  await page.getByRole('radio', { name: 'EN' }).click();
+
+  await page.getByRole('button', { name: 'One phone' }).click();
+  for (let i = 0; i < NAMES.length; i++) {
+    await page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(NAMES[i]!);
+  }
+  await page
+    .getByRole('radiogroup', { name: 'Rounds', exact: true })
+    .getByRole('radio', { name: '3' })
+    .click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  const first = await playRound(page, 1, { reloadMidRound: true });
+  // Round 1: imposter caught, guess wrong → each civilian +2.
+  const scores1 = page.getByTestId('scores');
+  for (const n of NAMES) {
+    await expect(scores1.getByRole('listitem').filter({ hasText: n })).toContainText(
+      n === first.imposter ? '0' : '2',
+    );
+  }
+  await page.getByRole('button', { name: 'Next round' }).click();
+
+  await playRound(page, 2);
+  await page.getByRole('button', { name: 'End game' }).click();
+
+  await expect(page.getByTestId('winner')).toBeVisible();
+  await expect(page.getByText('Most points as the imposter')).toBeVisible();
+
+  // Play again deals a new game with the same four players.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.getByTestId('pass-name')).toBeVisible();
+});
+
+test('start is blocked with fewer than 3 players', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'One phone' }).click();
+  await page
+    .getByRole('button', { name: /^Remove/ })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: /^Remove/ })
+    .first()
+    .click();
+  await expect(page.getByText('Add at least 3 players to start.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeDisabled();
+});

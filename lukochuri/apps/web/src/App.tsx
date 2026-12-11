@@ -1,0 +1,64 @@
+import { MotionConfig } from 'framer-motion';
+import { useEffect } from 'react';
+import { Dialog, Toast } from './components/ui';
+import { useT } from './lib/i18n';
+import { Game } from './screens/Game';
+import { Home } from './screens/Home';
+import { Setup } from './screens/Setup';
+import { useApp } from './store/app';
+
+export function App() {
+  const { t, lang } = useT();
+  const screen = useApp((s) => s.screen);
+  const go = useApp((s) => s.go);
+  const error = useApp((s) => s.error);
+  const clearError = useApp((s) => s.clearError);
+  const leaveOpen = useApp((s) => s.leaveOpen);
+  const askLeave = useApp((s) => s.askLeave);
+  const leaveGame = useApp((s) => s.leaveGame);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t('app.name');
+  }, [lang, t]);
+
+  // The browser or Android back button: off the home screen it goes back a step; during a game
+  // it asks "Leave game?" instead, keeping an entry in history so the game page stays.
+  useEffect(() => {
+    if (screen === 'home') return;
+    history.pushState({ lukochuri: screen }, '');
+    const onPop = () => {
+      const current = useApp.getState().screen;
+      if (current === 'game') {
+        history.pushState({ lukochuri: current }, '');
+        useApp.getState().askLeave(true);
+      } else {
+        go('home');
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [screen, go]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {screen === 'home' && <Home />}
+      {screen === 'setup' && <Setup />}
+      {screen === 'game' && <Game />}
+      <Dialog
+        open={leaveOpen}
+        title={t('leave.title')}
+        body={t('leave.body')}
+        confirm={t('leave.confirm')}
+        cancel={t('leave.stay')}
+        onConfirm={leaveGame}
+        onCancel={() => askLeave(false)}
+      />
+      <Toast message={error ? t(`error.${error.code}`) : null} onDone={clearError} />
+    </MotionConfig>
+  );
+}

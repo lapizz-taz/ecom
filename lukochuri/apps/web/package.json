@@ -1,0 +1,35 @@
+{
+  "name": "@lukochuri/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lukochuri web app: one phone pass-and-play and online rooms (PWA).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@lukochuri/content": "0.1.0",
+    "@lukochuri/engine": "0.1.0",
+    "framer-motion": "^12.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^26.0.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.8"
+  }
+}

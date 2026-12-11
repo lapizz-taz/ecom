@@ -27,6 +27,10 @@ export const en = {
   'common.or': 'or',
   'common.loading': 'Loading…',
 
+  // In game
+  'game.round': 'Round {n} of {total}',
+  'game.roundEndless': 'Round {n}',
+
   // Home
   'home.onePhone': 'One phone',
   'home.onePhoneHint': 'Pass the phone around. Works offline.',
@@ -178,6 +182,7 @@ export const en = {
   'vote.prompt': 'Who is the imposter?',
   'vote.revoteTitle': 'Tie! Vote again',
   'vote.revotePrompt': 'Only between {names}.',
+  'vote.giveTo': 'Next to vote',
   'vote.passTo': 'Give the phone to {name} to vote',
   'vote.secretHint': 'Vote where nobody can see, then pass the phone on.',
   'vote.confirm': 'Vote for {name}',
@@ -220,6 +225,9 @@ export const en = {
   'scores.nextRound': 'Next round',
   'scores.endGame': 'End game',
   'scores.finalRound': 'See the winner',
+  'scores.imposterLabel': 'Imposter',
+  'scores.impostersLabel': 'Imposters',
+  'scores.guessLabel': 'Their guess',
   'scores.voided': 'This round didn’t count: an imposter left.',
   'scores.points.one': '{count} point',
   'scores.points.other': '{count} points',

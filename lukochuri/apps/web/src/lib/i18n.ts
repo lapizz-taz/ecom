@@ -1,0 +1,43 @@
+// The UI's text, always from the dictionaries in @lukochuri/content (no hard-coded strings).
+
+import {
+  formatNumber,
+  pick,
+  translate,
+  translateCount,
+  type MessageKey,
+  type UiLang,
+  type Vars,
+} from '@lukochuri/content/i18n';
+import type { Language, Text } from '@lukochuri/engine';
+import { useApp } from '../store/app';
+
+type CountBase = Parameters<typeof translateCount>[1];
+
+export interface T {
+  lang: UiLang;
+  t: (key: MessageKey, vars?: Vars) => string;
+  tc: (base: CountBase, count: number, vars?: Vars) => string;
+  n: (value: number) => string;
+  /** A pack, mode or word name in the UI language. */
+  text: (value: Text) => string;
+}
+
+export function makeT(lang: UiLang): T {
+  return {
+    lang,
+    t: (key, vars) => translate(lang, key, vars),
+    tc: (base, count, vars) => translateCount(lang, base, count, vars),
+    n: (value) => formatNumber(value, lang),
+    text: (value) => value[lang],
+  };
+}
+
+export function useT(): T {
+  return makeT(useApp((s) => s.prefs.lang));
+}
+
+/** A secret word in the game's word language ('both' gives Bangla · English). */
+export function wordIn(value: Text, language: Language): string {
+  return pick(value, language);
+}

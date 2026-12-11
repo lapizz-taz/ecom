@@ -93,6 +93,33 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   at a party. Numbers in the Bangla UI use Bangla digits (০–৯). Plurals are `.one` / `.other` keys.
   Engine error codes and notices each have a message.
 
+## One Phone UI (phase 3)
+
+- **One store, saved after every action.** Zustand with `persist` writes preferences, saved groups,
+  the setup draft and the whole one-phone `GameState` to `localStorage` (`lukochuri:v1`). A refresh
+  or a locked phone comes back to the same screen. On one phone the device is the table, so it
+  holds the full state; the screens still render only `viewFor()`.
+- **Two kinds of view.** Shared screens use `viewFor(state, null)`, which holds no secrets. The only
+  places that read a player's private view are the card after "I'm NAME" (reveal) and the ballot.
+  The word is shown only while the card is pressed.
+- **Who holds the phone** is worked out from the view, not stored: the next player in seat order
+  who has not looked at their card (or voted). After a refresh the pass screen shows first, so a
+  card is never left open.
+- **Timers** come from the engine (`phaseEndsAt`); the phone only sends `timeUp` when one runs out.
+  The vote timer stays off on one phone (a passed ballot cannot close itself fairly).
+- **Words on cards default to both languages** (Bangla large, English under it); Setup → More
+  settings changes it. The UI language is separate (the EN / বাং switch on every screen).
+- **Voting style** (secret ballot or show of hands) is fixed when the game starts. Show of hands uses
+  the engine's `decideVote`, so no per-player votes and no vote points that round.
+- **Play again** keeps the players and settings and deals at once (`playAgain` then `startGame`).
+- **Back button:** the browser or Android back button asks "Leave the game?" during a game and goes
+  home from Setup. Leaving deletes the one-phone game.
+- **Ghost round** is listed in Setup but disabled with "Online only".
+- **Look:** the visual direction is the spec's own (dark, one bright accent, rounded cards, a hooded
+  mascot). Inter and Hind Siliguri (Bangla text uses Hind Siliguri first). Icons, the 12 avatars and
+  the mascot are drawn as SVG here; pack emoji come from the pack data. Online room, How to play,
+  Packs and Settings arrive with their phases (4, 6, 7) and are not on Home yet.
+
 ## Deploy (decided 11 Dec 2026, for phase 8)
 
 - **The web app goes to Vercel** (the owner's choice), as a new Vercel project of its own with its

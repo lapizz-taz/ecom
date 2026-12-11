@@ -1,0 +1,143 @@
+import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import { applyAction, viewFor, type GameState } from '@lukochuri/engine';
+import { describe, expect, it } from 'vitest';
+import {
+  buildGame,
+  checkSetup,
+  defaultDraft,
+  finalNames,
+  isFinalRound,
+  nextToReveal,
+  nextVoter,
+  seated,
+  voteOptions,
+} from '../src/lib/onePhone';
+
+const catalog = catalogFor();
+const NOW = 1_000_000;
+const names = ['Rafi', 'তাসনিম', 'Mitu', 'Joy'];
+
+function newGame(seed = 7): GameState {
+  const r = buildGame(defaultDraft(DEFAULT_PACK_IDS), names, catalog, { id: 'g', seed, now: NOW });
+  if (!r.ok) throw new Error(r.error.message);
+  return r.state;
+}
+
+function act(s: GameState, action: Parameters<typeof applyAction>[1]): GameState {
+  const r = applyAction(s, action, { now: NOW, catalog });
+  if (!r.ok) throw new Error(`${action.type}: ${r.error.code}`);
+  return r.state;
+}
+
+describe('setup', () => {
+  it('starts with four empty seats, the default packs and both word languages', () => {
+    const d = defaultDraft(DEFAULT_PACK_IDS);
+    expect(d.names).toHaveLength(4);
+    expect(d.settings.packIds).toEqual(DEFAULT_PACK_IDS);
+    expect(d.settings.language).toBe('both');
+    expect(d.settings.voteSec).toBe(0);
+  });
+
+  it('fills empty names and cleans the rest', () => {
+    expect(finalNames(['  Rafi ', '', '<b>Joy</b>'], (n) => `Player ${n}`)).toEqual([
+      'Rafi',
+      'Player 2',
+      'Joy',
+    ]);
+  });
+
+  it('blocks start below 3 players, above 20, or with no packs', () => {
+    const d = defaultDraft(DEFAULT_PACK_IDS);
+    expect(checkSetup({ ...d, names: ['a', 'b'] }).problem?.key).toBe('setup.needPlayers');
+    expect(checkSetup({ ...d, names: Array(21).fill('x') }).problem?.key).toBe('setup.tooMany');
+    expect(checkSetup({ ...d, settings: { ...d.settings, packIds: [] } }).problem?.key).toBe(
+      'setup.needPacks',
+    );
+    expect(checkSetup(d).problem).toBeNull();
+  });
+
+  it('warns that two imposters need 7 players, but still allows the start', () => {
+    const d = defaultDraft(DEFAULT_PACK_IDS);
+    const dt = {
+      ...d,
+      settings: { ...d.settings, mode: 'doubleTrouble' as const, imposterCount: 2 as const },
+    };
+    expect(checkSetup(dt)).toEqual({ problem: null, warning: 'setup.twoNeed7' });
+    expect(checkSetup({ ...dt, names: Array(7).fill('x') }).warning).toBeNull();
+    expect(checkSetup({ ...d, settings: { ...d.settings, mode: 'chaos' } }).warning).toBeNull();
+  });
+
+  it('builds a dealt game with the players in seat order', () => {
+    const s = newGame();
+    expect(s.phase).toBe('reveal');
+    expect(s.players.map((p) => p.name)).toEqual(names);
+    expect(s.settings.language).toBe('both');
+  });
+
+  it('reports the engine error when the game cannot start', () => {
+    const r = buildGame(defaultDraft(DEFAULT_PACK_IDS), ['a', 'b'], catalog, {
+      id: 'g',
+      seed: 1,
+      now: NOW,
+    });
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('who holds the phone', () => {
+  it('passes the reveal round the table in seat order, then moves to clues', () => {
+    let s = newGame();
+    for (const id of ['p1', 'p2', 'p3', 'p4']) {
+      expect(nextToReveal(viewFor(s, null))).toBe(id);
+      s = act(s, { type: 'revealDone', playerId: id });
+    }
+    expect(s.phase).toBe('clues');
+    expect(nextToReveal(viewFor(s, null))).toBeNull();
+  });
+
+  it('collects secret ballots in seat order, never offering a vote for yourself', () => {
+    let s = newGame();
+    for (const id of ['p1', 'p2', 'p3', 'p4']) s = act(s, { type: 'revealDone', playerId: id });
+    s = act(s, { type: 'startDiscussion' });
+    s = act(s, { type: 'endDiscussion' });
+    const view = viewFor(s, null);
+    expect(seated(view)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    expect(nextVoter(view)).toBe('p1');
+    expect(voteOptions(view, 'p1')).toEqual(['p2', 'p3', 'p4']);
+    s = act(s, { type: 'castVote', voterId: 'p1', targetId: 'p2' });
+    expect(nextVoter(viewFor(s, null))).toBe('p2');
+  });
+
+  it('offers only the tied players in a revote', () => {
+    let s = newGame();
+    for (const id of ['p1', 'p2', 'p3', 'p4']) s = act(s, { type: 'revealDone', playerId: id });
+    s = act(s, { type: 'startDiscussion' });
+    s = act(s, { type: 'endDiscussion' });
+    for (const [v, t] of [
+      ['p1', 'p2'],
+      ['p2', 'p1'],
+      ['p3', 'p1'],
+      ['p4', 'p2'],
+    ]) {
+      s = act(s, { type: 'castVote', voterId: v!, targetId: t! });
+    }
+    expect(s.phase).toBe('revote');
+    const view = viewFor(s, null);
+    expect(voteOptions(view, 'p3').sort()).toEqual(['p1', 'p2']);
+    expect(voteOptions(view, 'p1')).toEqual(['p2']);
+  });
+
+  it('knows when the last round has been scored', () => {
+    const s = newGame();
+    const view = viewFor(s, null);
+    expect(isFinalRound({ ...view, roundsPlayed: 4 })).toBe(false);
+    expect(isFinalRound({ ...view, roundsPlayed: 5 })).toBe(true);
+    expect(
+      isFinalRound({
+        ...view,
+        settings: { ...view.settings, rounds: 'endless' },
+        roundsPlayed: 99,
+      }),
+    ).toBe(false);
+  });
+});

@@ -12,7 +12,9 @@
     "node": ">=20"
   },
   "scripts": {
+    "dev": "npm run dev -w @lukochuri/web",
     "test": "npm run test --workspaces --if-present",
+    "e2e": "npm run e2e -w @lukochuri/web",
     "coverage": "npm run coverage --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",

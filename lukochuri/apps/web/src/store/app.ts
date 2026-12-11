@@ -1,0 +1,165 @@
+// The app's one store. Everything that must survive a refresh or a locked phone is persisted to
+// localStorage after every change: preferences, saved groups, the setup draft and the one-phone
+// game itself (the whole GameState: on one phone the device is the table, so it holds the truth).
+
+import {
+  applyAction,
+  viewFor,
+  type Action,
+  type GameError,
+  type GameState,
+} from '@lukochuri/engine';
+import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import type { UiLang } from '@lukochuri/content/i18n';
+import { useMemo } from 'react';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { buildGame, defaultDraft, type Draft } from '../lib/onePhone';
+
+export type Screen = 'home' | 'setup' | 'game';
+
+export interface Group {
+  id: string;
+  name: string;
+  names: string[];
+}
+
+export interface Prefs {
+  lang: UiLang;
+  adult: boolean;
+}
+
+export interface AppState {
+  screen: Screen;
+  prefs: Prefs;
+  draft: Draft;
+  groups: Group[];
+  game: GameState | null;
+  /** Secret ballot or show of hands, fixed when the game starts. */
+  voteStyle: Draft['voteStyle'];
+  /** The last refused action, shown once as a toast. Not persisted. */
+  error: GameError | null;
+  /** The "Leave game?" dialog is open. Not persisted. */
+  leaveOpen: boolean;
+
+  go: (screen: Screen) => void;
+  setLang: (lang: UiLang) => void;
+  setDraft: (change: (draft: Draft) => Draft) => void;
+  saveGroup: (name: string, names: string[]) => void;
+  deleteGroup: (id: string) => void;
+  startGame: (names: string[]) => boolean;
+  dispatch: (action: Action) => boolean;
+  /** Play again with the same players and settings. */
+  rematch: () => boolean;
+  leaveGame: () => void;
+  clearError: () => void;
+  askLeave: (open: boolean) => void;
+}
+
+function randomId(): string {
+  return crypto.randomUUID();
+}
+
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] as number;
+}
+
+export function catalogOf(prefs: Prefs) {
+  return catalogFor({ adult: prefs.adult });
+}
+
+export const STORAGE_KEY = 'lukochuri:v1';
+
+export const useApp = create<AppState>()(
+  persist(
+    (set, get) => ({
+      screen: 'home',
+      prefs: { lang: 'en', adult: false },
+      draft: defaultDraft(DEFAULT_PACK_IDS),
+      groups: [],
+      game: null,
+      voteStyle: 'secret',
+      error: null,
+      leaveOpen: false,
+
+      go: (screen) => set({ screen }),
+      setLang: (lang) => set((s) => ({ prefs: { ...s.prefs, lang } })),
+      setDraft: (change) => set((s) => ({ draft: change(s.draft) })),
+
+      saveGroup: (name, names) =>
+        set((s) => {
+          const existing = s.groups.find((g) => g.name.toLowerCase() === name.toLowerCase());
+          const group = { id: existing?.id ?? randomId(), name, names: names.slice() };
+          return { groups: [group, ...s.groups.filter((g) => g.id !== group.id)].slice(0, 12) };
+        }),
+      deleteGroup: (id) => set((s) => ({ groups: s.groups.filter((g) => g.id !== id) })),
+
+      startGame: (names) => {
+        const { draft, prefs } = get();
+        const result = buildGame(draft, names, catalogOf(prefs), {
+          id: randomId(),
+          seed: randomSeed(),
+          now: Date.now(),
+        });
+        if (!result.ok) {
+          set({ error: result.error });
+          return false;
+        }
+        set({ game: result.state, voteStyle: draft.voteStyle, screen: 'game', error: null });
+        return true;
+      },
+
+      dispatch: (action) => {
+        const { game, prefs } = get();
+        if (!game) return false;
+        const r = applyAction(game, action, { now: Date.now(), catalog: catalogOf(prefs) });
+        if (!r.ok) {
+          set({ error: r.error });
+          return false;
+        }
+        set({ game: r.state, error: null });
+        return true;
+      },
+
+      rematch: () => {
+        const { dispatch } = get();
+        return dispatch({ type: 'playAgain' }) && dispatch({ type: 'startGame' });
+      },
+
+      leaveGame: () => set({ game: null, screen: 'home', leaveOpen: false }),
+      clearError: () => set({ error: null }),
+      askLeave: (leaveOpen) => set({ leaveOpen }),
+    }),
+    {
+      name: STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({
+        screen: s.screen,
+        prefs: s.prefs,
+        draft: s.draft,
+        groups: s.groups,
+        game: s.game,
+        voteStyle: s.voteStyle,
+      }),
+      // A saved game screen with no game (or the reverse) falls back to a safe screen.
+      merge: (saved, current) => {
+        const merged = { ...current, ...(saved as Partial<AppState>) };
+        if (merged.screen === 'game' && !merged.game) merged.screen = 'home';
+        return merged;
+      },
+    },
+  ),
+);
+
+/** The shared table screen's view: never a single player's secrets. */
+export function useTableView() {
+  const game = useApp((s) => s.game);
+  return useMemo(() => (game ? viewFor(game, null) : null), [game]);
+}
+
+/** One player's private view, for the moment they hold the phone. */
+export function usePrivateView(playerId: string | null) {
+  const game = useApp((s) => s.game);
+  return useMemo(() => (game && playerId ? viewFor(game, playerId) : null), [game, playerId]);
+}

@@ -1,0 +1,114 @@
+// One-phone flow helpers. Pure functions over the engine's state and views: the rules stay in
+// the engine, these only decide whose turn it is to hold the phone.
+
+import {
+  applyAction,
+  cleanText,
+  createGame,
+  defaultSettings,
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  MIN_PLAYERS_FOR_TWO,
+  type Catalog,
+  type GameError,
+  type GameState,
+  type PlayerView,
+  type Settings,
+} from '@lukochuri/engine';
+import type { MessageKey } from '@lukochuri/content/i18n';
+
+export type VoteStyle = 'secret' | 'quick';
+
+/** What the setup screen edits before a game exists. */
+export interface Draft {
+  names: string[];
+  settings: Settings;
+  voteStyle: VoteStyle;
+}
+
+export function defaultDraft(packIds: string[]): Draft {
+  return {
+    names: ['', '', '', ''],
+    // Word cards show both languages by default: most groups mix Bangla and English.
+    settings: { ...defaultSettings(false), packIds: packIds.slice(), language: 'both' },
+    voteStyle: 'secret',
+  };
+}
+
+/** Names as they will enter the game: empty ones become "Player n" in the UI language. */
+export function finalNames(names: string[], placeholder: (n: number) => string): string[] {
+  return names.map((n, i) => cleanText(n, MAX_NAME_LENGTH) || placeholder(i + 1));
+}
+
+export interface SetupCheck {
+  /** Blocks Start. */
+  problem: { key: MessageKey; vars?: Record<string, number> } | null;
+  /** Shown, but Start still works. */
+  warning: MessageKey | null;
+}
+
+export function checkSetup(draft: Draft): SetupCheck {
+  const count = draft.names.length;
+  let problem: SetupCheck['problem'] = null;
+  if (count < MIN_PLAYERS) problem = { key: 'setup.needPlayers', vars: { min: MIN_PLAYERS } };
+  else if (count > MAX_PLAYERS) problem = { key: 'setup.tooMany', vars: { max: MAX_PLAYERS } };
+  else if (draft.settings.packIds.length === 0) problem = { key: 'setup.needPacks' };
+  const s = draft.settings;
+  const wantsTwo = s.mode === 'doubleTrouble' || (s.mode !== 'chaos' && s.imposterCount === 2);
+  const warning = wantsTwo && count < MIN_PLAYERS_FOR_TWO ? 'setup.twoNeed7' : null;
+  return { problem, warning };
+}
+
+export type BuildResult = { ok: true; state: GameState } | { ok: false; error: GameError };
+
+/** A new one-phone game with these players, already dealt (phase 'reveal'). */
+export function buildGame(
+  draft: Draft,
+  names: string[],
+  catalog: Catalog,
+  options: { id: string; seed: number; now: number },
+): BuildResult {
+  let state = createGame({ id: options.id, seed: options.seed, createdAt: options.now });
+  const steps = [
+    { type: 'updateSettings' as const, settings: draft.settings },
+    ...names.map((name, i) => ({ type: 'addPlayer' as const, id: `p${i + 1}`, name })),
+    { type: 'startGame' as const },
+  ];
+  for (const action of steps) {
+    const r = applyAction(state, action, { now: options.now, catalog });
+    if (!r.ok) return r;
+    state = r.state;
+  }
+  return { ok: true, state };
+}
+
+/** Players dealt into the current round, in seat order (the order the phone goes round). */
+export function seated(view: PlayerView): string[] {
+  const inRound = new Set(view.round?.order ?? []);
+  return view.players.filter((p) => inRound.has(p.id)).map((p) => p.id);
+}
+
+/** Who looks at their card next, or null when everyone has. */
+export function nextToReveal(view: PlayerView): string | null {
+  const done = new Set(view.round?.revealedIds ?? []);
+  return seated(view).find((id) => !done.has(id)) ?? null;
+}
+
+/** Who casts a secret ballot next, or null when everyone has. */
+export function nextVoter(view: PlayerView): string | null {
+  const done = new Set(view.round?.votedIds ?? []);
+  return seated(view).find((id) => !done.has(id)) ?? null;
+}
+
+/** Who a voter may vote for: everyone else, or in a revote the tied players other than them. */
+export function voteOptions(view: PlayerView, voterId: string): string[] {
+  const pool = view.round?.revoteCandidates ?? seated(view);
+  return pool.filter((id) => id !== voterId);
+}
+
+/** True once the last scheduled round has been scored. */
+export function isFinalRound(view: PlayerView): boolean {
+  const rounds = view.settings.rounds;
+  return rounds !== 'endless' && view.roundsPlayed >= rounds;
+}
