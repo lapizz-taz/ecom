@@ -43,7 +43,9 @@ export const JOBS: CronJob[] = [
     run: async (r) => (await r.rpc('channel_jobs_due')) === true && r.call('channels', { action: 'process_jobs' }),
   },
   {
-    name: 'channels-sync', schedule: '37 * * * *',
+    // Every 15 minutes (11 Dec 2026, was hourly): orders, products, prices and stock read again from each store, so a
+    // webhook the store never sent is caught. Linked products are updated, never made twice.
+    name: 'channels-sync', schedule: '7,22,37,52 * * * *',
     run: async (r) => (await r.rpc('channels_sync_due')) === true && r.call('channels', { action: 'sync' }),
   },
   {
