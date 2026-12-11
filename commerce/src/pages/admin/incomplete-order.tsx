@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle, ArrowLeft, Ban, Check, CheckCircle2, Copy, MessageCircle, MoreHorizontal, Phone, PhoneCall, RotateCcw, ShoppingBag, Trash2,
+  AlertTriangle, ArrowLeft, Ban, Check, CheckCircle2, Copy, MoreHorizontal, Phone, PhoneCall, RotateCcw, ShoppingBag, Trash2,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -36,7 +36,7 @@ import { abandonedCheckoutDraft, type CheckoutDraft, linkAbandonedCheckout, upda
 import { variantsByIds } from '@/services/catalog'
 import { findCustomerByPhone } from '@/services/customers'
 import { adminQuote, createManualOrder, phoneCustomerRecord, setOrderSource } from '@/services/orders'
-import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 // Web Orders → Incomplete (selling on Shopify or WooCommerce): a checkout opens on its own page, laid out like a web
 // order's (4 Dec 2026): the call card (Call, WhatsApp, Approve; the status with "What did the customer say?"), the
@@ -210,7 +210,7 @@ function View({ d }: { d: CheckoutDraft }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon-sm" variant="outline" aria-label="More actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
-              {waHref && <DropdownMenuItem asChild><a href={waHref} target="_blank" rel="noreferrer"><MessageCircle /> Send the cart on WhatsApp</a></DropdownMenuItem>}
+              {waHref && <DropdownMenuItem asChild><a href={waHref} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Send the cart on WhatsApp</a></DropdownMenuItem>}
               {d.recovery_url && <DropdownMenuItem onSelect={() => void copyText(d.recovery_url!, 'Checkout link')}><Copy /> Copy checkout link</DropdownMenuItem>}
               <DropdownMenuItem asChild><Link to="/admin/orders/abandoned"><ShoppingBag /> Abandoned Carts</Link></DropdownMenuItem>
             </DropdownMenuContent>
@@ -468,7 +468,7 @@ function CallCard({ d, status, lastNote, phone, waHref, busy, canApprove, canSav
           </div>
           <div className="flex flex-wrap gap-2">
             {phone && <CallButton size="sm" variant="outline" phone={phone} kind="WEB_ORDER" source="incomplete"><Phone /> Call</CallButton>}
-            {waHref && <Button size="sm" variant="outline" asChild><a href={waHref} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></Button>}
+            {waHref && <Button size="sm" variant="outline" asChild><a href={waHref} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> WhatsApp</a></Button>}
             {canApprove && (
               <Button size="sm" onClick={onApprove} disabled={busy || approveBlocked} title={problems.length ? `To approve, add ${problems.join(', ')}` : undefined}>
                 {approving ? <Spinner /> : <Check />} Approve

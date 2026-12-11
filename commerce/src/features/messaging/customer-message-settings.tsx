@@ -18,6 +18,7 @@ import {
   type MessageChannelAll, type MessageLanguage, type MessagingSettings, type MessagingSettingsPatch, messagingSettings,
   saveMessagingSettings, setMessagingLanguage,
 } from '@/services/messaging'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const LANGUAGE: Record<MessageLanguage, string> = { en: 'English', bn: 'Bangla (বাংলা)' }
 const CHANNEL: Record<MessageChannelAll, { label: string; to: string }> = {
@@ -232,7 +233,7 @@ function Section({ icon, title, description, channels, off, children }: {
               {channels.length ? (
                 <>
                   <span className="text-muted-foreground">On for</span>
-                  {channels.map((c) => <Link key={c} to={CHANNEL[c].to}><Badge variant="success">{CHANNEL[c].label}</Badge></Link>)}
+                  {channels.map((c) => <Link key={c} to={CHANNEL[c].to}><Badge variant="success">{c === 'WHATSAPP' && <BrandLogo brand="whatsapp" size={12} decorative />}{CHANNEL[c].label}</Badge></Link>)}
                 </>
               ) : <span className="text-amber-700">Off. {off}</span>}
             </div>

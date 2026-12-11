@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  BellRing, CheckCircle2, Clock, Copy, Download, ExternalLink, Link2, MessageCircle, MoreHorizontal, Phone, RefreshCw, ShoppingBag, ShoppingCart, TriangleAlert, UserRound,
+  BellRing, CheckCircle2, Clock, Copy, Download, ExternalLink, Link2, MoreHorizontal, Phone, RefreshCw, ShoppingBag, ShoppingCart, TriangleAlert, UserRound,
 } from 'lucide-react'
 import { type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -176,7 +176,7 @@ function StoreSection() {
         return (
           <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
             {c.phone && <Button size="icon-sm" variant="ghost" asChild><a href={`tel:${c.phone}`} aria-label="Call"><Phone /></a></Button>}
-            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={wa} target="_blank" rel="noreferrer" aria-label="Send the cart link on WhatsApp"><MessageCircle /></a></Button>}
+            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={wa} target="_blank" rel="noreferrer" aria-label="Send the cart link on WhatsApp"><BrandLogo brand="whatsapp" size={16} decorative /></a></Button>}
             {c.phone && can('orders.create') && <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?cart=${c.id}`} title="Create the order for them"><ShoppingCart /> Order</Link></Button>}
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="More"><MoreHorizontal /></Button></DropdownMenuTrigger>
@@ -427,7 +427,7 @@ function ShopifySection({ platform }: { platform: 'SHOPIFY' | 'WOOCOMMERCE' | nu
           <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={`More for ${name(a)}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             {a.order_id && <DropdownMenuItem asChild><Link to={`/admin/orders/${a.order_id}`}><ExternalLink /> Open the order</Link></DropdownMenuItem>}
-            {wa && <DropdownMenuItem asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> Send cart link on WhatsApp</a></DropdownMenuItem>}
+            {wa && <DropdownMenuItem asChild><a href={wa} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Send cart link on WhatsApp</a></DropdownMenuItem>}
             {a.recovery_url && <DropdownMenuItem onClick={() => copy(a.recovery_url!)}><Copy /> Copy checkout link</DropdownMenuItem>}
             {link && <DropdownMenuItem asChild><a href={link} target="_blank" rel="noreferrer"><ExternalLink /> Open in Shopify</a></DropdownMenuItem>}
             {can('orders.update') && a.status === 'OPEN' && <>

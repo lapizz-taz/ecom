@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Copy, MessageCircle, Phone } from 'lucide-react'
+import { Copy, Phone } from 'lucide-react'
 import { Money } from '@/components/common/money'
 import { Skeleton } from '@/components/ui/skeleton'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import type { OrderHit } from '@/services/order-search'
 import { orderCustomerRecord } from '@/services/orders'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /**
  * The customer behind a search, when every result is the same mobile number:
@@ -44,7 +45,7 @@ export function SearchCustomerPanel({ hits }: { hits: OrderHit[] }) {
               <Copy className="size-3.5" />
             </button>
             <a href={`tel:${first.customer_phone}`} aria-label="Call" className="rounded p-1 hover:bg-muted hover:text-foreground"><Phone className="size-3.5" /></a>
-            {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded p-1 hover:bg-muted hover:text-foreground"><MessageCircle className="size-3.5" /></a>}
+            {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded p-1 hover:bg-muted hover:text-foreground"><BrandLogo brand="whatsapp" size={14} decorative /></a>}
           </div>
         </div>
       </div>

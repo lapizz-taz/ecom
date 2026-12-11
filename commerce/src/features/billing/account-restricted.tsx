@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, Clock, Copy, Lock, MessageCircle, RefreshCw } from 'lucide-react'
+import { CalendarClock, Clock, Copy, Lock, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { LoadingState } from '@/components/common/states'
@@ -12,6 +12,7 @@ import { myPlan, type MyPlan, renewNow } from '@/services/billing'
 import { payInvoice } from '@/services/credits'
 import { ActivationSetup } from './activation-setup'
 import { PayDialog, useMyCredits } from './credits-section'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /** Shown instead of the admin when the account is blocked (waiting for activation, expired, suspended or closed). */
 export function AccountRestricted({ email, onSignOut }: { email: string; onSignOut: () => void }) {
@@ -90,7 +91,7 @@ function ActivationScreen({ plan, email, onSignOut }: { plan: MyPlan; email: str
           <div className="flex flex-wrap gap-2">
             {a.whatsapp_number ? (
               <Button size="lg" asChild className="bg-emerald-600 text-white hover:bg-emerald-700">
-                <a href={waLink(a.whatsapp_number, a.whatsapp_message)} target="_blank" rel="noreferrer"><MessageCircle /> Open WhatsApp</a>
+                <a href={waLink(a.whatsapp_number, a.whatsapp_message)} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Open WhatsApp</a>
               </Button>
             ) : <p className="text-sm text-muted-foreground">The WhatsApp number is not set yet; please contact the Fullfilio team.</p>}
             <Button size="lg" variant="outline" onClick={() => {

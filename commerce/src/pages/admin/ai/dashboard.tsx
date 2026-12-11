@@ -112,7 +112,7 @@ export default function AiDashboardPage() {
               <StatCard label="All chat orders" value={formatNumber(d.orders.total)} hint={formatMoney(d.orders.value)} />
               <StatCard label="Messenger" icon={<BrandLogo brand="messenger" size={16} decorative />} value={formatNumber(d.orders.by_platform.FACEBOOK ?? 0)} />
               <StatCard label="Instagram" icon={<BrandLogo brand="instagram" size={16} decorative />} value={formatNumber(d.orders.by_platform.INSTAGRAM ?? 0)} />
-              <StatCard label="WhatsApp" value={formatNumber(d.orders.by_platform.WHATSAPP ?? 0)} />
+              <StatCard label="WhatsApp" icon={<BrandLogo brand="whatsapp" size={16} decorative />} value={formatNumber(d.orders.by_platform.WHATSAPP ?? 0)} />
               <StatCard label="Chat to order" value={rate(d.orders.converted, d.orders.new_chats)} hint={`${formatNumber(d.orders.converted)} of ${formatNumber(d.orders.new_chats)} new chats`} />
             </StatGroup>
           </Panel>

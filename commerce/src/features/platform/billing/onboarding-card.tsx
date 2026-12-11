@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CreditCard, MessageCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CreditCard } from 'lucide-react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
@@ -14,6 +14,7 @@ import { formatDateTime, formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { activateMerchant, type OnboardingSettings, pendingActivations, platformSettings, saveOnboarding } from '@/services/billing'
+import { brandIcon } from '@/components/brand/brand-logo'
 
 const PLACEHOLDERS = ['{business}', '{name}', '{phone}', '{email}', '{plan}', '{price}', '{interval}']
 
@@ -45,7 +46,7 @@ export function OnboardingCard() {
   if (!draft) return <LoadingState />
   const editable = can('subscriptions', 'manage')
   const set = (patch: Partial<OnboardingSettings>) => setDraft({ ...draft, ...patch })
-  const Option = ({ value, icon: Icon, title, text }: { value: OnboardingSettings['method']; icon: typeof CreditCard; title: string; text: string }) => (
+  const Option = ({ value, icon: Icon, title, text }: { value: OnboardingSettings['method']; icon: typeof CreditCard | ((p: { className?: string }) => ReactNode); title: string; text: string }) => (
     <button type="button" disabled={!editable} onClick={() => set({ method: value })}
       className={cn('flex gap-3 rounded-xl border p-3 text-left transition-colors disabled:opacity-70', draft.method === value ? 'border-foreground bg-muted/50' : 'hover:bg-muted/30')}>
       <Icon className="mt-0.5 size-5 shrink-0" />
@@ -62,7 +63,7 @@ export function OnboardingCard() {
         <div className="grid gap-2 sm:grid-cols-2">
           <Option value="online_payment" icon={CreditCard} title="Online payment, automatic activation"
             text="They pay the first invoice with bKash or PayStation; the account opens when the gateway confirms the payment." />
-          <Option value="whatsapp" icon={MessageCircle} title="WhatsApp, activated by the team"
+          <Option value="whatsapp" icon={brandIcon('whatsapp')} title="WhatsApp, activated by the team"
             text="They send a prefilled WhatsApp message to the official number; someone here activates the account." />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
