@@ -1134,6 +1134,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   warnings; a model failure, an unknown refusal or an unconfirmed send stays an error (`runner.ts`, test in
   `runner.test.ts`). The owner checks Page Quality in Meta Business Suite; both holds followed bursts of product photos
   (not proven to be the cause).
+- Error #17765, the permanent fix (live d15bdc2, 12 Dec 2026; SQL 24 `20261231000700_ai_product_send.sql` run on the live
+  database by the owner, checked). The warning above still joined the same Error Tracker entry and reopened it (20:09, after
+  it was live). Counts on Sonar: 30 AI messages (16 photos) to one chat in 15 minutes on 9 Dec before the 11:58 hold, 46 (20
+  photos) on 11 Dec before the 19:49 hold, a handful at any other time. Every store now:
+  - Showing products → "How they are sent on Messenger and Instagram" (ai_settings.products.send, part of the training
+    versions): Carousel + safety limit (CAROUSEL_LIMIT, none saved means this), Carousel, or One by one (photo then words
+    for the first 5, the rest in one text). Carousel: up to 10 products in one generic-template message (`sendCarousel` in
+    `meta.ts`; photo by its link, Shopify as the JPEG copy; refused for its content → one text message); one product alone
+    still goes as its photo then its words. Limit: at most 15 assistant (or automation) messages to one customer in 15
+    minutes; more products go as one text list. The old way (every product as photo then words, up to 20) is gone, at the
+    owner's word. WhatsApp: one by one, at most 5. Website chat: unchanged.
+  - While Meta holds the Page (channel FAILED, the hold's words, noted less than 30 minutes ago), no AI answer is made or
+    sent there; the chat waits in Unreplied with why, and the next message after 30 minutes tries once (`heldSince`).
+  - A refusal about the store's own Page, connection or customer is not written to the error log at all
+    (`storeSideRefusal`); a model failure, an unknown refusal or an unconfirmed send is.
+  - Automatic messages (AI, automations, broadcasts) are never sent outside Meta's 24 hours (checked); only a person's own
+    reply uses the HUMAN_AGENT tag. Offered, not built: a per-Page limit across all customers (about 60 AI messages a
+    minute). No developer setting lifts a Page hold; sending around one is policy evasion and would risk the shared Meta app.
+  - Not checked live: carousels with real photos on Messenger; the browser run (`ai-assistant-e2e.cjs`) still expects photos
+    one by one and was not re-run.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
