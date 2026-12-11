@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // colours and shape, never stretched, recoloured or cropped.
 
 export type Brand = 'facebook' | 'instagram' | 'messenger' | 'meta' | 'tiktok' | 'shopify' | 'woocommerce' | 'meta-business-suite'
-  | 'pathao' | 'steadfast' | 'carrybee' | 'redx' | 'bkash' | 'paystation' | 'sslcommerz' | 'google-ads'
+  | 'pathao' | 'steadfast' | 'carrybee' | 'redx' | 'bkash' | 'paystation' | 'sslcommerz' | 'google-ads' | 'whatsapp'
   // Fullfilio's own services, from the owner's extra-icons pack (blue tiles).
   | 'sms' | 'cloud-calling' | 'website-api' | 'courier-history'
 
@@ -33,6 +33,8 @@ const FILES: Record<Brand, { name: string; file: string; tile?: boolean }> = {
   paystation: { name: 'PayStation', file: 'png/paystation.png', tile: true },
   sslcommerz: { name: 'SSLCommerz', file: 'png/sslcommerz.png' },
   'google-ads': { name: 'Google Ads', file: 'png/google-ads.png' },
+  // The owner's WhatsApp Business icon (11 Dec 2026): the app icon cut from the backdrop it came on, nothing else changed.
+  whatsapp: { name: 'WhatsApp', file: 'png/whatsapp-business.png' },
   sms: { name: 'SMS', file: 'svg/sms.svg' },
   'cloud-calling': { name: 'Cloud Calling', file: 'svg/cloud-calling.svg' },
   'website-api': { name: 'Website API', file: 'svg/website-api.svg' },
@@ -48,7 +50,7 @@ export const brandName = (brand: Brand) => FILES[brand].name
 /**
  * A brand key from the way the app names it: a courier provider ("pathao", "STEADFAST", "Carry Bee"), a payment
  * gateway ("bkash"), a sales channel ("SHOPIFY", "woocommerce"), an ad platform ("meta", "TIKTOK") or an inbox
- * platform ("FACEBOOK", "INSTAGRAM"). Null for anything that is not one of these brands (Google, WhatsApp, Nagad, …).
+ * platform ("FACEBOOK", "INSTAGRAM", "WHATSAPP"). Null for anything that is not one of these brands (Nagad, …).
  */
 export function brandOf(value: string | null | undefined): Brand | null {
   const k = String(value ?? '').toLowerCase().replace(/[^a-z]/g, '')
@@ -59,6 +61,7 @@ export function brandOf(value: string | null | undefined): Brand | null {
   if (k === 'fb') return 'facebook'
   if (k === 'ig') return 'instagram'
   if (k === 'google' || k === 'googleads') return 'google-ads'
+  if (k === 'whatsapp' || k === 'wa' || k === 'whatsappbusiness') return 'whatsapp'
   return (k in FILES ? k : null) as Brand | null
 }
 
@@ -91,7 +94,7 @@ const LEADING: Array<[RegExp, Brand]> = [
   [/^woo(commerce)?\b/i, 'woocommerce'], [/^google\b/i, 'google-ads'], [/^pathao\b/i, 'pathao'], [/^steadfast\b/i, 'steadfast'],
   [/^carry ?bee\b/i, 'carrybee'], [/^red ?x\b/i, 'redx'], [/^b-?kash\b/i, 'bkash'], [/^pay ?station\b/i, 'paystation'],
   [/^sslcommerz\b/i, 'sslcommerz'], [/^website api\b/i, 'website-api'], [/^cloud calling\b/i, 'cloud-calling'],
-  [/^(courier history|bd courier)\b/i, 'courier-history'], [/^sms\b/, 'sms'],
+  [/^(courier history|bd courier)\b/i, 'courier-history'], [/^sms\b/, 'sms'], [/^whats ?app\b/i, 'whatsapp'],
 ]
 export function brandIn(label: string | null | undefined): Brand | null {
   const t = String(label ?? '').trim()

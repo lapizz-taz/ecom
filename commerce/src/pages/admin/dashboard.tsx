@@ -239,15 +239,21 @@ function BusinessDashboard() {
       <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
-      {/* Where every order is, what is waiting, and the team's help: one row, equal heights. */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_260px_200px]">
+      {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         {can('orders.view') && <OrdersNow />}
-        {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
-        <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-          className="relative hidden min-h-[200px] overflow-hidden rounded-xl border transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:block">
-          <img src="/media/support-team.webp" alt="Our team, on your side: real people from the Fullfilio team help you set up, connect your couriers and fix any issue."
-            width={640} height={640} className="absolute inset-0 size-full object-cover object-left-top" />
-        </Link>
+        <div className="grid min-w-0 content-start gap-4">
+          {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
+          <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
+            className="group hidden items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
+            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover object-left-top" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">Our team, on your side</span>
+              <span className="block text-xs text-muted-foreground">Real people help you set up, connect couriers and fix any issue</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
       </div>
 
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
@@ -329,27 +335,37 @@ function OrdersNow() {
     { label: 'Lost', n: a.LOST ?? 0, to: '/admin/orders/approved?tab=LOST', tone: 'text-red-700 dark:text-red-400' },
   ]
   const onTheWay = way.reduce((t, w) => t + w.n, 0)
+  // The stage most active orders wait at (delivered is the end of the way, not a wait): drawn in green.
+  const waiting = way.slice(0, 4)
+  const most = waiting.reduce((m, w) => (w.n > m.n ? w : m), { label: '', n: 0, to: '', fill: '' })
+  const fill = (w: (typeof way)[number]) => (most.n > 0 && w.label === most.label ? 'bg-emerald-600 dark:bg-emerald-500' : w.fill)
   if (!can('orders.view')) return null
   return (
-    <section aria-label="Orders by status" className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-5">
+    <section aria-label="Orders by status" className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-medium">Orders now</h2>
+        <h2 className="text-[17px] font-medium">Orders now</h2>
         <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           <span className="font-mono text-foreground tabular-nums">{loaded ? formatNumber(total) : '—'}</span> total orders <ArrowRight className="size-3" />
         </Link>
       </div>
-      <div className="mt-4 flex h-2.5 gap-[3px] overflow-hidden rounded-full" aria-hidden>
+      {loaded && most.n > 0 && (
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          Most active orders are at <Link to={most.to} className="font-medium text-foreground underline-offset-4 hover:underline">{most.label}</Link>
+          <span className="font-mono tabular-nums"> · {formatNumber(most.n)} of {formatNumber(waiting.reduce((t, w) => t + w.n, 0))}</span>
+        </p>
+      )}
+      <div className="mt-4 flex h-3 gap-[3px] overflow-hidden rounded-full" aria-hidden>
         {loaded && onTheWay > 0
-          ? way.filter((w) => w.n > 0).map((w) => <span key={w.label} className={cn('h-full min-w-1.5 rounded-[3px]', w.fill)} style={{ flexGrow: w.n }} />)
+          ? way.filter((w) => w.n > 0).map((w) => <span key={w.label} className={cn('h-full min-w-1.5 rounded-[3px]', fill(w))} style={{ flexGrow: w.n }} />)
           : <span className="h-full flex-1 rounded-full bg-muted" />}
       </div>
       <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
         {way.map((w) => (
           <Link key={w.label} to={w.to} className="group min-w-0 rounded-lg py-1">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
-              <span className={cn('size-2 shrink-0 rounded-[2px]', w.fill)} /><span className="truncate">{w.label}</span>
+              <span className={cn('size-2 shrink-0 rounded-[2px]', fill(w))} /><span className="truncate">{w.label}</span>
             </span>
-            <span className="mt-1.5 block text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? formatNumber(w.n) : '—'}</span>
+            <span className="mt-1.5 block text-[28px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? formatNumber(w.n) : '—'}</span>
           </Link>
         ))}
       </div>
