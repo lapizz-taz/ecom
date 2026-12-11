@@ -1,0 +1,1449 @@
+{
+  "id": "objects",
+  "name": {
+    "en": "Everyday Objects",
+    "bn": "দৈনন্দিন জিনিস"
+  },
+  "emoji": "🧺",
+  "premium": false,
+  "words": [
+    {
+      "id": "hari-patil",
+      "en": "Hari-patil",
+      "bn": "হাঁড়ি-পাতিল",
+      "close": {
+        "en": "Kadai",
+        "bn": "কড়াই"
+      },
+      "hints": [
+        {
+          "en": "Kitchen",
+          "bn": "রান্নাঘর"
+        },
+        {
+          "en": "Pots for cooking rice and curry",
+          "bn": "ভাত-তরকারি রাঁধার পাত্র"
+        }
+      ],
+      "aliases": [
+        "hari patil",
+        "haripatil",
+        "pots",
+        "hari",
+        "হাঁড়ি"
+      ]
+    },
+    {
+      "id": "kadai",
+      "en": "Kadai",
+      "bn": "কড়াই",
+      "close": {
+        "en": "Tawa",
+        "bn": "তাওয়া"
+      },
+      "hints": [
+        {
+          "en": "Frying",
+          "bn": "ভাজাভুজি"
+        },
+        {
+          "en": "Deep iron pan with two handles",
+          "bn": "দুই হাতলওয়ালা গভীর লোহার পাত্র"
+        }
+      ],
+      "aliases": [
+        "korai",
+        "karahi",
+        "wok"
+      ]
+    },
+    {
+      "id": "tawa",
+      "en": "Tawa",
+      "bn": "তাওয়া",
+      "close": {
+        "en": "Kadai",
+        "bn": "কড়াই"
+      },
+      "hints": [
+        {
+          "en": "Flat",
+          "bn": "চ্যাপ্টা"
+        },
+        {
+          "en": "Hot iron disc for making ruti",
+          "bn": "রুটি সেঁকার লোহার চাটু"
+        }
+      ],
+      "aliases": [
+        "taoa",
+        "griddle"
+      ]
+    },
+    {
+      "id": "boti",
+      "en": "Boti",
+      "bn": "বঁটি",
+      "close": {
+        "en": "Knife",
+        "bn": "ছুরি"
+      },
+      "hints": [
+        {
+          "en": "Sharp",
+          "bn": "ধারালো"
+        },
+        {
+          "en": "Held down with your foot while you cut",
+          "bn": "পা দিয়ে চেপে বসে কুটনো কাটা"
+        }
+      ],
+      "aliases": [
+        "bonti",
+        "bothi",
+        "বটি"
+      ]
+    },
+    {
+      "id": "nail-cutter",
+      "en": "Nail Cutter",
+      "bn": "নেইল কাটার",
+      "close": {
+        "en": "Scissors",
+        "bn": "কাঁচি"
+      },
+      "hints": [
+        {
+          "en": "Weekly job",
+          "bn": "সাপ্তাহিক কাজ"
+        },
+        {
+          "en": "Clips what grows on your fingertips",
+          "bn": "আঙুলের মাথার বাড়তি অংশ কাটে"
+        }
+      ],
+      "aliases": [
+        "nailcutter",
+        "nail clipper"
+      ]
+    },
+    {
+      "id": "hamandista",
+      "en": "Hamandista",
+      "bn": "হামানদিস্তা",
+      "close": {
+        "en": "Sil-pata",
+        "bn": "শিল-পাটা"
+      },
+      "hints": [
+        {
+          "en": "Thump thump",
+          "bn": "ঠুকঠাক"
+        },
+        {
+          "en": "Metal bowl and rod for pounding",
+          "bn": "ধাতুর বাটি আর দণ্ড, ছেঁচে গুঁড়া করে"
+        }
+      ],
+      "aliases": [
+        "mortar and pestle",
+        "haman dista",
+        "hamam dista"
+      ]
+    },
+    {
+      "id": "hand-fan",
+      "en": "Hand Fan",
+      "bn": "হাতপাখা",
+      "close": {
+        "en": "Ceiling Fan",
+        "bn": "সিলিং ফ্যান"
+      },
+      "hints": [
+        {
+          "en": "Summer",
+          "bn": "গরমকাল"
+        },
+        {
+          "en": "Woven, waved when the power goes",
+          "bn": "কারেন্ট গেলে নাড়ানো বোনা জিনিস"
+        }
+      ],
+      "aliases": [
+        "hatpakha",
+        "haat pakha",
+        "pakha",
+        "তালপাখা"
+      ]
+    },
+    {
+      "id": "ceiling-fan",
+      "en": "Ceiling Fan",
+      "bn": "সিলিং ফ্যান",
+      "close": {
+        "en": "Table Fan",
+        "bn": "টেবিল ফ্যান"
+      },
+      "hints": [
+        {
+          "en": "Overhead",
+          "bn": "মাথার ওপরে"
+        },
+        {
+          "en": "Three blades spinning on a rod",
+          "bn": "রডে ঝোলানো তিনটা ডানা ঘোরে"
+        }
+      ],
+      "aliases": [
+        "fan",
+        "ফ্যান"
+      ]
+    },
+    {
+      "id": "mosquito-net",
+      "en": "Mosquito Net",
+      "bn": "মশারি",
+      "close": {
+        "en": "Bed Sheet",
+        "bn": "বিছানার চাদর"
+      },
+      "hints": [
+        {
+          "en": "Bedtime",
+          "bn": "ঘুমের সময়"
+        },
+        {
+          "en": "Tied to the four corners of the bed",
+          "bn": "খাটের চার কোনায় টানানো হয়"
+        }
+      ],
+      "aliases": [
+        "moshari",
+        "mashari"
+      ]
+    },
+    {
+      "id": "hurricane-lamp",
+      "en": "Hurricane Lamp",
+      "bn": "হারিকেন",
+      "close": {
+        "en": "Kupi",
+        "bn": "কুপি"
+      },
+      "hints": [
+        {
+          "en": "Old days",
+          "bn": "পুরনো দিন"
+        },
+        {
+          "en": "Glass chimney, kerosene flame",
+          "bn": "কাচের চিমনি, কেরোসিনের শিখা"
+        }
+      ],
+      "aliases": [
+        "hariken",
+        "lantern",
+        "kerosene lamp"
+      ]
+    },
+    {
+      "id": "kupi",
+      "en": "Kupi",
+      "bn": "কুপি",
+      "close": {
+        "en": "Hurricane Lamp",
+        "bn": "হারিকেন"
+      },
+      "hints": [
+        {
+          "en": "Tiny flame",
+          "bn": "ছোট্ট শিখা"
+        },
+        {
+          "en": "Small tin lamp with a wick",
+          "bn": "সলতে দেওয়া টিনের ছোট বাতি"
+        }
+      ],
+      "aliases": [
+        "kupi bati",
+        "oil lamp",
+        "কুপিবাতি"
+      ]
+    },
+    {
+      "id": "pillow",
+      "en": "Pillow",
+      "bn": "বালিশ",
+      "close": {
+        "en": "Kolbalish",
+        "bn": "কোলবালিশ"
+      },
+      "hints": [
+        {
+          "en": "Bed",
+          "bn": "বিছানা"
+        },
+        {
+          "en": "Your head rests on it",
+          "bn": "মাথা রেখে ঘুমাই"
+        }
+      ],
+      "aliases": [
+        "balish"
+      ]
+    },
+    {
+      "id": "kolbalish",
+      "en": "Kolbalish",
+      "bn": "কোলবালিশ",
+      "close": {
+        "en": "Pillow",
+        "bn": "বালিশ"
+      },
+      "hints": [
+        {
+          "en": "Cosy buddy",
+          "bn": "আরামের সঙ্গী"
+        },
+        {
+          "en": "Long and round, hugged while sleeping",
+          "bn": "লম্বা গোল, ঘুমের সময় জড়িয়ে ধরি"
+        }
+      ],
+      "aliases": [
+        "kol balish",
+        "bolster",
+        "side pillow"
+      ]
+    },
+    {
+      "id": "kantha",
+      "en": "Kantha",
+      "bn": "কাঁথা",
+      "close": {
+        "en": "Blanket",
+        "bn": "কম্বল"
+      },
+      "hints": [
+        {
+          "en": "Handmade",
+          "bn": "হাতের কাজ"
+        },
+        {
+          "en": "Old saris stitched in layers",
+          "bn": "পুরনো শাড়ি স্তরে স্তরে সেলাই"
+        }
+      ],
+      "aliases": [
+        "katha",
+        "nakshi kantha",
+        "নকশিকাঁথা"
+      ]
+    },
+    {
+      "id": "lep",
+      "en": "Lep",
+      "bn": "লেপ",
+      "close": {
+        "en": "Blanket",
+        "bn": "কম্বল"
+      },
+      "hints": [
+        {
+          "en": "Fluffy",
+          "bn": "তুলতুলে"
+        },
+        {
+          "en": "Cotton-stuffed winter cover",
+          "bn": "তুলা ভরা শীতের গায়ের ঢাকনা"
+        }
+      ],
+      "aliases": [
+        "leap",
+        "quilt"
+      ]
+    },
+    {
+      "id": "umbrella",
+      "en": "Umbrella",
+      "bn": "ছাতা",
+      "close": {
+        "en": "Raincoat",
+        "bn": "রেইনকোট"
+      },
+      "hints": [
+        {
+          "en": "Rainy day",
+          "bn": "বর্ষার দিন"
+        },
+        {
+          "en": "Opens over your head",
+          "bn": "মাথার ওপর মেলে ধরি"
+        }
+      ],
+      "aliases": [
+        "chata",
+        "chhata"
+      ]
+    },
+    {
+      "id": "bucket",
+      "en": "Bucket",
+      "bn": "বালতি",
+      "close": {
+        "en": "Kolshi",
+        "bn": "কলসি"
+      },
+      "hints": [
+        {
+          "en": "Bathroom",
+          "bn": "গোসলখানা"
+        },
+        {
+          "en": "Carries water, has a handle",
+          "bn": "হাতল ধরে পানি বয়ে আনা"
+        }
+      ],
+      "aliases": [
+        "balti"
+      ]
+    },
+    {
+      "id": "mug",
+      "en": "Mug",
+      "bn": "মগ",
+      "close": {
+        "en": "Bucket",
+        "bn": "বালতি"
+      },
+      "hints": [
+        {
+          "en": "Splash",
+          "bn": "ঝপাৎ"
+        },
+        {
+          "en": "Pours water over you while bathing",
+          "bn": "গোসলের সময় গায়ে পানি ঢালার পাত্র"
+        }
+      ],
+      "aliases": [
+        "plastic mug"
+      ]
+    },
+    {
+      "id": "bodna",
+      "en": "Bodna",
+      "bn": "বদনা",
+      "close": {
+        "en": "Mug",
+        "bn": "মগ"
+      },
+      "hints": [
+        {
+          "en": "Spout",
+          "bn": "নল"
+        },
+        {
+          "en": "Plastic pot with a spout beside the toilet",
+          "bn": "টয়লেটের পাশে নলওয়ালা প্লাস্টিকের পাত্র"
+        }
+      ],
+      "aliases": [
+        "lota",
+        "badna"
+      ]
+    },
+    {
+      "id": "kolshi",
+      "en": "Kolshi",
+      "bn": "কলসি",
+      "close": {
+        "en": "Bucket",
+        "bn": "বালতি"
+      },
+      "hints": [
+        {
+          "en": "Village",
+          "bn": "গ্রাম"
+        },
+        {
+          "en": "Clay pot carried on the hip",
+          "bn": "কাঁখে নিয়ে আসা মাটির পাত্র"
+        }
+      ],
+      "aliases": [
+        "kolsi",
+        "kolosh",
+        "clay pitcher"
+      ]
+    },
+    {
+      "id": "comb",
+      "en": "Comb",
+      "bn": "চিরুনি",
+      "close": {
+        "en": "Hairbrush",
+        "bn": "হেয়ারব্রাশ"
+      },
+      "hints": [
+        {
+          "en": "Hair",
+          "bn": "চুল"
+        },
+        {
+          "en": "Many teeth that untangle",
+          "bn": "অনেক দাঁত, জট ছাড়ায়"
+        }
+      ],
+      "aliases": [
+        "chiruni"
+      ]
+    },
+    {
+      "id": "mirror",
+      "en": "Mirror",
+      "bn": "আয়না",
+      "close": {
+        "en": "Photo Frame",
+        "bn": "ছবির ফ্রেম"
+      },
+      "hints": [
+        {
+          "en": "Reflection",
+          "bn": "প্রতিবিম্ব"
+        },
+        {
+          "en": "Check yourself before going out",
+          "bn": "বাইরে যাওয়ার আগে নিজেকে দেখি"
+        }
+      ],
+      "aliases": [
+        "aina",
+        "ayna"
+      ]
+    },
+    {
+      "id": "alarm-clock",
+      "en": "Alarm Clock",
+      "bn": "অ্যালার্ম ঘড়ি",
+      "close": {
+        "en": "Wall Clock",
+        "bn": "দেয়ালঘড়ি"
+      },
+      "hints": [
+        {
+          "en": "Morning",
+          "bn": "সকাল"
+        },
+        {
+          "en": "Rings to wake you up",
+          "bn": "বেজে উঠে ঘুম ভাঙায়"
+        }
+      ],
+      "aliases": [
+        "alarm",
+        "alarm ghori"
+      ]
+    },
+    {
+      "id": "wall-clock",
+      "en": "Wall Clock",
+      "bn": "দেয়ালঘড়ি",
+      "close": {
+        "en": "Alarm Clock",
+        "bn": "অ্যালার্ম ঘড়ি"
+      },
+      "hints": [
+        {
+          "en": "Ticking",
+          "bn": "টিকটিক শব্দ"
+        },
+        {
+          "en": "Hung up high, tells the time all day",
+          "bn": "উঁচুতে ঝোলানো, সারাদিন সময় বলে"
+        }
+      ],
+      "aliases": [
+        "clock",
+        "deyal ghori"
+      ]
+    },
+    {
+      "id": "remote-control",
+      "en": "Remote Control",
+      "bn": "রিমোট",
+      "close": {
+        "en": "Switchboard",
+        "bn": "সুইচবোর্ড"
+      },
+      "hints": [
+        {
+          "en": "Buttons",
+          "bn": "বোতাম"
+        },
+        {
+          "en": "Changes channels from the sofa",
+          "bn": "সোফায় বসে চ্যানেল বদলায়"
+        }
+      ],
+      "aliases": [
+        "remote",
+        "tv remote"
+      ]
+    },
+    {
+      "id": "television",
+      "en": "Television",
+      "bn": "টেলিভিশন",
+      "close": {
+        "en": "Radio",
+        "bn": "রেডিও"
+      },
+      "hints": [
+        {
+          "en": "Drawing room",
+          "bn": "বসার ঘর"
+        },
+        {
+          "en": "Dramas and the news at night",
+          "bn": "রাতে নাটক আর খবর দেখা"
+        }
+      ],
+      "aliases": [
+        "tv",
+        "tele",
+        "টিভি"
+      ]
+    },
+    {
+      "id": "radio",
+      "en": "Radio",
+      "bn": "রেডিও",
+      "close": {
+        "en": "Television",
+        "bn": "টেলিভিশন"
+      },
+      "hints": [
+        {
+          "en": "Old-school",
+          "bn": "পুরনো দিনের"
+        },
+        {
+          "en": "Turn the knob to catch a station",
+          "bn": "নব ঘুরিয়ে স্টেশন ধরা"
+        }
+      ],
+      "aliases": [
+        "transistor"
+      ]
+    },
+    {
+      "id": "pressure-cooker",
+      "en": "Pressure Cooker",
+      "bn": "প্রেশার কুকার",
+      "close": {
+        "en": "Rice Cooker",
+        "bn": "রাইস কুকার"
+      },
+      "hints": [
+        {
+          "en": "Whistle",
+          "bn": "সিটি"
+        },
+        {
+          "en": "Hisses and cooks meat fast",
+          "bn": "শিস দিয়ে তাড়াতাড়ি মাংস সেদ্ধ করে"
+        }
+      ],
+      "aliases": [
+        "cooker"
+      ]
+    },
+    {
+      "id": "rice-cooker",
+      "en": "Rice Cooker",
+      "bn": "রাইস কুকার",
+      "close": {
+        "en": "Pressure Cooker",
+        "bn": "প্রেশার কুকার"
+      },
+      "hints": [
+        {
+          "en": "Electric",
+          "bn": "বৈদ্যুতিক"
+        },
+        {
+          "en": "Electric pot that flips to keep-warm",
+          "bn": "ভাত হলে নিজেই ওয়ার্মে চলে যায়"
+        }
+      ],
+      "aliases": [
+        "ricecooker"
+      ]
+    },
+    {
+      "id": "jharu",
+      "en": "Jharu",
+      "bn": "ঝাড়ু",
+      "close": {
+        "en": "Mop",
+        "bn": "মপ"
+      },
+      "hints": [
+        {
+          "en": "Cleaning",
+          "bn": "পরিষ্কার"
+        },
+        {
+          "en": "Bundle of sticks for sweeping",
+          "bn": "কাঠি বাঁধা, ঘর ঝাঁট দিই"
+        }
+      ],
+      "aliases": [
+        "broom",
+        "jhadu"
+      ]
+    },
+    {
+      "id": "pati",
+      "en": "Pati",
+      "bn": "পাটি",
+      "close": {
+        "en": "Carpet",
+        "bn": "কার্পেট"
+      },
+      "hints": [
+        {
+          "en": "Floor",
+          "bn": "মেঝে"
+        },
+        {
+          "en": "Woven mat to sit or sleep on",
+          "bn": "মেঝেতে বিছিয়ে বসার বোনা জিনিস"
+        }
+      ],
+      "aliases": [
+        "mat",
+        "madur",
+        "মাদুর",
+        "shital pati",
+        "শীতলপাটি"
+      ]
+    },
+    {
+      "id": "iron",
+      "en": "Iron",
+      "bn": "ইস্ত্রি",
+      "close": {
+        "en": "Hair Dryer",
+        "bn": "হেয়ার ড্রায়ার"
+      },
+      "hints": [
+        {
+          "en": "Hot",
+          "bn": "গরম"
+        },
+        {
+          "en": "Smooths wrinkled clothes",
+          "bn": "কুঁচকানো কাপড় টানটান করে"
+        }
+      ],
+      "aliases": [
+        "istri",
+        "clothes iron"
+      ]
+    },
+    {
+      "id": "khat",
+      "en": "Khat",
+      "bn": "খাট",
+      "close": {
+        "en": "Chowki",
+        "bn": "চৌকি"
+      },
+      "hints": [
+        {
+          "en": "Bedroom",
+          "bn": "শোবার ঘর"
+        },
+        {
+          "en": "Four legs with a mattress on top",
+          "bn": "চার পায়া, ওপরে তোশক"
+        }
+      ],
+      "aliases": [
+        "bed"
+      ]
+    },
+    {
+      "id": "chowki",
+      "en": "Chowki",
+      "bn": "চৌকি",
+      "close": {
+        "en": "Khat",
+        "bn": "খাট"
+      },
+      "hints": [
+        {
+          "en": "Simple",
+          "bn": "সাদামাটা"
+        },
+        {
+          "en": "Plain plank bed with no headboard",
+          "bn": "নকশা ছাড়া সাদামাটা তক্তার বিছানা"
+        }
+      ],
+      "aliases": [
+        "choki",
+        "chouki"
+      ]
+    },
+    {
+      "id": "almirah",
+      "en": "Almirah",
+      "bn": "আলমারি",
+      "close": {
+        "en": "Showcase",
+        "bn": "শোকেস"
+      },
+      "hints": [
+        {
+          "en": "Storage",
+          "bn": "রাখার জায়গা"
+        },
+        {
+          "en": "Steel cupboard with a secret locker",
+          "bn": "গোপন লকারওয়ালা স্টিলের কাপড় রাখার জিনিস"
+        }
+      ],
+      "aliases": [
+        "almari",
+        "wardrobe",
+        "steel almari"
+      ]
+    },
+    {
+      "id": "showcase",
+      "en": "Showcase",
+      "bn": "শোকেস",
+      "close": {
+        "en": "Almirah",
+        "bn": "আলমারি"
+      },
+      "hints": [
+        {
+          "en": "Display",
+          "bn": "সাজিয়ে রাখা"
+        },
+        {
+          "en": "Glass shelves for the good plates",
+          "bn": "ভালো প্লেট আর শোপিস রাখার কাচের তাক"
+        }
+      ],
+      "aliases": [
+        "show case"
+      ]
+    },
+    {
+      "id": "mora",
+      "en": "Mora",
+      "bn": "মোড়া",
+      "close": {
+        "en": "Piri",
+        "bn": "পিঁড়ি"
+      },
+      "hints": [
+        {
+          "en": "Seat",
+          "bn": "বসার জিনিস"
+        },
+        {
+          "en": "Round cane stool",
+          "bn": "বেতের গোল টুল"
+        }
+      ],
+      "aliases": [
+        "morha",
+        "moda"
+      ]
+    },
+    {
+      "id": "piri",
+      "en": "Piri",
+      "bn": "পিঁড়ি",
+      "close": {
+        "en": "Mora",
+        "bn": "মোড়া"
+      },
+      "hints": [
+        {
+          "en": "Low seat",
+          "bn": "নিচু আসন"
+        },
+        {
+          "en": "Little wooden plank to sit on in the kitchen",
+          "bn": "রান্নাঘরে বসার কাঠের ছোট্ট তক্তা"
+        }
+      ],
+      "aliases": [
+        "pinri"
+      ]
+    },
+    {
+      "id": "plate",
+      "en": "Plate",
+      "bn": "প্লেট",
+      "close": {
+        "en": "Bowl",
+        "bn": "বাটি"
+      },
+      "hints": [
+        {
+          "en": "Dinner table",
+          "bn": "খাবার টেবিল"
+        },
+        {
+          "en": "Flat dish you eat rice from",
+          "bn": "ভাত খাওয়ার চ্যাপ্টা পাত্র"
+        }
+      ],
+      "aliases": [
+        "thala",
+        "thal",
+        "থালা"
+      ]
+    },
+    {
+      "id": "bowl",
+      "en": "Bowl",
+      "bn": "বাটি",
+      "close": {
+        "en": "Plate",
+        "bn": "প্লেট"
+      },
+      "hints": [
+        {
+          "en": "Small",
+          "bn": "ছোট"
+        },
+        {
+          "en": "Holds dal or curry",
+          "bn": "ডাল-তরকারি রাখার গোল পাত্র"
+        }
+      ],
+      "aliases": [
+        "bati"
+      ]
+    },
+    {
+      "id": "jug",
+      "en": "Jug",
+      "bn": "জগ",
+      "close": {
+        "en": "Glass",
+        "bn": "গ্লাস"
+      },
+      "hints": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "Pours for everyone at the table",
+          "bn": "টেবিলে সবার জন্য পানি ঢালা"
+        }
+      ],
+      "aliases": [
+        "jog",
+        "water jug"
+      ]
+    },
+    {
+      "id": "glass",
+      "en": "Glass",
+      "bn": "গ্লাস",
+      "close": {
+        "en": "Jug",
+        "bn": "জগ"
+      },
+      "hints": [
+        {
+          "en": "Thirsty",
+          "bn": "তেষ্টা"
+        },
+        {
+          "en": "You drink water from it",
+          "bn": "পানি খাওয়ার পাত্র"
+        }
+      ],
+      "aliases": [
+        "drinking glass",
+        "steel glass"
+      ]
+    },
+    {
+      "id": "flask",
+      "en": "Flask",
+      "bn": "ফ্লাস্ক",
+      "close": {
+        "en": "Kettle",
+        "bn": "কেটলি"
+      },
+      "hints": [
+        {
+          "en": "Keeps warm",
+          "bn": "গরম রাখে"
+        },
+        {
+          "en": "Tea stays hot for hours",
+          "bn": "চা ঘণ্টার পর ঘণ্টা গরম থাকে"
+        }
+      ],
+      "aliases": [
+        "flusk",
+        "vacuum flask",
+        "tea flask"
+      ]
+    },
+    {
+      "id": "kettle",
+      "en": "Kettle",
+      "bn": "কেটলি",
+      "close": {
+        "en": "Flask",
+        "bn": "ফ্লাস্ক"
+      },
+      "hints": [
+        {
+          "en": "Boiling",
+          "bn": "ফোটানো"
+        },
+        {
+          "en": "Spouted pot to boil water for tea",
+          "bn": "চায়ের পানি ফোটানোর নলওয়ালা পাত্র"
+        }
+      ],
+      "aliases": [
+        "ketli"
+      ]
+    },
+    {
+      "id": "matchbox",
+      "en": "Matchbox",
+      "bn": "দিয়াশলাই",
+      "close": {
+        "en": "Lighter",
+        "bn": "লাইটার"
+      },
+      "hints": [
+        {
+          "en": "Fire",
+          "bn": "আগুন"
+        },
+        {
+          "en": "Strike a stick on its side",
+          "bn": "পাশে ঘষে কাঠি জ্বালাই"
+        }
+      ],
+      "aliases": [
+        "match",
+        "match box",
+        "deshlai",
+        "diyashlai",
+        "দেশলাই",
+        "ম্যাচ"
+      ]
+    },
+    {
+      "id": "candle",
+      "en": "Candle",
+      "bn": "মোমবাতি",
+      "close": {
+        "en": "Torch",
+        "bn": "টর্চ"
+      },
+      "hints": [
+        {
+          "en": "Birthday",
+          "bn": "জন্মদিন"
+        },
+        {
+          "en": "Melts as it burns",
+          "bn": "জ্বলতে জ্বলতে গলে যায়"
+        }
+      ],
+      "aliases": [
+        "mombati"
+      ]
+    },
+    {
+      "id": "torch",
+      "en": "Torch",
+      "bn": "টর্চ",
+      "close": {
+        "en": "Charger Light",
+        "bn": "চার্জার লাইট"
+      },
+      "hints": [
+        {
+          "en": "Dark",
+          "bn": "অন্ধকার"
+        },
+        {
+          "en": "Battery beam in your hand",
+          "bn": "হাতে ধরা ব্যাটারির আলো"
+        }
+      ],
+      "aliases": [
+        "torchlight",
+        "flashlight"
+      ]
+    },
+    {
+      "id": "charger-light",
+      "en": "Charger Light",
+      "bn": "চার্জার লাইট",
+      "close": {
+        "en": "Torch",
+        "bn": "টর্চ"
+      },
+      "hints": [
+        {
+          "en": "Backup",
+          "bn": "ভরসা"
+        },
+        {
+          "en": "Glows on its own when the power goes",
+          "bn": "কারেন্ট গেলে নিজে নিজে জ্বলে ওঠা বাতি"
+        }
+      ],
+      "aliases": [
+        "emergency light",
+        "rechargeable light"
+      ]
+    },
+    {
+      "id": "fridge",
+      "en": "Fridge",
+      "bn": "ফ্রিজ",
+      "close": {
+        "en": "Deep Freezer",
+        "bn": "ডিপ ফ্রিজ"
+      },
+      "hints": [
+        {
+          "en": "Cold",
+          "bn": "ঠান্ডা"
+        },
+        {
+          "en": "Keeps leftovers and water bottles cool",
+          "bn": "বাড়তি খাবার আর পানির বোতল ঠান্ডা রাখে"
+        }
+      ],
+      "aliases": [
+        "refrigerator",
+        "frij"
+      ]
+    },
+    {
+      "id": "water-filter",
+      "en": "Water Filter",
+      "bn": "পানির ফিল্টার",
+      "close": {
+        "en": "Jug",
+        "bn": "জগ"
+      },
+      "hints": [
+        {
+          "en": "Safe to drink",
+          "bn": "নিরাপদে খাওয়ার জন্য"
+        },
+        {
+          "en": "Tall pot with candles inside and a tap",
+          "bn": "ভেতরে ক্যান্ডেল, নিচে ট্যাপ"
+        }
+      ],
+      "aliases": [
+        "filter",
+        "water purifier",
+        "panir filter"
+      ]
+    },
+    {
+      "id": "padlock",
+      "en": "Padlock",
+      "bn": "তালা",
+      "close": {
+        "en": "Key",
+        "bn": "চাবি"
+      },
+      "hints": [
+        {
+          "en": "Safety",
+          "bn": "নিরাপত্তা"
+        },
+        {
+          "en": "Hangs on the gate at night",
+          "bn": "রাতে গেটে ঝুলিয়ে দিই"
+        }
+      ],
+      "aliases": [
+        "tala",
+        "lock"
+      ]
+    },
+    {
+      "id": "key",
+      "en": "Key",
+      "bn": "চাবি",
+      "close": {
+        "en": "Padlock",
+        "bn": "তালা"
+      },
+      "hints": [
+        {
+          "en": "Small metal",
+          "bn": "ছোট ধাতু"
+        },
+        {
+          "en": "Turn it to open",
+          "bn": "ঘোরালেই খুলে যায়"
+        }
+      ],
+      "aliases": [
+        "chabi"
+      ]
+    },
+    {
+      "id": "calling-bell",
+      "en": "Calling Bell",
+      "bn": "কলিং বেল",
+      "close": {
+        "en": "Alarm Clock",
+        "bn": "অ্যালার্ম ঘড়ি"
+      },
+      "hints": [
+        {
+          "en": "Guest",
+          "bn": "অতিথি"
+        },
+        {
+          "en": "Press it at the door: ding dong",
+          "bn": "দরজায় চাপলে টুংটাং বাজে"
+        }
+      ],
+      "aliases": [
+        "doorbell",
+        "door bell"
+      ]
+    },
+    {
+      "id": "doormat",
+      "en": "Doormat",
+      "bn": "পাপোশ",
+      "close": {
+        "en": "Pati",
+        "bn": "পাটি"
+      },
+      "hints": [
+        {
+          "en": "Entrance",
+          "bn": "দরজার সামনে"
+        },
+        {
+          "en": "Wipe your feet here",
+          "bn": "এখানে পা মুছি"
+        }
+      ],
+      "aliases": [
+        "paposh",
+        "door mat"
+      ]
+    },
+    {
+      "id": "soap",
+      "en": "Soap",
+      "bn": "সাবান",
+      "close": {
+        "en": "Shampoo",
+        "bn": "শ্যাম্পু"
+      },
+      "hints": [
+        {
+          "en": "Bathing",
+          "bn": "গোসল"
+        },
+        {
+          "en": "Bubbly bar that washes hands",
+          "bn": "ফেনা তোলা টুকরো, হাত ধুই"
+        }
+      ],
+      "aliases": [
+        "saban"
+      ]
+    },
+    {
+      "id": "toothbrush",
+      "en": "Toothbrush",
+      "bn": "টুথব্রাশ",
+      "close": {
+        "en": "Toothpaste",
+        "bn": "টুথপেস্ট"
+      },
+      "hints": [
+        {
+          "en": "Morning routine",
+          "bn": "সকালের অভ্যাস"
+        },
+        {
+          "en": "Bristles that scrub your teeth",
+          "bn": "দাঁত ঘষে পরিষ্কার করার জিনিস"
+        }
+      ],
+      "aliases": [
+        "brush",
+        "tooth brush"
+      ]
+    },
+    {
+      "id": "towel",
+      "en": "Towel",
+      "bn": "তোয়ালে",
+      "close": {
+        "en": "Gamchha",
+        "bn": "গামছা"
+      },
+      "hints": [
+        {
+          "en": "After bath",
+          "bn": "গোসলের পরে"
+        },
+        {
+          "en": "Soft cloth to dry your body",
+          "bn": "গা মোছার নরম কাপড়"
+        }
+      ],
+      "aliases": [
+        "toyale",
+        "towal"
+      ]
+    },
+    {
+      "id": "hanger",
+      "en": "Hanger",
+      "bn": "হ্যাঙ্গার",
+      "close": {
+        "en": "Hook",
+        "bn": "হুক"
+      },
+      "hints": [
+        {
+          "en": "Shaped like shoulders",
+          "bn": "কাঁধের মতো আকার"
+        },
+        {
+          "en": "Hang a shirt on it",
+          "bn": "শার্ট ঝুলিয়ে রাখি"
+        }
+      ],
+      "aliases": [
+        "cloth hanger",
+        "clothes hanger"
+      ]
+    },
+    {
+      "id": "sewing-machine",
+      "en": "Sewing Machine",
+      "bn": "সেলাই মেশিন",
+      "close": {
+        "en": "Sui-suta",
+        "bn": "সুই-সুতা"
+      },
+      "hints": [
+        {
+          "en": "Tailoring",
+          "bn": "দর্জির কাজ"
+        },
+        {
+          "en": "Pedal turns a wheel to join cloth",
+          "bn": "পা দিয়ে চাকা ঘুরিয়ে কাপড় জোড়া লাগায়"
+        }
+      ],
+      "aliases": [
+        "selai machine",
+        "silai machine"
+      ]
+    },
+    {
+      "id": "sui-suta",
+      "en": "Sui-suta",
+      "bn": "সুই-সুতা",
+      "close": {
+        "en": "Sewing Machine",
+        "bn": "সেলাই মেশিন"
+      },
+      "hints": [
+        {
+          "en": "Tiny tools",
+          "bn": "ছোট্ট জিনিস"
+        },
+        {
+          "en": "Mends a torn button",
+          "bn": "ছেঁড়া বোতাম লাগাই"
+        }
+      ],
+      "aliases": [
+        "needle and thread",
+        "needle",
+        "sui",
+        "sui suta"
+      ]
+    },
+    {
+      "id": "dhenki",
+      "en": "Dhenki",
+      "bn": "ঢেঁকি",
+      "close": {
+        "en": "Hamandista",
+        "bn": "হামানদিস্তা"
+      },
+      "hints": [
+        {
+          "en": "Old village tool",
+          "bn": "গ্রামের পুরনো যন্ত্র"
+        },
+        {
+          "en": "Wooden beam you step on to pound rice",
+          "bn": "পা দিয়ে চাপলে কাঠ ওঠানামা করে ধান ভানে"
+        }
+      ],
+      "aliases": [
+        "dheki"
+      ]
+    },
+    {
+      "id": "kula",
+      "en": "Kula",
+      "bn": "কুলা",
+      "close": {
+        "en": "Chalni",
+        "bn": "চালনি"
+      },
+      "hints": [
+        {
+          "en": "Bamboo",
+          "bn": "বাঁশ"
+        },
+        {
+          "en": "Flat tray to toss and clean rice",
+          "bn": "ঝেড়ে চাল পরিষ্কার করার চ্যাপ্টা পাত্র"
+        }
+      ],
+      "aliases": [
+        "kulo",
+        "কুলো",
+        "winnowing tray"
+      ]
+    }
+  ]
+}

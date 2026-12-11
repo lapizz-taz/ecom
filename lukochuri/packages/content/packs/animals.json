@@ -1,0 +1,1659 @@
+{
+  "id": "animals",
+  "name": {
+    "en": "Animals",
+    "bn": "প্রাণী"
+  },
+  "emoji": "🐅",
+  "premium": false,
+  "words": [
+    {
+      "id": "royal-bengal-tiger",
+      "en": "Royal Bengal Tiger",
+      "bn": "রয়েল বেঙ্গল টাইগার",
+      "close": {
+        "en": "Leopard",
+        "bn": "চিতাবাঘ"
+      },
+      "hints": [
+        {
+          "en": "Big cat",
+          "bn": "বড় বিড়াল"
+        },
+        {
+          "en": "Stripes in the mangrove",
+          "bn": "ম্যানগ্রোভে ডোরাকাটা শরীর"
+        }
+      ],
+      "aliases": [
+        "tiger",
+        "bengal tiger",
+        "bagh",
+        "বাঘ"
+      ]
+    },
+    {
+      "id": "elephant",
+      "en": "Elephant",
+      "bn": "হাতি",
+      "close": {
+        "en": "Rhinoceros",
+        "bn": "গন্ডার"
+      },
+      "hints": [
+        {
+          "en": "Huge animal",
+          "bn": "বিশাল প্রাণী"
+        },
+        {
+          "en": "Long trunk, big flappy ears",
+          "bn": "লম্বা শুঁড়, কুলার মতো কান"
+        }
+      ],
+      "aliases": [
+        "hati",
+        "haati"
+      ]
+    },
+    {
+      "id": "lion",
+      "en": "Lion",
+      "bn": "সিংহ",
+      "close": {
+        "en": "Tiger",
+        "bn": "বাঘ"
+      },
+      "hints": [
+        {
+          "en": "Jungle king",
+          "bn": "বনের রাজা"
+        },
+        {
+          "en": "Thick mane around the neck",
+          "bn": "ঘাড়ে ঘন কেশর"
+        }
+      ],
+      "aliases": [
+        "singho",
+        "shingho"
+      ]
+    },
+    {
+      "id": "monkey",
+      "en": "Monkey",
+      "bn": "বানর",
+      "close": {
+        "en": "Gorilla",
+        "bn": "গরিলা"
+      },
+      "hints": [
+        {
+          "en": "Naughty",
+          "bn": "দুষ্টু"
+        },
+        {
+          "en": "Jumps from branch to branch",
+          "bn": "এক ডাল থেকে আরেক ডালে লাফায়"
+        }
+      ],
+      "aliases": [
+        "banor",
+        "bandor",
+        "বাঁদর"
+      ]
+    },
+    {
+      "id": "cow",
+      "en": "Cow",
+      "bn": "গরু",
+      "close": {
+        "en": "Buffalo",
+        "bn": "মহিষ"
+      },
+      "hints": [
+        {
+          "en": "Farm animal",
+          "bn": "খামারের প্রাণী"
+        },
+        {
+          "en": "Gives milk, says \"hamba\"",
+          "bn": "দুধ দেয়, হাম্বা ডাকে"
+        }
+      ],
+      "aliases": [
+        "goru",
+        "gai",
+        "গাভী"
+      ]
+    },
+    {
+      "id": "goat",
+      "en": "Goat",
+      "bn": "ছাগল",
+      "close": {
+        "en": "Sheep",
+        "bn": "ভেড়া"
+      },
+      "hints": [
+        {
+          "en": "Grazer",
+          "bn": "চরে খায়"
+        },
+        {
+          "en": "Beard on the chin, chews anything",
+          "bn": "থুতনিতে দাড়ি, যা পায় তাই চিবায়"
+        }
+      ],
+      "aliases": [
+        "chagol",
+        "chhagol"
+      ]
+    },
+    {
+      "id": "buffalo",
+      "en": "Buffalo",
+      "bn": "মহিষ",
+      "close": {
+        "en": "Cow",
+        "bn": "গরু"
+      },
+      "hints": [
+        {
+          "en": "Dark and heavy",
+          "bn": "কালো আর ভারী"
+        },
+        {
+          "en": "Loves soaking in muddy water",
+          "bn": "কাদাপানিতে গা ডুবিয়ে থাকে"
+        }
+      ],
+      "aliases": [
+        "mohish",
+        "moish"
+      ]
+    },
+    {
+      "id": "horse",
+      "en": "Horse",
+      "bn": "ঘোড়া",
+      "close": {
+        "en": "Donkey",
+        "bn": "গাধা"
+      },
+      "hints": [
+        {
+          "en": "Fast runner",
+          "bn": "জোরে দৌড়ায়"
+        },
+        {
+          "en": "A rider sits on its back",
+          "bn": "পিঠে সওয়ার বসে"
+        }
+      ],
+      "aliases": [
+        "ghora"
+      ]
+    },
+    {
+      "id": "donkey",
+      "en": "Donkey",
+      "bn": "গাধা",
+      "close": {
+        "en": "Horse",
+        "bn": "ঘোড়া"
+      },
+      "hints": [
+        {
+          "en": "Hard worker",
+          "bn": "খাটিয়ে"
+        },
+        {
+          "en": "Long ears, carries heavy loads",
+          "bn": "লম্বা কান, ভারী বোঝা বয়"
+        }
+      ],
+      "aliases": [
+        "gadha",
+        "gaadha"
+      ]
+    },
+    {
+      "id": "camel",
+      "en": "Camel",
+      "bn": "উট",
+      "close": {
+        "en": "Horse",
+        "bn": "ঘোড়া"
+      },
+      "hints": [
+        {
+          "en": "Desert",
+          "bn": "মরুভূমি"
+        },
+        {
+          "en": "Hump on its back",
+          "bn": "পিঠে কুঁজ"
+        }
+      ],
+      "aliases": [
+        "ut",
+        "oot"
+      ]
+    },
+    {
+      "id": "dog",
+      "en": "Dog",
+      "bn": "কুকুর",
+      "close": {
+        "en": "Cat",
+        "bn": "বিড়াল"
+      },
+      "hints": [
+        {
+          "en": "Loyal",
+          "bn": "বিশ্বস্ত"
+        },
+        {
+          "en": "Barks at strangers at night",
+          "bn": "রাতে অচেনা লোক দেখলে ঘেউ ঘেউ করে"
+        }
+      ],
+      "aliases": [
+        "kukur"
+      ]
+    },
+    {
+      "id": "cat",
+      "en": "Cat",
+      "bn": "বিড়াল",
+      "close": {
+        "en": "Dog",
+        "bn": "কুকুর"
+      },
+      "hints": [
+        {
+          "en": "Pet",
+          "bn": "পোষা প্রাণী"
+        },
+        {
+          "en": "Steals fish from the kitchen, says meow",
+          "bn": "রান্নাঘর থেকে মাছ চুরি করে, মিউ মিউ ডাকে"
+        }
+      ],
+      "aliases": [
+        "biral",
+        "beral",
+        "বেড়াল"
+      ]
+    },
+    {
+      "id": "rat",
+      "en": "Rat",
+      "bn": "ইঁদুর",
+      "close": {
+        "en": "Squirrel",
+        "bn": "কাঠবিড়ালি"
+      },
+      "hints": [
+        {
+          "en": "Pest",
+          "bn": "উপদ্রব"
+        },
+        {
+          "en": "Chews holes in rice sacks",
+          "bn": "চালের বস্তা কেটে ফুটো করে"
+        }
+      ],
+      "aliases": [
+        "mouse",
+        "idur",
+        "indur"
+      ]
+    },
+    {
+      "id": "squirrel",
+      "en": "Squirrel",
+      "bn": "কাঠবিড়ালি",
+      "close": {
+        "en": "Rat",
+        "bn": "ইঁদুর"
+      },
+      "hints": [
+        {
+          "en": "Quick climber",
+          "bn": "চটপটে"
+        },
+        {
+          "en": "Bushy tail, nibbles nuts up a tree",
+          "bn": "ঝোপালো লেজ, গাছে বসে বাদাম খায়"
+        }
+      ],
+      "aliases": [
+        "kathbirali",
+        "kaathbirali"
+      ]
+    },
+    {
+      "id": "rabbit",
+      "en": "Rabbit",
+      "bn": "খরগোশ",
+      "close": {
+        "en": "Squirrel",
+        "bn": "কাঠবিড়ালি"
+      },
+      "hints": [
+        {
+          "en": "Soft and cute",
+          "bn": "নরম তুলতুলে"
+        },
+        {
+          "en": "Long ears, loves carrots",
+          "bn": "লম্বা কান, গাজর খুব পছন্দ"
+        }
+      ],
+      "aliases": [
+        "khorgosh",
+        "khargosh"
+      ]
+    },
+    {
+      "id": "spotted-deer",
+      "en": "Spotted Deer",
+      "bn": "চিত্রা হরিণ",
+      "close": {
+        "en": "Goat",
+        "bn": "ছাগল"
+      },
+      "hints": [
+        {
+          "en": "Shy",
+          "bn": "লাজুক"
+        },
+        {
+          "en": "White spots, runs in the Sundarbans",
+          "bn": "গায়ে সাদা ফোঁটা, সুন্দরবনে ছুটে বেড়ায়"
+        }
+      ],
+      "aliases": [
+        "deer",
+        "horin",
+        "হরিণ",
+        "chitra horin"
+      ]
+    },
+    {
+      "id": "jackal",
+      "en": "Jackal",
+      "bn": "শিয়াল",
+      "close": {
+        "en": "Wolf",
+        "bn": "নেকড়ে"
+      },
+      "hints": [
+        {
+          "en": "Clever",
+          "bn": "চালাক"
+        },
+        {
+          "en": "Howls \"hukka hua\" at night",
+          "bn": "রাতে হুক্কা-হুয়া ডাকে"
+        }
+      ],
+      "aliases": [
+        "shial",
+        "sheyal",
+        "shiyal",
+        "শেয়াল",
+        "fox"
+      ]
+    },
+    {
+      "id": "bear",
+      "en": "Bear",
+      "bn": "ভালুক",
+      "close": {
+        "en": "Panda",
+        "bn": "পান্ডা"
+      },
+      "hints": [
+        {
+          "en": "Big and furry",
+          "bn": "বড় আর লোমশ"
+        },
+        {
+          "en": "Loves honey, stands on two legs",
+          "bn": "মধু ভালোবাসে, দুই পায়ে দাঁড়ায়"
+        }
+      ],
+      "aliases": [
+        "bhaluk",
+        "bhalluk",
+        "ভাল্লুক"
+      ]
+    },
+    {
+      "id": "mongoose",
+      "en": "Mongoose",
+      "bn": "বেজি",
+      "close": {
+        "en": "Otter",
+        "bn": "ভোঁদড়"
+      },
+      "hints": [
+        {
+          "en": "Brave little hunter",
+          "bn": "ছোট্ট সাহসী শিকারি"
+        },
+        {
+          "en": "Fights snakes and wins",
+          "bn": "সাপের সাথে লড়াই করে জেতে"
+        }
+      ],
+      "aliases": [
+        "beji",
+        "neul",
+        "নেউল"
+      ]
+    },
+    {
+      "id": "fishing-cat",
+      "en": "Fishing Cat",
+      "bn": "মেছো বিড়াল",
+      "close": {
+        "en": "Cat",
+        "bn": "বিড়াল"
+      },
+      "hints": [
+        {
+          "en": "Wetland hunter",
+          "bn": "জলাভূমির শিকারি"
+        },
+        {
+          "en": "Wild one that dives in for fish",
+          "bn": "বুনো প্রাণী, পানিতে ঝাঁপিয়ে মাছ ধরে"
+        }
+      ],
+      "aliases": [
+        "mecho biral",
+        "mecho beral",
+        "baghrol",
+        "বাঘরোল",
+        "মেছোবাঘ"
+      ]
+    },
+    {
+      "id": "dolphin",
+      "en": "Dolphin",
+      "bn": "শুশুক",
+      "close": {
+        "en": "Whale",
+        "bn": "তিমি"
+      },
+      "hints": [
+        {
+          "en": "Smart swimmer",
+          "bn": "চালাক সাঁতারু"
+        },
+        {
+          "en": "Pops up in big rivers to breathe",
+          "bn": "নদীতে ভেসে উঠে শ্বাস নেয়"
+        }
+      ],
+      "aliases": [
+        "shushuk",
+        "ডলফিন",
+        "river dolphin"
+      ]
+    },
+    {
+      "id": "whale",
+      "en": "Whale",
+      "bn": "তিমি",
+      "close": {
+        "en": "Dolphin",
+        "bn": "ডলফিন"
+      },
+      "hints": [
+        {
+          "en": "Ocean giant",
+          "bn": "সাগরের দানব"
+        },
+        {
+          "en": "Sprays water from its head",
+          "bn": "মাথা দিয়ে পানির ফোয়ারা ছোড়ে"
+        }
+      ],
+      "aliases": [
+        "timi"
+      ]
+    },
+    {
+      "id": "rhinoceros",
+      "en": "Rhinoceros",
+      "bn": "গন্ডার",
+      "close": {
+        "en": "Hippo",
+        "bn": "জলহস্তী"
+      },
+      "hints": [
+        {
+          "en": "Thick skin",
+          "bn": "মোটা চামড়া"
+        },
+        {
+          "en": "Horn on its nose",
+          "bn": "নাকের ওপর শিং"
+        }
+      ],
+      "aliases": [
+        "rhino",
+        "gondar",
+        "গণ্ডার"
+      ]
+    },
+    {
+      "id": "giraffe",
+      "en": "Giraffe",
+      "bn": "জিরাফ",
+      "close": {
+        "en": "Camel",
+        "bn": "উট"
+      },
+      "hints": [
+        {
+          "en": "Tall",
+          "bn": "লম্বা"
+        },
+        {
+          "en": "Longest neck, eats treetops",
+          "bn": "সবচেয়ে লম্বা গলা, গাছের মাথার পাতা খায়"
+        }
+      ],
+      "aliases": [
+        "jiraf"
+      ]
+    },
+    {
+      "id": "kangaroo",
+      "en": "Kangaroo",
+      "bn": "ক্যাঙারু",
+      "close": {
+        "en": "Rabbit",
+        "bn": "খরগোশ"
+      },
+      "hints": [
+        {
+          "en": "Jumper",
+          "bn": "লাফবাজ"
+        },
+        {
+          "en": "Carries its baby in a pouch",
+          "bn": "পেটের থলিতে বাচ্চা রাখে"
+        }
+      ],
+      "aliases": [
+        "kangaru"
+      ]
+    },
+    {
+      "id": "porcupine",
+      "en": "Porcupine",
+      "bn": "সজারু",
+      "close": {
+        "en": "Pangolin",
+        "bn": "বনরুই"
+      },
+      "hints": [
+        {
+          "en": "Prickly",
+          "bn": "খোঁচা লাগে"
+        },
+        {
+          "en": "Covered in long spines",
+          "bn": "গায়ে লম্বা লম্বা কাঁটা"
+        }
+      ],
+      "aliases": [
+        "sojaru",
+        "shojaru",
+        "শজারু"
+      ]
+    },
+    {
+      "id": "otter",
+      "en": "Otter",
+      "bn": "ভোঁদড়",
+      "close": {
+        "en": "Fishing Cat",
+        "bn": "মেছো বিড়াল"
+      },
+      "hints": [
+        {
+          "en": "Playful swimmer",
+          "bn": "খেলুড়ে সাঁতারু"
+        },
+        {
+          "en": "Fishermen train it to drive fish into nets",
+          "bn": "জেলেরা পোষ মানিয়ে জালে মাছ তাড়ায়"
+        }
+      ],
+      "aliases": [
+        "vodor",
+        "bhodor",
+        "ভোঁদর"
+      ]
+    },
+    {
+      "id": "pangolin",
+      "en": "Pangolin",
+      "bn": "বনরুই",
+      "close": {
+        "en": "Porcupine",
+        "bn": "সজারু"
+      },
+      "hints": [
+        {
+          "en": "Scaly",
+          "bn": "আঁশে ঢাকা"
+        },
+        {
+          "en": "Rolls into a ball, eats ants",
+          "bn": "বলের মতো গুটিয়ে যায়, পিঁপড়া খায়"
+        }
+      ],
+      "aliases": [
+        "bonrui",
+        "bon rui"
+      ]
+    },
+    {
+      "id": "fruit-bat",
+      "en": "Fruit Bat",
+      "bn": "বাদুড়",
+      "close": {
+        "en": "Owl",
+        "bn": "পেঁচা"
+      },
+      "hints": [
+        {
+          "en": "Night flyer",
+          "bn": "রাতের উড়ুক্কু"
+        },
+        {
+          "en": "Sleeps hanging upside down",
+          "bn": "উল্টো হয়ে ঝুলে ঘুমায়"
+        }
+      ],
+      "aliases": [
+        "badur",
+        "baadur",
+        "flying fox"
+      ]
+    },
+    {
+      "id": "shark",
+      "en": "Shark",
+      "bn": "হাঙর",
+      "close": {
+        "en": "Whale",
+        "bn": "তিমি"
+      },
+      "hints": [
+        {
+          "en": "Scary swimmer",
+          "bn": "ভয়ংকর সাঁতারু"
+        },
+        {
+          "en": "Sharp teeth, fin above the water",
+          "bn": "ধারালো দাঁত, পানির ওপর পাখনা"
+        }
+      ],
+      "aliases": [
+        "hangor",
+        "হাঙ্গর"
+      ]
+    },
+    {
+      "id": "crocodile",
+      "en": "Crocodile",
+      "bn": "কুমির",
+      "close": {
+        "en": "Monitor Lizard",
+        "bn": "গুইসাপ"
+      },
+      "hints": [
+        {
+          "en": "Reptile",
+          "bn": "সরীসৃপ"
+        },
+        {
+          "en": "Lies on the riverbank with huge jaws",
+          "bn": "বিশাল চোয়াল নিয়ে নদীর পাড়ে শুয়ে থাকে"
+        }
+      ],
+      "aliases": [
+        "kumir",
+        "croc"
+      ]
+    },
+    {
+      "id": "monitor-lizard",
+      "en": "Monitor Lizard",
+      "bn": "গুইসাপ",
+      "close": {
+        "en": "Crocodile",
+        "bn": "কুমির"
+      },
+      "hints": [
+        {
+          "en": "Sneaky",
+          "bn": "চুপিচুপি"
+        },
+        {
+          "en": "Forked tongue, steals eggs from the coop",
+          "bn": "চেরা জিভ, খোঁয়াড় থেকে ডিম চুরি করে"
+        }
+      ],
+      "aliases": [
+        "gui shap",
+        "guisap",
+        "gui",
+        "গুই সাপ"
+      ]
+    },
+    {
+      "id": "tiktiki",
+      "en": "Tiktiki",
+      "bn": "টিকটিকি",
+      "close": {
+        "en": "Chameleon",
+        "bn": "গিরগিটি"
+      },
+      "hints": [
+        {
+          "en": "On the wall",
+          "bn": "দেয়ালে"
+        },
+        {
+          "en": "Eats insects, drops its tail to escape",
+          "bn": "পোকা খায়, বিপদে লেজ খসিয়ে পালায়"
+        }
+      ],
+      "aliases": [
+        "house lizard",
+        "lizard",
+        "gecko"
+      ]
+    },
+    {
+      "id": "cobra",
+      "en": "Cobra",
+      "bn": "গোখরা",
+      "close": {
+        "en": "Python",
+        "bn": "অজগর"
+      },
+      "hints": [
+        {
+          "en": "Venomous",
+          "bn": "বিষধর"
+        },
+        {
+          "en": "Raises its hood",
+          "bn": "ফণা তুলে দাঁড়ায়"
+        }
+      ],
+      "aliases": [
+        "gokhra",
+        "gokhro",
+        "গোখরো",
+        "king cobra",
+        "snake",
+        "shap",
+        "সাপ"
+      ]
+    },
+    {
+      "id": "python",
+      "en": "Python",
+      "bn": "অজগর",
+      "close": {
+        "en": "Cobra",
+        "bn": "গোখরা"
+      },
+      "hints": [
+        {
+          "en": "Long and heavy",
+          "bn": "লম্বা আর ভারী"
+        },
+        {
+          "en": "Swallows its prey whole",
+          "bn": "শিকার আস্ত গিলে ফেলে"
+        }
+      ],
+      "aliases": [
+        "ojogor",
+        "ojgor",
+        "ajgar"
+      ]
+    },
+    {
+      "id": "frog",
+      "en": "Frog",
+      "bn": "ব্যাঙ",
+      "close": {
+        "en": "Turtle",
+        "bn": "কচ্ছপ"
+      },
+      "hints": [
+        {
+          "en": "Rainy season",
+          "bn": "বর্ষাকাল"
+        },
+        {
+          "en": "Croaks all night by the pond",
+          "bn": "পুকুরপাড়ে সারারাত ঘ্যাঙর ঘ্যাঙ"
+        }
+      ],
+      "aliases": [
+        "bang",
+        "beng",
+        "toad"
+      ]
+    },
+    {
+      "id": "turtle",
+      "en": "Turtle",
+      "bn": "কচ্ছপ",
+      "close": {
+        "en": "Snail",
+        "bn": "শামুক"
+      },
+      "hints": [
+        {
+          "en": "Slow",
+          "bn": "ধীরগতির"
+        },
+        {
+          "en": "Hides inside its shell",
+          "bn": "খোলসের ভেতর মাথা লুকায়"
+        }
+      ],
+      "aliases": [
+        "kochchhop",
+        "kochhop",
+        "kasim",
+        "কাছিম",
+        "tortoise"
+      ]
+    },
+    {
+      "id": "snail",
+      "en": "Snail",
+      "bn": "শামুক",
+      "close": {
+        "en": "Turtle",
+        "bn": "কচ্ছপ"
+      },
+      "hints": [
+        {
+          "en": "Slowpoke",
+          "bn": "ঢিমেতালে"
+        },
+        {
+          "en": "Leaves a slimy trail",
+          "bn": "পিছলা দাগ রেখে যায়"
+        }
+      ],
+      "aliases": [
+        "shamuk"
+      ]
+    },
+    {
+      "id": "octopus",
+      "en": "Octopus",
+      "bn": "অক্টোপাস",
+      "close": {
+        "en": "Jellyfish",
+        "bn": "জেলিফিশ"
+      },
+      "hints": [
+        {
+          "en": "Sea creature",
+          "bn": "সাগরের প্রাণী"
+        },
+        {
+          "en": "Eight arms, squirts ink",
+          "bn": "আটটা বাহু, কালি ছোড়ে"
+        }
+      ]
+    },
+    {
+      "id": "jellyfish",
+      "en": "Jellyfish",
+      "bn": "জেলিফিশ",
+      "close": {
+        "en": "Octopus",
+        "bn": "অক্টোপাস"
+      },
+      "hints": [
+        {
+          "en": "Wobbly",
+          "bn": "থলথলে"
+        },
+        {
+          "en": "See-through, stings at the beach",
+          "bn": "স্বচ্ছ শরীর, সৈকতে ছুঁলে জ্বালা করে"
+        }
+      ],
+      "aliases": [
+        "jelly fish"
+      ]
+    },
+    {
+      "id": "doel",
+      "en": "Doel",
+      "bn": "দোয়েল",
+      "close": {
+        "en": "Bulbul",
+        "bn": "বুলবুলি"
+      },
+      "hints": [
+        {
+          "en": "Songbird",
+          "bn": "গানের পাখি"
+        },
+        {
+          "en": "Black and white, the national bird",
+          "bn": "সাদা-কালো, আমাদের জাতীয় পাখি"
+        }
+      ],
+      "aliases": [
+        "doyel",
+        "magpie robin",
+        "oriental magpie robin"
+      ]
+    },
+    {
+      "id": "shalik",
+      "en": "Shalik",
+      "bn": "শালিক",
+      "close": {
+        "en": "Doel",
+        "bn": "দোয়েল"
+      },
+      "hints": [
+        {
+          "en": "Everyday bird",
+          "bn": "চেনা পাখি"
+        },
+        {
+          "en": "Yellow beak, walks around in pairs",
+          "bn": "হলুদ ঠোঁট, জোড়ায় জোড়ায় হেঁটে বেড়ায়"
+        }
+      ],
+      "aliases": [
+        "myna",
+        "mynah",
+        "common myna",
+        "salik"
+      ]
+    },
+    {
+      "id": "crow",
+      "en": "Crow",
+      "bn": "কাক",
+      "close": {
+        "en": "Shalik",
+        "bn": "শালিক"
+      },
+      "hints": [
+        {
+          "en": "Black",
+          "bn": "কালো"
+        },
+        {
+          "en": "Caws on the roof at dawn",
+          "bn": "ভোরে ছাদে বসে কা কা করে"
+        }
+      ],
+      "aliases": [
+        "kak",
+        "kaak"
+      ]
+    },
+    {
+      "id": "kingfisher",
+      "en": "Kingfisher",
+      "bn": "মাছরাঙা",
+      "close": {
+        "en": "Heron",
+        "bn": "বক"
+      },
+      "hints": [
+        {
+          "en": "Colourful",
+          "bn": "রঙিন"
+        },
+        {
+          "en": "Dives into ponds to catch prey",
+          "bn": "পুকুরে ঝাঁপ দিয়ে শিকার ধরে"
+        }
+      ],
+      "aliases": [
+        "machranga",
+        "maachranga"
+      ]
+    },
+    {
+      "id": "heron",
+      "en": "Heron",
+      "bn": "বক",
+      "close": {
+        "en": "Kingfisher",
+        "bn": "মাছরাঙা"
+      },
+      "hints": [
+        {
+          "en": "Patient",
+          "bn": "ধৈর্যশীল"
+        },
+        {
+          "en": "Stands on one leg in the paddy field",
+          "bn": "ধানক্ষেতে এক পায়ে দাঁড়িয়ে থাকে"
+        }
+      ],
+      "aliases": [
+        "bok",
+        "bog",
+        "egret"
+      ]
+    },
+    {
+      "id": "owl",
+      "en": "Owl",
+      "bn": "পেঁচা",
+      "close": {
+        "en": "Fruit Bat",
+        "bn": "বাদুড়"
+      },
+      "hints": [
+        {
+          "en": "Night bird",
+          "bn": "রাতের পাখি"
+        },
+        {
+          "en": "Big round eyes, turns its head right round",
+          "bn": "বড় গোল চোখ, মাথা পেছনে ঘোরায়"
+        }
+      ],
+      "aliases": [
+        "pecha",
+        "pencha",
+        "প্যাঁচা"
+      ]
+    },
+    {
+      "id": "parrot",
+      "en": "Parrot",
+      "bn": "টিয়া",
+      "close": {
+        "en": "Moyna",
+        "bn": "ময়না"
+      },
+      "hints": [
+        {
+          "en": "Green",
+          "bn": "সবুজ"
+        },
+        {
+          "en": "Red beak, copies what you say",
+          "bn": "লাল ঠোঁট, কথা নকল করে"
+        }
+      ],
+      "aliases": [
+        "tia",
+        "tiya",
+        "tota",
+        "টিয়াপাখি"
+      ]
+    },
+    {
+      "id": "moyna",
+      "en": "Moyna",
+      "bn": "ময়না",
+      "close": {
+        "en": "Parrot",
+        "bn": "টিয়া"
+      },
+      "hints": [
+        {
+          "en": "Cage bird",
+          "bn": "খাঁচার পাখি"
+        },
+        {
+          "en": "Glossy black, talks like people",
+          "bn": "চকচকে কালো, মানুষের মতো কথা বলে"
+        }
+      ],
+      "aliases": [
+        "moina",
+        "hill myna"
+      ]
+    },
+    {
+      "id": "pigeon",
+      "en": "Pigeon",
+      "bn": "কবুতর",
+      "close": {
+        "en": "Dove",
+        "bn": "ঘুঘু"
+      },
+      "hints": [
+        {
+          "en": "Rooftop bird",
+          "bn": "ছাদের পাখি"
+        },
+        {
+          "en": "Coos \"bak-bakum\", carried letters long ago",
+          "bn": "বাকবাকুম ডাকে, একসময় চিঠি বয়ে নিত"
+        }
+      ],
+      "aliases": [
+        "kobutor",
+        "paira",
+        "পায়রা"
+      ]
+    },
+    {
+      "id": "sparrow",
+      "en": "Sparrow",
+      "bn": "চড়ুই",
+      "close": {
+        "en": "Tailorbird",
+        "bn": "টুনটুনি"
+      },
+      "hints": [
+        {
+          "en": "Tiny",
+          "bn": "ছোট্ট"
+        },
+        {
+          "en": "Nests in a hole in the house wall",
+          "bn": "ঘরের ঘুলঘুলিতে বাসা বাঁধে"
+        }
+      ],
+      "aliases": [
+        "chorui",
+        "choroi"
+      ]
+    },
+    {
+      "id": "tailorbird",
+      "en": "Tailorbird",
+      "bn": "টুনটুনি",
+      "close": {
+        "en": "Sparrow",
+        "bn": "চড়ুই"
+      },
+      "hints": [
+        {
+          "en": "Little",
+          "bn": "খুদে"
+        },
+        {
+          "en": "Stitches leaves into a nest",
+          "bn": "পাতা সেলাই করে বাসা বানায়"
+        }
+      ],
+      "aliases": [
+        "tuntuni",
+        "tailor bird"
+      ]
+    },
+    {
+      "id": "weaver-bird",
+      "en": "Weaver Bird",
+      "bn": "বাবুই",
+      "close": {
+        "en": "Tailorbird",
+        "bn": "টুনটুনি"
+      },
+      "hints": [
+        {
+          "en": "Builder",
+          "bn": "কারিগর"
+        },
+        {
+          "en": "Hangs a woven nest from a palm tree",
+          "bn": "তালগাছে ঝুলন্ত বাসা বোনে"
+        }
+      ],
+      "aliases": [
+        "babui",
+        "babui pakhi",
+        "baya weaver"
+      ]
+    },
+    {
+      "id": "cuckoo",
+      "en": "Cuckoo",
+      "bn": "কোকিল",
+      "close": {
+        "en": "Crow",
+        "bn": "কাক"
+      },
+      "hints": [
+        {
+          "en": "Spring",
+          "bn": "বসন্ত"
+        },
+        {
+          "en": "Sweet \"kuhu\" call from hidden branches",
+          "bn": "লুকিয়ে বসে মিষ্টি সুরে কুহু ডাকে"
+        }
+      ],
+      "aliases": [
+        "kokil",
+        "koel"
+      ]
+    },
+    {
+      "id": "peacock",
+      "en": "Peacock",
+      "bn": "ময়ূর",
+      "close": {
+        "en": "Rooster",
+        "bn": "মোরগ"
+      },
+      "hints": [
+        {
+          "en": "Show-off",
+          "bn": "রাজকীয়"
+        },
+        {
+          "en": "Fans its tail and dances in the rain",
+          "bn": "বৃষ্টিতে পেখম মেলে নাচে"
+        }
+      ],
+      "aliases": [
+        "moyur",
+        "peafowl"
+      ]
+    },
+    {
+      "id": "duck",
+      "en": "Duck",
+      "bn": "হাঁস",
+      "close": {
+        "en": "Goose",
+        "bn": "রাজহাঁস"
+      },
+      "hints": [
+        {
+          "en": "Pond bird",
+          "bn": "পুকুরের পাখি"
+        },
+        {
+          "en": "Says \"quack\" and waddles",
+          "bn": "প্যাঁক প্যাঁক করে, হেলেদুলে হাঁটে"
+        }
+      ],
+      "aliases": [
+        "hash",
+        "haash",
+        "hansh"
+      ]
+    },
+    {
+      "id": "vulture",
+      "en": "Vulture",
+      "bn": "শকুন",
+      "close": {
+        "en": "Eagle",
+        "bn": "ঈগল"
+      },
+      "hints": [
+        {
+          "en": "Scavenger",
+          "bn": "মড়াখেকো"
+        },
+        {
+          "en": "Bald head, circles high above",
+          "bn": "টাকমাথা, অনেক উঁচুতে চক্কর দেয়"
+        }
+      ],
+      "aliases": [
+        "shokun",
+        "shakun"
+      ]
+    },
+    {
+      "id": "eagle",
+      "en": "Eagle",
+      "bn": "ঈগল",
+      "close": {
+        "en": "Vulture",
+        "bn": "শকুন"
+      },
+      "hints": [
+        {
+          "en": "Sharp eyes",
+          "bn": "তীক্ষ্ণ চোখ"
+        },
+        {
+          "en": "Swoops down with big claws",
+          "bn": "বড় নখে ছোঁ মেরে শিকার ধরে"
+        }
+      ],
+      "aliases": [
+        "igol",
+        "hawk"
+      ]
+    },
+    {
+      "id": "bulbul",
+      "en": "Bulbul",
+      "bn": "বুলবুলি",
+      "close": {
+        "en": "Doel",
+        "bn": "দোয়েল"
+      },
+      "hints": [
+        {
+          "en": "Garden bird",
+          "bn": "বাগানের পাখি"
+        },
+        {
+          "en": "Crested head, red under the tail",
+          "bn": "মাথায় ঝুঁটি, লেজের নিচে লাল"
+        }
+      ],
+      "aliases": [
+        "bulbuli"
+      ]
+    },
+    {
+      "id": "penguin",
+      "en": "Penguin",
+      "bn": "পেঙ্গুইন",
+      "close": {
+        "en": "Duck",
+        "bn": "হাঁস"
+      },
+      "hints": [
+        {
+          "en": "Cold place",
+          "bn": "বরফের দেশ"
+        },
+        {
+          "en": "Waddles on ice, cannot fly",
+          "bn": "বরফে হেলেদুলে হাঁটে, উড়তে পারে না"
+        }
+      ],
+      "aliases": [
+        "pengguin"
+      ]
+    },
+    {
+      "id": "firefly",
+      "en": "Firefly",
+      "bn": "জোনাকি",
+      "close": {
+        "en": "Dragonfly",
+        "bn": "ফড়িং"
+      },
+      "hints": [
+        {
+          "en": "Night",
+          "bn": "রাত"
+        },
+        {
+          "en": "Tiny blinking glow in the bushes",
+          "bn": "ঝোপে মিটমিট করে জ্বলে"
+        }
+      ],
+      "aliases": [
+        "jonaki",
+        "jonaki poka",
+        "জোনাকি পোকা"
+      ]
+    },
+    {
+      "id": "mosquito",
+      "en": "Mosquito",
+      "bn": "মশা",
+      "close": {
+        "en": "Fly",
+        "bn": "মাছি"
+      },
+      "hints": [
+        {
+          "en": "Annoying",
+          "bn": "বিরক্তিকর"
+        },
+        {
+          "en": "Buzzes in your ear, then bites",
+          "bn": "কানের কাছে ভনভন করে, তারপর কামড়ায়"
+        }
+      ],
+      "aliases": [
+        "mosha",
+        "masha"
+      ]
+    },
+    {
+      "id": "fly",
+      "en": "Fly",
+      "bn": "মাছি",
+      "close": {
+        "en": "Mosquito",
+        "bn": "মশা"
+      },
+      "hints": [
+        {
+          "en": "Dirty",
+          "bn": "নোংরা"
+        },
+        {
+          "en": "Lands on sweets and rubs its hands",
+          "bn": "মিষ্টির ওপর বসে হাত ঘষে"
+        }
+      ],
+      "aliases": [
+        "machi",
+        "housefly"
+      ]
+    },
+    {
+      "id": "butterfly",
+      "en": "Butterfly",
+      "bn": "প্রজাপতি",
+      "close": {
+        "en": "Dragonfly",
+        "bn": "ফড়িং"
+      },
+      "hints": [
+        {
+          "en": "Garden",
+          "bn": "বাগান"
+        },
+        {
+          "en": "Colourful wings, flower to flower",
+          "bn": "রঙিন ডানা, ফুলে ফুলে ওড়ে"
+        }
+      ],
+      "aliases": [
+        "projapoti"
+      ]
+    },
+    {
+      "id": "dragonfly",
+      "en": "Dragonfly",
+      "bn": "ফড়িং",
+      "close": {
+        "en": "Butterfly",
+        "bn": "প্রজাপতি"
+      },
+      "hints": [
+        {
+          "en": "Hovering",
+          "bn": "ভেসে ওড়া"
+        },
+        {
+          "en": "Four clear wings over the pond",
+          "bn": "পুকুরের ওপর চারটা স্বচ্ছ ডানা"
+        }
+      ],
+      "aliases": [
+        "foring",
+        "phoring"
+      ]
+    },
+    {
+      "id": "honeybee",
+      "en": "Honeybee",
+      "bn": "মৌমাছি",
+      "close": {
+        "en": "Wasp",
+        "bn": "বোলতা"
+      },
+      "hints": [
+        {
+          "en": "Busy worker",
+          "bn": "পরিশ্রমী"
+        },
+        {
+          "en": "Lives in a hive and stings",
+          "bn": "চাকে থাকে, হুল ফোটায়"
+        }
+      ],
+      "aliases": [
+        "bee",
+        "honey bee",
+        "moumachi",
+        "mou machi"
+      ]
+    },
+    {
+      "id": "ant",
+      "en": "Ant",
+      "bn": "পিঁপড়া",
+      "close": {
+        "en": "Termite",
+        "bn": "উইপোকা"
+      },
+      "hints": [
+        {
+          "en": "Teamwork",
+          "bn": "দলবদ্ধ"
+        },
+        {
+          "en": "Marches in a line to the sugar",
+          "bn": "সারি বেঁধে চিনির দিকে যায়"
+        }
+      ],
+      "aliases": [
+        "pipra",
+        "pimpra",
+        "পিঁপড়ে"
+      ]
+    },
+    {
+      "id": "termite",
+      "en": "Termite",
+      "bn": "উইপোকা",
+      "close": {
+        "en": "Ant",
+        "bn": "পিঁপড়া"
+      },
+      "hints": [
+        {
+          "en": "Hidden damage",
+          "bn": "চুপিচুপি ক্ষতি"
+        },
+        {
+          "en": "Eats wooden furniture from inside",
+          "bn": "কাঠের আসবাব ভেতর থেকে খেয়ে ফেলে"
+        }
+      ],
+      "aliases": [
+        "uipoka",
+        "ui poka",
+        "উই"
+      ]
+    },
+    {
+      "id": "cockroach",
+      "en": "Cockroach",
+      "bn": "তেলাপোকা",
+      "close": {
+        "en": "Beetle",
+        "bn": "গুবরে পোকা"
+      },
+      "hints": [
+        {
+          "en": "Kitchen pest",
+          "bn": "রান্নাঘরের উৎপাত"
+        },
+        {
+          "en": "Brown, suddenly flies at you",
+          "bn": "বাদামি, হঠাৎ উড়ে গায়ে এসে পড়ে"
+        }
+      ],
+      "aliases": [
+        "telapoka",
+        "tela poka",
+        "roach"
+      ]
+    },
+    {
+      "id": "spider",
+      "en": "Spider",
+      "bn": "মাকড়সা",
+      "close": {
+        "en": "Cockroach",
+        "bn": "তেলাপোকা"
+      },
+      "hints": [
+        {
+          "en": "Ceiling corner",
+          "bn": "ঘরের কোনা"
+        },
+        {
+          "en": "Eight legs, spins a web",
+          "bn": "আট পা, জাল বোনে"
+        }
+      ],
+      "aliases": [
+        "makorsha",
+        "makorsa",
+        "মাকড়শা"
+      ]
+    },
+    {
+      "id": "earthworm",
+      "en": "Earthworm",
+      "bn": "কেঁচো",
+      "close": {
+        "en": "Leech",
+        "bn": "জোঁক"
+      },
+      "hints": [
+        {
+          "en": "Soil",
+          "bn": "মাটি"
+        },
+        {
+          "en": "Wriggles out after the rain",
+          "bn": "বৃষ্টির পর বেরিয়ে কিলবিল করে"
+        }
+      ],
+      "aliases": [
+        "kecho",
+        "kencho",
+        "worm"
+      ]
+    }
+  ]
+}
