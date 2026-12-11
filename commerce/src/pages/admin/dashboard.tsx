@@ -338,10 +338,11 @@ function OrdersNow() {
     { label: 'Lost', n: a.LOST ?? 0, to: '/admin/orders/approved?tab=LOST', tone: 'text-red-700 dark:text-red-400' },
   ]
   const onTheWay = way.reduce((t, w) => t + w.n, 0)
-  // The stage most active orders wait at (delivered is the end of the way, not a wait): drawn in green.
+  // The stage most active orders wait at (delivered is the end of the way, not a wait): drawn in the logo's blue, so
+  // green means only Delivered (the owner, 12 Dec 2026).
   const waiting = way.slice(0, 4)
   const most = waiting.reduce((m, w) => (w.n > m.n ? w : m), { label: '', n: 0, to: '', fill: '' })
-  const fill = (w: (typeof way)[number]) => (most.n > 0 && w.label === most.label ? 'bg-emerald-600 dark:bg-emerald-500' : w.fill)
+  const fill = (w: (typeof way)[number]) => (most.n > 0 && w.label === most.label ? 'bg-brand' : w.fill)
   // Once the counts are in, the next frame starts the entrance (so the bar and numbers grow from nothing).
   const [shown, setShown] = useState(false)
   useEffect(() => {
