@@ -13,7 +13,9 @@ export type ReplyLanguage = 'AUTO' | 'BANGLISH_EN' | 'BN' | 'EN' | 'BANGLISH'
 export type ChannelBlock = 'FEATURE_OFF' | 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTED' | 'CHANNEL_OFF' | 'COMMENT'
 
 /** How products are shown to a customer who wants to see them: all of them (0) or 3, 5 or 10 at a time, and what goes under each photo. */
-export interface AiShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean }
+/** How several products are sent on Messenger and Instagram (SQL 24): a carousel, with or without the safety limit, or one by one (at most 5). */
+export type AiProductSend = 'CAROUSEL_LIMIT' | 'CAROUSEL' | 'ONE_BY_ONE'
+export interface AiShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean; send: AiProductSend }
 
 export interface AiSettings {
   enabled: boolean

@@ -131,8 +131,11 @@ export interface SendFailure {
   status?: number; code?: number; subcode?: number; trace?: string
 }
 
+/** How a Meta hold on the Page starts, where it is noted beside the channel (the runner pauses on it). */
+export const PAGE_ON_HOLD = 'Meta has temporarily stopped this Page from sending messages.'
+
 const ACTIONS: Record<SendFailureKind, string | null> = {
-  RESTRICTED: 'Meta has temporarily stopped this Page from sending messages. Fullfilio cannot lift this. Open Meta Business Suite → Inbox, and Page Quality (or Account Quality for the account that connected the Page), to see the restriction and when it ends. Customer messages still arrive here and wait in Unreplied; replies go again once Meta lifts it.',
+  RESTRICTED: `${PAGE_ON_HOLD} Fullfilio cannot lift this. Open Meta Business Suite → Inbox, and Page Quality (or Account Quality for the account that connected the Page), to see the restriction and when it ends. Customer messages still arrive here and wait in Unreplied; replies go again once Meta lifts it.`,
   TOKEN: 'The connection to this Page expired or was revoked. Connect it again under Messaging → Channels (its chats stay).',
   PERMISSION: 'Meta did not let Fullfilio message for this Page. Connect it again under Messaging → Channels and allow every permission asked (messages and Page access); in Meta Business Suite check that Fullfilio is still connected to the Page.',
   WINDOW: null,
@@ -443,6 +446,54 @@ export async function sendCardsAsText(g: InboxGraph, t: SendTarget, cards: CardI
 export async function sendCards(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string, opts: { deadline?: number } = {}): Promise<SentCard[]> {
   const { sent, rest } = await sendCardsBatch(g, t, cards, view, opts)
   return [...sent, ...await sendCardsAsText(g, t, rest)]
+}
+
+/** A carousel holds at most this many products (Meta's limit for a generic template). */
+export const CAROUSEL_SIZE = 10
+
+/**
+ * Several products as carousels on Messenger and Instagram: up to 10 in one message, each card with its photo, name,
+ * price and feature, and a button to its page (12 Dec 2026, error #17765: Sonar's Page was put on hold by Meta right
+ * after 30 and then 46 messages to one customer in 15 minutes, a photo and a price message per product; 20 products
+ * are 2 messages this way). Meta fetches each card's photo from its link, so a Shopify photo goes as its JPEG copy.
+ * A carousel Meta refuses for its content goes as one text message with the same names, prices and links; a refusal
+ * about the Page itself (on hold, signed out) is thrown, so the chat waits for the team.
+ */
+export async function sendCarousel(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string): Promise<SentCard[]> {
+  const out: SentCard[] = []
+  const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
+  const window = t.inside_window ? { messaging_type: 'RESPONSE' } : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
+  for (let i = 0; i < Math.min(cards.length, MAX_SENT_CARDS); i += CAROUSEL_SIZE) {
+    const part = cards.slice(i, Math.min(i + CAROUSEL_SIZE, MAX_SENT_CARDS))
+    const elements = part.map((c) => {
+      const photo = sendablePhoto(c.image_url)
+      return {
+        title: cut(c.title, 80),
+        subtitle: cut([c.subtitle, c.feature].filter(Boolean).join(' · '), 80),
+        ...(photo ? { image_url: photo } : {}),
+        ...(c.url && t.platform === 'FACEBOOK' ? { default_action: { type: 'web_url', url: c.url } } : {}),
+        ...(c.url ? { buttons: [{ type: 'web_url', url: c.url, title: cut(view, 20) }] } : {}),
+      }
+    })
+    const body = part.map(cardText).join('\n\n')
+    try {
+      const r = await g.post<{ message_id?: string }>(`${sender}/messages`, {
+        recipient: { id: t.to }, ...window,
+        message: { attachment: { type: 'template', payload: { template_type: 'generic', elements } } },
+      })
+      // Each card's photo is recorded with its product, so the inbox shows them and a reply to the message is understood.
+      const attachments = part.flatMap((c) => {
+        const photo = sendablePhoto(c.image_url)
+        return photo ? [{ type: 'image' as const, url: photo, ...(c.product_id ? { product_id: c.product_id, name: c.title } : {}) }] : []
+      })
+      out.push({ external_id: r.message_id ?? null, attachments: attachments as InboxAttachment[], body })
+    } catch (e) {
+      if (sendFailure(e).final) throw e
+      console.warn(`A product carousel was refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
+      out.push(...await sendCardsAsText(g, t, part))
+    }
+  }
+  return out
 }
 
 const LATE = Symbol('late')

@@ -119,9 +119,10 @@ export interface AiContext {
     setup?: SetupKnowledge
     /**
      * How products are shown (AI assistant → Settings → Showing products): {show: 0 (all) | 3 | 5 | 10 at a time, link,
-     * feature, out_of_stock}. None saved: every product, each with its feature and link, those out of stock too.
+     * feature, out_of_stock, send}. None saved: every product, each with its feature and link, those out of stock too.
+     * `send` (12 Dec 2026, error #17765): how several products go on Messenger and Instagram, see ProductSend.
      */
-    products?: { show?: number; link?: boolean; feature?: boolean; out_of_stock?: boolean } | null
+    products?: { show?: number; link?: boolean; feature?: boolean; out_of_stock?: boolean; send?: ProductSend } | null
   }
   /** The store's delivery areas and free-delivery offer (its delivery settings). */
   delivery?: DeliveryFacts | null
@@ -216,3 +217,10 @@ export interface ToolEnv {
   bookings?(): Promise<Array<import('./services.ts').BookingJson>>
   changeBooking?(bookingId: string, action: 'CANCEL' | 'RESCHEDULE', local: string | null, reason: string | null): Promise<import('./services.ts').BookResult>
 }
+
+/**
+ * How several products are sent (AI Controls → Showing products): CAROUSEL, up to 10 in one swipeable message on
+ * Messenger and Instagram; ONE_BY_ONE, each as its photo then its words, at most 5 (the rest as one text list); or
+ * CAROUSEL_LIMIT (the default), a carousel and at most 15 assistant messages to one customer in 15 minutes.
+ */
+export type ProductSend = 'CAROUSEL' | 'ONE_BY_ONE' | 'CAROUSEL_LIMIT'

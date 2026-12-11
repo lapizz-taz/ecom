@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { answerConversation, clearAnswerCaches } from './runner.ts'
-import type { AiContext, AiMessage } from './types.ts'
+import type { AiContext, AiMessage, ProductSend } from './types.ts'
 
 // A real conversation answered end to end against a stand-in database, AI models and Meta (the owner's acceptance
 // table, 9 Dec 2026): one reply per customer message whatever fails on the way, a refused send in Unreplied with
@@ -16,13 +16,21 @@ const PRODUCT = { product_id: 'p-leaf', name: 'Leaf Bracelet', category: 'Bracel
   images: ['https://cdn.example.com/leaf-gold.jpg'],
   variants: [{ variant_id: 'v-gold', title: 'Gold', color: 'Gold', price: 690, in_stock: true }, { variant_id: 'v-silver', title: 'Silver', color: 'Silver', price: 650, in_stock: true }] }
 
-function context(messages: AiMessage[], channelStatus = 'OK'): AiContext {
+/** Product p-1, p-2, …: a bracelet each, with its own photo and price. */
+const numbered = (id: string) => {
+  const n = Number(id.slice(2))
+  return { ...PRODUCT, product_id: id, name: `Bracelet ${n}`, images: [`https://cdn.example.com/bracelet-${n}.jpg`],
+    variants: [{ variant_id: `v-${n}`, title: 'Gold', color: 'Gold', price: 400 + n * 10, in_stock: true }] }
+}
+
+function context(messages: AiMessage[], channelStatus = 'OK', send?: ProductSend): AiContext {
   const lastOut = [...messages].reverse().find((m) => m.direction === 'OUT')
   return {
     conversation: { id: 'c1', thread_key: 'psid-1', customer_name: 'Nadia', customer_phone: null, customer_address: null, linked_order_id: null },
     channel: { id: 'ch1', platform: 'FACEBOOK', name: 'Sonar', external_id: '1488', page_id: null, status: channelStatus },
     shop: { name: 'Sonar' },
-    settings: { reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', shop_notes: '', handover_notes: '', greeting: null },
+    settings: { reply_language: 'AUTO', can_take_orders: true, can_track_orders: true, can_change_orders: true, order_after: 'PENDING', shop_notes: '', handover_notes: '', greeting: null,
+      ...(send ? { products: { send } } : {}) },
     platform: { enabled: true, model: 'gemini-3.5-flash-lite' },
     state: { memory: {}, pending: null, language: null, verified_order_ids: [], answered_until: lastOut?.created_at ?? null },
     messages, examples: [],
@@ -36,7 +44,7 @@ interface World {
   /** Messages recorded in the inbox (sent, or failed with their error). */
   recorded: Array<{ body: string; error?: string; auto_kind?: string; attachments?: unknown[] }>
   /** What reached Meta: each message sent (text or the id of an uploaded photo). */
-  meta: Array<{ path: string; text?: string; attachment?: string }>
+  meta: Array<{ path: string; text?: string; attachment?: string; cards?: number }>
   /** The AI models asked, by provider. */
   asked: string[]
   claims: Array<Record<string, unknown>>
@@ -59,11 +67,17 @@ interface Setup {
   claims?: Array<Record<string, unknown>>
   channelStatus?: string
   attempts?: number
+  /** How the store sends several products (none saved: carousel and the limit). */
+  send?: ProductSend
+  /** The channel's row (status, the refusal noted beside it, when). */
+  channelRow?: { status: string; status_error: string | null; updated_at: string }
+  /** Messages the assistant sent this customer in the last 15 minutes. */
+  recent?: number
 }
 
 function world(s: Setup): { admin: SupabaseClient; w: World } {
   const w: World = { calls: [], recorded: [], meta: [], asked: [], claims: [...(s.claims ?? [])], maySend: [...(s.maySend ?? [])], attempts: s.attempts ?? 1, channelStatus: s.channelStatus ?? 'OK' }
-  const ctx = context(s.messages, w.channelStatus)
+  const ctx = context(s.messages, w.channelStatus, s.send)
   const lastIn = [...s.messages].reverse().find((m) => m.direction === 'IN')!
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
     ai_claim: () => w.claims.shift() ?? { lease: 'lease-1', last_customer_at: lastIn.created_at, context: ctx },
@@ -78,7 +92,7 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
     inbox_channel_status: (a) => { w.channelStatus = String(a.p_status); return null },
     ai_finish: () => ({ again: false }),
     ai_handover: () => null,
-    ai_products: (a) => (a.p_product_ids as string[]).map((id) => (id === 'p-leaf' ? PRODUCT : null)),
+    ai_products: (a) => (a.p_product_ids as string[]).map((id) => (id === 'p-leaf' ? PRODUCT : /^p-\d+$/.test(id) ? numbered(id) : null)),
     ai_product: () => PRODUCT,
     ai_variant_images: () => ({ 'v-gold': 'https://cdn.example.com/leaf-gold.jpg', 'v-silver': 'https://cdn.example.com/leaf-silver.jpg' }),
     ai_save_transcript: () => null,
@@ -86,11 +100,11 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
   }
   const table = (name: string) => {
     const row = name === 'platform_settings' ? { value: { enabled: true, providers: s.providers ?? [{ id: 'GEMINI', on: true, model: 'gemini-3.5-flash-lite' }] } }
-      : name === 'ai_conversations' ? { attempts: w.attempts } : null
+      : name === 'ai_conversations' ? { attempts: w.attempts } : name === 'inbox_channels' ? s.channelRow ?? null : null
     const q: Record<string, unknown> = {}
-    for (const k of ['select', 'eq', 'is', 'update']) q[k] = () => q
+    for (const k of ['select', 'eq', 'is', 'not', 'gte', 'update']) q[k] = () => q
     q.maybeSingle = async () => ({ data: row, error: null })
-    q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(ok)
+    q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null, count: name === 'inbox_messages' ? s.recent ?? 0 : null }).then(ok)
     return q
   }
   const admin = {
@@ -125,8 +139,9 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
       if (path.endsWith('message_attachments')) return new Response(JSON.stringify({ attachment_id: `att-${w.meta.length + 1}` }), { status: 200 })
       if (s.metaFails === 'timeout') throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError' })
       if (s.metaFails) return new Response(JSON.stringify({ error: s.metaFails.error }), { status: s.metaFails.status })
-      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as { message?: { text?: string; attachment?: { payload?: { attachment_id?: string } } } } : {}
-      w.meta.push({ path, text: body.message?.text, attachment: body.message?.attachment?.payload?.attachment_id })
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as { message?: { text?: string; attachment?: { payload?: { attachment_id?: string; elements?: unknown[] } } } } : {}
+      const elements = body.message?.attachment?.payload?.elements
+      w.meta.push({ path, text: body.message?.text, attachment: body.message?.attachment?.payload?.attachment_id, ...(elements ? { cards: elements.length } : {}) })
       return new Response(JSON.stringify({ recipient_id: 'psid-1', message_id: `mid.${w.meta.length}` }), { status: 200 })
     }
     // A product photo.
@@ -225,22 +240,26 @@ describe('Meta refuses the send', () => {
   })
 
   // Error #17765 (Sonar, 9 and 11 Dec 2026: HTTP 400, code 10, subcode 1893063): Meta's hold on the Page is the store's
-  // to see (Channels → Needs attention, the chat in Unreplied), not a fault in Fullfilio, so it is a warning in the
-  // log. Logged as an error it opened the Error Tracker again with every customer message that came in during the hold.
-  it('a Page on hold at Meta is a warning in the log, not a Fullfilio error; a model failure still is an error', async () => {
+  // to see (Channels → Needs attention, the chat in Unreplied), not a fault in Fullfilio. Logged at any level it opened
+  // the Error Tracker again with every customer message during the hold (a warning joined the same entry), so it is
+  // not written to the error log at all; a model failure still is.
+  it('a Page on hold at Meta is not written to the error log; a model failure still is', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const warns = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const live = { status: 400, error: { ...restricted.error, error_subcode: 1893063, fbtrace_id: 'AKJnRzOBXstirphG6jMff6Z' } }
-    const { admin } = world({ messages: [msg('m1', 'IN', 'Ata koto?', 5)], gemini: [{ text: 'Dam ৳690.' }], metaFails: live })
+    const live = { status: 400, error: { ...restricted.error, error_subcode: 1893063, fbtrace_id: 'A3XbUHLluMRkGYj9V8yze_j' } }
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], metaFails: live })
     expect(await run(admin)).toMatchObject({ status: 'FAILED' })
-    const said = (spy: typeof errors) => spy.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('AI assistant could not answer'))
+    const said = (spy: typeof errors) => spy.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('ai-assistant'))
     expect(said(errors)).toEqual([])
-    expect(said(warns)).toEqual([expect.stringMatching(/^\[WARN\] JOB\/ai-assistant: AI assistant could not answer: Meta has temporarily stopped this Page/)])
+    expect(said(warns)).toEqual([])
+    // The store still sees it: beside the channel, and the chat waits for a person with Meta's reason.
+    expect(w.channelStatus).toBe('FAILED')
+    expect(handed(w)).toEqual([expect.stringMatching(/^Meta send failed: Meta has temporarily stopped this Page/)])
 
     errors.mockClear(); warns.mockClear()
     const failing = world({ messages: [msg('m1', 'IN', 'wholesale den?', 5)], gemini: [{ status: 503 }, { status: 503 }, { status: 503 }, { status: 503 }] })
     await run(failing.admin)
-    expect(said(errors)).toHaveLength(1)
+    expect(said(errors).filter((l) => l.includes('AI assistant could not answer'))).toHaveLength(1)
     errors.mockRestore(); warns.mockRestore()
   })
 
@@ -306,6 +325,88 @@ describe('what was about to be sent stops when a person or the customer steps in
     expect(w.meta.filter((m) => m.attachment)).toHaveLength(1)
     const photo = w.recorded.find((x) => (x.attachments ?? []).length)
     expect(photo?.attachments?.[0]).toMatchObject({ type: 'image', product_id: 'p-leaf', name: 'Leaf Bracelet (Silver)' })
+  })
+})
+
+// Error #17765, the permanent part (12 Dec 2026): Meta put Sonar's Page on hold about an hour after each of two bursts
+// to one customer, 30 and then 46 messages in 15 minutes (each product as its photo, then its words).
+describe('products without a burst, and nothing tried while Meta holds the Page', () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `p-${i + 1}`)
+  const show = (n: number, extra: Partial<Setup> = {}) => world({
+    messages: [msg('m1', 'IN', 'bracelet dekhan', 5)],
+    gemini: [{ calls: [{ name: 'send_product_photos', args: { product_ids: ids(n), message: 'Ji, ache.' } }] }],
+    ...extra,
+  })
+  const sentTexts = (w: World) => w.meta.map((m) => m.text ?? '').join('\n')
+  const photos = (w: World) => w.meta.filter((m) => m.attachment).length
+
+  it('none chosen (every store to start with): 12 bracelets go as 2 carousels (10 and 2), no photo one by one, under 6 messages', async () => {
+    const { admin, w } = show(12)
+    expect(await run(admin)).toMatchObject({ status: 'REPLIED' })
+    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+    expect(photos(w)).toBe(0)
+    expect(w.meta.length).toBeLessThanOrEqual(5)
+    // Each carousel is recorded with its products' photos (the inbox shows them; a reply to it is understood).
+    const recorded = w.recorded.find((r) => (r.attachments ?? []).length === 10)
+    expect(recorded?.attachments?.[0]).toMatchObject({ type: 'image', product_id: 'p-1', name: 'Bracelet 1' })
+    expect(recorded?.body).toContain('Bracelet 10')
+  })
+
+  it('one product alone still goes as its photo, then its words', async () => {
+    const { admin, w } = show(1)
+    await run(admin)
+    expect(photos(w)).toBe(1)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+  })
+
+  it('"One by one": at most 5 go with photos, the other 3 as text, every name still sent', async () => {
+    const { admin, w } = show(8, { send: 'ONE_BY_ONE' })
+    await run(admin)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBeLessThanOrEqual(5)
+    for (let i = 1; i <= 8; i++) expect(sentTexts(w)).toContain(`Bracelet ${i}`)
+  })
+
+  it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go as one text message', async () => {
+    const { admin, w } = show(12, { recent: 14 })
+    await run(admin)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBe(0)
+    const list = w.meta.find((m) => (m.text ?? '').includes('Bracelet 1\n'))
+    expect(list?.text).toContain('Bracelet 12')
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 15 messages to this customer/.test(x.note ?? ''))).toBe(true)
+  })
+
+  it('"Carousel" alone: no limit (the store chose it)', async () => {
+    const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14 })
+    await run(admin)
+    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+  })
+
+  const hold = (minutesAgo: number) => ({ status: 'FAILED', updated_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+    status_error: 'Meta has temporarily stopped this Page from sending messages. Fullfilio cannot lift this. … [HTTP 400, code 10, subcode 1893063, trace A3Xb]' })
+
+  it('Meta refused 5 minutes ago because the Page is on hold: no AI answer is made or sent, the chat waits for the team with why', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], channelStatus: 'FAILED', channelRow: hold(5) })
+    expect(await run(admin)).toMatchObject({ status: 'FAILED', replies: 0 })
+    expect(w.asked).toEqual([])
+    expect(w.meta).toEqual([])
+    expect(finished(w)[0]).toMatchObject({ status: 'FAILED', kind: 'SEND_FAILED', final: true })
+    expect(handed(w)[0]).toMatch(/^Meta send failed: Meta has temporarily stopped this Page.*30 minutes after Meta's last refusal/)
+  })
+
+  it('40 minutes after the last refusal it tries once more, and a send that goes through clears the hold', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], channelStatus: 'FAILED', channelRow: hold(40) })
+    expect(await run(admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
+    expect(w.meta.map((m) => m.text)).toEqual(['Dhonnobad.'])
+    expect(w.channelStatus).toBe('OK')
+  })
+
+  it('another refusal noted beside the channel (signed out) does not pause it', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690.' }], channelStatus: 'FAILED',
+      channelRow: { status: 'FAILED', updated_at: new Date().toISOString(), status_error: 'The connection to this Page expired or was revoked.' } })
+    await run(admin)
+    expect(w.asked).toEqual(['GEMINI'])
   })
 })
 

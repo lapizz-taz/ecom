@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { callsMade } from '../calls.ts'
 import type { BookingJson, BookResult, BusinessInfo, DaySlots } from './services.ts'
-import { type CardInput, failureText, InboxGraph, inboxChannelKey, sendCardsAsText, sendCardsBatch, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
+import { type CardInput, cardText, CAROUSEL_SIZE, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsAsText, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
@@ -16,7 +16,7 @@ import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
 import { providerChain, PROVIDERS, savedProviders } from './providers.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
-import type { AiContext, AiMessage, BriefItem, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, BriefItem, ProductSend, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
 
 export interface LiveDeps {
@@ -211,6 +211,54 @@ const asSendError = (e: unknown) => (e instanceof SendError ? e : new SendError(
 /** What a failed try was: the AI model, sending through Meta, or a send Meta did not confirm (ai_finish's `kind`). */
 const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send failed', UNCONFIRMED: 'Delivery unconfirmed' } as const
 
+/*
+ * Error #17765 (12 Dec 2026): Meta put Sonar's Page on hold (code 10, subcode 1893063) about an hour after each of two
+ * bursts to one customer, 30 and then 46 messages in 15 minutes (each product went as its photo, then its words).
+ * Several products now go as carousels on Messenger and Instagram (up to 10 in one message), one by one at most 5, and,
+ * by default, at most 15 assistant messages reach one customer in 15 minutes (the store chooses, AI Controls → Showing
+ * products). While Meta holds the Page, nothing is tried there for 30 minutes after its last refusal.
+ */
+/** At most this many products go one by one with their photos; the rest go in one text message. */
+export const ONE_BY_ONE_MAX = 5
+/** CAROUSEL_LIMIT: at most this many assistant messages to one customer in LIMIT_WINDOW_MS. */
+export const SEND_LIMIT = 15
+export const LIMIT_WINDOW_MS = 15 * 60_000
+/** After Meta refused because the Page is on hold, nothing is tried there for this long (then one try). */
+export const HOLD_PAUSE_MS = 30 * 60_000
+
+/** How this store sends several products; none saved: a carousel and the limit. */
+export const productSend = (c: Pick<AiContext, 'settings'>): ProductSend => {
+  const s = c.settings.products?.send
+  return s === 'CAROUSEL' || s === 'ONE_BY_ONE' ? s : 'CAROUSEL_LIMIT'
+}
+
+/**
+ * Meta refused for a reason that is the store's Page, connection or customer (on hold, signed out, a permission, the 24
+ * hours, a customer who blocked the Page). Not a fault in Fullfilio: the store sees it beside the channel and the chat
+ * waits in Unreplied, so it is not written to the error log (logged, every customer message during a hold opened the
+ * Error Tracker again, whatever its level).
+ */
+export const storeSideRefusal = (e: unknown) => e instanceof SendError && ['RESTRICTED', 'TOKEN', 'PERMISSION', 'WINDOW', 'UNREACHABLE'].includes(e.failure.kind)
+
+/** When Meta last refused because the Page is on hold, while that is less than HOLD_PAUSE_MS ago; else null. */
+export function heldSince(row: { status?: string | null; status_error?: string | null; updated_at?: string | null } | null | undefined, now = Date.now()): string | null {
+  if (!row || row.status !== 'FAILED' || !row.updated_at || !String(row.status_error ?? '').startsWith(PAGE_ON_HOLD)) return null
+  const at = Date.parse(row.updated_at)
+  return Number.isFinite(at) && now - at < HOLD_PAUSE_MS ? row.updated_at : null
+}
+
+/** How many messages the assistant (or an automation) sent this customer in the last LIMIT_WINDOW_MS. */
+async function recentSent(deps: LiveDeps, conversationId: string): Promise<number> {
+  try {
+    const since = new Date(Date.now() - LIMIT_WINDOW_MS).toISOString()
+    const { count, error } = await deps.admin.from('inbox_messages').select('id', { count: 'exact', head: true })
+      .eq('conversation_id', conversationId).eq('direction', 'OUT').not('auto_kind', 'is', null).is('error', null).gte('created_at', since)
+    return error ? 0 : count ?? 0
+  } catch {
+    return 0
+  }
+}
+
 async function sendTarget(deps: LiveDeps, conversationId: string): Promise<{ ctx: SendCtx; target: Target }> {
   const ctx = await rpc<SendCtx>(deps.admin, 'inbox_send_context', { p_conversation: conversationId })
   // Meta's 24-hour rule; the website chat has none.
@@ -275,7 +323,7 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
  * in `rest`, with the words that follow them.
  */
 async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend,
-  ready?: Promise<{ ctx: SendCtx; target: Target }>): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
+  ready?: Promise<{ ctx: SendCtx; target: Target }>, style: ProductSend = 'CAROUSEL_LIMIT'): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
   // Where to send (read while the AI model was answering) and whether it may still go, side by side.
   const [{ ctx, target }, allowed] = await Promise.all([ready ?? sendTarget(deps, conversationId), maySend ? maySend() : Promise.resolve({ ok: true, newer: false })])
   // A person took the chat over while the answer was being made: nothing of it is sent.
@@ -290,6 +338,21 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
     await noteChannel(deps, ctx.channel, null)
   }
   const autoKind = turn.handoff ? 'AI_HANDOFF' : 'AI'
+  /** Messages of products sent and recorded (a failure recorded too, then thrown). */
+  const sendRecorded = async (cards: CardInput[], go: () => Promise<SentCard[]>): Promise<number> => {
+    try {
+      const rs = await go()
+      for (const r of rs) await record(deps, conversationId, autoKind, r)
+      if (rs.length) await worked()
+      return rs.length
+    } catch (e) {
+      const failed = asSendError(e)
+      await record(deps, conversationId, autoKind, { body: cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n'), error: failed.message.slice(0, 480) }).catch(() => undefined)
+      throw failed
+    }
+  }
+  /** Sent to this customer in the last 15 minutes before this answer (read once, when products are to go). */
+  let before: number | null = null
   for (const o of turn.outgoing) {
     // After products left for the next call, the words that follow them wait too (the question which one to order).
     if (rest) {
@@ -302,12 +365,41 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // the chat over. Then the ones not sent yet are not sent, nor the words after them; the new message is answered.
       const state = maySend ? await maySend() : { ok: true, newer: false }
       if (!state.ok || state.newer) return { sent, rest: null, cancelled: state.ok ? 'CUSTOMER_WROTE' : 'TAKEN_OVER' }
-      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
+      const view = VIEW[turn.lang] ?? VIEW.EN
+      const onMeta = target.platform === 'FACEBOOK' || target.platform === 'INSTAGRAM'
+      // Two or more on Messenger or Instagram: carousels, up to 10 products in one message (one product alone still goes
+      // as its photo, then its words).
+      const carousel = onMeta && style !== 'ONE_BY_ONE' && cards.length > 1
+      // The safety limit (the website chat is the store's own, not Meta's): when the products would take this customer
+      // past 15 messages in 15 minutes, they go as one text message with every name, price and link.
+      if (style === 'CAROUSEL_LIMIT' && target.platform !== 'WEB') {
+        before ??= await recentSent(deps, conversationId)
+        const need = carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) : Math.min(cards.length, ONE_BY_ONE_MAX) * 2
+        if (before + sent + need > SEND_LIMIT) {
+          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went as one text message (at most ${SEND_LIMIT} in 15 minutes)` })
+          sent += await sendRecorded(cards, () => sendCardsAsText(graph, target, cards))
+          continue
+        }
+      }
+      if (carousel) {
+        sent += await sendRecorded(cards, () => sendCarousel(graph, target, cards, view))
+        continue
+      }
+      // One by one, each as its photo and then its words: at most 5 (the website chat: all of them); the others after
+      // them in one text message.
+      const cap = target.platform === 'WEB' ? cards.length : ONE_BY_ONE_MAX
+      const extra = cards.slice(cap)
+      const r = await sendProducts(deps, conversationId, graph, target, cards.slice(0, cap), turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
         next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
       sent += r.sent
       if (r.sent) await worked()
       if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
-      if (r.rest.length) rest = { cards: r.rest, after: [], lang: turn.lang, at: new Date().toISOString() }
+      if (r.rest.length) {
+        const words = extra.map(cardText).join('\n\n')
+        rest = { cards: r.rest, after: extra.length ? [words.length > 1990 ? `${words.slice(0, 1989)}…` : words] : [], lang: turn.lang, at: new Date().toISOString() }
+      } else if (extra.length) {
+        sent += await sendRecorded(extra, () => sendCardsAsText(graph, target, extra))
+      }
       continue
     }
     const body = o.kind === 'text' ? o.text : o.caption ?? ''
@@ -435,11 +527,15 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     // Everything the answer needs before the AI model starts, read side by side (12 Dec 2026: one after another they took
     // about two seconds on the live database): the credits, the model's keys, products an earlier answer still had to
     // send, and the channel's token.
-    const [credits, geminiRead, waitingRead, tokenRead] = await Promise.all([
+    const [credits, geminiRead, waitingRead, tokenRead, channelRow] = await Promise.all([
       rpc<{ ok: boolean; charging?: boolean }>(deps.admin, 'ai_credit_gate', { p_conversation: conversationId }).catch(() => ({ ok: true })),
       geminiFor(deps.admin, context.platform.model, deps.fetch).then((g) => ({ g }), (error: unknown) => ({ error })),
       rpc<Pick<Unsent, 'cards' | 'at'> | null>(deps.admin, 'ai_unsent_peek', { p_conversation: conversationId }).catch(() => null),
       context.channel.platform === 'WEB' ? Promise.resolve('website-chat') : channelToken(deps.admin, context.channel.id).catch(() => ''),
+      // A channel with a refusal noted beside it: whether Meta holds the Page (read only then).
+      context.channel.status === 'FAILED'
+        ? Promise.resolve(deps.admin.from('inbox_channels').select('status, status_error, updated_at').eq('id', context.channel.id).maybeSingle()).then((r) => r.data, () => null)
+        : Promise.resolve(null),
     ])
     const setupMs = Date.now() - started
     if (!credits.ok) {
@@ -448,6 +544,17 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         p: { status: 'FAILED', kind: 'AI_FAILED', final: true, error: 'No AI reply credits', ms: 0, model: context.platform.model, answered_until: claim.last_customer_at,
           steps: [{ tool: 'credits', note: 'No AI reply credits left: nothing was written or sent' }] } }).catch(() => undefined)
       await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: reason }).catch(() => undefined)
+      return { status: 'FAILED', replies }
+    }
+    // Meta holds the Page: no answer is made or sent until 30 minutes after its last refusal (then one try). Each try
+    // during a hold is one more message Meta refuses; the customer's message waits for the team with the reason.
+    const held = heldSince(channelRow as Parameters<typeof heldSince>[0])
+    if (held) {
+      const reason = `${KIND_LABEL.SEND_FAILED}: ${PAGE_ON_HOLD} Nothing is sent there until 30 minutes after Meta's last refusal (${held}).`
+      await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
+        p: { status: 'FAILED', kind: 'SEND_FAILED', final: true, error: reason.slice(0, 500), ms: 0, model: context.platform.model, answered_until: claim.last_customer_at,
+          steps: [{ tool: 'delivery', note: 'Meta has this Page on hold: nothing was written or sent (tried again 30 minutes after Meta\'s last refusal)' }] } }).catch(() => undefined)
+      await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: reason.slice(0, 280) }).catch(() => undefined)
       return { status: 'FAILED', replies }
     }
     try {
@@ -474,7 +581,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
       // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
       const out: Awaited<ReturnType<typeof sendAll>> = turn.outgoing.length
-        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at), ready)
+        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at), ready, productSend(context))
         : { sent: 0, rest: null }
       // Where this answer's time went, for Activity (the trace step).
       turn.timing = { ...(turn.timing ?? { model_ms: [], turn_ms: 0 }), setup_ms: setupMs, answered_ms: answeredMs, sent_ms: Date.now() - started }
@@ -523,7 +630,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         const kicked = await rpc<boolean>(deps.admin, 'ai_kick', { p_conversation: conversationId }).then((v) => v === true, () => false)
         if (!kicked) {
           replies += await continueConversation(deps, conversationId, { deadline: opts.deadline }).then((r) => r.sent, (e) => {
-            void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `The rest of an answer could not be sent: ${(e as Error).message}`,
+            if (!storeSideRefusal(e)) void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `The rest of an answer could not be sent: ${(e as Error).message}`,
               context: { conversation_id: conversationId } })
             return 0
           })
@@ -539,13 +646,12 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       // Meta refused the Page or the customer, or did not say whether the reply arrived: trying again by itself cannot
       // help (and could send the same reply twice), so the chat waits for a person at once.
       const final = !!send?.final
-      // Meta refusing for a reason that is the store's Page, connection or customer (on hold, signed out, a missing
-      // permission, the 24 hours, a customer who blocked the Page) is not a fault in Fullfilio: the store sees it beside
-      // the channel and the chat waits in Unreplied, so it is a warning. A model failure, an unknown refusal or a send
-      // Meta did not confirm stays an error (error #17765: a Page hold reopened the Error Tracker with every message).
-      const storeSide = !!send && ['RESTRICTED', 'TOKEN', 'PERMISSION', 'WINDOW', 'UNREACHABLE'].includes(send.kind)
-      void logEvent({ level: storeSide ? 'WARN' : 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `AI assistant could not answer: ${message}`,
-        context: { conversation_id: conversationId, kind, ...(send ? { meta_status: send.status ?? null, meta_code: send.code ?? null, meta_subcode: send.subcode ?? null, meta_trace: send.trace ?? null } : {}) } })
+      // A refusal about the store's own Page, connection or customer is not written to the error log (storeSideRefusal);
+      // a model failure, an unknown refusal or a send Meta did not confirm is.
+      if (!storeSideRefusal(e)) {
+        void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId, message: `AI assistant could not answer: ${message}`,
+          context: { conversation_id: conversationId, kind, ...(send ? { meta_status: send.status ?? null, meta_code: send.code ?? null, meta_subcode: send.subcode ?? null, meta_trace: send.trace ?? null } : {}) } })
+      }
       await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
         p: { status: 'FAILED', kind, final, error: message.slice(0, 500), ms: Date.now() - started, model: context.platform.model,
           ...(final ? { answered_until: claim.last_customer_at } : {}),
@@ -604,7 +710,7 @@ export async function aiCronForStore(deps: LiveDeps, deadline: number): Promise<
   const waiting = await rpc<string[]>(deps.admin, 'ai_unsent_due', { p_limit: 10 }).catch(() => [])
   for (const id of Array.isArray(waiting) ? waiting : []) {
     if (Date.now() > deadline - 15_000) break
-    await continueConversation(deps, id, { deadline }).catch((e) => void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId,
+    await continueConversation(deps, id, { deadline }).catch((e) => storeSideRefusal(e) ? undefined : void logEvent({ level: 'ERROR', category: 'JOB', source: 'ai-assistant', merchantId: deps.merchantId,
       message: `The rest of an answer could not be sent: ${(e as Error).message}`, context: { conversation_id: id } }))
   }
   let described = 0
