@@ -887,8 +887,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     tests), so nothing here has been seen working with a real Meta connection or a real AI model.
 
 - The owner's live chat and list of 11 Dec 2026 (eight screenshots of one store's Messenger chat, 9 and 10 Dec; built 11 Dec 2026,
-  every store; SQL 18, `supabase/migrations/20261231000100_ai_cancel_timer_feature.sql`, safe to run again, run after SQL 17.
-  NOT published yet and SQL 18 NOT run on the live database yet: waits for the owner's "push").
+  every store; SQL 18, `supabase/migrations/20261231000100_ai_cancel_timer_feature.sql`, safe to run again, run after SQL 17;
+  run on the live database by the owner and published on 11 Dec 2026, live 9322da3, its build passed. Checked on the live
+  database after SQL 18 (schema and counts only): both stores with the assistant still have AI Messaging, no store has the
+  hand-over timer on yet).
   - What went wrong live (read from that store's chat with the owner's leave): eight unanswered messages were answered together
     and the model sent every product ("show all" after "bracelet"); "want to order this" was a reply to a shop photo whose
     record named no product, so the model matched the photo twice and asked "which product" in Bangla script to an English
