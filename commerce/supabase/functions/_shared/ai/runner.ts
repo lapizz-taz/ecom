@@ -59,11 +59,15 @@ export function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch)
 }
 
 async function loadGemini(admin: SupabaseClient, model: string): Promise<GeminiCtx | null> {
-  const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+  // A read that failed is an error, not "no key" (11 Dec 2026: while the database was stalled, every comment said "No AI
+  // model key is saved", though the key was there).
+  const { data: row, error: settingsError } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+  if (settingsError) throw new Error(`The AI model's settings could not be read: ${settingsError.message}`)
   const saved = savedProviders(row?.value)
   const keys: Partial<Record<AiProvider, string>> = {}
   await Promise.all(saved.filter((p) => p.on).map(async (p) => {
-    const { data } = await admin.rpc('platform_secret_get', { p_key: PROVIDERS[p.id].secret })
+    const { data, error } = await admin.rpc('platform_secret_get', { p_key: PROVIDERS[p.id].secret })
+    if (error) throw new Error(`The AI model's key could not be read: ${error.message}`)
     const key = (data as { api_key?: string } | null)?.api_key
     if (key) keys[p.id] = key
   }))

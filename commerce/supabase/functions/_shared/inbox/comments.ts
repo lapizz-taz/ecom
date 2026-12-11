@@ -48,7 +48,7 @@ export interface CommentRules {
   post: CommentPost
 }
 
-export interface Removal { action: 'DELETE' | 'HIDE'; reason: string; kind: 'BAD_WORD' | 'OWN_WORD' | 'PHONE' | 'LINK' | 'AI' }
+export interface Removal { action: 'DELETE' | 'HIDE'; reason: string; kind: 'BAD_WORD' | 'OWN_WORD' | 'PHONE' | 'LINK' | 'SPAM' | 'AI' }
 
 // ------------------------------------------------------------------ removal
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
@@ -58,11 +58,22 @@ const westernDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DI
 export function hasPhone(text: string): boolean {
   const t = westernDigits(text)
   if (/(?<![0-9])(?:\+?880|0)1[3-9][0-9]{8}(?![0-9])/.test(t.replace(/[\s().-]/g, ''))) return true
-  return /[0-9]{10,}/.test(t.replace(/[^0-9]/g, ''))
+  // Ten digits or more in one run (spaces, dots, dashes or brackets between them), never digits gathered from all over
+  // the text: "Moon Ring ৳950, Star Chain ৳820 theke ৳1,200" is three prices, not a phone number (12 Dec 2026).
+  return /(?<![0-9])(?:[0-9][\s().-]?){9,}[0-9](?![0-9])/.test(t)
 }
 
 const LINK = /(https?:\/\/|www\.|bit\.ly|t\.me\/|wa\.me\/|\b[a-z0-9-]+\.(com|net|org|xyz|link|shop|store|online|site|me|io|bd)\b)/i
 export const hasLink = (text: string) => LINK.test(foldLatin(text))
+
+// Selling or pulling people elsewhere, next to a link: "Cheaper here: bit.ly/…", "visit our page", "order now", "earn
+// money", a WhatsApp or Telegram group. A customer's own link without these words is left to the shop's link rule.
+const PROMO = /\b(cheap(er|est)?|sasta|shosta|kom\s*dam(e|ey)?|discount|offer|sale|visit|click|follow|join|subscribe|order\s*(now|here|korun)|buy\s*(now|here)|earn|income|invest(ment)?|giveaway|free|whatsapp\s*group|telegram|our\s*page|amader\s*page|my\s*page|dm\s*for)\b|সস্তা|কম\s*দামে|অফার|ভিজিট|ক্লিক|ফ্রি|আয়\s*করুন/i
+/** An advert for somewhere else: a link, a WhatsApp or Telegram invite, with words that sell or pull people away. */
+export const looksLikeSpam = (text: string): boolean => {
+  const t = foldLatin(text)
+  return /\b(wa\.me|t\.me|chat\.whatsapp\.com)\//i.test(t) || (hasLink(t) && PROMO.test(t))
+}
 
 /** Whether the comment is removed by the lists, and how. */
 export function decideRemoval(text: string | null | undefined, r: RemovalSettings): Removal | null {
@@ -75,6 +86,10 @@ export function decideRemoval(text: string | null | undefined, r: RemovalSetting
     const w = findOwnWord(text, r.words)
     if (w) return { action: r.words_action === 'DELETE' ? 'DELETE' : 'HIDE', reason: `Word: ${w}`, kind: 'OWN_WORD' }
   }
+  // An advert for another shop or page, a scam or a group invite: removed as the shop removes bad words (the store's
+  // own choice, Delete by default; Off leaves them). Before the phone and link rules: it is removed even where links
+  // and phone numbers are allowed.
+  if (r.bad_words !== 'OFF' && looksLikeSpam(text)) return { action: r.bad_words, reason: 'Spam: an advert for somewhere else', kind: 'SPAM' }
   if (r.phones !== 'OFF' && hasPhone(text)) return { action: r.phones, reason: 'Phone number', kind: 'PHONE' }
   if (r.links !== 'OFF' && hasLink(text)) return { action: r.links, reason: 'Link', kind: 'LINK' }
   return null
@@ -119,6 +134,9 @@ export interface CommentAiInput {
 export interface CommentAiOutput {
   abusive: boolean
   abuse_reason: string | null
+  /** An advert for somewhere else, a scam or a group invite (only with the AI check on). */
+  spam?: boolean
+  spam_reason?: string | null
   intent: string
   public_reply: string | null
   private_reply: string | null
@@ -159,6 +177,9 @@ export function commentPrompt(input: CommentAiInput): { system: string; user: st
   if (input.want.check) {
     tasks.push('"abusive": true only if the comment insults, threatens, harasses or uses slurs or sexual abuse against anyone, in any language or spelling (also disguised: letters swapped, spaced out or censored). '
       + 'A complaint, a bad review, "product baje", "fake", a price objection or a question is NOT abusive: those are real customers. "abuse_reason": a few words, or null.')
+    tasks.push('"spam": true only if the comment advertises another shop, page, product or service, offers money, jobs, investments or giveaways, '
+      + 'invites to a WhatsApp or Telegram group, or is a scam (in any language or spelling). A customer asking about this shop\'s product, sharing this shop\'s link, '
+      + 'tagging a friend or complaining is NOT spam. "spam_reason": a few words, or null.')
   }
   const inbox = input.want.inbox ?? input.want.private
   if (input.want.public) {
@@ -186,7 +207,7 @@ export function commentPrompt(input: CommentAiInput): { system: string; user: st
     `Write every reply in ${LANG_NAME[lang]}.`,
     'Use only the facts below. Never make up a price, stock, size, delivery charge, discount, offer or date. If a fact is missing, say the team will tell them in the inbox.',
     'Never argue, never promise refunds, never share anyone\'s personal details. If the comment complains, apologise briefly and offer help in the inbox.',
-    'Answer as JSON only: {"abusive": boolean, "abuse_reason": string|null, "intent": string, "public_reply": string|null, "private_reply": string|null}.',
+    'Answer as JSON only: {"abusive": boolean, "abuse_reason": string|null, "spam": boolean, "spam_reason": string|null, "intent": string, "public_reply": string|null, "private_reply": string|null}.',
     ...tasks,
   ].join('\n')
 
@@ -287,6 +308,8 @@ export function readCommentAi(text: string, want: CommentAiInput['want'], lang: 
   return {
     abusive: want.check && j.abusive === true,
     abuse_reason: want.check && j.abusive === true ? clean(j.abuse_reason, 80) : null,
+    spam: want.check && j.spam === true,
+    spam_reason: want.check && j.spam === true ? clean(j.spam_reason, 80) : null,
     intent: typeof j.intent === 'string' && INTENTS.has(j.intent.toUpperCase()) ? j.intent.toUpperCase() : 'OTHER',
     public_reply: pub,
     private_reply: want.private ? clean(j.private_reply, 1000) : null,
@@ -414,6 +437,11 @@ export async function decideComment(
     out.removal = { action: rules.removal.bad_words === 'HIDE' ? 'HIDE' : 'DELETE', reason: `Abusive (AI)${out.ai.abuse_reason ? `: ${out.ai.abuse_reason}` : ''}`.slice(0, 120), kind: 'AI' }
     return out
   }
+  // An advert for somewhere else the lists did not catch (no link, other words): removed the same way.
+  if (out.ai?.spam && check) {
+    out.removal = { action: rules.removal.bad_words === 'HIDE' ? 'HIDE' : 'DELETE', reason: `Spam (AI)${out.ai.spam_reason ? `: ${out.ai.spam_reason}` : ''}`.slice(0, 120), kind: 'SPAM' }
+    return out
+  }
   const pick = (r: ReplySettings, aiText: string | null | undefined): { text: string; by: 'AI' | 'TEXT' } | null => {
     if (r.mode === 'TEXT') return r.text.trim() ? { text: fillTemplate(r.text, c.name), by: 'TEXT' } : null
     if (aiText) return { text: aiText, by: 'AI' }
@@ -438,6 +466,14 @@ export async function decideComment(
     const price = want.say_price && wantsPrice && known.length ? publicPrice(known, lang) : null
     // The shop gives the price under the comment and the AI's reply left it out: it is added.
     if (out.public?.by === 'AI' && price && !hasPrice(out.public.text)) out.public = { ...out.public, text: `${out.public.text} ${price}` }
+    // The store keeps prices out of public: whatever the AI wrote, a price or a phone number never goes under the comment
+    // (the harness, 12 Dec 2026: a model's "Dam ৳950 apu!" reached the decision on a store that gives prices in the inbox).
+    if (out.public?.by === 'AI' && (hasPhone(out.public.text) || (!want.say_price && hasPrice(out.public.text)))) {
+      out.notes.push('The AI\'s reply under the comment had a price or a phone number: the usual line went instead')
+      out.public = null
+    }
+    // They asked the price, it went to their inbox, and the reply under the comment does not say so: the usual line.
+    if (out.public?.by === 'AI' && out.private && wantsPrice && !want.say_price && !/inbox|ইনবক্স|\bdm\b/i.test(out.public.text)) out.public = { text: inboxLine(lang), by: 'AI' }
     // The details went to their inbox and nothing usable was written for under the comment: the usual line.
     if (!out.public && out.private && reply!.public.mode === 'AI') out.public = { text: inboxLine(lang), by: 'AI' }
     // A private message was meant to go and none was written: the AI's reply must not point them to their inbox.

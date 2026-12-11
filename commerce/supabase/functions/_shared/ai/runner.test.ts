@@ -330,3 +330,18 @@ describe('answering fast', () => {
     expect(w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60.', 'Ji.'])
   })
 })
+
+// 11 Dec 2026: while the database was stalled every comment said "No AI model key is saved", though the key was there.
+describe('a key that could not be read', () => {
+  it('is an error saying so, not "no key"', async () => {
+    const { geminiFor } = await import('./runner.ts')
+    const admin = {
+      from: () => { const q: Record<string, unknown> = {}; for (const k of ['select', 'eq']) q[k] = () => q; q.maybeSingle = async () => ({ data: { value: { providers: [{ id: 'GEMINI', on: true }] } }, error: null }); return q },
+      rpc: async () => ({ data: null, error: { message: 'canceling statement due to statement timeout' } }),
+    } as unknown as SupabaseClient
+    await expect(geminiFor(admin, 'gemini-3.5-flash-lite')).rejects.toThrow(/could not be read: canceling statement due to statement timeout/)
+    // And nothing is kept: the next answer asks again.
+    const ok = { ...admin, rpc: async () => ({ data: { api_key: 'k' }, error: null }) } as unknown as SupabaseClient
+    expect(await geminiFor(ok, 'gemini-3.5-flash-lite')).not.toBeNull()
+  })
+})

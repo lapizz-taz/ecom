@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PRICE_WAYS, type PriceWay, priceWay, withPriceWay } from './comment-price.ts'
 import {
   type CommentAiInput, type CommentAiOutput, commentLanguage, commentPrompt, type CommentRules, decideComment, decideRemoval, fillTemplate, firstName,
-  hasLink, hasPhone, hasPrice, inboxLine, messageUsLine, pricedProducts, privatePrice, publicPrice, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
+  hasLink, hasPhone, hasPrice, looksLikeSpam, inboxLine, messageUsLine, pricedProducts, privatePrice, publicPrice, readCommentAi, type RemovalSettings, SAMPLE_COMMENTS,
 } from './comments.ts'
 
 const removal = (r: Partial<RemovalSettings> = {}): RemovalSettings => ({
@@ -49,7 +49,12 @@ describe('removal: bad words, your words, phone numbers, links', () => {
     expect(decideRemoval('call 01712-345678', removal({ phones: 'HIDE' }))).toMatchObject({ action: 'HIDE', reason: 'Phone number' })
     expect(decideRemoval('call ০১৭১২৩৪৫৬৭৮', removal({ phones: 'HIDE' }))?.reason).toBe('Phone number')
     expect(decideRemoval('call 01712-345678', removal())).toBeNull()
-    expect(decideRemoval('cheaper at bit.ly/xyz', removal({ links: 'DELETE' }))).toMatchObject({ action: 'DELETE', reason: 'Link' })
+    // Prices are not a phone number, however many digits they have together (12 Dec 2026).
+    expect(hasPhone('Moon Ring ৳950, Star Chain ৳820 theke ৳1,200')).toBe(false)
+    expect(hasPhone('call +880 1712 345 678')).toBe(true)
+    expect(decideRemoval('details bit.ly/xyz', removal({ links: 'DELETE' }))).toMatchObject({ action: 'DELETE', reason: 'Link' })
+    // Selling words with the link: an advert for somewhere else (removed as bad words are).
+    expect(decideRemoval('cheaper at bit.ly/xyz', removal({ links: 'DELETE' }))).toMatchObject({ action: 'DELETE', kind: 'SPAM' })
     expect(hasPhone('+880 1712 345678')).toBe(true)
     expect(hasPhone('size 38 or 40')).toBe(false)
     expect(hasLink('visit www.example.com')).toBe(true)
@@ -134,7 +139,7 @@ describe('the AI\'s answer, checked', () => {
   const want = { public: true, private: true, check: true, say_price: false }
   it('reads the JSON, keeps lengths, drops a public reply with a price or a phone number', () => {
     const ok = readCommentAi('```json\n{"abusive": false, "intent": "price", "public_reply": "Inbox check korun apu", "private_reply": "Hi! ৳950"}\n```', want, 'BANGLISH')
-    expect(ok).toEqual({ abusive: false, abuse_reason: null, intent: 'PRICE', public_reply: 'Inbox check korun apu', private_reply: 'Hi! ৳950', language: 'BANGLISH' })
+    expect(ok).toEqual({ abusive: false, abuse_reason: null, spam: false, spam_reason: null, intent: 'PRICE', public_reply: 'Inbox check korun apu', private_reply: 'Hi! ৳950', language: 'BANGLISH' })
     expect(readCommentAi('{"public_reply": "Price ৳950 apu"}', want, 'EN').public_reply).toBeNull()
     expect(readCommentAi('{"public_reply": "Price ৳950 apu"}', { ...want, say_price: true }, 'EN').public_reply).toBe('Price ৳950 apu')
     expect(readCommentAi('{"public_reply": "Call 01712345678"}', { ...want, say_price: true }, 'EN').public_reply).toBeNull()
@@ -341,9 +346,53 @@ describe('where the price goes: in their inbox, under the comment, or both', () 
   })
 })
 
+// 12 Dec 2026, the owner: "Cheaper here: bit.ly/fake-shop" was left up on a store that allows links. An advert for
+// somewhere else is removed as the store removes bad words, whatever its link rule.
+describe('spam: adverts for somewhere else', () => {
+  it('a link with selling words is removed even where links are allowed, as bad words are (Delete or Hide)', () => {
+    expect(decideRemoval('Cheaper here: bit.ly/fake-shop', removal())).toEqual({ action: 'DELETE', reason: 'Spam: an advert for somewhere else', kind: 'SPAM' })
+    expect(decideRemoval('Visit our page www.cheapbags.com for 50% discount', removal({ bad_words: 'HIDE' }))?.action).toBe('HIDE')
+    expect(decideRemoval('join my whatsapp group https://chat.whatsapp.com/abc', removal())?.kind).toBe('SPAM')
+    expect(decideRemoval('Earn 5000 daily, t.me/earnbd', removal())?.kind).toBe('SPAM')
+    expect(decideRemoval('kom dame pabe ekhane: shopxyz.com', removal())?.kind).toBe('SPAM')
+  })
+  it('a customer\'s own link or question is not spam, and a store with bad words Off keeps it', () => {
+    for (const t of ['eta ki available? getfromsonar.com/products/moon-ring', 'How to order here?', 'price koto?', 'Offer ache?'])
+      expect(looksLikeSpam(t), t).toBe(false)
+    expect(decideRemoval('Cheaper here: bit.ly/fake-shop', removal({ bad_words: 'OFF' }))).toBeNull()
+  })
+  it('the AI flags spam the list missed: removed the same way', async () => {
+    const ai = aiSays({ spam: true, spam_reason: 'advertises another page', intent: 'SPAM', public_reply: null, private_reply: null })
+    const d = await decideComment({ text: 'amader page e aro sundor design ache, check korun', name: 'X' }, rules(), flags, ai)
+    expect(d.removal).toEqual({ action: 'DELETE', reason: 'Spam (AI): advertises another page', kind: 'SPAM' })
+    expect(d.public).toBeNull()
+  })
+  it('the prompt asks the AI for spam only with the AI check on', async () => {
+    const { input } = aiSays()
+    expect(commentPrompt(await input({ public: true, private: false, check: true, say_price: false })).system).toContain('"spam": true only if')
+    expect(commentPrompt(await input({ public: true, private: false, check: false, say_price: false })).system).not.toContain('"spam": true only if')
+  })
+})
+
+// The comment harness (12 Dec 2026): whatever the AI writes, the store's choice holds.
+describe('the store\'s price choice holds whatever the AI writes', () => {
+  it('prices kept for the inbox: a price the AI put under the comment does not go; the reply points to the inbox', async () => {
+    const ai = aiSays({ public_reply: 'Dam ৳950 apu!', private_reply: 'Hi Nadia! Moon Ring ৳950.' })
+    const r = rules()
+    const d = await decideComment({ text: 'price?', name: 'Nadia' }, r, flags, ai)
+    expect(d.public?.text).not.toMatch(/৳/)
+    expect(d.public?.text).toMatch(/inbox/i)
+    expect(d.private?.text).toContain('৳950')
+  })
+})
+
 describe('practice comments', () => {
   it('the bad ones are removed by the list; the rest are kept', () => {
     const removed = SAMPLE_COMMENTS.filter((c) => decideRemoval(c.text, removal({ phones: 'HIDE', links: 'DELETE' })))
+    expect(removed.map((c) => c.about)).toEqual(['A bad word, disguised', 'A bad word in Bangla', 'A phone number', 'A link'])
+  })
+  it('with links allowed (the store\'s choice), the advert with a link is still removed', () => {
+    const removed = SAMPLE_COMMENTS.filter((c) => decideRemoval(c.text, removal({ phones: 'HIDE', links: 'OFF' })))
     expect(removed.map((c) => c.about)).toEqual(['A bad word, disguised', 'A bad word in Bangla', 'A phone number', 'A link'])
   })
 })
