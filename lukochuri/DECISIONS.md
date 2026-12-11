@@ -1,0 +1,73 @@
+# Decisions
+
+Choices made where the spec was unclear or silent. Each keeps the rules in the spec true.
+
+## Project
+
+- **Where it lives.** The only repository in this workspace is Fullfilio's, so Lukochuri sits in its
+  own self-contained folder, `lukochuri/`, with its own npm workspace root and lockfile. Nothing in
+  it imports from Fullfilio. It can be moved to its own repository as it is.
+- **Engine is consumed as TypeScript source** (`"main": "./src/index.ts"`): Vite and Wrangler both
+  compile it, so there is no separate build step for the engine.
+
+## Engine API
+
+- **applyAction returns a result**: `{ ok: true, state } | { ok: false, error: { code, message } }`.
+  It never throws, also not on garbage input, and never changes the state it was given.
+- **Randomness lives in the state** (`rngState`, mulberry32). `createGame({ seed })` injects the seed,
+  so the same seed and the same actions always give the same game, on a phone or on the server.
+- **The word packs come in through the action context** (`ctx.catalog`), only for actions that deal a
+  round (`startGame`, `nextRound`, and `removePlayer` when an imposter leaves and a new round is
+  dealt). The dealt word and its pack are copied into the round, so `viewFor` never needs the catalog.
+- **Authorization is in the engine.** `ctx.actorId` names who sent the action; leave it out for the
+  system (one phone, server timers, joins). Host-only: settings, start, skip to discussion, end
+  discussion, advance, next round, end game, play again, quick vote, removing or renaming others,
+  giving the host away. Self-only: reveal, clue, vote, Last Gasp, leaving, renaming yourself. The
+  speaker or the host may move to the next clue. System-only: connect/disconnect, timer expiry,
+  automatic host migration. So the server never implements rules of its own.
+- **Actions added to the spec's list**: `decideVote` (one-phone quick vote: the host enters who got
+  the most raised hands), `advance` (move on from the result reveal to Last Gasp or the scoreboard),
+  `playAgain` (end screen back to the lobby with the same players and settings), `timeUp` (the
+  phase timer ran out; the engine checks `ctx.now >= phaseEndsAt`).
+- **Phase timers are absolute times** (`phaseEndsAt`, ms). The engine sets them from `ctx.now`; the
+  server's alarm or the one-phone clock sends `timeUp`.
+
+## Rules
+
+- **Vote timer.** The spec has no vote timer setting but says voting closes when the timer ends, so
+  there is `voteSec` (0/30/60/90). Default 60 online, off on one phone (the ballot is passed around).
+- **Two imposters need 7 players** whether they come from the setting 2, auto or Double Trouble.
+  With fewer, the round has 1 imposter and carries the notice `TWO_IMPOSTERS_NEED_7` for the host.
+  Chaos may pick 2 from 6 players, as the spec says.
+- **Fairness.** Imposters are picked uniformly among players who have not been imposter in each of
+  the last 2 rounds. (The fallback to everyone, for when too few are eligible, cannot happen with
+  the player minimums above; it is there so a deal never fails.)
+- **Blind mode** deals only words that have a close word; a pack without any gives `NO_WORDS`.
+  The blind imposter gets no hint (they do not know they are the imposter).
+- **Votes**: no votes at all ends the vote with nobody eliminated (no revote). In a revote everyone
+  votes again, for one of the tied players only. "Voted for a real imposter" uses the final votes
+  (the revote's when there was one). Quick-vote rounds have no per-player votes, so no vote points.
+- **The word stays secret until the Last Gasp is over.** On the result screen the voted player's
+  role is shown, but the word is public only when no Last Gasp is pending; a caught imposter could
+  otherwise read it off the shared screen before guessing. All imposter ids are public from the
+  result on (chaos: the count too).
+- **Last Gasp matching** ignores case, spaces, punctuation, symbols and zero-width joiners (NFKC),
+  and accepts English, Bangla and aliases. A timeout counts as a wrong guess. A guess is cut to 40
+  characters like a clue.
+- **Leaving.** An imposter leaving during a round (reveal to Last Gasp) voids it: no points, kept in
+  history as voided, and a new round is dealt (or the game waits on the scoreboard if fewer than 3
+  remain). Voided rounds do not count towards the number of rounds. A civilian leaving is taken out
+  of the speaking order and the votes (their vote and votes for them, before the tally); a tied
+  candidate leaving a revote leaves the other candidate eliminated.
+- **Disconnects** (not leaving): reveal, ghost clues and votes wait only for connected players; a
+  disconnected speaker's turn is skipped. With fewer than 3 connected players in a round the game
+  pauses (`paused`, timers stopped, game actions refused with `PAUSED`); when it resumes the current
+  phase's timer starts again in full. When a disconnected player counts as gone is the server's
+  call (phase 5): it then sends `removePlayer`.
+- **Late joiners** are spectators until the next deal; their card is `{ kind: 'spectator' }`.
+- **Names**: HTML and control characters stripped, 16 characters, duplicates (any case) get " 2",
+  " 3"… Clues: the same cleaning, 40 characters.
+- **Settings change in the lobby only.** Rounds: 3/5/7/10/endless in the UI; the engine accepts 1–50.
+- **Player stats are hidden during play** (they would show who was imposter in a round in progress)
+  and appear in the end-of-game summary. MVP, Best Liar and Sharp Eye list everyone tied for the
+  top; an award with a top of 0 goes to nobody.
