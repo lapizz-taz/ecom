@@ -1090,6 +1090,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   computer, like AI Messaging (MenuPagesPanel in `sidebar.tsx`, NavItem.panel). Coupons shows only while customers buy on the
   Fullfilio website; selling on Shopify or WooCommerce it says where to make discounts there (WebsiteGate page "coupons"). No
   gap under the dashboard's help card (it fills the column).
+- 12 Dec 2026 (live 98aa31f; SQL 22 `20261231000500_ai_spam_cleared.sql` run on the live database by the owner, checked):
+  - Not spam sticks: live, a chat the owner moved from Spam to Active went straight back, because the assistant answered
+    its waiting messages (the same abusive words) and its bad-word check marked it spam again. Now "Not spam" (and Let AI
+    reply on a spam chat) sets ai_conversations.spam_cleared_at; the assistant then never marks that chat spam by itself
+    (no bad-word check, no mark_spam tool, `spamCleared` in tools.ts) and a trigger (ai_conversations_keep_cleared) refuses
+    the move as well. Only the team's Mark as spam puts it back (and clears the mark).
+  - Gemini's "Request contains an invalid argument." on every AI comment reply (Comment replies → Check with practice
+    comments), also behind failed photo matches and voice notes: those calls turn thinking off (thinkingBudget 0); the
+    live model refuses that with only "invalid argument", so the old retry (which looked for the word "thinking") never
+    ran. `gemini.ts` now asks once more without the thinking setting (remembered per model while the Worker runs), then
+    without the JSON answer format. Not yet seen working on the live model (no Gemini key in the build session).
+  - Error #1508 ("Meta webhook: 1 event(s), 0 stored", 16,226 times): read receipts, statuses, referrals, edits and Meta's
+    repeats store no message and were logged as lost. Now only events for an account or channel no store has are written
+    (`_shared/inbox/webhook-log.ts`).
+  - AI Sales Agent → Chat Reply is called Fullfilio AI, with the Fullfilio logo (same page, /admin/ai/chat-reply).
+  - Dashboard: Needs your attention fills the column beside Orders now (no gap); the stage most active orders wait at is
+    drawn in the logo's blue (green means only Delivered; the owner, 12 Dec 2026, replacing "keep that green").
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
