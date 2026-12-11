@@ -24,7 +24,7 @@ describe('scheduled jobs', () => {
   it('are the 21 Supabase pg_cron jobs with their schedules', () => {
     expect(Object.fromEntries(JOBS.map((j) => [j.name, j.schedule]))).toEqual({
       'account-removals': '* * * * *', 'ad-platforms-sync': '47 */3 * * *', 'billing-run': '7 * * * *',
-      'channel-sync-jobs': '* * * * *', 'channels-sync': '37 * * * *', 'courier-status-sync': '*/15 * * * *', 'courier-wallet-sync': '23,53 * * * *', 'courier-webhook-retry': '*/5 * * * *',
+      'channel-sync-jobs': '* * * * *', 'channels-sync': '7,22,37,52 * * * *', 'courier-status-sync': '*/15 * * * *', 'courier-wallet-sync': '23,53 * * * *', 'courier-webhook-retry': '*/5 * * * *',
       'domains-recheck': '*/10 * * * *', 'expire-unpaid-advance-orders': '*/15 * * * *', 'hr-auto-checkout': '*/5 * * * *', 'inbox-ai': '* * * * *', 'inbox-automation': '* * * * *', 'messaging-scheduled': '*/5 * * * *', 'meta-ads-sync': '17 */3 * * *', 'notifications-dispatch': '* * * * *',
       'payments-reconcile': '*/5 * * * *', 'platform-ads-sync': '27 */3 * * *', 'platform-ops': '*/10 * * * *', 'push-dispatch': '* * * * *', 'voicedrive-sweep': '* * * * *',
     })
@@ -32,7 +32,7 @@ describe('scheduled jobs', () => {
 
   it('picks the jobs due this minute', () => {
     expect(dueJobs(at('2026-10-12T10:07:00Z')).map((j) => j.name).sort()).toEqual(
-      ['account-removals', 'billing-run', 'channel-sync-jobs', 'inbox-ai', 'inbox-automation', 'notifications-dispatch', 'push-dispatch', 'voicedrive-sweep'])
+      ['account-removals', 'billing-run', 'channel-sync-jobs', 'channels-sync', 'inbox-ai', 'inbox-automation', 'notifications-dispatch', 'push-dispatch', 'voicedrive-sweep'])
     expect(dueJobs(at('2026-10-12T09:30:00Z')).map((j) => j.name).sort()).toEqual(
       ['account-removals', 'channel-sync-jobs', 'courier-status-sync', 'courier-webhook-retry', 'domains-recheck', 'expire-unpaid-advance-orders', 'hr-auto-checkout', 'inbox-ai', 'inbox-automation', 'messaging-scheduled',
         'notifications-dispatch', 'payments-reconcile', 'platform-ops', 'push-dispatch', 'voicedrive-sweep'])
