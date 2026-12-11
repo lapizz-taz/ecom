@@ -3,7 +3,7 @@ import {
   ArrowDown, ArrowRight, ArrowUp, ChevronRight, Eye, EyeOff, GripVertical, LayoutGrid,
   PackagePlus, Plug, RefreshCw, RotateCcw, Truck, UserPlus, X,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
 import { Money } from '@/components/common/money'
@@ -239,26 +239,17 @@ function BusinessDashboard() {
       <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
-      {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        {can('orders.view') && <OrdersNow />}
+      {/* The parcel's way leads with what is waiting under it; the team's help stands beside them as one picture,
+          shown in full (it carries its own headline and arrow), about as tall as the two cards. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 content-start gap-4">
+          {can('orders.view') && <OrdersNow />}
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
-          <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className="group relative hidden min-h-40 overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-sm xl:block">
-            {/* The picture covers the whole card; the words sit on a dark fade at its foot so they read on any part of it. */}
-            <img src="/media/support-team.webp" alt="" width={640} height={640}
-              className="absolute inset-0 size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" aria-hidden />
-            <span className="absolute inset-x-0 bottom-0 flex items-end gap-2 p-3 text-white">
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">Our team, on your side</span>
-                <span className="block text-xs text-white/80">Real people help you set up, connect couriers and fix any issue</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </Link>
         </div>
+        <Link to="/admin/help" aria-label="Our team, on your side: get help from the Fullfilio team"
+          className="group hidden overflow-hidden rounded-xl border bg-card transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md xl:block">
+          <img src="/media/support-team.webp" alt="" width={640} height={640} className="block aspect-square h-auto w-full" />
+        </Link>
       </div>
 
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
@@ -344,38 +335,50 @@ function OrdersNow() {
   const waiting = way.slice(0, 4)
   const most = waiting.reduce((m, w) => (w.n > m.n ? w : m), { label: '', n: 0, to: '', fill: '' })
   const fill = (w: (typeof way)[number]) => (most.n > 0 && w.label === most.label ? 'bg-emerald-600 dark:bg-emerald-500' : w.fill)
+  // Once the counts are in, the next frame starts the entrance (so the bar and numbers grow from nothing).
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!loaded) return
+    const f = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
+    return () => cancelAnimationFrame(f)
+  }, [loaded])
   if (!can('orders.view')) return null
   return (
     <section aria-label="Orders by status" className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-medium">Orders now</h2>
+        <h2 className="text-[15px] font-medium">Orders now</h2>
         <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           <span className="font-mono text-foreground tabular-nums">{loaded ? formatNumber(total) : '—'}</span> total orders <ArrowRight className="size-3" />
         </Link>
       </div>
       {loaded && most.n > 0 && (
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Most active orders are at <Link to={most.to} className="font-medium text-foreground underline-offset-4 hover:underline">{most.label}</Link>
           <span className="font-mono tabular-nums"> · {formatNumber(most.n)} of {formatNumber(waiting.reduce((t, w) => t + w.n, 0))}</span>
         </p>
       )}
-      <div className="mt-4 flex h-3 gap-[3px] overflow-hidden rounded-full" aria-hidden>
+      {/* The bar grows in from the left, one stage after another, on Apple's ease-out curve. */}
+      <div className="mt-4 flex h-2.5 gap-[3px] overflow-hidden rounded-full bg-muted/60" aria-hidden>
         {loaded && onTheWay > 0
-          ? way.filter((w) => w.n > 0).map((w) => <span key={w.label} className={cn('h-full min-w-1.5 rounded-[3px]', fill(w))} style={{ flexGrow: w.n }} />)
-          : <span className="h-full flex-1 rounded-full bg-muted" />}
+          ? way.filter((w) => w.n > 0).map((w, i) => (
+            <span key={w.label} className={cn('h-full rounded-[3px] transition-[flex-grow] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown && 'min-w-1.5', fill(w))}
+              style={{ flexGrow: shown ? w.n : 0, flexBasis: 0, transitionDelay: `${i * 70}ms` }} />))
+          : null}
       </div>
       <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
-        {way.map((w) => (
-          <Link key={w.label} to={w.to} className="group min-w-0 rounded-lg py-1">
-            <span className="flex items-center gap-1.5 text-[13px] text-foreground/85 transition-colors group-hover:text-foreground">
+        {way.map((w, i) => (
+          <Link key={w.label} to={w.to} style={{ transitionDelay: `${120 + i * 60}ms` }}
+            className={cn('group min-w-0 rounded-lg py-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+              shown ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0')}>
+            <span className="flex items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-foreground">
               <span className={cn('size-2 shrink-0 rounded-[2px]', fill(w))} /><span className="truncate">{w.label}</span>
             </span>
-            <span className="mt-1.5 block text-[28px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? formatNumber(w.n) : '—'}</span>
+            <span className="mt-1.5 block text-[22px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? <CountUp value={w.n} run={shown} delay={120 + i * 60} /> : '—'}</span>
           </Link>
         ))}
       </div>
       <div className="mt-auto pt-4">
-        <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-3 text-[13px]">
+        <div className={cn('flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-3 text-xs transition-opacity delay-500 duration-500 motion-reduce:transition-none', shown ? 'opacity-100' : 'opacity-0')}>
           {aside.map((x) => (
             <Link key={x.label} to={x.to} className="text-foreground/85 transition-colors hover:text-foreground">
               {x.label} <span className={cn('ml-0.5 font-mono text-foreground tabular-nums', x.n > 0 && x.tone)}>{loaded ? formatNumber(x.n) : '—'}</span>
@@ -385,6 +388,25 @@ function OrdersNow() {
       </div>
     </section>
   )
+}
+
+/** A number that counts up from 0 on Apple's ease-out curve (shown at once when motion is reduced). */
+function CountUp({ value, run, delay = 0 }: { value: number; run: boolean; delay?: number }) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!run) return
+    if (value === 0 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(value); return }
+    let frame = 0
+    const start = performance.now() + delay
+    const tick = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - start) / 800))
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value, run, delay])
+  return <>{formatNumber(n)}</>
 }
 
 /** What is waiting for someone, beside the pipeline: a dot for how urgent, the count, one tap to the list. */
