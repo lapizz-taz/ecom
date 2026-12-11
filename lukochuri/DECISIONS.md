@@ -92,3 +92,10 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   placeholders, checked by the type and a test). Bangla uses the friendly তুমি form, as people talk
   at a party. Numbers in the Bangla UI use Bangla digits (০–৯). Plurals are `.one` / `.other` keys.
   Engine error codes and notices each have a message.
+
+## Deploy (decided 11 Dec 2026, for phase 8)
+
+- **The web app goes to Vercel** (the owner's choice), as a new Vercel project of its own with its
+  root at `lukochuri/apps/web`, not the repository's existing project. Online rooms need a Durable
+  Object per room, which Vercel does not offer, so `apps/server` stays on Cloudflare Workers and the
+  web app reads its address from an environment variable. Nothing is deployed before phase 8.
