@@ -93,7 +93,12 @@ const thinks = (model: string) => /gemini-(2\.5|[3-9])/i.test(model)
  * every call that turned thinking off, thinkingBudget 0, failed so on the live model: comment replies, photo matching,
  * voice notes; the chat answers, with a budget of 512, went through).
  */
-const refusedThinking = new Set<string>()
+const refusedThinking = new Map<string, number | undefined>()
+/**
+ * A thinking budget this model refused, and what to send instead: when it refused thinking as such ("Thinking budget is
+ * not supported"), none; when it only said "invalid argument" to "off", 512 (the least the chat answers use).
+ */
+const thinkingInstead = (budget: number | undefined, message: string) => (budget === 0 && !/thinking/i.test(message) ? 512 : undefined)
 
 /** The model Google names in a "model not available" answer ("… Please update your code to use
  *  models/gemini-3.5-flash-lite …"), when it is a Gemini model other than the one asked for. */
@@ -156,12 +161,16 @@ const forGemini = (contents: Content[]): Content[] => contents.map((c) => ({
 async function geminiGenerate(input: GenerateInput, f: GeminiFetch, sleep: (ms: number) => Promise<unknown>): Promise<GenerateOutput> {
   let model = replaced.get(input.model) ?? input.model
   let thinking = input.thinking
+  const remembered = `${model}:${thinking}`
+  // Refused before (remembered while the Worker runs): what worked instead, at once.
+  let thinkingRetry = !refusedThinking.has(remembered)
+  if (!thinkingRetry) thinking = refusedThinking.get(remembered)
   let json = input.json
   let swapped = false
   let busyRetried = false
   let last: GeminiError | null = null
   for (let tries = 0; tries < 4; tries++) {
-    const sendsThinking = thinks(model) && thinking !== undefined && !refusedThinking.has(`${model}:${thinking}`)
+    const sendsThinking = thinks(model) && thinking !== undefined
     const body: Record<string, unknown> = {
       contents: forGemini(input.contents),
       generationConfig: {
@@ -214,10 +223,12 @@ async function geminiGenerate(input: GenerateInput, f: GeminiFetch, sleep: (ms: 
         }
       }
       // A thinking setting this model does not take: once more without it (Gemini may only say "invalid argument").
-      if (status === 400 && sendsThinking && /thinking|invalid argument/i.test(message)) {
-        console.warn(`Gemini refused thinking ${thinking} on ${model} (${message.slice(0, 120)}); asked again without it`)
-        refusedThinking.add(`${model}:${thinking}`)
-        thinking = undefined
+      if (status === 400 && sendsThinking && thinkingRetry && /thinking|invalid argument/i.test(message)) {
+        const instead = thinkingInstead(thinking, message)
+        console.warn(`Gemini refused thinking ${thinking} on ${model} (${message.slice(0, 120)}); asked again with ${instead ?? 'no setting'}`)
+        refusedThinking.set(remembered, instead)
+        thinking = instead
+        thinkingRetry = false
         continue
       }
       // Still refused with a JSON answer asked for: once more without (the prompt asks for JSON all the same).

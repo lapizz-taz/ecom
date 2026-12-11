@@ -34,7 +34,31 @@ interface Claim { skip?: string; retry_in_ms?: number; lease?: string; last_cust
  * The models the platform answers with: Super Admin's providers in order, each with its own key; the first answers and
  * the next ones step in when it fails. `model` is the model shown in the settings (used when nothing else is saved).
  */
-export async function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
+/**
+ * Kept for a minute in the Worker (it serves many answers, each with a database client of its own): the AI model's keys
+ * (the platform's, the same for every store) and a channel's token (each channel's own) are read once, not on every
+ * answer (12 Dec 2026: each read cost about half a second on the live database). A key or token changed in the settings
+ * is used within the minute.
+ */
+const CACHE_MS = 60_000
+const cache = new Map<string, { at: number; value: Promise<unknown> }>()
+function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as Promise<T>
+  const value = load()
+  cache.set(key, { at: Date.now(), value })
+  // A failed or empty read is not kept: the next answer asks again.
+  value.then((v) => { if (!v) cache.delete(key) }, () => cache.delete(key))
+  return value
+}
+/** Forgets the kept keys and tokens (tests; a store that changed its keys gets them within the minute anyway). */
+export function clearAnswerCaches(): void { cache.clear() }
+
+export function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
+  return remember(`ai:${model}`, () => loadGemini(admin, model)).then((g) => (g ? { ...g, fetch: f } : null))
+}
+
+async function loadGemini(admin: SupabaseClient, model: string): Promise<GeminiCtx | null> {
   const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
   const saved = savedProviders(row?.value)
   const keys: Partial<Record<AiProvider, string>> = {}
@@ -48,14 +72,16 @@ export async function geminiFor(admin: SupabaseClient, model: string, f?: Gemini
   const chain = providerChain(saved, keys)
   if (!chain.length) return null
   const [head, ...fallbacks] = chain
-  return { ...head, fallbacks, fetch: f }
+  return { ...head, fallbacks }
 }
 
 const NO_KEY = 'No AI model key is saved (Super Admin → Integrations → AI model)'
 
-async function channelToken(admin: SupabaseClient, channelId: string): Promise<string> {
-  const { data } = await admin.rpc('integration_secret_get', { p_key: inboxChannelKey(channelId) })
-  return (data as { access_token?: string } | null)?.access_token ?? ''
+function channelToken(admin: SupabaseClient, channelId: string): Promise<string> {
+  return remember(`token:${channelId}`, async () => {
+    const { data } = await admin.rpc('integration_secret_get', { p_key: inboxChannelKey(channelId) })
+    return (data as { access_token?: string } | null)?.access_token ?? ''
+  })
 }
 
 /**
@@ -244,10 +270,12 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
  * Of its products, as many go as this call has room and time for (photos stop at `deadline`); the ones left come back
  * in `rest`, with the words that follow them.
  */
-async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
-  const { ctx, target } = await sendTarget(deps, conversationId)
+async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend,
+  ready?: Promise<{ ctx: SendCtx; target: Target }>): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
+  // Where to send (read while the AI model was answering) and whether it may still go, side by side.
+  const [{ ctx, target }, allowed] = await Promise.all([ready ?? sendTarget(deps, conversationId), maySend ? maySend() : Promise.resolve({ ok: true, newer: false })])
   // A person took the chat over while the answer was being made: nothing of it is sent.
-  if (maySend && !(await maySend()).ok) return { sent: 0, rest: null, cancelled: 'TAKEN_OVER' }
+  if (!allowed.ok) return { sent: 0, rest: null, cancelled: 'TAKEN_OVER' }
   let sent = 0
   let rest: Unsent | null = null
   let cleared = false
@@ -400,7 +428,16 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     // AI reply credits (only once Super Admin has turned charging on, and never for a store marked unlimited): with
     // none left the assistant does not answer. The chat waits for the team with the reason, so no customer is lost.
     // Before the SQL for credits is installed there is nothing to check.
-    const credits = await rpc<{ ok: boolean; charging?: boolean }>(deps.admin, 'ai_credit_gate', { p_conversation: conversationId }).catch(() => ({ ok: true }))
+    // Everything the answer needs before the AI model starts, read side by side (12 Dec 2026: one after another they took
+    // about two seconds on the live database): the credits, the model's keys, products an earlier answer still had to
+    // send, and the channel's token.
+    const [credits, geminiRead, waitingRead, tokenRead] = await Promise.all([
+      rpc<{ ok: boolean; charging?: boolean }>(deps.admin, 'ai_credit_gate', { p_conversation: conversationId }).catch(() => ({ ok: true })),
+      geminiFor(deps.admin, context.platform.model, deps.fetch).then((g) => ({ g }), (error: unknown) => ({ error })),
+      rpc<Pick<Unsent, 'cards' | 'at'> | null>(deps.admin, 'ai_unsent_peek', { p_conversation: conversationId }).catch(() => null),
+      context.channel.platform === 'WEB' ? Promise.resolve('website-chat') : channelToken(deps.admin, context.channel.id).catch(() => ''),
+    ])
+    const setupMs = Date.now() - started
     if (!credits.ok) {
       const reason = 'AI reply credits ran out. Buy credits in AI Messaging → Credits, then press Let AI reply.'
       await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
@@ -414,24 +451,29 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       // them while a message waits; none before the SQL for it is installed). The assistant is told they were not
       // shown, and shows them when still wanted. They are dropped once this answer has gone (below), so an answer that
       // fails and is tried again still knows.
-      const [gemini, waiting] = await Promise.all([
-        geminiFor(deps.admin, context.platform.model, deps.fetch),
-        rpc<Pick<Unsent, 'cards' | 'at'> | null>(deps.admin, 'ai_unsent_peek', { p_conversation: conversationId }).catch(() => null),
-      ])
+      if ('error' in geminiRead) throw geminiRead.error
+      const gemini = geminiRead.g
+      const waiting = waitingRead
       if (waiting && Array.isArray(waiting.cards) && waiting.cards.length) {
         context.state.memory = notShown(context.state.memory ?? {}, waiting.cards.map((c) => c.product_id ?? '').filter(Boolean))
       }
       if (!gemini) throw new GeminiError(NO_KEY, 0, false)
       // The website chat has no token: its messages stay here.
-      const token = context.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, context.channel.id)
+      const token = tokenRead
       if (!token) throw new Error('The channel is disconnected')
       const graph = new InboxGraph(token, deps.appSecret)
+      // Where the reply goes, read while the AI model answers (a refusal, such as Meta's 24 hours, comes out when sending).
+      const ready = sendTarget(deps, conversationId)
+      ready.catch(() => undefined)
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
+      const answeredMs = Date.now() - started
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
       // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
       const out: Awaited<ReturnType<typeof sendAll>> = turn.outgoing.length
-        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at))
+        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at), ready)
         : { sent: 0, rest: null }
+      // Where this answer's time went, for Activity (the trace step).
+      turn.timing = { ...(turn.timing ?? { model_ms: [], turn_ms: 0 }), setup_ms: setupMs, answered_ms: answeredMs, sent_ms: Date.now() - started }
       if (out.cancelled) {
         turn.state.steps.push({ tool: 'delivery', note: out.cancelled === 'TAKEN_OVER' ? 'A person took the chat over while the answer was being made: nothing more was sent'
           : 'The customer wrote again before the photos went: they were not sent, and the new message is answered' })
@@ -516,6 +558,14 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
  * For tracing a bad reply or a missing photo (Activity): the customer messages this answer was for (Meta's own ids),
  * the AI model that answered, the products and the colour chosen, and what reached the customer.
  */
+/** "; times: ready 0.6 s, AI 2.1 s + 1.4 s, sent at 4.9 s" (from the start of the answer, after the wait for more messages). */
+function timingText(t: TurnResult['timing']): string {
+  if (!t) return ''
+  const s = (ms: number | undefined) => `${((ms ?? 0) / 1000).toFixed(1)} s`
+  const ai = t.model_ms.length ? `AI ${t.model_ms.map((m) => s(m)).join(' + ')}` : 'no AI call'
+  return `; times: ready ${s(t.setup_ms)}, ${ai}, answer made at ${s(t.answered_ms)}, sent at ${s(t.sent_ms)}`
+}
+
 function traceStep(context: AiContext, turn: TurnResult, sent: number, left: number): TurnResult['state']['steps'][number] {
   const from = context.state.answered_until
   const incoming = (context.messages as Array<AiMessage & { external_id?: string | null }>)
@@ -525,8 +575,8 @@ function traceStep(context: AiContext, turn: TurnResult, sent: number, left: num
   return {
     tool: 'trace',
     args: { incoming, model: turn.model ?? context.platform.model, products, variant: focus?.variant ?? null, delivered: sent, waiting: left,
-      training: context.training?.number ?? null },
-    note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'} with ${turn.model ?? context.platform.model}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}`,
+      training: context.training?.number ?? null, ...(turn.timing ? { timing: turn.timing } : {}) },
+    note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'} with ${turn.model ?? context.platform.model}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}${timingText(turn.timing)}`,
   }
 }
 
