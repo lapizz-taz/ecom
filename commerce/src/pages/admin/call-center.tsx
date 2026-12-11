@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft, Ban, Hourglass, MessageCircle, PackageCheck, PhoneCall, PhoneMissed, PhoneOff,
+  ArrowLeft, Ban, Hourglass, PackageCheck, PhoneCall, PhoneMissed, PhoneOff,
   RotateCcw, ShoppingBag, SkipForward, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -21,6 +21,7 @@ import { formatNumber, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { type CallClaim, type CallQueue, autoOrderDashboard, openNextInQueue, releaseCallClaim } from '@/services/order-tools'
 import { getCheckoutLead, updateCheckoutLead } from '@/services/orders'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const QUEUES: Array<{ key: CallQueue; label: string; hint: string; icon: typeof PhoneCall }> = [
   { key: 'processing', label: 'Processing', hint: 'New orders, oldest first', icon: PhoneCall },
@@ -220,7 +221,7 @@ function LeadWorkspace({ leadId, busy: opening, onDone, onSkip }: { leadId: stri
       <CardContent className="grid gap-4">
         <div className="flex flex-wrap gap-2">
           <CallButton size="lg" phone={l.phone} />
-          <Button size="lg" variant="outline" asChild><a href={`https://wa.me/${intl(l.phone)}`} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></Button>
+          <Button size="lg" variant="outline" asChild><a href={`https://wa.me/${intl(l.phone)}`} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> WhatsApp</a></Button>
         </div>
         <ul className="divide-y rounded-lg border text-sm">
           {items.length === 0 ? <li className="px-3 py-2 text-muted-foreground">Cart not recorded</li> : items.map((i, n) => (

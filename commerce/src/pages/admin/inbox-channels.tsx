@@ -111,11 +111,12 @@ export default function InboxChannelsPage() {
           <p className="text-sm text-muted-foreground">Connect Facebook Pages, Instagram and WhatsApp. Messages and comments arrive in the inbox; replies go out from the same Page, account or number.</p>
         </div>
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-          <TabsList>
+          {/* One row on a phone too: the four channels scroll sideways rather than wrap. */}
+          <TabsList className="flex-nowrap overflow-x-auto">
             <TabsTrigger value="ALL">All</TabsTrigger>
             <TabsTrigger value="FACEBOOK"><BrandLogo brand="facebook" size={16} decorative />Facebook</TabsTrigger>
             <TabsTrigger value="INSTAGRAM"><BrandLogo brand="instagram" size={16} decorative />Instagram</TabsTrigger>
-            <TabsTrigger value="WHATSAPP">WhatsApp</TabsTrigger>
+            <TabsTrigger value="WHATSAPP"><BrandLogo brand="whatsapp" size={16} decorative />WhatsApp</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -197,7 +198,7 @@ export default function InboxChannelsPage() {
                   )}
                   {p === 'INSTAGRAM' && (
                     <Button className="gap-2" disabled={!ready || start.isPending} onClick={() => begin('PAGES')}>
-                      {busy('PAGES') ? <Spinner /> : <BrandLogo brand="instagram" size={16} decorative />} Connect Instagram
+                      {busy('PAGES') ? <Spinner /> : <Link2 />} Connect Instagram
                     </Button>
                   )}
                   {p === 'WHATSAPP' && (

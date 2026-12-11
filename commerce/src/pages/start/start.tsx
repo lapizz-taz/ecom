@@ -24,6 +24,7 @@ import { normalizePhone, normalizeWhatsapp } from '@/lib/phone'
 import {
   clearSignupDraft, planOfferText, planThenText, readSignupDraft, saveSignupDraft, selfOnboard, signInOnceConfirmed, type SignupBusiness, signupOptions, signUpOwner, type SignupPlan, signupRequest, type SignupRequestResult, whatsappLink,
 } from '@/services/onboarding'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const EMPTY: SignupBusiness = {
   business_name: '', full_name: '', phone: '', whatsapp: '', business_type: '', website: '', sells_on: [], orders_per_month: '', plan_code: '',
@@ -261,7 +262,7 @@ function ModeChooser({ value, onChange }: { value: 'account' | 'whatsapp'; onCha
   return (
     <div className="mt-6 grid gap-2.5 sm:grid-cols-2" role="group" aria-label="How do you want to start?">
       {option('account', <UserPlus className="size-4" />, 'Create my account now', 'Choose an e-mail and password and start right away.')}
-      {option('whatsapp', <MessageCircle className="size-4" />, 'Set up with our team', 'Send your details on WhatsApp; we open the account for you.')}
+      {option('whatsapp', <BrandLogo brand="whatsapp" size={16} decorative />, 'Set up with our team', 'Send your details on WhatsApp; we open the account for you.')}
     </div>
   )
 }
@@ -290,7 +291,7 @@ function WhatsappStep({ steps, chooser, business, email, onEmail, planLabel: pla
           Tap the button: WhatsApp opens with the message ready. Press send, and our team replies there and opens {business.business_name || 'your business'} for you.
         </p>
         <Button asChild size="lg" variant="brand" className="mt-6 w-full sm:w-auto">
-          <a href={link} target="_blank" rel="noopener noreferrer"><MessageCircle /> Open WhatsApp</a>
+          <a href={link} target="_blank" rel="noopener noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Open WhatsApp</a>
         </Button>
         <div className="mt-6 rounded-2xl border bg-muted/40 p-4">
           <div className="flex items-center justify-between gap-3">
@@ -332,7 +333,7 @@ function WhatsappStep({ steps, chooser, business, email, onEmail, planLabel: pla
       <div className="mt-8 flex items-center justify-between gap-3">
         <Button type="button" variant="ghost" onClick={onBack} disabled={send.isPending}><ArrowLeft /> Back</Button>
         <Button type="submit" size="lg" variant="brand" disabled={send.isPending}>
-          {send.isPending ? <Spinner /> : <MessageCircle />} Continue to WhatsApp
+          {send.isPending ? <Spinner /> : <BrandLogo brand="whatsapp" size={16} decorative />} Continue to WhatsApp
         </Button>
       </div>
     </form>

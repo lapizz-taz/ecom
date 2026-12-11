@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
@@ -11,6 +10,7 @@ import { formatDateTime } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type SignupRequest, signupRequests, updateSignupRequest } from '@/services/platform'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 const TONE: Record<SignupRequest['status'], 'info' | 'warning' | 'success' | 'neutral'> = { NEW: 'info', CONTACTED: 'warning', CONVERTED: 'success', DECLINED: 'neutral' }
 const LABEL: Record<SignupRequest['status'], string> = { NEW: 'New', CONTACTED: 'Contacted', CONVERTED: 'Opened', DECLINED: 'Declined' }
@@ -75,7 +75,7 @@ export function SignupRequests() {
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Button asChild size="sm" variant="ghost">
-                    <a href={`https://wa.me/${waNumber(r)}`} target="_blank" rel="noopener noreferrer"><MessageCircle /> Chat</a>
+                    <a href={`https://wa.me/${waNumber(r)}`} target="_blank" rel="noopener noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Chat</a>
                   </Button>
                   {(r.status === 'NEW' || r.status === 'CONTACTED') && (
                     <>

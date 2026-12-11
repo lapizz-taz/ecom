@@ -1,7 +1,7 @@
-import { MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatMoney } from '@/lib/format'
 import type { PublicOrder } from '@/types/domain'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /** wa.me wants the number in international format without + or spaces. */
 export function waNumber(raw: string, countryCode = '880'): string | null {
@@ -34,7 +34,7 @@ export function WhatsAppConfirm({ storeName, whatsapp, order, phone }: { storeNa
   return (
     <div className="space-y-2 text-center">
       <Button asChild size="lg" className="h-12 w-full rounded-xl bg-[#25d366] text-base text-[#06291a] hover:bg-[#22c25e]">
-        <a href={href} target="_blank" rel="noreferrer"><MessageCircle /> Confirm my order on WhatsApp</a>
+        <a href={href} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> Confirm my order on WhatsApp</a>
       </Button>
       <p className="text-xs text-muted-foreground">One tap sends your order details to {storeName} on WhatsApp so we can confirm it faster.</p>
     </div>

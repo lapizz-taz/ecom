@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -8,6 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { orderWhatsappMessages, whatsappLink } from '@/services/messaging'
+import { BrandLogo } from '@/components/brand/brand-logo'
 
 /**
  * "Send on WhatsApp" on an order: opens WhatsApp (app or web) on the staff member's own phone or
@@ -30,7 +30,7 @@ export function SendOnWhatsapp({ orderId, phone, size = 'sm', iconOnly = false }
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button size={size} variant={iconOnly ? 'ghost' : 'outline'} aria-label="Send on WhatsApp">
-          <MessageCircle />{!iconOnly && ' WhatsApp'}
+          <BrandLogo brand="whatsapp" size={16} decorative />{!iconOnly && ' WhatsApp'}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ChevronDown, Copy, MessageCircle, Phone } from 'lucide-react'
+import { ChevronDown, Copy, Phone } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { usePhone } from '@/features/voicedrive/phone-context'
@@ -64,7 +64,7 @@ export function PhoneMenu({ orderId, phone, name, kind, className }: {
           )}
           {wa && (
             <DropdownMenuItem asChild>
-              <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer"><MessageCircle className="text-emerald-600" /> WhatsApp</a>
+              <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer"><BrandLogo brand="whatsapp" size={16} decorative /> WhatsApp</a>
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={() => void copyText(phone, 'Number')}>

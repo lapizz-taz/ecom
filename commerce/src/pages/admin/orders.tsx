@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
+  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, PackageCheck, Phone, Plus, Printer,
   ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
@@ -62,7 +62,7 @@ import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
-import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 
 type View = 'all' | 'web' | 'approved'
 const PAGE_SIZE = 25
@@ -824,7 +824,7 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
   return (
     <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
       <Button size="icon-sm" variant="ghost" asChild><OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone /></OrderCallLink></Button>
-      {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${o.customer_name}`}><MessageCircle /></a></Button>}
+      {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={16} decorative /></a></Button>}
       {approved && (
         <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" asChild title="Approved already: open it to see where it is now">
           <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
@@ -1067,7 +1067,7 @@ function IncompleteCheckouts({ q }: { q: string }) {
         return (
           <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
             <Button size="icon-sm" variant="ghost" asChild><a href={`tel:${l.phone}`} aria-label="Call"><Phone /></a></Button>
-            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle /></a></Button>}
+            {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><BrandLogo brand="whatsapp" size={16} decorative /></a></Button>}
             {can('orders.update') && <Button size="sm" variant="outline" className="h-7" onClick={() => setContact(l)}>Log call</Button>}
             {can('orders.create') && <Button size="sm" className="h-7" asChild><Link to={`/admin/orders/new?lead=${l.id}`}><ShoppingBag /> Create order</Link></Button>}
           </div>
@@ -1397,7 +1397,7 @@ function CustomerCell({ o }: { o: OrderListItem }) {
         <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="font-normal" />
         {tone && rate !== null && <SuccessRateButton orderId={o.id} phone={o.customer_phone} rate={rate} />}
         <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="text-sky-600 hover:opacity-80" />
-        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:opacity-80" aria-label={`WhatsApp ${o.customer_name}`}><MessageCircle className="size-3.5" /></a>}
+        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:opacity-80" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={14} decorative /></a>}
       </p>
       <OrderCallBadge orderId={o.id} />
       <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !o.shipping_address.includes(o.shipping_district) ? `, ${o.shipping_district}` : ''}</p>
