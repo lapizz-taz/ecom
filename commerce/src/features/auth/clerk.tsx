@@ -4,6 +4,7 @@ import { dark } from '@clerk/themes'
 import type { Session } from '@supabase/supabase-js'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { env } from '@/lib/env'
+import { AppError } from '@/lib/errors'
 import { setSessionRenewer } from '@/lib/functions'
 import { currentSite } from '@/lib/merchant'
 import { reportError } from '@/lib/monitoring'
@@ -133,6 +134,25 @@ const AUTO_WINDOW_MS = 60_000
 const SIGN_OUT_GRACE_MS = 2_000
 
 /**
+ * Signing out: the account here closes first, then Clerk (12 Dec 2026, the owner: after Sign out the dashboard showed
+ * for a second before the sign-in page). Clerk's sign-out sends the browser to the sign-in page at once; with the
+ * account here still open, that page sent it straight back to the dashboard until the account closed a moment later.
+ * The account here closes even when that fails (no network): Clerk is still signed out.
+ */
+export async function signOutInOrder(endHere: () => Promise<void>, endClerk: () => Promise<void>): Promise<void> {
+  try {
+    await endHere()
+  } finally {
+    await endClerk()
+  }
+}
+
+/** A sign-in refused because sign-up is closed is the platform's choice, not a fault: not sent to the Error Tracker. */
+const reportLinkError = (e: Error) => {
+  if (!(e instanceof AppError && e.code === 'SIGNUP_CLOSED')) reportError(e, { where: 'clerk-session-sync' })
+}
+
+/**
  * Whether someone is signed in to Clerk in this browser, from Clerk's own "__client_uat"
  * cookie (shared by every tab, "0" once signed out); null when the cookie is not there.
  */
@@ -182,6 +202,11 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
     return () => window.clearTimeout(t)
   }, [isLoaded])
   const inflight = useRef<Promise<void> | null>(null)
+  // Signing out: Clerk is still signed in for a moment after the account here closed; nothing opens it again meanwhile.
+  const leaving = useRef(false)
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) leaving.current = false
+  }, [isLoaded, isSignedIn])
   // When this tab opened the account by itself lately (see AUTO_LIMIT).
   const autoSyncs = useRef<number[]>([])
   const linkedTo = (session?.user.app_metadata?.clerk_user_id as string | undefined) ?? null
@@ -203,7 +228,7 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
   }, [getToken, userId])
 
   useEffect(() => {
-    if (!isLoaded) return
+    if (!isLoaded || leaving.current) return
     if (isSignedIn && userId && linkedTo !== userId) {
       // Something keeps closing the account right after it opens (e.g. an old Fullfilio tab):
       // stop instead of opening it again and again, and say so.
@@ -214,7 +239,7 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
         return
       }
       autoSyncs.current.push(now)
-      sync().catch((e: Error) => { setError(e); reportError(e, { where: 'clerk-session-sync' }) })
+      sync().catch((e: Error) => { setError(e); reportLinkError(e) })
     } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user) {
       // Signed out of Clerk: close the account in this browser too (only here: other devices
       // keep theirs). Clerk can show "signed out" for a moment (right after the account opens
@@ -237,6 +262,7 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return
     setSessionRenewer(async () => {
+      if (leaving.current) return false
       const refreshed = await supabase.auth.refreshSession().catch(() => null)
       if (refreshed?.data.session && !refreshed.error) {
         const { error } = await supabase.auth.getUser()
@@ -262,11 +288,14 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
   const retry = useCallback(() => {
     autoSyncs.current = []
     setError(null)
-    sync().catch((e: Error) => { setError(e); reportError(e, { where: 'clerk-session-sync' }) })
+    sync().catch((e: Error) => { setError(e); reportLinkError(e) })
   }, [sync])
   const signOut = useCallback(async () => {
-    await clerk.signOut().catch((e) => reportError(e, { where: 'clerk-sign-out' }))
-    await endSupabaseSession()
+    leaving.current = true
+    await signOutInOrder(
+      () => endSupabaseSession().catch((e) => { reportError(e, { where: 'sign-out' }); return endSupabaseSession('local') }),
+      () => clerk.signOut().catch((e) => reportError(e, { where: 'clerk-sign-out' })),
+    )
     setError(null)
   }, [clerk])
   useEffect(() => { onChange({ ready, signedIn, error: shownError, sync, retry, signOut }) }, [ready, signedIn, shownError?.message, sync, retry, signOut, onChange])

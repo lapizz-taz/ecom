@@ -2,7 +2,8 @@
 //
 //   session   – a signed-in Clerk session becomes a Supabase session for the
 //               account linked to that Clerk account, else the one with the
-//               same verified e-mail (created on first use). The Clerk
+//               same verified e-mail (created on first use, only while
+//               Super Admin has sign-up open: signup-gate.ts). The Clerk
 //               account's e-mail and name are copied to it each time.
 //   setup     – switches off Clerk's "choose an organization" step.
 //   import    – gives existing staff and owners their Clerk account, with the
@@ -26,6 +27,7 @@ import {
 import { isCronRequest } from '../_shared/cron.ts'
 import { env } from '../_shared/env.ts'
 import { clientIp, handle, HttpError, json, rateLimit, readJson } from '../_shared/http.ts'
+import { admitNewLogin } from '../_shared/signup-gate.ts'
 import { parse } from '../_shared/schemas.ts'
 import { adminClient } from '../_shared/supabase.ts'
 
@@ -100,6 +102,12 @@ export default (
 
       let user = await findLogin(admin, clerkUser)
       if (!user) {
+        // Sign-up closed: no new login, and the Clerk account this sign-in made (e.g. Continue with Google) goes.
+        await admitNewLogin(async () => {
+          const { data, error } = await admin.from('platform_settings').select('value').eq('key', 'signup').maybeSingle()
+          if (error) throw error
+          return data?.value ?? null
+        }, () => deleteClerkUser(claims.sub))
         const created = await admin.auth.admin.createUser({
           email: address, email_confirm: true,
           user_metadata: name ? { full_name: name } : {}, app_metadata: { clerk_user_id: claims.sub },
