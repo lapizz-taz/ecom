@@ -1154,6 +1154,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     minute). No developer setting lifts a Page hold; sending around one is policy evasion and would risk the shared Meta app.
   - Not checked live: carousels with real photos on Messenger; the browser run (`ai-assistant-e2e.cjs`) still expects photos
     one by one and was not re-run.
+- Sign-in and sign-out (live 1406729, 12 Dec 2026; no SQL). The owner's wish: no new users, new businesses through the
+  WhatsApp request, sign-in only. Checked: Super Admin's sign-up is closed (platform_settings signup.enabled false,
+  WhatsApp sign-up on), and Clerk's own sign-up mode on the live instance is Restricted with Google sign-in on, so Clerk
+  refuses a Google address with no account (the owner tested it: a new Gmail got nothing, an old account signs in).
+  Second lock in Fullfilio: clerk-auth refuses a sign-in with no Fullfilio login while sign-up is closed and deletes the
+  Clerk account it made (`_shared/signup-gate.ts`, SIGNUP_CLOSED); the sign-in page says there is no account and offers the
+  WhatsApp request ("Request an account on WhatsApp"), not reported to the Error Tracker. Staff and owners keep working:
+  their logins are made before their first sign-in (admin-users, platform-admin). Not one switch yet: opening sign-up again
+  needs Super Admin's switch and Clerk's sign-up mode set to Public in the Clerk dashboard. 10 logins with no business, the
+  newest 1 Nov 2026 (likely removed staff), none in the 30 days before.
+  Sign out: the account here closes before Clerk (`signOutInOrder`), and nothing re-opens it while leaving; before, Clerk's
+  sign-out moved to the sign-in page while the account was still open and that page sent it to the dashboard for a moment.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
