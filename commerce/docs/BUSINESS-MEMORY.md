@@ -55,8 +55,11 @@ own, or with the seller's Shopify or WooCommerce store.
   colours untouched). Added the same day from the owner's second pack (`extra-icons_3.zip`) and pictures: Google Ads (png, every
   Google ad spot: App integrations, Ads hub, ad tracking), SSLCommerz (png) and Fullfilio's own services as blue tiles (svg: sms,
   cloud-calling, website-api, courier-history) on App integrations. WhatsApp since 11 Dec 2026 (live a2b12c3): the owner's WhatsApp Business icon
-  (png/whatsapp-business.png, cut from the backdrop it was sent on), brand key whatsapp, shown for WhatsApp chats in the inbox and beside
-  "WhatsApp" labels. Not in any pack (Nagad, website chat) keep their old marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
+  (png/whatsapp-business.png, cut from the backdrop it was sent on), brand key whatsapp, shown for WhatsApp chats in the inbox. Since live
+  d8d7fd3 (11 Dec 2026, build passed): also on every WhatsApp button and link in place of the green chat-bubble icon (order rows, phone
+  menu, search, call centre, abandoned carts, incomplete checkout, store order confirm, sign-up, Super Admin), the WhatsApp tab on
+  Channels (the four tabs stay on one row on a phone), the AI Messaging dashboard figure, the Customer messages badge and channel pickers.
+  Connect Instagram has the link icon like the other connect buttons (the owner: no Instagram logo on that button). Not in any pack (Nagad, website chat) keep their old marks or text; a courier added by hand keeps a grey letter (CourierDot). The inbox shows Messenger for chats and Facebook for Pages and comments.
   Brand logo audit (11 Dec 2026, step 2 to 5 of the owner's list; published 11 Dec 2026, live c9cccfc, its build passed): every visible string naming a brand
   (1,339 places) read from the code; the logo now sits next to the name wherever it is a label (BrandName and brandIn in
   `brand-logo.tsx`, brandIcon for the Super Admin menu); sentences, popups, tooltips, tab titles, Meta as the approver, and SMS
