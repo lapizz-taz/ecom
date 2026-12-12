@@ -146,3 +146,25 @@ describe('the last hold is remembered per Page', () => {
       expect(await lastHold(held)).toEqual(at)
     }))
 })
+
+// SQL 28: the All tab lists every chat with the assistant, whatever its place.
+describe('the All tab of the AI Unified Inbox', () => {
+  it('lists chats from every place; one place still lists only its own', () =>
+    inTx(async (db) => {
+      await platform(db)
+      const fb = await channel(db, '5559501')
+      const owner = await turnOn(db, [fb])
+      const a = await customerSays(db, fb, 'psid-all-1', 'price koto?')
+      const b = await customerSays(db, fb, 'psid-all-2', 'order status?')
+      await asSystem(db)
+      await db.query(`update public.ai_conversations set queue = 'UNREPLIED', queue_at = now() where conversation_id = $1`, [b.conversation_id])
+      await asUser(db, owner)
+      const all = await value<{ total: number; items: Array<{ id: string; ai: { queue: string } }> }>(db, `select public.ai_inbox_list('{"queue":"ALL"}'::jsonb)`)
+      const ids = all.items.map((i) => i.id)
+      expect(ids).toEqual(expect.arrayContaining([a.conversation_id, b.conversation_id]))
+      expect(all.items.find((i) => i.id === b.conversation_id)?.ai.queue).toBe('UNREPLIED')
+      const unreplied = await value<{ items: Array<{ id: string }> }>(db, `select public.ai_inbox_list('{"queue":"UNREPLIED"}'::jsonb)`)
+      expect(unreplied.items.map((i) => i.id)).toEqual([b.conversation_id])
+      await expectError(db, `select public.ai_inbox_list('{"queue":"NOPE"}'::jsonb)`, [], /unknown queue/)
+    }))
+})

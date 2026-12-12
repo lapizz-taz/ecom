@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Ban, Bot, CalendarClock, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket, Wallet } from 'lucide-react'
+import { Ban, Bot, CalendarClock, Inbox, CircleCheck, ClipboardList, MessageCircle, MessageSquareX, Search, Settings2, Ticket, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Spinner } from '@/components/common/states'
@@ -10,14 +10,16 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
-  type AiInboxCounts, type AiInboxItem, aiInboxList, type AiIntent, type AiQueue, TICKET_KIND_LABEL, TICKET_STATUS_LABEL,
+  type AiInboxCounts, type AiInboxItem, aiInboxList, type AiIntent, type AiTab, TICKET_KIND_LABEL, TICKET_STATUS_LABEL,
 } from '@/services/ai-assistant'
 import type { InboxPlatform } from '@/services/inbox'
 import { ChatAvatar, chatTime, PLATFORM, PlatformIcon, shortAgo, Waiting } from './ui'
 import { unrepliedReason } from './unreplied'
 
 /** The places a conversation with the assistant can be, in the order the team works through them. */
-export const AI_QUEUES: Array<{ value: AiQueue; label: string; hint: string; people?: boolean }> = [
+export const AI_QUEUES: Array<{ value: AiTab; label: string; hint: string; people?: boolean }> = [
+  // Every chat with the assistant, newest first (12 Dec 2026, the owner: "at the very first I want All"; SQL 28).
+  { value: 'ALL', label: 'All', hint: 'Every chat with the assistant, newest first. Each shows where it is now.' },
   { value: 'ACTIVE', label: 'Active', hint: 'The assistant is answering a product question or collecting order details.' },
   { value: 'ORDER_REQUEST', label: 'Order requests', hint: 'The customer confirmed and the assistant made the order. It waits in Web Orders for your team.', people: true },
   { value: 'UNREPLIED', label: 'Unreplied', hint: 'It could not answer from your store or approved answers, sent your handoff message and waits for your reply.', people: true },
@@ -32,13 +34,14 @@ const INTENT: Record<AiIntent, string> = {
   PRODUCT: 'Product question', ORDER: 'Order', TRACKING: 'Tracking an order', CHANGE: 'Changing an order', PROBLEM: 'Reported a problem', OTHER: 'Question',
 }
 
-const QUEUE_ICON: Record<AiQueue, ReactNode> = {
+const QUEUE_ICON: Record<AiTab, ReactNode> = {
+  ALL: <Inbox />,
   ACTIVE: <MessageCircle />, ORDER_REQUEST: <ClipboardList />, UNREPLIED: <MessageSquareX />, PREORDER: <CalendarClock />, PAYMENT: <Wallet />, TICKET: <Ticket />,
   RESOLVED: <CircleCheck />, SPAM: <Ban />,
 }
 
 /** Tabs that come with a later SQL file: shown once the counts carry them. */
-const OPTIONAL = new Set<AiQueue>(['PREORDER', 'PAYMENT', 'SPAM'])
+const OPTIONAL = new Set<AiTab>(['PREORDER', 'PAYMENT', 'SPAM'])
 
 /**
  * AI Management's lists as one row of tabs across the top of the inbox, over the list and the chat, as LazyChat
@@ -46,8 +49,8 @@ const OPTIONAL = new Set<AiQueue>(['PREORDER', 'PAYMENT', 'SPAM'])
  */
 export function AiQueueTabs({ counts, queue, onQueue, className }: {
   counts: AiInboxCounts | null | undefined
-  queue: AiQueue
-  onQueue: (q: AiQueue) => void
+  queue: AiTab
+  onQueue: (q: AiTab) => void
   className?: string
 }) {
   // On a phone the row scrolls sideways: keep the open tab in view (Resolved sits past the edge).
@@ -65,7 +68,7 @@ export function AiQueueTabs({ counts, queue, onQueue, className }: {
     <div className={cn('flex min-w-0 border-b px-2 py-1.5', className)}>
       <div ref={row} className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 no-scrollbar" role="tablist" aria-label="Unified Inbox">
         {AI_QUEUES.filter((t) => !OPTIONAL.has(t.value) || (counts != null && t.value in counts)).map((t) => {
-          const n = counts?.[t.value] ?? 0
+          const n = t.value === 'ALL' ? 0 : counts?.[t.value] ?? 0
           const on = queue === t.value
           return (
             <button key={t.value} type="button" role="tab" aria-selected={on} title={t.hint} onClick={() => onQueue(t.value)}
@@ -88,7 +91,7 @@ export function AiQueueTabs({ counts, queue, onQueue, className }: {
 
 /** The list of one AI Management tab (the tabs themselves sit above it, AiQueueTabs). */
 export function AiManagementList({ queue, selected, onSelect, platforms }: {
-  queue: AiQueue
+  queue: AiTab
   selected: string | null
   onSelect: (id: string) => void
   platforms: InboxPlatform[]
@@ -167,7 +170,8 @@ export function AiManagementList({ queue, selected, onSelect, platforms }: {
   )
 }
 
-const EMPTY: Record<AiQueue, string> = {
+const EMPTY: Record<AiTab, string> = {
+  ALL: 'No chat with the assistant yet. New messages on its channels appear here.',
   ACTIVE: 'No conversation with the assistant right now. New messages on its channels appear here.',
   ORDER_REQUEST: 'No order requests waiting. Orders the assistant takes appear here until your team approves them.',
   UNREPLIED: 'Nothing waiting for a person. Questions the assistant cannot answer appear here.',
