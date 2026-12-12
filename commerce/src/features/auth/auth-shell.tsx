@@ -49,14 +49,16 @@ export function useDarkPage(): boolean {
 function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
   return (
     <div data-site-theme="dark"
-      className="site relative isolate hidden overflow-hidden rounded-[20px] border border-(--s-line) bg-(--s-bg) p-10 text-(--s-fg) lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-center lg:self-start xl:p-12">
-      <LabelTag className="self-start">{kind === 'signin' ? 'Sign in' : 'Sign up'}</LabelTag>
-      <h2 className="mt-6 max-w-md text-[30px] leading-[1.12] font-medium tracking-[-0.025em] text-balance xl:text-[34px]">
-        {kind === 'signin' ? 'Your orders are where you left them' : 'Ready to grow your cash-on-delivery business?'}
-      </h2>
-      {kind === 'signup' && <p className="mt-3 text-[14px] text-(--s-muted)">Built for online sellers in Bangladesh</p>}
+      className="site relative isolate hidden overflow-hidden rounded-[20px] border border-(--s-line) bg-(--s-bg) p-10 text-(--s-fg) lg:sticky lg:top-4 lg:order-first lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-between lg:self-start xl:p-12">
+      <div>
+        <LabelTag className="self-start">{kind === 'signin' ? 'Sign in' : 'Sign up'}</LabelTag>
+        <h2 className="mt-6 max-w-md text-[30px] leading-[1.12] font-medium tracking-[-0.025em] text-balance xl:text-[36px]">
+          {kind === 'signin' ? 'Your orders are where you left them' : 'Ready to grow your cash-on-delivery business?'}
+        </h2>
+        {kind === 'signup' && <p className="mt-3 text-[14px] text-(--s-muted)">Built for online sellers in Bangladesh</p>}
+      </div>
       {kind === 'signin' ? (
-        <ul className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-6">
+        <ul className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-6 border-t border-(--s-line) pt-8">
           {TILES.map((t) => (
             <li key={t.title} className="flex gap-3">
               {t.logos ? null : <t.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />}
@@ -69,7 +71,7 @@ function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
           ))}
         </ul>
       ) : (
-        <ul className="mt-10 grid max-w-md gap-5">
+        <ul className="mt-10 grid max-w-md gap-5 border-t border-(--s-line) pt-8">
           {PROMISES.map((p) => (
             <li key={p.line} className="flex gap-3">
               <p.icon className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} aria-hidden />
@@ -105,8 +107,9 @@ export function AuthHeading({ title, text }: { title: ReactNode; text?: ReactNod
 }
 
 /**
- * Sign-in, sign-up and the password screens. Large screens: the logo and the form straight on the
- * page on the left, the warm dark panel on the right. Phones and tablets (12 Dec 2026, the owner's
+ * Sign-in, sign-up and the password screens. Large screens (12 Dec 2026, the owner's reference picture): the warm
+ * dark panel inset on the left (its headline at the top, what Fullfilio does at the foot), the logo and the form on the
+ * page on the right. Phones and tablets (12 Dec 2026, the owner's
  * reference): one calm page, the Fullfilio icon centred on top, the centred heading and form in the
  * middle, the links at the foot; the phone's bars take the page's colour. The website's look (.site-auth in index.css): light or
  * dark follows the admin's theme; the panel and the header are always the dark version.
@@ -118,7 +121,7 @@ export function AuthShell({ children, footer, wide, className, panel = 'signin' 
   useBarColor(dark)
   return (
     <div className="site site-auth flex min-h-dvh flex-col lg:p-4" data-site-theme={dark ? 'dark' : 'light'}>
-      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-4 lg:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] sm:px-10 lg:min-h-[calc(100dvh-2rem)] lg:py-8">
           <div className={cn('mx-auto flex w-full flex-1 flex-col justify-center max-lg:pt-8 max-lg:pb-12', wide ? 'max-w-[560px]' : 'max-w-[380px] max-lg:max-w-[340px]', className)}>
             <a href={`${SITE}/`} className="mx-auto mb-4 w-fit rounded-[8px] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:hidden" aria-label="Fullfilio home">
