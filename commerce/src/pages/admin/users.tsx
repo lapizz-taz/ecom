@@ -1,16 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LayoutGrid, List, Plus, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
-import { useState } from 'react'
+import { Copy, LayoutGrid, Link2, List, MoreHorizontal, Search, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { toast } from '@/lib/toast'
-import { type Column, DataTable } from '@/components/common/data-table'
 import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { EmptyState, LoadingState } from '@/components/common/states'
-import { Badge } from '@/components/ui/badge'
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -27,7 +26,7 @@ export default function UsersPage() {
   const [state, update] = useUrlState({ tab: 'staff' })
   return (
     <div className="space-y-4">
-      <PageHeader title="Users & roles" description="Staff accounts and what each role can do. Permissions are enforced by the database on every request." />
+      <PageHeader title="Users & roles" description="Who works in your business and what each role can see and do. The database checks every request." />
       <Tabs value={state.tab} onValueChange={(v) => update({ tab: v })}>
         <TabsList><TabsTrigger value="staff">Staff</TabsTrigger><TabsTrigger value="roles">Roles & permissions</TabsTrigger></TabsList>
         <TabsContent value="staff"><StaffList /></TabsContent>
@@ -37,12 +36,20 @@ export default function UsersPage() {
   )
 }
 
+/*
+ * The team like a share dialog (12 Dec 2026, from the owner's reference picture): one row to invite someone (their
+ * e-mail and a role, then Invite), the people who have access as a list (picture, name and e-mail, their role to change
+ * in place, ⋯ for deactivate, reactivate or delete), and the staff sign-in link to copy at the foot. Filters, the grid
+ * view and every action are the same as before.
+ */
 function StaffList() {
   const { user, access } = useAuth()
   const queryClient = useQueryClient()
   const staff = useQuery({ queryKey: ['staff-users'], queryFn: listStaffUsers })
   const roles = useQuery({ queryKey: ['roles'], queryFn: listRoles })
   const [inviting, setInviting] = useState(false)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState('ORDER_MANAGER')
   const [q, setQ] = useState('')
   const [role, setRole] = useState('all')
   const [dept, setDept] = useState('all')
@@ -73,50 +80,7 @@ function StaffList() {
   const myRank = rankOf(access?.role)
   const assignable = (roles.data ?? []).filter((r) => isOwner || (r.rank <= myRank && r.code !== 'OWNER'))
   const manageable = (u: StaffUser) => u.id !== user?.id && (isOwner || (u.roles?.code !== 'OWNER' && rankOf(u.roles?.code) <= myRank))
-
-  const columns: Column<StaffUser>[] = [
-    {
-      key: 'name', header: 'Name', primary: true,
-      cell: (u) => (
-        <div className="flex items-center gap-3">
-          <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium">{initials(u.full_name || u.email)}</span>
-          <div className="min-w-0">
-            <p className="truncate font-medium">{u.full_name || '—'} {u.id === user?.id && <Badge variant="info">you</Badge>}</p>
-            <p className="truncate text-xs text-muted-foreground">{u.email}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'role', header: 'Role',
-      cell: (u) => {
-        if (!manageable(u) || !u.roles) return <Badge variant="secondary">{u.roles?.name ?? 'No role'}</Badge>
-        return (
-          <Select value={u.roles.code} onValueChange={(role) => changeRole.mutate({ u, role })} disabled={changeRole.isPending}>
-            <SelectTrigger size="sm" className="w-44" aria-label={`Role for ${u.email}`}><SelectValue /></SelectTrigger>
-            <SelectContent>{assignable.map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
-          </Select>
-        )
-      },
-    },
-    { key: 'status', header: 'Status', cell: (u) => (u.is_active ? <Badge variant="success">active</Badge> : <Badge variant="neutral">deactivated</Badge>) },
-    { key: 'last', header: 'Last sign-in', hideOnMobile: true, cell: (u) => <span title={formatDateTime(u.last_sign_in_at)}>{u.last_sign_in_at ? timeAgo(u.last_sign_in_at) : 'never'}</span> },
-    { key: 'since', header: 'Added', hideOnMobile: true, cell: (u) => formatDateTime(u.created_at) },
-    {
-      key: 'actions', header: '', align: 'right',
-      cell: (u) => !manageable(u) ? null : u.is_active ? (
-        <Button size="sm" variant="ghost" onClick={() => confirm(`Remove ${u.email}'s access? You can restore it later.`) && setActive.mutate({ u, active: false })}><UserX /> Deactivate</Button>
-      ) : (
-        <div className="flex justify-end gap-1">
-          <Button size="sm" variant="ghost" onClick={() => setActive.mutate({ u, active: true })}><UserCheck /> Reactivate</Button>
-          <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending}
-            onClick={() => confirm(`Delete ${u.email}? They leave the staff list and cannot sign in. Orders and notes they made keep their name.`) && remove.mutate(u)}>
-            <Trash2 /> Delete
-          </Button>
-        </div>
-      ),
-    },
-  ]
+  const inviteRoleOk = assignable.some((r) => r.code === inviteRole) ? inviteRole : assignable[0]?.code ?? inviteRole
 
   const all = staff.data ?? []
   const deptOf = (id: string) => departments.data?.find((d) => d.id === employees.data?.find((e) => e.profile_id === id)?.department_id)
@@ -125,77 +89,162 @@ function StaffList() {
     && (dept === 'all' || deptOf(u.id)?.id === dept)
     && (status === 'all' || (status === 'active') === u.is_active))
   const active = all.filter((u) => u.is_active).length
+  const signInLink = `${window.location.origin}/admin/login`
+  const copyLink = () => void navigator.clipboard.writeText(signInLink).then(() => toast.success('Sign-in link copied'), () => toast.error('Could not copy. The link is ' + signInLink))
+
+  const roleControl = (u: StaffUser) => {
+    if (!manageable(u) || !u.roles) return <span className="px-2.5 text-[13px] text-muted-foreground">{u.roles?.name ?? 'No role'}</span>
+    return (
+      <Select value={u.roles.code} onValueChange={(next) => changeRole.mutate({ u, role: next })} disabled={changeRole.isPending || !u.is_active}>
+        <SelectTrigger size="sm" className="w-auto min-w-0 gap-1 border-transparent bg-transparent text-[13px] shadow-none hover:bg-muted" aria-label={`Role for ${u.email}`}><SelectValue /></SelectTrigger>
+        <SelectContent align="end">{assignable.map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
+      </Select>
+    )
+  }
+  const actions = (u: StaffUser) => !manageable(u) ? <span className="size-8 shrink-0" /> : (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon" variant="ghost" className="size-8 shrink-0 text-muted-foreground" aria-label={`More for ${u.email}`}><MoreHorizontal /></Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {u.is_active ? (
+          <DropdownMenuItem onSelect={() => confirm(`Remove ${u.email}'s access? You can restore it later.`) && setActive.mutate({ u, active: false })}><UserX /> Remove access</DropdownMenuItem>
+        ) : (
+          <>
+            <DropdownMenuItem onSelect={() => setActive.mutate({ u, active: true })}><UserCheck /> Restore access</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" disabled={remove.isPending}
+              onSelect={() => confirm(`Delete ${u.email}? They leave the staff list and cannot sign in. Orders and notes they made keep their name.`) && remove.mutate(u)}>
+              <Trash2 /> Delete
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
   return (
-    <div className="space-y-3">
-      <Card className="gap-3 p-4">
-        <div className="flex items-start gap-3">
-          <span className="flex shrink-0 items-center pt-0.5 text-muted-foreground"><ShieldCheck className="size-4" /></span>
-          <div>
-            <p className="text-[11px] font-medium text-primary">A simpler way to manage staff access</p>
-            <p className="font-medium">The right access for every person on your team</p>
-            <p className="text-sm text-muted-foreground">Give each person a role, then fine-tune what each role can see and do under Roles & permissions. Costs, profit and finance stay hidden unless a role is allowed to see them, and the database checks every request.</p>
+    <div className="overflow-hidden rounded-xl border bg-card">
+      {/* Invite: their e-mail and a role; Invite asks for the name (and an optional password). */}
+      <form className="flex flex-col gap-2 border-b border-separator p-4 sm:flex-row sm:items-center sm:px-5"
+        onSubmit={(e) => { e.preventDefault(); setInviting(true) }}>
+        <div className="flex min-w-0 flex-1 items-center rounded-lg border bg-background pr-1 focus-within:ring-2 focus-within:ring-ring/40">
+          <Input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="Add people by e-mail" aria-label="E-mail of the person to invite"
+            className="h-10 min-w-0 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" />
+          <Select value={inviteRoleOk} onValueChange={setInviteRole}>
+            <SelectTrigger size="sm" className="w-auto gap-1 border-transparent bg-muted text-[13px] shadow-none" aria-label="Role to give"><SelectValue /></SelectTrigger>
+            <SelectContent align="end">{assignable.map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <Button type="submit" className="h-10 sm:w-auto">Invite</Button>
+      </form>
+
+      {/* Who has access, with the filters. */}
+      <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-5">
+        <p className="mr-auto text-[13px]">
+          <span className="font-medium">People with access</span>
+          <span className="ml-2 font-mono text-[12px] text-muted-foreground tabular-nums">{all.length} · {active} active{all.length - active ? ` · ${all.length - active} without access` : ''}</span>
+        </p>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative w-full sm:w-52">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-8 pl-8 text-[13px]" aria-label="Search staff" />
+          </div>
+          <Select value={role} onValueChange={setRole}>
+            <SelectTrigger size="sm" className="w-auto text-[13px]" aria-label="Role"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">All roles</SelectItem>{(roles.data ?? []).map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
+          </Select>
+          {Boolean(departments.data?.length) && (
+            <Select value={dept} onValueChange={setDept}>
+              <SelectTrigger size="sm" className="w-auto text-[13px]" aria-label="Department"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All departments</SelectItem>{(departments.data ?? []).map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent>
+            </Select>
+          )}
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger size="sm" className="w-auto text-[13px]" aria-label="Status"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">Everyone</SelectItem><SelectItem value="active">With access</SelectItem><SelectItem value="inactive">Without access</SelectItem></SelectContent>
+          </Select>
+          <div className="flex rounded-md border p-0.5">
+            <button type="button" onClick={() => setGrid(false)} className={cn('rounded p-1', !grid ? 'bg-muted text-foreground' : 'text-muted-foreground')} aria-label="List view" aria-pressed={!grid}><List className="size-3.5" /></button>
+            <button type="button" onClick={() => setGrid(true)} className={cn('rounded p-1', grid ? 'bg-muted text-foreground' : 'text-muted-foreground')} aria-label="Grid view" aria-pressed={grid}><LayoutGrid className="size-3.5" /></button>
           </div>
         </div>
-      </Card>
-      <div className="grid grid-cols-3 overflow-hidden rounded-xl border bg-card">
-        {[['Total', all.length, ''], ['Active', active, 'text-emerald-700 dark:text-emerald-400'], ['Inactive', all.length - active, all.length - active ? 'text-red-700 dark:text-red-400' : '']].map(([l, v, c], i) => (
-          <div key={l as string} className={cn('space-y-1 px-4 py-3', i > 0 && 'border-l')}><p className="text-[13px] text-muted-foreground">{l}</p><p className={cn('text-2xl font-medium tabular-nums', c as string)}>{v}</p></div>
-        ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email…" className="w-full sm:w-64" aria-label="Search staff" />
-        <Select value={role} onValueChange={setRole}>
-          <SelectTrigger size="sm" className="w-40" aria-label="Role"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All roles</SelectItem>{(roles.data ?? []).map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
-        </Select>
-        {Boolean(departments.data?.length) && (
-          <Select value={dept} onValueChange={setDept}>
-            <SelectTrigger size="sm" className="w-44" aria-label="Department"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="all">All departments</SelectItem>{(departments.data ?? []).map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent>
-          </Select>
-        )}
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger size="sm" className="w-32" aria-label="Status"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All status</SelectItem><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent>
-        </Select>
-        <div className="flex rounded-lg border p-0.5">
-          <button type="button" onClick={() => setGrid(false)} className={cn('rounded-md p-1.5', !grid ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')} aria-label="List view"><List className="size-4" /></button>
-          <button type="button" onClick={() => setGrid(true)} className={cn('rounded-md p-1.5', grid ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground')} aria-label="Grid view"><LayoutGrid className="size-4" /></button>
-        </div>
-        <Button size="sm" className="ml-auto" onClick={() => setInviting(true)}><Plus /> Add staff member</Button>
-      </div>
-      {grid ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+
+      {staff.isLoading ? <LoadingState /> : staff.error ? (
+        <div className="p-5"><ErrorState error={staff.error} onRetry={() => staff.refetch()} /></div>
+      ) : !shown.length ? (
+        <EmptyState title={all.length ? 'Nobody matches' : 'No staff yet'} />
+      ) : grid ? (
+        <div className="grid gap-3 p-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-3">
           {shown.map((u) => (
-            <Card key={u.id} className={cn('gap-2 p-4', !u.is_active && 'opacity-60')}>
+            <div key={u.id} className={cn('grid gap-2 rounded-lg border p-3.5', !u.is_active && 'opacity-60')}>
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-muted text-sm font-medium">{initials(u.full_name || u.email)}</span>
-                <div className="min-w-0"><p className="truncate font-medium">{u.full_name || '—'}</p><p className="truncate text-xs text-muted-foreground">{u.email}</p></div>
+                <Avatar u={u} />
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{u.full_name || u.email}</p><p className="truncate text-xs text-muted-foreground">{u.email}</p></div>
+                {actions(u)}
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                <Badge variant="secondary">{u.roles?.name ?? 'No role'}</Badge>
-                {deptOf(u.id) && <Badge variant="outline">{deptOf(u.id)!.name}</Badge>}
-                {u.is_active ? <Badge variant="success">active</Badge> : <Badge variant="neutral">deactivated</Badge>}
-              </div>
-              <p className="text-xs text-muted-foreground">Last sign-in {u.last_sign_in_at ? timeAgo(u.last_sign_in_at) : 'never'}</p>
-            </Card>
+              <p className="text-xs text-muted-foreground">{u.roles?.name ?? 'No role'}{deptOf(u.id) ? ` · ${deptOf(u.id)!.name}` : ''} · {u.is_active ? `signed in ${u.last_sign_in_at ? timeAgo(u.last_sign_in_at) : 'never'}` : 'no access'}</p>
+            </div>
           ))}
-          {!shown.length && <EmptyState title="Nobody matches" />}
         </div>
       ) : (
-        <DataTable columns={columns} rows={shown} rowKey={(u) => u.id} loading={staff.isFetching} error={staff.error} onRetry={() => staff.refetch()}
-          empty={<EmptyState title={all.length ? 'Nobody matches' : 'No staff yet'} />} />
+        <ul className="mt-2 px-2 pb-2 sm:px-3">
+          {shown.map((u) => (
+            <li key={u.id} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50">
+              <Avatar u={u} dim={!u.is_active} />
+              <div className={cn('min-w-0 flex-1', !u.is_active && 'opacity-60')}>
+                <p className="truncate text-sm">
+                  <span className="font-medium">{u.full_name || u.email}</span>
+                  {u.id === user?.id && <span className="text-muted-foreground"> (you)</span>}
+                </p>
+                <p className="truncate text-xs text-muted-foreground" title={u.last_sign_in_at ? formatDateTime(u.last_sign_in_at) : undefined}>
+                  {u.email}
+                  <span className="max-sm:hidden"> · {u.is_active ? (u.last_sign_in_at ? `signed in ${timeAgo(u.last_sign_in_at)}` : 'never signed in') : 'no access'}{deptOf(u.id) ? ` · ${deptOf(u.id)!.name}` : ''}</span>
+                </p>
+              </div>
+              {!u.is_active && <span className="shrink-0 rounded-[4px] bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">No access</span>}
+              <div className="shrink-0">{roleControl(u)}</div>
+              {actions(u)}
+            </li>
+          ))}
+        </ul>
       )}
-      <InviteDialog open={inviting} onOpenChange={setInviting} roles={assignable} onDone={refresh} />
+
+      {/* The staff sign-in link, to send to someone you invited. */}
+      <div className="flex flex-col gap-2 border-t border-separator bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+          <Link2 className="size-4 shrink-0" />
+          <span className="min-w-0">Staff sign in at <span className="font-mono text-[12px] text-foreground select-all">{signInLink.replace(/^https?:\/\//, '')}</span> with the e-mail you invited</span>
+        </p>
+        <Button size="sm" variant="outline" className="shrink-0" onClick={copyLink}><Copy /> Copy link</Button>
+      </div>
+
+      <InviteDialog open={inviting} onOpenChange={setInviting} roles={assignable} onDone={() => { setInviteEmail(''); refresh() }}
+        initialEmail={inviteEmail} initialRole={inviteRoleOk} />
     </div>
   )
 }
 
-function InviteDialog({ open, onOpenChange, roles, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; roles: RoleRow[]; onDone: () => void }) {
-  const [email, setEmail] = useState('')
+function Avatar({ u, dim }: { u: StaffUser; dim?: boolean }) {
+  return (
+    <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground', dim && 'opacity-60')} aria-hidden>
+      {initials(u.full_name || u.email)}
+    </span>
+  )
+}
+
+function InviteDialog({ open, onOpenChange, roles, onDone, initialEmail = '', initialRole = 'ORDER_MANAGER' }: {
+  open: boolean; onOpenChange: (o: boolean) => void; roles: RoleRow[]; onDone: () => void; initialEmail?: string; initialRole?: string
+}) {
+  const [email, setEmail] = useState(initialEmail)
   const [name, setName] = useState('')
-  const [role, setRole] = useState('ORDER_MANAGER')
+  const [role, setRole] = useState(initialRole)
   const [password, setPassword] = useState('')
+  // The invite row's e-mail and role come in each time the dialog opens.
+  useEffect(() => {
+    if (open) { setEmail(initialEmail); setRole(initialRole) }
+  }, [open, initialEmail, initialRole])
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && name.trim().length >= 2 && (!password || password.length >= 10) && roles.some((r) => r.code === role)
   const create = useMutation({
     mutationFn: () => createStaffUser({ email: email.trim().toLowerCase(), full_name: name.trim(), role, password: password || undefined }),
@@ -207,18 +256,18 @@ function InviteDialog({ open, onOpenChange, roles, onDone }: { open: boolean; on
     },
   })
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title="Add staff member" submitLabel={password ? 'Create account' : 'Send invitation'}
-      description="Without a password, they get an email invitation to set their own. An existing customer account with this email is promoted to staff."
+    <FormDialog open={open} onOpenChange={onOpenChange} title="Invite to your team" submitLabel={password ? 'Create account' : 'Send invitation'}
+      description="Without a password, they get an e-mail to set their own. An existing customer account with this e-mail becomes staff."
       busy={create.isPending} disabled={!valid} onSubmit={() => create.mutate()}>
-      <Field label="Email" htmlFor="inv-email" required><Input id="inv-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-      <Field label="Full name" htmlFor="inv-name" required><Input id="inv-name" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label="E-mail" htmlFor="inv-email" required><Input id="inv-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+      <Field label="Full name" htmlFor="inv-name" required><Input id="inv-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus /></Field>
       <Field label="Role">
         <Select value={role} onValueChange={setRole}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>{roles.map((r) => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent>
         </Select>
       </Field>
-      <Field label="Temporary password" htmlFor="inv-pass" hint="Optional, at least 10 characters. Share it securely and ask them to change it."
+      <Field label="Temporary password" htmlFor="inv-pass" hint="Optional, at least 10 characters. Share it safely and ask them to change it."
         error={password && password.length < 10 ? 'At least 10 characters' : undefined}>
         <Input id="inv-pass" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>

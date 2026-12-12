@@ -912,3 +912,26 @@ html:not([data-surface="store"]) .btn-glow:not(:is([data-store-theme], [data-the
 }
 [data-store-theme] .btn-3d:active { translate: none; }
 
+
+/* Settings as one panel (12 Dec 2026): the sections inside it are flat, one under the other, divided by hairlines; a
+   section that brings its own card loses the card's frame (the panel is the frame). Rows' last hairline is dropped. */
+.setting-rows > .setting-row:last-child { border-bottom-width: 0; }
+.settings-panel > :is(div, section):not([data-slot='card']) { display: block; }
+.settings-panel > :is(div, section):not([data-slot='card']) > * + * { margin-top: 0; }
+.settings-panel [data-slot='card']:not([data-slot='card'] [data-slot='card']) {
+  border-width: 0 0 1px; border-radius: 0; background: transparent; box-shadow: none; padding-block: 20px;
+  border-color: var(--color-separator);
+}
+.settings-panel > :is(div, section):not([data-slot='card']) > :last-child,
+.settings-panel > [data-slot='card']:last-child { border-bottom-width: 0; }
+.settings-panel [data-slot='card']:not([data-slot='card'] [data-slot='card']) > :is([data-slot='card-header'], [data-slot='card-content'], [data-slot='card-footer']) {
+  padding-inline: 20px;
+}
+@media (width >= 40rem) {
+  .settings-panel [data-slot='card']:not([data-slot='card'] [data-slot='card']) > :is([data-slot='card-header'], [data-slot='card-content'], [data-slot='card-footer']) {
+    padding-inline: 28px;
+  }
+}
+/* Settings laid out two to a line (grid sm:grid-cols-2) become one row per line: the name left, the control right. */
+.setting-rows :is(.grid, [class*='grid-cols']):has(> .setting-row) { display: block; }
+.setting-rows :is(.grid, [class*='grid-cols']):has(> .setting-row) > :not(.setting-row) { margin-top: 12px; }

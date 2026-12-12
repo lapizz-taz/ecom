@@ -1,9 +1,9 @@
-import { AlertTriangle, ArrowLeft, Compass, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowLeft, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { isRouteErrorResponse, Link, useLocation, useRouteError } from 'react-router'
+import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { reportError } from '@/lib/monitoring'
-import { cn } from '@/lib/utils'
 
 const RELOAD_KEY = 'app-update-reload'
 const AUTO_RELOAD_MS = 2500
@@ -47,6 +47,18 @@ function useAutoReload(enabled: boolean, error: unknown) {
   return { auto, progress: 1 - left / AUTO_RELOAD_MS }
 }
 
+const COPY = {
+  update: { title: 'Updating Fullfilio', body: 'A new version is out. Nothing you saved is lost.' },
+  missing: { title: 'Page not found', body: 'This page has moved or no longer exists.' },
+  crash: { title: 'Something went wrong', body: 'This page hit an error and we have been told. Reloading usually fixes it.' },
+} as const
+
+/*
+ * The screen after a new deployment, a page that is not there, or a page that crashed (12 Dec 2026, the owner: redesign
+ * the update loading screen). The same quiet screen as the loader (the app icon, a thin bar, one line), so an update
+ * reads as the app carrying on rather than an error: no glow, no sparkles, no pulsing icon. The update fills the bar in
+ * the logo's blue for the 2.5 s before it reloads by itself.
+ */
 export function RouteError() {
   const error = useRouteError()
   const { pathname } = useLocation()
@@ -60,48 +72,78 @@ export function RouteError() {
   }, [error, notFound, chunkError])
 
   const kind = notFound ? 'missing' : chunkError ? 'update' : 'crash'
-  const Icon = kind === 'update' ? Sparkles : kind === 'missing' ? Compass : AlertTriangle
-  const title = kind === 'update' ? 'A new version is ready' : kind === 'missing' ? 'Page not found' : 'Something went wrong'
-  const body = kind === 'update'
-    ? 'We just shipped an update. Reloading gets you the latest version — nothing you saved is lost.'
-    : kind === 'missing' ? 'The page you are looking for has moved or no longer exists.'
-      : 'This page hit an error and we have been notified. Reloading usually fixes it.'
+  const { title, body } = COPY[kind]
+  const reload = () => (chunkError ? void freshReload(error) : window.location.reload())
+
+  // A new version (the owner, 12 Dec 2026: "remove the button"): the loading screen itself, the icon, a thin bar
+  // filling in the logo's blue and one line, no buttons; it reloads by itself. Only when it already reloaded itself in
+  // the last minute (so it never loops) is the line a quiet "Tap to reload" instead.
+  if (kind === 'update') {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background text-foreground" role="status" aria-live="polite">
+        <LogoMark className="size-12 shadow-lg" title="Fullfilio" />
+        <div className="flex flex-col items-center gap-2">
+          <span className="h-0.5 w-24 overflow-hidden rounded-full bg-foreground/10">
+            <span className="block h-full rounded-full bg-brand transition-[width] duration-100 ease-linear motion-reduce:transition-none"
+              style={{ width: `${Math.round((auto ? progress : 1) * 100)}%` }} />
+          </span>
+          {auto ? (
+            <span className="text-xs text-muted-foreground">Updating Fullfilio…</span>
+          ) : (
+            <button type="button" onClick={reload} className="rounded text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
+              Updated. Tap to reload
+            </button>
+          )}
+        </div>
+      </main>
+    )
+  }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background px-4 py-10 text-foreground">
-      <div className="w-full max-w-sm animate-in fade-in-0 zoom-in-95 duration-300">
-        <div className="relative overflow-hidden rounded-2xl border bg-card p-6 text-center shadow-sm sm:p-8">
-          <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-48 rounded-full bg-foreground/5 blur-2xl" aria-hidden />
-          <div className={cn('relative mx-auto mb-5 grid size-14 place-items-center rounded-2xl border bg-background shadow-sm', kind === 'crash' && 'text-red-600')}>
-            <Icon className={cn('size-6', kind === 'update' && auto && 'animate-pulse')} />
-          </div>
-          <h1 className="relative text-xl font-semibold tracking-tight text-balance">{title}</h1>
-          <p className="relative mt-2 text-sm text-pretty text-muted-foreground">{body}</p>
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-10 text-foreground">
+      <div className="flex w-full max-w-xs flex-col items-center text-center animate-in fade-in-0 slide-in-from-bottom-1 duration-300">
+        <LogoMark className="size-12" title="Fullfilio" />
+        <h1 className="mt-6 text-[17px] font-medium tracking-[-0.01em] text-balance">{title}</h1>
+        <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{body}</p>
 
-          {kind === 'update' && auto && (
-            <div className="relative mt-5" role="status" aria-live="polite">
-              <div className="h-1 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-foreground transition-[width] duration-100 ease-linear" style={{ width: `${Math.round(progress * 100)}%` }} />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">Updating automatically…</p>
+        {kind === 'update' && (
+          <div className="mt-6 w-40" role="status" aria-live="polite">
+            <div className="h-0.5 overflow-hidden rounded-full bg-foreground/10">
+              <div className="h-full rounded-full bg-brand transition-[width] duration-100 ease-linear motion-reduce:transition-none"
+                style={{ width: `${Math.round((auto ? progress : 1) * 100)}%` }} />
             </div>
-          )}
-
-          <div className="relative mt-6 grid gap-2">
-            {kind !== 'missing' && (
-              <Button size="lg" className="w-full" onClick={() => (chunkError ? void freshReload(error) : window.location.reload())}>
-                <RefreshCw /> {kind === 'update' ? 'Reload now' : 'Reload page'}
-              </Button>
-            )}
-            <Button size="lg" variant={kind === 'missing' ? 'default' : 'ghost'} className="w-full" asChild>
-              <Link to={home}>{kind === 'missing' ? <ArrowLeft /> : null} Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
-            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {auto ? (progress < 1 ? 'Reloading by itself' : 'Reloading') : 'Ready when you are'}
+            </p>
           </div>
+        )}
+
+        <div className="mt-7 flex w-full flex-col gap-2">
+          {kind === 'update' ? (
+            <>
+              <Button className="w-full" onClick={reload}><RefreshCw /> Reload now</Button>
+              <Button variant="ghost" className="w-full text-muted-foreground" asChild>
+                <Link to={home}>Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
+              </Button>
+            </>
+          ) : kind === 'missing' ? (
+            <Button className="w-full" asChild>
+              <Link to={home}><ArrowLeft /> Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
+            </Button>
+          ) : (
+            <>
+              <Button className="w-full" onClick={reload}><RefreshCw /> Reload page</Button>
+              <Button variant="ghost" className="w-full text-muted-foreground" asChild>
+                <Link to={home}>Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
+              </Button>
+            </>
+          )}
         </div>
+
         {kind === 'crash' && error instanceof Error && (
-          <p className="mt-3 truncate text-center font-mono text-[11px] text-muted-foreground" title={error.message}>{error.message}</p>
+          <p className="mt-4 w-full truncate font-mono text-[11px] text-muted-foreground" title={error.message}>{error.message}</p>
         )}
       </div>
-    </div>
+    </main>
   )
 }
