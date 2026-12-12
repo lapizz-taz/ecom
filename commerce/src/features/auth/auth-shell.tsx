@@ -1,8 +1,9 @@
 import { MessagesSquare, RotateCcw, ShieldCheck, Store, Truck, Wallet } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { Logo, LogoMark } from '@/components/brand/logo'
 import { LabelTag } from '@/features/site/parcel-label'
 import { cn } from '@/lib/utils'
+import { setBarColor } from '@/lib/bar-color'
 import { BrandLogo, type Brand } from '@/components/brand/brand-logo'
 
 /** The website (sign-in also opens on a store's own domain, where these pages are not the store's). */
@@ -88,12 +89,8 @@ function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
 const BAR_COLOR = { dark: '#12110f', light: '#f7f4ee' }
 
 function useBarColor(dark: boolean) {
-  useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (!meta) return
-    const before = meta.content
-    meta.content = dark ? BAR_COLOR.dark : BAR_COLOR.light
-    return () => { meta.content = before }
+  useLayoutEffect(() => {
+    return setBarColor(dark ? BAR_COLOR.dark : BAR_COLOR.light)
   }, [dark])
 }
 

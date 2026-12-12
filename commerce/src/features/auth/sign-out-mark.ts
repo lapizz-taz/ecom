@@ -64,3 +64,46 @@ export function isLeaving(now = Date.now(), s: Store | null = tabStore()): boole
 export function clearLeaving(s: Store | null = tabStore()): void {
   try { s?.removeItem(LEAVING) } catch { /* nothing kept */ }
 }
+
+/** How long the "Signing out" mark of this tab has left (0 when there is none). */
+export function leavingLeft(now = Date.now(), s: Store | null = tabStore()): number {
+  try {
+    const at = Number(s?.getItem(LEAVING))
+    if (!Number.isFinite(at) || at <= 0 || now - at < 0) return 0
+    return Math.max(0, LEAVING_MS - (now - at))
+  } catch { return 0 }
+}
+
+/** The sign-in pages, where a "Signing out" mark is shown (any other page that loads ignores it). */
+export function isSignInPath(path: string): boolean {
+  return /^\/(admin|super-admin)\/login\/?$/.test(path)
+}
+
+/**
+ * "Signing in" in this tab (12 Dec 2026, the owner: one screen when signing in, never "Signing out…" and no blank page).
+ * Set when the sign-in page is left with Clerk signed in (Clerk reloads the page on the dashboard), or when Google sends
+ * the browser back; the dashboard's loading screen (and the page's first screen, index.html) then says "Signing in…".
+ * Cleared once the dashboard shows; it lapses by itself.
+ */
+const ARRIVING = 'fullfilio-signing-in'
+export const ARRIVING_MS = 30_000
+
+export function markArriving(now = Date.now(), s: Store | null = tabStore()): void {
+  try { s?.setItem(ARRIVING, String(now)); s?.removeItem(LEAVING) } catch { /* the sign-in still works */ }
+}
+
+export function isArriving(now = Date.now(), s: Store | null = tabStore()): boolean {
+  try {
+    const at = Number(s?.getItem(ARRIVING))
+    return Number.isFinite(at) && at > 0 && now - at >= 0 && now - at < ARRIVING_MS
+  } catch { return false }
+}
+
+export function clearArriving(s: Store | null = tabStore()): void {
+  try { s?.removeItem(ARRIVING) } catch { /* nothing kept */ }
+}
+
+/** Google (or another provider) sent the browser back to Clerk's sign-in box: the sign-in is finishing. */
+export function isSsoReturn(hash: string): boolean {
+  return /^#\/?sso-callback/.test(hash)
+}

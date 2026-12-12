@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const auth = vi.hoisted(() => ({ state: {} as Record<string, unknown> }))
 vi.mock('@/features/auth/auth-context', () => ({ useAuth: () => auth.state }))
-vi.mock('@clerk/clerk-react', () => ({ SignIn: () => 'CLERK_SIGN_IN_BOX', SignUp: () => 'CLERK_SIGN_UP_BOX' }))
+vi.mock('@clerk/clerk-react', () => ({ SignIn: () => 'CLERK_SIGN_IN_BOX', SignUp: () => 'CLERK_SIGN_UP_BOX', useClerk: () => ({ session: null }) }))
 vi.mock('@/lib/supabase', () => ({ supabase: {} }))
 vi.mock('@/lib/super-admin-gate', () => ({ superAdminUnlocked: () => true, unlockSuperAdmin: () => undefined, SUPER_ADMIN_ENTRY: null }))
 
@@ -37,11 +37,12 @@ describe.each(pages)('%s with Clerk', (_name, load, path) => {
     expect(await render(load, path)).toContain('CLERK_SIGN_IN_BOX')
   })
 
-  it('waits, without Clerk\'s box, while a Clerk sign-in opens the account', async () => {
+  it('waits, without Clerk\'s box, while a Clerk sign-in opens the account: one "Signing in…" screen', async () => {
     auth.state = { ...base, clerkSignedIn: true, loading: true }
     const html = await render(load, path)
     expect(html).not.toContain('CLERK_SIGN_IN_BOX')
-    expect(html).toContain('Opening your account')
+    expect(html).toContain('Signing in')
+    expect(html).not.toContain('Signing out')
   })
 
   it('shows why the account did not open, with Try again and Sign out, and no Clerk box to bounce through', async () => {

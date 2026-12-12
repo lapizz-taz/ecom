@@ -8,6 +8,8 @@ import { AuthHeading, AuthShell, useDarkPage } from '@/features/auth/auth-shell'
 import { authPageAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
+import { markArriving } from '@/features/auth/sign-out-mark'
+import { MarkSignInOnLeave, useSsoReturn } from '@/features/auth/signing-in'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
 import { env } from '@/lib/env'
@@ -30,7 +32,7 @@ function NewBusiness() {
 export default function AdminLoginPage() {
   useAdminTheme()
   const dark = useDarkPage()
-  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk, signingOut, finishSigningOut } = useAuth()
+  const { session, access, loading, accessLoading, accessError, clerkError, clerkSignedIn, usesClerk, signingOut, finishSigningOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -38,18 +40,35 @@ export default function AdminLoginPage() {
   // After Sign out: one "Signing out…" screen until the sign-in form can show (no account open, nothing loading).
   const formReady = !loading && !session
   useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])
-  if (signingOut) return <BrandLoader label="Signing out…" />
-  if (session && access) return <Navigate to={next} replace />
+  const ssoReturn = useSsoReturn(usesClerk && !signingOut)
 
   // Signed in but not on a team yet (or the check failed): checked again by itself, so this page goes on to the
   // dashboard once the owner gives access (auth-context), with Check again / Try again and Sign out meanwhile.
   const noBusiness = session && !access && !accessLoading && (accessError ? <AccessCheckFailed error={accessError} compact /> : <NoAccessYet compact />)
+  // One "Signing in…" screen from the moment the sign-in is made (or Google sends the browser back) to the dashboard,
+  // instead of a spinner in the form, a blank page and "Loading your workspace…" (12 Dec 2026, the owner).
+  const signingIn = !signingOut && !noBusiness && !clerkError && (Boolean(session) || (usesClerk && (clerkSignedIn || ssoReturn)))
+  useEffect(() => { if (signingIn) markArriving() }, [signingIn])
+
+  if (signingOut) return <BrandLoader label="Signing out…" />
+  if (session && access) return <Navigate to={next} replace />
+  if (signingIn) {
+    return (
+      <>
+        <BrandLoader label="Signing in…" />
+        {usesClerk && <MarkSignInOnLeave />}
+        {/* Back from Google: Clerk's box finishes the sign-in, out of sight. */}
+        {ssoReturn && !clerkSignedIn && <div hidden><SignIn routing="hash" signUpUrl="/start" fallbackRedirectUrl={next} appearance={authPageAppearance(dark)} /></div>}
+      </>
+    )
+  }
 
   // Clerk's own sign-in box: password, a code by e-mail, Google, "Forgot password?" and sign-up.
   // Not while Clerk is already signed in here: the box would send the browser straight back.
   if (usesClerk) {
     return (
       <AuthShell>
+        <MarkSignInOnLeave />
         {linkPending ? <ClerkLinkNotice /> : (
           <>
             {clerkError && (

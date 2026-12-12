@@ -63,9 +63,9 @@ async function start() {
     syncPrivateHead(router.state.location.pathname)
     router.subscribe((state) => syncPrivateHead(state.location.pathname))
   }
-  // A website page the Worker sent as HTML (worker/site.ts) stays on screen until its code has
-  // loaded, so the visitor never sees it go blank in between.
-  if (router && root.hasAttribute('data-prerendered')) await routerReady(router)
+  // A website page the Worker sent as HTML (worker/site.ts), or the admin's first screen (index.html), stays on
+  // screen until the page's code has loaded, so it never goes blank in between.
+  if (router && (root.hasAttribute('data-prerendered') || root.firstElementChild)) await routerReady(router)
   createRoot(root).render(
     <StrictMode>
       <App router={router} />

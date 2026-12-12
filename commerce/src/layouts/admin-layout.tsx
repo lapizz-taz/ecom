@@ -8,6 +8,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from 're
 import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
+import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
@@ -340,8 +341,12 @@ export default function AdminLayout() {
     if (config?.store.name) setPageTitle('admin', `${config.store.name} · Fullfilio`)
   }, [config?.store.name])
 
+  // The dashboard is on screen: a sign-in that brought this tab here is over.
+  const shown = !signingOut && Boolean(session && access) && !loading && !accessLoading
+  useEffect(() => { if (shown) clearArriving() }, [shown])
+
   if (signingOut) return <BrandLoader label="Signing out…" />
-  if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label="Loading your workspace…" />
+  if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading your workspace…'} />
   if (!session) return <Navigate to={`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   // Platform team members without a business of their own work in the Super Admin panel.
   // Platform staff without a business: confirmed by the database, so their device may open the panel.

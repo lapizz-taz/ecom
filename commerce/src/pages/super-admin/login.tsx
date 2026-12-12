@@ -7,6 +7,8 @@ import { BrandLoader, LogoMark, Wordmark } from '@/components/brand/logo'
 import { Spinner } from '@/components/common/states'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
+import { markArriving } from '@/features/auth/sign-out-mark'
+import { MarkSignInOnLeave, useSsoReturn } from '@/features/auth/signing-in'
 import { superAdminUnlocked } from '@/lib/super-admin-gate'
 import MarketingNotFound from '@/pages/marketing/not-found'
 import { SignInForm } from '@/pages/storefront/login'
@@ -20,16 +22,28 @@ const safeNext = (next: string | null) => (next && next.startsWith('/super-admin
  * address; who may use the panel is still decided by the database.
  */
 export default function SuperAdminLoginPage() {
-  const { session, loading, clerkError, usesClerk, signingOut, finishSigningOut } = useAuth()
+  const { session, loading, clerkError, clerkSignedIn, usesClerk, signingOut, finishSigningOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const formReady = !loading && !session
   useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])
+  const ssoReturn = useSsoReturn(usesClerk && !signingOut)
+  const signingIn = !signingOut && !clerkError && usesClerk && (clerkSignedIn || ssoReturn)
+  useEffect(() => { if (signingIn) markArriving() }, [signingIn])
   if (!superAdminUnlocked()) return <MarketingNotFound />
   if (signingOut) return <BrandLoader label="Signing out…" />
   if (session) return <Navigate to={next} replace />
+  if (signingIn) {
+    return (
+      <>
+        <BrandLoader label="Signing in…" />
+        <MarkSignInOnLeave />
+        {ssoReturn && !clerkSignedIn && <div hidden><SignIn routing="hash" fallbackRedirectUrl={next} forceRedirectUrl={next} /></div>}
+      </>
+    )
+  }
 
   return (
     // Always dark, whatever the admin theme is: the "dark" class gives this page the dark colours.
