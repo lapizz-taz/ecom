@@ -50,7 +50,7 @@ function TurnOn({ view, onStart }: { view: AiSetupView; onStart: () => void }) {
         {off ? (
           <p className="mt-1 rounded-md bg-muted px-3 py-2 text-[13px]">AI Messaging is switched off for your business. Ask Fullfilio to switch it on.</p>
         ) : view.can_manage ? (
-          <Button size="sm" className="mt-2 max-md:h-10" onClick={onStart}>
+          <Button size="sm" className="mt-2 h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-3.5" onClick={onStart}>
             {going ? 'Continue setup' : 'Turn on Fullfilio AI'} <ArrowRight />
           </Button>
         ) : (
