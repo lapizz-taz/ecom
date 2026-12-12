@@ -551,6 +551,1286 @@
         }
       ],
       "aliases": ["memory loss", "amnesia", "yaaddasht", "याददाश्त"]
+    },
+    {
+      "id": "popcorn",
+      "en": "Popcorn",
+      "hi": "पॉपकॉर्न",
+      "close": {
+        "en": "Samosa",
+        "hi": "समोसा"
+      },
+      "hints": [
+        {
+          "en": "Big tub",
+          "hi": "बड़ा टब"
+        },
+        {
+          "en": "Salted or caramel in the dark",
+          "hi": "अंधेरे में नमकीन या कैरामल"
+        }
+      ],
+      "aliases": ["pop corn", "पॉप कॉर्न", "makke ke phool"]
+    },
+    {
+      "id": "hero-ki-maa",
+      "en": "Hero Ki Maa",
+      "hi": "हीरो की माँ",
+      "close": {
+        "en": "Heroine",
+        "hi": "हीरोइन"
+      },
+      "hints": [
+        {
+          "en": "Gajar halwa",
+          "hi": "गाजर का हलवा"
+        },
+        {
+          "en": "Waits at the door, cries",
+          "hi": "चौखट पर इंतज़ार, आँसू"
+        }
+      ],
+      "aliases": ["filmy maa", "hero ki mummy", "हीरो की मां"]
+    },
+    {
+      "id": "heroine",
+      "en": "Heroine",
+      "hi": "हीरोइन",
+      "close": {
+        "en": "Vamp",
+        "hi": "वैम्प"
+      },
+      "hints": [
+        {
+          "en": "Leading lady",
+          "hi": "फ़िल्म की नायिका"
+        },
+        {
+          "en": "Hero falls for her",
+          "hi": "नायक जिस पर फ़िदा"
+        }
+      ],
+      "aliases": ["nayika", "नायिका", "actress", "hiroin"]
+    },
+    {
+      "id": "hero-ka-dost",
+      "en": "Hero Ka Dost",
+      "hi": "हीरो का दोस्त",
+      "close": {
+        "en": "Comedian",
+        "hi": "कॉमेडियन"
+      },
+      "hints": [
+        {
+          "en": "Sidekick",
+          "hi": "साथी"
+        },
+        {
+          "en": "Helps in love, often dies",
+          "hi": "प्यार में मदद, अक्सर मर जाए"
+        }
+      ],
+      "aliases": ["sidekick", "best friend", "hero ka yaar"]
+    },
+    {
+      "id": "love-triangle",
+      "en": "Love Triangle",
+      "hi": "लव ट्राएंगल",
+      "close": {
+        "en": "Double role",
+        "hi": "डबल रोल"
+      },
+      "hints": [
+        {
+          "en": "Three hearts",
+          "hi": "तीन दिल"
+        },
+        {
+          "en": "Two boys, one girl",
+          "hi": "दो लड़के, एक लड़की"
+        }
+      ],
+      "aliases": ["prem trikon", "प्रेम त्रिकोण", "love traingle"]
+    },
+    {
+      "id": "kidnapping",
+      "en": "Kidnapping",
+      "hi": "किडनैपिंग",
+      "close": {
+        "en": "Bomb Defuse",
+        "hi": "बम डिफ़्यूज़"
+      },
+      "hints": [
+        {
+          "en": "Ransom call",
+          "hi": "फिरौती का फ़ोन"
+        },
+        {
+          "en": "Heroine tied to a chair",
+          "hi": "कुर्सी से बँधी नायिका"
+        }
+      ],
+      "aliases": ["kidnap", "apharan", "अपहरण"]
+    },
+    {
+      "id": "car-chase",
+      "en": "Car Chase",
+      "hi": "कार चेज़",
+      "close": {
+        "en": "Godown fight",
+        "hi": "गोदाम वाली फ़ाइट"
+      },
+      "hints": [
+        {
+          "en": "Screeching tyres",
+          "hi": "चीख़ते टायर"
+        },
+        {
+          "en": "Cars fly, fruit carts smash",
+          "hi": "गाड़ियाँ उड़ें, ठेले उलटें"
+        }
+      ],
+      "aliases": ["chase scene", "पीछा", "picha"]
+    },
+    {
+      "id": "dialogue-baazi",
+      "en": "Dialogue Baazi",
+      "hi": "डायलॉग बाज़ी",
+      "close": {
+        "en": "Seeti",
+        "hi": "सीटी"
+      },
+      "hints": [
+        {
+          "en": "Punch line",
+          "hi": "पंच लाइन"
+        },
+        {
+          "en": "Famous line, claps in hall",
+          "hi": "ज़ोरदार लाइन, तालियाँ"
+        }
+      ],
+      "aliases": ["dialogue", "dialoguebaazi", "punch dialogue", "डायलॉग"]
+    },
+    {
+      "id": "background-dancer",
+      "en": "Background Dancer",
+      "hi": "बैकग्राउंड डांसर",
+      "close": {
+        "en": "Item song",
+        "hi": "आइटम सॉन्ग"
+      },
+      "hints": [
+        {
+          "en": "Behind the star",
+          "hi": "सितारे के पीछे"
+        },
+        {
+          "en": "Same moves, in a group",
+          "hi": "झुंड में एक जैसे स्टेप"
+        }
+      ],
+      "aliases": ["side dancer", "group dancer", "एक्स्ट्रा डांसर"]
+    },
+    {
+      "id": "body-double",
+      "en": "Body Double",
+      "hi": "बॉडी डबल",
+      "close": {
+        "en": "Stuntman",
+        "hi": "स्टंटमैन"
+      },
+      "hints": [
+        {
+          "en": "Face hidden",
+          "hi": "चेहरा छिपा"
+        },
+        {
+          "en": "Does the risky jump instead",
+          "hi": "ख़तरनाक छलाँग वही लगाए"
+        }
+      ],
+      "aliases": ["dupe", "duplicate", "डुप्लीकेट"]
+    },
+    {
+      "id": "green-screen",
+      "en": "Green Screen",
+      "hi": "ग्रीन स्क्रीन",
+      "close": {
+        "en": "VFX",
+        "hi": "वीएफ़एक्स"
+      },
+      "hints": [
+        {
+          "en": "Fake backdrop",
+          "hi": "नकली पृष्ठभूमि"
+        },
+        {
+          "en": "Backdrop added later by computer",
+          "hi": "हरा पर्दा, दृश्य बाद में"
+        }
+      ],
+      "aliases": ["chroma", "chroma key", "क्रोमा"]
+    },
+    {
+      "id": "vfx",
+      "en": "VFX",
+      "hi": "वीएफ़एक्स",
+      "close": {
+        "en": "Green Screen",
+        "hi": "ग्रीन स्क्रीन"
+      },
+      "hints": [
+        {
+          "en": "Computer magic",
+          "hi": "कंप्यूटर का जादू"
+        },
+        {
+          "en": "Explosions and dragons added",
+          "hi": "धमाके, ड्रैगन बाद में जोड़े"
+        }
+      ],
+      "aliases": ["visual effects", "cgi", "वीएफएक्स", "special effects"]
+    },
+    {
+      "id": "shooting",
+      "en": "Shooting",
+      "hi": "शूटिंग",
+      "close": {
+        "en": "Retake",
+        "hi": "रीटेक"
+      },
+      "hints": [
+        {
+          "en": "Camera rolling",
+          "hi": "कैमरा चालू"
+        },
+        {
+          "en": "Crowd gathers to watch stars",
+          "hi": "भीड़ सितारों को देखने आए"
+        }
+      ],
+      "aliases": ["shoot", "film shooting", "शूट"]
+    },
+    {
+      "id": "retake",
+      "en": "Retake",
+      "hi": "रीटेक",
+      "close": {
+        "en": "Pack Up",
+        "hi": "पैक अप"
+      },
+      "hints": [
+        {
+          "en": "Again!",
+          "hi": "फिर से!"
+        },
+        {
+          "en": "Line forgot, do it again",
+          "hi": "लाइन भूले, दोबारा करो"
+        }
+      ],
+      "aliases": ["re take", "dobara", "take two"]
+    },
+    {
+      "id": "pack-up",
+      "en": "Pack Up",
+      "hi": "पैक अप",
+      "close": {
+        "en": "Retake",
+        "hi": "रीटेक"
+      },
+      "hints": [
+        {
+          "en": "Day over",
+          "hi": "दिन ख़त्म"
+        },
+        {
+          "en": "Director's last word",
+          "hi": "शूटिंग ख़त्म, घर चलो"
+        }
+      ],
+      "aliases": ["packup", "पैकअप"]
+    },
+    {
+      "id": "audition",
+      "en": "Audition",
+      "hi": "ऑडिशन",
+      "close": {
+        "en": "Shooting",
+        "hi": "शूटिंग"
+      },
+      "hints": [
+        {
+          "en": "Tryout",
+          "hi": "आज़माइश"
+        },
+        {
+          "en": "Long queue of hopefuls",
+          "hi": "लंबी कतार, एक मौका"
+        }
+      ],
+      "aliases": ["auditions", "ऑडीशन", "screen test"]
+    },
+    {
+      "id": "award-function",
+      "en": "Award Function",
+      "hi": "अवॉर्ड फ़ंक्शन",
+      "close": {
+        "en": "Red Carpet",
+        "hi": "रेड कार्पेट"
+      },
+      "hints": [
+        {
+          "en": "Trophy",
+          "hi": "ट्रॉफ़ी"
+        },
+        {
+          "en": "And the winner is...",
+          "hi": "और विजेता है..."
+        }
+      ],
+      "aliases": ["award show", "awards", "अवार्ड शो"]
+    },
+    {
+      "id": "red-carpet",
+      "en": "Red Carpet",
+      "hi": "रेड कार्पेट",
+      "close": {
+        "en": "Premiere",
+        "hi": "प्रीमियर"
+      },
+      "hints": [
+        {
+          "en": "Flashing cameras",
+          "hi": "चमकते कैमरे"
+        },
+        {
+          "en": "Stars pose in gowns",
+          "hi": "सितारे गाउन में पोज़ दें"
+        }
+      ],
+      "aliases": ["red carpet look", "रेड कारपेट"]
+    },
+    {
+      "id": "premiere",
+      "en": "Premiere",
+      "hi": "प्रीमियर",
+      "close": {
+        "en": "First day first show",
+        "hi": "पहला दिन पहला शो"
+      },
+      "hints": [
+        {
+          "en": "Special screening",
+          "hi": "ख़ास शो"
+        },
+        {
+          "en": "Stars watch before release",
+          "hi": "रिलीज़ से पहले सितारे देखें"
+        }
+      ],
+      "aliases": ["primier", "premier", "प्रीमियर शो"]
+    },
+    {
+      "id": "trailer",
+      "en": "Trailer",
+      "hi": "ट्रेलर",
+      "close": {
+        "en": "Teaser",
+        "hi": "टीज़र"
+      },
+      "hints": [
+        {
+          "en": "Two minutes",
+          "hi": "दो मिनट"
+        },
+        {
+          "en": "Shows the best bits first",
+          "hi": "फ़िल्म की झलक, धमाकेदार"
+        }
+      ],
+      "aliases": ["trailor", "promo", "टीज़र"]
+    },
+    {
+      "id": "box-office",
+      "en": "Box Office",
+      "hi": "बॉक्स ऑफ़िस",
+      "close": {
+        "en": "Housefull",
+        "hi": "हाउसफ़ुल"
+      },
+      "hints": [
+        {
+          "en": "Earnings",
+          "hi": "कमाई"
+        },
+        {
+          "en": "Weekend collection numbers",
+          "hi": "हफ़्ते भर का कलेक्शन"
+        }
+      ],
+      "aliases": ["boxoffice", "collection", "कलेक्शन"]
+    },
+    {
+      "id": "crore-club",
+      "en": "Hundred Crore Club",
+      "hi": "सौ करोड़ क्लब",
+      "close": {
+        "en": "Blockbuster",
+        "hi": "ब्लॉकबस्टर"
+      },
+      "hints": [
+        {
+          "en": "Big money",
+          "hi": "मोटी कमाई"
+        },
+        {
+          "en": "Earning milestone for hits",
+          "hi": "हिट होने की गिनती"
+        }
+      ],
+      "aliases": ["100 crore club", "100 करोड़ क्लब", "sau crore club"]
+    },
+    {
+      "id": "housefull",
+      "en": "Housefull",
+      "hi": "हाउसफ़ुल",
+      "close": {
+        "en": "Black ticket",
+        "hi": "ब्लैक में टिकट"
+      },
+      "hints": [
+        {
+          "en": "Board outside",
+          "hi": "बाहर तख़्ती"
+        },
+        {
+          "en": "No seats left",
+          "hi": "एक भी सीट ख़ाली नहीं"
+        }
+      ],
+      "aliases": ["house full", "हाउसफुल", "sold out"]
+    },
+    {
+      "id": "censor-board",
+      "en": "Censor Board",
+      "hi": "सेंसर बोर्ड",
+      "close": {
+        "en": "Trailer",
+        "hi": "ट्रेलर"
+      },
+      "hints": [
+        {
+          "en": "Scissors",
+          "hi": "कैंची"
+        },
+        {
+          "en": "Cuts scenes, gives certificate",
+          "hi": "सीन काटे, सर्टिफ़िकेट दे"
+        }
+      ],
+      "aliases": ["censor", "सेंसर", "censorship"]
+    },
+    {
+      "id": "superstar",
+      "en": "Superstar",
+      "hi": "सुपरस्टार",
+      "close": {
+        "en": "Heroine",
+        "hi": "हीरोइन"
+      },
+      "hints": [
+        {
+          "en": "Mega famous",
+          "hi": "बहुत मशहूर"
+        },
+        {
+          "en": "Fans wait outside his house",
+          "hi": "बंगले के बाहर फ़ैन्स"
+        }
+      ],
+      "aliases": ["super star", "सुपर स्टार", "megastar"]
+    },
+    {
+      "id": "autograph",
+      "en": "Autograph",
+      "hi": "ऑटोग्राफ़",
+      "close": {
+        "en": "Selfie",
+        "hi": "सेल्फ़ी"
+      },
+      "hints": [
+        {
+          "en": "Sign please",
+          "hi": "साइन प्लीज़"
+        },
+        {
+          "en": "Fan's notebook, star's pen",
+          "hi": "फ़ैन की कॉपी, सितारे का पेन"
+        }
+      ],
+      "aliases": ["autograf", "ऑटोग्राफ", "sign"]
+    },
+    {
+      "id": "paparazzi",
+      "en": "Paparazzi",
+      "hi": "पैपराज़ी",
+      "close": {
+        "en": "Autograph",
+        "hi": "ऑटोग्राफ़"
+      },
+      "hints": [
+        {
+          "en": "Flash flash",
+          "hi": "फ़्लैश फ़्लैश"
+        },
+        {
+          "en": "Click stars at the airport",
+          "hi": "एयरपोर्ट पर सितारों की फ़ोटो"
+        }
+      ],
+      "aliases": ["paps", "paparazi", "पापाराज़ी"]
+    },
+    {
+      "id": "biopic",
+      "en": "Biopic",
+      "hi": "बायोपिक",
+      "close": {
+        "en": "Remake",
+        "hi": "रीमेक"
+      },
+      "hints": [
+        {
+          "en": "True story",
+          "hi": "सच्ची कहानी"
+        },
+        {
+          "en": "Life of a real person",
+          "hi": "असली इंसान की ज़िंदगी पर"
+        }
+      ],
+      "aliases": ["bio pic", "biography film", "बायोपिक फ़िल्म"]
+    },
+    {
+      "id": "zamindar",
+      "en": "Zamindar",
+      "hi": "ज़मींदार",
+      "close": {
+        "en": "Daaku",
+        "hi": "डाकू"
+      },
+      "hints": [
+        {
+          "en": "Village boss",
+          "hi": "गाँव का मालिक"
+        },
+        {
+          "en": "Grabs land, big moustache",
+          "hi": "ज़मीन हड़पे, बड़ी मूँछ"
+        }
+      ],
+      "aliases": ["jamindar", "zameendar", "जमींदार", "landlord villain"]
+    },
+    {
+      "id": "daaku",
+      "en": "Daaku",
+      "hi": "डाकू",
+      "close": {
+        "en": "Zamindar",
+        "hi": "ज़मींदार"
+      },
+      "hints": [
+        {
+          "en": "Horse and ravine",
+          "hi": "घोड़ा और बीहड़"
+        },
+        {
+          "en": "Bandit who loots villages",
+          "hi": "गाँव लूटे, गोलियाँ चलाए"
+        }
+      ],
+      "aliases": ["dacoit", "daku", "डकैत", "dakait"]
+    },
+    {
+      "id": "underworld-don",
+      "en": "Underworld Don",
+      "hi": "अंडरवर्ल्ड डॉन",
+      "close": {
+        "en": "Smuggler",
+        "hi": "स्मगलर"
+      },
+      "hints": [
+        {
+          "en": "Gang boss",
+          "hi": "गिरोह का सरगना"
+        },
+        {
+          "en": "Rules the city from shadows",
+          "hi": "अंधेरे से शहर चलाए"
+        }
+      ],
+      "aliases": ["don", "डॉन", "gangster", "underworld"]
+    },
+    {
+      "id": "hook-step",
+      "en": "Hook Step",
+      "hi": "हुक स्टेप",
+      "close": {
+        "en": "Background Dancer",
+        "hi": "बैकग्राउंड डांसर"
+      },
+      "hints": [
+        {
+          "en": "Signature move",
+          "hi": "ख़ास अदा"
+        },
+        {
+          "en": "Everyone copies it at weddings",
+          "hi": "शादी में सब नकल करें"
+        }
+      ],
+      "aliases": ["hookstep", "signature step", "हुकस्टेप"]
+    },
+    {
+      "id": "courtroom-drama",
+      "en": "Courtroom Drama",
+      "hi": "कोर्टरूम ड्रामा",
+      "close": {
+        "en": "Vasiyat",
+        "hi": "वसीयत"
+      },
+      "hints": [
+        {
+          "en": "Objection!",
+          "hi": "ऑब्जेक्शन!"
+        },
+        {
+          "en": "Lawyer shouts, judge's hammer",
+          "hi": "वकील चीख़े, जज का हथौड़ा"
+        }
+      ],
+      "aliases": ["court scene", "adalat scene", "अदालत सीन", "court drama"]
+    },
+    {
+      "id": "vasiyat",
+      "en": "Vasiyat",
+      "hi": "वसीयत",
+      "close": {
+        "en": "Courtroom Drama",
+        "hi": "कोर्टरूम ड्रामा"
+      },
+      "hints": [
+        {
+          "en": "Will reading",
+          "hi": "वकील पढ़े"
+        },
+        {
+          "en": "Property left to the servant",
+          "hi": "जायदाद नौकर के नाम"
+        }
+      ],
+      "aliases": ["will", "wasiyat", "वसीयतनामा"]
+    },
+    {
+      "id": "ameer-ladki-gareeb-ladka",
+      "en": "Ameer Ladki Gareeb Ladka",
+      "hi": "अमीर लड़की ग़रीब लड़का",
+      "close": {
+        "en": "Shaadi roko",
+        "hi": "शादी रोको"
+      },
+      "hints": [
+        {
+          "en": "Class gap",
+          "hi": "हैसियत का फ़र्क़"
+        },
+        {
+          "en": "Rich father says no",
+          "hi": "बाप ना करे, पैसे का घमंड"
+        }
+      ],
+      "aliases": ["rich girl poor boy", "amir ladki garib ladka"]
+    },
+    {
+      "id": "paise-lo-door-ho-jao",
+      "en": "Paise Lo Aur Door Ho Jao",
+      "hi": "पैसे लो और दूर हो जाओ",
+      "close": {
+        "en": "Ameer Ladki Gareeb Ladka",
+        "hi": "अमीर लड़की ग़रीब लड़का"
+      },
+      "hints": [
+        {
+          "en": "Blank cheque",
+          "hi": "ख़ाली चेक"
+        },
+        {
+          "en": "Rich mother bribes the lover",
+          "hi": "अमीर माँ प्रेमी को रिश्वत दे"
+        }
+      ],
+      "aliases": ["cheque offer", "kitne paise chahiye", "कितने पैसे चाहिए"]
+    },
+    {
+      "id": "operation-theatre",
+      "en": "Operation Theatre",
+      "hi": "ऑपरेशन थिएटर",
+      "close": {
+        "en": "Yaaddasht jaana",
+        "hi": "याददाश्त जाना"
+      },
+      "hints": [
+        {
+          "en": "Red bulb",
+          "hi": "लाल बल्ब"
+        },
+        {
+          "en": "Doctor comes out, removes mask",
+          "hi": "डॉक्टर बाहर आए, मास्क उतारे"
+        }
+      ],
+      "aliases": ["ot", "ot scene", "ऑपरेशन थियेटर"]
+    },
+    {
+      "id": "locket",
+      "en": "Locket",
+      "hi": "लॉकेट",
+      "close": {
+        "en": "Bichde bhai",
+        "hi": "बिछड़े भाई"
+      },
+      "hints": [
+        {
+          "en": "Half heart",
+          "hi": "आधा दिल"
+        },
+        {
+          "en": "Proves long-lost family",
+          "hi": "बिछड़ों की पहचान, गले का"
+        }
+      ],
+      "aliases": ["lockit", "लाकेट", "maa ka locket"]
+    },
+    {
+      "id": "plastic-surgery",
+      "en": "Plastic Surgery",
+      "hi": "प्लास्टिक सर्जरी",
+      "close": {
+        "en": "Double role",
+        "hi": "डबल रोल"
+      },
+      "hints": [
+        {
+          "en": "New face",
+          "hi": "नया चेहरा"
+        },
+        {
+          "en": "Villain returns looking different",
+          "hi": "बदला लेने नया रूप"
+        }
+      ],
+      "aliases": ["face change", "चेहरा बदलना", "surgery"]
+    },
+    {
+      "id": "videsh-mein-gaana",
+      "en": "Videsh Mein Gaana",
+      "hi": "विदेश में गाना",
+      "close": {
+        "en": "Sapne wala gaana",
+        "hi": "सपने वाला गाना"
+      },
+      "hints": [
+        {
+          "en": "Snowy mountains",
+          "hi": "बर्फ़ीले पहाड़"
+        },
+        {
+          "en": "Chiffon saree in the Alps",
+          "hi": "बर्फ़ में शिफ़ॉन साड़ी"
+        }
+      ],
+      "aliases": ["foreign song", "foreign location", "विदेशी लोकेशन"]
+    },
+    {
+      "id": "chalti-train",
+      "en": "Chalti Train",
+      "hi": "चलती ट्रेन",
+      "close": {
+        "en": "Airport Scene",
+        "hi": "एयरपोर्ट सीन"
+      },
+      "hints": [
+        {
+          "en": "Running platform",
+          "hi": "भागता प्लेटफ़ॉर्म"
+        },
+        {
+          "en": "Hand reaches out from the door",
+          "hi": "दरवाज़े से हाथ बढ़ाए, पकड़ो"
+        }
+      ],
+      "aliases": ["train scene", "train climax", "ट्रेन सीन"]
+    },
+    {
+      "id": "airport-scene",
+      "en": "Airport Scene",
+      "hi": "एयरपोर्ट सीन",
+      "close": {
+        "en": "Chalti Train",
+        "hi": "चलती ट्रेन"
+      },
+      "hints": [
+        {
+          "en": "Last minute",
+          "hi": "आख़िरी पल"
+        },
+        {
+          "en": "Running to stop the flight",
+          "hi": "फ़्लाइट रोकने भागना"
+        }
+      ],
+      "aliases": ["airport climax", "एयरपोर्ट क्लाइमैक्स"]
+    },
+    {
+      "id": "gunde",
+      "en": "Gunde",
+      "hi": "गुंडे",
+      "close": {
+        "en": "Villain",
+        "hi": "विलेन"
+      },
+      "hints": [
+        {
+          "en": "Henchmen",
+          "hi": "बदमाश साथी"
+        },
+        {
+          "en": "Fly off after one punch",
+          "hi": "एक घूँसे में उड़ जाएँ"
+        }
+      ],
+      "aliases": ["goons", "goon", "gundey"]
+    },
+    {
+      "id": "bomb-defuse",
+      "en": "Bomb Defuse",
+      "hi": "बम डिफ़्यूज़",
+      "close": {
+        "en": "Kidnapping",
+        "hi": "किडनैपिंग"
+      },
+      "hints": [
+        {
+          "en": "Red or blue",
+          "hi": "लाल या नीला"
+        },
+        {
+          "en": "Timer at one second",
+          "hi": "टाइमर एक सेकंड पर रुका"
+        }
+      ],
+      "aliases": ["bomb diffuse", "bum defuse", "बम डिफ्यूज़"]
+    },
+    {
+      "id": "dosti-wala-gaana",
+      "en": "Dosti Wala Gaana",
+      "hi": "दोस्ती वाला गाना",
+      "close": {
+        "en": "Dard Bhara Gaana",
+        "hi": "दर्द भरा गाना"
+      },
+      "hints": [
+        {
+          "en": "Two on a bike",
+          "hi": "बाइक पर दो"
+        },
+        {
+          "en": "Song about best friends",
+          "hi": "यारों के लिए गीत"
+        }
+      ],
+      "aliases": ["friendship song", "dosti song", "दोस्ती का गाना"]
+    },
+    {
+      "id": "dard-bhara-gaana",
+      "en": "Dard Bhara Gaana",
+      "hi": "दर्द भरा गाना",
+      "close": {
+        "en": "Dosti Wala Gaana",
+        "hi": "दोस्ती वाला गाना"
+      },
+      "hints": [
+        {
+          "en": "Heartbreak",
+          "hi": "दिल टूटा"
+        },
+        {
+          "en": "Hero alone in rain, guitar",
+          "hi": "अकेला नायक, गिटार, आँसू"
+        }
+      ],
+      "aliases": ["sad song", "dard bhara gana", "सैड सॉन्ग"]
+    },
+    {
+      "id": "background-music",
+      "en": "Background Music",
+      "hi": "बैकग्राउंड म्यूज़िक",
+      "close": {
+        "en": "Slow motion",
+        "hi": "स्लो मोशन"
+      },
+      "hints": [
+        {
+          "en": "Score",
+          "hi": "धुन"
+        },
+        {
+          "en": "Builds tension behind scenes",
+          "hi": "सीन के पीछे बजे, रोमांच"
+        }
+      ],
+      "aliases": ["bgm", "बीजीएम", "background score"]
+    },
+    {
+      "id": "lip-sync",
+      "en": "Lip Sync",
+      "hi": "लिप सिंक",
+      "close": {
+        "en": "Dubbing",
+        "hi": "डबिंग"
+      },
+      "hints": [
+        {
+          "en": "Mouth moves",
+          "hi": "होंठ हिलें"
+        },
+        {
+          "en": "Actor mimes, singer sings",
+          "hi": "गायक गाए, अभिनेता होंठ हिलाए"
+        }
+      ],
+      "aliases": ["lipsync", "lip sing", "लिपसिंक"]
+    },
+    {
+      "id": "cameo",
+      "en": "Cameo",
+      "hi": "कैमियो",
+      "close": {
+        "en": "Superstar",
+        "hi": "सुपरस्टार"
+      },
+      "hints": [
+        {
+          "en": "Surprise",
+          "hi": "अचानक"
+        },
+        {
+          "en": "Big star, two minutes",
+          "hi": "बड़ा सितारा, बस दो मिनट"
+        }
+      ],
+      "aliases": ["guest appearance", "special appearance", "कैमियो रोल"]
+    },
+    {
+      "id": "post-credit-scene",
+      "en": "Post Credit Scene",
+      "hi": "पोस्ट क्रेडिट सीन",
+      "close": {
+        "en": "Sequel",
+        "hi": "सीक्वल"
+      },
+      "hints": [
+        {
+          "en": "Don't leave yet",
+          "hi": "अभी मत जाओ"
+        },
+        {
+          "en": "After the names roll",
+          "hi": "नाम ख़त्म होने के बाद"
+        }
+      ],
+      "aliases": ["post credits", "end credit scene", "mid credit scene"]
+    },
+    {
+      "id": "seeti",
+      "en": "Seeti",
+      "hi": "सीटी",
+      "close": {
+        "en": "Dialogue Baazi",
+        "hi": "डायलॉग बाज़ी"
+      },
+      "hints": [
+        {
+          "en": "Front row",
+          "hi": "आगे वाली सीट"
+        },
+        {
+          "en": "Fingers in mouth, loud",
+          "hi": "उँगलियाँ मुँह में, ज़ोर से"
+        }
+      ],
+      "aliases": ["whistle", "seeti maarna", "सीटी मारना", "siti"]
+    },
+    {
+      "id": "ott",
+      "en": "OTT",
+      "hi": "ओटीटी",
+      "close": {
+        "en": "Web Series",
+        "hi": "वेब सीरीज़"
+      },
+      "hints": [
+        {
+          "en": "Streaming",
+          "hi": "स्ट्रीमिंग"
+        },
+        {
+          "en": "Release on phone, not hall",
+          "hi": "हॉल नहीं, सीधे फ़ोन पर"
+        }
+      ],
+      "aliases": ["ott release", "ओटीटी रिलीज़", "ott platform"]
+    },
+    {
+      "id": "web-series",
+      "en": "Web Series",
+      "hi": "वेब सीरीज़",
+      "close": {
+        "en": "OTT",
+        "hi": "ओटीटी"
+      },
+      "hints": [
+        {
+          "en": "Episodes",
+          "hi": "एपिसोड"
+        },
+        {
+          "en": "Binge eight parts overnight",
+          "hi": "रात भर आठ हिस्से"
+        }
+      ],
+      "aliases": ["webseries", "वेबसीरीज़", "series"]
+    },
+    {
+      "id": "spoiler",
+      "en": "Spoiler",
+      "hi": "स्पॉइलर",
+      "close": {
+        "en": "Twist",
+        "hi": "ट्विस्ट"
+      },
+      "hints": [
+        {
+          "en": "Don't tell",
+          "hi": "मत बताओ"
+        },
+        {
+          "en": "Ending ruined by a friend",
+          "hi": "दोस्त ने अंत बता दिया"
+        }
+      ],
+      "aliases": ["spoilers", "spoiler alert", "स्पोइलर"]
+    },
+    {
+      "id": "silver-jubilee",
+      "en": "Silver Jubilee",
+      "hi": "सिल्वर जुबली",
+      "close": {
+        "en": "Housefull",
+        "hi": "हाउसफ़ुल"
+      },
+      "hints": [
+        {
+          "en": "Twenty-five weeks",
+          "hi": "पच्चीस हफ़्ते"
+        },
+        {
+          "en": "Old-time hit running for months",
+          "hi": "महीनों तक हॉल में चली"
+        }
+      ],
+      "aliases": ["silver jubli", "सिल्वर जुबिली", "golden jubilee"]
+    },
+    {
+      "id": "bhes-badalna",
+      "en": "Bhes Badalna",
+      "hi": "भेस बदलना",
+      "close": {
+        "en": "Double role",
+        "hi": "डबल रोल"
+      },
+      "hints": [
+        {
+          "en": "Disguise",
+          "hi": "छद्म रूप"
+        },
+        {
+          "en": "Fake beard, nobody recognises",
+          "hi": "नकली दाढ़ी, कोई न पहचाने"
+        }
+      ],
+      "aliases": ["disguise", "bhesh badalna", "भेष बदलना"]
+    },
+    {
+      "id": "twist",
+      "en": "Twist",
+      "hi": "ट्विस्ट",
+      "close": {
+        "en": "Climax",
+        "hi": "क्लाइमैक्स"
+      },
+      "hints": [
+        {
+          "en": "Shock",
+          "hi": "झटका"
+        },
+        {
+          "en": "Good guy was bad all along",
+          "hi": "अच्छा वाला निकला बुरा"
+        }
+      ],
+      "aliases": ["plot twist", "ट्विस्ट एंड टर्न"]
+    },
+    {
+      "id": "time-leap",
+      "en": "Time Leap",
+      "hi": "टाइम लीप",
+      "close": {
+        "en": "Flashback",
+        "hi": "फ़्लैशबैक"
+      },
+      "hints": [
+        {
+          "en": "Years later",
+          "hi": "सालों बाद"
+        },
+        {
+          "en": "Kids grow up overnight",
+          "hi": "रातों-रात बच्चे बड़े"
+        }
+      ],
+      "aliases": ["leap", "लीप", "bees saal baad"]
+    },
+    {
+      "id": "udte-baal",
+      "en": "Udte Baal",
+      "hi": "उड़ते बाल",
+      "close": {
+        "en": "Slow motion",
+        "hi": "स्लो मोशन"
+      },
+      "hints": [
+        {
+          "en": "Wind machine",
+          "hi": "हवा की मशीन"
+        },
+        {
+          "en": "Heroine's hair flying",
+          "hi": "नायिका की ज़ुल्फ़ें लहराएँ"
+        }
+      ],
+      "aliases": ["hair flip", "hair blowing", "ज़ुल्फ़ें"]
+    },
+    {
+      "id": "vamp",
+      "en": "Vamp",
+      "hi": "वैम्प",
+      "close": {
+        "en": "Villain",
+        "hi": "विलेन"
+      },
+      "hints": [
+        {
+          "en": "Bad woman",
+          "hi": "बुरी औरत"
+        },
+        {
+          "en": "Villain's partner, clubs, plots",
+          "hi": "खलनायक की साथी, साज़िश"
+        }
+      ],
+      "aliases": ["vaamp", "khalnayika", "खलनायिका"]
+    },
+    {
+      "id": "undercover-cop",
+      "en": "Undercover Cop",
+      "hi": "अंडरकवर कॉप",
+      "close": {
+        "en": "Smuggler",
+        "hi": "स्मगलर"
+      },
+      "hints": [
+        {
+          "en": "Secret police",
+          "hi": "ख़ुफ़िया पुलिस"
+        },
+        {
+          "en": "Joins the gang in disguise",
+          "hi": "गिरोह में घुसा अफ़सर"
+        }
+      ],
+      "aliases": ["undercover", "अंडरकवर", "secret agent"]
+    },
+    {
+      "id": "overacting",
+      "en": "Overacting",
+      "hi": "ओवरएक्टिंग",
+      "close": {
+        "en": "Dialogue Baazi",
+        "hi": "डायलॉग बाज़ी"
+      },
+      "hints": [
+        {
+          "en": "Too much",
+          "hi": "हद से ज़्यादा"
+        },
+        {
+          "en": "Shouting, eyes popping out",
+          "hi": "चीख़ना, आँखें बाहर"
+        }
+      ],
+      "aliases": ["over acting", "ओवर एक्टिंग", "nautanki", "नौटंकी"]
+    },
+    {
+      "id": "dramatic-zoom",
+      "en": "Dramatic Zoom",
+      "hi": "ड्रैमेटिक ज़ूम",
+      "close": {
+        "en": "Saas bahu serial",
+        "hi": "सास-बहू सीरियल"
+      },
+      "hints": [
+        {
+          "en": "Three times",
+          "hi": "तीन बार"
+        },
+        {
+          "en": "Camera rushes to shocked face",
+          "hi": "हैरान चेहरे पर कैमरा दौड़े"
+        }
+      ],
+      "aliases": ["zoom in", "zoom scene", "ज़ूम"]
+    },
+    {
+      "id": "antakshari",
+      "en": "Antakshari",
+      "hi": "अंताक्षरी",
+      "close": {
+        "en": "Dosti Wala Gaana",
+        "hi": "दोस्ती वाला गाना"
+      },
+      "hints": [
+        {
+          "en": "Last letter",
+          "hi": "आख़िरी अक्षर"
+        },
+        {
+          "en": "Song game on long trips",
+          "hi": "सफ़र में गानों का खेल"
+        }
+      ],
+      "aliases": ["antakshri", "antaakshari", "अंत्याक्षरी"]
     }
   ]
 }
