@@ -1,0 +1,1066 @@
+{
+  "id": "hi-shahar",
+  "lang": "hi",
+  "name": {
+    "en": "City Life",
+    "hi": "शहर की ज़िंदगी"
+  },
+  "emoji": "🛺",
+  "premium": false,
+  "words": [
+    {
+      "id": "auto-rickshaw",
+      "en": "Auto Rickshaw",
+      "hi": "ऑटो रिक्शा",
+      "close": {
+        "hi": "ई-रिक्शा"
+      },
+      "hints": [
+        {
+          "hi": "तीन पहिए"
+        },
+        {
+          "hi": "पीला-हरा, मीटर से किराया"
+        }
+      ],
+      "aliases": ["auto", "autorickshaw", "ऑटो", "tuk tuk"]
+    },
+    {
+      "id": "e-rickshaw",
+      "en": "E Rickshaw",
+      "hi": "ई-रिक्शा",
+      "close": {
+        "hi": "साइकिल रिक्शा"
+      },
+      "hints": [
+        {
+          "hi": "बैटरी"
+        },
+        {
+          "hi": "बिना आवाज़ का तिपहिया, रात को चार्ज"
+        }
+      ],
+      "aliases": ["erickshaw", "toto", "टोटो", "ई रिक्शा"]
+    },
+    {
+      "id": "cycle-rickshaw",
+      "en": "Cycle Rickshaw",
+      "hi": "साइकिल रिक्शा",
+      "close": {
+        "hi": "ऑटो रिक्शा"
+      },
+      "hints": [
+        {
+          "hi": "पैडल"
+        },
+        {
+          "hi": "पीछे दो सवारी, आगे चालक पैर मारे"
+        }
+      ],
+      "aliases": ["rickshaw", "रिक्शा", "cycle rickshaw"]
+    },
+    {
+      "id": "traffic-jam",
+      "en": "Traffic Jam",
+      "hi": "ट्रैफ़िक जाम",
+      "close": {
+        "hi": "रेड लाइट"
+      },
+      "hints": [
+        {
+          "hi": "देर"
+        },
+        {
+          "hi": "गाड़ियाँ घंटों रुकीं, आगे नहीं बढ़तीं"
+        }
+      ],
+      "aliases": ["jam", "traffic", "जाम", "ट्रैफिक जाम"]
+    },
+    {
+      "id": "red-light",
+      "en": "Red Light",
+      "hi": "रेड लाइट",
+      "close": {
+        "hi": "ज़ेब्रा क्रॉसिंग"
+      },
+      "hints": [
+        {
+          "hi": "रुको"
+        },
+        {
+          "hi": "चौराहे पर रुकने का इशारा"
+        }
+      ],
+      "aliases": ["traffic signal", "signal", "सिग्नल", "लाल बत्ती"]
+    },
+    {
+      "id": "zebra-crossing",
+      "en": "Zebra Crossing",
+      "hi": "ज़ेब्रा क्रॉसिंग",
+      "close": {
+        "hi": "रेड लाइट"
+      },
+      "hints": [
+        {
+          "hi": "सड़क पार"
+        },
+        {
+          "hi": "सफ़ेद-काली पट्टियाँ, पैदल चलने वालों के लिए"
+        }
+      ],
+      "aliases": ["जेब्रा क्रॉसिंग", "zebra crosing"]
+    },
+    {
+      "id": "metro",
+      "en": "Metro",
+      "hi": "मेट्रो",
+      "close": {
+        "hi": "लोकल ट्रेन"
+      },
+      "hints": [
+        {
+          "hi": "स्मार्ट कार्ड"
+        },
+        {
+          "hi": "ज़मीन के नीचे या खंभों पर चलती रेल"
+        }
+      ],
+      "aliases": ["metro train", "मेट्रो ट्रेन"]
+    },
+    {
+      "id": "local-train",
+      "en": "Local Train",
+      "hi": "लोकल ट्रेन",
+      "close": {
+        "hi": "मेट्रो"
+      },
+      "hints": [
+        {
+          "hi": "पटरी"
+        },
+        {
+          "hi": "दरवाज़े पर लटके रोज़ के मुसाफ़िर"
+        }
+      ],
+      "aliases": ["local", "लोकल"]
+    },
+    {
+      "id": "bus-pass",
+      "en": "Bus Pass",
+      "hi": "बस पास",
+      "close": {
+        "hi": "मेट्रो कार्ड"
+      },
+      "hints": [
+        {
+          "hi": "महीना"
+        },
+        {
+          "hi": "रोज़ के सफ़र का सस्ता काग़ज़"
+        }
+      ],
+      "aliases": ["buspass"]
+    },
+    {
+      "id": "society-gate",
+      "en": "Society Gate",
+      "hi": "सोसाइटी गेट",
+      "close": {
+        "hi": "लिफ़्ट"
+      },
+      "hints": [
+        {
+          "hi": "अंदर आना"
+        },
+        {
+          "hi": "रजिस्टर में नाम लिखो, फिर अंदर"
+        }
+      ],
+      "aliases": ["gate", "सोसायटी गेट", "गेट"]
+    },
+    {
+      "id": "lift",
+      "en": "Lift",
+      "hi": "लिफ़्ट",
+      "close": {
+        "hi": "सीढ़ियाँ"
+      },
+      "hints": [
+        {
+          "hi": "बटन"
+        },
+        {
+          "hi": "इमारत में ऊपर-नीचे जाने वाला डिब्बा"
+        }
+      ],
+      "aliases": ["elevator", "लिफ्ट"]
+    },
+    {
+      "id": "flat",
+      "en": "Flat",
+      "hi": "फ़्लैट",
+      "close": {
+        "hi": "किराये का कमरा"
+      },
+      "hints": [
+        {
+          "hi": "ऊँची इमारत"
+        },
+        {
+          "hi": "बालकनी वाला टू-बीएचके घर"
+        }
+      ],
+      "aliases": ["apartment", "फ्लैट"]
+    },
+    {
+      "id": "makan-malik",
+      "en": "Makan Malik",
+      "hi": "मकान मालिक",
+      "close": {
+        "hi": "किरायेदार"
+      },
+      "hints": [
+        {
+          "hi": "किराया"
+        },
+        {
+          "hi": "हर महीने की पहली तारीख़ को दरवाज़े पर"
+        }
+      ],
+      "aliases": ["landlord", "makaan malik", "मकान-मालिक"]
+    },
+    {
+      "id": "kirayedar",
+      "en": "Kirayedar",
+      "hi": "किरायेदार",
+      "close": {
+        "hi": "मकान मालिक"
+      },
+      "hints": [
+        {
+          "hi": "कमरा"
+        },
+        {
+          "hi": "दूसरे के घर में पैसे देकर रहने वाला"
+        }
+      ],
+      "aliases": ["tenant", "kiraydar", "किराएदार"]
+    },
+    {
+      "id": "pg",
+      "en": "PG",
+      "hi": "पीजी",
+      "close": {
+        "hi": "किराये का कमरा"
+      },
+      "hints": [
+        {
+          "hi": "टिफ़िन"
+        },
+        {
+          "hi": "बाहर से आए लोगों का साझा ठिकाना"
+        }
+      ],
+      "aliases": ["paying guest", "पेइंग गेस्ट"]
+    },
+    {
+      "id": "chai-tapri",
+      "en": "Chai Tapri",
+      "hi": "चाय की टपरी",
+      "close": {
+        "hi": "पान की दुकान"
+      },
+      "hints": [
+        {
+          "hi": "कटिंग"
+        },
+        {
+          "hi": "सड़क किनारे कुल्हड़ वाली गुमटी"
+        }
+      ],
+      "aliases": ["tapri", "chai stall", "chai ki tapri", "टपरी"]
+    },
+    {
+      "id": "paan-ki-dukaan",
+      "en": "Paan Ki Dukaan",
+      "hi": "पान की दुकान",
+      "close": {
+        "hi": "चाय की टपरी"
+      },
+      "hints": [
+        {
+          "hi": "कत्था"
+        },
+        {
+          "hi": "मीठा पत्ता लपेटकर देने वाला खोखा"
+        }
+      ],
+      "aliases": ["paan shop", "pan ki dukan", "paan wala", "पानवाला"]
+    },
+    {
+      "id": "sabzi-ka-thela",
+      "en": "Sabzi Ka Thela",
+      "hi": "सब्ज़ी का ठेला",
+      "close": {
+        "hi": "फल का ठेला"
+      },
+      "hints": [
+        {
+          "hi": "गली"
+        },
+        {
+          "hi": "आवाज़ लगाकर गली-गली घूमती गाड़ी"
+        }
+      ],
+      "aliases": ["thela", "sabziwala", "सब्ज़ीवाला", "ठेला"]
+    },
+    {
+      "id": "gaddha",
+      "en": "Gaddha",
+      "hi": "गड्ढा",
+      "close": {
+        "hi": "स्पीड ब्रेकर"
+      },
+      "hints": [
+        {
+          "hi": "बारिश"
+        },
+        {
+          "hi": "सड़क में छेद, गाड़ी उछले"
+        }
+      ],
+      "aliases": ["pothole", "gadda", "गढ्ढा"]
+    },
+    {
+      "id": "speed-breaker",
+      "en": "Speed Breaker",
+      "hi": "स्पीड ब्रेकर",
+      "close": {
+        "hi": "गड्ढा"
+      },
+      "hints": [
+        {
+          "hi": "धीमे"
+        },
+        {
+          "hi": "सड़क पर उभरी पट्टी"
+        }
+      ],
+      "aliases": ["breaker", "ब्रेकर", "speedbreaker"]
+    },
+    {
+      "id": "horn",
+      "en": "Horn",
+      "hi": "हॉर्न",
+      "close": {
+        "hi": "सायरन"
+      },
+      "hints": [
+        {
+          "hi": "शोर"
+        },
+        {
+          "hi": "पीं-पीं, आगे हटो"
+        }
+      ],
+      "aliases": ["होर्न", "honking"]
+    },
+    {
+      "id": "parking",
+      "en": "Parking",
+      "hi": "पार्किंग",
+      "close": {
+        "hi": "गैराज"
+      },
+      "hints": [
+        {
+          "hi": "जगह"
+        },
+        {
+          "hi": "गाड़ी खड़ी करने की पर्ची वाली जगह"
+        }
+      ],
+      "aliases": ["parking lot", "पार्किंग की जगह"]
+    },
+    {
+      "id": "flyover",
+      "en": "Flyover",
+      "hi": "फ़्लाईओवर",
+      "close": {
+        "hi": "अंडरपास"
+      },
+      "hints": [
+        {
+          "hi": "ऊपर"
+        },
+        {
+          "hi": "चौराहे के ऊपर से जाने वाला पुल"
+        }
+      ],
+      "aliases": ["flyover bridge", "फ्लाईओवर", "flyovar"]
+    },
+    {
+      "id": "footpath",
+      "en": "Footpath",
+      "hi": "फ़ुटपाथ",
+      "close": {
+        "hi": "ज़ेब्रा क्रॉसिंग"
+      },
+      "hints": [
+        {
+          "hi": "पैदल"
+        },
+        {
+          "hi": "सड़क किनारे का ऊँचा रास्ता"
+        }
+      ],
+      "aliases": ["pavement", "sidewalk", "फुटपाथ"]
+    },
+    {
+      "id": "street-light",
+      "en": "Street Light",
+      "hi": "स्ट्रीट लाइट",
+      "close": {
+        "hi": "रेड लाइट"
+      },
+      "hints": [
+        {
+          "hi": "खंभा"
+        },
+        {
+          "hi": "रात में सड़क पर जलती बत्ती"
+        }
+      ],
+      "aliases": ["streetlight", "स्ट्रीटलाइट"]
+    },
+    {
+      "id": "power-cut",
+      "en": "Power Cut",
+      "hi": "पावर कट",
+      "close": {
+        "hi": "जनरेटर"
+      },
+      "hints": [
+        {
+          "hi": "अँधेरा"
+        },
+        {
+          "hi": "पंखा बंद, सब चिल्लाएँ: लाइट गई"
+        }
+      ],
+      "aliases": ["light gayi", "bijli gayi", "लाइट गई", "बिजली गई", "powercut"]
+    },
+    {
+      "id": "water-tanker",
+      "en": "Water Tanker",
+      "hi": "पानी का टैंकर",
+      "close": {
+        "hi": "पानी की टंकी"
+      },
+      "hints": [
+        {
+          "hi": "कतार"
+        },
+        {
+          "hi": "बाल्टियाँ लेकर लोग दौड़ें, ट्रक आया"
+        }
+      ],
+      "aliases": ["tanker", "टैंकर", "paani ka tanker"]
+    },
+    {
+      "id": "morning-walk",
+      "en": "Morning Walk",
+      "hi": "मॉर्निंग वॉक",
+      "close": {
+        "hi": "जॉगिंग"
+      },
+      "hints": [
+        {
+          "hi": "पार्क"
+        },
+        {
+          "hi": "सुबह-सुबह अंकल-आंटी का चक्कर"
+        }
+      ],
+      "aliases": ["morning walk", "मॉर्निंग वाक"]
+    },
+    {
+      "id": "mohalla",
+      "en": "Mohalla",
+      "hi": "मोहल्ला",
+      "close": {
+        "hi": "कॉलोनी"
+      },
+      "hints": [
+        {
+          "hi": "अपनापन"
+        },
+        {
+          "hi": "सब एक-दूसरे को जानें, आंटियाँ ख़बर रखें"
+        }
+      ],
+      "aliases": ["muhalla", "मुहल्ला"]
+    },
+    {
+      "id": "padosi",
+      "en": "Padosi",
+      "hi": "पड़ोसी",
+      "close": {
+        "hi": "रिश्तेदार"
+      },
+      "hints": [
+        {
+          "hi": "बगल"
+        },
+        {
+          "hi": "बगल वाले घर से चीनी माँगने आएँ"
+        }
+      ],
+      "aliases": ["neighbour", "neighbor", "padosan", "पड़ोसन"]
+    },
+    {
+      "id": "kitty-party",
+      "en": "Kitty Party",
+      "hi": "किटी पार्टी",
+      "close": {
+        "hi": "सोसाइटी मीटिंग"
+      },
+      "hints": [
+        {
+          "hi": "आंटियाँ"
+        },
+        {
+          "hi": "हर महीने घर बदल-बदलकर तंबोला"
+        }
+      ],
+      "aliases": ["kitty"]
+    },
+    {
+      "id": "society-meeting",
+      "en": "Society Meeting",
+      "hi": "सोसाइटी मीटिंग",
+      "close": {
+        "hi": "किटी पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "शिकायतें"
+        },
+        {
+          "hi": "रविवार को पार्किंग और पानी पर बहस"
+        }
+      ],
+      "aliases": ["rwa meeting", "society ki meeting"]
+    },
+    {
+      "id": "cab",
+      "en": "Cab",
+      "hi": "कैब",
+      "close": {
+        "hi": "ऑटो रिक्शा"
+      },
+      "hints": [
+        {
+          "hi": "ऐप"
+        },
+        {
+          "hi": "फ़ोन से बुलाई गाड़ी, किराया पहले से तय"
+        }
+      ],
+      "aliases": ["taxi", "टैक्सी", "cab booking"]
+    },
+    {
+      "id": "bike-taxi",
+      "en": "Bike Taxi",
+      "hi": "बाइक टैक्सी",
+      "close": {
+        "hi": "कैब"
+      },
+      "hints": [
+        {
+          "hi": "हेलमेट"
+        },
+        {
+          "hi": "दोपहिया पर पीछे बैठो, सस्ता सफ़र"
+        }
+      ],
+      "aliases": ["biketaxi"]
+    },
+    {
+      "id": "toll-plaza",
+      "en": "Toll Plaza",
+      "hi": "टोल प्लाज़ा",
+      "close": {
+        "hi": "पेट्रोल पंप"
+      },
+      "hints": [
+        {
+          "hi": "हाईवे"
+        },
+        {
+          "hi": "कतार में रुककर पैसे या टैग"
+        }
+      ],
+      "aliases": ["toll", "toll naka", "टोल नाका", "टोल"]
+    },
+    {
+      "id": "challan",
+      "en": "Challan",
+      "hi": "चालान",
+      "close": {
+        "hi": "ड्राइविंग लाइसेंस"
+      },
+      "hints": [
+        {
+          "hi": "पुलिस"
+        },
+        {
+          "hi": "बिना हेलमेट पकड़े गए, पर्ची कटी"
+        }
+      ],
+      "aliases": ["chalan", "e challan"]
+    },
+    {
+      "id": "driving-licence",
+      "en": "Driving Licence",
+      "hi": "ड्राइविंग लाइसेंस",
+      "close": {
+        "hi": "चालान"
+      },
+      "hints": [
+        {
+          "hi": "टेस्ट"
+        },
+        {
+          "hi": "गाड़ी चलाने की इजाज़त वाला कार्ड"
+        }
+      ],
+      "aliases": ["licence", "license", "dl", "लाइसेंस", "driving license"]
+    },
+    {
+      "id": "pollution",
+      "en": "Pollution",
+      "hi": "प्रदूषण",
+      "close": {
+        "hi": "स्मॉग"
+      },
+      "hints": [
+        {
+          "hi": "धुआँ"
+        },
+        {
+          "hi": "हवा ख़राब, मास्क पहनो"
+        }
+      ],
+      "aliases": ["pradushan", "पॉल्यूशन"]
+    },
+    {
+      "id": "smog",
+      "en": "Smog",
+      "hi": "स्मॉग",
+      "close": {
+        "hi": "प्रदूषण"
+      },
+      "hints": [
+        {
+          "hi": "सर्दी"
+        },
+        {
+          "hi": "धुआँ और कोहरा मिलकर, आँखें जलें"
+        }
+      ],
+      "aliases": ["स्मोग"]
+    },
+    {
+      "id": "rush-hour",
+      "en": "Rush Hour",
+      "hi": "रश आवर",
+      "close": {
+        "hi": "ट्रैफ़िक जाम"
+      },
+      "hints": [
+        {
+          "hi": "दफ़्तर"
+        },
+        {
+          "hi": "सुबह नौ, शाम छह, हर जगह रेलमपेल"
+        }
+      ],
+      "aliases": ["peak hour", "rush hours"]
+    },
+    {
+      "id": "bijli-ka-bill",
+      "en": "Bijli Ka Bill",
+      "hi": "बिजली का बिल",
+      "close": {
+        "hi": "पानी का बिल"
+      },
+      "hints": [
+        {
+          "hi": "महीना"
+        },
+        {
+          "hi": "मीटर की रीडिंग, भरने की आख़िरी तारीख़"
+        }
+      ],
+      "aliases": ["electricity bill", "light bill", "bijli bill", "बिजली बिल"]
+    },
+    {
+      "id": "underpass",
+      "en": "Underpass",
+      "hi": "अंडरपास",
+      "close": {
+        "hi": "फ़्लाईओवर"
+      },
+      "hints": [
+        {
+          "hi": "नीचे"
+        },
+        {
+          "hi": "सड़क के नीचे से निकलता रास्ता"
+        }
+      ],
+      "aliases": ["subway", "अंडर पास"]
+    },
+    {
+      "id": "chauraha",
+      "en": "Chauraha",
+      "hi": "चौराहा",
+      "close": {
+        "hi": "तिराहा"
+      },
+      "hints": [
+        {
+          "hi": "चार रास्ते"
+        },
+        {
+          "hi": "बीच में गोल चक्कर, हर तरफ़ से गाड़ियाँ"
+        }
+      ],
+      "aliases": ["crossing", "चौक", "chowk", "roundabout"]
+    },
+    {
+      "id": "wrong-side",
+      "en": "Wrong Side",
+      "hi": "रॉन्ग साइड",
+      "close": {
+        "hi": "ओवरटेक"
+      },
+      "hints": [
+        {
+          "hi": "उल्टा"
+        },
+        {
+          "hi": "उलटी दिशा से आती बाइक"
+        }
+      ],
+      "aliases": ["ulta", "रोंग साइड"]
+    },
+    {
+      "id": "overtake",
+      "en": "Overtake",
+      "hi": "ओवरटेक",
+      "close": {
+        "hi": "रॉन्ग साइड"
+      },
+      "hints": [
+        {
+          "hi": "तेज़"
+        },
+        {
+          "hi": "आगे वाली गाड़ी को पीछे छोड़ना"
+        }
+      ],
+      "aliases": ["overtaking"]
+    },
+    {
+      "id": "balcony",
+      "en": "Balcony",
+      "hi": "बालकनी",
+      "close": {
+        "hi": "छत"
+      },
+      "hints": [
+        {
+          "hi": "कपड़े सुखाना"
+        },
+        {
+          "hi": "फ़्लैट से बाहर निकली छोटी जगह"
+        }
+      ],
+      "aliases": ["balkoni", "बाल्कनी"]
+    },
+    {
+      "id": "chhat",
+      "en": "Chhat",
+      "hi": "छत",
+      "close": {
+        "hi": "बालकनी"
+      },
+      "hints": [
+        {
+          "hi": "पतंग"
+        },
+        {
+          "hi": "घर के सबसे ऊपर, कपड़े सूखें"
+        }
+      ],
+      "aliases": ["terrace", "chhatt", "chhat par"]
+    },
+    {
+      "id": "barricade",
+      "en": "Barricade",
+      "hi": "बैरिकेड",
+      "close": {
+        "hi": "नाका"
+      },
+      "hints": [
+        {
+          "hi": "पुलिस"
+        },
+        {
+          "hi": "सड़क पर रास्ता रोकती लोहे की बाड़"
+        }
+      ],
+      "aliases": ["barricades", "बेरीकेड"]
+    },
+    {
+      "id": "hoarding",
+      "en": "Hoarding",
+      "hi": "होर्डिंग",
+      "close": {
+        "hi": "पोस्टर"
+      },
+      "hints": [
+        {
+          "hi": "ऊँचा"
+        },
+        {
+          "hi": "सड़क किनारे बड़ा विज्ञापन बोर्ड"
+        }
+      ],
+      "aliases": ["billboard", "hoardings"]
+    },
+    {
+      "id": "weekend",
+      "en": "Weekend",
+      "hi": "वीकेंड",
+      "close": {
+        "hi": "छुट्टी"
+      },
+      "hints": [
+        {
+          "hi": "आराम"
+        },
+        {
+          "hi": "शनिवार रविवार की मौज"
+        }
+      ],
+      "aliases": ["week end", "वीक एंड"]
+    },
+    {
+      "id": "scooter",
+      "en": "Scooter",
+      "hi": "स्कूटर",
+      "close": {
+        "hi": "मोटरसाइकिल"
+      },
+      "hints": [
+        {
+          "hi": "दोपहिया"
+        },
+        {
+          "hi": "आगे पैर रखने की जगह, बिना गियर"
+        }
+      ],
+      "aliases": ["scootar", "स्कूटर गाड़ी"]
+    },
+    {
+      "id": "naala",
+      "en": "Naala",
+      "hi": "नाला",
+      "close": {
+        "hi": "गड्ढा"
+      },
+      "hints": [
+        {
+          "hi": "बदबू"
+        },
+        {
+          "hi": "सड़क किनारे बहता गंदा पानी"
+        }
+      ],
+      "aliases": ["nala", "nali", "नाली"]
+    },
+    {
+      "id": "kooda-gaadi",
+      "en": "Kooda Gaadi",
+      "hi": "कूड़ा गाड़ी",
+      "close": {
+        "hi": "कूड़ेदान"
+      },
+      "hints": [
+        {
+          "hi": "सुबह"
+        },
+        {
+          "hi": "सीटी बजाती, घर-घर से कचरा ले"
+        }
+      ],
+      "aliases": ["kachra gadi", "garbage truck", "कचरा गाड़ी", "kuda gadi"]
+    },
+    {
+      "id": "qr-code",
+      "en": "QR Code",
+      "hi": "क्यूआर कोड",
+      "close": {
+        "hi": "कैशबैक"
+      },
+      "hints": [
+        {
+          "hi": "स्कैन"
+        },
+        {
+          "hi": "चाय वाले के पास भी चिपका चौकोर"
+        }
+      ],
+      "aliases": ["qr", "scanner", "क्यू आर कोड", "qrcode"]
+    },
+    {
+      "id": "bheed",
+      "en": "Bheed",
+      "hi": "भीड़",
+      "close": {
+        "hi": "धक्का-मुक्की"
+      },
+      "hints": [
+        {
+          "hi": "लोग"
+        },
+        {
+          "hi": "कंधे से कंधा, साँस लेने की जगह नहीं"
+        }
+      ],
+      "aliases": ["crowd", "bhid", "भीड"]
+    },
+    {
+      "id": "car-pool",
+      "en": "Car Pool",
+      "hi": "कार पूल",
+      "close": {
+        "hi": "कैब"
+      },
+      "hints": [
+        {
+          "hi": "दफ़्तर"
+        },
+        {
+          "hi": "एक गाड़ी में साथ जाना, ख़र्चा बाँटना"
+        }
+      ],
+      "aliases": ["carpool", "car pooling"]
+    },
+    {
+      "id": "intercom",
+      "en": "Intercom",
+      "hi": "इंटरकॉम",
+      "close": {
+        "hi": "डोरबेल"
+      },
+      "hints": [
+        {
+          "hi": "गेट"
+        },
+        {
+          "hi": "नीचे से फ़ोन आया: मेहमान आए हैं"
+        }
+      ],
+      "aliases": ["इंटरकोम"]
+    },
+    {
+      "id": "rent-agreement",
+      "en": "Rent Agreement",
+      "hi": "रेंट एग्रीमेंट",
+      "close": {
+        "hi": "किराया"
+      },
+      "hints": [
+        {
+          "hi": "काग़ज़"
+        },
+        {
+          "hi": "ग्यारह महीने का क़रार"
+        }
+      ],
+      "aliases": ["kirayanama", "किरायानामा", "rent agreemant"]
+    },
+    {
+      "id": "shifting",
+      "en": "Shifting",
+      "hi": "शिफ़्टिंग",
+      "close": {
+        "hi": "रेंट एग्रीमेंट"
+      },
+      "hints": [
+        {
+          "hi": "डिब्बे"
+        },
+        {
+          "hi": "पूरा सामान बाँधकर नए घर जाना"
+        }
+      ],
+      "aliases": ["ghar badalna", "packers movers", "शिफ्टिंग", "घर बदलना"]
+    },
+    {
+      "id": "paani-ki-tanki",
+      "en": "Paani Ki Tanki",
+      "hi": "पानी की टंकी",
+      "close": {
+        "hi": "पानी का टैंकर"
+      },
+      "hints": [
+        {
+          "hi": "ऊपर"
+        },
+        {
+          "hi": "छत पर रखा काला प्लास्टिक का ड्रम"
+        }
+      ],
+      "aliases": ["tanki", "water tank", "टंकी", "pani ki tanki"]
+    },
+    {
+      "id": "pin-code",
+      "en": "Pin Code",
+      "hi": "पिन कोड",
+      "close": {
+        "hi": "पता"
+      },
+      "hints": [
+        {
+          "hi": "छह अंक"
+        },
+        {
+          "hi": "डाक के लिए इलाक़े का नंबर"
+        }
+      ],
+      "aliases": ["pincode", "zip code", "पिनकोड"]
+    },
+    {
+      "id": "ambulance",
+      "en": "Ambulance",
+      "hi": "एम्बुलेंस",
+      "close": {
+        "hi": "फ़ायर ब्रिगेड"
+      },
+      "hints": [
+        {
+          "hi": "रास्ता दो"
+        },
+        {
+          "hi": "लाल-नीली बत्ती, सायरन बजाती"
+        }
+      ],
+      "aliases": ["ambulence", "एंबुलेंस"]
+    }
+  ]
+}

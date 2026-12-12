@@ -1,0 +1,1075 @@
+{
+  "id": "hi-khana",
+  "lang": "hi",
+  "name": {
+    "en": "Indian Food",
+    "hi": "खाना"
+  },
+  "emoji": "🍛",
+  "premium": false,
+  "words": [
+    {
+      "id": "samosa",
+      "en": "Samosa",
+      "hi": "समोसा",
+      "close": {
+        "hi": "कचौड़ी"
+      },
+      "hints": [
+        {
+          "hi": "तला हुआ नाश्ता"
+        },
+        {
+          "hi": "तिकोना, आलू भरा"
+        }
+      ],
+      "aliases": ["samose", "समोसे"]
+    },
+    {
+      "id": "kachori",
+      "en": "Kachori",
+      "hi": "कचौड़ी",
+      "close": {
+        "hi": "समोसा"
+      },
+      "hints": [
+        {
+          "hi": "गोल नाश्ता"
+        },
+        {
+          "hi": "दाल भरी, फूली और खस्ता"
+        }
+      ],
+      "aliases": ["kachodi", "kachauri", "कचोरी"]
+    },
+    {
+      "id": "gol-gappa",
+      "en": "Gol Gappa",
+      "hi": "गोलगप्पे",
+      "close": {
+        "hi": "भेल पुरी"
+      },
+      "hints": [
+        {
+          "hi": "खट्टा पानी"
+        },
+        {
+          "hi": "फूली पूरी, इमली वाला पानी"
+        }
+      ],
+      "aliases": [
+        "golgappa",
+        "golgappe",
+        "pani puri",
+        "panipuri",
+        "puchka",
+        "पानी पूरी",
+        "गोल गप्पे",
+        "गोलगप्पा"
+      ]
+    },
+    {
+      "id": "bhel-puri",
+      "en": "Bhel Puri",
+      "hi": "भेल पुरी",
+      "close": {
+        "hi": "गोलगप्पे"
+      },
+      "hints": [
+        {
+          "hi": "चटपटा"
+        },
+        {
+          "hi": "मुरमुरे, सेव, प्याज़, चटनी"
+        }
+      ],
+      "aliases": ["bhelpuri", "bhel", "भेल"]
+    },
+    {
+      "id": "aloo-tikki",
+      "en": "Aloo Tikki",
+      "hi": "आलू टिक्की",
+      "close": {
+        "hi": "समोसा"
+      },
+      "hints": [
+        {
+          "hi": "चाट"
+        },
+        {
+          "hi": "तवे पर सिकी गोल पैटी, छोले के साथ"
+        }
+      ],
+      "aliases": ["alu tikki", "tikki", "टिक्की"]
+    },
+    {
+      "id": "pav-bhaji",
+      "en": "Pav Bhaji",
+      "hi": "पाव भाजी",
+      "close": {
+        "hi": "वड़ा पाव"
+      },
+      "hints": [
+        {
+          "hi": "मक्खन"
+        },
+        {
+          "hi": "मसली सब्ज़ी और नरम बन"
+        }
+      ],
+      "aliases": ["pavbhaji", "paav bhaji"]
+    },
+    {
+      "id": "vada-pav",
+      "en": "Vada Pav",
+      "hi": "वड़ा पाव",
+      "close": {
+        "hi": "पाव भाजी"
+      },
+      "hints": [
+        {
+          "hi": "मुंबई"
+        },
+        {
+          "hi": "बन के बीच तला आलू का गोला"
+        }
+      ],
+      "aliases": ["vadapav", "wada pav", "बड़ा पाव"]
+    },
+    {
+      "id": "chole-bhature",
+      "en": "Chole Bhature",
+      "hi": "छोले भटूरे",
+      "close": {
+        "hi": "पूरी सब्ज़ी"
+      },
+      "hints": [
+        {
+          "hi": "भारी नाश्ता"
+        },
+        {
+          "hi": "फूली तली रोटी, काबुली चने"
+        }
+      ],
+      "aliases": ["chhole bhature", "chole bhatore", "chole bhature", "छोले भटूरा"]
+    },
+    {
+      "id": "puri-sabzi",
+      "en": "Puri Sabzi",
+      "hi": "पूरी सब्ज़ी",
+      "close": {
+        "hi": "छोले भटूरे"
+      },
+      "hints": [
+        {
+          "hi": "सुबह का नाश्ता"
+        },
+        {
+          "hi": "तली फूली रोटी, आलू की तरकारी"
+        }
+      ],
+      "aliases": ["poori sabzi", "aloo puri", "पूरी भाजी", "puri bhaji"]
+    },
+    {
+      "id": "dosa",
+      "en": "Dosa",
+      "hi": "डोसा",
+      "close": {
+        "hi": "इडली"
+      },
+      "hints": [
+        {
+          "hi": "दक्षिण"
+        },
+        {
+          "hi": "पतला कुरकुरा, सांभर के साथ"
+        }
+      ],
+      "aliases": ["dosai", "masala dosa", "मसाला डोसा", "डोसे"]
+    },
+    {
+      "id": "idli",
+      "en": "Idli",
+      "hi": "इडली",
+      "close": {
+        "hi": "डोसा"
+      },
+      "hints": [
+        {
+          "hi": "नरम"
+        },
+        {
+          "hi": "भाप में बनी सफ़ेद गोल टिकिया"
+        }
+      ],
+      "aliases": ["idly", "इडलि"]
+    },
+    {
+      "id": "medu-vada",
+      "en": "Medu Vada",
+      "hi": "मेदु वड़ा",
+      "close": {
+        "hi": "इडली"
+      },
+      "hints": [
+        {
+          "hi": "उड़द"
+        },
+        {
+          "hi": "बीच में छेद, सांभर में डूबा"
+        }
+      ],
+      "aliases": ["medu wada", "vada", "वड़ा", "वडा"]
+    },
+    {
+      "id": "uttapam",
+      "en": "Uttapam",
+      "hi": "उत्तपम",
+      "close": {
+        "hi": "डोसा"
+      },
+      "hints": [
+        {
+          "hi": "मोटा"
+        },
+        {
+          "hi": "प्याज़ टमाटर ऊपर, मोटा चीला"
+        }
+      ],
+      "aliases": ["uthappam", "uttappa", "उत्तपा"]
+    },
+    {
+      "id": "upma",
+      "en": "Upma",
+      "hi": "उपमा",
+      "close": {
+        "hi": "पोहा"
+      },
+      "hints": [
+        {
+          "hi": "सूजी"
+        },
+        {
+          "hi": "राई और करी पत्ते वाला नमकीन"
+        }
+      ],
+      "aliases": ["uppma"]
+    },
+    {
+      "id": "poha",
+      "en": "Poha",
+      "hi": "पोहा",
+      "close": {
+        "hi": "उपमा"
+      },
+      "hints": [
+        {
+          "hi": "हल्का नाश्ता"
+        },
+        {
+          "hi": "चपटे चावल, मूँगफली, नींबू"
+        }
+      ],
+      "aliases": ["pohe", "पोहे"]
+    },
+    {
+      "id": "paratha",
+      "en": "Paratha",
+      "hi": "पराठा",
+      "close": {
+        "hi": "कुलचा"
+      },
+      "hints": [
+        {
+          "hi": "तवा"
+        },
+        {
+          "hi": "आलू भरा, ऊपर मक्खन"
+        }
+      ],
+      "aliases": ["parantha", "parotha", "aloo paratha", "आलू पराठा", "परांठा"]
+    },
+    {
+      "id": "rajma-chawal",
+      "en": "Rajma Chawal",
+      "hi": "राजमा चावल",
+      "close": {
+        "hi": "कढ़ी चावल"
+      },
+      "hints": [
+        {
+          "hi": "रविवार"
+        },
+        {
+          "hi": "लाल बीन्स की तरी और भात"
+        }
+      ],
+      "aliases": ["rajma chaval", "rajma", "राजमा"]
+    },
+    {
+      "id": "kadhi-chawal",
+      "en": "Kadhi Chawal",
+      "hi": "कढ़ी चावल",
+      "close": {
+        "hi": "राजमा चावल"
+      },
+      "hints": [
+        {
+          "hi": "खट्टा"
+        },
+        {
+          "hi": "दही बेसन, पकौड़े डले"
+        }
+      ],
+      "aliases": ["kadhi", "kadi chawal", "कढ़ी"]
+    },
+    {
+      "id": "khichdi",
+      "en": "Khichdi",
+      "hi": "खिचड़ी",
+      "close": {
+        "hi": "पुलाव"
+      },
+      "hints": [
+        {
+          "hi": "बीमारी में"
+        },
+        {
+          "hi": "चावल दाल साथ पके, ऊपर घी"
+        }
+      ],
+      "aliases": ["khichri", "khichadi", "खिचडी"]
+    },
+    {
+      "id": "biryani",
+      "en": "Biryani",
+      "hi": "बिरयानी",
+      "close": {
+        "hi": "पुलाव"
+      },
+      "hints": [
+        {
+          "hi": "दम"
+        },
+        {
+          "hi": "मसालेदार चावल, परतों में"
+        }
+      ],
+      "aliases": ["biriyani", "briyani", "बिरियानी"]
+    },
+    {
+      "id": "pulao",
+      "en": "Pulao",
+      "hi": "पुलाव",
+      "close": {
+        "hi": "बिरयानी"
+      },
+      "hints": [
+        {
+          "hi": "हल्का"
+        },
+        {
+          "hi": "सब्ज़ी वाले खिले चावल"
+        }
+      ],
+      "aliases": ["pulav", "pilaf", "पुलाओ"]
+    },
+    {
+      "id": "butter-chicken",
+      "en": "Butter Chicken",
+      "hi": "बटर चिकन",
+      "close": {
+        "hi": "तंदूरी चिकन"
+      },
+      "hints": [
+        {
+          "hi": "मलाई"
+        },
+        {
+          "hi": "नारंगी ग्रेवी में मुर्ग़ा"
+        }
+      ],
+      "aliases": ["murgh makhani", "बटर चिकेन"]
+    },
+    {
+      "id": "tandoori-chicken",
+      "en": "Tandoori Chicken",
+      "hi": "तंदूरी चिकन",
+      "close": {
+        "hi": "बटर चिकन"
+      },
+      "hints": [
+        {
+          "hi": "लाल"
+        },
+        {
+          "hi": "मिट्टी के भट्ठे में भुना मुर्ग़ा"
+        }
+      ],
+      "aliases": ["tandoori murgh", "tandoori"]
+    },
+    {
+      "id": "paneer-tikka",
+      "en": "Paneer Tikka",
+      "hi": "पनीर टिक्का",
+      "close": {
+        "hi": "कबाब"
+      },
+      "hints": [
+        {
+          "hi": "सींख"
+        },
+        {
+          "hi": "कोयले पर सिके मसालेदार टुकड़े"
+        }
+      ],
+      "aliases": ["panir tikka"]
+    },
+    {
+      "id": "palak-paneer",
+      "en": "Palak Paneer",
+      "hi": "पालक पनीर",
+      "close": {
+        "hi": "मटर पनीर"
+      },
+      "hints": [
+        {
+          "hi": "हरा"
+        },
+        {
+          "hi": "पत्तेदार साग में सफ़ेद टुकड़े"
+        }
+      ],
+      "aliases": ["saag paneer", "palak panir"]
+    },
+    {
+      "id": "dal-makhani",
+      "en": "Dal Makhani",
+      "hi": "दाल मखनी",
+      "close": {
+        "hi": "दाल तड़का"
+      },
+      "hints": [
+        {
+          "hi": "काली"
+        },
+        {
+          "hi": "उड़द राजमा, मक्खन क्रीम"
+        }
+      ],
+      "aliases": ["daal makhani", "dal makhni"]
+    },
+    {
+      "id": "kebab",
+      "en": "Kebab",
+      "hi": "कबाब",
+      "close": {
+        "hi": "टिक्का"
+      },
+      "hints": [
+        {
+          "hi": "धुआँ"
+        },
+        {
+          "hi": "कीमे के भुने टुकड़े"
+        }
+      ],
+      "aliases": ["kabab", "seekh kebab", "सीख कबाब", "kebabs"]
+    },
+    {
+      "id": "momos",
+      "en": "Momos",
+      "hi": "मोमोज़",
+      "close": {
+        "hi": "चाउमीन"
+      },
+      "hints": [
+        {
+          "hi": "भाप"
+        },
+        {
+          "hi": "लाल तीखी चटनी के साथ पोटली"
+        }
+      ],
+      "aliases": ["momo", "momoz", "मोमो", "मोमोज"]
+    },
+    {
+      "id": "chowmein",
+      "en": "Chowmein",
+      "hi": "चाउमीन",
+      "close": {
+        "hi": "मोमोज़"
+      },
+      "hints": [
+        {
+          "hi": "ठेला"
+        },
+        {
+          "hi": "सब्ज़ी वाले तले नूडल्स"
+        }
+      ],
+      "aliases": ["chow mein", "chaumin", "noodles", "चाऊमीन"]
+    },
+    {
+      "id": "pakora",
+      "en": "Pakora",
+      "hi": "पकौड़े",
+      "close": {
+        "hi": "समोसा"
+      },
+      "hints": [
+        {
+          "hi": "बारिश"
+        },
+        {
+          "hi": "बेसन में लिपटी तली सब्ज़ी"
+        }
+      ],
+      "aliases": ["pakode", "pakoda", "pakore", "bhajiya", "पकोड़े", "पकौड़ा", "भजिया"]
+    },
+    {
+      "id": "dhokla",
+      "en": "Dhokla",
+      "hi": "ढोकला",
+      "close": {
+        "hi": "खांडवी"
+      },
+      "hints": [
+        {
+          "hi": "पीला"
+        },
+        {
+          "hi": "भाप में फूला बेसन का टुकड़ा"
+        }
+      ],
+      "aliases": ["dhokala", "ढोकले"]
+    },
+    {
+      "id": "kulfi",
+      "en": "Kulfi",
+      "hi": "कुल्फ़ी",
+      "close": {
+        "hi": "फालूदा"
+      },
+      "hints": [
+        {
+          "hi": "ठंडी"
+        },
+        {
+          "hi": "डंडी पर जमी गाढ़ी मलाई"
+        }
+      ],
+      "aliases": ["kulfee", "कुल्फी"]
+    },
+    {
+      "id": "falooda",
+      "en": "Falooda",
+      "hi": "फालूदा",
+      "close": {
+        "hi": "कुल्फ़ी"
+      },
+      "hints": [
+        {
+          "hi": "गिलास"
+        },
+        {
+          "hi": "गुलाब शरबत, सेवई, बीज"
+        }
+      ],
+      "aliases": ["faluda", "फ़ालूदा"]
+    },
+    {
+      "id": "gulab-jamun",
+      "en": "Gulab Jamun",
+      "hi": "गुलाब जामुन",
+      "close": {
+        "hi": "रसगुल्ला"
+      },
+      "hints": [
+        {
+          "hi": "मीठा"
+        },
+        {
+          "hi": "चाशनी में भूरे गोले"
+        }
+      ],
+      "aliases": ["gulabjamun", "gulab jamoon"]
+    },
+    {
+      "id": "rasgulla",
+      "en": "Rasgulla",
+      "hi": "रसगुल्ला",
+      "close": {
+        "hi": "गुलाब जामुन"
+      },
+      "hints": [
+        {
+          "hi": "सफ़ेद"
+        },
+        {
+          "hi": "स्पंजी छेना, चाशनी में"
+        }
+      ],
+      "aliases": ["rasagulla", "rasgolla", "roshogolla", "रसगुल्ले"]
+    },
+    {
+      "id": "jalebi",
+      "en": "Jalebi",
+      "hi": "जलेबी",
+      "close": {
+        "hi": "इमरती"
+      },
+      "hints": [
+        {
+          "hi": "गोल-गोल"
+        },
+        {
+          "hi": "नारंगी घुमावदार, चाशनी टपकती"
+        }
+      ],
+      "aliases": ["jilebi", "jalebee"]
+    },
+    {
+      "id": "kaju-katli",
+      "en": "Kaju Katli",
+      "hi": "काजू कतली",
+      "close": {
+        "hi": "सोन पापड़ी"
+      },
+      "hints": [
+        {
+          "hi": "चाँदी का वर्क"
+        },
+        {
+          "hi": "हीरे जैसी शक्ल की मेवा मिठाई"
+        }
+      ],
+      "aliases": ["kaju barfi", "काजू बर्फी", "kaju katri"]
+    },
+    {
+      "id": "soan-papdi",
+      "en": "Soan Papdi",
+      "hi": "सोन पापड़ी",
+      "close": {
+        "hi": "काजू कतली"
+      },
+      "hints": [
+        {
+          "hi": "डिब्बा"
+        },
+        {
+          "hi": "रेशेदार, मुँह में घुल जाए"
+        }
+      ],
+      "aliases": ["son papdi", "sohan papdi", "soanpapdi"]
+    },
+    {
+      "id": "gajar-halwa",
+      "en": "Gajar Halwa",
+      "hi": "गाजर का हलवा",
+      "close": {
+        "hi": "सूजी का हलवा"
+      },
+      "hints": [
+        {
+          "hi": "सर्दी"
+        },
+        {
+          "hi": "कद्दूकस लाल सब्ज़ी, घी, दूध"
+        }
+      ],
+      "aliases": ["gajar ka halwa", "gajrela", "गाजर हलवा"]
+    },
+    {
+      "id": "kheer",
+      "en": "Kheer",
+      "hi": "खीर",
+      "close": {
+        "hi": "रबड़ी"
+      },
+      "hints": [
+        {
+          "hi": "कटोरी"
+        },
+        {
+          "hi": "दूध में पके मीठे चावल"
+        }
+      ],
+      "aliases": ["payasam", "पायसम"]
+    },
+    {
+      "id": "rabri",
+      "en": "Rabri",
+      "hi": "रबड़ी",
+      "close": {
+        "hi": "खीर"
+      },
+      "hints": [
+        {
+          "hi": "गाढ़ा"
+        },
+        {
+          "hi": "उबला दूध, मलाई की परतें"
+        }
+      ],
+      "aliases": ["rabdi", "रबडी"]
+    },
+    {
+      "id": "barfi",
+      "en": "Barfi",
+      "hi": "बर्फ़ी",
+      "close": {
+        "hi": "पेड़ा"
+      },
+      "hints": [
+        {
+          "hi": "चौकोर"
+        },
+        {
+          "hi": "खोये की मिठाई के टुकड़े"
+        }
+      ],
+      "aliases": ["burfi", "barfee", "बर्फी"]
+    },
+    {
+      "id": "peda",
+      "en": "Peda",
+      "hi": "पेड़ा",
+      "close": {
+        "hi": "बर्फ़ी"
+      },
+      "hints": [
+        {
+          "hi": "गोल चपटा"
+        },
+        {
+          "hi": "खोये की टिकिया, बीच में दबी"
+        }
+      ],
+      "aliases": ["pedha", "pera", "पेडा"]
+    },
+    {
+      "id": "rasmalai",
+      "en": "Rasmalai",
+      "hi": "रसमलाई",
+      "close": {
+        "hi": "रसगुल्ला"
+      },
+      "hints": [
+        {
+          "hi": "केसर"
+        },
+        {
+          "hi": "मीठे दूध में तैरती चपटी टिकिया"
+        }
+      ],
+      "aliases": ["ras malai"]
+    },
+    {
+      "id": "masala-chai",
+      "en": "Masala Chai",
+      "hi": "मसाला चाय",
+      "close": {
+        "hi": "फ़िल्टर कॉफ़ी"
+      },
+      "hints": [
+        {
+          "hi": "कुल्हड़"
+        },
+        {
+          "hi": "अदरक इलायची, दूध पत्ती"
+        }
+      ],
+      "aliases": ["chai", "chay", "cutting chai", "चाय", "कटिंग चाय"]
+    },
+    {
+      "id": "filter-coffee",
+      "en": "Filter Coffee",
+      "hi": "फ़िल्टर कॉफ़ी",
+      "close": {
+        "hi": "मसाला चाय"
+      },
+      "hints": [
+        {
+          "hi": "दक्षिण"
+        },
+        {
+          "hi": "स्टील के गिलास-कटोरी में झाग"
+        }
+      ],
+      "aliases": ["filter kaapi", "kaapi", "फिल्टर कॉफी"]
+    },
+    {
+      "id": "lassi",
+      "en": "Lassi",
+      "hi": "लस्सी",
+      "close": {
+        "hi": "छाछ"
+      },
+      "hints": [
+        {
+          "hi": "दही"
+        },
+        {
+          "hi": "बड़े गिलास में मीठी, ऊपर मलाई"
+        }
+      ],
+      "aliases": ["lussi"]
+    },
+    {
+      "id": "chaas",
+      "en": "Chaas",
+      "hi": "छाछ",
+      "close": {
+        "hi": "लस्सी"
+      },
+      "hints": [
+        {
+          "hi": "पतली"
+        },
+        {
+          "hi": "नमक-जीरे वाला ठंडा, दही मथकर"
+        }
+      ],
+      "aliases": ["chhaas", "buttermilk", "mattha", "मट्ठा"]
+    },
+    {
+      "id": "nimbu-pani",
+      "en": "Nimbu Pani",
+      "hi": "नींबू पानी",
+      "close": {
+        "hi": "गन्ने का रस"
+      },
+      "hints": [
+        {
+          "hi": "गर्मी"
+        },
+        {
+          "hi": "खट्टा मीठा नमकीन शरबत"
+        }
+      ],
+      "aliases": ["nimbu paani", "shikanji", "shikanjvi", "lemonade", "शिकंजी"]
+    },
+    {
+      "id": "ganne-ka-ras",
+      "en": "Ganne Ka Ras",
+      "hi": "गन्ने का रस",
+      "close": {
+        "hi": "नींबू पानी"
+      },
+      "hints": [
+        {
+          "hi": "मशीन"
+        },
+        {
+          "hi": "मीठी लंबी डंडियों से निकला"
+        }
+      ],
+      "aliases": ["ganna juice", "sugarcane juice", "गन्ना जूस", "ganne ka juice"]
+    },
+    {
+      "id": "papdi-chaat",
+      "en": "Papdi Chaat",
+      "hi": "पापड़ी चाट",
+      "close": {
+        "hi": "दही भल्ले"
+      },
+      "hints": [
+        {
+          "hi": "ठेला"
+        },
+        {
+          "hi": "कुरकुरे टुकड़े, दही, इमली चटनी"
+        }
+      ],
+      "aliases": ["papri chaat", "papdi chat"]
+    },
+    {
+      "id": "dahi-bhalle",
+      "en": "Dahi Bhalle",
+      "hi": "दही भल्ले",
+      "close": {
+        "hi": "पापड़ी चाट"
+      },
+      "hints": [
+        {
+          "hi": "ठंडे"
+        },
+        {
+          "hi": "दही में भीगे दाल के बड़े"
+        }
+      ],
+      "aliases": ["dahi vada", "dahi bhalla", "दही वड़ा"]
+    },
+    {
+      "id": "anda-bhurji",
+      "en": "Anda Bhurji",
+      "hi": "अंडा भुर्जी",
+      "close": {
+        "hi": "आमलेट"
+      },
+      "hints": [
+        {
+          "hi": "प्रोटीन"
+        },
+        {
+          "hi": "मसाले वाले फेंटकर तले अंडे"
+        }
+      ],
+      "aliases": ["egg bhurji", "bhurji", "भुर्जी"]
+    },
+    {
+      "id": "sambar",
+      "en": "Sambar",
+      "hi": "सांभर",
+      "close": {
+        "hi": "रसम"
+      },
+      "hints": [
+        {
+          "hi": "तड़का"
+        },
+        {
+          "hi": "दाल-सब्ज़ी का खट्टा शोरबा"
+        }
+      ],
+      "aliases": ["sambhar", "saambar", "साम्भर"]
+    },
+    {
+      "id": "malai-kofta",
+      "en": "Malai Kofta",
+      "hi": "मलाई कोफ़्ता",
+      "close": {
+        "hi": "शाही पनीर"
+      },
+      "hints": [
+        {
+          "hi": "गोले"
+        },
+        {
+          "hi": "क्रीमी तरी में पनीर-आलू के गोले"
+        }
+      ],
+      "aliases": ["kofta", "कोफ्ता", "मलाई कोफ्ता"]
+    },
+    {
+      "id": "sarson-ka-saag",
+      "en": "Sarson Ka Saag",
+      "hi": "सरसों का साग",
+      "close": {
+        "hi": "पालक पनीर"
+      },
+      "hints": [
+        {
+          "hi": "सर्दी का"
+        },
+        {
+          "hi": "मक्के की रोटी के साथ हरा"
+        }
+      ],
+      "aliases": ["sarson saag", "saag", "साग"]
+    },
+    {
+      "id": "naan",
+      "en": "Naan",
+      "hi": "नान",
+      "close": {
+        "hi": "कुलचा"
+      },
+      "hints": [
+        {
+          "hi": "तंदूर"
+        },
+        {
+          "hi": "लंबी फूली रोटी, मक्खन लगी"
+        }
+      ],
+      "aliases": ["butter naan", "नॉन", "nan"]
+    },
+    {
+      "id": "kulcha",
+      "en": "Kulcha",
+      "hi": "कुलचा",
+      "close": {
+        "hi": "नान"
+      },
+      "hints": [
+        {
+          "hi": "छोले"
+        },
+        {
+          "hi": "भरवाँ खमीरी रोटी"
+        }
+      ],
+      "aliases": ["amritsari kulcha", "kulche", "कुलचे"]
+    },
+    {
+      "id": "achaar",
+      "en": "Achaar",
+      "hi": "अचार",
+      "close": {
+        "hi": "चटनी"
+      },
+      "hints": [
+        {
+          "hi": "बरनी"
+        },
+        {
+          "hi": "तेल मसाले में आम या नींबू"
+        }
+      ],
+      "aliases": ["achar", "aachar", "pickle"]
+    },
+    {
+      "id": "papad",
+      "en": "Papad",
+      "hi": "पापड़",
+      "close": {
+        "hi": "अचार"
+      },
+      "hints": [
+        {
+          "hi": "कुरकुरा"
+        },
+        {
+          "hi": "पतली गोल सिकी पट्टी"
+        }
+      ],
+      "aliases": ["papadum", "papadam", "पापड"]
+    },
+    {
+      "id": "raita",
+      "en": "Raita",
+      "hi": "रायता",
+      "close": {
+        "hi": "चटनी"
+      },
+      "hints": [
+        {
+          "hi": "ठंडा"
+        },
+        {
+          "hi": "दही में बूँदी या खीरा"
+        }
+      ],
+      "aliases": ["raitha"]
+    },
+    {
+      "id": "bhutta",
+      "en": "Bhutta",
+      "hi": "भुट्टा",
+      "close": {
+        "hi": "मूँगफली"
+      },
+      "hints": [
+        {
+          "hi": "बारिश"
+        },
+        {
+          "hi": "कोयले पर भुना, नींबू नमक लगा"
+        }
+      ],
+      "aliases": ["bhuttaa", "corn", "makka", "मक्का"]
+    }
+  ]
+}

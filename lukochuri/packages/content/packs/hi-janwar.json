@@ -1,0 +1,1066 @@
+{
+  "id": "hi-janwar",
+  "lang": "hi",
+  "name": {
+    "en": "Animals",
+    "hi": "जानवर"
+  },
+  "emoji": "🐅",
+  "premium": false,
+  "words": [
+    {
+      "id": "sher",
+      "en": "Sher",
+      "hi": "शेर",
+      "close": {
+        "hi": "बाघ"
+      },
+      "hints": [
+        {
+          "hi": "दहाड़"
+        },
+        {
+          "hi": "अयाल वाला, जंगल का राजा"
+        }
+      ],
+      "aliases": ["lion", "babbar sher", "बब्बर शेर"]
+    },
+    {
+      "id": "bagh",
+      "en": "Bagh",
+      "hi": "बाघ",
+      "close": {
+        "hi": "चीता"
+      },
+      "hints": [
+        {
+          "hi": "धारियाँ"
+        },
+        {
+          "hi": "नारंगी-काला, राष्ट्रीय पशु"
+        }
+      ],
+      "aliases": ["tiger", "baagh"]
+    },
+    {
+      "id": "cheetah",
+      "en": "Cheetah",
+      "hi": "चीता",
+      "close": {
+        "hi": "तेंदुआ"
+      },
+      "hints": [
+        {
+          "hi": "तेज़"
+        },
+        {
+          "hi": "सबसे तेज़ दौड़ने वाला धब्बेदार"
+        }
+      ],
+      "aliases": ["chita", "cheeta"]
+    },
+    {
+      "id": "tendua",
+      "en": "Tendua",
+      "hi": "तेंदुआ",
+      "close": {
+        "hi": "चीता"
+      },
+      "hints": [
+        {
+          "hi": "पेड़"
+        },
+        {
+          "hi": "धब्बेदार, शिकार पेड़ पर चढ़ाए"
+        }
+      ],
+      "aliases": ["leopard", "tenduaa", "guldar", "गुलदार"]
+    },
+    {
+      "id": "haathi",
+      "en": "Haathi",
+      "hi": "हाथी",
+      "close": {
+        "hi": "गैंडा"
+      },
+      "hints": [
+        {
+          "hi": "सूंड"
+        },
+        {
+          "hi": "बड़े कान, सफ़ेद दाँत"
+        }
+      ],
+      "aliases": ["hathi", "elephant", "हाथि"]
+    },
+    {
+      "id": "gainda",
+      "en": "Gainda",
+      "hi": "गैंडा",
+      "close": {
+        "hi": "दरियाई घोड़ा"
+      },
+      "hints": [
+        {
+          "hi": "सींग"
+        },
+        {
+          "hi": "मोटी खाल, नाक पर एक सींग"
+        }
+      ],
+      "aliases": ["rhino", "rhinoceros", "genda"]
+    },
+    {
+      "id": "dariyai-ghoda",
+      "en": "Dariyai Ghoda",
+      "hi": "दरियाई घोड़ा",
+      "close": {
+        "hi": "गैंडा"
+      },
+      "hints": [
+        {
+          "hi": "पानी"
+        },
+        {
+          "hi": "नदी में रहने वाला भारी-भरकम, बड़ा मुँह"
+        }
+      ],
+      "aliases": ["hippo", "hippopotamus", "dariyai ghora"]
+    },
+    {
+      "id": "bandar",
+      "en": "Bandar",
+      "hi": "बंदर",
+      "close": {
+        "hi": "लंगूर"
+      },
+      "hints": [
+        {
+          "hi": "उछल-कूद"
+        },
+        {
+          "hi": "केले चुराए, पेड़ों पर झूले"
+        }
+      ],
+      "aliases": ["monkey", "bander", "बन्दर"]
+    },
+    {
+      "id": "gaay",
+      "en": "Gaay",
+      "hi": "गाय",
+      "close": {
+        "hi": "भैंस"
+      },
+      "hints": [
+        {
+          "hi": "दूध"
+        },
+        {
+          "hi": "रंभाती, सींग वाली"
+        }
+      ],
+      "aliases": ["cow", "gai", "gaye"]
+    },
+    {
+      "id": "bhains",
+      "en": "Bhains",
+      "hi": "भैंस",
+      "close": {
+        "hi": "गाय"
+      },
+      "hints": [
+        {
+          "hi": "काली"
+        },
+        {
+          "hi": "तालाब में बैठी, गाढ़ा दूध"
+        }
+      ],
+      "aliases": ["buffalo", "bhens", "bhainsa", "भैंसा"]
+    },
+    {
+      "id": "bakri",
+      "en": "Bakri",
+      "hi": "बकरी",
+      "close": {
+        "hi": "भेड़"
+      },
+      "hints": [
+        {
+          "hi": "में-में"
+        },
+        {
+          "hi": "दाढ़ी वाली, पत्ते चबाए"
+        }
+      ],
+      "aliases": ["goat", "bakra", "बकरा"]
+    },
+    {
+      "id": "bhed",
+      "en": "Bhed",
+      "hi": "भेड़",
+      "close": {
+        "hi": "बकरी"
+      },
+      "hints": [
+        {
+          "hi": "ऊन"
+        },
+        {
+          "hi": "झुंड में चले, घुंघराले बाल"
+        }
+      ],
+      "aliases": ["sheep", "bher"]
+    },
+    {
+      "id": "oont",
+      "en": "Oont",
+      "hi": "ऊँट",
+      "close": {
+        "hi": "घोड़ा"
+      },
+      "hints": [
+        {
+          "hi": "रेगिस्तान"
+        },
+        {
+          "hi": "कूबड़ वाला, लंबी गर्दन"
+        }
+      ],
+      "aliases": ["camel", "unt", "ऊंट"]
+    },
+    {
+      "id": "ghoda",
+      "en": "Ghoda",
+      "hi": "घोड़ा",
+      "close": {
+        "hi": "गधा"
+      },
+      "hints": [
+        {
+          "hi": "नाल"
+        },
+        {
+          "hi": "टप-टप दौड़े, सवारी कराए"
+        }
+      ],
+      "aliases": ["horse", "ghora", "घोडा"]
+    },
+    {
+      "id": "gadha",
+      "en": "Gadha",
+      "hi": "गधा",
+      "close": {
+        "hi": "घोड़ा"
+      },
+      "hints": [
+        {
+          "hi": "बोझ"
+        },
+        {
+          "hi": "ढेंचू-ढेंचू, पीठ पर बोरे"
+        }
+      ],
+      "aliases": ["donkey", "gadhaa"]
+    },
+    {
+      "id": "kutta",
+      "en": "Kutta",
+      "hi": "कुत्ता",
+      "close": {
+        "hi": "भेड़िया"
+      },
+      "hints": [
+        {
+          "hi": "वफ़ादार"
+        },
+        {
+          "hi": "भौं-भौं, पूँछ हिलाए"
+        }
+      ],
+      "aliases": ["dog", "kutte", "doggy", "कुत्ते"]
+    },
+    {
+      "id": "billi",
+      "en": "Billi",
+      "hi": "बिल्ली",
+      "close": {
+        "hi": "कुत्ता"
+      },
+      "hints": [
+        {
+          "hi": "म्याऊँ"
+        },
+        {
+          "hi": "दूध पिए, रात में आँखें चमकें"
+        }
+      ],
+      "aliases": ["cat", "billu", "बिल्ला"]
+    },
+    {
+      "id": "chooha",
+      "en": "Chooha",
+      "hi": "चूहा",
+      "close": {
+        "hi": "गिलहरी"
+      },
+      "hints": [
+        {
+          "hi": "बिल"
+        },
+        {
+          "hi": "कुतरने वाला, बिल्ली से डरे"
+        }
+      ],
+      "aliases": ["mouse", "rat", "chuha", "चूहे"]
+    },
+    {
+      "id": "khargosh",
+      "en": "Khargosh",
+      "hi": "ख़रगोश",
+      "close": {
+        "hi": "गिलहरी"
+      },
+      "hints": [
+        {
+          "hi": "लंबे कान"
+        },
+        {
+          "hi": "गाजर कुतरे, उछलकर भागे"
+        }
+      ],
+      "aliases": ["rabbit", "bunny", "खरगोश"]
+    },
+    {
+      "id": "hiran",
+      "en": "Hiran",
+      "hi": "हिरण",
+      "close": {
+        "hi": "बारहसिंगा"
+      },
+      "hints": [
+        {
+          "hi": "चौकड़ी"
+        },
+        {
+          "hi": "भूरा, बड़ी आँखें, शेर से भागे"
+        }
+      ],
+      "aliases": ["deer", "haran", "हिरन"]
+    },
+    {
+      "id": "bhalu",
+      "en": "Bhalu",
+      "hi": "भालू",
+      "close": {
+        "hi": "पांडा"
+      },
+      "hints": [
+        {
+          "hi": "शहद"
+        },
+        {
+          "hi": "काले झबरीले बाल, खड़ा होकर चले"
+        }
+      ],
+      "aliases": ["bear", "bhaloo"]
+    },
+    {
+      "id": "lomdi",
+      "en": "Lomdi",
+      "hi": "लोमड़ी",
+      "close": {
+        "hi": "सियार"
+      },
+      "hints": [
+        {
+          "hi": "चालाक"
+        },
+        {
+          "hi": "झबरी पूँछ, अंगूर खट्टे हैं"
+        }
+      ],
+      "aliases": ["fox", "lomri", "लोमडी"]
+    },
+    {
+      "id": "bhediya",
+      "en": "Bhediya",
+      "hi": "भेड़िया",
+      "close": {
+        "hi": "कुत्ता"
+      },
+      "hints": [
+        {
+          "hi": "झुंड"
+        },
+        {
+          "hi": "जंगल में मिलकर शिकार, भूरा-स्लेटी"
+        }
+      ],
+      "aliases": ["wolf", "bheriya"]
+    },
+    {
+      "id": "siyar",
+      "en": "Siyar",
+      "hi": "सियार",
+      "close": {
+        "hi": "लोमड़ी"
+      },
+      "hints": [
+        {
+          "hi": "रात"
+        },
+        {
+          "hi": "रात में हुआँ-हुआँ करता छोटा जंगली"
+        }
+      ],
+      "aliases": ["jackal", "gidar", "गीदड़"]
+    },
+    {
+      "id": "zebra",
+      "en": "Zebra",
+      "hi": "ज़ेब्रा",
+      "close": {
+        "hi": "घोड़ा"
+      },
+      "hints": [
+        {
+          "hi": "अफ़्रीका"
+        },
+        {
+          "hi": "काली-सफ़ेद पट्टियों वाला"
+        }
+      ],
+      "aliases": ["jebra", "जेब्रा"]
+    },
+    {
+      "id": "giraffe",
+      "en": "Giraffe",
+      "hi": "जिराफ़",
+      "close": {
+        "hi": "ऊँट"
+      },
+      "hints": [
+        {
+          "hi": "लंबा"
+        },
+        {
+          "hi": "सबसे लंबी गर्दन, ऊँचे पत्ते खाए"
+        }
+      ],
+      "aliases": ["jiraf", "जिराफ", "girraffe"]
+    },
+    {
+      "id": "magarmachh",
+      "en": "Magarmachh",
+      "hi": "मगरमच्छ",
+      "close": {
+        "hi": "घड़ियाल"
+      },
+      "hints": [
+        {
+          "hi": "आँसू"
+        },
+        {
+          "hi": "नदी किनारे जबड़ा खोले"
+        }
+      ],
+      "aliases": ["crocodile", "magar", "magarmach", "magarmuch"]
+    },
+    {
+      "id": "kachhua",
+      "en": "Kachhua",
+      "hi": "कछुआ",
+      "close": {
+        "hi": "घोंघा"
+      },
+      "hints": [
+        {
+          "hi": "धीमा"
+        },
+        {
+          "hi": "पीठ पर कवच, खरगोश से रेस"
+        }
+      ],
+      "aliases": ["tortoise", "turtle", "kachua"]
+    },
+    {
+      "id": "saanp",
+      "en": "Saanp",
+      "hi": "साँप",
+      "close": {
+        "hi": "केंचुआ"
+      },
+      "hints": [
+        {
+          "hi": "फन"
+        },
+        {
+          "hi": "बिना पैर रेंगे, फुफकारे"
+        }
+      ],
+      "aliases": ["snake", "saap", "सांप", "naag", "नाग"]
+    },
+    {
+      "id": "chhipkali",
+      "en": "Chhipkali",
+      "hi": "छिपकली",
+      "close": {
+        "hi": "गिरगिट"
+      },
+      "hints": [
+        {
+          "hi": "दीवार"
+        },
+        {
+          "hi": "छत पर उल्टी चले, पूँछ छोड़ दे"
+        }
+      ],
+      "aliases": ["lizard", "chipkali"]
+    },
+    {
+      "id": "girgit",
+      "en": "Girgit",
+      "hi": "गिरगिट",
+      "close": {
+        "hi": "छिपकली"
+      },
+      "hints": [
+        {
+          "hi": "रंग"
+        },
+        {
+          "hi": "पल-पल रंग बदले"
+        }
+      ],
+      "aliases": ["chameleon"]
+    },
+    {
+      "id": "gilehri",
+      "en": "Gilehri",
+      "hi": "गिलहरी",
+      "close": {
+        "hi": "चूहा"
+      },
+      "hints": [
+        {
+          "hi": "पेड़ पर"
+        },
+        {
+          "hi": "पीठ पर तीन धारी, अखरोट कुतरे"
+        }
+      ],
+      "aliases": ["squirrel", "gilhari"]
+    },
+    {
+      "id": "nevla",
+      "en": "Nevla",
+      "hi": "नेवला",
+      "close": {
+        "hi": "गिलहरी"
+      },
+      "hints": [
+        {
+          "hi": "फुर्तीला"
+        },
+        {
+          "hi": "साँप से लड़ने वाला भूरा"
+        }
+      ],
+      "aliases": ["mongoose", "newla", "neola"]
+    },
+    {
+      "id": "mor",
+      "en": "Mor",
+      "hi": "मोर",
+      "close": {
+        "hi": "तोता"
+      },
+      "hints": [
+        {
+          "hi": "नाच"
+        },
+        {
+          "hi": "नीली गर्दन, पंख फैलाए, राष्ट्रीय पक्षी"
+        }
+      ],
+      "aliases": ["peacock", "peahen", "मोरनी"]
+    },
+    {
+      "id": "tota",
+      "en": "Tota",
+      "hi": "तोता",
+      "close": {
+        "hi": "मैना"
+      },
+      "hints": [
+        {
+          "hi": "हरा"
+        },
+        {
+          "hi": "लाल चोंच, बोली की नकल करे"
+        }
+      ],
+      "aliases": ["parrot", "mithu", "मिट्ठू", "totaa"]
+    },
+    {
+      "id": "kauwa",
+      "en": "Kauwa",
+      "hi": "कौआ",
+      "close": {
+        "hi": "कबूतर"
+      },
+      "hints": [
+        {
+          "hi": "काँव-काँव"
+        },
+        {
+          "hi": "काला, मुंडेर पर बैठे"
+        }
+      ],
+      "aliases": ["crow", "kawwa", "kauaa", "कौवा"]
+    },
+    {
+      "id": "kabootar",
+      "en": "Kabootar",
+      "hi": "कबूतर",
+      "close": {
+        "hi": "गौरैया"
+      },
+      "hints": [
+        {
+          "hi": "गुटरगूँ"
+        },
+        {
+          "hi": "स्लेटी, पहले चिट्ठी ले जाता था"
+        }
+      ],
+      "aliases": ["pigeon", "kabutar"]
+    },
+    {
+      "id": "gauraiya",
+      "en": "Gauraiya",
+      "hi": "गौरैया",
+      "close": {
+        "hi": "कबूतर"
+      },
+      "hints": [
+        {
+          "hi": "छोटी"
+        },
+        {
+          "hi": "भूरी नन्ही, आँगन में दाना चुगे"
+        }
+      ],
+      "aliases": ["sparrow", "chidiya", "चिड़िया", "goraiya"]
+    },
+    {
+      "id": "cheel",
+      "en": "Cheel",
+      "hi": "चील",
+      "close": {
+        "hi": "बाज़"
+      },
+      "hints": [
+        {
+          "hi": "ऊँचाई"
+        },
+        {
+          "hi": "आसमान में गोल चक्कर, फिर झपट्टा"
+        }
+      ],
+      "aliases": ["chil"]
+    },
+    {
+      "id": "ullu",
+      "en": "Ullu",
+      "hi": "उल्लू",
+      "close": {
+        "hi": "चमगादड़"
+      },
+      "hints": [
+        {
+          "hi": "रात"
+        },
+        {
+          "hi": "गोल बड़ी आँखें, गर्दन घुमाए"
+        }
+      ],
+      "aliases": ["owl", "ulloo"]
+    },
+    {
+      "id": "chamgadad",
+      "en": "Chamgadad",
+      "hi": "चमगादड़",
+      "close": {
+        "hi": "उल्लू"
+      },
+      "hints": [
+        {
+          "hi": "उल्टा"
+        },
+        {
+          "hi": "उल्टा लटके, अँधेरे में उड़े"
+        }
+      ],
+      "aliases": ["bat", "chamgadar", "चमगादड"]
+    },
+    {
+      "id": "bagula",
+      "en": "Bagula",
+      "hi": "बगुला",
+      "close": {
+        "hi": "सारस"
+      },
+      "hints": [
+        {
+          "hi": "सफ़ेद"
+        },
+        {
+          "hi": "एक टाँग पर खड़ा, ध्यान लगाए"
+        }
+      ],
+      "aliases": ["heron", "egret", "bagla"]
+    },
+    {
+      "id": "murga",
+      "en": "Murga",
+      "hi": "मुर्गा",
+      "close": {
+        "hi": "बत्तख"
+      },
+      "hints": [
+        {
+          "hi": "कलगी"
+        },
+        {
+          "hi": "सुबह कुकड़ूँ-कूँ"
+        }
+      ],
+      "aliases": ["rooster", "murgi", "मुर्गी"]
+    },
+    {
+      "id": "battakh",
+      "en": "Battakh",
+      "hi": "बत्तख",
+      "close": {
+        "hi": "हंस"
+      },
+      "hints": [
+        {
+          "hi": "तालाब"
+        },
+        {
+          "hi": "क्वैक-क्वैक, चपटी चोंच"
+        }
+      ],
+      "aliases": ["duck", "batakh", "बतख"]
+    },
+    {
+      "id": "hans",
+      "en": "Hans",
+      "hi": "हंस",
+      "close": {
+        "hi": "बत्तख"
+      },
+      "hints": [
+        {
+          "hi": "सफ़ेद पंख"
+        },
+        {
+          "hi": "लंबी गर्दन, झील में तैरे"
+        }
+      ],
+      "aliases": ["swan", "hansa"]
+    },
+    {
+      "id": "koyal",
+      "en": "Koyal",
+      "hi": "कोयल",
+      "close": {
+        "hi": "मोर"
+      },
+      "hints": [
+        {
+          "hi": "मीठी"
+        },
+        {
+          "hi": "काली, आम के पेड़ पर कू-कू"
+        }
+      ],
+      "aliases": ["cuckoo", "koel"]
+    },
+    {
+      "id": "machhli",
+      "en": "Machhli",
+      "hi": "मछली",
+      "close": {
+        "hi": "केकड़ा"
+      },
+      "hints": [
+        {
+          "hi": "पानी"
+        },
+        {
+          "hi": "गलफड़ों से साँस, तैरती"
+        }
+      ],
+      "aliases": ["fish", "machli", "macchi"]
+    },
+    {
+      "id": "kekda",
+      "en": "Kekda",
+      "hi": "केकड़ा",
+      "close": {
+        "hi": "झींगा"
+      },
+      "hints": [
+        {
+          "hi": "पंजे"
+        },
+        {
+          "hi": "टेढ़ा-टेढ़ा चले, कड़ा खोल"
+        }
+      ],
+      "aliases": ["crab", "kekra"]
+    },
+    {
+      "id": "dolphin",
+      "en": "Dolphin",
+      "hi": "डॉल्फ़िन",
+      "close": {
+        "hi": "व्हेल"
+      },
+      "hints": [
+        {
+          "hi": "समुद्र"
+        },
+        {
+          "hi": "समझदार, लहरों में छलाँग"
+        }
+      ],
+      "aliases": ["dolfin", "डॉल्फिन"]
+    },
+    {
+      "id": "whale",
+      "en": "Whale",
+      "hi": "व्हेल",
+      "close": {
+        "hi": "डॉल्फ़िन"
+      },
+      "hints": [
+        {
+          "hi": "विशाल"
+        },
+        {
+          "hi": "सबसे बड़ा समुद्री जीव, फव्वारा छोड़े"
+        }
+      ],
+      "aliases": ["vhel", "whale machhli"]
+    },
+    {
+      "id": "octopus",
+      "en": "Octopus",
+      "hi": "ऑक्टोपस",
+      "close": {
+        "hi": "जेलीफ़िश"
+      },
+      "hints": [
+        {
+          "hi": "स्याही"
+        },
+        {
+          "hi": "आठ लंबी भुजाएँ"
+        }
+      ],
+      "aliases": ["octopas"]
+    },
+    {
+      "id": "mendhak",
+      "en": "Mendhak",
+      "hi": "मेंढक",
+      "close": {
+        "hi": "कछुआ"
+      },
+      "hints": [
+        {
+          "hi": "बारिश"
+        },
+        {
+          "hi": "टर्र-टर्र, लंबी छलाँग"
+        }
+      ],
+      "aliases": ["frog", "mendak", "medhak", "मेढक"]
+    },
+    {
+      "id": "titli",
+      "en": "Titli",
+      "hi": "तितली",
+      "close": {
+        "hi": "पतंगा"
+      },
+      "hints": [
+        {
+          "hi": "रंगीन"
+        },
+        {
+          "hi": "फूलों पर मंडराए, नाज़ुक पंख"
+        }
+      ],
+      "aliases": ["butterfly"]
+    },
+    {
+      "id": "madhumakkhi",
+      "en": "Madhumakkhi",
+      "hi": "मधुमक्खी",
+      "close": {
+        "hi": "ततैया"
+      },
+      "hints": [
+        {
+          "hi": "छत्ता"
+        },
+        {
+          "hi": "शहद बनाए, डंक मारे"
+        }
+      ],
+      "aliases": ["bee", "honeybee", "madhumakhi"]
+    },
+    {
+      "id": "cheenti",
+      "en": "Cheenti",
+      "hi": "चींटी",
+      "close": {
+        "hi": "दीमक"
+      },
+      "hints": [
+        {
+          "hi": "कतार"
+        },
+        {
+          "hi": "नन्ही, चीनी ढूँढ ले"
+        }
+      ],
+      "aliases": ["ant", "chinti", "चिंटी"]
+    },
+    {
+      "id": "machchhar",
+      "en": "Machchhar",
+      "hi": "मच्छर",
+      "close": {
+        "hi": "मक्खी"
+      },
+      "hints": [
+        {
+          "hi": "भिनभिनाहट"
+        },
+        {
+          "hi": "रात में काटे, मलेरिया"
+        }
+      ],
+      "aliases": ["mosquito", "machar", "macchar"]
+    },
+    {
+      "id": "makdi",
+      "en": "Makdi",
+      "hi": "मकड़ी",
+      "close": {
+        "hi": "बिच्छू"
+      },
+      "hints": [
+        {
+          "hi": "जाला"
+        },
+        {
+          "hi": "आठ टाँगें, कोने में जाल"
+        }
+      ],
+      "aliases": ["spider", "makri", "makadi"]
+    },
+    {
+      "id": "bichhoo",
+      "en": "Bichhoo",
+      "hi": "बिच्छू",
+      "close": {
+        "hi": "मकड़ी"
+      },
+      "hints": [
+        {
+          "hi": "डंक"
+        },
+        {
+          "hi": "पूँछ में ज़हर, रेगिस्तान"
+        }
+      ],
+      "aliases": ["scorpion", "bichhu", "bichu"]
+    },
+    {
+      "id": "jugnu",
+      "en": "Jugnu",
+      "hi": "जुगनू",
+      "close": {
+        "hi": "तितली"
+      },
+      "hints": [
+        {
+          "hi": "अँधेरा"
+        },
+        {
+          "hi": "पेट से टिमटिमाए"
+        }
+      ],
+      "aliases": ["firefly"]
+    },
+    {
+      "id": "kenchua",
+      "en": "Kenchua",
+      "hi": "केंचुआ",
+      "close": {
+        "hi": "साँप"
+      },
+      "hints": [
+        {
+          "hi": "मिट्टी"
+        },
+        {
+          "hi": "बिना हड्डी, बारिश में निकले"
+        }
+      ],
+      "aliases": ["earthworm", "kechua"]
+    },
+    {
+      "id": "penguin",
+      "en": "Penguin",
+      "hi": "पेंगुइन",
+      "close": {
+        "hi": "बत्तख"
+      },
+      "hints": [
+        {
+          "hi": "बर्फ़"
+        },
+        {
+          "hi": "काला-सफ़ेद, उड़ न सके, डगमग चले"
+        }
+      ],
+      "aliases": ["penguine", "पेंग्विन"]
+    },
+    {
+      "id": "kangaroo",
+      "en": "Kangaroo",
+      "hi": "कंगारू",
+      "close": {
+        "hi": "ख़रगोश"
+      },
+      "hints": [
+        {
+          "hi": "उछाल"
+        },
+        {
+          "hi": "पेट की थैली में बच्चा"
+        }
+      ],
+      "aliases": ["kangaru"]
+    }
+  ]
+}
