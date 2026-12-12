@@ -698,6 +698,1281 @@
         }
       ],
       "aliases": ["chipku"]
+    },
+    {
+      "id": "coffee-date",
+      "en": "Coffee date",
+      "bn": "কফি ডেট",
+      "close": {
+        "en": "Blind date",
+        "bn": "ব্লাইন্ড ডেট"
+      },
+      "hints": [
+        {
+          "en": "Two cups",
+          "bn": "দুটো কাপ"
+        },
+        {
+          "en": "Cold brew, small talk and stolen glances",
+          "bn": "কোল্ড ব্রু, টুকটাক গল্প আর আড়চোখে তাকানো"
+        }
+      ],
+      "aliases": ["coffee meet"]
+    },
+    {
+      "id": "candlelight-dinner",
+      "en": "Candlelight dinner",
+      "bn": "ক্যান্ডেললাইট ডিনার",
+      "close": {
+        "en": "Coffee date",
+        "bn": "কফি ডেট"
+      },
+      "hints": [
+        {
+          "en": "Romantic table",
+          "bn": "রোমান্টিক টেবিল"
+        },
+        {
+          "en": "Dim lights, rose petals and a fancy menu",
+          "bn": "আবছা আলো, গোলাপের পাপড়ি আর দামি মেনু"
+        }
+      ],
+      "aliases": ["candlelit dinner"]
+    },
+    {
+      "id": "hug",
+      "en": "Hug",
+      "bn": "জড়িয়ে ধরা",
+      "close": {
+        "en": "Holding hands",
+        "bn": "হাত ধরা"
+      },
+      "hints": [
+        {
+          "en": "Warm",
+          "bn": "উষ্ণ"
+        },
+        {
+          "en": "Both arms around someone, tight",
+          "bn": "দুই হাতে কাউকে শক্ত করে আঁকড়ে"
+        }
+      ],
+      "aliases": ["jhoriye dhora", "hugging", "kolakuli kora"]
+    },
+    {
+      "id": "holding-hands",
+      "en": "Holding hands",
+      "bn": "হাত ধরা",
+      "close": {
+        "en": "Hug",
+        "bn": "জড়িয়ে ধরা"
+      },
+      "hints": [
+        {
+          "en": "Fingers",
+          "bn": "আঙুল"
+        },
+        {
+          "en": "Walking in the park, palms together",
+          "bn": "পার্কে হাঁটা, তালুতে তালু"
+        }
+      ],
+      "aliases": ["haat dhora", "hand holding"]
+    },
+    {
+      "id": "wink",
+      "en": "Wink",
+      "bn": "চোখ টিপ",
+      "close": {
+        "en": "Flying kiss",
+        "bn": "ফ্লাইং কিস"
+      },
+      "hints": [
+        {
+          "en": "Signal",
+          "bn": "ইশারা"
+        },
+        {
+          "en": "One eye shut for a secret hint",
+          "bn": "গোপন ইঙ্গিতে একপাশের পলক"
+        }
+      ],
+      "aliases": ["chokh tipa", "chokh mara", "winking"]
+    },
+    {
+      "id": "flying-kiss",
+      "en": "Flying kiss",
+      "bn": "ফ্লাইং কিস",
+      "close": {
+        "en": "Wink",
+        "bn": "চোখ টিপ"
+      },
+      "hints": [
+        {
+          "en": "From afar",
+          "bn": "দূর থেকে"
+        },
+        {
+          "en": "Lips to palm, then blow it over",
+          "bn": "ঠোঁট ছুঁয়ে হাতে ফুঁ দিয়ে পাঠানো"
+        }
+      ],
+      "aliases": ["air kiss", "flying kis"]
+    },
+    {
+      "id": "slow-dance",
+      "en": "Slow dance",
+      "bn": "স্লো ডান্স",
+      "close": {
+        "en": "Dance floor",
+        "bn": "ডান্স ফ্লোর"
+      },
+      "hints": [
+        {
+          "en": "Close together",
+          "bn": "কাছাকাছি"
+        },
+        {
+          "en": "Hands on shoulders, swaying to a soft song",
+          "bn": "কাঁধে হাত, নরম গানে দুলুনি"
+        }
+      ],
+      "aliases": ["couple dance"]
+    },
+    {
+      "id": "dance-floor",
+      "en": "Dance floor",
+      "bn": "ডান্স ফ্লোর",
+      "close": {
+        "en": "DJ",
+        "bn": "ডিজে"
+      },
+      "hints": [
+        {
+          "en": "Moves",
+          "bn": "নাচের ভঙ্গি"
+        },
+        {
+          "en": "Lights flash, everyone jumps in",
+          "bn": "আলো ঝলকায়, সবাই নেমে পড়ে"
+        }
+      ]
+    },
+    {
+      "id": "dj",
+      "en": "DJ",
+      "bn": "ডিজে",
+      "close": {
+        "en": "Karaoke",
+        "bn": "কারাওকে"
+      },
+      "hints": [
+        {
+          "en": "Party music",
+          "bn": "পার্টির গান"
+        },
+        {
+          "en": "Headphones, a mixer and \"put your hands up\"",
+          "bn": "হেডফোন, মিক্সার আর \"হাত ওপরে তোলো\""
+        }
+      ],
+      "aliases": ["disc jockey", "dj party"]
+    },
+    {
+      "id": "karaoke",
+      "en": "Karaoke",
+      "bn": "কারাওকে",
+      "close": {
+        "en": "DJ",
+        "bn": "ডিজে"
+      },
+      "hints": [
+        {
+          "en": "Off-key",
+          "bn": "বেসুরো"
+        },
+        {
+          "en": "Lyrics on a screen, friends grab the mic",
+          "bn": "স্ক্রিনে লিরিক্স, বন্ধুরা মাইক কেড়ে নেয়"
+        }
+      ],
+      "aliases": ["karaoki"]
+    },
+    {
+      "id": "truth-or-dare",
+      "en": "Truth or dare",
+      "bn": "ট্রুথ অর ডেয়ার",
+      "close": {
+        "en": "Spin the bottle",
+        "bn": "বোতল ঘোরানো"
+      },
+      "hints": [
+        {
+          "en": "Party game",
+          "bn": "পার্টির খেলা"
+        },
+        {
+          "en": "Confess a secret or do something silly",
+          "bn": "গোপন কথা স্বীকার, নয়তো পাগলামি"
+        }
+      ],
+      "aliases": ["tod"]
+    },
+    {
+      "id": "spin-the-bottle",
+      "en": "Spin the bottle",
+      "bn": "বোতল ঘোরানো",
+      "close": {
+        "en": "Truth or dare",
+        "bn": "ট্রুথ অর ডেয়ার"
+      },
+      "hints": [
+        {
+          "en": "Circle game",
+          "bn": "গোল হয়ে খেলা"
+        },
+        {
+          "en": "Whoever it points at has to answer",
+          "bn": "যার দিকে মুখ থামে, তাকে উত্তর দিতে হয়"
+        }
+      ],
+      "aliases": ["spin the botol"]
+    },
+    {
+      "id": "bachelor-party",
+      "en": "Bachelor party",
+      "bn": "ব্যাচেলর পার্টি",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Last night single",
+          "bn": "অবিবাহিত শেষ রাত"
+        },
+        {
+          "en": "Friends roast the groom-to-be",
+          "bn": "বন্ধুরা হবু বরকে নিয়ে মজা করে"
+        }
+      ],
+      "aliases": ["bachelorette", "bachelors party"]
+    },
+    {
+      "id": "after-party",
+      "en": "After-party",
+      "bn": "আফটার পার্টি",
+      "close": {
+        "en": "House party",
+        "bn": "হাউস পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Still going",
+          "bn": "এখনো চলছে"
+        },
+        {
+          "en": "The real fun once the event ends",
+          "bn": "অনুষ্ঠান শেষে আসল মজা"
+        }
+      ]
+    },
+    {
+      "id": "house-party",
+      "en": "House party",
+      "bn": "হাউস পার্টি",
+      "close": {
+        "en": "Rooftop party",
+        "bn": "ছাদে পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Parents away",
+          "bn": "বাবা-মা বাইরে"
+        },
+        {
+          "en": "Speakers in the living room, snacks everywhere",
+          "bn": "বসার ঘরে স্পিকার, সবখানে স্ন্যাকস"
+        }
+      ],
+      "aliases": ["home party"]
+    },
+    {
+      "id": "rooftop-party",
+      "en": "Rooftop party",
+      "bn": "ছাদে পার্টি",
+      "close": {
+        "en": "House party",
+        "bn": "হাউস পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Open sky",
+          "bn": "খোলা আকাশ"
+        },
+        {
+          "en": "Fairy lights and music up on the roof",
+          "bn": "মাথার ওপর মরিচবাতি আর গান"
+        }
+      ],
+      "aliases": ["chade party", "roof party"]
+    },
+    {
+      "id": "dress-code",
+      "en": "Dress code",
+      "bn": "ড্রেস কোড",
+      "close": {
+        "en": "Matching outfits",
+        "bn": "ম্যাচিং ড্রেস"
+      },
+      "hints": [
+        {
+          "en": "Theme",
+          "bn": "থিম"
+        },
+        {
+          "en": "\"Everyone in black tonight\"",
+          "bn": "\"আজ সবাই কালো পরবে\""
+        }
+      ]
+    },
+    {
+      "id": "party-crasher",
+      "en": "Party crasher",
+      "bn": "দাওয়াত ছাড়া অতিথি",
+      "close": {
+        "en": "Third wheel",
+        "bn": "কাবাব মে হাড্ডি"
+      },
+      "hints": [
+        {
+          "en": "Uninvited",
+          "bn": "বিনা নিমন্ত্রণে"
+        },
+        {
+          "en": "Walks in and eats like a VIP",
+          "bn": "ঢুকে পড়ে, ভিআইপির মতো খায়"
+        }
+      ],
+      "aliases": ["gate crasher", "bin daowate", "crasher"]
+    },
+    {
+      "id": "surprise-party",
+      "en": "Surprise party",
+      "bn": "সারপ্রাইজ পার্টি",
+      "close": {
+        "en": "Midnight cake",
+        "bn": "রাত বারোটার কেক"
+      },
+      "hints": [
+        {
+          "en": "Hiding",
+          "bn": "লুকিয়ে থাকা"
+        },
+        {
+          "en": "Lights off, then everyone shouts",
+          "bn": "বাতি নেভানো, তারপর সবাই চিৎকার"
+        }
+      ],
+      "aliases": ["surprise"]
+    },
+    {
+      "id": "red-rose",
+      "en": "Red rose",
+      "bn": "লাল গোলাপ",
+      "close": {
+        "en": "Teddy bear",
+        "bn": "টেডি বিয়ার"
+      },
+      "hints": [
+        {
+          "en": "Thorny gift",
+          "bn": "কাঁটাওয়ালা উপহার"
+        },
+        {
+          "en": "One stem from the flower seller for your love",
+          "bn": "ফুলওয়ালার কাছ থেকে প্রিয়জনের জন্য একটা"
+        }
+      ],
+      "aliases": ["golap", "rose", "lal golap"]
+    },
+    {
+      "id": "teddy-bear",
+      "en": "Teddy bear",
+      "bn": "টেডি বিয়ার",
+      "close": {
+        "en": "Red rose",
+        "bn": "লাল গোলাপ"
+      },
+      "hints": [
+        {
+          "en": "Cuddly gift",
+          "bn": "তুলতুলে উপহার"
+        },
+        {
+          "en": "Big soft toy holding a heart",
+          "bn": "হৃদয় হাতে বড় নরম পুতুল"
+        }
+      ],
+      "aliases": ["teddy"]
+    },
+    {
+      "id": "couple-ring",
+      "en": "Couple ring",
+      "bn": "কাপল রিং",
+      "close": {
+        "en": "Matching outfits",
+        "bn": "ম্যাচিং ড্রেস"
+      },
+      "hints": [
+        {
+          "en": "Pair",
+          "bn": "জোড়া"
+        },
+        {
+          "en": "Two matching bands, one for each",
+          "bn": "দুজনের জন্য একই রকম দুটো"
+        }
+      ],
+      "aliases": ["promise ring", "couple rings"]
+    },
+    {
+      "id": "matching-outfits",
+      "en": "Matching outfits",
+      "bn": "ম্যাচিং ড্রেস",
+      "close": {
+        "en": "Couple ring",
+        "bn": "কাপল রিং"
+      },
+      "hints": [
+        {
+          "en": "Same colour",
+          "bn": "একই রং"
+        },
+        {
+          "en": "Both in the same shirt for the photo",
+          "bn": "ছবির জন্য দুজনে একই জামা"
+        }
+      ],
+      "aliases": ["couple dress", "matching dress", "twinning"]
+    },
+    {
+      "id": "left-on-seen",
+      "en": "Left on seen",
+      "bn": "সিন করে রেখে দেওয়া",
+      "close": {
+        "en": "Ghosting",
+        "bn": "ঘোস্টিং"
+      },
+      "hints": [
+        {
+          "en": "Ignored",
+          "bn": "পাত্তা না পাওয়া"
+        },
+        {
+          "en": "Read at 10:42, still no answer",
+          "bn": "১০:৪২-এ দেখেছে, উত্তর নেই"
+        }
+      ],
+      "aliases": ["seen zone", "seen kore reply na"]
+    },
+    {
+      "id": "double-texting",
+      "en": "Double texting",
+      "bn": "ডাবল টেক্সটিং",
+      "close": {
+        "en": "Left on seen",
+        "bn": "সিন করে রেখে দেওয়া"
+      },
+      "hints": [
+        {
+          "en": "Impatient",
+          "bn": "অধৈর্য"
+        },
+        {
+          "en": "\"Hello?\" sent again before any reply",
+          "bn": "উত্তর আসার আগেই আবার \"হ্যালো?\""
+        }
+      ],
+      "aliases": ["double text"]
+    },
+    {
+      "id": "good-night-text",
+      "en": "Good night text",
+      "bn": "গুড নাইট মেসেজ",
+      "close": {
+        "en": "Late-night call",
+        "bn": "রাত জেগে ফোনালাপ"
+      },
+      "hints": [
+        {
+          "en": "Before sleep",
+          "bn": "ঘুমের আগে"
+        },
+        {
+          "en": "\"Sweet dreams\" with a moon emoji",
+          "bn": "চাঁদের ইমোজি দিয়ে \"মিষ্টি স্বপ্ন\""
+        }
+      ],
+      "aliases": ["gn text", "good night message"]
+    },
+    {
+      "id": "rag-bhangano",
+      "en": "Rag bhangano",
+      "bn": "রাগ ভাঙানো",
+      "close": {
+        "en": "Patch-up",
+        "bn": "মিটমাট"
+      },
+      "hints": [
+        {
+          "en": "Making up",
+          "bn": "অভিমান দূর করা"
+        },
+        {
+          "en": "Sorry, chocolates and a silly song",
+          "bn": "সরি, চকলেট আর একটা বোকা গান"
+        }
+      ],
+      "aliases": ["rag vangano", "mood fixing"]
+    },
+    {
+      "id": "secret-admirer",
+      "en": "Secret admirer",
+      "bn": "গোপন ভক্ত",
+      "close": {
+        "en": "Crush",
+        "bn": "ক্রাশ"
+      },
+      "hints": [
+        {
+          "en": "Anonymous",
+          "bn": "নাম ছাড়া"
+        },
+        {
+          "en": "Unsigned notes and a rose on your desk",
+          "bn": "নাম না লেখা চিরকুট আর টেবিলে গোলাপ"
+        }
+      ],
+      "aliases": ["secret lover", "gopon prem"]
+    },
+    {
+      "id": "story-reply",
+      "en": "Story reply",
+      "bn": "স্টোরি রিপ্লাই",
+      "close": {
+        "en": "Profile stalking",
+        "bn": "প্রোফাইল ঘাঁটা"
+      },
+      "hints": [
+        {
+          "en": "Excuse to talk",
+          "bn": "কথা বলার অজুহাত"
+        },
+        {
+          "en": "A fire emoji on their latest post",
+          "bn": "নতুন পোস্টে একটা আগুনের ইমোজি"
+        }
+      ],
+      "aliases": ["story replay"]
+    },
+    {
+      "id": "couple-goals",
+      "en": "Couple goals",
+      "bn": "কাপল গোলস",
+      "close": {
+        "en": "Couple selfie",
+        "bn": "কাপল সেলফি"
+      },
+      "hints": [
+        {
+          "en": "Envy",
+          "bn": "ঈর্ষা"
+        },
+        {
+          "en": "Friends tag each other on cute pairs",
+          "bn": "সুন্দর জুটির ছবিতে বন্ধুদের ট্যাগ"
+        }
+      ],
+      "aliases": ["relationship goals"]
+    },
+    {
+      "id": "soulmate",
+      "en": "Soulmate",
+      "bn": "মনের মানুষ",
+      "close": {
+        "en": "Crush",
+        "bn": "ক্রাশ"
+      },
+      "hints": [
+        {
+          "en": "Destiny",
+          "bn": "নিয়তি"
+        },
+        {
+          "en": "The one who just gets you",
+          "bn": "যে না বলতেই বোঝে"
+        }
+      ],
+      "aliases": ["moner manush"]
+    },
+    {
+      "id": "speed-dating",
+      "en": "Speed dating",
+      "bn": "স্পিড ডেটিং",
+      "close": {
+        "en": "Blind date",
+        "bn": "ব্লাইন্ড ডেট"
+      },
+      "hints": [
+        {
+          "en": "Timer",
+          "bn": "টাইমার"
+        },
+        {
+          "en": "Five minutes each, then the bell rings",
+          "bn": "প্রতিজনের সাথে পাঁচ মিনিট, তারপর ঘণ্টা"
+        }
+      ],
+      "aliases": ["speed date"]
+    },
+    {
+      "id": "double-date",
+      "en": "Double date",
+      "bn": "ডাবল ডেট",
+      "close": {
+        "en": "Third wheel",
+        "bn": "কাবাব মে হাড্ডি"
+      },
+      "hints": [
+        {
+          "en": "Two couples",
+          "bn": "দুই জুটি"
+        },
+        {
+          "en": "Four people, one table, best friends' partners",
+          "bn": "চারজন, এক টেবিল, বেস্ট ফ্রেন্ডের পার্টনার"
+        }
+      ],
+      "aliases": ["double dating"]
+    },
+    {
+      "id": "third-wheel",
+      "en": "Third wheel",
+      "bn": "কাবাব মে হাড্ডি",
+      "close": {
+        "en": "Wingman",
+        "bn": "উইংম্যান"
+      },
+      "hints": [
+        {
+          "en": "Odd one out",
+          "bn": "বাড়তি জন"
+        },
+        {
+          "en": "The friend tagging along with a couple",
+          "bn": "জুটির সাথে লেপ্টে থাকা বন্ধু"
+        }
+      ],
+      "aliases": ["kabab me haddi", "kabab mein haddi"]
+    },
+    {
+      "id": "date-night",
+      "en": "Date night",
+      "bn": "ডেট নাইট",
+      "close": {
+        "en": "Coffee date",
+        "bn": "কফি ডেট"
+      },
+      "hints": [
+        {
+          "en": "Just us two",
+          "bn": "শুধু আমরা দুজন"
+        },
+        {
+          "en": "Phones away, dressed up for each other",
+          "bn": "ফোন সরিয়ে, একে অপরের জন্য সেজে"
+        }
+      ]
+    },
+    {
+      "id": "movie-date",
+      "en": "Movie date",
+      "bn": "মুভি ডেট",
+      "close": {
+        "en": "Coffee date",
+        "bn": "কফি ডেট"
+      },
+      "hints": [
+        {
+          "en": "Popcorn",
+          "bn": "পপকর্ন"
+        },
+        {
+          "en": "Back row seats in the dark hall",
+          "bn": "অন্ধকার হলের শেষ সারির সিট"
+        }
+      ],
+      "aliases": ["cinema date", "movie dating"]
+    },
+    {
+      "id": "rickshaw-date",
+      "en": "Rickshaw date",
+      "bn": "রিকশায় ডেট",
+      "close": {
+        "en": "Long drive",
+        "bn": "লং ড্রাইভ"
+      },
+      "hints": [
+        {
+          "en": "Hood up",
+          "bn": "হুড তোলা"
+        },
+        {
+          "en": "Two on one seat, aimless ride in the evening",
+          "bn": "এক সিটে দুজন, সন্ধ্যায় উদ্দেশ্যহীন ঘোরা"
+        }
+      ],
+      "aliases": ["rickshaw ride", "rickshaw e ghora"]
+    },
+    {
+      "id": "long-drive",
+      "en": "Long drive",
+      "bn": "লং ড্রাইভ",
+      "close": {
+        "en": "Rickshaw date",
+        "bn": "রিকশায় ডেট"
+      },
+      "hints": [
+        {
+          "en": "Open road",
+          "bn": "খোলা রাস্তা"
+        },
+        {
+          "en": "Windows down, music up, nowhere to go",
+          "bn": "জানালা খোলা, গান জোরে, কোথাও যাওয়ার নেই"
+        }
+      ]
+    },
+    {
+      "id": "love-poem",
+      "en": "Love poem",
+      "bn": "প্রেমের কবিতা",
+      "close": {
+        "en": "Love letter",
+        "bn": "প্রেমপত্র"
+      },
+      "hints": [
+        {
+          "en": "Rhymes",
+          "bn": "ছন্দ"
+        },
+        {
+          "en": "Verses written for one special person",
+          "bn": "একজন বিশেষ মানুষের জন্য লেখা পঙ্‌ক্তি"
+        }
+      ],
+      "aliases": ["romantic poem"]
+    },
+    {
+      "id": "serenade",
+      "en": "Serenade",
+      "bn": "গিটার হাতে গান",
+      "close": {
+        "en": "Karaoke",
+        "bn": "কারাওকে"
+      },
+      "hints": [
+        {
+          "en": "Under the window",
+          "bn": "জানালার নিচে"
+        },
+        {
+          "en": "Strumming a love song for someone",
+          "bn": "কারও জন্য তারের বাজনায় প্রেমের সুর"
+        }
+      ],
+      "aliases": ["serenading", "guitar song"]
+    },
+    {
+      "id": "cuddle",
+      "en": "Cuddle",
+      "bn": "আদর",
+      "close": {
+        "en": "Hug",
+        "bn": "জড়িয়ে ধরা"
+      },
+      "hints": [
+        {
+          "en": "Cosy",
+          "bn": "আরাম"
+        },
+        {
+          "en": "Snuggling on the sofa with a blanket",
+          "bn": "কম্বল মুড়ি দিয়ে সোফায় গুটিসুটি"
+        }
+      ],
+      "aliases": ["cuddling", "ador"]
+    },
+    {
+      "id": "forehead-kiss",
+      "en": "Forehead kiss",
+      "bn": "কপালে চুমু",
+      "close": {
+        "en": "Flying kiss",
+        "bn": "ফ্লাইং কিস"
+      },
+      "hints": [
+        {
+          "en": "Tender",
+          "bn": "কোমল"
+        },
+        {
+          "en": "Lips gently above the eyebrows",
+          "bn": "ভুরুর ওপরে আলতো ছোঁয়া"
+        }
+      ],
+      "aliases": ["kopale chumu"]
+    },
+    {
+      "id": "never-have-i-ever",
+      "en": "Never have I ever",
+      "bn": "নেভার হ্যাভ আই এভার",
+      "close": {
+        "en": "Truth or dare",
+        "bn": "ট্রুথ অর ডেয়ার"
+      },
+      "hints": [
+        {
+          "en": "Fingers down",
+          "bn": "আঙুল নামাও"
+        },
+        {
+          "en": "Confession game, put a finger down",
+          "bn": "স্বীকারোক্তির খেলা, আঙুল ভাঁজ করো"
+        }
+      ],
+      "aliases": ["nhie"]
+    },
+    {
+      "id": "dumb-charades",
+      "en": "Dumb charades",
+      "bn": "ডাম্ব শারাডস",
+      "close": {
+        "en": "Never have I ever",
+        "bn": "নেভার হ্যাভ আই এভার"
+      },
+      "hints": [
+        {
+          "en": "Acting",
+          "bn": "অভিনয়"
+        },
+        {
+          "en": "Act out a film title without speaking",
+          "bn": "কথা না বলে সিনেমার নাম অভিনয় করো"
+        }
+      ],
+      "aliases": ["charades", "dumb sharads"]
+    },
+    {
+      "id": "pass-the-parcel",
+      "en": "Pass the parcel",
+      "bn": "বালিশ খেলা",
+      "close": {
+        "en": "Musical chairs",
+        "bn": "মিউজিক্যাল চেয়ার"
+      },
+      "hints": [
+        {
+          "en": "Music stops",
+          "bn": "গান থামে"
+        },
+        {
+          "en": "Hand it round, whoever holds it is out",
+          "bn": "হাতে হাতে ঘোরে, যার হাতে থামে সে আউট"
+        }
+      ],
+      "aliases": ["balish khela", "pass the pillow"]
+    },
+    {
+      "id": "midnight-cake",
+      "en": "Midnight cake",
+      "bn": "রাত বারোটার কেক",
+      "close": {
+        "en": "Surprise party",
+        "bn": "সারপ্রাইজ পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Twelve o'clock",
+          "bn": "ঠিক মাঝরাতে"
+        },
+        {
+          "en": "Friends barge in with candles and frosting",
+          "bn": "মোমবাতি আর ক্রিম নিয়ে বন্ধুদের হানা"
+        }
+      ],
+      "aliases": ["midnight cake cutting", "12 am cake"]
+    },
+    {
+      "id": "disco-light",
+      "en": "Disco light",
+      "bn": "ডিস্কো লাইট",
+      "close": {
+        "en": "DJ",
+        "bn": "ডিজে"
+      },
+      "hints": [
+        {
+          "en": "Spinning colours",
+          "bn": "ঘূর্ণি রং"
+        },
+        {
+          "en": "Mirror ball throws spots on the wall",
+          "bn": "আয়নার গোলক দেয়ালে আলোর ফোঁটা ছড়ায়"
+        }
+      ],
+      "aliases": ["disco ball", "party light"]
+    },
+    {
+      "id": "costume-party",
+      "en": "Costume party",
+      "bn": "কস্টিউম পার্টি",
+      "close": {
+        "en": "Dress code",
+        "bn": "ড্রেস কোড"
+      },
+      "hints": [
+        {
+          "en": "Dress up",
+          "bn": "সাজগোজ"
+        },
+        {
+          "en": "Come as a vampire or a superhero",
+          "bn": "ভ্যাম্পায়ার বা সুপারহিরো সেজে এসো"
+        }
+      ],
+      "aliases": ["fancy dress party", "fancy dress"]
+    },
+    {
+      "id": "bbq-party",
+      "en": "BBQ party",
+      "bn": "বারবিকিউ পার্টি",
+      "close": {
+        "en": "Rooftop party",
+        "bn": "ছাদে পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Grill smoke",
+          "bn": "গ্রিলের ধোঁয়া"
+        },
+        {
+          "en": "Winter night, chicken on skewers, fanning coals",
+          "bn": "শীতের রাত, শিকে মুরগি, কয়লায় বাতাস"
+        }
+      ],
+      "aliases": ["barbecue", "bbq", "barbecue party"]
+    },
+    {
+      "id": "pajama-party",
+      "en": "Pajama party",
+      "bn": "পাজামা পার্টি",
+      "close": {
+        "en": "House party",
+        "bn": "হাউস পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Sleepover",
+          "bn": "রাতভর থাকা"
+        },
+        {
+          "en": "Friends stay over in night clothes, gossip till dawn",
+          "bn": "রাতের জামায় বন্ধুরা থাকে, ভোর পর্যন্ত গল্প"
+        }
+      ],
+      "aliases": ["sleepover", "pyjama party"]
+    },
+    {
+      "id": "girls-night-out",
+      "en": "Girls' night out",
+      "bn": "গার্লস নাইট আউট",
+      "close": {
+        "en": "Bachelor party",
+        "bn": "ব্যাচেলর পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Besties",
+          "bn": "প্রাণের বান্ধবী"
+        },
+        {
+          "en": "Dressed up, dinner and endless selfies",
+          "bn": "সেজেগুজে ডিনার আর অগুনতি সেলফি"
+        }
+      ],
+      "aliases": ["gno", "girls night"]
+    },
+    {
+      "id": "bonfire",
+      "en": "Bonfire",
+      "bn": "ক্যাম্পফায়ার",
+      "close": {
+        "en": "BBQ party",
+        "bn": "বারবিকিউ পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Flames",
+          "bn": "আগুনের শিখা"
+        },
+        {
+          "en": "Circle round the fire with a guitar",
+          "bn": "আগুন ঘিরে গোল হয়ে গিটার"
+        }
+      ],
+      "aliases": ["campfire"]
+    },
+    {
+      "id": "heart-emoji",
+      "en": "Heart emoji",
+      "bn": "লাভ ইমোজি",
+      "close": {
+        "en": "Story reply",
+        "bn": "স্টোরি রিপ্লাই"
+      },
+      "hints": [
+        {
+          "en": "Red symbol",
+          "bn": "লাল চিহ্ন"
+        },
+        {
+          "en": "Sent instead of words in a chat",
+          "bn": "চ্যাটে কথার বদলে পাঠানো"
+        }
+      ],
+      "aliases": ["love emoji", "heart", "dil emoji"]
+    },
+    {
+      "id": "blocking-the-ex",
+      "en": "Blocking the ex",
+      "bn": "এক্সকে ব্লক",
+      "close": {
+        "en": "Ghosting",
+        "bn": "ঘোস্টিং"
+      },
+      "hints": [
+        {
+          "en": "Moving on",
+          "bn": "ভুলে যাওয়া"
+        },
+        {
+          "en": "Gone from every app in one tap",
+          "bn": "এক চাপে সব অ্যাপ থেকে উধাও"
+        }
+      ],
+      "aliases": ["block ex", "ex block"]
+    },
+    {
+      "id": "relationship-status",
+      "en": "Relationship status",
+      "bn": "রিলেশনশিপ স্ট্যাটাস",
+      "close": {
+        "en": "Single",
+        "bn": "সিঙ্গেল"
+      },
+      "hints": [
+        {
+          "en": "Profile",
+          "bn": "প্রোফাইল"
+        },
+        {
+          "en": "\"It's complicated\" for everyone to see",
+          "bn": "সবার চোখের সামনে \"জটিল\""
+        }
+      ],
+      "aliases": ["relation status"]
+    },
+    {
+      "id": "single",
+      "en": "Single",
+      "bn": "সিঙ্গেল",
+      "close": {
+        "en": "Situationship",
+        "bn": "সিচুয়েশনশিপ"
+      },
+      "hints": [
+        {
+          "en": "Free bird",
+          "bn": "মুক্ত পাখি"
+        },
+        {
+          "en": "No partner, no one to text at night",
+          "bn": "সঙ্গী নেই, রাতে মেসেজ দেওয়ার কেউ নেই"
+        }
+      ],
+      "aliases": ["singel", "single life"]
+    },
+    {
+      "id": "love-guru",
+      "en": "Love guru",
+      "bn": "লাভ গুরু",
+      "close": {
+        "en": "Wingman",
+        "bn": "উইংম্যান"
+      },
+      "hints": [
+        {
+          "en": "Advice",
+          "bn": "পরামর্শ"
+        },
+        {
+          "en": "The friend who knows every trick, yet is alone",
+          "bn": "যে বন্ধু সব কৌশল জানে, অথচ একা"
+        }
+      ],
+      "aliases": ["love expert"]
+    },
+    {
+      "id": "overthinking",
+      "en": "Overthinking",
+      "bn": "ওভারথিংকিং",
+      "close": {
+        "en": "Jealous partner",
+        "bn": "হিংসুটে পার্টনার"
+      },
+      "hints": [
+        {
+          "en": "Spiral",
+          "bn": "দুশ্চিন্তার ঘূর্ণি"
+        },
+        {
+          "en": "\"Why did they reply 'ok' and not 'okay'?\"",
+          "bn": "\"'ঠিক আছে' না লিখে 'ok' কেন লিখল?\""
+        }
+      ],
+      "aliases": ["overthink"]
+    },
+    {
+      "id": "butterflies",
+      "en": "Butterflies in the stomach",
+      "bn": "পেটে প্রজাপতি",
+      "close": {
+        "en": "Blushing",
+        "bn": "লজ্জায় লাল"
+      },
+      "hints": [
+        {
+          "en": "Nervous thrill",
+          "bn": "কাঁপুনি মেশানো আনন্দ"
+        },
+        {
+          "en": "That flutter when your crush walks in",
+          "bn": "ক্রাশ সামনে এলে ভেতরে সুড়সুড়ি"
+        }
+      ],
+      "aliases": ["butterflies", "pete projapoti"]
+    },
+    {
+      "id": "party-popper",
+      "en": "Party popper",
+      "bn": "পার্টি পপার",
+      "close": {
+        "en": "Disco light",
+        "bn": "ডিস্কো লাইট"
+      },
+      "hints": [
+        {
+          "en": "Bang",
+          "bn": "ঠাস"
+        },
+        {
+          "en": "Pull the string, confetti flies",
+          "bn": "সুতো টানলেই রঙিন কাগজ ওড়ে"
+        }
+      ],
+      "aliases": ["confetti popper", "popper"]
+    },
+    {
+      "id": "balloons",
+      "en": "Balloons",
+      "bn": "বেলুন",
+      "close": {
+        "en": "Party popper",
+        "bn": "পার্টি পপার"
+      },
+      "hints": [
+        {
+          "en": "Blow up",
+          "bn": "ফোলানো"
+        },
+        {
+          "en": "Hearts and numbers taped to the wall",
+          "bn": "দেয়ালে হৃদয় আর সংখ্যার আকারে"
+        }
+      ],
+      "aliases": ["balloon", "belun"]
+    },
+    {
+      "id": "awkward-silence",
+      "en": "Awkward silence",
+      "bn": "অস্বস্তিকর নীরবতা",
+      "close": {
+        "en": "Blind date",
+        "bn": "ব্লাইন্ড ডেট"
+      },
+      "hints": [
+        {
+          "en": "Nothing to say",
+          "bn": "বলার কিছু নেই"
+        },
+        {
+          "en": "Both stare at the menu for too long",
+          "bn": "দুজনেই অনেকক্ষণ মেনুর দিকে তাকিয়ে"
+        }
+      ],
+      "aliases": ["awkward pause"]
+    },
+    {
+      "id": "dimple",
+      "en": "Dimple",
+      "bn": "গালে টোল",
+      "close": {
+        "en": "Blushing",
+        "bn": "লজ্জায় লাল"
+      },
+      "hints": [
+        {
+          "en": "Cute smile",
+          "bn": "মিষ্টি হাসি"
+        },
+        {
+          "en": "A little dent in the cheek when they laugh",
+          "bn": "হাসলে মুখে ছোট্ট খাঁজ"
+        }
+      ],
+      "aliases": ["dimples", "tol pora"]
+    },
+    {
+      "id": "couple-fight",
+      "en": "Couple fight",
+      "bn": "কাপলের ঝগড়া",
+      "close": {
+        "en": "Breakup",
+        "bn": "ব্রেকআপ"
+      },
+      "hints": [
+        {
+          "en": "Sulking",
+          "bn": "অভিমান"
+        },
+        {
+          "en": "\"I'm fine\" that is not fine at all",
+          "bn": "\"আমি ঠিক আছি\" যা একদম ঠিক না"
+        }
+      ],
+      "aliases": ["lovers' quarrel", "jhogra"]
     }
   ]
 }
