@@ -281,5 +281,9 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   address); `npm run dev` passes it empty so local dev, phones on the same Wi-Fi and the tests
   accept any. Checked locally with the origin restricted as in production: the full e2e suite
   passes and another origin gets 403.
+- **Live (12 Dec 2026):** the web app is the Vercel project "lukochuri" (team idk-5618), production at
+  https://lukochuri.vercel.app, deployed from this branch. Vercel Authentication stays on for previews
+  only. The room server is not deployed yet, so Online room says it cannot reach the server; once it
+  is, set `VITE_SERVER_URL` on the Vercel project and redeploy.
 - **Preview deployments** of the web app use the production room server only if their address is
   added to `ALLOWED_ORIGINS`; by default only the production address is.

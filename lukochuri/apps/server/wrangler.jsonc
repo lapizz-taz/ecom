@@ -12,6 +12,6 @@
   "vars": {
     // Comma-separated web origins allowed to use the rooms (the deployed web app). Empty: any.
     // `npm run dev` sets it empty, so local dev and the e2e tests accept any origin.
-    "ALLOWED_ORIGINS": "",
+    "ALLOWED_ORIGINS": "https://lukochuri.vercel.app",
   },
 }
