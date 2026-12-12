@@ -9,6 +9,7 @@ import { BLOCK_TYPES, PRODUCT_BLOCKS, toggleBlock, type ProductBlock } from '@/f
 import { resolveTheme, type Storefront } from '@/features/storefront/theme'
 import { currentPresetId } from '@/features/storefront/theme-presets'
 import { WebsiteGate } from '@/features/storefront/website-off'
+import { WebsiteSettings } from '@/features/settings/website-settings'
 import { BlockThumb } from '@/features/theme-editor/block-library'
 import { ThemeLibrary } from '@/features/theme-editor/theme-library'
 import { useThemeDraft } from '@/features/theme-editor/use-theme-draft'
@@ -123,6 +124,15 @@ function ThemesPage() {
             })}
           </div>
         )}
+      </section>
+
+      {/* The website's own settings (moved here from Settings → Business profile on 12 Dec 2026). */}
+      <section id="settings" className="scroll-mt-20 space-y-3" aria-labelledby="website-settings">
+        <div>
+          <h2 id="website-settings" className="text-base font-medium">Website settings</h2>
+          <p className="text-sm text-muted-foreground">Your home page, the boxes customers fill in at checkout, and your policy pages. Each one saves when you press Save, straight to your live store.</p>
+        </div>
+        <WebsiteSettings />
       </section>
 
       {/* Unsaved switches: save as a draft or publish. */}
