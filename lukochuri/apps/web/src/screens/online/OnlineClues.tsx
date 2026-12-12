@@ -1,4 +1,10 @@
-import { MAX_CLUE_LENGTH, type Card, type Language, type PlayerView } from '@lukochuri/engine';
+import {
+  MAX_CLUE_LENGTH,
+  type Card,
+  type Language,
+  type PlayerView,
+  type PublicPlayer,
+} from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
@@ -8,7 +14,7 @@ import { feedback } from '../../lib/feedback';
 import { useT } from '../../lib/i18n';
 import { useTable } from '../../lib/table';
 import { ClueList } from '../game/ClueList';
-import { GameFrame, playerOf, WordText } from '../game/shared';
+import { GameFrame, PartnerLine, playerOf, WordText } from '../game/shared';
 
 /**
  * Online clues. Normal mode: the speaker types a clue or says it out loud; the host can move
@@ -106,7 +112,9 @@ function TurnClues({ view }: { view: PlayerView }) {
             </h1>
           </motion.div>
         </AnimatePresence>
-        {me.card && <CardChip card={me.card} language={view.settings.language} />}
+        {me.card && (
+          <CardChip card={me.card} language={view.settings.language} players={view.players} />
+        )}
       </div>
       <ClueList view={view} />
     </GameFrame>
@@ -157,7 +165,9 @@ function GhostClues({ view }: { view: PlayerView }) {
             {t('clues.ghostWaiting', { count: n(waiting) })}
           </p>
         )}
-        {me.card && <CardChip card={me.card} language={view.settings.language} />}
+        {me.card && (
+          <CardChip card={me.card} language={view.settings.language} players={view.players} />
+        )}
       </div>
       <ClueList view={view} />
     </GameFrame>
@@ -204,7 +214,15 @@ function ClueInput({ onSend, extra }: { onSend: (text: string) => void; extra?: 
 }
 
 /** Hold to glance at your own card again during the clues. */
-function CardChip({ card, language }: { card: Card; language: Language }) {
+function CardChip({
+  card,
+  language,
+  players,
+}: {
+  card: Card;
+  language: Language;
+  players: readonly PublicPlayer[];
+}) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   if (card.kind === 'spectator') return null;
@@ -231,7 +249,10 @@ function CardChip({ card, language }: { card: Card; language: Language }) {
         card.kind === 'word' ? (
           <WordText word={card.word} language={language} size="md" />
         ) : (
-          <span className="font-bold">{t('reveal.youAreImposter')}</span>
+          <span className="flex flex-col items-center gap-0.5">
+            <span className="font-bold">{t('reveal.youAreImposter')}</span>
+            <PartnerLine ids={card.partnerIds} players={players} compact />
+          </span>
         )
       ) : (
         <span className="text-sm font-semibold">{t('online.peekCard')}</span>

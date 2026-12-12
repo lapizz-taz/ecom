@@ -52,6 +52,11 @@ export interface Settings {
   voteSec: 0 | 30 | 60 | 90;
   hint: HintLevel;
   imposterNeverFirst: boolean;
+  /**
+   * With two imposters in a round, each one's card names the other (not in blind mode, where an
+   * imposter does not know they are one). Missing in games saved before it existed: read as on.
+   */
+  imposterTeam: boolean;
   lastGasp: boolean;
   rounds: number | 'endless';
   packIds: string[];

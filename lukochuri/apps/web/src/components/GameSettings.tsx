@@ -47,6 +47,12 @@ export function GameSettings({
     ...custom,
   ];
   const chooseMode = (mode: Mode) => setSettings({ mode, ...MODE_PRESETS[mode] });
+  // "Imposters know each other" matters only when a round can have two (never in blind mode,
+  // where an imposter does not know they are one).
+  const canHaveTwo =
+    s.mode === 'doubleTrouble' ||
+    s.mode === 'chaos' ||
+    (s.mode !== 'blind' && s.imposterCount !== 1);
 
   return (
     <>
@@ -266,6 +272,14 @@ export function GameSettings({
                     checked={s.imposterNeverFirst}
                     onChange={(imposterNeverFirst) => setSettings({ imposterNeverFirst })}
                   />
+                  {canHaveTwo && (
+                    <Switch
+                      label={t('settings.imposterTeam')}
+                      hint={t('settings.imposterTeamHint')}
+                      checked={s.imposterTeam !== false}
+                      onChange={(imposterTeam) => setSettings({ imposterTeam })}
+                    />
+                  )}
                   {s.mode !== 'blind' && (
                     <Switch
                       label={t('settings.lastGasp')}

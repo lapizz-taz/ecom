@@ -100,6 +100,40 @@ export function WordText({
   );
 }
 
+/**
+ * On an imposter's card when imposters know each other: who the other imposter is. Only ever
+ * rendered from the imposter's own card (the engine puts partnerIds on no one else's view).
+ */
+export function PartnerLine({
+  ids,
+  players,
+  compact = false,
+}: {
+  ids: readonly string[];
+  players: readonly PublicPlayer[];
+  compact?: boolean;
+}) {
+  const { t } = useT();
+  const partners = ids
+    .map((id) => players.find((p) => p.id === id))
+    .filter((p): p is PublicPlayer => !!p);
+  if (partners.length === 0) return null;
+  return (
+    <span
+      data-testid="card-partner"
+      className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 ${compact ? 'text-sm' : 'mt-1 rounded-xl bg-ember/10 px-3 py-2'}`}
+    >
+      <span className="text-sm opacity-80">{t('reveal.partner')}:</span>
+      {partners.map((p) => (
+        <span key={p.id} className="inline-flex items-center gap-1.5 font-bold">
+          {!compact && <Avatar avatar={p.avatar} size={24} />}
+          {p.name}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Under a host-only button: what everyone else sees instead. */
 export function WaitForHost() {
   const { t } = useT();

@@ -196,15 +196,25 @@ describe('secrecy', () => {
             expect(viewFor(alt, viewer)).toEqual(viewFor(s, viewer));
             compared++;
           }
-          // With two imposters, neither can tell who the other one is.
           if (imps.length === 2) {
-            const x = imps[0] as string;
+            const [x, y] = imps as [string, string];
             const swapIn = civs[0] as string;
-            const alt = JSON.parse(JSON.stringify(s)) as GameState;
+            const clone = (g: GameState) => JSON.parse(JSON.stringify(g)) as GameState;
+            const alt = clone(s);
             (alt.round as NonNullable<GameState['round']>).imposterIds = [x, swapIn];
+            // Outside their own card, an imposter learns nothing about the other one.
             const strip = (v: ReturnType<typeof viewFor>) => ({ ...v, me: null });
             expect(strip(viewFor(alt, x))).toEqual(strip(viewFor(s, x)));
-            expect(viewFor(alt, x).me?.card).toEqual(viewFor(s, x).me?.card);
+            // Imposters know each other (the default): the card names exactly the other one.
+            const card = viewFor(s, x).me?.card;
+            if (card?.kind === 'imposter') expect(card.partnerIds).toEqual([y]);
+            // Switched off, neither can tell who the other one is.
+            const off = (g: GameState) => {
+              const c = clone(g);
+              c.settings.imposterTeam = false;
+              return c;
+            };
+            expect(viewFor(off(alt), x).me?.card).toEqual(viewFor(off(s), x).me?.card);
           }
         }
         expect(compared).toBeGreaterThan(10);
@@ -294,6 +304,32 @@ describe('secrecy', () => {
     expect(outcome?.eliminatedWasImposter).toBe(false);
     expect(outcome?.imposterIds).toEqual(imposters(s));
     expect(Object.keys(outcome?.votes ?? {})).toHaveLength(4);
+  });
+
+  it('two imposters see each other on their own cards, and nobody else sees either', () => {
+    const s = start(8, { seed: 3, settings: { mode: 'doubleTrouble' } });
+    const [a, b] = imposters(s) as [string, string];
+    expect(viewFor(s, a).me?.card).toMatchObject({ kind: 'imposter', partnerIds: [b] });
+    expect(viewFor(s, b).me?.card).toMatchObject({ kind: 'imposter', partnerIds: [a] });
+    for (const viewer of [null, ...civilians(s)]) {
+      const json = JSON.stringify(viewFor(s, viewer));
+      expect(json).not.toContain('partnerIds');
+    }
+    // Switched off: an imposter is alone, as before.
+    const off = start(8, { seed: 3, settings: { mode: 'doubleTrouble', imposterTeam: false } });
+    for (const id of imposters(off)) {
+      expect(viewFor(off, id).me?.card).toMatchObject({ kind: 'imposter', partnerIds: [] });
+    }
+  });
+
+  it('blind imposters never learn of a partner: they do not know they are imposters', () => {
+    const s = start(8, { seed: 3, settings: { mode: 'blind', imposterCount: 2 } });
+    expect(imposters(s)).toHaveLength(2);
+    for (const id of imposters(s)) {
+      const json = JSON.stringify(viewFor(s, id));
+      expect(viewFor(s, id).me?.card?.kind).toBe('word');
+      expect(json).not.toContain('partnerIds');
+    }
   });
 
   it('blind mode reveals the close word at the result', () => {

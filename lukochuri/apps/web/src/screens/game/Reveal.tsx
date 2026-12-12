@@ -1,4 +1,4 @@
-import type { Card, Language, PlayerView } from '@lukochuri/engine';
+import type { Card, Language, PlayerView, PublicPlayer } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Mascot } from '../../components/Mascot';
@@ -7,7 +7,7 @@ import { useT } from '../../lib/i18n';
 import { afterReveal, nextToReveal, seated } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp, usePrivateView } from '../../store/app';
-import { GameFrame, PassPhone, playerOf, WordText } from './shared';
+import { GameFrame, PartnerLine, PassPhone, playerOf, WordText } from './shared';
 
 export function Reveal({ view }: { view: PlayerView }) {
   const { t, n } = useT();
@@ -88,6 +88,7 @@ export function Reveal({ view }: { view: PlayerView }) {
         <PeekCard
           card={mine.me.card}
           language={view.settings.language}
+          players={view.players}
           onPeek={() => setPeeked(true)}
         />
         <p className="text-center text-sm text-fog">{t('reveal.releaseToHide')}</p>
@@ -113,10 +114,13 @@ function Progress({ done, total }: { done: number; total: number }) {
 export function PeekCard({
   card,
   language,
+  players,
   onPeek,
 }: {
   card: Card;
   language: Language;
+  /** To name a fellow imposter on the card. */
+  players: readonly PublicPlayer[];
   onPeek: () => void;
 }) {
   const { t, text } = useT();
@@ -179,7 +183,7 @@ export function PeekCard({
             )}
             {card.kind === 'imposter' && (
               <>
-                <Mascot size={88} mood="sly" tone="light" />
+                <Mascot size={card.partnerIds.length > 0 ? 64 : 88} mood="sly" tone="light" />
                 <span
                   data-testid="card-imposter"
                   className="text-[1.75rem] leading-tight font-extrabold text-balance"
@@ -198,6 +202,7 @@ export function PeekCard({
                   </span>
                 )}
                 <span className="mt-1 text-sm text-pretty opacity-80">{t('reveal.blendIn')}</span>
+                <PartnerLine ids={card.partnerIds} players={players} />
               </>
             )}
             {card.kind === 'spectator' && (

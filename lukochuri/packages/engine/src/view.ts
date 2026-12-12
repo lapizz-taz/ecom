@@ -5,7 +5,9 @@
 // - Nobody sees another player's role before the round's result.
 // - An imposter's view never holds the secret word (they get the pack, a hint, or in blind
 //   mode the close word on a card that looks like everyone else's).
-// - Imposter ids and other players' vote targets appear only from 'result' on.
+// - Imposter ids and other players' vote targets appear only from 'result' on. The one exception:
+//   with "imposters know each other" on, an imposter's own card names the other imposters.
+//   Nobody else ever sees them before the result.
 // - The word becomes public only once no Last Gasp is pending.
 // The view is built field by field from scratch: nothing from GameState is passed through whole.
 
@@ -40,7 +42,13 @@ export interface PublicPlayer {
 /** A player's secret card. A blind-mode imposter gets kind 'word' with the close word. */
 export type Card =
   | { kind: 'word'; word: Text; pack: PackInfo }
-  | { kind: 'imposter'; pack: PackInfo; hint: Text | null }
+  | {
+      kind: 'imposter';
+      pack: PackInfo;
+      hint: Text | null;
+      /** The other imposters this round, when they know each other; otherwise empty. */
+      partnerIds: string[];
+    }
   | { kind: 'spectator' };
 
 export interface MeView {
@@ -184,7 +192,9 @@ function cardFor(s: GameState, round: Round, playerId: string): Card {
       : s.settings.hint === 'strong'
         ? (hints[1] ?? hints[0])
         : undefined;
-  return { kind: 'imposter', pack, hint: hint ? text(hint) : null };
+  const team = s.settings.imposterTeam !== false;
+  const partnerIds = team ? round.imposterIds.filter((id) => id !== playerId) : [];
+  return { kind: 'imposter', pack, hint: hint ? text(hint) : null, partnerIds };
 }
 
 function outcomeFor(s: GameState, round: Round): Outcome {
@@ -297,7 +307,11 @@ export function viewFor(state: GameState, playerId: string | null): PlayerView {
     phase: s.phase,
     paused: s.paused,
     phaseEndsAt: s.phaseEndsAt ?? null,
-    settings: { ...s.settings, packIds: s.settings.packIds.slice() },
+    settings: {
+      ...s.settings,
+      imposterTeam: s.settings.imposterTeam !== false,
+      packIds: s.settings.packIds.slice(),
+    },
     mode: s.settings.mode,
     players: s.players.map((p) => ({
       id: p.id,

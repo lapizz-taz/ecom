@@ -315,3 +315,20 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   secret ballot, so nobody has to ask who to pass to.
 - **Fonts:** Hind (Devanagari) joins Inter and Hind Siliguri; it is Hind Siliguri's sibling, so the
   three scripts look related.
+
+## Imposters know each other (12 Dec 2026, the owner's request)
+
+- **With two imposters in a round, each one's card names the other** ("Your partner: Arif", with
+  their avatar), on the one-phone card and online on the card and the card chip during clues.
+  Double trouble's description changed to "Two imposters on one team".
+- **A setting, on by default:** "Imposters know each other" in More settings, shown when a round
+  can have two (Double trouble, Chaos, or 2 / Auto imposters). Off gives the old rule: neither
+  knows the other. Games and rooms saved before it existed read it as on.
+- **Secrecy rule, amended on purpose:** an imposter's own card is the only place another
+  imposter's id appears before the result (`Card.partnerIds`). Civilians, the shared table screen
+  and every other part of an imposter's view stay as before; the secrecy tests check that a
+  civilian's view is unchanged when the roles swap, that the card names exactly the partner, and
+  that with the setting off neither imposter can tell who the other is.
+- **Not in blind mode:** a blind imposter gets a word card and does not know they are an
+  imposter, so they never learn of a partner. In Chaos, only the imposters learn that this round
+  has two; everyone else still learns the count at the result.

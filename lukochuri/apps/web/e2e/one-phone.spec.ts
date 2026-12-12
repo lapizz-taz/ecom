@@ -183,3 +183,45 @@ for (const [country, lang, script, other] of [
     expect(packs).not.toMatch(other);
   });
 }
+
+test('double trouble: each imposter sees the other on their card, nobody else does', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await chooseCountry(page);
+  await page.getByRole('button', { name: 'One phone' }).click();
+  const names = ['Rafi', 'Mitu', 'Joy', 'Nila', 'Arif', 'Sara', 'Tom'];
+  for (let i = 4; i < names.length; i++) {
+    await page.getByRole('button', { name: 'Add player' }).click();
+  }
+  for (let i = 0; i < names.length; i++) {
+    await page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(names[i]!);
+  }
+  await page.getByRole('radio', { name: /Double trouble/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  const partnerOf: Record<string, string | null> = {};
+  for (let i = 0; i < names.length; i++) {
+    const name = await page.getByTestId('pass-name').innerText();
+    await page.getByRole('button', { name: `I’m ${name}` }).click();
+    const card = page.getByTestId('peek-card');
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(page.getByTestId('card-face')).toBeVisible();
+    if (await page.getByTestId('card-imposter').isVisible()) {
+      const line = await page.getByTestId('card-partner').innerText();
+      partnerOf[name] = names.find((n) => n !== name && line.includes(n)) ?? '?';
+    } else {
+      await expect(page.getByTestId('card-partner')).toHaveCount(0);
+    }
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Hide and pass on' }).click();
+  }
+  const imposters = Object.keys(partnerOf);
+  expect(imposters).toHaveLength(2);
+  expect(partnerOf[imposters[0]!]).toBe(imposters[1]);
+  expect(partnerOf[imposters[1]!]).toBe(imposters[0]);
+});

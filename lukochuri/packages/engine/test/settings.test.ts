@@ -13,6 +13,7 @@ describe('settings', () => {
       voteSec: 0,
       hint: 'off',
       imposterNeverFirst: true,
+      imposterTeam: true,
       lastGasp: true,
       rounds: 5,
       language: 'en',

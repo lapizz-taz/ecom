@@ -117,7 +117,7 @@ async function main(): Promise<void> {
   check(imposters.length === 1 && civilians.length === 3, 'one imposter card, three word cards');
   const word = civilians[0]!.view().me!.card!;
   const imp = imposters[0]!;
-  if (word.kind === 'word') {
+  if (word.kind === 'word' && word.word.en) {
     check(
       !JSON.stringify(imp.messages).includes(word.word.en),
       'the imposter never received the word',

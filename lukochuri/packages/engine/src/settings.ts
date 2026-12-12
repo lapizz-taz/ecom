@@ -43,6 +43,7 @@ export function defaultSettings(online: boolean): Settings {
     voteSec: online ? 60 : 0,
     hint: 'off',
     imposterNeverFirst: true,
+    imposterTeam: true,
     lastGasp: true,
     rounds: 5,
     packIds: [],
@@ -59,6 +60,7 @@ const ALLOWED: { [K in keyof Settings]?: readonly unknown[] } = {
   voteSec: [0, 30, 60, 90],
   hint: ['off', 'vague', 'strong'],
   imposterNeverFirst: [true, false],
+  imposterTeam: [true, false],
   lastGasp: [true, false],
   language: ['en', 'bn', 'hi'],
 };
