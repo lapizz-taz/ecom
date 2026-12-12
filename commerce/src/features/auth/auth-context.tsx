@@ -9,6 +9,7 @@ import { setMonitoringUser } from '@/lib/monitoring'
 import { getMyAccess } from '@/services/users'
 import { disablePush } from '@/services/push'
 import { supabase } from '@/lib/supabase'
+import { signOutMark } from './sign-out-mark'
 import type { MyAccess } from '@/types/domain'
 
 interface AuthState {
@@ -53,7 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    // Just signed out (sign-out-mark.ts): an account found open now was opened again by another tab during the
+    // sign-out, so it is closed here before any page shows (the dashboard used to flash for 1-2 s).
+    const closeFirst = usesClerk && signOutMark() ? supabase.auth.signOut({ scope: 'local' }).catch(() => undefined) : Promise.resolve()
+    void closeFirst.then(() => supabase.auth.getSession()).then(({ data }) => {
       setSession(data.session)
       setLoading(false)
     })
@@ -62,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') queryClient.clear()
     })
     return () => data.subscription.unsubscribe()
-  }, [queryClient])
+  }, [queryClient, usesClerk])
 
   const userId = session?.user.id
   const accessToken = session?.access_token
