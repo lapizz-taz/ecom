@@ -3,7 +3,8 @@
 // The phone never runs the rules online: it shows the server's view and sends actions.
 
 import type { Action, PlayerView } from '@lukochuri/engine';
-import { CLOSE, type ServerMessage } from '@lukochuri/server/protocol';
+import type { CustomPack } from '@lukochuri/content';
+import { CLOSE, type RoomPack, type ServerMessage } from '@lukochuri/server/protocol';
 import { create } from 'zustand';
 import { forgetSeat, saveSeat, seatFor, socketUrl } from '../lib/server';
 
@@ -34,11 +35,15 @@ export interface OnlineState {
   closed: ClosedReason | null;
   /** Failed attempts in a row; after a few the screen says the server can't be reached. */
   failures: number;
+  /** The custom packs the host shared with this room (names only). */
+  packs: RoomPack[];
   /** The last refused action or room error, for a toast. */
   error: { code: string; at: number } | null;
 
   connect: (code: string, name: string) => void;
   act: (action: Action) => void;
+  /** Host: share one of this phone's custom packs with the room. */
+  sendPack: (pack: CustomPack) => void;
   /** Leave the room for good (gives the seat up). */
   leave: () => void;
   /** Close the socket and forget the room on this phone, without leaving it. */
@@ -98,7 +103,12 @@ export const useOnline = create<OnlineState>()((set, get) => {
         saveSeat(msg.code, { token: msg.token, playerId: msg.playerId });
         set({ meId: msg.playerId });
       } else if (msg.t === 'view') {
-        set({ view: msg.view, offset: msg.serverTime - Date.now(), meId: msg.view.me?.id ?? null });
+        set({
+          view: msg.view,
+          offset: msg.serverTime - Date.now(),
+          meId: msg.view.me?.id ?? null,
+          packs: msg.packs ?? [],
+        });
       } else if (msg.t === 'error') {
         set({ error: { code: msg.code, at: Date.now() } });
       }
@@ -146,6 +156,7 @@ export const useOnline = create<OnlineState>()((set, get) => {
     offset: 0,
     closed: null,
     failures: 0,
+    packs: [],
     error: null,
 
     connect: (code, name) => {
@@ -173,6 +184,11 @@ export const useOnline = create<OnlineState>()((set, get) => {
       }
     },
 
+    sendPack: (pack) => {
+      if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 'pack', pack }));
+      else set({ error: { code: 'network', at: Date.now() } });
+    },
+
     leave: () => {
       const { meId, code } = get();
       if (socket?.readyState === WebSocket.OPEN && meId) {
@@ -191,7 +207,15 @@ export const useOnline = create<OnlineState>()((set, get) => {
       socket = null;
       // Give a leave message a moment to go out before the socket closes.
       if (ws) setTimeout(() => drop(ws), 300);
-      set({ code: null, status: 'idle', view: null, meId: null, closed: null, failures: 0 });
+      set({
+        code: null,
+        status: 'idle',
+        view: null,
+        meId: null,
+        closed: null,
+        failures: 0,
+        packs: [],
+      });
     },
 
     clearError: () => set({ error: null }),

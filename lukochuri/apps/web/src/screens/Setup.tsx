@@ -1,6 +1,7 @@
+import { toEnginePack } from '@lukochuri/content';
 import { MAX_NAME_LENGTH, MAX_PLAYERS, type Settings } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Frame } from '../components/Frame';
 import { GameSettings } from '../components/GameSettings';
 import { Icon } from '../components/Icon';
@@ -19,6 +20,9 @@ export function Setup() {
   const adult = useApp((s) => s.prefs.adult);
   const startGame = useApp((s) => s.startGame);
   const go = useApp((s) => s.go);
+  const customPacks = useApp((s) => s.customPacks);
+  const openPacks = useApp((s) => s.openPacks);
+  const custom = useMemo(() => customPacks.map(toEnginePack), [customPacks]);
   const [naming, setNaming] = useState<string | null>(null);
 
   const s = draft.settings;
@@ -185,6 +189,8 @@ export function Setup() {
         </Section>
 
         <GameSettings
+          custom={custom}
+          onMakePack={() => openPacks('setup')}
           settings={s}
           onChange={setSettings}
           adult={adult}

@@ -312,6 +312,8 @@ export const bn: Dictionary = {
   'error.MESSAGE_TOO_BIG': 'এটা খুব লম্বা।',
   'error.RATE_LIMITED': 'একটু আস্তে।',
   'error.NOT_JOINED': 'তুমি আর এই রুমে নেই।',
+  'error.PACK_REFUSED': 'শুধু হোস্ট খেলার আগে প্যাক যোগ করতে পারে।',
+  'error.PACK_LIMIT': 'একটা রুমে একসাথে নিজের ৩টা প্যাক চলে।',
 
   // Leave
   'leave.title': 'খেলা ছেড়ে যাবে?',
@@ -335,6 +337,16 @@ export const bn: Dictionary = {
   'packs.selected': 'এই খেলায় আছে',
   'packs.preview': 'শব্দগুলো দেখো',
 
+  'packs.builtIn': 'তৈরি প্যাক',
+  'packs.yours': 'তোমার',
+  'packs.hidePreview': 'শব্দগুলো লুকাও',
+  'packs.locked': 'পার্টি পাস লাগবে',
+  'packs.adultHidden': '১৮+ প্যাকগুলো লুকানো। সেটিংসে গিয়ে দেখাতে পারো।',
+  'packs.edit': '{name} বদলাও',
+  'packs.share': '{name} শেয়ার করো',
+  'packs.roomCustom': 'নিজের প্যাক',
+  'setup.managePacks': 'নিজের প্যাক বানাও',
+
   // Custom pack editor
   'custom.title': 'তোমার প্যাক',
   'custom.name': 'প্যাকের নাম',
@@ -351,6 +363,32 @@ export const bn: Dictionary = {
   'custom.importTitle': 'কেউ তোমাকে একটা প্যাক পাঠিয়েছে',
   'custom.importInvalid': 'প্যাকের লিংকটা ভাঙা।',
   'custom.deleteConfirm': 'প্যাকটা মুছে ফেলবে?',
+
+  'custom.newTitle': 'নতুন প্যাক',
+  'custom.namePlaceholder': 'আমাদের অফিস, আমাদের পাড়া…',
+  'custom.words': 'শব্দ',
+  'custom.oneLanguage': 'প্রতিটা শব্দ ইংরেজিতে, বাংলায় বা দুটোতেই লেখো।',
+  'custom.extras': 'কাছাকাছি শব্দ আর ইঙ্গিত',
+  'custom.closeHelp': 'অন্ধ মোডে ইমপোস্টার এই শব্দটা পাবে।',
+  'custom.hintHelp': 'ইঙ্গিত চালু থাকলে ইমপোস্টার এটা দেখবে। না দিলে প্যাকের নাম দেখবে।',
+  'custom.removeWord': '{n} নম্বর শব্দ মুছো',
+  'custom.nameNeeded': 'প্যাকের একটা নাম দাও।',
+  'custom.maxWords': 'একটা প্যাকে সর্বোচ্চ {max}টা শব্দ থাকতে পারে।',
+  'custom.duplicate': '{n} নম্বর শব্দটা প্যাকে আগেই আছে।',
+  'custom.closeSame': '{n} নম্বর: কাছাকাছি শব্দটা আলাদা হতে হবে।',
+  'custom.saved': 'প্যাক সেভ হয়েছে',
+  'custom.linkCopied': 'লিংক কপি হয়েছে। বন্ধুদের পাঠাও।',
+  'custom.shareText': 'আমার লুকোচুরি শব্দের প্যাক “{name}”: {url}',
+  'custom.importAdded': 'প্যাক যোগ হয়েছে',
+  'custom.importReplace': 'এই প্যাকটা আগেই আছে। আবার যোগ করলে নতুনটা থাকবে।',
+  'custom.importPrivate': 'শব্দগুলো এখানে দেখানো হয় না, যাতে তুমিও খেলতে পারো।',
+  'custom.importInvalidHint': 'লিংকটা আবার চাও। হয়তো পুরোটা আসেনি।',
+  'custom.limit': 'সর্বোচ্চ {max}টা প্যাক রাখা যায়। আগে একটা মুছো।',
+  'custom.delete': 'প্যাক মুছো',
+  'custom.deleteBody': 'এই ফোন থেকে মুছে যাবে। আগে পাঠানো লিংকগুলো কাজ করবে।',
+  'custom.discardTitle': 'সেভ না করে যাবে?',
+  'custom.discardBody': 'এই প্যাকে যা বদলেছ, তা হারিয়ে যাবে।',
+  'custom.discard': 'চলে যাও',
 
   // Notices
   'notice.TWO_IMPOSTERS_NEED_7': 'দুইজন ইমপোস্টারের জন্য ৭ জন লাগে, তাই এই রাউন্ডে একজন।',

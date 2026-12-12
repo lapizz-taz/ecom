@@ -224,6 +224,47 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   early, with no output kept; the likely cause is the local server's first request after it starts,
   so waits in the e2e tests are 10 s.
 
+## Packs and custom packs (phase 7)
+
+- **Word packs screen** (Home → Word packs, and "Make your own pack" in the pack list of a new game
+  or a room): your packs (edit, share) above the ready-made ones, whose words can be opened to
+  read. 18+ packs show only with Settings → Show 18+ packs.
+- **A custom pack** (`packages/content/src/custom.ts`): a name (up to 30 characters), an emoji and
+  5 to 150 words. Each word is written in English, Bangla or both (one fills the other in the
+  game), with an optional close word (blind mode) and an optional hint. With no hint the imposter
+  sees the pack's name. Two words the same, or a close word equal to its word, are refused. Text
+  is cleaned like player names (no HTML or control characters). This replaces the phase 2 note that
+  custom packs would go through the built-in validator: its language checks (English letters in
+  `en`, Bangla letters in `bn`) do not fit a pack where one language may be missing.
+- **Stored on the phone only** (localStorage, with the rest of the app's state), up to 30 packs.
+  A pack is checked again when it is read back. Resetting the app in Settings deletes them.
+- **Share links** are `https://…/#pack=…`: the pack, compressed (deflate) and base64url-encoded, in
+  the address's hash, which the browser never sends to a server. A link that will not decode, or
+  decodes to something that is not a valid pack, says "This pack link is broken"; unpacking stops
+  at 200 kB (a small link cannot unpack into something huge). Opening a link shows the pack's name
+  and size, not its words, so the person who adds it can still play; the hash is taken out of the
+  address once read. A pack with the same id as one already on the phone replaces it ("Adding it
+  again updates it").
+- **Online:** when the host picks a custom pack, the phone sends it to the room once
+  (`{t:'pack'}`, up to 64 kB, the only message allowed above 4 kB). Only the host, only in the lobby
+  or after a game; up to 3 custom packs per room (a new one replaces one not chosen). The room
+  keeps them for its own life, deals from them like the built-in packs, and every phone is told
+  only their names and sizes; the words reach a phone only as its own card. If the host changes,
+  the new host sees the room's packs by name and can keep using them.
+- **The host's taps in the lobby show at once** and build on each other until the room confirms
+  them (or 3 seconds pass). Before, two quick taps could both start from the room's old settings
+  and the second undid the first; the end-to-end test caught a room dealing from a pack the host
+  had just turned off.
+- **Party Pass:** `PARTY_PASS_ENFORCED` (in `@lukochuri/content`) is still `false`. Set to `true`,
+  premium packs show "Needs Party Pass", cannot be chosen, and `catalogFor()` leaves them out, so a
+  game cannot deal from them. Custom packs are never premium. No payment code.
+- **Tests:** `packages/content/test/custom.test.ts` (rules, cleaning, links, broken and oversized
+  links, a game dealt from a custom pack), `apps/server/test/packs.test.ts` (host only, before the
+  game, the limit of 3, names but no words to the other phones, kept after the room sleeps), and
+  `e2e/packs.spec.ts`: one browser makes a pack and copies its link, a second browser opens it,
+  adds it and plays a full one-phone round dealt from it; a broken link; and an online room where
+  the host's pack is the only one chosen and every civilian's word comes from it.
+
 ## Deploy (decided 11 Dec 2026, for phase 8)
 
 - **The web app goes to Vercel** (the owner's choice), as a new Vercel project of its own with its

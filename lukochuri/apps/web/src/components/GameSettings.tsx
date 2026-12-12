@@ -1,5 +1,12 @@
 import { BUILT_IN_PACKS, isPackLocked } from '@lukochuri/content';
-import { MODE_PRESETS, MODES, ROUND_OPTIONS, type Mode, type Settings } from '@lukochuri/engine';
+import {
+  MODE_PRESETS,
+  MODES,
+  ROUND_OPTIONS,
+  type Mode,
+  type Pack,
+  type Settings,
+} from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
 import { useT } from '../lib/i18n';
@@ -16,16 +23,28 @@ export function GameSettings({
   online = false,
   adult,
   extra,
+  custom = [],
+  onMakePack,
 }: {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   online?: boolean;
   adult: boolean;
   extra?: ReactNode;
+  /** The player's own packs, listed after the built-in ones. */
+  custom?: readonly (Pick<Pack, 'id' | 'name' | 'emoji' | 'premium' | 'adult'> & {
+    words: readonly unknown[];
+  })[];
+  /** Opens the pack screens ("Make your own pack"). */
+  onMakePack?: () => void;
 }) {
   const { t, tc, n, text } = useT();
   const [more, setMore] = useState(false);
-  const packs = BUILT_IN_PACKS.filter((p) => adult || !p.adult || s.packIds.includes(p.id));
+  const customIds = new Set(custom.map((p) => p.id));
+  const packs = [
+    ...BUILT_IN_PACKS.filter((p) => adult || !p.adult || s.packIds.includes(p.id)),
+    ...custom,
+  ];
   const chooseMode = (mode: Mode) => setSettings({ mode, ...MODE_PRESETS[mode] });
 
   return (
@@ -115,13 +134,28 @@ export function GameSettings({
                   </span>
                   <span className="text-xs text-fog">
                     {tc('packs.words', p.words.length)}
-                    {p.premium && ` · ${t('packs.premium')}`}
+                    {customIds.has(p.id) && ` · ${t('packs.yours')}`}
+                    {p.premium && ` · ${locked ? t('packs.locked') : t('packs.premium')}`}
                     {p.adult && ` · ${t('packs.adult')}`}
                   </span>
                 </button>
               </li>
             );
           })}
+          {onMakePack && (
+            <li>
+              <button
+                type="button"
+                onClick={onMakePack}
+                className="flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl border-[1.5px] border-dashed border-line p-3 text-left text-mist transition-colors hover:border-fog hover:text-paper"
+              >
+                <Icon name="plus" size={20} />
+                <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
+                  {t('setup.managePacks')}
+                </span>
+              </button>
+            </li>
+          )}
         </ul>
       </Section>
 

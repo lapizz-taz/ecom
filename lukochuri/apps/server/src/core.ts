@@ -15,10 +15,13 @@ import {
   type GameState,
   type Settings,
 } from '@lukochuri/engine';
+import { parseCustomPack, toEnginePack, type CustomPack } from '@lukochuri/content';
 import {
   CLOSE,
   clientMessage,
   MAX_MESSAGE_BYTES,
+  MAX_PACK_BYTES,
+  MAX_ROOM_PACKS,
   RATE_LIMIT_PER_SECOND,
   type RoomStatus,
   type ServerErrorCode,
@@ -45,6 +48,8 @@ export interface RoomRecord {
   seats: Record<string, string>;
   /** player id -> when they disconnected */
   goneSince: Record<string, number>;
+  /** Custom packs the host shared with the room (only the room and the dealt card see words). */
+  packs?: CustomPack[];
 }
 
 export interface Attachment {
@@ -164,7 +169,7 @@ export class RoomCore<C> {
     const result = applyAction(
       r.game,
       { type: 'addPlayer', id: playerId, name: String(join.name ?? '') },
-      { now, catalog: this.catalog },
+      { now, catalog: this.roomCatalog() },
     );
     if (!result.ok) {
       return this.refuse(socket, result.error.code, result.error.message, CLOSE.INVALID_NAME);
@@ -184,12 +189,17 @@ export class RoomCore<C> {
       return this.error(socket, 'RATE_LIMITED', 'Too many messages. Slow down a little.', now);
     }
     const size = typeof raw === 'string' ? raw.length : raw.byteLength;
-    if (size > MAX_MESSAGE_BYTES) {
+    if (size > MAX_PACK_BYTES) {
+      return this.error(socket, 'MESSAGE_TOO_BIG', 'That message is too big.');
+    }
+    const text = typeof raw === 'string' ? raw : new TextDecoder().decode(raw);
+    // Only a custom pack may be bigger than an ordinary message.
+    if (size > MAX_MESSAGE_BYTES && !text.startsWith('{"t":"pack"')) {
       return this.error(socket, 'MESSAGE_TOO_BIG', 'That message is too big.');
     }
     let parsed: unknown;
     try {
-      parsed = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw));
+      parsed = JSON.parse(text);
     } catch {
       return this.error(socket, 'BAD_MESSAGE', 'Not JSON.');
     }
@@ -206,10 +216,11 @@ export class RoomCore<C> {
     }
 
     r.lastActivity = now;
+    if (msg.data.t === 'pack') return this.addPack(socket, playerId, msg.data.pack);
     const result = applyAction(r.game, msg.data.action as Action, {
       now,
       actorId: playerId,
-      catalog: this.catalog,
+      catalog: this.roomCatalog(),
     });
     if (!result.ok) {
       this.io.send(socket, { t: 'error', code: result.error.code, message: result.error.message });
@@ -300,10 +311,53 @@ export class RoomCore<C> {
 
   // -------------------------------------------------------------------------
 
+  /** The built-in packs and the custom packs this room was given. */
+  private roomCatalog(): Catalog {
+    const custom = this.record?.packs ?? [];
+    if (custom.length === 0) return this.catalog;
+    return { packs: [...this.catalog.packs, ...custom.map(toEnginePack)] };
+  }
+
+  /**
+   * The host shares a custom pack (before a game, or between games). The same id replaces the
+   * old copy. With three already, one not chosen in the settings makes room.
+   */
+  private async addPack(socket: C, playerId: string, input: unknown): Promise<void> {
+    const r = this.record as RoomRecord;
+    const g = r.game;
+    const host = g.players.find((p) => p.id === playerId)?.isHost;
+    const pack = parseCustomPack(input);
+    if (!host || (g.phase !== 'lobby' && g.phase !== 'gameOver') || !pack) {
+      await this.io.save(r);
+      return this.error(socket, 'PACK_REFUSED', 'Only the host can add a pack, before the game.');
+    }
+    let packs = (r.packs ?? []).filter((p) => p.id !== pack.id);
+    if (packs.length >= MAX_ROOM_PACKS) {
+      const spare = packs.find((p) => !g.settings.packIds.includes(p.id));
+      if (!spare) {
+        await this.io.save(r);
+        return this.error(socket, 'PACK_LIMIT', `A room can use ${MAX_ROOM_PACKS} custom packs.`);
+      }
+      packs = packs.filter((p) => p !== spare);
+    }
+    r.packs = [...packs, pack];
+    await this.commit(true);
+  }
+
+  /** What every phone may know about the room's custom packs: names and sizes, no words. */
+  private roomPacks() {
+    return (this.record?.packs ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      emoji: p.emoji,
+      words: p.words.length,
+    }));
+  }
+
   /** Applies a system action (no actor). Returns whether the game changed. */
   private apply(action: Action, now: number, extra: Partial<ActionContext> = {}): boolean {
     const r = this.record as RoomRecord;
-    const result = applyAction(r.game, action, { now, catalog: this.catalog, ...extra });
+    const result = applyAction(r.game, action, { now, catalog: this.roomCatalog(), ...extra });
     if (!result.ok) return false;
     r.game = result.state;
     return true;
@@ -338,6 +392,7 @@ export class RoomCore<C> {
           t: 'view',
           view: viewFor(r.game, playerId),
           serverTime: this.io.now(),
+          packs: this.roomPacks(),
         });
       }
     }

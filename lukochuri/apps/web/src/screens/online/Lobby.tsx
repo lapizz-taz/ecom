@@ -1,7 +1,7 @@
-import { BUILT_IN_PACKS } from '@lukochuri/content';
+import { BUILT_IN_PACKS, isCustomPackId, toEnginePack } from '@lukochuri/content';
 import { MAX_PLAYERS, MIN_PLAYERS, type PlayerView, type PublicPlayer } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Frame } from '../../components/Frame';
 import { GameSettings } from '../../components/GameSettings';
@@ -15,17 +15,66 @@ import { useTable } from '../../lib/table';
 import { useApp } from '../../store/app';
 import { useOnline } from '../../store/online';
 
+type Settings = PlayerView['settings'];
+
+function sameSettings(patch: Partial<Settings>, settings: Settings): boolean {
+  return (Object.keys(patch) as (keyof Settings)[]).every(
+    (k) => JSON.stringify(patch[k]) === JSON.stringify(settings[k]),
+  );
+}
+
 /** The room before a game: the code to share, who is here, and (for the host) the settings. */
 export function Lobby({ view }: { view: PlayerView }) {
   const { t, n } = useT();
   const { act, host, meId, leave } = useTable();
   const code = useOnline((s) => s.code) ?? '';
   const adult = useApp((s) => s.prefs.adult);
+  const customPacks = useApp((s) => s.customPacks);
+  const openPacks = useApp((s) => s.openPacks);
+  const roomPacks = useOnline((s) => s.packs);
+  const sendPack = useOnline((s) => s.sendPack);
+  // The host's own packs, and any the room has that this phone does not (a new host's).
+  const custom = useMemo(() => {
+    const mine = customPacks.map(toEnginePack);
+    const others = roomPacks
+      .filter((r) => !customPacks.some((p) => p.id === r.id))
+      .map((r) => ({
+        id: r.id,
+        name: { en: r.name, bn: r.name },
+        emoji: r.emoji,
+        premium: false,
+        words: Array.from({ length: r.words }),
+      }));
+    return [...mine, ...others];
+  }, [customPacks, roomPacks]);
+
+  // The host's taps show at once and build on each other, even before the room answers; a
+  // quick second tap must not start again from the settings the room last sent.
+  const [pending, setPending] = useState<Partial<Settings> | null>(null);
+  const settings = useMemo(() => ({ ...view.settings, ...pending }), [view.settings, pending]);
+  useEffect(() => {
+    if (!pending) return;
+    if (sameSettings(pending, view.settings)) return setPending(null);
+    // Refused, or the room went quiet: show what the room has.
+    const timer = setTimeout(() => setPending(null), 3000);
+    return () => clearTimeout(timer);
+  }, [pending, view.settings]);
+
+  const changeSettings = (patch: Partial<Settings>) => {
+    // A custom pack goes to the room before the settings name it.
+    for (const id of patch.packIds ?? []) {
+      if (!isCustomPackId(id) || settings.packIds.includes(id)) continue;
+      const pack = customPacks.find((p) => p.id === id);
+      if (pack) sendPack(pack);
+    }
+    setPending((p) => ({ ...p, ...patch }));
+    act({ type: 'updateSettings', settings: patch });
+  };
   const ready = view.players.filter((p) => p.connected).length;
   const problem =
     ready < MIN_PLAYERS
       ? t('setup.needPlayers', { min: n(MIN_PLAYERS) })
-      : view.settings.packIds.length === 0
+      : settings.packIds.length === 0
         ? t('setup.needPacks')
         : null;
 
@@ -86,10 +135,12 @@ export function Lobby({ view }: { view: PlayerView }) {
         {host ? (
           <div className="space-y-8">
             <GameSettings
-              settings={view.settings}
+              settings={settings}
               online
               adult={adult}
-              onChange={(patch) => act({ type: 'updateSettings', settings: patch })}
+              custom={custom}
+              onMakePack={() => openPacks('room')}
+              onChange={changeSettings}
             />
           </div>
         ) : (
@@ -268,7 +319,20 @@ function PlayerRow({
 function SettingsSummary({ view }: { view: PlayerView }) {
   const { t, n, text } = useT();
   const s = view.settings;
-  const packs = BUILT_IN_PACKS.filter((p) => s.packIds.includes(p.id));
+  const roomPacks = useOnline((st) => st.packs);
+  const packs = [
+    ...BUILT_IN_PACKS.filter((p) => s.packIds.includes(p.id)).map((p) => ({
+      id: p.id,
+      emoji: p.emoji,
+      name: text(p.name),
+    })),
+    ...s.packIds
+      .filter((id) => isCustomPackId(id))
+      .map((id) => {
+        const r = roomPacks.find((p) => p.id === id);
+        return { id, emoji: r?.emoji ?? '✏️', name: r?.name ?? t('packs.roomCustom') };
+      }),
+  ];
   return (
     <Section title={t('setup.mode')}>
       <div className="rounded-2xl bg-dusk p-4">
@@ -282,7 +346,7 @@ function SettingsSummary({ view }: { view: PlayerView }) {
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {packs.map((p) => (
               <li key={p.id} className="rounded-full bg-dusk-2 px-3 py-1 text-sm">
-                {p.emoji} {text(p.name)}
+                {p.emoji} {p.name}
               </li>
             ))}
           </ul>

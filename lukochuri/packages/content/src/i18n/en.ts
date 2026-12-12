@@ -314,6 +314,8 @@ export const en = {
   'error.MESSAGE_TOO_BIG': 'That’s too long.',
   'error.RATE_LIMITED': 'Slow down a little.',
   'error.NOT_JOINED': 'You’re not in this room any more.',
+  'error.PACK_REFUSED': 'Only the host can add a pack, before the game.',
+  'error.PACK_LIMIT': 'A room can use 3 of your own packs at once.',
 
   // Leave
   'leave.title': 'Leave the game?',
@@ -337,6 +339,16 @@ export const en = {
   'packs.selected': 'In this game',
   'packs.preview': 'See words',
 
+  'packs.builtIn': 'Ready-made packs',
+  'packs.yours': 'Yours',
+  'packs.hidePreview': 'Hide words',
+  'packs.locked': 'Needs Party Pass',
+  'packs.adultHidden': '18+ packs are hidden. You can show them in Settings.',
+  'packs.edit': 'Edit {name}',
+  'packs.share': 'Share {name}',
+  'packs.roomCustom': 'Custom pack',
+  'setup.managePacks': 'Make your own pack',
+
   // Custom pack editor
   'custom.title': 'Your pack',
   'custom.name': 'Pack name',
@@ -353,6 +365,32 @@ export const en = {
   'custom.importTitle': 'Someone shared a pack with you',
   'custom.importInvalid': 'This pack link is broken.',
   'custom.deleteConfirm': 'Delete this pack?',
+
+  'custom.newTitle': 'New pack',
+  'custom.namePlaceholder': 'Our office, our street…',
+  'custom.words': 'Words',
+  'custom.oneLanguage': 'Write each word in English, Bangla or both.',
+  'custom.extras': 'Close word and hint',
+  'custom.closeHelp': 'Blind mode: the imposter gets this word instead.',
+  'custom.hintHelp': 'With hints on, the imposter sees this. Without one, they see the pack name.',
+  'custom.removeWord': 'Remove word {n}',
+  'custom.nameNeeded': 'Give the pack a name.',
+  'custom.maxWords': 'A pack can have up to {max} words.',
+  'custom.duplicate': 'Word {n} is already in the pack.',
+  'custom.closeSame': 'Word {n}: the close word must be a different word.',
+  'custom.saved': 'Pack saved',
+  'custom.linkCopied': 'Link copied. Send it to your friends.',
+  'custom.shareText': 'My Lukochuri word pack “{name}”: {url}',
+  'custom.importAdded': 'Pack added',
+  'custom.importReplace': 'You have this pack already. Adding it again updates it.',
+  'custom.importPrivate': 'The words stay hidden here, so you can still play with them.',
+  'custom.importInvalidHint': 'Ask for the link again. It may have been cut short.',
+  'custom.limit': 'You can keep up to {max} packs. Delete one first.',
+  'custom.delete': 'Delete pack',
+  'custom.deleteBody': 'It goes from this phone. Links you already shared still work.',
+  'custom.discardTitle': 'Leave without saving?',
+  'custom.discardBody': 'Your changes to this pack will be lost.',
+  'custom.discard': 'Leave',
 
   // Notices
   'notice.TWO_IMPOSTERS_NEED_7': 'Two imposters need 7 players, so this round has one.',

@@ -9,7 +9,14 @@ import {
   type GameError,
   type GameState,
 } from '@lukochuri/engine';
-import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import {
+  catalogFor,
+  DEFAULT_PACK_IDS,
+  MAX_CUSTOM_PACKS,
+  parseCustomPack,
+  toEnginePack,
+  type CustomPack,
+} from '@lukochuri/content';
 import type { MessageKey, UiLang } from '@lukochuri/content/i18n';
 import { useMemo } from 'react';
 import { create } from 'zustand';
@@ -17,7 +24,17 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { buildGame, defaultDraft, type Draft } from '../lib/onePhone';
 import { useOnline } from './online';
 
-export type Screen = 'home' | 'setup' | 'game' | 'how' | 'settings' | 'online' | 'room';
+export type Screen =
+  | 'home'
+  | 'setup'
+  | 'game'
+  | 'how'
+  | 'settings'
+  | 'online'
+  | 'room'
+  | 'packs'
+  | 'packEdit'
+  | 'packImport';
 
 export interface Group {
   id: string;
@@ -65,6 +82,19 @@ export interface AppState {
   /** Leave the online room for good (gives the seat up) and go home or to another screen. */
   exitRoom: (next?: Screen) => void;
   setJoinCode: (code: string | null) => void;
+  /** The player's own packs, made in the pack editor or imported from a link. */
+  customPacks: CustomPack[];
+  /** The pack open in the editor (null: a new one). Not persisted. */
+  editingPackId: string | null;
+  /** A pack from a share link, waiting for "Add this pack". Not persisted. */
+  importPack: CustomPack | null;
+  /** Where the pack screens go back to. Not persisted. */
+  packsBack: Screen;
+  openPacks: (from: Screen) => void;
+  editPack: (id: string | null) => void;
+  saveCustomPack: (pack: CustomPack) => void;
+  deleteCustomPack: (id: string) => void;
+  setImportPack: (pack: CustomPack | null) => void;
   /** A short confirmation shown once as a toast. Not persisted. */
   notice: MessageKey | null;
   setNotice: (notice: MessageKey | null) => void;
@@ -94,8 +124,8 @@ function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] as number;
 }
 
-export function catalogOf(prefs: Prefs) {
-  return catalogFor({ adult: prefs.adult });
+export function catalogOf(prefs: Prefs, custom: CustomPack[] = []) {
+  return catalogFor({ adult: prefs.adult, custom: custom.map(toEnginePack) });
 }
 
 export const STORAGE_KEY = 'lukochuri:v1';
@@ -118,6 +148,29 @@ export const useApp = create<AppState>()(
       joinCode: null,
       enterRoom: (room, onlineName) => set({ room, onlineName, screen: 'room', joinCode: null }),
       setJoinCode: (joinCode) => set({ joinCode }),
+      customPacks: [],
+      editingPackId: null,
+      importPack: null,
+      packsBack: 'home',
+      openPacks: (packsBack) => set({ packsBack, screen: 'packs' }),
+      editPack: (editingPackId) => set({ editingPackId, screen: 'packEdit' }),
+      saveCustomPack: (pack) =>
+        set((s) => {
+          const others = s.customPacks.filter((p) => p.id !== pack.id);
+          return { customPacks: [pack, ...others].slice(0, MAX_CUSTOM_PACKS) };
+        }),
+      deleteCustomPack: (id) =>
+        set((s) => ({
+          customPacks: s.customPacks.filter((p) => p.id !== id),
+          draft: {
+            ...s.draft,
+            settings: {
+              ...s.draft.settings,
+              packIds: s.draft.settings.packIds.filter((x) => x !== id),
+            },
+          },
+        })),
+      setImportPack: (importPack) => set({ importPack }),
       exitRoom: (next = 'home') => {
         useOnline.getState().leave();
         set({ room: null, screen: next, leaveOpen: false });
@@ -153,6 +206,7 @@ export const useApp = create<AppState>()(
           screen: 'home',
           room: null,
           onlineName: '',
+          customPacks: [],
           notice: 'settings.resetDone',
         }));
       },
@@ -167,8 +221,8 @@ export const useApp = create<AppState>()(
       deleteGroup: (id) => set((s) => ({ groups: s.groups.filter((g) => g.id !== id) })),
 
       startGame: (names) => {
-        const { draft, prefs } = get();
-        const result = buildGame(draft, names, catalogOf(prefs), {
+        const { draft, prefs, customPacks } = get();
+        const result = buildGame(draft, names, catalogOf(prefs, customPacks), {
           id: randomId(),
           seed: randomSeed(),
           now: Date.now(),
@@ -182,9 +236,12 @@ export const useApp = create<AppState>()(
       },
 
       dispatch: (action) => {
-        const { game, prefs } = get();
+        const { game, prefs, customPacks } = get();
         if (!game) return false;
-        const r = applyAction(game, action, { now: Date.now(), catalog: catalogOf(prefs) });
+        const r = applyAction(game, action, {
+          now: Date.now(),
+          catalog: catalogOf(prefs, customPacks),
+        });
         if (!r.ok) {
           set({ error: r.error });
           return false;
@@ -227,6 +284,7 @@ export const useApp = create<AppState>()(
         voteStyle: s.voteStyle,
         room: s.room,
         onlineName: s.onlineName,
+        customPacks: s.customPacks,
       }),
       // A saved game screen with no game (or the reverse) falls back to a safe screen.
       merge: (saved, current) => {
@@ -234,6 +292,11 @@ export const useApp = create<AppState>()(
         merged.prefs = { ...DEFAULT_PREFS, ...merged.prefs };
         if (merged.screen === 'game' && !merged.game) merged.screen = 'home';
         if (merged.screen === 'room' && !merged.room) merged.screen = 'home';
+        if (merged.screen === 'packEdit' || merged.screen === 'packImport') merged.screen = 'packs';
+        // Packs from storage are checked like any other: a damaged one is dropped.
+        merged.customPacks = (Array.isArray(merged.customPacks) ? merged.customPacks : [])
+          .map((p) => parseCustomPack(p))
+          .filter((p): p is CustomPack => p !== null);
         return merged;
       },
     },

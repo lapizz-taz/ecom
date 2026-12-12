@@ -14,6 +14,7 @@ import places from '../packs/places.json';
 import spicy from '../packs/spicy.json';
 import streetwear from '../packs/streetwear.json';
 
+export * from './custom';
 export * from './schema';
 export * from './validate';
 

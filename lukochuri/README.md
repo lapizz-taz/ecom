@@ -3,15 +3,15 @@
 An original "find the imposter" word party game for 3 to 20 players, in English and Bangla.
 Play on one phone passed around, or online with a 5-letter room code. Free, no ads, no accounts.
 
-Status: **phase 6 of 8** (engine, word packs, One Phone UI, polish, the online room server and the
-online screens; custom packs come in phase 7). See `DECISIONS.md` for choices the spec left open.
+Status: **phase 7 of 8** (engine, word packs, One Phone UI, polish, the online room server, the
+online screens, and custom packs shared by link; deploying comes in phase 8). See `DECISIONS.md` for choices the spec left open.
 
 ## Layout
 
 ```
 packages/engine   pure TypeScript rules: createGame, applyAction, viewFor, scoring (no dependencies)
 packages/content  word packs + schema + validation            (phase 2)
-apps/web          Vite + React app (installable PWA): One Phone and Online rooms; custom packs later
+apps/web          Vite + React app (installable PWA): One Phone, Online rooms, custom packs
 apps/server       Cloudflare Worker + one Room Durable Object per room code
 ```
 
@@ -41,6 +41,13 @@ service worker at http://localhost:4173; the dev server has none.
 same Wi-Fi open `http://<laptop's address>:5173/join/CODE` (or scan the QR code in the lobby): the
 app looks for the room server on port 8787 of the same host. Set `VITE_SERVER_URL` to use another
 server.
+
+## Your own word packs
+
+Home → Word packs → New pack: a name, an emoji and at least 5 words (English, Bangla or both).
+Packs stay on the phone. The share button copies a link (`/#pack=…`) that carries the whole pack in
+the address's hash; opening it on another phone offers "Add this pack". In an online room the host's
+chosen pack goes to the room, and the other phones see only its name. Details in `DECISIONS.md`.
 
 ## The room server
 

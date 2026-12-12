@@ -1,12 +1,16 @@
 import { MotionConfig } from 'framer-motion';
 import { useEffect } from 'react';
 import { Dialog, Toast } from './components/ui';
+import { decodePackLink, packPayloadFrom } from '@lukochuri/content';
 import { errorKey, useT } from './lib/i18n';
 import { unlockAudio } from './lib/feedback';
 import { useTheme } from './lib/device';
 import { Game } from './screens/Game';
 import { Home } from './screens/Home';
 import { Online } from './screens/Online';
+import { PackEditor } from './screens/PackEditor';
+import { PackImport } from './screens/PackImport';
+import { Packs } from './screens/Packs';
 import { Room } from './screens/Room';
 import { HowToPlay } from './screens/HowToPlay';
 import { Settings } from './screens/Settings';
@@ -25,6 +29,23 @@ export function App() {
   const notice = useApp((s) => s.notice);
   const setNotice = useApp((s) => s.setNotice);
   useTheme();
+
+  // A pack link (#pack=…) opens "Add this pack", then the address loses the hash.
+  useEffect(() => {
+    const open = () => {
+      const payload = packPayloadFrom(location.hash);
+      if (!payload) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      void decodePackLink(payload).then((pack) => {
+        const app = useApp.getState();
+        app.setImportPack(pack);
+        app.go('packImport');
+      });
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, []);
 
   // A /join/CODE link opens Online with the code filled in, then the address goes back to /.
   useEffect(() => {
@@ -60,6 +81,10 @@ export function App() {
       if (current === 'game' || current === 'room') {
         history.pushState({ lukochuri: current }, '');
         useApp.getState().askLeave(true);
+      } else if (current === 'packs') {
+        go(useApp.getState().packsBack);
+      } else if (current === 'packEdit') {
+        go('packs');
       } else {
         go('home');
       }
@@ -81,6 +106,9 @@ export function App() {
       {screen === 'settings' && <Settings />}
       {screen === 'online' && <Online />}
       {screen === 'room' && <Room />}
+      {screen === 'packs' && <Packs />}
+      {screen === 'packEdit' && <PackEditor />}
+      {screen === 'packImport' && <PackImport />}
       <Dialog
         open={leaveOpen}
         title={t('leave.title')}

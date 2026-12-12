@@ -13,6 +13,7 @@ export function Home() {
   const go = useApp((s) => s.go);
   const room = useApp((s) => s.room);
   const setJoinCode = useApp((s) => s.setJoinCode);
+  const openPacks = useApp((s) => s.openPacks);
   const resumable = game && game.phase !== 'gameOver';
   const install = useInstall();
 
@@ -58,18 +59,26 @@ export function Home() {
             {t('home.online')}
           </Button>
           <p className="text-center text-sm text-fog">{t('home.onlineHint')}</p>
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <Button icon="spark" className="px-3! whitespace-nowrap" onClick={() => go('how')}>
-              {t('home.howToPlay')}
-            </Button>
-            <Button
-              icon="sliders"
-              className="px-3! whitespace-nowrap"
-              onClick={() => go('settings')}
-            >
-              {t('home.settings')}
-            </Button>
-          </div>
+          <nav className="grid grid-cols-3 gap-2 pt-2">
+            {(
+              [
+                ['spark', 'home.howToPlay', () => go('how'), 'home-how'],
+                ['ballot', 'home.packs', () => openPacks('home'), 'home-packs'],
+                ['sliders', 'home.settings', () => go('settings'), 'home-settings'],
+              ] as const
+            ).map(([icon, key, onClick, id]) => (
+              <button
+                key={key}
+                type="button"
+                data-testid={id}
+                onClick={onClick}
+                className="flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl bg-dusk-2 px-1 text-sm font-semibold transition-[background-color,transform] duration-200 hover:bg-dusk-3 active:scale-[0.97]"
+              >
+                <Icon name={icon} size={20} className="text-mist" />
+                <span className="text-center leading-tight">{t(key)}</span>
+              </button>
+            ))}
+          </nav>
           {install && (
             <Button variant="ghost" icon="phone" className="w-full" onClick={() => void install()}>
               {t('home.install')}

@@ -13,6 +13,10 @@ export const CODE_PATTERN = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
 
 /** A message bigger than this is refused before it is parsed. */
 export const MAX_MESSAGE_BYTES = 4096;
+/** A custom pack message may be bigger: up to 150 words in two languages. */
+export const MAX_PACK_BYTES = 64 * 1024;
+/** Custom packs a room keeps at once. */
+export const MAX_ROOM_PACKS = 3;
 /** Per socket: at most this many messages in any one second. */
 export const RATE_LIMIT_PER_SECOND = 10;
 
@@ -56,6 +60,8 @@ export type ClientAction = z.infer<typeof clientAction>;
 export const clientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('action'), action: clientAction }).strict(),
   z.object({ t: z.literal('ping') }).strict(),
+  /** The host shares one of their custom packs with the room (checked by the room). */
+  z.object({ t: z.literal('pack'), pack: z.unknown() }).strict(),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -67,7 +73,17 @@ export type RoomErrorCode =
   | 'BAD_MESSAGE'
   | 'MESSAGE_TOO_BIG'
   | 'RATE_LIMITED'
-  | 'NOT_JOINED';
+  | 'NOT_JOINED'
+  | 'PACK_REFUSED'
+  | 'PACK_LIMIT';
+
+/** A custom pack the room has, as every phone may see it (no words). */
+export interface RoomPack {
+  id: string;
+  name: string;
+  emoji: string;
+  words: number;
+}
 
 export type ServerErrorCode = RoomErrorCode | ErrorCode;
 
@@ -75,7 +91,7 @@ export type ServerMessage =
   /** Sent once a socket has a seat. Keep the token (per room) to take the same seat back. */
   | { t: 'welcome'; code: string; playerId: string; token: string }
   /** After every change: this player's own view, and the server's clock for timers. */
-  | { t: 'view'; view: PlayerView; serverTime: number }
+  | { t: 'view'; view: PlayerView; serverTime: number; packs: RoomPack[] }
   | { t: 'error'; code: ServerErrorCode; message: string }
   | { t: 'pong' };
 
