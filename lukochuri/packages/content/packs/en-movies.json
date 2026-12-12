@@ -512,6 +512,1059 @@
         }
       ],
       "aliases": ["credits", "closing credits"]
+    },
+    {
+      "id": "clapperboard",
+      "en": "Clapperboard",
+      "close": {
+        "en": "Director's Chair"
+      },
+      "hints": [
+        {
+          "en": "Take one"
+        },
+        {
+          "en": "Snapped before each shot"
+        }
+      ],
+      "aliases": ["clapper", "slate"]
+    },
+    {
+      "id": "directors-chair",
+      "en": "Director's Chair",
+      "close": {
+        "en": "Clapperboard"
+      },
+      "hints": [
+        {
+          "en": "Folding seat"
+        },
+        {
+          "en": "Name printed on the back"
+        }
+      ]
+    },
+    {
+      "id": "movie-set",
+      "en": "Movie Set",
+      "close": {
+        "en": "Green Screen"
+      },
+      "hints": [
+        {
+          "en": "Fake street"
+        },
+        {
+          "en": "Where the scenes are filmed"
+        }
+      ],
+      "aliases": ["film set"]
+    },
+    {
+      "id": "green-screen",
+      "en": "Green Screen",
+      "close": {
+        "en": "Special Effects"
+      },
+      "hints": [
+        {
+          "en": "Backdrop"
+        },
+        {
+          "en": "Swapped for any background later"
+        }
+      ],
+      "aliases": ["chroma key", "blue screen"]
+    },
+    {
+      "id": "blooper",
+      "en": "Blooper",
+      "close": {
+        "en": "Deleted Scene"
+      },
+      "hints": [
+        {
+          "en": "Giggles"
+        },
+        {
+          "en": "Mistakes shown for laughs"
+        }
+      ],
+      "aliases": ["bloopers", "outtakes", "blooper reel"]
+    },
+    {
+      "id": "deleted-scene",
+      "en": "Deleted Scene",
+      "close": {
+        "en": "Blooper"
+      },
+      "hints": [
+        {
+          "en": "Cut out"
+        },
+        {
+          "en": "Extra on the disc"
+        }
+      ],
+      "aliases": ["deleted scenes"]
+    },
+    {
+      "id": "directors-cut",
+      "en": "Director's Cut",
+      "close": {
+        "en": "Remake"
+      },
+      "hints": [
+        {
+          "en": "Longer"
+        },
+        {
+          "en": "The version they wanted"
+        }
+      ],
+      "aliases": ["extended cut"]
+    },
+    {
+      "id": "premiere",
+      "en": "Premiere",
+      "close": {
+        "en": "Red Carpet"
+      },
+      "hints": [
+        {
+          "en": "First night"
+        },
+        {
+          "en": "Stars arrive for the opening"
+        }
+      ],
+      "aliases": ["film premiere", "world premiere"]
+    },
+    {
+      "id": "award-show",
+      "en": "Award Show",
+      "close": {
+        "en": "Film Festival"
+      },
+      "hints": [
+        {
+          "en": "Envelope"
+        },
+        {
+          "en": "And the winner is"
+        }
+      ],
+      "aliases": ["awards ceremony", "awards show", "award ceremony"]
+    },
+    {
+      "id": "acceptance-speech",
+      "en": "Acceptance Speech",
+      "close": {
+        "en": "Award Show"
+      },
+      "hints": [
+        {
+          "en": "Thank you"
+        },
+        {
+          "en": "Tearful words holding a trophy"
+        }
+      ],
+      "aliases": ["winner's speech"]
+    },
+    {
+      "id": "standing-ovation",
+      "en": "Standing Ovation",
+      "close": {
+        "en": "Slow Clap"
+      },
+      "hints": [
+        {
+          "en": "Applause"
+        },
+        {
+          "en": "Whole crowd on its feet"
+        }
+      ],
+      "aliases": ["ovation"]
+    },
+    {
+      "id": "film-festival",
+      "en": "Film Festival",
+      "close": {
+        "en": "Award Show"
+      },
+      "hints": [
+        {
+          "en": "Screenings"
+        },
+        {
+          "en": "Juries and new releases"
+        }
+      ],
+      "aliases": ["movie festival"]
+    },
+    {
+      "id": "drive-in",
+      "en": "Drive-In",
+      "close": {
+        "en": "Cinema"
+      },
+      "hints": [
+        {
+          "en": "Parked"
+        },
+        {
+          "en": "Watching from your car"
+        }
+      ],
+      "aliases": ["drive-in cinema", "drive-in movie", "drive in theater"]
+    },
+    {
+      "id": "3d-glasses",
+      "en": "3D Glasses",
+      "close": {
+        "en": "Subtitles"
+      },
+      "hints": [
+        {
+          "en": "Red and blue"
+        },
+        {
+          "en": "Things jump out at you"
+        }
+      ],
+      "aliases": ["three d glasses"]
+    },
+    {
+      "id": "action-movie",
+      "en": "Action Movie",
+      "close": {
+        "en": "Thriller"
+      },
+      "hints": [
+        {
+          "en": "Explosions"
+        },
+        {
+          "en": "Fights and car chases"
+        }
+      ],
+      "aliases": ["action film", "action"]
+    },
+    {
+      "id": "movie-night",
+      "en": "Movie Night",
+      "close": {
+        "en": "Cinema"
+      },
+      "hints": [
+        {
+          "en": "Sofa"
+        },
+        {
+          "en": "Film and snacks at home"
+        }
+      ],
+      "aliases": ["film night"]
+    },
+    {
+      "id": "binge-watching",
+      "en": "Binge-Watching",
+      "close": {
+        "en": "Box Set"
+      },
+      "hints": [
+        {
+          "en": "One more"
+        },
+        {
+          "en": "Whole season in a weekend"
+        }
+      ],
+      "aliases": ["binge", "binging"]
+    },
+    {
+      "id": "box-set",
+      "en": "Box Set",
+      "close": {
+        "en": "Trilogy"
+      },
+      "hints": [
+        {
+          "en": "Every season"
+        },
+        {
+          "en": "All episodes bought together"
+        }
+      ]
+    },
+    {
+      "id": "season-finale",
+      "en": "Season Finale",
+      "close": {
+        "en": "Cliffhanger"
+      },
+      "hints": [
+        {
+          "en": "Last episode"
+        },
+        {
+          "en": "Ends the year of shows"
+        }
+      ],
+      "aliases": ["finale", "series finale"]
+    },
+    {
+      "id": "pilot-episode",
+      "en": "Pilot Episode",
+      "close": {
+        "en": "Season Finale"
+      },
+      "hints": [
+        {
+          "en": "First"
+        },
+        {
+          "en": "First show of a series"
+        }
+      ],
+      "aliases": ["pilot"]
+    },
+    {
+      "id": "soap-opera",
+      "en": "Soap Opera",
+      "close": {
+        "en": "Sitcom"
+      },
+      "hints": [
+        {
+          "en": "Daytime"
+        },
+        {
+          "en": "Endless family drama on TV"
+        }
+      ],
+      "aliases": ["soaps", "soapie"]
+    },
+    {
+      "id": "sitcom",
+      "en": "Sitcom",
+      "close": {
+        "en": "Soap Opera"
+      },
+      "hints": [
+        {
+          "en": "Laughs"
+        },
+        {
+          "en": "Funny half-hour TV series"
+        }
+      ],
+      "aliases": ["situation comedy", "sitcoms"]
+    },
+    {
+      "id": "laugh-track",
+      "en": "Laugh Track",
+      "close": {
+        "en": "Sitcom"
+      },
+      "hints": [
+        {
+          "en": "Fake"
+        },
+        {
+          "en": "Recorded audience giggles"
+        }
+      ],
+      "aliases": ["canned laughter", "laughter track"]
+    },
+    {
+      "id": "reality-show",
+      "en": "Reality Show",
+      "close": {
+        "en": "Game Show"
+      },
+      "hints": [
+        {
+          "en": "Unscripted"
+        },
+        {
+          "en": "Cameras follow real people"
+        }
+      ],
+      "aliases": ["reality tv", "reality television"]
+    },
+    {
+      "id": "game-show",
+      "en": "Game Show",
+      "close": {
+        "en": "Reality Show"
+      },
+      "hints": [
+        {
+          "en": "Host"
+        },
+        {
+          "en": "Win prizes by answering"
+        }
+      ],
+      "aliases": ["quiz show", "game shows"]
+    },
+    {
+      "id": "talk-show",
+      "en": "Talk Show",
+      "close": {
+        "en": "Game Show"
+      },
+      "hints": [
+        {
+          "en": "Couch"
+        },
+        {
+          "en": "Host chats with guests"
+        }
+      ],
+      "aliases": ["chat show", "late-night show"]
+    },
+    {
+      "id": "commercial-break",
+      "en": "Commercial Break",
+      "close": {
+        "en": "Trailer"
+      },
+      "hints": [
+        {
+          "en": "Ads"
+        },
+        {
+          "en": "Pause in the TV show"
+        }
+      ],
+      "aliases": ["ad break", "commercials", "adverts"]
+    },
+    {
+      "id": "cameo",
+      "en": "Cameo",
+      "close": {
+        "en": "Sidekick"
+      },
+      "hints": [
+        {
+          "en": "Surprise"
+        },
+        {
+          "en": "Famous face for a moment"
+        }
+      ],
+      "aliases": ["cameo appearance", "cameos"]
+    },
+    {
+      "id": "voiceover",
+      "en": "Voiceover",
+      "close": {
+        "en": "Subtitles"
+      },
+      "hints": [
+        {
+          "en": "Narrator"
+        },
+        {
+          "en": "Speaking over the picture"
+        }
+      ],
+      "aliases": ["narration"]
+    },
+    {
+      "id": "dubbing",
+      "en": "Dubbing",
+      "close": {
+        "en": "Subtitles"
+      },
+      "hints": [
+        {
+          "en": "Another language"
+        },
+        {
+          "en": "Lips do not match"
+        }
+      ],
+      "aliases": ["dubbed", "dub"]
+    },
+    {
+      "id": "soundtrack",
+      "en": "Soundtrack",
+      "close": {
+        "en": "Theme Tune"
+      },
+      "hints": [
+        {
+          "en": "Music"
+        },
+        {
+          "en": "Songs from the film"
+        }
+      ],
+      "aliases": ["film score", "score", "ost"]
+    },
+    {
+      "id": "montage",
+      "en": "Montage",
+      "close": {
+        "en": "Flashback"
+      },
+      "hints": [
+        {
+          "en": "Music plays"
+        },
+        {
+          "en": "Training in a few seconds"
+        }
+      ],
+      "aliases": ["training montage", "montages"]
+    },
+    {
+      "id": "showdown",
+      "en": "Showdown",
+      "close": {
+        "en": "Car Chase"
+      },
+      "hints": [
+        {
+          "en": "Final fight"
+        },
+        {
+          "en": "Hero faces the boss"
+        }
+      ],
+      "aliases": ["final battle", "final showdown"]
+    },
+    {
+      "id": "chosen-one",
+      "en": "Chosen One",
+      "close": {
+        "en": "Superhero"
+      },
+      "hints": [
+        {
+          "en": "Prophecy"
+        },
+        {
+          "en": "Destined to save all"
+        }
+      ],
+      "aliases": ["the chosen one"]
+    },
+    {
+      "id": "evil-twin",
+      "en": "Evil Twin",
+      "close": {
+        "en": "Villain"
+      },
+      "hints": [
+        {
+          "en": "Lookalike"
+        },
+        {
+          "en": "Same face, bad heart"
+        }
+      ],
+      "aliases": ["evil twins"]
+    },
+    {
+      "id": "mad-scientist",
+      "en": "Mad Scientist",
+      "close": {
+        "en": "Villain"
+      },
+      "hints": [
+        {
+          "en": "Lab coat"
+        },
+        {
+          "en": "Crazy hair and experiments"
+        }
+      ],
+      "aliases": ["crazy scientist"]
+    },
+    {
+      "id": "damsel-in-distress",
+      "en": "Damsel in Distress",
+      "close": {
+        "en": "Hero"
+      },
+      "hints": [
+        {
+          "en": "Rescue"
+        },
+        {
+          "en": "Waiting to be saved"
+        }
+      ],
+      "aliases": ["damsel"]
+    },
+    {
+      "id": "vampire",
+      "en": "Vampire",
+      "close": {
+        "en": "Werewolf"
+      },
+      "hints": [
+        {
+          "en": "Fangs"
+        },
+        {
+          "en": "Drinks blood at night"
+        }
+      ],
+      "aliases": ["vampires"]
+    },
+    {
+      "id": "werewolf",
+      "en": "Werewolf",
+      "close": {
+        "en": "Vampire"
+      },
+      "hints": [
+        {
+          "en": "Full moon"
+        },
+        {
+          "en": "Turns into a beast"
+        }
+      ],
+      "aliases": ["werewolves"]
+    },
+    {
+      "id": "alien-invasion",
+      "en": "Alien Invasion",
+      "close": {
+        "en": "Zombie Apocalypse"
+      },
+      "hints": [
+        {
+          "en": "Spaceships"
+        },
+        {
+          "en": "Earth under attack from above"
+        }
+      ],
+      "aliases": ["aliens", "invasion"]
+    },
+    {
+      "id": "disaster-movie",
+      "en": "Disaster Movie",
+      "close": {
+        "en": "Action Movie"
+      },
+      "hints": [
+        {
+          "en": "Catastrophe"
+        },
+        {
+          "en": "City destroyed by nature"
+        }
+      ],
+      "aliases": ["disaster film"]
+    },
+    {
+      "id": "spy-thriller",
+      "en": "Spy Thriller",
+      "close": {
+        "en": "Heist"
+      },
+      "hints": [
+        {
+          "en": "Secret agent"
+        },
+        {
+          "en": "Gadgets and fake passports"
+        }
+      ],
+      "aliases": ["spy movie", "spy film"]
+    },
+    {
+      "id": "courtroom-drama",
+      "en": "Courtroom Drama",
+      "close": {
+        "en": "Spy Thriller"
+      },
+      "hints": [
+        {
+          "en": "Objection"
+        },
+        {
+          "en": "Lawyers and a jury"
+        }
+      ],
+      "aliases": ["legal drama", "court drama"]
+    },
+    {
+      "id": "martial-arts-film",
+      "en": "Martial Arts Film",
+      "close": {
+        "en": "Action Movie"
+      },
+      "hints": [
+        {
+          "en": "Kicks"
+        },
+        {
+          "en": "Kung fu fights on screen"
+        }
+      ],
+      "aliases": ["kung fu movie", "martial arts movie"]
+    },
+    {
+      "id": "period-drama",
+      "en": "Period Drama",
+      "close": {
+        "en": "Western"
+      },
+      "hints": [
+        {
+          "en": "Corsets"
+        },
+        {
+          "en": "Set in olden times"
+        }
+      ],
+      "aliases": ["costume drama", "historical drama"]
+    },
+    {
+      "id": "silent-film",
+      "en": "Silent Film",
+      "close": {
+        "en": "Black and White"
+      },
+      "hints": [
+        {
+          "en": "No sound"
+        },
+        {
+          "en": "Piano and title cards"
+        }
+      ],
+      "aliases": ["silent movie", "silent movies"]
+    },
+    {
+      "id": "slasher-film",
+      "en": "Slasher Film",
+      "close": {
+        "en": "Horror Film"
+      },
+      "hints": [
+        {
+          "en": "Masked"
+        },
+        {
+          "en": "Teens hunted one by one"
+        }
+      ],
+      "aliases": ["slasher", "slasher movie"]
+    },
+    {
+      "id": "prequel",
+      "en": "Prequel",
+      "close": {
+        "en": "Sequel"
+      },
+      "hints": [
+        {
+          "en": "Before"
+        },
+        {
+          "en": "What happened earlier"
+        }
+      ],
+      "aliases": ["prequels"]
+    },
+    {
+      "id": "trilogy",
+      "en": "Trilogy",
+      "close": {
+        "en": "Sequel"
+      },
+      "hints": [
+        {
+          "en": "Three parts"
+        },
+        {
+          "en": "Story told in three films"
+        }
+      ],
+      "aliases": ["trilogies"]
+    },
+    {
+      "id": "spin-off",
+      "en": "Spin-Off",
+      "close": {
+        "en": "Sequel"
+      },
+      "hints": [
+        {
+          "en": "Side character"
+        },
+        {
+          "en": "Own show for side character"
+        }
+      ]
+    },
+    {
+      "id": "reboot",
+      "en": "Reboot",
+      "close": {
+        "en": "Remake"
+      },
+      "hints": [
+        {
+          "en": "Fresh start"
+        },
+        {
+          "en": "Same story told again"
+        }
+      ],
+      "aliases": ["reboots"]
+    },
+    {
+      "id": "origin-story",
+      "en": "Origin Story",
+      "close": {
+        "en": "Prequel"
+      },
+      "hints": [
+        {
+          "en": "Beginning"
+        },
+        {
+          "en": "How the hero got powers"
+        }
+      ],
+      "aliases": ["origin", "origins"]
+    },
+    {
+      "id": "post-credits-scene",
+      "en": "Post-Credits Scene",
+      "close": {
+        "en": "End Credits"
+      },
+      "hints": [
+        {
+          "en": "Stay seated"
+        },
+        {
+          "en": "Extra clip after it ends"
+        }
+      ],
+      "aliases": ["after-credits scene", "stinger"]
+    },
+    {
+      "id": "fourth-wall",
+      "en": "Fourth Wall",
+      "close": {
+        "en": "Voiceover"
+      },
+      "hints": [
+        {
+          "en": "Looking at you"
+        },
+        {
+          "en": "Talking to the audience"
+        }
+      ],
+      "aliases": ["breaking the fourth wall"]
+    },
+    {
+      "id": "evil-laugh",
+      "en": "Evil Laugh",
+      "close": {
+        "en": "Villain"
+      },
+      "hints": [
+        {
+          "en": "Mwahaha"
+        },
+        {
+          "en": "Cackle before the plan"
+        }
+      ],
+      "aliases": ["villain laugh", "maniacal laugh"]
+    },
+    {
+      "id": "secret-lair",
+      "en": "Secret Lair",
+      "close": {
+        "en": "Villain"
+      },
+      "hints": [
+        {
+          "en": "Hideout"
+        },
+        {
+          "en": "Volcano base of a baddie"
+        }
+      ],
+      "aliases": ["lair", "villain lair"]
+    },
+    {
+      "id": "henchman",
+      "en": "Henchman",
+      "close": {
+        "en": "Sidekick"
+      },
+      "hints": [
+        {
+          "en": "Goon"
+        },
+        {
+          "en": "Works for the villain"
+        }
+      ],
+      "aliases": ["henchmen"]
+    },
+    {
+      "id": "red-herring",
+      "en": "Red Herring",
+      "close": {
+        "en": "Plot Twist"
+      },
+      "hints": [
+        {
+          "en": "Misleading"
+        },
+        {
+          "en": "False clue in a mystery"
+        }
+      ],
+      "aliases": ["red herrings"]
+    },
+    {
+      "id": "ticking-bomb",
+      "en": "Ticking Bomb",
+      "close": {
+        "en": "Cliffhanger"
+      },
+      "hints": [
+        {
+          "en": "Countdown"
+        },
+        {
+          "en": "Cut the red wire"
+        }
+      ],
+      "aliases": ["time bomb", "ticking time bomb"]
+    },
+    {
+      "id": "body-swap",
+      "en": "Body Swap",
+      "close": {
+        "en": "Time Travel"
+      },
+      "hints": [
+        {
+          "en": "Switched"
+        },
+        {
+          "en": "Waking up as someone else"
+        }
+      ],
+      "aliases": ["body switch"]
+    },
+    {
+      "id": "time-loop",
+      "en": "Time Loop",
+      "close": {
+        "en": "Time Travel"
+      },
+      "hints": [
+        {
+          "en": "Again"
+        },
+        {
+          "en": "Same day repeating"
+        }
+      ],
+      "aliases": ["time loops"]
+    },
+    {
+      "id": "parallel-universe",
+      "en": "Parallel Universe",
+      "close": {
+        "en": "Time Travel"
+      },
+      "hints": [
+        {
+          "en": "Other world"
+        },
+        {
+          "en": "Another version of you"
+        }
+      ],
+      "aliases": ["multiverse", "alternate universe"]
+    },
+    {
+      "id": "found-footage",
+      "en": "Found Footage",
+      "close": {
+        "en": "Documentary"
+      },
+      "hints": [
+        {
+          "en": "Shaky camera"
+        },
+        {
+          "en": "Tape left behind"
+        }
+      ],
+      "aliases": ["found footage film"]
+    },
+    {
+      "id": "stop-motion",
+      "en": "Stop Motion",
+      "close": {
+        "en": "Cartoon"
+      },
+      "hints": [
+        {
+          "en": "Clay"
+        },
+        {
+          "en": "Moved frame by frame"
+        }
+      ],
+      "aliases": ["claymation"]
+    },
+    {
+      "id": "movie-poster",
+      "en": "Movie Poster",
+      "close": {
+        "en": "Trailer"
+      },
+      "hints": [
+        {
+          "en": "Wall"
+        },
+        {
+          "en": "Advert hung in the lobby"
+        }
+      ],
+      "aliases": ["film poster", "poster"]
+    },
+    {
+      "id": "film-reel",
+      "en": "Film Reel",
+      "close": {
+        "en": "Clapperboard"
+      },
+      "hints": [
+        {
+          "en": "Spool"
+        },
+        {
+          "en": "Old roll in a projector"
+        }
+      ],
+      "aliases": ["reel", "film roll", "movie reel"]
     }
   ]
 }

@@ -996,6 +996,1604 @@
         }
       ],
       "aliases": ["dune", "dunes"]
+    },
+    {
+      "id": "spring",
+      "en": "Spring",
+      "close": {
+        "en": "Autumn"
+      },
+      "hints": [
+        {
+          "en": "Blossom"
+        },
+        {
+          "en": "Season after winter"
+        }
+      ],
+      "aliases": ["springtime"]
+    },
+    {
+      "id": "summer",
+      "en": "Summer",
+      "close": {
+        "en": "Winter"
+      },
+      "hints": [
+        {
+          "en": "Hot"
+        },
+        {
+          "en": "Longest days of the year"
+        }
+      ],
+      "aliases": ["summertime"]
+    },
+    {
+      "id": "thunder",
+      "en": "Thunder",
+      "close": {
+        "en": "Lightning"
+      },
+      "hints": [
+        {
+          "en": "Rumble"
+        },
+        {
+          "en": "Boom after the flash"
+        }
+      ],
+      "aliases": ["thunderclap", "thunders"]
+    },
+    {
+      "id": "raindrop",
+      "en": "Raindrop",
+      "close": {
+        "en": "Snowflake"
+      },
+      "hints": [
+        {
+          "en": "Wet"
+        },
+        {
+          "en": "Falls from a grey cloud"
+        }
+      ],
+      "aliases": ["raindrops"]
+    },
+    {
+      "id": "monsoon",
+      "en": "Monsoon",
+      "close": {
+        "en": "Drought"
+      },
+      "hints": [
+        {
+          "en": "Rainy season"
+        },
+        {
+          "en": "Months of heavy downpours"
+        }
+      ],
+      "aliases": ["monsoons", "monsoon season"]
+    },
+    {
+      "id": "snowball",
+      "en": "Snowball",
+      "close": {
+        "en": "Snowman"
+      },
+      "hints": [
+        {
+          "en": "Throw"
+        },
+        {
+          "en": "Packed white ball in winter"
+        }
+      ],
+      "aliases": ["snowballs", "snowball fight"]
+    },
+    {
+      "id": "snow-angel",
+      "en": "Snow Angel",
+      "close": {
+        "en": "Snowman"
+      },
+      "hints": [
+        {
+          "en": "Lie down"
+        },
+        {
+          "en": "Flapping arms in white"
+        }
+      ],
+      "aliases": ["snow angels"]
+    },
+    {
+      "id": "sleet",
+      "en": "Sleet",
+      "close": {
+        "en": "Hail"
+      },
+      "hints": [
+        {
+          "en": "Slushy"
+        },
+        {
+          "en": "Half rain half ice"
+        }
+      ],
+      "aliases": ["slush"]
+    },
+    {
+      "id": "wind",
+      "en": "Wind",
+      "close": {
+        "en": "Breeze"
+      },
+      "hints": [
+        {
+          "en": "Blowing"
+        },
+        {
+          "en": "Moves the trees and kites"
+        }
+      ],
+      "aliases": ["windy", "gale", "gust"]
+    },
+    {
+      "id": "humidity",
+      "en": "Humidity",
+      "close": {
+        "en": "Heatwave"
+      },
+      "hints": [
+        {
+          "en": "Sticky"
+        },
+        {
+          "en": "Damp heavy air"
+        }
+      ],
+      "aliases": ["humid", "muggy"]
+    },
+    {
+      "id": "smog",
+      "en": "Smog",
+      "close": {
+        "en": "Fog"
+      },
+      "hints": [
+        {
+          "en": "Dirty air"
+        },
+        {
+          "en": "Haze over busy cities"
+        }
+      ],
+      "aliases": ["smoggy", "haze"]
+    },
+    {
+      "id": "downpour",
+      "en": "Downpour",
+      "close": {
+        "en": "Drizzle"
+      },
+      "hints": [
+        {
+          "en": "Pouring"
+        },
+        {
+          "en": "Heavy rain all at once"
+        }
+      ],
+      "aliases": ["pouring rain", "cloudburst"]
+    },
+    {
+      "id": "sunshine",
+      "en": "Sunshine",
+      "close": {
+        "en": "Rainbow"
+      },
+      "hints": [
+        {
+          "en": "Bright"
+        },
+        {
+          "en": "Warm light on your face"
+        }
+      ],
+      "aliases": ["sunny", "sunlight"]
+    },
+    {
+      "id": "sun",
+      "en": "Sun",
+      "close": {
+        "en": "Full Moon"
+      },
+      "hints": [
+        {
+          "en": "Star"
+        },
+        {
+          "en": "Gives us daylight"
+        }
+      ],
+      "aliases": ["the sun"]
+    },
+    {
+      "id": "crescent-moon",
+      "en": "Crescent Moon",
+      "close": {
+        "en": "Full Moon"
+      },
+      "hints": [
+        {
+          "en": "Curve"
+        },
+        {
+          "en": "Thin slice in the night"
+        }
+      ],
+      "aliases": ["crescent"]
+    },
+    {
+      "id": "constellation",
+      "en": "Constellation",
+      "close": {
+        "en": "Shooting Star"
+      },
+      "hints": [
+        {
+          "en": "Pattern"
+        },
+        {
+          "en": "Stars joined into pictures"
+        }
+      ],
+      "aliases": ["constellations"]
+    },
+    {
+      "id": "comet",
+      "en": "Comet",
+      "close": {
+        "en": "Shooting Star"
+      },
+      "hints": [
+        {
+          "en": "Tail"
+        },
+        {
+          "en": "Icy rock crossing the sky"
+        }
+      ],
+      "aliases": ["comets"]
+    },
+    {
+      "id": "black-ice",
+      "en": "Black Ice",
+      "close": {
+        "en": "Frost"
+      },
+      "hints": [
+        {
+          "en": "Slippery"
+        },
+        {
+          "en": "Invisible on the road"
+        }
+      ],
+      "aliases": ["ice", "icy road"]
+    },
+    {
+      "id": "snow-day",
+      "en": "Snow Day",
+      "close": {
+        "en": "Blizzard"
+      },
+      "hints": [
+        {
+          "en": "No school"
+        },
+        {
+          "en": "Stay home and play outside"
+        }
+      ],
+      "aliases": ["snow days"]
+    },
+    {
+      "id": "landslide",
+      "en": "Landslide",
+      "close": {
+        "en": "Avalanche"
+      },
+      "hints": [
+        {
+          "en": "Hillside"
+        },
+        {
+          "en": "Earth slides down a slope"
+        }
+      ],
+      "aliases": ["mudslide", "rockslide"]
+    },
+    {
+      "id": "sinkhole",
+      "en": "Sinkhole",
+      "close": {
+        "en": "Earthquake"
+      },
+      "hints": [
+        {
+          "en": "Collapse"
+        },
+        {
+          "en": "Ground suddenly opens up"
+        }
+      ],
+      "aliases": ["sinkholes"]
+    },
+    {
+      "id": "whirlpool",
+      "en": "Whirlpool",
+      "close": {
+        "en": "Tornado"
+      },
+      "hints": [
+        {
+          "en": "Spinning"
+        },
+        {
+          "en": "Water swirling round and round"
+        }
+      ],
+      "aliases": ["whirlpools", "vortex", "maelstrom"]
+    },
+    {
+      "id": "wave",
+      "en": "Wave",
+      "close": {
+        "en": "Tide"
+      },
+      "hints": [
+        {
+          "en": "Surf"
+        },
+        {
+          "en": "Crashes onto the shore"
+        }
+      ],
+      "aliases": ["waves"]
+    },
+    {
+      "id": "coral-reef",
+      "en": "Coral Reef",
+      "close": {
+        "en": "Lagoon"
+      },
+      "hints": [
+        {
+          "en": "Colourful"
+        },
+        {
+          "en": "Underwater garden near tropics"
+        }
+      ],
+      "aliases": ["reef", "coral"]
+    },
+    {
+      "id": "lagoon",
+      "en": "Lagoon",
+      "close": {
+        "en": "Lake"
+      },
+      "hints": [
+        {
+          "en": "Turquoise"
+        },
+        {
+          "en": "Calm water behind a reef"
+        }
+      ],
+      "aliases": ["lagoons"]
+    },
+    {
+      "id": "bay",
+      "en": "Bay",
+      "close": {
+        "en": "Harbour"
+      },
+      "hints": [
+        {
+          "en": "Curve"
+        },
+        {
+          "en": "Sea curving into land"
+        }
+      ],
+      "aliases": ["bays", "cove"]
+    },
+    {
+      "id": "rock-pool",
+      "en": "Rock Pool",
+      "close": {
+        "en": "Puddle"
+      },
+      "hints": [
+        {
+          "en": "Seaside"
+        },
+        {
+          "en": "Seawater left among stones"
+        }
+      ],
+      "aliases": ["rock pools", "tide pool"]
+    },
+    {
+      "id": "pebble",
+      "en": "Pebble",
+      "close": {
+        "en": "Boulder"
+      },
+      "hints": [
+        {
+          "en": "Smooth"
+        },
+        {
+          "en": "Small stone on the beach"
+        }
+      ],
+      "aliases": ["pebbles"]
+    },
+    {
+      "id": "boulder",
+      "en": "Boulder",
+      "close": {
+        "en": "Pebble"
+      },
+      "hints": [
+        {
+          "en": "Huge"
+        },
+        {
+          "en": "Giant rock you cannot lift"
+        }
+      ],
+      "aliases": ["boulders"]
+    },
+    {
+      "id": "fossil",
+      "en": "Fossil",
+      "close": {
+        "en": "Footprint"
+      },
+      "hints": [
+        {
+          "en": "Ancient"
+        },
+        {
+          "en": "Bones turned to rock"
+        }
+      ],
+      "aliases": ["fossils"]
+    },
+    {
+      "id": "hill",
+      "en": "Hill",
+      "close": {
+        "en": "Mountain"
+      },
+      "hints": [
+        {
+          "en": "Slope"
+        },
+        {
+          "en": "Roll down it for fun"
+        }
+      ],
+      "aliases": ["hills", "hillside"]
+    },
+    {
+      "id": "stream",
+      "en": "Stream",
+      "close": {
+        "en": "River"
+      },
+      "hints": [
+        {
+          "en": "Babbling"
+        },
+        {
+          "en": "Little flowing water"
+        }
+      ],
+      "aliases": ["brook", "creek", "streams"]
+    },
+    {
+      "id": "pond",
+      "en": "Pond",
+      "close": {
+        "en": "Lake"
+      },
+      "hints": [
+        {
+          "en": "Still water"
+        },
+        {
+          "en": "Ducks and lily pads"
+        }
+      ],
+      "aliases": ["ponds"]
+    },
+    {
+      "id": "hot-spring",
+      "en": "Hot Spring",
+      "close": {
+        "en": "Geyser"
+      },
+      "hints": [
+        {
+          "en": "Steaming"
+        },
+        {
+          "en": "Natural warm bath"
+        }
+      ],
+      "aliases": ["hot springs", "thermal spring"]
+    },
+    {
+      "id": "rapids",
+      "en": "Rapids",
+      "close": {
+        "en": "Waterfall"
+      },
+      "hints": [
+        {
+          "en": "White water"
+        },
+        {
+          "en": "Rough fast flow for rafting"
+        }
+      ],
+      "aliases": ["white water rapids"]
+    },
+    {
+      "id": "riverbank",
+      "en": "Riverbank",
+      "close": {
+        "en": "Beach"
+      },
+      "hints": [
+        {
+          "en": "Edge"
+        },
+        {
+          "en": "Grassy side of flowing water"
+        }
+      ],
+      "aliases": ["riverbanks"]
+    },
+    {
+      "id": "rainforest",
+      "en": "Rainforest",
+      "close": {
+        "en": "Jungle"
+      },
+      "hints": [
+        {
+          "en": "Tropical"
+        },
+        {
+          "en": "Wet and full of trees"
+        }
+      ],
+      "aliases": ["tropical rainforest"]
+    },
+    {
+      "id": "bamboo",
+      "en": "Bamboo",
+      "close": {
+        "en": "Palm Tree"
+      },
+      "hints": [
+        {
+          "en": "Tall grass"
+        },
+        {
+          "en": "Hollow green stems"
+        }
+      ],
+      "aliases": ["bamboo shoots"]
+    },
+    {
+      "id": "pine-tree",
+      "en": "Pine Tree",
+      "close": {
+        "en": "Oak Tree"
+      },
+      "hints": [
+        {
+          "en": "Needles"
+        },
+        {
+          "en": "Evergreen with cones"
+        }
+      ],
+      "aliases": ["pine", "fir tree", "fir"]
+    },
+    {
+      "id": "willow-tree",
+      "en": "Willow Tree",
+      "close": {
+        "en": "Oak Tree"
+      },
+      "hints": [
+        {
+          "en": "Weeping"
+        },
+        {
+          "en": "Hangs over the water"
+        }
+      ],
+      "aliases": ["willow", "weeping willow"]
+    },
+    {
+      "id": "maple-leaf",
+      "en": "Maple Leaf",
+      "close": {
+        "en": "Oak Tree"
+      },
+      "hints": [
+        {
+          "en": "Red"
+        },
+        {
+          "en": "Canada's flag shape"
+        }
+      ],
+      "aliases": ["maple", "maple leaves"]
+    },
+    {
+      "id": "pine-cone",
+      "en": "Pine Cone",
+      "close": {
+        "en": "Acorn"
+      },
+      "hints": [
+        {
+          "en": "Scales"
+        },
+        {
+          "en": "Falls from a conifer"
+        }
+      ],
+      "aliases": ["pine cones", "fir cone"]
+    },
+    {
+      "id": "acorn",
+      "en": "Acorn",
+      "close": {
+        "en": "Pine Cone"
+      },
+      "hints": [
+        {
+          "en": "Little cap"
+        },
+        {
+          "en": "Oak seed squirrels hide"
+        }
+      ],
+      "aliases": ["acorns"]
+    },
+    {
+      "id": "fallen-leaves",
+      "en": "Fallen Leaves",
+      "close": {
+        "en": "Autumn"
+      },
+      "hints": [
+        {
+          "en": "Crunchy"
+        },
+        {
+          "en": "Piles you jump in"
+        }
+      ],
+      "aliases": ["autumn leaves", "leaf pile", "dead leaves"]
+    },
+    {
+      "id": "tree-stump",
+      "en": "Tree Stump",
+      "close": {
+        "en": "Driftwood"
+      },
+      "hints": [
+        {
+          "en": "Rings"
+        },
+        {
+          "en": "What is left after felling"
+        }
+      ],
+      "aliases": ["stump", "stumps"]
+    },
+    {
+      "id": "twig",
+      "en": "Twig",
+      "close": {
+        "en": "Tree Stump"
+      },
+      "hints": [
+        {
+          "en": "Small stick"
+        },
+        {
+          "en": "Snaps when you step"
+        }
+      ],
+      "aliases": ["twigs", "stick"]
+    },
+    {
+      "id": "moss",
+      "en": "Moss",
+      "close": {
+        "en": "Fern"
+      },
+      "hints": [
+        {
+          "en": "Soft green"
+        },
+        {
+          "en": "Grows on damp stones"
+        }
+      ],
+      "aliases": ["mossy"]
+    },
+    {
+      "id": "fern",
+      "en": "Fern",
+      "close": {
+        "en": "Moss"
+      },
+      "hints": [
+        {
+          "en": "Fronds"
+        },
+        {
+          "en": "Feathery leaves in shade"
+        }
+      ],
+      "aliases": ["ferns"]
+    },
+    {
+      "id": "ivy",
+      "en": "Ivy",
+      "close": {
+        "en": "Moss"
+      },
+      "hints": [
+        {
+          "en": "Climbing"
+        },
+        {
+          "en": "Covers old walls"
+        }
+      ],
+      "aliases": ["ivy plant", "poison ivy"]
+    },
+    {
+      "id": "grass",
+      "en": "Grass",
+      "close": {
+        "en": "Moss"
+      },
+      "hints": [
+        {
+          "en": "Green blades"
+        },
+        {
+          "en": "Lawns are made of it"
+        }
+      ],
+      "aliases": ["lawn", "grassy"]
+    },
+    {
+      "id": "seed",
+      "en": "Seed",
+      "close": {
+        "en": "Bulb"
+      },
+      "hints": [
+        {
+          "en": "Plant it"
+        },
+        {
+          "en": "Grows into a sprout"
+        }
+      ],
+      "aliases": ["seeds", "seedling"]
+    },
+    {
+      "id": "daisy",
+      "en": "Daisy",
+      "close": {
+        "en": "Sunflower"
+      },
+      "hints": [
+        {
+          "en": "White petals"
+        },
+        {
+          "en": "He loves me not"
+        }
+      ],
+      "aliases": ["daisies"]
+    },
+    {
+      "id": "tulip",
+      "en": "Tulip",
+      "close": {
+        "en": "Rose"
+      },
+      "hints": [
+        {
+          "en": "Holland"
+        },
+        {
+          "en": "Cup-shaped spring bloom"
+        }
+      ],
+      "aliases": ["tulips"]
+    },
+    {
+      "id": "lotus",
+      "en": "Lotus",
+      "close": {
+        "en": "Lily"
+      },
+      "hints": [
+        {
+          "en": "Pond flower"
+        },
+        {
+          "en": "Pink bloom on still water"
+        }
+      ],
+      "aliases": ["lotus flower"]
+    },
+    {
+      "id": "lily",
+      "en": "Lily",
+      "close": {
+        "en": "Lotus"
+      },
+      "hints": [
+        {
+          "en": "White bloom"
+        },
+        {
+          "en": "Trumpet-shaped flower"
+        }
+      ],
+      "aliases": ["lilies", "water lily"]
+    },
+    {
+      "id": "dandelion",
+      "en": "Dandelion",
+      "close": {
+        "en": "Daisy"
+      },
+      "hints": [
+        {
+          "en": "Yellow weed"
+        },
+        {
+          "en": "Blow the fluffy clock"
+        }
+      ],
+      "aliases": ["dandelions", "dandelion clock"]
+    },
+    {
+      "id": "lavender",
+      "en": "Lavender",
+      "close": {
+        "en": "Rose"
+      },
+      "hints": [
+        {
+          "en": "Purple"
+        },
+        {
+          "en": "Calming scent in fields"
+        }
+      ],
+      "aliases": ["lavender field"]
+    },
+    {
+      "id": "orchid",
+      "en": "Orchid",
+      "close": {
+        "en": "Tulip"
+      },
+      "hints": [
+        {
+          "en": "Exotic"
+        },
+        {
+          "en": "Elegant flower in a pot"
+        }
+      ],
+      "aliases": ["orchids"]
+    },
+    {
+      "id": "cherry-blossom",
+      "en": "Cherry Blossom",
+      "close": {
+        "en": "Tulip"
+      },
+      "hints": [
+        {
+          "en": "Pink petals"
+        },
+        {
+          "en": "Spring trees in Japan"
+        }
+      ],
+      "aliases": ["sakura", "cherry blossoms"]
+    },
+    {
+      "id": "venus-flytrap",
+      "en": "Venus Flytrap",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Carnivorous"
+        },
+        {
+          "en": "Snaps shut on insects"
+        }
+      ],
+      "aliases": ["flytrap"]
+    },
+    {
+      "id": "thorn",
+      "en": "Thorn",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Prickly"
+        },
+        {
+          "en": "Sharp point on a stem"
+        }
+      ],
+      "aliases": ["thorns", "prickle"]
+    },
+    {
+      "id": "petal",
+      "en": "Petal",
+      "close": {
+        "en": "Leaf"
+      },
+      "hints": [
+        {
+          "en": "Soft"
+        },
+        {
+          "en": "Part of a flower"
+        }
+      ],
+      "aliases": ["petals"]
+    },
+    {
+      "id": "pollen",
+      "en": "Pollen",
+      "close": {
+        "en": "Dust"
+      },
+      "hints": [
+        {
+          "en": "Yellow powder"
+        },
+        {
+          "en": "Makes you sneeze"
+        }
+      ],
+      "aliases": ["pollens"]
+    },
+    {
+      "id": "four-leaf-clover",
+      "en": "Four-Leaf Clover",
+      "close": {
+        "en": "Horseshoe"
+      },
+      "hints": [
+        {
+          "en": "Lucky"
+        },
+        {
+          "en": "Rare green find"
+        }
+      ],
+      "aliases": ["lucky clover", "clover"]
+    },
+    {
+      "id": "driftwood",
+      "en": "Driftwood",
+      "close": {
+        "en": "Tree Stump"
+      },
+      "hints": [
+        {
+          "en": "Washed up"
+        },
+        {
+          "en": "Smooth wood on the beach"
+        }
+      ]
+    },
+    {
+      "id": "quicksand",
+      "en": "Quicksand",
+      "close": {
+        "en": "Swamp"
+      },
+      "hints": [
+        {
+          "en": "Sinking"
+        },
+        {
+          "en": "Do not struggle"
+        }
+      ]
+    },
+    {
+      "id": "lava",
+      "en": "Lava",
+      "close": {
+        "en": "Volcano"
+      },
+      "hints": [
+        {
+          "en": "Molten"
+        },
+        {
+          "en": "Glowing orange river"
+        }
+      ],
+      "aliases": ["magma"]
+    },
+    {
+      "id": "crater",
+      "en": "Crater",
+      "close": {
+        "en": "Canyon"
+      },
+      "hints": [
+        {
+          "en": "Hole"
+        },
+        {
+          "en": "Left by a meteor"
+        }
+      ],
+      "aliases": ["craters"]
+    },
+    {
+      "id": "stalactite",
+      "en": "Stalactite",
+      "close": {
+        "en": "Icicle"
+      },
+      "hints": [
+        {
+          "en": "Cave"
+        },
+        {
+          "en": "Hangs from the ceiling"
+        }
+      ],
+      "aliases": ["stalactites", "stalagmite"]
+    },
+    {
+      "id": "echo",
+      "en": "Echo",
+      "close": {
+        "en": "Thunder"
+      },
+      "hints": [
+        {
+          "en": "Repeat"
+        },
+        {
+          "en": "Shout in a canyon"
+        }
+      ],
+      "aliases": ["echoes"]
+    },
+    {
+      "id": "shadow",
+      "en": "Shadow",
+      "close": {
+        "en": "Eclipse"
+      },
+      "hints": [
+        {
+          "en": "Dark shape"
+        },
+        {
+          "en": "Follows you in sunlight"
+        }
+      ],
+      "aliases": ["shadows"]
+    },
+    {
+      "id": "horizon",
+      "en": "Horizon",
+      "close": {
+        "en": "Sunset"
+      },
+      "hints": [
+        {
+          "en": "Far away"
+        },
+        {
+          "en": "Where sky meets sea"
+        }
+      ],
+      "aliases": ["horizons", "skyline"]
+    },
+    {
+      "id": "night-sky",
+      "en": "Night Sky",
+      "close": {
+        "en": "Full Moon"
+      },
+      "hints": [
+        {
+          "en": "Stars"
+        },
+        {
+          "en": "Look up after dark"
+        }
+      ],
+      "aliases": ["starry sky", "starry night"]
+    },
+    {
+      "id": "mirage",
+      "en": "Mirage",
+      "close": {
+        "en": "Oasis"
+      },
+      "hints": [
+        {
+          "en": "Illusion"
+        },
+        {
+          "en": "Fake water in the desert"
+        }
+      ],
+      "aliases": ["mirages", "heat haze"]
+    },
+    {
+      "id": "weather-vane",
+      "en": "Weather Vane",
+      "close": {
+        "en": "Weather Forecast"
+      },
+      "hints": [
+        {
+          "en": "Rooftop"
+        },
+        {
+          "en": "Arrow shows the wind"
+        }
+      ],
+      "aliases": ["weathercock"]
+    },
+    {
+      "id": "frostbite",
+      "en": "Frostbite",
+      "close": {
+        "en": "Sunburn"
+      },
+      "hints": [
+        {
+          "en": "Numb fingers"
+        },
+        {
+          "en": "Freezing skin injury"
+        }
+      ],
+      "aliases": ["frostbitten"]
+    },
+    {
+      "id": "savanna",
+      "en": "Savanna",
+      "close": {
+        "en": "Desert"
+      },
+      "hints": [
+        {
+          "en": "Grassland"
+        },
+        {
+          "en": "Plains of Africa"
+        }
+      ],
+      "aliases": ["savannah", "savannas"]
+    },
+    {
+      "id": "prairie",
+      "en": "Prairie",
+      "close": {
+        "en": "Meadow"
+      },
+      "hints": [
+        {
+          "en": "Plains"
+        },
+        {
+          "en": "Endless grass fields"
+        }
+      ],
+      "aliases": ["prairies", "grasslands"]
+    },
+    {
+      "id": "rainy-day",
+      "en": "Rainy Day",
+      "close": {
+        "en": "Snow Day"
+      },
+      "hints": [
+        {
+          "en": "Indoors"
+        },
+        {
+          "en": "Grey and wet outside"
+        }
+      ],
+      "aliases": ["rainy days"]
+    },
+    {
+      "id": "coastline",
+      "en": "Coastline",
+      "close": {
+        "en": "Cliff"
+      },
+      "hints": [
+        {
+          "en": "Edge"
+        },
+        {
+          "en": "Where land meets sea"
+        }
+      ],
+      "aliases": ["coast", "shoreline"]
+    },
+    {
+      "id": "fresh-air",
+      "en": "Fresh Air",
+      "close": {
+        "en": "Breeze"
+      },
+      "hints": [
+        {
+          "en": "Outdoors"
+        },
+        {
+          "en": "Open the window"
+        }
+      ],
+      "aliases": ["clean air"]
+    },
+    {
+      "id": "hedge",
+      "en": "Hedge",
+      "close": {
+        "en": "Bush"
+      },
+      "hints": [
+        {
+          "en": "Trimmed"
+        },
+        {
+          "en": "Green wall in gardens"
+        }
+      ],
+      "aliases": ["hedges", "hedgerow"]
+    },
+    {
+      "id": "bush",
+      "en": "Bush",
+      "close": {
+        "en": "Hedge"
+      },
+      "hints": [
+        {
+          "en": "Shrub"
+        },
+        {
+          "en": "Small leafy plant"
+        }
+      ],
+      "aliases": ["bushes", "shrub", "shrubs"]
+    },
+    {
+      "id": "aloe-vera",
+      "en": "Aloe Vera",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Gel"
+        },
+        {
+          "en": "Soothes sunburn"
+        }
+      ],
+      "aliases": ["aloe"]
+    },
+    {
+      "id": "bonsai",
+      "en": "Bonsai",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Tiny tree"
+        },
+        {
+          "en": "Trimmed in a pot"
+        }
+      ],
+      "aliases": ["bonsai tree"]
+    },
+    {
+      "id": "nettle",
+      "en": "Nettle",
+      "close": {
+        "en": "Thorn"
+      },
+      "hints": [
+        {
+          "en": "Stings"
+        },
+        {
+          "en": "Leaves that make skin itch"
+        }
+      ],
+      "aliases": ["nettles", "stinging nettle"]
+    },
+    {
+      "id": "summit",
+      "en": "Summit",
+      "close": {
+        "en": "Valley"
+      },
+      "hints": [
+        {
+          "en": "Top"
+        },
+        {
+          "en": "Highest point of a peak"
+        }
+      ],
+      "aliases": ["mountaintop", "peak", "mountain peak"]
+    },
+    {
+      "id": "tree-rings",
+      "en": "Tree Rings",
+      "close": {
+        "en": "Fossil"
+      },
+      "hints": [
+        {
+          "en": "Circles"
+        },
+        {
+          "en": "Count them for age"
+        }
+      ],
+      "aliases": ["growth rings", "tree ring"]
+    },
+    {
+      "id": "tumbleweed",
+      "en": "Tumbleweed",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Rolling"
+        },
+        {
+          "en": "Blows across desert towns"
+        }
+      ],
+      "aliases": ["tumbleweeds"]
+    },
+    {
+      "id": "mangrove",
+      "en": "Mangrove",
+      "close": {
+        "en": "Swamp"
+      },
+      "hints": [
+        {
+          "en": "Roots"
+        },
+        {
+          "en": "Trees growing in salt water"
+        }
+      ],
+      "aliases": ["mangroves", "mangrove forest"]
+    },
+    {
+      "id": "hay-fever",
+      "en": "Hay Fever",
+      "close": {
+        "en": "Pollen"
+      },
+      "hints": [
+        {
+          "en": "Sneezing"
+        },
+        {
+          "en": "Spring allergy"
+        }
+      ],
+      "aliases": ["allergies"]
+    },
+    {
+      "id": "flower-bud",
+      "en": "Flower Bud",
+      "close": {
+        "en": "Seed"
+      },
+      "hints": [
+        {
+          "en": "Closed"
+        },
+        {
+          "en": "About to bloom"
+        }
+      ],
+      "aliases": ["bud", "buds", "flower buds"]
+    },
+    {
+      "id": "daffodil",
+      "en": "Daffodil",
+      "close": {
+        "en": "Tulip"
+      },
+      "hints": [
+        {
+          "en": "Yellow"
+        },
+        {
+          "en": "Trumpet flower in spring"
+        }
+      ],
+      "aliases": ["daffodils"]
+    },
+    {
+      "id": "moonlight",
+      "en": "Moonlight",
+      "close": {
+        "en": "Sunshine"
+      },
+      "hints": [
+        {
+          "en": "Silver"
+        },
+        {
+          "en": "Glow at night"
+        }
+      ],
+      "aliases": ["moonbeam", "moonlit"]
+    },
+    {
+      "id": "soil",
+      "en": "Soil",
+      "close": {
+        "en": "Mud"
+      },
+      "hints": [
+        {
+          "en": "Dirt"
+        },
+        {
+          "en": "Plants grow in it"
+        }
+      ],
+      "aliases": ["earth", "topsoil"]
+    },
+    {
+      "id": "ripple",
+      "en": "Ripple",
+      "close": {
+        "en": "Wave"
+      },
+      "hints": [
+        {
+          "en": "Pebble"
+        },
+        {
+          "en": "Rings on a pond"
+        }
+      ],
+      "aliases": ["ripples"]
+    },
+    {
+      "id": "riptide",
+      "en": "Riptide",
+      "close": {
+        "en": "Whirlpool"
+      },
+      "hints": [
+        {
+          "en": "Current"
+        },
+        {
+          "en": "Pulls swimmers out"
+        }
+      ],
+      "aliases": ["rip current", "undertow"]
+    },
+    {
+      "id": "succulent",
+      "en": "Succulent",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Fleshy"
+        },
+        {
+          "en": "Thick leaves holding water"
+        }
+      ],
+      "aliases": ["succulents"]
+    },
+    {
+      "id": "algae",
+      "en": "Algae",
+      "close": {
+        "en": "Moss"
+      },
+      "hints": [
+        {
+          "en": "Green slime"
+        },
+        {
+          "en": "Grows on ponds"
+        }
+      ],
+      "aliases": ["pond scum"]
+    },
+    {
+      "id": "golden-hour",
+      "en": "Golden Hour",
+      "close": {
+        "en": "Sunset"
+      },
+      "hints": [
+        {
+          "en": "Glow"
+        },
+        {
+          "en": "Best light for photos"
+        }
+      ],
+      "aliases": ["magic hour"]
     }
   ]
 }
