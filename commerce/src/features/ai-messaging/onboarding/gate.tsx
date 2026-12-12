@@ -41,23 +41,20 @@ function TurnOn({ view, onStart }: { view: AiSetupView; onStart: () => void }) {
   const going = started(view)
   return (
     <div className="grid min-h-[calc(100dvh-9rem)] place-items-center px-4 py-10" data-testid="ai-turn-on">
-      <div className="grid max-w-[440px] justify-items-center gap-3 text-center">
-        <LogoMark title="Fullfilio" className="mb-1 size-12 rounded-[14px]" />
-        <h1 className="text-xl leading-tight font-medium text-balance md:text-[22px]">An AI sales agent for your chats</h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+      <div className="grid max-w-[360px] justify-items-center gap-2 text-center">
+        <LogoMark title="Fullfilio" className="mb-1 size-9 rounded-[10px]" />
+        <h1 className="text-base leading-tight font-medium text-balance">An AI sales agent for your chats</h1>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
           It answers customers on Messenger, Instagram and WhatsApp, shows products with prices, takes orders and tracks parcels, in Bangla, Banglish or English.
         </p>
         {off ? (
-          <p className="rounded-lg bg-muted px-4 py-3 text-sm">AI Messaging is switched off for your business. Ask Fullfilio to switch it on.</p>
+          <p className="mt-1 rounded-md bg-muted px-3 py-2 text-[13px]">AI Messaging is switched off for your business. Ask Fullfilio to switch it on.</p>
         ) : view.can_manage ? (
-          <>
-            <Button className="mt-2 h-10 px-4 max-md:h-11" onClick={onStart}>
-              {going ? 'Continue setup' : 'Turn on Fullfilio AI'} <ArrowRight />
-            </Button>
-            <p className="text-xs text-muted-foreground">{going ? 'Your answers so far are saved.' : 'A short setup comes next.'} Nothing is sent to customers until you go live.</p>
-          </>
+          <Button size="sm" className="mt-2 max-md:h-10" onClick={onStart}>
+            {going ? 'Continue setup' : 'Turn on Fullfilio AI'} <ArrowRight />
+          </Button>
         ) : (
-          <p className="rounded-lg bg-muted px-4 py-3 text-sm">The owner or a manager turns on Fullfilio AI. Once it is on, its inbox and pages show here.</p>
+          <p className="mt-1 rounded-md bg-muted px-3 py-2 text-[13px]">The owner or a manager turns on Fullfilio AI. Once it is on, its inbox and pages show here.</p>
         )}
       </div>
     </div>
