@@ -1224,6 +1224,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   when not; n/total on unfinished rows), a hover highlight and an arrow; a row opens what customers ask and the Do it here
   links as before. A progress ring in the logo's blue under the card folds it into a "Getting started: 35%" pill
   (localStorage `ai-trainer-plan-folded`). Teaching by chatting, the Full check and the other tabs are unchanged.
+- AI Trainer's progress ring on the title line (live 9065a02, 12 Dec 2026; no SQL), from the owner's sketch: the ring sits alone
+  beside "Getting started" (no ring under the card any more); the subtitle still reads "Your AI is n% ready · n of n done". The
+  folded pill is unchanged. The Apple-style redesign of the sign-up and motion (Parts 1 to 4) was built on a branch and deleted
+  at the owner's word ("no need this update"); nothing of it was published.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
