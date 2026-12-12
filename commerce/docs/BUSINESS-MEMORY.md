@@ -1273,6 +1273,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   expired connections, the 24 hours, a blocked customer, unconfirmed delivery, slow down, private replies and permissions likewise;
   Meta's own words and numbers stay behind Details. The AI Unified Inbox has All as its first tab and opens on it: every chat with
   the assistant, newest first, each with its place now (ai_inbox_list queue ALL); links to one tab still open that tab.
+- AI Agent Builder and Auto-Train (live 6a049ef, 12 Dec 2026; SQL 29 `20261231001200_ai_auto_train.sql` run on the live database
+  by the owner, checked). The owner: set the agent up by chatting, with pre-built questions only for what is not set up, and
+  auto train from our chats. AI Messaging → AI Agent Builder (`/admin/ai/builder`, managers, right under Unified Inbox; the menu
+  is ten rows, 26 pages): a chat that offers only the unfinished parts of the setup (what you sell, delivery charges and time,
+  cash on delivery and advance, returns, reply language and voice, common questions, greeting, hand-over, opening the parcel,
+  pickup, pre-orders; `builder-topics.ts`), asks for what it needs, and turns the owner's words into change cards (Save / Not
+  now / Save all) saved through the setup's own functions: the store's real delivery zones (by name; "outside Dhaka" updates the
+  default), setup answers, reply language, approved answers, rules, greeting, hand-over message (`builder-apply.ts`; inbox action
+  builder_chat, `_shared/ai/builder.ts`, never a number the owner did not give). "Your setup" beside it ticks each part. The chat
+  is kept in that browser 7 days. Auto-Train (the row at the top of the chat): the team's own replies of the last 90 days (not the
+  AI's, not auto replies) with the customer messages before each (`ai_auto_train_pairs`), read by the AI model into up to 25
+  general answers (no customer's number, address, order number or tracking link; ones the shop has are skipped), saved as drafts
+  (`ai_auto_train_save`) to Approve, Edit or Remove; approved ones are in the draft until Publish. Not built: By Page / By Ad,
+  photo or voice input in the builder. Not run with a real AI model yet (the browser check used stand-in replies).
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
