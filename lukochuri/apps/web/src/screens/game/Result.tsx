@@ -6,12 +6,12 @@ import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT, wordIn } from '../../lib/i18n';
 import { buzz, play } from '../../lib/feedback';
-import { useApp } from '../../store/app';
-import { GameFrame, namesOf, playerOf, WordText } from './shared';
+import { useTable } from '../../lib/table';
+import { GameFrame, namesOf, playerOf, WaitForHost, WordText } from './shared';
 
 export function Result({ view }: { view: PlayerView }) {
   const { t } = useT();
-  const dispatch = useApp((s) => s.dispatch);
+  const { act, host } = useTable();
   const out = view.round?.outcome;
   const out_eliminated = playerOf(view, out?.eliminatedId);
   const [flipped, setFlipped] = useState(!out_eliminated);
@@ -27,14 +27,18 @@ export function Result({ view }: { view: PlayerView }) {
       view={view}
       center={false}
       footer={
-        <Button
-          variant="primary"
-          className="w-full"
-          disabled={!flipped}
-          onClick={() => dispatch({ type: 'advance' })}
-        >
-          {out.lastGaspPending ? t('result.toLastGasp') : t('result.toScores')}
-        </Button>
+        host ? (
+          <Button
+            variant="primary"
+            className="w-full"
+            disabled={!flipped}
+            onClick={() => act({ type: 'advance' })}
+          >
+            {out.lastGaspPending ? t('result.toLastGasp') : t('result.toScores')}
+          </Button>
+        ) : (
+          <WaitForHost />
+        )
       }
     >
       <div className="flex flex-col items-center pt-4 text-center">

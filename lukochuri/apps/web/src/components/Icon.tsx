@@ -4,6 +4,12 @@ import type { SVGProps } from 'react';
 
 const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
+  share: 'M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5',
+  copy: 'M9 9h10v11H9zM15 9V5a1 1 0 00-1-1H6a1 1 0 00-1 1v10a1 1 0 001 1h3',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+  crown: 'M4 18h16M5 15L4 7l5 4 3-6 3 6 5-4-1 8z',
+  door: 'M14 4H7a1 1 0 00-1 1v14a1 1 0 001 1h7M10 12h10M17 9l3 3-3 3',
+  chat: 'M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-5 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   check: 'M5 12.5l4.5 4.5L19 7',

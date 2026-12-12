@@ -1,11 +1,13 @@
 import { MotionConfig } from 'framer-motion';
 import { useEffect } from 'react';
 import { Dialog, Toast } from './components/ui';
-import { useT } from './lib/i18n';
+import { errorKey, useT } from './lib/i18n';
 import { unlockAudio } from './lib/feedback';
 import { useTheme } from './lib/device';
 import { Game } from './screens/Game';
 import { Home } from './screens/Home';
+import { Online } from './screens/Online';
+import { Room } from './screens/Room';
 import { HowToPlay } from './screens/HowToPlay';
 import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
@@ -23,6 +25,18 @@ export function App() {
   const notice = useApp((s) => s.notice);
   const setNotice = useApp((s) => s.setNotice);
   useTheme();
+
+  // A /join/CODE link opens Online with the code filled in, then the address goes back to /.
+  useEffect(() => {
+    const m = /^\/join\/([a-z]{5})\/?$/i.exec(location.pathname);
+    if (!m) return;
+    history.replaceState(null, '', '/');
+    const app = useApp.getState();
+    const code = (m[1] as string).toUpperCase();
+    if (app.screen === 'room' && app.room === code) return;
+    app.setJoinCode(code);
+    app.go('online');
+  }, []);
 
   // Browsers keep audio locked until the first tap.
   useEffect(() => {
@@ -43,7 +57,7 @@ export function App() {
     history.pushState({ lukochuri: screen }, '');
     const onPop = () => {
       const current = useApp.getState().screen;
-      if (current === 'game') {
+      if (current === 'game' || current === 'room') {
         history.pushState({ lukochuri: current }, '');
         useApp.getState().askLeave(true);
       } else {
@@ -65,16 +79,18 @@ export function App() {
       {screen === 'game' && <Game />}
       {screen === 'how' && <HowToPlay />}
       {screen === 'settings' && <Settings />}
+      {screen === 'online' && <Online />}
+      {screen === 'room' && <Room />}
       <Dialog
         open={leaveOpen}
         title={t('leave.title')}
-        body={t('leave.body')}
+        body={screen === 'room' ? t('leave.bodyOnline') : t('leave.body')}
         confirm={t('leave.confirm')}
         cancel={t('leave.stay')}
         onConfirm={leaveGame}
         onCancel={() => askLeave(false)}
       />
-      <Toast message={error ? t(`error.${error.code}`) : null} onDone={clearError} />
+      <Toast message={error ? t(errorKey(error.code)) : null} onDone={clearError} />
       <Toast message={notice ? t(notice) : null} onDone={() => setNotice(null)} />
     </MotionConfig>
   );

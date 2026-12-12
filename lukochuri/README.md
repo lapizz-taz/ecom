@@ -3,15 +3,15 @@
 An original "find the imposter" word party game for 3 to 20 players, in English and Bangla.
 Play on one phone passed around, or online with a 5-letter room code. Free, no ads, no accounts.
 
-Status: **phase 5 of 8** (engine, word packs, One Phone UI, polish, and the online room server; the
-online screens come in phase 6). See `DECISIONS.md` for choices the spec left open.
+Status: **phase 6 of 8** (engine, word packs, One Phone UI, polish, the online room server and the
+online screens; custom packs come in phase 7). See `DECISIONS.md` for choices the spec left open.
 
 ## Layout
 
 ```
 packages/engine   pure TypeScript rules: createGame, applyAction, viewFor, scoring (no dependencies)
 packages/content  word packs + schema + validation            (phase 2)
-apps/web          Vite + React app (installable PWA): One Phone today; online and packs later
+apps/web          Vite + React app (installable PWA): One Phone and Online rooms; custom packs later
 apps/server       Cloudflare Worker + one Room Durable Object per room code
 ```
 
@@ -24,7 +24,8 @@ npm install
 npm run dev          # web app (http://localhost:5173) and room server (http://localhost:8787) together
 npm run play         # with the server running: a scripted client plays one online round
 npm test             # all workspaces
-npm run e2e          # Playwright at 360x740: a 4-player game, install check, offline, How to play, Settings
+npm run e2e          # Playwright at 360x740 (starts the web app and the room server): a 4-player
+                     # game, three phones online with a refresh, Ghost round, install, offline, Settings
 npm run coverage     # engine coverage (fails under 95% lines)
 npm run typecheck
 npm run lint
@@ -33,6 +34,13 @@ npm run lint
 Offline: open the app once (or install it from the browser menu, or Home → Install) and One Phone
 works with no connection. `npm run build && npm run preview -w @lukochuri/web` serves the real
 service worker at http://localhost:4173; the dev server has none.
+
+## Playing online locally
+
+`npm run dev`, then open http://localhost:5173 → Online room → Create a room. Other phones on the
+same Wi-Fi open `http://<laptop's address>:5173/join/CODE` (or scan the QR code in the lobby): the
+app looks for the room server on port 8787 of the same host. Set `VITE_SERVER_URL` to use another
+server.
 
 ## The room server
 

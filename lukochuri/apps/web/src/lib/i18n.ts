@@ -1,6 +1,7 @@
 // The UI's text, always from the dictionaries in @lukochuri/content (no hard-coded strings).
 
 import {
+  en,
   formatNumber,
   pick,
   translate,
@@ -40,4 +41,10 @@ export function useT(): T {
 /** A secret word in the game's word language ('both' gives Bangla · English). */
 export function wordIn(value: Text, language: Language): string {
   return pick(value, language);
+}
+
+/** The message for an error code from the engine or the room; unknown codes get a general one. */
+export function errorKey(code: string): MessageKey {
+  const key = `error.${code}`;
+  return (key in en ? key : 'error.INVALID_ACTION') as MessageKey;
 }

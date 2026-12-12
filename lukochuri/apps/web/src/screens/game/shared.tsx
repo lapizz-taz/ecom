@@ -5,7 +5,7 @@ import { Avatar } from '../../components/Avatar';
 import { Frame } from '../../components/Frame';
 import { Mascot } from '../../components/Mascot';
 import { useT } from '../../lib/i18n';
-import { useApp } from '../../store/app';
+import { useTable } from '../../lib/table';
 
 export function playerOf(
   view: PlayerView,
@@ -87,6 +87,16 @@ export function WordText({
   );
 }
 
+/** Under a host-only button: what everyone else sees instead. */
+export function WaitForHost() {
+  const { t } = useT();
+  return (
+    <p className="py-3 text-center text-mist" role="status">
+      {t('online.waitingHost')}
+    </p>
+  );
+}
+
 export function useRoundTitle(view: PlayerView): string {
   const { t, n } = useT();
   const num = view.round?.number ?? view.roundsPlayed;
@@ -108,14 +118,14 @@ export function GameFrame({
   center?: boolean;
 }) {
   const { t } = useT();
-  const askLeave = useApp((s) => s.askLeave);
+  const { leave } = useTable();
   const title = useRoundTitle(view);
   return (
     <Frame
       title={view.phase === 'gameOver' ? t('over.title') : title}
       lead="close"
       leadLabel={t('leave.title')}
-      onLead={() => askLeave(true)}
+      onLead={leave}
       footer={footer}
       center={center}
     >

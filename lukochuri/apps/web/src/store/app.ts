@@ -15,8 +15,9 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { buildGame, defaultDraft, type Draft } from '../lib/onePhone';
+import { useOnline } from './online';
 
-export type Screen = 'home' | 'setup' | 'game' | 'how' | 'settings';
+export type Screen = 'home' | 'setup' | 'game' | 'how' | 'settings' | 'online' | 'room';
 
 export interface Group {
   id: string;
@@ -54,6 +55,16 @@ export interface AppState {
   error: GameError | null;
   /** The "Leave game?" dialog is open. Not persisted. */
   leaveOpen: boolean;
+  /** The online room this phone is in (its code), kept so a refresh goes back to it. */
+  room: string | null;
+  /** The name last used online. */
+  onlineName: string;
+  /** A code from a /join/CODE link, to fill in on the Online screen. Not persisted. */
+  joinCode: string | null;
+  enterRoom: (code: string, name: string) => void;
+  /** Leave the online room for good (gives the seat up) and go home or to another screen. */
+  exitRoom: (next?: Screen) => void;
+  setJoinCode: (code: string | null) => void;
   /** A short confirmation shown once as a toast. Not persisted. */
   notice: MessageKey | null;
   setNotice: (notice: MessageKey | null) => void;
@@ -102,6 +113,15 @@ export const useApp = create<AppState>()(
       leaveOpen: false,
       notice: null,
       setNotice: (notice) => set({ notice }),
+      room: null,
+      onlineName: '',
+      joinCode: null,
+      enterRoom: (room, onlineName) => set({ room, onlineName, screen: 'room', joinCode: null }),
+      setJoinCode: (joinCode) => set({ joinCode }),
+      exitRoom: (next = 'home') => {
+        useOnline.getState().leave();
+        set({ room: null, screen: next, leaveOpen: false });
+      },
 
       go: (screen) => set({ screen }),
       setLang: (lang) => set((s) => ({ prefs: { ...s.prefs, lang } })),
@@ -120,7 +140,10 @@ export const useApp = create<AppState>()(
           }
           return { prefs };
         }),
-      resetAll: () =>
+      resetAll: () => {
+        // Online seats too: this phone forgets every room it was in.
+        useOnline.getState().reset();
+        localStorage.removeItem('lukochuri:seats');
         set((s) => ({
           prefs: { ...DEFAULT_PREFS, lang: s.prefs.lang },
           draft: defaultDraft(DEFAULT_PACK_IDS),
@@ -128,8 +151,11 @@ export const useApp = create<AppState>()(
           game: null,
           voteStyle: 'secret',
           screen: 'home',
+          room: null,
+          onlineName: '',
           notice: 'settings.resetDone',
-        })),
+        }));
+      },
       setDraft: (change) => set((s) => ({ draft: change(s.draft) })),
 
       saveGroup: (name, names) =>
@@ -172,7 +198,19 @@ export const useApp = create<AppState>()(
         return dispatch({ type: 'playAgain' }) && dispatch({ type: 'startGame' });
       },
 
-      leaveGame: () => set({ game: null, screen: 'home', leaveOpen: false }),
+      leaveGame: () => {
+        if (get().screen === 'room') {
+          // In the lobby the seat is given up. Mid-game it is kept: the server holds it for a few
+          // minutes, so joining with the same code again takes this player back to it.
+          const online = useOnline.getState();
+          const phase = online.view?.phase;
+          if (!phase || phase === 'lobby' || phase === 'gameOver') online.leave();
+          else online.reset();
+          set({ room: null, screen: 'home', leaveOpen: false });
+          return;
+        }
+        set({ game: null, screen: 'home', leaveOpen: false });
+      },
       clearError: () => set({ error: null }),
       askLeave: (leaveOpen) => set({ leaveOpen }),
     }),
@@ -187,12 +225,15 @@ export const useApp = create<AppState>()(
         groups: s.groups,
         game: s.game,
         voteStyle: s.voteStyle,
+        room: s.room,
+        onlineName: s.onlineName,
       }),
       // A saved game screen with no game (or the reverse) falls back to a safe screen.
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<AppState>) };
         merged.prefs = { ...DEFAULT_PREFS, ...merged.prefs };
         if (merged.screen === 'game' && !merged.game) merged.screen = 'home';
+        if (merged.screen === 'room' && !merged.room) merged.screen = 'home';
         return merged;
       },
     },

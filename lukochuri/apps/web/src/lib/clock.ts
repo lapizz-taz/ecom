@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTable } from './table';
 
 /** Re-renders every `ms` while active and returns Date.now(). */
 export function useNow(active: boolean, ms = 250): number {
@@ -12,8 +13,12 @@ export function useNow(active: boolean, ms = 250): number {
   return now;
 }
 
-/** Whole seconds left until `endsAt` (ms), or null with no timer. */
+/**
+ * Whole seconds left until `endsAt`, or null with no timer. `endsAt` is on the table's clock:
+ * online that is the server's, so a phone whose clock is off still shows the right time.
+ */
 export function useSecondsLeft(endsAt: number | null): number | null {
+  const { offset } = useTable();
   const now = useNow(endsAt !== null);
-  return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000));
+  return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - offset - now) / 1000));
 }

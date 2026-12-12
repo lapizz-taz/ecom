@@ -16,7 +16,7 @@ export function Vote({ view }: { view: PlayerView }) {
   return voteStyle === 'quick' ? <QuickVote view={view} /> : <SecretBallot view={view} />;
 }
 
-function Heading({ view }: { view: PlayerView }) {
+export function Heading({ view }: { view: PlayerView }) {
   const { t, n } = useT();
   const left = useSecondsLeft(view.phaseEndsAt);
   const candidates = view.round?.revoteCandidates;
@@ -37,7 +37,7 @@ function Heading({ view }: { view: PlayerView }) {
   );
 }
 
-function Choices({
+export function Choices({
   view,
   ids,
   chosen,

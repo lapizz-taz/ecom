@@ -1,7 +1,8 @@
 import type { Phase, PlayerView } from '@lukochuri/engine';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useWakeLock } from '../lib/device';
-import { buzz, play } from '../lib/feedback';
+import { usePhaseSounds } from '../lib/phaseSounds';
+import { TableProvider, type Table } from '../lib/table';
 import { useApp, useTableView } from '../store/app';
 import { Clues } from './game/Clues';
 import { Discussion } from './game/Discussion';
@@ -28,8 +29,25 @@ const SCREENS: Partial<Record<Phase, (props: { view: PlayerView }) => React.Reac
 export function Game() {
   const view = useTableView();
   const dispatch = useApp((s) => s.dispatch);
+  const askLeave = useApp((s) => s.askLeave);
+  const rematch = useApp((s) => s.rematch);
+  const leaveGame = useApp((s) => s.leaveGame);
   const go = useApp((s) => s.go);
   const endsAt = view?.phaseEndsAt ?? null;
+
+  const table = useMemo<Table>(
+    () => ({
+      online: false,
+      act: (action) => void dispatch(action),
+      host: true,
+      meId: null,
+      offset: 0,
+      leave: () => askLeave(true),
+      playAgain: () => void rematch(),
+      exit: leaveGame,
+    }),
+    [dispatch, askLeave, rematch, leaveGame],
+  );
 
   // The engine owns the timers (phaseEndsAt); the phone only tells it when one has run out.
   useEffect(() => {
@@ -47,29 +65,14 @@ export function Game() {
 
   // Keep the screen on while the phone is being passed around.
   useWakeLock(!!view && view.phase !== 'gameOver');
-
-  // A sound when the game moves on. Not on the first render, so a reload stays quiet.
-  const phase = view?.phase;
-  const outcome = view?.round?.outcome;
-  const prev = useRef(phase);
-  useEffect(() => {
-    if (!phase || prev.current === phase) return;
-    prev.current = phase;
-    if (phase === 'discussion' || phase === 'vote') play('chime');
-    if (phase === 'revote') play('drum');
-    if (phase === 'reveal') play('pass');
-    if (phase === 'scoreboard' && outcome && outcome.lastGaspCorrect !== null) {
-      play(outcome.lastGaspCorrect ? 'right' : 'wrong');
-      buzz(outcome.lastGaspCorrect ? 'confirm' : 'reveal');
-    }
-    if (phase === 'gameOver') {
-      play('fanfare');
-      buzz('win');
-    }
-  }, [phase, outcome]);
+  usePhaseSounds(view);
 
   if (!view) return null;
   const Screen = SCREENS[view.phase];
   // Keyed by phase and round so local state (who holds the phone) resets between them.
-  return Screen ? <Screen key={`${view.round?.number ?? 0}-${view.phase}`} view={view} /> : null;
+  return (
+    <TableProvider value={table}>
+      {Screen ? <Screen key={`${view.round?.number ?? 0}-${view.phase}`} view={view} /> : null}
+    </TableProvider>
+  );
 }

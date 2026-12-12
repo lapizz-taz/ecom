@@ -11,6 +11,8 @@ export function Home() {
   const { t, n } = useT();
   const game = useApp((s) => s.game);
   const go = useApp((s) => s.go);
+  const room = useApp((s) => s.room);
+  const setJoinCode = useApp((s) => s.setJoinCode);
   const resumable = game && game.phase !== 'gameOver';
   const install = useInstall();
 
@@ -44,6 +46,18 @@ export function Home() {
             {t('home.onePhone')}
           </Button>
           <p className="text-center text-sm text-fog">{t('home.onePhoneHint')}</p>
+          <Button
+            icon="globe"
+            className="w-full"
+            data-testid="home-online"
+            onClick={() => {
+              setJoinCode(null);
+              go(room ? 'room' : 'online');
+            }}
+          >
+            {t('home.online')}
+          </Button>
+          <p className="text-center text-sm text-fog">{t('home.onlineHint')}</p>
           <div className="grid grid-cols-2 gap-2 pt-2">
             <Button icon="spark" className="px-3! whitespace-nowrap" onClick={() => go('how')}>
               {t('home.howToPlay')}

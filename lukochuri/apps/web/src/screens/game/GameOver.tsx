@@ -5,13 +5,12 @@ import { Icon, type IconName } from '../../components/Icon';
 import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT } from '../../lib/i18n';
-import { useApp } from '../../store/app';
+import { useTable } from '../../lib/table';
 import { GameFrame, namesOf, playerOf } from './shared';
 
 export function GameOver({ view }: { view: PlayerView }) {
   const { t, tc, n } = useT();
-  const rematch = useApp((s) => s.rematch);
-  const leaveGame = useApp((s) => s.leaveGame);
+  const { host, playAgain, exit } = useTable();
   const summary = view.summary;
   if (!summary) return null;
 
@@ -39,10 +38,17 @@ export function GameOver({ view }: { view: PlayerView }) {
       center={false}
       footer={
         <>
-          <Button variant="primary" icon="play" className="w-full" onClick={rematch}>
-            {t('over.playAgain')}
-          </Button>
-          <Button variant="ghost" icon="home" className="w-full" onClick={leaveGame}>
+          {host && (
+            <Button variant="primary" icon="play" className="w-full" onClick={playAgain}>
+              {t('over.playAgain')}
+            </Button>
+          )}
+          <Button
+            variant={host ? 'ghost' : 'secondary'}
+            icon="home"
+            className="w-full"
+            onClick={exit}
+          >
             {t('over.home')}
           </Button>
         </>

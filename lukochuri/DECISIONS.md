@@ -195,6 +195,35 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 - **Storage** is SQLite-backed (`new_sqlite_classes`), the only kind on the Workers Free plan, with
   room for long endless games (2 MB a value).
 
+## Online UI (phase 6)
+
+- **One set of game screens, two tables.** The screens read a `Table` (`src/lib/table.tsx`): one
+  phone runs the engine itself and anyone holding it may press every button; online, actions go to
+  the room, host-only buttons show only on the host's phone (the others read "Waiting for the
+  host…"), and timers are read against the server's clock (the `serverTime` offset). Discussion,
+  Result, Scores and Game over are shared; Reveal, Clues, Vote and Last gasp have online versions,
+  because online nobody passes a phone: everyone sees their own card, types their own clue and
+  casts their own vote. The phone never applies a rule online; it only shows the view it is sent.
+- **Normal mode clues online:** the speaker types a clue (it shows on every phone) or taps "I said
+  it out loud"; the host can still move to the next player or skip to the discussion. A host who
+  is the speaker gives their clue first. The typed clues stay on screen during the discussion.
+- **Leaving.** In the lobby, Leave gives the seat up. Mid-game, Leave closes the connection but the
+  phone keeps the seat's token, so joining with the same code within the server's 5 minutes takes
+  the player back to the same seat ("You can rejoin with the same code"). Game over → Home gives
+  the seat up. A refresh reconnects at once with the token.
+- **The share buttons:** the phone's own share sheet where there is one (`navigator.share`);
+  otherwise WhatsApp (`wa.me`) and Messenger (`fb-messenger://`, phones with the app) links, and
+  Copy link everywhere. The QR code is drawn locally (`qrcode` package), nothing is fetched.
+- **Join links** are `/join/CODE`: the app opens Online with the code filled in, then puts the
+  address back to `/`.
+- **18+ packs online** show in the host's pack list only when 18+ is on in the host's settings.
+- **Tests:** `e2e/online.spec.ts` runs three browser contexts against `wrangler dev`: create, join by
+  link and by code, a full round (a refresh before "Seen it" and another on the speaker's turn,
+  each back on the same seat with the same card and clues), voting, Last gasp, scores; and a Ghost
+  round where the clues stay hidden until all three are sent. Of about 60 runs, one failed once
+  early, with no output kept; the likely cause is the local server's first request after it starts,
+  so waits in the e2e tests are 10 s.
+
 ## Deploy (decided 11 Dec 2026, for phase 8)
 
 - **The web app goes to Vercel** (the owner's choice), as a new Vercel project of its own with its

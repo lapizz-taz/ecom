@@ -105,7 +105,7 @@ function Progress({ done, total }: { done: number; total: number }) {
 }
 
 /** The secret card: visible only while pressed. Letting go hides it again. */
-function PeekCard({
+export function PeekCard({
   card,
   language,
   onPeek,

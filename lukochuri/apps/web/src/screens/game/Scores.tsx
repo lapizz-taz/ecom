@@ -5,8 +5,8 @@ import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/ui';
 import { useT, wordIn } from '../../lib/i18n';
 import { isFinalRound } from '../../lib/onePhone';
-import { useApp } from '../../store/app';
-import { GameFrame, namesOf } from './shared';
+import { useTable } from '../../lib/table';
+import { GameFrame, namesOf, WaitForHost } from './shared';
 
 /** A number that counts from `from` to `to` once. */
 function CountUp({ from, to }: { from: number; to: number }) {
@@ -28,7 +28,7 @@ function CountUp({ from, to }: { from: number; to: number }) {
 
 export function Scores({ view }: { view: PlayerView }) {
   const { t, tc, n } = useT();
-  const dispatch = useApp((s) => s.dispatch);
+  const { act, host } = useTable();
   const out = view.round?.outcome;
   const deltas = out?.deltas ?? {};
   const ranked = view.players
@@ -42,25 +42,25 @@ export function Scores({ view }: { view: PlayerView }) {
       view={view}
       center={false}
       footer={
-        <>
-          <Button
-            variant="primary"
-            icon={final ? 'trophy' : 'forward'}
-            className="w-full"
-            onClick={() => dispatch({ type: 'nextRound' })}
-          >
-            {final ? t('scores.finalRound') : t('scores.nextRound')}
-          </Button>
-          {!final && (
+        !host ? (
+          <WaitForHost />
+        ) : (
+          <>
             <Button
-              variant="ghost"
+              variant="primary"
+              icon={final ? 'trophy' : 'forward'}
               className="w-full"
-              onClick={() => dispatch({ type: 'endGame' })}
+              onClick={() => act({ type: 'nextRound' })}
             >
-              {t('scores.endGame')}
+              {final ? t('scores.finalRound') : t('scores.nextRound')}
             </Button>
-          )}
-        </>
+            {!final && (
+              <Button variant="ghost" className="w-full" onClick={() => act({ type: 'endGame' })}>
+                {t('scores.endGame')}
+              </Button>
+            )}
+          </>
+        )
       }
     >
       <div className="pt-4">
