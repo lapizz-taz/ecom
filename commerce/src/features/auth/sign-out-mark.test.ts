@@ -91,3 +91,31 @@ describe('one "Signing out…" screen across the reload', async () => {
     expect(isLeaving(0, null)).toBe(false)
   })
 })
+
+describe('signing in (12 Dec 2026: "Signing out…" showed when signing in)', () => {
+  it('a sign-in mark ends the sign-out mark and lapses by itself', async () => {
+    const { markLeaving, markArriving, isArriving, isLeaving, ARRIVING_MS } = await import('./sign-out-mark')
+    const s = memory()
+    markLeaving(1000, s)
+    expect(isLeaving(2000, s)).toBe(true)
+    markArriving(3000, s)
+    expect(isLeaving(3000, s)).toBe(false)
+    expect(isArriving(4000, s)).toBe(true)
+    expect(isArriving(3000 + ARRIVING_MS, s)).toBe(false)
+  })
+
+  it('the sign-out screen is read on the sign-in pages only, and knows how long it has left', async () => {
+    const { isSignInPath, leavingLeft, markLeaving, LEAVING_MS, isSsoReturn } = await import('./sign-out-mark')
+    expect(isSignInPath('/admin/login')).toBe(true)
+    expect(isSignInPath('/super-admin/login')).toBe(true)
+    expect(isSignInPath('/admin')).toBe(false)
+    expect(isSignInPath('/admin/orders')).toBe(false)
+    const s = memory()
+    expect(leavingLeft(0, s)).toBe(0)
+    markLeaving(1000, s)
+    expect(leavingLeft(6000, s)).toBe(LEAVING_MS - 5000)
+    expect(leavingLeft(1000 + LEAVING_MS + 1, s)).toBe(0)
+    expect(isSsoReturn('#/sso-callback?a=1')).toBe(true)
+    expect(isSsoReturn('#/factor-one')).toBe(false)
+  })
+})

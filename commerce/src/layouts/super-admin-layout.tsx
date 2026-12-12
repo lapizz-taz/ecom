@@ -3,6 +3,7 @@ import { ArrowLeftRight, Eye, LogOut, Menu, Monitor, Moon, Search, ShieldAlert, 
 import type * as React from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
+import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
 import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -151,7 +152,8 @@ function Panel() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  if (loading) return <BrandLoader label="Loading the Super Admin…" />
+  useEffect(() => { if (!loading && me) clearArriving() }, [loading, me])
+  if (loading) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading the Super Admin…'} />
   if (error) return <EmptyState className="h-screen" title="Could not load your access" description={(error as Error).message} />
   if (me?.session_expired) {
     return (
@@ -259,7 +261,7 @@ export default function SuperAdminLayout() {
   // Not entered through the secret address on this device: look like any missing page.
   if (!superAdminUnlocked()) return <MarketingNotFound />
   if (signingOut) return <BrandLoader label="Signing out…" />
-  if (loading) return <BrandLoader label="Loading the Super Admin…" />
+  if (loading) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading the Super Admin…'} />
   if (!session) return <Navigate to={`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return (
     <PlatformProvider>
