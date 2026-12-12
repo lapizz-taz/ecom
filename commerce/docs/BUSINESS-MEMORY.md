@@ -1265,6 +1265,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   LIMIT_AFTER_HOLD_MS in `runner.ts`; inbox_channels.last_hold_at, set by the trigger inbox_channels_note_hold when the hold is
   noted beside the channel, filled from the last 20 days of refusals). Every other Page sends as the store chose, with no limit; a
   new hold starts the 20 days again. The 20-minute wait after a hold is per Page too. 30 days was suggested; the owner kept 20.
+- Plain words for a failed message, and All first (live 46bc383, 12 Dec 2026; SQL 28 `20261231001100_ai_inbox_all_tab.sql` run on
+  the live database by the owner, checked). The red line under a message that did not go is in words anyone understands
+  (`friendlySendError` in `src/features/inbox/send-error.ts`): a Page hold reads "Not sent. Facebook has paused messages from this
+  Page for a short while (usually 15 to 20 minutes). The AI will try again by itself. If it keeps happening, check Page Quality in
+  Meta Business Suite." (Instagram or WhatsApp named on their chats; a person's own reply: "Send it again in a few minutes."), and
+  expired connections, the 24 hours, a blocked customer, unconfirmed delivery, slow down, private replies and permissions likewise;
+  Meta's own words and numbers stay behind Details. The AI Unified Inbox has All as its first tab and opens on it: every chat with
+  the assistant, newest first, each with its place now (ai_inbox_list queue ALL); links to one tab still open that tab.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
