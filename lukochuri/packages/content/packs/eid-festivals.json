@@ -1247,6 +1247,1805 @@
         }
       ],
       "aliases": ["pinwheel", "phirki"]
+    },
+    {
+      "id": "eid-mubarak",
+      "en": "Eid Mubarak",
+      "bn": "ঈদ মোবারক",
+      "close": {
+        "en": "Eid Card",
+        "bn": "ঈদ কার্ড"
+      },
+      "hints": [
+        {
+          "en": "Greeting",
+          "bn": "শুভেচ্ছা"
+        },
+        {
+          "en": "Said with a hug on the festival morning",
+          "bn": "উৎসবের সকালে কোলাকুলির সময় বলা"
+        }
+      ],
+      "aliases": ["eid mobarak", "eid mubarok"]
+    },
+    {
+      "id": "moon-sighting",
+      "en": "Moon Sighting",
+      "bn": "চাঁদ দেখা",
+      "close": {
+        "en": "Chand Raat",
+        "bn": "চাঁদরাত"
+      },
+      "hints": [
+        {
+          "en": "Evening sky",
+          "bn": "সন্ধ্যার আকাশ"
+        },
+        {
+          "en": "Everyone on the roof looking west for a thin crescent",
+          "bn": "পশ্চিম আকাশে সরু বাঁকা রেখা খুঁজতে সবাই ছাদে"
+        }
+      ],
+      "aliases": ["chand dekha", "moon watching"]
+    },
+    {
+      "id": "eid-holidays",
+      "en": "Eid Holidays",
+      "bn": "ঈদের ছুটি",
+      "close": {
+        "en": "Pujar Chuti",
+        "bn": "পূজার ছুটি"
+      },
+      "hints": [
+        {
+          "en": "Offices closed",
+          "bn": "অফিস বন্ধ"
+        },
+        {
+          "en": "Days off when the whole city goes home",
+          "bn": "যে কদিন পুরো শহর বাড়ি যায়"
+        }
+      ],
+      "aliases": ["eid vacation", "eider chuti"]
+    },
+    {
+      "id": "advance-ticket",
+      "en": "Advance Ticket",
+      "bn": "অগ্রিম টিকিট",
+      "close": {
+        "en": "Bari Fera",
+        "bn": "বাড়ি ফেরা"
+      },
+      "hints": [
+        {
+          "en": "Queue before dawn",
+          "bn": "ভোর থেকে লাইন"
+        },
+        {
+          "en": "Train seats for the trip home sold out in minutes",
+          "bn": "বাড়ি ফেরার ট্রেনের আসন মিনিটেই শেষ"
+        }
+      ],
+      "aliases": ["advance train ticket", "ogrim ticket", "eid ticket"]
+    },
+    {
+      "id": "tailor-rush",
+      "en": "Tailor Rush",
+      "bn": "দর্জিবাড়ির ভিড়",
+      "close": {
+        "en": "Eid Shopping",
+        "bn": "ঈদের কেনাকাটা"
+      },
+      "hints": [
+        {
+          "en": "Last-minute stitching",
+          "bn": "শেষ মুহূর্তের সেলাই"
+        },
+        {
+          "en": "Clothes promised before chand raat, still not ready",
+          "bn": "চাঁদরাতের আগে দেওয়ার কথা, এখনো হয়নি"
+        }
+      ],
+      "aliases": ["darjir bhir", "tailor shop rush"]
+    },
+    {
+      "id": "kacher-churi",
+      "en": "Kacher Churi",
+      "bn": "কাচের চুড়ি",
+      "close": {
+        "en": "Mehendi",
+        "bn": "মেহেদি"
+      },
+      "hints": [
+        {
+          "en": "Jingles",
+          "bn": "রিনিঝিনি"
+        },
+        {
+          "en": "Colourful fragile rings on the wrist from the fair",
+          "bn": "মেলা থেকে কেনা কবজির রঙিন ভঙ্গুর বালা"
+        }
+      ],
+      "aliases": ["glass bangles", "kach er churi"]
+    },
+    {
+      "id": "kodombusi",
+      "en": "Kodombusi",
+      "bn": "কদমবুসি",
+      "close": {
+        "en": "Kolakuli",
+        "bn": "কোলাকুলি"
+      },
+      "hints": [
+        {
+          "en": "Respect",
+          "bn": "শ্রদ্ধা"
+        },
+        {
+          "en": "Touching elders' feet on the festival morning",
+          "bn": "উৎসবের সকালে বড়দের পা ছুঁয়ে সালাম"
+        }
+      ],
+      "aliases": ["kadambusi", "salam kora"]
+    },
+    {
+      "id": "eid-dawat",
+      "en": "Eid Dawat",
+      "bn": "ঈদের দাওয়াত",
+      "close": {
+        "en": "Iftar Party",
+        "bn": "ইফতার পার্টি"
+      },
+      "hints": [
+        {
+          "en": "House visits",
+          "bn": "বাড়ি বাড়ি বেড়ানো"
+        },
+        {
+          "en": "Going relative to relative, tables full of food",
+          "bn": "আত্মীয়দের বাসায় ঘুরে ঘুরে ভরা টেবিলে খাওয়া"
+        }
+      ],
+      "aliases": ["eider dawat", "eid invitation"]
+    },
+    {
+      "id": "eid-mela",
+      "en": "Eid Mela",
+      "bn": "ঈদ মেলা",
+      "close": {
+        "en": "Boishakhi Mela",
+        "bn": "বৈশাখী মেলা"
+      },
+      "hints": [
+        {
+          "en": "Village fun",
+          "bn": "গ্রামের আনন্দ"
+        },
+        {
+          "en": "Toys, swings and stalls on the festival day",
+          "bn": "খেলনা, দোলনা আর দোকানপাট, উৎসবের দিনে"
+        }
+      ],
+      "aliases": ["eid fair", "eider mela"]
+    },
+    {
+      "id": "eider-shokal",
+      "en": "Eider Shokal",
+      "bn": "ঈদের সকাল",
+      "close": {
+        "en": "Chand Raat",
+        "bn": "চাঁদরাত"
+      },
+      "hints": [
+        {
+          "en": "Early bath",
+          "bn": "ভোরে গোসল"
+        },
+        {
+          "en": "New clothes, perfume and semai before stepping out",
+          "bn": "নতুন জামা, আতর আর সেমাই খেয়ে বের হওয়া"
+        }
+      ],
+      "aliases": ["eid morning", "eid er shokal"]
+    },
+    {
+      "id": "sehrir-dak",
+      "en": "Sehrir Dak",
+      "bn": "সেহরির ডাক",
+      "close": {
+        "en": "Iftar Party",
+        "bn": "ইফতার পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Before dawn",
+          "bn": "ভোরের আগে"
+        },
+        {
+          "en": "Young men walking the lanes calling everyone to wake and eat",
+          "bn": "পাড়ার ছেলেরা রাস্তায় হেঁকে সবাইকে খেতে জাগায়"
+        }
+      ],
+      "aliases": ["sehri call", "sehri dak"]
+    },
+    {
+      "id": "eid-bonus",
+      "en": "Eid Bonus",
+      "bn": "ঈদ বোনাস",
+      "close": {
+        "en": "Eid Salami",
+        "bn": "ঈদ সালামি"
+      },
+      "hints": [
+        {
+          "en": "Extra pay",
+          "bn": "বাড়তি বেতন"
+        },
+        {
+          "en": "Money from the office before the holidays",
+          "bn": "ছুটির আগে অফিস থেকে পাওয়া টাকা"
+        }
+      ],
+      "aliases": ["festival bonus"]
+    },
+    {
+      "id": "gorur-mala",
+      "en": "Gorur Mala",
+      "bn": "গরুর মালা",
+      "close": {
+        "en": "Gorur Haat",
+        "bn": "গরুর হাট"
+      },
+      "hints": [
+        {
+          "en": "Decorated",
+          "bn": "সাজানো"
+        },
+        {
+          "en": "Garlands and ribbons on the animal from the market",
+          "bn": "হাট থেকে আনা পশুর গলায় ঝালর আর ফিতা"
+        }
+      ],
+      "aliases": ["cow garland", "goru sajano"]
+    },
+    {
+      "id": "gorur-bepari",
+      "en": "Gorur Bepari",
+      "bn": "গরুর বেপারি",
+      "close": {
+        "en": "Gorur Haat",
+        "bn": "গরুর হাট"
+      },
+      "hints": [
+        {
+          "en": "Trader",
+          "bn": "ব্যবসায়ী"
+        },
+        {
+          "en": "Brings animals by truck from the north and bargains all day",
+          "bn": "উত্তরবঙ্গ থেকে ট্রাকে পশু এনে সারাদিন দরদাম"
+        }
+      ],
+      "aliases": ["bepari", "cattle trader"]
+    },
+    {
+      "id": "kather-guri",
+      "en": "Kather Guri",
+      "bn": "কাঠের গুঁড়ি",
+      "close": {
+        "en": "Hogla Pati",
+        "bn": "হোগলা পাটি"
+      },
+      "hints": [
+        {
+          "en": "Chopping block",
+          "bn": "কোপানোর পাটাতন"
+        },
+        {
+          "en": "A thick tree log the meat is cut on",
+          "bn": "মোটা গাছের খণ্ড, যার ওপর মাংস কাটা হয়"
+        }
+      ],
+      "aliases": ["gutli", "guri", "chopping log"]
+    },
+    {
+      "id": "hogla-pati",
+      "en": "Hogla Pati",
+      "bn": "হোগলা পাটি",
+      "close": {
+        "en": "Kather Guri",
+        "bn": "কাঠের গুঁড়ি"
+      },
+      "hints": [
+        {
+          "en": "Reed mat",
+          "bn": "নলখাগড়ার মাদুর"
+        },
+        {
+          "en": "Spread on the ground so the meat stays clean",
+          "bn": "মাংস পরিষ্কার রাখতে মাটিতে বিছানো"
+        }
+      ],
+      "aliases": ["hogla", "hogla mat"]
+    },
+    {
+      "id": "mangsho-bhag",
+      "en": "Mangsho Bhag",
+      "bn": "মাংস ভাগ",
+      "close": {
+        "en": "Gorur Haat",
+        "bn": "গরুর হাট"
+      },
+      "hints": [
+        {
+          "en": "Three shares",
+          "bn": "তিন অংশ"
+        },
+        {
+          "en": "One for family, one for relatives, one for the poor",
+          "bn": "এক অংশ পরিবারের, এক অংশ আত্মীয়দের, এক অংশ গরিবদের"
+        }
+      ],
+      "aliases": ["meat sharing", "mangsho vag"]
+    },
+    {
+      "id": "qurbanir-chamra",
+      "en": "Qurbanir Chamra",
+      "bn": "কোরবানির চামড়া",
+      "close": {
+        "en": "Mangsho Bhag",
+        "bn": "মাংস ভাগ"
+      },
+      "hints": [
+        {
+          "en": "Salted",
+          "bn": "লবণ মাখানো"
+        },
+        {
+          "en": "The animal's skin, salted, then sold or donated",
+          "bn": "পশুর গায়ের আবরণ, লবণ মেখে বিক্রি বা দান"
+        }
+      ],
+      "aliases": ["chamra", "cowhide", "rawhide"]
+    },
+    {
+      "id": "dugdugi",
+      "en": "Dugdugi",
+      "bn": "ডুগডুগি",
+      "close": {
+        "en": "Dhol",
+        "bn": "ঢোল"
+      },
+      "hints": [
+        {
+          "en": "Fair toy",
+          "bn": "মেলার খেলনা"
+        },
+        {
+          "en": "Tiny drum rattled by two beads on strings",
+          "bn": "দুই সুতোয় বাঁধা গুটির বাড়িতে বাজা ছোট্ট বাদ্য"
+        }
+      ],
+      "aliases": ["damru", "dugdugee"]
+    },
+    {
+      "id": "bashi",
+      "en": "Bashi",
+      "bn": "বাঁশি",
+      "close": {
+        "en": "Ektara",
+        "bn": "একতারা"
+      },
+      "hints": [
+        {
+          "en": "Breath",
+          "bn": "ফুঁ"
+        },
+        {
+          "en": "Pipe with six holes, sold at every fair",
+          "bn": "ছয় ফুটোর নল, মেলায় মেলায় বিক্রি"
+        }
+      ],
+      "aliases": ["flute", "banshi", "bansuri"]
+    },
+    {
+      "id": "natai",
+      "en": "Natai",
+      "bn": "নাটাই",
+      "close": {
+        "en": "Ghuri",
+        "bn": "ঘুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Spool",
+          "bn": "সুতার চরকা"
+        },
+        {
+          "en": "Wooden reel the kite string winds on",
+          "bn": "ঘুড়ির সুতা পেঁচানো কাঠের চাকা"
+        }
+      ],
+      "aliases": ["latai", "lataai", "kite reel"]
+    },
+    {
+      "id": "manja",
+      "en": "Manja",
+      "bn": "মাঞ্জা",
+      "close": {
+        "en": "Natai",
+        "bn": "নাটাই"
+      },
+      "hints": [
+        {
+          "en": "Sharp string",
+          "bn": "ধারালো সুতা"
+        },
+        {
+          "en": "Thread coated with glass powder and glue for kite fights",
+          "bn": "ঘুড়ির লড়াইয়ের জন্য কাচগুঁড়া মাখানো সুতা"
+        }
+      ],
+      "aliases": ["manjha"]
+    },
+    {
+      "id": "bhokatta",
+      "en": "Bhokatta",
+      "bn": "ভোকাট্টা",
+      "close": {
+        "en": "Ghuri",
+        "bn": "ঘুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Rooftop shout",
+          "bn": "ছাদের চিৎকার"
+        },
+        {
+          "en": "Yelled when you cut someone's kite loose",
+          "bn": "অন্যের ঘুড়ি কেটে দিলে যে চিৎকার"
+        }
+      ],
+      "aliases": ["bhokata", "vokatta", "bho kaatta"]
+    },
+    {
+      "id": "fire-breathing",
+      "en": "Fire Breathing",
+      "bn": "আগুন খেলা",
+      "close": {
+        "en": "Atoshbaji",
+        "bn": "আতশবাজি"
+      },
+      "hints": [
+        {
+          "en": "Shakrain night",
+          "bn": "সাকরাইনের রাত"
+        },
+        {
+          "en": "Kerosene in the mouth, a torch, and a flame shooting up",
+          "bn": "মুখে কেরোসিন, মশাল, আর ওপরে ছোটা শিখা"
+        }
+      ],
+      "aliases": ["agun khela", "fire spitting", "fire eating"]
+    },
+    {
+      "id": "notun-bou",
+      "en": "Notun Bou",
+      "bn": "নতুন বউ",
+      "close": {
+        "en": "Kone",
+        "bn": "কনে"
+      },
+      "hints": [
+        {
+          "en": "Just married",
+          "bn": "সদ্য বিয়ে"
+        },
+        {
+          "en": "Shy smile, heavy sari, everyone visiting to see her",
+          "bn": "লাজুক হাসি, ভারী শাড়ি, সবাই দেখতে আসে"
+        }
+      ],
+      "aliases": ["new bride", "notun bou"]
+    },
+    {
+      "id": "shokher-hari",
+      "en": "Shokher Hari",
+      "bn": "শখের হাঁড়ি",
+      "close": {
+        "en": "Matir Putul",
+        "bn": "মাটির পুতুল"
+      },
+      "hints": [
+        {
+          "en": "Folk craft",
+          "bn": "লোকশিল্প"
+        },
+        {
+          "en": "Painted clay pot with fish and flowers on it",
+          "bn": "মাছ আর ফুল আঁকা রঙিন মাটির পাত্র"
+        }
+      ],
+      "aliases": ["painted pot"]
+    },
+    {
+      "id": "bioscope",
+      "en": "Bioscope",
+      "bn": "বায়োস্কোপ",
+      "close": {
+        "en": "Putul Nach",
+        "bn": "পুতুলনাচ"
+      },
+      "hints": [
+        {
+          "en": "Peep show",
+          "bn": "উঁকি দেওয়া খেলা"
+        },
+        {
+          "en": "Eyes at box holes while a man sings and turns pictures",
+          "bn": "বাক্সের ফুটোয় চোখ, লোকটা গান গেয়ে ছবি ঘোরায়"
+        }
+      ],
+      "aliases": ["baioscope", "bioscop"]
+    },
+    {
+      "id": "circus",
+      "en": "Circus",
+      "bn": "সার্কাস",
+      "close": {
+        "en": "Putul Nach",
+        "bn": "পুতুলনাচ"
+      },
+      "hints": [
+        {
+          "en": "Big tent",
+          "bn": "বড় তাঁবু"
+        },
+        {
+          "en": "Clowns, jugglers and acrobats at the winter fair",
+          "bn": "ভাঁড়, জাগলার আর দড়াবাজি, শীতের মেলায়"
+        }
+      ],
+      "aliases": ["sarkas"]
+    },
+    {
+      "id": "death-well",
+      "en": "Death Well",
+      "bn": "মৃত্যুকূপ",
+      "close": {
+        "en": "Circus",
+        "bn": "সার্কাস"
+      },
+      "hints": [
+        {
+          "en": "Fair stunt",
+          "bn": "মেলার কসরত"
+        },
+        {
+          "en": "Motorbikes racing round the inside of a wooden drum",
+          "bn": "কাঠের ড্রামের দেয়ালে ঘুরে ঘুরে মোটরসাইকেল"
+        }
+      ],
+      "aliases": ["well of death", "mrittukup", "motorcycle well"]
+    },
+    {
+      "id": "choitro-shonkranti",
+      "en": "Choitro Shonkranti",
+      "bn": "চৈত্র সংক্রান্তি",
+      "close": {
+        "en": "Pohela Boishakh",
+        "bn": "পহেলা বৈশাখ"
+      },
+      "hints": [
+        {
+          "en": "Year's last day",
+          "bn": "বছরের শেষ দিন"
+        },
+        {
+          "en": "The day before the Bangla new year",
+          "bn": "বাংলা নতুন বছরের আগের দিন"
+        }
+      ],
+      "aliases": ["chaitra sankranti", "choitro songkranti"]
+    },
+    {
+      "id": "rother-mela",
+      "en": "Rother Mela",
+      "bn": "রথের মেলা",
+      "close": {
+        "en": "Boishakhi Mela",
+        "bn": "বৈশাখী মেলা"
+      },
+      "hints": [
+        {
+          "en": "Rainy season fair",
+          "bn": "বর্ষার উৎসব"
+        },
+        {
+          "en": "A huge wooden cart pulled by ropes through the crowd",
+          "bn": "দড়ি টেনে ভিড়ের মধ্যে চলে বিশাল কাঠের গাড়ি"
+        }
+      ],
+      "aliases": ["rath yatra", "rothjatra", "rath mela"]
+    },
+    {
+      "id": "dhunuchi-nach",
+      "en": "Dhunuchi Nach",
+      "bn": "ধুনুচি নাচ",
+      "close": {
+        "en": "Dhak",
+        "bn": "ঢাক"
+      },
+      "hints": [
+        {
+          "en": "Smoke and drums",
+          "bn": "ধোঁয়া আর বাজনা"
+        },
+        {
+          "en": "Dancing with a smoking clay incense pot to the beat",
+          "bn": "ধোঁয়া ওঠা মাটির পাত্র হাতে তালে তালে নৃত্য"
+        }
+      ],
+      "aliases": ["dhunuchi", "dhunuchi dance"]
+    },
+    {
+      "id": "sindur-khela",
+      "en": "Sindur Khela",
+      "bn": "সিঁদুর খেলা",
+      "close": {
+        "en": "Rong Khela",
+        "bn": "রং খেলা"
+      },
+      "hints": [
+        {
+          "en": "Red powder",
+          "bn": "লাল গুঁড়া"
+        },
+        {
+          "en": "Married women smear vermilion on each other's faces",
+          "bn": "বিবাহিত নারীরা একে অপরের মুখে লাল রং মাখান"
+        }
+      ],
+      "aliases": ["sindoor khela", "shidur khela"]
+    },
+    {
+      "id": "protima",
+      "en": "Protima",
+      "bn": "প্রতিমা",
+      "close": {
+        "en": "Pandal",
+        "bn": "প্যান্ডেল"
+      },
+      "hints": [
+        {
+          "en": "Clay figure",
+          "bn": "মাটির মূর্তি"
+        },
+        {
+          "en": "Painted, decorated and set up under the lights",
+          "bn": "রং করা, সাজানো, আলোর নিচে বসানো"
+        }
+      ],
+      "aliases": ["pratima", "idol"]
+    },
+    {
+      "id": "bisorjon",
+      "en": "Bisorjon",
+      "bn": "বিসর্জন",
+      "close": {
+        "en": "Protima",
+        "bn": "প্রতিমা"
+      },
+      "hints": [
+        {
+          "en": "River farewell",
+          "bn": "নদীতে বিদায়"
+        },
+        {
+          "en": "Carried on trucks to the water on the last day",
+          "bn": "শেষ দিনে ট্রাকে করে নদীতে নিয়ে যাওয়া"
+        }
+      ],
+      "aliases": ["bisarjan", "immersion", "protima bisorjon"]
+    },
+    {
+      "id": "matir-prodip",
+      "en": "Matir Prodip",
+      "bn": "মাটির প্রদীপ",
+      "close": {
+        "en": "Morich Bati",
+        "bn": "মরিচবাতি"
+      },
+      "hints": [
+        {
+          "en": "Small flame",
+          "bn": "ছোট্ট শিখা"
+        },
+        {
+          "en": "Clay oil lamps lined up on steps and windows",
+          "bn": "সিঁড়ি আর জানালায় সারি সারি তেলের বাতি"
+        }
+      ],
+      "aliases": ["prodip", "diya", "pradip"]
+    },
+    {
+      "id": "rong-khela",
+      "en": "Rong Khela",
+      "bn": "রং খেলা",
+      "close": {
+        "en": "Sindur Khela",
+        "bn": "সিঁদুর খেলা"
+      },
+      "hints": [
+        {
+          "en": "Spring fun",
+          "bn": "বসন্তের উৎসব"
+        },
+        {
+          "en": "Throwing coloured powder and water at friends",
+          "bn": "বন্ধুদের গায়ে আবির আর পানি ছোড়া"
+        }
+      ],
+      "aliases": ["holi", "dol", "dol utshob", "colour play"]
+    },
+    {
+      "id": "abir",
+      "en": "Abir",
+      "bn": "আবির",
+      "close": {
+        "en": "Rong Khela",
+        "bn": "রং খেলা"
+      },
+      "hints": [
+        {
+          "en": "Bright powder",
+          "bn": "উজ্জ্বল গুঁড়া"
+        },
+        {
+          "en": "Pink and green dust smeared on cheeks",
+          "bn": "গালে মাখানো গোলাপি আর সবুজ গুঁড়া"
+        }
+      ],
+      "aliases": ["gulal", "abeer"]
+    },
+    {
+      "id": "pichkari",
+      "en": "Pichkari",
+      "bn": "পিচকারি",
+      "close": {
+        "en": "Abir",
+        "bn": "আবির"
+      },
+      "hints": [
+        {
+          "en": "Squirts",
+          "bn": "ছিটায়"
+        },
+        {
+          "en": "A water gun full of colour",
+          "bn": "রঙিন পানি ভরা খেলনা বন্দুক"
+        }
+      ],
+      "aliases": ["pichkiri", "water gun"]
+    },
+    {
+      "id": "santa-claus",
+      "en": "Santa Claus",
+      "bn": "সান্তা ক্লজ",
+      "close": {
+        "en": "Christmas Tree",
+        "bn": "ক্রিসমাস ট্রি"
+      },
+      "hints": [
+        {
+          "en": "Red suit",
+          "bn": "লাল পোশাক"
+        },
+        {
+          "en": "White beard, a sack of gifts, \"ho ho ho\"",
+          "bn": "সাদা দাড়ি, উপহারের ঝোলা, হো হো হো"
+        }
+      ],
+      "aliases": ["santa", "father christmas", "santa clause"]
+    },
+    {
+      "id": "carol-singing",
+      "en": "Carol Singing",
+      "bn": "ক্যারল গান",
+      "close": {
+        "en": "Borodin",
+        "bn": "বড়দিন"
+      },
+      "hints": [
+        {
+          "en": "Choir",
+          "bn": "গায়কদল"
+        },
+        {
+          "en": "Groups going door to door with tunes in December",
+          "bn": "ডিসেম্বরে দল বেঁধে বাড়ি বাড়ি সুর"
+        }
+      ],
+      "aliases": ["carols", "christmas carol"]
+    },
+    {
+      "id": "countdown",
+      "en": "Countdown",
+      "bn": "কাউন্টডাউন",
+      "close": {
+        "en": "Thirty First Night",
+        "bn": "থার্টি ফার্স্ট নাইট"
+      },
+      "hints": [
+        {
+          "en": "Ten, nine, eight",
+          "bn": "দশ, নয়, আট"
+        },
+        {
+          "en": "Everyone shouting numbers until midnight",
+          "bn": "মাঝরাত পর্যন্ত সবাই চেঁচিয়ে সংখ্যা গোনে"
+        }
+      ],
+      "aliases": ["count down"]
+    },
+    {
+      "id": "new-year-resolution",
+      "en": "New Year Resolution",
+      "bn": "নতুন বছরের প্রতিজ্ঞা",
+      "close": {
+        "en": "Countdown",
+        "bn": "কাউন্টডাউন"
+      },
+      "hints": [
+        {
+          "en": "Promise to self",
+          "bn": "নিজের কাছে কথা"
+        },
+        {
+          "en": "Gym from January, forgotten by February",
+          "bn": "জানুয়ারিতে জিম, ফেব্রুয়ারিতে ভুলে যাওয়া"
+        }
+      ],
+      "aliases": ["resolution", "new year's resolution"]
+    },
+    {
+      "id": "biyer-stage",
+      "en": "Biyer Stage",
+      "bn": "বিয়ের স্টেজ",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Flower backdrop",
+          "bn": "ফুলের পটভূমি"
+        },
+        {
+          "en": "The couple on a sofa while guests queue for photos",
+          "bn": "বর-কনে সোফায়, অতিথিরা ছবি তোলার লাইনে"
+        }
+      ],
+      "aliases": ["wedding stage"]
+    },
+    {
+      "id": "topor",
+      "en": "Topor",
+      "bn": "টোপর",
+      "close": {
+        "en": "Pagri",
+        "bn": "পাগড়ি"
+      },
+      "hints": [
+        {
+          "en": "Groom's crown",
+          "bn": "বরের মুকুট"
+        },
+        {
+          "en": "Tall white headpiece made of pith",
+          "bn": "শোলার তৈরি উঁচু সাদা শিরোভূষণ"
+        }
+      ],
+      "aliases": ["tupor", "shola crown"]
+    },
+    {
+      "id": "ghomta",
+      "en": "Ghomta",
+      "bn": "ঘোমটা",
+      "close": {
+        "en": "Benarosi",
+        "bn": "বেনারসি"
+      },
+      "hints": [
+        {
+          "en": "Shy bride",
+          "bn": "লাজুক কনে"
+        },
+        {
+          "en": "Edge of the sari pulled over the head",
+          "bn": "শাড়ির আঁচল মাথায় টেনে দেওয়া"
+        }
+      ],
+      "aliases": ["veil", "ghunghat"]
+    },
+    {
+      "id": "angti-bodol",
+      "en": "Angti Bodol",
+      "bn": "আংটি বদল",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Engagement",
+          "bn": "বাগদান"
+        },
+        {
+          "en": "Two families watch as bands are slipped on fingers",
+          "bn": "দুই পরিবারের সামনে আঙুলে অলংকার পরানো"
+        }
+      ],
+      "aliases": ["ring ceremony", "engagement", "ring exchange"]
+    },
+    {
+      "id": "mehendi-night",
+      "en": "Mehendi Night",
+      "bn": "মেহেদি সন্ধ্যা",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Before the wedding",
+          "bn": "বিয়ের আগে"
+        },
+        {
+          "en": "Cousins dancing while hands get painted",
+          "bn": "হাতে নকশা আঁকা চলে, কাজিনরা নাচে"
+        }
+      ],
+      "aliases": ["mehedi shondha", "mehndi night"]
+    },
+    {
+      "id": "konya-biday",
+      "en": "Konya Biday",
+      "bn": "কন্যা বিদায়",
+      "close": {
+        "en": "Bou Bhat",
+        "bn": "বউভাত"
+      },
+      "hints": [
+        {
+          "en": "Tears",
+          "bn": "চোখের জল"
+        },
+        {
+          "en": "The bride leaves her parents' home for the in-laws'",
+          "bn": "বাবার বাড়ি ছেড়ে শ্বশুরবাড়ি যাওয়ার মুহূর্ত"
+        }
+      ],
+      "aliases": ["bride's farewell", "kone biday"]
+    },
+    {
+      "id": "biyer-khawa",
+      "en": "Biyer Khawa",
+      "bn": "বিয়ের খাওয়া",
+      "close": {
+        "en": "Bou Bhat",
+        "bn": "বউভাত"
+      },
+      "hints": [
+        {
+          "en": "Feast",
+          "bn": "ভোজ"
+        },
+        {
+          "en": "Roast, polao and borhani at round tables",
+          "bn": "গোল টেবিলে রোস্ট, পোলাও আর বোরহানি"
+        }
+      ],
+      "aliases": ["wedding feast", "biye barir khawa"]
+    },
+    {
+      "id": "gift-envelope",
+      "en": "Gift Envelope",
+      "bn": "উপহারের খাম",
+      "close": {
+        "en": "Eid Salami",
+        "bn": "ঈদ সালামি"
+      },
+      "hints": [
+        {
+          "en": "Cash present",
+          "bn": "নগদ টাকা"
+        },
+        {
+          "en": "Handed to the couple with your name written on it",
+          "bn": "নাম লিখে বর-কনের হাতে দেওয়া"
+        }
+      ],
+      "aliases": ["khaam", "gift khaam"]
+    },
+    {
+      "id": "cake-cutting",
+      "en": "Cake Cutting",
+      "bn": "কেক কাটা",
+      "close": {
+        "en": "Birthday",
+        "bn": "জন্মদিন"
+      },
+      "hints": [
+        {
+          "en": "Knife and candles",
+          "bn": "ছুরি আর মোমবাতি"
+        },
+        {
+          "en": "Everyone sings, someone gets frosting on the face",
+          "bn": "সবাই গান গায়, কারও মুখে ক্রিম মাখানো"
+        }
+      ],
+      "aliases": ["birthday cake"]
+    },
+    {
+      "id": "blowing-candles",
+      "en": "Blowing Candles",
+      "bn": "মোমবাতি ফুঁ",
+      "close": {
+        "en": "Cake Cutting",
+        "bn": "কেক কাটা"
+      },
+      "hints": [
+        {
+          "en": "Make a wish",
+          "bn": "ইচ্ছা করো"
+        },
+        {
+          "en": "One big breath and the small flames go out",
+          "bn": "এক নিঃশ্বাসে ছোট্ট শিখাগুলো নিভে যায়"
+        }
+      ],
+      "aliases": ["blow candles", "mombati fu"]
+    },
+    {
+      "id": "party-hat",
+      "en": "Party Hat",
+      "bn": "পার্টি টুপি",
+      "close": {
+        "en": "Cake Cutting",
+        "bn": "কেক কাটা"
+      },
+      "hints": [
+        {
+          "en": "Pointy",
+          "bn": "চোখা মাথা"
+        },
+        {
+          "en": "Paper cone held on by an elastic under the chin",
+          "bn": "থুতনির নিচে রাবারে আটকানো কাগজের শঙ্কু"
+        }
+      ],
+      "aliases": ["birthday hat", "party cap"]
+    },
+    {
+      "id": "balloon-seller",
+      "en": "Balloon Seller",
+      "bn": "বেলুনওয়ালা",
+      "close": {
+        "en": "Bioscope",
+        "bn": "বায়োস্কোপ"
+      },
+      "hints": [
+        {
+          "en": "Fair crowd",
+          "bn": "মেলার ভিড়"
+        },
+        {
+          "en": "A colourful cloud tied to a bamboo pole",
+          "bn": "বাঁশের মাথায় বাঁধা রঙিন ফোলানো মেঘ"
+        }
+      ],
+      "aliases": ["belunwala", "beluner feriwala", "balloon man"]
+    },
+    {
+      "id": "gift-wrap",
+      "en": "Gift Wrap",
+      "bn": "র‍্যাপিং পেপার",
+      "close": {
+        "en": "Gift Envelope",
+        "bn": "উপহারের খাম"
+      },
+      "hints": [
+        {
+          "en": "Shiny paper",
+          "bn": "চকচকে কাগজ"
+        },
+        {
+          "en": "Tape, ribbon and a bow around a box",
+          "bn": "টেপ, ফিতা আর বাক্সের ওপর ফুল"
+        }
+      ],
+      "aliases": ["wrapping paper", "gift paper"]
+    },
+    {
+      "id": "flag-hoisting",
+      "en": "Flag Hoisting",
+      "bn": "পতাকা উত্তোলন",
+      "close": {
+        "en": "Bijoy Dibosh",
+        "bn": "বিজয় দিবস"
+      },
+      "hints": [
+        {
+          "en": "Morning ceremony",
+          "bn": "সকালের অনুষ্ঠান"
+        },
+        {
+          "en": "Red and green going up a pole with the anthem",
+          "bn": "জাতীয় সংগীতের সাথে খুঁটিতে লাল-সবুজ ওঠে"
+        }
+      ],
+      "aliases": ["flag raising", "potaka uttolon"]
+    },
+    {
+      "id": "march-past",
+      "en": "March Past",
+      "bn": "কুচকাওয়াজ",
+      "close": {
+        "en": "Flag Hoisting",
+        "bn": "পতাকা উত্তোলন"
+      },
+      "hints": [
+        {
+          "en": "Parade ground",
+          "bn": "প্যারেড মাঠ"
+        },
+        {
+          "en": "Rows of uniforms stepping in time on national days",
+          "bn": "জাতীয় দিবসে তালে তালে সারিবদ্ধ পদযাত্রা"
+        }
+      ],
+      "aliases": ["parade", "kuchkawaj", "kuchkaoaj"]
+    },
+    {
+      "id": "wreath",
+      "en": "Wreath",
+      "bn": "পুষ্পস্তবক",
+      "close": {
+        "en": "Prabhat Feri",
+        "bn": "প্রভাতফেরি"
+      },
+      "hints": [
+        {
+          "en": "Flowers",
+          "bn": "ফুল"
+        },
+        {
+          "en": "Ring of flowers laid at the memorial",
+          "bn": "স্মৃতিস্তম্ভে রাখা ফুলের চাকা"
+        }
+      ],
+      "aliases": ["pushpostobok", "flower wreath"]
+    },
+    {
+      "id": "black-badge",
+      "en": "Black Badge",
+      "bn": "কালো ব্যাজ",
+      "close": {
+        "en": "Prabhat Feri",
+        "bn": "প্রভাতফেরি"
+      },
+      "hints": [
+        {
+          "en": "Mourning",
+          "bn": "শোক"
+        },
+        {
+          "en": "Dark strip pinned on the chest in February",
+          "bn": "ফেব্রুয়ারিতে বুকে লাগানো শোকের চিহ্ন"
+        }
+      ],
+      "aliases": ["kalo badge", "black band"]
+    },
+    {
+      "id": "mothers-day",
+      "en": "Mother's Day",
+      "bn": "মা দিবস",
+      "close": {
+        "en": "Bhalobasha Dibosh",
+        "bn": "ভালোবাসা দিবস"
+      },
+      "hints": [
+        {
+          "en": "May",
+          "bn": "মে"
+        },
+        {
+          "en": "Cards and flowers for Ammu",
+          "bn": "আম্মুর জন্য কার্ড আর ফুল"
+        }
+      ],
+      "aliases": ["mothers day", "ma dibosh"]
+    },
+    {
+      "id": "friendship-day",
+      "en": "Friendship Day",
+      "bn": "বন্ধু দিবস",
+      "close": {
+        "en": "Mother's Day",
+        "bn": "মা দিবস"
+      },
+      "hints": [
+        {
+          "en": "August",
+          "bn": "আগস্ট"
+        },
+        {
+          "en": "Bands tied on the wrists of your closest pals",
+          "bn": "কাছের মানুষদের কবজিতে রঙিন ফিতা"
+        }
+      ],
+      "aliases": ["friends day", "bondhu dibosh"]
+    },
+    {
+      "id": "lathi-khela",
+      "en": "Lathi Khela",
+      "bn": "লাঠিখেলা",
+      "close": {
+        "en": "Boli Khela",
+        "bn": "বলীখেলা"
+      },
+      "hints": [
+        {
+          "en": "Village sport",
+          "bn": "গ্রামীণ কসরত"
+        },
+        {
+          "en": "Men twirling bamboo staffs to drums",
+          "bn": "ঢোলের তালে বাঁশ ঘুরিয়ে লড়াই"
+        }
+      ],
+      "aliases": ["lathikhela", "stick fighting"]
+    },
+    {
+      "id": "boli-khela",
+      "en": "Boli Khela",
+      "bn": "বলীখেলা",
+      "close": {
+        "en": "Lathi Khela",
+        "bn": "লাঠিখেলা"
+      },
+      "hints": [
+        {
+          "en": "Wrestling",
+          "bn": "কুস্তি"
+        },
+        {
+          "en": "Strong men grappling in a sand ring at the Boishakh fair",
+          "bn": "বৈশাখের মেলায় বালির আখড়ায় পালোয়ানদের লড়াই"
+        }
+      ],
+      "aliases": ["bolikhela", "kushti"]
+    },
+    {
+      "id": "baul-gaan",
+      "en": "Baul Gaan",
+      "bn": "বাউল গান",
+      "close": {
+        "en": "Ektara",
+        "bn": "একতারা"
+      },
+      "hints": [
+        {
+          "en": "Wandering singers",
+          "bn": "ভবঘুরে শিল্পী"
+        },
+        {
+          "en": "Saffron robes, one string and songs about the soul",
+          "bn": "গেরুয়া পোশাক, এক তার আর মনের কথার সুর"
+        }
+      ],
+      "aliases": ["baul", "baul song"]
+    },
+    {
+      "id": "mishti-bitoron",
+      "en": "Mishti Bitoron",
+      "bn": "মিষ্টি বিতরণ",
+      "close": {
+        "en": "Batasha",
+        "bn": "বাতাসা"
+      },
+      "hints": [
+        {
+          "en": "Good news",
+          "bn": "সুখবর"
+        },
+        {
+          "en": "Boxes of sweets handed out after a result or a birth",
+          "bn": "ফল বা সন্তান জন্মের খবরে মিঠাই বিলানো"
+        }
+      ],
+      "aliases": ["sweet distribution", "mishti bilano"]
+    },
+    {
+      "id": "potka",
+      "en": "Potka",
+      "bn": "পটকা",
+      "close": {
+        "en": "Atoshbaji",
+        "bn": "আতশবাজি"
+      },
+      "hints": [
+        {
+          "en": "Bang!",
+          "bn": "ঠাস!"
+        },
+        {
+          "en": "Small firecracker thrown on the street by kids",
+          "bn": "বাচ্চাদের রাস্তায় ছোড়া ছোট বাজি"
+        }
+      ],
+      "aliases": ["patka", "cracker"]
+    },
+    {
+      "id": "balloon-shooting",
+      "en": "Balloon Shooting",
+      "bn": "বেলুন ফাটানো",
+      "close": {
+        "en": "Ring Throw",
+        "bn": "রিং ছোড়া"
+      },
+      "hints": [
+        {
+          "en": "Fair game",
+          "bn": "মেলার খেলা"
+        },
+        {
+          "en": "Air rifle aimed at a board of inflated targets",
+          "bn": "বোর্ডে আটকানো ফোলানো নিশানায় এয়ারগান"
+        }
+      ],
+      "aliases": ["balloon shoot", "belun fatano"]
+    },
+    {
+      "id": "ring-throw",
+      "en": "Ring Throw",
+      "bn": "রিং ছোড়া",
+      "close": {
+        "en": "Balloon Shooting",
+        "bn": "বেলুন ফাটানো"
+      },
+      "hints": [
+        {
+          "en": "Fair game",
+          "bn": "মেলার খেলা"
+        },
+        {
+          "en": "Toss a hoop over a prize to win it",
+          "bn": "উপহারের ওপর চাকতি ফেলে জেতা"
+        }
+      ],
+      "aliases": ["ring toss", "hoop throw"]
+    },
+    {
+      "id": "magic-show",
+      "en": "Magic Show",
+      "bn": "জাদু প্রদর্শনী",
+      "close": {
+        "en": "Circus",
+        "bn": "সার্কাস"
+      },
+      "hints": [
+        {
+          "en": "Abracadabra",
+          "bn": "আবরা কা ডাবরা"
+        },
+        {
+          "en": "Rabbit from a hat, coins from ears",
+          "bn": "টুপি থেকে খরগোশ, কান থেকে মুদ্রা"
+        }
+      ],
+      "aliases": ["jadu", "jadu show"]
+    },
+    {
+      "id": "puthir-mala",
+      "en": "Puthir Mala",
+      "bn": "পুঁতির মালা",
+      "close": {
+        "en": "Kacher Churi",
+        "bn": "কাচের চুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Handmade",
+          "bn": "হাতের কাজ"
+        },
+        {
+          "en": "Tiny coloured beads strung into a necklace at the fair",
+          "bn": "মেলায় সুতোয় গাঁথা রঙিন দানার গলার হার"
+        }
+      ],
+      "aliases": ["bead necklace", "putir mala"]
+    },
+    {
+      "id": "phuler-mala",
+      "en": "Phuler Mala",
+      "bn": "ফুলের মালা",
+      "close": {
+        "en": "Phuler Mukut",
+        "bn": "ফুলের মুকুট"
+      },
+      "hints": [
+        {
+          "en": "Garland",
+          "bn": "হার"
+        },
+        {
+          "en": "Strung blossoms put round a guest's neck",
+          "bn": "অতিথির গলায় পরানো গাঁথা বেলী আর গাঁদা"
+        }
+      ],
+      "aliases": ["flower garland", "garland"]
+    },
+    {
+      "id": "secret-santa",
+      "en": "Secret Santa",
+      "bn": "সিক্রেট সান্তা",
+      "close": {
+        "en": "Santa Claus",
+        "bn": "সান্তা ক্লজ"
+      },
+      "hints": [
+        {
+          "en": "Office game",
+          "bn": "অফিসের খেলা"
+        },
+        {
+          "en": "Draw a name, buy a gift, tell no one",
+          "bn": "নাম তুলে উপহার কেনা, কাউকে না বলে"
+        }
+      ]
+    },
+    {
+      "id": "turmeric-paste",
+      "en": "Turmeric Paste",
+      "bn": "হলুদ বাটা",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Golden smear",
+          "bn": "সোনালি প্রলেপ"
+        },
+        {
+          "en": "Ground on the stone and smeared on the bride's cheeks",
+          "bn": "শিলপাটায় পিষে কনের গালে মাখানো"
+        }
+      ],
+      "aliases": ["turmeric", "haldi paste"]
+    },
+    {
+      "id": "tottho",
+      "en": "Tottho",
+      "bn": "তত্ত্ব",
+      "close": {
+        "en": "Gaye Holud",
+        "bn": "গায়ে হলুদ"
+      },
+      "hints": [
+        {
+          "en": "Gift trays",
+          "bn": "উপহারের ডালা"
+        },
+        {
+          "en": "Decorated platters sent to the other family",
+          "bn": "সাজানো ডালা অন্য পরিবারে পাঠানো"
+        }
+      ],
+      "aliases": ["totto", "tatta", "gift tray"]
+    },
+    {
+      "id": "bor",
+      "en": "Bor",
+      "bn": "বর",
+      "close": {
+        "en": "Kone",
+        "bn": "কনে"
+      },
+      "hints": [
+        {
+          "en": "Groom",
+          "bn": "দুলহা"
+        },
+        {
+          "en": "Sherwani, turban, sitting on the stage",
+          "bn": "শেরওয়ানি, পাগড়ি, মঞ্চে বসা"
+        }
+      ],
+      "aliases": ["groom", "dulha"]
+    },
+    {
+      "id": "kone",
+      "en": "Kone",
+      "bn": "কনে",
+      "close": {
+        "en": "Bor",
+        "bn": "বর"
+      },
+      "hints": [
+        {
+          "en": "Bride",
+          "bn": "বধূ"
+        },
+        {
+          "en": "Red sari, gold jewellery, all eyes on her",
+          "bn": "লাল শাড়ি, সোনার গয়না, সবার চোখ তার দিকে"
+        }
+      ],
+      "aliases": ["bride", "konne"]
+    },
+    {
+      "id": "kagojer-shikol",
+      "en": "Kagojer Shikol",
+      "bn": "কাগজের শিকল",
+      "close": {
+        "en": "Morich Bati",
+        "bn": "মরিচবাতি"
+      },
+      "hints": [
+        {
+          "en": "Decoration",
+          "bn": "সাজসজ্জা"
+        },
+        {
+          "en": "Coloured strip loops glued into a line across the ceiling",
+          "bn": "রঙিন ফালির আংটা জুড়ে ছাদজুড়ে টানা"
+        }
+      ],
+      "aliases": ["paper chain"]
+    },
+    {
+      "id": "basanti-shari",
+      "en": "Basanti Shari",
+      "bn": "বাসন্তী শাড়ি",
+      "close": {
+        "en": "Lal Par Shari",
+        "bn": "লালপাড় শাড়ি"
+      },
+      "hints": [
+        {
+          "en": "Spring wear",
+          "bn": "বসন্তের পোশাক"
+        },
+        {
+          "en": "Yellow drape with flowers in the hair on spring's first day",
+          "bn": "ফাল্গুনের প্রথম দিনে হলুদ আঁচল আর খোঁপায় ফুল"
+        }
+      ],
+      "aliases": ["basonti shari", "yellow saree", "falgun saree"]
+    },
+    {
+      "id": "gada-phool",
+      "en": "Gada Phool",
+      "bn": "গাঁদা ফুল",
+      "close": {
+        "en": "Phuler Mala",
+        "bn": "ফুলের মালা"
+      },
+      "hints": [
+        {
+          "en": "Orange-yellow",
+          "bn": "কমলা-হলুদ"
+        },
+        {
+          "en": "Orange blossom strings hung on gates and stages",
+          "bn": "গেট আর মঞ্চে ঝোলানো কমলা পাপড়ির মালা"
+        }
+      ],
+      "aliases": ["marigold", "genda phool", "gada ful"]
+    },
+    {
+      "id": "ponjika",
+      "en": "Ponjika",
+      "bn": "পঞ্জিকা",
+      "close": {
+        "en": "Halkhata",
+        "bn": "হালখাতা"
+      },
+      "hints": [
+        {
+          "en": "Almanac",
+          "bn": "তিথি-নক্ষত্রের বই"
+        },
+        {
+          "en": "Bangla calendar book of dates and good days for weddings",
+          "bn": "বিয়ের শুভ দিন আর বাংলা তারিখের ছোট বই"
+        }
+      ],
+      "aliases": ["panjika", "bangla calendar"]
+    },
+    {
+      "id": "band-party",
+      "en": "Band Party",
+      "bn": "ব্যান্ড পার্টি",
+      "close": {
+        "en": "Shanai",
+        "bn": "সানাই"
+      },
+      "hints": [
+        {
+          "en": "Brass and drums",
+          "bn": "পিতল আর ঢাক"
+        },
+        {
+          "en": "Uniformed players leading the groom's procession",
+          "bn": "বরযাত্রীর সামনে ইউনিফর্ম পরা বাদকদল"
+        }
+      ],
+      "aliases": ["band baja", "brass band"]
+    },
+    {
+      "id": "palki",
+      "en": "Palki",
+      "bn": "পালকি",
+      "close": {
+        "en": "Biyer Gari",
+        "bn": "বিয়ের গাড়ি"
+      },
+      "hints": [
+        {
+          "en": "Carried",
+          "bn": "কাঁধে বয়ে নেওয়া"
+        },
+        {
+          "en": "Wooden box on poles that once carried brides",
+          "bn": "একসময় কনেকে বয়ে নিত যে কাঠের বাক্স ও বাঁশ"
+        }
+      ],
+      "aliases": ["palanquin", "palkee", "doli"]
+    },
+    {
+      "id": "biyer-gari",
+      "en": "Biyer Gari",
+      "bn": "বিয়ের গাড়ি",
+      "close": {
+        "en": "Palki",
+        "bn": "পালকি"
+      },
+      "hints": [
+        {
+          "en": "Decorated car",
+          "bn": "সাজানো যান"
+        },
+        {
+          "en": "Covered in flowers and ribbons, bringing the bride home",
+          "bn": "ফুল-ফিতায় মোড়া, কনেকে নিয়ে আসে"
+        }
+      ],
+      "aliases": ["wedding car"]
+    },
+    {
+      "id": "cap-bonduk",
+      "en": "Cap Bonduk",
+      "bn": "ক্যাপ বন্দুক",
+      "close": {
+        "en": "Potka",
+        "bn": "পটকা"
+      },
+      "hints": [
+        {
+          "en": "Toy",
+          "bn": "খেলনা"
+        },
+        {
+          "en": "Toy pistol that pops with a strip of red paper rolls",
+          "bn": "লাল কাগজের রোল ভরা খেলনা পিস্তল, ঠাস ঠাস শব্দ"
+        }
+      ],
+      "aliases": ["cap gun", "toy gun", "cap pistol"]
+    },
+    {
+      "id": "ranna-bati",
+      "en": "Ranna Bati",
+      "bn": "রান্নাবাটি",
+      "close": {
+        "en": "Matir Putul",
+        "bn": "মাটির পুতুল"
+      },
+      "hints": [
+        {
+          "en": "Pretend play",
+          "bn": "মিছেমিছি খেলা"
+        },
+        {
+          "en": "Tiny clay pots for cooking make-believe meals",
+          "bn": "ছোট্ট মাটির হাঁড়িকুড়ি, ধুলোর ভাত"
+        }
+      ],
+      "aliases": ["rannabati", "toy kitchen"]
+    },
+    {
+      "id": "rakhi",
+      "en": "Rakhi",
+      "bn": "রাখি",
+      "close": {
+        "en": "Bhai Phota",
+        "bn": "ভাইফোঁটা"
+      },
+      "hints": [
+        {
+          "en": "Wrist thread",
+          "bn": "কবজির সুতা"
+        },
+        {
+          "en": "A sister ties it on her brother's arm",
+          "bn": "বোন ভাইয়ের হাতে বেঁধে দেয়"
+        }
+      ],
+      "aliases": ["rakhi bandhan", "raksha bandhan"]
+    },
+    {
+      "id": "bhai-phota",
+      "en": "Bhai Phota",
+      "bn": "ভাইফোঁটা",
+      "close": {
+        "en": "Rakhi",
+        "bn": "রাখি"
+      },
+      "hints": [
+        {
+          "en": "Sibling day",
+          "bn": "সহোদরের দিন"
+        },
+        {
+          "en": "A sister puts a sandalwood dot on the brother's forehead",
+          "bn": "বোন কপালে চন্দনের টিপ দেয়"
+        }
+      ],
+      "aliases": ["bhaiphota", "bhai fota", "bhai dooj"]
+    },
+    {
+      "id": "jamai-shoshthi",
+      "en": "Jamai Shoshthi",
+      "bn": "জামাইষষ্ঠী",
+      "close": {
+        "en": "Bou Bhat",
+        "bn": "বউভাত"
+      },
+      "hints": [
+        {
+          "en": "Son-in-law's day",
+          "bn": "শ্বশুরবাড়ির আদর"
+        },
+        {
+          "en": "In-laws feed him fish and sweets and give new clothes",
+          "bn": "শ্বশুর-শাশুড়ি মাছ, মিষ্টি আর নতুন পোশাক দেন"
+        }
+      ],
+      "aliases": ["jamai sasthi", "jamai shasthi"]
+    },
+    {
+      "id": "shubho-noboborsho",
+      "en": "Shubho Noboborsho",
+      "bn": "শুভ নববর্ষ",
+      "close": {
+        "en": "Eid Mubarak",
+        "bn": "ঈদ মোবারক"
+      },
+      "hints": [
+        {
+          "en": "Greeting",
+          "bn": "সম্ভাষণ"
+        },
+        {
+          "en": "Said to everyone on the first of Boishakh",
+          "bn": "পহেলা বৈশাখে সবাইকে বলা কথা"
+        }
+      ],
+      "aliases": ["shubho nobo borsho", "subho noboborsho", "bangla new year wish"]
     }
   ]
 }

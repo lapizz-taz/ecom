@@ -220,7 +220,10 @@ test('changing the country in Settings changes the language and the packs', asyn
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByTestId('settings-country').selectOption('bd');
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-  await page.getByRole('button', { name: /^(Back|পেছনে|पीछे)$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^(Back|পেছনে|पीछे)$/ })
+    .first()
+    .click();
   await page.getByTestId('home-packs').click();
   expect(await page.locator('main').innerText()).toMatch(/[ঀ-৿]/);
 });

@@ -345,3 +345,17 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   such a language goes back to its country's own language on the next load.
 - English has no Bangla or Banglish words anywhere: the How to play example is now "Pizza", and the
   language hint no longer names other languages.
+
+## A thousand more words per language (12 Dec 2026)
+
+- About 1,000 new words per language, spread over that language's packs: English 592 → 1,592,
+  Bangla 687 → 1,689, Hindi 654 → 1,656 (4,937 in all, 35 packs). Free packs grew by about 90 to
+  100 words each and premium packs by about 65; existing words were not changed.
+- Words are unique within a language across every pack, as the validator requires. Where two packs
+  wanted the same word, the newer one gave way.
+- Religious festivals and weddings are named only by their customs and objects (Havan, Nikah,
+  Dhunuchi Nach, Easter Egg), described plainly, as the festival packs already did. No doctrine,
+  no named films, actors, brands or real people. Mild drinking and party words sit only in the
+  18+ packs, next to the ones already there.
+- New Hindi words also carry an English line in their close word and hints. The game shows the
+  game's language, so this changes nothing on screen.

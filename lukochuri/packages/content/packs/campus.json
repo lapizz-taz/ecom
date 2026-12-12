@@ -1244,6 +1244,1805 @@
         }
       ],
       "aliases": ["extra sheet"]
+    },
+    {
+      "id": "school-uniform",
+      "en": "School uniform",
+      "bn": "স্কুল ড্রেস",
+      "close": {
+        "en": "Student ID card",
+        "bn": "স্টুডেন্ট আইডি কার্ড"
+      },
+      "hints": [
+        {
+          "en": "Same for everyone",
+          "bn": "সবার একরকম"
+        },
+        {
+          "en": "White shirt, coloured belt, ironed every week",
+          "bn": "সাদা জামা, রঙিন বেল্ট, প্রতি সপ্তাহে ইস্ত্রি"
+        }
+      ],
+      "aliases": ["school dress", "uniform"]
+    },
+    {
+      "id": "school-bag",
+      "en": "School bag",
+      "bn": "স্কুল ব্যাগ",
+      "close": {
+        "en": "Tiffin box",
+        "bn": "টিফিন বক্স"
+      },
+      "hints": [
+        {
+          "en": "Heavy on the back",
+          "bn": "পিঠে ভারী"
+        },
+        {
+          "en": "Books, copies and a bottle inside",
+          "bn": "ভেতরে বই, খাতা আর পানির বোতল"
+        }
+      ],
+      "aliases": ["backpack"]
+    },
+    {
+      "id": "geometry-box",
+      "en": "Geometry box",
+      "bn": "জ্যামিতি বক্স",
+      "close": {
+        "en": "Pencil box",
+        "bn": "পেন্সিল বক্স"
+      },
+      "hints": [
+        {
+          "en": "Tin case",
+          "bn": "টিনের কৌটা"
+        },
+        {
+          "en": "Compass, protractor and set squares inside",
+          "bn": "কম্পাস, চাঁদা আর সেট স্কয়ার"
+        }
+      ],
+      "aliases": ["jamiti box", "math set", "instrument box"]
+    },
+    {
+      "id": "chalk",
+      "en": "Chalk",
+      "bn": "চক",
+      "close": {
+        "en": "Duster",
+        "bn": "ডাস্টার"
+      },
+      "hints": [
+        {
+          "en": "Dusty fingers",
+          "bn": "আঙুলে গুঁড়া"
+        },
+        {
+          "en": "White stick for writing on the board",
+          "bn": "বোর্ডে লেখার সাদা কাঠি"
+        }
+      ],
+      "aliases": ["chalk piece"]
+    },
+    {
+      "id": "duster",
+      "en": "Duster",
+      "bn": "ডাস্টার",
+      "close": {
+        "en": "Chalk",
+        "bn": "চক"
+      },
+      "hints": [
+        {
+          "en": "Wipes clean",
+          "bn": "মুছে ফেলে"
+        },
+        {
+          "en": "Wooden block with felt, banged on the table for silence",
+          "bn": "কাঠের ওপর কাপড়, টেবিলে ঠুকে চুপ করানো"
+        }
+      ]
+    },
+    {
+      "id": "whiteboard-marker",
+      "en": "Whiteboard marker",
+      "bn": "মার্কার",
+      "close": {
+        "en": "Chalk",
+        "bn": "চক"
+      },
+      "hints": [
+        {
+          "en": "Ink that wipes off",
+          "bn": "মোছা যায় এমন কালি"
+        },
+        {
+          "en": "Teacher's pen that keeps running dry",
+          "bn": "স্যারের কলম, প্রায়ই কালি ফুরায়"
+        }
+      ],
+      "aliases": ["marker", "board marker"]
+    },
+    {
+      "id": "multimedia-classroom",
+      "en": "Multimedia classroom",
+      "bn": "মাল্টিমিডিয়া ক্লাসরুম",
+      "close": {
+        "en": "Blackboard",
+        "bn": "ব্ল্যাকবোর্ড"
+      },
+      "hints": [
+        {
+          "en": "Modern room",
+          "bn": "আধুনিক কক্ষ"
+        },
+        {
+          "en": "Projector, screen and slides instead of chalk",
+          "bn": "চকের বদলে প্রজেক্টর, পর্দা আর স্লাইড"
+        }
+      ],
+      "aliases": ["multimedia class", "smart classroom"]
+    },
+    {
+      "id": "roll-number",
+      "en": "Roll number",
+      "bn": "রোল নম্বর",
+      "close": {
+        "en": "Attendance",
+        "bn": "হাজিরা"
+      },
+      "hints": [
+        {
+          "en": "Your identity in class",
+          "bn": "ক্লাসে পরিচয়"
+        },
+        {
+          "en": "Called out, you say \"present\"",
+          "bn": "ডাকলে বলো \"উপস্থিত\""
+        }
+      ],
+      "aliases": ["roll", "roll no"]
+    },
+    {
+      "id": "first-bencher",
+      "en": "First bencher",
+      "bn": "ফার্স্ট বেঞ্চার",
+      "close": {
+        "en": "Backbencher",
+        "bn": "ব্যাকবেঞ্চার"
+      },
+      "hints": [
+        {
+          "en": "Front seat",
+          "bn": "সামনের আসন"
+        },
+        {
+          "en": "Always answers, always has the notes",
+          "bn": "সব প্রশ্নের উত্তর, সব নোট তার কাছে"
+        }
+      ],
+      "aliases": ["front bencher", "front bench"]
+    },
+    {
+      "id": "cane",
+      "en": "Cane",
+      "bn": "বেত",
+      "close": {
+        "en": "Duster",
+        "bn": "ডাস্টার"
+      },
+      "hints": [
+        {
+          "en": "Old-school discipline",
+          "bn": "আগের দিনের শাসন"
+        },
+        {
+          "en": "Thin stick on the teacher's desk",
+          "bn": "স্যারের টেবিলে সরু লাঠি"
+        }
+      ],
+      "aliases": ["bet", "stick"]
+    },
+    {
+      "id": "holding-ears",
+      "en": "Holding ears",
+      "bn": "কান ধরে দাঁড়ানো",
+      "close": {
+        "en": "Cane",
+        "bn": "বেত"
+      },
+      "hints": [
+        {
+          "en": "Punishment",
+          "bn": "শাস্তি"
+        },
+        {
+          "en": "Grabbing both lobes in front of everyone",
+          "bn": "সবার সামনে দুই লতি টেনে শাস্তি"
+        }
+      ],
+      "aliases": ["kan dhora", "kan dhore darano", "ear holding"]
+    },
+    {
+      "id": "headmasters-room",
+      "en": "Headmaster's room",
+      "bn": "হেডস্যারের রুম",
+      "close": {
+        "en": "Staff room",
+        "bn": "টিচার্স রুম"
+      },
+      "hints": [
+        {
+          "en": "Scary door",
+          "bn": "ভয়ের দরজা"
+        },
+        {
+          "en": "Being called there means big trouble",
+          "bn": "সেখানে ডাক পড়া মানে বিপদ"
+        }
+      ],
+      "aliases": ["head sir room", "principal's office", "headmaster"]
+    },
+    {
+      "id": "school-bell",
+      "en": "School bell",
+      "bn": "স্কুলের ঘণ্টা",
+      "close": {
+        "en": "Assembly",
+        "bn": "অ্যাসেম্বলি"
+      },
+      "hints": [
+        {
+          "en": "Ding ding",
+          "bn": "ঢং ঢং"
+        },
+        {
+          "en": "A brass plate struck when a period ends",
+          "bn": "পিরিয়ড শেষে পেটানো পিতলের থালা"
+        }
+      ],
+      "aliases": ["bell", "ghonta"]
+    },
+    {
+      "id": "tiffin-period",
+      "en": "Tiffin period",
+      "bn": "টিফিন পিরিয়ড",
+      "close": {
+        "en": "Tiffin box",
+        "bn": "টিফিন বক্স"
+      },
+      "hints": [
+        {
+          "en": "Midday break",
+          "bn": "দুপুরের বিরতি"
+        },
+        {
+          "en": "Running out to the field and the snack sellers",
+          "bn": "মাঠে দৌড় আর ফেরিওয়ালার কাছে ভিড়"
+        }
+      ],
+      "aliases": ["tiffin break", "tiffin time"]
+    },
+    {
+      "id": "last-period",
+      "en": "Last period",
+      "bn": "শেষ পিরিয়ড",
+      "close": {
+        "en": "Free period",
+        "bn": "ফ্রি পিরিয়ড"
+      },
+      "hints": [
+        {
+          "en": "Almost home",
+          "bn": "প্রায় ছুটি"
+        },
+        {
+          "en": "Bags packed, eyes on the clock",
+          "bn": "ব্যাগ গোছানো, চোখ ঘড়িতে"
+        }
+      ],
+      "aliases": ["last class"]
+    },
+    {
+      "id": "free-period",
+      "en": "Free period",
+      "bn": "ফ্রি পিরিয়ড",
+      "close": {
+        "en": "Last period",
+        "bn": "শেষ পিরিয়ড"
+      },
+      "hints": [
+        {
+          "en": "Teacher absent",
+          "bn": "স্যার আসেননি"
+        },
+        {
+          "en": "Noise, games and nobody teaching",
+          "bn": "হইচই, খেলা, পড়ানোর কেউ নেই"
+        }
+      ],
+      "aliases": ["off period", "leisure period"]
+    },
+    {
+      "id": "pt",
+      "en": "PT",
+      "bn": "পিটি",
+      "close": {
+        "en": "Assembly",
+        "bn": "অ্যাসেম্বলি"
+      },
+      "hints": [
+        {
+          "en": "Morning exercise",
+          "bn": "সকালের ব্যায়াম"
+        },
+        {
+          "en": "Arms up, arms out, the whole school in rows",
+          "bn": "হাত ওপরে, হাত পাশে, সারি বেঁধে পুরো স্কুল"
+        }
+      ],
+      "aliases": ["p.t.", "physical training", "drill"]
+    },
+    {
+      "id": "scout",
+      "en": "Scout",
+      "bn": "স্কাউট",
+      "close": {
+        "en": "Girl Guide",
+        "bn": "গার্ল গাইড"
+      },
+      "hints": [
+        {
+          "en": "Uniform and scarf",
+          "bn": "ইউনিফর্ম আর স্কার্ফ"
+        },
+        {
+          "en": "Camps, knots, salutes and badges",
+          "bn": "ক্যাম্প, গিঁট, স্যালুট আর ব্যাজ"
+        }
+      ],
+      "aliases": ["scouts", "boy scout", "cub scout"]
+    },
+    {
+      "id": "half-yearly-exam",
+      "en": "Half-yearly exam",
+      "bn": "অর্ধবার্ষিক পরীক্ষা",
+      "close": {
+        "en": "Annual exam",
+        "bn": "বার্ষিক পরীক্ষা"
+      },
+      "hints": [
+        {
+          "en": "Mid-session",
+          "bn": "বছরের মাঝামাঝি"
+        },
+        {
+          "en": "The big test before the year-end one",
+          "bn": "বছরশেষের আগের বড় যাচাই"
+        }
+      ],
+      "aliases": ["half yearly", "half-yearly"]
+    },
+    {
+      "id": "report-card",
+      "en": "Report card",
+      "bn": "প্রগ্রেস রিপোর্ট",
+      "close": {
+        "en": "Result day",
+        "bn": "রেজাল্টের দিন"
+      },
+      "hints": [
+        {
+          "en": "Parent's signature",
+          "bn": "অভিভাবকের সই"
+        },
+        {
+          "en": "Marks, position and the teacher's remarks",
+          "bn": "নম্বর, মেধাক্রম আর শিক্ষকের মন্তব্য"
+        }
+      ],
+      "aliases": ["progress report", "marksheet"]
+    },
+    {
+      "id": "merit-list",
+      "en": "Merit list",
+      "bn": "মেধাতালিকা",
+      "close": {
+        "en": "Waiting list",
+        "bn": "ওয়েটিং লিস্ট"
+      },
+      "hints": [
+        {
+          "en": "Admission news",
+          "bn": "ভর্তির খবর"
+        },
+        {
+          "en": "Names ranked by score on the notice board",
+          "bn": "নোটিশ বোর্ডে নম্বর অনুযায়ী নাম"
+        }
+      ],
+      "aliases": ["medha talika"]
+    },
+    {
+      "id": "waiting-list",
+      "en": "Waiting list",
+      "bn": "ওয়েটিং লিস্ট",
+      "close": {
+        "en": "Merit list",
+        "bn": "মেধাতালিকা"
+      },
+      "hints": [
+        {
+          "en": "Almost in",
+          "bn": "প্রায় সুযোগ"
+        },
+        {
+          "en": "Hoping someone ahead gives up their seat",
+          "bn": "সামনের কেউ আসন ছাড়বে, সেই আশায় থাকা"
+        }
+      ],
+      "aliases": ["waitlist"]
+    },
+    {
+      "id": "seat-plan",
+      "en": "Seat plan",
+      "bn": "সিট প্ল্যান",
+      "close": {
+        "en": "Exam hall",
+        "bn": "পরীক্ষার হল"
+      },
+      "hints": [
+        {
+          "en": "Before the test",
+          "bn": "পরীক্ষার আগে"
+        },
+        {
+          "en": "Chart on the wall showing where each roll sits",
+          "bn": "দেয়ালে চার্ট, কোন রোল কোথায় বসবে"
+        }
+      ],
+      "aliases": ["seating plan", "seat chart"]
+    },
+    {
+      "id": "question-paper",
+      "en": "Question paper",
+      "bn": "প্রশ্নপত্র",
+      "close": {
+        "en": "Answer script",
+        "bn": "উত্তরপত্র"
+      },
+      "hints": [
+        {
+          "en": "Handed out at the start",
+          "bn": "শুরুতে হাতে আসে"
+        },
+        {
+          "en": "Everyone reads it twice and panics once",
+          "bn": "সবাই দুবার পড়ে, একবার ঘাবড়ায়"
+        }
+      ],
+      "aliases": ["proshno potro"]
+    },
+    {
+      "id": "question-leak",
+      "en": "Question leak",
+      "bn": "প্রশ্নফাঁস",
+      "close": {
+        "en": "Suggestion",
+        "bn": "সাজেশন"
+      },
+      "hints": [
+        {
+          "en": "Scandal",
+          "bn": "কেলেঙ্কারি"
+        },
+        {
+          "en": "Test papers out online the night before",
+          "bn": "আগের রাতেই অনলাইনে ছড়িয়ে পড়া পরীক্ষার কাগজ"
+        }
+      ],
+      "aliases": ["proshno fash", "paper leak", "leaked question"]
+    },
+    {
+      "id": "nokol",
+      "en": "Nokol",
+      "bn": "নকল",
+      "close": {
+        "en": "Proxy",
+        "bn": "প্রক্সি"
+      },
+      "hints": [
+        {
+          "en": "Cheating",
+          "bn": "অসদুপায়"
+        },
+        {
+          "en": "Tiny paper slips hidden in sleeves during exams",
+          "bn": "পরীক্ষায় হাতার ভেতর লুকানো চিরকুট"
+        }
+      ],
+      "aliases": ["cheating", "copying", "nakal"]
+    },
+    {
+      "id": "expelled",
+      "en": "Expelled",
+      "bn": "বহিষ্কার",
+      "close": {
+        "en": "Nokol",
+        "bn": "নকল"
+      },
+      "hints": [
+        {
+          "en": "Kicked out",
+          "bn": "বের করে দেওয়া"
+        },
+        {
+          "en": "Caught red-handed, script taken, out of the hall",
+          "bn": "হাতেনাতে ধরা, খাতা কেড়ে নিয়ে হল থেকে বের"
+        }
+      ],
+      "aliases": ["expulsion", "bohishkar"]
+    },
+    {
+      "id": "grace-marks",
+      "en": "Grace marks",
+      "bn": "গ্রেস মার্কস",
+      "close": {
+        "en": "Improvement exam",
+        "bn": "ইমপ্রুভমেন্ট পরীক্ষা"
+      },
+      "hints": [
+        {
+          "en": "Mercy",
+          "bn": "দয়া"
+        },
+        {
+          "en": "A few free points to help you pass",
+          "bn": "পাস করাতে দেওয়া কয়েকটা বাড়তি নম্বর"
+        }
+      ],
+      "aliases": ["grace number"]
+    },
+    {
+      "id": "presentation",
+      "en": "Presentation",
+      "bn": "প্রেজেন্টেশন",
+      "close": {
+        "en": "Viva",
+        "bn": "ভাইভা"
+      },
+      "hints": [
+        {
+          "en": "Slides",
+          "bn": "স্লাইড"
+        },
+        {
+          "en": "Standing before the class with a clicker and a shaky voice",
+          "bn": "ক্লিকার হাতে কাঁপা গলায় ক্লাসের সামনে"
+        }
+      ],
+      "aliases": ["ppt", "slide show"]
+    },
+    {
+      "id": "lab-report",
+      "en": "Lab report",
+      "bn": "ল্যাব রিপোর্ট",
+      "close": {
+        "en": "Practical exam",
+        "bn": "ব্যবহারিক পরীক্ষা"
+      },
+      "hints": [
+        {
+          "en": "After the experiment",
+          "bn": "পরীক্ষণের পরে"
+        },
+        {
+          "en": "Aim, apparatus, observation, conclusion",
+          "bn": "উদ্দেশ্য, যন্ত্রপাতি, পর্যবেক্ষণ, সিদ্ধান্ত"
+        }
+      ],
+      "aliases": ["practical khata", "lab copy"]
+    },
+    {
+      "id": "lab-coat",
+      "en": "Lab coat",
+      "bn": "অ্যাপ্রন",
+      "close": {
+        "en": "Lab report",
+        "bn": "ল্যাব রিপোর্ট"
+      },
+      "hints": [
+        {
+          "en": "White",
+          "bn": "সাদা"
+        },
+        {
+          "en": "Long white cover worn over clothes in practicals",
+          "bn": "ব্যবহারিকে জামার ওপর লম্বা সাদা আবরণ"
+        }
+      ],
+      "aliases": ["apron", "lab apron"]
+    },
+    {
+      "id": "microscope",
+      "en": "Microscope",
+      "bn": "অণুবীক্ষণ যন্ত্র",
+      "close": {
+        "en": "Magnifying glass",
+        "bn": "আতশ কাচ"
+      },
+      "hints": [
+        {
+          "en": "Biology lab",
+          "bn": "জীববিজ্ঞানের ল্যাব"
+        },
+        {
+          "en": "One eye closed, looking at an onion cell",
+          "bn": "এক চোখ বুজে পেঁয়াজের কোষ দেখা"
+        }
+      ],
+      "aliases": ["onubikkhon"]
+    },
+    {
+      "id": "frog-dissection",
+      "en": "Frog dissection",
+      "bn": "ব্যাঙ কাটা",
+      "close": {
+        "en": "Microscope",
+        "bn": "অণুবীক্ষণ যন্ত্র"
+      },
+      "hints": [
+        {
+          "en": "Biology practical",
+          "bn": "জীববিজ্ঞানের ব্যবহারিক"
+        },
+        {
+          "en": "Tray, pins, scalpel and a squeamish class",
+          "bn": "ট্রে, পিন, ছুরি আর গা গোলানো ক্লাস"
+        }
+      ],
+      "aliases": ["frog cutting", "bang kata", "dissection"]
+    },
+    {
+      "id": "science-lab",
+      "en": "Science lab",
+      "bn": "বিজ্ঞানাগার",
+      "close": {
+        "en": "Multimedia classroom",
+        "bn": "মাল্টিমিডিয়া ক্লাসরুম"
+      },
+      "hints": [
+        {
+          "en": "Test tubes",
+          "bn": "টেস্টটিউব"
+        },
+        {
+          "en": "Burners, beakers and the smell of chemicals",
+          "bn": "বার্নার, বিকার আর রাসায়নিকের গন্ধ"
+        }
+      ],
+      "aliases": ["laboratory", "lab", "biggyanagar", "chemistry lab"]
+    },
+    {
+      "id": "library-card",
+      "en": "Library card",
+      "bn": "লাইব্রেরি কার্ড",
+      "close": {
+        "en": "Student ID card",
+        "bn": "স্টুডেন্ট আইডি কার্ড"
+      },
+      "hints": [
+        {
+          "en": "Borrow pass",
+          "bn": "ধারের পাস"
+        },
+        {
+          "en": "Stamped with the due date for returning books",
+          "bn": "বই ফেরতের তারিখ সিল মারা"
+        }
+      ],
+      "aliases": ["borrower card"]
+    },
+    {
+      "id": "reading-room",
+      "en": "Reading room",
+      "bn": "রিডিং রুম",
+      "close": {
+        "en": "Library card",
+        "bn": "লাইব্রেরি কার্ড"
+      },
+      "hints": [
+        {
+          "en": "Silence please",
+          "bn": "চুপ!"
+        },
+        {
+          "en": "Long tables, newspapers, seats kept with bags",
+          "bn": "লম্বা টেবিল, পত্রিকা, ব্যাগ দিয়ে জায়গা দখল"
+        }
+      ],
+      "aliases": ["study room"]
+    },
+    {
+      "id": "hall-seat",
+      "en": "Hall seat",
+      "bn": "হলের সিট",
+      "close": {
+        "en": "Gono room",
+        "bn": "গণরুম"
+      },
+      "hints": [
+        {
+          "en": "Dorm bed",
+          "bn": "আবাসিক বিছানা"
+        },
+        {
+          "en": "A bed of your own in the dormitory, hard to get",
+          "bn": "ছাত্রাবাসে নিজের একটা বিছানা, পাওয়া কঠিন"
+        }
+      ],
+      "aliases": ["hall er seat"]
+    },
+    {
+      "id": "gono-room",
+      "en": "Gono room",
+      "bn": "গণরুম",
+      "close": {
+        "en": "Hall seat",
+        "bn": "হলের সিট"
+      },
+      "hints": [
+        {
+          "en": "Crowded",
+          "bn": "গাদাগাদি"
+        },
+        {
+          "en": "First-years sleeping twenty to a floor",
+          "bn": "প্রথম বর্ষের বিশজন এক মেঝেতে"
+        }
+      ],
+      "aliases": ["gonoroom", "mass room", "gono rum"]
+    },
+    {
+      "id": "senior-bhai",
+      "en": "Senior bhai",
+      "bn": "সিনিয়র ভাই",
+      "close": {
+        "en": "Batchmate",
+        "bn": "ব্যাচমেট"
+      },
+      "hints": [
+        {
+          "en": "One year ahead",
+          "bn": "এক বছর এগিয়ে"
+        },
+        {
+          "en": "Gives notes, advice and sometimes orders",
+          "bn": "নোট দেয়, পরামর্শ দেয়, মাঝে মাঝে হুকুমও"
+        }
+      ],
+      "aliases": ["senior", "boro bhai"]
+    },
+    {
+      "id": "ragging",
+      "en": "Ragging",
+      "bn": "র‍্যাগিং",
+      "close": {
+        "en": "Senior bhai",
+        "bn": "সিনিয়র ভাই"
+      },
+      "hints": [
+        {
+          "en": "Bullying",
+          "bn": "হয়রানি"
+        },
+        {
+          "en": "Seniors harassing newcomers in the name of introduction",
+          "bn": "পরিচয়ের নামে নবাগতদের হেনস্তা"
+        }
+      ],
+      "aliases": ["raging"]
+    },
+    {
+      "id": "batchmate",
+      "en": "Batchmate",
+      "bn": "ব্যাচমেট",
+      "close": {
+        "en": "Senior bhai",
+        "bn": "সিনিয়র ভাই"
+      },
+      "hints": [
+        {
+          "en": "Same year",
+          "bn": "একই বর্ষ"
+        },
+        {
+          "en": "Admitted together, friends for life",
+          "bn": "একসাথে ভর্তি, সারাজীবনের বন্ধু"
+        }
+      ],
+      "aliases": ["batch mate", "batch"]
+    },
+    {
+      "id": "department",
+      "en": "Department",
+      "bn": "ডিপার্টমেন্ট",
+      "close": {
+        "en": "Dean",
+        "bn": "ডিন"
+      },
+      "hints": [
+        {
+          "en": "Your subject's home",
+          "bn": "বিষয়ের ঘর"
+        },
+        {
+          "en": "Building, chairman's office and your own notice board",
+          "bn": "ভবন, চেয়ারম্যানের অফিস আর নিজস্ব নোটিশ বোর্ড"
+        }
+      ],
+      "aliases": ["dept", "bibhag"]
+    },
+    {
+      "id": "dean",
+      "en": "Dean",
+      "bn": "ডিন",
+      "close": {
+        "en": "Vice-chancellor",
+        "bn": "উপাচার্য"
+      },
+      "hints": [
+        {
+          "en": "Faculty head",
+          "bn": "অনুষদের প্রধান"
+        },
+        {
+          "en": "Signs above every department chairman",
+          "bn": "সব বিভাগীয় প্রধানের ওপরে সই করেন"
+        }
+      ],
+      "aliases": ["dean sir"]
+    },
+    {
+      "id": "vice-chancellor",
+      "en": "Vice-chancellor",
+      "bn": "উপাচার্য",
+      "close": {
+        "en": "Dean",
+        "bn": "ডিন"
+      },
+      "hints": [
+        {
+          "en": "Top post",
+          "bn": "সর্বোচ্চ পদ"
+        },
+        {
+          "en": "Head of the whole university",
+          "bn": "পুরো বিশ্ববিদ্যালয়ের প্রধান"
+        }
+      ],
+      "aliases": ["vc", "vc sir", "upacharjo"]
+    },
+    {
+      "id": "proctor",
+      "en": "Proctor",
+      "bn": "প্রক্টর",
+      "close": {
+        "en": "Vice-chancellor",
+        "bn": "উপাচার্য"
+      },
+      "hints": [
+        {
+          "en": "Campus discipline",
+          "bn": "ক্যাম্পাসের শৃঙ্খলা"
+        },
+        {
+          "en": "Called when there is a fight on campus",
+          "bn": "ক্যাম্পাসে মারামারি হলে যাঁর ডাক পড়ে"
+        }
+      ],
+      "aliases": ["proctorial body"]
+    },
+    {
+      "id": "credit-hour",
+      "en": "Credit hour",
+      "bn": "ক্রেডিট আওয়ার",
+      "close": {
+        "en": "CGPA",
+        "bn": "সিজিপিএ"
+      },
+      "hints": [
+        {
+          "en": "Course weight",
+          "bn": "কোর্সের ওজন"
+        },
+        {
+          "en": "Three for theory, one and a half for a lab",
+          "bn": "তত্ত্বে তিন, ল্যাবে দেড়"
+        }
+      ],
+      "aliases": ["credits"]
+    },
+    {
+      "id": "form-fill-up",
+      "en": "Form fill-up",
+      "bn": "ফরম পূরণ",
+      "close": {
+        "en": "Admit card",
+        "bn": "প্রবেশপত্র"
+      },
+      "hints": [
+        {
+          "en": "Before the board exam",
+          "bn": "বোর্ড পরীক্ষার আগে"
+        },
+        {
+          "en": "Paying fees and writing your details for the test",
+          "bn": "ফি দিয়ে পরীক্ষার জন্য তথ্য লেখা"
+        }
+      ],
+      "aliases": ["form fillup", "form puron"]
+    },
+    {
+      "id": "mid-term",
+      "en": "Mid-term",
+      "bn": "মিডটার্ম",
+      "close": {
+        "en": "Semester final",
+        "bn": "সেমিস্টার ফাইনাল"
+      },
+      "hints": [
+        {
+          "en": "Halfway",
+          "bn": "মাঝপথে"
+        },
+        {
+          "en": "Exam in the middle of the semester",
+          "bn": "সেমিস্টারের মাঝখানের পরীক্ষা"
+        }
+      ],
+      "aliases": ["midterm"]
+    },
+    {
+      "id": "quiz",
+      "en": "Quiz",
+      "bn": "কুইজ",
+      "close": {
+        "en": "Class test",
+        "bn": "ক্লাস টেস্ট"
+      },
+      "hints": [
+        {
+          "en": "Surprise",
+          "bn": "হঠাৎ"
+        },
+        {
+          "en": "Short test with a few quick questions",
+          "bn": "কয়েকটা ছোট প্রশ্নের ঝটপট পরীক্ষা"
+        }
+      ],
+      "aliases": ["pop quiz"]
+    },
+    {
+      "id": "online-class",
+      "en": "Online class",
+      "bn": "অনলাইন ক্লাস",
+      "close": {
+        "en": "Multimedia classroom",
+        "bn": "মাল্টিমিডিয়া ক্লাসরুম"
+      },
+      "hints": [
+        {
+          "en": "From home",
+          "bn": "বাসা থেকে"
+        },
+        {
+          "en": "Camera off, mic muted, still in bed",
+          "bn": "ক্যামেরা বন্ধ, মাইক মিউট, শুয়ে শুয়ে"
+        }
+      ],
+      "aliases": ["online classes", "virtual class"]
+    },
+    {
+      "id": "wall-magazine",
+      "en": "Wall magazine",
+      "bn": "দেয়ালপত্রিকা",
+      "close": {
+        "en": "Annual magazine",
+        "bn": "বার্ষিকী"
+      },
+      "hints": [
+        {
+          "en": "Hung in the corridor",
+          "bn": "করিডোরে টাঙানো"
+        },
+        {
+          "en": "Poems, drawings and stories on a big chart paper",
+          "bn": "বড় চার্ট পেপারে কবিতা, ছবি, গল্প"
+        }
+      ],
+      "aliases": ["deyal potrika", "wall mag"]
+    },
+    {
+      "id": "annual-magazine",
+      "en": "Annual magazine",
+      "bn": "বার্ষিকী",
+      "close": {
+        "en": "Wall magazine",
+        "bn": "দেয়ালপত্রিকা"
+      },
+      "hints": [
+        {
+          "en": "Once a year",
+          "bn": "বছরে একবার"
+        },
+        {
+          "en": "School's printed book of students' poems and stories",
+          "bn": "ছাত্রছাত্রীদের লেখা নিয়ে ছাপা স্কুলের বই"
+        }
+      ],
+      "aliases": ["barshiki", "school magazine"]
+    },
+    {
+      "id": "prize-giving",
+      "en": "Prize-giving",
+      "bn": "পুরস্কার বিতরণী",
+      "close": {
+        "en": "Sports day",
+        "bn": "বার্ষিক ক্রীড়া প্রতিযোগিতা"
+      },
+      "hints": [
+        {
+          "en": "On stage",
+          "bn": "মঞ্চে"
+        },
+        {
+          "en": "Name called, walk up, shake hands with the chief guest",
+          "bn": "নাম ডাকে, উঠে গিয়ে প্রধান অতিথির সাথে হাত মেলানো"
+        }
+      ],
+      "aliases": ["prize giving", "prize distribution", "award ceremony"]
+    },
+    {
+      "id": "picnic",
+      "en": "Picnic",
+      "bn": "বনভোজন",
+      "close": {
+        "en": "Study tour",
+        "bn": "শিক্ষা সফর"
+      },
+      "hints": [
+        {
+          "en": "Day out",
+          "bn": "একদিনের আনন্দ"
+        },
+        {
+          "en": "Bus, games, a raffle and big pots of food",
+          "bn": "বাস, খেলা, র‍্যাফেল ড্র আর ডেকচি ভরা খাবার"
+        }
+      ],
+      "aliases": ["bonbhojon", "class picnic"]
+    },
+    {
+      "id": "reunion",
+      "en": "Reunion",
+      "bn": "পুনর্মিলনী",
+      "close": {
+        "en": "Farewell",
+        "bn": "বিদায় অনুষ্ঠান"
+      },
+      "hints": [
+        {
+          "en": "Years later",
+          "bn": "বছর কয়েক পর"
+        },
+        {
+          "en": "Old schoolmates meet again on the school field",
+          "bn": "পুরনো সহপাঠীরা আবার স্কুলের মাঠে"
+        }
+      ],
+      "aliases": ["punormiloni", "alumni meet"]
+    },
+    {
+      "id": "certificate",
+      "en": "Certificate",
+      "bn": "সনদ",
+      "close": {
+        "en": "Testimonial",
+        "bn": "প্রশংসাপত্র"
+      },
+      "hints": [
+        {
+          "en": "Proof of passing",
+          "bn": "পাসের প্রমাণ"
+        },
+        {
+          "en": "Stamped paper kept in a file for jobs",
+          "bn": "চাকরির জন্য ফাইলে রাখা সিলমারা কাগজ"
+        }
+      ],
+      "aliases": ["sonod"]
+    },
+    {
+      "id": "testimonial",
+      "en": "Testimonial",
+      "bn": "প্রশংসাপত্র",
+      "close": {
+        "en": "Certificate",
+        "bn": "সনদ"
+      },
+      "hints": [
+        {
+          "en": "From the principal",
+          "bn": "অধ্যক্ষের কাছ থেকে"
+        },
+        {
+          "en": "Letter saying you were of good character",
+          "bn": "তোমার চরিত্র ভালো ছিল, এই লেখা চিঠি"
+        }
+      ],
+      "aliases": ["prosongsha potro"]
+    },
+    {
+      "id": "transfer-certificate",
+      "en": "Transfer certificate",
+      "bn": "টিসি",
+      "close": {
+        "en": "Testimonial",
+        "bn": "প্রশংসাপত্র"
+      },
+      "hints": [
+        {
+          "en": "Leaving school",
+          "bn": "স্কুল ছাড়া"
+        },
+        {
+          "en": "Paper you need to move to another school",
+          "bn": "অন্য স্কুলে যেতে লাগে যে কাগজ"
+        }
+      ],
+      "aliases": ["tc", "chharpotro"]
+    },
+    {
+      "id": "handwriting",
+      "en": "Handwriting",
+      "bn": "হাতের লেখা",
+      "close": {
+        "en": "Essay",
+        "bn": "রচনা"
+      },
+      "hints": [
+        {
+          "en": "Neat or messy",
+          "bn": "সুন্দর না আঁকাবাঁকা"
+        },
+        {
+          "en": "Practising letters in a ruled copy",
+          "bn": "রুল টানা খাতায় অক্ষর অনুশীলন"
+        }
+      ],
+      "aliases": ["hater lekha"]
+    },
+    {
+      "id": "essay",
+      "en": "Essay",
+      "bn": "রচনা",
+      "close": {
+        "en": "Grammar",
+        "bn": "ব্যাকরণ"
+      },
+      "hints": [
+        {
+          "en": "Memorised",
+          "bn": "মুখস্থ"
+        },
+        {
+          "en": "\"My aim in life\", \"A rainy day\", \"My favourite teacher\"",
+          "bn": "জীবনের লক্ষ্য, বর্ষাকাল, প্রিয় শিক্ষক"
+        }
+      ],
+      "aliases": ["rochona", "composition"]
+    },
+    {
+      "id": "leave-application",
+      "en": "Leave application",
+      "bn": "ছুটির দরখাস্ত",
+      "close": {
+        "en": "Essay",
+        "bn": "রচনা"
+      },
+      "hints": [
+        {
+          "en": "\"Dear sir\"",
+          "bn": "\"মাননীয় প্রধান শিক্ষক\""
+        },
+        {
+          "en": "Asking for a day off because of fever",
+          "bn": "জ্বরের কারণে এক দিনের অনুমতি চাওয়া"
+        }
+      ],
+      "aliases": ["dorkhasto", "leave letter"]
+    },
+    {
+      "id": "grammar",
+      "en": "Grammar",
+      "bn": "ব্যাকরণ",
+      "close": {
+        "en": "Essay",
+        "bn": "রচনা"
+      },
+      "hints": [
+        {
+          "en": "Rules of language",
+          "bn": "ভাষার নিয়ম"
+        },
+        {
+          "en": "Tense, voice, narration and parts of speech",
+          "bn": "কাল, বাচ্য, উক্তি, পদ প্রকরণ"
+        }
+      ],
+      "aliases": ["bakoron", "byakoron"]
+    },
+    {
+      "id": "multiplication-table",
+      "en": "Multiplication table",
+      "bn": "নামতা",
+      "close": {
+        "en": "Algebra",
+        "bn": "বীজগণিত"
+      },
+      "hints": [
+        {
+          "en": "Chanted aloud",
+          "bn": "সুর করে পড়া"
+        },
+        {
+          "en": "Two ones are two, two twos are four",
+          "bn": "দুই এক্কে দুই, দুই দুগুণে চার"
+        }
+      ],
+      "aliases": ["namta", "times table"]
+    },
+    {
+      "id": "algebra",
+      "en": "Algebra",
+      "bn": "বীজগণিত",
+      "close": {
+        "en": "Theorem",
+        "bn": "উপপাদ্য"
+      },
+      "hints": [
+        {
+          "en": "x and y",
+          "bn": "এক্স আর ওয়াই"
+        },
+        {
+          "en": "Formulas like a plus b whole squared",
+          "bn": "(a+b)² এর মতো সূত্র"
+        }
+      ],
+      "aliases": ["bijgonit"]
+    },
+    {
+      "id": "theorem",
+      "en": "Theorem",
+      "bn": "উপপাদ্য",
+      "close": {
+        "en": "Algebra",
+        "bn": "বীজগণিত"
+      },
+      "hints": [
+        {
+          "en": "Geometry proof",
+          "bn": "জ্যামিতির প্রমাণ"
+        },
+        {
+          "en": "Drawing, given, to prove, proof",
+          "bn": "অঙ্কন, দেওয়া আছে, প্রমাণ করতে হবে"
+        }
+      ],
+      "aliases": ["uppadyo", "upopaddo"]
+    },
+    {
+      "id": "map-drawing",
+      "en": "Map drawing",
+      "bn": "মানচিত্র আঁকা",
+      "close": {
+        "en": "Drawing class",
+        "bn": "আঁকার ক্লাস"
+      },
+      "hints": [
+        {
+          "en": "Geography",
+          "bn": "ভূগোল"
+        },
+        {
+          "en": "Tracing the country's rivers and districts on paper",
+          "bn": "কাগজে দেশের নদী আর জেলা টেনে দেখানো"
+        }
+      ],
+      "aliases": ["manchitro"]
+    },
+    {
+      "id": "drawing-class",
+      "en": "Drawing class",
+      "bn": "আঁকার ক্লাস",
+      "close": {
+        "en": "Map drawing",
+        "bn": "মানচিত্র আঁকা"
+      },
+      "hints": [
+        {
+          "en": "Art",
+          "bn": "চিত্রকলা"
+        },
+        {
+          "en": "Crayons, a vase and a fruit bowl to copy",
+          "bn": "মোমরং, ফুলদানি আর ফলের ঝুড়ি দেখে"
+        }
+      ],
+      "aliases": ["art class"]
+    },
+    {
+      "id": "slate",
+      "en": "Slate",
+      "bn": "স্লেট",
+      "close": {
+        "en": "Blackboard",
+        "bn": "ব্ল্যাকবোর্ড"
+      },
+      "hints": [
+        {
+          "en": "First school",
+          "bn": "প্রথম পাঠশালা"
+        },
+        {
+          "en": "Small black board in a wooden frame",
+          "bn": "কাঠের ফ্রেমে ছোট কালো বোর্ড"
+        }
+      ],
+      "aliases": ["slate pencil", "shlet"]
+    },
+    {
+      "id": "graph-paper",
+      "en": "Graph paper",
+      "bn": "গ্রাফ পেপার",
+      "close": {
+        "en": "Loose sheet",
+        "bn": "লুজ শিট"
+      },
+      "hints": [
+        {
+          "en": "Tiny squares",
+          "bn": "ছোট ছোট ঘর"
+        },
+        {
+          "en": "Plotting points for math and physics",
+          "bn": "অঙ্ক আর পদার্থবিজ্ঞানে বিন্দু বসানো"
+        }
+      ],
+      "aliases": ["graph"]
+    },
+    {
+      "id": "scientific-calculator",
+      "en": "Scientific calculator",
+      "bn": "সায়েন্টিফিক ক্যালকুলেটর",
+      "close": {
+        "en": "Graph paper",
+        "bn": "গ্রাফ পেপার"
+      },
+      "hints": [
+        {
+          "en": "Many buttons",
+          "bn": "অনেক বোতাম"
+        },
+        {
+          "en": "Sin, cos, log, borrowed before every exam",
+          "bn": "সাইন, কস, লগ, পরীক্ষার আগে ধার করা"
+        }
+      ],
+      "aliases": ["calculator", "sci calculator"]
+    },
+    {
+      "id": "pen-fight",
+      "en": "Pen fight",
+      "bn": "কলম যুদ্ধ",
+      "close": {
+        "en": "Paper plane",
+        "bn": "কাগজের প্লেন"
+      },
+      "hints": [
+        {
+          "en": "Bench game",
+          "bn": "বেঞ্চের খেলা"
+        },
+        {
+          "en": "Flicking ballpoints across the desk to knock the other off",
+          "bn": "টেবিলে বলপয়েন্ট টোকা দিয়ে অন্যেরটা ফেলে দেওয়া"
+        }
+      ],
+      "aliases": ["penfight", "kolom juddho"]
+    },
+    {
+      "id": "paper-plane",
+      "en": "Paper plane",
+      "bn": "কাগজের প্লেন",
+      "close": {
+        "en": "Pen fight",
+        "bn": "কলম যুদ্ধ"
+      },
+      "hints": [
+        {
+          "en": "Folded",
+          "bn": "ভাঁজ করা"
+        },
+        {
+          "en": "Thrown across the class when the teacher turns around",
+          "bn": "স্যার ঘুরলেই ক্লাসজুড়ে উড়িয়ে দেওয়া"
+        }
+      ],
+      "aliases": ["paper aeroplane", "kagojer plane", "paper airplane"]
+    },
+    {
+      "id": "chirkut",
+      "en": "Chirkut",
+      "bn": "চিরকুট",
+      "close": {
+        "en": "Nokol",
+        "bn": "নকল"
+      },
+      "hints": [
+        {
+          "en": "Secret",
+          "bn": "গোপন কথা"
+        },
+        {
+          "en": "Tiny folded note passed bench to bench",
+          "bn": "বেঞ্চ থেকে বেঞ্চে চালান করা ছোট ভাঁজ করা কাগজ"
+        }
+      ],
+      "aliases": ["note passing", "chit", "chirkoot"]
+    },
+    {
+      "id": "sleeping-in-class",
+      "en": "Sleeping in class",
+      "bn": "ক্লাসে ঘুম",
+      "close": {
+        "en": "Class bunk",
+        "bn": "ক্লাস ফাঁকি"
+      },
+      "hints": [
+        {
+          "en": "Heavy eyes",
+          "bn": "ভারী চোখ"
+        },
+        {
+          "en": "Head nodding during the after-lunch lecture",
+          "bn": "দুপুরের লেকচারে মাথা ঢুলে পড়া"
+        }
+      ],
+      "aliases": ["class e ghum", "dozing in class"]
+    },
+    {
+      "id": "notice-board",
+      "en": "Notice board",
+      "bn": "নোটিশ বোর্ড",
+      "close": {
+        "en": "Class routine",
+        "bn": "ক্লাস রুটিন"
+      },
+      "hints": [
+        {
+          "en": "Pinned papers",
+          "bn": "পিন মারা কাগজ"
+        },
+        {
+          "en": "Where results, holidays and exam dates go up",
+          "bn": "ফলাফল, ছুটি আর পরীক্ষার তারিখ যেখানে টাঙানো হয়"
+        }
+      ],
+      "aliases": ["noticeboard"]
+    },
+    {
+      "id": "staff-room",
+      "en": "Staff room",
+      "bn": "টিচার্স রুম",
+      "close": {
+        "en": "Headmaster's room",
+        "bn": "হেডস্যারের রুম"
+      },
+      "hints": [
+        {
+          "en": "Teachers only",
+          "bn": "শুধু শিক্ষকদের"
+        },
+        {
+          "en": "Where you nervously go to submit copies",
+          "bn": "খাতা জমা দিতে যেখানে ভয়ে ভয়ে যাওয়া"
+        }
+      ],
+      "aliases": ["teachers room", "teachers' room"]
+    },
+    {
+      "id": "common-room",
+      "en": "Common room",
+      "bn": "কমন রুম",
+      "close": {
+        "en": "Staff room",
+        "bn": "টিচার্স রুম"
+      },
+      "hints": [
+        {
+          "en": "Break-time hangout",
+          "bn": "বিরতির আড্ডাখানা"
+        },
+        {
+          "en": "Carrom, table tennis and newspapers for students",
+          "bn": "ছাত্রছাত্রীদের ক্যারম, টেবিল টেনিস আর পত্রিকা"
+        }
+      ],
+      "aliases": ["student lounge"]
+    },
+    {
+      "id": "thesis-supervisor",
+      "en": "Thesis supervisor",
+      "bn": "থিসিস সুপারভাইজার",
+      "close": {
+        "en": "Research paper",
+        "bn": "গবেষণাপত্র"
+      },
+      "hints": [
+        {
+          "en": "Your guide",
+          "bn": "তোমার পথপ্রদর্শক"
+        },
+        {
+          "en": "Signs off on your research and keeps asking for changes",
+          "bn": "গবেষণায় সই দেন, আর বারবার সংশোধন চান"
+        }
+      ],
+      "aliases": ["supervisor", "thesis sir"]
+    },
+    {
+      "id": "research-paper",
+      "en": "Research paper",
+      "bn": "গবেষণাপত্র",
+      "close": {
+        "en": "Thesis",
+        "bn": "থিসিস"
+      },
+      "hints": [
+        {
+          "en": "Published",
+          "bn": "প্রকাশিত"
+        },
+        {
+          "en": "Abstract, references and a journal's acceptance",
+          "bn": "সারসংক্ষেপ, তথ্যসূত্র আর জার্নালের অনুমোদন"
+        }
+      ],
+      "aliases": ["journal paper"]
+    },
+    {
+      "id": "second-timer",
+      "en": "Second timer",
+      "bn": "সেকেন্ড টাইমার",
+      "close": {
+        "en": "Admission test",
+        "bn": "ভর্তি পরীক্ষা"
+      },
+      "hints": [
+        {
+          "en": "Another try",
+          "bn": "আরেকবার চেষ্টা"
+        },
+        {
+          "en": "Sitting the university entrance again after a year",
+          "bn": "এক বছর পর আবার ভার্সিটি ভর্তির লড়াই"
+        }
+      ],
+      "aliases": ["second time", "2nd timer"]
+    },
+    {
+      "id": "olympiad",
+      "en": "Olympiad",
+      "bn": "অলিম্পিয়াড",
+      "close": {
+        "en": "Science fair",
+        "bn": "বিজ্ঞান মেলা"
+      },
+      "hints": [
+        {
+          "en": "Math contest",
+          "bn": "গণিতের প্রতিযোগিতা"
+        },
+        {
+          "en": "Tricky problems, medals, maybe a trip abroad",
+          "bn": "কঠিন সমস্যা, পদক, হয়তো বিদেশ সফর"
+        }
+      ],
+      "aliases": ["math olympiad"]
+    },
+    {
+      "id": "textbook-festival",
+      "en": "Textbook festival",
+      "bn": "বই উৎসব",
+      "close": {
+        "en": "Boi Mela",
+        "bn": "বইমেলা"
+      },
+      "hints": [
+        {
+          "en": "First of January",
+          "bn": "জানুয়ারির প্রথম দিন"
+        },
+        {
+          "en": "Every student gets free new schoolbooks for the year",
+          "bn": "সব শিক্ষার্থী পায় বছরের নতুন বিনামূল্যের পাঠ্যপুস্তক"
+        }
+      ],
+      "aliases": ["boi utshob", "book festival"]
+    },
+    {
+      "id": "book-cover",
+      "en": "Book cover",
+      "bn": "মলাট",
+      "close": {
+        "en": "Textbook festival",
+        "bn": "বই উৎসব"
+      },
+      "hints": [
+        {
+          "en": "Protection",
+          "bn": "সুরক্ষা"
+        },
+        {
+          "en": "Old calendar or newspaper around the year's new texts",
+          "bn": "পুরনো ক্যালেন্ডার বা পত্রিকা দিয়ে নতুন পাঠ্য মোড়ানো"
+        }
+      ],
+      "aliases": ["molat", "brown paper cover"]
+    },
+    {
+      "id": "exercise-book",
+      "en": "Exercise book",
+      "bn": "খাতা",
+      "close": {
+        "en": "Rough khata",
+        "bn": "রাফ খাতা"
+      },
+      "hints": [
+        {
+          "en": "Ruled pages",
+          "bn": "রুল টানা পাতা"
+        },
+        {
+          "en": "Where homework is written and teachers sign",
+          "bn": "যেখানে বাড়ির কাজ লেখা হয়, স্যার সই দেন"
+        }
+      ],
+      "aliases": ["khata", "copy", "notebook"]
+    },
+    {
+      "id": "margin",
+      "en": "Margin",
+      "bn": "মার্জিন",
+      "close": {
+        "en": "Loose sheet",
+        "bn": "লুজ শিট"
+      },
+      "hints": [
+        {
+          "en": "Pencil line",
+          "bn": "পেন্সিলের দাগ"
+        },
+        {
+          "en": "Lines drawn down the side of every answer page",
+          "bn": "উত্তরের প্রতিটা পাতার পাশে টানা দাগ"
+        }
+      ],
+      "aliases": ["margin line"]
+    },
+    {
+      "id": "rough-khata",
+      "en": "Rough khata",
+      "bn": "রাফ খাতা",
+      "close": {
+        "en": "Exercise book",
+        "bn": "খাতা"
+      },
+      "hints": [
+        {
+          "en": "Scribbles",
+          "bn": "হিজিবিজি"
+        },
+        {
+          "en": "Cheap pages for doodles and sums",
+          "bn": "আঁকিবুঁকি আর হিসাবের সস্তা কাগজের গোছা"
+        }
+      ],
+      "aliases": ["rough copy"]
+    },
+    {
+      "id": "answer-script",
+      "en": "Answer script",
+      "bn": "উত্তরপত্র",
+      "close": {
+        "en": "Question paper",
+        "bn": "প্রশ্নপত্র"
+      },
+      "hints": [
+        {
+          "en": "Exam paper",
+          "bn": "পরীক্ষার কাগজ"
+        },
+        {
+          "en": "Roll number on top, margins, handed in at the bell",
+          "bn": "ওপরে রোল, পাশে মার্জিন, ঘণ্টা পড়লে জমা"
+        }
+      ],
+      "aliases": ["answer sheet", "main script", "uttor potro"]
+    },
+    {
+      "id": "last-minute-revision",
+      "en": "Last-minute revision",
+      "bn": "শেষ মুহূর্তের রিভিশন",
+      "close": {
+        "en": "All-nighter",
+        "bn": "সারারাত পড়া"
+      },
+      "hints": [
+        {
+          "en": "Panic reading",
+          "bn": "তাড়াহুড়োর পড়া"
+        },
+        {
+          "en": "Flipping notes outside the exam hall door",
+          "bn": "পরীক্ষার হলের দরজায় দাঁড়িয়ে নোট উল্টানো"
+        }
+      ],
+      "aliases": ["last minute study", "last minute revision"]
+    },
+    {
+      "id": "latecomer",
+      "en": "Latecomer",
+      "bn": "লেটকামার",
+      "close": {
+        "en": "Roll number",
+        "bn": "রোল নম্বর"
+      },
+      "hints": [
+        {
+          "en": "After the bell",
+          "bn": "ঘণ্টার পরে"
+        },
+        {
+          "en": "Sneaking in after assembly as the gate closes",
+          "bn": "অ্যাসেম্বলির পরে গেট বন্ধের মুখে ঢোকা"
+        }
+      ],
+      "aliases": ["late comer"]
+    },
+    {
+      "id": "hall-dining",
+      "en": "Hall dining",
+      "bn": "হলের ডাইনিং",
+      "close": {
+        "en": "Canteen",
+        "bn": "ক্যান্টিন"
+      },
+      "hints": [
+        {
+          "en": "Meal token",
+          "bn": "খাবারের টোকেন"
+        },
+        {
+          "en": "Watery dal and rice at long tables",
+          "bn": "লম্বা টেবিলে পাতলা ডাল আর ভাত"
+        }
+      ],
+      "aliases": ["dining", "hall er dining"]
     }
   ]
 }

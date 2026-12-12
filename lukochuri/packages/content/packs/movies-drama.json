@@ -703,6 +703,1286 @@
           "bn": "সবাই হাসে, পরিবার এক হয়"
         }
       ]
+    },
+    {
+      "id": "popcorn",
+      "en": "Popcorn",
+      "bn": "পপকর্ন",
+      "close": {
+        "en": "3D glasses",
+        "bn": "থ্রিডি চশমা"
+      },
+      "hints": [
+        {
+          "en": "Snack",
+          "bn": "হালকা খাবার"
+        },
+        {
+          "en": "Bucket of buttery puffs in the dark hall",
+          "bn": "অন্ধকার হলে মাখন মাখা ফোলানো ভুট্টা"
+        }
+      ],
+      "aliases": ["pop corn", "popkorn"]
+    },
+    {
+      "id": "3d-glasses",
+      "en": "3D glasses",
+      "bn": "থ্রিডি চশমা",
+      "close": {
+        "en": "Popcorn",
+        "bn": "পপকর্ন"
+      },
+      "hints": [
+        {
+          "en": "Wear them",
+          "bn": "চোখে পরো"
+        },
+        {
+          "en": "Things fly out of the screen at you",
+          "bn": "পর্দা থেকে সবকিছু গায়ের ওপর উড়ে আসে"
+        }
+      ],
+      "aliases": ["3d chashma", "three d glasses"]
+    },
+    {
+      "id": "multiplex",
+      "en": "Multiplex",
+      "bn": "মাল্টিপ্লেক্স",
+      "close": {
+        "en": "Cinema hall",
+        "bn": "সিনেমা হল"
+      },
+      "hints": [
+        {
+          "en": "Inside a mall",
+          "bn": "মলের ভেতরে"
+        },
+        {
+          "en": "Many screens, recliners and costly snacks",
+          "bn": "অনেক পর্দা, হেলানো চেয়ার, দামি খাবার"
+        }
+      ],
+      "aliases": ["multiplex hall"]
+    },
+    {
+      "id": "script",
+      "en": "Script",
+      "bn": "চিত্রনাট্য",
+      "close": {
+        "en": "Dubbing",
+        "bn": "ডাবিং"
+      },
+      "hints": [
+        {
+          "en": "On paper",
+          "bn": "কাগজে"
+        },
+        {
+          "en": "Every scene and line written before shooting",
+          "bn": "শুটিংয়ের আগে প্রতিটা দৃশ্য আর সংলাপ লেখা"
+        }
+      ],
+      "aliases": ["screenplay"]
+    },
+    {
+      "id": "audition",
+      "en": "Audition",
+      "bn": "অডিশন",
+      "close": {
+        "en": "Stunt double",
+        "bn": "স্টান্ট ডাবল"
+      },
+      "hints": [
+        {
+          "en": "Tryout",
+          "bn": "যাচাই"
+        },
+        {
+          "en": "Reading lines for a panel hoping to get the role",
+          "bn": "চরিত্র পাওয়ার আশায় বিচারকদের সামনে সংলাপ বলা"
+        }
+      ],
+      "aliases": ["screen test"]
+    },
+    {
+      "id": "hero",
+      "en": "Hero",
+      "bn": "নায়ক",
+      "close": {
+        "en": "Villain",
+        "bn": "ভিলেন"
+      },
+      "hints": [
+        {
+          "en": "Good guy",
+          "bn": "ভালো মানুষ"
+        },
+        {
+          "en": "Wins the fight, the girl and the final scene",
+          "bn": "শেষ মারামারি, প্রেম আর শেষ দৃশ্য সব জেতে"
+        }
+      ],
+      "aliases": ["nayok", "hiro"]
+    },
+    {
+      "id": "heroine",
+      "en": "Heroine",
+      "bn": "নায়িকা",
+      "close": {
+        "en": "Hero",
+        "bn": "নায়ক"
+      },
+      "hints": [
+        {
+          "en": "Leading lady",
+          "bn": "প্রধান অভিনেত্রী"
+        },
+        {
+          "en": "Dances in the rain and waits for her love",
+          "bn": "বৃষ্টিতে নাচে, প্রিয়জনের অপেক্ষায় থাকে"
+        }
+      ],
+      "aliases": ["nayika", "nayeka"]
+    },
+    {
+      "id": "child-artist",
+      "en": "Child artist",
+      "bn": "শিশুশিল্পী",
+      "close": {
+        "en": "Extra",
+        "bn": "এক্সট্রা"
+      },
+      "hints": [
+        {
+          "en": "Little actor",
+          "bn": "ছোট্ট অভিনেতা"
+        },
+        {
+          "en": "Plays the star as a kid before the time jump",
+          "bn": "সময় লাফের আগে ছোটবেলার নায়ক"
+        }
+      ],
+      "aliases": ["child actor", "shishu shilpi"]
+    },
+    {
+      "id": "cameo",
+      "en": "Cameo",
+      "bn": "ক্যামিও",
+      "close": {
+        "en": "Extra",
+        "bn": "এক্সট্রা"
+      },
+      "hints": [
+        {
+          "en": "Surprise face",
+          "bn": "চমকের মুখ"
+        },
+        {
+          "en": "A star appears for one short scene",
+          "bn": "এক দৃশ্যের জন্য কোনো তারকার আগমন"
+        }
+      ],
+      "aliases": ["cameo role", "guest appearance"]
+    },
+    {
+      "id": "makeup-room",
+      "en": "Makeup room",
+      "bn": "মেকআপ রুম",
+      "close": {
+        "en": "Wig",
+        "bn": "পরচুলা"
+      },
+      "hints": [
+        {
+          "en": "Bright mirrors",
+          "bn": "উজ্জ্বল আয়না"
+        },
+        {
+          "en": "Bulbs round the glass, powder and lipstick before the shot",
+          "bn": "আয়নার চারপাশে বাতি, শটের আগে পাউডার-লিপস্টিক"
+        }
+      ],
+      "aliases": ["green room", "makeup van"]
+    },
+    {
+      "id": "wig",
+      "en": "Wig",
+      "bn": "পরচুলা",
+      "close": {
+        "en": "Disguise",
+        "bn": "ছদ্মবেশ"
+      },
+      "hints": [
+        {
+          "en": "Fake hair",
+          "bn": "নকল চুল"
+        },
+        {
+          "en": "Slips off in the middle of the fight scene",
+          "bn": "মারামারির দৃশ্যে খুলে পড়ে"
+        }
+      ],
+      "aliases": ["parchula", "porchula"]
+    },
+    {
+      "id": "fake-blood",
+      "en": "Fake blood",
+      "bn": "নকল রক্ত",
+      "close": {
+        "en": "Fight scene",
+        "bn": "মারামারির দৃশ্য"
+      },
+      "hints": [
+        {
+          "en": "Red",
+          "bn": "লাল"
+        },
+        {
+          "en": "Ketchup-like liquid smeared after every punch",
+          "bn": "প্রতি ঘুষির পর মাখানো সসের মতো তরল"
+        }
+      ],
+      "aliases": ["ketchup blood", "fake rokto"]
+    },
+    {
+      "id": "fight-scene",
+      "en": "Fight scene",
+      "bn": "মারামারির দৃশ্য",
+      "close": {
+        "en": "Car chase",
+        "bn": "গাড়ি ধাওয়া"
+      },
+      "hints": [
+        {
+          "en": "Dhishum dhishum",
+          "bn": "ঢিশুম ঢিশুম"
+        },
+        {
+          "en": "Punches with loud sound effects and flying goons",
+          "bn": "জোরালো আওয়াজের ঘুষি, উড়ে পড়া গুন্ডা"
+        }
+      ],
+      "aliases": ["maramari", "fighting scene"]
+    },
+    {
+      "id": "car-chase",
+      "en": "Car chase",
+      "bn": "গাড়ি ধাওয়া",
+      "close": {
+        "en": "Fight scene",
+        "bn": "মারামারির দৃশ্য"
+      },
+      "hints": [
+        {
+          "en": "Speed",
+          "bn": "গতি"
+        },
+        {
+          "en": "Screeching tyres through market stalls and fruit carts",
+          "bn": "বাজারের দোকান আর ফলের ভ্যান উল্টে টায়ারের চিৎকার"
+        }
+      ],
+      "aliases": ["chase scene", "gari dhawa"]
+    },
+    {
+      "id": "song-abroad",
+      "en": "Song abroad",
+      "bn": "বিদেশে গান",
+      "close": {
+        "en": "Rain song",
+        "bn": "বৃষ্টির গান"
+      },
+      "hints": [
+        {
+          "en": "Snowy mountains",
+          "bn": "বরফের পাহাড়"
+        },
+        {
+          "en": "The couple suddenly dancing in Europe mid-story",
+          "bn": "গল্পের মাঝে হঠাৎ ইউরোপে নাচ"
+        }
+      ],
+      "aliases": ["foreign song", "foreign location song"]
+    },
+    {
+      "id": "rich-girl-poor-boy",
+      "en": "Rich girl, poor boy",
+      "bn": "ধনীর মেয়ে, গরিব ছেলে",
+      "close": {
+        "en": "Chowdhury Saheb",
+        "bn": "চৌধুরী সাহেব"
+      },
+      "hints": [
+        {
+          "en": "Class gap",
+          "bn": "শ্রেণির ফারাক"
+        },
+        {
+          "en": "Big house versus a village hut, love wins anyway",
+          "bn": "বড় বাড়ি বনাম কুঁড়েঘর, তবু প্রেম জেতে"
+        }
+      ],
+      "aliases": ["rich girl poor boy", "dhoni meye gorib chele"]
+    },
+    {
+      "id": "chowdhury-saheb",
+      "en": "Chowdhury Saheb",
+      "bn": "চৌধুরী সাহেব",
+      "close": {
+        "en": "Villain",
+        "bn": "ভিলেন"
+      },
+      "hints": [
+        {
+          "en": "Rich father",
+          "bn": "ধনী বাবা"
+        },
+        {
+          "en": "Smokes a pipe and forbids his daughter's love",
+          "bn": "পাইপ টানেন, মেয়ের প্রেমে বাধা দেন"
+        }
+      ],
+      "aliases": ["chowdhury shaheb", "choudhury saheb"]
+    },
+    {
+      "id": "evil-stepmother",
+      "en": "Evil stepmother",
+      "bn": "সৎমা",
+      "close": {
+        "en": "Mother-in-law drama",
+        "bn": "শাশুড়ি-বউয়ের সিরিয়াল"
+      },
+      "hints": [
+        {
+          "en": "Cruel at home",
+          "bn": "ঘরে নিষ্ঠুর"
+        },
+        {
+          "en": "Makes the orphan do all the housework",
+          "bn": "এতিম সন্তানকে দিয়ে সব কাজ করায়"
+        }
+      ],
+      "aliases": ["stepmother", "shotma"]
+    },
+    {
+      "id": "mayer-kosom",
+      "en": "Mayer Kosom",
+      "bn": "মায়ের কসম",
+      "close": {
+        "en": "Punch dialogue",
+        "bn": "পাঞ্চ ডায়লগ"
+      },
+      "hints": [
+        {
+          "en": "A vow",
+          "bn": "প্রতিজ্ঞা"
+        },
+        {
+          "en": "The hero swears on his mother before taking revenge",
+          "bn": "প্রতিশোধের আগে মাকে ছুঁয়ে শপথ"
+        }
+      ],
+      "aliases": ["mayer kasam", "mother's oath", "maa er kosom"]
+    },
+    {
+      "id": "same-blood-group",
+      "en": "Same blood group",
+      "bn": "একই ব্লাড গ্রুপ",
+      "close": {
+        "en": "Amnesia",
+        "bn": "স্মৃতি হারানো"
+      },
+      "hints": [
+        {
+          "en": "Hospital scene",
+          "bn": "হাসপাতালের দৃশ্য"
+        },
+        {
+          "en": "Only the hero's veins can save her, just in time",
+          "bn": "ঠিক সময়ে কেবল নায়কের শিরার দানেই বাঁচে প্রাণ"
+        }
+      ],
+      "aliases": ["blood donation scene", "rokto deoa"]
+    },
+    {
+      "id": "police-arrive-late",
+      "en": "Police arrive late",
+      "bn": "শেষে পুলিশ আসে",
+      "close": {
+        "en": "Climax",
+        "bn": "ক্লাইম্যাক্স"
+      },
+      "hints": [
+        {
+          "en": "Siren",
+          "bn": "সাইরেন"
+        },
+        {
+          "en": "Fight over, villain beaten, then the uniforms walk in",
+          "bn": "মারামারি শেষ, ভিলেন কাবু, তারপর উর্দিওয়ালারা হাজির"
+        }
+      ],
+      "aliases": ["late police", "police always late"]
+    },
+    {
+      "id": "court-scene",
+      "en": "Court scene",
+      "bn": "আদালতের দৃশ্য",
+      "close": {
+        "en": "Police arrive late",
+        "bn": "শেষে পুলিশ আসে"
+      },
+      "hints": [
+        {
+          "en": "Order, order!",
+          "bn": "অর্ডার, অর্ডার!"
+        },
+        {
+          "en": "Lawyer's speech, a surprise witness, the judge's hammer",
+          "bn": "উকিলের বক্তৃতা, হঠাৎ সাক্ষী, বিচারকের হাতুড়ি"
+        }
+      ],
+      "aliases": ["courtroom scene", "adalot scene"]
+    },
+    {
+      "id": "stop-the-wedding",
+      "en": "Stop the wedding",
+      "bn": "বিয়ে ভাঙা",
+      "close": {
+        "en": "Happy ending",
+        "bn": "হ্যাপি এন্ডিং"
+      },
+      "hints": [
+        {
+          "en": "Just in time",
+          "bn": "ঠিক সময়ে"
+        },
+        {
+          "en": "The lover bursts in before the vows are finished",
+          "bn": "কবুল বলার আগেই প্রেমিকের ঢুকে পড়া"
+        }
+      ],
+      "aliases": ["wedding interruption", "biye bhanga"]
+    },
+    {
+      "id": "kidnapping",
+      "en": "Kidnapping",
+      "bn": "অপহরণ",
+      "close": {
+        "en": "Villain's den",
+        "bn": "ভিলেনের আস্তানা"
+      },
+      "hints": [
+        {
+          "en": "Ransom",
+          "bn": "মুক্তিপণ"
+        },
+        {
+          "en": "Heroine tied to a chair in an old warehouse",
+          "bn": "পুরনো গুদামে চেয়ারে বাঁধা নায়িকা"
+        }
+      ],
+      "aliases": ["kidnap", "ophoron"]
+    },
+    {
+      "id": "plot-twist",
+      "en": "Plot twist",
+      "bn": "প্লট টুইস্ট",
+      "close": {
+        "en": "Cliffhanger",
+        "bn": "ক্লিফহ্যাঙ্গার"
+      },
+      "hints": [
+        {
+          "en": "Didn't see it coming",
+          "bn": "ভাবিনি এমন হবে"
+        },
+        {
+          "en": "The kind uncle turns out to be the real villain",
+          "bn": "ভালো চাচাই আসল ভিলেন"
+        }
+      ],
+      "aliases": ["twist"]
+    },
+    {
+      "id": "end-credits",
+      "en": "End credits",
+      "bn": "এন্ড ক্রেডিট",
+      "close": {
+        "en": "Interval",
+        "bn": "ইন্টারভাল"
+      },
+      "hints": [
+        {
+          "en": "Names rolling",
+          "bn": "নামের সারি"
+        },
+        {
+          "en": "Everyone leaves while the names scroll up",
+          "bn": "নামগুলো ওপরে উঠতে থাকে, সবাই উঠে যায়"
+        }
+      ],
+      "aliases": ["credits", "credit roll"]
+    },
+    {
+      "id": "subtitles",
+      "en": "Subtitles",
+      "bn": "সাবটাইটেল",
+      "close": {
+        "en": "Dubbing",
+        "bn": "ডাবিং"
+      },
+      "hints": [
+        {
+          "en": "Reading while watching",
+          "bn": "দেখার সাথে পড়া"
+        },
+        {
+          "en": "Translated lines at the bottom of the screen",
+          "bn": "পর্দার নিচে অনুবাদ করা সংলাপ"
+        }
+      ],
+      "aliases": ["subtitle", "captions"]
+    },
+    {
+      "id": "censor-board",
+      "en": "Censor board",
+      "bn": "সেন্সর বোর্ড",
+      "close": {
+        "en": "Box office",
+        "bn": "বক্স অফিস"
+      },
+      "hints": [
+        {
+          "en": "Scissors",
+          "bn": "কাঁচি"
+        },
+        {
+          "en": "Decides what gets cut before release",
+          "bn": "মুক্তির আগে কোন অংশ বাদ যাবে, ঠিক করে"
+        }
+      ],
+      "aliases": ["censorship"]
+    },
+    {
+      "id": "box-office",
+      "en": "Box office",
+      "bn": "বক্স অফিস",
+      "close": {
+        "en": "Superhit",
+        "bn": "সুপারহিট"
+      },
+      "hints": [
+        {
+          "en": "Ticket money",
+          "bn": "টিকিটের টাকা"
+        },
+        {
+          "en": "How much a film earned in its first week",
+          "bn": "প্রথম সপ্তাহে ছবি কত আয় করল"
+        }
+      ],
+      "aliases": ["box office collection"]
+    },
+    {
+      "id": "superhit",
+      "en": "Superhit",
+      "bn": "সুপারহিট",
+      "close": {
+        "en": "Flop",
+        "bn": "ফ্লপ"
+      },
+      "hints": [
+        {
+          "en": "Full for weeks",
+          "bn": "সপ্তাহের পর সপ্তাহ ভিড়"
+        },
+        {
+          "en": "Songs everywhere, posters on every wall",
+          "bn": "সবখানে গান, প্রতিটা দেয়ালে পোস্টার"
+        }
+      ],
+      "aliases": ["super hit", "blockbuster"]
+    },
+    {
+      "id": "flop",
+      "en": "Flop",
+      "bn": "ফ্লপ",
+      "close": {
+        "en": "Superhit",
+        "bn": "সুপারহিট"
+      },
+      "hints": [
+        {
+          "en": "Empty seats",
+          "bn": "খালি আসন"
+        },
+        {
+          "en": "Big budget, no audience, gone in a week",
+          "bn": "বড় বাজেট, দর্শক নেই, এক সপ্তাহেই উধাও"
+        }
+      ],
+      "aliases": ["flopped"]
+    },
+    {
+      "id": "premiere-show",
+      "en": "Premiere show",
+      "bn": "প্রিমিয়ার শো",
+      "close": {
+        "en": "Red carpet",
+        "bn": "লাল গালিচা"
+      },
+      "hints": [
+        {
+          "en": "First screening",
+          "bn": "প্রথম প্রদর্শন"
+        },
+        {
+          "en": "Stars and guests watch before the public",
+          "bn": "সাধারণ দর্শকের আগেই তারকা আর অতিথিরা দেখেন"
+        }
+      ],
+      "aliases": ["premiere", "premier show"]
+    },
+    {
+      "id": "first-day-first-show",
+      "en": "First day first show",
+      "bn": "ফার্স্ট ডে ফার্স্ট শো",
+      "close": {
+        "en": "Premiere show",
+        "bn": "প্রিমিয়ার শো"
+      },
+      "hints": [
+        {
+          "en": "Die-hard fans",
+          "bn": "পাঁড় ভক্ত"
+        },
+        {
+          "en": "Whistles, confetti and shouting at the opening screening",
+          "bn": "মুক্তির প্রথম প্রদর্শনীতে শিস, কাগজ ছিটানো, চিৎকার"
+        }
+      ],
+      "aliases": ["fdfs"]
+    },
+    {
+      "id": "housefull",
+      "en": "Housefull",
+      "bn": "হাউসফুল",
+      "close": {
+        "en": "Black ticket",
+        "bn": "ব্ল্যাকে টিকিট"
+      },
+      "hints": [
+        {
+          "en": "Board outside",
+          "bn": "বাইরে বোর্ড"
+        },
+        {
+          "en": "No seats left for any screening today",
+          "bn": "আজ কোনো প্রদর্শনীর আসন খালি নেই"
+        }
+      ],
+      "aliases": ["house full", "sold out"]
+    },
+    {
+      "id": "whistling",
+      "en": "Whistling",
+      "bn": "সিটি বাজানো",
+      "close": {
+        "en": "Hero's entry",
+        "bn": "হিরোর এন্ট্রি"
+      },
+      "hints": [
+        {
+          "en": "Fingers in mouth",
+          "bn": "মুখে আঙুল"
+        },
+        {
+          "en": "The front rows go wild when the star appears",
+          "bn": "তারকা আসতেই সামনের সারির উল্লাসের শব্দ"
+        }
+      ],
+      "aliases": ["whistle", "siti", "shiti"]
+    },
+    {
+      "id": "remake",
+      "en": "Remake",
+      "bn": "রিমেক",
+      "close": {
+        "en": "Sequel",
+        "bn": "সিক্যুয়েল"
+      },
+      "hints": [
+        {
+          "en": "Again, new cast",
+          "bn": "আবার, নতুন মুখ"
+        },
+        {
+          "en": "An old hit shot again with new actors",
+          "bn": "পুরনো হিট ছবি নতুন অভিনেতাদের নিয়ে নতুন করে"
+        }
+      ],
+      "aliases": ["re-make"]
+    },
+    {
+      "id": "web-series",
+      "en": "Web series",
+      "bn": "ওয়েব সিরিজ",
+      "close": {
+        "en": "Telefilm",
+        "bn": "টেলিফিল্ম"
+      },
+      "hints": [
+        {
+          "en": "On the phone",
+          "bn": "ফোনে দেখা"
+        },
+        {
+          "en": "Eight episodes dropped at midnight on an app",
+          "bn": "মাঝরাতে অ্যাপে একসাথে আটটা পর্ব"
+        }
+      ],
+      "aliases": ["webseries"]
+    },
+    {
+      "id": "binge-watching",
+      "en": "Binge-watching",
+      "bn": "একটানা দেখা",
+      "close": {
+        "en": "Web series",
+        "bn": "ওয়েব সিরিজ"
+      },
+      "hints": [
+        {
+          "en": "All night",
+          "bn": "সারারাত"
+        },
+        {
+          "en": "\"Just one more episode\" until sunrise",
+          "bn": "\"আর একটা পর্ব\" বলে ভোর হয়ে যাওয়া"
+        }
+      ],
+      "aliases": ["binge watch", "binge"]
+    },
+    {
+      "id": "episode",
+      "en": "Episode",
+      "bn": "পর্ব",
+      "close": {
+        "en": "Web series",
+        "bn": "ওয়েব সিরিজ"
+      },
+      "hints": [
+        {
+          "en": "One part",
+          "bn": "একটা অংশ"
+        },
+        {
+          "en": "Next one airs next week, same time",
+          "bn": "পরেরটা আগামী সপ্তাহে একই সময়ে"
+        }
+      ],
+      "aliases": ["ep", "porbo"]
+    },
+    {
+      "id": "telefilm",
+      "en": "Telefilm",
+      "bn": "টেলিফিল্ম",
+      "close": {
+        "en": "Eid natok",
+        "bn": "ঈদের নাটক"
+      },
+      "hints": [
+        {
+          "en": "On TV",
+          "bn": "টিভিতে"
+        },
+        {
+          "en": "A single-story picture made for a channel's holiday slot",
+          "bn": "ছুটির দিনে চ্যানেলে দেখানো এক গল্পের ছবি"
+        }
+      ],
+      "aliases": ["tele film", "tele-film"]
+    },
+    {
+      "id": "ad-break",
+      "en": "Ad break",
+      "bn": "বিজ্ঞাপন বিরতি",
+      "close": {
+        "en": "Interval",
+        "bn": "ইন্টারভাল"
+      },
+      "hints": [
+        {
+          "en": "Commercials",
+          "bn": "পণ্যের প্রচার"
+        },
+        {
+          "en": "Twenty minutes of soap and tea ads in the middle of a drama",
+          "bn": "নাটকের মাঝে বিশ মিনিট সাবান আর চায়ের প্রচার"
+        }
+      ],
+      "aliases": ["commercial break", "bigyapon birati"]
+    },
+    {
+      "id": "jatra",
+      "en": "Jatra",
+      "bn": "যাত্রাপালা",
+      "close": {
+        "en": "Stage drama",
+        "bn": "মঞ্চনাটক"
+      },
+      "hints": [
+        {
+          "en": "Village theatre",
+          "bn": "গ্রামের থিয়েটার"
+        },
+        {
+          "en": "Loud dialogue, glitter costumes, all night under a tent",
+          "bn": "চড়া সংলাপ, ঝলমলে পোশাক, তাঁবুতে সারারাত"
+        }
+      ],
+      "aliases": ["jatrapala", "jatra pala"]
+    },
+    {
+      "id": "stage-drama",
+      "en": "Stage drama",
+      "bn": "মঞ্চনাটক",
+      "close": {
+        "en": "Jatra",
+        "bn": "যাত্রাপালা"
+      },
+      "hints": [
+        {
+          "en": "Live acting",
+          "bn": "সরাসরি অভিনয়"
+        },
+        {
+          "en": "Curtain, spotlight and actors in front of an audience",
+          "bn": "পর্দা, স্পটলাইট আর দর্শকের সামনে অভিনেতারা"
+        }
+      ],
+      "aliases": ["theatre", "stage play", "moncho natok"]
+    },
+    {
+      "id": "green-screen",
+      "en": "Green screen",
+      "bn": "গ্রিন স্ক্রিন",
+      "close": {
+        "en": "VFX",
+        "bn": "ভিএফএক্স"
+      },
+      "hints": [
+        {
+          "en": "Fake background",
+          "bn": "নকল পটভূমি"
+        },
+        {
+          "en": "Actors in front of one colour, dragons added later",
+          "bn": "এক রঙের পর্দার সামনে অভিনয়, ড্রাগন পরে বসানো"
+        }
+      ],
+      "aliases": ["chroma", "chroma key"]
+    },
+    {
+      "id": "vfx",
+      "en": "VFX",
+      "bn": "ভিএফএক্স",
+      "close": {
+        "en": "Green screen",
+        "bn": "গ্রিন স্ক্রিন"
+      },
+      "hints": [
+        {
+          "en": "Computer magic",
+          "bn": "কম্পিউটারের জাদু"
+        },
+        {
+          "en": "Explosions and monsters made after shooting",
+          "bn": "শুটিংয়ের পরে বানানো বিস্ফোরণ আর দানব"
+        }
+      ],
+      "aliases": ["visual effects", "cgi", "special effects"]
+    },
+    {
+      "id": "drone-shot",
+      "en": "Drone shot",
+      "bn": "ড্রোন শট",
+      "close": {
+        "en": "Slow motion",
+        "bn": "স্লো মোশন"
+      },
+      "hints": [
+        {
+          "en": "From above",
+          "bn": "ওপর থেকে"
+        },
+        {
+          "en": "Sweeping view over rivers and rooftops",
+          "bn": "নদী আর ছাদের ওপর দিয়ে উড়ন্ত দৃশ্য"
+        }
+      ],
+      "aliases": ["aerial shot", "drone"]
+    },
+    {
+      "id": "pack-up",
+      "en": "Pack-up",
+      "bn": "প্যাকআপ",
+      "close": {
+        "en": "Retake",
+        "bn": "রিটেক"
+      },
+      "hints": [
+        {
+          "en": "Day's end",
+          "bn": "দিনের শেষ"
+        },
+        {
+          "en": "The director shouts it and the crew rolls up the lights",
+          "bn": "পরিচালক চেঁচিয়ে বলেন, ইউনিট বাতি গোছায়"
+        }
+      ],
+      "aliases": ["packup"]
+    },
+    {
+      "id": "boom-mic",
+      "en": "Boom mic",
+      "bn": "বুম মাইক",
+      "close": {
+        "en": "Clapperboard",
+        "bn": "ক্ল্যাপবোর্ড"
+      },
+      "hints": [
+        {
+          "en": "Above the actors",
+          "bn": "অভিনেতাদের মাথার ওপর"
+        },
+        {
+          "en": "Furry sound catcher on a pole that dips into frame",
+          "bn": "লম্বা লাঠিতে লোমশ শব্দধরা যন্ত্র, মাঝে মাঝে ফ্রেমে ঢোকে"
+        }
+      ],
+      "aliases": ["boom", "boom microphone"]
+    },
+    {
+      "id": "red-carpet",
+      "en": "Red carpet",
+      "bn": "লাল গালিচা",
+      "close": {
+        "en": "Premiere show",
+        "bn": "প্রিমিয়ার শো"
+      },
+      "hints": [
+        {
+          "en": "Flashing cameras",
+          "bn": "ক্যামেরার ঝলক"
+        },
+        {
+          "en": "Stars posing in gowns at the entrance",
+          "bn": "প্রবেশপথে গাউন পরে তারকাদের পোজ"
+        }
+      ],
+      "aliases": ["lal galicha"]
+    },
+    {
+      "id": "fan-club",
+      "en": "Fan club",
+      "bn": "ফ্যান ক্লাব",
+      "close": {
+        "en": "Whistling",
+        "bn": "সিটি বাজানো"
+      },
+      "hints": [
+        {
+          "en": "Loyal followers",
+          "bn": "অনুগত অনুসারী"
+        },
+        {
+          "en": "Banners, badges and a group that defends their star online",
+          "bn": "ব্যানার, ব্যাজ আর অনলাইনে তারকার পক্ষে লড়া দল"
+        }
+      ],
+      "aliases": ["fanclub"]
+    },
+    {
+      "id": "villains-den",
+      "en": "Villain's den",
+      "bn": "ভিলেনের আস্তানা",
+      "close": {
+        "en": "Henchman",
+        "bn": "চ্যালা"
+      },
+      "hints": [
+        {
+          "en": "Hideout",
+          "bn": "গোপন ঘাঁটি"
+        },
+        {
+          "en": "Dark warehouse with barrels, a big chair and a dim bulb",
+          "bn": "ড্রামভরা অন্ধকার গুদাম, বড় চেয়ার, টিমটিমে বাতি"
+        }
+      ],
+      "aliases": ["villain den", "astana"]
+    },
+    {
+      "id": "henchman",
+      "en": "Henchman",
+      "bn": "চ্যালা",
+      "close": {
+        "en": "Villain",
+        "bn": "ভিলেন"
+      },
+      "hints": [
+        {
+          "en": "Sidekick goon",
+          "bn": "গুন্ডা সাগরেদ"
+        },
+        {
+          "en": "Gets beaten first and falls through the boxes",
+          "bn": "সবার আগে মার খেয়ে বাক্সের ওপর পড়ে"
+        }
+      ],
+      "aliases": ["chela", "chamcha"]
+    },
+    {
+      "id": "zombie",
+      "en": "Zombie",
+      "bn": "জম্বি",
+      "close": {
+        "en": "Horror movie",
+        "bn": "ভূতের ছবি"
+      },
+      "hints": [
+        {
+          "en": "Undead",
+          "bn": "মরা মানুষ জ্যান্ত"
+        },
+        {
+          "en": "Slow walkers with outstretched arms, hungry for people",
+          "bn": "হাত বাড়িয়ে ধীরে হাঁটে, মানুষ খেতে চায়"
+        }
+      ],
+      "aliases": ["zombi", "zombies"]
+    },
+    {
+      "id": "jump-scare",
+      "en": "Jump scare",
+      "bn": "জাম্প স্কেয়ার",
+      "close": {
+        "en": "Horror movie",
+        "bn": "ভূতের ছবি"
+      },
+      "hints": [
+        {
+          "en": "Screams",
+          "bn": "চিৎকার"
+        },
+        {
+          "en": "Quiet, quiet, then a face pops up with a loud bang",
+          "bn": "চুপচাপ, চুপচাপ, তারপর হঠাৎ জোরে শব্দে একটা মুখ"
+        }
+      ],
+      "aliases": ["jumpscare"]
+    },
+    {
+      "id": "thriller",
+      "en": "Thriller",
+      "bn": "থ্রিলার",
+      "close": {
+        "en": "Horror movie",
+        "bn": "ভূতের ছবি"
+      },
+      "hints": [
+        {
+          "en": "Edge of the seat",
+          "bn": "আসনের কিনারায়"
+        },
+        {
+          "en": "Chases, secrets and a ticking clock",
+          "bn": "ধাওয়া, রহস্য আর টিকটিক করা ঘড়ি"
+        }
+      ],
+      "aliases": ["suspense", "thriller movie"]
+    },
+    {
+      "id": "documentary",
+      "en": "Documentary",
+      "bn": "প্রামাণ্যচিত্র",
+      "close": {
+        "en": "Short film",
+        "bn": "শর্ট ফিল্ম"
+      },
+      "hints": [
+        {
+          "en": "Real life",
+          "bn": "বাস্তব জীবন"
+        },
+        {
+          "en": "A calm voice explains lions, history or rivers",
+          "bn": "শান্ত কণ্ঠে সিংহ, ইতিহাস বা নদীর গল্প"
+        }
+      ],
+      "aliases": ["docu", "documentary film"]
+    },
+    {
+      "id": "short-film",
+      "en": "Short film",
+      "bn": "শর্ট ফিল্ম",
+      "close": {
+        "en": "Documentary",
+        "bn": "প্রামাণ্যচিত্র"
+      },
+      "hints": [
+        {
+          "en": "Few minutes",
+          "bn": "কয়েক মিনিট"
+        },
+        {
+          "en": "Students shoot it on a phone for a festival",
+          "bn": "ছাত্ররা উৎসবের জন্য ফোনে বানায়"
+        }
+      ],
+      "aliases": ["shortfilm"]
+    },
+    {
+      "id": "black-and-white-film",
+      "en": "Black and white film",
+      "bn": "সাদাকালো ছবি",
+      "close": {
+        "en": "Film reel",
+        "bn": "ফিল্মের রিল"
+      },
+      "hints": [
+        {
+          "en": "Old days",
+          "bn": "পুরনো দিন"
+        },
+        {
+          "en": "No colour, crackly sound, grandma's favourite",
+          "bn": "রং নেই, খসখসে আওয়াজ, নানুর প্রিয়"
+        }
+      ],
+      "aliases": ["sadakalo", "black & white", "bw film"]
+    },
+    {
+      "id": "film-reel",
+      "en": "Film reel",
+      "bn": "ফিল্মের রিল",
+      "close": {
+        "en": "Projector",
+        "bn": "প্রজেক্টর"
+      },
+      "hints": [
+        {
+          "en": "Round tin",
+          "bn": "গোল টিন"
+        },
+        {
+          "en": "Spools of tape that rattle through the projector",
+          "bn": "প্রজেক্টরে ঘোরা ফিতার চাকা"
+        }
+      ],
+      "aliases": ["film roll"]
+    },
+    {
+      "id": "disguise",
+      "en": "Disguise",
+      "bn": "ছদ্মবেশ",
+      "close": {
+        "en": "Wig",
+        "bn": "পরচুলা"
+      },
+      "hints": [
+        {
+          "en": "Fake moustache",
+          "bn": "নকল গোঁফ"
+        },
+        {
+          "en": "The hero dresses as an old beggar to sneak into the den",
+          "bn": "বুড়ো ভিক্ষুক সেজে নায়কের ঢুকে পড়া"
+        }
+      ],
+      "aliases": ["chhodmobesh", "fake beard"]
+    },
+    {
+      "id": "revenge",
+      "en": "Revenge",
+      "bn": "প্রতিশোধ",
+      "close": {
+        "en": "Mayer Kosom",
+        "bn": "মায়ের কসম"
+      },
+      "hints": [
+        {
+          "en": "Payback",
+          "bn": "বদলা"
+        },
+        {
+          "en": "Twenty years later, the son returns for his father's killer",
+          "bn": "বিশ বছর পর বাবার খুনির কাছে ফেরে ছেলে"
+        }
+      ],
+      "aliases": ["protishodh", "badla"]
+    },
+    {
+      "id": "childhood-lovers",
+      "en": "Childhood lovers",
+      "bn": "ছোটবেলার প্রেম",
+      "close": {
+        "en": "Rich girl, poor boy",
+        "bn": "ধনীর মেয়ে, গরিব ছেলে"
+      },
+      "hints": [
+        {
+          "en": "Grew up together",
+          "bn": "একসাথে বড় হওয়া"
+        },
+        {
+          "en": "Separated as kids, a locket reunites them",
+          "bn": "শৈশবে আলাদা, একটা লকেট আবার মেলায়"
+        }
+      ],
+      "aliases": ["childhood love", "chotobelar prem"]
+    },
+    {
+      "id": "running-after-train",
+      "en": "Running after train",
+      "bn": "ট্রেনের পেছনে দৌড়",
+      "close": {
+        "en": "Rain song",
+        "bn": "বৃষ্টির গান"
+      },
+      "hints": [
+        {
+          "en": "Platform",
+          "bn": "প্ল্যাটফর্ম"
+        },
+        {
+          "en": "A hand reaching out from the last carriage",
+          "bn": "শেষ বগি থেকে বাড়ানো হাত"
+        }
+      ],
+      "aliases": ["train scene", "train chase"]
+    },
+    {
+      "id": "title-song",
+      "en": "Title song",
+      "bn": "টাইটেল গান",
+      "close": {
+        "en": "Background music",
+        "bn": "ব্যাকগ্রাউন্ড মিউজিক"
+      },
+      "hints": [
+        {
+          "en": "Opening tune",
+          "bn": "শুরুর সুর"
+        },
+        {
+          "en": "Plays with the name at the start and everyone hums it",
+          "bn": "শুরুতে নামের সাথে বাজে, সবাই গুনগুন করে"
+        }
+      ],
+      "aliases": ["theme song", "title track"]
     }
   ]
 }
