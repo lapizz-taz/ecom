@@ -88,15 +88,26 @@ export const pageSignInAppearance = {
     card: 'w-full! max-w-none! overflow-visible! border-0! bg-transparent! px-0.5! pt-0! shadow-none!',
     // The page shows the Fullfilio logo above the box instead of a heading.
     header: 'hidden!',
-    formFieldLabel: 'text-[12.5px]! font-normal! max-lg:text-[14px]!',
-    // Phones: large fields and button, easy to tap.
-    formFieldInput: 'max-lg:h-12! max-lg:rounded-xl! max-lg:px-4! max-lg:text-[16px]!',
-    formButtonPrimary: 'btn-glow text-[13px]! font-medium! max-lg:h-12! max-lg:rounded-xl! max-lg:text-[15px]!',
+    // Phones (12 Dec 2026, the owner: "exact like this one", their reference picture): small white controls 36 px
+    // tall with 8 px corners, the e-mail field without a label (its placeholder says it; the label stays for screen
+    // readers), a flat blue Continue without the glow. Field text stays 16 px so the iPhone does not zoom in.
+    formFieldLabel: 'text-[12.5px]! font-normal! max-lg:sr-only!',
+    formFieldInput: 'max-lg:h-9! max-lg:rounded-[8px]! max-lg:px-3! max-lg:text-[16px]! max-lg:bg-(--s-card)! max-lg:shadow-[0_1px_2px_rgb(0_0_0/0.04)]!',
+    socialButtonsBlockButton: 'max-lg:h-9! max-lg:rounded-[8px]! max-lg:border-(--s-line)! max-lg:bg-(--s-card)! max-lg:shadow-[0_1px_2px_rgb(0_0_0/0.05)]!',
+    socialButtonsBlockButtonText: 'max-lg:text-[13px]! max-lg:font-medium!',
+    // Phones: "Last used" as a quiet label, not an outlined pill.
+    lastAuthenticationStrategyBadge: 'max-lg:border-0! max-lg:bg-(--s-raised)! max-lg:text-(--s-muted)! max-lg:shadow-none! max-lg:text-[11px]! max-lg:font-normal!',
+    dividerLine: 'max-lg:bg-(--s-line)!',
+    dividerText: 'max-lg:text-[11px]! max-lg:text-(--s-muted)!',
+    // Phones: the page has its own line for new businesses (NewBusiness in login.tsx).
+    footerAction: 'max-lg:hidden!',
+    formButtonPrimary: 'btn-glow text-[13px]! font-medium! max-lg:h-9! max-lg:rounded-[8px]! max-lg:border-0! max-lg:bg-none! max-lg:bg-(--brand)! max-lg:text-[13px]! max-lg:text-white! max-lg:shadow-none!',
     footer: 'border-0! bg-transparent! bg-none!',
     // Clerk keeps a password field on its first screen but hides it (it only shows when the
-    // browser fills a saved password). Shown always: e-mail and password together, one step.
-    // Continue with a password signs in at once; with it empty, Clerk asks for it next as before.
-    formFieldRow__password: 'static! h-auto! mt-0! opacity-100! pointer-events-auto!',
+    // browser fills a saved password). On a computer it is shown always: e-mail and password together,
+    // one step. On a phone (the owner's reference) the first screen is the e-mail alone and Clerk asks
+    // for the password next, as Clerk does by itself; a saved password the browser fills still shows.
+    formFieldRow__password: 'lg:static! lg:h-auto! lg:mt-0! lg:opacity-100! lg:pointer-events-auto!',
   },
 }
 
