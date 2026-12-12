@@ -1287,6 +1287,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   general answers (no customer's number, address, order number or tracking link; ones the shop has are skipped), saved as drafts
   (`ai_auto_train_save`) to Approve, Edit or Remove; approved ones are in the draft until Publish. Not built: By Page / By Ad,
   photo or voice input in the builder. Not run with a real AI model yet (the browser check used stand-in replies).
+- Website settings on the Theme page (live 81d4784, 12 Dec 2026; no SQL). The owner, selling on Shopify: Settings → Business profile
+  showed Storefront home page, Checkout fields and Policies, which only the website Fullfilio builds uses. They are now Store →
+  Theme → Website settings (`src/features/settings/website-settings.tsx`: Home page, Checkout fields, Policies; each card saves at
+  once as before), under the product page blocks, so they show only while customers buy on Our store (the Theme page is closed by
+  WebsiteGate otherwise). Business profile keeps the business details and the invoice details.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
