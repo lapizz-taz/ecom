@@ -1,5 +1,5 @@
 {
-  "migrations": 255,
-  "last": "20261231000900_ai_hold_retry.sql",
-  "sha256": "f97e0b3f8b5db4ee5300585afbecf84c3a1fc74e6ddafd6227c98b14890e59c9"
+  "migrations": 256,
+  "last": "20261231001000_ai_limit_after_hold.sql",
+  "sha256": "c59a9b75b6a05177b48c532bd84edfdd4da69cea67f8f32a5b68775ffe68a308"
 }
