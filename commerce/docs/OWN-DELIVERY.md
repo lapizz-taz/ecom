@@ -135,7 +135,11 @@ kind off, the action applies at once. The dispatcher can record an outcome for t
   per-store isolation (on the tenancy exempt list, like the other cross-store lookups) and returns only what the
   public page shows: brand name and logo, the store name only if allowed, the stages in plain words, the expected
   day, the amount to pay, and while out for delivery the rider's first name and phone if allowed. Never the address,
-  never other orders. Lookups are limited per caller.
+  never other orders. On a store's own domain it answers only for that store's parcels. The limit on lookups per
+  caller is added with the public page in Phase 2 (at the server that serves `/t/<code>`); the code itself is 8
+  characters from 32, so guessing one is not practical.
+- Also built in Phase 1: `own_parcel_correct(shipment, status, reason)` for a manager to change a parcel after it
+  was delivered (reason in the timeline and the audit log).
 
 ## Screens
 
@@ -145,6 +149,23 @@ kind off, the action applies at once. The dispatcher can record an outcome for t
 - `/rider`: the rider app. Someone with `rider.app` and no other admin permission lands there and has no admin menu;
   any `/admin` page says "You don't have access to this page".
 - `/t/<code>` on the platform address and on a store's own domain: the public tracking page, Bangla and English.
+
+## Phase 1 as built
+
+`supabase/migrations/20261231001300_own_delivery.sql`, tested in `supabase/tests/db/own-delivery.test.ts` (14 cases,
+on Postgres and the Cloudflare copy). Notes from building it:
+
+- The internal copies are made from the live definitions when the migration runs: `_apply_shipment_status` from
+  `apply_shipment_status`, and `_record_partial_delivery` from `_raw_record_partial_delivery` (the public
+  `record_partial_delivery` is now a wrapper that hides costs). The migration stops with a clear message if either
+  has changed shape, so a later change is noticed instead of copied wrongly. The public functions are untouched.
+- The status rules sit in a trigger on `shipments` for the own courier only, so they hold for every path (the
+  rider, the office, `apply_shipment_status` by staff, webhooks). Other couriers are not affected.
+- Booking while the business's switch is off is refused twice over: the courier row is inactive (`assign_courier`
+  refuses it) and the booking trigger checks the switch.
+- No SMS: `_shipment_status_notifications` returns early for the own courier, and `_enqueue_order_notification`
+  skips the delivery messages for an order whose parcel is with the own courier. Tested with SMS switched on, with a
+  Pathao parcel in the same test still queueing its message.
 
 ## Phases
 

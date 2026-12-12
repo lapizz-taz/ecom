@@ -1,5 +1,5 @@
 {
-  "migrations": 258,
-  "last": "20261231001200_ai_auto_train.sql",
-  "sha256": "43e2721fcfdd75dfd50c06a974e914caa6813b2692ced6325f27d5dc24de58b0"
+  "migrations": 259,
+  "last": "20261231001300_own_delivery.sql",
+  "sha256": "bd4d460309f75aa1799216d3a35d650ee4c81c0b607f5d3d1c1b67b6453d80cb"
 }

@@ -58,15 +58,16 @@ describe('tenancy: structure', () => {
       // connecting a Shopify or WooCommerce store asks whether another business holds it (yes or no);
       // the look-only demo keeps its accounts' sign-in details as they are when Supabase Auth writes them;
       // the assistant's call back for product photos still to send (ai_kick) reads the cron secret, after checking
-      // the conversation is the calling store's.
-      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(128)
+      // the conversation is the calling store's; the public parcel tracking page (track_parcel) finds an Own Delivery
+      // parcel by its code alone and returns only what the page shows.
+      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(129)
     }))
 
   it('turns existing data into Merchant #1', () =>
     inTx(async (db) => {
       await asSystem(db)
       expect(await one(db, `select number, status from public.merchants where id = $1`, [MERCHANT_1])).toEqual({ number: '1', status: 'ACTIVE' })
-      expect(await value(db, `select count(*)::int from public.roles where merchant_id = $1`, [MERCHANT_1])).toBe(10)
+      expect(await value(db, `select count(*)::int from public.roles where merchant_id = $1`, [MERCHANT_1])).toBe(11)
       expect(await value(db, `select count(*)::int from public.settings where merchant_id <> $1`, [MERCHANT_1])).toBe(0)
     }))
 })
@@ -87,12 +88,13 @@ describe('tenancy: a new merchant', () => {
                (select count(*)::int from public.settings where merchant_id = $1) as settings,
                (select count(*)::int from public.orders where merchant_id = $1) as orders,
                (select count(*)::int from public.products where merchant_id = $1) as products`, [m2])
-      // review: 9 since Advance payment needed (4 Dec 2026).
-      expect(counts).toEqual({ roles: 10, role_permissions: 158, review: 9, sources: 9, finance: 29, fraud_actions: 7, templates: 45, settings: 24, orders: 0, products: 0 })
+      // review: 9 since Advance payment needed (4 Dec 2026). roles 11 and role_permissions 171 since Own Delivery
+      // (the Delivery man role, and its permissions for Admin, Manager, Order manager and Finance manager).
+      expect(counts).toEqual({ roles: 11, role_permissions: 171, review: 9, sources: 9, finance: 29, fraud_actions: 7, templates: 45, settings: 24, orders: 0, products: 0 })
       // Running it again changes nothing; running it for another merchant is refused.
       await asSystem(db, m2)
       await db.query(`select public._merchant_seed_defaults($1)`, [m2])
-      expect(await value(db, `select count(*)::int from public.roles where merchant_id = $1`, [m2])).toBe(10)
+      expect(await value(db, `select count(*)::int from public.roles where merchant_id = $1`, [m2])).toBe(11)
       await expectError(db, `select public._merchant_seed_defaults($1)`, [MERCHANT_1], /PERMISSION_DENIED/)
     }))
 

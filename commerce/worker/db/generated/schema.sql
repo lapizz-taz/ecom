@@ -1700,6 +1700,56 @@ CREATE TABLE customers (
 CREATE TRIGGER customers_updated_at AFTER UPDATE ON customers FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE customers SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
 
+CREATE TABLE delivery_attempts (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  shipment_id TEXT NOT NULL CHECK (length(shipment_id) = 36),
+  rider_id TEXT CHECK (rider_id IS NULL OR length(rider_id) = 36),
+  attempt_no INTEGER NOT NULL,
+  outcome TEXT NOT NULL,
+  reason TEXT,
+  note TEXT,
+  amount_collected REAL DEFAULT 0 NOT NULL,
+  proof TEXT DEFAULT 'NONE' NOT NULL,
+  approval_id TEXT CHECK (approval_id IS NULL OR length(approval_id) = 36),
+  occurred_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', occurred_at) = occurred_at),
+  recorded_by TEXT CHECK (recorded_by IS NULL OR length(recorded_by) = 36),
+  event_key TEXT NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT delivery_attempts_event_key_check CHECK (length(event_key) >= 1 AND length(event_key) <= 120),
+  CONSTRAINT delivery_attempts_note_check CHECK ((note is null) or (length(note) <= 500)),
+  CONSTRAINT delivery_attempts_outcome_check CHECK (outcome IN ('DELIVERED', 'PARTIAL', 'FAILED', 'ON_HOLD', 'RETURN')),
+  CONSTRAINT delivery_attempts_proof_check CHECK (proof IN ('PHOTO', 'NONE')),
+  CONSTRAINT delivery_attempts_approval_id_fkey FOREIGN KEY (approval_id) REFERENCES own_delivery_approvals (id) ON DELETE SET NULL,
+  CONSTRAINT delivery_attempts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT delivery_attempts_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id),
+  CONSTRAINT delivery_attempts_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE CASCADE,
+  CONSTRAINT delivery_attempts_event_key_key UNIQUE (event_key)
+) STRICT;
+
+CREATE TRIGGER delivery_attempts_no_update BEFORE UPDATE ON delivery_attempts FOR EACH ROW
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: delivery_attempts rows cannot be updated; record a correcting entry instead'); END;
+
+CREATE TRIGGER delivery_attempts_no_delete BEFORE DELETE ON delivery_attempts FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: delivery_attempts rows cannot be deleted; record a correcting entry instead'); END;
+
+CREATE TABLE delivery_runs (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  rider_id TEXT NOT NULL CHECK (length(rider_id) = 36),
+  run_date TEXT NOT NULL CHECK (date(run_date) = run_date),
+  kind TEXT DEFAULT 'DELIVERY' NOT NULL,
+  status TEXT DEFAULT 'OPEN' NOT NULL,
+  opened_by TEXT CHECK (opened_by IS NULL OR length(opened_by) = 36),
+  closed_at TEXT CHECK (closed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', closed_at) = closed_at),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT delivery_runs_kind_check CHECK (kind IN ('PICKUP', 'DELIVERY')),
+  CONSTRAINT delivery_runs_status_check CHECK (status IN ('OPEN', 'CLOSED')),
+  CONSTRAINT delivery_runs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT delivery_runs_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id)
+) STRICT;
+
 CREATE TABLE delivery_zones (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   name TEXT NOT NULL,
@@ -3624,6 +3674,70 @@ CREATE TABLE orders (
 CREATE TRIGGER orders_updated_at AFTER UPDATE ON orders FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE orders SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
 
+CREATE TABLE own_delivery_approvals (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  shipment_id TEXT NOT NULL CHECK (length(shipment_id) = 36),
+  rider_id TEXT CHECK (rider_id IS NULL OR length(rider_id) = 36),
+  kind TEXT NOT NULL,
+  requested TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(requested)),
+  status TEXT DEFAULT 'PENDING' NOT NULL,
+  decided_by TEXT CHECK (decided_by IS NULL OR length(decided_by) = 36),
+  decided_at TEXT CHECK (decided_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', decided_at) = decided_at),
+  decision_note TEXT,
+  event_key TEXT NOT NULL,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT own_delivery_approvals_decision_note_check CHECK ((decision_note is null) or (length(decision_note) <= 500)),
+  CONSTRAINT own_delivery_approvals_event_key_check CHECK (length(event_key) >= 1 AND length(event_key) <= 120),
+  CONSTRAINT own_delivery_approvals_kind_check CHECK (kind IN ('PARTIAL', 'AMOUNT_CHANGE', 'CHARGE_CHANGE', 'REFUSAL_RETURN', 'RESCHEDULE')),
+  CONSTRAINT own_delivery_approvals_status_check CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED')),
+  CONSTRAINT own_delivery_approvals_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT own_delivery_approvals_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id),
+  CONSTRAINT own_delivery_approvals_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE CASCADE,
+  CONSTRAINT own_delivery_approvals_event_key_key UNIQUE (event_key)
+) STRICT;
+
+CREATE TABLE own_parcels (
+  shipment_id TEXT NOT NULL CHECK (length(shipment_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  tracking_code TEXT NOT NULL,
+  rider_id TEXT CHECK (rider_id IS NULL OR length(rider_id) = 36),
+  run_id TEXT CHECK (run_id IS NULL OR length(run_id) = 36),
+  zone_id TEXT CHECK (zone_id IS NULL OR length(zone_id) = 36),
+  attempt_count INTEGER DEFAULT 0 NOT NULL,
+  max_attempts INTEGER DEFAULT 3 NOT NULL,
+  next_attempt_on TEXT CHECK (next_attempt_on IS NULL OR date(next_attempt_on) = next_attempt_on),
+  collect_amount REAL DEFAULT 0 NOT NULL,
+  collected_amount REAL DEFAULT 0 NOT NULL,
+  return_type TEXT,
+  last_reason TEXT,
+  pending_approval_id TEXT CHECK (pending_approval_id IS NULL OR length(pending_approval_id) = 36),
+  proof_photo_path TEXT,
+  lat REAL,
+  lng REAL,
+  calls INTEGER DEFAULT 0 NOT NULL,
+  last_call_at TEXT CHECK (last_call_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_call_at) = last_call_at),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (shipment_id),
+  CONSTRAINT own_parcels_attempt_count_check CHECK (attempt_count >= 0),
+  CONSTRAINT own_parcels_collect_amount_check CHECK (collect_amount >= 0),
+  CONSTRAINT own_parcels_collected_amount_check CHECK (collected_amount >= 0),
+  CONSTRAINT own_parcels_max_attempts_check CHECK (max_attempts >= 1 AND max_attempts <= 10),
+  CONSTRAINT own_parcels_proof_photo_path_check CHECK ((proof_photo_path is null) or (length(proof_photo_path) <= 300)),
+  CONSTRAINT own_parcels_return_type_check CHECK (return_type IN ('PAID', 'UNPAID')),
+  CONSTRAINT own_parcels_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT own_parcels_pending_approval_id_fkey FOREIGN KEY (pending_approval_id) REFERENCES own_delivery_approvals (id) ON DELETE SET NULL,
+  CONSTRAINT own_parcels_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id),
+  CONSTRAINT own_parcels_run_id_fkey FOREIGN KEY (run_id) REFERENCES delivery_runs (id) ON DELETE SET NULL,
+  CONSTRAINT own_parcels_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE CASCADE,
+  CONSTRAINT own_parcels_zone_id_fkey FOREIGN KEY (zone_id) REFERENCES delivery_zones (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TRIGGER own_parcels_updated_at AFTER UPDATE ON own_parcels FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE own_parcels SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
 CREATE TABLE parcel_calls (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   order_id TEXT NOT NULL CHECK (length(order_id) = 36),
@@ -5028,6 +5142,120 @@ CREATE TABLE push_subscriptions (
   CONSTRAINT push_subscriptions_merchant_id_endpoint_key UNIQUE (merchant_id, endpoint)
 ) STRICT;
 
+CREATE TABLE rider_cash_ledger (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  rider_id TEXT NOT NULL CHECK (length(rider_id) = 36),
+  shipment_id TEXT CHECK (shipment_id IS NULL OR length(shipment_id) = 36),
+  kind TEXT NOT NULL,
+  amount REAL NOT NULL,
+  handover_id TEXT CHECK (handover_id IS NULL OR length(handover_id) = 36),
+  note TEXT,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT rider_cash_ledger_kind_check CHECK (kind IN ('COLLECTED', 'HANDED_OVER', 'FEE_KEPT', 'ADJUSTMENT')),
+  CONSTRAINT rider_cash_ledger_note_check CHECK ((note is null) or (length(note) <= 500)),
+  CONSTRAINT rider_cash_ledger_handover_id_fkey FOREIGN KEY (handover_id) REFERENCES rider_handovers (id),
+  CONSTRAINT rider_cash_ledger_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT rider_cash_ledger_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id),
+  CONSTRAINT rider_cash_ledger_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TRIGGER rider_cash_ledger_no_update BEFORE UPDATE ON rider_cash_ledger FOR EACH ROW
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_cash_ledger rows cannot be updated; record a correcting entry instead'); END;
+
+CREATE TRIGGER rider_cash_ledger_no_delete BEFORE DELETE ON rider_cash_ledger FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_cash_ledger rows cannot be deleted; record a correcting entry instead'); END;
+
+CREATE TABLE rider_earnings (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  rider_id TEXT NOT NULL CHECK (length(rider_id) = 36),
+  shipment_id TEXT CHECK (shipment_id IS NULL OR length(shipment_id) = 36),
+  outcome TEXT NOT NULL,
+  amount REAL NOT NULL,
+  paid_in TEXT CHECK (paid_in IS NULL OR length(paid_in) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT rider_earnings_amount_check CHECK (amount >= 0),
+  CONSTRAINT rider_earnings_outcome_check CHECK (outcome IN ('DELIVERED', 'PARTIAL', 'PAID_RETURN', 'UNPAID_RETURN', 'FAILED_ATTEMPT', 'PICKUP')),
+  CONSTRAINT rider_earnings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT rider_earnings_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id),
+  CONSTRAINT rider_earnings_shipment_id_fkey FOREIGN KEY (shipment_id) REFERENCES shipments (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TRIGGER rider_earnings_no_update BEFORE UPDATE ON rider_earnings FOR EACH ROW
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_earnings rows cannot be updated; record a correcting entry instead'); END;
+
+CREATE TRIGGER rider_earnings_no_delete BEFORE DELETE ON rider_earnings FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_earnings rows cannot be deleted; record a correcting entry instead'); END;
+
+CREATE TABLE rider_fee_rules (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  outcome TEXT NOT NULL,
+  zone_id TEXT CHECK (zone_id IS NULL OR length(zone_id) = 36),
+  amount REAL NOT NULL,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT rider_fee_rules_amount_check CHECK (amount >= 0 AND amount <= 100000),
+  CONSTRAINT rider_fee_rules_outcome_check CHECK (outcome IN ('DELIVERED', 'PARTIAL', 'PAID_RETURN', 'UNPAID_RETURN', 'FAILED_ATTEMPT', 'PICKUP')),
+  CONSTRAINT rider_fee_rules_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT rider_fee_rules_zone_id_fkey FOREIGN KEY (zone_id) REFERENCES delivery_zones (id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TRIGGER rider_fee_rules_updated_at AFTER UPDATE ON rider_fee_rules FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE rider_fee_rules SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
+CREATE TABLE rider_handovers (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  rider_id TEXT NOT NULL CHECK (length(rider_id) = 36),
+  expected_cash REAL NOT NULL,
+  received_cash REAL NOT NULL,
+  difference REAL NOT NULL,
+  returns_expected INTEGER DEFAULT 0 NOT NULL,
+  returns_received INTEGER DEFAULT 0 NOT NULL,
+  received_by TEXT CHECK (received_by IS NULL OR length(received_by) = 36),
+  note TEXT,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT rider_handovers_note_check CHECK ((note is null) or (length(note) <= 500)),
+  CONSTRAINT rider_handovers_received_cash_check CHECK (received_cash >= 0),
+  CONSTRAINT rider_handovers_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT rider_handovers_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id)
+) STRICT;
+
+CREATE TABLE riders (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  profile_id TEXT CHECK (profile_id IS NULL OR length(profile_id) = 36),
+  name TEXT NOT NULL,
+  phone TEXT,
+  vehicle TEXT DEFAULT 'BIKE' NOT NULL,
+  zone_ids TEXT DEFAULT '[]' NOT NULL CHECK (json_type(zone_ids) = 'array'),
+  is_active INTEGER DEFAULT 1 NOT NULL CHECK (is_active IN (0, 1)),
+  cash_limit REAL,
+  fee_overrides TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(fee_overrides)),
+  note TEXT,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT riders_cash_limit_check CHECK ((cash_limit is null) or (cash_limit >= 0)),
+  CONSTRAINT riders_fee_overrides_check CHECK (json_type(fee_overrides) = 'object'),
+  CONSTRAINT riders_name_check CHECK (length(trim(name)) >= 1 AND length(trim(name)) <= 80),
+  CONSTRAINT riders_note_check CHECK ((note is null) or (length(note) <= 500)),
+  CONSTRAINT riders_phone_check CHECK ((phone is null) or (length(phone) <= 20)),
+  CONSTRAINT riders_vehicle_check CHECK (vehicle IN ('BIKE', 'CYCLE', 'FOOT', 'VAN')),
+  CONSTRAINT riders_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT riders_profile_id_fkey FOREIGN KEY (profile_id) REFERENCES profiles (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TRIGGER riders_updated_at AFTER UPDATE ON riders FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE riders SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
 CREATE TABLE role_permissions (
   role_id TEXT NOT NULL CHECK (length(role_id) = 36),
   permission_id TEXT NOT NULL CHECK (length(permission_id) = 36),
@@ -6117,6 +6345,14 @@ CREATE INDEX customers_merchant_idx ON customers (merchant_id);
 
 CREATE INDEX customers_segment_idx ON customers (segment);
 
+CREATE INDEX delivery_attempts_merchant_idx ON delivery_attempts (merchant_id);
+
+CREATE INDEX delivery_attempts_shipment_idx ON delivery_attempts (shipment_id, occurred_at);
+
+CREATE INDEX delivery_runs_merchant_idx ON delivery_runs (merchant_id);
+
+CREATE UNIQUE INDEX delivery_runs_open_uniq ON delivery_runs (merchant_id, rider_id, run_date, kind) WHERE (status = 'OPEN');
+
 CREATE INDEX delivery_zones_merchant_idx ON delivery_zones (merchant_id);
 
 CREATE UNIQUE INDEX delivery_zones_one_default ON delivery_zones (merchant_id) WHERE (is_default and is_active);
@@ -6459,6 +6695,18 @@ CREATE INDEX orders_web_number_idx ON orders (merchant_id, web_number) WHERE (we
 
 CREATE INDEX orders_web_queue_idx ON orders (review_status, created_at desc) WHERE (confirmed_at is null);
 
+CREATE INDEX own_delivery_approvals_merchant_idx ON own_delivery_approvals (merchant_id);
+
+CREATE INDEX own_delivery_approvals_pending_idx ON own_delivery_approvals (merchant_id, status, created_at);
+
+CREATE INDEX own_delivery_approvals_shipment_idx ON own_delivery_approvals (shipment_id, created_at desc);
+
+CREATE UNIQUE INDEX own_parcels_code_uniq ON own_parcels (tracking_code);
+
+CREATE INDEX own_parcels_merchant_idx ON own_parcels (merchant_id);
+
+CREATE INDEX own_parcels_rider_idx ON own_parcels (merchant_id, rider_id);
+
 CREATE INDEX parcel_calls_merchant_idx ON parcel_calls (merchant_id);
 
 CREATE INDEX parcel_calls_order_idx ON parcel_calls (order_id, called_at desc);
@@ -6636,6 +6884,26 @@ CREATE INDEX purchase_orders_supplier_idx ON purchase_orders (supplier_id, order
 CREATE INDEX push_outbox_pending_idx ON push_outbox (merchant_id, id) WHERE (sent_at is null);
 
 CREATE INDEX push_subscriptions_user_idx ON push_subscriptions (merchant_id, user_id);
+
+CREATE INDEX rider_cash_ledger_merchant_idx ON rider_cash_ledger (merchant_id);
+
+CREATE INDEX rider_cash_ledger_rider_idx ON rider_cash_ledger (merchant_id, rider_id, created_at);
+
+CREATE INDEX rider_earnings_merchant_idx ON rider_earnings (merchant_id);
+
+CREATE INDEX rider_earnings_rider_idx ON rider_earnings (merchant_id, rider_id, created_at);
+
+CREATE INDEX rider_fee_rules_merchant_idx ON rider_fee_rules (merchant_id);
+
+CREATE UNIQUE INDEX rider_fee_rules_uniq ON rider_fee_rules (merchant_id, outcome, coalesce(zone_id, '00000000-0000-0000-0000-000000000000'));
+
+CREATE INDEX rider_handovers_merchant_idx ON rider_handovers (merchant_id);
+
+CREATE INDEX rider_handovers_rider_idx ON rider_handovers (merchant_id, rider_id, created_at desc);
+
+CREATE INDEX riders_merchant_idx ON riders (merchant_id);
+
+CREATE UNIQUE INDEX riders_profile_uniq ON riders (merchant_id, profile_id) WHERE (profile_id is not null);
 
 CREATE INDEX role_permissions_merchant_idx ON role_permissions (merchant_id);
 

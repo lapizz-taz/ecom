@@ -76,10 +76,11 @@ describe('plans: a new merchant', () => {
       await asUser(db, owner)
       const plan = await value<{ subscription: { plan: { code: string }; status: string }; features: Record<string, Entitlement> }>(db, `select public.my_plan()`)
       expect(plan.subscription).toMatchObject({ status: 'ACTIVE', plan: { code: 'FOUNDER' } })
-      // Custom domains ships switched off for everyone (Super Admin turns it on); the rest is on.
-      const { custom_domains: domains, ...rest } = plan.features
+      // Custom domains and Own Delivery (BETA) ship switched off for everyone (Super Admin turns them on); the rest is on.
+      const { custom_domains: domains, own_delivery: ownDelivery, ...rest } = plan.features
       expect(Object.values(rest).every((f) => f.enabled)).toBe(true)
       expect(domains.state).toBe('DISABLED_GLOBALLY')
+      expect(ownDelivery.state).toBe('DISABLED_GLOBALLY')
     }))
 })
 
