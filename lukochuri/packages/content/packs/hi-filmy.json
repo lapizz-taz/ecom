@@ -1,0 +1,556 @@
+{
+  "id": "hi-filmy",
+  "lang": "hi",
+  "name": {
+    "en": "Movies & Drama",
+    "hi": "फ़िल्मी"
+  },
+  "emoji": "🎬",
+  "premium": true,
+  "words": [
+    {
+      "id": "hero-entry",
+      "en": "Hero ki entry",
+      "hi": "हीरो की एंट्री",
+      "close": {
+        "hi": "विलेन की एंट्री"
+      },
+      "hints": [
+        {
+          "hi": "सीटियाँ"
+        },
+        {
+          "hi": "स्लो मोशन, धुआँ, ज़ोरदार म्यूज़िक"
+        }
+      ],
+      "aliases": ["hero entry", "हीरो एंट्री", "entry scene"]
+    },
+    {
+      "id": "villain",
+      "en": "Villain",
+      "hi": "विलेन",
+      "close": {
+        "hi": "गुंडा"
+      },
+      "hints": [
+        {
+          "hi": "बुरा आदमी"
+        },
+        {
+          "hi": "ठहाका, मूँछ और अड्डा"
+        }
+      ],
+      "aliases": ["vilain", "khalnayak", "खलनायक", "villan"]
+    },
+    {
+      "id": "interval",
+      "en": "Interval",
+      "hi": "इंटरवल",
+      "close": {
+        "hi": "क्लाइमैक्स"
+      },
+      "hints": [
+        {
+          "hi": "ब्रेक"
+        },
+        {
+          "hi": "आधी फ़िल्म, समोसा लेने भागो"
+        }
+      ],
+      "aliases": ["intermission", "intervel", "मध्यांतर"]
+    },
+    {
+      "id": "climax",
+      "en": "Climax",
+      "hi": "क्लाइमैक्स",
+      "close": {
+        "hi": "इंटरवल"
+      },
+      "hints": [
+        {
+          "hi": "आख़िर में"
+        },
+        {
+          "hi": "सबसे बड़ी लड़ाई, सच खुले"
+        }
+      ],
+      "aliases": ["klimax", "क्लाइमेक्स"]
+    },
+    {
+      "id": "item-song",
+      "en": "Item song",
+      "hi": "आइटम सॉन्ग",
+      "close": {
+        "hi": "रोमांटिक गाना"
+      },
+      "hints": [
+        {
+          "hi": "चमक-धमक"
+        },
+        {
+          "hi": "कहानी से अलग, पूरा जलवा"
+        }
+      ],
+      "aliases": ["item number", "आइटम नंबर", "item gana"]
+    },
+    {
+      "id": "double-role",
+      "en": "Double role",
+      "hi": "डबल रोल",
+      "close": {
+        "hi": "बिछड़े भाई"
+      },
+      "hints": [
+        {
+          "hi": "हमशक्ल"
+        },
+        {
+          "hi": "एक हीरो, दो किरदार"
+        }
+      ],
+      "aliases": ["dabal role", "duble role"]
+    },
+    {
+      "id": "bichde-bhai",
+      "en": "Bichde bhai",
+      "hi": "बिछड़े भाई",
+      "close": {
+        "hi": "डबल रोल"
+      },
+      "hints": [
+        {
+          "hi": "मेला"
+        },
+        {
+          "hi": "लॉकेट से फिर मिले"
+        }
+      ],
+      "aliases": ["bichhde bhai", "lost brothers", "मेले में बिछड़े"]
+    },
+    {
+      "id": "slow-motion",
+      "en": "Slow motion",
+      "hi": "स्लो मोशन",
+      "close": {
+        "hi": "फ़्लैशबैक"
+      },
+      "hints": [
+        {
+          "hi": "धीमे-धीमे"
+        },
+        {
+          "hi": "बाल उड़ते, कबूतर उड़ते"
+        }
+      ],
+      "aliases": ["slowmo", "स्लो-मो"]
+    },
+    {
+      "id": "flashback",
+      "en": "Flashback",
+      "hi": "फ़्लैशबैक",
+      "close": {
+        "hi": "सपने वाला गाना"
+      },
+      "hints": [
+        {
+          "hi": "पुरानी याद"
+        },
+        {
+          "hi": "ब्लैक एंड व्हाइट में बचपन"
+        }
+      ],
+      "aliases": ["फ्लैशबैक"]
+    },
+    {
+      "id": "sapne-wala-gaana",
+      "en": "Sapne wala gaana",
+      "hi": "सपने वाला गाना",
+      "close": {
+        "hi": "बारिश वाला गाना"
+      },
+      "hints": [
+        {
+          "hi": "अचानक"
+        },
+        {
+          "hi": "विदेश की वादियों में नाच"
+        }
+      ],
+      "aliases": ["dream song", "dream sequence", "सपने का गाना"]
+    },
+    {
+      "id": "baarish-wala-gaana",
+      "en": "Baarish wala gaana",
+      "hi": "बारिश वाला गाना",
+      "close": {
+        "hi": "सपने वाला गाना"
+      },
+      "hints": [
+        {
+          "hi": "भीगे"
+        },
+        {
+          "hi": "साड़ी, छाता और सावन"
+        }
+      ],
+      "aliases": ["rain song", "barish wala gana", "बारिश का गाना"]
+    },
+    {
+      "id": "cinema-hall",
+      "en": "Cinema hall",
+      "hi": "सिनेमा हॉल",
+      "close": {
+        "hi": "मल्टीप्लेक्स"
+      },
+      "hints": [
+        {
+          "hi": "अँधेरा"
+        },
+        {
+          "hi": "बड़ा पर्दा, टिकट, पॉपकॉर्न"
+        }
+      ],
+      "aliases": ["picture hall", "सिनेमाघर", "talkies", "टॉकीज़", "theatre", "थिएटर"]
+    },
+    {
+      "id": "black-ticket",
+      "en": "Black ticket",
+      "hi": "ब्लैक में टिकट",
+      "close": {
+        "hi": "पहला दिन पहला शो"
+      },
+      "hints": [
+        {
+          "hi": "खिड़की बंद"
+        },
+        {
+          "hi": "दुगने दाम में बेचे"
+        }
+      ],
+      "aliases": ["black me ticket", "blackiya", "ब्लैकिया"]
+    },
+    {
+      "id": "fdfs",
+      "en": "First day first show",
+      "hi": "पहला दिन पहला शो",
+      "close": {
+        "hi": "ब्लैक में टिकट"
+      },
+      "hints": [
+        {
+          "hi": "भीड़"
+        },
+        {
+          "hi": "रिलीज़ वाले दिन सुबह"
+        }
+      ],
+      "aliases": ["FDFS", "pehla din pehla show"]
+    },
+    {
+      "id": "blockbuster",
+      "en": "Blockbuster",
+      "hi": "ब्लॉकबस्टर",
+      "close": {
+        "hi": "फ़्लॉप"
+      },
+      "hints": [
+        {
+          "hi": "हाउसफ़ुल"
+        },
+        {
+          "hi": "सौ करोड़ पार"
+        }
+      ],
+      "aliases": ["superhit", "सुपरहिट"]
+    },
+    {
+      "id": "flop",
+      "en": "Flop",
+      "hi": "फ़्लॉप",
+      "close": {
+        "hi": "ब्लॉकबस्टर"
+      },
+      "hints": [
+        {
+          "hi": "ख़ाली सीटें"
+        },
+        {
+          "hi": "पहले हफ़्ते में उतरी"
+        }
+      ],
+      "aliases": ["फ्लॉप", "dabba gol"]
+    },
+    {
+      "id": "stuntman",
+      "en": "Stuntman",
+      "hi": "स्टंटमैन",
+      "close": {
+        "hi": "बॉडी डबल"
+      },
+      "hints": [
+        {
+          "hi": "कूदना"
+        },
+        {
+          "hi": "हीरो की जगह ख़तरा उठाए"
+        }
+      ],
+      "aliases": ["stunt double"]
+    },
+    {
+      "id": "director",
+      "en": "Director",
+      "hi": "डायरेक्टर",
+      "close": {
+        "hi": "प्रोड्यूसर"
+      },
+      "hints": [
+        {
+          "hi": "कुर्सी"
+        },
+        {
+          "hi": "कट! एक बार और"
+        }
+      ],
+      "aliases": ["nirdeshak", "निर्देशक", "direktor"]
+    },
+    {
+      "id": "lights-camera-action",
+      "en": "Lights camera action",
+      "hi": "लाइट्स कैमरा एक्शन",
+      "close": {
+        "hi": "कट"
+      },
+      "hints": [
+        {
+          "hi": "शुरुआत"
+        },
+        {
+          "hi": "शूटिंग शुरू, तीन शब्द"
+        }
+      ],
+      "aliases": ["light camera action", "लाइट कैमरा एक्शन"]
+    },
+    {
+      "id": "clapboard",
+      "en": "Clapboard",
+      "hi": "क्लैपबोर्ड",
+      "close": {
+        "hi": "कैमरा"
+      },
+      "hints": [
+        {
+          "hi": "खट"
+        },
+        {
+          "hi": "सीन नंबर, टेक नंबर"
+        }
+      ],
+      "aliases": ["clapper", "clapperboard", "क्लैप"]
+    },
+    {
+      "id": "maa-ki-kasam",
+      "en": "Maa ki kasam",
+      "hi": "माँ की क़सम",
+      "close": {
+        "hi": "बदला"
+      },
+      "hints": [
+        {
+          "hi": "वादा"
+        },
+        {
+          "hi": "माँ के आँसू पर वादा"
+        }
+      ],
+      "aliases": ["maa kasam", "मां की कसम"]
+    },
+    {
+      "id": "badla",
+      "en": "Badla",
+      "hi": "बदला",
+      "close": {
+        "hi": "माँ की क़सम"
+      },
+      "hints": [
+        {
+          "hi": "आग"
+        },
+        {
+          "hi": "पिता के ख़ून का हिसाब"
+        }
+      ],
+      "aliases": ["revenge", "intkaam", "इंतक़ाम"]
+    },
+    {
+      "id": "shaadi-roko",
+      "en": "Shaadi roko",
+      "hi": "शादी रोको",
+      "close": {
+        "hi": "भागकर शादी"
+      },
+      "hints": [
+        {
+          "hi": "मंडप"
+        },
+        {
+          "hi": "आख़िरी पल में दौड़ता हीरो"
+        }
+      ],
+      "aliases": ["ye shaadi nahi ho sakti", "शादी रुकवाना"]
+    },
+    {
+      "id": "smuggler",
+      "en": "Smuggler",
+      "hi": "स्मगलर",
+      "close": {
+        "hi": "डॉन"
+      },
+      "hints": [
+        {
+          "hi": "सोने के बिस्कुट"
+        },
+        {
+          "hi": "बंदरगाह पर रात की डील"
+        }
+      ],
+      "aliases": ["taskar", "तस्कर", "smagler"]
+    },
+    {
+      "id": "aakhir-mein-police",
+      "en": "Aakhir mein police",
+      "hi": "आख़िर में पुलिस",
+      "close": {
+        "hi": "क्लाइमैक्स"
+      },
+      "hints": [
+        {
+          "hi": "सायरन"
+        },
+        {
+          "hi": "लड़ाई के बाद पहुँचे"
+        }
+      ],
+      "aliases": ["police late aati hai", "पुलिस देर से"]
+    },
+    {
+      "id": "godown-fight",
+      "en": "Godown fight",
+      "hi": "गोदाम वाली फ़ाइट",
+      "close": {
+        "hi": "क्लाइमैक्स"
+      },
+      "hints": [
+        {
+          "hi": "बोरियाँ"
+        },
+        {
+          "hi": "सुनसान जगह, ढिशूम-ढिशूम"
+        }
+      ],
+      "aliases": ["godam fight", "warehouse fight"]
+    },
+    {
+      "id": "comedian",
+      "en": "Comedian",
+      "hi": "कॉमेडियन",
+      "close": {
+        "hi": "हीरो का दोस्त"
+      },
+      "hints": [
+        {
+          "hi": "हँसी"
+        },
+        {
+          "hi": "मज़ेदार चेहरे, ग़लतफ़हमियाँ"
+        }
+      ],
+      "aliases": ["comedy wala", "हास्य कलाकार", "komedian"]
+    },
+    {
+      "id": "remake",
+      "en": "Remake",
+      "hi": "रीमेक",
+      "close": {
+        "hi": "सीक्वल"
+      },
+      "hints": [
+        {
+          "hi": "पुरानी कहानी"
+        },
+        {
+          "hi": "वही फ़िल्म, नए चेहरे"
+        }
+      ],
+      "aliases": ["rimake"]
+    },
+    {
+      "id": "sequel",
+      "en": "Sequel",
+      "hi": "सीक्वल",
+      "close": {
+        "hi": "रीमेक"
+      },
+      "hints": [
+        {
+          "hi": "भाग दो"
+        },
+        {
+          "hi": "नाम के पीछे दो"
+        }
+      ],
+      "aliases": ["part 2", "पार्ट टू", "sikwal"]
+    },
+    {
+      "id": "dubbing",
+      "en": "Dubbing",
+      "hi": "डबिंग",
+      "close": {
+        "hi": "सबटाइटल"
+      },
+      "hints": [
+        {
+          "hi": "आवाज़"
+        },
+        {
+          "hi": "दूसरी भाषा में बोलना"
+        }
+      ],
+      "aliases": ["dabbing", "डब", "dub"]
+    },
+    {
+      "id": "saas-bahu-serial",
+      "en": "Saas bahu serial",
+      "hi": "सास-बहू सीरियल",
+      "close": {
+        "hi": "रियलिटी शो"
+      },
+      "hints": [
+        {
+          "hi": "ड्रामा"
+        },
+        {
+          "hi": "तीन बार ज़ूम, साज़िश"
+        }
+      ],
+      "aliases": ["saas bahu", "सास बहू", "serial", "सीरियल", "daily soap"]
+    },
+    {
+      "id": "yaaddasht",
+      "en": "Yaaddasht jaana",
+      "hi": "याददाश्त जाना",
+      "close": {
+        "hi": "डबल रोल"
+      },
+      "hints": [
+        {
+          "hi": "सिर पे चोट"
+        },
+        {
+          "hi": "मैं कौन हूँ?"
+        }
+      ],
+      "aliases": ["memory loss", "amnesia", "yaaddasht", "याददाश्त"]
+    }
+  ]
+}

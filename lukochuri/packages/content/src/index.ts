@@ -6,6 +6,29 @@ import campus from '../packs/campus.json';
 import cricket from '../packs/cricket.json';
 import deshiFood from '../packs/deshi-food.json';
 import dhakaLife from '../packs/dhaka-life.json';
+import enFood from '../packs/en-food.json';
+import enAnimals from '../packs/en-animals.json';
+import enEveryday from '../packs/en-everyday.json';
+import enJobs from '../packs/en-jobs.json';
+import enPlaces from '../packs/en-places.json';
+import enSports from '../packs/en-sports.json';
+import enTravel from '../packs/en-travel.json';
+import enNature from '../packs/en-nature.json';
+import enMovies from '../packs/en-movies.json';
+import enFashion from '../packs/en-fashion.json';
+import enSpicy from '../packs/en-spicy.json';
+import hiKhana from '../packs/hi-khana.json';
+import hiShahar from '../packs/hi-shahar.json';
+import hiJanwar from '../packs/hi-janwar.json';
+import hiCricket from '../packs/hi-cricket.json';
+import hiCollege from '../packs/hi-college.json';
+import hiTyohar from '../packs/hi-tyohar.json';
+import hiKaam from '../packs/hi-kaam.json';
+import hiJagah from '../packs/hi-jagah.json';
+import hiCheezein from '../packs/hi-cheezein.json';
+import hiFilmy from '../packs/hi-filmy.json';
+import hiFashion from '../packs/hi-fashion.json';
+import hiMasala from '../packs/hi-masala.json';
 import eidFestivals from '../packs/eid-festivals.json';
 import jobs from '../packs/jobs.json';
 import moviesDrama from '../packs/movies-drama.json';
@@ -24,7 +47,10 @@ export * from './validate';
  */
 export const PARTY_PASS_ENFORCED = false;
 
-/** Built-in packs in display order: free first, then premium. Checked by the tests. */
+/**
+ * Built-in packs in display order, one language after another (Bangla, English, Hindi), each
+ * free first, then premium. A game only ever lists one language's packs. Checked by the tests.
+ */
 export const BUILT_IN_PACKS: readonly Pack[] = [
   deshiFood,
   dhakaLife,
@@ -38,6 +64,29 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   streetwear,
   moviesDrama,
   spicy,
+  enFood,
+  enAnimals,
+  enEveryday,
+  enJobs,
+  enPlaces,
+  enSports,
+  enTravel,
+  enNature,
+  enMovies,
+  enFashion,
+  enSpicy,
+  hiKhana,
+  hiShahar,
+  hiJanwar,
+  hiCricket,
+  hiCollege,
+  hiTyohar,
+  hiKaam,
+  hiJagah,
+  hiCheezein,
+  hiFilmy,
+  hiFashion,
+  hiMasala,
 ] as Pack[];
 
 /** Packs chosen for a brand-new game, per language. */

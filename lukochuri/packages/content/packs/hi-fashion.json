@@ -1,0 +1,556 @@
+{
+  "id": "hi-fashion",
+  "lang": "hi",
+  "name": {
+    "en": "Fashion",
+    "hi": "फ़ैशन"
+  },
+  "emoji": "🧢",
+  "premium": true,
+  "words": [
+    {
+      "id": "saree",
+      "en": "Saree",
+      "hi": "साड़ी",
+      "close": {
+        "hi": "लहंगा"
+      },
+      "hints": [
+        {
+          "hi": "छह गज़"
+        },
+        {
+          "hi": "पल्लू और ब्लाउज़"
+        }
+      ],
+      "aliases": ["sari", "saadi", "साडी"]
+    },
+    {
+      "id": "lehenga",
+      "en": "Lehenga",
+      "hi": "लहंगा",
+      "close": {
+        "hi": "साड़ी"
+      },
+      "hints": [
+        {
+          "hi": "घेरदार"
+        },
+        {
+          "hi": "दुल्हन की भारी कढ़ाई वाली"
+        }
+      ],
+      "aliases": ["lehnga", "lahanga", "lehenga choli", "लहँगा"]
+    },
+    {
+      "id": "kurta",
+      "en": "Kurta",
+      "hi": "कुर्ता",
+      "close": {
+        "hi": "शेरवानी"
+      },
+      "hints": [
+        {
+          "hi": "ढीला-ढाला"
+        },
+        {
+          "hi": "पजामे के साथ लंबी कमीज़"
+        }
+      ],
+      "aliases": ["kurtaa", "kurta pajama"]
+    },
+    {
+      "id": "sherwani",
+      "en": "Sherwani",
+      "hi": "शेरवानी",
+      "close": {
+        "hi": "कुर्ता"
+      },
+      "hints": [
+        {
+          "hi": "दूल्हा"
+        },
+        {
+          "hi": "घुटनों तक, बटन वाली"
+        }
+      ],
+      "aliases": ["shervani", "sherwaani"]
+    },
+    {
+      "id": "dupatta",
+      "en": "Dupatta",
+      "hi": "दुपट्टा",
+      "close": {
+        "hi": "स्टोल"
+      },
+      "hints": [
+        {
+          "hi": "कंधे पर"
+        },
+        {
+          "hi": "सूट के साथ, सिर ढको"
+        }
+      ],
+      "aliases": ["chunni", "चुन्नी", "odhni", "ओढ़नी", "dupata"]
+    },
+    {
+      "id": "salwar-kameez",
+      "en": "Salwar kameez",
+      "hi": "सलवार कमीज़",
+      "close": {
+        "hi": "कुर्ती"
+      },
+      "hints": [
+        {
+          "hi": "सूट"
+        },
+        {
+          "hi": "दुपट्टे के साथ पूरा सेट"
+        }
+      ],
+      "aliases": ["salwar suit", "सलवार सूट", "suit", "shalwar kameez"]
+    },
+    {
+      "id": "kurti",
+      "en": "Kurti",
+      "hi": "कुर्ती",
+      "close": {
+        "hi": "टॉप"
+      },
+      "hints": [
+        {
+          "hi": "छोटी"
+        },
+        {
+          "hi": "जींस के साथ भी"
+        }
+      ],
+      "aliases": ["kurtee"]
+    },
+    {
+      "id": "dhoti",
+      "en": "Dhoti",
+      "hi": "धोती",
+      "close": {
+        "hi": "लुंगी"
+      },
+      "hints": [
+        {
+          "hi": "सफ़ेद"
+        },
+        {
+          "hi": "बिना सिला, कमर पर लपेटो"
+        }
+      ],
+      "aliases": ["dhotee"]
+    },
+    {
+      "id": "lungi",
+      "en": "Lungi",
+      "hi": "लुंगी",
+      "close": {
+        "hi": "धोती"
+      },
+      "hints": [
+        {
+          "hi": "चौख़ाना"
+        },
+        {
+          "hi": "घर में आराम, ऊपर मोड़ो"
+        }
+      ],
+      "aliases": ["lungee", "tehmat", "तहमद"]
+    },
+    {
+      "id": "jeans",
+      "en": "Jeans",
+      "hi": "जींस",
+      "close": {
+        "hi": "पजामा"
+      },
+      "hints": [
+        {
+          "hi": "डेनिम"
+        },
+        {
+          "hi": "नीली, कभी धोते नहीं"
+        }
+      ],
+      "aliases": ["jeens", "जीन्स", "denim"]
+    },
+    {
+      "id": "pajama",
+      "en": "Pajama",
+      "hi": "पजामा",
+      "close": {
+        "hi": "शॉर्ट्स"
+      },
+      "hints": [
+        {
+          "hi": "नाड़ा"
+        },
+        {
+          "hi": "रात को सोने वाला"
+        }
+      ],
+      "aliases": ["pyjama", "payjama", "पाजामा", "पायजामा"]
+    },
+    {
+      "id": "hoodie",
+      "en": "Hoodie",
+      "hi": "हुडी",
+      "close": {
+        "hi": "स्वेटर"
+      },
+      "hints": [
+        {
+          "hi": "टोपी वाली"
+        },
+        {
+          "hi": "आगे जेब, सिर ढको"
+        }
+      ],
+      "aliases": ["hudi", "hoody"]
+    },
+    {
+      "id": "sweater",
+      "en": "Sweater",
+      "hi": "स्वेटर",
+      "close": {
+        "hi": "हुडी"
+      },
+      "hints": [
+        {
+          "hi": "ऊन"
+        },
+        {
+          "hi": "नानी ने बुना"
+        }
+      ],
+      "aliases": ["sweatar", "स्वैटर", "jumper"]
+    },
+    {
+      "id": "leather-jacket",
+      "en": "Leather jacket",
+      "hi": "लेदर जैकेट",
+      "close": {
+        "hi": "हुडी"
+      },
+      "hints": [
+        {
+          "hi": "चमड़ा"
+        },
+        {
+          "hi": "बाइकर स्टाइल, चेन वाली"
+        }
+      ],
+      "aliases": ["jacket", "जैकेट", "leder jacket"]
+    },
+    {
+      "id": "jhumka",
+      "en": "Jhumka",
+      "hi": "झुमका",
+      "close": {
+        "hi": "बाली"
+      },
+      "hints": [
+        {
+          "hi": "कान"
+        },
+        {
+          "hi": "घंटी जैसा लटकता गहना"
+        }
+      ],
+      "aliases": ["jhumki", "झुमकी", "jhumke", "झुमके"]
+    },
+    {
+      "id": "nath",
+      "en": "Nath",
+      "hi": "नथ",
+      "close": {
+        "hi": "नोज़ पिन"
+      },
+      "hints": [
+        {
+          "hi": "नाक"
+        },
+        {
+          "hi": "दुल्हन की बड़ी गोल"
+        }
+      ],
+      "aliases": ["nose ring", "nathni", "नथनी"]
+    },
+    {
+      "id": "payal",
+      "en": "Payal",
+      "hi": "पायल",
+      "close": {
+        "hi": "बिछिया"
+      },
+      "hints": [
+        {
+          "hi": "छम-छम"
+        },
+        {
+          "hi": "टखने में चाँदी की"
+        }
+      ],
+      "aliases": ["paayal", "anklet", "pajeb", "पाज़ेब"]
+    },
+    {
+      "id": "chudiyan",
+      "en": "Chudiyan",
+      "hi": "चूड़ियाँ",
+      "close": {
+        "hi": "कंगन"
+      },
+      "hints": [
+        {
+          "hi": "खनक"
+        },
+        {
+          "hi": "कलाई में काँच की"
+        }
+      ],
+      "aliases": ["chudi", "चूड़ी", "bangles", "choodiyan", "चूड़ियां"]
+    },
+    {
+      "id": "bindi",
+      "en": "Bindi",
+      "hi": "बिंदी",
+      "close": {
+        "hi": "काजल"
+      },
+      "hints": [
+        {
+          "hi": "माथा"
+        },
+        {
+          "hi": "दो भौंहों के बीच"
+        }
+      ],
+      "aliases": ["bindiya", "बिंदिया"]
+    },
+    {
+      "id": "kajal",
+      "en": "Kajal",
+      "hi": "काजल",
+      "close": {
+        "hi": "लिपस्टिक"
+      },
+      "hints": [
+        {
+          "hi": "आँखें"
+        },
+        {
+          "hi": "काली लकीर, नज़र न लगे"
+        }
+      ],
+      "aliases": ["kaajal", "surma", "सुरमा", "eyeliner"]
+    },
+    {
+      "id": "lipstick",
+      "en": "Lipstick",
+      "hi": "लिपस्टिक",
+      "close": {
+        "hi": "काजल"
+      },
+      "hints": [
+        {
+          "hi": "होंठ"
+        },
+        {
+          "hi": "लाल रंग, कप पर निशान"
+        }
+      ],
+      "aliases": ["lipistick", "लिप्स्टिक"]
+    },
+    {
+      "id": "nail-polish",
+      "en": "Nail polish",
+      "hi": "नेल पॉलिश",
+      "close": {
+        "hi": "मेहंदी"
+      },
+      "hints": [
+        {
+          "hi": "नाख़ून"
+        },
+        {
+          "hi": "फूँक मारकर सुखाओ"
+        }
+      ],
+      "aliases": ["nail paint", "नेल पेंट"]
+    },
+    {
+      "id": "sunglasses",
+      "en": "Sunglasses",
+      "hi": "धूप का चश्मा",
+      "close": {
+        "hi": "टोपी"
+      },
+      "hints": [
+        {
+          "hi": "काले शीशे"
+        },
+        {
+          "hi": "हीरो स्टाइल, आँखें छुपाओ"
+        }
+      ],
+      "aliases": ["sunglass", "चश्मा", "chashma", "goggles", "गॉगल्स", "सनग्लासेस"]
+    },
+    {
+      "id": "topi",
+      "en": "Topi",
+      "hi": "टोपी",
+      "close": {
+        "hi": "पगड़ी"
+      },
+      "hints": [
+        {
+          "hi": "सिर"
+        },
+        {
+          "hi": "धूप से बचाए, उलटी पहनो"
+        }
+      ],
+      "aliases": ["cap", "कैप", "hat", "हैट"]
+    },
+    {
+      "id": "pagdi",
+      "en": "Pagdi",
+      "hi": "पगड़ी",
+      "close": {
+        "hi": "साफ़ा"
+      },
+      "hints": [
+        {
+          "hi": "शान"
+        },
+        {
+          "hi": "कपड़ा लपेटकर सिर पर बाँधा"
+        }
+      ],
+      "aliases": ["pagri", "पगरी", "turban"]
+    },
+    {
+      "id": "jutti",
+      "en": "Jutti",
+      "hi": "जूती",
+      "close": {
+        "hi": "हवाई चप्पल"
+      },
+      "hints": [
+        {
+          "hi": "कढ़ाई वाली"
+        },
+        {
+          "hi": "पंजाबी, नुकीली नोक"
+        }
+      ],
+      "aliases": ["juti", "mojari", "मोजड़ी", "joothi"]
+    },
+    {
+      "id": "hawai-chappal",
+      "en": "Hawai chappal",
+      "hi": "हवाई चप्पल",
+      "close": {
+        "hi": "जूती"
+      },
+      "hints": [
+        {
+          "hi": "घर में"
+        },
+        {
+          "hi": "रबर की, नीली पट्टी"
+        }
+      ],
+      "aliases": ["chappal", "चप्पल", "flip flop", "flip-flops"]
+    },
+    {
+      "id": "sneakers",
+      "en": "Sneakers",
+      "hi": "स्नीकर्स",
+      "close": {
+        "hi": "हील्स"
+      },
+      "hints": [
+        {
+          "hi": "फीते"
+        },
+        {
+          "hi": "सफ़ेद जूते, दौड़ो भी"
+        }
+      ],
+      "aliases": ["sneaker", "sports shoes", "स्पोर्ट्स शूज़", "joote"]
+    },
+    {
+      "id": "heels",
+      "en": "Heels",
+      "hi": "हील्स",
+      "close": {
+        "hi": "स्नीकर्स"
+      },
+      "hints": [
+        {
+          "hi": "ऊँचाई"
+        },
+        {
+          "hi": "नुकीली एड़ी, खट-खट"
+        }
+      ],
+      "aliases": ["high heels", "हाई हील्स", "sandal heels"]
+    },
+    {
+      "id": "belt",
+      "en": "Belt",
+      "hi": "बेल्ट",
+      "close": {
+        "hi": "बटुआ"
+      },
+      "hints": [
+        {
+          "hi": "बकल"
+        },
+        {
+          "hi": "कमर पर कसी"
+        }
+      ],
+      "aliases": ["beltt"]
+    },
+    {
+      "id": "handbag",
+      "en": "Handbag",
+      "hi": "हैंडबैग",
+      "close": {
+        "hi": "बटुआ"
+      },
+      "hints": [
+        {
+          "hi": "हाथ में"
+        },
+        {
+          "hi": "लिपस्टिक, चाबी, सब अंदर"
+        }
+      ],
+      "aliases": ["purse", "पर्स", "bag", "बैग"]
+    },
+    {
+      "id": "tie",
+      "en": "Tie",
+      "hi": "टाई",
+      "close": {
+        "hi": "बो टाई"
+      },
+      "hints": [
+        {
+          "hi": "गले में"
+        },
+        {
+          "hi": "ऑफ़िस वाली गाँठ, कमीज़ पर"
+        }
+      ],
+      "aliases": ["necktie", "नेकटाई", "taai"]
+    }
+  ]
+}

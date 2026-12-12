@@ -24,6 +24,31 @@ const FREE = [
   'objects',
 ];
 const PREMIUM = ['streetwear', 'movies-drama', 'spicy'];
+const EN_FREE = [
+  'en-food',
+  'en-animals',
+  'en-everyday',
+  'en-jobs',
+  'en-places',
+  'en-sports',
+  'en-travel',
+  'en-nature',
+];
+const EN_PREMIUM = ['en-movies', 'en-fashion', 'en-spicy'];
+const HI_FREE = [
+  'hi-khana',
+  'hi-shahar',
+  'hi-janwar',
+  'hi-cricket',
+  'hi-college',
+  'hi-tyohar',
+  'hi-kaam',
+  'hi-jagah',
+  'hi-cheezein',
+];
+const HI_PREMIUM = ['hi-filmy', 'hi-fashion', 'hi-masala'];
+const ALL_PREMIUM = [...PREMIUM, ...EN_PREMIUM, ...HI_PREMIUM];
+const ADULT = ['spicy', 'en-spicy', 'hi-masala'];
 
 describe('built-in packs', () => {
   it('pass validation', () => {
@@ -32,11 +57,18 @@ describe('built-in packs', () => {
   });
 
   it('are the packs in the spec, with the right flags and sizes', () => {
-    expect(BUILT_IN_PACKS.map((p) => p.id)).toEqual([...FREE, ...PREMIUM]);
+    expect(BUILT_IN_PACKS.map((p) => p.id)).toEqual([
+      ...FREE,
+      ...PREMIUM,
+      ...EN_FREE,
+      ...EN_PREMIUM,
+      ...HI_FREE,
+      ...HI_PREMIUM,
+    ]);
     for (const p of BUILT_IN_PACKS) {
-      const premium = PREMIUM.includes(p.id);
+      const premium = ALL_PREMIUM.includes(p.id);
       expect(p.premium, p.id).toBe(premium);
-      expect(p.adult === true, p.id).toBe(p.id === 'spicy');
+      expect(p.adult === true, p.id).toBe(ADULT.includes(p.id));
       expect(p.words.length, p.id).toBeGreaterThanOrEqual(
         premium ? MIN_PREMIUM_WORDS : MIN_FREE_WORDS,
       );

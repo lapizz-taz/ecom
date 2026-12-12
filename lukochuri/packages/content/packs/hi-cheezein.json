@@ -1,0 +1,1066 @@
+{
+  "id": "hi-cheezein",
+  "lang": "hi",
+  "name": {
+    "en": "Everyday Objects",
+    "hi": "रोज़ की चीज़ें"
+  },
+  "emoji": "🧺",
+  "premium": false,
+  "words": [
+    {
+      "id": "balti",
+      "en": "Balti",
+      "hi": "बाल्टी",
+      "close": {
+        "hi": "मग"
+      },
+      "hints": [
+        {
+          "hi": "पानी भरो"
+        },
+        {
+          "hi": "नहाने का पानी, प्लास्टिक"
+        }
+      ],
+      "aliases": ["bucket", "baalti"]
+    },
+    {
+      "id": "lota",
+      "en": "Lota",
+      "hi": "लोटा",
+      "close": {
+        "hi": "मग"
+      },
+      "hints": [
+        {
+          "hi": "पीतल"
+        },
+        {
+          "hi": "गोल बर्तन, पानी डालो"
+        }
+      ],
+      "aliases": ["lotaa", "lotta"]
+    },
+    {
+      "id": "jhaadu",
+      "en": "Jhaadu",
+      "hi": "झाड़ू",
+      "close": {
+        "hi": "पोछा"
+      },
+      "hints": [
+        {
+          "hi": "सफ़ाई"
+        },
+        {
+          "hi": "सींकों वाली, फ़र्श बुहारो"
+        }
+      ],
+      "aliases": ["jhadu", "broom", "झाडू"]
+    },
+    {
+      "id": "pochha",
+      "en": "Pochha",
+      "hi": "पोछा",
+      "close": {
+        "hi": "झाड़ू"
+      },
+      "hints": [
+        {
+          "hi": "चमकता फ़र्श"
+        },
+        {
+          "hi": "बाल्टी में भिगोकर फ़र्श"
+        }
+      ],
+      "aliases": ["pocha", "mop", "पोंछा"]
+    },
+    {
+      "id": "chhalni",
+      "en": "Chhalni",
+      "hi": "छलनी",
+      "close": {
+        "hi": "कद्दूकस"
+      },
+      "hints": [
+        {
+          "hi": "छेद"
+        },
+        {
+          "hi": "चाय या आटा छानो"
+        }
+      ],
+      "aliases": ["chalni", "channi", "छन्नी", "strainer"]
+    },
+    {
+      "id": "belan",
+      "en": "Belan",
+      "hi": "बेलन",
+      "close": {
+        "hi": "चकला"
+      },
+      "hints": [
+        {
+          "hi": "रोटी"
+        },
+        {
+          "hi": "गोल डंडा, आटा बेलो"
+        }
+      ],
+      "aliases": ["rolling pin", "belna", "बेलना"]
+    },
+    {
+      "id": "tawa",
+      "en": "Tawa",
+      "hi": "तवा",
+      "close": {
+        "hi": "कड़ाही"
+      },
+      "hints": [
+        {
+          "hi": "गरम"
+        },
+        {
+          "hi": "रोटी सेंकने वाला"
+        }
+      ],
+      "aliases": ["tava", "tawaa"]
+    },
+    {
+      "id": "kadhai",
+      "en": "Kadhai",
+      "hi": "कड़ाही",
+      "close": {
+        "hi": "तवा"
+      },
+      "hints": [
+        {
+          "hi": "तलना"
+        },
+        {
+          "hi": "पकौड़े तलने वाली"
+        }
+      ],
+      "aliases": ["karahi", "kadai", "कढ़ाई", "kadhaai"]
+    },
+    {
+      "id": "pressure-cooker",
+      "en": "Pressure cooker",
+      "hi": "प्रेशर कुकर",
+      "close": {
+        "hi": "कड़ाही"
+      },
+      "hints": [
+        {
+          "hi": "सीटी"
+        },
+        {
+          "hi": "तीन सीटी में दाल"
+        }
+      ],
+      "aliases": ["cooker", "कुकर", "presher cooker"]
+    },
+    {
+      "id": "chimta",
+      "en": "Chimta",
+      "hi": "चिमटा",
+      "close": {
+        "hi": "सँड़सी"
+      },
+      "hints": [
+        {
+          "hi": "पकड़"
+        },
+        {
+          "hi": "गरम रोटी पलटो"
+        }
+      ],
+      "aliases": ["chimata", "tongs"]
+    },
+    {
+      "id": "matka",
+      "en": "Matka",
+      "hi": "मटका",
+      "close": {
+        "hi": "सुराही"
+      },
+      "hints": [
+        {
+          "hi": "मिट्टी"
+        },
+        {
+          "hi": "गर्मी में ठंडा पानी"
+        }
+      ],
+      "aliases": ["matkaa", "ghada", "घड़ा", "मटकी"]
+    },
+    {
+      "id": "ketli",
+      "en": "Ketli",
+      "hi": "केतली",
+      "close": {
+        "hi": "थर्मस"
+      },
+      "hints": [
+        {
+          "hi": "भाप"
+        },
+        {
+          "hi": "चाय उबालने वाली"
+        }
+      ],
+      "aliases": ["kettle", "kitli", "केटली"]
+    },
+    {
+      "id": "katori",
+      "en": "Katori",
+      "hi": "कटोरी",
+      "close": {
+        "hi": "थाली"
+      },
+      "hints": [
+        {
+          "hi": "छोटी"
+        },
+        {
+          "hi": "दाल या सब्ज़ी रखो"
+        }
+      ],
+      "aliases": ["bowl", "katoree"]
+    },
+    {
+      "id": "gilas",
+      "en": "Gilas",
+      "hi": "गिलास",
+      "close": {
+        "hi": "कप"
+      },
+      "hints": [
+        {
+          "hi": "पानी"
+        },
+        {
+          "hi": "पियो, स्टील या काँच"
+        }
+      ],
+      "aliases": ["glass", "ग्लास", "gilaas"]
+    },
+    {
+      "id": "chammach",
+      "en": "Chammach",
+      "hi": "चम्मच",
+      "close": {
+        "hi": "काँटा"
+      },
+      "hints": [
+        {
+          "hi": "हिलाओ"
+        },
+        {
+          "hi": "चीनी डालो, दाल खाओ"
+        }
+      ],
+      "aliases": ["spoon", "chamach", "चमचा", "chamcha"]
+    },
+    {
+      "id": "chaku",
+      "en": "Chaku",
+      "hi": "चाकू",
+      "close": {
+        "hi": "कैंची"
+      },
+      "hints": [
+        {
+          "hi": "धार"
+        },
+        {
+          "hi": "सब्ज़ी काटो"
+        }
+      ],
+      "aliases": ["knife", "chakku", "छुरी"]
+    },
+    {
+      "id": "kainchi",
+      "en": "Kainchi",
+      "hi": "कैंची",
+      "close": {
+        "hi": "चाकू"
+      },
+      "hints": [
+        {
+          "hi": "दो फलक"
+        },
+        {
+          "hi": "कागज़ और कपड़ा काटो"
+        }
+      ],
+      "aliases": ["scissors", "qainchi", "kenchi"]
+    },
+    {
+      "id": "sui-dhaga",
+      "en": "Sui dhaga",
+      "hi": "सुई-धागा",
+      "close": {
+        "hi": "बटन"
+      },
+      "hints": [
+        {
+          "hi": "नोक"
+        },
+        {
+          "hi": "फटा कपड़ा सिलो"
+        }
+      ],
+      "aliases": ["sui", "सुई", "needle"]
+    },
+    {
+      "id": "taala",
+      "en": "Taala",
+      "hi": "ताला",
+      "close": {
+        "hi": "चाबी"
+      },
+      "hints": [
+        {
+          "hi": "सुरक्षा"
+        },
+        {
+          "hi": "दरवाज़े पर लटका"
+        }
+      ],
+      "aliases": ["lock", "tala"]
+    },
+    {
+      "id": "chaabi",
+      "en": "Chaabi",
+      "hi": "चाबी",
+      "close": {
+        "hi": "ताला"
+      },
+      "hints": [
+        {
+          "hi": "गुच्छा"
+        },
+        {
+          "hi": "खोलो और बंद करो"
+        }
+      ],
+      "aliases": ["chabi", "key", "चाभी", "chaabhi"]
+    },
+    {
+      "id": "chhata",
+      "en": "Chhata",
+      "hi": "छाता",
+      "close": {
+        "hi": "रेनकोट"
+      },
+      "hints": [
+        {
+          "hi": "बारिश"
+        },
+        {
+          "hi": "खोलो, भीगने से बचो"
+        }
+      ],
+      "aliases": ["chhaata", "umbrella", "छतरी", "chatri"]
+    },
+    {
+      "id": "torch",
+      "en": "Torch",
+      "hi": "टॉर्च",
+      "close": {
+        "hi": "मोमबत्ती"
+      },
+      "hints": [
+        {
+          "hi": "बत्ती गुल"
+        },
+        {
+          "hi": "बैटरी वाली रोशनी"
+        }
+      ],
+      "aliases": ["tarch", "टार्च", "flashlight"]
+    },
+    {
+      "id": "mombatti",
+      "en": "Mombatti",
+      "hi": "मोमबत्ती",
+      "close": {
+        "hi": "टॉर्च"
+      },
+      "hints": [
+        {
+          "hi": "पिघलना"
+        },
+        {
+          "hi": "बत्ती गई तो जलाओ"
+        }
+      ],
+      "aliases": ["candle", "mombati", "मोमबती"]
+    },
+    {
+      "id": "pankha",
+      "en": "Pankha",
+      "hi": "पंखा",
+      "close": {
+        "hi": "कूलर"
+      },
+      "hints": [
+        {
+          "hi": "घूमता"
+        },
+        {
+          "hi": "छत पर तीन ब्लेड"
+        }
+      ],
+      "aliases": ["fan", "pankhaa", "सीलिंग फ़ैन"]
+    },
+    {
+      "id": "cooler",
+      "en": "Cooler",
+      "hi": "कूलर",
+      "close": {
+        "hi": "पंखा"
+      },
+      "hints": [
+        {
+          "hi": "घास की जाली"
+        },
+        {
+          "hi": "पानी भरो, ठंडी हवा"
+        }
+      ],
+      "aliases": ["kooler", "कुलर"]
+    },
+    {
+      "id": "ac",
+      "en": "AC",
+      "hi": "एसी",
+      "close": {
+        "hi": "कूलर"
+      },
+      "hints": [
+        {
+          "hi": "ठंडक"
+        },
+        {
+          "hi": "सोलह पर ठंडा कमरा"
+        }
+      ],
+      "aliases": ["air conditioner", "एयर कंडीशनर"]
+    },
+    {
+      "id": "fridge",
+      "en": "Fridge",
+      "hi": "फ़्रिज",
+      "close": {
+        "hi": "अलमारी"
+      },
+      "hints": [
+        {
+          "hi": "ठंडा"
+        },
+        {
+          "hi": "बर्फ़ और बचा खाना"
+        }
+      ],
+      "aliases": ["refrigerator", "फ्रिज", "freeze", "फ्रीज"]
+    },
+    {
+      "id": "almari",
+      "en": "Almari",
+      "hi": "अलमारी",
+      "close": {
+        "hi": "संदूक"
+      },
+      "hints": [
+        {
+          "hi": "कपड़े"
+        },
+        {
+          "hi": "स्टील की, ताले वाली"
+        }
+      ],
+      "aliases": ["almirah", "almira", "अलमीरा", "wardrobe"]
+    },
+    {
+      "id": "sandook",
+      "en": "Sandook",
+      "hi": "संदूक",
+      "close": {
+        "hi": "अलमारी"
+      },
+      "hints": [
+        {
+          "hi": "पुराना"
+        },
+        {
+          "hi": "पलंग के नीचे बक्सा"
+        }
+      ],
+      "aliases": ["sanduk", "trunk", "बक्सा", "baksa"]
+    },
+    {
+      "id": "charpai",
+      "en": "Charpai",
+      "hi": "चारपाई",
+      "close": {
+        "hi": "पलंग"
+      },
+      "hints": [
+        {
+          "hi": "आँगन में"
+        },
+        {
+          "hi": "रस्सी से बुनी खाट"
+        }
+      ],
+      "aliases": ["khaat", "खाट", "khatiya", "खटिया", "charpayi"]
+    },
+    {
+      "id": "takiya",
+      "en": "Takiya",
+      "hi": "तकिया",
+      "close": {
+        "hi": "रज़ाई"
+      },
+      "hints": [
+        {
+          "hi": "नरम"
+        },
+        {
+          "hi": "सिर के नीचे"
+        }
+      ],
+      "aliases": ["pillow", "takia"]
+    },
+    {
+      "id": "razai",
+      "en": "Razai",
+      "hi": "रज़ाई",
+      "close": {
+        "hi": "कंबल"
+      },
+      "hints": [
+        {
+          "hi": "सर्दी"
+        },
+        {
+          "hi": "रुई भरी, ओढ़कर सोओ"
+        }
+      ],
+      "aliases": ["rajai", "रजाई", "quilt"]
+    },
+    {
+      "id": "chatai",
+      "en": "Chatai",
+      "hi": "चटाई",
+      "close": {
+        "hi": "दरी"
+      },
+      "hints": [
+        {
+          "hi": "बिछाना"
+        },
+        {
+          "hi": "ज़मीन पर बैठने को"
+        }
+      ],
+      "aliases": ["chattai", "mat"]
+    },
+    {
+      "id": "machhardani",
+      "en": "Machhardani",
+      "hi": "मच्छरदानी",
+      "close": {
+        "hi": "पर्दा"
+      },
+      "hints": [
+        {
+          "hi": "जाली"
+        },
+        {
+          "hi": "रात को पलंग पर तानो"
+        }
+      ],
+      "aliases": ["mosquito net", "machardani"]
+    },
+    {
+      "id": "parda",
+      "en": "Parda",
+      "hi": "पर्दा",
+      "close": {
+        "hi": "खिड़की"
+      },
+      "hints": [
+        {
+          "hi": "कपड़ा"
+        },
+        {
+          "hi": "खिड़की पर लटका, धूप रोके"
+        }
+      ],
+      "aliases": ["curtain", "parada", "परदा"]
+    },
+    {
+      "id": "aaina",
+      "en": "Aaina",
+      "hi": "आईना",
+      "close": {
+        "hi": "कंघी"
+      },
+      "hints": [
+        {
+          "hi": "चेहरा"
+        },
+        {
+          "hi": "अपना ही अक्स दिखे"
+        }
+      ],
+      "aliases": ["mirror", "shisha", "शीशा", "aina", "आइना", "darpan"]
+    },
+    {
+      "id": "kanghi",
+      "en": "Kanghi",
+      "hi": "कंघी",
+      "close": {
+        "hi": "ब्रश"
+      },
+      "hints": [
+        {
+          "hi": "दाँते"
+        },
+        {
+          "hi": "बाल सँवारो"
+        }
+      ],
+      "aliases": ["comb", "kangi", "kanghee"]
+    },
+    {
+      "id": "toothbrush",
+      "en": "Toothbrush",
+      "hi": "टूथब्रश",
+      "close": {
+        "hi": "दातून"
+      },
+      "hints": [
+        {
+          "hi": "सुबह"
+        },
+        {
+          "hi": "दाँत चमकाओ"
+        }
+      ],
+      "aliases": ["brush", "ब्रश"]
+    },
+    {
+      "id": "sabun",
+      "en": "Sabun",
+      "hi": "साबुन",
+      "close": {
+        "hi": "शैम्पू"
+      },
+      "hints": [
+        {
+          "hi": "झाग"
+        },
+        {
+          "hi": "नहाते वक़्त फिसले"
+        }
+      ],
+      "aliases": ["soap", "saabun"]
+    },
+    {
+      "id": "tauliya",
+      "en": "Tauliya",
+      "hi": "तौलिया",
+      "close": {
+        "hi": "गमछा"
+      },
+      "hints": [
+        {
+          "hi": "गीला"
+        },
+        {
+          "hi": "नहाकर बदन पोंछो"
+        }
+      ],
+      "aliases": ["towel", "toliya", "तोलिया"]
+    },
+    {
+      "id": "remote",
+      "en": "Remote",
+      "hi": "रिमोट",
+      "close": {
+        "hi": "स्विच बोर्ड"
+      },
+      "hints": [
+        {
+          "hi": "टीवी"
+        },
+        {
+          "hi": "सोफ़े में गुम, चैनल बदलो"
+        }
+      ],
+      "aliases": ["rimot", "remot"]
+    },
+    {
+      "id": "charger",
+      "en": "Charger",
+      "hi": "चार्जर",
+      "close": {
+        "hi": "पावर बैंक"
+      },
+      "hints": [
+        {
+          "hi": "तार"
+        },
+        {
+          "hi": "फ़ोन की बैटरी भरे"
+        }
+      ],
+      "aliases": ["chargar"]
+    },
+    {
+      "id": "earphone",
+      "en": "Earphone",
+      "hi": "ईयरफ़ोन",
+      "close": {
+        "hi": "स्पीकर"
+      },
+      "hints": [
+        {
+          "hi": "कान"
+        },
+        {
+          "hi": "उलझे तार, गाने सुनो"
+        }
+      ],
+      "aliases": ["earphones", "headphone", "हेडफ़ोन", "इयरफोन"]
+    },
+    {
+      "id": "press",
+      "en": "Press",
+      "hi": "प्रेस",
+      "close": {
+        "hi": "वॉशिंग मशीन"
+      },
+      "hints": [
+        {
+          "hi": "गरम"
+        },
+        {
+          "hi": "कपड़ों की सिलवटें हटाओ"
+        }
+      ],
+      "aliases": ["istri", "इस्त्री", "iron", "istari"]
+    },
+    {
+      "id": "washing-machine",
+      "en": "Washing machine",
+      "hi": "वॉशिंग मशीन",
+      "close": {
+        "hi": "प्रेस"
+      },
+      "hints": [
+        {
+          "hi": "घूमना"
+        },
+        {
+          "hi": "डिटर्जेंट डालो, कपड़े घुमाओ"
+        }
+      ],
+      "aliases": ["washing machin", "वाशिंग मशीन"]
+    },
+    {
+      "id": "rassi",
+      "en": "Rassi",
+      "hi": "रस्सी",
+      "close": {
+        "hi": "धागा"
+      },
+      "hints": [
+        {
+          "hi": "गाँठ"
+        },
+        {
+          "hi": "कपड़े सुखाने को तनी"
+        }
+      ],
+      "aliases": ["rope", "rassee"]
+    },
+    {
+      "id": "ghadi",
+      "en": "Ghadi",
+      "hi": "घड़ी",
+      "close": {
+        "hi": "कैलेंडर"
+      },
+      "hints": [
+        {
+          "hi": "टिक-टिक"
+        },
+        {
+          "hi": "दीवार पर, वक़्त बताए"
+        }
+      ],
+      "aliases": ["clock", "watch"]
+    },
+    {
+      "id": "calendar",
+      "en": "Calendar",
+      "hi": "कैलेंडर",
+      "close": {
+        "hi": "घड़ी"
+      },
+      "hints": [
+        {
+          "hi": "तारीख़"
+        },
+        {
+          "hi": "दीवार पर, महीने के पन्ने"
+        }
+      ],
+      "aliases": ["kalendar", "कलेंडर"]
+    },
+    {
+      "id": "akhbar",
+      "en": "Akhbar",
+      "hi": "अख़बार",
+      "close": {
+        "hi": "मैगज़ीन"
+      },
+      "hints": [
+        {
+          "hi": "सुबह"
+        },
+        {
+          "hi": "ख़बरें, चाय के साथ"
+        }
+      ],
+      "aliases": ["newspaper", "akhbaar", "अखबार", "paper"]
+    },
+    {
+      "id": "paydaan",
+      "en": "Paydaan",
+      "hi": "पायदान",
+      "close": {
+        "hi": "चटाई"
+      },
+      "hints": [
+        {
+          "hi": "दरवाज़े पर"
+        },
+        {
+          "hi": "पैर पोंछो, अंदर आओ"
+        }
+      ],
+      "aliases": ["doormat", "paidaan", "पावदान"]
+    },
+    {
+      "id": "gamla",
+      "en": "Gamla",
+      "hi": "गमला",
+      "close": {
+        "hi": "क्यारी"
+      },
+      "hints": [
+        {
+          "hi": "पौधा"
+        },
+        {
+          "hi": "बालकनी में मिट्टी वाला"
+        }
+      ],
+      "aliases": ["gamlaa", "flower pot", "pot"]
+    },
+    {
+      "id": "tiffin",
+      "en": "Tiffin",
+      "hi": "टिफ़िन",
+      "close": {
+        "hi": "बोतल"
+      },
+      "hints": [
+        {
+          "hi": "डिब्बा"
+        },
+        {
+          "hi": "दफ़्तर का खाना, तीन खाने"
+        }
+      ],
+      "aliases": ["tiffin box", "dabba", "डब्बा", "टिफिन"]
+    },
+    {
+      "id": "bottle",
+      "en": "Bottle",
+      "hi": "बोतल",
+      "close": {
+        "hi": "थर्मस"
+      },
+      "hints": [
+        {
+          "hi": "ढक्कन"
+        },
+        {
+          "hi": "पानी भरो, साथ ले जाओ"
+        }
+      ],
+      "aliases": ["botal", "bottel"]
+    },
+    {
+      "id": "agarbatti",
+      "en": "Agarbatti",
+      "hi": "अगरबत्ती",
+      "close": {
+        "hi": "धूपबत्ती"
+      },
+      "hints": [
+        {
+          "hi": "ख़ुशबू"
+        },
+        {
+          "hi": "पूजा में धुएँ की लकीर"
+        }
+      ],
+      "aliases": ["agarbati", "incense", "अगरबती"]
+    },
+    {
+      "id": "machis",
+      "en": "Machis",
+      "hi": "माचिस",
+      "close": {
+        "hi": "लाइटर"
+      },
+      "hints": [
+        {
+          "hi": "तीली"
+        },
+        {
+          "hi": "रगड़ो और आग"
+        }
+      ],
+      "aliases": ["matchbox", "maachis", "माचिस की डिब्बी"]
+    },
+    {
+      "id": "kudedaan",
+      "en": "Kudedaan",
+      "hi": "कूड़ेदान",
+      "close": {
+        "hi": "झाड़ू"
+      },
+      "hints": [
+        {
+          "hi": "कचरा"
+        },
+        {
+          "hi": "ढक्कन वाला डिब्बा"
+        }
+      ],
+      "aliases": ["dustbin", "डस्टबिन", "kooda daan", "kachra dabba"]
+    },
+    {
+      "id": "sil-batta",
+      "en": "Sil batta",
+      "hi": "सिल-बट्टा",
+      "close": {
+        "hi": "मिक्सी"
+      },
+      "hints": [
+        {
+          "hi": "पत्थर"
+        },
+        {
+          "hi": "चटनी पीसने का पुराना तरीका"
+        }
+      ],
+      "aliases": ["sil lodha", "सिल-लोढ़ा"]
+    },
+    {
+      "id": "mixie",
+      "en": "Mixie",
+      "hi": "मिक्सी",
+      "close": {
+        "hi": "सिल-बट्टा"
+      },
+      "hints": [
+        {
+          "hi": "घर्र-घर्र"
+        },
+        {
+          "hi": "मसाला पीसे, जूस बनाए"
+        }
+      ],
+      "aliases": ["mixer", "मिक्सर", "mixer grinder", "mixi"]
+    },
+    {
+      "id": "handpump",
+      "en": "Handpump",
+      "hi": "हैंडपंप",
+      "close": {
+        "hi": "नल"
+      },
+      "hints": [
+        {
+          "hi": "हत्था"
+        },
+        {
+          "hi": "दबाओ, ज़मीन से पानी"
+        }
+      ],
+      "aliases": ["nalka", "नलका", "chapakal", "चापाकल"]
+    },
+    {
+      "id": "nal",
+      "en": "Nal",
+      "hi": "नल",
+      "close": {
+        "hi": "हैंडपंप"
+      },
+      "hints": [
+        {
+          "hi": "टपक"
+        },
+        {
+          "hi": "घुमाओ, पानी आए"
+        }
+      ],
+      "aliases": ["tap", "nall", "टोंटी", "tonti"]
+    },
+    {
+      "id": "kursi",
+      "en": "Kursi",
+      "hi": "कुर्सी",
+      "close": {
+        "hi": "मोढ़ा"
+      },
+      "hints": [
+        {
+          "hi": "बैठो"
+        },
+        {
+          "hi": "चार पैर, एक पीठ"
+        }
+      ],
+      "aliases": ["chair", "kursee"]
+    },
+    {
+      "id": "lalten",
+      "en": "Lalten",
+      "hi": "लालटेन",
+      "close": {
+        "hi": "टॉर्च"
+      },
+      "hints": [
+        {
+          "hi": "मिट्टी का तेल"
+        },
+        {
+          "hi": "शीशे में लौ, बिजली गुल"
+        }
+      ],
+      "aliases": ["lantern", "laltain", "लालटैन"]
+    }
+  ]
+}

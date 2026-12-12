@@ -17,8 +17,8 @@
   --color-ember: #2a1a02;
 
   --font-sans: 'Inter', 'Hind Siliguri', 'Hind', ui-sans-serif, system-ui, sans-serif;
-  --font-bangla: 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
-  --font-hindi: 'Hind', 'Inter', ui-sans-serif, sans-serif;
+  --font-bangla: 'Hind Siliguri', 'Inter', 'Hind', ui-sans-serif, sans-serif;
+  --font-hindi: 'Hind', 'Inter', 'Hind Siliguri', ui-sans-serif, sans-serif;
 
   --radius-card: 1.75rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

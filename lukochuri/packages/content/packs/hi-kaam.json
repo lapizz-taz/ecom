@@ -1,0 +1,1066 @@
+{
+  "id": "hi-kaam",
+  "lang": "hi",
+  "name": {
+    "en": "Jobs",
+    "hi": "काम-धंधे"
+  },
+  "emoji": "💼",
+  "premium": false,
+  "words": [
+    {
+      "id": "doctor",
+      "en": "Doctor",
+      "hi": "डॉक्टर",
+      "close": {
+        "hi": "नर्स"
+      },
+      "hints": [
+        {
+          "hi": "इलाज"
+        },
+        {
+          "hi": "स्टेथोस्कोप और पर्ची"
+        }
+      ],
+      "aliases": ["daktar", "डाक्टर", "dr"]
+    },
+    {
+      "id": "nurse",
+      "en": "Nurse",
+      "hi": "नर्स",
+      "close": {
+        "hi": "कंपाउंडर"
+      },
+      "hints": [
+        {
+          "hi": "सेवा"
+        },
+        {
+          "hi": "इंजेक्शन, वार्ड में ड्यूटी"
+        }
+      ],
+      "aliases": ["sister", "सिस्टर"]
+    },
+    {
+      "id": "dentist",
+      "en": "Dentist",
+      "hi": "दाँतों का डॉक्टर",
+      "close": {
+        "hi": "आँखों का डॉक्टर"
+      },
+      "hints": [
+        {
+          "hi": "कुर्सी पर लेटो"
+        },
+        {
+          "hi": "कीड़ा, फ़िलिंग, मुँह खोलो"
+        }
+      ],
+      "aliases": ["डेंटिस्ट", "danton ka doctor", "दांतों का डॉक्टर"]
+    },
+    {
+      "id": "teacher",
+      "en": "Teacher",
+      "hi": "टीचर",
+      "close": {
+        "hi": "ट्यूशन वाले भैया"
+      },
+      "hints": [
+        {
+          "hi": "चॉक"
+        },
+        {
+          "hi": "ब्लैकबोर्ड, होमवर्क, हाज़िरी"
+        }
+      ],
+      "aliases": ["masterji", "मास्टर जी", "अध्यापक", "adhyapak"]
+    },
+    {
+      "id": "vakil",
+      "en": "Vakil",
+      "hi": "वकील",
+      "close": {
+        "hi": "जज"
+      },
+      "hints": [
+        {
+          "hi": "काला कोट"
+        },
+        {
+          "hi": "मुक़दमा लड़े, दलील दे"
+        }
+      ],
+      "aliases": ["lawyer", "advocate", "वक़ील", "एडवोकेट"]
+    },
+    {
+      "id": "judge",
+      "en": "Judge",
+      "hi": "जज",
+      "close": {
+        "hi": "वकील"
+      },
+      "hints": [
+        {
+          "hi": "हथौड़ा"
+        },
+        {
+          "hi": "ऑर्डर ऑर्डर, फ़ैसला सुनाए"
+        }
+      ],
+      "aliases": ["जज साहब", "judge sahab", "nyayadhish", "न्यायाधीश"]
+    },
+    {
+      "id": "daroga",
+      "en": "Daroga",
+      "hi": "दरोगा",
+      "close": {
+        "hi": "हवलदार"
+      },
+      "hints": [
+        {
+          "hi": "ख़ाकी"
+        },
+        {
+          "hi": "थाने का बड़ा अफ़सर"
+        }
+      ],
+      "aliases": ["inspector", "इंस्पेक्टर", "थानेदार", "thanedar"]
+    },
+    {
+      "id": "fauji",
+      "en": "Fauji",
+      "hi": "फ़ौजी",
+      "close": {
+        "hi": "पुलिस वाला"
+      },
+      "hints": [
+        {
+          "hi": "सरहद"
+        },
+        {
+          "hi": "वर्दी, बंदूक, देश की रक्षा"
+        }
+      ],
+      "aliases": ["soldier", "sainik", "सैनिक", "फौजी", "jawan", "जवान"]
+    },
+    {
+      "id": "pilot",
+      "en": "Pilot",
+      "hi": "पायलट",
+      "close": {
+        "hi": "एयर होस्टेस"
+      },
+      "hints": [
+        {
+          "hi": "कॉकपिट"
+        },
+        {
+          "hi": "हवाई जहाज़ उड़ाए"
+        }
+      ],
+      "aliases": ["payalat"]
+    },
+    {
+      "id": "air-hostess",
+      "en": "Air hostess",
+      "hi": "एयर होस्टेस",
+      "close": {
+        "hi": "पायलट"
+      },
+      "hints": [
+        {
+          "hi": "मुस्कान"
+        },
+        {
+          "hi": "उड़ान में सीट बेल्ट बताए"
+        }
+      ],
+      "aliases": ["cabin crew", "flight attendant", "एयरहोस्टेस"]
+    },
+    {
+      "id": "engineer",
+      "en": "Engineer",
+      "hi": "इंजीनियर",
+      "close": {
+        "hi": "आर्किटेक्ट"
+      },
+      "hints": [
+        {
+          "hi": "मशीन"
+        },
+        {
+          "hi": "पुल और सड़क बनवाए"
+        }
+      ],
+      "aliases": ["injiniyar", "engg"]
+    },
+    {
+      "id": "architect",
+      "en": "Architect",
+      "hi": "आर्किटेक्ट",
+      "close": {
+        "hi": "इंजीनियर"
+      },
+      "hints": [
+        {
+          "hi": "नक्शा"
+        },
+        {
+          "hi": "घर का डिज़ाइन बनाए"
+        }
+      ],
+      "aliases": ["वास्तुकार", "aarkitekt"]
+    },
+    {
+      "id": "kisan",
+      "en": "Kisan",
+      "hi": "किसान",
+      "close": {
+        "hi": "माली"
+      },
+      "hints": [
+        {
+          "hi": "हल"
+        },
+        {
+          "hi": "बीज बोए, फ़सल काटे"
+        }
+      ],
+      "aliases": ["farmer", "kissan", "किसान भाई"]
+    },
+    {
+      "id": "mali",
+      "en": "Mali",
+      "hi": "माली",
+      "close": {
+        "hi": "किसान"
+      },
+      "hints": [
+        {
+          "hi": "पौधे"
+        },
+        {
+          "hi": "बगीचे में पानी दे"
+        }
+      ],
+      "aliases": ["maali", "gardener"]
+    },
+    {
+      "id": "darzi",
+      "en": "Darzi",
+      "hi": "दर्ज़ी",
+      "close": {
+        "hi": "धोबी"
+      },
+      "hints": [
+        {
+          "hi": "नाप"
+        },
+        {
+          "hi": "सिलाई मशीन, इंची टेप"
+        }
+      ],
+      "aliases": ["tailor", "दर्जी", "darji"]
+    },
+    {
+      "id": "dhobi",
+      "en": "Dhobi",
+      "hi": "धोबी",
+      "close": {
+        "hi": "दर्ज़ी"
+      },
+      "hints": [
+        {
+          "hi": "कपड़े"
+        },
+        {
+          "hi": "धोए और प्रेस करे"
+        }
+      ],
+      "aliases": ["dhobhi", "laundry wala"]
+    },
+    {
+      "id": "nai",
+      "en": "Nai",
+      "hi": "नाई",
+      "close": {
+        "hi": "ब्यूटीशियन"
+      },
+      "hints": [
+        {
+          "hi": "उस्तरा"
+        },
+        {
+          "hi": "कटिंग और दाढ़ी"
+        }
+      ],
+      "aliases": ["barber", "नाऊ", "hajjam", "हज्जाम"]
+    },
+    {
+      "id": "mochi",
+      "en": "Mochi",
+      "hi": "मोची",
+      "close": {
+        "hi": "दर्ज़ी"
+      },
+      "hints": [
+        {
+          "hi": "चमड़ा"
+        },
+        {
+          "hi": "जूते सिले, पॉलिश करे"
+        }
+      ],
+      "aliases": ["cobbler", "mochee"]
+    },
+    {
+      "id": "kumhar",
+      "en": "Kumhar",
+      "hi": "कुम्हार",
+      "close": {
+        "hi": "लोहार"
+      },
+      "hints": [
+        {
+          "hi": "चाक"
+        },
+        {
+          "hi": "मिट्टी के बर्तन बनाए"
+        }
+      ],
+      "aliases": ["kumhaar", "potter"]
+    },
+    {
+      "id": "lohar",
+      "en": "Lohar",
+      "hi": "लोहार",
+      "close": {
+        "hi": "सुनार"
+      },
+      "hints": [
+        {
+          "hi": "भट्टी"
+        },
+        {
+          "hi": "गरम लोहा पीटे"
+        }
+      ],
+      "aliases": ["lohaar", "blacksmith"]
+    },
+    {
+      "id": "sunar",
+      "en": "Sunar",
+      "hi": "सुनार",
+      "close": {
+        "hi": "लोहार"
+      },
+      "hints": [
+        {
+          "hi": "सोना"
+        },
+        {
+          "hi": "गहने बनाए, तौले"
+        }
+      ],
+      "aliases": ["sunaar", "jeweller", "सोनार"]
+    },
+    {
+      "id": "badhai",
+      "en": "Badhai",
+      "hi": "बढ़ई",
+      "close": {
+        "hi": "लोहार"
+      },
+      "hints": [
+        {
+          "hi": "आरी"
+        },
+        {
+          "hi": "लकड़ी का फ़र्नीचर बनाए"
+        }
+      ],
+      "aliases": ["carpenter", "barhai", "बढई"]
+    },
+    {
+      "id": "plumber",
+      "en": "Plumber",
+      "hi": "प्लंबर",
+      "close": {
+        "hi": "इलेक्ट्रीशियन"
+      },
+      "hints": [
+        {
+          "hi": "पाइप"
+        },
+        {
+          "hi": "टपकता नल ठीक करे"
+        }
+      ],
+      "aliases": ["plamber", "प्लम्बर"]
+    },
+    {
+      "id": "electrician",
+      "en": "Electrician",
+      "hi": "इलेक्ट्रीशियन",
+      "close": {
+        "hi": "प्लंबर"
+      },
+      "hints": [
+        {
+          "hi": "तार"
+        },
+        {
+          "hi": "बिजली का काम, करंट"
+        }
+      ],
+      "aliases": ["bijli mistri", "बिजली मिस्त्री", "electrition", "बिजली वाला"]
+    },
+    {
+      "id": "raj-mistri",
+      "en": "Raj mistri",
+      "hi": "राजमिस्त्री",
+      "close": {
+        "hi": "मज़दूर"
+      },
+      "hints": [
+        {
+          "hi": "ईंट"
+        },
+        {
+          "hi": "सीमेंट से दीवार चिने"
+        }
+      ],
+      "aliases": ["mistri", "मिस्त्री", "mason"]
+    },
+    {
+      "id": "mazdoor",
+      "en": "Mazdoor",
+      "hi": "मज़दूर",
+      "close": {
+        "hi": "कुली"
+      },
+      "hints": [
+        {
+          "hi": "दिहाड़ी"
+        },
+        {
+          "hi": "सिर पर ईंटें ढोए"
+        }
+      ],
+      "aliases": ["majdoor", "मजदूर", "labour", "labourer"]
+    },
+    {
+      "id": "coolie",
+      "en": "Coolie",
+      "hi": "कुली",
+      "close": {
+        "hi": "मज़दूर"
+      },
+      "hints": [
+        {
+          "hi": "लाल कमीज़"
+        },
+        {
+          "hi": "स्टेशन पर सामान उठाए"
+        }
+      ],
+      "aliases": ["kuli", "porter", "कुल्ली"]
+    },
+    {
+      "id": "chowkidar",
+      "en": "Chowkidar",
+      "hi": "चौकीदार",
+      "close": {
+        "hi": "चपरासी"
+      },
+      "hints": [
+        {
+          "hi": "सीटी"
+        },
+        {
+          "hi": "रात भर पहरा, जागते रहो"
+        }
+      ],
+      "aliases": ["watchman", "chaukidar", "गार्ड", "guard"]
+    },
+    {
+      "id": "chaprasi",
+      "en": "Chaprasi",
+      "hi": "चपरासी",
+      "close": {
+        "hi": "चौकीदार"
+      },
+      "hints": [
+        {
+          "hi": "घंटी"
+        },
+        {
+          "hi": "दफ़्तर में फ़ाइल और चाय"
+        }
+      ],
+      "aliases": ["peon", "चपड़ासी", "chaparasi"]
+    },
+    {
+      "id": "truck-driver",
+      "en": "Truck driver",
+      "hi": "ट्रक ड्राइवर",
+      "close": {
+        "hi": "बस कंडक्टर"
+      },
+      "hints": [
+        {
+          "hi": "लंबा सफ़र"
+        },
+        {
+          "hi": "हाईवे पर, ढाबे पर रुके"
+        }
+      ],
+      "aliases": ["truckwala", "ट्रक वाला", "truck wala", "driver", "ड्राइवर"]
+    },
+    {
+      "id": "tt",
+      "en": "TT",
+      "hi": "टीटी",
+      "close": {
+        "hi": "गार्ड"
+      },
+      "hints": [
+        {
+          "hi": "चार्ट"
+        },
+        {
+          "hi": "ट्रेन में टिकट जाँचे"
+        }
+      ],
+      "aliases": ["tc", "टीसी", "tte", "ticket checker", "टिकट चेकर"]
+    },
+    {
+      "id": "dakiya",
+      "en": "Dakiya",
+      "hi": "डाकिया",
+      "close": {
+        "hi": "कूरियर वाला"
+      },
+      "hints": [
+        {
+          "hi": "चिट्ठी"
+        },
+        {
+          "hi": "साइकिल पर घंटी, ख़ाकी"
+        }
+      ],
+      "aliases": ["postman", "पोस्टमैन", "daakiya"]
+    },
+    {
+      "id": "cashier",
+      "en": "Cashier",
+      "hi": "कैशियर",
+      "close": {
+        "hi": "मुनीम"
+      },
+      "hints": [
+        {
+          "hi": "काउंटर"
+        },
+        {
+          "hi": "नोट गिने, रसीद दे"
+        }
+      ],
+      "aliases": ["casher", "केशियर", "ख़ज़ांची", "khazanchi"]
+    },
+    {
+      "id": "ca",
+      "en": "CA",
+      "hi": "सीए",
+      "close": {
+        "hi": "मुनीम"
+      },
+      "hints": [
+        {
+          "hi": "हिसाब"
+        },
+        {
+          "hi": "इनकम टैक्स और ऑडिट"
+        }
+      ],
+      "aliases": ["chartered accountant", "चार्टर्ड अकाउंटेंट"]
+    },
+    {
+      "id": "munim",
+      "en": "Munim",
+      "hi": "मुनीम",
+      "close": {
+        "hi": "सीए"
+      },
+      "hints": [
+        {
+          "hi": "बही-खाता"
+        },
+        {
+          "hi": "सेठ का हिसाब रखे"
+        }
+      ],
+      "aliases": ["munimji", "मुनीम जी", "accountant", "अकाउंटेंट"]
+    },
+    {
+      "id": "pujari",
+      "en": "Pujari",
+      "hi": "पुजारी",
+      "close": {
+        "hi": "ज्योतिषी"
+      },
+      "hints": [
+        {
+          "hi": "मंत्र"
+        },
+        {
+          "hi": "मंदिर में आरती कराए"
+        }
+      ],
+      "aliases": ["pujaari", "priest", "panditji", "पंडित जी"]
+    },
+    {
+      "id": "jyotishi",
+      "en": "Jyotishi",
+      "hi": "ज्योतिषी",
+      "close": {
+        "hi": "पुजारी"
+      },
+      "hints": [
+        {
+          "hi": "कुंडली"
+        },
+        {
+          "hi": "हाथ देखकर भविष्य बताए"
+        }
+      ],
+      "aliases": ["astrologer", "jyotish", "ज्योतिष"]
+    },
+    {
+      "id": "hakeem",
+      "en": "Hakeem",
+      "hi": "हकीम",
+      "close": {
+        "hi": "वैद्य"
+      },
+      "hints": [
+        {
+          "hi": "नब्ज़"
+        },
+        {
+          "hi": "जड़ी-बूटी से इलाज"
+        }
+      ],
+      "aliases": ["hakim", "हकीम साहब"]
+    },
+    {
+      "id": "bawarchi",
+      "en": "Bawarchi",
+      "hi": "बावर्ची",
+      "close": {
+        "hi": "हलवाई"
+      },
+      "hints": [
+        {
+          "hi": "बड़ा चम्मच"
+        },
+        {
+          "hi": "शादी की देग पकाए"
+        }
+      ],
+      "aliases": ["cook", "rasoiya", "रसोइया", "khansama", "ख़ानसामा", "chef", "शेफ़"]
+    },
+    {
+      "id": "halwai",
+      "en": "Halwai",
+      "hi": "हलवाई",
+      "close": {
+        "hi": "बावर्ची"
+      },
+      "hints": [
+        {
+          "hi": "कड़ाही"
+        },
+        {
+          "hi": "दुकान पर मिठाई बनाए"
+        }
+      ],
+      "aliases": ["halvai"]
+    },
+    {
+      "id": "waiter",
+      "en": "Waiter",
+      "hi": "वेटर",
+      "close": {
+        "hi": "बावर्ची"
+      },
+      "hints": [
+        {
+          "hi": "ट्रे"
+        },
+        {
+          "hi": "ऑर्डर ले, बिल लाए"
+        }
+      ],
+      "aliases": ["bera", "बैरा", "vetar"]
+    },
+    {
+      "id": "patrakar",
+      "en": "Patrakar",
+      "hi": "पत्रकार",
+      "close": {
+        "hi": "एंकर"
+      },
+      "hints": [
+        {
+          "hi": "माइक"
+        },
+        {
+          "hi": "ख़बर के लिए सवाल"
+        }
+      ],
+      "aliases": ["journalist", "reporter", "रिपोर्टर"]
+    },
+    {
+      "id": "anchor",
+      "en": "Anchor",
+      "hi": "एंकर",
+      "close": {
+        "hi": "पत्रकार"
+      },
+      "hints": [
+        {
+          "hi": "स्टूडियो"
+        },
+        {
+          "hi": "टीवी पर ख़बरें पढ़े"
+        }
+      ],
+      "aliases": ["news anchor", "न्यूज़ एंकर", "newsreader", "ऐंकर"]
+    },
+    {
+      "id": "photographer",
+      "en": "Photographer",
+      "hi": "फ़ोटोग्राफ़र",
+      "close": {
+        "hi": "वीडियोग्राफ़र"
+      },
+      "hints": [
+        {
+          "hi": "क्लिक"
+        },
+        {
+          "hi": "शादी में स्माइल प्लीज़"
+        }
+      ],
+      "aliases": ["photografer", "फोटोग्राफर", "cameraman", "कैमरामैन"]
+    },
+    {
+      "id": "salesman",
+      "en": "Salesman",
+      "hi": "सेल्समैन",
+      "close": {
+        "hi": "दुकानदार"
+      },
+      "hints": [
+        {
+          "hi": "टारगेट"
+        },
+        {
+          "hi": "घर-घर सामान बेचे"
+        }
+      ],
+      "aliases": ["sales wala", "सेल्स वाला", "salesperson"]
+    },
+    {
+      "id": "dukandaar",
+      "en": "Dukandaar",
+      "hi": "दुकानदार",
+      "close": {
+        "hi": "सेल्समैन"
+      },
+      "hints": [
+        {
+          "hi": "तराज़ू"
+        },
+        {
+          "hi": "गल्ले पर बैठे, उधार लिखे"
+        }
+      ],
+      "aliases": ["dukaandar", "shopkeeper", "दुकानवाला", "lala", "लाला"]
+    },
+    {
+      "id": "software-engineer",
+      "en": "Software engineer",
+      "hi": "सॉफ़्टवेयर इंजीनियर",
+      "close": {
+        "hi": "डेटा एनालिस्ट"
+      },
+      "hints": [
+        {
+          "hi": "लैपटॉप"
+        },
+        {
+          "hi": "कोड लिखे, बग ठीक करे"
+        }
+      ],
+      "aliases": ["coder", "programmer", "प्रोग्रामर", "IT wala", "आईटी वाला"]
+    },
+    {
+      "id": "vaigyanik",
+      "en": "Vaigyanik",
+      "hi": "वैज्ञानिक",
+      "close": {
+        "hi": "इंजीनियर"
+      },
+      "hints": [
+        {
+          "hi": "प्रयोग"
+        },
+        {
+          "hi": "लैब में खोज करे"
+        }
+      ],
+      "aliases": ["scientist", "vaigyanic"]
+    },
+    {
+      "id": "antariksh-yatri",
+      "en": "Antariksh yatri",
+      "hi": "अंतरिक्ष यात्री",
+      "close": {
+        "hi": "पायलट"
+      },
+      "hints": [
+        {
+          "hi": "रॉकेट"
+        },
+        {
+          "hi": "चाँद पर तैरता सूट"
+        }
+      ],
+      "aliases": ["astronaut", "antriksh yatri", "अन्तरिक्ष यात्री"]
+    },
+    {
+      "id": "fireman",
+      "en": "Fireman",
+      "hi": "फ़ायरमैन",
+      "close": {
+        "hi": "पुलिस वाला"
+      },
+      "hints": [
+        {
+          "hi": "लाल गाड़ी"
+        },
+        {
+          "hi": "पाइप से आग बुझाए"
+        }
+      ],
+      "aliases": ["damkal wala", "दमकल वाला", "firefighter", "फायरमैन"]
+    },
+    {
+      "id": "beautician",
+      "en": "Beautician",
+      "hi": "ब्यूटीशियन",
+      "close": {
+        "hi": "नाई"
+      },
+      "hints": [
+        {
+          "hi": "फ़ेशियल"
+        },
+        {
+          "hi": "दुल्हन का मेकअप करे"
+        }
+      ],
+      "aliases": ["parlour wali", "पार्लर वाली", "makeup artist", "मेकअप आर्टिस्ट"]
+    },
+    {
+      "id": "gym-trainer",
+      "en": "Gym trainer",
+      "hi": "जिम ट्रेनर",
+      "close": {
+        "hi": "योगा टीचर"
+      },
+      "hints": [
+        {
+          "hi": "डंबल"
+        },
+        {
+          "hi": "वज़न उठवाए, डाइट बताए"
+        }
+      ],
+      "aliases": ["trainer", "ट्रेनर", "gym coach", "fitness trainer"]
+    },
+    {
+      "id": "painter",
+      "en": "Painter",
+      "hi": "पेंटर",
+      "close": {
+        "hi": "राजमिस्त्री"
+      },
+      "hints": [
+        {
+          "hi": "ब्रश"
+        },
+        {
+          "hi": "दीवारों पर रंग चढ़ाए"
+        }
+      ],
+      "aliases": ["rangsaaz", "रंगसाज़", "penter"]
+    },
+    {
+      "id": "collector",
+      "en": "Collector",
+      "hi": "कलेक्टर",
+      "close": {
+        "hi": "तहसीलदार"
+      },
+      "hints": [
+        {
+          "hi": "सरकारी बंगला"
+        },
+        {
+          "hi": "ज़िले का सबसे बड़ा अफ़सर"
+        }
+      ],
+      "aliases": ["DM", "डीएम", "IAS", "आईएएस", "district magistrate"]
+    },
+    {
+      "id": "mechanic",
+      "en": "Mechanic",
+      "hi": "मैकेनिक",
+      "close": {
+        "hi": "ड्राइवर"
+      },
+      "hints": [
+        {
+          "hi": "पाना"
+        },
+        {
+          "hi": "गाड़ी के नीचे लेटे"
+        }
+      ],
+      "aliases": ["mekanik", "मिकेनिक", "garage wala", "गैरेज वाला"]
+    },
+    {
+      "id": "chemist",
+      "en": "Chemist",
+      "hi": "केमिस्ट",
+      "close": {
+        "hi": "डॉक्टर"
+      },
+      "hints": [
+        {
+          "hi": "दवाई"
+        },
+        {
+          "hi": "पर्ची देखकर गोली दे"
+        }
+      ],
+      "aliases": ["dawai wala", "दवाई वाला", "pharmacist", "फ़ार्मासिस्ट"]
+    },
+    {
+      "id": "receptionist",
+      "en": "Receptionist",
+      "hi": "रिसेप्शनिस्ट",
+      "close": {
+        "hi": "सेक्रेटरी"
+      },
+      "hints": [
+        {
+          "hi": "स्वागत"
+        },
+        {
+          "hi": "आइए, बैठिए, नाम लिखिए"
+        }
+      ],
+      "aliases": ["reception wali", "रिसेप्शन वाली", "risepshanist"]
+    },
+    {
+      "id": "aaya",
+      "en": "Aaya",
+      "hi": "आया",
+      "close": {
+        "hi": "नर्स"
+      },
+      "hints": [
+        {
+          "hi": "बच्चे"
+        },
+        {
+          "hi": "बच्चों को संभाले, खिलाए"
+        }
+      ],
+      "aliases": ["aayah", "nanny", "ayah", "aya"]
+    },
+    {
+      "id": "guide",
+      "en": "Guide",
+      "hi": "गाइड",
+      "close": {
+        "hi": "ट्रैवल एजेंट"
+      },
+      "hints": [
+        {
+          "hi": "टूरिस्ट"
+        },
+        {
+          "hi": "क़िले का इतिहास सुनाए"
+        }
+      ],
+      "aliases": ["tour guide", "टूर गाइड", "gaid"]
+    },
+    {
+      "id": "bandwala",
+      "en": "Band wala",
+      "hi": "बैंड वाला",
+      "close": {
+        "hi": "ढोल वाला"
+      },
+      "hints": [
+        {
+          "hi": "बारात"
+        },
+        {
+          "hi": "वर्दी में बाजा बजाए"
+        }
+      ],
+      "aliases": ["band baaja", "बैंड बाजा", "bandwale", "बैंड वाले"]
+    },
+    {
+      "id": "jadugar",
+      "en": "Jadugar",
+      "hi": "जादूगर",
+      "close": {
+        "hi": "जोकर"
+      },
+      "hints": [
+        {
+          "hi": "छड़ी"
+        },
+        {
+          "hi": "आबरा का डाबरा, ग़ायब"
+        }
+      ],
+      "aliases": ["magician", "jaadugar"]
+    },
+    {
+      "id": "influencer",
+      "en": "Influencer",
+      "hi": "इन्फ़्लुएंसर",
+      "close": {
+        "hi": "ब्लॉगर"
+      },
+      "hints": [
+        {
+          "hi": "फ़ॉलोअर्स"
+        },
+        {
+          "hi": "रील बनाए, लाइक माँगे"
+        }
+      ],
+      "aliases": ["influenser", "इन्फ्लुएंसर", "content creator", "कंटेंट क्रिएटर"]
+    }
+  ]
+}

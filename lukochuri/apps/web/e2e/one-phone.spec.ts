@@ -168,7 +168,7 @@ test('start is blocked with fewer than 3 players', async ({ page }) => {
 
 for (const [country, lang, script, other] of [
   ['in', 'hi', /[\u0900-\u097F]/, /[\u0980-\u09FF]/],
-  ['bd', 'bn', /[\u0980-\u09FF]/, /[\u0900-\u097F]/],
+  ['bd', 'bn', /[\u0980-\u09FF]/, /[\u0900-\u0963\u0966-\u097F]/],
   ['us', 'en', /^[^\u0900-\u09FF]*$/, /[\u0900-\u09FF]/],
 ] as const) {
   test(`the country picks the language and its packs only (${country})`, async ({ page }) => {

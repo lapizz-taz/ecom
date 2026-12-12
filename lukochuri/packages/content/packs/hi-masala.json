@@ -1,0 +1,557 @@
+{
+  "id": "hi-masala",
+  "lang": "hi",
+  "name": {
+    "en": "Spicy",
+    "hi": "मसालेदार"
+  },
+  "emoji": "🌶️",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "long-distance",
+      "en": "Long distance",
+      "hi": "लॉन्ग डिस्टेंस",
+      "close": {
+        "hi": "वीडियो कॉल"
+      },
+      "hints": [
+        {
+          "hi": "दूरियाँ"
+        },
+        {
+          "hi": "अलग शहर, रोज़ फ़ोन"
+        }
+      ],
+      "aliases": ["long distance relationship", "एलडीआर", "LDR"]
+    },
+    {
+      "id": "breakup",
+      "en": "Breakup",
+      "hi": "ब्रेकअप",
+      "close": {
+        "hi": "पैच-अप"
+      },
+      "hints": [
+        {
+          "hi": "टूटा दिल"
+        },
+        {
+          "hi": "सैड गाने, आइसक्रीम का डिब्बा"
+        }
+      ],
+      "aliases": ["brekup"]
+    },
+    {
+      "id": "patch-up",
+      "en": "Patch-up",
+      "hi": "पैच-अप",
+      "close": {
+        "hi": "ब्रेकअप"
+      },
+      "hints": [
+        {
+          "hi": "सुलह"
+        },
+        {
+          "hi": "झगड़े के बाद फिर साथ"
+        }
+      ],
+      "aliases": ["patchap"]
+    },
+    {
+      "id": "first-date",
+      "en": "First date",
+      "hi": "पहली डेट",
+      "close": {
+        "hi": "ब्लाइंड डेट"
+      },
+      "hints": [
+        {
+          "hi": "घबराहट"
+        },
+        {
+          "hi": "क्या पहनूँ? बिल कौन देगा?"
+        }
+      ],
+      "aliases": ["pehli date", "पहली मुलाक़ात"]
+    },
+    {
+      "id": "blind-date",
+      "en": "Blind date",
+      "hi": "ब्लाइंड डेट",
+      "close": {
+        "hi": "पहली डेट"
+      },
+      "hints": [
+        {
+          "hi": "अनजान"
+        },
+        {
+          "hi": "दोस्त ने सेटिंग करवाई"
+        }
+      ],
+      "aliases": ["blind deat"]
+    },
+    {
+      "id": "hangover",
+      "en": "Hangover",
+      "hi": "हैंगओवर",
+      "close": {
+        "hi": "सिरदर्द"
+      },
+      "hints": [
+        {
+          "hi": "अगली सुबह"
+        },
+        {
+          "hi": "नींबू पानी, फिर कभी नहीं"
+        }
+      ],
+      "aliases": ["hangovar"]
+    },
+    {
+      "id": "aankh-maarna",
+      "en": "Aankh maarna",
+      "hi": "आँख मारना",
+      "close": {
+        "hi": "पिकअप लाइन"
+      },
+      "hints": [
+        {
+          "hi": "इशारा"
+        },
+        {
+          "hi": "एक पलक झपकाकर फ़्लर्ट"
+        }
+      ],
+      "aliases": ["wink", "aankh marna", "आंख मारना"]
+    },
+    {
+      "id": "pickup-line",
+      "en": "Pickup line",
+      "hi": "पिकअप लाइन",
+      "close": {
+        "hi": "आँख मारना"
+      },
+      "hints": [
+        {
+          "hi": "चीज़ी"
+        },
+        {
+          "hi": "क्या तुम्हारे पापा चोर हैं?"
+        }
+      ],
+      "aliases": ["लाइन मारना", "line maarna"]
+    },
+    {
+      "id": "ex",
+      "en": "Ex",
+      "hi": "एक्स",
+      "close": {
+        "hi": "क्रश"
+      },
+      "hints": [
+        {
+          "hi": "पुराना"
+        },
+        {
+          "hi": "अब भी स्टोरी देखता है"
+        }
+      ],
+      "aliases": ["ex boyfriend", "ex girlfriend", "पुराना प्यार"]
+    },
+    {
+      "id": "situationship",
+      "en": "Situationship",
+      "hi": "सिचुएशनशिप",
+      "close": {
+        "hi": "टाइमपास"
+      },
+      "hints": [
+        {
+          "hi": "उलझन"
+        },
+        {
+          "hi": "रिश्ता है या नहीं?"
+        }
+      ],
+      "aliases": ["situationshiip"]
+    },
+    {
+      "id": "timepass",
+      "en": "Timepass",
+      "hi": "टाइमपास",
+      "close": {
+        "hi": "सिचुएशनशिप"
+      },
+      "hints": [
+        {
+          "hi": "सीरियस नहीं"
+        },
+        {
+          "hi": "बस मज़े के लिए साथ"
+        }
+      ],
+      "aliases": ["taimpass"]
+    },
+    {
+      "id": "ghosting",
+      "en": "Ghosting",
+      "hi": "घोस्टिंग",
+      "close": {
+        "hi": "ब्लॉक करना"
+      },
+      "hints": [
+        {
+          "hi": "ग़ायब"
+        },
+        {
+          "hi": "बिना बताए जवाब देना बंद"
+        }
+      ],
+      "aliases": ["ghost karna", "घोस्ट करना"]
+    },
+    {
+      "id": "block-karna",
+      "en": "Block karna",
+      "hi": "ब्लॉक करना",
+      "close": {
+        "hi": "घोस्टिंग"
+      },
+      "hints": [
+        {
+          "hi": "बटन"
+        },
+        {
+          "hi": "एक क्लिक में रिश्ता ख़त्म"
+        }
+      ],
+      "aliases": ["block", "ब्लॉक", "blocked"]
+    },
+    {
+      "id": "love-letter",
+      "en": "Love letter",
+      "hi": "लव लेटर",
+      "close": {
+        "hi": "शायरी"
+      },
+      "hints": [
+        {
+          "hi": "गुलाबी काग़ज़"
+        },
+        {
+          "hi": "दिल बनाकर, छुपाकर दिया"
+        }
+      ],
+      "aliases": ["prem patra", "प्रेम पत्र", "love latter"]
+    },
+    {
+      "id": "shayari",
+      "en": "Shayari",
+      "hi": "शायरी",
+      "close": {
+        "hi": "लव लेटर"
+      },
+      "hints": [
+        {
+          "hi": "वाह वाह"
+        },
+        {
+          "hi": "दो लाइनों में दिल"
+        }
+      ],
+      "aliases": ["shayri", "shairi"]
+    },
+    {
+      "id": "sharmana",
+      "en": "Sharmana",
+      "hi": "शर्माना",
+      "close": {
+        "hi": "आँख मारना"
+      },
+      "hints": [
+        {
+          "hi": "लाल गाल"
+        },
+        {
+          "hi": "नज़रें झुकाकर मुस्कुराना"
+        }
+      ],
+      "aliases": ["blush", "sharmaana", "शरमाना"]
+    },
+    {
+      "id": "daru-party",
+      "en": "Daru party",
+      "hi": "दारू पार्टी",
+      "close": {
+        "hi": "बैचलर पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "चियर्स"
+        },
+        {
+          "hi": "दोस्तों के साथ पैग"
+        }
+      ],
+      "aliases": ["drinks party", "daaru party", "दारु पार्टी"]
+    },
+    {
+      "id": "bachelor-party",
+      "en": "Bachelor party",
+      "hi": "बैचलर पार्टी",
+      "close": {
+        "hi": "दारू पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "आख़िरी आज़ादी"
+        },
+        {
+          "hi": "शादी से पहले का जश्न"
+        }
+      ],
+      "aliases": ["bachelorette", "bachelors party", "बैचलरेट"]
+    },
+    {
+      "id": "jalan",
+      "en": "Jalan",
+      "hi": "जलन",
+      "close": {
+        "hi": "शक"
+      },
+      "hints": [
+        {
+          "hi": "चिढ़"
+        },
+        {
+          "hi": "किसी और के साथ देखा"
+        }
+      ],
+      "aliases": ["jealousy", "jealous", "जेलस"]
+    },
+    {
+      "id": "shak",
+      "en": "Shak",
+      "hi": "शक",
+      "close": {
+        "hi": "जलन"
+      },
+      "hints": [
+        {
+          "hi": "फ़ोन चेक"
+        },
+        {
+          "hi": "किससे बात कर रहे थे?"
+        }
+      ],
+      "aliases": ["shaq", "शक़", "suspicion"]
+    },
+    {
+      "id": "dating-app",
+      "en": "Dating app",
+      "hi": "डेटिंग ऐप",
+      "close": {
+        "hi": "रिश्ते वाली आंटी"
+      },
+      "hints": [
+        {
+          "hi": "स्वाइप"
+        },
+        {
+          "hi": "प्रोफ़ाइल, मैच, पहला मैसेज"
+        }
+      ],
+      "aliases": ["dating aap", "डेटिंग एप"]
+    },
+    {
+      "id": "rishte-wali-aunty",
+      "en": "Rishte wali aunty",
+      "hi": "रिश्ते वाली आंटी",
+      "close": {
+        "hi": "डेटिंग ऐप"
+      },
+      "hints": [
+        {
+          "hi": "बायोडाटा"
+        },
+        {
+          "hi": "शादी कब कर रहे हो?"
+        }
+      ],
+      "aliases": ["rishta aunty", "रिश्ता आंटी", "shaadi wali aunty"]
+    },
+    {
+      "id": "arranged-marriage",
+      "en": "Arranged marriage",
+      "hi": "अरेंज्ड मैरिज",
+      "close": {
+        "hi": "लव मैरिज"
+      },
+      "hints": [
+        {
+          "hi": "घरवाले"
+        },
+        {
+          "hi": "चाय-समोसे पर लड़का-लड़की"
+        }
+      ],
+      "aliases": ["arrange marriage", "अरेंज मैरिज"]
+    },
+    {
+      "id": "love-marriage",
+      "en": "Love marriage",
+      "hi": "लव मैरिज",
+      "close": {
+        "hi": "अरेंज्ड मैरिज"
+      },
+      "hints": [
+        {
+          "hi": "अपनी पसंद"
+        },
+        {
+          "hi": "घरवालों को मनाना पड़ा"
+        }
+      ],
+      "aliases": ["love marraige", "लव मैरेज", "prem vivah", "प्रेम विवाह"]
+    },
+    {
+      "id": "late-night-chat",
+      "en": "Late night chat",
+      "hi": "लेट नाइट चैट",
+      "close": {
+        "hi": "वीडियो कॉल"
+      },
+      "hints": [
+        {
+          "hi": "दो बजे"
+        },
+        {
+          "hi": "सब सो गए, तुम जागो"
+        }
+      ],
+      "aliases": ["late night chatting", "लेट नाइट चैटिंग"]
+    },
+    {
+      "id": "red-flag",
+      "en": "Red flag",
+      "hi": "रेड फ़्लैग",
+      "close": {
+        "hi": "ग्रीन फ़्लैग"
+      },
+      "hints": [
+        {
+          "hi": "ख़तरा"
+        },
+        {
+          "hi": "भाग जाओ, कुछ गड़बड़"
+        }
+      ],
+      "aliases": ["red flags", "रेड फ्लैग"]
+    },
+    {
+      "id": "friend-zone",
+      "en": "Friend zone",
+      "hi": "फ़्रेंड ज़ोन",
+      "close": {
+        "hi": "भैया ज़ोन"
+      },
+      "hints": [
+        {
+          "hi": "एकतरफ़ा"
+        },
+        {
+          "hi": "तुम बहुत अच्छे दोस्त हो"
+        }
+      ],
+      "aliases": ["friendzoned", "फ्रेंडज़ोन"]
+    },
+    {
+      "id": "honeymoon",
+      "en": "Honeymoon",
+      "hi": "हनीमून",
+      "close": {
+        "hi": "बैचलर पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "शादी के बाद"
+        },
+        {
+          "hi": "पहली ट्रिप, बस दोनों"
+        }
+      ],
+      "aliases": ["hanimoon", "हनीमून ट्रिप"]
+    },
+    {
+      "id": "toxic-rishta",
+      "en": "Toxic rishta",
+      "hi": "टॉक्सिक रिश्ता",
+      "close": {
+        "hi": "रेड फ़्लैग"
+      },
+      "hints": [
+        {
+          "hi": "ज़हर"
+        },
+        {
+          "hi": "रोज़ झगड़ा, फिर भी साथ"
+        }
+      ],
+      "aliases": ["toxic relationship", "टॉक्सिक रिलेशनशिप"]
+    },
+    {
+      "id": "rebound",
+      "en": "Rebound",
+      "hi": "रिबाउंड",
+      "close": {
+        "hi": "पैच-अप"
+      },
+      "hints": [
+        {
+          "hi": "जल्दबाज़ी"
+        },
+        {
+          "hi": "ब्रेकअप के तुरंत बाद नया"
+        }
+      ],
+      "aliases": ["ribound"]
+    },
+    {
+      "id": "drunk-text",
+      "en": "Drunk text",
+      "hi": "नशे में मैसेज",
+      "close": {
+        "hi": "लेट नाइट चैट"
+      },
+      "hints": [
+        {
+          "hi": "सुबह पछतावा"
+        },
+        {
+          "hi": "आधी रात एक्स को"
+        }
+      ],
+      "aliases": ["drunk texting", "drunk message"]
+    },
+    {
+      "id": "valentines-day",
+      "en": "Valentine's Day",
+      "hi": "वैलेंटाइन डे",
+      "close": {
+        "hi": "रोज़ डे"
+      },
+      "hints": [
+        {
+          "hi": "चौदह फ़रवरी"
+        },
+        {
+          "hi": "लाल गुलाब, कैंडल-लाइट डिनर"
+        }
+      ],
+      "aliases": ["valentine day", "वेलेंटाइन डे"]
+    }
+  ]
+}

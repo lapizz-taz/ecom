@@ -1,0 +1,1066 @@
+{
+  "id": "hi-jagah",
+  "lang": "hi",
+  "name": {
+    "en": "Places",
+    "hi": "जगहें"
+  },
+  "emoji": "🏞️",
+  "premium": false,
+  "words": [
+    {
+      "id": "railway-station",
+      "en": "Railway station",
+      "hi": "रेलवे स्टेशन",
+      "close": {
+        "hi": "बस अड्डा"
+      },
+      "hints": [
+        {
+          "hi": "प्लेटफ़ॉर्म"
+        },
+        {
+          "hi": "कुली, चाय और अनाउंसमेंट"
+        }
+      ],
+      "aliases": ["station", "स्टेशन", "relwe station"]
+    },
+    {
+      "id": "bus-adda",
+      "en": "Bus adda",
+      "hi": "बस अड्डा",
+      "close": {
+        "hi": "रेलवे स्टेशन"
+      },
+      "hints": [
+        {
+          "hi": "कंडक्टर"
+        },
+        {
+          "hi": "यहाँ से बसें छूटतीं"
+        }
+      ],
+      "aliases": ["bus stand", "बस स्टैंड", "bus depot", "बस डिपो"]
+    },
+    {
+      "id": "airport",
+      "en": "Airport",
+      "hi": "हवाई अड्डा",
+      "close": {
+        "hi": "रेलवे स्टेशन"
+      },
+      "hints": [
+        {
+          "hi": "रनवे"
+        },
+        {
+          "hi": "बोर्डिंग पास, सिक्योरिटी चेक"
+        }
+      ],
+      "aliases": ["एयरपोर्ट", "hawai adda", "havai adda"]
+    },
+    {
+      "id": "dhaba",
+      "en": "Dhaba",
+      "hi": "ढाबा",
+      "close": {
+        "hi": "चाय की टपरी"
+      },
+      "hints": [
+        {
+          "hi": "सड़क किनारे"
+        },
+        {
+          "hi": "चारपाई पर बैठकर खाना"
+        }
+      ],
+      "aliases": ["dhabba", "dhaaba"]
+    },
+    {
+      "id": "hospital",
+      "en": "Hospital",
+      "hi": "अस्पताल",
+      "close": {
+        "hi": "क्लिनिक"
+      },
+      "hints": [
+        {
+          "hi": "वार्ड"
+        },
+        {
+          "hi": "डॉक्टर, नर्स और स्ट्रेचर"
+        }
+      ],
+      "aliases": ["हॉस्पिटल", "aspatal", "haspatal"]
+    },
+    {
+      "id": "school",
+      "en": "School",
+      "hi": "स्कूल",
+      "close": {
+        "hi": "आंगनवाड़ी"
+      },
+      "hints": [
+        {
+          "hi": "घंटी"
+        },
+        {
+          "hi": "प्रार्थना, क्लास, आधी छुट्टी"
+        }
+      ],
+      "aliases": ["iskool", "इस्कूल", "vidyalaya", "विद्यालय"]
+    },
+    {
+      "id": "dakghar",
+      "en": "Dakghar",
+      "hi": "डाकघर",
+      "close": {
+        "hi": "बैंक"
+      },
+      "hints": [
+        {
+          "hi": "टिकट"
+        },
+        {
+          "hi": "चिट्ठी और मनीऑर्डर"
+        }
+      ],
+      "aliases": ["post office", "पोस्ट ऑफ़िस", "डाकख़ाना"]
+    },
+    {
+      "id": "bank",
+      "en": "Bank",
+      "hi": "बैंक",
+      "close": {
+        "hi": "डाकघर"
+      },
+      "hints": [
+        {
+          "hi": "लाइन"
+        },
+        {
+          "hi": "पासबुक, चेक, लॉकर"
+        }
+      ],
+      "aliases": ["baink"]
+    },
+    {
+      "id": "thana",
+      "en": "Thana",
+      "hi": "थाना",
+      "close": {
+        "hi": "कचहरी"
+      },
+      "hints": [
+        {
+          "hi": "एफ़आईआर"
+        },
+        {
+          "hi": "हवालात और सिपाही"
+        }
+      ],
+      "aliases": ["police station", "पुलिस स्टेशन", "thaana", "चौकी"]
+    },
+    {
+      "id": "kachehri",
+      "en": "Kachehri",
+      "hi": "कचहरी",
+      "close": {
+        "hi": "थाना"
+      },
+      "hints": [
+        {
+          "hi": "मुक़दमा"
+        },
+        {
+          "hi": "वकील और जज"
+        }
+      ],
+      "aliases": ["court", "कोर्ट", "adalat", "अदालत", "kachahri"]
+    },
+    {
+      "id": "jail",
+      "en": "Jail",
+      "hi": "जेल",
+      "close": {
+        "hi": "थाना"
+      },
+      "hints": [
+        {
+          "hi": "सलाख़ें"
+        },
+        {
+          "hi": "क़ैदी और ऊँची दीवारें"
+        }
+      ],
+      "aliases": ["kaidkhana", "क़ैदख़ाना", "prison", "jel"]
+    },
+    {
+      "id": "mela",
+      "en": "Mela",
+      "hi": "मेला",
+      "close": {
+        "hi": "हाट"
+      },
+      "hints": [
+        {
+          "hi": "झूले"
+        },
+        {
+          "hi": "भीड़, खिलौने, बुढ़िया के बाल"
+        }
+      ],
+      "aliases": ["fair", "मेले", "melaa"]
+    },
+    {
+      "id": "haat",
+      "en": "Haat",
+      "hi": "हाट",
+      "close": {
+        "hi": "मेला"
+      },
+      "hints": [
+        {
+          "hi": "खुला बाज़ार"
+        },
+        {
+          "hi": "हफ़्ते में एक दिन लगे"
+        }
+      ],
+      "aliases": ["bazaar", "बाज़ार", "haath"]
+    },
+    {
+      "id": "khet",
+      "en": "Khet",
+      "hi": "खेत",
+      "close": {
+        "hi": "बगीचा"
+      },
+      "hints": [
+        {
+          "hi": "हल"
+        },
+        {
+          "hi": "फ़सल और मेड़"
+        }
+      ],
+      "aliases": ["field", "kheth"]
+    },
+    {
+      "id": "bagicha",
+      "en": "Bagicha",
+      "hi": "बगीचा",
+      "close": {
+        "hi": "खेत"
+      },
+      "hints": [
+        {
+          "hi": "फूल"
+        },
+        {
+          "hi": "झूला, घास और पेड़"
+        }
+      ],
+      "aliases": ["garden", "बाग़", "baag", "bageecha", "बग़ीचा"]
+    },
+    {
+      "id": "jungle",
+      "en": "Jungle",
+      "hi": "जंगल",
+      "close": {
+        "hi": "पहाड़"
+      },
+      "hints": [
+        {
+          "hi": "घने पेड़"
+        },
+        {
+          "hi": "रास्ता भटकना आसान"
+        }
+      ],
+      "aliases": ["jangal", "forest", "van", "वन"]
+    },
+    {
+      "id": "pahad",
+      "en": "Pahad",
+      "hi": "पहाड़",
+      "close": {
+        "hi": "जंगल"
+      },
+      "hints": [
+        {
+          "hi": "चढ़ाई"
+        },
+        {
+          "hi": "बर्फ़ीली चोटी"
+        }
+      ],
+      "aliases": ["mountain", "parvat", "पर्वत", "pahaad", "पहाड़ी"]
+    },
+    {
+      "id": "nadi",
+      "en": "Nadi",
+      "hi": "नदी",
+      "close": {
+        "hi": "झील"
+      },
+      "hints": [
+        {
+          "hi": "बहाव"
+        },
+        {
+          "hi": "पुल के नीचे बहता पानी"
+        }
+      ],
+      "aliases": ["river", "naddi", "दरिया", "dariya"]
+    },
+    {
+      "id": "jheel",
+      "en": "Jheel",
+      "hi": "झील",
+      "close": {
+        "hi": "तालाब"
+      },
+      "hints": [
+        {
+          "hi": "नाव"
+        },
+        {
+          "hi": "पहाड़ों के बीच ठहरा पानी"
+        }
+      ],
+      "aliases": ["lake", "jhil"]
+    },
+    {
+      "id": "talab",
+      "en": "Talab",
+      "hi": "तालाब",
+      "close": {
+        "hi": "कुआँ"
+      },
+      "hints": [
+        {
+          "hi": "कमल"
+        },
+        {
+          "hi": "गाँव का छोटा पानी"
+        }
+      ],
+      "aliases": ["pond", "taalab", "पोखर", "pokhar"]
+    },
+    {
+      "id": "kuan",
+      "en": "Kuan",
+      "hi": "कुआँ",
+      "close": {
+        "hi": "तालाब"
+      },
+      "hints": [
+        {
+          "hi": "गहरा"
+        },
+        {
+          "hi": "रस्सी-बाल्टी से पानी खींचो"
+        }
+      ],
+      "aliases": ["kuaan", "कुंआ", "well", "kuwa", "कुआं"]
+    },
+    {
+      "id": "beach",
+      "en": "Beach",
+      "hi": "समुद्र तट",
+      "close": {
+        "hi": "नदी किनारा"
+      },
+      "hints": [
+        {
+          "hi": "रेत"
+        },
+        {
+          "hi": "लहरें और नारियल पानी"
+        }
+      ],
+      "aliases": ["samundar kinara", "समुंदर किनारा", "बीच", "samudra tat"]
+    },
+    {
+      "id": "registan",
+      "en": "Registan",
+      "hi": "रेगिस्तान",
+      "close": {
+        "hi": "पहाड़"
+      },
+      "hints": [
+        {
+          "hi": "रेत के टीले"
+        },
+        {
+          "hi": "तपती धूप, पानी नहीं"
+        }
+      ],
+      "aliases": ["desert", "marusthal", "मरुस्थल", "registaan"]
+    },
+    {
+      "id": "gufa",
+      "en": "Gufa",
+      "hi": "गुफा",
+      "close": {
+        "hi": "सुरंग"
+      },
+      "hints": [
+        {
+          "hi": "अँधेरा"
+        },
+        {
+          "hi": "पहाड़ के अंदर"
+        }
+      ],
+      "aliases": ["cave", "guffa", "गुफ़ा"]
+    },
+    {
+      "id": "surang",
+      "en": "Surang",
+      "hi": "सुरंग",
+      "close": {
+        "hi": "गुफा"
+      },
+      "hints": [
+        {
+          "hi": "आर-पार"
+        },
+        {
+          "hi": "ट्रेन के अंदर अँधेरा"
+        }
+      ],
+      "aliases": ["tunnel", "surung"]
+    },
+    {
+      "id": "jharna",
+      "en": "Jharna",
+      "hi": "झरना",
+      "close": {
+        "hi": "नदी"
+      },
+      "hints": [
+        {
+          "hi": "ऊँचाई"
+        },
+        {
+          "hi": "चट्टान से गिरता पानी"
+        }
+      ],
+      "aliases": ["waterfall", "jharnaa", "prapaat", "प्रपात"]
+    },
+    {
+      "id": "tapu",
+      "en": "Tapu",
+      "hi": "टापू",
+      "close": {
+        "hi": "समुद्र तट"
+      },
+      "hints": [
+        {
+          "hi": "चारों ओर पानी"
+        },
+        {
+          "hi": "नाव से ही पहुँचो"
+        }
+      ],
+      "aliases": ["island", "dweep", "द्वीप", "taapu"]
+    },
+    {
+      "id": "gaon",
+      "en": "Gaon",
+      "hi": "गाँव",
+      "close": {
+        "hi": "क़स्बा"
+      },
+      "hints": [
+        {
+          "hi": "सरपंच"
+        },
+        {
+          "hi": "कच्ची सड़क, खेत, पंचायत"
+        }
+      ],
+      "aliases": ["village", "gaanv", "गांव", "gav"]
+    },
+    {
+      "id": "chaupal",
+      "en": "Chaupal",
+      "hi": "चौपाल",
+      "close": {
+        "hi": "पंचायत भवन"
+      },
+      "hints": [
+        {
+          "hi": "बरगद"
+        },
+        {
+          "hi": "गाँव के बुज़ुर्गों की बैठक"
+        }
+      ],
+      "aliases": ["choupal", "chaupaal"]
+    },
+    {
+      "id": "qila",
+      "en": "Qila",
+      "hi": "क़िला",
+      "close": {
+        "hi": "महल"
+      },
+      "hints": [
+        {
+          "hi": "ऊँची दीवारें"
+        },
+        {
+          "hi": "तोप, बुर्ज और खाई"
+        }
+      ],
+      "aliases": ["kila", "किला", "fort", "quila"]
+    },
+    {
+      "id": "mahal",
+      "en": "Mahal",
+      "hi": "महल",
+      "close": {
+        "hi": "क़िला"
+      },
+      "hints": [
+        {
+          "hi": "राजा"
+        },
+        {
+          "hi": "झूमर और सोने का सिंहासन"
+        }
+      ],
+      "aliases": ["palace", "mehal", "raj mahal"]
+    },
+    {
+      "id": "khandhar",
+      "en": "Khandhar",
+      "hi": "खंडहर",
+      "close": {
+        "hi": "क़िला"
+      },
+      "hints": [
+        {
+          "hi": "टूटी दीवारें"
+        },
+        {
+          "hi": "पुरानी वीरान इमारत"
+        }
+      ],
+      "aliases": ["ruins", "khandar", "खंडर"]
+    },
+    {
+      "id": "museum",
+      "en": "Museum",
+      "hi": "संग्रहालय",
+      "close": {
+        "hi": "चिड़ियाघर"
+      },
+      "hints": [
+        {
+          "hi": "पुरानी चीज़ें"
+        },
+        {
+          "hi": "शीशे के पीछे इतिहास"
+        }
+      ],
+      "aliases": ["sangrahalaya", "sangrahalay", "म्यूज़ियम", "museam"]
+    },
+    {
+      "id": "circus",
+      "en": "Circus",
+      "hi": "सर्कस",
+      "close": {
+        "hi": "मेला"
+      },
+      "hints": [
+        {
+          "hi": "तंबू"
+        },
+        {
+          "hi": "जोकर, झूले और करतब"
+        }
+      ],
+      "aliases": ["sarkas", "सरकस"]
+    },
+    {
+      "id": "hotel",
+      "en": "Hotel",
+      "hi": "होटल",
+      "close": {
+        "hi": "गेस्ट हाउस"
+      },
+      "hints": [
+        {
+          "hi": "चेक-इन"
+        },
+        {
+          "hi": "कमरा, चाबी, रूम सर्विस"
+        }
+      ],
+      "aliases": ["hotal", "होटेल"]
+    },
+    {
+      "id": "guest-house",
+      "en": "Guest house",
+      "hi": "गेस्ट हाउस",
+      "close": {
+        "hi": "होटल"
+      },
+      "hints": [
+        {
+          "hi": "मेहमान"
+        },
+        {
+          "hi": "छोटा सस्ता ठिकाना"
+        }
+      ],
+      "aliases": ["atithi grih", "अतिथि गृह"]
+    },
+    {
+      "id": "petrol-pump",
+      "en": "Petrol pump",
+      "hi": "पेट्रोल पंप",
+      "close": {
+        "hi": "गैरेज"
+      },
+      "hints": [
+        {
+          "hi": "टंकी फुल"
+        },
+        {
+          "hi": "डीज़ल, हवा और लाइन"
+        }
+      ],
+      "aliases": ["petrol pamp", "पेट्रोल पम्प", "pump"]
+    },
+    {
+      "id": "garage",
+      "en": "Garage",
+      "hi": "गैरेज",
+      "close": {
+        "hi": "पेट्रोल पंप"
+      },
+      "hints": [
+        {
+          "hi": "ग्रीस"
+        },
+        {
+          "hi": "गाड़ी की मरम्मत"
+        }
+      ],
+      "aliases": ["garaj", "गराज", "workshop", "वर्कशॉप"]
+    },
+    {
+      "id": "factory",
+      "en": "Factory",
+      "hi": "फ़ैक्टरी",
+      "close": {
+        "hi": "गोदाम"
+      },
+      "hints": [
+        {
+          "hi": "चिमनी"
+        },
+        {
+          "hi": "मशीनें, शिफ़्ट और सायरन"
+        }
+      ],
+      "aliases": ["kaarkhana", "कारख़ाना", "karkhana", "फैक्ट्री", "factri"]
+    },
+    {
+      "id": "godam",
+      "en": "Godam",
+      "hi": "गोदाम",
+      "close": {
+        "hi": "फ़ैक्टरी"
+      },
+      "hints": [
+        {
+          "hi": "बोरियाँ"
+        },
+        {
+          "hi": "माल भरकर रखने की जगह"
+        }
+      ],
+      "aliases": ["godown", "warehouse", "गोडाउन"]
+    },
+    {
+      "id": "rasoi",
+      "en": "Rasoi",
+      "hi": "रसोई",
+      "close": {
+        "hi": "भंडार घर"
+      },
+      "hints": [
+        {
+          "hi": "चूल्हा"
+        },
+        {
+          "hi": "जहाँ खाना पकता है"
+        }
+      ],
+      "aliases": ["kitchen", "किचन", "rasoighar", "रसोईघर"]
+    },
+    {
+      "id": "baoli",
+      "en": "Baoli",
+      "hi": "बावड़ी",
+      "close": {
+        "hi": "कुआँ"
+      },
+      "hints": [
+        {
+          "hi": "सीढ़ियाँ"
+        },
+        {
+          "hi": "पानी तक उतरती पुरानी सीढ़ियाँ"
+        }
+      ],
+      "aliases": ["bawdi", "baori", "stepwell", "बावली"]
+    },
+    {
+      "id": "aangan",
+      "en": "Aangan",
+      "hi": "आँगन",
+      "close": {
+        "hi": "बरामदा"
+      },
+      "hints": [
+        {
+          "hi": "तुलसी"
+        },
+        {
+          "hi": "घर के बीच खुली जगह"
+        }
+      ],
+      "aliases": ["angan", "आंगन", "courtyard"]
+    },
+    {
+      "id": "tehkhana",
+      "en": "Tehkhana",
+      "hi": "तहख़ाना",
+      "close": {
+        "hi": "गोदाम"
+      },
+      "hints": [
+        {
+          "hi": "सीढ़ियाँ नीचे"
+        },
+        {
+          "hi": "ज़मीन के नीचे कमरा"
+        }
+      ],
+      "aliases": ["basement", "tahkhana", "तहखाना"]
+    },
+    {
+      "id": "beauty-parlour",
+      "en": "Beauty parlour",
+      "hi": "ब्यूटी पार्लर",
+      "close": {
+        "hi": "नाई की दुकान"
+      },
+      "hints": [
+        {
+          "hi": "फ़ेशियल"
+        },
+        {
+          "hi": "थ्रेडिंग, वैक्सिंग, मेकअप"
+        }
+      ],
+      "aliases": ["parlour", "पार्लर", "beauty parlor", "salon", "सैलून"]
+    },
+    {
+      "id": "gym",
+      "en": "Gym",
+      "hi": "जिम",
+      "close": {
+        "hi": "अखाड़ा"
+      },
+      "hints": [
+        {
+          "hi": "पसीना"
+        },
+        {
+          "hi": "डंबल, ट्रेडमिल और शीशा"
+        }
+      ],
+      "aliases": ["jim", "vyayamshala", "व्यायामशाला"]
+    },
+    {
+      "id": "swimming-pool",
+      "en": "Swimming pool",
+      "hi": "स्विमिंग पूल",
+      "close": {
+        "hi": "झील"
+      },
+      "hints": [
+        {
+          "hi": "क्लोरीन"
+        },
+        {
+          "hi": "नीला पानी, गोता लगाओ"
+        }
+      ],
+      "aliases": ["pool", "पूल", "swiming pool"]
+    },
+    {
+      "id": "hill-station",
+      "en": "Hill station",
+      "hi": "हिल स्टेशन",
+      "close": {
+        "hi": "समुद्र तट"
+      },
+      "hints": [
+        {
+          "hi": "ठंडी हवा"
+        },
+        {
+          "hi": "गर्मी की छुट्टी, पहाड़ी सैर"
+        }
+      ],
+      "aliases": ["hil station"]
+    },
+    {
+      "id": "taramandal",
+      "en": "Taramandal",
+      "hi": "तारामंडल",
+      "close": {
+        "hi": "संग्रहालय"
+      },
+      "hints": [
+        {
+          "hi": "गोल छत"
+        },
+        {
+          "hi": "अँधेरे में सितारों का शो"
+        }
+      ],
+      "aliases": ["planetarium", "तारा मंडल", "taara mandal"]
+    },
+    {
+      "id": "highway",
+      "en": "Highway",
+      "hi": "हाईवे",
+      "close": {
+        "hi": "पगडंडी"
+      },
+      "hints": [
+        {
+          "hi": "ट्रक"
+        },
+        {
+          "hi": "शहरों को जोड़ती चौड़ी सड़क"
+        }
+      ],
+      "aliases": ["राजमार्ग", "rajmarg", "national highway"]
+    },
+    {
+      "id": "pagdandi",
+      "en": "Pagdandi",
+      "hi": "पगडंडी",
+      "close": {
+        "hi": "हाईवे"
+      },
+      "hints": [
+        {
+          "hi": "खेतों में"
+        },
+        {
+          "hi": "पैरों से बना पतला रास्ता"
+        }
+      ],
+      "aliases": ["pagdandee"]
+    },
+    {
+      "id": "pul",
+      "en": "Pul",
+      "hi": "पुल",
+      "close": {
+        "hi": "सुरंग"
+      },
+      "hints": [
+        {
+          "hi": "नदी के ऊपर"
+        },
+        {
+          "hi": "इस पार से उस पार"
+        }
+      ],
+      "aliases": ["bridge", "pull"]
+    },
+    {
+      "id": "marriage-hall",
+      "en": "Marriage hall",
+      "hi": "मैरिज हॉल",
+      "close": {
+        "hi": "गेस्ट हाउस"
+      },
+      "hints": [
+        {
+          "hi": "सजावट"
+        },
+        {
+          "hi": "शादी के लिए बुक"
+        }
+      ],
+      "aliases": ["shaadi hall", "शादी हॉल", "banquet hall", "बैंक्वेट हॉल", "barat ghar", "बारात घर"]
+    },
+    {
+      "id": "kirana-dukan",
+      "en": "Kirana dukaan",
+      "hi": "किराने की दुकान",
+      "close": {
+        "hi": "जनरल स्टोर"
+      },
+      "hints": [
+        {
+          "hi": "उधार"
+        },
+        {
+          "hi": "दाल, चावल, साबुन"
+        }
+      ],
+      "aliases": ["kirana", "किराना", "kirana store", "kirane ki dukan"]
+    },
+    {
+      "id": "lighthouse",
+      "en": "Lighthouse",
+      "hi": "लाइटहाउस",
+      "close": {
+        "hi": "बंदरगाह"
+      },
+      "hints": [
+        {
+          "hi": "घूमती रोशनी"
+        },
+        {
+          "hi": "समुद्र किनारे ऊँची मीनार"
+        }
+      ],
+      "aliases": ["prakash stambh", "प्रकाश स्तंभ"]
+    },
+    {
+      "id": "bandargah",
+      "en": "Bandargah",
+      "hi": "बंदरगाह",
+      "close": {
+        "hi": "हवाई अड्डा"
+      },
+      "hints": [
+        {
+          "hi": "जहाज़"
+        },
+        {
+          "hi": "कंटेनर और क्रेन"
+        }
+      ],
+      "aliases": ["port", "dock", "bandargaah"]
+    },
+    {
+      "id": "khadan",
+      "en": "Khadan",
+      "hi": "खदान",
+      "close": {
+        "hi": "गुफा"
+      },
+      "hints": [
+        {
+          "hi": "कोयला"
+        },
+        {
+          "hi": "ज़मीन खोदकर पत्थर"
+        }
+      ],
+      "aliases": ["mine", "khadaan"]
+    },
+    {
+      "id": "ghat",
+      "en": "Ghat",
+      "hi": "घाट",
+      "close": {
+        "hi": "तालाब"
+      },
+      "hints": [
+        {
+          "hi": "डुबकी"
+        },
+        {
+          "hi": "नदी किनारे की सीढ़ियाँ"
+        }
+      ],
+      "aliases": ["ghaat"]
+    },
+    {
+      "id": "jwalamukhi",
+      "en": "Jwalamukhi",
+      "hi": "ज्वालामुखी",
+      "close": {
+        "hi": "पहाड़"
+      },
+      "hints": [
+        {
+          "hi": "लावा"
+        },
+        {
+          "hi": "फटता हुआ गरम पहाड़"
+        }
+      ],
+      "aliases": ["volcano", "jwalamukhee"]
+    },
+    {
+      "id": "akhada",
+      "en": "Akhada",
+      "hi": "अखाड़ा",
+      "close": {
+        "hi": "जिम"
+      },
+      "hints": [
+        {
+          "hi": "मिट्टी"
+        },
+        {
+          "hi": "पहलवानों की कुश्ती"
+        }
+      ],
+      "aliases": ["akhaada", "akhara", "अखाड़े"]
+    },
+    {
+      "id": "waiting-room",
+      "en": "Waiting room",
+      "hi": "वेटिंग रूम",
+      "close": {
+        "hi": "प्लेटफ़ॉर्म"
+      },
+      "hints": [
+        {
+          "hi": "इंतज़ार"
+        },
+        {
+          "hi": "स्टेशन पर बैठने का कमरा"
+        }
+      ],
+      "aliases": ["pratiksha kaksh", "प्रतीक्षालय", "waiting hall"]
+    },
+    {
+      "id": "machaan",
+      "en": "Machaan",
+      "hi": "मचान",
+      "close": {
+        "hi": "मीनार"
+      },
+      "hints": [
+        {
+          "hi": "ऊँचाई"
+        },
+        {
+          "hi": "खेत की रखवाली का ठिकाना"
+        }
+      ],
+      "aliases": ["machan"]
+    }
+  ]
+}

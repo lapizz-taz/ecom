@@ -1,0 +1,1065 @@
+{
+  "id": "hi-tyohar",
+  "lang": "hi",
+  "name": {
+    "en": "Festivals",
+    "hi": "त्योहार"
+  },
+  "emoji": "🪔",
+  "premium": false,
+  "words": [
+    {
+      "id": "diya",
+      "en": "Diya",
+      "hi": "दीया",
+      "close": {
+        "hi": "मोमबत्ती"
+      },
+      "hints": [
+        {
+          "hi": "रोशनी"
+        },
+        {
+          "hi": "मिट्टी का, तेल वाला"
+        }
+      ],
+      "aliases": ["diye", "दीये", "diyaa", "दिया"]
+    },
+    {
+      "id": "rangoli",
+      "en": "Rangoli",
+      "hi": "रंगोली",
+      "close": {
+        "hi": "तोरण"
+      },
+      "hints": [
+        {
+          "hi": "रंगीन पाउडर"
+        },
+        {
+          "hi": "दरवाज़े पर रंगों का डिज़ाइन"
+        }
+      ],
+      "aliases": ["rangolee"]
+    },
+    {
+      "id": "pichkari",
+      "en": "Pichkari",
+      "hi": "पिचकारी",
+      "close": {
+        "hi": "पानी का गुब्बारा"
+      },
+      "hints": [
+        {
+          "hi": "रंगीन पानी"
+        },
+        {
+          "hi": "भरकर दूसरों पर छोड़ो"
+        }
+      ],
+      "aliases": ["pichkaari", "पिचकारियाँ"]
+    },
+    {
+      "id": "mehendi",
+      "en": "Mehendi",
+      "hi": "मेहंदी",
+      "close": {
+        "hi": "आलता"
+      },
+      "hints": [
+        {
+          "hi": "हथेली"
+        },
+        {
+          "hi": "हाथों पर डिज़ाइन, रंग चढ़े"
+        }
+      ],
+      "aliases": ["mehndi", "henna", "मेहँदी", "menhdi"]
+    },
+    {
+      "id": "patang",
+      "en": "Patang",
+      "hi": "पतंग",
+      "close": {
+        "hi": "चरखी"
+      },
+      "hints": [
+        {
+          "hi": "आसमान"
+        },
+        {
+          "hi": "कागज़ की, डोर से उड़े"
+        }
+      ],
+      "aliases": ["kite", "patangg"]
+    },
+    {
+      "id": "manjha",
+      "en": "Manjha",
+      "hi": "मांझा",
+      "close": {
+        "hi": "धागा"
+      },
+      "hints": [
+        {
+          "hi": "धार"
+        },
+        {
+          "hi": "पेच काटने वाली डोर"
+        }
+      ],
+      "aliases": ["maanjha", "माँझा", "manja"]
+    },
+    {
+      "id": "rakhi",
+      "en": "Rakhi",
+      "hi": "राखी",
+      "close": {
+        "hi": "कलावा"
+      },
+      "hints": [
+        {
+          "hi": "कलाई"
+        },
+        {
+          "hi": "बहन भाई को बाँधे"
+        }
+      ],
+      "aliases": ["raakhi", "rakhee"]
+    },
+    {
+      "id": "kalash",
+      "en": "Kalash",
+      "hi": "कलश",
+      "close": {
+        "hi": "लोटा"
+      },
+      "hints": [
+        {
+          "hi": "पूजा"
+        },
+        {
+          "hi": "आम के पत्ते, ऊपर नारियल"
+        }
+      ],
+      "aliases": ["kalas"]
+    },
+    {
+      "id": "aarti-thali",
+      "en": "Aarti ki thali",
+      "hi": "आरती की थाली",
+      "close": {
+        "hi": "पूजा की घंटी"
+      },
+      "hints": [
+        {
+          "hi": "घुमाना"
+        },
+        {
+          "hi": "दीया, रोली और फूल"
+        }
+      ],
+      "aliases": ["aarti thali", "आरती थाली", "pooja thali", "पूजा की थाली"]
+    },
+    {
+      "id": "phuljhadi",
+      "en": "Phuljhadi",
+      "hi": "फुलझड़ी",
+      "close": {
+        "hi": "अनार"
+      },
+      "hints": [
+        {
+          "hi": "चिंगारी"
+        },
+        {
+          "hi": "हाथ में पकड़कर जलाओ"
+        }
+      ],
+      "aliases": ["phooljhadi", "sparkler", "फुलझड़ियाँ"]
+    },
+    {
+      "id": "patakha",
+      "en": "Patakha",
+      "hi": "पटाखा",
+      "close": {
+        "hi": "फुलझड़ी"
+      },
+      "hints": [
+        {
+          "hi": "धमाका"
+        },
+        {
+          "hi": "कान फोड़ आवाज़"
+        }
+      ],
+      "aliases": ["pataka", "patake", "पटाखे", "cracker", "crackers"]
+    },
+    {
+      "id": "toran",
+      "en": "Toran",
+      "hi": "तोरण",
+      "close": {
+        "hi": "झालर"
+      },
+      "hints": [
+        {
+          "hi": "दरवाज़ा"
+        },
+        {
+          "hi": "आम के पत्तों की लड़ी"
+        }
+      ],
+      "aliases": ["bandanwar", "बंदनवार"]
+    },
+    {
+      "id": "jhalar",
+      "en": "Jhalar",
+      "hi": "झालर",
+      "close": {
+        "hi": "कंदील"
+      },
+      "hints": [
+        {
+          "hi": "बिजली"
+        },
+        {
+          "hi": "रंग-बिरंगी लटकती बत्तियाँ"
+        }
+      ],
+      "aliases": ["ladi", "लड़ी", "fairy lights", "jhalar lights"]
+    },
+    {
+      "id": "kandil",
+      "en": "Kandil",
+      "hi": "कंदील",
+      "close": {
+        "hi": "लालटेन"
+      },
+      "hints": [
+        {
+          "hi": "लटकता"
+        },
+        {
+          "hi": "कागज़ का रंगीन लैंप"
+        }
+      ],
+      "aliases": ["kandeel", "akash kandil", "आकाश कंदील", "कंडील"]
+    },
+    {
+      "id": "gulal",
+      "en": "Gulal",
+      "hi": "गुलाल",
+      "close": {
+        "hi": "अबीर"
+      },
+      "hints": [
+        {
+          "hi": "गाल"
+        },
+        {
+          "hi": "सूखा रंगीन पाउडर"
+        }
+      ],
+      "aliases": ["gulaal"]
+    },
+    {
+      "id": "holika-dahan",
+      "en": "Holika Dahan",
+      "hi": "होलिका दहन",
+      "close": {
+        "hi": "लोहड़ी"
+      },
+      "hints": [
+        {
+          "hi": "अलाव"
+        },
+        {
+          "hi": "रंगों से पहली रात"
+        }
+      ],
+      "aliases": ["holika", "होलिका"]
+    },
+    {
+      "id": "lohri",
+      "en": "Lohri",
+      "hi": "लोहड़ी",
+      "close": {
+        "hi": "होलिका दहन"
+      },
+      "hints": [
+        {
+          "hi": "अलाव"
+        },
+        {
+          "hi": "आग में रेवड़ी, मूँगफली"
+        }
+      ],
+      "aliases": ["lodi", "lohdi"]
+    },
+    {
+      "id": "dandiya",
+      "en": "Dandiya",
+      "hi": "डांडिया",
+      "close": {
+        "hi": "गरबा"
+      },
+      "hints": [
+        {
+          "hi": "डंडे"
+        },
+        {
+          "hi": "नौ रातों का नाच"
+        }
+      ],
+      "aliases": ["dandia", "डांडिया रास", "dandiya raas"]
+    },
+    {
+      "id": "garba",
+      "en": "Garba",
+      "hi": "गरबा",
+      "close": {
+        "hi": "डांडिया"
+      },
+      "hints": [
+        {
+          "hi": "घेरा"
+        },
+        {
+          "hi": "गोल घूमकर ताली वाला नाच"
+        }
+      ],
+      "aliases": ["garbaa"]
+    },
+    {
+      "id": "ravan-putla",
+      "en": "Ravan ka putla",
+      "hi": "रावण का पुतला",
+      "close": {
+        "hi": "कुंभकरण का पुतला"
+      },
+      "hints": [
+        {
+          "hi": "दस सिर"
+        },
+        {
+          "hi": "दशहरे पर जलता"
+        }
+      ],
+      "aliases": ["ravan dahan", "रावण दहन", "raavan", "रावण"]
+    },
+    {
+      "id": "ramleela",
+      "en": "Ramleela",
+      "hi": "रामलीला",
+      "close": {
+        "hi": "झाँकी"
+      },
+      "hints": [
+        {
+          "hi": "मंच"
+        },
+        {
+          "hi": "दशहरे से पहले का नाटक"
+        }
+      ],
+      "aliases": ["ramlila", "राम लीला"]
+    },
+    {
+      "id": "jhanki",
+      "en": "Jhanki",
+      "hi": "झाँकी",
+      "close": {
+        "hi": "जुलूस"
+      },
+      "hints": [
+        {
+          "hi": "सजावट"
+        },
+        {
+          "hi": "ट्रक पर सजा दृश्य"
+        }
+      ],
+      "aliases": ["jhaanki", "झांकी"]
+    },
+    {
+      "id": "pandal",
+      "en": "Pandal",
+      "hi": "पंडाल",
+      "close": {
+        "hi": "शामियाना"
+      },
+      "hints": [
+        {
+          "hi": "बाँस"
+        },
+        {
+          "hi": "पूजा का बड़ा तंबू"
+        }
+      ],
+      "aliases": ["pendal"]
+    },
+    {
+      "id": "visarjan",
+      "en": "Visarjan",
+      "hi": "विसर्जन",
+      "close": {
+        "hi": "जुलूस"
+      },
+      "hints": [
+        {
+          "hi": "नदी"
+        },
+        {
+          "hi": "मूर्ति को पानी में"
+        }
+      ],
+      "aliases": ["murti visarjan", "मूर्ति विसर्जन", "visarjun"]
+    },
+    {
+      "id": "dhol",
+      "en": "Dhol",
+      "hi": "ढोल",
+      "close": {
+        "hi": "नगाड़ा"
+      },
+      "hints": [
+        {
+          "hi": "थाप"
+        },
+        {
+          "hi": "बारात में ज़ोर से बजे"
+        }
+      ]
+    },
+    {
+      "id": "baraat",
+      "en": "Baraat",
+      "hi": "बारात",
+      "close": {
+        "hi": "विदाई"
+      },
+      "hints": [
+        {
+          "hi": "नाचते लोग"
+        },
+        {
+          "hi": "दूल्हे के साथ बैंड-बाजा"
+        }
+      ],
+      "aliases": ["barat", "baarat"]
+    },
+    {
+      "id": "sehra",
+      "en": "Sehra",
+      "hi": "सेहरा",
+      "close": {
+        "hi": "पगड़ी"
+      },
+      "hints": [
+        {
+          "hi": "फूलों की लड़ियाँ"
+        },
+        {
+          "hi": "दूल्हे का चेहरा ढके"
+        }
+      ],
+      "aliases": ["sehraa", "sehara"]
+    },
+    {
+      "id": "varmala",
+      "en": "Varmala",
+      "hi": "वरमाला",
+      "close": {
+        "hi": "मंगलसूत्र"
+      },
+      "hints": [
+        {
+          "hi": "फूल"
+        },
+        {
+          "hi": "स्टेज पर एक-दूसरे को पहनाना"
+        }
+      ],
+      "aliases": ["jaimala", "जयमाला", "varmaala"]
+    },
+    {
+      "id": "mangalsutra",
+      "en": "Mangalsutra",
+      "hi": "मंगलसूत्र",
+      "close": {
+        "hi": "सिंदूर"
+      },
+      "hints": [
+        {
+          "hi": "काले मोती"
+        },
+        {
+          "hi": "शादी के बाद गले में"
+        }
+      ],
+      "aliases": ["mangalsootra", "mangal sutra"]
+    },
+    {
+      "id": "sindoor",
+      "en": "Sindoor",
+      "hi": "सिंदूर",
+      "close": {
+        "hi": "बिंदी"
+      },
+      "hints": [
+        {
+          "hi": "लाल"
+        },
+        {
+          "hi": "माँग में भरा जाता"
+        }
+      ],
+      "aliases": ["sindur", "sindhoor"]
+    },
+    {
+      "id": "saat-phere",
+      "en": "Saat Phere",
+      "hi": "सात फेरे",
+      "close": {
+        "hi": "कन्यादान"
+      },
+      "hints": [
+        {
+          "hi": "अग्नि"
+        },
+        {
+          "hi": "आग के चारों ओर चक्कर"
+        }
+      ],
+      "aliases": ["phere", "फेरे", "saat fere"]
+    },
+    {
+      "id": "vidaai",
+      "en": "Vidaai",
+      "hi": "विदाई",
+      "close": {
+        "hi": "डोली"
+      },
+      "hints": [
+        {
+          "hi": "आँसू"
+        },
+        {
+          "hi": "दुल्हन मायके से चली"
+        }
+      ],
+      "aliases": ["bidaai", "बिदाई", "vidai"]
+    },
+    {
+      "id": "doli",
+      "en": "Doli",
+      "hi": "डोली",
+      "close": {
+        "hi": "पालकी"
+      },
+      "hints": [
+        {
+          "hi": "कंधे"
+        },
+        {
+          "hi": "दुल्हन को उठाकर ले जाना"
+        }
+      ],
+      "aliases": ["dolli"]
+    },
+    {
+      "id": "haldi-rasam",
+      "en": "Haldi rasam",
+      "hi": "हल्दी की रस्म",
+      "close": {
+        "hi": "संगीत"
+      },
+      "hints": [
+        {
+          "hi": "पीला"
+        },
+        {
+          "hi": "शादी से पहले उबटन"
+        }
+      ],
+      "aliases": ["haldi ceremony", "haldi function", "हल्दी रस्म"]
+    },
+    {
+      "id": "sangeet",
+      "en": "Sangeet",
+      "hi": "संगीत",
+      "close": {
+        "hi": "हल्दी की रस्म"
+      },
+      "hints": [
+        {
+          "hi": "नाच-गाना"
+        },
+        {
+          "hi": "शादी से पहले की रात"
+        }
+      ],
+      "aliases": ["sangeet night", "sangeet sandhya"]
+    },
+    {
+      "id": "shagun",
+      "en": "Shagun",
+      "hi": "शगुन",
+      "close": {
+        "hi": "ईदी"
+      },
+      "hints": [
+        {
+          "hi": "लिफ़ाफ़ा"
+        },
+        {
+          "hi": "एक रुपया जोड़कर दिए पैसे"
+        }
+      ],
+      "aliases": ["shagun ka lifafa", "शगुन का लिफ़ाफ़ा", "shagan"]
+    },
+    {
+      "id": "eidi",
+      "en": "Eidi",
+      "hi": "ईदी",
+      "close": {
+        "hi": "शगुन"
+      },
+      "hints": [
+        {
+          "hi": "बड़ों से"
+        },
+        {
+          "hi": "त्योहार पर बच्चों को पैसे"
+        }
+      ],
+      "aliases": ["idi", "eidee"]
+    },
+    {
+      "id": "chand-raat",
+      "en": "Chand Raat",
+      "hi": "चाँद रात",
+      "close": {
+        "hi": "इफ़्तार"
+      },
+      "hints": [
+        {
+          "hi": "आसमान"
+        },
+        {
+          "hi": "त्योहार से पहले चाँद देखना"
+        }
+      ],
+      "aliases": ["chaand raat", "चांद रात"]
+    },
+    {
+      "id": "iftar",
+      "en": "Iftar",
+      "hi": "इफ़्तार",
+      "close": {
+        "hi": "सहरी"
+      },
+      "hints": [
+        {
+          "hi": "शाम"
+        },
+        {
+          "hi": "रोज़ा खोलने का वक़्त"
+        }
+      ],
+      "aliases": ["iftaar", "इफ्तार", "aftari"]
+    },
+    {
+      "id": "roza",
+      "en": "Roza",
+      "hi": "रोज़ा",
+      "close": {
+        "hi": "व्रत"
+      },
+      "hints": [
+        {
+          "hi": "भूख-प्यास"
+        },
+        {
+          "hi": "रमज़ान में दिन भर"
+        }
+      ],
+      "aliases": ["roze", "रोजा", "rozaa", "रोज़े"]
+    },
+    {
+      "id": "vrat",
+      "en": "Vrat",
+      "hi": "व्रत",
+      "close": {
+        "hi": "रोज़ा"
+      },
+      "hints": [
+        {
+          "hi": "भूखे पेट"
+        },
+        {
+          "hi": "पूजा के दिन खाना नहीं"
+        }
+      ],
+      "aliases": ["upvaas", "upvas", "उपवास", "fast"]
+    },
+    {
+      "id": "langar",
+      "en": "Langar",
+      "hi": "लंगर",
+      "close": {
+        "hi": "भंडारा"
+      },
+      "hints": [
+        {
+          "hi": "पंगत"
+        },
+        {
+          "hi": "गुरुद्वारे में सबके लिए खाना"
+        }
+      ],
+      "aliases": ["langer"]
+    },
+    {
+      "id": "prasad",
+      "en": "Prasad",
+      "hi": "प्रसाद",
+      "close": {
+        "hi": "चरणामृत"
+      },
+      "hints": [
+        {
+          "hi": "मीठा"
+        },
+        {
+          "hi": "पूजा के बाद बँटता"
+        }
+      ],
+      "aliases": ["prashad", "parsad", "प्रशाद", "prasadam"]
+    },
+    {
+      "id": "tilak",
+      "en": "Tilak",
+      "hi": "तिलक",
+      "close": {
+        "hi": "बिंदी"
+      },
+      "hints": [
+        {
+          "hi": "माथा"
+        },
+        {
+          "hi": "रोली और चावल"
+        }
+      ],
+      "aliases": ["teeka", "टीका", "tika"]
+    },
+    {
+      "id": "diwali",
+      "en": "Diwali",
+      "hi": "दिवाली",
+      "close": {
+        "hi": "दशहरा"
+      },
+      "hints": [
+        {
+          "hi": "रोशनी"
+        },
+        {
+          "hi": "लक्ष्मी पूजा और मिठाइयाँ"
+        }
+      ],
+      "aliases": ["deepawali", "दीपावली", "divali", "diwaali"]
+    },
+    {
+      "id": "holi",
+      "en": "Holi",
+      "hi": "होली",
+      "close": {
+        "hi": "रंगपंचमी"
+      },
+      "hints": [
+        {
+          "hi": "रंग"
+        },
+        {
+          "hi": "बुरा न मानो"
+        }
+      ],
+      "aliases": ["holee"]
+    },
+    {
+      "id": "eid",
+      "en": "Eid",
+      "hi": "ईद",
+      "close": {
+        "hi": "बकरीद"
+      },
+      "hints": [
+        {
+          "hi": "चाँद"
+        },
+        {
+          "hi": "रमज़ान के बाद गले मिलना"
+        }
+      ],
+      "aliases": ["eed", "eid ul fitr", "ईद उल फ़ित्र"]
+    },
+    {
+      "id": "christmas",
+      "en": "Christmas",
+      "hi": "क्रिसमस",
+      "close": {
+        "hi": "नया साल"
+      },
+      "hints": [
+        {
+          "hi": "दिसंबर"
+        },
+        {
+          "hi": "पच्चीस तारीख, केक और तोहफ़े"
+        }
+      ],
+      "aliases": ["xmas", "krismas", "बड़ा दिन", "bada din"]
+    },
+    {
+      "id": "christmas-tree",
+      "en": "Christmas tree",
+      "hi": "क्रिसमस ट्री",
+      "close": {
+        "hi": "सांता क्लॉज़"
+      },
+      "hints": [
+        {
+          "hi": "सजा पेड़"
+        },
+        {
+          "hi": "ऊपर सितारा, घंटियाँ लटकी"
+        }
+      ],
+      "aliases": ["xmas tree"]
+    },
+    {
+      "id": "santa",
+      "en": "Santa Claus",
+      "hi": "सांता क्लॉज़",
+      "close": {
+        "hi": "क्रिसमस ट्री"
+      },
+      "hints": [
+        {
+          "hi": "लाल कपड़े"
+        },
+        {
+          "hi": "सफ़ेद दाढ़ी, तोहफ़ों की पोटली"
+        }
+      ],
+      "aliases": ["santa", "सांता", "santa clause", "सैंटा"]
+    },
+    {
+      "id": "navratri",
+      "en": "Navratri",
+      "hi": "नवरात्रि",
+      "close": {
+        "hi": "दुर्गा पूजा"
+      },
+      "hints": [
+        {
+          "hi": "नौ रातें"
+        },
+        {
+          "hi": "माता की पूजा, गरबा"
+        }
+      ],
+      "aliases": ["navaratri", "navratre", "नवरात्र", "navratra"]
+    },
+    {
+      "id": "durga-puja",
+      "en": "Durga Puja",
+      "hi": "दुर्गा पूजा",
+      "close": {
+        "hi": "नवरात्रि"
+      },
+      "hints": [
+        {
+          "hi": "पंडाल"
+        },
+        {
+          "hi": "धुनुची नाच, सिंदूर खेला"
+        }
+      ],
+      "aliases": ["durga pooja", "pujo"]
+    },
+    {
+      "id": "ganesh-chaturthi",
+      "en": "Ganesh Chaturthi",
+      "hi": "गणेश चतुर्थी",
+      "close": {
+        "hi": "जन्माष्टमी"
+      },
+      "hints": [
+        {
+          "hi": "मोदक"
+        },
+        {
+          "hi": "दस दिन बप्पा घर आते"
+        }
+      ],
+      "aliases": ["ganpati", "गणपति", "ganeshotsav", "गणेशोत्सव"]
+    },
+    {
+      "id": "janmashtami",
+      "en": "Janmashtami",
+      "hi": "जन्माष्टमी",
+      "close": {
+        "hi": "गणेश चतुर्थी"
+      },
+      "hints": [
+        {
+          "hi": "आधी रात"
+        },
+        {
+          "hi": "माखन, झूला और कान्हा"
+        }
+      ],
+      "aliases": ["janmashtmi", "gokulashtami"]
+    },
+    {
+      "id": "dahi-handi",
+      "en": "Dahi Handi",
+      "hi": "दही हांडी",
+      "close": {
+        "hi": "झूला"
+      },
+      "hints": [
+        {
+          "hi": "मटकी"
+        },
+        {
+          "hi": "इंसानी पिरामिड बनाकर फोड़ना"
+        }
+      ],
+      "aliases": ["matki phod", "मटकी फोड़", "दही हंडी"]
+    },
+    {
+      "id": "onam",
+      "en": "Onam",
+      "hi": "ओणम",
+      "close": {
+        "hi": "पोंगल"
+      },
+      "hints": [
+        {
+          "hi": "केरल"
+        },
+        {
+          "hi": "फूलों की रंगोली, नाव दौड़"
+        }
+      ],
+      "aliases": ["onum", "ओनम"]
+    },
+    {
+      "id": "bihu",
+      "en": "Bihu",
+      "hi": "बिहू",
+      "close": {
+        "hi": "बैसाखी"
+      },
+      "hints": [
+        {
+          "hi": "असम"
+        },
+        {
+          "hi": "फ़सल का नाच"
+        }
+      ],
+      "aliases": ["bihoo"]
+    },
+    {
+      "id": "baisakhi",
+      "en": "Baisakhi",
+      "hi": "बैसाखी",
+      "close": {
+        "hi": "लोहड़ी"
+      },
+      "hints": [
+        {
+          "hi": "फ़सल"
+        },
+        {
+          "hi": "पंजाब में भांगड़ा"
+        }
+      ],
+      "aliases": ["vaisakhi", "वैसाखी", "baisakhee"]
+    },
+    {
+      "id": "gurpurab",
+      "en": "Gurpurab",
+      "hi": "गुरपुरब",
+      "close": {
+        "hi": "बैसाखी"
+      },
+      "hints": [
+        {
+          "hi": "गुरुद्वारा"
+        },
+        {
+          "hi": "प्रभात फेरी और कीर्तन"
+        }
+      ],
+      "aliases": ["gurpurb", "guru purab", "गुरु पर्व", "gurparab"]
+    },
+    {
+      "id": "chhath",
+      "en": "Chhath Puja",
+      "hi": "छठ पूजा",
+      "close": {
+        "hi": "करवा चौथ"
+      },
+      "hints": [
+        {
+          "hi": "सूरज"
+        },
+        {
+          "hi": "नदी किनारे अर्घ्य"
+        }
+      ],
+      "aliases": ["chhath", "chath", "छठ"]
+    },
+    {
+      "id": "karva-chauth",
+      "en": "Karva Chauth",
+      "hi": "करवा चौथ",
+      "close": {
+        "hi": "तीज"
+      },
+      "hints": [
+        {
+          "hi": "छलनी"
+        },
+        {
+          "hi": "चाँद देखकर व्रत खोलना"
+        }
+      ],
+      "aliases": ["karwa chauth", "करवाचौथ", "karva chouth"]
+    },
+    {
+      "id": "makar-sankranti",
+      "en": "Makar Sankranti",
+      "hi": "मकर संक्रांति",
+      "close": {
+        "hi": "लोहड़ी"
+      },
+      "hints": [
+        {
+          "hi": "जनवरी"
+        },
+        {
+          "hi": "तिल-गुड़ और पतंगबाज़ी"
+        }
+      ],
+      "aliases": ["sankranti", "संक्रांति", "uttarayan", "उत्तरायण"]
+    }
+  ]
+}
