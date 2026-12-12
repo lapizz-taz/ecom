@@ -1060,6 +1060,1806 @@
         }
       ],
       "aliases": ["sankranti", "संक्रांति", "uttarayan", "उत्तरायण"]
+    },
+    {
+      "id": "dhanteras",
+      "en": "Dhanteras",
+      "hi": "धनतेरस",
+      "close": {
+        "en": "Diwali",
+        "hi": "दिवाली"
+      },
+      "hints": [
+        {
+          "en": "Shopping day",
+          "hi": "ख़रीदारी का दिन"
+        },
+        {
+          "en": "New utensils and gold bought",
+          "hi": "नए बर्तन और सोना ख़रीदना"
+        }
+      ],
+      "aliases": ["dhan teras", "dhantrayodashi"]
+    },
+    {
+      "id": "bhai-dooj",
+      "en": "Bhai Dooj",
+      "hi": "भाई दूज",
+      "close": {
+        "en": "Rakhi",
+        "hi": "राखी"
+      },
+      "hints": [
+        {
+          "en": "Sibling love",
+          "hi": "बहन का प्यार"
+        },
+        {
+          "en": "Sister's tilak after the festival",
+          "hi": "दिवाली बाद बहन तिलक लगाए"
+        }
+      ],
+      "aliases": ["bhaiya dooj", "bhau beej", "bhai phonta", "भैया दूज"]
+    },
+    {
+      "id": "chakri",
+      "en": "Chakri",
+      "hi": "चकरी",
+      "close": {
+        "en": "Phuljhadi",
+        "hi": "फुलझड़ी"
+      },
+      "hints": [
+        {
+          "en": "Spinning",
+          "hi": "गोल घूमे"
+        },
+        {
+          "en": "Whirls sparks on the ground",
+          "hi": "ज़मीन पर घूमती चिंगारियाँ"
+        }
+      ],
+      "aliases": ["ground chakkar", "chakkar", "चक्री"]
+    },
+    {
+      "id": "rocket",
+      "en": "Rocket",
+      "hi": "रॉकेट",
+      "close": {
+        "en": "Patakha",
+        "hi": "पटाखा"
+      },
+      "hints": [
+        {
+          "en": "Bottle",
+          "hi": "बोतल से"
+        },
+        {
+          "en": "Shoots up, bursts in sky",
+          "hi": "आसमान में उड़कर फूटे"
+        }
+      ],
+      "aliases": ["diwali rocket", "raket"]
+    },
+    {
+      "id": "sutli-bomb",
+      "en": "Sutli Bomb",
+      "hi": "सुतली बम",
+      "close": {
+        "en": "Rocket",
+        "hi": "रॉकेट"
+      },
+      "hints": [
+        {
+          "en": "Loudest",
+          "hi": "सबसे तेज़ आवाज़"
+        },
+        {
+          "en": "String-wrapped cracker, ears covered",
+          "hi": "रस्सी लिपटा, कान बंद करो"
+        }
+      ],
+      "aliases": ["sutli bum", "सुतली बॉम्ब"]
+    },
+    {
+      "id": "saanp-ki-goli",
+      "en": "Saanp Ki Goli",
+      "hi": "साँप की गोली",
+      "close": {
+        "en": "Phuljhadi",
+        "hi": "फुलझड़ी"
+      },
+      "hints": [
+        {
+          "en": "Black tablet",
+          "hi": "काली टिकिया"
+        },
+        {
+          "en": "Lit, grows curly ash",
+          "hi": "जलाओ तो राख का लंबा नाग"
+        }
+      ],
+      "aliases": ["snake tablet", "saap goli", "snake cracker"]
+    },
+    {
+      "id": "aatishbaazi",
+      "en": "Aatishbaazi",
+      "hi": "आतिशबाज़ी",
+      "close": {
+        "en": "Rocket",
+        "hi": "रॉकेट"
+      },
+      "hints": [
+        {
+          "en": "Sky show",
+          "hi": "आसमान में रंग"
+        },
+        {
+          "en": "Colourful bursts at midnight",
+          "hi": "रंग-बिरंगे धमाकों का नज़ारा"
+        }
+      ],
+      "aliases": ["fireworks", "atishbazi", "आतिशबाजी"]
+    },
+    {
+      "id": "diwali-ki-safai",
+      "en": "Diwali Ki Safai",
+      "hi": "दिवाली की सफ़ाई",
+      "close": {
+        "en": "Rangoli",
+        "hi": "रंगोली"
+      },
+      "hints": [
+        {
+          "en": "Dusting",
+          "hi": "झाड़-पोंछ"
+        },
+        {
+          "en": "Whole house scrubbed beforehand",
+          "hi": "त्योहार से पहले पूरा घर चमकाना"
+        }
+      ],
+      "aliases": ["diwali cleaning", "diwali safai"]
+    },
+    {
+      "id": "diwali-bonus",
+      "en": "Diwali Bonus",
+      "hi": "दिवाली बोनस",
+      "close": {
+        "en": "Gift Hamper",
+        "hi": "गिफ़्ट हैम्पर"
+      },
+      "hints": [
+        {
+          "en": "Extra salary",
+          "hi": "ज़्यादा तनख़्वाह"
+        },
+        {
+          "en": "Office money before the festival",
+          "hi": "त्योहार पर दफ़्तर से पैसा"
+        }
+      ],
+      "aliases": ["festival bonus", "bonus"]
+    },
+    {
+      "id": "greeting-card",
+      "en": "Greeting Card",
+      "hi": "ग्रीटिंग कार्ड",
+      "close": {
+        "en": "Gift Hamper",
+        "hi": "गिफ़्ट हैम्पर"
+      },
+      "hints": [
+        {
+          "en": "Folded paper",
+          "hi": "मुड़ा काग़ज़"
+        },
+        {
+          "en": "Wishes written inside",
+          "hi": "अंदर लिखी शुभकामनाएँ"
+        }
+      ],
+      "aliases": ["card", "ग्रीटिंग"]
+    },
+    {
+      "id": "gift-hamper",
+      "en": "Gift Hamper",
+      "hi": "गिफ़्ट हैम्पर",
+      "close": {
+        "en": "Greeting Card",
+        "hi": "ग्रीटिंग कार्ड"
+      },
+      "hints": [
+        {
+          "en": "Basket",
+          "hi": "टोकरी"
+        },
+        {
+          "en": "Dry fruits and sweets, wrapped",
+          "hi": "मेवे-मिठाई सजी टोकरी"
+        }
+      ],
+      "aliases": ["hamper", "gift basket"]
+    },
+    {
+      "id": "paani-ke-gubbare",
+      "en": "Paani Ke Gubbare",
+      "hi": "पानी के गुब्बारे",
+      "close": {
+        "en": "Pichkari",
+        "hi": "पिचकारी"
+      },
+      "hints": [
+        {
+          "en": "From the roof",
+          "hi": "छत से"
+        },
+        {
+          "en": "Water balloons thrown at passers-by",
+          "hi": "राहगीरों पर फेंके फूले थैले"
+        }
+      ],
+      "aliases": ["water balloon", "gubbare", "गुब्बारे"]
+    },
+    {
+      "id": "pakka-rang",
+      "en": "Pakka Rang",
+      "hi": "पक्का रंग",
+      "close": {
+        "en": "Gulal",
+        "hi": "गुलाल"
+      },
+      "hints": [
+        {
+          "en": "Won't wash",
+          "hi": "धुलता नहीं"
+        },
+        {
+          "en": "Face stays purple for days",
+          "hi": "कई दिन चेहरा बैंगनी"
+        }
+      ],
+      "aliases": ["permanent colour", "पक्के रंग"]
+    },
+    {
+      "id": "bura-na-mano",
+      "en": "Bura Na Mano Holi Hai",
+      "hi": "बुरा न मानो होली है",
+      "close": {
+        "en": "Gulal",
+        "hi": "गुलाल"
+      },
+      "hints": [
+        {
+          "en": "Excuse",
+          "hi": "बहाना"
+        },
+        {
+          "en": "Shouted after colouring someone",
+          "hi": "रंग लगाकर चिल्लाना"
+        }
+      ],
+      "aliases": ["bura na mano"]
+    },
+    {
+      "id": "kanya-pujan",
+      "en": "Kanya Pujan",
+      "hi": "कन्या पूजन",
+      "close": {
+        "en": "Navratri",
+        "hi": "नवरात्रि"
+      },
+      "hints": [
+        {
+          "en": "Little girls",
+          "hi": "छोटी बच्चियाँ"
+        },
+        {
+          "en": "Girls fed puri, halwa",
+          "hi": "नौ लड़कियों को पूरी-हलवा"
+        }
+      ],
+      "aliases": ["kanjak", "कंजक", "kanya puja"]
+    },
+    {
+      "id": "murti",
+      "en": "Murti",
+      "hi": "मूर्ति",
+      "close": {
+        "en": "Pandal",
+        "hi": "पंडाल"
+      },
+      "hints": [
+        {
+          "en": "Clay",
+          "hi": "मिट्टी"
+        },
+        {
+          "en": "Idol carried to the river",
+          "hi": "सजी प्रतिमा, जुलूस में"
+        }
+      ],
+      "aliases": ["idol", "pratima", "प्रतिमा"]
+    },
+    {
+      "id": "pandal-hopping",
+      "en": "Pandal Hopping",
+      "hi": "पंडाल हॉपिंग",
+      "close": {
+        "en": "Jhanki",
+        "hi": "झाँकी"
+      },
+      "hints": [
+        {
+          "en": "All night",
+          "hi": "रात भर"
+        },
+        {
+          "en": "Visiting tents one after another",
+          "hi": "एक के बाद एक सजावट देखना"
+        }
+      ],
+      "aliases": ["pandal ghumna"]
+    },
+    {
+      "id": "sindoor-khela",
+      "en": "Sindoor Khela",
+      "hi": "सिंदूर खेला",
+      "close": {
+        "en": "Durga Puja",
+        "hi": "दुर्गा पूजा"
+      },
+      "hints": [
+        {
+          "en": "Red faces",
+          "hi": "लाल चेहरे"
+        },
+        {
+          "en": "Women smear vermilion, last day",
+          "hi": "विजयादशमी पर औरतें लाल रंग लगाएँ"
+        }
+      ],
+      "aliases": ["sindur khela", "sindoor khel"]
+    },
+    {
+      "id": "teej",
+      "en": "Teej",
+      "hi": "तीज",
+      "close": {
+        "en": "Karva Chauth",
+        "hi": "करवा चौथ"
+      },
+      "hints": [
+        {
+          "en": "Green",
+          "hi": "हरियाली"
+        },
+        {
+          "en": "Monsoon swings, women fast",
+          "hi": "सावन में झूले और व्रत"
+        }
+      ],
+      "aliases": ["hariyali teej", "हरियाली तीज"]
+    },
+    {
+      "id": "sawan-ka-jhoola",
+      "en": "Sawan Ka Jhoola",
+      "hi": "सावन का झूला",
+      "close": {
+        "en": "Teej",
+        "hi": "तीज"
+      },
+      "hints": [
+        {
+          "en": "Tree",
+          "hi": "पेड़"
+        },
+        {
+          "en": "Rope seat swinging in rains",
+          "hi": "बरसात में पेड़ से बँधी रस्सी"
+        }
+      ],
+      "aliases": ["sawan jhula", "jhoola", "jhula"]
+    },
+    {
+      "id": "sehri",
+      "en": "Sehri",
+      "hi": "सहरी",
+      "close": {
+        "en": "Iftar",
+        "hi": "इफ़्तार"
+      },
+      "hints": [
+        {
+          "en": "Before dawn",
+          "hi": "सुबह से पहले"
+        },
+        {
+          "en": "Meal before the fast",
+          "hi": "रोज़ा शुरू होने से पहले खाना"
+        }
+      ],
+      "aliases": ["sehar", "sahur", "सेहरी"]
+    },
+    {
+      "id": "gale-milna",
+      "en": "Gale Milna",
+      "hi": "गले मिलना",
+      "close": {
+        "en": "Eidi",
+        "hi": "ईदी"
+      },
+      "hints": [
+        {
+          "en": "Hug",
+          "hi": "आलिंगन"
+        },
+        {
+          "en": "Three hugs after Eid prayer",
+          "hi": "ईद पर तीन बार"
+        }
+      ],
+      "aliases": ["eid hug", "galey milna"]
+    },
+    {
+      "id": "eid-ka-chaand",
+      "en": "Eid Ka Chaand",
+      "hi": "ईद का चाँद",
+      "close": {
+        "en": "Chand Raat",
+        "hi": "चाँद रात"
+      },
+      "hints": [
+        {
+          "en": "Rarely seen",
+          "hi": "कम दिखना"
+        },
+        {
+          "en": "Friend you hardly ever see",
+          "hi": "जो दोस्त बहुत दिनों में दिखे"
+        }
+      ],
+      "aliases": ["eid ka chand"]
+    },
+    {
+      "id": "christmas-stocking",
+      "en": "Christmas Stocking",
+      "hi": "क्रिसमस मोज़ा",
+      "close": {
+        "en": "Santa Claus",
+        "hi": "सांता क्लॉज़"
+      },
+      "hints": [
+        {
+          "en": "Hanging",
+          "hi": "टंगा हुआ"
+        },
+        {
+          "en": "Red sock filled with gifts",
+          "hi": "उपहार भरी लाल जुराब"
+        }
+      ],
+      "aliases": ["stocking", "socks", "christmas sock"]
+    },
+    {
+      "id": "carol",
+      "en": "Carol",
+      "hi": "कैरोल",
+      "close": {
+        "en": "Christmas Tree",
+        "hi": "क्रिसमस ट्री"
+      },
+      "hints": [
+        {
+          "en": "Singing",
+          "hi": "गाना"
+        },
+        {
+          "en": "December songs, door to door",
+          "hi": "दिसंबर में घर-घर गाना"
+        }
+      ],
+      "aliases": ["christmas carol", "carols", "कैरल"]
+    },
+    {
+      "id": "secret-santa",
+      "en": "Secret Santa",
+      "hi": "सीक्रेट सांता",
+      "close": {
+        "en": "Christmas Tree",
+        "hi": "क्रिसमस ट्री"
+      },
+      "hints": [
+        {
+          "en": "Chits",
+          "hi": "पर्चियाँ"
+        },
+        {
+          "en": "Hidden gift giver at office",
+          "hi": "दफ़्तर में छुपा उपहार देने वाला"
+        }
+      ],
+      "aliases": ["secret santa game"]
+    },
+    {
+      "id": "naya-saal",
+      "en": "Naya Saal",
+      "hi": "नया साल",
+      "close": {
+        "en": "Countdown",
+        "hi": "काउंटडाउन"
+      },
+      "hints": [
+        {
+          "en": "Midnight",
+          "hi": "आधी रात"
+        },
+        {
+          "en": "First January celebration",
+          "hi": "एक जनवरी का जश्न"
+        }
+      ],
+      "aliases": ["new year", "न्यू ईयर", "nav varsh"]
+    },
+    {
+      "id": "countdown",
+      "en": "Countdown",
+      "hi": "काउंटडाउन",
+      "close": {
+        "en": "Naya Saal",
+        "hi": "नया साल"
+      },
+      "hints": [
+        {
+          "en": "Ten, nine…",
+          "hi": "दस, नौ, आठ"
+        },
+        {
+          "en": "Shouting numbers before midnight",
+          "hi": "आधी रात से पहले उल्टी गिनती"
+        }
+      ],
+      "aliases": ["count down", "उल्टी गिनती"]
+    },
+    {
+      "id": "new-year-resolution",
+      "en": "New Year Resolution",
+      "hi": "नए साल का संकल्प",
+      "close": {
+        "en": "Countdown",
+        "hi": "काउंटडाउन"
+      },
+      "hints": [
+        {
+          "en": "Promise",
+          "hi": "वादा"
+        },
+        {
+          "en": "January promise, broken by February",
+          "hi": "जनवरी का वादा, फ़रवरी में टूटा"
+        }
+      ],
+      "aliases": ["resolution", "resolutions"]
+    },
+    {
+      "id": "bhangra",
+      "en": "Bhangra",
+      "hi": "भांगड़ा",
+      "close": {
+        "en": "Dhol",
+        "hi": "ढोल"
+      },
+      "hints": [
+        {
+          "en": "Shoulders up",
+          "hi": "कंधे उछालो"
+        },
+        {
+          "en": "Punjabi harvest dance",
+          "hi": "पंजाबी ढोल वाला नाच"
+        }
+      ],
+      "aliases": ["bhangda", "भंगड़ा"]
+    },
+    {
+      "id": "navroz",
+      "en": "Navroz",
+      "hi": "नवरोज़",
+      "close": {
+        "en": "Naya Saal",
+        "hi": "नया साल"
+      },
+      "hints": [
+        {
+          "en": "Parsi",
+          "hi": "पारसी"
+        },
+        {
+          "en": "Parsi new year",
+          "hi": "पारसियों का नया वर्ष"
+        }
+      ],
+      "aliases": ["nowruz", "navroze", "नवरोज"]
+    },
+    {
+      "id": "pookalam",
+      "en": "Pookalam",
+      "hi": "पूकलम",
+      "close": {
+        "en": "Rangoli",
+        "hi": "रंगोली"
+      },
+      "hints": [
+        {
+          "en": "Petals",
+          "hi": "पंखुड़ियाँ"
+        },
+        {
+          "en": "Onam flower design on floor",
+          "hi": "ओणम पर फूलों का डिज़ाइन"
+        }
+      ],
+      "aliases": ["athapookalam", "pookkalam"]
+    },
+    {
+      "id": "boat-race",
+      "en": "Boat Race",
+      "hi": "नौका दौड़",
+      "close": {
+        "en": "Onam",
+        "hi": "ओणम"
+      },
+      "hints": [
+        {
+          "en": "Long oars",
+          "hi": "लंबे चप्पू"
+        },
+        {
+          "en": "Snake boats racing in Kerala",
+          "hi": "केरल की लंबी नावों की होड़"
+        }
+      ],
+      "aliases": ["snake boat race", "vallam kali", "नाव दौड़"]
+    },
+    {
+      "id": "kolam",
+      "en": "Kolam",
+      "hi": "कोलम",
+      "close": {
+        "en": "Rangoli",
+        "hi": "रंगोली"
+      },
+      "hints": [
+        {
+          "en": "Rice flour",
+          "hi": "चावल का आटा"
+        },
+        {
+          "en": "South Indian doorstep design",
+          "hi": "दक्षिण भारत की दरवाज़े वाली आकृति"
+        }
+      ],
+      "aliases": ["muggu", "kolum"]
+    },
+    {
+      "id": "ugadi",
+      "en": "Ugadi",
+      "hi": "उगादी",
+      "close": {
+        "en": "Gudi Padwa",
+        "hi": "गुड़ी पड़वा"
+      },
+      "hints": [
+        {
+          "en": "New year",
+          "hi": "नया वर्ष"
+        },
+        {
+          "en": "Telugu, Kannada new year",
+          "hi": "तेलुगु-कन्नड़ नववर्ष"
+        }
+      ],
+      "aliases": ["yugadi", "युगादि"]
+    },
+    {
+      "id": "rath-yatra",
+      "en": "Rath Yatra",
+      "hi": "रथ यात्रा",
+      "close": {
+        "en": "Jhanki",
+        "hi": "झाँकी"
+      },
+      "hints": [
+        {
+          "en": "Chariot",
+          "hi": "विशाल गाड़ी"
+        },
+        {
+          "en": "Huge chariots pulled by crowds",
+          "hi": "भीड़ खींचे ऊँची लकड़ी की गाड़ियाँ"
+        }
+      ],
+      "aliases": ["rathyatra", "ratha yatra"]
+    },
+    {
+      "id": "gudi-padwa",
+      "en": "Gudi Padwa",
+      "hi": "गुड़ी पड़वा",
+      "close": {
+        "en": "Ugadi",
+        "hi": "उगादी"
+      },
+      "hints": [
+        {
+          "en": "Pole",
+          "hi": "डंडा"
+        },
+        {
+          "en": "Marathi new year, decorated pole",
+          "hi": "मराठी नववर्ष, खिड़की पर सजा डंडा"
+        }
+      ],
+      "aliases": ["gudhi padwa", "padwa"]
+    },
+    {
+      "id": "firki",
+      "en": "Firki",
+      "hi": "फिरकी",
+      "close": {
+        "en": "Manjha",
+        "hi": "मांझा"
+      },
+      "hints": [
+        {
+          "en": "Spool",
+          "hi": "लपेट"
+        },
+        {
+          "en": "Holds the kite string",
+          "hi": "पतंग की डोर लिपटी चरखी"
+        }
+      ],
+      "aliases": ["charkhi", "चरखी", "phirki"]
+    },
+    {
+      "id": "pench-ladana",
+      "en": "Pench Ladana",
+      "hi": "पेंच लड़ाना",
+      "close": {
+        "en": "Woh Kaata",
+        "hi": "वो काटा"
+      },
+      "hints": [
+        {
+          "en": "Sky fight",
+          "hi": "आसमान में लड़ाई"
+        },
+        {
+          "en": "Two kites cross strings",
+          "hi": "दो पतंगों की डोर उलझाना"
+        }
+      ],
+      "aliases": ["pench", "पेंच", "kite fight"]
+    },
+    {
+      "id": "woh-kaata",
+      "en": "Woh Kaata",
+      "hi": "वो काटा",
+      "close": {
+        "en": "Pench Ladana",
+        "hi": "पेंच लड़ाना"
+      },
+      "hints": [
+        {
+          "en": "Victory shout",
+          "hi": "जीत की चीख़"
+        },
+        {
+          "en": "Yelled when a kite falls",
+          "hi": "पतंग गिराकर चिल्लाना"
+        }
+      ],
+      "aliases": ["wo kata", "kaate", "काटे"]
+    },
+    {
+      "id": "basant-panchami",
+      "en": "Basant Panchami",
+      "hi": "बसंत पंचमी",
+      "close": {
+        "en": "Makar Sankranti",
+        "hi": "मकर संक्रांति"
+      },
+      "hints": [
+        {
+          "en": "Yellow",
+          "hi": "पीला"
+        },
+        {
+          "en": "Yellow clothes, spring kites",
+          "hi": "पीले कपड़े, वसंत की पतंगें"
+        }
+      ],
+      "aliases": ["vasant panchami", "basant", "वसंत पंचमी"]
+    },
+    {
+      "id": "shankh",
+      "en": "Shankh",
+      "hi": "शंख",
+      "close": {
+        "en": "Ghanti",
+        "hi": "घंटी"
+      },
+      "hints": [
+        {
+          "en": "Seashell",
+          "hi": "सीप"
+        },
+        {
+          "en": "Blown loudly during aarti",
+          "hi": "आरती में फूँककर बजाना"
+        }
+      ],
+      "aliases": ["conch", "conch shell", "sankh"]
+    },
+    {
+      "id": "nariyal-phodna",
+      "en": "Nariyal Phodna",
+      "hi": "नारियल फोड़ना",
+      "close": {
+        "en": "Kalash",
+        "hi": "कलश"
+      },
+      "hints": [
+        {
+          "en": "Good start",
+          "hi": "शुभ शुरुआत"
+        },
+        {
+          "en": "Cracking a coconut for luck",
+          "hi": "नई गाड़ी या दुकान पर"
+        }
+      ],
+      "aliases": ["coconut breaking", "nariyal todna", "नारियल तोड़ना"]
+    },
+    {
+      "id": "mauli",
+      "en": "Mauli",
+      "hi": "मौली",
+      "close": {
+        "en": "Rakhi",
+        "hi": "राखी"
+      },
+      "hints": [
+        {
+          "en": "Red-yellow",
+          "hi": "लाल-पीला"
+        },
+        {
+          "en": "Sacred thread tied on wrist",
+          "hi": "कलाई पर बँधा पवित्र धागा"
+        }
+      ],
+      "aliases": ["kalava", "kalawa", "कलावा", "moli"]
+    },
+    {
+      "id": "genda-phool",
+      "en": "Genda Phool",
+      "hi": "गेंदा फूल",
+      "close": {
+        "en": "Toran",
+        "hi": "तोरण"
+      },
+      "hints": [
+        {
+          "en": "Orange",
+          "hi": "नारंगी"
+        },
+        {
+          "en": "Marigold strings on doors",
+          "hi": "दरवाज़ों पर पीली-नारंगी मालाएँ"
+        }
+      ],
+      "aliases": ["genda", "marigold", "गेंदा"]
+    },
+    {
+      "id": "naye-kapde",
+      "en": "Naye Kapde",
+      "hi": "नए कपड़े",
+      "close": {
+        "en": "Eidi",
+        "hi": "ईदी"
+      },
+      "hints": [
+        {
+          "en": "Fresh",
+          "hi": "नया-नया"
+        },
+        {
+          "en": "Festival outfit worn first time",
+          "hi": "त्योहार पर पहली बार पहनना"
+        }
+      ],
+      "aliases": ["new clothes", "naya kapda"]
+    },
+    {
+      "id": "mannat-ka-dhaga",
+      "en": "Mannat Ka Dhaga",
+      "hi": "मन्नत का धागा",
+      "close": {
+        "en": "Mauli",
+        "hi": "मौली"
+      },
+      "hints": [
+        {
+          "en": "Wish",
+          "hi": "इच्छा"
+        },
+        {
+          "en": "Thread tied at a shrine",
+          "hi": "दरगाह-मंदिर की जाली पर बँधा"
+        }
+      ],
+      "aliases": ["mannat dhaga", "wish thread"]
+    },
+    {
+      "id": "sagai",
+      "en": "Sagai",
+      "hi": "सगाई",
+      "close": {
+        "en": "Roka",
+        "hi": "रोका"
+      },
+      "hints": [
+        {
+          "en": "Rings",
+          "hi": "अँगूठियाँ"
+        },
+        {
+          "en": "Couple exchange rings before wedding",
+          "hi": "शादी से पहले अँगूठी पहनाना"
+        }
+      ],
+      "aliases": ["engagement", "mangni", "मंगनी", "ring ceremony"]
+    },
+    {
+      "id": "roka",
+      "en": "Roka",
+      "hi": "रोका",
+      "close": {
+        "en": "Sagai",
+        "hi": "सगाई"
+      },
+      "hints": [
+        {
+          "en": "Settled",
+          "hi": "पक्का"
+        },
+        {
+          "en": "Families fix the match",
+          "hi": "दोनों परिवार रिश्ता पक्का करें"
+        }
+      ],
+      "aliases": ["rokna", "roka ceremony"]
+    },
+    {
+      "id": "joota-chupai",
+      "en": "Joota Chupai",
+      "hi": "जूता छुपाई",
+      "close": {
+        "en": "Kaleere",
+        "hi": "कलीरे"
+      },
+      "hints": [
+        {
+          "en": "Sisters-in-law",
+          "hi": "सालियाँ"
+        },
+        {
+          "en": "Groom's shoes hidden for money",
+          "hi": "दूल्हे के जूते, बदले में पैसे"
+        }
+      ],
+      "aliases": ["joota chhupai", "juta chupai"]
+    },
+    {
+      "id": "kanyadaan",
+      "en": "Kanyadaan",
+      "hi": "कन्यादान",
+      "close": {
+        "en": "Saat Phere",
+        "hi": "सात फेरे"
+      },
+      "hints": [
+        {
+          "en": "Father",
+          "hi": "पिता"
+        },
+        {
+          "en": "Parents give daughter's hand",
+          "hi": "माँ-बाप बेटी का हाथ सौंपें"
+        }
+      ],
+      "aliases": ["kanyadan", "kanya daan"]
+    },
+    {
+      "id": "mandap",
+      "en": "Mandap",
+      "hi": "मंडप",
+      "close": {
+        "en": "Havan",
+        "hi": "हवन"
+      },
+      "hints": [
+        {
+          "en": "Canopy",
+          "hi": "छतरी"
+        },
+        {
+          "en": "Decorated stage for the rounds",
+          "hi": "फेरों के लिए सजा ढाँचा"
+        }
+      ],
+      "aliases": ["mandup", "मण्डप"]
+    },
+    {
+      "id": "havan",
+      "en": "Havan",
+      "hi": "हवन",
+      "close": {
+        "en": "Mandap",
+        "hi": "मंडप"
+      },
+      "hints": [
+        {
+          "en": "Holy fire",
+          "hi": "पवित्र आग"
+        },
+        {
+          "en": "Ghee poured into flames",
+          "hi": "आग में घी और सामग्री"
+        }
+      ],
+      "aliases": ["hawan", "yagya", "यज्ञ"]
+    },
+    {
+      "id": "ghudchadhi",
+      "en": "Ghudchadhi",
+      "hi": "घुड़चढ़ी",
+      "close": {
+        "en": "Baraat",
+        "hi": "बारात"
+      },
+      "hints": [
+        {
+          "en": "Horse",
+          "hi": "घोड़ी"
+        },
+        {
+          "en": "Groom mounts the mare",
+          "hi": "दूल्हा सवारी पर चढ़े"
+        }
+      ],
+      "aliases": ["ghodi chadhna", "ghudchari", "घोड़ी चढ़ना"]
+    },
+    {
+      "id": "shaadi-ka-card",
+      "en": "Shaadi Ka Card",
+      "hi": "शादी का कार्ड",
+      "close": {
+        "en": "Shagun",
+        "hi": "शगुन"
+      },
+      "hints": [
+        {
+          "en": "Invitation",
+          "hi": "निमंत्रण"
+        },
+        {
+          "en": "Gold print, sweets box",
+          "hi": "सुनहरी छपाई, मिठाई के साथ"
+        }
+      ],
+      "aliases": ["wedding card", "invitation card", "कार्ड"]
+    },
+    {
+      "id": "reception",
+      "en": "Reception",
+      "hi": "रिसेप्शन",
+      "close": {
+        "en": "Sangeet",
+        "hi": "संगीत"
+      },
+      "hints": [
+        {
+          "en": "Stage photos",
+          "hi": "मंच पर फ़ोटो"
+        },
+        {
+          "en": "Party after the wedding",
+          "hi": "शादी के बाद की दावत"
+        }
+      ],
+      "aliases": ["wedding reception", "रिसेप्सन"]
+    },
+    {
+      "id": "dulha",
+      "en": "Dulha",
+      "hi": "दूल्हा",
+      "close": {
+        "en": "Dulhan",
+        "hi": "दुल्हन"
+      },
+      "hints": [
+        {
+          "en": "On horse",
+          "hi": "घोड़ी पर"
+        },
+        {
+          "en": "Man getting married",
+          "hi": "शादी करने वाला लड़का"
+        }
+      ],
+      "aliases": ["groom", "dulhe raja", "दूल्हे राजा"]
+    },
+    {
+      "id": "dulhan",
+      "en": "Dulhan",
+      "hi": "दुल्हन",
+      "close": {
+        "en": "Dulha",
+        "hi": "दूल्हा"
+      },
+      "hints": [
+        {
+          "en": "Red lehenga",
+          "hi": "लाल जोड़ा"
+        },
+        {
+          "en": "Woman getting married",
+          "hi": "शादी करने वाली लड़की"
+        }
+      ],
+      "aliases": ["bride", "dulhaniya", "दुल्हनिया"]
+    },
+    {
+      "id": "ladki-wale",
+      "en": "Ladki Wale",
+      "hi": "लड़की वाले",
+      "close": {
+        "en": "Ladke Wale",
+        "hi": "लड़के वाले"
+      },
+      "hints": [
+        {
+          "en": "Bride's side",
+          "hi": "दुल्हन का पक्ष"
+        },
+        {
+          "en": "They welcome the baraat",
+          "hi": "बारात का स्वागत करने वाले"
+        }
+      ],
+      "aliases": ["ladkiwale", "bride side", "ladki waale"]
+    },
+    {
+      "id": "note-ki-mala",
+      "en": "Note Ki Mala",
+      "hi": "नोटों की माला",
+      "close": {
+        "en": "Varmala",
+        "hi": "वरमाला"
+      },
+      "hints": [
+        {
+          "en": "Money",
+          "hi": "पैसे"
+        },
+        {
+          "en": "Currency garland on groom",
+          "hi": "दूल्हे के गले में रुपये"
+        }
+      ],
+      "aliases": ["notes ki mala", "money garland", "नोट की माला"]
+    },
+    {
+      "id": "kaleere",
+      "en": "Kaleere",
+      "hi": "कलीरे",
+      "close": {
+        "en": "Chooda",
+        "hi": "चूड़ा"
+      },
+      "hints": [
+        {
+          "en": "Dangling",
+          "hi": "लटकते"
+        },
+        {
+          "en": "Golden danglers on bride's wrist",
+          "hi": "दुल्हन की कलाई पर सुनहरे झुमके"
+        }
+      ],
+      "aliases": ["kalire", "kaleera", "कलीरा"]
+    },
+    {
+      "id": "chooda",
+      "en": "Chooda",
+      "hi": "चूड़ा",
+      "close": {
+        "en": "Kaleere",
+        "hi": "कलीरे"
+      },
+      "hints": [
+        {
+          "en": "Red-white",
+          "hi": "लाल-सफ़ेद"
+        },
+        {
+          "en": "Punjabi bride's bangle set",
+          "hi": "पंजाबी दुल्हन का कंगन सेट"
+        }
+      ],
+      "aliases": ["choora", "chura"]
+    },
+    {
+      "id": "griha-pravesh",
+      "en": "Griha Pravesh",
+      "hi": "गृह प्रवेश",
+      "close": {
+        "en": "Vidaai",
+        "hi": "विदाई"
+      },
+      "hints": [
+        {
+          "en": "Rice pot",
+          "hi": "चावल का कलश"
+        },
+        {
+          "en": "Bride kicks rice, enters home",
+          "hi": "दुल्हन पैर से चावल गिराए"
+        }
+      ],
+      "aliases": ["grah pravesh", "griha parvesh"]
+    },
+    {
+      "id": "muh-dikhai",
+      "en": "Muh Dikhai",
+      "hi": "मुँह दिखाई",
+      "close": {
+        "en": "Griha Pravesh",
+        "hi": "गृह प्रवेश"
+      },
+      "hints": [
+        {
+          "en": "Veil lifted",
+          "hi": "घूँघट उठा"
+        },
+        {
+          "en": "Relatives see bride, give gifts",
+          "hi": "नई बहू को देखकर तोहफ़े"
+        }
+      ],
+      "aliases": ["munh dikhai", "muh dikhayi"]
+    },
+    {
+      "id": "nikah",
+      "en": "Nikah",
+      "hi": "निकाह",
+      "close": {
+        "en": "Walima",
+        "hi": "वलीमा"
+      },
+      "hints": [
+        {
+          "en": "Qazi",
+          "hi": "क़ाज़ी"
+        },
+        {
+          "en": "Muslim wedding ceremony",
+          "hi": "मुस्लिम शादी की रस्म"
+        }
+      ],
+      "aliases": ["nikaah", "निकाह नामा"]
+    },
+    {
+      "id": "qubool-hai",
+      "en": "Qubool Hai",
+      "hi": "क़बूल है",
+      "close": {
+        "en": "Nikah",
+        "hi": "निकाह"
+      },
+      "hints": [
+        {
+          "en": "Three times",
+          "hi": "तीन बार"
+        },
+        {
+          "en": "Bride and groom say yes",
+          "hi": "दूल्हा-दुल्हन की हाँ"
+        }
+      ],
+      "aliases": ["kubool hai", "qabool hai", "कबूल है"]
+    },
+    {
+      "id": "walima",
+      "en": "Walima",
+      "hi": "वलीमा",
+      "close": {
+        "en": "Nikah",
+        "hi": "निकाह"
+      },
+      "hints": [
+        {
+          "en": "Feast",
+          "hi": "दावत"
+        },
+        {
+          "en": "Groom's family feast after",
+          "hi": "शादी बाद लड़के वालों की दावत"
+        }
+      ],
+      "aliases": ["valima", "walimah"]
+    },
+    {
+      "id": "pre-wedding-shoot",
+      "en": "Pre Wedding Shoot",
+      "hi": "प्री वेडिंग शूट",
+      "close": {
+        "en": "Sangeet",
+        "hi": "संगीत"
+      },
+      "hints": [
+        {
+          "en": "Poses",
+          "hi": "पोज़"
+        },
+        {
+          "en": "Couple photos in fancy places",
+          "hi": "सुंदर जगहों पर जोड़े की तस्वीरें"
+        }
+      ],
+      "aliases": ["prewedding", "pre wedding photos"]
+    },
+    {
+      "id": "naraz-fufa",
+      "en": "Naraz Fufa",
+      "hi": "नाराज़ फूफा",
+      "close": {
+        "en": "Baraat",
+        "hi": "बारात"
+      },
+      "hints": [
+        {
+          "en": "Sulking",
+          "hi": "रूठे"
+        },
+        {
+          "en": "Uncle angry at every wedding",
+          "hi": "हर शादी में रूठा रिश्तेदार"
+        }
+      ],
+      "aliases": ["naraz phoofa", "fufaji", "फूफाजी"]
+    },
+    {
+      "id": "shaadi-ka-season",
+      "en": "Shaadi Ka Season",
+      "hi": "शादी का सीज़न",
+      "close": {
+        "en": "Shubh Muhurat",
+        "hi": "शुभ मुहूर्त"
+      },
+      "hints": [
+        {
+          "en": "Winter",
+          "hi": "सर्दियाँ"
+        },
+        {
+          "en": "Weekend after weekend, invites",
+          "hi": "हर हफ़्ते नया न्योता"
+        }
+      ],
+      "aliases": ["wedding season"]
+    },
+    {
+      "id": "shubh-muhurat",
+      "en": "Shubh Muhurat",
+      "hi": "शुभ मुहूर्त",
+      "close": {
+        "en": "Kundli Milan",
+        "hi": "कुंडली मिलान"
+      },
+      "hints": [
+        {
+          "en": "Right time",
+          "hi": "सही समय"
+        },
+        {
+          "en": "Lucky hour picked by pandit",
+          "hi": "पंडित जी का बताया समय"
+        }
+      ],
+      "aliases": ["muhurat", "mahurat", "लग्न"]
+    },
+    {
+      "id": "kundli-milan",
+      "en": "Kundli Milan",
+      "hi": "कुंडली मिलान",
+      "close": {
+        "en": "Shubh Muhurat",
+        "hi": "शुभ मुहूर्त"
+      },
+      "hints": [
+        {
+          "en": "Stars",
+          "hi": "सितारे"
+        },
+        {
+          "en": "Matching charts before marriage",
+          "hi": "शादी से पहले छत्तीस गुण"
+        }
+      ],
+      "aliases": ["kundali", "kundli", "गुण मिलान"]
+    },
+    {
+      "id": "godh-bharai",
+      "en": "Godh Bharai",
+      "hi": "गोद भराई",
+      "close": {
+        "en": "Naamkaran",
+        "hi": "नामकरण"
+      },
+      "hints": [
+        {
+          "en": "Mother-to-be",
+          "hi": "होने वाली माँ"
+        },
+        {
+          "en": "Baby shower with gifts",
+          "hi": "बच्चे से पहले तोहफ़े और दुआएँ"
+        }
+      ],
+      "aliases": ["baby shower", "godbharai"]
+    },
+    {
+      "id": "mundan",
+      "en": "Mundan",
+      "hi": "मुंडन",
+      "close": {
+        "en": "Naamkaran",
+        "hi": "नामकरण"
+      },
+      "hints": [
+        {
+          "en": "Bald",
+          "hi": "गंजा"
+        },
+        {
+          "en": "Baby's first haircut",
+          "hi": "बच्चे के पहले बाल उतारना"
+        }
+      ],
+      "aliases": ["mundan sanskar", "chudakarma"]
+    },
+    {
+      "id": "naamkaran",
+      "en": "Naamkaran",
+      "hi": "नामकरण",
+      "close": {
+        "en": "Mundan",
+        "hi": "मुंडन"
+      },
+      "hints": [
+        {
+          "en": "Newborn",
+          "hi": "नवजात"
+        },
+        {
+          "en": "Ceremony to name the baby",
+          "hi": "बच्चे का नाम रखने की रस्म"
+        }
+      ],
+      "aliases": ["namkaran", "naming ceremony"]
+    },
+    {
+      "id": "janamdin",
+      "en": "Janamdin",
+      "hi": "जन्मदिन",
+      "close": {
+        "en": "Return Gift",
+        "hi": "रिटर्न गिफ़्ट"
+      },
+      "hints": [
+        {
+          "en": "Candles",
+          "hi": "मोमबत्तियाँ"
+        },
+        {
+          "en": "Happy day every year",
+          "hi": "हर साल वही तारीख़, केक"
+        }
+      ],
+      "aliases": ["birthday", "bday", "सालगिरह"]
+    },
+    {
+      "id": "cake-kaatna",
+      "en": "Cake Kaatna",
+      "hi": "केक काटना",
+      "close": {
+        "en": "Janamdin",
+        "hi": "जन्मदिन"
+      },
+      "hints": [
+        {
+          "en": "Knife",
+          "hi": "छुरी"
+        },
+        {
+          "en": "Candles blown, slice shared",
+          "hi": "मोमबत्ती बुझाकर पहला टुकड़ा"
+        }
+      ],
+      "aliases": ["cake cutting", "cake katna"]
+    },
+    {
+      "id": "return-gift",
+      "en": "Return Gift",
+      "hi": "रिटर्न गिफ़्ट",
+      "close": {
+        "en": "Janamdin",
+        "hi": "जन्मदिन"
+      },
+      "hints": [
+        {
+          "en": "Going home",
+          "hi": "जाते समय"
+        },
+        {
+          "en": "Small present for party guests",
+          "hi": "मेहमानों को छोटा तोहफ़ा"
+        }
+      ],
+      "aliases": ["returngift"]
+    },
+    {
+      "id": "raksha-bandhan",
+      "en": "Raksha Bandhan",
+      "hi": "रक्षाबंधन",
+      "close": {
+        "en": "Bhai Dooj",
+        "hi": "भाई दूज"
+      },
+      "hints": [
+        {
+          "en": "Sibling day",
+          "hi": "भाई-बहन का दिन"
+        },
+        {
+          "en": "Thread tied, promise to protect",
+          "hi": "कलाई पर धागा, रक्षा का वचन"
+        }
+      ],
+      "aliases": ["rakshabandhan", "raksha bandhan festival"]
+    },
+    {
+      "id": "shamiana",
+      "en": "Shamiana",
+      "hi": "शामियाना",
+      "close": {
+        "en": "Mandap",
+        "hi": "मंडप"
+      },
+      "hints": [
+        {
+          "en": "Tent",
+          "hi": "तंबू"
+        },
+        {
+          "en": "Big cloth roof for guests",
+          "hi": "मेहमानों के लिए रंगीन छत"
+        }
+      ],
+      "aliases": ["shamiyana", "tent house"]
+    },
+    {
+      "id": "dholki",
+      "en": "Dholki",
+      "hi": "ढोलकी",
+      "close": {
+        "en": "Sangeet",
+        "hi": "संगीत"
+      },
+      "hints": [
+        {
+          "en": "Small drum",
+          "hi": "छोटा ढोल"
+        },
+        {
+          "en": "Women sing before weddings",
+          "hi": "शादी से पहले औरतों के गीत"
+        }
+      ],
+      "aliases": ["dholak", "ढोलक"]
+    },
+    {
+      "id": "easter-egg",
+      "en": "Easter Egg",
+      "hi": "ईस्टर एग",
+      "close": {
+        "en": "Christmas Tree",
+        "hi": "क्रिसमस ट्री"
+      },
+      "hints": [
+        {
+          "en": "Painted",
+          "hi": "रंगा हुआ"
+        },
+        {
+          "en": "Hidden for kids to hunt",
+          "hi": "बच्चे ढूँढें, रंगीन अंडा"
+        }
+      ],
+      "aliases": ["easter eggs", "ईस्टर"]
+    },
+    {
+      "id": "kumbh-mela",
+      "en": "Kumbh Mela",
+      "hi": "कुंभ मेला",
+      "close": {
+        "en": "Ganga Snan",
+        "hi": "गंगा स्नान"
+      },
+      "hints": [
+        {
+          "en": "Huge crowd",
+          "hi": "भारी भीड़"
+        },
+        {
+          "en": "Holy dip every twelve years",
+          "hi": "बारह साल में एक बार डुबकी"
+        }
+      ],
+      "aliases": ["kumbh", "maha kumbh", "कुम्भ"]
+    },
+    {
+      "id": "halloween",
+      "en": "Halloween",
+      "hi": "हैलोवीन",
+      "close": {
+        "en": "Christmas",
+        "hi": "क्रिसमस"
+      },
+      "hints": [
+        {
+          "en": "Pumpkin",
+          "hi": "कद्दू"
+        },
+        {
+          "en": "Spooky costumes party",
+          "hi": "डरावने कपड़ों की पार्टी"
+        }
+      ],
+      "aliases": ["haloween", "helloween"]
+    },
+    {
+      "id": "tambola",
+      "en": "Tambola",
+      "hi": "तंबोला",
+      "close": {
+        "en": "Kitty Party",
+        "hi": "किटी पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Numbers",
+          "hi": "नंबर"
+        },
+        {
+          "en": "Ticket, number called, full house",
+          "hi": "टिकट कटे, फ़ुल हाउस"
+        }
+      ],
+      "aliases": ["housie", "tambola game", "हाउज़ी"]
+    },
+    {
+      "id": "festive-sale",
+      "en": "Festive Sale",
+      "hi": "त्योहारी सेल",
+      "close": {
+        "en": "Diwali Bonus",
+        "hi": "दिवाली बोनस"
+      },
+      "hints": [
+        {
+          "en": "Discounts",
+          "hi": "छूट"
+        },
+        {
+          "en": "Shops slash prices",
+          "hi": "त्योहार पर हर दुकान में छूट"
+        }
+      ],
+      "aliases": ["festival sale", "diwali sale"]
+    },
+    {
+      "id": "chhoti-diwali",
+      "en": "Chhoti Diwali",
+      "hi": "छोटी दिवाली",
+      "close": {
+        "en": "Dhanteras",
+        "hi": "धनतेरस"
+      },
+      "hints": [
+        {
+          "en": "Day before",
+          "hi": "एक दिन पहले"
+        },
+        {
+          "en": "Eve of the big festival",
+          "hi": "बड़े त्योहार से पहली शाम"
+        }
+      ],
+      "aliases": ["narak chaturdashi", "choti diwali"]
+    },
+    {
+      "id": "holi-ki-toli",
+      "en": "Holi Ki Toli",
+      "hi": "होली की टोली",
+      "close": {
+        "en": "Pichkari",
+        "hi": "पिचकारी"
+      },
+      "hints": [
+        {
+          "en": "Gang",
+          "hi": "झुंड"
+        },
+        {
+          "en": "Group roaming, colouring everyone",
+          "hi": "रंगों से भरा घूमता झुंड"
+        }
+      ],
+      "aliases": ["holi toli", "टोली"]
+    },
+    {
+      "id": "christmas-star",
+      "en": "Christmas Star",
+      "hi": "क्रिसमस स्टार",
+      "close": {
+        "en": "Christmas Tree",
+        "hi": "क्रिसमस ट्री"
+      },
+      "hints": [
+        {
+          "en": "Paper lantern",
+          "hi": "काग़ज़ की लालटेन"
+        },
+        {
+          "en": "Hung outside homes in December",
+          "hi": "दिसंबर में घर के बाहर टँगा"
+        }
+      ],
+      "aliases": ["xmas star", "सितारा"]
+    },
+    {
+      "id": "dulhe-ko-uthana",
+      "en": "Dulhe Ko Uthana",
+      "hi": "दूल्हे को उठाना",
+      "close": {
+        "en": "Varmala",
+        "hi": "वरमाला"
+      },
+      "hints": [
+        {
+          "en": "Garland prank",
+          "hi": "जयमाला की शरारत"
+        },
+        {
+          "en": "Friends lift him up high",
+          "hi": "दोस्त कंधों पर ऊँचा कर दें"
+        }
+      ],
+      "aliases": ["groom lift", "jaimala lift"]
     }
   ]
 }

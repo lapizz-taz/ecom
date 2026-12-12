@@ -1061,6 +1061,1806 @@
         }
       ],
       "aliases": ["time table", "routine", "रूटीन"]
+    },
+    {
+      "id": "ragging",
+      "en": "Ragging",
+      "hi": "रैगिंग",
+      "close": {
+        "en": "Intro",
+        "hi": "इंट्रो"
+      },
+      "hints": [
+        {
+          "en": "Seniors",
+          "hi": "सीनियर"
+        },
+        {
+          "en": "Troubling freshers, now banned",
+          "hi": "नए छात्रों को सताना, अब मना"
+        }
+      ],
+      "aliases": ["raging", "रेगिंग"]
+    },
+    {
+      "id": "intro",
+      "en": "Intro",
+      "hi": "इंट्रो",
+      "close": {
+        "en": "Ragging",
+        "hi": "रैगिंग"
+      },
+      "hints": [
+        {
+          "en": "Name, city",
+          "hi": "नाम, शहर"
+        },
+        {
+          "en": "Tell seniors about yourself",
+          "hi": "सीनियर के सामने नाम-पता बताना"
+        }
+      ],
+      "aliases": ["introduction", "परिचय"]
+    },
+    {
+      "id": "warden",
+      "en": "Warden",
+      "hi": "वार्डन",
+      "close": {
+        "en": "Hostel Curfew",
+        "hi": "हॉस्टल कर्फ़्यू"
+      },
+      "hints": [
+        {
+          "en": "Strict",
+          "hi": "सख़्त"
+        },
+        {
+          "en": "In charge of hostel rules",
+          "hi": "हॉस्टल के नियमों का मालिक"
+        }
+      ],
+      "aliases": ["hostel warden", "वॉर्डन"]
+    },
+    {
+      "id": "hostel-curfew",
+      "en": "Hostel Curfew",
+      "hi": "हॉस्टल कर्फ़्यू",
+      "close": {
+        "en": "Warden",
+        "hi": "वार्डन"
+      },
+      "hints": [
+        {
+          "en": "Gate closes",
+          "hi": "गेट बंद"
+        },
+        {
+          "en": "Be back before ten",
+          "hi": "रात दस बजे से पहले लौटो"
+        }
+      ],
+      "aliases": ["in time", "in-time", "इन टाइम", "curfew"]
+    },
+    {
+      "id": "out-pass",
+      "en": "Out Pass",
+      "hi": "आउट पास",
+      "close": {
+        "en": "Hostel Curfew",
+        "hi": "हॉस्टल कर्फ़्यू"
+      },
+      "hints": [
+        {
+          "en": "Permission",
+          "hi": "इजाज़त"
+        },
+        {
+          "en": "Slip for a night away",
+          "hi": "बाहर रात रुकने की पर्ची"
+        }
+      ],
+      "aliases": ["gate pass", "outpass", "night pass"]
+    },
+    {
+      "id": "common-room",
+      "en": "Common Room",
+      "hi": "कॉमन रूम",
+      "close": {
+        "en": "Canteen",
+        "hi": "कैंटीन"
+      },
+      "hints": [
+        {
+          "en": "TV and carrom",
+          "hi": "टीवी और कैरम"
+        },
+        {
+          "en": "Shared hangout in hostel",
+          "hi": "सबके बैठने का कमरा"
+        }
+      ],
+      "aliases": ["commonroom"]
+    },
+    {
+      "id": "birthday-bumps",
+      "en": "Birthday Bumps",
+      "hi": "बर्थडे बम्प्स",
+      "close": {
+        "en": "Treat",
+        "hi": "ट्रीट"
+      },
+      "hints": [
+        {
+          "en": "Ouch",
+          "hi": "आउच"
+        },
+        {
+          "en": "Friends kick, yearly ritual",
+          "hi": "जन्मदिन पर दोस्तों की लातें"
+        }
+      ],
+      "aliases": ["bumps", "birthday kicks", "बम्प्स"]
+    },
+    {
+      "id": "mid-sem",
+      "en": "Mid Sem",
+      "hi": "मिड सेम",
+      "close": {
+        "en": "End Sem",
+        "hi": "एंड सेम"
+      },
+      "hints": [
+        {
+          "en": "Halfway",
+          "hi": "बीच में"
+        },
+        {
+          "en": "Exams halfway through term",
+          "hi": "टर्म के बीच की परीक्षा"
+        }
+      ],
+      "aliases": ["midsem", "mid semester", "मिडसेम"]
+    },
+    {
+      "id": "end-sem",
+      "en": "End Sem",
+      "hi": "एंड सेम",
+      "close": {
+        "en": "Mid Sem",
+        "hi": "मिड सेम"
+      },
+      "hints": [
+        {
+          "en": "Final",
+          "hi": "आख़िरी"
+        },
+        {
+          "en": "Big exams closing the term",
+          "hi": "टर्म के आख़िर की परीक्षा"
+        }
+      ],
+      "aliases": ["endsem", "end semester", "finals"]
+    },
+    {
+      "id": "internals",
+      "en": "Internals",
+      "hi": "इंटरनल्स",
+      "close": {
+        "en": "End Sem",
+        "hi": "एंड सेम"
+      },
+      "hints": [
+        {
+          "en": "Teacher's hands",
+          "hi": "टीचर के हाथ"
+        },
+        {
+          "en": "Marks given inside college",
+          "hi": "कॉलेज के अंदर दिए नंबर"
+        }
+      ],
+      "aliases": ["internal marks", "sessionals", "इंटरनल मार्क्स"]
+    },
+    {
+      "id": "grace-marks",
+      "en": "Grace Marks",
+      "hi": "ग्रेस मार्क्स",
+      "close": {
+        "en": "Passing Marks",
+        "hi": "पासिंग मार्क्स"
+      },
+      "hints": [
+        {
+          "en": "Mercy",
+          "hi": "मेहरबानी"
+        },
+        {
+          "en": "A few extra to clear",
+          "hi": "पास कराने को कुछ नंबर"
+        }
+      ],
+      "aliases": ["grace", "ग्रेस"]
+    },
+    {
+      "id": "passing-marks",
+      "en": "Passing Marks",
+      "hi": "पासिंग मार्क्स",
+      "close": {
+        "en": "Grace Marks",
+        "hi": "ग्रेस मार्क्स"
+      },
+      "hints": [
+        {
+          "en": "Minimum",
+          "hi": "कम से कम"
+        },
+        {
+          "en": "Thirty three out of hundred",
+          "hi": "सौ में से तैंतीस"
+        }
+      ],
+      "aliases": ["pass marks", "33 marks"]
+    },
+    {
+      "id": "revaluation",
+      "en": "Revaluation",
+      "hi": "रीवैल्यूएशन",
+      "close": {
+        "en": "Result",
+        "hi": "रिज़ल्ट"
+      },
+      "hints": [
+        {
+          "en": "Second look",
+          "hi": "दोबारा जाँच"
+        },
+        {
+          "en": "Pay fee, copy checked again",
+          "hi": "फ़ीस भरो, कॉपी फिर जँचे"
+        }
+      ],
+      "aliases": ["re-evaluation", "recheck", "रीचेकिंग"]
+    },
+    {
+      "id": "open-book-exam",
+      "en": "Open Book Exam",
+      "hi": "ओपन बुक एग्ज़ाम",
+      "close": {
+        "en": "Parchi",
+        "hi": "पर्ची"
+      },
+      "hints": [
+        {
+          "en": "Allowed",
+          "hi": "इजाज़त है"
+        },
+        {
+          "en": "Notes allowed while writing",
+          "hi": "परीक्षा में किताब खोल सकते"
+        }
+      ],
+      "aliases": ["open book test"]
+    },
+    {
+      "id": "surprise-test",
+      "en": "Surprise Test",
+      "hi": "सरप्राइज़ टेस्ट",
+      "close": {
+        "en": "Viva",
+        "hi": "वाइवा"
+      },
+      "hints": [
+        {
+          "en": "Sudden",
+          "hi": "अचानक"
+        },
+        {
+          "en": "Paper announced the same day",
+          "hi": "बिना बताए आज ही पेपर"
+        }
+      ],
+      "aliases": ["class test", "pop test", "सरप्राइज टेस्ट"]
+    },
+    {
+      "id": "invigilator",
+      "en": "Invigilator",
+      "hi": "इनविजिलेटर",
+      "close": {
+        "en": "Flying Squad",
+        "hi": "फ़्लाइंग स्क्वॉड"
+      },
+      "hints": [
+        {
+          "en": "Walking around",
+          "hi": "घूमता रहे"
+        },
+        {
+          "en": "Watches students during exam",
+          "hi": "परीक्षा में निगरानी करने वाले"
+        }
+      ],
+      "aliases": ["invigilation", "निरीक्षक"]
+    },
+    {
+      "id": "flying-squad",
+      "en": "Flying Squad",
+      "hi": "फ़्लाइंग स्क्वॉड",
+      "close": {
+        "en": "Invigilator",
+        "hi": "इनविजिलेटर"
+      },
+      "hints": [
+        {
+          "en": "Raid",
+          "hi": "छापा"
+        },
+        {
+          "en": "Surprise team catching cheaters",
+          "hi": "नकलचियों को पकड़ने वाली टीम"
+        }
+      ],
+      "aliases": ["flying squad team"]
+    },
+    {
+      "id": "answer-sheet",
+      "en": "Answer Sheet",
+      "hi": "आंसर शीट",
+      "close": {
+        "en": "Question Paper",
+        "hi": "क्वेश्चन पेपर"
+      },
+      "hints": [
+        {
+          "en": "Blank pages",
+          "hi": "कोरे पन्ने"
+        },
+        {
+          "en": "Booklet you write answers in",
+          "hi": "जिसमें परीक्षा में लिखते"
+        }
+      ],
+      "aliases": ["answer copy", "उत्तर पुस्तिका", "answersheet"]
+    },
+    {
+      "id": "extra-sheet",
+      "en": "Extra Sheet",
+      "hi": "एक्स्ट्रा शीट",
+      "close": {
+        "en": "Answer Sheet",
+        "hi": "आंसर शीट"
+      },
+      "hints": [
+        {
+          "en": "More pages",
+          "hi": "और पन्ने"
+        },
+        {
+          "en": "Topper raises hand, flexing",
+          "hi": "टॉपर हाथ उठाकर माँगे"
+        }
+      ],
+      "aliases": ["supplementary sheet", "सप्लीमेंट्री"]
+    },
+    {
+      "id": "admit-card",
+      "en": "Admit Card",
+      "hi": "एडमिट कार्ड",
+      "close": {
+        "en": "ID Card",
+        "hi": "आईडी कार्ड"
+      },
+      "hints": [
+        {
+          "en": "Entry",
+          "hi": "प्रवेश"
+        },
+        {
+          "en": "No exam entry without it",
+          "hi": "इसके बिना परीक्षा में घुसना मना"
+        }
+      ],
+      "aliases": ["hall ticket", "हॉल टिकट"]
+    },
+    {
+      "id": "roll-number",
+      "en": "Roll Number",
+      "hi": "रोल नंबर",
+      "close": {
+        "en": "Admit Card",
+        "hi": "एडमिट कार्ड"
+      },
+      "hints": [
+        {
+          "en": "Digits",
+          "hi": "अंक"
+        },
+        {
+          "en": "Your identity in attendance",
+          "hi": "हाज़िरी में तुम्हारी पहचान"
+        }
+      ],
+      "aliases": ["roll no", "रोल नं"]
+    },
+    {
+      "id": "practical-file",
+      "en": "Practical File",
+      "hi": "प्रैक्टिकल फ़ाइल",
+      "close": {
+        "en": "Assignment",
+        "hi": "असाइनमेंट"
+      },
+      "hints": [
+        {
+          "en": "Journal",
+          "hi": "जर्नल"
+        },
+        {
+          "en": "Experiments written, signed by sir",
+          "hi": "प्रयोग लिखे, सर के साइन"
+        }
+      ],
+      "aliases": ["lab file", "lab record"]
+    },
+    {
+      "id": "lab-coat",
+      "en": "Lab Coat",
+      "hi": "लैब कोट",
+      "close": {
+        "en": "Practical File",
+        "hi": "प्रैक्टिकल फ़ाइल"
+      },
+      "hints": [
+        {
+          "en": "White",
+          "hi": "सफ़ेद"
+        },
+        {
+          "en": "Long chemistry overcoat",
+          "hi": "केमिस्ट्री वालों का लंबा पहनावा"
+        }
+      ],
+      "aliases": ["labcoat"]
+    },
+    {
+      "id": "scientific-calculator",
+      "en": "Scientific Calculator",
+      "hi": "साइंटिफ़िक कैलकुलेटर",
+      "close": {
+        "en": "Drafter",
+        "hi": "ड्राफ़्टर"
+      },
+      "hints": [
+        {
+          "en": "Buttons",
+          "hi": "बटन"
+        },
+        {
+          "en": "Sin, cos, log in exams",
+          "hi": "साइन, कॉस, लॉग वाला"
+        }
+      ],
+      "aliases": ["calculator", "कैलकुलेटर", "calci"]
+    },
+    {
+      "id": "drafter",
+      "en": "Drafter",
+      "hi": "ड्राफ़्टर",
+      "close": {
+        "en": "Scientific Calculator",
+        "hi": "साइंटिफ़िक कैलकुलेटर"
+      },
+      "hints": [
+        {
+          "en": "Engineering drawing",
+          "hi": "इंजीनियरिंग ड्रॉइंग"
+        },
+        {
+          "en": "Scale arm clamped to board",
+          "hi": "बोर्ड पर कसा स्केल वाला यंत्र"
+        }
+      ],
+      "aliases": ["mini drafter", "ड्राफ्टर"]
+    },
+    {
+      "id": "spiral-binding",
+      "en": "Spiral Binding",
+      "hi": "स्पाइरल बाइंडिंग",
+      "close": {
+        "en": "Printout",
+        "hi": "प्रिंटआउट"
+      },
+      "hints": [
+        {
+          "en": "Coil",
+          "hi": "छल्ला"
+        },
+        {
+          "en": "Project bound before submission",
+          "hi": "जमा से पहले प्रोजेक्ट जुड़वाना"
+        }
+      ],
+      "aliases": ["spiral bind", "binding"]
+    },
+    {
+      "id": "copy-paste",
+      "en": "Copy Paste",
+      "hi": "कॉपी पेस्ट",
+      "close": {
+        "en": "Assignment",
+        "hi": "असाइनमेंट"
+      },
+      "hints": [
+        {
+          "en": "Ctrl C",
+          "hi": "कंट्रोल सी"
+        },
+        {
+          "en": "Work lifted from a friend",
+          "hi": "दोस्त का काम हूबहू उतारा"
+        }
+      ],
+      "aliases": ["ctrl c ctrl v", "नक़ल"]
+    },
+    {
+      "id": "deadline",
+      "en": "Deadline",
+      "hi": "डेडलाइन",
+      "close": {
+        "en": "Submission",
+        "hi": "सबमिशन"
+      },
+      "hints": [
+        {
+          "en": "Last date",
+          "hi": "आख़िरी तारीख़"
+        },
+        {
+          "en": "Panic the night before",
+          "hi": "उससे एक रात पहले घबराहट"
+        }
+      ],
+      "aliases": ["dead line"]
+    },
+    {
+      "id": "submission",
+      "en": "Submission",
+      "hi": "सबमिशन",
+      "close": {
+        "en": "Deadline",
+        "hi": "डेडलाइन"
+      },
+      "hints": [
+        {
+          "en": "Hand in",
+          "hi": "सौंपना"
+        },
+        {
+          "en": "Giving the finished work",
+          "hi": "पूरा काम सर को देना"
+        }
+      ],
+      "aliases": ["submit", "जमा करना"]
+    },
+    {
+      "id": "projector",
+      "en": "Projector",
+      "hi": "प्रोजेक्टर",
+      "close": {
+        "en": "PPT",
+        "hi": "पीपीटी"
+      },
+      "hints": [
+        {
+          "en": "Beam of light",
+          "hi": "रोशनी की धार"
+        },
+        {
+          "en": "Slides thrown on the wall",
+          "hi": "दीवार पर स्लाइड दिखाए"
+        }
+      ],
+      "aliases": ["projecter"]
+    },
+    {
+      "id": "blackboard",
+      "en": "Blackboard",
+      "hi": "ब्लैकबोर्ड",
+      "close": {
+        "en": "Projector",
+        "hi": "प्रोजेक्टर"
+      },
+      "hints": [
+        {
+          "en": "Chalk",
+          "hi": "चॉक"
+        },
+        {
+          "en": "Teacher writes on it",
+          "hi": "सर इस पर लिखते"
+        }
+      ],
+      "aliases": ["black board", "green board", "chalkboard"]
+    },
+    {
+      "id": "frontbencher",
+      "en": "Frontbencher",
+      "hi": "फ़्रंटबेंचर",
+      "close": {
+        "en": "Backbencher",
+        "hi": "बैकबेंचर"
+      },
+      "hints": [
+        {
+          "en": "First row",
+          "hi": "पहली कतार"
+        },
+        {
+          "en": "Sits near teacher, answers first",
+          "hi": "सर के सामने, सबसे पहले जवाब"
+        }
+      ],
+      "aliases": ["front bencher", "first bencher"]
+    },
+    {
+      "id": "cr",
+      "en": "CR",
+      "hi": "सीआर",
+      "close": {
+        "en": "Topper",
+        "hi": "टॉपर"
+      },
+      "hints": [
+        {
+          "en": "Representative",
+          "hi": "प्रतिनिधि"
+        },
+        {
+          "en": "Class leader, passes on news",
+          "hi": "क्लास का लीडर, सबको सूचना"
+        }
+      ],
+      "aliases": ["class representative", "class rep"]
+    },
+    {
+      "id": "drama-club",
+      "en": "Drama Club",
+      "hi": "ड्रामा क्लब",
+      "close": {
+        "en": "Nukkad Natak",
+        "hi": "नुक्कड़ नाटक"
+      },
+      "hints": [
+        {
+          "en": "Stage",
+          "hi": "मंच"
+        },
+        {
+          "en": "Students who act in plays",
+          "hi": "अभिनय करने वाले छात्र"
+        }
+      ],
+      "aliases": ["theatre club", "drama society"]
+    },
+    {
+      "id": "nukkad-natak",
+      "en": "Nukkad Natak",
+      "hi": "नुक्कड़ नाटक",
+      "close": {
+        "en": "Drama Club",
+        "hi": "ड्रामा क्लब"
+      },
+      "hints": [
+        {
+          "en": "Street",
+          "hi": "सड़क"
+        },
+        {
+          "en": "Loud outdoor play in circle",
+          "hi": "खुले में घेरा बनाकर अभिनय"
+        }
+      ],
+      "aliases": ["street play", "nukkad"]
+    },
+    {
+      "id": "sports-day",
+      "en": "Sports Day",
+      "hi": "स्पोर्ट्स डे",
+      "close": {
+        "en": "Fest",
+        "hi": "फ़ेस्ट"
+      },
+      "hints": [
+        {
+          "en": "Track",
+          "hi": "ट्रैक"
+        },
+        {
+          "en": "Races, medals, tug of war",
+          "hi": "दौड़, मेडल और रस्साकशी"
+        }
+      ],
+      "aliases": ["sports meet", "annual sports"]
+    },
+    {
+      "id": "hackathon",
+      "en": "Hackathon",
+      "hi": "हैकाथॉन",
+      "close": {
+        "en": "Workshop",
+        "hi": "वर्कशॉप"
+      },
+      "hints": [
+        {
+          "en": "Coding",
+          "hi": "कोडिंग"
+        },
+        {
+          "en": "Building an app overnight",
+          "hi": "रात भर ऐप बनाना"
+        }
+      ],
+      "aliases": ["hackthon"]
+    },
+    {
+      "id": "workshop",
+      "en": "Workshop",
+      "hi": "वर्कशॉप",
+      "close": {
+        "en": "Seminar",
+        "hi": "सेमिनार"
+      },
+      "hints": [
+        {
+          "en": "Hands-on",
+          "hi": "करके सीखना"
+        },
+        {
+          "en": "Short training, certificate",
+          "hi": "छोटा प्रशिक्षण, सर्टिफ़िकेट मिले"
+        }
+      ],
+      "aliases": ["work shop"]
+    },
+    {
+      "id": "guest-lecture",
+      "en": "Guest Lecture",
+      "hi": "गेस्ट लेक्चर",
+      "close": {
+        "en": "Seminar",
+        "hi": "सेमिनार"
+      },
+      "hints": [
+        {
+          "en": "Visitor",
+          "hi": "मेहमान"
+        },
+        {
+          "en": "Expert invited to talk",
+          "hi": "बुलाए गए विशेषज्ञ का भाषण"
+        }
+      ],
+      "aliases": ["guest talk"]
+    },
+    {
+      "id": "industrial-visit",
+      "en": "Industrial Visit",
+      "hi": "इंडस्ट्रियल विज़िट",
+      "close": {
+        "en": "College Trip",
+        "hi": "कॉलेज ट्रिप"
+      },
+      "hints": [
+        {
+          "en": "Bus ride",
+          "hi": "बस का सफ़र"
+        },
+        {
+          "en": "Class tours a factory",
+          "hi": "फ़ैक्टरी में मशीनें देखना"
+        }
+      ],
+      "aliases": ["iv", "factory visit"]
+    },
+    {
+      "id": "college-trip",
+      "en": "College Trip",
+      "hi": "कॉलेज ट्रिप",
+      "close": {
+        "en": "Goa Trip",
+        "hi": "गोवा ट्रिप"
+      },
+      "hints": [
+        {
+          "en": "Fun",
+          "hi": "मस्ती"
+        },
+        {
+          "en": "Whole class goes touring",
+          "hi": "पूरी क्लास घूमने जाए"
+        }
+      ],
+      "aliases": ["class trip", "tour"]
+    },
+    {
+      "id": "goa-trip",
+      "en": "Goa Trip",
+      "hi": "गोवा ट्रिप",
+      "close": {
+        "en": "College Trip",
+        "hi": "कॉलेज ट्रिप"
+      },
+      "hints": [
+        {
+          "en": "Beach plan",
+          "hi": "समुंदर का प्लान"
+        },
+        {
+          "en": "Always planned, always cancelled",
+          "hi": "हर बार बनता, हर बार कैंसिल"
+        }
+      ],
+      "aliases": ["goa plan", "गोवा प्लान"]
+    },
+    {
+      "id": "group-discussion",
+      "en": "Group Discussion",
+      "hi": "ग्रुप डिस्कशन",
+      "close": {
+        "en": "Debate",
+        "hi": "डिबेट"
+      },
+      "hints": [
+        {
+          "en": "Circle of chairs",
+          "hi": "गोल घेरा"
+        },
+        {
+          "en": "Placement round, everyone talks",
+          "hi": "प्लेसमेंट राउंड, सब बोलें"
+        }
+      ],
+      "aliases": ["gd", "जीडी"]
+    },
+    {
+      "id": "aptitude-test",
+      "en": "Aptitude Test",
+      "hi": "एप्टीट्यूड टेस्ट",
+      "close": {
+        "en": "Group Discussion",
+        "hi": "ग्रुप डिस्कशन"
+      },
+      "hints": [
+        {
+          "en": "Reasoning",
+          "hi": "रीज़निंग"
+        },
+        {
+          "en": "First round, maths puzzles",
+          "hi": "पहला राउंड, गणित-पहेलियाँ"
+        }
+      ],
+      "aliases": ["aptitude"]
+    },
+    {
+      "id": "resume",
+      "en": "Resume",
+      "hi": "रिज़्यूमे",
+      "close": {
+        "en": "Offer Letter",
+        "hi": "ऑफ़र लेटर"
+      },
+      "hints": [
+        {
+          "en": "One page",
+          "hi": "एक पन्ना"
+        },
+        {
+          "en": "Your skills listed for jobs",
+          "hi": "नौकरी के लिए अपनी जानकारी"
+        }
+      ],
+      "aliases": ["cv", "रेज़्यूमे"]
+    },
+    {
+      "id": "package",
+      "en": "Package",
+      "hi": "पैकेज",
+      "close": {
+        "en": "Stipend",
+        "hi": "स्टाइपेंड"
+      },
+      "hints": [
+        {
+          "en": "LPA",
+          "hi": "एलपीए"
+        },
+        {
+          "en": "Salary offer everyone asks about",
+          "hi": "कितने लाख का ऑफ़र?"
+        }
+      ],
+      "aliases": ["salary package", "ctc", "सीटीसी"]
+    },
+    {
+      "id": "offer-letter",
+      "en": "Offer Letter",
+      "hi": "ऑफ़र लेटर",
+      "close": {
+        "en": "Package",
+        "hi": "पैकेज"
+      },
+      "hints": [
+        {
+          "en": "Selected",
+          "hi": "चयन"
+        },
+        {
+          "en": "Job confirmed on paper",
+          "hi": "नौकरी पक्की, काग़ज़ पर"
+        }
+      ],
+      "aliases": ["offer"]
+    },
+    {
+      "id": "stipend",
+      "en": "Stipend",
+      "hi": "स्टाइपेंड",
+      "close": {
+        "en": "Package",
+        "hi": "पैकेज"
+      },
+      "hints": [
+        {
+          "en": "Small money",
+          "hi": "थोड़े पैसे"
+        },
+        {
+          "en": "Paid to interns monthly",
+          "hi": "इंटर्न को मिलने वाला भत्ता"
+        }
+      ],
+      "aliases": ["stipand"]
+    },
+    {
+      "id": "entrance-exam",
+      "en": "Entrance Exam",
+      "hi": "प्रवेश परीक्षा",
+      "close": {
+        "en": "Cut Off",
+        "hi": "कटऑफ़"
+      },
+      "hints": [
+        {
+          "en": "Competition",
+          "hi": "मुक़ाबला"
+        },
+        {
+          "en": "Test before getting admission",
+          "hi": "दाख़िले से पहले का बड़ा पेपर"
+        }
+      ],
+      "aliases": ["entrance", "एंट्रेंस एग्ज़ाम", "entrance test"]
+    },
+    {
+      "id": "counselling",
+      "en": "Counselling",
+      "hi": "काउंसलिंग",
+      "close": {
+        "en": "Admission",
+        "hi": "एडमिशन"
+      },
+      "hints": [
+        {
+          "en": "Seat choice",
+          "hi": "सीट चुनना"
+        },
+        {
+          "en": "Rank decides your college",
+          "hi": "रैंक से कॉलेज मिले"
+        }
+      ],
+      "aliases": ["counseling", "seat allotment"]
+    },
+    {
+      "id": "gap-year",
+      "en": "Gap Year",
+      "hi": "गैप ईयर",
+      "close": {
+        "en": "Dropper",
+        "hi": "ड्रॉपर"
+      },
+      "hints": [
+        {
+          "en": "Break",
+          "hi": "विराम"
+        },
+        {
+          "en": "Twelve months off studies",
+          "hi": "पढ़ाई से एक साल छुट्टी"
+        }
+      ],
+      "aliases": ["gap"]
+    },
+    {
+      "id": "dropper",
+      "en": "Dropper",
+      "hi": "ड्रॉपर",
+      "close": {
+        "en": "Gap Year",
+        "hi": "गैप ईयर"
+      },
+      "hints": [
+        {
+          "en": "Second attempt",
+          "hi": "दूसरी कोशिश"
+        },
+        {
+          "en": "Skips a year, tries again",
+          "hi": "एक साल रुककर फिर तैयारी"
+        }
+      ],
+      "aliases": ["drop year", "ड्रॉप"]
+    },
+    {
+      "id": "day-scholar",
+      "en": "Day Scholar",
+      "hi": "डे स्कॉलर",
+      "close": {
+        "en": "Hostel",
+        "hi": "हॉस्टल"
+      },
+      "hints": [
+        {
+          "en": "Goes home",
+          "hi": "घर लौटे"
+        },
+        {
+          "en": "Lives at home, not hostel",
+          "hi": "हॉस्टल में नहीं, घर से आए"
+        }
+      ],
+      "aliases": ["dayscholar", "local"]
+    },
+    {
+      "id": "shirt-signing",
+      "en": "Shirt Signing",
+      "hi": "शर्ट पर साइन",
+      "close": {
+        "en": "Farewell",
+        "hi": "फ़ेयरवेल"
+      },
+      "hints": [
+        {
+          "en": "Last day",
+          "hi": "आख़िरी दिन"
+        },
+        {
+          "en": "Friends scribble on your top",
+          "hi": "दोस्त सफ़ेद कपड़े पर लिखें"
+        }
+      ],
+      "aliases": ["shirt sign", "signature day"]
+    },
+    {
+      "id": "external-examiner",
+      "en": "External Examiner",
+      "hi": "एक्सटर्नल एग्ज़ामिनर",
+      "close": {
+        "en": "Viva",
+        "hi": "वाइवा"
+      },
+      "hints": [
+        {
+          "en": "Outsider",
+          "hi": "बाहरी"
+        },
+        {
+          "en": "Visits from another college",
+          "hi": "दूसरे कॉलेज से वाइवा लेने"
+        }
+      ],
+      "aliases": ["external", "एक्सटर्नल"]
+    },
+    {
+      "id": "short-attendance",
+      "en": "Short Attendance",
+      "hi": "शॉर्ट अटेंडेंस",
+      "close": {
+        "en": "Proxy",
+        "hi": "प्रॉक्सी"
+      },
+      "hints": [
+        {
+          "en": "Below 75",
+          "hi": "पचहत्तर से कम"
+        },
+        {
+          "en": "Not allowed to sit exam",
+          "hi": "परीक्षा में बैठने न दें"
+        }
+      ],
+      "aliases": ["detained", "debarred", "attendance shortage"]
+    },
+    {
+      "id": "medical-certificate",
+      "en": "Medical Certificate",
+      "hi": "मेडिकल सर्टिफ़िकेट",
+      "close": {
+        "en": "Leave Application",
+        "hi": "छुट्टी की अर्ज़ी"
+      },
+      "hints": [
+        {
+          "en": "Doctor's note",
+          "hi": "डॉक्टर की पर्ची"
+        },
+        {
+          "en": "Saves attendance after bunking",
+          "hi": "बंक के बाद हाज़िरी बचाए"
+        }
+      ],
+      "aliases": ["medical", "मेडिकल"]
+    },
+    {
+      "id": "leave-application",
+      "en": "Leave Application",
+      "hi": "छुट्टी की अर्ज़ी",
+      "close": {
+        "en": "Medical Certificate",
+        "hi": "मेडिकल सर्टिफ़िकेट"
+      },
+      "hints": [
+        {
+          "en": "Respected sir",
+          "hi": "आदरणीय महोदय"
+        },
+        {
+          "en": "Letter asking for days off",
+          "hi": "कुछ दिन न आने का ख़त"
+        }
+      ],
+      "aliases": ["leave letter", "application"]
+    },
+    {
+      "id": "education-loan",
+      "en": "Education Loan",
+      "hi": "एजुकेशन लोन",
+      "close": {
+        "en": "Scholarship",
+        "hi": "स्कॉलरशिप"
+      },
+      "hints": [
+        {
+          "en": "Bank",
+          "hi": "बैंक"
+        },
+        {
+          "en": "Borrowed fees, repaid after job",
+          "hi": "फ़ीस उधार, नौकरी बाद चुकाओ"
+        }
+      ],
+      "aliases": ["study loan", "शिक्षा ऋण"]
+    },
+    {
+      "id": "printout",
+      "en": "Printout",
+      "hi": "प्रिंटआउट",
+      "close": {
+        "en": "Photocopy",
+        "hi": "फ़ोटोकॉपी"
+      },
+      "hints": [
+        {
+          "en": "Paper",
+          "hi": "काग़ज़"
+        },
+        {
+          "en": "Cyber cafe before submission",
+          "hi": "जमा से पहले साइबर कैफ़े"
+        }
+      ],
+      "aliases": ["print", "प्रिंट"]
+    },
+    {
+      "id": "sleeping-in-class",
+      "en": "Sleeping In Class",
+      "hi": "क्लास में सोना",
+      "close": {
+        "en": "Bunk",
+        "hi": "बंक"
+      },
+      "hints": [
+        {
+          "en": "Yawn",
+          "hi": "उबासी"
+        },
+        {
+          "en": "Head down during lecture",
+          "hi": "लेक्चर में सिर झुका, आँखें बंद"
+        }
+      ],
+      "aliases": ["class me sona"]
+    },
+    {
+      "id": "present-sir",
+      "en": "Present Sir",
+      "hi": "प्रेज़ेंट सर",
+      "close": {
+        "en": "Proxy",
+        "hi": "प्रॉक्सी"
+      },
+      "hints": [
+        {
+          "en": "Roll call",
+          "hi": "रोल कॉल"
+        },
+        {
+          "en": "Reply when name is called",
+          "hi": "नाम पुकारने पर जवाब"
+        }
+      ],
+      "aliases": ["yes sir", "present maam", "यस सर", "उपस्थित"]
+    },
+    {
+      "id": "extra-class",
+      "en": "Extra Class",
+      "hi": "एक्स्ट्रा क्लास",
+      "close": {
+        "en": "Free Lecture",
+        "hi": "फ़्री लेक्चर"
+      },
+      "hints": [
+        {
+          "en": "Sunday",
+          "hi": "रविवार"
+        },
+        {
+          "en": "Added to finish syllabus",
+          "hi": "सिलेबस पूरा करने को अलग पीरियड"
+        }
+      ],
+      "aliases": ["extra lecture"]
+    },
+    {
+      "id": "free-lecture",
+      "en": "Free Lecture",
+      "hi": "फ़्री लेक्चर",
+      "close": {
+        "en": "Extra Class",
+        "hi": "एक्स्ट्रा क्लास"
+      },
+      "hints": [
+        {
+          "en": "Teacher absent",
+          "hi": "सर नहीं आए"
+        },
+        {
+          "en": "Empty slot, chatting time",
+          "hi": "पीरियड में गपशप और मस्ती"
+        }
+      ],
+      "aliases": ["free period", "ख़ाली पीरियड"]
+    },
+    {
+      "id": "doubt",
+      "en": "Doubt",
+      "hi": "डाउट",
+      "close": {
+        "en": "Question",
+        "hi": "सवाल"
+      },
+      "hints": [
+        {
+          "en": "Hand raised",
+          "hi": "हाथ ऊपर"
+        },
+        {
+          "en": "Asking sir to explain again",
+          "hi": "सर, फिर से समझाइए"
+        }
+      ],
+      "aliases": ["doubt clearing", "शंका"]
+    },
+    {
+      "id": "last-minute-padhai",
+      "en": "Last Minute Padhai",
+      "hi": "लास्ट मिनट पढ़ाई",
+      "close": {
+        "en": "Night Out",
+        "hi": "नाइट आउट"
+      },
+      "hints": [
+        {
+          "en": "Panic",
+          "hi": "हड़बड़ी"
+        },
+        {
+          "en": "Cramming the night before",
+          "hi": "परीक्षा से एक रात पहले रटना"
+        }
+      ],
+      "aliases": ["last minute study"]
+    },
+    {
+      "id": "important-questions",
+      "en": "Important Questions",
+      "hi": "इम्पोर्टेंट क्वेश्चन",
+      "close": {
+        "en": "Guess Paper",
+        "hi": "गेस पेपर"
+      },
+      "hints": [
+        {
+          "en": "Star marked",
+          "hi": "स्टार वाले"
+        },
+        {
+          "en": "Sir hints what will come",
+          "hi": "सर बताएँ क्या आएगा"
+        }
+      ],
+      "aliases": ["imp questions", "imp", "आईएमपी"]
+    },
+    {
+      "id": "guess-paper",
+      "en": "Guess Paper",
+      "hi": "गेस पेपर",
+      "close": {
+        "en": "Important Questions",
+        "hi": "इम्पोर्टेंट क्वेश्चन"
+      },
+      "hints": [
+        {
+          "en": "Prediction",
+          "hi": "अंदाज़ा"
+        },
+        {
+          "en": "Booklet of likely exam questions",
+          "hi": "संभावित सवालों की किताब"
+        }
+      ],
+      "aliases": ["guess"]
+    },
+    {
+      "id": "gold-medalist",
+      "en": "Gold Medalist",
+      "hi": "गोल्ड मेडलिस्ट",
+      "close": {
+        "en": "Topper",
+        "hi": "टॉपर"
+      },
+      "hints": [
+        {
+          "en": "First rank",
+          "hi": "पहला रैंक"
+        },
+        {
+          "en": "Honoured at convocation",
+          "hi": "दीक्षांत में सम्मानित"
+        }
+      ],
+      "aliases": ["gold medal", "स्वर्ण पदक"]
+    },
+    {
+      "id": "phd",
+      "en": "PhD",
+      "hi": "पीएचडी",
+      "close": {
+        "en": "Thesis",
+        "hi": "थीसिस"
+      },
+      "hints": [
+        {
+          "en": "Doctor title",
+          "hi": "डॉक्टर उपाधि"
+        },
+        {
+          "en": "Years of research",
+          "hi": "सालों की रिसर्च"
+        }
+      ],
+      "aliases": ["ph.d", "doctorate"]
+    },
+    {
+      "id": "mba",
+      "en": "MBA",
+      "hi": "एमबीए",
+      "close": {
+        "en": "Placement",
+        "hi": "प्लेसमेंट"
+      },
+      "hints": [
+        {
+          "en": "Management",
+          "hi": "मैनेजमेंट"
+        },
+        {
+          "en": "Two-year business degree",
+          "hi": "दो साल की बिज़नेस डिग्री"
+        }
+      ],
+      "aliases": ["m.b.a"]
+    },
+    {
+      "id": "thesis",
+      "en": "Thesis",
+      "hi": "थीसिस",
+      "close": {
+        "en": "PhD",
+        "hi": "पीएचडी"
+      },
+      "hints": [
+        {
+          "en": "Thick",
+          "hi": "मोटी"
+        },
+        {
+          "en": "Bound research written up",
+          "hi": "शोध का लिखा पुलिंदा"
+        }
+      ],
+      "aliases": ["dissertation", "शोध प्रबंध"]
+    },
+    {
+      "id": "final-year",
+      "en": "Final Year",
+      "hi": "फ़ाइनल ईयर",
+      "close": {
+        "en": "Fresher",
+        "hi": "फ़्रेशर"
+      },
+      "hints": [
+        {
+          "en": "Last",
+          "hi": "अंतिम"
+        },
+        {
+          "en": "Placements and farewell time",
+          "hi": "प्लेसमेंट और फ़ेयरवेल वाला"
+        }
+      ],
+      "aliases": ["last year"]
+    },
+    {
+      "id": "campus",
+      "en": "Campus",
+      "hi": "कैंपस",
+      "close": {
+        "en": "Hostel",
+        "hi": "हॉस्टल"
+      },
+      "hints": [
+        {
+          "en": "Boundary walls",
+          "hi": "चारदीवारी"
+        },
+        {
+          "en": "Whole college area",
+          "hi": "कॉलेज का पूरा इलाका"
+        }
+      ],
+      "aliases": ["kampus"]
+    },
+    {
+      "id": "staff-room",
+      "en": "Staff Room",
+      "hi": "स्टाफ़ रूम",
+      "close": {
+        "en": "HOD",
+        "hi": "एचओडी"
+      },
+      "hints": [
+        {
+          "en": "Teachers only",
+          "hi": "सिर्फ़ टीचर"
+        },
+        {
+          "en": "Where profs sip tea",
+          "hi": "जहाँ सर-मैडम चाय पीते"
+        }
+      ],
+      "aliases": ["staffroom"]
+    },
+    {
+      "id": "lab-partner",
+      "en": "Lab Partner",
+      "hi": "लैब पार्टनर",
+      "close": {
+        "en": "Roommate",
+        "hi": "रूममेट"
+      },
+      "hints": [
+        {
+          "en": "Pair",
+          "hi": "जोड़ी"
+        },
+        {
+          "en": "Shares the experiment bench",
+          "hi": "प्रयोग में साथ खड़ा"
+        }
+      ],
+      "aliases": ["practical partner"]
+    },
+    {
+      "id": "experiment",
+      "en": "Experiment",
+      "hi": "प्रयोग",
+      "close": {
+        "en": "Practical",
+        "hi": "प्रैक्टिकल"
+      },
+      "hints": [
+        {
+          "en": "Test tube",
+          "hi": "टेस्ट ट्यूब"
+        },
+        {
+          "en": "Mix, observe, write result",
+          "hi": "मिलाओ, देखो, नतीजा लिखो"
+        }
+      ],
+      "aliases": ["experimant", "एक्सपेरिमेंट"]
+    },
+    {
+      "id": "exam-tension",
+      "en": "Exam Tension",
+      "hi": "एग्ज़ाम टेंशन",
+      "close": {
+        "en": "Last Minute Padhai",
+        "hi": "लास्ट मिनट पढ़ाई"
+      },
+      "hints": [
+        {
+          "en": "Nerves",
+          "hi": "घबराहट"
+        },
+        {
+          "en": "Stomach knots before paper",
+          "hi": "पेपर से पहले पेट में गुदगुदी"
+        }
+      ],
+      "aliases": ["exam stress", "exam fear"]
+    },
+    {
+      "id": "teachers-pet",
+      "en": "Teacher's Pet",
+      "hi": "टीचर्स पेट",
+      "close": {
+        "en": "Topper",
+        "hi": "टॉपर"
+      },
+      "hints": [
+        {
+          "en": "Favourite",
+          "hi": "चहेता"
+        },
+        {
+          "en": "Sir's darling student",
+          "hi": "सर का लाडला"
+        }
+      ],
+      "aliases": ["teachers pet", "chamcha", "चमचा"]
+    },
+    {
+      "id": "late-entry",
+      "en": "Late Entry",
+      "hi": "लेट एंट्री",
+      "close": {
+        "en": "Bunk",
+        "hi": "बंक"
+      },
+      "hints": [
+        {
+          "en": "After bell",
+          "hi": "घंटी के बाद"
+        },
+        {
+          "en": "Sneaking in after roll call",
+          "hi": "हाज़िरी के बाद चुपके से घुसना"
+        }
+      ],
+      "aliases": ["late comer", "latecomer"]
+    },
+    {
+      "id": "circular",
+      "en": "Circular",
+      "hi": "सर्कुलर",
+      "close": {
+        "en": "Notice Board",
+        "hi": "नोटिस बोर्ड"
+      },
+      "hints": [
+        {
+          "en": "From office",
+          "hi": "दफ़्तर से"
+        },
+        {
+          "en": "Official note read in class",
+          "hi": "क्लास में पढ़ी गई सूचना"
+        }
+      ],
+      "aliases": ["circuler"]
+    },
+    {
+      "id": "dean",
+      "en": "Dean",
+      "hi": "डीन",
+      "close": {
+        "en": "HOD",
+        "hi": "एचओडी"
+      },
+      "hints": [
+        {
+          "en": "Top boss",
+          "hi": "बड़े अधिकारी"
+        },
+        {
+          "en": "Heads a whole faculty",
+          "hi": "पूरे संकाय के मुखिया"
+        }
+      ],
+      "aliases": ["dean sir"]
+    },
+    {
+      "id": "traditional-day",
+      "en": "Traditional Day",
+      "hi": "ट्रेडिशनल डे",
+      "close": {
+        "en": "Fest",
+        "hi": "फ़ेस्ट"
+      },
+      "hints": [
+        {
+          "en": "Ethnic",
+          "hi": "देसी पहनावा"
+        },
+        {
+          "en": "Everyone comes in saree, kurta",
+          "hi": "सब साड़ी-कुर्ते में आएँ"
+        }
+      ],
+      "aliases": ["ethnic day", "saree day"]
+    },
+    {
+      "id": "friendship-band",
+      "en": "Friendship Band",
+      "hi": "फ़्रेंडशिप बैंड",
+      "close": {
+        "en": "Treat",
+        "hi": "ट्रीट"
+      },
+      "hints": [
+        {
+          "en": "Wrist",
+          "hi": "कलाई पर"
+        },
+        {
+          "en": "Tied by best buddies",
+          "hi": "दोस्ती के दिन बाँधा जाता"
+        }
+      ],
+      "aliases": ["dosti band"]
+    },
+    {
+      "id": "class-group",
+      "en": "Class Group",
+      "hi": "क्लास ग्रुप",
+      "close": {
+        "en": "Notice Board",
+        "hi": "नोटिस बोर्ड"
+      },
+      "hints": [
+        {
+          "en": "Phone chat",
+          "hi": "फ़ोन चैट"
+        },
+        {
+          "en": "Notes and memes shared there",
+          "hi": "नोट्स और मीम्स का अड्डा"
+        }
+      ],
+      "aliases": ["class group chat", "batch group"]
+    },
+    {
+      "id": "online-class",
+      "en": "Online Class",
+      "hi": "ऑनलाइन क्लास",
+      "close": {
+        "en": "Lecture",
+        "hi": "लेक्चर"
+      },
+      "hints": [
+        {
+          "en": "Mute",
+          "hi": "म्यूट"
+        },
+        {
+          "en": "Camera off, still in bed",
+          "hi": "कैमरा बंद, बिस्तर में पड़े"
+        }
+      ],
+      "aliases": ["online lecture"]
+    },
+    {
+      "id": "mentor",
+      "en": "Mentor",
+      "hi": "मेंटर",
+      "close": {
+        "en": "Senior",
+        "hi": "सीनियर"
+      },
+      "hints": [
+        {
+          "en": "Adviser",
+          "hi": "सलाहकार"
+        },
+        {
+          "en": "Faculty assigned to guide you",
+          "hi": "तुम्हें राह दिखाने वाले सर"
+        }
+      ],
+      "aliases": ["mentorship"]
+    },
+    {
+      "id": "night-canteen",
+      "en": "Night Canteen",
+      "hi": "नाइट कैंटीन",
+      "close": {
+        "en": "Mess",
+        "hi": "मेस"
+      },
+      "hints": [
+        {
+          "en": "Past twelve",
+          "hi": "आधी रात"
+        },
+        {
+          "en": "Late snacks near hostel",
+          "hi": "हॉस्टल के पास देर रात नाश्ता"
+        }
+      ],
+      "aliases": ["nightcanteen"]
+    },
+    {
+      "id": "sem-break",
+      "en": "Sem Break",
+      "hi": "सेम ब्रेक",
+      "close": {
+        "en": "Mid Sem",
+        "hi": "मिड सेम"
+      },
+      "hints": [
+        {
+          "en": "Holidays",
+          "hi": "छुट्टियाँ"
+        },
+        {
+          "en": "Home after exams end",
+          "hi": "परीक्षा के बाद घर वापसी"
+        }
+      ],
+      "aliases": ["semester break", "vacation"]
+    },
+    {
+      "id": "pillow-fight",
+      "en": "Pillow Fight",
+      "hi": "पिलो फ़ाइट",
+      "close": {
+        "en": "Night Out",
+        "hi": "नाइट आउट"
+      },
+      "hints": [
+        {
+          "en": "Hostel chaos",
+          "hi": "हॉस्टल का हंगामा"
+        },
+        {
+          "en": "Cushions as weapons at night",
+          "hi": "रात में गद्दों से लड़ाई"
+        }
+      ],
+      "aliases": ["takiya ladai", "तकिया लड़ाई"]
     }
   ]
 }

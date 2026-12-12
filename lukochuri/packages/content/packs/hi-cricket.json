@@ -1061,6 +1061,1806 @@
         }
       ],
       "aliases": ["howzzat", "appeal", "अपील", "हाउज़ दैट"]
+    },
+    {
+      "id": "batting-gloves",
+      "en": "Batting Gloves",
+      "hi": "बैटिंग ग्लव्स",
+      "close": {
+        "en": "Keeping Gloves",
+        "hi": "कीपिंग ग्लव्स"
+      },
+      "hints": [
+        {
+          "en": "Hands",
+          "hi": "हाथों में"
+        },
+        {
+          "en": "Padded fingers grip the handle",
+          "hi": "गद्दीदार उंगलियाँ, हत्था पकड़ें"
+        }
+      ],
+      "aliases": ["gloves", "ग्लव्स", "dastane", "दस्ताने"]
+    },
+    {
+      "id": "spikes",
+      "en": "Spikes",
+      "hi": "स्पाइक्स",
+      "close": {
+        "en": "Pads",
+        "hi": "पैड"
+      },
+      "hints": [
+        {
+          "en": "Shoes",
+          "hi": "जूते"
+        },
+        {
+          "en": "Nails underneath for grip",
+          "hi": "तलवे में कीलें, फिसलें नहीं"
+        }
+      ],
+      "aliases": ["spike shoes", "स्पाइक जूते"]
+    },
+    {
+      "id": "sightscreen",
+      "en": "Sightscreen",
+      "hi": "साइटस्क्रीन",
+      "close": {
+        "en": "Scoreboard",
+        "hi": "स्कोरबोर्ड"
+      },
+      "hints": [
+        {
+          "en": "White wall",
+          "hi": "सफ़ेद पर्दा"
+        },
+        {
+          "en": "Big board behind bowler",
+          "hi": "गेंदबाज़ के पीछे बड़ा पर्दा"
+        }
+      ],
+      "aliases": ["sight screen"]
+    },
+    {
+      "id": "covers",
+      "en": "Covers",
+      "hi": "कवर्स",
+      "close": {
+        "en": "Roller",
+        "hi": "रोलर"
+      },
+      "hints": [
+        {
+          "en": "Rain",
+          "hi": "बारिश"
+        },
+        {
+          "en": "Sheets laid over pitch",
+          "hi": "पिच पर बिछी चादरें"
+        }
+      ],
+      "aliases": ["rain covers", "tirpal", "तिरपाल"]
+    },
+    {
+      "id": "stump-mic",
+      "en": "Stump Mic",
+      "hi": "स्टंप माइक",
+      "close": {
+        "en": "Commentary",
+        "hi": "कमेंट्री"
+      },
+      "hints": [
+        {
+          "en": "Hidden",
+          "hi": "छिपा हुआ"
+        },
+        {
+          "en": "Players' chatter on TV",
+          "hi": "खिलाड़ियों की बातें टीवी पर"
+        }
+      ],
+      "aliases": ["stump microphone"]
+    },
+    {
+      "id": "speed-gun",
+      "en": "Speed Gun",
+      "hi": "स्पीड गन",
+      "close": {
+        "en": "Fast Bowler",
+        "hi": "तेज़ गेंदबाज़"
+      },
+      "hints": [
+        {
+          "en": "Kilometres per hour",
+          "hi": "किलोमीटर प्रति घंटा"
+        },
+        {
+          "en": "Measures how fast deliveries are",
+          "hi": "गेंद की रफ़्तार नापे"
+        }
+      ],
+      "aliases": ["speedgun"]
+    },
+    {
+      "id": "bowling-machine",
+      "en": "Bowling Machine",
+      "hi": "बॉलिंग मशीन",
+      "close": {
+        "en": "Net Practice",
+        "hi": "नेट प्रैक्टिस"
+      },
+      "hints": [
+        {
+          "en": "Practice",
+          "hi": "अभ्यास"
+        },
+        {
+          "en": "Throws balls without a bowler",
+          "hi": "बिना गेंदबाज़ के गेंदें फेंके"
+        }
+      ],
+      "aliases": ["ball machine"]
+    },
+    {
+      "id": "floodlights",
+      "en": "Floodlights",
+      "hi": "फ़्लडलाइट्स",
+      "close": {
+        "en": "Scoreboard",
+        "hi": "स्कोरबोर्ड"
+      },
+      "hints": [
+        {
+          "en": "Night",
+          "hi": "रात"
+        },
+        {
+          "en": "Tall towers, bright beams",
+          "hi": "ऊँचे खंभों पर तेज़ रोशनी"
+        }
+      ],
+      "aliases": ["flood lights", "फ्लडलाइट"]
+    },
+    {
+      "id": "pull-shot",
+      "en": "Pull Shot",
+      "hi": "पुल शॉट",
+      "close": {
+        "en": "Hook Shot",
+        "hi": "हुक शॉट"
+      },
+      "hints": [
+        {
+          "en": "Short ball",
+          "hi": "छोटी गेंद"
+        },
+        {
+          "en": "Swatted across to leg",
+          "hi": "खींचकर मिडविकेट की ओर"
+        }
+      ],
+      "aliases": ["pull"]
+    },
+    {
+      "id": "hook-shot",
+      "en": "Hook Shot",
+      "hi": "हुक शॉट",
+      "close": {
+        "en": "Pull Shot",
+        "hi": "पुल शॉट"
+      },
+      "hints": [
+        {
+          "en": "Bouncer",
+          "hi": "बाउंसर पर"
+        },
+        {
+          "en": "Head-high ball sent fine",
+          "hi": "सिर के ऊपर से पीछे"
+        }
+      ],
+      "aliases": ["hook"]
+    },
+    {
+      "id": "straight-drive",
+      "en": "Straight Drive",
+      "hi": "स्ट्रेट ड्राइव",
+      "close": {
+        "en": "Cover Drive",
+        "hi": "कवर ड्राइव"
+      },
+      "hints": [
+        {
+          "en": "Down the ground",
+          "hi": "सीधा"
+        },
+        {
+          "en": "Past the bowler, full face",
+          "hi": "गेंदबाज़ के बगल से सामने"
+        }
+      ],
+      "aliases": ["straight shot"]
+    },
+    {
+      "id": "square-cut",
+      "en": "Square Cut",
+      "hi": "स्क्वेयर कट",
+      "close": {
+        "en": "Upper Cut",
+        "hi": "अपर कट"
+      },
+      "hints": [
+        {
+          "en": "Off side",
+          "hi": "ऑफ़ साइड"
+        },
+        {
+          "en": "Short wide ball slashed",
+          "hi": "बाहर की गेंद पर ज़ोरदार वार"
+        }
+      ],
+      "aliases": ["cut shot"]
+    },
+    {
+      "id": "upper-cut",
+      "en": "Upper Cut",
+      "hi": "अपर कट",
+      "close": {
+        "en": "Square Cut",
+        "hi": "स्क्वेयर कट"
+      },
+      "hints": [
+        {
+          "en": "Over slips",
+          "hi": "स्लिप के ऊपर"
+        },
+        {
+          "en": "Bouncer steered over third man",
+          "hi": "बाउंसर को थर्ड मैन पार"
+        }
+      ],
+      "aliases": ["uppercut"]
+    },
+    {
+      "id": "reverse-sweep",
+      "en": "Reverse Sweep",
+      "hi": "रिवर्स स्वीप",
+      "close": {
+        "en": "Switch Hit",
+        "hi": "स्विच हिट"
+      },
+      "hints": [
+        {
+          "en": "Opposite",
+          "hi": "उल्टा"
+        },
+        {
+          "en": "Bat flipped, ball to off",
+          "hi": "बल्ला घुमाकर उल्टी दिशा में"
+        }
+      ],
+      "aliases": ["reverse sweep shot"]
+    },
+    {
+      "id": "helicopter-shot",
+      "en": "Helicopter Shot",
+      "hi": "हेलीकॉप्टर शॉट",
+      "close": {
+        "en": "Yorker",
+        "hi": "यॉर्कर"
+      },
+      "hints": [
+        {
+          "en": "Wrists",
+          "hi": "कलाई"
+        },
+        {
+          "en": "Yorker whipped with a twirl",
+          "hi": "यॉर्कर पर बल्ला गोल घुमाना"
+        }
+      ],
+      "aliases": ["helicopter"]
+    },
+    {
+      "id": "scoop-shot",
+      "en": "Scoop Shot",
+      "hi": "स्कूप शॉट",
+      "close": {
+        "en": "Reverse Sweep",
+        "hi": "रिवर्स स्वीप"
+      },
+      "hints": [
+        {
+          "en": "Over keeper",
+          "hi": "कीपर के ऊपर"
+        },
+        {
+          "en": "Lifted behind over the head",
+          "hi": "सिर के ऊपर से पीछे"
+        }
+      ],
+      "aliases": ["scoop", "ramp shot"]
+    },
+    {
+      "id": "switch-hit",
+      "en": "Switch Hit",
+      "hi": "स्विच हिट",
+      "close": {
+        "en": "Reverse Sweep",
+        "hi": "रिवर्स स्वीप"
+      },
+      "hints": [
+        {
+          "en": "Left-right",
+          "hi": "दाएँ से बाएँ"
+        },
+        {
+          "en": "Batter changes stance mid-delivery",
+          "hi": "गेंद आते ही हाथ बदलना"
+        }
+      ],
+      "aliases": ["switchhit"]
+    },
+    {
+      "id": "flick",
+      "en": "Flick",
+      "hi": "फ़्लिक",
+      "close": {
+        "en": "Pull Shot",
+        "hi": "पुल शॉट"
+      },
+      "hints": [
+        {
+          "en": "Wristwork",
+          "hi": "कलाई का जादू"
+        },
+        {
+          "en": "Off the pads, leg side",
+          "hi": "पैड से लेग साइड, हल्के"
+        }
+      ],
+      "aliases": ["wrist flick", "फ्लिक"]
+    },
+    {
+      "id": "edge",
+      "en": "Edge",
+      "hi": "एज",
+      "close": {
+        "en": "Dropped Catch",
+        "hi": "छूटा कैच"
+      },
+      "hints": [
+        {
+          "en": "Outside",
+          "hi": "बाहरी"
+        },
+        {
+          "en": "Ball grazes the bat's side",
+          "hi": "गेंद बल्ले की धार छुए"
+        }
+      ],
+      "aliases": ["nick", "outside edge", "किनारा"]
+    },
+    {
+      "id": "forward-defence",
+      "en": "Forward Defence",
+      "hi": "फ़ॉरवर्ड डिफ़ेंस",
+      "close": {
+        "en": "Leave",
+        "hi": "छोड़ना"
+      },
+      "hints": [
+        {
+          "en": "Block",
+          "hi": "रोकना"
+        },
+        {
+          "en": "Front foot, dead bat",
+          "hi": "आगे पैर, गेंद वहीं रोको"
+        }
+      ],
+      "aliases": ["defence", "block", "डिफ़ेंस"]
+    },
+    {
+      "id": "leg-spin",
+      "en": "Leg Spin",
+      "hi": "लेग स्पिन",
+      "close": {
+        "en": "Off Spin",
+        "hi": "ऑफ़ स्पिन"
+      },
+      "hints": [
+        {
+          "en": "Wrist",
+          "hi": "कलाई"
+        },
+        {
+          "en": "Turns away from right-hander",
+          "hi": "दाएँ हाथ वाले से दूर घूमे"
+        }
+      ],
+      "aliases": ["leg spinner", "लेग स्पिनर", "leggie"]
+    },
+    {
+      "id": "off-spin",
+      "en": "Off Spin",
+      "hi": "ऑफ़ स्पिन",
+      "close": {
+        "en": "Leg Spin",
+        "hi": "लेग स्पिन"
+      },
+      "hints": [
+        {
+          "en": "Fingers",
+          "hi": "उंगलियाँ"
+        },
+        {
+          "en": "Turns into the right-hander",
+          "hi": "दाएँ हाथ वाले की ओर घूमे"
+        }
+      ],
+      "aliases": ["off spinner", "ऑफ़ स्पिनर"]
+    },
+    {
+      "id": "doosra",
+      "en": "Doosra",
+      "hi": "दूसरा",
+      "close": {
+        "en": "Googly",
+        "hi": "गुगली"
+      },
+      "hints": [
+        {
+          "en": "Mystery",
+          "hi": "रहस्य"
+        },
+        {
+          "en": "Off-spinner's ball turning away",
+          "hi": "ऑफ़ स्पिनर की उल्टी घूमती गेंद"
+        }
+      ],
+      "aliases": ["dusra"]
+    },
+    {
+      "id": "slower-ball",
+      "en": "Slower Ball",
+      "hi": "स्लोअर बॉल",
+      "close": {
+        "en": "Yorker",
+        "hi": "यॉर्कर"
+      },
+      "hints": [
+        {
+          "en": "Deception",
+          "hi": "धोखा"
+        },
+        {
+          "en": "Same action, less pace",
+          "hi": "एक्शन वही, रफ़्तार कम"
+        }
+      ],
+      "aliases": ["slow ball", "knuckle ball", "धीमी गेंद"]
+    },
+    {
+      "id": "inswinger",
+      "en": "Inswinger",
+      "hi": "इनस्विंगर",
+      "close": {
+        "en": "Outswinger",
+        "hi": "आउटस्विंगर"
+      },
+      "hints": [
+        {
+          "en": "Curves",
+          "hi": "हवा में मुड़े"
+        },
+        {
+          "en": "Moves into the batter",
+          "hi": "बल्लेबाज़ की ओर अंदर आए"
+        }
+      ],
+      "aliases": ["in swing", "इनस्विंग"]
+    },
+    {
+      "id": "outswinger",
+      "en": "Outswinger",
+      "hi": "आउटस्विंगर",
+      "close": {
+        "en": "Inswinger",
+        "hi": "इनस्विंगर"
+      },
+      "hints": [
+        {
+          "en": "Curves away",
+          "hi": "बाहर की ओर"
+        },
+        {
+          "en": "Moves towards the slips",
+          "hi": "स्लिप की ओर मुड़े"
+        }
+      ],
+      "aliases": ["out swing", "आउटस्विंग"]
+    },
+    {
+      "id": "reverse-swing",
+      "en": "Reverse Swing",
+      "hi": "रिवर्स स्विंग",
+      "close": {
+        "en": "Inswinger",
+        "hi": "इनस्विंगर"
+      },
+      "hints": [
+        {
+          "en": "Old ball",
+          "hi": "पुरानी गेंद"
+        },
+        {
+          "en": "Rough side, late movement",
+          "hi": "घिसी गेंद, देर से हरकत"
+        }
+      ],
+      "aliases": ["reverse"]
+    },
+    {
+      "id": "beamer",
+      "en": "Beamer",
+      "hi": "बीमर",
+      "close": {
+        "en": "Bouncer",
+        "hi": "बाउंसर"
+      },
+      "hints": [
+        {
+          "en": "Dangerous",
+          "hi": "ख़तरनाक"
+        },
+        {
+          "en": "Full toss at head height",
+          "hi": "बिना टप्पे सिर की ओर"
+        }
+      ],
+      "aliases": ["beemer"]
+    },
+    {
+      "id": "full-toss",
+      "en": "Full Toss",
+      "hi": "फ़ुल टॉस",
+      "close": {
+        "en": "Half Volley",
+        "hi": "हाफ़ वॉली"
+      },
+      "hints": [
+        {
+          "en": "No bounce",
+          "hi": "बिना टप्पा"
+        },
+        {
+          "en": "Gift ball, easy to hit",
+          "hi": "बल्लेबाज़ के लिए तोहफ़ा"
+        }
+      ],
+      "aliases": ["fulltoss", "फुल टॉस"]
+    },
+    {
+      "id": "run-up",
+      "en": "Run Up",
+      "hi": "रन अप",
+      "close": {
+        "en": "Over The Wicket",
+        "hi": "ओवर द विकेट"
+      },
+      "hints": [
+        {
+          "en": "Long jog",
+          "hi": "लंबी दौड़"
+        },
+        {
+          "en": "Bowler sprinting to the crease",
+          "hi": "गेंद डालने से पहले दौड़ना"
+        }
+      ],
+      "aliases": ["runup"]
+    },
+    {
+      "id": "chucking",
+      "en": "Chucking",
+      "hi": "चकिंग",
+      "close": {
+        "en": "No Ball",
+        "hi": "नो बॉल"
+      },
+      "hints": [
+        {
+          "en": "Bent arm",
+          "hi": "मुड़ी कोहनी"
+        },
+        {
+          "en": "Illegal throwing action",
+          "hi": "फेंकने वाला ग़लत एक्शन"
+        }
+      ],
+      "aliases": ["throwing", "chuck"]
+    },
+    {
+      "id": "economy-rate",
+      "en": "Economy Rate",
+      "hi": "इकॉनमी रेट",
+      "close": {
+        "en": "Strike Rate",
+        "hi": "स्ट्राइक रेट"
+      },
+      "hints": [
+        {
+          "en": "Runs per over",
+          "hi": "प्रति ओवर रन"
+        },
+        {
+          "en": "Bowler wants it low",
+          "hi": "गेंदबाज़ चाहे कम रहे"
+        }
+      ],
+      "aliases": ["economy", "इकोनॉमी"]
+    },
+    {
+      "id": "death-overs",
+      "en": "Death Overs",
+      "hi": "डेथ ओवर्स",
+      "close": {
+        "en": "Powerplay",
+        "hi": "पावरप्ले"
+      },
+      "hints": [
+        {
+          "en": "Last few",
+          "hi": "आख़िरी"
+        },
+        {
+          "en": "Final stretch, yorkers and sixes",
+          "hi": "आख़िरी गेंदें, यॉर्कर और छक्के"
+        }
+      ],
+      "aliases": ["death bowling", "डेथ ओवर"]
+    },
+    {
+      "id": "fielder",
+      "en": "Fielder",
+      "hi": "फ़ील्डर",
+      "close": {
+        "en": "Wicketkeeper",
+        "hi": "विकेटकीपर"
+      },
+      "hints": [
+        {
+          "en": "Saves runs",
+          "hi": "रन बचाए"
+        },
+        {
+          "en": "Stops and catches the ball",
+          "hi": "गेंद रोके, कैच पकड़े"
+        }
+      ],
+      "aliases": ["fielding", "क्षेत्ररक्षक"]
+    },
+    {
+      "id": "fine-leg",
+      "en": "Fine Leg",
+      "hi": "फ़ाइन लेग",
+      "close": {
+        "en": "Third Man",
+        "hi": "थर्ड मैन"
+      },
+      "hints": [
+        {
+          "en": "Behind",
+          "hi": "पीछे"
+        },
+        {
+          "en": "Deep behind keeper, on-side",
+          "hi": "कीपर के पीछे बाउंड्री पर"
+        }
+      ],
+      "aliases": ["fineleg"]
+    },
+    {
+      "id": "square-leg",
+      "en": "Square Leg",
+      "hi": "स्क्वेयर लेग",
+      "close": {
+        "en": "Fine Leg",
+        "hi": "फ़ाइन लेग"
+      },
+      "hints": [
+        {
+          "en": "Beside batter",
+          "hi": "बल्लेबाज़ के बगल"
+        },
+        {
+          "en": "Where the second umpire stands",
+          "hi": "जहाँ दूसरा अंपायर खड़ा"
+        }
+      ],
+      "aliases": ["squareleg"]
+    },
+    {
+      "id": "third-man",
+      "en": "Third Man",
+      "hi": "थर्ड मैन",
+      "close": {
+        "en": "Fine Leg",
+        "hi": "फ़ाइन लेग"
+      },
+      "hints": [
+        {
+          "en": "Behind slips",
+          "hi": "स्लिप के पीछे"
+        },
+        {
+          "en": "Deep behind keeper, off side",
+          "hi": "कीपर के पीछे, ऑफ़ साइड"
+        }
+      ],
+      "aliases": ["thirdman"]
+    },
+    {
+      "id": "silly-point",
+      "en": "Silly Point",
+      "hi": "सिली पॉइंट",
+      "close": {
+        "en": "Short Leg",
+        "hi": "शॉर्ट लेग"
+      },
+      "hints": [
+        {
+          "en": "Brave",
+          "hi": "बहादुर"
+        },
+        {
+          "en": "Right next to the bat",
+          "hi": "बल्ले के ठीक पास, हेलमेट पहने"
+        }
+      ],
+      "aliases": ["sillypoint"]
+    },
+    {
+      "id": "twelfth-man",
+      "en": "Twelfth Man",
+      "hi": "बारहवाँ खिलाड़ी",
+      "close": {
+        "en": "Captain",
+        "hi": "कप्तान"
+      },
+      "hints": [
+        {
+          "en": "Extra",
+          "hi": "अतिरिक्त"
+        },
+        {
+          "en": "Brings drinks, fields if needed",
+          "hi": "पानी लाए, ज़रूरत पर फ़ील्डिंग"
+        }
+      ],
+      "aliases": ["12th man", "substitute", "सब्स्टीट्यूट", "ट्वेल्थ मैन"]
+    },
+    {
+      "id": "diving-catch",
+      "en": "Diving Catch",
+      "hi": "डाइविंग कैच",
+      "close": {
+        "en": "Dropped Catch",
+        "hi": "छूटा कैच"
+      },
+      "hints": [
+        {
+          "en": "Flying",
+          "hi": "हवा में उड़ान"
+        },
+        {
+          "en": "Fielder leaps full length",
+          "hi": "फ़ील्डर की लंबी छलाँग"
+        }
+      ],
+      "aliases": ["dive catch"]
+    },
+    {
+      "id": "direct-hit",
+      "en": "Direct Hit",
+      "hi": "डायरेक्ट हिट",
+      "close": {
+        "en": "Run Out",
+        "hi": "रन आउट"
+      },
+      "hints": [
+        {
+          "en": "Throw",
+          "hi": "थ्रो"
+        },
+        {
+          "en": "One throw breaks the stumps",
+          "hi": "सीधा थ्रो, गिल्लियाँ उड़ीं"
+        }
+      ],
+      "aliases": ["directhit"]
+    },
+    {
+      "id": "overthrow",
+      "en": "Overthrow",
+      "hi": "ओवरथ्रो",
+      "close": {
+        "en": "Direct Hit",
+        "hi": "डायरेक्ट हिट"
+      },
+      "hints": [
+        {
+          "en": "Bonus runs",
+          "hi": "बोनस रन"
+        },
+        {
+          "en": "Throw misses, ball runs away",
+          "hi": "थ्रो छूटा, गेंद आगे निकली"
+        }
+      ],
+      "aliases": ["over throw"]
+    },
+    {
+      "id": "dropped-catch",
+      "en": "Dropped Catch",
+      "hi": "छूटा कैच",
+      "close": {
+        "en": "Diving Catch",
+        "hi": "डाइविंग कैच"
+      },
+      "hints": [
+        {
+          "en": "Butterfingers",
+          "hi": "हाथ से फिसला"
+        },
+        {
+          "en": "Easy chance put down",
+          "hi": "आसान मौका, गेंद ज़मीन पर"
+        }
+      ],
+      "aliases": ["catch chhoda", "drop", "कैच छोड़ा"]
+    },
+    {
+      "id": "nightwatchman",
+      "en": "Nightwatchman",
+      "hi": "नाइटवॉचमैन",
+      "close": {
+        "en": "Tailender",
+        "hi": "टेलएंडर"
+      },
+      "hints": [
+        {
+          "en": "Late evening",
+          "hi": "शाम को"
+        },
+        {
+          "en": "Bowler sent to protect batters",
+          "hi": "बल्लेबाज़ बचाने आया गेंदबाज़"
+        }
+      ],
+      "aliases": ["night watchman"]
+    },
+    {
+      "id": "tailender",
+      "en": "Tailender",
+      "hi": "टेलएंडर",
+      "close": {
+        "en": "Nightwatchman",
+        "hi": "नाइटवॉचमैन"
+      },
+      "hints": [
+        {
+          "en": "Last",
+          "hi": "आख़िरी"
+        },
+        {
+          "en": "Number ten or eleven",
+          "hi": "दसवें, ग्यारहवें नंबर वाले"
+        }
+      ],
+      "aliases": ["tail ender", "tail"]
+    },
+    {
+      "id": "middle-order",
+      "en": "Middle Order",
+      "hi": "मिडल ऑर्डर",
+      "close": {
+        "en": "Opener",
+        "hi": "ओपनर"
+      },
+      "hints": [
+        {
+          "en": "Number four, five",
+          "hi": "चौथा-पाँचवाँ नंबर"
+        },
+        {
+          "en": "Batters after the top three",
+          "hi": "ऊपर के तीन के बाद"
+        }
+      ],
+      "aliases": ["middle-order", "मिडिल ऑर्डर"]
+    },
+    {
+      "id": "finisher",
+      "en": "Finisher",
+      "hi": "फ़िनिशर",
+      "close": {
+        "en": "Opener",
+        "hi": "ओपनर"
+      },
+      "hints": [
+        {
+          "en": "Last overs",
+          "hi": "आख़िरी ओवर"
+        },
+        {
+          "en": "Wins chases at the end",
+          "hi": "आख़िर में मैच जिताए"
+        }
+      ],
+      "aliases": ["match finisher"]
+    },
+    {
+      "id": "quick-single",
+      "en": "Quick Single",
+      "hi": "क्विक सिंगल",
+      "close": {
+        "en": "Run Out",
+        "hi": "रन आउट"
+      },
+      "hints": [
+        {
+          "en": "Sprint",
+          "hi": "दौड़"
+        },
+        {
+          "en": "Tap and dash, risky",
+          "hi": "हल्का धक्का, तेज़ एक रन"
+        }
+      ],
+      "aliases": ["quick run", "तेज़ सिंगल"]
+    },
+    {
+      "id": "extras",
+      "en": "Extras",
+      "hi": "एक्स्ट्रा",
+      "close": {
+        "en": "Leg Bye",
+        "hi": "लेग बाई"
+      },
+      "hints": [
+        {
+          "en": "Free runs",
+          "hi": "मुफ़्त रन"
+        },
+        {
+          "en": "Wides, no-balls and byes",
+          "hi": "वाइड, नो बॉल, बाई"
+        }
+      ],
+      "aliases": ["extra runs", "अतिरिक्त रन"]
+    },
+    {
+      "id": "declaration",
+      "en": "Declaration",
+      "hi": "पारी घोषित",
+      "close": {
+        "en": "Follow On",
+        "hi": "फ़ॉलो ऑन"
+      },
+      "hints": [
+        {
+          "en": "Captain decides",
+          "hi": "कप्तान का फ़ैसला"
+        },
+        {
+          "en": "Batting ended, wickets still left",
+          "hi": "विकेट बाकी, फिर भी बल्लेबाज़ी बंद"
+        }
+      ],
+      "aliases": ["declare", "डिक्लेयर"]
+    },
+    {
+      "id": "run-chase",
+      "en": "Run Chase",
+      "hi": "रन चेज़",
+      "close": {
+        "en": "Target",
+        "hi": "टारगेट"
+      },
+      "hints": [
+        {
+          "en": "Second innings",
+          "hi": "दूसरी पारी"
+        },
+        {
+          "en": "Batting to reach the target",
+          "hi": "लक्ष्य तक पहुँचने की बल्लेबाज़ी"
+        }
+      ],
+      "aliases": ["chase", "पीछा"]
+    },
+    {
+      "id": "target",
+      "en": "Target",
+      "hi": "टारगेट",
+      "close": {
+        "en": "Run Chase",
+        "hi": "रन चेज़"
+      },
+      "hints": [
+        {
+          "en": "Number",
+          "hi": "संख्या"
+        },
+        {
+          "en": "Runs needed to win",
+          "hi": "जीतने के लिए चाहिए रन"
+        }
+      ],
+      "aliases": ["lakshya", "लक्ष्य"]
+    },
+    {
+      "id": "partnership",
+      "en": "Partnership",
+      "hi": "साझेदारी",
+      "close": {
+        "en": "Innings",
+        "hi": "पारी"
+      },
+      "hints": [
+        {
+          "en": "Two batters",
+          "hi": "दो बल्लेबाज़"
+        },
+        {
+          "en": "Runs added together at crease",
+          "hi": "दोनों ने मिलकर जोड़े रन"
+        }
+      ],
+      "aliases": ["saajhedari", "पार्टनरशिप"]
+    },
+    {
+      "id": "tie-match",
+      "en": "Tie Match",
+      "hi": "टाई मैच",
+      "close": {
+        "en": "Super Over",
+        "hi": "सुपर ओवर"
+      },
+      "hints": [
+        {
+          "en": "Equal",
+          "hi": "बराबर"
+        },
+        {
+          "en": "Both teams same score",
+          "hi": "दोनों टीमों का एक ही स्कोर"
+        }
+      ],
+      "aliases": ["match tied", "बराबरी"]
+    },
+    {
+      "id": "hit-wicket",
+      "en": "Hit Wicket",
+      "hi": "हिट विकेट",
+      "close": {
+        "en": "Bowled",
+        "hi": "बोल्ड"
+      },
+      "hints": [
+        {
+          "en": "Own goal",
+          "hi": "ख़ुद की ग़लती"
+        },
+        {
+          "en": "Batter knocks own stumps",
+          "hi": "अपने बल्ले से गिल्लियाँ गिराईं"
+        }
+      ],
+      "aliases": ["hitwicket"]
+    },
+    {
+      "id": "dohra-shatak",
+      "en": "Dohra Shatak",
+      "hi": "दोहरा शतक",
+      "close": {
+        "en": "Shatak",
+        "hi": "शतक"
+      },
+      "hints": [
+        {
+          "en": "Two hundred",
+          "hi": "दो सौ"
+        },
+        {
+          "en": "200 runs in one innings",
+          "hi": "एक पारी में 200 रन"
+        }
+      ],
+      "aliases": ["double century", "double hundred", "डबल सेंचुरी"]
+    },
+    {
+      "id": "nervous-nineties",
+      "en": "Nervous Nineties",
+      "hi": "नर्वस नाइंटीज़",
+      "close": {
+        "en": "Shatak",
+        "hi": "शतक"
+      },
+      "hints": [
+        {
+          "en": "Tension",
+          "hi": "घबराहट"
+        },
+        {
+          "en": "So close to a hundred",
+          "hi": "शतक से बस थोड़ा पहले"
+        }
+      ],
+      "aliases": ["nervous 90s", "नर्वस नाइंटी"]
+    },
+    {
+      "id": "five-wicket-haul",
+      "en": "Five Wicket Haul",
+      "hi": "पाँच विकेट",
+      "close": {
+        "en": "Hat Trick",
+        "hi": "हैट्रिक"
+      },
+      "hints": [
+        {
+          "en": "Bowler's big day",
+          "hi": "गेंदबाज़ का कमाल"
+        },
+        {
+          "en": "Half the team out",
+          "hi": "अकेले आधी टीम आउट"
+        }
+      ],
+      "aliases": ["fifer", "five-for", "panja", "पंजा"]
+    },
+    {
+      "id": "strike-rate",
+      "en": "Strike Rate",
+      "hi": "स्ट्राइक रेट",
+      "close": {
+        "en": "Economy Rate",
+        "hi": "इकॉनमी रेट"
+      },
+      "hints": [
+        {
+          "en": "Scoring speed",
+          "hi": "रन की रफ़्तार"
+        },
+        {
+          "en": "Runs per hundred balls",
+          "hi": "सौ गेंदों पर रन"
+        }
+      ],
+      "aliases": ["strikerate", "एसआर"]
+    },
+    {
+      "id": "world-cup",
+      "en": "World Cup",
+      "hi": "वर्ल्ड कप",
+      "close": {
+        "en": "Trophy",
+        "hi": "ट्रॉफ़ी"
+      },
+      "hints": [
+        {
+          "en": "Every four years",
+          "hi": "हर चार साल"
+        },
+        {
+          "en": "Biggest tournament, all countries",
+          "hi": "सारे देश, सबसे बड़ा टूर्नामेंट"
+        }
+      ],
+      "aliases": ["vishwa cup", "विश्व कप", "worldcup"]
+    },
+    {
+      "id": "trophy",
+      "en": "Trophy",
+      "hi": "ट्रॉफ़ी",
+      "close": {
+        "en": "Medal",
+        "hi": "मेडल"
+      },
+      "hints": [
+        {
+          "en": "Shiny",
+          "hi": "चमकदार"
+        },
+        {
+          "en": "Captain lifts it after winning",
+          "hi": "जीतकर कप्तान उठाए"
+        }
+      ],
+      "aliases": ["cup", "कप", "trofi"]
+    },
+    {
+      "id": "semi-final",
+      "en": "Semi Final",
+      "hi": "सेमीफ़ाइनल",
+      "close": {
+        "en": "Final",
+        "hi": "फ़ाइनल"
+      },
+      "hints": [
+        {
+          "en": "Knockout",
+          "hi": "नॉकआउट"
+        },
+        {
+          "en": "Last four teams",
+          "hi": "आख़िरी चार टीमें"
+        }
+      ],
+      "aliases": ["semis", "semifinal", "सेमी फ़ाइनल"]
+    },
+    {
+      "id": "points-table",
+      "en": "Points Table",
+      "hi": "पॉइंट्स टेबल",
+      "close": {
+        "en": "Net Run Rate",
+        "hi": "नेट रन रेट"
+      },
+      "hints": [
+        {
+          "en": "Standings",
+          "hi": "रैंकिंग"
+        },
+        {
+          "en": "Who tops the league",
+          "hi": "लीग में कौन सबसे ऊपर"
+        }
+      ],
+      "aliases": ["point table", "अंक तालिका"]
+    },
+    {
+      "id": "player-auction",
+      "en": "Player Auction",
+      "hi": "प्लेयर ऑक्शन",
+      "close": {
+        "en": "Points Table",
+        "hi": "पॉइंट्स टेबल"
+      },
+      "hints": [
+        {
+          "en": "Bidding",
+          "hi": "बोली"
+        },
+        {
+          "en": "Franchises bid crores",
+          "hi": "करोड़ों में खिलाड़ी ख़रीदें"
+        }
+      ],
+      "aliases": ["auction", "neelami", "नीलामी"]
+    },
+    {
+      "id": "cheerleader",
+      "en": "Cheerleader",
+      "hi": "चीयरलीडर",
+      "close": {
+        "en": "Mascot",
+        "hi": "मैस्कॉट"
+      },
+      "hints": [
+        {
+          "en": "Pom-poms",
+          "hi": "पॉम-पॉम"
+        },
+        {
+          "en": "Dance after every six",
+          "hi": "हर छक्के पर नाच"
+        }
+      ],
+      "aliases": ["cheerleaders", "चीयरलीडर्स"]
+    },
+    {
+      "id": "day-night-match",
+      "en": "Day Night Match",
+      "hi": "डे-नाइट मैच",
+      "close": {
+        "en": "Pink Ball",
+        "hi": "पिंक बॉल"
+      },
+      "hints": [
+        {
+          "en": "Evening",
+          "hi": "शाम"
+        },
+        {
+          "en": "Finishes under lights",
+          "hi": "रोशनी में ख़त्म होता"
+        }
+      ],
+      "aliases": ["day night", "डे नाइट"]
+    },
+    {
+      "id": "highlights",
+      "en": "Highlights",
+      "hi": "हाइलाइट्स",
+      "close": {
+        "en": "Commentary",
+        "hi": "कमेंट्री"
+      },
+      "hints": [
+        {
+          "en": "Short video",
+          "hi": "छोटा वीडियो"
+        },
+        {
+          "en": "Best moments, replayed later",
+          "hi": "मैच के ख़ास पल दोबारा"
+        }
+      ],
+      "aliases": ["match highlights"]
+    },
+    {
+      "id": "drinks-break",
+      "en": "Drinks Break",
+      "hi": "ड्रिंक्स ब्रेक",
+      "close": {
+        "en": "Tea Break",
+        "hi": "टी ब्रेक"
+      },
+      "hints": [
+        {
+          "en": "Pause",
+          "hi": "रुकावट"
+        },
+        {
+          "en": "Bottles rushed onto the field",
+          "hi": "मैदान पर पानी की बोतलें"
+        }
+      ],
+      "aliases": ["drink break"]
+    },
+    {
+      "id": "sledging",
+      "en": "Sledging",
+      "hi": "स्लेजिंग",
+      "close": {
+        "en": "Howzat",
+        "hi": "हाउज़ैट"
+      },
+      "hints": [
+        {
+          "en": "Trash talk",
+          "hi": "ताने"
+        },
+        {
+          "en": "Words to upset the batter",
+          "hi": "बल्लेबाज़ को चिढ़ाने वाली बातें"
+        }
+      ],
+      "aliases": ["sledge", "स्लेज"]
+    },
+    {
+      "id": "vice-captain",
+      "en": "Vice Captain",
+      "hi": "उपकप्तान",
+      "close": {
+        "en": "Captain",
+        "hi": "कप्तान"
+      },
+      "hints": [
+        {
+          "en": "Number two",
+          "hi": "दूसरे नंबर का"
+        },
+        {
+          "en": "Leads when skipper is away",
+          "hi": "मुखिया न हो तो कमान"
+        }
+      ],
+      "aliases": ["vc", "वाइस कैप्टन", "upkaptaan"]
+    },
+    {
+      "id": "debut",
+      "en": "Debut",
+      "hi": "डेब्यू",
+      "close": {
+        "en": "Retirement",
+        "hi": "संन्यास"
+      },
+      "hints": [
+        {
+          "en": "Beginning",
+          "hi": "शुरुआत"
+        },
+        {
+          "en": "First match, new cap",
+          "hi": "पहला मैच, नई कैप"
+        }
+      ],
+      "aliases": ["debu", "पदार्पण"]
+    },
+    {
+      "id": "retirement",
+      "en": "Retirement",
+      "hi": "संन्यास",
+      "close": {
+        "en": "Debut",
+        "hi": "डेब्यू"
+      },
+      "hints": [
+        {
+          "en": "Goodbye",
+          "hi": "अलविदा"
+        },
+        {
+          "en": "Player ends career",
+          "hi": "करियर का आख़िरी दिन"
+        }
+      ],
+      "aliases": ["sanyas", "रिटायरमेंट"]
+    },
+    {
+      "id": "jersey",
+      "en": "Jersey",
+      "hi": "जर्सी",
+      "close": {
+        "en": "Helmet",
+        "hi": "हेलमेट"
+      },
+      "hints": [
+        {
+          "en": "Number on back",
+          "hi": "पीठ पर नंबर"
+        },
+        {
+          "en": "Team shirt with name",
+          "hi": "नाम वाली टीम की शर्ट"
+        }
+      ],
+      "aliases": ["jersi", "team jersey"]
+    },
+    {
+      "id": "eent-ka-wicket",
+      "en": "Eent Ka Wicket",
+      "hi": "ईंटों का विकेट",
+      "close": {
+        "en": "Chappal Wicket",
+        "hi": "चप्पल का विकेट"
+      },
+      "hints": [
+        {
+          "en": "Gully",
+          "hi": "गली"
+        },
+        {
+          "en": "Bricks stacked as stumps",
+          "hi": "लाल पत्थर जोड़कर स्टंप"
+        }
+      ],
+      "aliases": ["brick wicket", "eenton ka wicket", "ईंट का विकेट"]
+    },
+    {
+      "id": "jiska-bat-uski-batting",
+      "en": "Jiska Bat Uski Batting",
+      "hi": "जिसका बल्ला उसकी बैटिंग",
+      "close": {
+        "en": "Team Chunna",
+        "hi": "टीम चुनना"
+      },
+      "hints": [
+        {
+          "en": "Owner rules",
+          "hi": "मालिक का हक़"
+        },
+        {
+          "en": "Gear owner plays first",
+          "hi": "सामान का मालिक पहले खेले"
+        }
+      ],
+      "aliases": ["jiska balla uski batting"]
+    },
+    {
+      "id": "team-chunna",
+      "en": "Team Chunna",
+      "hi": "टीम चुनना",
+      "close": {
+        "en": "Toss",
+        "hi": "टॉस"
+      },
+      "hints": [
+        {
+          "en": "Two captains",
+          "hi": "दो कप्तान"
+        },
+        {
+          "en": "Picking players one by one",
+          "hi": "बारी-बारी खिलाड़ी बाँटना"
+        }
+      ],
+      "aliases": ["team banana", "team selection", "टीम बनाना"]
+    },
+    {
+      "id": "box-cricket",
+      "en": "Box Cricket",
+      "hi": "बॉक्स क्रिकेट",
+      "close": {
+        "en": "Gully Cricket",
+        "hi": "गली क्रिकेट"
+      },
+      "hints": [
+        {
+          "en": "Nets all around",
+          "hi": "चारों ओर जाली"
+        },
+        {
+          "en": "Small turf, rented hourly",
+          "hi": "छोटा मैदान, घंटे के किराये पर"
+        }
+      ],
+      "aliases": ["turf cricket"]
+    },
+    {
+      "id": "dead-ball",
+      "en": "Dead Ball",
+      "hi": "डेड बॉल",
+      "close": {
+        "en": "No Ball",
+        "hi": "नो बॉल"
+      },
+      "hints": [
+        {
+          "en": "Doesn't count",
+          "hi": "गिनती नहीं"
+        },
+        {
+          "en": "Umpire cancels the delivery",
+          "hi": "अंपायर गेंद रद्द करे"
+        }
+      ],
+      "aliases": ["deadball"]
+    },
+    {
+      "id": "caught-behind",
+      "en": "Caught Behind",
+      "hi": "कॉट बिहाइंड",
+      "close": {
+        "en": "Edge",
+        "hi": "एज"
+      },
+      "hints": [
+        {
+          "en": "Keeper",
+          "hi": "कीपर"
+        },
+        {
+          "en": "Edge taken by the keeper",
+          "hi": "किनारा लगा, कीपर ने लपका"
+        }
+      ],
+      "aliases": ["caught by keeper"]
+    },
+    {
+      "id": "ungli-uthana",
+      "en": "Ungli Uthana",
+      "hi": "उंगली उठाना",
+      "close": {
+        "en": "Howzat",
+        "hi": "हाउज़ैट"
+      },
+      "hints": [
+        {
+          "en": "Umpire",
+          "hi": "अंपायर"
+        },
+        {
+          "en": "Finger raised, batter out",
+          "hi": "तर्जनी ऊपर, बल्लेबाज़ आउट"
+        }
+      ],
+      "aliases": ["finger up", "out signal"]
+    },
+    {
+      "id": "balla-uthana",
+      "en": "Balla Uthana",
+      "hi": "बल्ला उठाना",
+      "close": {
+        "en": "Ungli Uthana",
+        "hi": "उंगली उठाना"
+      },
+      "hints": [
+        {
+          "en": "Celebration",
+          "hi": "जश्न"
+        },
+        {
+          "en": "Batter salutes after fifty",
+          "hi": "पचास या सौ पर सलाम"
+        }
+      ],
+      "aliases": ["bat raise", "raising the bat"]
+    },
+    {
+      "id": "pitch-report",
+      "en": "Pitch Report",
+      "hi": "पिच रिपोर्ट",
+      "close": {
+        "en": "Toss",
+        "hi": "टॉस"
+      },
+      "hints": [
+        {
+          "en": "Before match",
+          "hi": "मैच से पहले"
+        },
+        {
+          "en": "Expert checks grass and cracks",
+          "hi": "घास और दरारें देखकर अंदाज़ा"
+        }
+      ],
+      "aliases": ["pitchreport"]
+    },
+    {
+      "id": "outfield",
+      "en": "Outfield",
+      "hi": "आउटफ़ील्ड",
+      "close": {
+        "en": "Pitch",
+        "hi": "पिच"
+      },
+      "hints": [
+        {
+          "en": "Grass",
+          "hi": "घास"
+        },
+        {
+          "en": "Between the ring and rope",
+          "hi": "मैदान का बाहरी हिस्सा"
+        }
+      ],
+      "aliases": ["out field"]
+    },
+    {
+      "id": "yo-yo-test",
+      "en": "Yo Yo Test",
+      "hi": "यो-यो टेस्ट",
+      "close": {
+        "en": "Net Practice",
+        "hi": "नेट प्रैक्टिस"
+      },
+      "hints": [
+        {
+          "en": "Fitness",
+          "hi": "फ़िटनेस"
+        },
+        {
+          "en": "Beep shuttle running drill",
+          "hi": "बीप सुनकर दौड़ते रहना"
+        }
+      ],
+      "aliases": ["yoyo test", "यो यो टेस्ट", "fitness test"]
+    },
+    {
+      "id": "selector",
+      "en": "Selector",
+      "hi": "सिलेक्टर",
+      "close": {
+        "en": "Captain",
+        "hi": "कप्तान"
+      },
+      "hints": [
+        {
+          "en": "Committee",
+          "hi": "कमेटी"
+        },
+        {
+          "en": "Picks the national squad",
+          "hi": "देश की टीम कौन चुने"
+        }
+      ],
+      "aliases": ["selectors", "chayankarta", "चयनकर्ता"]
+    },
+    {
+      "id": "ballebaaz",
+      "en": "Ballebaaz",
+      "hi": "बल्लेबाज़",
+      "close": {
+        "en": "Gendbaaz",
+        "hi": "गेंदबाज़"
+      },
+      "hints": [
+        {
+          "en": "Batting",
+          "hi": "बैटिंग"
+        },
+        {
+          "en": "Stands at crease, facing bowler",
+          "hi": "क्रीज़ पर खड़ा, गेंद का सामना"
+        }
+      ],
+      "aliases": ["batsman", "batter", "बैट्समैन", "ballebaz"]
+    },
+    {
+      "id": "ball-chamkana",
+      "en": "Ball Chamkana",
+      "hi": "गेंद चमकाना",
+      "close": {
+        "en": "Reverse Swing",
+        "hi": "रिवर्स स्विंग"
+      },
+      "hints": [
+        {
+          "en": "Trousers",
+          "hi": "पतलून पर"
+        },
+        {
+          "en": "Rubbing one side to polish",
+          "hi": "एक तरफ़ रगड़कर पॉलिश"
+        }
+      ],
+      "aliases": ["shining the ball", "ball shine"]
+    },
+    {
+      "id": "new-ball",
+      "en": "New Ball",
+      "hi": "नई गेंद",
+      "close": {
+        "en": "Old Ball",
+        "hi": "पुरानी गेंद"
+      },
+      "hints": [
+        {
+          "en": "Shiny red",
+          "hi": "चमकती लाल"
+        },
+        {
+          "en": "Taken after eighty overs",
+          "hi": "अस्सी ओवर बाद मिलती"
+        }
+      ],
+      "aliases": ["newball", "नया बॉल"]
+    },
+    {
+      "id": "naali-mein-ball",
+      "en": "Naali Mein Ball",
+      "hi": "नाली में गेंद",
+      "close": {
+        "en": "Khidki Ka Sheesha",
+        "hi": "खिड़की का शीशा"
+      },
+      "hints": [
+        {
+          "en": "Yuck",
+          "hi": "छी"
+        },
+        {
+          "en": "Gully shot lands in drain",
+          "hi": "गंदे पानी से निकालनी पड़ी"
+        }
+      ],
+      "aliases": ["ball naali mein", "nali me ball"]
+    },
+    {
+      "id": "rain-delay",
+      "en": "Rain Delay",
+      "hi": "बारिश से खेल रुका",
+      "close": {
+        "en": "Covers",
+        "hi": "कवर्स"
+      },
+      "hints": [
+        {
+          "en": "Clouds",
+          "hi": "बादल"
+        },
+        {
+          "en": "Play halted, everyone waits",
+          "hi": "मैदान ढका, सब इंतज़ार में"
+        }
+      ],
+      "aliases": ["rain stopped play", "बारिश"]
     }
   ]
 }

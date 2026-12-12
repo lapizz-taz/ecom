@@ -551,6 +551,1286 @@
         }
       ],
       "aliases": ["necktie", "नेकटाई", "taai"]
+    },
+    {
+      "id": "anarkali",
+      "en": "Anarkali",
+      "hi": "अनारकली",
+      "close": {
+        "en": "Kurti",
+        "hi": "कुर्ती"
+      },
+      "hints": [
+        {
+          "en": "Flared",
+          "hi": "घेरदार"
+        },
+        {
+          "en": "Long frock-style suit",
+          "hi": "लंबा घेरदार सूट"
+        }
+      ],
+      "aliases": ["anarkali suit", "अनारकली सूट"]
+    },
+    {
+      "id": "chaniya-choli",
+      "en": "Chaniya Choli",
+      "hi": "चनिया चोली",
+      "close": {
+        "en": "Lehenga",
+        "hi": "लहंगा"
+      },
+      "hints": [
+        {
+          "en": "Mirror work",
+          "hi": "शीशे का काम"
+        },
+        {
+          "en": "Worn for garba nights",
+          "hi": "गरबा की रातों में पहनावा"
+        }
+      ],
+      "aliases": ["chaniya choli", "ghagra choli", "घाघरा चोली"]
+    },
+    {
+      "id": "blouse",
+      "en": "Blouse",
+      "hi": "ब्लाउज़",
+      "close": {
+        "en": "Petticoat",
+        "hi": "पेटीकोट"
+      },
+      "hints": [
+        {
+          "en": "Under the pallu",
+          "hi": "पल्लू के नीचे"
+        },
+        {
+          "en": "Short top worn with saree",
+          "hi": "साड़ी के साथ छोटा टॉप"
+        }
+      ],
+      "aliases": ["blouz", "ब्लाउज"]
+    },
+    {
+      "id": "petticoat",
+      "en": "Petticoat",
+      "hi": "पेटीकोट",
+      "close": {
+        "en": "Blouse",
+        "hi": "ब्लाउज़"
+      },
+      "hints": [
+        {
+          "en": "Underskirt",
+          "hi": "अंदर का लहंगा"
+        },
+        {
+          "en": "Saree is tucked into it",
+          "hi": "साड़ी इसी में खोंसी जाती"
+        }
+      ],
+      "aliases": ["peticoat", "साया", "saya"]
+    },
+    {
+      "id": "churidar",
+      "en": "Churidar",
+      "hi": "चूड़ीदार",
+      "close": {
+        "en": "Patiala Salwar",
+        "hi": "पटियाला सलवार"
+      },
+      "hints": [
+        {
+          "en": "Tight",
+          "hi": "तंग"
+        },
+        {
+          "en": "Bunched folds at the ankle",
+          "hi": "टखने पर सिमटी सिलवटें"
+        }
+      ],
+      "aliases": ["churidaar", "churidar pajama"]
+    },
+    {
+      "id": "patiala-salwar",
+      "en": "Patiala Salwar",
+      "hi": "पटियाला सलवार",
+      "close": {
+        "en": "Churidar",
+        "hi": "चूड़ीदार"
+      },
+      "hints": [
+        {
+          "en": "Pleats",
+          "hi": "प्लीट्स"
+        },
+        {
+          "en": "Baggy Punjabi bottoms",
+          "hi": "ढीली, ढेर सारी चुन्नटें"
+        }
+      ],
+      "aliases": ["patiala", "पटियाला"]
+    },
+    {
+      "id": "palazzo",
+      "en": "Palazzo",
+      "hi": "पलाज़ो",
+      "close": {
+        "en": "Sharara",
+        "hi": "शरारा"
+      },
+      "hints": [
+        {
+          "en": "Wide legs",
+          "hi": "चौड़े पाँयचे"
+        },
+        {
+          "en": "Flowy loose trousers",
+          "hi": "हवादार ढीली पतलून"
+        }
+      ],
+      "aliases": ["palazzo pants", "plazo", "पलाजो"]
+    },
+    {
+      "id": "sharara",
+      "en": "Sharara",
+      "hi": "शरारा",
+      "close": {
+        "en": "Palazzo",
+        "hi": "पलाज़ो"
+      },
+      "hints": [
+        {
+          "en": "Flared",
+          "hi": "घेरदार"
+        },
+        {
+          "en": "Ruffled pants, Eid outfit",
+          "hi": "घेर वाली पैंट, ईद का पहनावा"
+        }
+      ],
+      "aliases": ["sharara suit", "gharara", "ग़रारा"]
+    },
+    {
+      "id": "bandhgala",
+      "en": "Bandhgala",
+      "hi": "बंदगला",
+      "close": {
+        "en": "Sherwani",
+        "hi": "शेरवानी"
+      },
+      "hints": [
+        {
+          "en": "High collar",
+          "hi": "ऊँचा कॉलर"
+        },
+        {
+          "en": "Royal men's jacket suit",
+          "hi": "राजसी मर्दाना कोट"
+        }
+      ],
+      "aliases": ["bandh gala", "jodhpuri suit", "जोधपुरी"]
+    },
+    {
+      "id": "pathani-suit",
+      "en": "Pathani Suit",
+      "hi": "पठानी सूट",
+      "close": {
+        "en": "Kurta",
+        "hi": "कुर्ता"
+      },
+      "hints": [
+        {
+          "en": "Men's",
+          "hi": "मर्दाना"
+        },
+        {
+          "en": "Long shirt with baggy salwar",
+          "hi": "लंबी कमीज़, ढीली सलवार"
+        }
+      ],
+      "aliases": ["pathani", "पठानी"]
+    },
+    {
+      "id": "phulkari",
+      "en": "Phulkari",
+      "hi": "फुलकारी",
+      "close": {
+        "en": "Chikankari",
+        "hi": "चिकनकारी"
+      },
+      "hints": [
+        {
+          "en": "Punjab",
+          "hi": "पंजाब"
+        },
+        {
+          "en": "Bright thread flowers embroidered",
+          "hi": "चटक धागों के फूल कढ़े"
+        }
+      ],
+      "aliases": ["phulkari dupatta", "fulkari"]
+    },
+    {
+      "id": "chikankari",
+      "en": "Chikankari",
+      "hi": "चिकनकारी",
+      "close": {
+        "en": "Phulkari",
+        "hi": "फुलकारी"
+      },
+      "hints": [
+        {
+          "en": "Lucknow",
+          "hi": "लखनऊ"
+        },
+        {
+          "en": "White thread embroidery on cotton",
+          "hi": "सफ़ेद धागे की बारीक कढ़ाई"
+        }
+      ],
+      "aliases": ["chikan", "चिकन कारी"]
+    },
+    {
+      "id": "bandhani",
+      "en": "Bandhani",
+      "hi": "बांधनी",
+      "close": {
+        "en": "Phulkari",
+        "hi": "फुलकारी"
+      },
+      "hints": [
+        {
+          "en": "Tie-dye",
+          "hi": "बाँधकर रंगना"
+        },
+        {
+          "en": "Tiny dots from knotted dyeing",
+          "hi": "गाँठों से बनी नन्ही बिंदियाँ"
+        }
+      ],
+      "aliases": ["bandhej", "बंधेज", "bandini"]
+    },
+    {
+      "id": "banarasi-saree",
+      "en": "Banarasi Saree",
+      "hi": "बनारसी साड़ी",
+      "close": {
+        "en": "Kanjeevaram",
+        "hi": "कांजीवरम"
+      },
+      "hints": [
+        {
+          "en": "Silk",
+          "hi": "रेशमी"
+        },
+        {
+          "en": "Gold brocade from Varanasi",
+          "hi": "वाराणसी का ज़री वाला रेशम"
+        }
+      ],
+      "aliases": ["banarasi", "बनारसी"]
+    },
+    {
+      "id": "kanjeevaram",
+      "en": "Kanjeevaram",
+      "hi": "कांजीवरम",
+      "close": {
+        "en": "Banarasi Saree",
+        "hi": "बनारसी साड़ी"
+      },
+      "hints": [
+        {
+          "en": "South",
+          "hi": "दक्षिण"
+        },
+        {
+          "en": "Heavy temple-border silk drape",
+          "hi": "भारी बॉर्डर वाली दक्षिणी रेशम"
+        }
+      ],
+      "aliases": ["kanjivaram", "kanchipuram", "कांचीपुरम"]
+    },
+    {
+      "id": "pashmina",
+      "en": "Pashmina",
+      "hi": "पश्मीना",
+      "close": {
+        "en": "Shawl",
+        "hi": "शॉल"
+      },
+      "hints": [
+        {
+          "en": "Kashmir",
+          "hi": "कश्मीर"
+        },
+        {
+          "en": "Softest wool wrap",
+          "hi": "सबसे मुलायम ऊनी ओढ़ना"
+        }
+      ],
+      "aliases": ["pashmeena"]
+    },
+    {
+      "id": "shawl",
+      "en": "Shawl",
+      "hi": "शॉल",
+      "close": {
+        "en": "Pashmina",
+        "hi": "पश्मीना"
+      },
+      "hints": [
+        {
+          "en": "Winter",
+          "hi": "सर्दी"
+        },
+        {
+          "en": "Wrapped over shoulders",
+          "hi": "कंधों पर ओढ़ा जाता"
+        }
+      ],
+      "aliases": ["shaal", "शाल"]
+    },
+    {
+      "id": "muffler",
+      "en": "Muffler",
+      "hi": "मफ़लर",
+      "close": {
+        "en": "Monkey Cap",
+        "hi": "मंकी कैप"
+      },
+      "hints": [
+        {
+          "en": "Neck",
+          "hi": "गला"
+        },
+        {
+          "en": "Woollen wrap around the throat",
+          "hi": "गले में लिपटा ऊनी कपड़ा"
+        }
+      ],
+      "aliases": ["mufflar", "मफलर"]
+    },
+    {
+      "id": "monkey-cap",
+      "en": "Monkey Cap",
+      "hi": "मंकी कैप",
+      "close": {
+        "en": "Muffler",
+        "hi": "मफ़लर"
+      },
+      "hints": [
+        {
+          "en": "Woollen",
+          "hi": "ऊनी"
+        },
+        {
+          "en": "Only eyes and nose show",
+          "hi": "सिर्फ़ आँखें और मुँह दिखें"
+        }
+      ],
+      "aliases": ["monkey topi", "बंदर टोपी"]
+    },
+    {
+      "id": "maang-tikka",
+      "en": "Maang Tikka",
+      "hi": "मांग टीका",
+      "close": {
+        "en": "Bindi",
+        "hi": "बिंदी"
+      },
+      "hints": [
+        {
+          "en": "Forehead",
+          "hi": "माथा"
+        },
+        {
+          "en": "Pendant along the hair parting",
+          "hi": "माँग में लटकता गहना"
+        }
+      ],
+      "aliases": ["mang tikka", "tikka", "मांग टिक्का"]
+    },
+    {
+      "id": "haath-phool",
+      "en": "Haath Phool",
+      "hi": "हाथ फूल",
+      "close": {
+        "en": "Chudiyan",
+        "hi": "चूड़ियाँ"
+      },
+      "hints": [
+        {
+          "en": "Back of hand",
+          "hi": "हथेली के ऊपर"
+        },
+        {
+          "en": "Ring chained to a bracelet",
+          "hi": "अँगूठी से जुड़ी कलाई की ज़ंजीर"
+        }
+      ],
+      "aliases": ["hathphool", "hand harness", "हथफूल"]
+    },
+    {
+      "id": "kamarbandh",
+      "en": "Kamarbandh",
+      "hi": "कमरबंद",
+      "close": {
+        "en": "Belt",
+        "hi": "बेल्ट"
+      },
+      "hints": [
+        {
+          "en": "Waist",
+          "hi": "कमर"
+        },
+        {
+          "en": "Jewelled chain over saree",
+          "hi": "साड़ी पर सजी ज़ंजीर"
+        }
+      ],
+      "aliases": ["kamarband", "waist chain", "tagdi"]
+    },
+    {
+      "id": "bichhiya",
+      "en": "Bichhiya",
+      "hi": "बिछिया",
+      "close": {
+        "en": "Payal",
+        "hi": "पायल"
+      },
+      "hints": [
+        {
+          "en": "Toes",
+          "hi": "पैर की उंगलियाँ"
+        },
+        {
+          "en": "Silver ring married women wear",
+          "hi": "सुहागनों का चाँदी का छल्ला"
+        }
+      ],
+      "aliases": ["bichiya", "toe ring", "बिछुआ"]
+    },
+    {
+      "id": "kada",
+      "en": "Kada",
+      "hi": "कड़ा",
+      "close": {
+        "en": "Chudiyan",
+        "hi": "चूड़ियाँ"
+      },
+      "hints": [
+        {
+          "en": "Thick",
+          "hi": "मोटा"
+        },
+        {
+          "en": "Single heavy metal bangle",
+          "hi": "एक भारी धातु का घेरा"
+        }
+      ],
+      "aliases": ["kara", "kadaa"]
+    },
+    {
+      "id": "gajra",
+      "en": "Gajra",
+      "hi": "गजरा",
+      "close": {
+        "en": "Jooda",
+        "hi": "जूड़ा"
+      },
+      "hints": [
+        {
+          "en": "Fragrant",
+          "hi": "ख़ुशबूदार"
+        },
+        {
+          "en": "Jasmine string in hair",
+          "hi": "बालों में मोगरे की लड़ी"
+        }
+      ],
+      "aliases": ["gajara", "veni"]
+    },
+    {
+      "id": "alta",
+      "en": "Alta",
+      "hi": "आलता",
+      "close": {
+        "en": "Mehendi",
+        "hi": "मेहंदी"
+      },
+      "hints": [
+        {
+          "en": "Red feet",
+          "hi": "लाल पाँव"
+        },
+        {
+          "en": "Red dye on bride's feet",
+          "hi": "दुल्हन के पैरों का लाल रंग"
+        }
+      ],
+      "aliases": ["aalta", "mahawar", "महावर"]
+    },
+    {
+      "id": "itr",
+      "en": "Itr",
+      "hi": "इत्र",
+      "close": {
+        "en": "Perfume",
+        "hi": "परफ़्यूम"
+      },
+      "hints": [
+        {
+          "en": "Tiny bottle",
+          "hi": "छोटी शीशी"
+        },
+        {
+          "en": "Oil fragrance rubbed on wrist",
+          "hi": "कलाई पर मली ख़ुशबू"
+        }
+      ],
+      "aliases": ["attar", "ittar", "अत्तर"]
+    },
+    {
+      "id": "kolhapuri-chappal",
+      "en": "Kolhapuri Chappal",
+      "hi": "कोल्हापुरी चप्पल",
+      "close": {
+        "en": "Jutti",
+        "hi": "जूती"
+      },
+      "hints": [
+        {
+          "en": "Leather",
+          "hi": "चमड़ा"
+        },
+        {
+          "en": "Flat leather sandals, toe loop",
+          "hi": "अँगूठे वाली चमड़े की सपाट"
+        }
+      ],
+      "aliases": ["kolhapuri", "कोल्हापुरी"]
+    },
+    {
+      "id": "crop-top",
+      "en": "Crop Top",
+      "hi": "क्रॉप टॉप",
+      "close": {
+        "en": "T-shirt",
+        "hi": "टी-शर्ट"
+      },
+      "hints": [
+        {
+          "en": "Short",
+          "hi": "छोटा"
+        },
+        {
+          "en": "Ends above the waist",
+          "hi": "कमर से ऊपर ख़त्म"
+        }
+      ],
+      "aliases": ["croptop"]
+    },
+    {
+      "id": "t-shirt",
+      "en": "T-shirt",
+      "hi": "टी-शर्ट",
+      "close": {
+        "en": "Formal Shirt",
+        "hi": "फ़ॉर्मल शर्ट"
+      },
+      "hints": [
+        {
+          "en": "Casual",
+          "hi": "आरामदेह"
+        },
+        {
+          "en": "Round neck, half sleeves",
+          "hi": "गोल गला, आधी बाँहें"
+        }
+      ],
+      "aliases": ["tshirt", "tee", "टीशर्ट"]
+    },
+    {
+      "id": "formal-shirt",
+      "en": "Formal Shirt",
+      "hi": "फ़ॉर्मल शर्ट",
+      "close": {
+        "en": "T-shirt",
+        "hi": "टी-शर्ट"
+      },
+      "hints": [
+        {
+          "en": "Office",
+          "hi": "दफ़्तर"
+        },
+        {
+          "en": "Collar, buttons, tucked in",
+          "hi": "कॉलर, बटन, अंदर खोंसी"
+        }
+      ],
+      "aliases": ["office shirt"]
+    },
+    {
+      "id": "cargo-pants",
+      "en": "Cargo Pants",
+      "hi": "कार्गो पैंट",
+      "close": {
+        "en": "Jeans",
+        "hi": "जींस"
+      },
+      "hints": [
+        {
+          "en": "Pockets",
+          "hi": "जेबें"
+        },
+        {
+          "en": "Loose trousers with side pouches",
+          "hi": "बगल में बड़ी जेबों वाली"
+        }
+      ],
+      "aliases": ["cargo", "cargos"]
+    },
+    {
+      "id": "lower",
+      "en": "Lower",
+      "hi": "लोअर",
+      "close": {
+        "en": "Pajama",
+        "hi": "पजामा"
+      },
+      "hints": [
+        {
+          "en": "Home wear",
+          "hi": "घर का पहनावा"
+        },
+        {
+          "en": "Soft track bottoms",
+          "hi": "मुलायम ट्रैक वाली पतलून"
+        }
+      ],
+      "aliases": ["track pant", "track pants", "ट्रैक पैंट"]
+    },
+    {
+      "id": "shorts",
+      "en": "Shorts",
+      "hi": "शॉर्ट्स",
+      "close": {
+        "en": "Lower",
+        "hi": "लोअर"
+      },
+      "hints": [
+        {
+          "en": "Summer",
+          "hi": "गर्मी"
+        },
+        {
+          "en": "Pants ending above knees",
+          "hi": "घुटनों से ऊपर तक"
+        }
+      ],
+      "aliases": ["half pant", "हाफ़ पैंट", "nikkar"]
+    },
+    {
+      "id": "skirt",
+      "en": "Skirt",
+      "hi": "स्कर्ट",
+      "close": {
+        "en": "Frock",
+        "hi": "फ़्रॉक"
+      },
+      "hints": [
+        {
+          "en": "Waist down",
+          "hi": "कमर से नीचे"
+        },
+        {
+          "en": "Flowy bottom, no legs",
+          "hi": "टाँगों के बिना नीचे का कपड़ा"
+        }
+      ],
+      "aliases": ["skert"]
+    },
+    {
+      "id": "frock",
+      "en": "Frock",
+      "hi": "फ़्रॉक",
+      "close": {
+        "en": "Skirt",
+        "hi": "स्कर्ट"
+      },
+      "hints": [
+        {
+          "en": "Little girls",
+          "hi": "छोटी बच्चियाँ"
+        },
+        {
+          "en": "One-piece puffy dress",
+          "hi": "फूली हुई एक-पीस पोशाक"
+        }
+      ],
+      "aliases": ["frok", "फ्रॉक"]
+    },
+    {
+      "id": "gown",
+      "en": "Gown",
+      "hi": "गाउन",
+      "close": {
+        "en": "Lehenga",
+        "hi": "लहंगा"
+      },
+      "hints": [
+        {
+          "en": "Floor length",
+          "hi": "ज़मीन तक"
+        },
+        {
+          "en": "Long party dress",
+          "hi": "लंबी पार्टी पोशाक"
+        }
+      ],
+      "aliases": ["evening gown"]
+    },
+    {
+      "id": "blazer",
+      "en": "Blazer",
+      "hi": "ब्लेज़र",
+      "close": {
+        "en": "Sherwani",
+        "hi": "शेरवानी"
+      },
+      "hints": [
+        {
+          "en": "Formal",
+          "hi": "औपचारिक"
+        },
+        {
+          "en": "Tailored jacket over shirt",
+          "hi": "शर्ट के ऊपर सिला कोट"
+        }
+      ],
+      "aliases": ["coat", "कोट"]
+    },
+    {
+      "id": "suit-boot",
+      "en": "Suit Boot",
+      "hi": "सूट-बूट",
+      "close": {
+        "en": "Blazer",
+        "hi": "ब्लेज़र"
+      },
+      "hints": [
+        {
+          "en": "All dressed up",
+          "hi": "पूरा तैयार"
+        },
+        {
+          "en": "Coat, tie, polished shoes",
+          "hi": "कोट, टाई, चमकते जूते"
+        }
+      ],
+      "aliases": ["suited booted", "सूटेड-बूटेड"]
+    },
+    {
+      "id": "denim-jacket",
+      "en": "Denim Jacket",
+      "hi": "डेनिम जैकेट",
+      "close": {
+        "en": "Leather Jacket",
+        "hi": "लेदर जैकेट"
+      },
+      "hints": [
+        {
+          "en": "Blue",
+          "hi": "नीली"
+        },
+        {
+          "en": "Jeans-cloth outer layer",
+          "hi": "जींस के कपड़े का ऊपरी"
+        }
+      ],
+      "aliases": ["jean jacket"]
+    },
+    {
+      "id": "baniyan",
+      "en": "Baniyan",
+      "hi": "बनियान",
+      "close": {
+        "en": "T-shirt",
+        "hi": "टी-शर्ट"
+      },
+      "hints": [
+        {
+          "en": "Inner",
+          "hi": "अंदर का"
+        },
+        {
+          "en": "Sleeveless white vest",
+          "hi": "बिना बाँह की सफ़ेद"
+        }
+      ],
+      "aliases": ["banyan", "vest", "बनियाइन"]
+    },
+    {
+      "id": "socks",
+      "en": "Socks",
+      "hi": "मोज़े",
+      "close": {
+        "en": "Sneakers",
+        "hi": "स्नीकर्स"
+      },
+      "hints": [
+        {
+          "en": "Feet",
+          "hi": "पैर"
+        },
+        {
+          "en": "Inside shoes, one always lost",
+          "hi": "जूतों में पहनें, एक हमेशा गुम"
+        }
+      ],
+      "aliases": ["moze", "mauze", "मोजे"]
+    },
+    {
+      "id": "clutch",
+      "en": "Clutch",
+      "hi": "क्लच",
+      "close": {
+        "en": "Handbag",
+        "hi": "हैंडबैग"
+      },
+      "hints": [
+        {
+          "en": "Party",
+          "hi": "पार्टी"
+        },
+        {
+          "en": "Tiny handheld purse, no strap",
+          "hi": "बिना पट्टे का छोटा पर्स"
+        }
+      ],
+      "aliases": ["clutch purse"]
+    },
+    {
+      "id": "potli-bag",
+      "en": "Potli Bag",
+      "hi": "पोटली बैग",
+      "close": {
+        "en": "Clutch",
+        "hi": "क्लच"
+      },
+      "hints": [
+        {
+          "en": "Drawstring",
+          "hi": "डोरी"
+        },
+        {
+          "en": "Little pouch for ethnic wear",
+          "hi": "शादी के कपड़ों संग थैली"
+        }
+      ],
+      "aliases": ["potli", "पोटली"]
+    },
+    {
+      "id": "bracelet",
+      "en": "Bracelet",
+      "hi": "ब्रेसलेट",
+      "close": {
+        "en": "Kada",
+        "hi": "कड़ा"
+      },
+      "hints": [
+        {
+          "en": "Wrist",
+          "hi": "कलाई"
+        },
+        {
+          "en": "Chain or beads on wrist",
+          "hi": "कलाई पर ज़ंजीर या मोती"
+        }
+      ],
+      "aliases": ["braslet", "ब्रैसलेट"]
+    },
+    {
+      "id": "nose-pin",
+      "en": "Nose Pin",
+      "hi": "नोज़ पिन",
+      "close": {
+        "en": "Nath",
+        "hi": "नथ"
+      },
+      "hints": [
+        {
+          "en": "Tiny stone",
+          "hi": "छोटा नग"
+        },
+        {
+          "en": "Small stud, one nostril",
+          "hi": "नाक में छोटी कील"
+        }
+      ],
+      "aliases": ["nosepin", "laung", "लौंग", "nose stud"]
+    },
+    {
+      "id": "gold-chain",
+      "en": "Gold Chain",
+      "hi": "सोने की चेन",
+      "close": {
+        "en": "Locket",
+        "hi": "लॉकेट"
+      },
+      "hints": [
+        {
+          "en": "Neck",
+          "hi": "गले में"
+        },
+        {
+          "en": "Thin yellow links, neck",
+          "hi": "पतली पीली ज़ंजीर, गर्दन पर"
+        }
+      ],
+      "aliases": ["chain", "चेन", "sone ki chain"]
+    },
+    {
+      "id": "angoothi",
+      "en": "Angoothi",
+      "hi": "अंगूठी",
+      "close": {
+        "en": "Bracelet",
+        "hi": "ब्रेसलेट"
+      },
+      "hints": [
+        {
+          "en": "Finger",
+          "hi": "उंगली"
+        },
+        {
+          "en": "Band worn on a finger",
+          "hi": "उंगली में पहना छल्ला"
+        }
+      ],
+      "aliases": ["ring", "anguthi", "अँगूठी"]
+    },
+    {
+      "id": "scrunchie",
+      "en": "Scrunchie",
+      "hi": "स्क्रंची",
+      "close": {
+        "en": "Choti",
+        "hi": "चोटी"
+      },
+      "hints": [
+        {
+          "en": "Hair",
+          "hi": "बाल"
+        },
+        {
+          "en": "Fabric band for ponytails",
+          "hi": "कपड़े वाला बाल बाँधने का रबर"
+        }
+      ],
+      "aliases": ["scrunchy", "स्क्रंचीज़"]
+    },
+    {
+      "id": "choti",
+      "en": "Choti",
+      "hi": "चोटी",
+      "close": {
+        "en": "Ponytail",
+        "hi": "पोनीटेल"
+      },
+      "hints": [
+        {
+          "en": "Plait",
+          "hi": "गूँथे बाल"
+        },
+        {
+          "en": "Hair woven in three strands",
+          "hi": "तीन लटों में गुँथे बाल"
+        }
+      ],
+      "aliases": ["chotti", "braid", "चुटिया"]
+    },
+    {
+      "id": "jooda",
+      "en": "Jooda",
+      "hi": "जूड़ा",
+      "close": {
+        "en": "Choti",
+        "hi": "चोटी"
+      },
+      "hints": [
+        {
+          "en": "Bun",
+          "hi": "गोला"
+        },
+        {
+          "en": "Hair rolled at the back",
+          "hi": "बाल लपेटकर पीछे गोला"
+        }
+      ],
+      "aliases": ["juda", "bun", "hair bun"]
+    },
+    {
+      "id": "ponytail",
+      "en": "Ponytail",
+      "hi": "पोनीटेल",
+      "close": {
+        "en": "Jooda",
+        "hi": "जूड़ा"
+      },
+      "hints": [
+        {
+          "en": "Rubber band",
+          "hi": "रबर बैंड"
+        },
+        {
+          "en": "Hair tied high, swinging",
+          "hi": "ऊपर बँधे झूलते बाल"
+        }
+      ],
+      "aliases": ["pony", "पोनी"]
+    },
+    {
+      "id": "mascara",
+      "en": "Mascara",
+      "hi": "मस्कारा",
+      "close": {
+        "en": "Kajal",
+        "hi": "काजल"
+      },
+      "hints": [
+        {
+          "en": "Lashes",
+          "hi": "पलकें"
+        },
+        {
+          "en": "Wand that darkens eyelashes",
+          "hi": "पलकें घनी करने वाला ब्रश"
+        }
+      ],
+      "aliases": ["maskara"]
+    },
+    {
+      "id": "perfume",
+      "en": "Perfume",
+      "hi": "परफ़्यूम",
+      "close": {
+        "en": "Itr",
+        "hi": "इत्र"
+      },
+      "hints": [
+        {
+          "en": "Spray",
+          "hi": "स्प्रे"
+        },
+        {
+          "en": "Scent sprayed before going out",
+          "hi": "निकलने से पहले छिड़की ख़ुशबू"
+        }
+      ],
+      "aliases": ["scent", "deo", "परफ्यूम"]
+    },
+    {
+      "id": "nail-art",
+      "en": "Nail Art",
+      "hi": "नेल आर्ट",
+      "close": {
+        "en": "Nail Polish",
+        "hi": "नेल पॉलिश"
+      },
+      "hints": [
+        {
+          "en": "Tiny designs",
+          "hi": "नन्हे डिज़ाइन"
+        },
+        {
+          "en": "Pictures painted on fingertips",
+          "hi": "उंगलियों के सिरों पर चित्रकारी"
+        }
+      ],
+      "aliases": ["nailart", "nail design"]
+    },
+    {
+      "id": "tattoo",
+      "en": "Tattoo",
+      "hi": "टैटू",
+      "close": {
+        "en": "Mehendi",
+        "hi": "मेहंदी"
+      },
+      "hints": [
+        {
+          "en": "Ink",
+          "hi": "स्याही"
+        },
+        {
+          "en": "Permanent design on skin",
+          "hi": "त्वचा पर पक्की कलाकारी"
+        }
+      ],
+      "aliases": ["tatoo", "godna", "गोदना"]
+    },
+    {
+      "id": "fall-pico",
+      "en": "Fall Pico",
+      "hi": "फ़ॉल पीको",
+      "close": {
+        "en": "Blouse",
+        "hi": "ब्लाउज़"
+      },
+      "hints": [
+        {
+          "en": "Tailor",
+          "hi": "दर्ज़ी"
+        },
+        {
+          "en": "Saree edge finishing",
+          "hi": "साड़ी के किनारे की सिलाई"
+        }
+      ],
+      "aliases": ["fall picko", "pico", "फॉल पिको"]
+    },
+    {
+      "id": "zari",
+      "en": "Zari",
+      "hi": "ज़री",
+      "close": {
+        "en": "Gota Patti",
+        "hi": "गोटा पट्टी"
+      },
+      "hints": [
+        {
+          "en": "Golden thread",
+          "hi": "सुनहरा धागा"
+        },
+        {
+          "en": "Metallic embroidery on silk",
+          "hi": "रेशम पर चमकीली कढ़ाई"
+        }
+      ],
+      "aliases": ["jari", "zari work", "ज़री का काम"]
+    },
+    {
+      "id": "gota-patti",
+      "en": "Gota Patti",
+      "hi": "गोटा पट्टी",
+      "close": {
+        "en": "Zari",
+        "hi": "ज़री"
+      },
+      "hints": [
+        {
+          "en": "Rajasthan",
+          "hi": "राजस्थान"
+        },
+        {
+          "en": "Shiny ribbon appliqué border",
+          "hi": "चमकीले रिबन की सजावट"
+        }
+      ],
+      "aliases": ["gota", "गोटा"]
+    },
+    {
+      "id": "khadi",
+      "en": "Khadi",
+      "hi": "खादी",
+      "close": {
+        "en": "Chikankari",
+        "hi": "चिकनकारी"
+      },
+      "hints": [
+        {
+          "en": "Handspun",
+          "hi": "हाथ से काता"
+        },
+        {
+          "en": "Coarse homespun cotton cloth",
+          "hi": "चरखे से बना मोटा सूती कपड़ा"
+        }
+      ],
+      "aliases": ["khaadi"]
+    },
+    {
+      "id": "trial-room",
+      "en": "Trial Room",
+      "hi": "ट्रायल रूम",
+      "close": {
+        "en": "Handbag",
+        "hi": "हैंडबैग"
+      },
+      "hints": [
+        {
+          "en": "Mirror",
+          "hi": "आईना"
+        },
+        {
+          "en": "Try clothes before buying",
+          "hi": "ख़रीदने से पहले पहनकर देखना"
+        }
+      ],
+      "aliases": ["changing room", "fitting room"]
+    },
+    {
+      "id": "nightie",
+      "en": "Nightie",
+      "hi": "नाइटी",
+      "close": {
+        "en": "Pajama",
+        "hi": "पजामा"
+      },
+      "hints": [
+        {
+          "en": "Bedtime",
+          "hi": "सोते समय"
+        },
+        {
+          "en": "Loose gown worn at home",
+          "hi": "घर में पहनी ढीली मैक्सी"
+        }
+      ],
+      "aliases": ["nighty", "maxi", "मैक्सी"]
+    },
+    {
+      "id": "baajuband",
+      "en": "Baajuband",
+      "hi": "बाजूबंद",
+      "close": {
+        "en": "Kada",
+        "hi": "कड़ा"
+      },
+      "hints": [
+        {
+          "en": "Upper arm",
+          "hi": "बाँह के ऊपर"
+        },
+        {
+          "en": "Ornament on the bicep",
+          "hi": "बाँह पर कसा गहना"
+        }
+      ],
+      "aliases": ["bajuband", "armlet", "बाज़ूबंद"]
+    },
+    {
+      "id": "loafers",
+      "en": "Loafers",
+      "hi": "लोफ़र",
+      "close": {
+        "en": "Sneakers",
+        "hi": "स्नीकर्स"
+      },
+      "hints": [
+        {
+          "en": "Slip-on",
+          "hi": "बिना फीते"
+        },
+        {
+          "en": "Casual leather shoes",
+          "hi": "आराम वाले चमड़े के जूते"
+        }
+      ],
+      "aliases": ["loafer", "लोफर"]
     }
   ]
 }
