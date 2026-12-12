@@ -1245,6 +1245,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   not counted, memory.held); a new refusal waits 20 more. The answer after the hold begins with a short sorry for the wait (never
   why). `ai_claim` answers such a chat though its message is older than 30 minutes. Only inside Meta's 24 hours: a hold that
   outlasts them sends the chat to Unreplied. Other refusals (signed out, permission) still go to the team. Not seen on a live hold yet.
+- Four redesigns (live 7ee8927, 12 Dec 2026; no SQL), from the owner's reference pictures:
+  - The update screen (a new version replaced the page's code): the loading screen itself, the app icon, a thin bar filling in
+    the logo's blue and "Updating Fullfilio…", no buttons (the owner: "remove the button"); it reloads by itself after 2.5 s.
+    Only when it already reloaded itself in the last minute (never a loop) is the line a quiet "Updated. Tap to reload".
+    Page not found and a crash keep their screen in the same quiet look (`src/routes/route-error.tsx`).
+  - Settings → General Settings as one panel: on a computer the sections with icons on the left and the open one on the
+    right, every setting a row (name left, control right, a hairline under it; SettingRow, SettingsPanel in
+    `setting-form.tsx`, `.settings-panel` in index.css); on a phone the list, then the section with a way back. ?tab= still
+    opens a section; ?tab=labels opens the Label builder.
+  - Users & roles → Staff like a share dialog: an invite row (e-mail and a role, Invite asks the name and an optional
+    password), "People with access" (role changed in the row, ⋯ Remove access / Restore access / Delete), and the staff
+    sign-in link with Copy link at the foot. Filters, grid view and Roles & permissions kept.
+  - Sign-in on a computer: the dark panel inset on the left (headline at the top, what Fullfilio does at the foot), the form
+    on the right. Phones unchanged.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
