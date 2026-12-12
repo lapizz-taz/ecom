@@ -70,6 +70,8 @@ export interface Memory {
   photo_asked?: string
   /** Set by the database when the store's hand-over time passed with no answer from the team: the assistant answers again (once). */
   resumed?: string
+  /** Set by the database while Meta held the Page and this chat waited (from when): the next answer begins with a short sorry for the wait (once). */
+  held?: string
   /** The products the order details were last asked for (variant and quantity): the same ask is not introduced twice. */
   asked_for?: string
   /** What the customer last asked to see ("silver bracelet, under ৳600"), so a follow-up keeps the preferences. */

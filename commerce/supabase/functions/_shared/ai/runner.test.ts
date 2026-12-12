@@ -73,6 +73,8 @@ interface Setup {
   channelRow?: { status: string; status_error: string | null; updated_at: string }
   /** Messages the assistant sent this customer in the last 15 minutes. */
   recent?: number
+  /** What ai_hold_wait answers (SQL 26). Without it the SQL is "not installed": the chat goes to the team as before. */
+  hold?: { waiting?: boolean; ended?: boolean }
 }
 
 function world(s: Setup): { admin: SupabaseClient; w: World } {
@@ -97,6 +99,7 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
     ai_variant_images: () => ({ 'v-gold': 'https://cdn.example.com/leaf-gold.jpg', 'v-silver': 'https://cdn.example.com/leaf-silver.jpg' }),
     ai_save_transcript: () => null,
     ai_unsent_stop: () => null,
+    ...(s.hold ? { ai_hold_wait: () => s.hold } : {}),
   }
   const table = (name: string) => {
     const row = name === 'platform_settings' ? { value: { enabled: true, providers: s.providers ?? [{ id: 'GEMINI', on: true, model: 'gemini-3.5-flash-lite' }] } }
@@ -423,14 +426,67 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect(w.asked).toEqual([])
     expect(w.meta).toEqual([])
     expect(finished(w)[0]).toMatchObject({ status: 'FAILED', kind: 'SEND_FAILED', final: true })
-    expect(handed(w)[0]).toMatch(/^Meta send failed: Meta has temporarily stopped this Page.*30 minutes after Meta's last refusal/)
+    expect(handed(w)[0]).toMatch(/^Meta send failed: Meta has temporarily stopped this Page.*20 minutes after Meta's last refusal/)
   })
 
-  it('40 minutes after the last refusal it tries once more, and a send that goes through clears the hold', async () => {
-    const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], channelStatus: 'FAILED', channelRow: hold(40) })
+  it('25 minutes after the last refusal it tries once more, and a send that goes through clears the hold', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], channelStatus: 'FAILED', channelRow: hold(25) })
     expect(await run(admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
     expect(w.meta.map((m) => m.text)).toEqual(['Dhonnobad.'])
     expect(w.channelStatus).toBe('OK')
+  })
+
+  // The owner, 12 Dec 2026: Meta's holds last 15 to 20 minutes; wait 20, try again by itself, "the reply will not go to
+  // human, that will be AI managing" (SQL 26, ai_hold_wait).
+  describe('with SQL 26: the assistant waits out the hold and keeps the chat', () => {
+    const waitArgs = (w: World) => w.calls.filter((c) => c.fn === 'ai_hold_wait').map((c) => c.args)
+    const restricted = { status: 400, error: { message: '(#10) restricted', type: 'OAuthException', code: 10, error_subcode: 2018300, fbtrace_id: 'TraceXyz',
+      error_user_msg: 'You are temporarily restricted from sending messages.' } }
+
+    it('a hold noted 5 minutes ago: nothing made or sent, due again 20 minutes after the refusal, not handed to the team', async () => {
+      const { admin, w } = world({ messages: [msg('m1', 'IN', 'amr use kri 01301734510', 5)], gemini: [{ text: 'Dhonnobad.' }], channelStatus: 'FAILED', channelRow: hold(5), hold: { waiting: true } })
+      const before = Date.now()
+      expect(await run(admin)).toMatchObject({ status: 'WAITING', replies: 0 })
+      expect(w.asked).toEqual([])
+      expect(w.meta).toEqual([])
+      expect(handed(w)).toEqual([])
+      expect(finished(w)).toEqual([])
+      const [args] = waitArgs(w)
+      expect(args).toMatchObject({ p_conversation: 'c1', p_lease: 'lease-1' })
+      const until = Date.parse(String((args.p as Record<string, unknown>).until))
+      // 20 minutes after the refusal (5 minutes ago): about 15 minutes from now.
+      expect(until - before).toBeGreaterThan(14 * 60_000)
+      expect(until - before).toBeLessThan(16 * 60_000)
+      expect(String((args.p as Record<string, unknown>).error)).toMatch(/tries again by itself/)
+    })
+
+    it('Meta refuses the answer (the Page is put on hold now): no hand-over, tried again in 20 minutes, the action beside the channel', async () => {
+      const live = { status: 400, error: { ...restricted.error, error_subcode: 1893063, fbtrace_id: 'A3Xb' } }
+      const { admin, w } = world({ messages: [msg('m1', 'IN', 'Web link din apaner', 5)], gemini: [{ text: 'Amader website: https://example.com' }], metaFails: live, hold: { waiting: true } })
+      const before = Date.now()
+      expect(await run(admin)).toMatchObject({ status: 'WAITING', replies: 0 })
+      expect(handed(w)).toEqual([])
+      expect(finished(w)).toEqual([])
+      expect(w.channelStatus).toBe('FAILED')
+      const p = waitArgs(w)[0].p as { until: string; steps: Array<{ tool: string; note?: string }> }
+      expect(Date.parse(p.until) - before).toBeGreaterThanOrEqual(20 * 60_000 - 1_000)
+      expect(Date.parse(p.until) - before).toBeLessThan(21 * 60_000)
+      expect(p.steps.at(-1)).toMatchObject({ tool: 'hold' })
+    })
+
+    it('the hold outlasted Meta\'s 24 hours: then the chat waits for a person', async () => {
+      const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690.' }], metaFails: restricted, hold: { ended: true } })
+      expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+      expect(handed(w)).toEqual([expect.stringMatching(/^Meta send failed: Meta has temporarily stopped this Page/)])
+    })
+
+    it('another refusal (signed out) is not waited out: the team takes it as before', async () => {
+      const token = { status: 400, error: { message: 'Error validating access token', type: 'OAuthException', code: 190 } }
+      const { admin, w } = world({ messages: [msg('m1', 'IN', 'price koto?', 5)], gemini: [{ text: 'Dam ৳690.' }], metaFails: token, hold: { waiting: true } })
+      expect(await run(admin)).toMatchObject({ status: 'FAILED' })
+      expect(waitArgs(w)).toEqual([])
+      expect(handed(w)).toHaveLength(1)
+    })
   })
 
   it('another refusal noted beside the channel (signed out) does not pause it', async () => {

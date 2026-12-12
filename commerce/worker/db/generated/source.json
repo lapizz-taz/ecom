@@ -1,5 +1,5 @@
 {
-  "migrations": 254,
-  "last": "20261231000800_ai_order_note.sql",
-  "sha256": "523d5ad14cfe8422cb584fed3541b4615366a576c57b1f804f9e1f1a9832e6cc"
+  "migrations": 255,
+  "last": "20261231000900_ai_hold_retry.sql",
+  "sha256": "f97e0b3f8b5db4ee5300585afbecf84c3a1fc74e6ddafd6227c98b14890e59c9"
 }

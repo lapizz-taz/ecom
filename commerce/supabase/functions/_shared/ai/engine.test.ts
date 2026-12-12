@@ -1607,6 +1607,29 @@ describe('AI assistant: back from the team after the store\'s hand-over time', (
   })
 })
 
+// The owner, 12 Dec 2026: while Meta holds the Page the assistant waits and tries again by itself (SQL 26); the
+// answer after the hold begins with a short sorry for the wait.
+describe('AI assistant: answering after Meta held the Page', () => {
+  const systemOf = (request: unknown) => String((request as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+  const waiting = (memory: Record<string, unknown>) => context([msg('m1', 'IN', 'delivery charge koto?', 1_500)],
+    { state: { memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: null } })
+
+  it('told to say sorry for the late reply (never why); the mark is said once', async () => {
+    const g = fakeGemini([{ text: 'Deri hoyar jonno dukkhito. Dhakar vitore ৳60.' }])
+    const r = await runTurn(waiting({ held: at(1_400) }), { env: env(), gemini: gem(g.f), now: () => now })
+    const system = systemOf(g.requests[0])
+    expect(system).toContain('A LATE REPLY')
+    expect(system).toContain('Do not explain why and do not mention Meta')
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Deri hoyar jonno dukkhito. Dhakar vitore ৳60.' }])
+    expect(r.handoff).toBe(false)
+    expect(r.state.memory.held).toBeUndefined()
+    expect(r.state.steps.find((s) => s.tool === 'hold')?.note).toMatch(/tried again by itself/)
+    const g2 = fakeGemini([{ text: 'Ji.' }])
+    await runTurn(waiting({}), { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(systemOf(g2.requests[0])).not.toContain('A LATE REPLY')
+  })
+})
+
 // The owner's list of 11 Dec 2026 (11 points): each scenario with the reply expected and the order or inbox state after it.
 describe('AI assistant: the owner\'s list of 11 Dec 2026', () => {
   const systemOf = (request: unknown) => String((request as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
