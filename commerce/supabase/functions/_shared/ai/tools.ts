@@ -46,8 +46,9 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   { name: 'quote', description: 'Price check: subtotal, delivery charge and total for products, without making an order. Give the address when known (the delivery charge depends on it), and the coupon code if the customer gave one (it says whether the code works).',
     parameters: obj({ items, address: str('Delivery address, if known'), coupon_code: str('A coupon or promo code the customer gave (optional)') }, ['items']) },
   { name: 'prepare_order', description: 'Make the order summary for the customer to confirm. Call it as soon as the customer has chosen what to order, with whatever details you have: the quantity is 1 unless they gave a number (never ask how many). It returns the summary, or the question for the details still missing; either goes to the customer for you exactly as written, so write nothing yourself and call no other tool after it.',
-    parameters: obj({ items, customer_name: str('Full name, if the customer gave one (leave it out to use the name on the chat)'), phone: str('Mobile number, 11 digits starting with 01'),
-      address: str('Full delivery address'), note: str('Anything the customer asked to note on the order (optional)'),
+    parameters: obj({ items, customer_name: str('Full name, as the customer wrote it. Leave it out to use the name they gave for an earlier order in this chat'),
+      phone: str('Mobile number, 11 digits starting with 01. Leave it out when the customer says to use the same number as before (it is filled in from their earlier order in this chat)'),
+      address: str('Full delivery address. Leave it out when the customer says to use the same address as before (filled in from their earlier order in this chat)'), note: str('Anything the customer asked to note on the order (optional)'),
       coupon_code: str('A coupon or promo code the customer gave (optional)'),
       again: { type: 'boolean', description: 'Only when the customer clearly asks to order the same products once more, right after an order of them was placed in this chat' } }, ['items']) },
   { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
@@ -105,6 +106,12 @@ export function bdMobile(raw: string | null | undefined): string | null {
  * A name the customer wrote in this chat (a word of it, of two letters or more, in one of their messages): not the
  * chat's own name, which the model could otherwise copy from the conversation.
  */
+/** A cancelled order is no longer "the order just placed": the same products can be ordered again (the owner, 12 Dec 2026). */
+function forgetCancelled(state: { memory: Memory }, orderId: string): void {
+  const last = state.memory.last_order
+  if (last && last.id === orderId) state.memory.last_order = { id: last.id, number: last.number, total: last.total }
+}
+
 export function writtenByCustomer(name: string, messages: Array<{ direction: string; body: string | null; transcript?: string | null }>): boolean {
   const said = ` ${messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`).join(' ')} `
     .normalize('NFC').toLowerCase().replace(/[\s,.;:!?()"'\u0964-]+/g, ' ')
@@ -552,14 +559,19 @@ const TOOLS: Record<string, Tool> = {
     const orderKey = list.map((i) => `${i.variant_id}x${i.quantity}`).sort().join(',')
     const last = state.memory.last_order
     if (list.length && last?.key === orderKey && last.at && deps.now().getTime() - Date.parse(last.at) < REORDER_MS && args.again !== true) {
-      return { already_ordered: last.number, advice: `Order ${last.number} with these products was placed in this chat just now. Do not order it again. Answer what the customer asked instead (for the product's link, photo or details call get_product; for the order's status call find_orders). Only if they clearly ask to order the same again, call prepare_order with again: true.` }
+      return { already_ordered: last.number, advice: `Order ${last.number} with these products was placed in this chat just now. Do not order it again. Answer what the customer asked instead (for the product's link, photo or details call get_product; for the order's status call find_orders). Only if they clearly ask to order the same again, call prepare_order with again: true and the same customer details.` }
     }
     // The customer's own name, as they wrote it in this chat (the owner, 8 Dec 2026: ask the name to confirm the order;
     // the Messenger, Instagram or WhatsApp name is often not the person who receives the parcel).
     const given = String(args.customer_name ?? '').replace(/\s+/g, ' ').trim()
-    const name = given && writtenByCustomer(given, deps.context.messages) ? given : ''
-    const phone = bdMobile(String(args.phone ?? ''))
-    const address = String(args.address ?? '').replace(/\s+/g, ' ').trim()
+    // What the model leaves out comes from the details the customer gave for an earlier order in this chat ("same
+    // address", "agei dilam to"): the summary shows them, and nothing is ordered before their yes.
+    const saved = state.memory.customer ?? {}
+    const typedPhone = String(args.phone ?? '').trim()
+    const typedAddress = String(args.address ?? '').replace(/\s+/g, ' ').trim()
+    const name = given && writtenByCustomer(given, deps.context.messages) ? given : (!given && saved.name ? saved.name : '')
+    const phone = bdMobile(typedPhone) ?? (!typedPhone && saved.phone ? bdMobile(saved.phone) : null)
+    const address = typedAddress.length >= 10 || !saved.address ? typedAddress : saved.address
     const missing: string[] = []
     const need: MissingDetails = {}
     if (!list.length) missing.push('the product and variant')
@@ -606,6 +618,7 @@ const TOOLS: Record<string, Tool> = {
       ...(coupon && quote.coupon?.valid ? { coupon } : {}),
     }
     state.pending = pending
+    state.memory.customer = { name, phone: phone!, address }
     state.mustSay = [pending.summary]
     state.done = true
     return { ...(quantityNote ? { quantity_note: quantityNote } : {}), summary: pending.summary, total: pending.total, advice: 'This summary goes to the customer for you, exactly as written, with the question to confirm. Write nothing and do not call place_order now.' }
@@ -801,6 +814,7 @@ const TOOLS: Record<string, Tool> = {
     if (!order && r.orders[0]) return { found: 0, needs: ['order_number', 'phone'], advice: `${VERIFY_TO_CHANGE} Then call cancel_order again with the order number.` }
     if (!order) return { found: 0, needs: r.needs, advice: 'No order of this customer was found: ask for the order number and the mobile number used on it.' }
     if (order.lock === 'CANCELLED') {
+      forgetCancelled(state, order.id)
       state.cancelled = cancelledText(order.number, deps.lang)
       state.done = true
       return { cancelled: true, order_number: order.number, already: true, advice: 'It was cancelled already: the customer is told so for you. Write nothing.' }
@@ -817,6 +831,7 @@ const TOOLS: Record<string, Tool> = {
     }
     try {
       const o = await deps.env.cancelOrder(order.id, words.slice(0, 200))
+      forgetCancelled(state, order.id)
       state.pending = null
       state.cancelled = cancelledText(o.number ?? order.number, deps.lang)
       state.done = true

@@ -60,6 +60,12 @@ export interface Memory {
   photos?: Record<string, PhotoMatch[]>
   /** The order last placed in this chat; `key` (its products and quantities) and `at` keep the same order from being started again by a question about it. */
   last_order?: { id: string; number: string; total: number; key?: string; at?: string }
+  /**
+   * The name, mobile and address the customer gave for an order in this chat (the owner, 12 Dec 2026: "yes, the same
+   * address" got the three questions again). Used for what the model leaves out of the next order; the summary shows them
+   * and nothing is ordered before the customer's yes. Kept when a new 12-hour session starts.
+   */
+  customer?: { name?: string; phone?: string; address?: string }
   /** The customer was asked which product their photo shows (it matched none with confidence): the message id of that photo. A second photo nobody can place goes to the team. */
   photo_asked?: string
   /** Set by the database when the store's hand-over time passed with no answer from the team: the assistant answers again (once). */

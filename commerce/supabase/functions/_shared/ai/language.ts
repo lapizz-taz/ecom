@@ -23,6 +23,15 @@ const BANGLISH = new Set([
   'taka', 'tk', 'tka', 'ajke', 'aj', 'kal', 'kalke', 'porshu', 'thik', 'ache?', 'achha', 'accha', 'acha', 'hmm', 'ji', 'jee', 'hae', 'haa', 'han', 'hya', 'na',
   'valo', 'bhalo', 'sundor', 'onek', 'ektu', 'kom', 'beshi', 'dhonnobad', 'donnobad', 'shukria', 'salam', 'assalamualaikum', 'vabi', 'bhabi',
   'thikana', 'mobile', 'nambar', 'nomber', 'baire', 'vitore', 'bhitore', 'dhakar',
+  // Seen live (12 Dec 2026: "Amk kichu bracelet dekhan" was answered in Bangla script) and their everyday spellings.
+  'amk', 'amay', 'amr', 'amra', 'amader', 'apne', 'apnr', 'apnake', 'tmi', 'tmr', 'kichu', 'kisu', 'kicu', 'kichhu', 'kono', 'kuno',
+  'dekhan', 'dekhao', 'dekhaw', 'dekhai', 'dekhi', 'dekhte', 'dekhen', 'dekhabo', 'dekhben', 'chobi', 'chhobi', 'chabi',
+  'bolen', 'bolun', 'bolo', 'bolben', 'bolsi', 'kotha', 'kothay', 'korun', 'korsen', 'korlam', 'korechen', 'korchi', 'korsi',
+  'ekhon', 'akhon', 'ekhn', 'agei', 'ager', 'agee', 'dilam', 'disi', 'dichi', 'diyechi', 'diye', 'dise', 'dilo', 'deya', 'dewa', 'deoa',
+  'thakbe', 'thakben', 'thakbo', 'thake', 'oi', 'ei', 'kemne', 'kno', 'lgbe', 'lagbe?', 'chaile', 'chaichi', 'chacchi', 'chaiche',
+  'janaben', 'janan', 'jante', 'janben', 'janabo', 'bujhlam', 'bujhi', 'kintu', 'tahole', 'tobe', 'hoyse', 'hoyeche', 'hoyni', 'hoini',
+  'nibo?', 'neben', 'niben', 'pathaben?', 'pathiyen', 'deyen', 'diben?', 'shob', 'sob', 'sobgula', 'shobgulo', 'arekto', 'ektu?',
+  'mal', 'jinis', 'jinish', 'dami', 'sasta', 'dam?', 'darun', 'bhai?', 'ki?', 'naki?', 'kno?', 'keno?', 'acha?', 'thikache', 'thikase',
 ])
 const ENGLISH_ONLY = new Set(['price', 'size', 'order', 'delivery', 'charge', 'color', 'colour', 'stock', 'available', 'cash', 'total'])
 /**
@@ -90,15 +99,28 @@ export function replyLanguage(setting: ReplySetting, previous: Lang | null, cust
   if (setting !== 'AUTO' && setting !== 'BANGLISH_EN') return setting
   // Banglish + English: a customer writing in Bangla script is answered in Banglish.
   const allowed = (l: Lang): Lang => (setting === 'BANGLISH_EN' && l === 'BN' ? 'BANGLISH' : l)
+  // The customer's latest words were in English letters (a sentence, not a name, a number or an address): whatever
+  // came before, they are never answered in Bangla script (the owner, 12 Dec 2026).
+  let latinLatest = false
+  let first = true
   for (let i = customerTexts.length - 1; i >= 0; i--) {
     const asked = askedLanguage(customerTexts[i])
     if (asked) return allowed(asked)
     // "yes", "ji", "জি", "ok": a short answer keeps the language the chat is in (the owner, 11 Dec 2026).
     if (shortAnswer(customerTexts[i])) continue
     const seen = detectLanguage(customerTexts[i])
-    if (seen) return allowed(seen)
+    if (seen) return allowed(latinLatest && seen === 'BN' ? 'BANGLISH' : seen)
+    if (first) latinLatest = latinSentence(customerTexts[i])
+    first = false
   }
-  return allowed(previous ?? 'BANGLISH')
+  const fallback = previous ?? 'BANGLISH'
+  return allowed(latinLatest && fallback === 'BN' ? 'BANGLISH' : fallback)
+}
+
+/** Three or more words in English letters, no Bangla script and no digits (a name, a mobile number or an address says nothing). */
+function latinSentence(text: string): boolean {
+  if (/[\u0980-\u09FF0-9]/.test(text)) return false
+  return text.split(/\s+/).filter((x) => /[A-Za-z]{2,}/.test(x)).length >= 3
 }
 
 /**

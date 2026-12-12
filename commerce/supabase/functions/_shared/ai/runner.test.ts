@@ -316,6 +316,28 @@ describe('what was about to be sent stops when a person or the customer steps in
     expect(w.calls.some((c) => c.fn === 'ai_unsent_save')).toBe(false)
   })
 
+  // The owner's live chat, 12 Dec 2026: "Yee", "Yes", "Same", "E thakbe" one after another got the same answer twice,
+  // and "Order ta cenl koren", "Cancel" the same cancel twice.
+  it('the customer wrote again before the answer went, and it did nothing yet: nothing is sent, the next answer takes all their messages', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'Yee', 5)], gemini: [{ text: 'Order korte amader lagbe: 1. Apnar nam' }], maySend: [{ ok: true, newer: true }] })
+    const r = await run(admin)
+    expect(r.replies).toBe(0)
+    expect(w.meta).toEqual([])
+    const f = finished(w)[0]
+    expect(f.status).toBe('SKIPPED')
+    // Their messages are not marked answered: the next answer reads them all.
+    expect(f.answered_until).toBeUndefined()
+    expect((f.steps as Array<{ tool: string; note?: string }>).find((x) => x.tool === 'delivery')?.note).toContain('The customer wrote again before this answer went')
+  })
+
+  it('an answer that did something (here: handed the chat to the team) is always said, even when the customer wrote again', async () => {
+    const { admin, w } = world({ messages: [msg('m1', 'IN', 'manager er sathe kotha bolbo', 5)],
+      gemini: [{ calls: [{ name: 'hand_over', args: { reason: 'The customer asked for a person' } }] }, { text: 'Ji, team theke ekjon apnake janabe.' }],
+      maySend: [{ ok: true, newer: true }, { ok: true, newer: true }] })
+    await run(admin)
+    expect(w.meta.length).toBeGreaterThan(0)
+  })
+
   it('nobody stepped in: the silver one\'s photo goes, once', async () => {
     const { admin, w } = world({
       messages: [msg('m1', 'IN', 'Leaf bracelet silver tar pic dao', 5)],
@@ -377,10 +399,19 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 15 messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 
-  it('"Carousel" alone: no limit (the store chose it)', async () => {
+  // The owner, 12 Dec 2026: "the carousel also will have the safety limit, and one by one also".
+  it('"Carousel" saved before: the safety limit holds too', async () => {
     const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14 })
     await run(admin)
-    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
+  })
+
+  it('"One by one": the safety limit holds too', async () => {
+    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12 })
+    await run(admin)
+    expect(w.meta.some((m) => m.attachment)).toBe(false)
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 
   const hold = (minutesAgo: number) => ({ status: 'FAILED', updated_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),

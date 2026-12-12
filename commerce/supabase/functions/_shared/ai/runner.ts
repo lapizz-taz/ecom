@@ -281,6 +281,16 @@ async function noteChannel(deps: LiveDeps, channel: { id: string; status: string
   }
 }
 
+/**
+ * This answer did something that must be told to the customer, whatever they wrote meanwhile: an order placed, changed
+ * or cancelled, a ticket, a pre-order, a payment proof, a booking, a hand-over or spam.
+ */
+export function acted(turn: Pick<TurnResult, 'state' | 'handoff'>): boolean {
+  const st = turn.state as TurnResult['state'] & { changed?: unknown; booked?: unknown }
+  return Boolean(turn.handoff || st.orderId || st.placed || st.cancelled || st.changed || st.booked || st.ticket || st.handover
+    || st.preorder || st.payment || st.spam)
+}
+
 /** Asked before a reply goes, and before each product photo (none before the SQL for it is installed: then it may go). */
 type MaySend = () => Promise<{ ok: boolean; newer: boolean }>
 const maySendFor = (deps: LiveDeps, conversationId: string, lease: string | undefined, lastCustomerAt: string | undefined): MaySend => () =>
@@ -323,9 +333,10 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
  * in `rest`, with the words that follow them.
  */
 async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend,
-  ready?: Promise<{ ctx: SendCtx; target: Target }>, style: ProductSend = 'CAROUSEL_LIMIT'): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
-  // Where to send (read while the AI model was answering) and whether it may still go, side by side.
-  const [{ ctx, target }, allowed] = await Promise.all([ready ?? sendTarget(deps, conversationId), maySend ? maySend() : Promise.resolve({ ok: true, newer: false })])
+  ready?: Promise<{ ctx: SendCtx; target: Target }>, style: ProductSend = 'CAROUSEL_LIMIT', checked?: { ok: boolean; newer: boolean }): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
+  // Where to send (read while the AI model was answering) and whether it may still go, side by side (asked once: a
+  // check made just before is used).
+  const [{ ctx, target }, allowed] = await Promise.all([ready ?? sendTarget(deps, conversationId), checked ? Promise.resolve(checked) : maySend ? maySend() : Promise.resolve({ ok: true, newer: false })])
   // A person took the chat over while the answer was being made: nothing of it is sent.
   if (!allowed.ok) return { sent: 0, rest: null, cancelled: 'TAKEN_OVER' }
   let sent = 0
@@ -370,9 +381,10 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // Two or more on Messenger or Instagram: carousels, up to 10 products in one message (one product alone still goes
       // as its photo, then its words).
       const carousel = onMeta && style !== 'ONE_BY_ONE' && cards.length > 1
-      // The safety limit (the website chat is the store's own, not Meta's): when the products would take this customer
-      // past 15 messages in 15 minutes, they go as one text message with every name, price and link.
-      if (style === 'CAROUSEL_LIMIT' && target.platform !== 'WEB') {
+      // The safety limit, whatever the store chose (the owner, 12 Dec 2026: Carousel and One by one too; the website chat
+      // is the store's own, not Meta's): when the products would take this customer past 15 messages in 15 minutes,
+      // they go as one text message with every name, price and link.
+      if (target.platform !== 'WEB') {
         before ??= await recentSent(deps, conversationId)
         const need = carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) : Math.min(cards.length, ONE_BY_ONE_MAX) * 2
         if (before + sent + need > SEND_LIMIT) {
@@ -579,9 +591,24 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
       const answeredMs = Date.now() - started
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
+      const maySend = maySendFor(deps, conversationId, claim.lease, claim.last_customer_at)
+      // The customer wrote again while this answer was being made ("Yee", "Yes", "Same", "E thakbe" one after another;
+      // the owner's live chat, 12 Dec 2026: two identical answers). An answer that did nothing yet is not sent: the next
+      // one answers all their messages together. One that placed, cancelled or changed something is always said.
+      let checked: { ok: boolean; newer: boolean } | undefined
+      if (turn.outgoing.length && !acted(turn)) {
+        const now = checked = await maySend()
+        if (now.ok && now.newer) {
+          const finish = await rpc<{ again?: boolean }>(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
+            p: { status: 'SKIPPED', model: context.platform.model, ms: Date.now() - started, input_tokens: turn.usage.input, output_tokens: turn.usage.output,
+              steps: [...turn.state.steps, { tool: 'delivery', note: 'The customer wrote again before this answer went: nothing was sent, and the next answer replies to all their messages together' }].slice(0, 30) } })
+          if (finish.again && Date.now() + 20_000 < opts.deadline) continue
+          return { status: 'SKIPPED', replies, again: !!finish.again }
+        }
+      }
       // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
       const out: Awaited<ReturnType<typeof sendAll>> = turn.outgoing.length
-        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySendFor(deps, conversationId, claim.lease, claim.last_customer_at), ready, productSend(context))
+        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySend, ready, productSend(context), checked)
         : { sent: 0, rest: null }
       // Where this answer's time went, for Activity (the trace step).
       turn.timing = { ...(turn.timing ?? { model_ms: [], turn_ms: 0 }), setup_ms: setupMs, answered_ms: answeredMs, sent_ms: Date.now() - started }

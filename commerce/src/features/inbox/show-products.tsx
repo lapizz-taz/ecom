@@ -14,16 +14,19 @@ export const SHOW_DEFAULT: AiShowProducts = { show: 0, link: true, feature: true
  */
 export function showOf(saved: Partial<AiShowProducts> | null | undefined): AiShowProducts {
   const show = Number(saved?.show)
-  const send: AiProductSend = saved?.send === 'CAROUSEL' || saved?.send === 'ONE_BY_ONE' ? saved.send : 'CAROUSEL_LIMIT'
+  // "Carousel" without the limit is gone (12 Dec 2026): the safety limit is always on, so it reads as Carousel.
+  const send: AiProductSend = saved?.send === 'ONE_BY_ONE' ? 'ONE_BY_ONE' : 'CAROUSEL_LIMIT'
   return { show: [0, 3, 5, 10].includes(show) ? show : 0, link: saved?.link !== false, feature: saved?.feature !== false, out_of_stock: saved?.out_of_stock !== false, send }
 }
 
+/** Always on, whichever way is chosen (the owner, 12 Dec 2026: "so that error never comes up"). */
+const LIMIT = 'Safety limit, always on: never more than 15 messages to one customer in 15 minutes; anything more goes as one text list. Meta puts a Page on hold when it sends many messages at once.'
+
 // Error #17765 (12 Dec 2026): sending every product as its own photo and words put a Page on hold at Meta, so that way
-// is gone; one by one now stops at 5.
+// is gone; one by one stops at 5. The safety limit holds for both.
 const SENDS: Array<{ value: AiProductSend; label: string; hint: string }> = [
-  { value: 'CAROUSEL_LIMIT', label: 'Carousel + safety limit', hint: 'Up to 10 products in one message the customer swipes through, and never more than 15 messages to one customer in 15 minutes (anything more goes as one text list). Recommended: Meta puts a Page on hold when it sends many messages at once.' },
-  { value: 'CAROUSEL', label: 'Carousel', hint: 'Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words.' },
-  { value: 'ONE_BY_ONE', label: 'One by one', hint: 'Each product as its photo, then its name and price, for the first 5. Any more go together in one text message.' },
+  { value: 'CAROUSEL_LIMIT', label: 'Carousel', hint: `Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words. ${LIMIT}` },
+  { value: 'ONE_BY_ONE', label: 'One by one', hint: `Each product as its photo, then its name and price, for the first 5. Any more go together in one text message. ${LIMIT}` },
 ]
 
 const AMOUNTS: Array<{ value: number; label: string; hint: string }> = [
