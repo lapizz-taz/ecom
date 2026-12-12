@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
+import { ADMIN_BARS, setBarBase } from '@/lib/bar-color'
 
 /**
  * Admin colour mode: light, dark or follow the system. Light is the default
@@ -53,15 +54,24 @@ export function useAdminTheme() {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.classList.add('admin')
-    root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && systemDark()))
-    return () => root.classList.remove('admin', 'dark')
+    const dark = theme === 'dark' || (theme === 'system' && systemDark())
+    root.classList.toggle('dark', dark)
+    // The phone's bars: the top bar's colour for the theme (not the logo's blue).
+    setBarBase(dark ? ADMIN_BARS.dark : ADMIN_BARS.light)
+    return () => { root.classList.remove('admin', 'dark'); setBarBase(null) }
   }, [theme])
 
   useEffect(() => {
     if (theme !== 'system' || !window.matchMedia) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => document.documentElement.classList.toggle('dark', media.matches)
+    const onChange = () => { document.documentElement.classList.toggle('dark', media.matches); setBarBase(media.matches ? ADMIN_BARS.dark : ADMIN_BARS.light) }
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [theme])
+}
+
+/** Whether the admin shows dark now, from the saved choice (read before its classes are on the page). */
+export function adminDark(): boolean {
+  const theme = typeof window === 'undefined' ? 'light' : read()
+  return theme === 'dark' || (theme === 'system' && Boolean(systemDark()))
 }

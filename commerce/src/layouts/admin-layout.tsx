@@ -1,18 +1,16 @@
-import { UserButton } from '@clerk/clerk-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  BadgePercent, Bell, Boxes, ClipboardCheck, Globe, LogOut, Menu, Monitor, MonitorSmartphone, Moon, Plus, RefreshCw, ScanBarcode, Search, ShieldAlert, Smartphone, Sun,
-  UserCog,
+  Bell, ClipboardCheck, Globe, LogOut, Menu, Monitor, MonitorSmartphone, Moon, Plus, RefreshCw, ScanBarcode, Search, ShieldAlert, Sun,
 } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
+import { AccountMenu, ClerkAccountMenu } from '@/layouts/account-menu'
 import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { PhoneProvider } from '@/features/voicedrive/phone-context'
@@ -29,7 +27,6 @@ import { ContactDialog, HelpDialog, ReportIssueDialog } from '@/features/shell/s
 import { AnnouncementBanner, AnnouncementsButton } from '@/features/shell/platform-announcements'
 import { MajorUpdateNotice } from '@/features/shell/major-update-notice'
 import { AppOnboarding, InstallAppDialog } from '@/features/shell/install-app'
-import { isStandalone } from '@/lib/app-install'
 import { chingForOrders, orderSoundOn, unlockOrderSound } from '@/lib/order-sound'
 import { WhatsNew } from '@/features/shell/whats-new'
 import { type AdminTheme, setAdminTheme, useAdminTheme, useAdminThemePreference } from '@/hooks/use-admin-theme'
@@ -45,7 +42,6 @@ import { ordersNow, queueCounts, statusCounts } from '@/services/orders'
 import { aiInboxCounts } from '@/services/ai-assistant'
 import { inboxUnread } from '@/services/inbox'
 import { isPlatformStaff } from '@/services/users'
-import { useStoreAddress } from '@/hooks/use-store-address'
 import { useNoAutoKeyboard } from '@/hooks/use-no-auto-keyboard'
 import { unlockSuperAdmin } from '@/lib/super-admin-gate'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
@@ -211,27 +207,6 @@ function useOrderSound(enabled: boolean) {
   }, [enabled])
 }
 
-/**
- * Clerk's account menu (manage account) with the admin's own shortcuts. Sign out is ours, not Clerk's (12 Dec 2026, the
- * owner's screen recording: the dashboard kept coming back for seconds after Sign out). Clerk's own item signed out of
- * Clerk alone, so the account here stayed open, the dashboard reloaded, and none of the sign-out steps ran (closing the
- * account, the "just signed out" mark for every tab, "Signing out…"). Its item is hidden (here and in index.css).
- */
-function ClerkAccountMenu({ showLowStock, onInstall }: { showLowStock: boolean; onInstall: () => void }) {
-  const navigate = useNavigate()
-  const { signOut } = useAuth()
-  return (
-    <UserButton showName appearance={{ elements: { userButtonOuterIdentifier: 'hidden text-[13px] lg:block', userButtonPopoverActionButton__signOut: 'hidden!' } }}>
-      <UserButton.MenuItems>
-        <UserButton.Action label="My account" labelIcon={<UserCog className="size-4" />} onClick={() => navigate('/admin/account')} />
-        <UserButton.Action label={isStandalone() ? 'App and notifications' : 'Install the app'} labelIcon={<Smartphone className="size-4" />} onClick={onInstall} />
-        {showLowStock ? <UserButton.Action label="Low stock" labelIcon={<Boxes className="size-4" />} onClick={() => navigate('/admin/inventory?view=alerts')} /> : null}
-        <UserButton.Action label="Sign out" labelIcon={<LogOut className="size-4" />} onClick={() => void signOut().then(() => navigate('/admin/login'))} />
-      </UserButton.MenuItems>
-    </UserButton>
-  )
-}
-
 /** Signs staff out after the inactivity time set in Settings → Advanced (0 = never). */
 function useIdleSignOut(minutes: number, signOut: () => Promise<void>) {
   const navigate = useNavigate()
@@ -295,13 +270,6 @@ function PermissionDenied() {
       <p className="mt-1 text-sm text-muted-foreground">Ask an owner or admin to update your role if you need it.</p>
     </div>
   )
-}
-
-/** "View store" in the account menu, when the business has an online store. */
-function ViewStoreItem() {
-  const store = useStoreAddress()
-  if (!store.url) return null
-  return <DropdownMenuItem asChild><a href={store.url} target="_blank" rel="noreferrer"><BadgePercent /> View store</a></DropdownMenuItem>
 }
 
 export default function AdminLayout() {
@@ -462,29 +430,9 @@ export default function AdminLayout() {
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-            {usesClerk ? <ClerkAccountMenu showLowStock={can('inventory.view')} onInstall={() => setDialog('install')} /> : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2 pl-1.5">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-[11px] font-medium text-background">{initials(access.full_name || access.email)}</span>
-                  <span className="hidden max-w-32 truncate lg:inline">{access.full_name || access.email}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="font-normal">
-                  <p className="truncate text-sm font-medium">{access.full_name || access.email}</p>
-                  <p className="text-xs text-muted-foreground">{access.role_name} · {config?.store.name ?? 'Store'}</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link to="/admin/account"><UserCog /> My account</Link></DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDialog('install')}><Smartphone /> {isStandalone() ? 'App and notifications' : 'Install the app'}</DropdownMenuItem>
-                <ViewStoreItem />
-                {can('inventory.view') && <DropdownMenuItem asChild><Link to="/admin/inventory?view=alerts"><Boxes /> Low stock</Link></DropdownMenuItem>}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut().then(() => navigate('/admin/login'))}><LogOut /> Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            )}
+            {usesClerk
+              ? <ClerkAccountMenu showLowStock={can('inventory.view')} showSettings={can('settings.view')} onInstall={() => setDialog('install')} onHelp={() => setDialog('help')} />
+              : <AccountMenu showLowStock={can('inventory.view')} showSettings={can('settings.view')} onInstall={() => setDialog('install')} onHelp={() => setDialog('help')} />}
           </div>
         </header>
         <AnnouncementBanner />

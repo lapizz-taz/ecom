@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { animationPhase, setBarColor } from '@/lib/bar-color'
+import { useLayoutEffect, useState } from 'react'
+import { adminDark } from '@/hooks/use-admin-theme'
+import { animationPhase, LOADER_BARS, setBarColor } from '@/lib/bar-color'
 import { cn } from '@/lib/utils'
 
 const BRAND_NAME = 'Fullfilio'
@@ -63,16 +64,13 @@ export function Logo({ className, size = 'md', subtitle }: { className?: string;
 
 /** Full-screen loading screen with the logo, for the admin, Super Admin and onboarding. */
 export function BrandLoader({ label = 'Loading…', className }: { label?: string; className?: string }) {
-  const box = useRef<HTMLDivElement>(null)
   // Same phase as the first screen (index.html) and the screen before a reload: one loader that carries on, not a new one.
   const [phase] = useState(() => ({ bar: animationPhase(1100), pulse: animationPhase(2000) }))
-  // The phone's bars take the loader's own background (not the logo's blue above and below it).
-  useLayoutEffect(() => {
-    const bg = box.current ? getComputedStyle(box.current).backgroundColor : ''
-    return bg ? setBarColor(bg) : undefined
-  }, [])
+  // The phone's bars take the loader's own background for the theme saved (read from the choice itself: the page's
+  // dark class is put on after this runs, and a dark phone got white bars).
+  useLayoutEffect(() => setBarColor(adminDark() ? LOADER_BARS.dark : LOADER_BARS.light), [])
   return (
-    <div ref={box} className={cn('flex min-h-dvh flex-col items-center justify-center gap-5 bg-shell', className)} role="status" aria-live="polite">
+    <div className={cn('flex min-h-dvh flex-col items-center justify-center gap-5 bg-shell', className)} role="status" aria-live="polite">
       <div className="relative">
         <LogoMark className="size-12 shadow-lg" />
         <span className="absolute -inset-2 animate-pulse rounded-[1.1rem] ring-1 ring-foreground/10 motion-reduce:animate-none" style={{ animationDelay: phase.pulse }} />
