@@ -1219,6 +1219,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   name, e-mail and picture; My account, Subscription (the plan as a small green badge), Settings (both with settings.view),
   Password and sign-in (Clerk's profile), Install the app, View store, Low stock; Help center and Sign out under a hairline.
   On phones it is narrower and quieter (224 px, 13 px text, 15 px icons, 32 px rows). Clerk's UserButton is no longer used.
+- AI Trainer's plan as "Getting started" (live c1dc85c, 12 Dec 2026; no SQL), from the owner's reference video: one row per
+  step of the customer's journey with its status (a green tick when done, an orange dashed circle when started, a grey one
+  when not; n/total on unfinished rows), a hover highlight and an arrow; a row opens what customers ask and the Do it here
+  links as before. A progress ring in the logo's blue under the card folds it into a "Getting started: 35%" pill
+  (localStorage `ai-trainer-plan-folded`). Teaching by chatting, the Full check and the other tabs are unchanged.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
