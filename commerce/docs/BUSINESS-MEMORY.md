@@ -1228,6 +1228,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   beside "Getting started" (no ring under the card any more); the subtitle still reads "Your AI is n% ready · n of n done". The
   folded pill is unchanged. The Apple-style redesign of the sign-up and motion (Parts 1 to 4) was built on a branch and deleted
   at the owner's word ("no need this update"); nothing of it was published.
+- A note the customer asks for (live d96fc26, 12 Dec 2026; SQL 25 `20261231000800_ai_order_note.sql` run on the live database by
+  the owner, checked). Live on Sonar's Messenger, "gift box er akta nite die confirm kore din" + "Confirm" got the same summary
+  again with no word about the note, and "Note ta die dien" after the order got a second "Change ta korte ji likhun" summary that
+  looked like the order. Every store now, in the chat's language: the summary and the order confirmation show "Note: …" and the
+  customer is told first ("Ji, apnar note ta add kore dilam: gift box"); a note with the yes to a shown summary places the order with
+  it (place_order's note; also when the model prepares the same summary again); a note alone on a placed order is added at once with
+  one line ("Ji, order W10556 e apnar note ta add kore diyechi ✅"), no second yes (`ai_add_order_note`: only the customer's own
+  order, pending and never printed, where the shop lets the assistant change orders; into the web order's customer note, added to
+  what was there, never replacing it). Tests: `engine.test.ts` (the two live chats), `supabase/tests/db/ai-order-note.test.ts`.
+  The Page-on-hold message in the same chat is Meta's (code 10, subcode 1893063), as on 9 and 11 Dec.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
