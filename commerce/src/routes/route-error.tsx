@@ -106,27 +106,8 @@ export function RouteError() {
         <h1 className="mt-6 text-[17px] font-medium tracking-[-0.01em] text-balance">{title}</h1>
         <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{body}</p>
 
-        {kind === 'update' && (
-          <div className="mt-6 w-40" role="status" aria-live="polite">
-            <div className="h-0.5 overflow-hidden rounded-full bg-foreground/10">
-              <div className="h-full rounded-full bg-brand transition-[width] duration-100 ease-linear motion-reduce:transition-none"
-                style={{ width: `${Math.round((auto ? progress : 1) * 100)}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {auto ? (progress < 1 ? 'Reloading by itself' : 'Reloading') : 'Ready when you are'}
-            </p>
-          </div>
-        )}
-
         <div className="mt-7 flex w-full flex-col gap-2">
-          {kind === 'update' ? (
-            <>
-              <Button className="w-full" onClick={reload}><RefreshCw /> Reload now</Button>
-              <Button variant="ghost" className="w-full text-muted-foreground" asChild>
-                <Link to={home}>Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
-              </Button>
-            </>
-          ) : kind === 'missing' ? (
+          {kind === 'missing' ? (
             <Button className="w-full" asChild>
               <Link to={home}><ArrowLeft /> Go to {home === '/admin' ? 'dashboard' : 'home'}</Link>
             </Button>
