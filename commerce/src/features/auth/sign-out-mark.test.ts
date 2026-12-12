@@ -55,3 +55,16 @@ describe('linkReady after Sign out', async () => {
     expect(linkReady({ ...base, isSignedIn: true, userId: 'user_2', justSignedOut: false })).toBe(false)
   })
 })
+
+describe('linkReady when Clerk signs out by itself', async () => {
+  const { linkReady } = await import('./clerk')
+  const base = { isLoaded: true, isSignedIn: false, userId: null, linkedTo: 'user_1', error: false, gaveUp: false, justSignedOut: false }
+
+  it("Clerk's cookie says signed out, the account here still open: not ready (no dashboard)", () => {
+    expect(linkReady({ ...base, clerkCookieSignedOut: true })).toBe(false)
+  })
+
+  it('a moment where Clerk shows signed out but its cookie does not (right after signing in): unchanged', () => {
+    expect(linkReady({ ...base, clerkCookieSignedOut: false })).toBe(true)
+  })
+})

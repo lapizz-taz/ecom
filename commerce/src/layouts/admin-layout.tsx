@@ -210,15 +210,22 @@ function useOrderSound(enabled: boolean) {
   }, [enabled])
 }
 
-/** Clerk's account menu (manage account, sign out) with the admin's own shortcuts. */
+/**
+ * Clerk's account menu (manage account) with the admin's own shortcuts. Sign out is ours, not Clerk's (12 Dec 2026, the
+ * owner's screen recording: the dashboard kept coming back for seconds after Sign out). Clerk's own item signed out of
+ * Clerk alone, so the account here stayed open, the dashboard reloaded, and none of the sign-out steps ran (closing the
+ * account, the "just signed out" mark for every tab, "Signing out…"). Its item is hidden (here and in index.css).
+ */
 function ClerkAccountMenu({ showLowStock, onInstall }: { showLowStock: boolean; onInstall: () => void }) {
   const navigate = useNavigate()
+  const { signOut } = useAuth()
   return (
-    <UserButton showName appearance={{ elements: { userButtonOuterIdentifier: 'hidden text-[13px] lg:block' } }}>
+    <UserButton showName appearance={{ elements: { userButtonOuterIdentifier: 'hidden text-[13px] lg:block', userButtonPopoverActionButton__signOut: 'hidden!' } }}>
       <UserButton.MenuItems>
         <UserButton.Action label="My account" labelIcon={<UserCog className="size-4" />} onClick={() => navigate('/admin/account')} />
         <UserButton.Action label={isStandalone() ? 'App and notifications' : 'Install the app'} labelIcon={<Smartphone className="size-4" />} onClick={onInstall} />
         {showLowStock ? <UserButton.Action label="Low stock" labelIcon={<Boxes className="size-4" />} onClick={() => navigate('/admin/inventory?view=alerts')} /> : null}
+        <UserButton.Action label="Sign out" labelIcon={<LogOut className="size-4" />} onClick={() => void signOut().then(() => navigate('/admin/login'))} />
       </UserButton.MenuItems>
     </UserButton>
   )

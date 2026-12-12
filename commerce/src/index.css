@@ -739,6 +739,10 @@ html.admin svg.lucide {
   --brand-soft: rgb(33 66 231 / 0.08);
 }
 
+/* Clerk's own Sign out in its account menu signs out of Clerk alone; the admin's own Sign out (ClerkAccountMenu in
+   admin-layout.tsx) is in that menu instead. Hidden here as well as through Clerk's appearance setting. */
+.cl-userButtonPopoverActionButton__signOut { display: none !important; }
+
 /* Raised buttons (see the --b3d-* tokens). Hover lifts the glow, press pushes the button
    down onto its lip. Utilities still win (e.g. the focus ring), as they should. */
 @layer components {
