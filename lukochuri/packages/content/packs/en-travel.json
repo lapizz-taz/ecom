@@ -1,0 +1,990 @@
+{
+  "id": "en-travel",
+  "lang": "en",
+  "name": {
+    "en": "Travel & Holidays"
+  },
+  "emoji": "✈️",
+  "premium": false,
+  "words": [
+    {
+      "id": "airport",
+      "en": "Airport",
+      "close": {
+        "en": "Train Station"
+      },
+      "hints": [
+        {
+          "en": "Flights"
+        },
+        {
+          "en": "Gates and departure boards"
+        }
+      ],
+      "aliases": ["airports"]
+    },
+    {
+      "id": "passport",
+      "en": "Passport",
+      "close": {
+        "en": "Visa"
+      },
+      "hints": [
+        {
+          "en": "Travel document"
+        },
+        {
+          "en": "Photo page and stamps"
+        }
+      ],
+      "aliases": ["passports"]
+    },
+    {
+      "id": "visa",
+      "en": "Visa",
+      "close": {
+        "en": "Passport"
+      },
+      "hints": [
+        {
+          "en": "Permission"
+        },
+        {
+          "en": "Stamp to enter a country"
+        }
+      ],
+      "aliases": ["visas"]
+    },
+    {
+      "id": "suitcase",
+      "en": "Suitcase",
+      "close": {
+        "en": "Backpack"
+      },
+      "hints": [
+        {
+          "en": "Packing"
+        },
+        {
+          "en": "Wheels and a handle"
+        }
+      ],
+      "aliases": ["suitcases", "luggage"]
+    },
+    {
+      "id": "backpack",
+      "en": "Backpack",
+      "close": {
+        "en": "Suitcase"
+      },
+      "hints": [
+        {
+          "en": "Straps"
+        },
+        {
+          "en": "Carried on your shoulders"
+        }
+      ],
+      "aliases": ["rucksack", "backpacks"]
+    },
+    {
+      "id": "hotel",
+      "en": "Hotel",
+      "close": {
+        "en": "Hostel"
+      },
+      "hints": [
+        {
+          "en": "Stay the night"
+        },
+        {
+          "en": "Room key and reception"
+        }
+      ],
+      "aliases": ["hotels"]
+    },
+    {
+      "id": "hostel",
+      "en": "Hostel",
+      "close": {
+        "en": "Hotel"
+      },
+      "hints": [
+        {
+          "en": "Cheap stay"
+        },
+        {
+          "en": "Bunk beds with strangers"
+        }
+      ],
+      "aliases": ["hostels"]
+    },
+    {
+      "id": "beach",
+      "en": "Beach",
+      "close": {
+        "en": "Coast"
+      },
+      "hints": [
+        {
+          "en": "Sand"
+        },
+        {
+          "en": "Towels, waves and sunscreen"
+        }
+      ],
+      "aliases": ["beaches"]
+    },
+    {
+      "id": "cruise-ship",
+      "en": "Cruise Ship",
+      "close": {
+        "en": "Ferry"
+      },
+      "hints": [
+        {
+          "en": "Ocean"
+        },
+        {
+          "en": "Floating hotel with buffets"
+        }
+      ],
+      "aliases": ["cruise", "cruise liner"]
+    },
+    {
+      "id": "ferry",
+      "en": "Ferry",
+      "close": {
+        "en": "Water Taxi"
+      },
+      "hints": [
+        {
+          "en": "Crossing"
+        },
+        {
+          "en": "Carries cars over water"
+        }
+      ],
+      "aliases": ["ferries"]
+    },
+    {
+      "id": "train-station",
+      "en": "Train Station",
+      "close": {
+        "en": "Bus Station"
+      },
+      "hints": [
+        {
+          "en": "Platforms"
+        },
+        {
+          "en": "Tickets, tracks and timetables"
+        }
+      ],
+      "aliases": ["railway station", "train stations"]
+    },
+    {
+      "id": "road-trip",
+      "en": "Road Trip",
+      "close": {
+        "en": "Train Journey"
+      },
+      "hints": [
+        {
+          "en": "Driving"
+        },
+        {
+          "en": "Playlists, snacks and highways"
+        }
+      ],
+      "aliases": ["roadtrip"]
+    },
+    {
+      "id": "camping",
+      "en": "Camping",
+      "close": {
+        "en": "Glamping"
+      },
+      "hints": [
+        {
+          "en": "Outdoors"
+        },
+        {
+          "en": "Tent, campfire and sleeping bags"
+        }
+      ],
+      "aliases": ["camping trip"]
+    },
+    {
+      "id": "caravan",
+      "en": "Caravan",
+      "close": {
+        "en": "Campervan"
+      },
+      "hints": [
+        {
+          "en": "Towed"
+        },
+        {
+          "en": "Little home on wheels"
+        }
+      ],
+      "aliases": ["motorhome", "rv", "camper"]
+    },
+    {
+      "id": "sightseeing",
+      "en": "Sightseeing",
+      "close": {
+        "en": "Guided Tour"
+      },
+      "hints": [
+        {
+          "en": "Tourist"
+        },
+        {
+          "en": "Visiting famous spots"
+        }
+      ]
+    },
+    {
+      "id": "souvenir",
+      "en": "Souvenir",
+      "close": {
+        "en": "Postcard"
+      },
+      "hints": [
+        {
+          "en": "Keepsake"
+        },
+        {
+          "en": "Fridge magnet from abroad"
+        }
+      ],
+      "aliases": ["souvenirs"]
+    },
+    {
+      "id": "postcard",
+      "en": "Postcard",
+      "close": {
+        "en": "Souvenir"
+      },
+      "hints": [
+        {
+          "en": "Mail"
+        },
+        {
+          "en": "Picture card sent home"
+        }
+      ],
+      "aliases": ["postcards"]
+    },
+    {
+      "id": "sunscreen",
+      "en": "Sunscreen",
+      "close": {
+        "en": "After Sun"
+      },
+      "hints": [
+        {
+          "en": "Lotion"
+        },
+        {
+          "en": "SPF so you don't burn"
+        }
+      ],
+      "aliases": ["sunblock", "sun cream"]
+    },
+    {
+      "id": "sunburn",
+      "en": "Sunburn",
+      "close": {
+        "en": "Heatstroke"
+      },
+      "hints": [
+        {
+          "en": "Red skin"
+        },
+        {
+          "en": "Too long in the sun"
+        }
+      ]
+    },
+    {
+      "id": "jet-lag",
+      "en": "Jet Lag",
+      "close": {
+        "en": "Seasickness"
+      },
+      "hints": [
+        {
+          "en": "Tired"
+        },
+        {
+          "en": "Body clock after long flights"
+        }
+      ]
+    },
+    {
+      "id": "seasickness",
+      "en": "Seasickness",
+      "close": {
+        "en": "Car Sickness"
+      },
+      "hints": [
+        {
+          "en": "Queasy"
+        },
+        {
+          "en": "Waves make you ill"
+        }
+      ],
+      "aliases": ["motion sickness"]
+    },
+    {
+      "id": "boarding-pass",
+      "en": "Boarding Pass",
+      "close": {
+        "en": "Ticket"
+      },
+      "hints": [
+        {
+          "en": "Gate"
+        },
+        {
+          "en": "Seat number for the plane"
+        }
+      ],
+      "aliases": ["boarding card"]
+    },
+    {
+      "id": "window-seat",
+      "en": "Window Seat",
+      "close": {
+        "en": "Aisle Seat"
+      },
+      "hints": [
+        {
+          "en": "View"
+        },
+        {
+          "en": "Look out during the flight"
+        }
+      ]
+    },
+    {
+      "id": "hand-luggage",
+      "en": "Hand Luggage",
+      "close": {
+        "en": "Checked Bag"
+      },
+      "hints": [
+        {
+          "en": "Overhead locker"
+        },
+        {
+          "en": "Bag that stays with you"
+        }
+      ],
+      "aliases": ["carry-on", "cabin bag"]
+    },
+    {
+      "id": "duty-free",
+      "en": "Duty Free",
+      "close": {
+        "en": "Gift Shop"
+      },
+      "hints": [
+        {
+          "en": "Tax"
+        },
+        {
+          "en": "Cheap perfume past security"
+        }
+      ]
+    },
+    {
+      "id": "security-check",
+      "en": "Security Check",
+      "close": {
+        "en": "Passport Control"
+      },
+      "hints": [
+        {
+          "en": "Scanner"
+        },
+        {
+          "en": "Belts off, liquids out"
+        }
+      ],
+      "aliases": ["airport security"]
+    },
+    {
+      "id": "customs",
+      "en": "Customs",
+      "close": {
+        "en": "Passport Control"
+      },
+      "hints": [
+        {
+          "en": "Declare"
+        },
+        {
+          "en": "Officers check bags at borders"
+        }
+      ]
+    },
+    {
+      "id": "lost-luggage",
+      "en": "Lost Luggage",
+      "close": {
+        "en": "Delayed Flight"
+      },
+      "hints": [
+        {
+          "en": "Carousel"
+        },
+        {
+          "en": "Your bag never came"
+        }
+      ],
+      "aliases": ["lost baggage"]
+    },
+    {
+      "id": "delayed-flight",
+      "en": "Delayed Flight",
+      "close": {
+        "en": "Cancelled Flight"
+      },
+      "hints": [
+        {
+          "en": "Waiting"
+        },
+        {
+          "en": "Departure board says late"
+        }
+      ],
+      "aliases": ["flight delay"]
+    },
+    {
+      "id": "layover",
+      "en": "Layover",
+      "close": {
+        "en": "Direct Flight"
+      },
+      "hints": [
+        {
+          "en": "In between"
+        },
+        {
+          "en": "Change planes on the way"
+        }
+      ],
+      "aliases": ["stopover"]
+    },
+    {
+      "id": "map",
+      "en": "Map",
+      "close": {
+        "en": "Compass"
+      },
+      "hints": [
+        {
+          "en": "Directions"
+        },
+        {
+          "en": "Folded paper with roads"
+        }
+      ],
+      "aliases": ["maps", "road map"]
+    },
+    {
+      "id": "guidebook",
+      "en": "Guidebook",
+      "close": {
+        "en": "Phrasebook"
+      },
+      "hints": [
+        {
+          "en": "Tips"
+        },
+        {
+          "en": "Where to eat abroad"
+        }
+      ],
+      "aliases": ["travel guide"]
+    },
+    {
+      "id": "currency-exchange",
+      "en": "Currency Exchange",
+      "close": {
+        "en": "Cash Machine"
+      },
+      "hints": [
+        {
+          "en": "Rates"
+        },
+        {
+          "en": "Swap your money abroad"
+        }
+      ],
+      "aliases": ["money exchange", "bureau de change"]
+    },
+    {
+      "id": "honeymoon",
+      "en": "Honeymoon",
+      "close": {
+        "en": "Anniversary"
+      },
+      "hints": [
+        {
+          "en": "Newlyweds"
+        },
+        {
+          "en": "Trip right after the wedding"
+        }
+      ],
+      "aliases": ["honeymoons"]
+    },
+    {
+      "id": "gap-year",
+      "en": "Gap Year",
+      "close": {
+        "en": "Sabbatical"
+      },
+      "hints": [
+        {
+          "en": "Time off"
+        },
+        {
+          "en": "Travel before university"
+        }
+      ]
+    },
+    {
+      "id": "safari",
+      "en": "Safari",
+      "close": {
+        "en": "Game Drive"
+      },
+      "hints": [
+        {
+          "en": "Jeep"
+        },
+        {
+          "en": "Wild animals on the savannah"
+        }
+      ]
+    },
+    {
+      "id": "hiking",
+      "en": "Hiking",
+      "close": {
+        "en": "Walking Tour"
+      },
+      "hints": [
+        {
+          "en": "Trail"
+        },
+        {
+          "en": "Boots and uphill paths"
+        }
+      ],
+      "aliases": ["hike", "trekking", "hillwalking"]
+    },
+    {
+      "id": "snorkelling",
+      "en": "Snorkelling",
+      "close": {
+        "en": "Scuba Diving"
+      },
+      "hints": [
+        {
+          "en": "Mask and tube"
+        },
+        {
+          "en": "Watch fish face down"
+        }
+      ],
+      "aliases": ["snorkeling", "snorkel"]
+    },
+    {
+      "id": "hammock",
+      "en": "Hammock",
+      "close": {
+        "en": "Deck Chair"
+      },
+      "hints": [
+        {
+          "en": "Swing"
+        },
+        {
+          "en": "Lazy bed between trees"
+        }
+      ],
+      "aliases": ["hammocks"]
+    },
+    {
+      "id": "sandcastle",
+      "en": "Sandcastle",
+      "close": {
+        "en": "Mud Pie"
+      },
+      "hints": [
+        {
+          "en": "Bucket and spade"
+        },
+        {
+          "en": "Towers by the sea"
+        }
+      ],
+      "aliases": ["sandcastles"]
+    },
+    {
+      "id": "resort",
+      "en": "Resort",
+      "close": {
+        "en": "Holiday Village"
+      },
+      "hints": [
+        {
+          "en": "All-inclusive"
+        },
+        {
+          "en": "Pools, bars and buffets"
+        }
+      ],
+      "aliases": ["holiday resort"]
+    },
+    {
+      "id": "bed-and-breakfast",
+      "en": "Bed and Breakfast",
+      "close": {
+        "en": "Guesthouse"
+      },
+      "hints": [
+        {
+          "en": "Cosy stay"
+        },
+        {
+          "en": "Small inn, morning meal"
+        }
+      ],
+      "aliases": ["b&b", "bnb"]
+    },
+    {
+      "id": "hitchhiking",
+      "en": "Hitchhiking",
+      "close": {
+        "en": "Carpool"
+      },
+      "hints": [
+        {
+          "en": "Thumb out"
+        },
+        {
+          "en": "Free ride from strangers"
+        }
+      ],
+      "aliases": ["hitchhike", "hitching"]
+    },
+    {
+      "id": "taxi",
+      "en": "Taxi",
+      "close": {
+        "en": "Bus"
+      },
+      "hints": [
+        {
+          "en": "Meter"
+        },
+        {
+          "en": "Car you hail"
+        }
+      ],
+      "aliases": ["cab", "taxis"]
+    },
+    {
+      "id": "sleeper-train",
+      "en": "Sleeper Train",
+      "close": {
+        "en": "Night Bus"
+      },
+      "hints": [
+        {
+          "en": "Overnight"
+        },
+        {
+          "en": "Bunks on rails"
+        }
+      ],
+      "aliases": ["night train"]
+    },
+    {
+      "id": "cable-car",
+      "en": "Cable Car",
+      "close": {
+        "en": "Chairlift"
+      },
+      "hints": [
+        {
+          "en": "Mountain ride"
+        },
+        {
+          "en": "Cabin hanging on a wire"
+        }
+      ],
+      "aliases": ["gondola"]
+    },
+    {
+      "id": "hot-air-balloon",
+      "en": "Hot Air Balloon",
+      "close": {
+        "en": "Blimp"
+      },
+      "hints": [
+        {
+          "en": "Basket"
+        },
+        {
+          "en": "Float up with a burner"
+        }
+      ],
+      "aliases": ["balloon ride"]
+    },
+    {
+      "id": "rental-car",
+      "en": "Rental Car",
+      "close": {
+        "en": "Campervan"
+      },
+      "hints": [
+        {
+          "en": "Hire"
+        },
+        {
+          "en": "Keys at the airport desk"
+        }
+      ],
+      "aliases": ["hire car", "car rental", "car hire"]
+    },
+    {
+      "id": "tourist-trap",
+      "en": "Tourist Trap",
+      "close": {
+        "en": "Gift Shop"
+      },
+      "hints": [
+        {
+          "en": "Overpriced"
+        },
+        {
+          "en": "Crowds and tacky stalls"
+        }
+      ]
+    },
+    {
+      "id": "selfie-stick",
+      "en": "Selfie Stick",
+      "close": {
+        "en": "Tripod"
+      },
+      "hints": [
+        {
+          "en": "Pole"
+        },
+        {
+          "en": "Phone on the end"
+        }
+      ],
+      "aliases": ["selfie sticks"]
+    },
+    {
+      "id": "travel-pillow",
+      "en": "Travel Pillow",
+      "close": {
+        "en": "Eye Mask"
+      },
+      "hints": [
+        {
+          "en": "Neck"
+        },
+        {
+          "en": "U-shaped cushion on planes"
+        }
+      ],
+      "aliases": ["neck pillow"]
+    },
+    {
+      "id": "itinerary",
+      "en": "Itinerary",
+      "close": {
+        "en": "Schedule"
+      },
+      "hints": [
+        {
+          "en": "Plan"
+        },
+        {
+          "en": "Day-by-day trip plan"
+        }
+      ],
+      "aliases": ["itineraries"]
+    },
+    {
+      "id": "bucket-list",
+      "en": "Bucket List",
+      "close": {
+        "en": "Wish List"
+      },
+      "hints": [
+        {
+          "en": "Dreams"
+        },
+        {
+          "en": "Things to do someday"
+        }
+      ]
+    },
+    {
+      "id": "summer-holiday",
+      "en": "Summer Holiday",
+      "close": {
+        "en": "Spring Break"
+      },
+      "hints": [
+        {
+          "en": "School's out"
+        },
+        {
+          "en": "Long warm weeks off"
+        }
+      ],
+      "aliases": ["summer vacation", "summer break"]
+    },
+    {
+      "id": "staycation",
+      "en": "Staycation",
+      "close": {
+        "en": "Day Trip"
+      },
+      "hints": [
+        {
+          "en": "Home"
+        },
+        {
+          "en": "Holiday without going away"
+        }
+      ]
+    },
+    {
+      "id": "day-trip",
+      "en": "Day Trip",
+      "close": {
+        "en": "Excursion"
+      },
+      "hints": [
+        {
+          "en": "Back by night"
+        },
+        {
+          "en": "Out and home by bedtime"
+        }
+      ],
+      "aliases": ["day out"]
+    },
+    {
+      "id": "time-zone",
+      "en": "Time Zone",
+      "close": {
+        "en": "Daylight Saving"
+      },
+      "hints": [
+        {
+          "en": "Clocks"
+        },
+        {
+          "en": "Hours ahead or behind"
+        }
+      ],
+      "aliases": ["time zones"]
+    },
+    {
+      "id": "room-service",
+      "en": "Room Service",
+      "close": {
+        "en": "Minibar"
+      },
+      "hints": [
+        {
+          "en": "Breakfast in bed"
+        },
+        {
+          "en": "Order food to your door"
+        }
+      ]
+    },
+    {
+      "id": "check-in",
+      "en": "Check-In",
+      "close": {
+        "en": "Check-Out"
+      },
+      "hints": [
+        {
+          "en": "Arrival"
+        },
+        {
+          "en": "Hand over passports at desks"
+        }
+      ]
+    },
+    {
+      "id": "pier",
+      "en": "Pier",
+      "close": {
+        "en": "Boardwalk"
+      },
+      "hints": [
+        {
+          "en": "Seaside"
+        },
+        {
+          "en": "Walkway over the water"
+        }
+      ],
+      "aliases": ["jetty", "piers"]
+    },
+    {
+      "id": "water-park",
+      "en": "Water Park",
+      "close": {
+        "en": "Theme Park"
+      },
+      "hints": [
+        {
+          "en": "Slides"
+        },
+        {
+          "en": "Wave pool and flumes"
+        }
+      ],
+      "aliases": ["aqua park"]
+    },
+    {
+      "id": "picnic",
+      "en": "Picnic",
+      "close": {
+        "en": "Barbecue"
+      },
+      "hints": [
+        {
+          "en": "Blanket"
+        },
+        {
+          "en": "Basket of food outdoors"
+        }
+      ],
+      "aliases": ["picnics"]
+    }
+  ]
+}

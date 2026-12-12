@@ -21,7 +21,7 @@ export type {
 export { computeDeltas, scoreRound, topBy } from './scoring';
 export type { Award } from './scoring';
 export { mulberry32, mulberry32Step, Rng } from './rng';
-export { cleanText, matchGuess, normalizeGuess } from './text';
+export { cleanText, matchGuess, normalizeGuess, textIn } from './text';
 export {
   applySettingsPatch,
   defaultSettings,

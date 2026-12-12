@@ -3,6 +3,7 @@ import { MODES, type ErrorCode, type Notice } from '@lukochuri/engine';
 import {
   bn,
   en,
+  hi,
   formatNumber,
   pick,
   placeholders,
@@ -15,7 +16,11 @@ import {
 const keys = Object.keys(en) as MessageKey[];
 
 // Values that are fine without Bangla script in bn.ts.
-const LATIN_OK: MessageKey[] = ['settings.language.en', 'online.codePlaceholder'];
+const LATIN_OK: MessageKey[] = [
+  'settings.language.en',
+  'settings.language.hi',
+  'online.codePlaceholder',
+];
 
 const ERROR_CODES: ErrorCode[] = [
   'INVALID_ACTION',
@@ -57,6 +62,18 @@ describe('UI dictionaries', () => {
     }
   });
 
+  it('have every key in Hindi, with the same placeholders, in Devanagari', () => {
+    expect(Object.keys(hi).sort()).toEqual(keys.slice().sort());
+    for (const key of keys) {
+      expect(placeholders(hi[key]), key).toEqual(placeholders(en[key]));
+      expect(hi[key].trim(), key).not.toBe('');
+      if (!LATIN_OK.includes(key) && !['settings.language.bn', 'packs.adult'].includes(key)) {
+        expect(hi[key], key).toMatch(/[ऀ-ॿ]/);
+      }
+      if (key !== 'settings.language.bn') expect(hi[key], key).not.toMatch(/[ঀ-৿]/);
+    }
+  });
+
   it('cover every engine error code, notice and mode', () => {
     for (const code of ERROR_CODES) expect(keys).toContain(`error.${code}`);
     for (const notice of NOTICES) expect(keys).toContain(`notice.${notice}`);
@@ -91,7 +108,8 @@ describe('translate', () => {
     expect(toBanglaDigits(2026)).toBe('২০২৬');
     expect(formatNumber(15, 'en')).toBe('15');
     expect(pick({ en: 'Fuchka', bn: 'ফুচকা' }, 'bn')).toBe('ফুচকা');
-    expect(pick({ en: 'Fuchka', bn: 'ফুচকা' }, 'both')).toBe('ফুচকা · Fuchka');
-    expect(pick({ en: 'CNG', bn: 'CNG' }, 'both')).toBe('CNG');
+    expect(pick({ en: 'Fuchka', bn: 'ফুচকা' }, 'en')).toBe('Fuchka');
+    expect(pick({ en: 'Samosa', hi: 'समोसा' }, 'hi')).toBe('समोसा');
+    expect(pick({ en: 'Samosa' }, 'hi')).toBe('Samosa');
   });
 });

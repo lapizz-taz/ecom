@@ -1,0 +1,976 @@
+{
+  "id": "en-sports",
+  "lang": "en",
+  "name": {
+    "en": "Sports & Games"
+  },
+  "emoji": "⚽",
+  "premium": false,
+  "words": [
+    {
+      "id": "football",
+      "en": "Football",
+      "close": {
+        "en": "Rugby"
+      },
+      "hints": [
+        {
+          "en": "Eleven a side"
+        },
+        {
+          "en": "Kick it into the goal"
+        }
+      ],
+      "aliases": ["soccer"]
+    },
+    {
+      "id": "rugby",
+      "en": "Rugby",
+      "close": {
+        "en": "American Football"
+      },
+      "hints": [
+        {
+          "en": "Rough"
+        },
+        {
+          "en": "Oval ball, scrums and tries"
+        }
+      ],
+      "aliases": ["rugby union", "rugby league"]
+    },
+    {
+      "id": "basketball",
+      "en": "Basketball",
+      "close": {
+        "en": "Netball"
+      },
+      "hints": [
+        {
+          "en": "Tall players"
+        },
+        {
+          "en": "Dribble, shoot and slam dunk"
+        }
+      ]
+    },
+    {
+      "id": "tennis",
+      "en": "Tennis",
+      "close": {
+        "en": "Badminton"
+      },
+      "hints": [
+        {
+          "en": "Racket"
+        },
+        {
+          "en": "Serve, volley and deuce"
+        }
+      ],
+      "aliases": ["lawn tennis"]
+    },
+    {
+      "id": "badminton",
+      "en": "Badminton",
+      "close": {
+        "en": "Squash"
+      },
+      "hints": [
+        {
+          "en": "Shuttlecock"
+        },
+        {
+          "en": "Feathered birdie over a net"
+        }
+      ]
+    },
+    {
+      "id": "table-tennis",
+      "en": "Table Tennis",
+      "close": {
+        "en": "Badminton"
+      },
+      "hints": [
+        {
+          "en": "Small paddles"
+        },
+        {
+          "en": "Tiny ball bouncing fast"
+        }
+      ],
+      "aliases": ["ping pong"]
+    },
+    {
+      "id": "golf",
+      "en": "Golf",
+      "close": {
+        "en": "Mini Golf"
+      },
+      "hints": [
+        {
+          "en": "Clubs"
+        },
+        {
+          "en": "Hole in one, putting green"
+        }
+      ]
+    },
+    {
+      "id": "cricket",
+      "en": "Cricket",
+      "close": {
+        "en": "Baseball"
+      },
+      "hints": [
+        {
+          "en": "Bat and ball"
+        },
+        {
+          "en": "Wickets, overs and stumps"
+        }
+      ]
+    },
+    {
+      "id": "baseball",
+      "en": "Baseball",
+      "close": {
+        "en": "Cricket"
+      },
+      "hints": [
+        {
+          "en": "Diamond"
+        },
+        {
+          "en": "Home runs and a pitcher"
+        }
+      ]
+    },
+    {
+      "id": "volleyball",
+      "en": "Volleyball",
+      "close": {
+        "en": "Netball"
+      },
+      "hints": [
+        {
+          "en": "Spike"
+        },
+        {
+          "en": "Bump, set, over the net"
+        }
+      ],
+      "aliases": ["beach volleyball"]
+    },
+    {
+      "id": "ice-hockey",
+      "en": "Ice Hockey",
+      "close": {
+        "en": "Field Hockey"
+      },
+      "hints": [
+        {
+          "en": "Puck"
+        },
+        {
+          "en": "Sticks, skates and a rink"
+        }
+      ],
+      "aliases": ["hockey"]
+    },
+    {
+      "id": "boxing",
+      "en": "Boxing",
+      "close": {
+        "en": "Kickboxing"
+      },
+      "hints": [
+        {
+          "en": "Gloves"
+        },
+        {
+          "en": "Punch inside the ring"
+        }
+      ]
+    },
+    {
+      "id": "wrestling",
+      "en": "Wrestling",
+      "close": {
+        "en": "Judo"
+      },
+      "hints": [
+        {
+          "en": "Grapple"
+        },
+        {
+          "en": "Pin them to the mat"
+        }
+      ]
+    },
+    {
+      "id": "karate",
+      "en": "Karate",
+      "close": {
+        "en": "Taekwondo"
+      },
+      "hints": [
+        {
+          "en": "Martial art"
+        },
+        {
+          "en": "Black belt and chops"
+        }
+      ]
+    },
+    {
+      "id": "swimming",
+      "en": "Swimming",
+      "close": {
+        "en": "Water Polo"
+      },
+      "hints": [
+        {
+          "en": "Strokes"
+        },
+        {
+          "en": "Lanes, laps and goggles"
+        }
+      ]
+    },
+    {
+      "id": "diving",
+      "en": "Diving",
+      "close": {
+        "en": "Synchronised Swimming"
+      },
+      "hints": [
+        {
+          "en": "Springboard"
+        },
+        {
+          "en": "Somersault into the pool"
+        }
+      ],
+      "aliases": ["high diving"]
+    },
+    {
+      "id": "cycling",
+      "en": "Cycling",
+      "close": {
+        "en": "Motor Racing"
+      },
+      "hints": [
+        {
+          "en": "Pedals"
+        },
+        {
+          "en": "Helmet and two wheels"
+        }
+      ],
+      "aliases": ["bike racing", "biking"]
+    },
+    {
+      "id": "marathon",
+      "en": "Marathon",
+      "close": {
+        "en": "Sprint"
+      },
+      "hints": [
+        {
+          "en": "Long run"
+        },
+        {
+          "en": "Forty-two kilometres on foot"
+        }
+      ],
+      "aliases": ["marathons"]
+    },
+    {
+      "id": "skateboarding",
+      "en": "Skateboarding",
+      "close": {
+        "en": "Surfing"
+      },
+      "hints": [
+        {
+          "en": "Kickflips"
+        },
+        {
+          "en": "Ramps and a half-pipe"
+        }
+      ],
+      "aliases": ["skateboard"]
+    },
+    {
+      "id": "surfing",
+      "en": "Surfing",
+      "close": {
+        "en": "Windsurfing"
+      },
+      "hints": [
+        {
+          "en": "Waves"
+        },
+        {
+          "en": "Ride a board to shore"
+        }
+      ],
+      "aliases": ["surf"]
+    },
+    {
+      "id": "skiing",
+      "en": "Skiing",
+      "close": {
+        "en": "Snowboarding"
+      },
+      "hints": [
+        {
+          "en": "Slopes"
+        },
+        {
+          "en": "Poles and a chairlift"
+        }
+      ],
+      "aliases": ["ski"]
+    },
+    {
+      "id": "ice-skating",
+      "en": "Ice Skating",
+      "close": {
+        "en": "Roller Skating"
+      },
+      "hints": [
+        {
+          "en": "Rink"
+        },
+        {
+          "en": "Spins on sharp blades"
+        }
+      ],
+      "aliases": ["skating", "figure skating"]
+    },
+    {
+      "id": "horse-riding",
+      "en": "Horse Riding",
+      "close": {
+        "en": "Polo"
+      },
+      "hints": [
+        {
+          "en": "Saddle"
+        },
+        {
+          "en": "Reins, stirrups and a gallop"
+        }
+      ],
+      "aliases": ["horseback riding", "equestrian"]
+    },
+    {
+      "id": "archery",
+      "en": "Archery",
+      "close": {
+        "en": "Darts"
+      },
+      "hints": [
+        {
+          "en": "Bullseye"
+        },
+        {
+          "en": "Bow, arrows and a target"
+        }
+      ]
+    },
+    {
+      "id": "darts",
+      "en": "Darts",
+      "close": {
+        "en": "Archery"
+      },
+      "hints": [
+        {
+          "en": "Pub game"
+        },
+        {
+          "en": "Treble twenty, double out"
+        }
+      ]
+    },
+    {
+      "id": "bowling",
+      "en": "Bowling",
+      "close": {
+        "en": "Curling"
+      },
+      "hints": [
+        {
+          "en": "Pins"
+        },
+        {
+          "en": "Strike down the lane"
+        }
+      ],
+      "aliases": ["ten-pin bowling", "tenpin bowling"]
+    },
+    {
+      "id": "fencing",
+      "en": "Fencing",
+      "close": {
+        "en": "Kendo"
+      },
+      "hints": [
+        {
+          "en": "Swords"
+        },
+        {
+          "en": "Masks, whites and lunges"
+        }
+      ]
+    },
+    {
+      "id": "rowing",
+      "en": "Rowing",
+      "close": {
+        "en": "Canoeing"
+      },
+      "hints": [
+        {
+          "en": "Oars"
+        },
+        {
+          "en": "Crew racing on a river"
+        }
+      ]
+    },
+    {
+      "id": "sailing",
+      "en": "Sailing",
+      "close": {
+        "en": "Windsurfing"
+      },
+      "hints": [
+        {
+          "en": "Wind"
+        },
+        {
+          "en": "Boat with a mast"
+        }
+      ],
+      "aliases": ["yachting"]
+    },
+    {
+      "id": "rock-climbing",
+      "en": "Rock Climbing",
+      "close": {
+        "en": "Abseiling"
+      },
+      "hints": [
+        {
+          "en": "Harness"
+        },
+        {
+          "en": "Scale a wall with ropes"
+        }
+      ],
+      "aliases": ["climbing", "bouldering"]
+    },
+    {
+      "id": "gymnastics",
+      "en": "Gymnastics",
+      "close": {
+        "en": "Acrobatics"
+      },
+      "hints": [
+        {
+          "en": "Flips"
+        },
+        {
+          "en": "Beam, rings and vault"
+        }
+      ]
+    },
+    {
+      "id": "weightlifting",
+      "en": "Weightlifting",
+      "close": {
+        "en": "Bodybuilding"
+      },
+      "hints": [
+        {
+          "en": "Heavy"
+        },
+        {
+          "en": "Barbell above the head"
+        }
+      ],
+      "aliases": ["weight lifting"]
+    },
+    {
+      "id": "yoga",
+      "en": "Yoga",
+      "close": {
+        "en": "Pilates"
+      },
+      "hints": [
+        {
+          "en": "Stretch"
+        },
+        {
+          "en": "Mats and calm poses"
+        }
+      ]
+    },
+    {
+      "id": "tug-of-war",
+      "en": "Tug of War",
+      "close": {
+        "en": "Sack Race"
+      },
+      "hints": [
+        {
+          "en": "Rope"
+        },
+        {
+          "en": "Two teams pull hard"
+        }
+      ]
+    },
+    {
+      "id": "hide-and-seek",
+      "en": "Hide and Seek",
+      "close": {
+        "en": "Tag"
+      },
+      "hints": [
+        {
+          "en": "Counting"
+        },
+        {
+          "en": "Count to ten, then look"
+        }
+      ],
+      "aliases": ["hide & seek"]
+    },
+    {
+      "id": "tag",
+      "en": "Tag",
+      "close": {
+        "en": "Hide and Seek"
+      },
+      "hints": [
+        {
+          "en": "Chase"
+        },
+        {
+          "en": "Tap someone, you're it"
+        }
+      ],
+      "aliases": ["tig"]
+    },
+    {
+      "id": "musical-chairs",
+      "en": "Musical Chairs",
+      "close": {
+        "en": "Pass the Parcel"
+      },
+      "hints": [
+        {
+          "en": "Party game"
+        },
+        {
+          "en": "Sit when the song stops"
+        }
+      ]
+    },
+    {
+      "id": "hopscotch",
+      "en": "Hopscotch",
+      "close": {
+        "en": "Marbles"
+      },
+      "hints": [
+        {
+          "en": "Chalk"
+        },
+        {
+          "en": "Hop through numbered squares"
+        }
+      ]
+    },
+    {
+      "id": "chess",
+      "en": "Chess",
+      "close": {
+        "en": "Checkers"
+      },
+      "hints": [
+        {
+          "en": "Board game"
+        },
+        {
+          "en": "Checkmate the king"
+        }
+      ]
+    },
+    {
+      "id": "checkers",
+      "en": "Checkers",
+      "close": {
+        "en": "Chess"
+      },
+      "hints": [
+        {
+          "en": "Red and black"
+        },
+        {
+          "en": "Jump over and get crowned"
+        }
+      ],
+      "aliases": ["draughts"]
+    },
+    {
+      "id": "dominoes",
+      "en": "Dominoes",
+      "close": {
+        "en": "Mahjong"
+      },
+      "hints": [
+        {
+          "en": "Tiles"
+        },
+        {
+          "en": "Match the dotted ends"
+        }
+      ],
+      "aliases": ["domino"]
+    },
+    {
+      "id": "jigsaw-puzzle",
+      "en": "Jigsaw Puzzle",
+      "close": {
+        "en": "Crossword"
+      },
+      "hints": [
+        {
+          "en": "Pieces"
+        },
+        {
+          "en": "Find the corners first"
+        }
+      ],
+      "aliases": ["jigsaw", "puzzle"]
+    },
+    {
+      "id": "crossword",
+      "en": "Crossword",
+      "close": {
+        "en": "Word Search"
+      },
+      "hints": [
+        {
+          "en": "Clues"
+        },
+        {
+          "en": "Across and down grid"
+        }
+      ],
+      "aliases": ["crossword puzzle"]
+    },
+    {
+      "id": "dice",
+      "en": "Dice",
+      "close": {
+        "en": "Playing Cards"
+      },
+      "hints": [
+        {
+          "en": "Roll"
+        },
+        {
+          "en": "Six sides with dots"
+        }
+      ],
+      "aliases": ["die"]
+    },
+    {
+      "id": "video-game",
+      "en": "Video Game",
+      "close": {
+        "en": "Board Game"
+      },
+      "hints": [
+        {
+          "en": "Controller"
+        },
+        {
+          "en": "Levels on a screen"
+        }
+      ],
+      "aliases": ["video games", "computer game", "gaming"]
+    },
+    {
+      "id": "trampoline",
+      "en": "Trampoline",
+      "close": {
+        "en": "Bouncy Castle"
+      },
+      "hints": [
+        {
+          "en": "Bounce"
+        },
+        {
+          "en": "Jump high on springs"
+        }
+      ],
+      "aliases": ["trampolining"]
+    },
+    {
+      "id": "skipping-rope",
+      "en": "Skipping Rope",
+      "close": {
+        "en": "Hula Hoop"
+      },
+      "hints": [
+        {
+          "en": "Jump"
+        },
+        {
+          "en": "Swing it over your head"
+        }
+      ],
+      "aliases": ["jump rope", "skipping"]
+    },
+    {
+      "id": "marbles",
+      "en": "Marbles",
+      "close": {
+        "en": "Jacks"
+      },
+      "hints": [
+        {
+          "en": "Glass balls"
+        },
+        {
+          "en": "Flick them in a ring"
+        }
+      ]
+    },
+    {
+      "id": "trophy",
+      "en": "Trophy",
+      "close": {
+        "en": "Shield"
+      },
+      "hints": [
+        {
+          "en": "Winner"
+        },
+        {
+          "en": "Shiny cup for champions"
+        }
+      ],
+      "aliases": ["cup", "trophies"]
+    },
+    {
+      "id": "gold-medal",
+      "en": "Gold Medal",
+      "close": {
+        "en": "Silver Medal"
+      },
+      "hints": [
+        {
+          "en": "First place"
+        },
+        {
+          "en": "Top step of the podium"
+        }
+      ]
+    },
+    {
+      "id": "penalty",
+      "en": "Penalty",
+      "close": {
+        "en": "Free Kick"
+      },
+      "hints": [
+        {
+          "en": "Spot"
+        },
+        {
+          "en": "One shot versus the keeper"
+        }
+      ],
+      "aliases": ["penalty kick", "penalty shootout"]
+    },
+    {
+      "id": "goalkeeper",
+      "en": "Goalkeeper",
+      "close": {
+        "en": "Defender"
+      },
+      "hints": [
+        {
+          "en": "Gloves"
+        },
+        {
+          "en": "Guards the net"
+        }
+      ],
+      "aliases": ["goalie", "keeper"]
+    },
+    {
+      "id": "red-card",
+      "en": "Red Card",
+      "close": {
+        "en": "Yellow Card"
+      },
+      "hints": [
+        {
+          "en": "Sent off"
+        },
+        {
+          "en": "Shown for a bad foul"
+        }
+      ]
+    },
+    {
+      "id": "hat-trick",
+      "en": "Hat Trick",
+      "close": {
+        "en": "Brace"
+      },
+      "hints": [
+        {
+          "en": "Three"
+        },
+        {
+          "en": "Three goals, one player"
+        }
+      ],
+      "aliases": ["hattrick"]
+    },
+    {
+      "id": "relay-race",
+      "en": "Relay Race",
+      "close": {
+        "en": "Hurdles"
+      },
+      "hints": [
+        {
+          "en": "Baton"
+        },
+        {
+          "en": "Four runners take turns"
+        }
+      ],
+      "aliases": ["relay"]
+    },
+    {
+      "id": "high-jump",
+      "en": "High Jump",
+      "close": {
+        "en": "Long Jump"
+      },
+      "hints": [
+        {
+          "en": "Leap"
+        },
+        {
+          "en": "Over a raised bar"
+        }
+      ]
+    },
+    {
+      "id": "javelin",
+      "en": "Javelin",
+      "close": {
+        "en": "Shot Put"
+      },
+      "hints": [
+        {
+          "en": "Throw"
+        },
+        {
+          "en": "Spear across the field"
+        }
+      ]
+    },
+    {
+      "id": "snooker",
+      "en": "Snooker",
+      "close": {
+        "en": "Pool"
+      },
+      "hints": [
+        {
+          "en": "Cue"
+        },
+        {
+          "en": "Pot the balls in pockets"
+        }
+      ],
+      "aliases": ["billiards"]
+    },
+    {
+      "id": "sudoku",
+      "en": "Sudoku",
+      "close": {
+        "en": "Kakuro"
+      },
+      "hints": [
+        {
+          "en": "Numbers"
+        },
+        {
+          "en": "Nine by nine grid"
+        }
+      ]
+    },
+    {
+      "id": "rock-paper-scissors",
+      "en": "Rock Paper Scissors",
+      "close": {
+        "en": "Coin Toss"
+      },
+      "hints": [
+        {
+          "en": "Hand game"
+        },
+        {
+          "en": "Three hand shapes"
+        }
+      ],
+      "aliases": ["roshambo", "paper scissors stone"]
+    },
+    {
+      "id": "charades",
+      "en": "Charades",
+      "close": {
+        "en": "Twenty Questions"
+      },
+      "hints": [
+        {
+          "en": "Acting"
+        },
+        {
+          "en": "Mime it without words"
+        }
+      ]
+    },
+    {
+      "id": "treasure-hunt",
+      "en": "Treasure Hunt",
+      "close": {
+        "en": "Scavenger Hunt"
+      },
+      "hints": [
+        {
+          "en": "Clues"
+        },
+        {
+          "en": "Follow the map to X"
+        }
+      ]
+    }
+  ]
+}

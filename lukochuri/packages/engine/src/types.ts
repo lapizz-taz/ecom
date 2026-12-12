@@ -1,18 +1,19 @@
 // Lukochuri engine types. Everything here is plain JSON-safe data so a GameState can be
 // stored in localStorage (one phone) or Durable Object storage (online) as it is.
 
-export type Lang = 'en' | 'bn';
+/** The game's languages: English (international words), Bangla (Bangladesh), Hindi (India). */
+export type Lang = 'en' | 'bn' | 'hi';
+export const LANGS: readonly Lang[] = ['en', 'bn', 'hi'];
 
-/** A string in both languages. */
-export interface Text {
-  en: string;
-  bn: string;
-}
+/** A string in one or more languages. A pack fills at least its own language. */
+export type Text = { [L in Lang]?: string };
 
 export interface Word {
   id: string;
+  /** English, or the word spelled in Latin letters (Bangla and Hindi packs): also a guess form. */
   en: string;
-  bn: string;
+  bn?: string;
+  hi?: string;
   /** A close but different word, given to the imposter in blind mode. */
   close?: Text;
   hints: Text[];
@@ -21,6 +22,8 @@ export interface Word {
 
 export interface Pack {
   id: string;
+  /** Whose words these are: English packs, Bangladesh packs (Bangla) or India packs (Hindi). */
+  lang: Lang;
   name: Text;
   emoji: string;
   premium: boolean;
@@ -36,7 +39,8 @@ export interface Catalog {
 export type Mode = 'classic' | 'easy' | 'blind' | 'doubleTrouble' | 'ghostRound' | 'chaos';
 export type ImposterCount = 1 | 2 | 'auto';
 export type HintLevel = 'off' | 'vague' | 'strong';
-export type Language = 'en' | 'bn' | 'both';
+/** The language the words are shown in: the language of the phone that set up the game. */
+export type Language = Lang;
 
 export interface Settings {
   mode: Mode;

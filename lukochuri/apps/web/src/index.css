@@ -16,8 +16,9 @@
   --color-glow: #ffb321;
   --color-ember: #2a1a02;
 
-  --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'Hind Siliguri', 'Hind', ui-sans-serif, system-ui, sans-serif;
   --font-bangla: 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
+  --font-hindi: 'Hind', 'Inter', ui-sans-serif, sans-serif;
 
   --radius-card: 1.75rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -50,6 +51,10 @@ html[data-theme='light'] {
   /* Bangla script sits taller: give it the Bangla face first and more line height. */
   html:lang(bn) {
     font-family: var(--font-bangla);
+  }
+  /* Devanagari: the Hind face (a sibling of Hind Siliguri) so both scripts look related. */
+  html:lang(hi) {
+    font-family: var(--font-hindi);
   }
   body {
     min-height: 100dvh;

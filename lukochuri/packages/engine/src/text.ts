@@ -1,6 +1,6 @@
 // Text cleaning (names, clues) and Last Gasp guess matching.
 
-import type { Word } from './types';
+import type { Lang, Text, Word } from './types';
 
 /** Strips HTML, control characters and extra spaces, then cuts to `max` characters. */
 export function cleanText(input: unknown, max: number): string {
@@ -27,10 +27,21 @@ export function normalizeGuess(input: string): string {
     .replace(/\s+/gu, '');
 }
 
-/** True when the guess matches the word's English or Bangla form or any alias. */
-export function matchGuess(guess: string, word: Pick<Word, 'en' | 'bn' | 'aliases'>): boolean {
+/** True when the guess matches any form of the word (English or Latin spelling, Bangla, Hindi, aliases). */
+export function matchGuess(
+  guess: string,
+  word: Pick<Word, 'en' | 'bn' | 'hi' | 'aliases'>,
+): boolean {
   const g = normalizeGuess(guess);
   if (!g) return false;
-  const forms = [word.en, word.bn, ...(word.aliases ?? [])];
+  const forms = [word.en, word.bn, word.hi, ...(word.aliases ?? [])].filter(
+    (f): f is string => !!f,
+  );
   return forms.some((form) => normalizeGuess(form) === g);
+}
+
+/** The text in the language asked for, else English, else whatever the pack has. */
+export function textIn(t: Text | null | undefined, lang: Lang | string): string {
+  if (!t) return '';
+  return t[lang as Lang] ?? t.en ?? t.bn ?? t.hi ?? '';
 }

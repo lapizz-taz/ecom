@@ -2,7 +2,7 @@
 // WebSocket Hibernation API, so an idle room costs nothing while its sockets stay open.
 
 import { DurableObject } from 'cloudflare:workers';
-import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import { catalogFor, DEFAULT_PACKS } from '@lukochuri/content';
 import { RoomCore, type Attachment, type RoomIO, type RoomRecord } from './core';
 import type { ServerMessage } from './protocol';
 import { randomHex } from './random';
@@ -46,7 +46,7 @@ export class Room extends DurableObject<Env> {
         }
       },
     };
-    this.core = new RoomCore(io, CATALOG, { packIds: [...DEFAULT_PACK_IDS] });
+    this.core = new RoomCore(io, CATALOG, { packIds: [...DEFAULT_PACKS.en] });
     // Answer the plain ping without waking the room.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
   }

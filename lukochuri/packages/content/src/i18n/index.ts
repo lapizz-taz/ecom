@@ -1,13 +1,19 @@
-// Tiny i18n: two dictionaries, {placeholder} filling, .one/.other plurals and Bangla digits.
+// Tiny i18n: three dictionaries (English, Bangla, Hindi), {placeholder} filling, .one/.other
+// plurals and Bangla digits. Hindi uses the usual 0–9.
 
+import { textIn, type Lang, type Text } from '@lukochuri/engine';
 import { bn } from './bn';
 import { en, type Dictionary, type MessageKey } from './en';
+import { hi } from './hi';
 
-export type UiLang = 'en' | 'bn';
+export type UiLang = Lang;
 export type { Dictionary, MessageKey };
-export { en, bn };
+export { en, bn, hi };
 
-export const DICTIONARIES: Record<UiLang, Dictionary> = { en, bn };
+export const DICTIONARIES: Record<UiLang, Dictionary> = { en, bn, hi };
+
+/** Each language's own name, as shown in the language list. */
+export const LANGUAGE_NAMES: Record<UiLang, string> = { en: 'English', bn: 'বাংলা', hi: 'हिन्दी' };
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
@@ -48,8 +54,7 @@ export function translateCount(lang: UiLang, base: PluralBase, count: number, va
   return translate(lang, key, { ...vars, count });
 }
 
-/** A Text-like pair in the chosen word language ('both' joins them). */
-export function pick(text: { en: string; bn: string }, lang: UiLang | 'both'): string {
-  if (lang === 'both') return text.en === text.bn ? text.en : `${text.bn} · ${text.en}`;
-  return text[lang];
+/** A text in the chosen language, falling back to English (or any language the text has). */
+export function pick(text: Text, lang: UiLang | string): string {
+  return textIn(text, lang);
 }

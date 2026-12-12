@@ -15,6 +15,7 @@ function word(i: number, extra: Record<string, unknown> = {}) {
 function pack(n: number, extra: Record<string, unknown> = {}, words?: unknown[]) {
   return {
     id: 'test-pack',
+    lang: 'bn',
     name: { en: 'Test', bn: 'পরীক্ষা' },
     emoji: '🧪',
     premium: false,
@@ -54,7 +55,7 @@ describe('validatePacks', () => {
     for (const p of bad) expect(validatePacks([p], builtIn).ok).toBe(false);
   });
 
-  it('fails on missing Bangla', () => {
+  it('fails when a Bangla pack has no Bangla', () => {
     const cases = [
       word(1, { bn: 'Thing' }),
       word(1, { close: { en: 'Item', bn: 'Item' } }),
@@ -65,10 +66,10 @@ describe('validatePacks', () => {
         [pack(60, {}, [w, ...Array.from({ length: 59 }, (_, i) => word(i + 2))])],
         builtIn,
       );
-      expect(r.errors.join('\n')).toMatch(/has no Bangla/);
+      expect(r.errors.join('\n')).toMatch(/is not in Bangla/);
     }
     expect(validatePacks([pack(60, { name: { en: 'T', bn: 'T' } })], builtIn).errors[0]).toMatch(
-      /name.bn has no Bangla/,
+      /name.bn is not in Bangla/,
     );
   });
 

@@ -1,0 +1,1002 @@
+{
+  "id": "en-everyday",
+  "lang": "en",
+  "name": {
+    "en": "Everyday Objects"
+  },
+  "emoji": "🧺",
+  "premium": false,
+  "words": [
+    {
+      "id": "toothbrush",
+      "en": "Toothbrush",
+      "close": {
+        "en": "Dental Floss"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Used twice daily with paste"
+        }
+      ],
+      "aliases": ["toothbrushes"]
+    },
+    {
+      "id": "hairbrush",
+      "en": "Hairbrush",
+      "close": {
+        "en": "Comb"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Bristles for tangled hair"
+        }
+      ],
+      "aliases": ["hair brush", "hairbrushes"]
+    },
+    {
+      "id": "towel",
+      "en": "Towel",
+      "close": {
+        "en": "Bathrobe"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Dries you after a shower"
+        }
+      ],
+      "aliases": ["towels"]
+    },
+    {
+      "id": "soap",
+      "en": "Soap",
+      "close": {
+        "en": "Shampoo"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Bar that makes bubbles"
+        }
+      ],
+      "aliases": ["soap bar"]
+    },
+    {
+      "id": "toilet-paper",
+      "en": "Toilet Paper",
+      "close": {
+        "en": "Paper Towel"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Rolls on a holder"
+        }
+      ],
+      "aliases": ["toilet roll", "loo roll", "bathroom tissue"]
+    },
+    {
+      "id": "hair-dryer",
+      "en": "Hair Dryer",
+      "close": {
+        "en": "Hair Straightener"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Blows hot air"
+        }
+      ],
+      "aliases": ["hairdryer", "blow dryer"]
+    },
+    {
+      "id": "razor",
+      "en": "Razor",
+      "close": {
+        "en": "Tweezers"
+      },
+      "hints": [
+        {
+          "en": "Bathroom"
+        },
+        {
+          "en": "Sharp blade for shaving"
+        }
+      ],
+      "aliases": ["razors"]
+    },
+    {
+      "id": "scissors",
+      "en": "Scissors",
+      "close": {
+        "en": "Nail Clippers"
+      },
+      "hints": [
+        {
+          "en": "Desk"
+        },
+        {
+          "en": "Two blades that cut paper"
+        }
+      ]
+    },
+    {
+      "id": "stapler",
+      "en": "Stapler",
+      "close": {
+        "en": "Paper Clip"
+      },
+      "hints": [
+        {
+          "en": "Office"
+        },
+        {
+          "en": "Clicks metal through paper"
+        }
+      ],
+      "aliases": ["staplers"]
+    },
+    {
+      "id": "pencil",
+      "en": "Pencil",
+      "close": {
+        "en": "Crayon"
+      },
+      "hints": [
+        {
+          "en": "Stationery"
+        },
+        {
+          "en": "Needs sharpening"
+        }
+      ],
+      "aliases": ["pencils"]
+    },
+    {
+      "id": "eraser",
+      "en": "Eraser",
+      "close": {
+        "en": "Correction Fluid"
+      },
+      "hints": [
+        {
+          "en": "Stationery"
+        },
+        {
+          "en": "Rubs out mistakes"
+        }
+      ],
+      "aliases": ["rubber", "erasers"]
+    },
+    {
+      "id": "notebook",
+      "en": "Notebook",
+      "close": {
+        "en": "Diary"
+      },
+      "hints": [
+        {
+          "en": "Stationery"
+        },
+        {
+          "en": "Lined pages bound together"
+        }
+      ],
+      "aliases": ["notebooks", "exercise book"]
+    },
+    {
+      "id": "envelope",
+      "en": "Envelope",
+      "close": {
+        "en": "Postcard"
+      },
+      "hints": [
+        {
+          "en": "Mail"
+        },
+        {
+          "en": "Paper pocket for a letter"
+        }
+      ],
+      "aliases": ["envelopes"]
+    },
+    {
+      "id": "key",
+      "en": "Key",
+      "close": {
+        "en": "Padlock"
+      },
+      "hints": [
+        {
+          "en": "Pocket"
+        },
+        {
+          "en": "Opens the front door"
+        }
+      ],
+      "aliases": ["keys"]
+    },
+    {
+      "id": "lamp",
+      "en": "Lamp",
+      "close": {
+        "en": "Lantern"
+      },
+      "hints": [
+        {
+          "en": "Light"
+        },
+        {
+          "en": "Sits on a bedside table"
+        }
+      ],
+      "aliases": ["lamps"]
+    },
+    {
+      "id": "light-bulb",
+      "en": "Light Bulb",
+      "close": {
+        "en": "Candle"
+      },
+      "hints": [
+        {
+          "en": "Glow"
+        },
+        {
+          "en": "Screws into a socket"
+        }
+      ],
+      "aliases": ["lightbulb", "bulb"]
+    },
+    {
+      "id": "alarm-clock",
+      "en": "Alarm Clock",
+      "close": {
+        "en": "Hourglass"
+      },
+      "hints": [
+        {
+          "en": "Bedside"
+        },
+        {
+          "en": "Rings to wake you"
+        }
+      ],
+      "aliases": ["alarm"]
+    },
+    {
+      "id": "mirror",
+      "en": "Mirror",
+      "close": {
+        "en": "Window"
+      },
+      "hints": [
+        {
+          "en": "Glass"
+        },
+        {
+          "en": "Shows your reflection"
+        }
+      ],
+      "aliases": ["mirrors"]
+    },
+    {
+      "id": "hanger",
+      "en": "Hanger",
+      "close": {
+        "en": "Hook"
+      },
+      "hints": [
+        {
+          "en": "Wardrobe"
+        },
+        {
+          "en": "Holds shirts in the closet"
+        }
+      ],
+      "aliases": ["coat hanger", "clothes hanger"]
+    },
+    {
+      "id": "iron",
+      "en": "Iron",
+      "close": {
+        "en": "Steamer"
+      },
+      "hints": [
+        {
+          "en": "Laundry"
+        },
+        {
+          "en": "Hot plate smooths creases"
+        }
+      ],
+      "aliases": ["clothes iron"]
+    },
+    {
+      "id": "washing-machine",
+      "en": "Washing Machine",
+      "close": {
+        "en": "Tumble Dryer"
+      },
+      "hints": [
+        {
+          "en": "Laundry"
+        },
+        {
+          "en": "Spins dirty clothes clean"
+        }
+      ],
+      "aliases": ["washer"]
+    },
+    {
+      "id": "laundry-basket",
+      "en": "Laundry Basket",
+      "close": {
+        "en": "Wardrobe"
+      },
+      "hints": [
+        {
+          "en": "Bedroom"
+        },
+        {
+          "en": "Where dirty clothes wait"
+        }
+      ],
+      "aliases": ["hamper", "laundry hamper", "clothes basket"]
+    },
+    {
+      "id": "clothes-peg",
+      "en": "Clothes Peg",
+      "close": {
+        "en": "Bulldog Clip"
+      },
+      "hints": [
+        {
+          "en": "Outdoors"
+        },
+        {
+          "en": "Pinches wet shirts on lines"
+        }
+      ],
+      "aliases": ["clothespin", "peg", "pegs"]
+    },
+    {
+      "id": "vacuum-cleaner",
+      "en": "Vacuum Cleaner",
+      "close": {
+        "en": "Leaf Blower"
+      },
+      "hints": [
+        {
+          "en": "Cleaning"
+        },
+        {
+          "en": "Sucks dust from carpets"
+        }
+      ],
+      "aliases": ["vacuum"]
+    },
+    {
+      "id": "broom",
+      "en": "Broom",
+      "close": {
+        "en": "Mop"
+      },
+      "hints": [
+        {
+          "en": "Cleaning"
+        },
+        {
+          "en": "Sweeps the floor"
+        }
+      ],
+      "aliases": ["brooms"]
+    },
+    {
+      "id": "bucket",
+      "en": "Bucket",
+      "close": {
+        "en": "Watering Can"
+      },
+      "hints": [
+        {
+          "en": "Cleaning"
+        },
+        {
+          "en": "Carries water, has a handle"
+        }
+      ],
+      "aliases": ["pail", "buckets"]
+    },
+    {
+      "id": "sponge",
+      "en": "Sponge",
+      "close": {
+        "en": "Scrubbing Brush"
+      },
+      "hints": [
+        {
+          "en": "Sink"
+        },
+        {
+          "en": "Soaks up water, squishy"
+        }
+      ],
+      "aliases": ["sponges"]
+    },
+    {
+      "id": "kettle",
+      "en": "Kettle",
+      "close": {
+        "en": "Coffee Maker"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Boils water for tea"
+        }
+      ],
+      "aliases": ["kettles"]
+    },
+    {
+      "id": "toaster",
+      "en": "Toaster",
+      "close": {
+        "en": "Sandwich Press"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Pops up browned bread"
+        }
+      ],
+      "aliases": ["toasters"]
+    },
+    {
+      "id": "microwave",
+      "en": "Microwave",
+      "close": {
+        "en": "Oven"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Heats leftovers, then beeps"
+        }
+      ],
+      "aliases": ["microwave oven"]
+    },
+    {
+      "id": "fridge",
+      "en": "Fridge",
+      "close": {
+        "en": "Freezer"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Keeps food cold"
+        }
+      ],
+      "aliases": ["refrigerator", "fridges"]
+    },
+    {
+      "id": "frying-pan",
+      "en": "Frying Pan",
+      "close": {
+        "en": "Saucepan"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Flat, for cooking eggs"
+        }
+      ],
+      "aliases": ["skillet", "frypan"]
+    },
+    {
+      "id": "mug",
+      "en": "Mug",
+      "close": {
+        "en": "Teacup"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Big handled cup"
+        }
+      ],
+      "aliases": ["mugs", "coffee mug"]
+    },
+    {
+      "id": "fork",
+      "en": "Fork",
+      "close": {
+        "en": "Spoon"
+      },
+      "hints": [
+        {
+          "en": "Cutlery"
+        },
+        {
+          "en": "Has prongs for stabbing food"
+        }
+      ],
+      "aliases": ["forks"]
+    },
+    {
+      "id": "chopsticks",
+      "en": "Chopsticks",
+      "close": {
+        "en": "Skewer"
+      },
+      "hints": [
+        {
+          "en": "Dining"
+        },
+        {
+          "en": "Pair of thin sticks"
+        }
+      ],
+      "aliases": ["chopstick"]
+    },
+    {
+      "id": "plate",
+      "en": "Plate",
+      "close": {
+        "en": "Bowl"
+      },
+      "hints": [
+        {
+          "en": "Tableware"
+        },
+        {
+          "en": "Flat dish for dinner"
+        }
+      ],
+      "aliases": ["plates", "dish"]
+    },
+    {
+      "id": "bottle-opener",
+      "en": "Bottle Opener",
+      "close": {
+        "en": "Corkscrew"
+      },
+      "hints": [
+        {
+          "en": "Kitchen drawer"
+        },
+        {
+          "en": "Pops off metal caps"
+        }
+      ],
+      "aliases": ["opener"]
+    },
+    {
+      "id": "rolling-pin",
+      "en": "Rolling Pin",
+      "close": {
+        "en": "Whisk"
+      },
+      "hints": [
+        {
+          "en": "Baking"
+        },
+        {
+          "en": "Flattens dough"
+        }
+      ],
+      "aliases": ["rolling pins"]
+    },
+    {
+      "id": "cutting-board",
+      "en": "Cutting Board",
+      "close": {
+        "en": "Tray"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Chop vegetables on it"
+        }
+      ],
+      "aliases": ["chopping board"]
+    },
+    {
+      "id": "oven-glove",
+      "en": "Oven Glove",
+      "close": {
+        "en": "Apron"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Protects hands from hot trays"
+        }
+      ],
+      "aliases": ["oven mitt", "oven gloves"]
+    },
+    {
+      "id": "trash-can",
+      "en": "Trash Can",
+      "close": {
+        "en": "Recycling Box"
+      },
+      "hints": [
+        {
+          "en": "Kitchen corner"
+        },
+        {
+          "en": "Where waste goes"
+        }
+      ],
+      "aliases": ["bin", "rubbish bin", "garbage can", "wastebasket"]
+    },
+    {
+      "id": "doormat",
+      "en": "Doormat",
+      "close": {
+        "en": "Rug"
+      },
+      "hints": [
+        {
+          "en": "Front door"
+        },
+        {
+          "en": "Wipe your shoes on it"
+        }
+      ],
+      "aliases": ["door mat"]
+    },
+    {
+      "id": "doorbell",
+      "en": "Doorbell",
+      "close": {
+        "en": "Door Knocker"
+      },
+      "hints": [
+        {
+          "en": "Visitors"
+        },
+        {
+          "en": "Press it and it rings"
+        }
+      ],
+      "aliases": ["doorbells"]
+    },
+    {
+      "id": "curtains",
+      "en": "Curtains",
+      "close": {
+        "en": "Blinds"
+      },
+      "hints": [
+        {
+          "en": "Window"
+        },
+        {
+          "en": "Close them at night"
+        }
+      ],
+      "aliases": ["curtain", "drapes"]
+    },
+    {
+      "id": "sofa",
+      "en": "Sofa",
+      "close": {
+        "en": "Armchair"
+      },
+      "hints": [
+        {
+          "en": "Living room"
+        },
+        {
+          "en": "Seats three facing the TV"
+        }
+      ],
+      "aliases": ["couch", "settee", "sofas"]
+    },
+    {
+      "id": "cushion",
+      "en": "Cushion",
+      "close": {
+        "en": "Bean Bag"
+      },
+      "hints": [
+        {
+          "en": "Living room"
+        },
+        {
+          "en": "Soft square on the couch"
+        }
+      ],
+      "aliases": ["cushions"]
+    },
+    {
+      "id": "ladder",
+      "en": "Ladder",
+      "close": {
+        "en": "Stepstool"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Climb it to reach high"
+        }
+      ],
+      "aliases": ["ladders"]
+    },
+    {
+      "id": "hammer",
+      "en": "Hammer",
+      "close": {
+        "en": "Mallet"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Bangs in nails"
+        }
+      ],
+      "aliases": ["hammers"]
+    },
+    {
+      "id": "screwdriver",
+      "en": "Screwdriver",
+      "close": {
+        "en": "Wrench"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Twist to tighten"
+        }
+      ],
+      "aliases": ["screwdrivers"]
+    },
+    {
+      "id": "tape-measure",
+      "en": "Tape Measure",
+      "close": {
+        "en": "Ruler"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Pulls out, snaps back"
+        }
+      ],
+      "aliases": ["measuring tape"]
+    },
+    {
+      "id": "flashlight",
+      "en": "Flashlight",
+      "close": {
+        "en": "Headlamp"
+      },
+      "hints": [
+        {
+          "en": "Dark"
+        },
+        {
+          "en": "Handheld battery beam"
+        }
+      ],
+      "aliases": ["torch", "flashlights"]
+    },
+    {
+      "id": "battery",
+      "en": "Battery",
+      "close": {
+        "en": "Power Bank"
+      },
+      "hints": [
+        {
+          "en": "Power"
+        },
+        {
+          "en": "Has a plus and minus"
+        }
+      ],
+      "aliases": ["batteries"]
+    },
+    {
+      "id": "charger",
+      "en": "Charger",
+      "close": {
+        "en": "Extension Cord"
+      },
+      "hints": [
+        {
+          "en": "Power"
+        },
+        {
+          "en": "Plug in, refills your phone"
+        }
+      ],
+      "aliases": ["phone charger", "chargers"]
+    },
+    {
+      "id": "calculator",
+      "en": "Calculator",
+      "close": {
+        "en": "Abacus"
+      },
+      "hints": [
+        {
+          "en": "Maths"
+        },
+        {
+          "en": "Buttons for adding up"
+        }
+      ],
+      "aliases": ["calculators"]
+    },
+    {
+      "id": "glue",
+      "en": "Glue",
+      "close": {
+        "en": "Sticky Tape"
+      },
+      "hints": [
+        {
+          "en": "Craft"
+        },
+        {
+          "en": "Sticks paper together"
+        }
+      ],
+      "aliases": ["glue stick"]
+    },
+    {
+      "id": "paintbrush",
+      "en": "Paintbrush",
+      "close": {
+        "en": "Paint Roller"
+      },
+      "hints": [
+        {
+          "en": "Art"
+        },
+        {
+          "en": "Bristles dipped in colour"
+        }
+      ],
+      "aliases": ["paint brush", "paintbrushes"]
+    },
+    {
+      "id": "piggy-bank",
+      "en": "Piggy Bank",
+      "close": {
+        "en": "Purse"
+      },
+      "hints": [
+        {
+          "en": "Saving"
+        },
+        {
+          "en": "Shake it to hear coins"
+        }
+      ],
+      "aliases": ["money box"]
+    },
+    {
+      "id": "teddy-bear",
+      "en": "Teddy Bear",
+      "close": {
+        "en": "Rag Doll"
+      },
+      "hints": [
+        {
+          "en": "Toy"
+        },
+        {
+          "en": "Soft cuddly bedtime friend"
+        }
+      ],
+      "aliases": ["teddy", "teddies"]
+    },
+    {
+      "id": "balloon",
+      "en": "Balloon",
+      "close": {
+        "en": "Kite"
+      },
+      "hints": [
+        {
+          "en": "Party"
+        },
+        {
+          "en": "Blow it up, then pop"
+        }
+      ],
+      "aliases": ["balloons"]
+    },
+    {
+      "id": "thermometer",
+      "en": "Thermometer",
+      "close": {
+        "en": "Stethoscope"
+      },
+      "hints": [
+        {
+          "en": "Health"
+        },
+        {
+          "en": "Checks for a fever"
+        }
+      ],
+      "aliases": ["thermometers"]
+    },
+    {
+      "id": "bandage",
+      "en": "Bandage",
+      "close": {
+        "en": "Sling"
+      },
+      "hints": [
+        {
+          "en": "First aid"
+        },
+        {
+          "en": "Wraps a sprained wrist"
+        }
+      ],
+      "aliases": ["bandages"]
+    },
+    {
+      "id": "tissues",
+      "en": "Tissues",
+      "close": {
+        "en": "Napkin"
+      },
+      "hints": [
+        {
+          "en": "Cold"
+        },
+        {
+          "en": "For blowing your nose"
+        }
+      ],
+      "aliases": ["tissue", "tissue box"]
+    }
+  ]
+}

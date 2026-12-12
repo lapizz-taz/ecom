@@ -1,0 +1,517 @@
+{
+  "id": "en-movies",
+  "lang": "en",
+  "name": {
+    "en": "Movie Night"
+  },
+  "emoji": "🎬",
+  "premium": true,
+  "words": [
+    {
+      "id": "plot-twist",
+      "en": "Plot Twist",
+      "close": {
+        "en": "Cliffhanger"
+      },
+      "hints": [
+        {
+          "en": "Surprise"
+        },
+        {
+          "en": "Didn't see that coming"
+        }
+      ],
+      "aliases": ["twist"]
+    },
+    {
+      "id": "villain",
+      "en": "Villain",
+      "close": {
+        "en": "Henchman"
+      },
+      "hints": [
+        {
+          "en": "Evil"
+        },
+        {
+          "en": "Wicked plan and a lair"
+        }
+      ],
+      "aliases": ["baddie", "bad guy", "antagonist"]
+    },
+    {
+      "id": "hero",
+      "en": "Hero",
+      "close": {
+        "en": "Sidekick"
+      },
+      "hints": [
+        {
+          "en": "Brave"
+        },
+        {
+          "en": "Saves the day"
+        }
+      ],
+      "aliases": ["protagonist", "heroine"]
+    },
+    {
+      "id": "sidekick",
+      "en": "Sidekick",
+      "close": {
+        "en": "Mentor"
+      },
+      "hints": [
+        {
+          "en": "Helper"
+        },
+        {
+          "en": "Loyal partner of the lead"
+        }
+      ]
+    },
+    {
+      "id": "sequel",
+      "en": "Sequel",
+      "close": {
+        "en": "Prequel"
+      },
+      "hints": [
+        {
+          "en": "Part two"
+        },
+        {
+          "en": "Story continues later"
+        }
+      ],
+      "aliases": ["sequels"]
+    },
+    {
+      "id": "remake",
+      "en": "Remake",
+      "close": {
+        "en": "Reboot"
+      },
+      "hints": [
+        {
+          "en": "Again"
+        },
+        {
+          "en": "New version of old film"
+        }
+      ],
+      "aliases": ["remakes"]
+    },
+    {
+      "id": "cinema",
+      "en": "Cinema",
+      "close": {
+        "en": "Drive-In"
+      },
+      "hints": [
+        {
+          "en": "Big screen"
+        },
+        {
+          "en": "Seats, tickets and darkness"
+        }
+      ],
+      "aliases": ["movie theater", "movie theatre", "the movies", "the pictures"]
+    },
+    {
+      "id": "horror-film",
+      "en": "Horror Film",
+      "close": {
+        "en": "Thriller"
+      },
+      "hints": [
+        {
+          "en": "Scary"
+        },
+        {
+          "en": "Screams in the dark"
+        }
+      ],
+      "aliases": ["horror", "horror movie", "scary movie"]
+    },
+    {
+      "id": "romantic-comedy",
+      "en": "Romantic Comedy",
+      "close": {
+        "en": "Drama"
+      },
+      "hints": [
+        {
+          "en": "Love"
+        },
+        {
+          "en": "Meet-cute, laughs and a kiss"
+        }
+      ],
+      "aliases": ["romcom"]
+    },
+    {
+      "id": "western",
+      "en": "Western",
+      "close": {
+        "en": "Action Film"
+      },
+      "hints": [
+        {
+          "en": "Cowboys"
+        },
+        {
+          "en": "Saloons, horses and duels"
+        }
+      ],
+      "aliases": ["cowboy film", "western movie"]
+    },
+    {
+      "id": "documentary",
+      "en": "Documentary",
+      "close": {
+        "en": "Biopic"
+      },
+      "hints": [
+        {
+          "en": "Real life"
+        },
+        {
+          "en": "Narrator explains the facts"
+        }
+      ],
+      "aliases": ["doc", "documentaries"]
+    },
+    {
+      "id": "musical",
+      "en": "Musical",
+      "close": {
+        "en": "Dance Film"
+      },
+      "hints": [
+        {
+          "en": "Singing"
+        },
+        {
+          "en": "Songs replace the talking"
+        }
+      ],
+      "aliases": ["musicals"]
+    },
+    {
+      "id": "science-fiction",
+      "en": "Science Fiction",
+      "close": {
+        "en": "Fantasy"
+      },
+      "hints": [
+        {
+          "en": "Future"
+        },
+        {
+          "en": "Spaceships and aliens"
+        }
+      ],
+      "aliases": ["sci-fi", "sf"]
+    },
+    {
+      "id": "cartoon",
+      "en": "Cartoon",
+      "close": {
+        "en": "Puppet Show"
+      },
+      "hints": [
+        {
+          "en": "Drawn"
+        },
+        {
+          "en": "Animated characters for kids"
+        }
+      ],
+      "aliases": ["animation", "animated film", "cartoons"]
+    },
+    {
+      "id": "superhero",
+      "en": "Superhero",
+      "close": {
+        "en": "Supervillain"
+      },
+      "hints": [
+        {
+          "en": "Powers"
+        },
+        {
+          "en": "Cape, mask, saves cities"
+        }
+      ],
+      "aliases": ["superheroes"]
+    },
+    {
+      "id": "car-chase",
+      "en": "Car Chase",
+      "close": {
+        "en": "Shootout"
+      },
+      "hints": [
+        {
+          "en": "Speed"
+        },
+        {
+          "en": "Screeching tyres through traffic"
+        }
+      ],
+      "aliases": ["car chases"]
+    },
+    {
+      "id": "happy-ending",
+      "en": "Happy Ending",
+      "close": {
+        "en": "Sad Ending"
+      },
+      "hints": [
+        {
+          "en": "Smiles"
+        },
+        {
+          "en": "Ride off into sunset"
+        }
+      ]
+    },
+    {
+      "id": "cliffhanger",
+      "en": "Cliffhanger",
+      "close": {
+        "en": "Plot Twist"
+      },
+      "hints": [
+        {
+          "en": "Suspense"
+        },
+        {
+          "en": "To be continued"
+        }
+      ]
+    },
+    {
+      "id": "jump-scare",
+      "en": "Jump Scare",
+      "close": {
+        "en": "Creepy Music"
+      },
+      "hints": [
+        {
+          "en": "Startle"
+        },
+        {
+          "en": "Something leaps out suddenly"
+        }
+      ]
+    },
+    {
+      "id": "trailer",
+      "en": "Trailer",
+      "close": {
+        "en": "Teaser"
+      },
+      "hints": [
+        {
+          "en": "Preview"
+        },
+        {
+          "en": "Clips before release"
+        }
+      ],
+      "aliases": ["trailers"]
+    },
+    {
+      "id": "red-carpet",
+      "en": "Red Carpet",
+      "close": {
+        "en": "Premiere"
+      },
+      "hints": [
+        {
+          "en": "Glamour"
+        },
+        {
+          "en": "Stars pose for photographers"
+        }
+      ]
+    },
+    {
+      "id": "special-effects",
+      "en": "Special Effects",
+      "close": {
+        "en": "Green Screen"
+      },
+      "hints": [
+        {
+          "en": "Fake"
+        },
+        {
+          "en": "Explosions made by computer"
+        }
+      ],
+      "aliases": ["sfx", "vfx", "cgi"]
+    },
+    {
+      "id": "subtitles",
+      "en": "Subtitles",
+      "close": {
+        "en": "Dubbing"
+      },
+      "hints": [
+        {
+          "en": "Reading"
+        },
+        {
+          "en": "Words under the picture"
+        }
+      ],
+      "aliases": ["captions"]
+    },
+    {
+      "id": "box-office",
+      "en": "Box Office",
+      "close": {
+        "en": "Ticket Booth"
+      },
+      "hints": [
+        {
+          "en": "Money"
+        },
+        {
+          "en": "Weekend takings and records"
+        }
+      ]
+    },
+    {
+      "id": "blockbuster",
+      "en": "Blockbuster",
+      "close": {
+        "en": "Flop"
+      },
+      "hints": [
+        {
+          "en": "Hit"
+        },
+        {
+          "en": "Huge summer film"
+        }
+      ],
+      "aliases": ["blockbusters"]
+    },
+    {
+      "id": "flashback",
+      "en": "Flashback",
+      "close": {
+        "en": "Dream Sequence"
+      },
+      "hints": [
+        {
+          "en": "Memory"
+        },
+        {
+          "en": "Scene from the past"
+        }
+      ],
+      "aliases": ["flashbacks"]
+    },
+    {
+      "id": "slow-motion",
+      "en": "Slow Motion",
+      "close": {
+        "en": "Freeze Frame"
+      },
+      "hints": [
+        {
+          "en": "Dramatic"
+        },
+        {
+          "en": "Bullets crawl through air"
+        }
+      ],
+      "aliases": ["slow-mo"]
+    },
+    {
+      "id": "heist",
+      "en": "Heist",
+      "close": {
+        "en": "Prison Break"
+      },
+      "hints": [
+        {
+          "en": "Crew"
+        },
+        {
+          "en": "Plan to steal diamonds"
+        }
+      ],
+      "aliases": ["heist film", "heist movie"]
+    },
+    {
+      "id": "time-travel",
+      "en": "Time Travel",
+      "close": {
+        "en": "Parallel Universe"
+      },
+      "hints": [
+        {
+          "en": "Machine"
+        },
+        {
+          "en": "Back to the past"
+        }
+      ],
+      "aliases": ["time machine"]
+    },
+    {
+      "id": "zombie-apocalypse",
+      "en": "Zombie Apocalypse",
+      "close": {
+        "en": "Alien Invasion"
+      },
+      "hints": [
+        {
+          "en": "Undead"
+        },
+        {
+          "en": "Survivors hide from hordes"
+        }
+      ],
+      "aliases": ["zombies", "zombie movie", "zombie film"]
+    },
+    {
+      "id": "spoiler",
+      "en": "Spoiler",
+      "close": {
+        "en": "Trailer"
+      },
+      "hints": [
+        {
+          "en": "Ruined"
+        },
+        {
+          "en": "Telling how it ends"
+        }
+      ],
+      "aliases": ["spoilers"]
+    },
+    {
+      "id": "end-credits",
+      "en": "End Credits",
+      "close": {
+        "en": "Opening Titles"
+      },
+      "hints": [
+        {
+          "en": "Scroll"
+        },
+        {
+          "en": "Names roll as you leave"
+        }
+      ],
+      "aliases": ["credits", "closing credits"]
+    }
+  ]
+}

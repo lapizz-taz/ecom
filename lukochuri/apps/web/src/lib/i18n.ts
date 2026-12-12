@@ -3,14 +3,13 @@
 import {
   en,
   formatNumber,
-  pick,
   translate,
   translateCount,
   type MessageKey,
   type UiLang,
   type Vars,
 } from '@lukochuri/content/i18n';
-import type { Language, Text } from '@lukochuri/engine';
+import { textIn, type Language, type Text } from '@lukochuri/engine';
 import { useApp } from '../store/app';
 
 type CountBase = Parameters<typeof translateCount>[1];
@@ -30,7 +29,7 @@ export function makeT(lang: UiLang): T {
     t: (key, vars) => translate(lang, key, vars),
     tc: (base, count, vars) => translateCount(lang, base, count, vars),
     n: (value) => formatNumber(value, lang),
-    text: (value) => value[lang],
+    text: (value) => textIn(value, lang),
   };
 }
 
@@ -38,9 +37,9 @@ export function useT(): T {
   return makeT(useApp((s) => s.prefs.lang));
 }
 
-/** A secret word in the game's word language ('both' gives Bangla · English). */
+/** A secret word in the game's card language (falls back to the spelling it has). */
 export function wordIn(value: Text, language: Language): string {
-  return pick(value, language);
+  return textIn(value, language);
 }
 
 /** The message for an error code from the engine or the room; unknown codes get a general one. */

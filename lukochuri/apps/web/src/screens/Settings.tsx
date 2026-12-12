@@ -28,12 +28,13 @@ export function Settings() {
             compact
             label={t('settings.language')}
             value={prefs.lang}
-            options={[
-              { value: 'en', label: t('settings.language.en') },
-              { value: 'bn', label: t('settings.language.bn') },
-            ]}
+            options={(['en', 'bn', 'hi'] as const).map((v) => ({
+              value: v,
+              label: t(`settings.language.${v}`),
+            }))}
             onChange={setLang}
           />
+          <p className="mt-2 text-sm text-fog">{t('settings.languageHint')}</p>
         </Section>
 
         <Section title={t('settings.theme')}>

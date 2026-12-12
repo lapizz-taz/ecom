@@ -1,10 +1,10 @@
-import type { Card, PlayerView } from '@lukochuri/engine';
+import type { Card, Language, PlayerView } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT } from '../../lib/i18n';
-import { nextToReveal, seated } from '../../lib/onePhone';
+import { afterReveal, nextToReveal, seated } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp, usePrivateView } from '../../store/app';
 import { GameFrame, PassPhone, playerOf, WordText } from './shared';
@@ -43,7 +43,12 @@ export function Reveal({ view }: { view: PlayerView }) {
         }
       >
         <AnimatePresence mode="wait">
-          <PassPhone key={player.id} player={player} lead={t('reveal.giveTo')}>
+          <PassPhone
+            key={player.id}
+            player={player}
+            lead={t('reveal.giveTo')}
+            after={playerOf(view, afterReveal(view)) ?? null}
+          >
             <Progress done={done} total={total} />
             {(notices.length > 0 || reshuffled) && (
               <div className="mt-6 space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
@@ -111,7 +116,7 @@ export function PeekCard({
   onPeek,
 }: {
   card: Card;
-  language: 'en' | 'bn' | 'both';
+  language: Language;
   onPeek: () => void;
 }) {
   const { t, text } = useT();

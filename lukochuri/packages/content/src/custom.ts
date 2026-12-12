@@ -1,8 +1,11 @@
 // Custom packs: made by players in the pack editor, kept on their phone, shared as a link.
 //
-// A custom pack is simpler than a built-in one: a word may be in English, Bangla or both, and
-// the close word (blind mode) and the hint are one optional text each. toEnginePack() turns it
-// into an ordinary engine Pack, so the engine plays it like any other.
+// A custom pack is simpler than a built-in one: each word is one text in any language, and the
+// close word (blind mode) and the hint are one optional text each. toEnginePack() turns it into
+// an ordinary engine Pack, so the engine plays it like any other, whatever the game's language.
+//
+// The word is kept in `en` whatever its language; `bn` is only filled in packs made before the
+// editor had one column (12 Dec 2026), and is still read.
 //
 // Share links carry the whole pack in the URL hash (#pack=…), which never reaches a server:
 // JSON, deflate-compressed where the browser can, then base64url.
@@ -114,11 +117,15 @@ export function parseCustomPack(input: unknown): CustomPack | null {
   return pack;
 }
 
+const same = (text: string) => ({ en: text, bn: text, hi: text });
+
 /** The engine's view of a custom pack. Words fill in the other language from the one given. */
 export function toEnginePack(pack: CustomPack): Pack {
   return {
     id: pack.id,
-    name: { en: pack.name, bn: pack.name },
+    // Custom packs show in every language; their words are shown as they were written.
+    lang: 'en',
+    name: same(pack.name),
     emoji: pack.emoji,
     premium: false,
     words: filledWords(pack.words).map((w, i) => {
@@ -130,8 +137,9 @@ export function toEnginePack(pack: CustomPack): Pack {
         id: `w${i + 1}`,
         en,
         bn,
-        ...(w.close ? { close: { en: w.close, bn: w.close } } : {}),
-        hints: [{ en: hint, bn: hint }],
+        hi: en,
+        ...(w.close ? { close: same(w.close) } : {}),
+        hints: [same(hint)],
       };
     }),
   };

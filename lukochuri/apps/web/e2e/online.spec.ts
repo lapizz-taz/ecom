@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { answeredBefore } from './welcome';
 
 // Online: three phones (three browser contexts) against the local room server. Create a room,
 // join by code and by link, play one full round, and one player refreshes mid-round and gets
@@ -21,6 +22,7 @@ interface Card {
 
 async function phone(browser: Browser): Promise<Page> {
   const context = await browser.newContext(PHONE);
+  await answeredBefore(context);
   return context.newPage();
 }
 

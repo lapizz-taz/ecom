@@ -1,4 +1,4 @@
-import { BUILT_IN_PACKS, isCustomPackId, toEnginePack } from '@lukochuri/content';
+import { BUILT_IN_PACKS, DEFAULT_PACKS, isCustomPackId, toEnginePack } from '@lukochuri/content';
 import { MAX_PLAYERS, MIN_PLAYERS, type PlayerView, type PublicPlayer } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
@@ -70,6 +70,15 @@ export function Lobby({ view }: { view: PlayerView }) {
     setPending((p) => ({ ...p, ...patch }));
     act({ type: 'updateSettings', settings: patch });
   };
+  // The room plays in the host's language: its cards and ready-made packs follow the host's
+  // phone (set once when the room opens, and again if the host changes language in Settings).
+  const lang = useApp((s) => s.prefs.lang);
+  useEffect(() => {
+    if (!host || settings.language === lang) return;
+    const own = settings.packIds.filter((id) => isCustomPackId(id));
+    changeSettings({ language: lang, packIds: [...DEFAULT_PACKS[lang], ...own] });
+  }, [host, lang, settings.language]);
+
   const ready = view.players.filter((p) => p.connected).length;
   const problem =
     ready < MIN_PLAYERS

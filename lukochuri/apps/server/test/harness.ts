@@ -1,7 +1,7 @@
 // A thin in-memory stand-in for the Durable Object: storage that round-trips through JSON (as
 // real storage does), a manual clock, one alarm, and sockets that record what they were sent.
 
-import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import { catalogFor, DEFAULT_PACKS } from '@lukochuri/content';
 import type { PlayerView } from '@lukochuri/engine';
 import { RoomCore, type Attachment, type RoomIO, type RoomRecord } from '../src/core';
 import type { ClientMessage, ServerMessage } from '../src/protocol';
@@ -71,7 +71,7 @@ export class TestRoom {
         if (!s.closed) s.closed = { code, reason };
       },
     };
-    return new RoomCore(io, catalogFor({ adult: true }), { packIds: [...DEFAULT_PACK_IDS] });
+    return new RoomCore(io, catalogFor({ adult: true }), { packIds: [...DEFAULT_PACKS.bn] });
   }
 
   /** As if the Durable Object was evicted and woke up again: memory gone, storage and sockets kept. */

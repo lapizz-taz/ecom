@@ -15,6 +15,7 @@ import { Room } from './screens/Room';
 import { HowToPlay } from './screens/HowToPlay';
 import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
+import { Welcome } from './screens/Welcome';
 import { useApp } from './store/app';
 
 export function App() {
@@ -28,6 +29,7 @@ export function App() {
   const leaveGame = useApp((s) => s.leaveGame);
   const notice = useApp((s) => s.notice);
   const setNotice = useApp((s) => s.setNotice);
+  const welcomed = useApp((s) => s.prefs.country !== null);
   useTheme();
 
   // A pack link (#pack=…) opens "Add this pack", then the address loses the hash.
@@ -99,16 +101,18 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {screen === 'home' && <Home />}
-      {screen === 'setup' && <Setup />}
-      {screen === 'game' && <Game />}
-      {screen === 'how' && <HowToPlay />}
-      {screen === 'settings' && <Settings />}
-      {screen === 'online' && <Online />}
-      {screen === 'room' && <Room />}
-      {screen === 'packs' && <Packs />}
-      {screen === 'packEdit' && <PackEditor />}
-      {screen === 'packImport' && <PackImport />}
+      {/* First launch asks the country before anything else; a join or pack link waits. */}
+      {!welcomed && <Welcome />}
+      {welcomed && screen === 'home' && <Home />}
+      {welcomed && screen === 'setup' && <Setup />}
+      {welcomed && screen === 'game' && <Game />}
+      {welcomed && screen === 'how' && <HowToPlay />}
+      {welcomed && screen === 'settings' && <Settings />}
+      {welcomed && screen === 'online' && <Online />}
+      {welcomed && screen === 'room' && <Room />}
+      {welcomed && screen === 'packs' && <Packs />}
+      {welcomed && screen === 'packEdit' && <PackEditor />}
+      {welcomed && screen === 'packImport' && <PackImport />}
       <Dialog
         open={leaveOpen}
         title={t('leave.title')}

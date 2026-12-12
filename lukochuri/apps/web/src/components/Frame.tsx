@@ -1,39 +1,9 @@
-// Every screen's frame: a top bar (back or close on the left, the language switch on the right),
+// Every screen's frame: a top bar (back or close on the left; the language lives in Settings),
 // the content, and an optional footer pinned to the bottom for the screen's one main action.
 
 import type { ReactNode } from 'react';
-import { useT } from '../lib/i18n';
-import { useApp } from '../store/app';
 import { IconButton } from './ui';
 import type { IconName } from './Icon';
-
-export function LangSwitch() {
-  const lang = useApp((s) => s.prefs.lang);
-  const setLang = useApp((s) => s.setLang);
-  const { t } = useT();
-  return (
-    <div
-      role="radiogroup"
-      aria-label={t('settings.language')}
-      className="flex rounded-xl bg-dusk p-1"
-    >
-      {(['en', 'bn'] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          role="radio"
-          aria-checked={lang === l}
-          onClick={() => setLang(l)}
-          className={`min-h-10 min-w-11 rounded-lg px-2.5 text-sm font-semibold transition-colors ${
-            lang === l ? 'bg-dusk-3 text-paper' : 'text-fog hover:text-mist'
-          }`}
-        >
-          {l === 'en' ? 'EN' : 'বাং'}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function Frame({
   title,
@@ -63,7 +33,7 @@ export function Frame({
         <div className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-mist">
           {title}
         </div>
-        <LangSwitch />
+        <span className="w-1" />
       </header>
       <main className={`flex flex-1 flex-col px-5 pb-6 ${center ? 'justify-center' : 'pt-2'}`}>
         {children}

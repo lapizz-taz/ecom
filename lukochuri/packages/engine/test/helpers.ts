@@ -105,6 +105,7 @@ export const catalog: Catalog = {
     {
       id: 'home-things',
       name: { en: 'Home things', bn: 'ঘরের জিনিস' },
+      lang: 'bn',
       emoji: '🏠',
       premium: false,
       words: HOME_WORDS,
@@ -112,6 +113,7 @@ export const catalog: Catalog = {
     {
       id: 'odd-bits',
       name: { en: 'Odd bits', bn: 'টুকিটাকি' },
+      lang: 'bn',
       emoji: '🧷',
       premium: false,
       words: ODD_WORDS,

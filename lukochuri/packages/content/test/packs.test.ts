@@ -3,7 +3,8 @@ import { applyAction, createGame, MODES, type GameState, type Mode } from '@luko
 import {
   BUILT_IN_PACKS,
   catalogFor,
-  DEFAULT_PACK_IDS,
+  DEFAULT_PACKS,
+  packsFor,
   isPackLocked,
   MIN_FREE_WORDS,
   MIN_PREMIUM_WORDS,
@@ -53,9 +54,28 @@ describe('built-in packs', () => {
     }
   });
 
-  it('default packs exist and are free', () => {
-    for (const id of DEFAULT_PACK_IDS) {
-      expect(BUILT_IN_PACKS.find((p) => p.id === id)?.premium).toBe(false);
+  it('each language has its default packs, free and in that language', () => {
+    for (const lang of ['en', 'bn', 'hi'] as const) {
+      for (const id of DEFAULT_PACKS[lang]) {
+        const pack = BUILT_IN_PACKS.find((p) => p.id === id);
+        expect(pack?.premium, id).toBe(false);
+        expect(pack?.lang, id).toBe(lang);
+      }
+    }
+  });
+
+  it('gives each language only its own ready-made packs', () => {
+    for (const lang of ['en', 'bn', 'hi'] as const) {
+      const ids = catalogFor({ lang, adult: true }).packs.map((p) => p.id);
+      expect(ids.length).toBeGreaterThanOrEqual(10);
+      expect(packsFor(lang).every((p) => p.lang === lang)).toBe(true);
+      for (const p of BUILT_IN_PACKS) expect(ids.includes(p.id)).toBe(p.lang === lang);
+    }
+  });
+
+  it('keeps Bangla out of the English and Hindi packs', () => {
+    for (const p of [...packsFor('en'), ...packsFor('hi')]) {
+      expect(JSON.stringify(p), p.id).not.toMatch(/[ঀ-৿]/);
     }
   });
 });

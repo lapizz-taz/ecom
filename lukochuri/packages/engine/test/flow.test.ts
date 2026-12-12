@@ -242,7 +242,7 @@ describe('result and Last Gasp', () => {
       'NOT_ALLOWED',
     );
     expect(fail(s, { type: 'submitLastGasp', guess: 'x', playerId: civ }).code).toBe('NOT_ALLOWED');
-    s = act(s, { type: 'submitLastGasp', guess: round(s).word.bn }, { actorId: imp });
+    s = act(s, { type: 'submitLastGasp', guess: round(s).word.bn! }, { actorId: imp });
     expect(s.phase).toBe('scoreboard');
     expect(round(s).lastGaspCorrect).toBe(true);
   });

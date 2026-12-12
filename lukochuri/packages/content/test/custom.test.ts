@@ -79,7 +79,9 @@ describe('custom packs', () => {
     });
     // One language fills the other; no hint means the pack name.
     expect(engine.words[1]).toMatchObject({ en: 'চায়ের কাপ', bn: 'চায়ের কাপ' });
-    expect(engine.words[2]!.hints).toEqual([{ en: 'Office jokes', bn: 'Office jokes' }]);
+    expect(engine.words[2]!.hints).toEqual([
+      { en: 'Office jokes', bn: 'Office jokes', hi: 'Office jokes' },
+    ]);
     expect(engine.premium).toBe(false);
   });
 

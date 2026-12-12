@@ -1,6 +1,6 @@
 // @lukochuri/content: the built-in word packs, their validation and the UI dictionaries.
 
-import type { Catalog, Pack } from '@lukochuri/engine';
+import type { Catalog, Lang, Pack } from '@lukochuri/engine';
 import animals from '../packs/animals.json';
 import campus from '../packs/campus.json';
 import cricket from '../packs/cricket.json';
@@ -40,8 +40,17 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   spicy,
 ] as Pack[];
 
-/** Packs chosen for a brand-new game. */
-export const DEFAULT_PACK_IDS = ['deshi-food', 'dhaka-life', 'animals'];
+/** Packs chosen for a brand-new game, per language. */
+export const DEFAULT_PACKS: Record<Lang, readonly string[]> = {
+  en: ['en-food', 'en-animals', 'en-everyday'],
+  bn: ['deshi-food', 'dhaka-life', 'animals'],
+  hi: ['hi-khana', 'hi-shahar', 'hi-janwar'],
+};
+
+/** The ready-made packs for one language (Bangladesh, India, or the English ones). */
+export function packsFor(lang: Lang): readonly Pack[] {
+  return BUILT_IN_PACKS.filter((p) => p.lang === lang);
+}
 
 export function isPackLocked(pack: Pick<Pack, 'premium'>): boolean {
   return PARTY_PASS_ENFORCED && pack.premium;
@@ -52,10 +61,14 @@ export interface CatalogOptions {
   adult?: boolean;
   /** The player's own packs (phase 7). */
   custom?: readonly Pack[];
+  /** Only the ready-made packs of this language. All languages when not given (the server). */
+  lang?: Lang;
 }
 
 /** The packs a game may use: built-in ones (adult ones only when enabled) and custom ones. */
 export function catalogFor(options: CatalogOptions = {}): Catalog {
-  const builtIn = BUILT_IN_PACKS.filter((p) => options.adult || !p.adult);
+  const builtIn = BUILT_IN_PACKS.filter(
+    (p) => (options.adult || !p.adult) && (!options.lang || p.lang === options.lang),
+  );
   return { packs: [...builtIn, ...(options.custom ?? [])].filter((p) => !isPackLocked(p)) };
 }

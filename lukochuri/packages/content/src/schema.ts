@@ -5,15 +5,22 @@ import type { Pack, Word } from '@lukochuri/engine';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const line = z.string().trim().min(1).max(60);
+
+/** A text in one or more of the game's languages (at least one). */
 export const TextSchema = z
-  .object({ en: z.string().trim().min(1).max(60), bn: z.string().trim().min(1).max(60) })
-  .strict();
+  .object({ en: line.optional(), bn: line.optional(), hi: line.optional() })
+  .strict()
+  .refine((t) => !!(t.en || t.bn || t.hi), 'needs at least one language');
+
+export const LangSchema = z.enum(['en', 'bn', 'hi']);
 
 export const WordSchema = z
   .object({
     id: z.string().regex(ID, 'word id must be kebab-case').max(60),
     en: z.string().trim().min(1).max(40),
-    bn: z.string().trim().min(1).max(40),
+    bn: z.string().trim().min(1).max(40).optional(),
+    hi: z.string().trim().min(1).max(40).optional(),
     close: TextSchema.optional(),
     hints: z.array(TextSchema).min(1, 'at least one hint').max(3),
     aliases: z.array(z.string().trim().min(1).max(40)).max(8).optional(),
@@ -23,6 +30,7 @@ export const WordSchema = z
 export const PackSchema = z
   .object({
     id: z.string().regex(ID, 'pack id must be kebab-case').max(40),
+    lang: LangSchema,
     name: TextSchema,
     emoji: z.string().min(1).max(16),
     premium: z.boolean(),

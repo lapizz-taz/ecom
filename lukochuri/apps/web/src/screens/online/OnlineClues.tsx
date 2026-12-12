@@ -1,4 +1,4 @@
-import { MAX_CLUE_LENGTH, type Card, type PlayerView } from '@lukochuri/engine';
+import { MAX_CLUE_LENGTH, type Card, type Language, type PlayerView } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
@@ -204,7 +204,7 @@ function ClueInput({ onSend, extra }: { onSend: (text: string) => void; extra?: 
 }
 
 /** Hold to glance at your own card again during the clues. */
-function CardChip({ card, language }: { card: Card; language: 'en' | 'bn' | 'both' }) {
+function CardChip({ card, language }: { card: Card; language: Language }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   if (card.kind === 'spectator') return null;

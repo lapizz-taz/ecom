@@ -1,4 +1,4 @@
-import { BUILT_IN_PACKS, isPackLocked } from '@lukochuri/content';
+import { isPackLocked, packsFor } from '@lukochuri/content';
 import {
   MODE_PRESETS,
   MODES,
@@ -42,7 +42,8 @@ export function GameSettings({
   const [more, setMore] = useState(false);
   const customIds = new Set(custom.map((p) => p.id));
   const packs = [
-    ...BUILT_IN_PACKS.filter((p) => adult || !p.adult || s.packIds.includes(p.id)),
+    // Only the card language's ready-made packs: English never lists Bangla or Hindi words.
+    ...packsFor(s.language).filter((p) => adult || !p.adult || s.packIds.includes(p.id)),
     ...custom,
   ];
   const chooseMode = (mode: Mode) => setSettings({ mode, ...MODE_PRESETS[mode] });
@@ -258,15 +259,6 @@ export function GameSettings({
                     label: v === 0 ? t('common.off') : t('common.seconds', { n: n(v) }),
                   }))}
                   onChange={(clueTimerSec) => setSettings({ clueTimerSec })}
-                />
-                <Segmented
-                  label={t('settings.wordLanguage')}
-                  value={s.language}
-                  options={(['en', 'bn', 'both'] as const).map((v) => ({
-                    value: v,
-                    label: t(`settings.language.${v}`),
-                  }))}
-                  onChange={(language) => setSettings({ language })}
                 />
                 <div className="space-y-1">
                   <Switch

@@ -1,0 +1,514 @@
+{
+  "id": "en-spicy",
+  "lang": "en",
+  "name": {
+    "en": "After Dark"
+  },
+  "emoji": "🌶️",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "hangover",
+      "en": "Hangover",
+      "close": {
+        "en": "Morning After"
+      },
+      "hints": [
+        {
+          "en": "Regret"
+        },
+        {
+          "en": "Sore head after partying"
+        }
+      ],
+      "aliases": ["hangovers"]
+    },
+    {
+      "id": "first-date",
+      "en": "First Date",
+      "close": {
+        "en": "Blind Date"
+      },
+      "hints": [
+        {
+          "en": "Nervous"
+        },
+        {
+          "en": "Dinner with someone new"
+        }
+      ],
+      "aliases": ["first dates"]
+    },
+    {
+      "id": "blind-date",
+      "en": "Blind Date",
+      "close": {
+        "en": "Speed Dating"
+      },
+      "hints": [
+        {
+          "en": "Set up"
+        },
+        {
+          "en": "Meeting a stranger friends chose"
+        }
+      ],
+      "aliases": ["blind dates"]
+    },
+    {
+      "id": "speed-dating",
+      "en": "Speed Dating",
+      "close": {
+        "en": "Dating App"
+      },
+      "hints": [
+        {
+          "en": "Timer"
+        },
+        {
+          "en": "Quick chats, a bell rings"
+        }
+      ],
+      "aliases": ["speed date"]
+    },
+    {
+      "id": "ex",
+      "en": "Ex",
+      "close": {
+        "en": "Old Flame"
+      },
+      "hints": [
+        {
+          "en": "Past"
+        },
+        {
+          "en": "Someone you used to see"
+        }
+      ],
+      "aliases": ["ex-boyfriend", "ex-girlfriend", "ex partner"]
+    },
+    {
+      "id": "flirting",
+      "en": "Flirting",
+      "close": {
+        "en": "Winking"
+      },
+      "hints": [
+        {
+          "en": "Playful"
+        },
+        {
+          "en": "Cheeky smiles and compliments"
+        }
+      ],
+      "aliases": ["flirt", "flirtation"]
+    },
+    {
+      "id": "walk-of-shame",
+      "en": "Walk of Shame",
+      "close": {
+        "en": "Morning After"
+      },
+      "hints": [
+        {
+          "en": "Last night's outfit"
+        },
+        {
+          "en": "Heading home at sunrise"
+        }
+      ]
+    },
+    {
+      "id": "love-bite",
+      "en": "Love Bite",
+      "close": {
+        "en": "Lipstick Mark"
+      },
+      "hints": [
+        {
+          "en": "Hide it"
+        },
+        {
+          "en": "Bruise on the neck"
+        }
+      ],
+      "aliases": ["hickey"]
+    },
+    {
+      "id": "crush",
+      "en": "Crush",
+      "close": {
+        "en": "Secret Admirer"
+      },
+      "hints": [
+        {
+          "en": "Butterflies"
+        },
+        {
+          "en": "Secretly fancy someone"
+        }
+      ],
+      "aliases": ["having a crush"]
+    },
+    {
+      "id": "pickup-line",
+      "en": "Pickup Line",
+      "close": {
+        "en": "Icebreaker"
+      },
+      "hints": [
+        {
+          "en": "Cheesy"
+        },
+        {
+          "en": "Corny opener at the bar"
+        }
+      ],
+      "aliases": ["chat-up line"]
+    },
+    {
+      "id": "drinking-game",
+      "en": "Drinking Game",
+      "close": {
+        "en": "Quiz Night"
+      },
+      "hints": [
+        {
+          "en": "Rules"
+        },
+        {
+          "en": "Lose and you sip"
+        }
+      ],
+      "aliases": ["drinking games"]
+    },
+    {
+      "id": "truth-or-dare",
+      "en": "Truth or Dare",
+      "close": {
+        "en": "Spin the Bottle"
+      },
+      "hints": [
+        {
+          "en": "Confess"
+        },
+        {
+          "en": "Honest answer or a challenge"
+        }
+      ]
+    },
+    {
+      "id": "spin-the-bottle",
+      "en": "Spin the Bottle",
+      "close": {
+        "en": "Truth or Dare"
+      },
+      "hints": [
+        {
+          "en": "Circle"
+        },
+        {
+          "en": "Whoever it points at kisses"
+        }
+      ]
+    },
+    {
+      "id": "hen-party",
+      "en": "Hen Party",
+      "close": {
+        "en": "Bachelor Party"
+      },
+      "hints": [
+        {
+          "en": "Bride's night"
+        },
+        {
+          "en": "Sashes, tiaras, big night out"
+        }
+      ],
+      "aliases": ["hen do", "hen night", "bachelorette party"]
+    },
+    {
+      "id": "bachelor-party",
+      "en": "Bachelor Party",
+      "close": {
+        "en": "Hen Party"
+      },
+      "hints": [
+        {
+          "en": "Groom's night"
+        },
+        {
+          "en": "Last big night before marriage"
+        }
+      ],
+      "aliases": ["stag do", "stag night", "stag party"]
+    },
+    {
+      "id": "nightclub",
+      "en": "Nightclub",
+      "close": {
+        "en": "Karaoke Bar"
+      },
+      "hints": [
+        {
+          "en": "Bouncer"
+        },
+        {
+          "en": "Dance floor till late"
+        }
+      ],
+      "aliases": ["club", "clubbing"]
+    },
+    {
+      "id": "karaoke",
+      "en": "Karaoke",
+      "close": {
+        "en": "Open Mic"
+      },
+      "hints": [
+        {
+          "en": "Microphone"
+        },
+        {
+          "en": "Sing along to lyrics"
+        }
+      ]
+    },
+    {
+      "id": "happy-hour",
+      "en": "Happy Hour",
+      "close": {
+        "en": "Last Call"
+      },
+      "hints": [
+        {
+          "en": "Cheap drinks"
+        },
+        {
+          "en": "After-work deals at bars"
+        }
+      ],
+      "aliases": ["happy hours"]
+    },
+    {
+      "id": "love-letter",
+      "en": "Love Letter",
+      "close": {
+        "en": "Mixtape"
+      },
+      "hints": [
+        {
+          "en": "Romantic"
+        },
+        {
+          "en": "Heartfelt note on paper"
+        }
+      ],
+      "aliases": ["love letters"]
+    },
+    {
+      "id": "valentines-day",
+      "en": "Valentine's Day",
+      "close": {
+        "en": "Anniversary"
+      },
+      "hints": [
+        {
+          "en": "Roses"
+        },
+        {
+          "en": "February the fourteenth"
+        }
+      ],
+      "aliases": ["valentines", "valentine's"]
+    },
+    {
+      "id": "friend-zone",
+      "en": "Friend Zone",
+      "close": {
+        "en": "Third Wheel"
+      },
+      "hints": [
+        {
+          "en": "Just pals"
+        },
+        {
+          "en": "They don't fancy you back"
+        }
+      ],
+      "aliases": ["friend-zoned"]
+    },
+    {
+      "id": "ghosting",
+      "en": "Ghosting",
+      "close": {
+        "en": "Left on Read"
+      },
+      "hints": [
+        {
+          "en": "Vanish"
+        },
+        {
+          "en": "Stops replying without warning"
+        }
+      ],
+      "aliases": ["ghosted"]
+    },
+    {
+      "id": "third-wheel",
+      "en": "Third Wheel",
+      "close": {
+        "en": "Friend Zone"
+      },
+      "hints": [
+        {
+          "en": "Awkward"
+        },
+        {
+          "en": "Single on a couple's night"
+        }
+      ]
+    },
+    {
+      "id": "breakup",
+      "en": "Breakup",
+      "close": {
+        "en": "Divorce"
+      },
+      "hints": [
+        {
+          "en": "Heartbreak"
+        },
+        {
+          "en": "It's not you, it's me"
+        }
+      ],
+      "aliases": ["dumped"]
+    },
+    {
+      "id": "wingman",
+      "en": "Wingman",
+      "close": {
+        "en": "Matchmaker"
+      },
+      "hints": [
+        {
+          "en": "Backup"
+        },
+        {
+          "en": "Helps you chat someone up"
+        }
+      ],
+      "aliases": ["wingwoman"]
+    },
+    {
+      "id": "dating-app",
+      "en": "Dating App",
+      "close": {
+        "en": "Lonely Hearts Ad"
+      },
+      "hints": [
+        {
+          "en": "Swipe"
+        },
+        {
+          "en": "Profiles, matches and chats"
+        }
+      ],
+      "aliases": ["dating apps"]
+    },
+    {
+      "id": "slow-dance",
+      "en": "Slow Dance",
+      "close": {
+        "en": "Waltz"
+      },
+      "hints": [
+        {
+          "en": "Close"
+        },
+        {
+          "en": "Sway together to a ballad"
+        }
+      ]
+    },
+    {
+      "id": "candlelit-dinner",
+      "en": "Candlelit Dinner",
+      "close": {
+        "en": "Romantic Picnic"
+      },
+      "hints": [
+        {
+          "en": "Romantic"
+        },
+        {
+          "en": "Low lights, wine for two"
+        }
+      ]
+    },
+    {
+      "id": "love-triangle",
+      "en": "Love Triangle",
+      "close": {
+        "en": "Love Rival"
+      },
+      "hints": [
+        {
+          "en": "Three"
+        },
+        {
+          "en": "Two people, one heart"
+        }
+      ]
+    },
+    {
+      "id": "beer-goggles",
+      "en": "Beer Goggles",
+      "close": {
+        "en": "Drunk Text"
+      },
+      "hints": [
+        {
+          "en": "Tipsy"
+        },
+        {
+          "en": "Everyone looks better after drinks"
+        }
+      ]
+    },
+    {
+      "id": "drunk-text",
+      "en": "Drunk Text",
+      "close": {
+        "en": "Drunk Dial"
+      },
+      "hints": [
+        {
+          "en": "Regret"
+        },
+        {
+          "en": "Messaging your ex at 2am"
+        }
+      ],
+      "aliases": ["drunk texting"]
+    },
+    {
+      "id": "afterparty",
+      "en": "Afterparty",
+      "close": {
+        "en": "Pre-Drinks"
+      },
+      "hints": [
+        {
+          "en": "Late"
+        },
+        {
+          "en": "Keeps going at someone's flat"
+        }
+      ]
+    }
+  ]
+}

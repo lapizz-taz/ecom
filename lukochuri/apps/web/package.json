@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/hind": "^5.3.1",
     "@fontsource/hind-siliguri": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@lukochuri/content": "0.1.0",

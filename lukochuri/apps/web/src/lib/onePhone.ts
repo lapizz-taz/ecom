@@ -16,6 +16,7 @@ import {
   type PlayerView,
   type Settings,
 } from '@lukochuri/engine';
+import type { Language } from '@lukochuri/engine';
 import type { MessageKey } from '@lukochuri/content/i18n';
 
 export type VoteStyle = 'secret' | 'quick';
@@ -27,11 +28,11 @@ export interface Draft {
   voteStyle: VoteStyle;
 }
 
-export function defaultDraft(packIds: string[]): Draft {
+export function defaultDraft(packIds: readonly string[], language: Language = 'en'): Draft {
   return {
     names: ['', '', '', ''],
-    // Word cards show both languages by default: most groups mix Bangla and English.
-    settings: { ...defaultSettings(false), packIds: packIds.slice(), language: 'both' },
+    // The cards are in the phone's language (chosen on first launch, changed in Settings).
+    settings: { ...defaultSettings(false), packIds: packIds.slice(), language },
     voteStyle: 'secret',
   };
 }
@@ -89,16 +90,30 @@ export function seated(view: PlayerView): string[] {
   return view.players.filter((p) => inRound.has(p.id)).map((p) => p.id);
 }
 
+/** The seated players still waiting for their turn with the phone, in seat order. */
+function waiting(view: PlayerView, doneIds: readonly string[] | undefined): string[] {
+  const done = new Set(doneIds ?? []);
+  return seated(view).filter((id) => !done.has(id));
+}
+
 /** Who looks at their card next, or null when everyone has. */
 export function nextToReveal(view: PlayerView): string | null {
-  const done = new Set(view.round?.revealedIds ?? []);
-  return seated(view).find((id) => !done.has(id)) ?? null;
+  return waiting(view, view.round?.revealedIds)[0] ?? null;
+}
+
+/** Who gets the phone after the one looking now ("Next: Mitu"), or null for the last one. */
+export function afterReveal(view: PlayerView): string | null {
+  return waiting(view, view.round?.revealedIds)[1] ?? null;
 }
 
 /** Who casts a secret ballot next, or null when everyone has. */
 export function nextVoter(view: PlayerView): string | null {
-  const done = new Set(view.round?.votedIds ?? []);
-  return seated(view).find((id) => !done.has(id)) ?? null;
+  return waiting(view, view.round?.votedIds)[0] ?? null;
+}
+
+/** Who votes after the one voting now, or null for the last one. */
+export function afterVoter(view: PlayerView): string | null {
+  return waiting(view, view.round?.votedIds)[1] ?? null;
 }
 
 /** Who a voter may vote for: everyone else, or in a revote the tied players other than them. */

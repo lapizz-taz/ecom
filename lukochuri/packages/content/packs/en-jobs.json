@@ -1,0 +1,1003 @@
+{
+  "id": "en-jobs",
+  "lang": "en",
+  "name": {
+    "en": "Jobs"
+  },
+  "emoji": "💼",
+  "premium": false,
+  "words": [
+    {
+      "id": "doctor",
+      "en": "Doctor",
+      "close": {
+        "en": "Medical Student"
+      },
+      "hints": [
+        {
+          "en": "Hospital"
+        },
+        {
+          "en": "Writes prescriptions"
+        }
+      ],
+      "aliases": ["doctors", "physician", "gp"]
+    },
+    {
+      "id": "nurse",
+      "en": "Nurse",
+      "close": {
+        "en": "Midwife"
+      },
+      "hints": [
+        {
+          "en": "Hospital"
+        },
+        {
+          "en": "Cares for patients on wards"
+        }
+      ],
+      "aliases": ["nurses"]
+    },
+    {
+      "id": "surgeon",
+      "en": "Surgeon",
+      "close": {
+        "en": "Anesthetist"
+      },
+      "hints": [
+        {
+          "en": "Operating room"
+        },
+        {
+          "en": "Scalpel and stitches"
+        }
+      ],
+      "aliases": ["surgeons"]
+    },
+    {
+      "id": "dentist",
+      "en": "Dentist",
+      "close": {
+        "en": "Orthodontist"
+      },
+      "hints": [
+        {
+          "en": "Health"
+        },
+        {
+          "en": "Checks your teeth"
+        }
+      ],
+      "aliases": ["dentists"]
+    },
+    {
+      "id": "vet",
+      "en": "Vet",
+      "close": {
+        "en": "Pet Groomer"
+      },
+      "hints": [
+        {
+          "en": "Animal care"
+        },
+        {
+          "en": "Treats sick pets"
+        }
+      ],
+      "aliases": ["veterinarian", "vets"]
+    },
+    {
+      "id": "pharmacist",
+      "en": "Pharmacist",
+      "close": {
+        "en": "Optician"
+      },
+      "hints": [
+        {
+          "en": "Health"
+        },
+        {
+          "en": "Hands out your medicine"
+        }
+      ],
+      "aliases": ["chemist", "druggist", "pharmacists"]
+    },
+    {
+      "id": "firefighter",
+      "en": "Firefighter",
+      "close": {
+        "en": "Rescue Worker"
+      },
+      "hints": [
+        {
+          "en": "Emergency"
+        },
+        {
+          "en": "Hoses and a red truck"
+        }
+      ],
+      "aliases": ["fireman", "firemen", "firefighters"]
+    },
+    {
+      "id": "police-officer",
+      "en": "Police Officer",
+      "close": {
+        "en": "Security Guard"
+      },
+      "hints": [
+        {
+          "en": "Law"
+        },
+        {
+          "en": "Badge, siren, arrests"
+        }
+      ],
+      "aliases": ["policeman", "policewoman", "cop", "police"]
+    },
+    {
+      "id": "detective",
+      "en": "Detective",
+      "close": {
+        "en": "Spy"
+      },
+      "hints": [
+        {
+          "en": "Mystery"
+        },
+        {
+          "en": "Solves crimes, finds clues"
+        }
+      ],
+      "aliases": ["detectives", "investigator"]
+    },
+    {
+      "id": "judge",
+      "en": "Judge",
+      "close": {
+        "en": "Court Clerk"
+      },
+      "hints": [
+        {
+          "en": "Courtroom"
+        },
+        {
+          "en": "Robe and a gavel"
+        }
+      ],
+      "aliases": ["judges"]
+    },
+    {
+      "id": "lawyer",
+      "en": "Lawyer",
+      "close": {
+        "en": "Notary"
+      },
+      "hints": [
+        {
+          "en": "Legal"
+        },
+        {
+          "en": "Argues cases for clients"
+        }
+      ],
+      "aliases": ["attorney", "solicitor", "barrister", "lawyers"]
+    },
+    {
+      "id": "teacher",
+      "en": "Teacher",
+      "close": {
+        "en": "Tutor"
+      },
+      "hints": [
+        {
+          "en": "School"
+        },
+        {
+          "en": "Marks homework, runs a class"
+        }
+      ],
+      "aliases": ["teachers"]
+    },
+    {
+      "id": "librarian",
+      "en": "Librarian",
+      "close": {
+        "en": "Archivist"
+      },
+      "hints": [
+        {
+          "en": "Books"
+        },
+        {
+          "en": "Says shh, lends books"
+        }
+      ],
+      "aliases": ["librarians"]
+    },
+    {
+      "id": "scientist",
+      "en": "Scientist",
+      "close": {
+        "en": "Lab Technician"
+      },
+      "hints": [
+        {
+          "en": "Lab"
+        },
+        {
+          "en": "White coat and experiments"
+        }
+      ],
+      "aliases": ["scientists"]
+    },
+    {
+      "id": "astronaut",
+      "en": "Astronaut",
+      "close": {
+        "en": "Rocket Engineer"
+      },
+      "hints": [
+        {
+          "en": "Space"
+        },
+        {
+          "en": "Floats in a rocket"
+        }
+      ],
+      "aliases": ["astronauts", "spaceman"]
+    },
+    {
+      "id": "chef",
+      "en": "Chef",
+      "close": {
+        "en": "Food Critic"
+      },
+      "hints": [
+        {
+          "en": "Kitchen"
+        },
+        {
+          "en": "Tall white hat"
+        }
+      ],
+      "aliases": ["cook", "chefs"]
+    },
+    {
+      "id": "baker",
+      "en": "Baker",
+      "close": {
+        "en": "Pastry Chef"
+      },
+      "hints": [
+        {
+          "en": "Early riser"
+        },
+        {
+          "en": "Makes bread before dawn"
+        }
+      ],
+      "aliases": ["bakers"]
+    },
+    {
+      "id": "butcher",
+      "en": "Butcher",
+      "close": {
+        "en": "Fishmonger"
+      },
+      "hints": [
+        {
+          "en": "Shop"
+        },
+        {
+          "en": "Cuts meat with a cleaver"
+        }
+      ],
+      "aliases": ["butchers"]
+    },
+    {
+      "id": "waiter",
+      "en": "Waiter",
+      "close": {
+        "en": "Host"
+      },
+      "hints": [
+        {
+          "en": "Restaurant"
+        },
+        {
+          "en": "Takes orders, brings plates"
+        }
+      ],
+      "aliases": ["waitress", "server", "waiters"]
+    },
+    {
+      "id": "bartender",
+      "en": "Bartender",
+      "close": {
+        "en": "Barista"
+      },
+      "hints": [
+        {
+          "en": "Night shift"
+        },
+        {
+          "en": "Mixes drinks behind a counter"
+        }
+      ],
+      "aliases": ["barman", "barmaid", "bartenders"]
+    },
+    {
+      "id": "cashier",
+      "en": "Cashier",
+      "close": {
+        "en": "Shop Assistant"
+      },
+      "hints": [
+        {
+          "en": "Shop"
+        },
+        {
+          "en": "Scans items at the till"
+        }
+      ],
+      "aliases": ["cashiers"]
+    },
+    {
+      "id": "farmer",
+      "en": "Farmer",
+      "close": {
+        "en": "Rancher"
+      },
+      "hints": [
+        {
+          "en": "Countryside"
+        },
+        {
+          "en": "Tractor and crops"
+        }
+      ],
+      "aliases": ["farmers"]
+    },
+    {
+      "id": "gardener",
+      "en": "Gardener",
+      "close": {
+        "en": "Florist"
+      },
+      "hints": [
+        {
+          "en": "Outdoors"
+        },
+        {
+          "en": "Mows lawns, plants flowers"
+        }
+      ],
+      "aliases": ["gardeners", "landscaper"]
+    },
+    {
+      "id": "fisherman",
+      "en": "Fisherman",
+      "close": {
+        "en": "Sailor"
+      },
+      "hints": [
+        {
+          "en": "Sea"
+        },
+        {
+          "en": "Nets and a boat"
+        }
+      ],
+      "aliases": ["fishermen", "fisher"]
+    },
+    {
+      "id": "mechanic",
+      "en": "Mechanic",
+      "close": {
+        "en": "Tyre Fitter"
+      },
+      "hints": [
+        {
+          "en": "Garage"
+        },
+        {
+          "en": "Fixes engines, greasy hands"
+        }
+      ],
+      "aliases": ["mechanics"]
+    },
+    {
+      "id": "electrician",
+      "en": "Electrician",
+      "close": {
+        "en": "Handyman"
+      },
+      "hints": [
+        {
+          "en": "Trade"
+        },
+        {
+          "en": "Fixes wiring and sockets"
+        }
+      ],
+      "aliases": ["electricians", "sparky"]
+    },
+    {
+      "id": "plumber",
+      "en": "Plumber",
+      "close": {
+        "en": "Gas Fitter"
+      },
+      "hints": [
+        {
+          "en": "Trade"
+        },
+        {
+          "en": "Fixes leaking pipes"
+        }
+      ],
+      "aliases": ["plumbers"]
+    },
+    {
+      "id": "carpenter",
+      "en": "Carpenter",
+      "close": {
+        "en": "Woodcarver"
+      },
+      "hints": [
+        {
+          "en": "Workshop"
+        },
+        {
+          "en": "Builds with wood and nails"
+        }
+      ],
+      "aliases": ["joiner", "carpenters"]
+    },
+    {
+      "id": "builder",
+      "en": "Builder",
+      "close": {
+        "en": "Roofer"
+      },
+      "hints": [
+        {
+          "en": "Construction"
+        },
+        {
+          "en": "Hard hat, bricks, cement"
+        }
+      ],
+      "aliases": ["builders", "construction worker"]
+    },
+    {
+      "id": "architect",
+      "en": "Architect",
+      "close": {
+        "en": "Engineer"
+      },
+      "hints": [
+        {
+          "en": "Design"
+        },
+        {
+          "en": "Draws plans for buildings"
+        }
+      ],
+      "aliases": ["architects"]
+    },
+    {
+      "id": "artist",
+      "en": "Artist",
+      "close": {
+        "en": "Sculptor"
+      },
+      "hints": [
+        {
+          "en": "Creative"
+        },
+        {
+          "en": "Paints on a canvas"
+        }
+      ],
+      "aliases": ["painter", "artists"]
+    },
+    {
+      "id": "photographer",
+      "en": "Photographer",
+      "close": {
+        "en": "Videographer"
+      },
+      "hints": [
+        {
+          "en": "Creative"
+        },
+        {
+          "en": "Takes pictures at weddings"
+        }
+      ],
+      "aliases": ["photographers"]
+    },
+    {
+      "id": "musician",
+      "en": "Musician",
+      "close": {
+        "en": "DJ"
+      },
+      "hints": [
+        {
+          "en": "Music"
+        },
+        {
+          "en": "Plays in a band"
+        }
+      ],
+      "aliases": ["musicians"]
+    },
+    {
+      "id": "singer",
+      "en": "Singer",
+      "close": {
+        "en": "Rapper"
+      },
+      "hints": [
+        {
+          "en": "Music"
+        },
+        {
+          "en": "Holds a microphone, hits notes"
+        }
+      ],
+      "aliases": ["singers", "vocalist"]
+    },
+    {
+      "id": "dancer",
+      "en": "Dancer",
+      "close": {
+        "en": "Choreographer"
+      },
+      "hints": [
+        {
+          "en": "Stage"
+        },
+        {
+          "en": "Moves to music in shows"
+        }
+      ],
+      "aliases": ["dancers", "ballerina"]
+    },
+    {
+      "id": "magician",
+      "en": "Magician",
+      "close": {
+        "en": "Juggler"
+      },
+      "hints": [
+        {
+          "en": "Entertainer"
+        },
+        {
+          "en": "Rabbit out of a hat"
+        }
+      ],
+      "aliases": ["magicians", "illusionist"]
+    },
+    {
+      "id": "clown",
+      "en": "Clown",
+      "close": {
+        "en": "Mime"
+      },
+      "hints": [
+        {
+          "en": "Circus"
+        },
+        {
+          "en": "Red nose, big shoes"
+        }
+      ],
+      "aliases": ["clowns"]
+    },
+    {
+      "id": "writer",
+      "en": "Writer",
+      "close": {
+        "en": "Poet"
+      },
+      "hints": [
+        {
+          "en": "Books"
+        },
+        {
+          "en": "Types novels and stories"
+        }
+      ],
+      "aliases": ["author", "novelist", "writers"]
+    },
+    {
+      "id": "journalist",
+      "en": "Journalist",
+      "close": {
+        "en": "Newsreader"
+      },
+      "hints": [
+        {
+          "en": "News"
+        },
+        {
+          "en": "Reports stories for the paper"
+        }
+      ],
+      "aliases": ["reporter", "journalists"]
+    },
+    {
+      "id": "postman",
+      "en": "Postman",
+      "close": {
+        "en": "Courier"
+      },
+      "hints": [
+        {
+          "en": "Delivery"
+        },
+        {
+          "en": "Brings letters to your door"
+        }
+      ],
+      "aliases": ["mail carrier", "mailman", "postwoman", "postal worker", "postie"]
+    },
+    {
+      "id": "bus-driver",
+      "en": "Bus Driver",
+      "close": {
+        "en": "Train Driver"
+      },
+      "hints": [
+        {
+          "en": "Transport"
+        },
+        {
+          "en": "Big vehicle, many stops"
+        }
+      ],
+      "aliases": ["bus drivers"]
+    },
+    {
+      "id": "taxi-driver",
+      "en": "Taxi Driver",
+      "close": {
+        "en": "Chauffeur"
+      },
+      "hints": [
+        {
+          "en": "Transport"
+        },
+        {
+          "en": "Meter running, where to?"
+        }
+      ],
+      "aliases": ["cab driver", "cabbie", "taxi drivers"]
+    },
+    {
+      "id": "truck-driver",
+      "en": "Truck Driver",
+      "close": {
+        "en": "Delivery Driver"
+      },
+      "hints": [
+        {
+          "en": "Road"
+        },
+        {
+          "en": "Hauls goods long distances"
+        }
+      ],
+      "aliases": ["lorry driver", "trucker", "truckers"]
+    },
+    {
+      "id": "hairdresser",
+      "en": "Hairdresser",
+      "close": {
+        "en": "Barber"
+      },
+      "hints": [
+        {
+          "en": "Salon"
+        },
+        {
+          "en": "Cuts, colours and styles"
+        }
+      ],
+      "aliases": ["hairstylist", "hair stylist", "hairdressers"]
+    },
+    {
+      "id": "cleaner",
+      "en": "Cleaner",
+      "close": {
+        "en": "Window Washer"
+      },
+      "hints": [
+        {
+          "en": "Housework"
+        },
+        {
+          "en": "Mops, dusts and vacuums"
+        }
+      ],
+      "aliases": ["janitor", "housekeeper", "cleaners"]
+    },
+    {
+      "id": "babysitter",
+      "en": "Babysitter",
+      "close": {
+        "en": "Nanny"
+      },
+      "hints": [
+        {
+          "en": "Childcare"
+        },
+        {
+          "en": "Watches the kids tonight"
+        }
+      ],
+      "aliases": ["babysitters", "sitter"]
+    },
+    {
+      "id": "zookeeper",
+      "en": "Zookeeper",
+      "close": {
+        "en": "Park Ranger"
+      },
+      "hints": [
+        {
+          "en": "Animals"
+        },
+        {
+          "en": "Feeds lions, cleans enclosures"
+        }
+      ],
+      "aliases": ["zookeepers", "zoo keeper"]
+    },
+    {
+      "id": "beekeeper",
+      "en": "Beekeeper",
+      "close": {
+        "en": "Shepherd"
+      },
+      "hints": [
+        {
+          "en": "Honey"
+        },
+        {
+          "en": "Wears a veil near hives"
+        }
+      ],
+      "aliases": ["beekeepers"]
+    },
+    {
+      "id": "accountant",
+      "en": "Accountant",
+      "close": {
+        "en": "Bookkeeper"
+      },
+      "hints": [
+        {
+          "en": "Office"
+        },
+        {
+          "en": "Does taxes, counts money"
+        }
+      ],
+      "aliases": ["accountants"]
+    },
+    {
+      "id": "banker",
+      "en": "Banker",
+      "close": {
+        "en": "Stockbroker"
+      },
+      "hints": [
+        {
+          "en": "Finance"
+        },
+        {
+          "en": "Loans and savings"
+        }
+      ],
+      "aliases": ["bankers", "bank teller"]
+    },
+    {
+      "id": "receptionist",
+      "en": "Receptionist",
+      "close": {
+        "en": "Secretary"
+      },
+      "hints": [
+        {
+          "en": "Front desk"
+        },
+        {
+          "en": "Answers phones, greets visitors"
+        }
+      ],
+      "aliases": ["receptionists"]
+    },
+    {
+      "id": "programmer",
+      "en": "Programmer",
+      "close": {
+        "en": "Web Designer"
+      },
+      "hints": [
+        {
+          "en": "Computers"
+        },
+        {
+          "en": "Writes code all day"
+        }
+      ],
+      "aliases": ["coder", "developer", "software developer", "programmers"]
+    },
+    {
+      "id": "archaeologist",
+      "en": "Archaeologist",
+      "close": {
+        "en": "Historian"
+      },
+      "hints": [
+        {
+          "en": "Dig site"
+        },
+        {
+          "en": "Digs up ancient pots"
+        }
+      ],
+      "aliases": ["archeologist", "archaeologists"]
+    },
+    {
+      "id": "inventor",
+      "en": "Inventor",
+      "close": {
+        "en": "Tinkerer"
+      },
+      "hints": [
+        {
+          "en": "Ideas"
+        },
+        {
+          "en": "Creates new gadgets"
+        }
+      ],
+      "aliases": ["inventors"]
+    },
+    {
+      "id": "lumberjack",
+      "en": "Lumberjack",
+      "close": {
+        "en": "Tree Surgeon"
+      },
+      "hints": [
+        {
+          "en": "Forest"
+        },
+        {
+          "en": "Chops trees with an axe"
+        }
+      ],
+      "aliases": ["logger", "lumberjacks"]
+    },
+    {
+      "id": "miner",
+      "en": "Miner",
+      "close": {
+        "en": "Oil Rig Worker"
+      },
+      "hints": [
+        {
+          "en": "Underground"
+        },
+        {
+          "en": "Helmet lamp, digs for coal"
+        }
+      ],
+      "aliases": ["coal miner", "miners"]
+    },
+    {
+      "id": "locksmith",
+      "en": "Locksmith",
+      "close": {
+        "en": "Blacksmith"
+      },
+      "hints": [
+        {
+          "en": "Keys"
+        },
+        {
+          "en": "Helps when you're locked out"
+        }
+      ],
+      "aliases": ["locksmiths"]
+    },
+    {
+      "id": "translator",
+      "en": "Translator",
+      "close": {
+        "en": "Interpreter"
+      },
+      "hints": [
+        {
+          "en": "Languages"
+        },
+        {
+          "en": "Turns one language into another"
+        }
+      ],
+      "aliases": ["translators"]
+    },
+    {
+      "id": "therapist",
+      "en": "Therapist",
+      "close": {
+        "en": "Life Coach"
+      },
+      "hints": [
+        {
+          "en": "Mind"
+        },
+        {
+          "en": "Listens to your problems"
+        }
+      ],
+      "aliases": ["counsellor", "counselor", "psychologist", "therapists"]
+    },
+    {
+      "id": "garbage-collector",
+      "en": "Garbage Collector",
+      "close": {
+        "en": "Street Sweeper"
+      },
+      "hints": [
+        {
+          "en": "Early rounds"
+        },
+        {
+          "en": "Empties bins into a truck"
+        }
+      ],
+      "aliases": ["binman", "bin man", "refuse collector", "trash collector", "sanitation worker"]
+    },
+    {
+      "id": "real-estate-agent",
+      "en": "Real Estate Agent",
+      "close": {
+        "en": "Landlord"
+      },
+      "hints": [
+        {
+          "en": "Property"
+        },
+        {
+          "en": "Shows houses for sale"
+        }
+      ],
+      "aliases": ["estate agent", "property agent"]
+    },
+    {
+      "id": "paramedic",
+      "en": "Paramedic",
+      "close": {
+        "en": "First Aider"
+      },
+      "hints": [
+        {
+          "en": "Ambulance"
+        },
+        {
+          "en": "Rushes to accidents"
+        }
+      ],
+      "aliases": ["emt", "paramedics"]
+    }
+  ]
+}

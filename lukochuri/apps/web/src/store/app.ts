@@ -11,7 +11,7 @@ import {
 } from '@lukochuri/engine';
 import {
   catalogFor,
-  DEFAULT_PACK_IDS,
+  DEFAULT_PACKS,
   MAX_CUSTOM_PACKS,
   parseCustomPack,
   toEnginePack,
@@ -44,8 +44,25 @@ export interface Group {
 
 export type Theme = 'dark' | 'light' | 'system';
 
+/** Where the players are, asked once on first launch: it picks the language and its packs. */
+export type Country = 'bd' | 'in' | 'us' | 'gb' | 'ca' | 'au' | 'other';
+
+export const COUNTRIES: readonly Country[] = ['bd', 'in', 'us', 'gb', 'ca', 'au', 'other'];
+
+export const COUNTRY_LANG: Record<Country, UiLang> = {
+  bd: 'bn',
+  in: 'hi',
+  us: 'en',
+  gb: 'en',
+  ca: 'en',
+  au: 'en',
+  other: 'en',
+};
+
 export interface Prefs {
   lang: UiLang;
+  /** Null until the first-launch question is answered. */
+  country: Country | null;
   adult: boolean;
   sound: boolean;
   vibration: boolean;
@@ -54,6 +71,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   lang: 'en',
+  country: null,
   adult: false,
   sound: true,
   vibration: true,
@@ -100,7 +118,10 @@ export interface AppState {
   setNotice: (notice: MessageKey | null) => void;
 
   go: (screen: Screen) => void;
+  /** Settings → Language: the app and the cards change, and so do the ready-made packs. */
   setLang: (lang: UiLang) => void;
+  /** The first-launch answer: sets the language and its packs. */
+  chooseCountry: (country: Country) => void;
   setPrefs: (patch: Partial<Prefs>) => void;
   /** Settings → Reset all data: back to a fresh install on this phone. */
   resetAll: () => void;
@@ -124,8 +145,16 @@ function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] as number;
 }
 
-export function catalogOf(prefs: Prefs, custom: CustomPack[] = []) {
-  return catalogFor({ adult: prefs.adult, custom: custom.map(toEnginePack) });
+/** The packs a game may use: the ready-made ones of one language plus the player's own. */
+export function catalogOf(prefs: Prefs, custom: CustomPack[] = [], lang: UiLang = prefs.lang) {
+  return catalogFor({ adult: prefs.adult, custom: custom.map(toEnginePack), lang });
+}
+
+/** The draft after a language change: that language's packs (own packs kept), cards in it. */
+function draftFor(draft: Draft, lang: UiLang, custom: CustomPack[]): Draft {
+  const own = new Set(custom.map((p) => p.id));
+  const packIds = [...DEFAULT_PACKS[lang], ...draft.settings.packIds.filter((id) => own.has(id))];
+  return { ...draft, settings: { ...draft.settings, packIds, language: lang } };
 }
 
 export const STORAGE_KEY = 'lukochuri:v1';
@@ -135,7 +164,7 @@ export const useApp = create<AppState>()(
     (set, get) => ({
       screen: 'home',
       prefs: DEFAULT_PREFS,
-      draft: defaultDraft(DEFAULT_PACK_IDS),
+      draft: defaultDraft(DEFAULT_PACKS.en, 'en'),
       groups: [],
       game: null,
       voteStyle: 'secret',
@@ -177,7 +206,24 @@ export const useApp = create<AppState>()(
       },
 
       go: (screen) => set({ screen }),
-      setLang: (lang) => set((s) => ({ prefs: { ...s.prefs, lang } })),
+      setLang: (lang) =>
+        set((s) =>
+          s.prefs.lang === lang
+            ? {}
+            : {
+                prefs: { ...s.prefs, lang },
+                draft: draftFor(s.draft, lang, s.customPacks),
+                notice: 'settings.languageChanged',
+              },
+        ),
+      chooseCountry: (country) =>
+        set((s) => {
+          const lang = COUNTRY_LANG[country];
+          return {
+            prefs: { ...s.prefs, country, lang },
+            draft: draftFor(s.draft, lang, s.customPacks),
+          };
+        }),
       setPrefs: (patch) =>
         set((s) => {
           const prefs = { ...s.prefs, ...patch };
@@ -198,8 +244,9 @@ export const useApp = create<AppState>()(
         useOnline.getState().reset();
         localStorage.removeItem('lukochuri:seats');
         set((s) => ({
-          prefs: { ...DEFAULT_PREFS, lang: s.prefs.lang },
-          draft: defaultDraft(DEFAULT_PACK_IDS),
+          // The language and country stay: a reset is not a new phone.
+          prefs: { ...DEFAULT_PREFS, lang: s.prefs.lang, country: s.prefs.country },
+          draft: defaultDraft(DEFAULT_PACKS[s.prefs.lang], s.prefs.lang),
           groups: [],
           game: null,
           voteStyle: 'secret',
@@ -240,7 +287,8 @@ export const useApp = create<AppState>()(
         if (!game) return false;
         const r = applyAction(game, action, {
           now: Date.now(),
-          catalog: catalogOf(prefs, customPacks),
+          // The game's own card language, so a language change never strands a running game.
+          catalog: catalogOf(prefs, customPacks, game.settings.language),
         });
         if (!r.ok) {
           set({ error: r.error });
@@ -290,6 +338,16 @@ export const useApp = create<AppState>()(
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<AppState>) };
         merged.prefs = { ...DEFAULT_PREFS, ...merged.prefs };
+        // Saved before languages were per country: 'both' and Bangla-only cards become the
+        // phone's language, and the first-launch question is asked once.
+        if (!['en', 'bn', 'hi'].includes(merged.prefs.lang)) merged.prefs.lang = 'en';
+        if (merged.draft && !['en', 'bn', 'hi'].includes(merged.draft.settings.language)) {
+          merged.draft = draftFor(merged.draft, merged.prefs.lang, []);
+        }
+        if (merged.game && !['en', 'bn', 'hi'].includes(merged.game.settings.language)) {
+          merged.game = null;
+          if (merged.screen === 'game') merged.screen = 'home';
+        }
         if (merged.screen === 'game' && !merged.game) merged.screen = 'home';
         if (merged.screen === 'room' && !merged.room) merged.screen = 'home';
         if (merged.screen === 'packEdit' || merged.screen === 'packImport') merged.screen = 'packs';

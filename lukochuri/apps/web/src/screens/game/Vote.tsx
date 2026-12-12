@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon';
 import { Button } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
-import { nextVoter, seated, voteOptions } from '../../lib/onePhone';
+import { afterVoter, nextVoter, seated, voteOptions } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
 import { GameFrame, namesOf, PassPhone, playerOf } from './shared';
@@ -108,7 +108,12 @@ function SecretBallot({ view }: { view: PlayerView }) {
         }
       >
         <AnimatePresence mode="wait">
-          <PassPhone key={voter.id} player={voter} lead={t('vote.giveTo')}>
+          <PassPhone
+            key={voter.id}
+            player={voter}
+            lead={t('vote.giveTo')}
+            after={playerOf(view, afterVoter(view)) ?? null}
+          >
             <p className="mt-6 max-w-[26ch] text-sm text-balance text-fog">
               {t('vote.secretHint')}
             </p>

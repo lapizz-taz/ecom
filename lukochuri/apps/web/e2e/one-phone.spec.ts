@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { chooseCountry } from './welcome';
 
 // A full one-phone game for 4 players over 2 rounds at 360x740: setup, pass-and-peek reveal,
 // clues, discussion, secret ballot, the result flip, Last Gasp, scores and the end screen.
@@ -14,9 +15,7 @@ async function holdCard(page: Page) {
   const face = page.getByTestId('card-face');
   await expect(face).toBeVisible();
   const imposter = await page.getByTestId('card-imposter').isVisible();
-  const word = imposter
-    ? null
-    : await page.getByTestId('card-word').locator('[lang=en]').innerText();
+  const word = imposter ? null : await page.getByTestId('card-word').innerText();
   const all = await face.innerText();
   await page.mouse.up();
   await expect(face).toBeHidden();
@@ -28,6 +27,10 @@ async function revealAll(page: Page) {
   for (let i = 0; i < NAMES.length; i++) {
     const name = await page.getByTestId('pass-name').innerText();
     expect(cards[name]).toBeUndefined();
+    // Who gets the phone after this player, so nobody has to ask.
+    await expect(page.getByTestId('pass-after')).toHaveText(
+      i < NAMES.length - 1 ? /^Next: \S/ : 'Last one',
+    );
     await page.getByRole('button', { name: `I’m ${name}` }).click();
     // The card is covered until pressed.
     await expect(page.getByTestId('card-face')).toBeHidden();
@@ -42,6 +45,8 @@ async function revealAll(page: Page) {
   const words = new Set(civilians.map((n) => cards[n]!.word));
   expect(words.size).toBe(1);
   const word = [...words][0]!;
+  // An English game deals English words only: no Bangla or Hindi script.
+  expect(word).not.toMatch(/[\u0900-\u09FF]/);
   // Secrecy: the imposter's card never holds the word.
   expect(cards[imposters[0]!]!.all.toLowerCase()).not.toContain(word.toLowerCase());
   return { imposter: imposters[0]!, word };
@@ -102,10 +107,15 @@ test('a 4-player one-phone game over 2 rounds', async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
-  // Bangla and back: the switch works on every screen.
-  await page.getByRole('radio', { name: 'বাং' }).click();
+  // First launch: Bangladesh gives Bangla, and the language switch lives in Settings only.
+  await expect(page.getByRole('heading', { name: 'Where are you playing?' })).toBeVisible();
+  await chooseCountry(page, 'bd');
   await expect(page.getByRole('heading', { name: 'লুকোচুরি' })).toBeVisible();
-  await page.getByRole('radio', { name: 'EN' }).click();
+  await expect(page.getByRole('radio', { name: 'EN' })).toHaveCount(0);
+  await page.getByTestId('home-settings').click();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByText('Language changed.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
 
   await page.getByRole('button', { name: 'One phone' }).click();
   for (let i = 0; i < NAMES.length; i++) {
@@ -142,6 +152,7 @@ test('start is blocked with fewer than 3 players', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await chooseCountry(page);
   await page.getByRole('button', { name: 'One phone' }).click();
   await page
     .getByRole('button', { name: /^Remove/ })
@@ -154,3 +165,21 @@ test('start is blocked with fewer than 3 players', async ({ page }) => {
   await expect(page.getByText('Add at least 3 players to start.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start game' })).toBeDisabled();
 });
+
+for (const [country, lang, script, other] of [
+  ['in', 'hi', /[\u0900-\u097F]/, /[\u0980-\u09FF]/],
+  ['bd', 'bn', /[\u0980-\u09FF]/, /[\u0900-\u097F]/],
+  ['us', 'en', /^[^\u0900-\u09FF]*$/, /[\u0900-\u09FF]/],
+] as const) {
+  test(`the country picks the language and its packs only (${country})`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await chooseCountry(page, country);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.getByTestId('home-packs').click();
+    const packs = await page.locator('main').innerText();
+    expect(packs).toMatch(script);
+    expect(packs).not.toMatch(other);
+  });
+}

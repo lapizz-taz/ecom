@@ -1,0 +1,991 @@
+{
+  "id": "en-food",
+  "lang": "en",
+  "name": {
+    "en": "Food & Drink"
+  },
+  "emoji": "🍕",
+  "premium": false,
+  "words": [
+    {
+      "id": "pizza",
+      "en": "Pizza",
+      "close": {
+        "en": "Flatbread"
+      },
+      "hints": [
+        {
+          "en": "Italian dish"
+        },
+        {
+          "en": "Cheese on a round base"
+        }
+      ],
+      "aliases": ["pizzas"]
+    },
+    {
+      "id": "hamburger",
+      "en": "Hamburger",
+      "close": {
+        "en": "Kebab"
+      },
+      "hints": [
+        {
+          "en": "Fast food"
+        },
+        {
+          "en": "Meat patty in a bun"
+        }
+      ],
+      "aliases": ["burger", "burgers", "hamburgers"]
+    },
+    {
+      "id": "hot-dog",
+      "en": "Hot Dog",
+      "close": {
+        "en": "Corn Dog"
+      },
+      "hints": [
+        {
+          "en": "Ballpark snack"
+        },
+        {
+          "en": "Sausage in a long bun"
+        }
+      ],
+      "aliases": ["hot dogs", "hotdog"]
+    },
+    {
+      "id": "sushi",
+      "en": "Sushi",
+      "close": {
+        "en": "Sashimi"
+      },
+      "hints": [
+        {
+          "en": "Japanese dish"
+        },
+        {
+          "en": "Rice rolled with raw fish"
+        }
+      ]
+    },
+    {
+      "id": "spaghetti",
+      "en": "Spaghetti",
+      "close": {
+        "en": "Linguine"
+      },
+      "hints": [
+        {
+          "en": "Italian dinner"
+        },
+        {
+          "en": "Long thin pasta strands"
+        }
+      ]
+    },
+    {
+      "id": "pancake",
+      "en": "Pancake",
+      "close": {
+        "en": "Crepe"
+      },
+      "hints": [
+        {
+          "en": "Breakfast stack"
+        },
+        {
+          "en": "Flat and drowned in syrup"
+        }
+      ],
+      "aliases": ["pancakes", "hotcakes"]
+    },
+    {
+      "id": "waffle",
+      "en": "Waffle",
+      "close": {
+        "en": "French Toast"
+      },
+      "hints": [
+        {
+          "en": "Breakfast treat"
+        },
+        {
+          "en": "Batter with a grid pattern"
+        }
+      ],
+      "aliases": ["waffles"]
+    },
+    {
+      "id": "doughnut",
+      "en": "Doughnut",
+      "close": {
+        "en": "Churro"
+      },
+      "hints": [
+        {
+          "en": "Sweet snack"
+        },
+        {
+          "en": "Fried ring with a hole"
+        }
+      ],
+      "aliases": ["donut", "donuts", "doughnuts"]
+    },
+    {
+      "id": "croissant",
+      "en": "Croissant",
+      "close": {
+        "en": "Danish Pastry"
+      },
+      "hints": [
+        {
+          "en": "French bakery"
+        },
+        {
+          "en": "Flaky crescent pastry"
+        }
+      ],
+      "aliases": ["croissants"]
+    },
+    {
+      "id": "bagel",
+      "en": "Bagel",
+      "close": {
+        "en": "English Muffin"
+      },
+      "hints": [
+        {
+          "en": "Breakfast bread"
+        },
+        {
+          "en": "Chewy ring with cream cheese"
+        }
+      ],
+      "aliases": ["bagels"]
+    },
+    {
+      "id": "sandwich",
+      "en": "Sandwich",
+      "close": {
+        "en": "Wrap"
+      },
+      "hints": [
+        {
+          "en": "Lunchbox"
+        },
+        {
+          "en": "Filling between two slices"
+        }
+      ],
+      "aliases": ["sandwiches", "sarnie"]
+    },
+    {
+      "id": "taco",
+      "en": "Taco",
+      "close": {
+        "en": "Quesadilla"
+      },
+      "hints": [
+        {
+          "en": "Mexican food"
+        },
+        {
+          "en": "Folded shell with fillings"
+        }
+      ],
+      "aliases": ["tacos"]
+    },
+    {
+      "id": "burrito",
+      "en": "Burrito",
+      "close": {
+        "en": "Enchilada"
+      },
+      "hints": [
+        {
+          "en": "Mexican meal"
+        },
+        {
+          "en": "Big rolled-up tortilla"
+        }
+      ],
+      "aliases": ["burritos"]
+    },
+    {
+      "id": "french-fries",
+      "en": "French Fries",
+      "close": {
+        "en": "Potato Wedges"
+      },
+      "hints": [
+        {
+          "en": "Side dish"
+        },
+        {
+          "en": "Thin fried potato sticks"
+        }
+      ],
+      "aliases": ["fries", "chips", "french fry"]
+    },
+    {
+      "id": "fried-chicken",
+      "en": "Fried Chicken",
+      "close": {
+        "en": "Chicken Nuggets"
+      },
+      "hints": [
+        {
+          "en": "Crispy dinner"
+        },
+        {
+          "en": "Battered drumsticks in a bucket"
+        }
+      ]
+    },
+    {
+      "id": "steak",
+      "en": "Steak",
+      "close": {
+        "en": "Pork Chop"
+      },
+      "hints": [
+        {
+          "en": "Dinner meat"
+        },
+        {
+          "en": "Grilled beef, rare or well-done"
+        }
+      ],
+      "aliases": ["steaks"]
+    },
+    {
+      "id": "bacon",
+      "en": "Bacon",
+      "close": {
+        "en": "Ham"
+      },
+      "hints": [
+        {
+          "en": "Breakfast meat"
+        },
+        {
+          "en": "Crispy salty strips"
+        }
+      ],
+      "aliases": ["rashers"]
+    },
+    {
+      "id": "omelette",
+      "en": "Omelette",
+      "close": {
+        "en": "Scrambled Eggs"
+      },
+      "hints": [
+        {
+          "en": "Breakfast"
+        },
+        {
+          "en": "Folded eggs with fillings"
+        }
+      ],
+      "aliases": ["omelet", "omelettes", "omelets"]
+    },
+    {
+      "id": "cereal",
+      "en": "Cereal",
+      "close": {
+        "en": "Granola"
+      },
+      "hints": [
+        {
+          "en": "Breakfast bowl"
+        },
+        {
+          "en": "Crunchy flakes with milk"
+        }
+      ],
+      "aliases": ["cornflakes"]
+    },
+    {
+      "id": "porridge",
+      "en": "Porridge",
+      "close": {
+        "en": "Muesli"
+      },
+      "hints": [
+        {
+          "en": "Warm breakfast"
+        },
+        {
+          "en": "Oats cooked in milk"
+        }
+      ],
+      "aliases": ["oatmeal"]
+    },
+    {
+      "id": "toast",
+      "en": "Toast",
+      "close": {
+        "en": "Crumpet"
+      },
+      "hints": [
+        {
+          "en": "Breakfast"
+        },
+        {
+          "en": "Browned slice with butter"
+        }
+      ]
+    },
+    {
+      "id": "cheese",
+      "en": "Cheese",
+      "close": {
+        "en": "Butter"
+      },
+      "hints": [
+        {
+          "en": "Dairy"
+        },
+        {
+          "en": "Aged milk, say it smiling"
+        }
+      ],
+      "aliases": ["cheeses"]
+    },
+    {
+      "id": "yogurt",
+      "en": "Yogurt",
+      "close": {
+        "en": "Custard"
+      },
+      "hints": [
+        {
+          "en": "Dairy"
+        },
+        {
+          "en": "Tangy, comes in a pot"
+        }
+      ],
+      "aliases": ["yoghurt", "yogurts"]
+    },
+    {
+      "id": "ice-cream",
+      "en": "Ice Cream",
+      "close": {
+        "en": "Sorbet"
+      },
+      "hints": [
+        {
+          "en": "Cold dessert"
+        },
+        {
+          "en": "Scoops in a cone"
+        }
+      ],
+      "aliases": ["icecream"]
+    },
+    {
+      "id": "chocolate",
+      "en": "Chocolate",
+      "close": {
+        "en": "Caramel"
+      },
+      "hints": [
+        {
+          "en": "Sweet treat"
+        },
+        {
+          "en": "Made from cocoa beans"
+        }
+      ]
+    },
+    {
+      "id": "cupcake",
+      "en": "Cupcake",
+      "close": {
+        "en": "Muffin"
+      },
+      "hints": [
+        {
+          "en": "Party treat"
+        },
+        {
+          "en": "Frosted, in a paper case"
+        }
+      ],
+      "aliases": ["cupcakes", "fairy cake"]
+    },
+    {
+      "id": "apple-pie",
+      "en": "Apple Pie",
+      "close": {
+        "en": "Crumble"
+      },
+      "hints": [
+        {
+          "en": "Dessert"
+        },
+        {
+          "en": "Baked fruit in pastry"
+        }
+      ]
+    },
+    {
+      "id": "cookie",
+      "en": "Cookie",
+      "close": {
+        "en": "Cracker"
+      },
+      "hints": [
+        {
+          "en": "Sweet snack"
+        },
+        {
+          "en": "Crunchy with chocolate chips"
+        }
+      ],
+      "aliases": ["cookies", "biscuit", "biscuits"]
+    },
+    {
+      "id": "brownie",
+      "en": "Brownie",
+      "close": {
+        "en": "Fudge"
+      },
+      "hints": [
+        {
+          "en": "Baked treat"
+        },
+        {
+          "en": "Gooey chocolate square"
+        }
+      ],
+      "aliases": ["brownies"]
+    },
+    {
+      "id": "honey",
+      "en": "Honey",
+      "close": {
+        "en": "Maple Syrup"
+      },
+      "hints": [
+        {
+          "en": "Sweet spread"
+        },
+        {
+          "en": "Made by bees"
+        }
+      ]
+    },
+    {
+      "id": "peanut-butter",
+      "en": "Peanut Butter",
+      "close": {
+        "en": "Jam"
+      },
+      "hints": [
+        {
+          "en": "Sandwich spread"
+        },
+        {
+          "en": "Made from ground nuts"
+        }
+      ]
+    },
+    {
+      "id": "ketchup",
+      "en": "Ketchup",
+      "close": {
+        "en": "Barbecue Sauce"
+      },
+      "hints": [
+        {
+          "en": "Condiment"
+        },
+        {
+          "en": "Red sauce for fries"
+        }
+      ],
+      "aliases": ["catsup", "tomato sauce"]
+    },
+    {
+      "id": "mustard",
+      "en": "Mustard",
+      "close": {
+        "en": "Mayonnaise"
+      },
+      "hints": [
+        {
+          "en": "Condiment"
+        },
+        {
+          "en": "Yellow and tangy"
+        }
+      ]
+    },
+    {
+      "id": "salad",
+      "en": "Salad",
+      "close": {
+        "en": "Coleslaw"
+      },
+      "hints": [
+        {
+          "en": "Healthy"
+        },
+        {
+          "en": "Leaves with dressing"
+        }
+      ],
+      "aliases": ["salads"]
+    },
+    {
+      "id": "soup",
+      "en": "Soup",
+      "close": {
+        "en": "Stew"
+      },
+      "hints": [
+        {
+          "en": "Warm meal"
+        },
+        {
+          "en": "Eaten with a spoon"
+        }
+      ],
+      "aliases": ["soups"]
+    },
+    {
+      "id": "noodles",
+      "en": "Noodles",
+      "close": {
+        "en": "Ramen"
+      },
+      "hints": [
+        {
+          "en": "Asian dish"
+        },
+        {
+          "en": "Long strands, slurped up"
+        }
+      ],
+      "aliases": ["noodle"]
+    },
+    {
+      "id": "dumpling",
+      "en": "Dumpling",
+      "close": {
+        "en": "Spring Roll"
+      },
+      "hints": [
+        {
+          "en": "Asian food"
+        },
+        {
+          "en": "Steamed dough parcels"
+        }
+      ],
+      "aliases": ["dumplings"]
+    },
+    {
+      "id": "lasagna",
+      "en": "Lasagna",
+      "close": {
+        "en": "Moussaka"
+      },
+      "hints": [
+        {
+          "en": "Italian dish"
+        },
+        {
+          "en": "Layers of pasta and sauce"
+        }
+      ],
+      "aliases": ["lasagne"]
+    },
+    {
+      "id": "meatball",
+      "en": "Meatball",
+      "close": {
+        "en": "Meatloaf"
+      },
+      "hints": [
+        {
+          "en": "Italian-American"
+        },
+        {
+          "en": "Round balls of minced meat"
+        }
+      ],
+      "aliases": ["meatballs"]
+    },
+    {
+      "id": "sausage",
+      "en": "Sausage",
+      "close": {
+        "en": "Salami"
+      },
+      "hints": [
+        {
+          "en": "Meat"
+        },
+        {
+          "en": "Ground meat in a casing"
+        }
+      ],
+      "aliases": ["sausages", "banger"]
+    },
+    {
+      "id": "shrimp",
+      "en": "Shrimp",
+      "close": {
+        "en": "Scallop"
+      },
+      "hints": [
+        {
+          "en": "Seafood"
+        },
+        {
+          "en": "Small pink shellfish"
+        }
+      ],
+      "aliases": ["prawn", "prawns", "shrimps"]
+    },
+    {
+      "id": "salmon",
+      "en": "Salmon",
+      "close": {
+        "en": "Tuna"
+      },
+      "hints": [
+        {
+          "en": "Fish dish"
+        },
+        {
+          "en": "Pink fish, often smoked"
+        }
+      ]
+    },
+    {
+      "id": "avocado",
+      "en": "Avocado",
+      "close": {
+        "en": "Olive"
+      },
+      "hints": [
+        {
+          "en": "Green fruit"
+        },
+        {
+          "en": "Creamy, with a big stone"
+        }
+      ],
+      "aliases": ["avocados"]
+    },
+    {
+      "id": "banana",
+      "en": "Banana",
+      "close": {
+        "en": "Plantain"
+      },
+      "hints": [
+        {
+          "en": "Fruit"
+        },
+        {
+          "en": "Yellow, peel it first"
+        }
+      ],
+      "aliases": ["bananas"]
+    },
+    {
+      "id": "watermelon",
+      "en": "Watermelon",
+      "close": {
+        "en": "Cantaloupe"
+      },
+      "hints": [
+        {
+          "en": "Summer fruit"
+        },
+        {
+          "en": "Green outside, red inside"
+        }
+      ],
+      "aliases": ["watermelons"]
+    },
+    {
+      "id": "strawberry",
+      "en": "Strawberry",
+      "close": {
+        "en": "Raspberry"
+      },
+      "hints": [
+        {
+          "en": "Berry"
+        },
+        {
+          "en": "Red with seeds outside"
+        }
+      ],
+      "aliases": ["strawberries"]
+    },
+    {
+      "id": "pineapple",
+      "en": "Pineapple",
+      "close": {
+        "en": "Mango"
+      },
+      "hints": [
+        {
+          "en": "Tropical fruit"
+        },
+        {
+          "en": "Spiky top, yellow inside"
+        }
+      ],
+      "aliases": ["pineapples"]
+    },
+    {
+      "id": "lemon",
+      "en": "Lemon",
+      "close": {
+        "en": "Lime"
+      },
+      "hints": [
+        {
+          "en": "Citrus"
+        },
+        {
+          "en": "Sour and yellow"
+        }
+      ],
+      "aliases": ["lemons"]
+    },
+    {
+      "id": "coconut",
+      "en": "Coconut",
+      "close": {
+        "en": "Papaya"
+      },
+      "hints": [
+        {
+          "en": "Tropical"
+        },
+        {
+          "en": "Hairy shell, milk inside"
+        }
+      ],
+      "aliases": ["coconuts"]
+    },
+    {
+      "id": "grapes",
+      "en": "Grapes",
+      "close": {
+        "en": "Blueberries"
+      },
+      "hints": [
+        {
+          "en": "Fruit"
+        },
+        {
+          "en": "Bunches on a vine"
+        }
+      ],
+      "aliases": ["grape"]
+    },
+    {
+      "id": "carrot",
+      "en": "Carrot",
+      "close": {
+        "en": "Parsnip"
+      },
+      "hints": [
+        {
+          "en": "Vegetable"
+        },
+        {
+          "en": "Orange, rabbits love it"
+        }
+      ],
+      "aliases": ["carrots"]
+    },
+    {
+      "id": "potato",
+      "en": "Potato",
+      "close": {
+        "en": "Sweet Potato"
+      },
+      "hints": [
+        {
+          "en": "Vegetable"
+        },
+        {
+          "en": "Mashed, baked or roasted"
+        }
+      ],
+      "aliases": ["potatoes"]
+    },
+    {
+      "id": "onion",
+      "en": "Onion",
+      "close": {
+        "en": "Shallot"
+      },
+      "hints": [
+        {
+          "en": "Vegetable"
+        },
+        {
+          "en": "Makes you cry when chopped"
+        }
+      ],
+      "aliases": ["onions"]
+    },
+    {
+      "id": "broccoli",
+      "en": "Broccoli",
+      "close": {
+        "en": "Cauliflower"
+      },
+      "hints": [
+        {
+          "en": "Vegetable"
+        },
+        {
+          "en": "Tiny green trees"
+        }
+      ]
+    },
+    {
+      "id": "pumpkin",
+      "en": "Pumpkin",
+      "close": {
+        "en": "Squash"
+      },
+      "hints": [
+        {
+          "en": "Autumn vegetable"
+        },
+        {
+          "en": "Big, orange, carved at Halloween"
+        }
+      ],
+      "aliases": ["pumpkins"]
+    },
+    {
+      "id": "coffee",
+      "en": "Coffee",
+      "close": {
+        "en": "Cocoa"
+      },
+      "hints": [
+        {
+          "en": "Morning drink"
+        },
+        {
+          "en": "Brewed from roasted beans"
+        }
+      ]
+    },
+    {
+      "id": "tea",
+      "en": "Tea",
+      "close": {
+        "en": "Hot Chocolate"
+      },
+      "hints": [
+        {
+          "en": "Hot drink"
+        },
+        {
+          "en": "Leaves steeped in a cup"
+        }
+      ],
+      "aliases": ["cuppa"]
+    },
+    {
+      "id": "orange-juice",
+      "en": "Orange Juice",
+      "close": {
+        "en": "Apple Juice"
+      },
+      "hints": [
+        {
+          "en": "Breakfast drink"
+        },
+        {
+          "en": "Squeezed citrus in a glass"
+        }
+      ],
+      "aliases": ["oj"]
+    },
+    {
+      "id": "milkshake",
+      "en": "Milkshake",
+      "close": {
+        "en": "Smoothie"
+      },
+      "hints": [
+        {
+          "en": "Cold drink"
+        },
+        {
+          "en": "Blended milk, through a straw"
+        }
+      ],
+      "aliases": ["milkshakes", "shake"]
+    },
+    {
+      "id": "lollipop",
+      "en": "Lollipop",
+      "close": {
+        "en": "Candy Cane"
+      },
+      "hints": [
+        {
+          "en": "Sweet"
+        },
+        {
+          "en": "Candy on a stick"
+        }
+      ],
+      "aliases": ["lollipops", "lolly"]
+    },
+    {
+      "id": "marshmallow",
+      "en": "Marshmallow",
+      "close": {
+        "en": "Meringue"
+      },
+      "hints": [
+        {
+          "en": "Sweet"
+        },
+        {
+          "en": "Soft, toasted over a fire"
+        }
+      ],
+      "aliases": ["marshmallows"]
+    },
+    {
+      "id": "pretzel",
+      "en": "Pretzel",
+      "close": {
+        "en": "Breadstick"
+      },
+      "hints": [
+        {
+          "en": "Snack"
+        },
+        {
+          "en": "Twisted salty knot"
+        }
+      ],
+      "aliases": ["pretzels"]
+    }
+  ]
+}

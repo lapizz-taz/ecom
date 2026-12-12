@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { chooseCountry } from './welcome';
 
 // Phase 7 checkpoint: make a custom pack in one browser, share it as a link, open the link in a
 // second browser, add the pack there and play a one-phone round dealt only from it.
@@ -22,6 +23,7 @@ async function freshPhone(browser: Browser, baseURL: string) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await chooseCountry(page);
   return { context, page };
 }
 
@@ -33,17 +35,15 @@ async function makePack(page: Page) {
   await page.getByTestId('pack-name').fill(`<b>${PACK}</b>`);
   // Four words only: saving is refused until there are five.
   for (let i = 0; i < 4; i++) {
-    await page
-      .getByRole('textbox', { name: `Word (English) ${i + 1}`, exact: true })
-      .fill(WORDS[i]!);
+    await page.getByRole('textbox', { name: `Word ${i + 1}`, exact: true }).fill(WORDS[i]!);
   }
   await page.getByTestId('save-pack').click();
   await expect(page.getByText('A pack needs at least 5 words.')).toBeVisible();
 
-  // The fifth word in Bangla only, and one more in English.
-  await page.getByRole('textbox', { name: 'Word (বাংলা) 5', exact: true }).fill(BANGLA_ONLY);
+  // One column, any language: the fifth word is in Bangla, the sixth in English.
+  await page.getByRole('textbox', { name: 'Word 5', exact: true }).fill(BANGLA_ONLY);
   await page.getByTestId('add-word').click();
-  await page.getByRole('textbox', { name: 'Word (English) 6', exact: true }).fill(WORDS[4]!);
+  await page.getByRole('textbox', { name: 'Word 6', exact: true }).fill(WORDS[4]!);
   await page.getByTestId('save-pack').click();
 
   const mine = page.getByTestId('custom-packs');
@@ -108,9 +108,7 @@ test('a custom pack shared by link and played on another phone', async ({ browse
     if (await b.page.getByTestId('card-imposter').isVisible()) {
       imposter = name;
     } else {
-      civilianWords.add(
-        (await b.page.getByTestId('card-word').locator('[lang=en]').innerText()).trim(),
-      );
+      civilianWords.add((await b.page.getByTestId('card-word').innerText()).trim());
     }
     await b.page.mouse.up();
     await b.page.getByRole('button', { name: 'Hide and pass on' }).click();
@@ -148,6 +146,8 @@ test('a custom pack shared by link and played on another phone', async ({ browse
 
 test('a broken pack link says so', async ({ page }) => {
   await page.goto('/#pack=zNotARealPack');
+  // A first launch asks the country first; the link waits for the answer.
+  await chooseCountry(page);
   await expect(page.getByText('This pack link is broken.')).toBeVisible();
   await page.getByRole('button', { name: 'Home' }).click();
   await expect(page.getByRole('button', { name: 'One phone' })).toBeVisible();
@@ -199,7 +199,7 @@ test('a host plays their own pack in an online room', async ({ browser, baseURL 
     await p.mouse.down();
     await expect(p.getByTestId('card-face')).toBeVisible();
     if (!(await p.getByTestId('card-imposter').isVisible())) {
-      words.add((await p.getByTestId('card-word').locator('[lang=en]').innerText()).trim());
+      words.add((await p.getByTestId('card-word').innerText()).trim());
     }
     await p.mouse.up();
   }

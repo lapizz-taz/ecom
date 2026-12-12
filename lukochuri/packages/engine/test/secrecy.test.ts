@@ -28,7 +28,8 @@ const CONFIGS: Config[] = [
     online: true,
     settings: { mode: 'ghostRound', clueTimerSec: 30 },
   },
-  { name: 'both languages', players: 4, online: true, settings: { language: 'both', voteSec: 30 } },
+  { name: 'Bangla words', players: 4, online: true, settings: { language: 'bn', voteSec: 30 } },
+  { name: 'Hindi words', players: 4, online: true, settings: { language: 'hi', voteSec: 30 } },
 ];
 
 /** Plays one round per seed, keeping a snapshot in every phase it passes. */
@@ -103,7 +104,7 @@ function lastGaspStates(cfg: Config, seed: number): GameState[] {
 
 function secretStrings(s: GameState): string[] {
   const w = round(s).word;
-  return [w.en, w.bn, ...(w.aliases ?? [])];
+  return [w.en, w.bn, w.hi, ...(w.aliases ?? [])].filter((x): x is string => !!x);
 }
 
 function containsAny(json: string, needles: string[]): string | null {

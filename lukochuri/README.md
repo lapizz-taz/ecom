@@ -1,6 +1,8 @@
 # Lukochuri
 
-An original "find the imposter" word party game for 3 to 20 players, in English and Bangla.
+An original "find the imposter" word party game for 3 to 20 players, in English, Bangla and Hindi.
+The first launch asks the country: Bangladesh plays in Bangla, India in Hindi, everywhere else in
+English (Settings changes it).
 Play on one phone passed around, or online with a 5-letter room code. Free, no ads, no accounts.
 
 Status: **phase 7 of 8** (engine, word packs, One Phone UI, polish, the online room server, the
@@ -44,14 +46,16 @@ server.
 
 ## Your own word packs
 
-Home → Word packs → New pack: a name, an emoji and at least 5 words (English, Bangla or both).
+Home → Word packs → New pack: a name, an emoji and at least 5 words, in any language.
 Packs stay on the phone. The share button copies a link (`/#pack=…`) that carries the whole pack in
 the address's hash; opening it on another phone offers "Add this pack". In an online room the host's
 chosen pack goes to the room, and the other phones see only its name. Details in `DECISIONS.md`.
 
 ## Adding words
 
-The ready-made packs are JSON files in `packages/content/packs/`, one per pack. A word looks like:
+The ready-made packs are JSON files in `packages/content/packs/`, one per pack, each in one language
+(`"lang": "en"`, `"bn"` or `"hi"`; `en-*` English, `hi-*` Hindi, the rest Bangla). A Bangla word
+looks like this (a Hindi one has `hi` in place of `bn`; an English one has only `en`):
 
 ```json
 {
@@ -67,6 +71,7 @@ The ready-made packs are JSON files in `packages/content/packs/`, one per pack. 
 }
 ```
 
+- `en`: the English word, or the Latin spelling of a Bangla or Hindi word (for typed guesses).
 - `id`: lowercase words joined by `-`, never used twice in the pack.
 - `close`: a different but related word, the imposter's card in blind mode.
 - `hints`: the first vague (1 to 3 words), the second stronger (2 to 5); neither may contain the word.

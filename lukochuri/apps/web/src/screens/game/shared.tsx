@@ -1,4 +1,10 @@
-import type { PlayerView, PublicPlayer } from '@lukochuri/engine';
+import {
+  textIn,
+  type Language,
+  type PlayerView,
+  type PublicPlayer,
+  type Text,
+} from '@lukochuri/engine';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
@@ -22,12 +28,16 @@ export function namesOf(view: PlayerView, ids: string[], join = ', '): string {
 export function PassPhone({
   player,
   lead,
+  after,
   children,
 }: {
   player: PublicPlayer;
   lead: string;
+  /** Who holds the phone after them ("Next: Mitu"); null when they are the last one. */
+  after?: PublicPlayer | null;
   children?: ReactNode;
 }) {
+  const { t } = useT();
   return (
     <motion.div
       key={player.id}
@@ -48,39 +58,42 @@ export function PassPhone({
           {player.name}
         </h1>
       </div>
+      {after !== undefined && (
+        <p data-testid="pass-after" className="mt-3 max-w-[24ch] truncate text-sm text-fog">
+          {after ? t('pass.next', { name: after.name }) : t('pass.last')}
+        </p>
+      )}
       {children}
     </motion.div>
   );
 }
 
-/** The word on a card: Bangla large and English under it when the game shows both. */
+/** The script a word is written in, for its lang attribute and font. */
+export function scriptOf(value: string): Language {
+  if (/[\u0980-\u09FF]/u.test(value)) return 'bn';
+  if (/[\u0900-\u097F]/u.test(value)) return 'hi';
+  return 'en';
+}
+
+const SCRIPT_FONT: Record<Language, string> = { en: '', bn: 'font-bangla', hi: 'font-hindi' };
+
+/** The word on a card, in the game's card language: one word, never two languages. */
 export function WordText({
   word,
   language,
   size = 'lg',
 }: {
-  word: { en: string; bn: string };
-  language: 'en' | 'bn' | 'both';
+  word: Text;
+  language: Language;
   size?: 'lg' | 'md';
 }) {
   const big = size === 'lg' ? 'text-[2.5rem]' : 'text-[1.75rem]';
-  if (language === 'both' && word.en !== word.bn) {
-    return (
-      <span className="block">
-        <span lang="bn" className={`block font-bangla ${big} leading-tight font-bold`}>
-          {word.bn}
-        </span>
-        <span lang="en" className="mt-1 block text-lg font-semibold opacity-75">
-          {word.en}
-        </span>
-      </span>
-    );
-  }
-  const value = language === 'bn' ? word.bn : word.en;
+  const value = textIn(word, language);
+  const script = scriptOf(value);
   return (
     <span
-      lang={language === 'bn' ? 'bn' : 'en'}
-      className={`block ${language === 'bn' ? 'font-bangla' : ''} ${big} leading-tight font-bold tracking-[-0.02em]`}
+      lang={script}
+      className={`block ${SCRIPT_FONT[script]} ${big} leading-tight font-bold ${script === 'en' ? 'tracking-[-0.02em]' : ''}`}
     >
       {value}
     </span>

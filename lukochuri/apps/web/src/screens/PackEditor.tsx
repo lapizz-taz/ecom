@@ -185,12 +185,11 @@ export function PackEditor() {
           <p className="mt-1 text-sm text-fog">{t('custom.oneLanguage')}</p>
 
           <div
-            className="mt-4 grid grid-cols-[1.75rem_1fr_1fr_3rem] gap-x-2 px-0.5 text-xs text-fog"
+            className="mt-4 grid grid-cols-[1.75rem_1fr_3rem] gap-x-2 px-0.5 text-xs text-fog"
             aria-hidden="true"
           >
             <span />
-            <span>{t('custom.wordEn')}</span>
-            <span>{t('custom.wordBn')}</span>
+            <span>{t('custom.word')}</span>
           </div>
           <ol ref={list} className="mt-1.5 space-y-1.5" data-testid="pack-words">
             {rows.map((r, i) => (
@@ -270,29 +269,21 @@ function WordRow({
     <li
       className={`rounded-2xl bg-dusk p-1.5 transition-shadow ${invalid ? 'shadow-[inset_0_0_0_1.5px_var(--color-lantern-soft)]' : ''}`}
     >
-      <div className="grid grid-cols-[1.75rem_1fr_1fr_3rem] items-center gap-x-2">
+      <div className="grid grid-cols-[1.75rem_1fr_3rem] items-center gap-x-2">
         <span className="tabular text-center text-sm text-fog" aria-hidden="true">
           {num}
         </span>
+        {/* One word in any language. Older packs kept a Bangla spelling apart: it shows here
+            and moves into the one field on the first edit. */}
         <input
           data-first
-          value={w.en}
+          value={w.en || w.bn}
           maxLength={CUSTOM_WORD_LENGTH}
-          onChange={(e) => onChange({ en: e.target.value })}
-          aria-label={`${t('custom.wordEn')} ${num}`}
+          onChange={(e) => onChange({ en: e.target.value, bn: '' })}
+          aria-label={`${t('custom.word')} ${num}`}
           autoComplete="off"
           enterKeyHint="next"
           className={field}
-        />
-        <input
-          lang="bn"
-          value={w.bn}
-          maxLength={CUSTOM_WORD_LENGTH}
-          onChange={(e) => onChange({ bn: e.target.value })}
-          aria-label={`${t('custom.wordBn')} ${num}`}
-          autoComplete="off"
-          enterKeyHint="next"
-          className={`${field} font-bangla`}
         />
         <button
           type="button"

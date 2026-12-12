@@ -66,7 +66,7 @@ describe('settings', () => {
     const r = applySettingsPatch(base, { rounds: 'endless', packIds: ['a', 'a', 'b'] }, false);
     expect(r.ok && r.settings.rounds).toBe('endless');
     expect(r.ok && r.settings.packIds).toEqual(['a', 'b']);
-    const n = applySettingsPatch(base, { rounds: 10, language: 'both' }, false);
+    const n = applySettingsPatch(base, { rounds: 10, language: 'hi' }, false);
     expect(n.ok && n.settings.rounds).toBe(10);
     expect(base.packIds).toEqual([]);
   });

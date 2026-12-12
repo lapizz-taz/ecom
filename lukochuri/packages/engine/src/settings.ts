@@ -60,7 +60,7 @@ const ALLOWED: { [K in keyof Settings]?: readonly unknown[] } = {
   hint: ['off', 'vague', 'strong'],
   imposterNeverFirst: [true, false],
   lastGasp: [true, false],
-  language: ['en', 'bn', 'both'],
+  language: ['en', 'bn', 'hi'],
 };
 
 export type SettingsCheck = { ok: true; settings: Settings } | { ok: false; message: string };

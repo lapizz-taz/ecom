@@ -2,11 +2,13 @@ import { chromium, expect, test, type Page } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { chooseCountry } from './welcome';
 
 async function fresh(page: Page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await chooseCountry(page);
 }
 
 // Chrome's own install check. It needs the full Chromium build (the headless shell answers []

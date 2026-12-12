@@ -1,9 +1,9 @@
 import {
-  BUILT_IN_PACKS,
   encodePackLink,
   isPackLocked,
   MAX_CUSTOM_PACKS,
   type CustomPack,
+  packsFor,
 } from '@lukochuri/content';
 import type { Pack } from '@lukochuri/engine';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -30,7 +30,9 @@ export function Packs() {
   const editPack = useApp((s) => s.editPack);
   const setNotice = useApp((s) => s.setNotice);
   const adult = useApp((s) => s.prefs.adult);
-  const builtIn = BUILT_IN_PACKS.filter((p) => adult || !p.adult);
+  const lang = useApp((s) => s.prefs.lang);
+  // The ready-made packs of the phone's language only.
+  const builtIn = packsFor(lang).filter((p) => adult || !p.adult);
   const full = custom.length >= MAX_CUSTOM_PACKS;
 
   const share = async (pack: CustomPack) => {

@@ -1,4 +1,4 @@
-import { catalogFor, DEFAULT_PACK_IDS } from '@lukochuri/content';
+import { catalogFor, DEFAULT_PACKS } from '@lukochuri/content';
 import { applyAction, viewFor, type GameState } from '@lukochuri/engine';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,7 +18,11 @@ const NOW = 1_000_000;
 const names = ['Rafi', 'তাসনিম', 'Mitu', 'Joy'];
 
 function newGame(seed = 7): GameState {
-  const r = buildGame(defaultDraft(DEFAULT_PACK_IDS), names, catalog, { id: 'g', seed, now: NOW });
+  const r = buildGame(defaultDraft(DEFAULT_PACKS.bn, 'bn'), names, catalog, {
+    id: 'g',
+    seed,
+    now: NOW,
+  });
   if (!r.ok) throw new Error(r.error.message);
   return r.state;
 }
@@ -30,11 +34,11 @@ function act(s: GameState, action: Parameters<typeof applyAction>[1]): GameState
 }
 
 describe('setup', () => {
-  it('starts with four empty seats, the default packs and both word languages', () => {
-    const d = defaultDraft(DEFAULT_PACK_IDS);
+  it('starts with four empty seats, the default packs and the chosen card language', () => {
+    const d = defaultDraft(DEFAULT_PACKS.bn, 'bn');
     expect(d.names).toHaveLength(4);
-    expect(d.settings.packIds).toEqual(DEFAULT_PACK_IDS);
-    expect(d.settings.language).toBe('both');
+    expect(d.settings.packIds).toEqual(DEFAULT_PACKS.bn);
+    expect(d.settings.language).toBe('bn');
     expect(d.settings.voteSec).toBe(0);
   });
 
@@ -47,7 +51,7 @@ describe('setup', () => {
   });
 
   it('blocks start below 3 players, above 20, or with no packs', () => {
-    const d = defaultDraft(DEFAULT_PACK_IDS);
+    const d = defaultDraft(DEFAULT_PACKS.bn, 'bn');
     expect(checkSetup({ ...d, names: ['a', 'b'] }).problem?.key).toBe('setup.needPlayers');
     expect(checkSetup({ ...d, names: Array(21).fill('x') }).problem?.key).toBe('setup.tooMany');
     expect(checkSetup({ ...d, settings: { ...d.settings, packIds: [] } }).problem?.key).toBe(
@@ -57,7 +61,7 @@ describe('setup', () => {
   });
 
   it('warns that two imposters need 7 players, but still allows the start', () => {
-    const d = defaultDraft(DEFAULT_PACK_IDS);
+    const d = defaultDraft(DEFAULT_PACKS.bn, 'bn');
     const dt = {
       ...d,
       settings: { ...d.settings, mode: 'doubleTrouble' as const, imposterCount: 2 as const },
@@ -71,11 +75,11 @@ describe('setup', () => {
     const s = newGame();
     expect(s.phase).toBe('reveal');
     expect(s.players.map((p) => p.name)).toEqual(names);
-    expect(s.settings.language).toBe('both');
+    expect(s.settings.language).toBe('bn');
   });
 
   it('reports the engine error when the game cannot start', () => {
-    const r = buildGame(defaultDraft(DEFAULT_PACK_IDS), ['a', 'b'], catalog, {
+    const r = buildGame(defaultDraft(DEFAULT_PACKS.bn, 'bn'), ['a', 'b'], catalog, {
       id: 'g',
       seed: 1,
       now: NOW,

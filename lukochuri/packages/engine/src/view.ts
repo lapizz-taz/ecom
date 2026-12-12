@@ -156,8 +156,13 @@ function packInfo(round: Round): PackInfo {
   return { id: round.pack.id, name: { ...round.pack.name }, emoji: round.pack.emoji };
 }
 
+/** Only the language forms: never aliases or anything else a word carries. */
 function text(t: Text): Text {
-  return { en: t.en, bn: t.bn };
+  const out: Text = {};
+  if (t.en) out.en = t.en;
+  if (t.bn) out.bn = t.bn;
+  if (t.hi) out.hi = t.hi;
+  return out;
 }
 
 function cardFor(s: GameState, round: Round, playerId: string): Card {
@@ -167,7 +172,7 @@ function cardFor(s: GameState, round: Round, playerId: string): Card {
   }
   const pack = packInfo(round);
   if (!round.imposterIds.includes(playerId)) {
-    return { kind: 'word', word: { en: round.word.en, bn: round.word.bn }, pack };
+    return { kind: 'word', word: text(round.word), pack };
   }
   if (s.settings.mode === 'blind' && round.word.close) {
     return { kind: 'word', word: text(round.word.close), pack };

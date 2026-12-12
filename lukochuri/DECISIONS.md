@@ -287,3 +287,31 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   is, set `VITE_SERVER_URL` on the Vercel project and redeploy.
 - **Preview deployments** of the web app use the production room server only if their address is
   added to `ALLOWED_ORIGINS`; by default only the production address is.
+
+## Countries and languages (12 Dec 2026, after the first live version)
+
+- **First launch asks "Where are you playing?"** (the owner's request): Bangladesh → Bangla, India →
+  Hindi, the United States, the United Kingdom, Canada, Australia or "Somewhere else" → English. The
+  answer sets the app's language and its ready-made packs; Settings → Language changes both later
+  (the draft's packs become that language's defaults, the player's own packs stay chosen, a notice
+  says so). The EN / বাং switch left the header. A join or pack link opened on a first launch waits
+  until the question is answered. Phones that used the app before are asked once.
+- **One language per game.** Every ready-made pack has a `lang` (`en`, `bn` or `hi`) and holds words
+  in that language only; a card shows one word, never two languages (the "both" setting is gone, and
+  Setup has no card-language control: the cards are in the phone's language). English lists only the
+  English packs: words known anywhere, with no Bangladesh or India local words; Bangla lists the 12
+  Bangladesh packs; Hindi lists new India packs with everyday Indian words, in Devanagari with a
+  Latin spelling in `en` for the Last Gasp guess. The validator checks each pack in its own script.
+- **Word shape:** `en` is always present (the English word, or the Latin spelling of a Bangla or
+  Hindi word, kept for typed guesses); `bn` and `hi` are the word in that script. A running game
+  keeps its own language even if the phone's language changes.
+- **Online:** the room plays in the host's language; the host's phone sets the room's language and
+  that language's default packs when the room opens (and again if the host changes language).
+  The room server's starting packs are the English ones until then.
+- **Custom packs** have one "Word" column in any language (stored as before; older packs with a
+  separate Bangla spelling show it and move it into the one field on the next edit). They can be
+  played in any language.
+- **Hand-over screens name who is next** ("Next: Mitu", "Last one") on the one-phone reveal and the
+  secret ballot, so nobody has to ask who to pass to.
+- **Fonts:** Hind (Devanagari) joins Inter and Hind Siliguri; it is Hind Siliguri's sibling, so the
+  three scripts look related.

@@ -1,0 +1,1001 @@
+{
+  "id": "en-nature",
+  "lang": "en",
+  "name": {
+    "en": "Nature & Weather"
+  },
+  "emoji": "🌦️",
+  "premium": false,
+  "words": [
+    {
+      "id": "rainbow",
+      "en": "Rainbow",
+      "close": {
+        "en": "Halo"
+      },
+      "hints": [
+        {
+          "en": "Colours"
+        },
+        {
+          "en": "Arc after a shower"
+        }
+      ],
+      "aliases": ["rainbows"]
+    },
+    {
+      "id": "thunderstorm",
+      "en": "Thunderstorm",
+      "close": {
+        "en": "Hailstorm"
+      },
+      "hints": [
+        {
+          "en": "Loud"
+        },
+        {
+          "en": "Rumbles and flashes"
+        }
+      ],
+      "aliases": ["storm"]
+    },
+    {
+      "id": "lightning",
+      "en": "Lightning",
+      "close": {
+        "en": "Thunder"
+      },
+      "hints": [
+        {
+          "en": "Flash"
+        },
+        {
+          "en": "Bolt from the clouds"
+        }
+      ],
+      "aliases": ["lightning bolt"]
+    },
+    {
+      "id": "tornado",
+      "en": "Tornado",
+      "close": {
+        "en": "Hurricane"
+      },
+      "hints": [
+        {
+          "en": "Spinning"
+        },
+        {
+          "en": "Funnel cloud wrecks towns"
+        }
+      ],
+      "aliases": ["twister", "whirlwind"]
+    },
+    {
+      "id": "hurricane",
+      "en": "Hurricane",
+      "close": {
+        "en": "Tornado"
+      },
+      "hints": [
+        {
+          "en": "Huge storm"
+        },
+        {
+          "en": "Has a calm eye"
+        }
+      ],
+      "aliases": ["typhoon", "cyclone"]
+    },
+    {
+      "id": "snowflake",
+      "en": "Snowflake",
+      "close": {
+        "en": "Raindrop"
+      },
+      "hints": [
+        {
+          "en": "Frozen"
+        },
+        {
+          "en": "Six-pointed crystal"
+        }
+      ],
+      "aliases": ["snowflakes"]
+    },
+    {
+      "id": "hail",
+      "en": "Hail",
+      "close": {
+        "en": "Sleet"
+      },
+      "hints": [
+        {
+          "en": "Ice balls"
+        },
+        {
+          "en": "Pings off car roofs"
+        }
+      ],
+      "aliases": ["hailstones", "hailstone"]
+    },
+    {
+      "id": "fog",
+      "en": "Fog",
+      "close": {
+        "en": "Smog"
+      },
+      "hints": [
+        {
+          "en": "Grey"
+        },
+        {
+          "en": "Can't see the road"
+        }
+      ],
+      "aliases": ["foggy", "mist"]
+    },
+    {
+      "id": "drizzle",
+      "en": "Drizzle",
+      "close": {
+        "en": "Downpour"
+      },
+      "hints": [
+        {
+          "en": "Light"
+        },
+        {
+          "en": "Fine, gentle rain"
+        }
+      ],
+      "aliases": ["drizzling"]
+    },
+    {
+      "id": "heatwave",
+      "en": "Heatwave",
+      "close": {
+        "en": "Cold Snap"
+      },
+      "hints": [
+        {
+          "en": "Hot"
+        },
+        {
+          "en": "Days of scorching sun"
+        }
+      ]
+    },
+    {
+      "id": "drought",
+      "en": "Drought",
+      "close": {
+        "en": "Heatwave"
+      },
+      "hints": [
+        {
+          "en": "Dry"
+        },
+        {
+          "en": "No rain for months"
+        }
+      ],
+      "aliases": ["droughts"]
+    },
+    {
+      "id": "flood",
+      "en": "Flood",
+      "close": {
+        "en": "Landslide"
+      },
+      "hints": [
+        {
+          "en": "Rising"
+        },
+        {
+          "en": "Streets under water"
+        }
+      ],
+      "aliases": ["flooding", "floods"]
+    },
+    {
+      "id": "blizzard",
+      "en": "Blizzard",
+      "close": {
+        "en": "Avalanche"
+      },
+      "hints": [
+        {
+          "en": "Whiteout"
+        },
+        {
+          "en": "Heavy snow and wind"
+        }
+      ],
+      "aliases": ["snowstorm"]
+    },
+    {
+      "id": "avalanche",
+      "en": "Avalanche",
+      "close": {
+        "en": "Landslide"
+      },
+      "hints": [
+        {
+          "en": "Mountain"
+        },
+        {
+          "en": "Snow rushes downhill"
+        }
+      ],
+      "aliases": ["avalanches"]
+    },
+    {
+      "id": "earthquake",
+      "en": "Earthquake",
+      "close": {
+        "en": "Volcano"
+      },
+      "hints": [
+        {
+          "en": "Shaking"
+        },
+        {
+          "en": "Ground cracks, buildings sway"
+        }
+      ],
+      "aliases": ["quake", "tremor"]
+    },
+    {
+      "id": "volcano",
+      "en": "Volcano",
+      "close": {
+        "en": "Geyser"
+      },
+      "hints": [
+        {
+          "en": "Eruption"
+        },
+        {
+          "en": "Lava from the top"
+        }
+      ],
+      "aliases": ["volcanoes"]
+    },
+    {
+      "id": "tsunami",
+      "en": "Tsunami",
+      "close": {
+        "en": "Flood"
+      },
+      "hints": [
+        {
+          "en": "Giant wave"
+        },
+        {
+          "en": "Sea rushes inland"
+        }
+      ],
+      "aliases": ["tidal wave"]
+    },
+    {
+      "id": "waterfall",
+      "en": "Waterfall",
+      "close": {
+        "en": "Rapids"
+      },
+      "hints": [
+        {
+          "en": "Cascade"
+        },
+        {
+          "en": "River drops off a cliff"
+        }
+      ],
+      "aliases": ["falls", "waterfalls"]
+    },
+    {
+      "id": "river",
+      "en": "River",
+      "close": {
+        "en": "Stream"
+      },
+      "hints": [
+        {
+          "en": "Flowing"
+        },
+        {
+          "en": "Banks and a current"
+        }
+      ],
+      "aliases": ["rivers"]
+    },
+    {
+      "id": "lake",
+      "en": "Lake",
+      "close": {
+        "en": "Pond"
+      },
+      "hints": [
+        {
+          "en": "Still water"
+        },
+        {
+          "en": "Fresh water with shores"
+        }
+      ],
+      "aliases": ["lakes"]
+    },
+    {
+      "id": "ocean",
+      "en": "Ocean",
+      "close": {
+        "en": "Sea"
+      },
+      "hints": [
+        {
+          "en": "Huge"
+        },
+        {
+          "en": "Salty and deep blue"
+        }
+      ],
+      "aliases": ["oceans"]
+    },
+    {
+      "id": "mountain",
+      "en": "Mountain",
+      "close": {
+        "en": "Hill"
+      },
+      "hints": [
+        {
+          "en": "Peak"
+        },
+        {
+          "en": "Climb to the snowy top"
+        }
+      ],
+      "aliases": ["mountains"]
+    },
+    {
+      "id": "valley",
+      "en": "Valley",
+      "close": {
+        "en": "Canyon"
+      },
+      "hints": [
+        {
+          "en": "Low land"
+        },
+        {
+          "en": "Between two hills"
+        }
+      ],
+      "aliases": ["valleys", "dale"]
+    },
+    {
+      "id": "desert",
+      "en": "Desert",
+      "close": {
+        "en": "Tundra"
+      },
+      "hints": [
+        {
+          "en": "Sand"
+        },
+        {
+          "en": "Cactus, dunes and heat"
+        }
+      ],
+      "aliases": ["deserts"]
+    },
+    {
+      "id": "jungle",
+      "en": "Jungle",
+      "close": {
+        "en": "Rainforest"
+      },
+      "hints": [
+        {
+          "en": "Steamy"
+        },
+        {
+          "en": "Vines, monkeys and humidity"
+        }
+      ],
+      "aliases": ["jungles"]
+    },
+    {
+      "id": "forest",
+      "en": "Forest",
+      "close": {
+        "en": "Jungle"
+      },
+      "hints": [
+        {
+          "en": "Trees"
+        },
+        {
+          "en": "Pine needles and trails"
+        }
+      ],
+      "aliases": ["woods", "woodland", "forests"]
+    },
+    {
+      "id": "island",
+      "en": "Island",
+      "close": {
+        "en": "Peninsula"
+      },
+      "hints": [
+        {
+          "en": "Surrounded"
+        },
+        {
+          "en": "Land in the sea"
+        }
+      ],
+      "aliases": ["islands", "isle"]
+    },
+    {
+      "id": "cave",
+      "en": "Cave",
+      "close": {
+        "en": "Grotto"
+      },
+      "hints": [
+        {
+          "en": "Dark"
+        },
+        {
+          "en": "Bats and stalactites"
+        }
+      ],
+      "aliases": ["cavern", "caves"]
+    },
+    {
+      "id": "glacier",
+      "en": "Glacier",
+      "close": {
+        "en": "Ice Sheet"
+      },
+      "hints": [
+        {
+          "en": "Slow"
+        },
+        {
+          "en": "Frozen river in mountains"
+        }
+      ],
+      "aliases": ["glaciers"]
+    },
+    {
+      "id": "iceberg",
+      "en": "Iceberg",
+      "close": {
+        "en": "Glacier"
+      },
+      "hints": [
+        {
+          "en": "Floating"
+        },
+        {
+          "en": "Mostly hidden underwater"
+        }
+      ],
+      "aliases": ["icebergs"]
+    },
+    {
+      "id": "cliff",
+      "en": "Cliff",
+      "close": {
+        "en": "Ledge"
+      },
+      "hints": [
+        {
+          "en": "Edge"
+        },
+        {
+          "en": "Steep drop to the sea"
+        }
+      ],
+      "aliases": ["cliffs"]
+    },
+    {
+      "id": "canyon",
+      "en": "Canyon",
+      "close": {
+        "en": "Gorge"
+      },
+      "hints": [
+        {
+          "en": "Deep"
+        },
+        {
+          "en": "Carved by a river"
+        }
+      ],
+      "aliases": ["canyons"]
+    },
+    {
+      "id": "swamp",
+      "en": "Swamp",
+      "close": {
+        "en": "Marsh"
+      },
+      "hints": [
+        {
+          "en": "Muddy"
+        },
+        {
+          "en": "Bog with reeds"
+        }
+      ],
+      "aliases": ["swamps", "wetland"]
+    },
+    {
+      "id": "meadow",
+      "en": "Meadow",
+      "close": {
+        "en": "Prairie"
+      },
+      "hints": [
+        {
+          "en": "Grassy"
+        },
+        {
+          "en": "Wildflowers and butterflies"
+        }
+      ],
+      "aliases": ["meadows"]
+    },
+    {
+      "id": "sunrise",
+      "en": "Sunrise",
+      "close": {
+        "en": "Sunset"
+      },
+      "hints": [
+        {
+          "en": "Morning"
+        },
+        {
+          "en": "Golden light at dawn"
+        }
+      ],
+      "aliases": ["daybreak"]
+    },
+    {
+      "id": "sunset",
+      "en": "Sunset",
+      "close": {
+        "en": "Sunrise"
+      },
+      "hints": [
+        {
+          "en": "Evening"
+        },
+        {
+          "en": "Sky glows as day ends"
+        }
+      ],
+      "aliases": ["sundown", "dusk"]
+    },
+    {
+      "id": "full-moon",
+      "en": "Full Moon",
+      "close": {
+        "en": "New Moon"
+      },
+      "hints": [
+        {
+          "en": "Night sky"
+        },
+        {
+          "en": "Round and bright monthly"
+        }
+      ]
+    },
+    {
+      "id": "eclipse",
+      "en": "Eclipse",
+      "close": {
+        "en": "Blood Moon"
+      },
+      "hints": [
+        {
+          "en": "Darkness"
+        },
+        {
+          "en": "Moon blocks the sun"
+        }
+      ],
+      "aliases": ["solar eclipse", "lunar eclipse"]
+    },
+    {
+      "id": "shooting-star",
+      "en": "Shooting Star",
+      "close": {
+        "en": "Comet"
+      },
+      "hints": [
+        {
+          "en": "Make a wish"
+        },
+        {
+          "en": "Streak across the night"
+        }
+      ],
+      "aliases": ["meteor", "falling star"]
+    },
+    {
+      "id": "northern-lights",
+      "en": "Northern Lights",
+      "close": {
+        "en": "Milky Way"
+      },
+      "hints": [
+        {
+          "en": "Glow"
+        },
+        {
+          "en": "Green ribbons in polar skies"
+        }
+      ],
+      "aliases": ["aurora", "aurora borealis"]
+    },
+    {
+      "id": "breeze",
+      "en": "Breeze",
+      "close": {
+        "en": "Gale"
+      },
+      "hints": [
+        {
+          "en": "Gentle"
+        },
+        {
+          "en": "Light cool wind"
+        }
+      ],
+      "aliases": ["breezy"]
+    },
+    {
+      "id": "frost",
+      "en": "Frost",
+      "close": {
+        "en": "Dew"
+      },
+      "hints": [
+        {
+          "en": "Cold morning"
+        },
+        {
+          "en": "White crystals on grass"
+        }
+      ],
+      "aliases": ["frosty"]
+    },
+    {
+      "id": "icicle",
+      "en": "Icicle",
+      "close": {
+        "en": "Stalactite"
+      },
+      "hints": [
+        {
+          "en": "Dripping"
+        },
+        {
+          "en": "Frozen spike from roofs"
+        }
+      ],
+      "aliases": ["icicles"]
+    },
+    {
+      "id": "puddle",
+      "en": "Puddle",
+      "close": {
+        "en": "Pond"
+      },
+      "hints": [
+        {
+          "en": "Splash"
+        },
+        {
+          "en": "Rainwater on the path"
+        }
+      ],
+      "aliases": ["puddles"]
+    },
+    {
+      "id": "mud",
+      "en": "Mud",
+      "close": {
+        "en": "Clay"
+      },
+      "hints": [
+        {
+          "en": "Messy"
+        },
+        {
+          "en": "Wet dirt, squelchy"
+        }
+      ],
+      "aliases": ["muddy"]
+    },
+    {
+      "id": "sandstorm",
+      "en": "Sandstorm",
+      "close": {
+        "en": "Blizzard"
+      },
+      "hints": [
+        {
+          "en": "Desert wind"
+        },
+        {
+          "en": "Grit everywhere, can't see"
+        }
+      ],
+      "aliases": ["dust storm"]
+    },
+    {
+      "id": "wildfire",
+      "en": "Wildfire",
+      "close": {
+        "en": "Volcano"
+      },
+      "hints": [
+        {
+          "en": "Smoke"
+        },
+        {
+          "en": "Flames race through trees"
+        }
+      ],
+      "aliases": ["bushfire", "forest fire"]
+    },
+    {
+      "id": "dew",
+      "en": "Dew",
+      "close": {
+        "en": "Frost"
+      },
+      "hints": [
+        {
+          "en": "Early hours"
+        },
+        {
+          "en": "Droplets on grass"
+        }
+      ],
+      "aliases": ["dewdrops"]
+    },
+    {
+      "id": "cloud",
+      "en": "Cloud",
+      "close": {
+        "en": "Fog"
+      },
+      "hints": [
+        {
+          "en": "Fluffy"
+        },
+        {
+          "en": "Floats in the sky"
+        }
+      ],
+      "aliases": ["clouds"]
+    },
+    {
+      "id": "snowman",
+      "en": "Snowman",
+      "close": {
+        "en": "Snow Angel"
+      },
+      "hints": [
+        {
+          "en": "Carrot nose"
+        },
+        {
+          "en": "Built in winter gardens"
+        }
+      ],
+      "aliases": ["snowmen"]
+    },
+    {
+      "id": "sunflower",
+      "en": "Sunflower",
+      "close": {
+        "en": "Daisy"
+      },
+      "hints": [
+        {
+          "en": "Yellow"
+        },
+        {
+          "en": "Tall bloom facing the light"
+        }
+      ],
+      "aliases": ["sunflowers"]
+    },
+    {
+      "id": "rose",
+      "en": "Rose",
+      "close": {
+        "en": "Tulip"
+      },
+      "hints": [
+        {
+          "en": "Thorns"
+        },
+        {
+          "en": "Red flower for love"
+        }
+      ],
+      "aliases": ["roses"]
+    },
+    {
+      "id": "oak-tree",
+      "en": "Oak Tree",
+      "close": {
+        "en": "Maple"
+      },
+      "hints": [
+        {
+          "en": "Acorns"
+        },
+        {
+          "en": "Big, old and strong"
+        }
+      ],
+      "aliases": ["oak"]
+    },
+    {
+      "id": "palm-tree",
+      "en": "Palm Tree",
+      "close": {
+        "en": "Cactus"
+      },
+      "hints": [
+        {
+          "en": "Tropical"
+        },
+        {
+          "en": "Tall trunk, big fronds"
+        }
+      ],
+      "aliases": ["palm", "palms"]
+    },
+    {
+      "id": "cactus",
+      "en": "Cactus",
+      "close": {
+        "en": "Succulent"
+      },
+      "hints": [
+        {
+          "en": "Prickly"
+        },
+        {
+          "en": "Spiky desert plant"
+        }
+      ],
+      "aliases": ["cacti", "cactuses"]
+    },
+    {
+      "id": "autumn",
+      "en": "Autumn",
+      "close": {
+        "en": "Winter"
+      },
+      "hints": [
+        {
+          "en": "Falling leaves"
+        },
+        {
+          "en": "Season after summer"
+        }
+      ],
+      "aliases": ["fall"]
+    },
+    {
+      "id": "winter",
+      "en": "Winter",
+      "close": {
+        "en": "Autumn"
+      },
+      "hints": [
+        {
+          "en": "Coldest"
+        },
+        {
+          "en": "Season of snow and scarves"
+        }
+      ],
+      "aliases": ["wintertime"]
+    },
+    {
+      "id": "geyser",
+      "en": "Geyser",
+      "close": {
+        "en": "Hot Spring"
+      },
+      "hints": [
+        {
+          "en": "Steam"
+        },
+        {
+          "en": "Water shoots from ground"
+        }
+      ],
+      "aliases": ["geysers"]
+    },
+    {
+      "id": "oasis",
+      "en": "Oasis",
+      "close": {
+        "en": "Mirage"
+      },
+      "hints": [
+        {
+          "en": "Desert stop"
+        },
+        {
+          "en": "Water and palms in sand"
+        }
+      ],
+      "aliases": ["oases"]
+    },
+    {
+      "id": "tide",
+      "en": "Tide",
+      "close": {
+        "en": "Current"
+      },
+      "hints": [
+        {
+          "en": "Moon pulls it"
+        },
+        {
+          "en": "In and out daily"
+        }
+      ],
+      "aliases": ["tides", "high tide", "low tide"]
+    },
+    {
+      "id": "weather-forecast",
+      "en": "Weather Forecast",
+      "close": {
+        "en": "Climate"
+      },
+      "hints": [
+        {
+          "en": "Tomorrow"
+        },
+        {
+          "en": "TV map with suns"
+        }
+      ],
+      "aliases": ["forecast"]
+    },
+    {
+      "id": "sand-dune",
+      "en": "Sand Dune",
+      "close": {
+        "en": "Sandbank"
+      },
+      "hints": [
+        {
+          "en": "Wind-shaped"
+        },
+        {
+          "en": "Hill in the desert"
+        }
+      ],
+      "aliases": ["dune", "dunes"]
+    }
+  ]
+}
