@@ -130,14 +130,20 @@ function Plan({ v }: { v: TrainerView }) {
   }
 
   return (
-    <div className="space-y-3" data-testid="setup-plan">
+    <div data-testid="setup-plan">
       <section className="overflow-hidden rounded-[18px] border bg-muted/40 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.18)] animate-in fade-in-0 zoom-in-[0.98] duration-200 motion-reduce:animate-none">
-        <button type="button" onClick={() => fold(true)} aria-expanded className="flex w-full items-center gap-3 px-5 pt-4 pb-3 text-left">
-          <span className="min-w-0 flex-1">
+        <button type="button" onClick={() => fold(true)} aria-expanded aria-label={`Getting started: your AI is ${plan.readiness}% ready. Fold the list`}
+          className="flex w-full items-center gap-3 px-5 pt-4 pb-3 text-left">
+          <span className="min-w-0">
             <span className="block text-[17px] font-medium tracking-[-0.01em]">Getting started</span>
-            <span className="block text-xs text-muted-foreground tabular-nums">Your AI is {plan.readiness}% ready · {plan.done} of {plan.total} done</span>
+            <span className="block text-xs text-muted-foreground tabular-nums">{plan.done} of {plan.total} done</span>
           </span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-label="Fold" />
+          {/* The progress ring beside the title (the owner, 12 Dec 2026), not under the card. */}
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card py-1 pr-1 pl-2.5 shadow-[0_4px_12px_-6px_rgb(0_0_0/0.18)]">
+            <span className="text-xs font-medium tabular-nums">{plan.readiness}%</span>
+            <Ring value={plan.readiness} size={22} stroke={3} />
+          </span>
+          <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
         </button>
         <ol className="divide-y overflow-hidden rounded-t-[16px] bg-card">
           {plan.stages.map((s) => <StageRow key={s.id} s={s} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />)}
@@ -152,12 +158,6 @@ function Plan({ v }: { v: TrainerView }) {
           </div>
         </div>
       </section>
-      <div className="flex justify-center">
-        <button type="button" onClick={() => fold(true)} aria-label={`Your AI is ${plan.readiness}% ready. Fold the list`}
-          className="rounded-full border bg-card p-2 shadow-[0_8px_20px_-8px_rgb(0_0_0/0.2)] transition-transform duration-200 ease-out hover:-translate-y-px active:scale-95 motion-reduce:transition-none">
-          <Ring value={plan.readiness} />
-        </button>
-      </div>
     </div>
   )
 }
