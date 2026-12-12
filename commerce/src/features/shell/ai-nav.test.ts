@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AI_NAV, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
+import { AI_LOCKED_GROUP, AI_NAV, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
 
 const can = (...have: string[]) => (p: string) => have.includes(p)
 
@@ -79,5 +79,11 @@ describe('the AI Messaging menu', () => {
     expect(inbox?.badge?.({ ai })).toBe(6)
     expect(inbox?.badge?.({ ai: { ...ai, ORDER_REQUEST: 0, UNREPLIED: 0, TICKET: 0, PREORDER: 0, PAYMENT: 0 } })).toBeUndefined()
     expect(inbox?.badge?.({})).toBeUndefined()
+  })
+})
+
+describe('before the AI is set up', () => {
+  it('the menu is one row, Fullfilio AI, opening the turn-on page', () => {
+    expect(AI_LOCKED_GROUP.items.map((i) => [i.label, i.to])).toEqual([['Fullfilio AI', '/admin/ai']])
   })
 })

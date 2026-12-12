@@ -16,6 +16,19 @@ const admin = (path: string, load: Loader, permission?: Access): RouteObject => 
 })
 
 /**
+ * An AI Messaging page: shown once the AI is set up; before, the workspace's turn-on page (and its setup) stands in
+ * its place (AiGate, 12 Dec 2026).
+ */
+const ai = (path: string, load: Loader, permission?: Access): RouteObject => ({
+  path,
+  handle: { permission },
+  lazy: async () => {
+    const [{ default: Page }, { AiGate }] = await Promise.all([load(), import('@/features/ai-messaging/onboarding/gate')])
+    return { Component: () => <AiGate><Page /></AiGate> }
+  },
+})
+
+/**
  * A page that moved into the AI Messaging workspace: its old address opens the new one, with the rest of the address
  * kept (a chat, a filter). `tabs` sends an old page's tabs to the pages they became.
  */
@@ -209,33 +222,33 @@ const shared: RouteObject[] = [
       moved('inbox/trainer', '/admin/ai/trainer'),
       moved('inbox/product-map', '/admin/ai/product-map'),
       // AI Messaging: one flat menu of its own (features/shell/ai-nav.tsx).
-      admin('ai', () => import('@/pages/admin/ai/dashboard'), MESSAGING_SETUP),
+      ai('ai', () => import('@/pages/admin/ai/dashboard'), MESSAGING_SETUP),
       // The inbox itself inside the workspace: the AI assistant's lists, filling the page (no Messaging tab row).
-      admin('ai/inbox', () => import('@/pages/admin/inbox'), MESSAGING_SETUP),
-      admin('ai/controls', () => import('@/pages/admin/ai/controls'), 'inbox.manage'),
-      admin('ai/versions', () => import('@/pages/admin/ai/versions'), 'inbox.manage'),
-      admin('ai/meta-ads', () => import('@/pages/admin/ai/meta-ads'), MESSAGING_SETUP),
-      admin('ai/meta-conversations', () => import('@/pages/admin/ai/meta-conversations'), MESSAGING_SETUP),
-      admin('ai/performance', () => import('@/pages/admin/ai/performance'), 'inbox.manage'),
-      admin('ai/leads', () => import('@/pages/admin/ai/leads'), MESSAGING_SETUP),
-      admin('ai/orders', () => import('@/pages/admin/ai/orders'), MESSAGING_SETUP),
-      admin('ai/contacts', () => import('@/pages/admin/ai/contacts'), MESSAGING_SETUP),
-      admin('ai/segments', () => import('@/pages/admin/ai/segments'), 'inbox.manage'),
-      admin('ai/broadcast', () => import('@/pages/admin/ai/broadcast'), 'inbox.manage'),
-      admin('ai/team', () => import('@/pages/admin/ai/team'), 'inbox.manage'),
-      admin('ai/assignment', () => import('@/pages/admin/ai/assignment'), 'inbox.manage'),
-      admin('ai/team-performance', () => import('@/pages/admin/ai/team-performance'), 'inbox.manage'),
-      admin('ai/business', () => import('@/pages/admin/ai/business'), 'inbox.manage'),
-      admin('ai/credits', () => import('@/pages/admin/ai/credits'), 'inbox.manage'),
-      admin('ai/billing', () => import('@/pages/admin/ai/billing'), 'inbox.manage'),
-      admin('ai/builder', () => import('@/pages/admin/ai/builder'), 'inbox.manage'),
-      admin('ai/trainer', () => import('@/pages/admin/ai/trainer'), MESSAGING_SETUP),
-      admin('ai/chat-reply', () => import('@/pages/admin/ai/chat-reply'), MESSAGING_SETUP),
-      admin('ai/comment-reply', () => import('@/pages/admin/inbox-comment-replies'), MESSAGING_SETUP),
-      admin('ai/knowledge', () => import('@/pages/admin/ai/knowledge'), MESSAGING_SETUP),
-      admin('ai/product-map', () => import('@/pages/admin/inbox-product-map'), MESSAGING_SETUP),
-      admin('ai/auto-funnel', () => import('@/pages/admin/inbox-automations'), MESSAGING_SETUP),
-      admin('ai/reports', () => import('@/pages/admin/ai/reports'), 'inbox.manage'),
+      ai('ai/inbox', () => import('@/pages/admin/inbox'), MESSAGING_SETUP),
+      ai('ai/controls', () => import('@/pages/admin/ai/controls'), 'inbox.manage'),
+      ai('ai/versions', () => import('@/pages/admin/ai/versions'), 'inbox.manage'),
+      ai('ai/meta-ads', () => import('@/pages/admin/ai/meta-ads'), MESSAGING_SETUP),
+      ai('ai/meta-conversations', () => import('@/pages/admin/ai/meta-conversations'), MESSAGING_SETUP),
+      ai('ai/performance', () => import('@/pages/admin/ai/performance'), 'inbox.manage'),
+      ai('ai/leads', () => import('@/pages/admin/ai/leads'), MESSAGING_SETUP),
+      ai('ai/orders', () => import('@/pages/admin/ai/orders'), MESSAGING_SETUP),
+      ai('ai/contacts', () => import('@/pages/admin/ai/contacts'), MESSAGING_SETUP),
+      ai('ai/segments', () => import('@/pages/admin/ai/segments'), 'inbox.manage'),
+      ai('ai/broadcast', () => import('@/pages/admin/ai/broadcast'), 'inbox.manage'),
+      ai('ai/team', () => import('@/pages/admin/ai/team'), 'inbox.manage'),
+      ai('ai/assignment', () => import('@/pages/admin/ai/assignment'), 'inbox.manage'),
+      ai('ai/team-performance', () => import('@/pages/admin/ai/team-performance'), 'inbox.manage'),
+      ai('ai/business', () => import('@/pages/admin/ai/business'), 'inbox.manage'),
+      ai('ai/credits', () => import('@/pages/admin/ai/credits'), 'inbox.manage'),
+      ai('ai/billing', () => import('@/pages/admin/ai/billing'), 'inbox.manage'),
+      ai('ai/builder', () => import('@/pages/admin/ai/builder'), 'inbox.manage'),
+      ai('ai/trainer', () => import('@/pages/admin/ai/trainer'), MESSAGING_SETUP),
+      ai('ai/chat-reply', () => import('@/pages/admin/ai/chat-reply'), MESSAGING_SETUP),
+      ai('ai/comment-reply', () => import('@/pages/admin/inbox-comment-replies'), MESSAGING_SETUP),
+      ai('ai/knowledge', () => import('@/pages/admin/ai/knowledge'), MESSAGING_SETUP),
+      ai('ai/product-map', () => import('@/pages/admin/inbox-product-map'), MESSAGING_SETUP),
+      ai('ai/auto-funnel', () => import('@/pages/admin/inbox-automations'), MESSAGING_SETUP),
+      ai('ai/reports', () => import('@/pages/admin/ai/reports'), 'inbox.manage'),
       admin('inbox/meta-callback', () => import('@/pages/admin/inbox-meta-callback'), 'inbox.manage'),
       admin('coupons', () => import('@/pages/admin/coupons'), 'coupons.manage'),
       admin('settings', () => import('@/pages/admin/settings'), 'settings.view'),
