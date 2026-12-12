@@ -509,6 +509,1069 @@
           "en": "Keeps going at someone's flat"
         }
       ]
+    },
+    {
+      "id": "first-kiss",
+      "en": "First Kiss",
+      "close": {
+        "en": "First Date"
+      },
+      "hints": [
+        {
+          "en": "Romantic"
+        },
+        {
+          "en": "Lips meet, the very beginning"
+        }
+      ],
+      "aliases": ["our first kiss"]
+    },
+    {
+      "id": "double-date",
+      "en": "Double Date",
+      "close": {
+        "en": "Blind Date"
+      },
+      "hints": [
+        {
+          "en": "Two couples"
+        },
+        {
+          "en": "Four of you out together"
+        }
+      ],
+      "aliases": ["double dating"]
+    },
+    {
+      "id": "love-at-first-sight",
+      "en": "Love at First Sight",
+      "close": {
+        "en": "Crush"
+      },
+      "hints": [
+        {
+          "en": "Instant"
+        },
+        {
+          "en": "Eyes meet across the room"
+        }
+      ]
+    },
+    {
+      "id": "butterflies",
+      "en": "Butterflies",
+      "close": {
+        "en": "Crush"
+      },
+      "hints": [
+        {
+          "en": "Nervous"
+        },
+        {
+          "en": "Fluttery feeling in your stomach"
+        }
+      ],
+      "aliases": ["butterflies in my stomach"]
+    },
+    {
+      "id": "wink",
+      "en": "Wink",
+      "close": {
+        "en": "Flirting"
+      },
+      "hints": [
+        {
+          "en": "One eye"
+        },
+        {
+          "en": "Cheeky signal across the bar"
+        }
+      ],
+      "aliases": ["winking"]
+    },
+    {
+      "id": "holding-hands",
+      "en": "Holding Hands",
+      "close": {
+        "en": "Slow Dance"
+      },
+      "hints": [
+        {
+          "en": "Fingers"
+        },
+        {
+          "en": "Walking together, palms together"
+        }
+      ],
+      "aliases": ["hand holding"]
+    },
+    {
+      "id": "cuddling",
+      "en": "Cuddling",
+      "close": {
+        "en": "Holding Hands"
+      },
+      "hints": [
+        {
+          "en": "Sofa"
+        },
+        {
+          "en": "Snuggling under a blanket"
+        }
+      ],
+      "aliases": ["cuddle", "snuggling"]
+    },
+    {
+      "id": "pet-name",
+      "en": "Pet Name",
+      "close": {
+        "en": "Pickup Line"
+      },
+      "hints": [
+        {
+          "en": "Sweetheart"
+        },
+        {
+          "en": "Babe, honey, cutie pie"
+        }
+      ],
+      "aliases": ["pet names", "nickname"]
+    },
+    {
+      "id": "situationship",
+      "en": "Situationship",
+      "close": {
+        "en": "Friend Zone"
+      },
+      "hints": [
+        {
+          "en": "Undefined"
+        },
+        {
+          "en": "More than friends, no label"
+        }
+      ],
+      "aliases": ["situationships"]
+    },
+    {
+      "id": "catfishing",
+      "en": "Catfishing",
+      "close": {
+        "en": "Ghosting"
+      },
+      "hints": [
+        {
+          "en": "Fake profile"
+        },
+        {
+          "en": "Not who their photos show"
+        }
+      ],
+      "aliases": ["catfished", "catfisher"]
+    },
+    {
+      "id": "love-bombing",
+      "en": "Love Bombing",
+      "close": {
+        "en": "Ghosting"
+      },
+      "hints": [
+        {
+          "en": "Too much"
+        },
+        {
+          "en": "Gifts and attention overload early"
+        }
+      ]
+    },
+    {
+      "id": "red-flag",
+      "en": "Red Flag",
+      "close": {
+        "en": "Ex"
+      },
+      "hints": [
+        {
+          "en": "Warning sign"
+        },
+        {
+          "en": "Run away from this date"
+        }
+      ],
+      "aliases": ["red flags"]
+    },
+    {
+      "id": "swipe-right",
+      "en": "Swipe Right",
+      "close": {
+        "en": "Dating App"
+      },
+      "hints": [
+        {
+          "en": "Yes please"
+        },
+        {
+          "en": "Thumb movement on a profile"
+        }
+      ],
+      "aliases": ["swiping right"]
+    },
+    {
+      "id": "rebound",
+      "en": "Rebound",
+      "close": {
+        "en": "Breakup"
+      },
+      "hints": [
+        {
+          "en": "Too soon"
+        },
+        {
+          "en": "Dating right after an ex"
+        }
+      ],
+      "aliases": ["rebound relationship"]
+    },
+    {
+      "id": "long-distance-relationship",
+      "en": "Long-Distance Relationship",
+      "close": {
+        "en": "Dating App"
+      },
+      "hints": [
+        {
+          "en": "Video calls"
+        },
+        {
+          "en": "Missing them, miles apart"
+        }
+      ],
+      "aliases": ["ldr"]
+    },
+    {
+      "id": "anniversary",
+      "en": "Anniversary",
+      "close": {
+        "en": "Valentine's Day"
+      },
+      "hints": [
+        {
+          "en": "Celebration"
+        },
+        {
+          "en": "A year since you met"
+        }
+      ],
+      "aliases": ["anniversaries"]
+    },
+    {
+      "id": "marriage-proposal",
+      "en": "Marriage Proposal",
+      "close": {
+        "en": "Anniversary"
+      },
+      "hints": [
+        {
+          "en": "Ring box"
+        },
+        {
+          "en": "Kneeling, asking for forever"
+        }
+      ],
+      "aliases": ["proposal", "popping the question"]
+    },
+    {
+      "id": "jealousy",
+      "en": "Jealousy",
+      "close": {
+        "en": "Love Triangle"
+      },
+      "hints": [
+        {
+          "en": "Green-eyed"
+        },
+        {
+          "en": "Who was that texting you?"
+        }
+      ],
+      "aliases": ["jealous"]
+    },
+    {
+      "id": "secret-admirer",
+      "en": "Secret Admirer",
+      "close": {
+        "en": "Crush"
+      },
+      "hints": [
+        {
+          "en": "Anonymous"
+        },
+        {
+          "en": "Unsigned notes and flowers"
+        }
+      ],
+      "aliases": ["secret admirers"]
+    },
+    {
+      "id": "serenade",
+      "en": "Serenade",
+      "close": {
+        "en": "Love Letter"
+      },
+      "hints": [
+        {
+          "en": "Guitar"
+        },
+        {
+          "en": "Singing under the window"
+        }
+      ],
+      "aliases": ["serenading"]
+    },
+    {
+      "id": "pda",
+      "en": "PDA",
+      "close": {
+        "en": "Holding Hands"
+      },
+      "hints": [
+        {
+          "en": "Public"
+        },
+        {
+          "en": "Kissing where everyone sees"
+        }
+      ],
+      "aliases": ["public display of affection", "public affection"]
+    },
+    {
+      "id": "playing-hard-to-get",
+      "en": "Playing Hard to Get",
+      "close": {
+        "en": "Ghosting"
+      },
+      "hints": [
+        {
+          "en": "Mysterious"
+        },
+        {
+          "en": "Acting uninterested on purpose"
+        }
+      ],
+      "aliases": ["hard to get"]
+    },
+    {
+      "id": "left-on-read",
+      "en": "Left on Read",
+      "close": {
+        "en": "Ghosting"
+      },
+      "hints": [
+        {
+          "en": "No reply"
+        },
+        {
+          "en": "They saw the message"
+        }
+      ],
+      "aliases": ["read receipt", "seen zoned"]
+    },
+    {
+      "id": "gatecrasher",
+      "en": "Gatecrasher",
+      "close": {
+        "en": "Plus One"
+      },
+      "hints": [
+        {
+          "en": "Uninvited"
+        },
+        {
+          "en": "Sneaks into the party"
+        }
+      ],
+      "aliases": ["party crasher"]
+    },
+    {
+      "id": "house-party",
+      "en": "House Party",
+      "close": {
+        "en": "Afterparty"
+      },
+      "hints": [
+        {
+          "en": "Parents away"
+        },
+        {
+          "en": "Music loud, neighbours angry"
+        }
+      ],
+      "aliases": ["house parties"]
+    },
+    {
+      "id": "pool-party",
+      "en": "Pool Party",
+      "close": {
+        "en": "House Party"
+      },
+      "hints": [
+        {
+          "en": "Summer"
+        },
+        {
+          "en": "Inflatables, splashing, sunscreen"
+        }
+      ],
+      "aliases": ["pool parties"]
+    },
+    {
+      "id": "fancy-dress-party",
+      "en": "Fancy Dress Party",
+      "close": {
+        "en": "Toga Party"
+      },
+      "hints": [
+        {
+          "en": "Costumes"
+        },
+        {
+          "en": "Come as a character"
+        }
+      ],
+      "aliases": ["costume party", "fancy dress"]
+    },
+    {
+      "id": "sleepover",
+      "en": "Sleepover",
+      "close": {
+        "en": "House Party"
+      },
+      "hints": [
+        {
+          "en": "Pyjamas"
+        },
+        {
+          "en": "Gossip till morning"
+        }
+      ],
+      "aliases": ["slumber party", "pyjama party", "pajama party"]
+    },
+    {
+      "id": "surprise-party",
+      "en": "Surprise Party",
+      "close": {
+        "en": "House Party"
+      },
+      "hints": [
+        {
+          "en": "Shh"
+        },
+        {
+          "en": "Lights on, everyone jumps out"
+        }
+      ],
+      "aliases": ["surprise parties"]
+    },
+    {
+      "id": "office-party",
+      "en": "Office Party",
+      "close": {
+        "en": "Afterparty"
+      },
+      "hints": [
+        {
+          "en": "Colleagues"
+        },
+        {
+          "en": "Awkward dancing with the boss"
+        }
+      ],
+      "aliases": ["work party", "christmas party"]
+    },
+    {
+      "id": "new-years-eve",
+      "en": "New Year's Eve",
+      "close": {
+        "en": "Countdown"
+      },
+      "hints": [
+        {
+          "en": "Midnight"
+        },
+        {
+          "en": "Fireworks and resolutions"
+        }
+      ],
+      "aliases": ["nye"]
+    },
+    {
+      "id": "midnight-kiss",
+      "en": "Midnight Kiss",
+      "close": {
+        "en": "First Kiss"
+      },
+      "hints": [
+        {
+          "en": "Countdown"
+        },
+        {
+          "en": "Smooch as the year turns"
+        }
+      ]
+    },
+    {
+      "id": "pub-crawl",
+      "en": "Pub Crawl",
+      "close": {
+        "en": "Bar Hopping"
+      },
+      "hints": [
+        {
+          "en": "Many stops"
+        },
+        {
+          "en": "Drink at every bar"
+        }
+      ],
+      "aliases": ["bar crawl", "bar hopping"]
+    },
+    {
+      "id": "bouncer",
+      "en": "Bouncer",
+      "close": {
+        "en": "Bodyguard"
+      },
+      "hints": [
+        {
+          "en": "Door"
+        },
+        {
+          "en": "Checks IDs at the club"
+        }
+      ],
+      "aliases": ["doorman", "bouncers"]
+    },
+    {
+      "id": "dj",
+      "en": "DJ",
+      "close": {
+        "en": "Karaoke"
+      },
+      "hints": [
+        {
+          "en": "Decks"
+        },
+        {
+          "en": "Plays the club's music"
+        }
+      ],
+      "aliases": ["disc jockey", "deejay"]
+    },
+    {
+      "id": "dance-floor",
+      "en": "Dance Floor",
+      "close": {
+        "en": "Slow Dance"
+      },
+      "hints": [
+        {
+          "en": "Club"
+        },
+        {
+          "en": "Where everyone shows moves"
+        }
+      ]
+    },
+    {
+      "id": "vip-area",
+      "en": "VIP Area",
+      "close": {
+        "en": "Guest List"
+      },
+      "hints": [
+        {
+          "en": "Exclusive"
+        },
+        {
+          "en": "Rope, bottle service, celebrities"
+        }
+      ],
+      "aliases": ["vip", "vip section", "vip room"]
+    },
+    {
+      "id": "guest-list",
+      "en": "Guest List",
+      "close": {
+        "en": "VIP Area"
+      },
+      "hints": [
+        {
+          "en": "Names"
+        },
+        {
+          "en": "Are you on it?"
+        }
+      ]
+    },
+    {
+      "id": "last-call",
+      "en": "Last Call",
+      "close": {
+        "en": "Happy Hour"
+      },
+      "hints": [
+        {
+          "en": "Closing time"
+        },
+        {
+          "en": "Final drinks at the bar"
+        }
+      ],
+      "aliases": ["last orders"]
+    },
+    {
+      "id": "shots",
+      "en": "Shots",
+      "close": {
+        "en": "Cocktail"
+      },
+      "hints": [
+        {
+          "en": "Small glass"
+        },
+        {
+          "en": "Down it in one"
+        }
+      ],
+      "aliases": ["shot", "tequila shots"]
+    },
+    {
+      "id": "cocktail",
+      "en": "Cocktail",
+      "close": {
+        "en": "Shots"
+      },
+      "hints": [
+        {
+          "en": "Umbrella"
+        },
+        {
+          "en": "Mixed drink with garnish"
+        }
+      ],
+      "aliases": ["cocktails"]
+    },
+    {
+      "id": "champagne-toast",
+      "en": "Champagne Toast",
+      "close": {
+        "en": "Cocktail"
+      },
+      "hints": [
+        {
+          "en": "Celebration"
+        },
+        {
+          "en": "Bubbly, clink glasses, cheers"
+        }
+      ],
+      "aliases": ["champagne"]
+    },
+    {
+      "id": "beer-pong",
+      "en": "Beer Pong",
+      "close": {
+        "en": "Drinking Game"
+      },
+      "hints": [
+        {
+          "en": "Cups"
+        },
+        {
+          "en": "Bounce balls across a table"
+        }
+      ]
+    },
+    {
+      "id": "never-have-i-ever",
+      "en": "Never Have I Ever",
+      "close": {
+        "en": "Truth or Dare"
+      },
+      "hints": [
+        {
+          "en": "Confessions"
+        },
+        {
+          "en": "Drink if you've done it"
+        }
+      ]
+    },
+    {
+      "id": "designated-driver",
+      "en": "Designated Driver",
+      "close": {
+        "en": "Taxi"
+      },
+      "hints": [
+        {
+          "en": "Car keys"
+        },
+        {
+          "en": "Stays sober, takes everyone home"
+        }
+      ],
+      "aliases": ["dd", "sober driver"]
+    },
+    {
+      "id": "dance-off",
+      "en": "Dance-Off",
+      "close": {
+        "en": "Slow Dance"
+      },
+      "hints": [
+        {
+          "en": "Battle"
+        },
+        {
+          "en": "Best moves wins"
+        }
+      ],
+      "aliases": ["dance battle"]
+    },
+    {
+      "id": "limbo",
+      "en": "Limbo",
+      "close": {
+        "en": "Conga Line"
+      },
+      "hints": [
+        {
+          "en": "How low"
+        },
+        {
+          "en": "Bend under the bar"
+        }
+      ],
+      "aliases": ["limbo dance"]
+    },
+    {
+      "id": "conga-line",
+      "en": "Conga Line",
+      "close": {
+        "en": "Limbo"
+      },
+      "hints": [
+        {
+          "en": "Follow"
+        },
+        {
+          "en": "Chain of dancers kicking"
+        }
+      ],
+      "aliases": ["conga"]
+    },
+    {
+      "id": "disco-ball",
+      "en": "Disco Ball",
+      "close": {
+        "en": "Dance Floor"
+      },
+      "hints": [
+        {
+          "en": "Sparkly"
+        },
+        {
+          "en": "Mirror sphere spinning lights"
+        }
+      ],
+      "aliases": ["mirror ball", "disco balls"]
+    },
+    {
+      "id": "dress-code",
+      "en": "Dress Code",
+      "close": {
+        "en": "Guest List"
+      },
+      "hints": [
+        {
+          "en": "Smart"
+        },
+        {
+          "en": "No trainers allowed tonight"
+        }
+      ],
+      "aliases": ["dress codes"]
+    },
+    {
+      "id": "plus-one",
+      "en": "Plus One",
+      "close": {
+        "en": "Third Wheel"
+      },
+      "hints": [
+        {
+          "en": "Invitation"
+        },
+        {
+          "en": "Bring someone along"
+        }
+      ],
+      "aliases": ["plus 1"]
+    },
+    {
+      "id": "wallflower",
+      "en": "Wallflower",
+      "close": {
+        "en": "Party Animal"
+      },
+      "hints": [
+        {
+          "en": "Shy"
+        },
+        {
+          "en": "Stands at the edges"
+        }
+      ],
+      "aliases": ["wallflowers"]
+    },
+    {
+      "id": "party-animal",
+      "en": "Party Animal",
+      "close": {
+        "en": "Wallflower"
+      },
+      "hints": [
+        {
+          "en": "Wild"
+        },
+        {
+          "en": "Last one to leave"
+        }
+      ],
+      "aliases": ["party animals"]
+    },
+    {
+      "id": "party-pooper",
+      "en": "Party Pooper",
+      "close": {
+        "en": "Wallflower"
+      },
+      "hints": [
+        {
+          "en": "Spoilsport"
+        },
+        {
+          "en": "Ruins the fun early"
+        }
+      ],
+      "aliases": ["killjoy", "buzzkill"]
+    },
+    {
+      "id": "tipsy",
+      "en": "Tipsy",
+      "close": {
+        "en": "Hangover"
+      },
+      "hints": [
+        {
+          "en": "Giggly"
+        },
+        {
+          "en": "A bit too merry"
+        }
+      ],
+      "aliases": ["merry", "buzzed"]
+    },
+    {
+      "id": "best-man",
+      "en": "Best Man",
+      "close": {
+        "en": "Wingman"
+      },
+      "hints": [
+        {
+          "en": "Wedding"
+        },
+        {
+          "en": "Gives the funny speech"
+        }
+      ],
+      "aliases": ["best men"]
+    },
+    {
+      "id": "bouquet-toss",
+      "en": "Bouquet Toss",
+      "close": {
+        "en": "Champagne Toast"
+      },
+      "hints": [
+        {
+          "en": "Wedding"
+        },
+        {
+          "en": "Single friends try to catch"
+        }
+      ],
+      "aliases": ["throwing the bouquet"]
+    },
+    {
+      "id": "matchmaker",
+      "en": "Matchmaker",
+      "close": {
+        "en": "Wingman"
+      },
+      "hints": [
+        {
+          "en": "Setting up"
+        },
+        {
+          "en": "Finds you a partner"
+        }
+      ],
+      "aliases": ["matchmakers"]
+    },
+    {
+      "id": "cupid",
+      "en": "Cupid",
+      "close": {
+        "en": "Valentine's Day"
+      },
+      "hints": [
+        {
+          "en": "Arrow"
+        },
+        {
+          "en": "Little winged love archer"
+        }
+      ]
+    },
+    {
+      "id": "broken-heart",
+      "en": "Broken Heart",
+      "close": {
+        "en": "Breakup"
+      },
+      "hints": [
+        {
+          "en": "Sad"
+        },
+        {
+          "en": "Crying over the ex"
+        }
+      ],
+      "aliases": ["heartbreak", "heartbroken"]
+    },
+    {
+      "id": "bromance",
+      "en": "Bromance",
+      "close": {
+        "en": "Wingman"
+      },
+      "hints": [
+        {
+          "en": "Best mates"
+        },
+        {
+          "en": "Two guys inseparable"
+        }
+      ],
+      "aliases": ["bromances"]
+    },
+    {
+      "id": "going-dutch",
+      "en": "Going Dutch",
+      "close": {
+        "en": "Candlelit Dinner"
+      },
+      "hints": [
+        {
+          "en": "Bill"
+        },
+        {
+          "en": "Each pays their half"
+        }
+      ],
+      "aliases": ["splitting the bill", "go dutch"]
+    },
+    {
+      "id": "puppy-love",
+      "en": "Puppy Love",
+      "close": {
+        "en": "Crush"
+      },
+      "hints": [
+        {
+          "en": "Young"
+        },
+        {
+          "en": "Teenage first romance"
+        }
+      ],
+      "aliases": ["young love"]
+    },
+    {
+      "id": "soulmate",
+      "en": "Soulmate",
+      "close": {
+        "en": "Crush"
+      },
+      "hints": [
+        {
+          "en": "The one"
+        },
+        {
+          "en": "Made for each other"
+        }
+      ],
+      "aliases": ["soulmates"]
+    },
+    {
+      "id": "power-couple",
+      "en": "Power Couple",
+      "close": {
+        "en": "Love Triangle"
+      },
+      "hints": [
+        {
+          "en": "Famous pair"
+        },
+        {
+          "en": "Successful together, admired"
+        }
+      ],
+      "aliases": ["power couples"]
+    },
+    {
+      "id": "cold-feet",
+      "en": "Cold Feet",
+      "close": {
+        "en": "Breakup"
+      },
+      "hints": [
+        {
+          "en": "Nervous"
+        },
+        {
+          "en": "Doubts before the wedding"
+        }
+      ],
+      "aliases": ["getting cold feet"]
+    },
+    {
+      "id": "photo-booth",
+      "en": "Photo Booth",
+      "close": {
+        "en": "Disco Ball"
+      },
+      "hints": [
+        {
+          "en": "Props"
+        },
+        {
+          "en": "Silly strips of pictures"
+        }
+      ]
     }
   ]
 }

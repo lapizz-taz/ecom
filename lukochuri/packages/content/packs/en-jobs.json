@@ -998,6 +998,1603 @@
         }
       ],
       "aliases": ["emt", "paramedics"]
+    },
+    {
+      "id": "soldier",
+      "en": "Soldier",
+      "close": {
+        "en": "Sailor"
+      },
+      "hints": [
+        {
+          "en": "Army"
+        },
+        {
+          "en": "Wears camouflage uniform"
+        }
+      ],
+      "aliases": ["soldiers"]
+    },
+    {
+      "id": "sailor",
+      "en": "Sailor",
+      "close": {
+        "en": "Pirate"
+      },
+      "hints": [
+        {
+          "en": "At sea"
+        },
+        {
+          "en": "Works on a navy ship"
+        }
+      ],
+      "aliases": ["sailors", "seaman"]
+    },
+    {
+      "id": "lifeguard",
+      "en": "Lifeguard",
+      "close": {
+        "en": "Swimming Coach"
+      },
+      "hints": [
+        {
+          "en": "Pool or shore"
+        },
+        {
+          "en": "Red float, saves swimmers"
+        }
+      ],
+      "aliases": ["lifeguards"]
+    },
+    {
+      "id": "security-guard",
+      "en": "Security Guard",
+      "close": {
+        "en": "Bouncer"
+      },
+      "hints": [
+        {
+          "en": "Night shift"
+        },
+        {
+          "en": "Watches the building's cameras"
+        }
+      ],
+      "aliases": ["security guards", "guard"]
+    },
+    {
+      "id": "bodyguard",
+      "en": "Bodyguard",
+      "close": {
+        "en": "Security Guard"
+      },
+      "hints": [
+        {
+          "en": "Protection"
+        },
+        {
+          "en": "Follows a famous person"
+        }
+      ],
+      "aliases": ["bodyguards"]
+    },
+    {
+      "id": "spy",
+      "en": "Spy",
+      "close": {
+        "en": "Detective"
+      },
+      "hints": [
+        {
+          "en": "Secret"
+        },
+        {
+          "en": "Gathers enemy intelligence undercover"
+        }
+      ],
+      "aliases": ["spies", "secret agent"]
+    },
+    {
+      "id": "prison-guard",
+      "en": "Prison Guard",
+      "close": {
+        "en": "Police Officer"
+      },
+      "hints": [
+        {
+          "en": "Keys"
+        },
+        {
+          "en": "Watches the inmates' cells"
+        }
+      ],
+      "aliases": ["prison guards", "jailer", "warden"]
+    },
+    {
+      "id": "park-ranger",
+      "en": "Park Ranger",
+      "close": {
+        "en": "Gardener"
+      },
+      "hints": [
+        {
+          "en": "Outdoors"
+        },
+        {
+          "en": "Protects forests and trails"
+        }
+      ],
+      "aliases": ["park rangers", "forest ranger"]
+    },
+    {
+      "id": "midwife",
+      "en": "Midwife",
+      "close": {
+        "en": "Nurse"
+      },
+      "hints": [
+        {
+          "en": "Babies"
+        },
+        {
+          "en": "Helps mothers give birth"
+        }
+      ],
+      "aliases": ["midwives"]
+    },
+    {
+      "id": "optician",
+      "en": "Optician",
+      "close": {
+        "en": "Eye Doctor"
+      },
+      "hints": [
+        {
+          "en": "Glasses"
+        },
+        {
+          "en": "Tests your eyesight"
+        }
+      ],
+      "aliases": ["opticians", "optometrist"]
+    },
+    {
+      "id": "physiotherapist",
+      "en": "Physiotherapist",
+      "close": {
+        "en": "Massage Therapist"
+      },
+      "hints": [
+        {
+          "en": "Injuries"
+        },
+        {
+          "en": "Exercises to heal muscles"
+        }
+      ],
+      "aliases": ["physio", "physical therapist"]
+    },
+    {
+      "id": "personal-trainer",
+      "en": "Personal Trainer",
+      "close": {
+        "en": "Coach"
+      },
+      "hints": [
+        {
+          "en": "Gym"
+        },
+        {
+          "en": "Pushes you through workouts"
+        }
+      ],
+      "aliases": ["fitness trainer", "pt"]
+    },
+    {
+      "id": "driving-instructor",
+      "en": "Driving Instructor",
+      "close": {
+        "en": "Taxi Driver"
+      },
+      "hints": [
+        {
+          "en": "Lessons"
+        },
+        {
+          "en": "Teaches learners on the road"
+        }
+      ],
+      "aliases": ["driving teacher"]
+    },
+    {
+      "id": "professor",
+      "en": "Professor",
+      "close": {
+        "en": "Teacher"
+      },
+      "hints": [
+        {
+          "en": "University"
+        },
+        {
+          "en": "Gives lectures to students"
+        }
+      ],
+      "aliases": ["professors", "lecturer"]
+    },
+    {
+      "id": "head-teacher",
+      "en": "Head Teacher",
+      "close": {
+        "en": "Teacher"
+      },
+      "hints": [
+        {
+          "en": "School"
+        },
+        {
+          "en": "Runs the whole school"
+        }
+      ],
+      "aliases": ["principal", "headmaster", "headmistress"]
+    },
+    {
+      "id": "tutor",
+      "en": "Tutor",
+      "close": {
+        "en": "Teacher"
+      },
+      "hints": [
+        {
+          "en": "Homework help"
+        },
+        {
+          "en": "Private lessons after school"
+        }
+      ],
+      "aliases": ["tutors", "private tutor"]
+    },
+    {
+      "id": "mayor",
+      "en": "Mayor",
+      "close": {
+        "en": "Governor"
+      },
+      "hints": [
+        {
+          "en": "City"
+        },
+        {
+          "en": "Leader of the town council"
+        }
+      ],
+      "aliases": ["mayors"]
+    },
+    {
+      "id": "secretary",
+      "en": "Secretary",
+      "close": {
+        "en": "Receptionist"
+      },
+      "hints": [
+        {
+          "en": "Office"
+        },
+        {
+          "en": "Types letters and books meetings"
+        }
+      ],
+      "aliases": ["secretaries", "personal assistant"]
+    },
+    {
+      "id": "ceo",
+      "en": "CEO",
+      "close": {
+        "en": "Manager"
+      },
+      "hints": [
+        {
+          "en": "Boss"
+        },
+        {
+          "en": "Runs the whole company"
+        }
+      ],
+      "aliases": ["chief executive", "ceos"]
+    },
+    {
+      "id": "intern",
+      "en": "Intern",
+      "close": {
+        "en": "Trainee"
+      },
+      "hints": [
+        {
+          "en": "New"
+        },
+        {
+          "en": "Works to gain experience"
+        }
+      ],
+      "aliases": ["interns", "trainee"]
+    },
+    {
+      "id": "shop-assistant",
+      "en": "Shop Assistant",
+      "close": {
+        "en": "Cashier"
+      },
+      "hints": [
+        {
+          "en": "Store"
+        },
+        {
+          "en": "Helps customers find things"
+        }
+      ],
+      "aliases": ["sales assistant", "shop worker"]
+    },
+    {
+      "id": "insurance-agent",
+      "en": "Insurance Agent",
+      "close": {
+        "en": "Banker"
+      },
+      "hints": [
+        {
+          "en": "Policies"
+        },
+        {
+          "en": "Sells cover for accidents"
+        }
+      ],
+      "aliases": ["insurance salesman"]
+    },
+    {
+      "id": "stockbroker",
+      "en": "Stockbroker",
+      "close": {
+        "en": "Banker"
+      },
+      "hints": [
+        {
+          "en": "Money"
+        },
+        {
+          "en": "Buys and sells shares"
+        }
+      ],
+      "aliases": ["trader"]
+    },
+    {
+      "id": "news-anchor",
+      "en": "News Anchor",
+      "close": {
+        "en": "Journalist"
+      },
+      "hints": [
+        {
+          "en": "Television"
+        },
+        {
+          "en": "Reads the evening headlines"
+        }
+      ],
+      "aliases": ["newsreader", "news reader", "anchor"]
+    },
+    {
+      "id": "weather-presenter",
+      "en": "Weather Presenter",
+      "close": {
+        "en": "News Anchor"
+      },
+      "hints": [
+        {
+          "en": "Television"
+        },
+        {
+          "en": "Points at maps of rain"
+        }
+      ],
+      "aliases": ["weatherman", "weatherwoman"]
+    },
+    {
+      "id": "radio-host",
+      "en": "Radio Host",
+      "close": {
+        "en": "News Anchor"
+      },
+      "hints": [
+        {
+          "en": "Microphone"
+        },
+        {
+          "en": "Talks between the songs"
+        }
+      ],
+      "aliases": ["radio presenter", "radio dj"]
+    },
+    {
+      "id": "podcaster",
+      "en": "Podcaster",
+      "close": {
+        "en": "Radio Host"
+      },
+      "hints": [
+        {
+          "en": "Microphone"
+        },
+        {
+          "en": "Records shows people stream"
+        }
+      ],
+      "aliases": ["podcasters"]
+    },
+    {
+      "id": "influencer",
+      "en": "Influencer",
+      "close": {
+        "en": "Model"
+      },
+      "hints": [
+        {
+          "en": "Social media"
+        },
+        {
+          "en": "Paid to post to followers"
+        }
+      ],
+      "aliases": ["influencers", "content creator"]
+    },
+    {
+      "id": "graphic-designer",
+      "en": "Graphic Designer",
+      "close": {
+        "en": "Artist"
+      },
+      "hints": [
+        {
+          "en": "Computer"
+        },
+        {
+          "en": "Makes logos and posters"
+        }
+      ],
+      "aliases": ["graphic designers", "designer"]
+    },
+    {
+      "id": "it-technician",
+      "en": "IT Technician",
+      "close": {
+        "en": "Programmer"
+      },
+      "hints": [
+        {
+          "en": "Computers"
+        },
+        {
+          "en": "Fixes your broken laptop"
+        }
+      ],
+      "aliases": ["it support", "tech support"]
+    },
+    {
+      "id": "engineer",
+      "en": "Engineer",
+      "close": {
+        "en": "Architect"
+      },
+      "hints": [
+        {
+          "en": "Technical"
+        },
+        {
+          "en": "Designs bridges and machines"
+        }
+      ],
+      "aliases": ["engineers"]
+    },
+    {
+      "id": "welder",
+      "en": "Welder",
+      "close": {
+        "en": "Blacksmith"
+      },
+      "hints": [
+        {
+          "en": "Sparks"
+        },
+        {
+          "en": "Joins metal with heat"
+        }
+      ],
+      "aliases": ["welders"]
+    },
+    {
+      "id": "bricklayer",
+      "en": "Bricklayer",
+      "close": {
+        "en": "Builder"
+      },
+      "hints": [
+        {
+          "en": "Cement"
+        },
+        {
+          "en": "Builds walls with mortar"
+        }
+      ],
+      "aliases": ["bricklayers", "mason"]
+    },
+    {
+      "id": "house-painter",
+      "en": "House Painter",
+      "close": {
+        "en": "Artist"
+      },
+      "hints": [
+        {
+          "en": "Ladder"
+        },
+        {
+          "en": "Rolls colour onto walls"
+        }
+      ],
+      "aliases": ["decorator", "painter and decorator"]
+    },
+    {
+      "id": "roofer",
+      "en": "Roofer",
+      "close": {
+        "en": "Builder"
+      },
+      "hints": [
+        {
+          "en": "Up high"
+        },
+        {
+          "en": "Fixes tiles on top"
+        }
+      ],
+      "aliases": ["roofers"]
+    },
+    {
+      "id": "window-cleaner",
+      "en": "Window Cleaner",
+      "close": {
+        "en": "Cleaner"
+      },
+      "hints": [
+        {
+          "en": "Squeegee"
+        },
+        {
+          "en": "Makes glass sparkle outside"
+        }
+      ],
+      "aliases": ["window washer"]
+    },
+    {
+      "id": "chimney-sweep",
+      "en": "Chimney Sweep",
+      "close": {
+        "en": "Cleaner"
+      },
+      "hints": [
+        {
+          "en": "Soot"
+        },
+        {
+          "en": "Brushes out the fireplace flue"
+        }
+      ],
+      "aliases": ["chimney sweeper"]
+    },
+    {
+      "id": "crane-operator",
+      "en": "Crane Operator",
+      "close": {
+        "en": "Builder"
+      },
+      "hints": [
+        {
+          "en": "Up high"
+        },
+        {
+          "en": "Lifts steel on building sites"
+        }
+      ],
+      "aliases": ["crane driver"]
+    },
+    {
+      "id": "forklift-driver",
+      "en": "Forklift Driver",
+      "close": {
+        "en": "Truck Driver"
+      },
+      "hints": [
+        {
+          "en": "Warehouse"
+        },
+        {
+          "en": "Lifts pallets with prongs"
+        }
+      ],
+      "aliases": ["forklift operator"]
+    },
+    {
+      "id": "delivery-driver",
+      "en": "Delivery Driver",
+      "close": {
+        "en": "Postman"
+      },
+      "hints": [
+        {
+          "en": "Parcels"
+        },
+        {
+          "en": "Brings packages to your door"
+        }
+      ],
+      "aliases": ["courier", "delivery man"]
+    },
+    {
+      "id": "train-driver",
+      "en": "Train Driver",
+      "close": {
+        "en": "Bus Driver"
+      },
+      "hints": [
+        {
+          "en": "Railway"
+        },
+        {
+          "en": "Sits in the front engine"
+        }
+      ],
+      "aliases": ["engine driver", "train drivers"]
+    },
+    {
+      "id": "ship-captain",
+      "en": "Ship Captain",
+      "close": {
+        "en": "Sailor"
+      },
+      "hints": [
+        {
+          "en": "Ocean"
+        },
+        {
+          "en": "Commands the vessel"
+        }
+      ],
+      "aliases": ["captain", "sea captain"]
+    },
+    {
+      "id": "milkman",
+      "en": "Milkman",
+      "close": {
+        "en": "Postman"
+      },
+      "hints": [
+        {
+          "en": "Morning"
+        },
+        {
+          "en": "Leaves bottles on the doorstep"
+        }
+      ]
+    },
+    {
+      "id": "paperboy",
+      "en": "Paperboy",
+      "close": {
+        "en": "Postman"
+      },
+      "hints": [
+        {
+          "en": "Bicycle"
+        },
+        {
+          "en": "Throws the news onto porches"
+        }
+      ],
+      "aliases": ["newspaper boy"]
+    },
+    {
+      "id": "shepherd",
+      "en": "Shepherd",
+      "close": {
+        "en": "Farmer"
+      },
+      "hints": [
+        {
+          "en": "Hills"
+        },
+        {
+          "en": "Looks after a flock"
+        }
+      ],
+      "aliases": ["shepherds"]
+    },
+    {
+      "id": "cowboy",
+      "en": "Cowboy",
+      "close": {
+        "en": "Farmer"
+      },
+      "hints": [
+        {
+          "en": "Wild West"
+        },
+        {
+          "en": "Rides horses, herds cattle"
+        }
+      ],
+      "aliases": ["cowboys", "cowgirl"]
+    },
+    {
+      "id": "barista",
+      "en": "Barista",
+      "close": {
+        "en": "Waiter"
+      },
+      "hints": [
+        {
+          "en": "Coffee shop"
+        },
+        {
+          "en": "Draws hearts in latte foam"
+        }
+      ],
+      "aliases": ["baristas"]
+    },
+    {
+      "id": "food-critic",
+      "en": "Food Critic",
+      "close": {
+        "en": "Chef"
+      },
+      "hints": [
+        {
+          "en": "Restaurants"
+        },
+        {
+          "en": "Tastes dishes and writes reviews"
+        }
+      ],
+      "aliases": ["restaurant critic"]
+    },
+    {
+      "id": "ice-cream-man",
+      "en": "Ice Cream Man",
+      "close": {
+        "en": "Milkman"
+      },
+      "hints": [
+        {
+          "en": "Summer"
+        },
+        {
+          "en": "Van with a jingle tune"
+        }
+      ],
+      "aliases": ["ice cream seller", "ice cream van driver"]
+    },
+    {
+      "id": "florist",
+      "en": "Florist",
+      "close": {
+        "en": "Gardener"
+      },
+      "hints": [
+        {
+          "en": "Bouquets"
+        },
+        {
+          "en": "Arranges roses for weddings"
+        }
+      ],
+      "aliases": ["florists"]
+    },
+    {
+      "id": "barber",
+      "en": "Barber",
+      "close": {
+        "en": "Hairdresser"
+      },
+      "hints": [
+        {
+          "en": "Clippers"
+        },
+        {
+          "en": "Gives men short haircuts"
+        }
+      ],
+      "aliases": ["barbers"]
+    },
+    {
+      "id": "makeup-artist",
+      "en": "Makeup Artist",
+      "close": {
+        "en": "Hairdresser"
+      },
+      "hints": [
+        {
+          "en": "Brushes"
+        },
+        {
+          "en": "Does faces for photo shoots"
+        }
+      ],
+      "aliases": ["mua"]
+    },
+    {
+      "id": "tattoo-artist",
+      "en": "Tattoo Artist",
+      "close": {
+        "en": "Artist"
+      },
+      "hints": [
+        {
+          "en": "Ink"
+        },
+        {
+          "en": "Needle drawings on skin"
+        }
+      ],
+      "aliases": ["tattooist"]
+    },
+    {
+      "id": "massage-therapist",
+      "en": "Massage Therapist",
+      "close": {
+        "en": "Physiotherapist"
+      },
+      "hints": [
+        {
+          "en": "Spa"
+        },
+        {
+          "en": "Rubs knots out of backs"
+        }
+      ],
+      "aliases": ["masseuse", "masseur"]
+    },
+    {
+      "id": "butler",
+      "en": "Butler",
+      "close": {
+        "en": "Waiter"
+      },
+      "hints": [
+        {
+          "en": "Mansion"
+        },
+        {
+          "en": "Serves a rich family"
+        }
+      ],
+      "aliases": ["butlers"]
+    },
+    {
+      "id": "chauffeur",
+      "en": "Chauffeur",
+      "close": {
+        "en": "Taxi Driver"
+      },
+      "hints": [
+        {
+          "en": "Limousine"
+        },
+        {
+          "en": "Drives important people around"
+        }
+      ],
+      "aliases": ["chauffeurs", "private driver"]
+    },
+    {
+      "id": "traffic-warden",
+      "en": "Traffic Warden",
+      "close": {
+        "en": "Police Officer"
+      },
+      "hints": [
+        {
+          "en": "Parking"
+        },
+        {
+          "en": "Hands out parking tickets"
+        }
+      ],
+      "aliases": ["parking warden", "meter maid"]
+    },
+    {
+      "id": "undertaker",
+      "en": "Undertaker",
+      "close": {
+        "en": "Gravedigger"
+      },
+      "hints": [
+        {
+          "en": "Funerals"
+        },
+        {
+          "en": "Prepares the coffin"
+        }
+      ],
+      "aliases": ["funeral director", "mortician"]
+    },
+    {
+      "id": "gravedigger",
+      "en": "Gravedigger",
+      "close": {
+        "en": "Undertaker"
+      },
+      "hints": [
+        {
+          "en": "Cemetery"
+        },
+        {
+          "en": "Shovels earth for burials"
+        }
+      ]
+    },
+    {
+      "id": "astronomer",
+      "en": "Astronomer",
+      "close": {
+        "en": "Astronaut"
+      },
+      "hints": [
+        {
+          "en": "Stars"
+        },
+        {
+          "en": "Studies planets through telescopes"
+        }
+      ],
+      "aliases": ["astronomers"]
+    },
+    {
+      "id": "marine-biologist",
+      "en": "Marine Biologist",
+      "close": {
+        "en": "Scientist"
+      },
+      "hints": [
+        {
+          "en": "Ocean"
+        },
+        {
+          "en": "Studies whales and coral"
+        }
+      ],
+      "aliases": ["marine scientist"]
+    },
+    {
+      "id": "mathematician",
+      "en": "Mathematician",
+      "close": {
+        "en": "Accountant"
+      },
+      "hints": [
+        {
+          "en": "Numbers"
+        },
+        {
+          "en": "Solves equations for a living"
+        }
+      ],
+      "aliases": ["mathematicians"]
+    },
+    {
+      "id": "historian",
+      "en": "Historian",
+      "close": {
+        "en": "Archaeologist"
+      },
+      "hints": [
+        {
+          "en": "The past"
+        },
+        {
+          "en": "Writes about old wars"
+        }
+      ],
+      "aliases": ["historians"]
+    },
+    {
+      "id": "explorer",
+      "en": "Explorer",
+      "close": {
+        "en": "Archaeologist"
+      },
+      "hints": [
+        {
+          "en": "Adventure"
+        },
+        {
+          "en": "Maps unknown lands"
+        }
+      ],
+      "aliases": ["explorers", "adventurer"]
+    },
+    {
+      "id": "dog-walker",
+      "en": "Dog Walker",
+      "close": {
+        "en": "Zookeeper"
+      },
+      "hints": [
+        {
+          "en": "Leads"
+        },
+        {
+          "en": "Takes pets out daily"
+        }
+      ],
+      "aliases": ["dog walkers"]
+    },
+    {
+      "id": "jockey",
+      "en": "Jockey",
+      "close": {
+        "en": "Cowboy"
+      },
+      "hints": [
+        {
+          "en": "Racecourse"
+        },
+        {
+          "en": "Small rider on racehorses"
+        }
+      ],
+      "aliases": ["jockeys"]
+    },
+    {
+      "id": "blacksmith",
+      "en": "Blacksmith",
+      "close": {
+        "en": "Welder"
+      },
+      "hints": [
+        {
+          "en": "Anvil"
+        },
+        {
+          "en": "Hammers red hot iron"
+        }
+      ],
+      "aliases": ["blacksmiths", "smith"]
+    },
+    {
+      "id": "potter",
+      "en": "Potter",
+      "close": {
+        "en": "Sculptor"
+      },
+      "hints": [
+        {
+          "en": "Clay"
+        },
+        {
+          "en": "Shapes bowls on a wheel"
+        }
+      ],
+      "aliases": ["potters"]
+    },
+    {
+      "id": "sculptor",
+      "en": "Sculptor",
+      "close": {
+        "en": "Potter"
+      },
+      "hints": [
+        {
+          "en": "Statues"
+        },
+        {
+          "en": "Carves marble with a chisel"
+        }
+      ],
+      "aliases": ["sculptors"]
+    },
+    {
+      "id": "cartoonist",
+      "en": "Cartoonist",
+      "close": {
+        "en": "Animator"
+      },
+      "hints": [
+        {
+          "en": "Comics"
+        },
+        {
+          "en": "Draws funny strips"
+        }
+      ],
+      "aliases": ["cartoonists", "comic artist"]
+    },
+    {
+      "id": "animator",
+      "en": "Animator",
+      "close": {
+        "en": "Cartoonist"
+      },
+      "hints": [
+        {
+          "en": "Drawings"
+        },
+        {
+          "en": "Makes pictures move"
+        }
+      ],
+      "aliases": ["animators"]
+    },
+    {
+      "id": "composer",
+      "en": "Composer",
+      "close": {
+        "en": "Musician"
+      },
+      "hints": [
+        {
+          "en": "Sheet music"
+        },
+        {
+          "en": "Writes symphonies"
+        }
+      ],
+      "aliases": ["composers", "songwriter"]
+    },
+    {
+      "id": "conductor",
+      "en": "Conductor",
+      "close": {
+        "en": "Composer"
+      },
+      "hints": [
+        {
+          "en": "Orchestra"
+        },
+        {
+          "en": "Waves a baton"
+        }
+      ],
+      "aliases": ["conductors"]
+    },
+    {
+      "id": "choreographer",
+      "en": "Choreographer",
+      "close": {
+        "en": "Dancer"
+      },
+      "hints": [
+        {
+          "en": "Steps"
+        },
+        {
+          "en": "Plans the dance moves"
+        }
+      ],
+      "aliases": ["choreographers"]
+    },
+    {
+      "id": "acrobat",
+      "en": "Acrobat",
+      "close": {
+        "en": "Gymnast"
+      },
+      "hints": [
+        {
+          "en": "Circus"
+        },
+        {
+          "en": "Flips on the trapeze"
+        }
+      ],
+      "aliases": ["acrobats", "trapeze artist"]
+    },
+    {
+      "id": "juggler",
+      "en": "Juggler",
+      "close": {
+        "en": "Clown"
+      },
+      "hints": [
+        {
+          "en": "Circus"
+        },
+        {
+          "en": "Keeps balls in the air"
+        }
+      ],
+      "aliases": ["jugglers"]
+    },
+    {
+      "id": "ringmaster",
+      "en": "Ringmaster",
+      "close": {
+        "en": "Clown"
+      },
+      "hints": [
+        {
+          "en": "Circus"
+        },
+        {
+          "en": "Top hat, introduces acts"
+        }
+      ]
+    },
+    {
+      "id": "puppeteer",
+      "en": "Puppeteer",
+      "close": {
+        "en": "Ventriloquist"
+      },
+      "hints": [
+        {
+          "en": "Strings"
+        },
+        {
+          "en": "Moves figures on stage"
+        }
+      ],
+      "aliases": ["puppeteers", "puppet master"]
+    },
+    {
+      "id": "mime",
+      "en": "Mime",
+      "close": {
+        "en": "Clown"
+      },
+      "hints": [
+        {
+          "en": "Silent"
+        },
+        {
+          "en": "Trapped in an invisible box"
+        }
+      ],
+      "aliases": ["mimes", "mime artist"]
+    },
+    {
+      "id": "ventriloquist",
+      "en": "Ventriloquist",
+      "close": {
+        "en": "Puppeteer"
+      },
+      "hints": [
+        {
+          "en": "Dummy"
+        },
+        {
+          "en": "Talks without moving lips"
+        }
+      ],
+      "aliases": ["ventriloquists"]
+    },
+    {
+      "id": "fortune-teller",
+      "en": "Fortune Teller",
+      "close": {
+        "en": "Magician"
+      },
+      "hints": [
+        {
+          "en": "Crystal ball"
+        },
+        {
+          "en": "Reads your palm"
+        }
+      ],
+      "aliases": ["psychic", "palm reader"]
+    },
+    {
+      "id": "comedian",
+      "en": "Comedian",
+      "close": {
+        "en": "Clown"
+      },
+      "hints": [
+        {
+          "en": "Jokes"
+        },
+        {
+          "en": "Stand-up on stage"
+        }
+      ],
+      "aliases": ["comic", "stand-up comedian"]
+    },
+    {
+      "id": "poet",
+      "en": "Poet",
+      "close": {
+        "en": "Writer"
+      },
+      "hints": [
+        {
+          "en": "Verses"
+        },
+        {
+          "en": "Writes lines that rhyme"
+        }
+      ],
+      "aliases": ["poets"]
+    },
+    {
+      "id": "air-traffic-controller",
+      "en": "Air Traffic Controller",
+      "close": {
+        "en": "Pilot"
+      },
+      "hints": [
+        {
+          "en": "Radar"
+        },
+        {
+          "en": "Guides planes from the tower"
+        }
+      ],
+      "aliases": ["atc"]
+    },
+    {
+      "id": "auctioneer",
+      "en": "Auctioneer",
+      "close": {
+        "en": "Salesperson"
+      },
+      "hints": [
+        {
+          "en": "Hammer"
+        },
+        {
+          "en": "Going once, going twice"
+        }
+      ],
+      "aliases": ["auctioneers"]
+    },
+    {
+      "id": "call-centre-agent",
+      "en": "Call Centre Agent",
+      "close": {
+        "en": "Receptionist"
+      },
+      "hints": [
+        {
+          "en": "Headset"
+        },
+        {
+          "en": "Answers customer phone lines"
+        }
+      ],
+      "aliases": ["call center agent", "telemarketer"]
+    },
+    {
+      "id": "wedding-planner",
+      "en": "Wedding Planner",
+      "close": {
+        "en": "Florist"
+      },
+      "hints": [
+        {
+          "en": "Big day"
+        },
+        {
+          "en": "Organises the bride's ceremony"
+        }
+      ],
+      "aliases": ["wedding planners", "event planner"]
+    },
+    {
+      "id": "handyman",
+      "en": "Handyman",
+      "close": {
+        "en": "Carpenter"
+      },
+      "hints": [
+        {
+          "en": "Odd jobs"
+        },
+        {
+          "en": "Fixes small things around homes"
+        }
+      ],
+      "aliases": ["handymen", "odd job man"]
+    },
+    {
+      "id": "pest-controller",
+      "en": "Pest Controller",
+      "close": {
+        "en": "Gardener"
+      },
+      "hints": [
+        {
+          "en": "Bugs"
+        },
+        {
+          "en": "Gets rid of rats"
+        }
+      ],
+      "aliases": ["exterminator", "pest control"]
+    },
+    {
+      "id": "social-worker",
+      "en": "Social Worker",
+      "close": {
+        "en": "Therapist"
+      },
+      "hints": [
+        {
+          "en": "Families"
+        },
+        {
+          "en": "Helps people in need"
+        }
+      ],
+      "aliases": ["social workers"]
+    },
+    {
+      "id": "factory-worker",
+      "en": "Factory Worker",
+      "close": {
+        "en": "Builder"
+      },
+      "hints": [
+        {
+          "en": "Assembly line"
+        },
+        {
+          "en": "Clocks in, makes goods"
+        }
+      ],
+      "aliases": ["factory workers"]
+    },
+    {
+      "id": "shopkeeper",
+      "en": "Shopkeeper",
+      "close": {
+        "en": "Shop Assistant"
+      },
+      "hints": [
+        {
+          "en": "Counter"
+        },
+        {
+          "en": "Owns a small store"
+        }
+      ],
+      "aliases": ["shop owner", "storekeeper"]
+    },
+    {
+      "id": "dietitian",
+      "en": "Dietitian",
+      "close": {
+        "en": "Doctor"
+      },
+      "hints": [
+        {
+          "en": "Healthy eating"
+        },
+        {
+          "en": "Plans what you should eat"
+        }
+      ],
+      "aliases": ["nutritionist", "dietician"]
+    },
+    {
+      "id": "street-sweeper",
+      "en": "Street Sweeper",
+      "close": {
+        "en": "Garbage Collector"
+      },
+      "hints": [
+        {
+          "en": "Broom"
+        },
+        {
+          "en": "Cleans the roads early"
+        }
+      ],
+      "aliases": ["road sweeper"]
+    },
+    {
+      "id": "interior-designer",
+      "en": "Interior Designer",
+      "close": {
+        "en": "Architect"
+      },
+      "hints": [
+        {
+          "en": "Rooms"
+        },
+        {
+          "en": "Chooses furniture and colours"
+        }
+      ],
+      "aliases": ["interior decorator"]
+    },
+    {
+      "id": "car-salesman",
+      "en": "Car Salesman",
+      "close": {
+        "en": "Real Estate Agent"
+      },
+      "hints": [
+        {
+          "en": "Showroom"
+        },
+        {
+          "en": "Sells new and used vehicles"
+        }
+      ],
+      "aliases": ["car dealer", "car salesperson"]
+    },
+    {
+      "id": "ski-instructor",
+      "en": "Ski Instructor",
+      "close": {
+        "en": "Driving Instructor"
+      },
+      "hints": [
+        {
+          "en": "Snow"
+        },
+        {
+          "en": "Teaches on the slopes"
+        }
+      ],
+      "aliases": ["ski teacher"]
+    },
+    {
+      "id": "sports-commentator",
+      "en": "Sports Commentator",
+      "close": {
+        "en": "News Anchor"
+      },
+      "hints": [
+        {
+          "en": "Microphone"
+        },
+        {
+          "en": "Describes the match live"
+        }
+      ],
+      "aliases": ["commentator"]
+    },
+    {
+      "id": "hypnotist",
+      "en": "Hypnotist",
+      "close": {
+        "en": "Magician"
+      },
+      "hints": [
+        {
+          "en": "Swinging watch"
+        },
+        {
+          "en": "You are getting sleepy"
+        }
+      ],
+      "aliases": ["hypnotists"]
+    },
+    {
+      "id": "entrepreneur",
+      "en": "Entrepreneur",
+      "close": {
+        "en": "CEO"
+      },
+      "hints": [
+        {
+          "en": "Startup"
+        },
+        {
+          "en": "Starts their own business"
+        }
+      ],
+      "aliases": ["entrepreneurs", "business owner"]
     }
   ]
 }

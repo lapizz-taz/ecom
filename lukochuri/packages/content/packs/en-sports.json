@@ -971,6 +971,1566 @@
           "en": "Follow the map to X"
         }
       ]
+    },
+    {
+      "id": "handball",
+      "en": "Handball",
+      "close": {
+        "en": "Volleyball"
+      },
+      "hints": [
+        {
+          "en": "Team sport"
+        },
+        {
+          "en": "Throw into the goal"
+        }
+      ],
+      "aliases": ["team handball"]
+    },
+    {
+      "id": "water-polo",
+      "en": "Water Polo",
+      "close": {
+        "en": "Swimming"
+      },
+      "hints": [
+        {
+          "en": "Pool"
+        },
+        {
+          "en": "Ball game while treading"
+        }
+      ]
+    },
+    {
+      "id": "field-hockey",
+      "en": "Field Hockey",
+      "close": {
+        "en": "Ice Hockey"
+      },
+      "hints": [
+        {
+          "en": "Sticks"
+        },
+        {
+          "en": "Played on grass turf"
+        }
+      ]
+    },
+    {
+      "id": "american-football",
+      "en": "American Football",
+      "close": {
+        "en": "Rugby"
+      },
+      "hints": [
+        {
+          "en": "Helmets"
+        },
+        {
+          "en": "Touchdowns and quarterbacks"
+        }
+      ],
+      "aliases": ["gridiron"]
+    },
+    {
+      "id": "softball",
+      "en": "Softball",
+      "close": {
+        "en": "Baseball"
+      },
+      "hints": [
+        {
+          "en": "Bat"
+        },
+        {
+          "en": "Bigger ball, underarm pitch"
+        }
+      ]
+    },
+    {
+      "id": "squash",
+      "en": "Squash",
+      "close": {
+        "en": "Tennis"
+      },
+      "hints": [
+        {
+          "en": "Racket"
+        },
+        {
+          "en": "Ball hit against walls"
+        }
+      ]
+    },
+    {
+      "id": "judo",
+      "en": "Judo",
+      "close": {
+        "en": "Karate"
+      },
+      "hints": [
+        {
+          "en": "Martial art"
+        },
+        {
+          "en": "Throws on a mat"
+        }
+      ]
+    },
+    {
+      "id": "taekwondo",
+      "en": "Taekwondo",
+      "close": {
+        "en": "Karate"
+      },
+      "hints": [
+        {
+          "en": "Martial art"
+        },
+        {
+          "en": "High spinning kicks"
+        }
+      ]
+    },
+    {
+      "id": "kung-fu",
+      "en": "Kung Fu",
+      "close": {
+        "en": "Karate"
+      },
+      "hints": [
+        {
+          "en": "Martial art"
+        },
+        {
+          "en": "Shaolin monks fighting style"
+        }
+      ]
+    },
+    {
+      "id": "sumo-wrestling",
+      "en": "Sumo Wrestling",
+      "close": {
+        "en": "Boxing"
+      },
+      "hints": [
+        {
+          "en": "Japan"
+        },
+        {
+          "en": "Giants push from the ring"
+        }
+      ],
+      "aliases": ["sumo"]
+    },
+    {
+      "id": "kickboxing",
+      "en": "Kickboxing",
+      "close": {
+        "en": "Boxing"
+      },
+      "hints": [
+        {
+          "en": "Gloves"
+        },
+        {
+          "en": "Punches plus leg strikes"
+        }
+      ]
+    },
+    {
+      "id": "snowboarding",
+      "en": "Snowboarding",
+      "close": {
+        "en": "Skiing"
+      },
+      "hints": [
+        {
+          "en": "Winter"
+        },
+        {
+          "en": "One board down slopes"
+        }
+      ],
+      "aliases": ["snowboard"]
+    },
+    {
+      "id": "bobsleigh",
+      "en": "Bobsleigh",
+      "close": {
+        "en": "Skiing"
+      },
+      "hints": [
+        {
+          "en": "Ice track"
+        },
+        {
+          "en": "Team in a speeding sled"
+        }
+      ],
+      "aliases": ["bobsled"]
+    },
+    {
+      "id": "curling",
+      "en": "Curling",
+      "close": {
+        "en": "Bowling"
+      },
+      "hints": [
+        {
+          "en": "Ice"
+        },
+        {
+          "en": "Sliding stones, sweeping brooms"
+        }
+      ]
+    },
+    {
+      "id": "ski-jumping",
+      "en": "Ski Jumping",
+      "close": {
+        "en": "Skiing"
+      },
+      "hints": [
+        {
+          "en": "Snow"
+        },
+        {
+          "en": "Fly off a huge ramp"
+        }
+      ],
+      "aliases": ["ski jump"]
+    },
+    {
+      "id": "kayaking",
+      "en": "Kayaking",
+      "close": {
+        "en": "Rowing"
+      },
+      "hints": [
+        {
+          "en": "Paddle"
+        },
+        {
+          "en": "Small boat on rapids"
+        }
+      ],
+      "aliases": ["canoeing", "kayak"]
+    },
+    {
+      "id": "water-skiing",
+      "en": "Water Skiing",
+      "close": {
+        "en": "Surfing"
+      },
+      "hints": [
+        {
+          "en": "Lake"
+        },
+        {
+          "en": "Pulled behind a speedboat"
+        }
+      ]
+    },
+    {
+      "id": "windsurfing",
+      "en": "Windsurfing",
+      "close": {
+        "en": "Surfing"
+      },
+      "hints": [
+        {
+          "en": "Sail"
+        },
+        {
+          "en": "Board with a mast"
+        }
+      ],
+      "aliases": ["sailboarding"]
+    },
+    {
+      "id": "skydiving",
+      "en": "Skydiving",
+      "close": {
+        "en": "Bungee Jumping"
+      },
+      "hints": [
+        {
+          "en": "Plane"
+        },
+        {
+          "en": "Jump with a parachute"
+        }
+      ],
+      "aliases": ["parachuting"]
+    },
+    {
+      "id": "bungee-jumping",
+      "en": "Bungee Jumping",
+      "close": {
+        "en": "Skydiving"
+      },
+      "hints": [
+        {
+          "en": "Bridge"
+        },
+        {
+          "en": "Leap with an elastic cord"
+        }
+      ],
+      "aliases": ["bungee"]
+    },
+    {
+      "id": "triathlon",
+      "en": "Triathlon",
+      "close": {
+        "en": "Marathon"
+      },
+      "hints": [
+        {
+          "en": "Endurance"
+        },
+        {
+          "en": "Swim, cycle, then run"
+        }
+      ],
+      "aliases": ["triathlons"]
+    },
+    {
+      "id": "pole-vault",
+      "en": "Pole Vault",
+      "close": {
+        "en": "High Jump"
+      },
+      "hints": [
+        {
+          "en": "Bar"
+        },
+        {
+          "en": "Bending stick launches you up"
+        }
+      ],
+      "aliases": ["pole vaulting"]
+    },
+    {
+      "id": "long-jump",
+      "en": "Long Jump",
+      "close": {
+        "en": "High Jump"
+      },
+      "hints": [
+        {
+          "en": "Sand pit"
+        },
+        {
+          "en": "Run up and leap far"
+        }
+      ],
+      "aliases": ["broad jump"]
+    },
+    {
+      "id": "shot-put",
+      "en": "Shot Put",
+      "close": {
+        "en": "Javelin"
+      },
+      "hints": [
+        {
+          "en": "Heavy ball"
+        },
+        {
+          "en": "Pushed from the shoulder"
+        }
+      ]
+    },
+    {
+      "id": "discus",
+      "en": "Discus",
+      "close": {
+        "en": "Javelin"
+      },
+      "hints": [
+        {
+          "en": "Throwing"
+        },
+        {
+          "en": "Spin and throw a plate"
+        }
+      ],
+      "aliases": ["discus throw"]
+    },
+    {
+      "id": "hurdles",
+      "en": "Hurdles",
+      "close": {
+        "en": "High Jump"
+      },
+      "hints": [
+        {
+          "en": "Track"
+        },
+        {
+          "en": "Leap barriers while sprinting"
+        }
+      ],
+      "aliases": ["hurdling"]
+    },
+    {
+      "id": "sprint",
+      "en": "Sprint",
+      "close": {
+        "en": "Marathon"
+      },
+      "hints": [
+        {
+          "en": "Fast"
+        },
+        {
+          "en": "Hundred metres dash"
+        }
+      ],
+      "aliases": ["sprinting", "dash"]
+    },
+    {
+      "id": "jogging",
+      "en": "Jogging",
+      "close": {
+        "en": "Marathon"
+      },
+      "hints": [
+        {
+          "en": "Morning"
+        },
+        {
+          "en": "Slow running for fitness"
+        }
+      ],
+      "aliases": ["jog", "running"]
+    },
+    {
+      "id": "mountain-biking",
+      "en": "Mountain Biking",
+      "close": {
+        "en": "Cycling"
+      },
+      "hints": [
+        {
+          "en": "Trails"
+        },
+        {
+          "en": "Muddy hills on two wheels"
+        }
+      ],
+      "aliases": ["mountain bike"]
+    },
+    {
+      "id": "bmx",
+      "en": "BMX",
+      "close": {
+        "en": "Skateboarding"
+      },
+      "hints": [
+        {
+          "en": "Bike"
+        },
+        {
+          "en": "Small bike stunts on ramps"
+        }
+      ],
+      "aliases": ["bmx racing"]
+    },
+    {
+      "id": "motor-racing",
+      "en": "Motor Racing",
+      "close": {
+        "en": "Go-Karting"
+      },
+      "hints": [
+        {
+          "en": "Fast cars"
+        },
+        {
+          "en": "Pit stops and chequered flags"
+        }
+      ],
+      "aliases": ["formula racing", "car racing"]
+    },
+    {
+      "id": "go-karting",
+      "en": "Go-Karting",
+      "close": {
+        "en": "Motor Racing"
+      },
+      "hints": [
+        {
+          "en": "Small cars"
+        },
+        {
+          "en": "Low racers round a track"
+        }
+      ],
+      "aliases": ["karting", "go karts"]
+    },
+    {
+      "id": "horse-racing",
+      "en": "Horse Racing",
+      "close": {
+        "en": "Horse Riding"
+      },
+      "hints": [
+        {
+          "en": "Jockeys"
+        },
+        {
+          "en": "Betting at the racecourse"
+        }
+      ],
+      "aliases": ["racing"]
+    },
+    {
+      "id": "polo",
+      "en": "Polo",
+      "close": {
+        "en": "Horse Riding"
+      },
+      "hints": [
+        {
+          "en": "Horses"
+        },
+        {
+          "en": "Mallets swing from the saddle"
+        }
+      ]
+    },
+    {
+      "id": "dodgeball",
+      "en": "Dodgeball",
+      "close": {
+        "en": "Volleyball"
+      },
+      "hints": [
+        {
+          "en": "School gym"
+        },
+        {
+          "en": "Throw to knock players out"
+        }
+      ]
+    },
+    {
+      "id": "arm-wrestling",
+      "en": "Arm Wrestling",
+      "close": {
+        "en": "Tug of War"
+      },
+      "hints": [
+        {
+          "en": "Table"
+        },
+        {
+          "en": "Elbows down, push hands over"
+        }
+      ]
+    },
+    {
+      "id": "thumb-wrestling",
+      "en": "Thumb Wrestling",
+      "close": {
+        "en": "Rock Paper Scissors"
+      },
+      "hints": [
+        {
+          "en": "Hands"
+        },
+        {
+          "en": "Hands clasped, pin it down"
+        }
+      ],
+      "aliases": ["thumb war"]
+    },
+    {
+      "id": "leapfrog",
+      "en": "Leapfrog",
+      "close": {
+        "en": "Hopscotch"
+      },
+      "hints": [
+        {
+          "en": "Playground"
+        },
+        {
+          "en": "Jump over crouching friends"
+        }
+      ]
+    },
+    {
+      "id": "sack-race",
+      "en": "Sack Race",
+      "close": {
+        "en": "Relay Race"
+      },
+      "hints": [
+        {
+          "en": "Sports day"
+        },
+        {
+          "en": "Hop inside a bag"
+        }
+      ],
+      "aliases": ["sack racing"]
+    },
+    {
+      "id": "egg-and-spoon-race",
+      "en": "Egg and Spoon Race",
+      "close": {
+        "en": "Sack Race"
+      },
+      "hints": [
+        {
+          "en": "Sports day"
+        },
+        {
+          "en": "Balance while running carefully"
+        }
+      ]
+    },
+    {
+      "id": "three-legged-race",
+      "en": "Three-Legged Race",
+      "close": {
+        "en": "Sack Race"
+      },
+      "hints": [
+        {
+          "en": "Sports day"
+        },
+        {
+          "en": "Ankles tied to a partner"
+        }
+      ]
+    },
+    {
+      "id": "musical-statues",
+      "en": "Musical Statues",
+      "close": {
+        "en": "Musical Chairs"
+      },
+      "hints": [
+        {
+          "en": "Party game"
+        },
+        {
+          "en": "Freeze when the song stops"
+        }
+      ],
+      "aliases": ["statues"]
+    },
+    {
+      "id": "simon-says",
+      "en": "Simon Says",
+      "close": {
+        "en": "Charades"
+      },
+      "hints": [
+        {
+          "en": "Party game"
+        },
+        {
+          "en": "Obey only the magic phrase"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-goose",
+      "en": "Duck Duck Goose",
+      "close": {
+        "en": "Tag"
+      },
+      "hints": [
+        {
+          "en": "Circle"
+        },
+        {
+          "en": "Tap heads, then chase"
+        }
+      ]
+    },
+    {
+      "id": "hangman",
+      "en": "Hangman",
+      "close": {
+        "en": "Crossword"
+      },
+      "hints": [
+        {
+          "en": "Guessing letters"
+        },
+        {
+          "en": "Stick figure on gallows"
+        }
+      ]
+    },
+    {
+      "id": "tic-tac-toe",
+      "en": "Tic-Tac-Toe",
+      "close": {
+        "en": "Checkers"
+      },
+      "hints": [
+        {
+          "en": "Grid"
+        },
+        {
+          "en": "Noughts and crosses"
+        }
+      ],
+      "aliases": ["noughts and crosses"]
+    },
+    {
+      "id": "bingo",
+      "en": "Bingo",
+      "close": {
+        "en": "Dominoes"
+      },
+      "hints": [
+        {
+          "en": "Numbers"
+        },
+        {
+          "en": "Dab cards, shout full house"
+        }
+      ]
+    },
+    {
+      "id": "poker",
+      "en": "Poker",
+      "close": {
+        "en": "Blackjack"
+      },
+      "hints": [
+        {
+          "en": "Cards"
+        },
+        {
+          "en": "Bluffing with chips"
+        }
+      ],
+      "aliases": ["texas holdem"]
+    },
+    {
+      "id": "solitaire",
+      "en": "Solitaire",
+      "close": {
+        "en": "Poker"
+      },
+      "hints": [
+        {
+          "en": "Cards"
+        },
+        {
+          "en": "Card game played alone"
+        }
+      ],
+      "aliases": ["patience"]
+    },
+    {
+      "id": "backgammon",
+      "en": "Backgammon",
+      "close": {
+        "en": "Checkers"
+      },
+      "hints": [
+        {
+          "en": "Board game"
+        },
+        {
+          "en": "Dice and moving counters home"
+        }
+      ]
+    },
+    {
+      "id": "mahjong",
+      "en": "Mahjong",
+      "close": {
+        "en": "Dominoes"
+      },
+      "hints": [
+        {
+          "en": "Tiles"
+        },
+        {
+          "en": "Four players, Chinese tile game"
+        }
+      ],
+      "aliases": ["mahjongg"]
+    },
+    {
+      "id": "pinball",
+      "en": "Pinball",
+      "close": {
+        "en": "Arcade Game"
+      },
+      "hints": [
+        {
+          "en": "Flippers"
+        },
+        {
+          "en": "Silver ball bounces, lights flash"
+        }
+      ],
+      "aliases": ["pinball machine"]
+    },
+    {
+      "id": "air-hockey",
+      "en": "Air Hockey",
+      "close": {
+        "en": "Table Tennis"
+      },
+      "hints": [
+        {
+          "en": "Arcade"
+        },
+        {
+          "en": "Slide a puck, score goals"
+        }
+      ]
+    },
+    {
+      "id": "table-football",
+      "en": "Table Football",
+      "close": {
+        "en": "Air Hockey"
+      },
+      "hints": [
+        {
+          "en": "Rods"
+        },
+        {
+          "en": "Spin the little players"
+        }
+      ],
+      "aliases": ["foosball", "table soccer"]
+    },
+    {
+      "id": "kite-flying",
+      "en": "Kite Flying",
+      "close": {
+        "en": "Paragliding"
+      },
+      "hints": [
+        {
+          "en": "Windy day"
+        },
+        {
+          "en": "String and a tail"
+        }
+      ],
+      "aliases": ["kite"]
+    },
+    {
+      "id": "yo-yo",
+      "en": "Yo-Yo",
+      "close": {
+        "en": "Spinning Top"
+      },
+      "hints": [
+        {
+          "en": "Toy"
+        },
+        {
+          "en": "Goes up and down string"
+        }
+      ]
+    },
+    {
+      "id": "hula-hoop",
+      "en": "Hula Hoop",
+      "close": {
+        "en": "Skipping Rope"
+      },
+      "hints": [
+        {
+          "en": "Hips"
+        },
+        {
+          "en": "Ring spinning round your waist"
+        }
+      ],
+      "aliases": ["hoop", "hula hooping"]
+    },
+    {
+      "id": "pogo-stick",
+      "en": "Pogo Stick",
+      "close": {
+        "en": "Trampoline"
+      },
+      "hints": [
+        {
+          "en": "Bouncing"
+        },
+        {
+          "en": "Spring under your feet"
+        }
+      ],
+      "aliases": ["pogo"]
+    },
+    {
+      "id": "roller-skating",
+      "en": "Roller Skating",
+      "close": {
+        "en": "Ice Skating"
+      },
+      "hints": [
+        {
+          "en": "Wheels"
+        },
+        {
+          "en": "Rink with disco lights"
+        }
+      ],
+      "aliases": ["roller skates", "roller skate"]
+    },
+    {
+      "id": "paintball",
+      "en": "Paintball",
+      "close": {
+        "en": "Laser Tag"
+      },
+      "hints": [
+        {
+          "en": "Goggles"
+        },
+        {
+          "en": "Shoot colour pellets"
+        }
+      ]
+    },
+    {
+      "id": "laser-tag",
+      "en": "Laser Tag",
+      "close": {
+        "en": "Paintball"
+      },
+      "hints": [
+        {
+          "en": "Vests"
+        },
+        {
+          "en": "Beams in a dark arena"
+        }
+      ],
+      "aliases": ["lazer tag"]
+    },
+    {
+      "id": "mini-golf",
+      "en": "Mini Golf",
+      "close": {
+        "en": "Golf"
+      },
+      "hints": [
+        {
+          "en": "Windmill"
+        },
+        {
+          "en": "Putting through silly obstacles"
+        }
+      ],
+      "aliases": ["crazy golf", "miniature golf"]
+    },
+    {
+      "id": "hot-potato",
+      "en": "Hot Potato",
+      "close": {
+        "en": "Musical Chairs"
+      },
+      "hints": [
+        {
+          "en": "Party game"
+        },
+        {
+          "en": "Pass it before music stops"
+        }
+      ]
+    },
+    {
+      "id": "pillow-fight",
+      "en": "Pillow Fight",
+      "close": {
+        "en": "Water Fight"
+      },
+      "hints": [
+        {
+          "en": "Sleepover"
+        },
+        {
+          "en": "Feathers flying everywhere"
+        }
+      ]
+    },
+    {
+      "id": "croquet",
+      "en": "Croquet",
+      "close": {
+        "en": "Mini Golf"
+      },
+      "hints": [
+        {
+          "en": "Lawn game"
+        },
+        {
+          "en": "Mallets knock balls through hoops"
+        }
+      ]
+    },
+    {
+      "id": "fishing",
+      "en": "Fishing",
+      "close": {
+        "en": "Sailing"
+      },
+      "hints": [
+        {
+          "en": "Rod"
+        },
+        {
+          "en": "Waiting by the lake"
+        }
+      ],
+      "aliases": ["angling"]
+    },
+    {
+      "id": "bodybuilding",
+      "en": "Bodybuilding",
+      "close": {
+        "en": "Weightlifting"
+      },
+      "hints": [
+        {
+          "en": "Muscles"
+        },
+        {
+          "en": "Posing on stage oiled"
+        }
+      ]
+    },
+    {
+      "id": "push-ups",
+      "en": "Push-Ups",
+      "close": {
+        "en": "Sit-Ups"
+      },
+      "hints": [
+        {
+          "en": "Exercise"
+        },
+        {
+          "en": "Lower your chest to floor"
+        }
+      ],
+      "aliases": ["press-ups"]
+    },
+    {
+      "id": "pilates",
+      "en": "Pilates",
+      "close": {
+        "en": "Yoga"
+      },
+      "hints": [
+        {
+          "en": "Mat"
+        },
+        {
+          "en": "Core strength, slow moves"
+        }
+      ]
+    },
+    {
+      "id": "aerobics",
+      "en": "Aerobics",
+      "close": {
+        "en": "Yoga"
+      },
+      "hints": [
+        {
+          "en": "Leotard"
+        },
+        {
+          "en": "Energetic class to music"
+        }
+      ],
+      "aliases": ["aerobic class"]
+    },
+    {
+      "id": "tai-chi",
+      "en": "Tai Chi",
+      "close": {
+        "en": "Yoga"
+      },
+      "hints": [
+        {
+          "en": "Slow"
+        },
+        {
+          "en": "Graceful moves in parks"
+        }
+      ]
+    },
+    {
+      "id": "parkour",
+      "en": "Parkour",
+      "close": {
+        "en": "Gymnastics"
+      },
+      "hints": [
+        {
+          "en": "Rooftops"
+        },
+        {
+          "en": "Vaulting over city walls"
+        }
+      ],
+      "aliases": ["free running"]
+    },
+    {
+      "id": "breakdancing",
+      "en": "Breakdancing",
+      "close": {
+        "en": "Gymnastics"
+      },
+      "hints": [
+        {
+          "en": "Hip hop"
+        },
+        {
+          "en": "Head spins on cardboard"
+        }
+      ],
+      "aliases": ["breaking"]
+    },
+    {
+      "id": "cheerleader",
+      "en": "Cheerleader",
+      "close": {
+        "en": "Mascot"
+      },
+      "hints": [
+        {
+          "en": "Pom-poms"
+        },
+        {
+          "en": "Chants from the sidelines"
+        }
+      ],
+      "aliases": ["cheerleaders", "cheerleading"]
+    },
+    {
+      "id": "mascot",
+      "en": "Mascot",
+      "close": {
+        "en": "Cheerleader"
+      },
+      "hints": [
+        {
+          "en": "Costume"
+        },
+        {
+          "en": "Big furry team character"
+        }
+      ],
+      "aliases": ["mascots"]
+    },
+    {
+      "id": "referee",
+      "en": "Referee",
+      "close": {
+        "en": "Coach"
+      },
+      "hints": [
+        {
+          "en": "Whistle"
+        },
+        {
+          "en": "Shows yellow and red cards"
+        }
+      ],
+      "aliases": ["ref", "umpire"]
+    },
+    {
+      "id": "team-captain",
+      "en": "Team Captain",
+      "close": {
+        "en": "Coach"
+      },
+      "hints": [
+        {
+          "en": "Armband"
+        },
+        {
+          "en": "Leads the players"
+        }
+      ],
+      "aliases": ["captain", "skipper"]
+    },
+    {
+      "id": "scoreboard",
+      "en": "Scoreboard",
+      "close": {
+        "en": "Stopwatch"
+      },
+      "hints": [
+        {
+          "en": "Points"
+        },
+        {
+          "en": "Big screen with numbers"
+        }
+      ],
+      "aliases": ["scoreboards"]
+    },
+    {
+      "id": "stopwatch",
+      "en": "Stopwatch",
+      "close": {
+        "en": "Scoreboard"
+      },
+      "hints": [
+        {
+          "en": "Timing"
+        },
+        {
+          "en": "Click to start the race"
+        }
+      ],
+      "aliases": ["timer"]
+    },
+    {
+      "id": "podium",
+      "en": "Podium",
+      "close": {
+        "en": "Trophy"
+      },
+      "hints": [
+        {
+          "en": "Winners"
+        },
+        {
+          "en": "First, second, third steps"
+        }
+      ],
+      "aliases": ["winners podium"]
+    },
+    {
+      "id": "finish-line",
+      "en": "Finish Line",
+      "close": {
+        "en": "Relay Race"
+      },
+      "hints": [
+        {
+          "en": "Tape"
+        },
+        {
+          "en": "End of the race"
+        }
+      ],
+      "aliases": ["finishing line"]
+    },
+    {
+      "id": "own-goal",
+      "en": "Own Goal",
+      "close": {
+        "en": "Penalty"
+      },
+      "hints": [
+        {
+          "en": "Oops"
+        },
+        {
+          "en": "Scored for the other team"
+        }
+      ]
+    },
+    {
+      "id": "offside",
+      "en": "Offside",
+      "close": {
+        "en": "Penalty"
+      },
+      "hints": [
+        {
+          "en": "Flag"
+        },
+        {
+          "en": "Behind the last defender"
+        }
+      ]
+    },
+    {
+      "id": "free-kick",
+      "en": "Free Kick",
+      "close": {
+        "en": "Penalty"
+      },
+      "hints": [
+        {
+          "en": "Wall"
+        },
+        {
+          "en": "Ball placed after a foul"
+        }
+      ]
+    },
+    {
+      "id": "slam-dunk",
+      "en": "Slam Dunk",
+      "close": {
+        "en": "Hat Trick"
+      },
+      "hints": [
+        {
+          "en": "Hoop"
+        },
+        {
+          "en": "Jump and stuff it"
+        }
+      ],
+      "aliases": ["dunk"]
+    },
+    {
+      "id": "home-run",
+      "en": "Home Run",
+      "close": {
+        "en": "Hat Trick"
+      },
+      "hints": [
+        {
+          "en": "Bat"
+        },
+        {
+          "en": "Ball over the fence"
+        }
+      ]
+    },
+    {
+      "id": "knockout",
+      "en": "Knockout",
+      "close": {
+        "en": "Penalty"
+      },
+      "hints": [
+        {
+          "en": "Ring"
+        },
+        {
+          "en": "Ten count, can't get up"
+        }
+      ],
+      "aliases": ["ko"]
+    },
+    {
+      "id": "half-time",
+      "en": "Half Time",
+      "close": {
+        "en": "Penalty"
+      },
+      "hints": [
+        {
+          "en": "Break"
+        },
+        {
+          "en": "Oranges between halves"
+        }
+      ]
+    },
+    {
+      "id": "mexican-wave",
+      "en": "Mexican Wave",
+      "close": {
+        "en": "Cheerleader"
+      },
+      "hints": [
+        {
+          "en": "Crowd"
+        },
+        {
+          "en": "Fans stand up in turn"
+        }
+      ],
+      "aliases": ["the wave", "stadium wave"]
+    },
+    {
+      "id": "world-record",
+      "en": "World Record",
+      "close": {
+        "en": "Gold Medal"
+      },
+      "hints": [
+        {
+          "en": "Fastest ever"
+        },
+        {
+          "en": "Best result in history"
+        }
+      ],
+      "aliases": ["world records"]
+    },
+    {
+      "id": "hole-in-one",
+      "en": "Hole in One",
+      "close": {
+        "en": "Hat Trick"
+      },
+      "hints": [
+        {
+          "en": "Golf"
+        },
+        {
+          "en": "Single stroke from the tee"
+        }
+      ],
+      "aliases": ["ace"]
+    },
+    {
+      "id": "bullseye",
+      "en": "Bullseye",
+      "close": {
+        "en": "Hole in One"
+      },
+      "hints": [
+        {
+          "en": "Darts"
+        },
+        {
+          "en": "Red centre of the board"
+        }
+      ]
+    },
+    {
+      "id": "checkmate",
+      "en": "Checkmate",
+      "close": {
+        "en": "Stalemate"
+      },
+      "hints": [
+        {
+          "en": "Chess"
+        },
+        {
+          "en": "King trapped, game over"
+        }
+      ]
+    },
+    {
+      "id": "photo-finish",
+      "en": "Photo Finish",
+      "close": {
+        "en": "Finish Line"
+      },
+      "hints": [
+        {
+          "en": "Too close"
+        },
+        {
+          "en": "Camera decides the winner"
+        }
+      ]
+    },
+    {
+      "id": "boxing-gloves",
+      "en": "Boxing Gloves",
+      "close": {
+        "en": "Boxing Ring"
+      },
+      "hints": [
+        {
+          "en": "Padded"
+        },
+        {
+          "en": "Laced on before punching"
+        }
+      ],
+      "aliases": ["boxing glove"]
+    },
+    {
+      "id": "dumbbell",
+      "en": "Dumbbell",
+      "close": {
+        "en": "Treadmill"
+      },
+      "hints": [
+        {
+          "en": "Gym"
+        },
+        {
+          "en": "Handheld weight for curls"
+        }
+      ],
+      "aliases": ["dumbbells"]
+    },
+    {
+      "id": "treadmill",
+      "en": "Treadmill",
+      "close": {
+        "en": "Dumbbell"
+      },
+      "hints": [
+        {
+          "en": "Gym"
+        },
+        {
+          "en": "Running belt going nowhere"
+        }
+      ],
+      "aliases": ["running machine"]
+    },
+    {
+      "id": "racket",
+      "en": "Racket",
+      "close": {
+        "en": "Bat"
+      },
+      "hints": [
+        {
+          "en": "Strings"
+        },
+        {
+          "en": "Swing to hit shuttles"
+        }
+      ],
+      "aliases": ["racquet"]
+    },
+    {
+      "id": "shuttlecock",
+      "en": "Shuttlecock",
+      "close": {
+        "en": "Racket"
+      },
+      "hints": [
+        {
+          "en": "Feathers"
+        },
+        {
+          "en": "Birdie over the net"
+        }
+      ],
+      "aliases": ["shuttle", "birdie"]
+    },
+    {
+      "id": "wheelbarrow-race",
+      "en": "Wheelbarrow Race",
+      "close": {
+        "en": "Sack Race"
+      },
+      "hints": [
+        {
+          "en": "Sports day"
+        },
+        {
+          "en": "Partner holds your legs"
+        }
+      ]
     }
   ]
 }

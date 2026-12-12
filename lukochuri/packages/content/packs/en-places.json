@@ -998,6 +998,1605 @@
         }
       ],
       "aliases": ["clocktower"]
+    },
+    {
+      "id": "restaurant",
+      "en": "Restaurant",
+      "close": {
+        "en": "Café"
+      },
+      "hints": [
+        {
+          "en": "Eating out"
+        },
+        {
+          "en": "Menus, tables and waiters"
+        }
+      ],
+      "aliases": ["restaurants"]
+    },
+    {
+      "id": "cafe",
+      "en": "Café",
+      "close": {
+        "en": "Restaurant"
+      },
+      "hints": [
+        {
+          "en": "Coffee"
+        },
+        {
+          "en": "Cake and drinks, small tables"
+        }
+      ],
+      "aliases": ["cafe", "coffee shop", "cafes"]
+    },
+    {
+      "id": "bakery",
+      "en": "Bakery",
+      "close": {
+        "en": "Café"
+      },
+      "hints": [
+        {
+          "en": "Fresh bread"
+        },
+        {
+          "en": "Smells of warm loaves"
+        }
+      ],
+      "aliases": ["bakeries", "bakers"]
+    },
+    {
+      "id": "food-court",
+      "en": "Food Court",
+      "close": {
+        "en": "Restaurant"
+      },
+      "hints": [
+        {
+          "en": "Shopping mall"
+        },
+        {
+          "en": "Many counters, shared tables"
+        }
+      ],
+      "aliases": ["food hall"]
+    },
+    {
+      "id": "pub",
+      "en": "Pub",
+      "close": {
+        "en": "Nightclub"
+      },
+      "hints": [
+        {
+          "en": "Pints"
+        },
+        {
+          "en": "Local bar, quiz nights"
+        }
+      ],
+      "aliases": ["pubs", "bar", "tavern"]
+    },
+    {
+      "id": "ice-cream-parlour",
+      "en": "Ice Cream Parlour",
+      "close": {
+        "en": "Café"
+      },
+      "hints": [
+        {
+          "en": "Scoops"
+        },
+        {
+          "en": "Cones and sundaes counter"
+        }
+      ],
+      "aliases": ["ice cream parlor", "ice cream shop", "gelateria"]
+    },
+    {
+      "id": "butchers-shop",
+      "en": "Butcher's Shop",
+      "close": {
+        "en": "Supermarket"
+      },
+      "hints": [
+        {
+          "en": "Meat"
+        },
+        {
+          "en": "Sausages hanging behind the counter"
+        }
+      ],
+      "aliases": ["butchers", "butcher shop"]
+    },
+    {
+      "id": "fish-market",
+      "en": "Fish Market",
+      "close": {
+        "en": "Flea Market"
+      },
+      "hints": [
+        {
+          "en": "Early morning"
+        },
+        {
+          "en": "Stalls of fresh catch"
+        }
+      ],
+      "aliases": ["fish market stall"]
+    },
+    {
+      "id": "corner-shop",
+      "en": "Corner Shop",
+      "close": {
+        "en": "Supermarket"
+      },
+      "hints": [
+        {
+          "en": "Local"
+        },
+        {
+          "en": "Small store open late"
+        }
+      ],
+      "aliases": ["convenience store", "corner store"]
+    },
+    {
+      "id": "department-store",
+      "en": "Department Store",
+      "close": {
+        "en": "Shopping Mall"
+      },
+      "hints": [
+        {
+          "en": "Floors"
+        },
+        {
+          "en": "Big shop selling everything"
+        }
+      ],
+      "aliases": ["department stores"]
+    },
+    {
+      "id": "pet-shop",
+      "en": "Pet Shop",
+      "close": {
+        "en": "Zoo"
+      },
+      "hints": [
+        {
+          "en": "Puppies"
+        },
+        {
+          "en": "Buy fish food and hamsters"
+        }
+      ],
+      "aliases": ["pet store", "pet shops"]
+    },
+    {
+      "id": "flower-shop",
+      "en": "Flower Shop",
+      "close": {
+        "en": "Greenhouse"
+      },
+      "hints": [
+        {
+          "en": "Bouquets"
+        },
+        {
+          "en": "Roses and tulips for sale"
+        }
+      ],
+      "aliases": ["florist's", "florists"]
+    },
+    {
+      "id": "hardware-store",
+      "en": "Hardware Store",
+      "close": {
+        "en": "Toy Shop"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Nails, paint and hammers"
+        }
+      ],
+      "aliases": ["diy store", "hardware shop"]
+    },
+    {
+      "id": "furniture-store",
+      "en": "Furniture Store",
+      "close": {
+        "en": "Department Store"
+      },
+      "hints": [
+        {
+          "en": "Sofas"
+        },
+        {
+          "en": "Showroom of beds and tables"
+        }
+      ],
+      "aliases": ["furniture shop"]
+    },
+    {
+      "id": "spa",
+      "en": "Spa",
+      "close": {
+        "en": "Hair Salon"
+      },
+      "hints": [
+        {
+          "en": "Relaxing"
+        },
+        {
+          "en": "Massages, robes and hot tubs"
+        }
+      ],
+      "aliases": ["spas", "day spa"]
+    },
+    {
+      "id": "gym",
+      "en": "Gym",
+      "close": {
+        "en": "Stadium"
+      },
+      "hints": [
+        {
+          "en": "Workout"
+        },
+        {
+          "en": "Weights and treadmills"
+        }
+      ],
+      "aliases": ["gyms", "fitness centre", "fitness center"]
+    },
+    {
+      "id": "swimming-pool",
+      "en": "Swimming Pool",
+      "close": {
+        "en": "Water Park"
+      },
+      "hints": [
+        {
+          "en": "Lanes"
+        },
+        {
+          "en": "Chlorine and diving boards"
+        }
+      ],
+      "aliases": ["pool", "swimming baths"]
+    },
+    {
+      "id": "ice-rink",
+      "en": "Ice Rink",
+      "close": {
+        "en": "Swimming Pool"
+      },
+      "hints": [
+        {
+          "en": "Skates"
+        },
+        {
+          "en": "Frozen floor for gliding"
+        }
+      ],
+      "aliases": ["skating rink", "ice arena"]
+    },
+    {
+      "id": "bowling-alley",
+      "en": "Bowling Alley",
+      "close": {
+        "en": "Arcade"
+      },
+      "hints": [
+        {
+          "en": "Pins"
+        },
+        {
+          "en": "Lanes and special shoes"
+        }
+      ],
+      "aliases": ["bowling lane"]
+    },
+    {
+      "id": "golf-course",
+      "en": "Golf Course",
+      "close": {
+        "en": "Park"
+      },
+      "hints": [
+        {
+          "en": "Eighteen holes"
+        },
+        {
+          "en": "Greens, flags and sand bunkers"
+        }
+      ],
+      "aliases": ["golf club", "golf links"]
+    },
+    {
+      "id": "tennis-court",
+      "en": "Tennis Court",
+      "close": {
+        "en": "Stadium"
+      },
+      "hints": [
+        {
+          "en": "Net"
+        },
+        {
+          "en": "Lines, rackets and fuzzy balls"
+        }
+      ],
+      "aliases": ["tennis courts"]
+    },
+    {
+      "id": "race-track",
+      "en": "Race Track",
+      "close": {
+        "en": "Stadium"
+      },
+      "hints": [
+        {
+          "en": "Laps"
+        },
+        {
+          "en": "Cars or horses zoom round"
+        }
+      ],
+      "aliases": ["racecourse"]
+    },
+    {
+      "id": "skate-park",
+      "en": "Skate Park",
+      "close": {
+        "en": "Playground"
+      },
+      "hints": [
+        {
+          "en": "Ramps"
+        },
+        {
+          "en": "Halfpipes for boards and BMX"
+        }
+      ]
+    },
+    {
+      "id": "concert-hall",
+      "en": "Concert Hall",
+      "close": {
+        "en": "Theatre"
+      },
+      "hints": [
+        {
+          "en": "Orchestra"
+        },
+        {
+          "en": "Rows of seats facing musicians"
+        }
+      ],
+      "aliases": ["concert halls"]
+    },
+    {
+      "id": "opera-house",
+      "en": "Opera House",
+      "close": {
+        "en": "Concert Hall"
+      },
+      "hints": [
+        {
+          "en": "Singing"
+        },
+        {
+          "en": "Grand stage with balconies"
+        }
+      ],
+      "aliases": ["opera"]
+    },
+    {
+      "id": "art-gallery",
+      "en": "Art Gallery",
+      "close": {
+        "en": "Museum"
+      },
+      "hints": [
+        {
+          "en": "Paintings"
+        },
+        {
+          "en": "Framed pictures on white walls"
+        }
+      ],
+      "aliases": ["gallery", "art museum"]
+    },
+    {
+      "id": "casino",
+      "en": "Casino",
+      "close": {
+        "en": "Arcade"
+      },
+      "hints": [
+        {
+          "en": "Gambling"
+        },
+        {
+          "en": "Roulette and slot machines"
+        }
+      ],
+      "aliases": ["casinos"]
+    },
+    {
+      "id": "kindergarten",
+      "en": "Kindergarten",
+      "close": {
+        "en": "School"
+      },
+      "hints": [
+        {
+          "en": "Little kids"
+        },
+        {
+          "en": "Crayons, naps and playtime"
+        }
+      ],
+      "aliases": ["nursery school", "preschool"]
+    },
+    {
+      "id": "boarding-school",
+      "en": "Boarding School",
+      "close": {
+        "en": "University"
+      },
+      "hints": [
+        {
+          "en": "Dormitories"
+        },
+        {
+          "en": "Pupils live there all term"
+        }
+      ],
+      "aliases": ["boarding schools"]
+    },
+    {
+      "id": "classroom",
+      "en": "Classroom",
+      "close": {
+        "en": "Library"
+      },
+      "hints": [
+        {
+          "en": "Lessons"
+        },
+        {
+          "en": "Desks facing a whiteboard"
+        }
+      ],
+      "aliases": ["classrooms"]
+    },
+    {
+      "id": "military-base",
+      "en": "Military Base",
+      "close": {
+        "en": "Police Station"
+      },
+      "hints": [
+        {
+          "en": "Soldiers"
+        },
+        {
+          "en": "Barracks, tanks and drills"
+        }
+      ],
+      "aliases": ["army base", "barracks"]
+    },
+    {
+      "id": "emergency-room",
+      "en": "Emergency Room",
+      "close": {
+        "en": "Waiting Room"
+      },
+      "hints": [
+        {
+          "en": "Hospital"
+        },
+        {
+          "en": "Ambulances arrive here"
+        }
+      ],
+      "aliases": ["er", "a&e", "emergency department"]
+    },
+    {
+      "id": "retirement-home",
+      "en": "Retirement Home",
+      "close": {
+        "en": "Hospital"
+      },
+      "hints": [
+        {
+          "en": "Elderly"
+        },
+        {
+          "en": "Where grandparents live with carers"
+        }
+      ],
+      "aliases": ["nursing home", "care home", "old people's home"]
+    },
+    {
+      "id": "animal-shelter",
+      "en": "Animal Shelter",
+      "close": {
+        "en": "Zoo"
+      },
+      "hints": [
+        {
+          "en": "Adoption"
+        },
+        {
+          "en": "Rescued pets waiting for homes"
+        }
+      ],
+      "aliases": ["dog shelter", "rescue centre"]
+    },
+    {
+      "id": "stable",
+      "en": "Stable",
+      "close": {
+        "en": "Barn"
+      },
+      "hints": [
+        {
+          "en": "Horses"
+        },
+        {
+          "en": "Stalls full of hay"
+        }
+      ],
+      "aliases": ["stables"]
+    },
+    {
+      "id": "barn",
+      "en": "Barn",
+      "close": {
+        "en": "Stable"
+      },
+      "hints": [
+        {
+          "en": "Farm"
+        },
+        {
+          "en": "Red building full of hay"
+        }
+      ],
+      "aliases": ["barns"]
+    },
+    {
+      "id": "vineyard",
+      "en": "Vineyard",
+      "close": {
+        "en": "Orchard"
+      },
+      "hints": [
+        {
+          "en": "Wine country"
+        },
+        {
+          "en": "Rows of grape plants"
+        }
+      ],
+      "aliases": ["vineyards", "winery"]
+    },
+    {
+      "id": "orchard",
+      "en": "Orchard",
+      "close": {
+        "en": "Vineyard"
+      },
+      "hints": [
+        {
+          "en": "Fruit trees"
+        },
+        {
+          "en": "Apples picked in autumn"
+        }
+      ],
+      "aliases": ["orchards"]
+    },
+    {
+      "id": "power-station",
+      "en": "Power Station",
+      "close": {
+        "en": "Factory"
+      },
+      "hints": [
+        {
+          "en": "Electricity"
+        },
+        {
+          "en": "Cooling towers and turbines"
+        }
+      ],
+      "aliases": ["power plant", "power stations"]
+    },
+    {
+      "id": "oil-rig",
+      "en": "Oil Rig",
+      "close": {
+        "en": "Lighthouse"
+      },
+      "hints": [
+        {
+          "en": "Offshore"
+        },
+        {
+          "en": "Drills under the sea"
+        }
+      ],
+      "aliases": ["oil platform", "oil rigs"]
+    },
+    {
+      "id": "dam",
+      "en": "Dam",
+      "close": {
+        "en": "Bridge"
+      },
+      "hints": [
+        {
+          "en": "Reservoir"
+        },
+        {
+          "en": "Wall holding back a river"
+        }
+      ],
+      "aliases": ["dams"]
+    },
+    {
+      "id": "water-tower",
+      "en": "Water Tower",
+      "close": {
+        "en": "Lighthouse"
+      },
+      "hints": [
+        {
+          "en": "Tall tank"
+        },
+        {
+          "en": "Stores the town's supply high"
+        }
+      ],
+      "aliases": ["water towers"]
+    },
+    {
+      "id": "recycling-centre",
+      "en": "Recycling Centre",
+      "close": {
+        "en": "Rubbish Dump"
+      },
+      "hints": [
+        {
+          "en": "Bins"
+        },
+        {
+          "en": "Sort glass, paper and plastic"
+        }
+      ],
+      "aliases": ["recycling center", "recycling plant"]
+    },
+    {
+      "id": "rubbish-dump",
+      "en": "Rubbish Dump",
+      "close": {
+        "en": "Scrapyard"
+      },
+      "hints": [
+        {
+          "en": "Landfill"
+        },
+        {
+          "en": "Mountains of trash and seagulls"
+        }
+      ],
+      "aliases": ["tip", "dump", "landfill"]
+    },
+    {
+      "id": "scrapyard",
+      "en": "Scrapyard",
+      "close": {
+        "en": "Rubbish Dump"
+      },
+      "hints": [
+        {
+          "en": "Old cars"
+        },
+        {
+          "en": "Crushed metal piles"
+        }
+      ],
+      "aliases": ["junkyard"]
+    },
+    {
+      "id": "warehouse",
+      "en": "Warehouse",
+      "close": {
+        "en": "Factory"
+      },
+      "hints": [
+        {
+          "en": "Storage"
+        },
+        {
+          "en": "Shelves of boxes and forklifts"
+        }
+      ],
+      "aliases": ["warehouses", "depot"]
+    },
+    {
+      "id": "garage",
+      "en": "Garage",
+      "close": {
+        "en": "Car Park"
+      },
+      "hints": [
+        {
+          "en": "Cars"
+        },
+        {
+          "en": "Where the family car sleeps"
+        }
+      ],
+      "aliases": ["garages"]
+    },
+    {
+      "id": "shed",
+      "en": "Shed",
+      "close": {
+        "en": "Garage"
+      },
+      "hints": [
+        {
+          "en": "Garden"
+        },
+        {
+          "en": "Tools and lawnmower hut"
+        }
+      ],
+      "aliases": ["garden shed", "sheds"]
+    },
+    {
+      "id": "workshop",
+      "en": "Workshop",
+      "close": {
+        "en": "Factory"
+      },
+      "hints": [
+        {
+          "en": "Tools"
+        },
+        {
+          "en": "Sawdust and benches everywhere"
+        }
+      ],
+      "aliases": ["workshops"]
+    },
+    {
+      "id": "recording-studio",
+      "en": "Recording Studio",
+      "close": {
+        "en": "Concert Hall"
+      },
+      "hints": [
+        {
+          "en": "Microphones"
+        },
+        {
+          "en": "Where albums are made"
+        }
+      ],
+      "aliases": ["music studio", "studio"]
+    },
+    {
+      "id": "boardroom",
+      "en": "Boardroom",
+      "close": {
+        "en": "Office"
+      },
+      "hints": [
+        {
+          "en": "Meetings"
+        },
+        {
+          "en": "Long table for directors"
+        }
+      ],
+      "aliases": ["meeting room", "conference room"]
+    },
+    {
+      "id": "rooftop",
+      "en": "Rooftop",
+      "close": {
+        "en": "Attic"
+      },
+      "hints": [
+        {
+          "en": "Up high"
+        },
+        {
+          "en": "Top of a building outside"
+        }
+      ],
+      "aliases": ["roof terrace", "roof"]
+    },
+    {
+      "id": "balcony",
+      "en": "Balcony",
+      "close": {
+        "en": "Rooftop"
+      },
+      "hints": [
+        {
+          "en": "Outside"
+        },
+        {
+          "en": "Small ledge off a flat"
+        }
+      ],
+      "aliases": ["balconies", "terrace"]
+    },
+    {
+      "id": "kitchen",
+      "en": "Kitchen",
+      "close": {
+        "en": "Dining Room"
+      },
+      "hints": [
+        {
+          "en": "Cooking"
+        },
+        {
+          "en": "Stove, sink and fridge"
+        }
+      ],
+      "aliases": ["kitchens"]
+    },
+    {
+      "id": "bathroom",
+      "en": "Bathroom",
+      "close": {
+        "en": "Kitchen"
+      },
+      "hints": [
+        {
+          "en": "Mirror"
+        },
+        {
+          "en": "Tub, shower and sink"
+        }
+      ],
+      "aliases": ["bathrooms", "washroom"]
+    },
+    {
+      "id": "bedroom",
+      "en": "Bedroom",
+      "close": {
+        "en": "Living Room"
+      },
+      "hints": [
+        {
+          "en": "Sleep"
+        },
+        {
+          "en": "Where your bed is"
+        }
+      ],
+      "aliases": ["bedrooms"]
+    },
+    {
+      "id": "living-room",
+      "en": "Living Room",
+      "close": {
+        "en": "Bedroom"
+      },
+      "hints": [
+        {
+          "en": "Sofa"
+        },
+        {
+          "en": "Family watches TV there"
+        }
+      ],
+      "aliases": ["lounge", "sitting room"]
+    },
+    {
+      "id": "changing-room",
+      "en": "Changing Room",
+      "close": {
+        "en": "Bathroom"
+      },
+      "hints": [
+        {
+          "en": "Clothes"
+        },
+        {
+          "en": "Lockers before sports"
+        }
+      ],
+      "aliases": ["locker room"]
+    },
+    {
+      "id": "public-toilet",
+      "en": "Public Toilet",
+      "close": {
+        "en": "Bathroom"
+      },
+      "hints": [
+        {
+          "en": "Coins"
+        },
+        {
+          "en": "Cubicles for anyone passing"
+        }
+      ],
+      "aliases": ["restroom", "public restroom", "loo"]
+    },
+    {
+      "id": "roundabout",
+      "en": "Roundabout",
+      "close": {
+        "en": "Crossroads"
+      },
+      "hints": [
+        {
+          "en": "Traffic"
+        },
+        {
+          "en": "Cars circle the island"
+        }
+      ],
+      "aliases": ["traffic circle", "rotary"]
+    },
+    {
+      "id": "crossroads",
+      "en": "Crossroads",
+      "close": {
+        "en": "Roundabout"
+      },
+      "hints": [
+        {
+          "en": "Junction"
+        },
+        {
+          "en": "Where two streets meet"
+        }
+      ],
+      "aliases": ["intersection", "junction"]
+    },
+    {
+      "id": "alleyway",
+      "en": "Alleyway",
+      "close": {
+        "en": "Tunnel"
+      },
+      "hints": [
+        {
+          "en": "Narrow"
+        },
+        {
+          "en": "Dark lane behind buildings"
+        }
+      ],
+      "aliases": ["alley", "back alley"]
+    },
+    {
+      "id": "town-square",
+      "en": "Town Square",
+      "close": {
+        "en": "Park"
+      },
+      "hints": [
+        {
+          "en": "Centre"
+        },
+        {
+          "en": "Open plaza with a statue"
+        }
+      ],
+      "aliases": ["plaza", "market square", "square"]
+    },
+    {
+      "id": "fountain",
+      "en": "Fountain",
+      "close": {
+        "en": "Water Park"
+      },
+      "hints": [
+        {
+          "en": "Coins"
+        },
+        {
+          "en": "Wishing water feature in plazas"
+        }
+      ],
+      "aliases": ["fountains"]
+    },
+    {
+      "id": "fort",
+      "en": "Fort",
+      "close": {
+        "en": "Castle"
+      },
+      "hints": [
+        {
+          "en": "Walls"
+        },
+        {
+          "en": "Soldiers defended it long ago"
+        }
+      ],
+      "aliases": ["fortress", "forts"]
+    },
+    {
+      "id": "mansion",
+      "en": "Mansion",
+      "close": {
+        "en": "Palace"
+      },
+      "hints": [
+        {
+          "en": "Rich"
+        },
+        {
+          "en": "Huge house with many rooms"
+        }
+      ],
+      "aliases": ["mansions", "manor"]
+    },
+    {
+      "id": "cottage",
+      "en": "Cottage",
+      "close": {
+        "en": "Mansion"
+      },
+      "hints": [
+        {
+          "en": "Countryside"
+        },
+        {
+          "en": "Small cosy house, thatched roof"
+        }
+      ],
+      "aliases": ["cottages"]
+    },
+    {
+      "id": "log-cabin",
+      "en": "Log Cabin",
+      "close": {
+        "en": "Cottage"
+      },
+      "hints": [
+        {
+          "en": "Woods"
+        },
+        {
+          "en": "Wooden hut in snowy forest"
+        }
+      ],
+      "aliases": ["cabin", "log cabins"]
+    },
+    {
+      "id": "apartment-block",
+      "en": "Apartment Block",
+      "close": {
+        "en": "Skyscraper"
+      },
+      "hints": [
+        {
+          "en": "Flats"
+        },
+        {
+          "en": "Many homes in one building"
+        }
+      ],
+      "aliases": ["block of flats", "apartment building"]
+    },
+    {
+      "id": "penthouse",
+      "en": "Penthouse",
+      "close": {
+        "en": "Mansion"
+      },
+      "hints": [
+        {
+          "en": "Top floor"
+        },
+        {
+          "en": "Luxury flat with city views"
+        }
+      ],
+      "aliases": ["penthouses"]
+    },
+    {
+      "id": "ghost-town",
+      "en": "Ghost Town",
+      "close": {
+        "en": "Haunted House"
+      },
+      "hints": [
+        {
+          "en": "Abandoned"
+        },
+        {
+          "en": "Empty streets, tumbleweed rolling"
+        }
+      ],
+      "aliases": ["ghost towns"]
+    },
+    {
+      "id": "auction-house",
+      "en": "Auction House",
+      "close": {
+        "en": "Flea Market"
+      },
+      "hints": [
+        {
+          "en": "Bidding"
+        },
+        {
+          "en": "Hammer falls, sold!"
+        }
+      ],
+      "aliases": ["auction"]
+    },
+    {
+      "id": "pawn-shop",
+      "en": "Pawn Shop",
+      "close": {
+        "en": "Bank"
+      },
+      "hints": [
+        {
+          "en": "Loans"
+        },
+        {
+          "en": "Trade your watch for cash"
+        }
+      ],
+      "aliases": ["pawnbroker's"]
+    },
+    {
+      "id": "bank-vault",
+      "en": "Bank Vault",
+      "close": {
+        "en": "Bunker"
+      },
+      "hints": [
+        {
+          "en": "Safe"
+        },
+        {
+          "en": "Gold bars behind steel door"
+        }
+      ],
+      "aliases": ["vault", "strong room"]
+    },
+    {
+      "id": "hideout",
+      "en": "Hideout",
+      "close": {
+        "en": "Bunker"
+      },
+      "hints": [
+        {
+          "en": "Secret"
+        },
+        {
+          "en": "Where the gang lies low"
+        }
+      ],
+      "aliases": ["hideaway", "lair", "den"]
+    },
+    {
+      "id": "escape-room",
+      "en": "Escape Room",
+      "close": {
+        "en": "Maze"
+      },
+      "hints": [
+        {
+          "en": "Puzzles"
+        },
+        {
+          "en": "Locked in, solve clues"
+        }
+      ],
+      "aliases": ["escape rooms"]
+    },
+    {
+      "id": "planetarium",
+      "en": "Planetarium",
+      "close": {
+        "en": "Observatory"
+      },
+      "hints": [
+        {
+          "en": "Dome"
+        },
+        {
+          "en": "Stars projected on the ceiling"
+        }
+      ],
+      "aliases": ["planetariums"]
+    },
+    {
+      "id": "petting-zoo",
+      "en": "Petting Zoo",
+      "close": {
+        "en": "Farm"
+      },
+      "hints": [
+        {
+          "en": "Children"
+        },
+        {
+          "en": "Stroke goats and lambs"
+        }
+      ],
+      "aliases": ["petting farm", "children's farm"]
+    },
+    {
+      "id": "dog-park",
+      "en": "Dog Park",
+      "close": {
+        "en": "Park"
+      },
+      "hints": [
+        {
+          "en": "Leash free"
+        },
+        {
+          "en": "Pets run and fetch"
+        }
+      ],
+      "aliases": ["dog run"]
+    },
+    {
+      "id": "brewery",
+      "en": "Brewery",
+      "close": {
+        "en": "Factory"
+      },
+      "hints": [
+        {
+          "en": "Barrels"
+        },
+        {
+          "en": "Where beer is made"
+        }
+      ],
+      "aliases": ["breweries"]
+    },
+    {
+      "id": "toll-booth",
+      "en": "Toll Booth",
+      "close": {
+        "en": "Petrol Station"
+      },
+      "hints": [
+        {
+          "en": "Motorway"
+        },
+        {
+          "en": "Pay to drive through"
+        }
+      ],
+      "aliases": ["toll gate", "toll plaza"]
+    },
+    {
+      "id": "shipyard",
+      "en": "Shipyard",
+      "close": {
+        "en": "Harbour"
+      },
+      "hints": [
+        {
+          "en": "Welding"
+        },
+        {
+          "en": "Where boats are built"
+        }
+      ],
+      "aliases": ["dockyard", "shipyards"]
+    },
+    {
+      "id": "hangar",
+      "en": "Hangar",
+      "close": {
+        "en": "Garage"
+      },
+      "hints": [
+        {
+          "en": "Aircraft"
+        },
+        {
+          "en": "Giant shed for planes"
+        }
+      ],
+      "aliases": ["hangars"]
+    },
+    {
+      "id": "control-tower",
+      "en": "Control Tower",
+      "close": {
+        "en": "Lighthouse"
+      },
+      "hints": [
+        {
+          "en": "Runway"
+        },
+        {
+          "en": "Guides planes in to land"
+        }
+      ],
+      "aliases": ["air traffic control tower"]
+    },
+    {
+      "id": "helipad",
+      "en": "Helipad",
+      "close": {
+        "en": "Car Park"
+      },
+      "hints": [
+        {
+          "en": "Rooftop"
+        },
+        {
+          "en": "Big H for choppers"
+        }
+      ],
+      "aliases": ["heliport", "helipads"]
+    },
+    {
+      "id": "launch-pad",
+      "en": "Launch Pad",
+      "close": {
+        "en": "Space Station"
+      },
+      "hints": [
+        {
+          "en": "Rockets"
+        },
+        {
+          "en": "Countdown and liftoff"
+        }
+      ],
+      "aliases": ["launch site"]
+    },
+    {
+      "id": "lecture-hall",
+      "en": "Lecture Hall",
+      "close": {
+        "en": "Classroom"
+      },
+      "hints": [
+        {
+          "en": "University"
+        },
+        {
+          "en": "Tiered seats facing a professor"
+        }
+      ],
+      "aliases": ["lecture theatre", "auditorium"]
+    },
+    {
+      "id": "dormitory",
+      "en": "Dormitory",
+      "close": {
+        "en": "Hostel"
+      },
+      "hints": [
+        {
+          "en": "Students"
+        },
+        {
+          "en": "Rooms of bunk beds"
+        }
+      ],
+      "aliases": ["dorm", "dorms", "halls of residence"]
+    },
+    {
+      "id": "cafeteria",
+      "en": "Cafeteria",
+      "close": {
+        "en": "Restaurant"
+      },
+      "hints": [
+        {
+          "en": "Trays"
+        },
+        {
+          "en": "School lunch queue"
+        }
+      ],
+      "aliases": ["canteen", "dining hall"]
+    },
+    {
+      "id": "ballroom",
+      "en": "Ballroom",
+      "close": {
+        "en": "Palace"
+      },
+      "hints": [
+        {
+          "en": "Dancing"
+        },
+        {
+          "en": "Chandeliers and waltzing couples"
+        }
+      ],
+      "aliases": ["ballrooms", "dance hall"]
+    },
+    {
+      "id": "charity-shop",
+      "en": "Charity Shop",
+      "close": {
+        "en": "Flea Market"
+      },
+      "hints": [
+        {
+          "en": "Second hand"
+        },
+        {
+          "en": "Donated clothes for good causes"
+        }
+      ],
+      "aliases": ["thrift store", "thrift shop", "op shop"]
+    },
+    {
+      "id": "sweet-shop",
+      "en": "Sweet Shop",
+      "close": {
+        "en": "Toy Shop"
+      },
+      "hints": [
+        {
+          "en": "Candy"
+        },
+        {
+          "en": "Jars of lollies"
+        }
+      ],
+      "aliases": ["candy store", "candy shop"]
+    },
+    {
+      "id": "nail-salon",
+      "en": "Nail Salon",
+      "close": {
+        "en": "Hair Salon"
+      },
+      "hints": [
+        {
+          "en": "Manicure"
+        },
+        {
+          "en": "Polish and pedicures"
+        }
+      ],
+      "aliases": ["nail bar"]
+    },
+    {
+      "id": "dry-cleaner",
+      "en": "Dry Cleaner",
+      "close": {
+        "en": "Laundromat"
+      },
+      "hints": [
+        {
+          "en": "Suits"
+        },
+        {
+          "en": "Clothes in plastic covers"
+        }
+      ],
+      "aliases": ["dry cleaners", "dry cleaner's"]
+    },
+    {
+      "id": "maternity-ward",
+      "en": "Maternity Ward",
+      "close": {
+        "en": "Emergency Room"
+      },
+      "hints": [
+        {
+          "en": "Newborns"
+        },
+        {
+          "en": "Where babies are born"
+        }
+      ],
+      "aliases": ["labour ward", "delivery room"]
+    },
+    {
+      "id": "morgue",
+      "en": "Morgue",
+      "close": {
+        "en": "Cemetery"
+      },
+      "hints": [
+        {
+          "en": "Cold"
+        },
+        {
+          "en": "Bodies in metal drawers"
+        }
+      ],
+      "aliases": ["mortuary"]
+    },
+    {
+      "id": "watchtower",
+      "en": "Watchtower",
+      "close": {
+        "en": "Lighthouse"
+      },
+      "hints": [
+        {
+          "en": "Lookout"
+        },
+        {
+          "en": "Guards spot danger from it"
+        }
+      ],
+      "aliases": ["lookout tower"]
+    },
+    {
+      "id": "car-dealership",
+      "en": "Car Dealership",
+      "close": {
+        "en": "Petrol Station"
+      },
+      "hints": [
+        {
+          "en": "Showroom"
+        },
+        {
+          "en": "Shiny new cars for sale"
+        }
+      ],
+      "aliases": ["car showroom", "dealership"]
+    },
+    {
+      "id": "courtyard",
+      "en": "Courtyard",
+      "close": {
+        "en": "Town Square"
+      },
+      "hints": [
+        {
+          "en": "Open air"
+        },
+        {
+          "en": "Space inside building walls"
+        }
+      ],
+      "aliases": ["courtyards"]
+    },
+    {
+      "id": "sauna",
+      "en": "Sauna",
+      "close": {
+        "en": "Spa"
+      },
+      "hints": [
+        {
+          "en": "Steam"
+        },
+        {
+          "en": "Hot wooden room, sweating"
+        }
+      ],
+      "aliases": ["saunas", "steam room"]
     }
   ]
 }
