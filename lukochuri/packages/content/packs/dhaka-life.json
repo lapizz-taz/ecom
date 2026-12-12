@@ -1404,6 +1404,1806 @@
         }
       ],
       "aliases": ["concrete city"]
+    },
+    {
+      "id": "motorbike",
+      "en": "Motorbike",
+      "bn": "মোটরসাইকেল",
+      "close": {
+        "en": "Bicycle",
+        "bn": "সাইকেল"
+      },
+      "hints": [
+        {
+          "en": "Two wheels",
+          "bn": "দুই চাকা"
+        },
+        {
+          "en": "Weaves through jams, helmet on",
+          "bn": "জ্যামের ফাঁক গলে চলে, মাথায় হেলমেট"
+        }
+      ],
+      "aliases": ["bike", "motorcycle", "motor cycle"]
+    },
+    {
+      "id": "bicycle",
+      "en": "Bicycle",
+      "bn": "সাইকেল",
+      "close": {
+        "en": "Motorbike",
+        "bn": "মোটরসাইকেল"
+      },
+      "hints": [
+        {
+          "en": "Pedal power",
+          "bn": "প্যাডেলের জোর"
+        },
+        {
+          "en": "Bell, chain, no fuel",
+          "bn": "বেল, চেইন, তেল লাগে না"
+        }
+      ],
+      "aliases": ["cycle", "saikel"]
+    },
+    {
+      "id": "rickshaw-van",
+      "en": "Rickshaw Van",
+      "bn": "ভ্যানগাড়ি",
+      "close": {
+        "en": "Rickshaw",
+        "bn": "রিকশা"
+      },
+      "hints": [
+        {
+          "en": "Pedal cart",
+          "bn": "প্যাডেলের গাড়ি"
+        },
+        {
+          "en": "Flat open bed for goods and people",
+          "bn": "মালপত্র আর মানুষ বসানো খোলা পাটাতন"
+        }
+      ],
+      "aliases": ["van", "vangari", "van gari"]
+    },
+    {
+      "id": "tempo",
+      "en": "Tempo",
+      "bn": "টেম্পো",
+      "close": {
+        "en": "Leguna",
+        "bn": "লেগুনা"
+      },
+      "hints": [
+        {
+          "en": "Old ride",
+          "bn": "পুরোনো বাহন"
+        },
+        {
+          "en": "Three-wheeler, people squeezed facing each other",
+          "bn": "তিন চাকা, মুখোমুখি গাদাগাদি যাত্রী"
+        }
+      ],
+      "aliases": ["tempu"]
+    },
+    {
+      "id": "double-decker-bus",
+      "en": "Double-decker bus",
+      "bn": "দোতলা বাস",
+      "close": {
+        "en": "Local bus",
+        "bn": "লোকাল বাস"
+      },
+      "hints": [
+        {
+          "en": "Two floors",
+          "bn": "দুই তলা"
+        },
+        {
+          "en": "Red, climb the stairs for the top front seat",
+          "bn": "লাল রঙের, সিঁড়ি বেয়ে ওপরের সামনের সিট"
+        }
+      ],
+      "aliases": ["double decker", "dotola bus"]
+    },
+    {
+      "id": "sitting-service",
+      "en": "Sitting service",
+      "bn": "সিটিং সার্ভিস",
+      "close": {
+        "en": "Local bus",
+        "bn": "লোকাল বাস"
+      },
+      "hints": [
+        {
+          "en": "Fewer stops",
+          "bn": "কম থামে"
+        },
+        {
+          "en": "Promises a seat each, then lets people stand",
+          "bn": "প্রত্যেকের আসনের কথা বলে, পরে দাঁড়িয়েও তোলে"
+        }
+      ],
+      "aliases": ["siting service", "sitting bus"]
+    },
+    {
+      "id": "bus-counter",
+      "en": "Bus counter",
+      "bn": "বাস কাউন্টার",
+      "close": {
+        "en": "Ticket",
+        "bn": "টিকিট"
+      },
+      "hints": [
+        {
+          "en": "Ticket booth",
+          "bn": "টিকিটের ঘর"
+        },
+        {
+          "en": "Buy a slip before boarding the coach",
+          "bn": "গাড়িতে ওঠার আগে স্লিপ কাটা"
+        }
+      ],
+      "aliases": ["counter"]
+    },
+    {
+      "id": "rapid-pass",
+      "en": "Rapid Pass",
+      "bn": "র‍্যাপিড পাস",
+      "close": {
+        "en": "Metro rail",
+        "bn": "মেট্রোরেল"
+      },
+      "hints": [
+        {
+          "en": "Tap card",
+          "bn": "ছোঁয়ানো কার্ড"
+        },
+        {
+          "en": "Top up and tap at the metro gate",
+          "bn": "রিচার্জ করে মেট্রোর গেটে ছোঁয়ানো"
+        }
+      ],
+      "aliases": ["metro card", "rapidpass"]
+    },
+    {
+      "id": "private-car",
+      "en": "Private car",
+      "bn": "প্রাইভেট কার",
+      "close": {
+        "en": "CNG",
+        "bn": "সিএনজি"
+      },
+      "hints": [
+        {
+          "en": "One person, big space",
+          "bn": "একজন মানুষ, অনেক জায়গা"
+        },
+        {
+          "en": "Takes up the road, driver waits outside",
+          "bn": "রাস্তা দখল, ড্রাইভার বাইরে অপেক্ষা করে"
+        }
+      ],
+      "aliases": ["car", "gari"]
+    },
+    {
+      "id": "microbus",
+      "en": "Microbus",
+      "bn": "মাইক্রোবাস",
+      "close": {
+        "en": "Private car",
+        "bn": "প্রাইভেট কার"
+      },
+      "hints": [
+        {
+          "en": "Family trip",
+          "bn": "পরিবারের ট্রিপ"
+        },
+        {
+          "en": "Hired for picnics and airport runs",
+          "bn": "পিকনিক আর এয়ারপোর্টে যেতে ভাড়া করা"
+        }
+      ],
+      "aliases": ["micro"]
+    },
+    {
+      "id": "truck",
+      "en": "Truck",
+      "bn": "ট্রাক",
+      "close": {
+        "en": "Covered van",
+        "bn": "কাভার্ড ভ্যান"
+      },
+      "hints": [
+        {
+          "en": "Night highway",
+          "bn": "রাতের মহাসড়ক"
+        },
+        {
+          "en": "Painted heavy lorry, enters the city after 10",
+          "bn": "রং করা ভারী গাড়ি, রাত দশটার পরে শহরে ঢোকে"
+        }
+      ],
+      "aliases": ["lorry", "trak"]
+    },
+    {
+      "id": "covered-van",
+      "en": "Covered van",
+      "bn": "কাভার্ড ভ্যান",
+      "close": {
+        "en": "Truck",
+        "bn": "ট্রাক"
+      },
+      "hints": [
+        {
+          "en": "Box on wheels",
+          "bn": "চাকার ওপর বাক্স"
+        },
+        {
+          "en": "Closed goods carrier from the factories",
+          "bn": "কারখানার মাল বহনের বন্ধ গাড়ি"
+        }
+      ],
+      "aliases": ["cover van"]
+    },
+    {
+      "id": "pickup",
+      "en": "Pickup",
+      "bn": "পিকআপ",
+      "close": {
+        "en": "Truck",
+        "bn": "ট্রাক"
+      },
+      "hints": [
+        {
+          "en": "Open back",
+          "bn": "পেছন খোলা"
+        },
+        {
+          "en": "Small lorry that moves house items",
+          "bn": "বাসা বদলের মাল টানা ছোট গাড়ি"
+        }
+      ],
+      "aliases": ["pickup van", "pick up"]
+    },
+    {
+      "id": "helmet",
+      "en": "Helmet",
+      "bn": "হেলমেট",
+      "close": {
+        "en": "Cap",
+        "bn": "ক্যাপ"
+      },
+      "hints": [
+        {
+          "en": "Head guard",
+          "bn": "মাথার সুরক্ষা"
+        },
+        {
+          "en": "Rider must wear one, passenger too",
+          "bn": "চালক আর যাত্রী দুজনেরই পরতে হয়"
+        }
+      ],
+      "aliases": ["helment"]
+    },
+    {
+      "id": "driving-licence",
+      "en": "Driving licence",
+      "bn": "ড্রাইভিং লাইসেন্স",
+      "close": {
+        "en": "Number plate",
+        "bn": "নম্বর প্লেট"
+      },
+      "hints": [
+        {
+          "en": "Smart card",
+          "bn": "স্মার্ট কার্ড"
+        },
+        {
+          "en": "The sergeant asks for it at the checkpoint",
+          "bn": "সার্জেন্ট চেকপোস্টে দেখতে চায়"
+        }
+      ],
+      "aliases": ["license", "driving license", "licence"]
+    },
+    {
+      "id": "number-plate",
+      "en": "Number plate",
+      "bn": "নম্বর প্লেট",
+      "close": {
+        "en": "Driving licence",
+        "bn": "ড্রাইভিং লাইসেন্স"
+      },
+      "hints": [
+        {
+          "en": "Car ID",
+          "bn": "গাড়ির পরিচয়"
+        },
+        {
+          "en": "Dhaka Metro Ga, digits on the front",
+          "bn": "ঢাকা মেট্রো গ, সামনে অঙ্ক"
+        }
+      ],
+      "aliases": ["plate"]
+    },
+    {
+      "id": "toll-plaza",
+      "en": "Toll plaza",
+      "bn": "টোল প্লাজা",
+      "close": {
+        "en": "Expressway",
+        "bn": "এক্সপ্রেসওয়ে"
+      },
+      "hints": [
+        {
+          "en": "Pay to pass",
+          "bn": "টাকা দিয়ে পার"
+        },
+        {
+          "en": "Queue of cars at the bridge booth",
+          "bn": "সেতুর বুথে গাড়ির লাইন"
+        }
+      ],
+      "aliases": ["toll", "toll booth"]
+    },
+    {
+      "id": "u-turn",
+      "en": "U-turn",
+      "bn": "ইউ-টার্ন",
+      "close": {
+        "en": "Roundabout",
+        "bn": "গোলচত্বর"
+      },
+      "hints": [
+        {
+          "en": "Go back",
+          "bn": "ঘুরে ফেরা"
+        },
+        {
+          "en": "Long detour to reach the other side",
+          "bn": "উল্টো দিকে যেতে লম্বা ঘোরা"
+        }
+      ],
+      "aliases": ["uturn"]
+    },
+    {
+      "id": "roundabout",
+      "en": "Roundabout",
+      "bn": "গোলচত্বর",
+      "close": {
+        "en": "Traffic signal",
+        "bn": "ট্রাফিক সিগন্যাল"
+      },
+      "hints": [
+        {
+          "en": "Circle",
+          "bn": "বৃত্ত"
+        },
+        {
+          "en": "Cars go round a sculpture in the middle",
+          "bn": "মাঝখানে ভাস্কর্য, চারপাশে ঘোরে গাড়ি"
+        }
+      ],
+      "aliases": ["golchottor", "chottor"]
+    },
+    {
+      "id": "road-divider",
+      "en": "Road divider",
+      "bn": "রোড ডিভাইডার",
+      "close": {
+        "en": "Footpath",
+        "bn": "ফুটপাত"
+      },
+      "hints": [
+        {
+          "en": "Middle line",
+          "bn": "মাঝের রেখা"
+        },
+        {
+          "en": "Concrete strip people jump over",
+          "bn": "কংক্রিটের সারি, লোকে লাফিয়ে পার হয়"
+        }
+      ],
+      "aliases": ["divider", "median"]
+    },
+    {
+      "id": "footpath",
+      "en": "Footpath",
+      "bn": "ফুটপাত",
+      "close": {
+        "en": "Foot overbridge",
+        "bn": "ফুট ওভারব্রিজ"
+      },
+      "hints": [
+        {
+          "en": "Walkers' side",
+          "bn": "হাঁটার পাশ"
+        },
+        {
+          "en": "Taken by shops, bikes ride on it too",
+          "bn": "দোকানে দখল, বাইকও ওঠে"
+        }
+      ],
+      "aliases": ["sidewalk", "futpath"]
+    },
+    {
+      "id": "lamppost",
+      "en": "Lamppost",
+      "bn": "ল্যাম্পপোস্ট",
+      "close": {
+        "en": "Electric pole",
+        "bn": "বিদ্যুতের খুঁটি"
+      },
+      "hints": [
+        {
+          "en": "Night light",
+          "bn": "রাতের আলো"
+        },
+        {
+          "en": "Tall pole lighting the road, often dead",
+          "bn": "রাস্তায় আলো দেওয়া খুঁটি, প্রায়ই নেভা"
+        }
+      ],
+      "aliases": ["street light", "lamp post"]
+    },
+    {
+      "id": "electric-pole",
+      "en": "Electric pole",
+      "bn": "বিদ্যুতের খুঁটি",
+      "close": {
+        "en": "Tangled wires",
+        "bn": "তারের জট"
+      },
+      "hints": [
+        {
+          "en": "Concrete post",
+          "bn": "কংক্রিটের খাম"
+        },
+        {
+          "en": "Holds the wires, posters stuck on it",
+          "bn": "তার ধরে রাখে, গায়ে পোস্টার সাঁটা"
+        }
+      ],
+      "aliases": ["current pole", "khuti"]
+    },
+    {
+      "id": "alley",
+      "en": "Alley",
+      "bn": "গলি",
+      "close": {
+        "en": "Footpath",
+        "bn": "ফুটপাত"
+      },
+      "hints": [
+        {
+          "en": "Shortcut",
+          "bn": "শর্টকাট"
+        },
+        {
+          "en": "Narrow lane between buildings, only a rickshaw fits",
+          "bn": "ভবনের মাঝের সরু পথ, শুধু রিকশা ঢোকে"
+        }
+      ],
+      "aliases": ["goli", "lane"]
+    },
+    {
+      "id": "rickshaw-stand",
+      "en": "Rickshaw stand",
+      "bn": "রিকশা স্ট্যান্ড",
+      "close": {
+        "en": "Bus counter",
+        "bn": "বাস কাউন্টার"
+      },
+      "hints": [
+        {
+          "en": "Corner queue",
+          "bn": "মোড়ের সারি"
+        },
+        {
+          "en": "Pullers wait for passengers at the corner",
+          "bn": "মোড়ে যাত্রীর জন্য চালকদের অপেক্ষা"
+        }
+      ],
+      "aliases": ["rikshaw stand"]
+    },
+    {
+      "id": "rickshaw-bell",
+      "en": "Rickshaw bell",
+      "bn": "রিকশার বেল",
+      "close": {
+        "en": "Horn",
+        "bn": "হর্ন"
+      },
+      "hints": [
+        {
+          "en": "Ring ring",
+          "bn": "টুংটাং"
+        },
+        {
+          "en": "Flicked with a thumb on the handlebar",
+          "bn": "হাতলে বুড়ো আঙুলে বাজায়"
+        }
+      ],
+      "aliases": ["rikshar bell", "tring tring"]
+    },
+    {
+      "id": "meter",
+      "en": "Meter",
+      "bn": "মিটার",
+      "close": {
+        "en": "Fare argument",
+        "bn": "ভাড়া নিয়ে তর্ক"
+      },
+      "hints": [
+        {
+          "en": "Fare counter",
+          "bn": "ভাড়া গোনে"
+        },
+        {
+          "en": "CNG drivers refuse to go by it",
+          "bn": "সিএনজি চালক এটায় যেতে চায় না"
+        }
+      ],
+      "aliases": ["fare meter"]
+    },
+    {
+      "id": "ride-cancel",
+      "en": "Ride cancel",
+      "bn": "রাইড ক্যানসেল",
+      "close": {
+        "en": "Ride sharing",
+        "bn": "রাইড শেয়ারিং"
+      },
+      "hints": [
+        {
+          "en": "App letdown",
+          "bn": "অ্যাপের হতাশা"
+        },
+        {
+          "en": "Driver calls, asks where, then drops you",
+          "bn": "চালক ফোন দিয়ে জিজ্ঞেস করে কোথায়, পরে বাদ দেয়"
+        }
+      ],
+      "aliases": ["ride cancelled", "cancel"]
+    },
+    {
+      "id": "food-delivery",
+      "en": "Food delivery",
+      "bn": "ফুড ডেলিভারি",
+      "close": {
+        "en": "Online shopping",
+        "bn": "অনলাইন শপিং"
+      },
+      "hints": [
+        {
+          "en": "Late night craving",
+          "bn": "রাতের খিদে"
+        },
+        {
+          "en": "Order on the app, a rider brings the box",
+          "bn": "অ্যাপে অর্ডার, রাইডার বক্স নিয়ে আসে"
+        }
+      ],
+      "aliases": ["food order"]
+    },
+    {
+      "id": "online-shopping",
+      "en": "Online shopping",
+      "bn": "অনলাইন শপিং",
+      "close": {
+        "en": "Bargaining",
+        "bn": "দরদাম"
+      },
+      "hints": [
+        {
+          "en": "Scrolling a page",
+          "bn": "পেজ স্ক্রল"
+        },
+        {
+          "en": "Inbox for the price, wait for the parcel",
+          "bn": "দাম জানতে ইনবক্স, পার্সেলের অপেক্ষা"
+        }
+      ],
+      "aliases": ["online order"]
+    },
+    {
+      "id": "courier-parcel",
+      "en": "Courier parcel",
+      "bn": "কুরিয়ার পার্সেল",
+      "close": {
+        "en": "Cash on delivery",
+        "bn": "ক্যাশ অন ডেলিভারি"
+      },
+      "hints": [
+        {
+          "en": "Package",
+          "bn": "প্যাকেট"
+        },
+        {
+          "en": "Pick it up at the branch with a code",
+          "bn": "কোড দিয়ে শাখা থেকে তোলা"
+        }
+      ],
+      "aliases": ["courier", "parcel"]
+    },
+    {
+      "id": "jar-water",
+      "en": "Jar water",
+      "bn": "জারের পানি",
+      "close": {
+        "en": "Water crisis",
+        "bn": "পানির সংকট"
+      },
+      "hints": [
+        {
+          "en": "Office drink",
+          "bn": "অফিসের পানীয়"
+        },
+        {
+          "en": "Big blue bottle on a dispenser",
+          "bn": "ডিসপেনসারে বসানো বড় নীল বোতল"
+        }
+      ],
+      "aliases": ["jar er pani", "water jar"]
+    },
+    {
+      "id": "intercom",
+      "en": "Intercom",
+      "bn": "ইন্টারকম",
+      "close": {
+        "en": "Calling bell",
+        "bn": "কলিং বেল"
+      },
+      "hints": [
+        {
+          "en": "Gate call",
+          "bn": "গেটের ফোন"
+        },
+        {
+          "en": "Guard rings the flat to let guests up",
+          "bn": "গার্ড ফ্ল্যাটে ফোন দিয়ে অতিথি ওঠায়"
+        }
+      ],
+      "aliases": ["intercom phone"]
+    },
+    {
+      "id": "wifi-password",
+      "en": "WiFi password",
+      "bn": "ওয়াইফাই পাসওয়ার্ড",
+      "close": {
+        "en": "Broadband",
+        "bn": "ব্রডব্যান্ড"
+      },
+      "hints": [
+        {
+          "en": "Secret code",
+          "bn": "গোপন কোড"
+        },
+        {
+          "en": "First thing guests ask for",
+          "bn": "অতিথি এসে প্রথমেই চায়"
+        }
+      ],
+      "aliases": ["wifi pass", "wi-fi password"]
+    },
+    {
+      "id": "stuck-in-the-lift",
+      "en": "Stuck in the lift",
+      "bn": "লিফটে আটকা",
+      "close": {
+        "en": "Lift",
+        "bn": "লিফট"
+      },
+      "hints": [
+        {
+          "en": "Trapped",
+          "bn": "আটকে পড়া"
+        },
+        {
+          "en": "Power cut between floors, pressing the alarm",
+          "bn": "দুই তলার মাঝে বিদ্যুৎ গেল, অ্যালার্ম চাপা"
+        }
+      ],
+      "aliases": ["lift stuck", "lifte atka"]
+    },
+    {
+      "id": "bakir-khata",
+      "en": "Bakir khata",
+      "bn": "বাকির খাতা",
+      "close": {
+        "en": "Bargaining",
+        "bn": "দরদাম"
+      },
+      "hints": [
+        {
+          "en": "Credit",
+          "bn": "ধার"
+        },
+        {
+          "en": "Shopkeeper's notebook, pay at month end",
+          "bn": "দোকানির হিসাবের বই, মাস শেষে শোধ"
+        }
+      ],
+      "aliases": ["baki", "bakir hishab"]
+    },
+    {
+      "id": "miking",
+      "en": "Miking",
+      "bn": "মাইকিং",
+      "close": {
+        "en": "Horn",
+        "bn": "হর্ন"
+      },
+      "hints": [
+        {
+          "en": "Loud announcement",
+          "bn": "জোরে ঘোষণা"
+        },
+        {
+          "en": "Loudspeaker on a rickshaw: a lost child or a sale",
+          "bn": "রিকশায় লাউডস্পিকার: হারানো শিশু বা সেল"
+        }
+      ],
+      "aliases": ["micing", "mikeing"]
+    },
+    {
+      "id": "siren",
+      "en": "Siren",
+      "bn": "সাইরেন",
+      "close": {
+        "en": "Ambulance",
+        "bn": "অ্যাম্বুলেন্স"
+      },
+      "hints": [
+        {
+          "en": "Wailing",
+          "bn": "কান ফাটানো আওয়াজ"
+        },
+        {
+          "en": "Fire service or police clearing the road",
+          "bn": "দমকল বা পুলিশ রাস্তা খালি করছে"
+        }
+      ],
+      "aliases": ["sairen"]
+    },
+    {
+      "id": "fire-truck",
+      "en": "Fire truck",
+      "bn": "দমকলের গাড়ি",
+      "close": {
+        "en": "Ambulance",
+        "bn": "অ্যাম্বুলেন্স"
+      },
+      "hints": [
+        {
+          "en": "Red rescue",
+          "bn": "লাল উদ্ধার"
+        },
+        {
+          "en": "Ladder and hose, stuck in traffic",
+          "bn": "মই আর পাইপ, জ্যামে আটকে"
+        }
+      ],
+      "aliases": ["fire service", "domkol", "fire engine"]
+    },
+    {
+      "id": "graffiti",
+      "en": "Graffiti",
+      "bn": "গ্রাফিতি",
+      "close": {
+        "en": "Rickshaw art",
+        "bn": "রিকশাচিত্র"
+      },
+      "hints": [
+        {
+          "en": "Wall art",
+          "bn": "দেয়ালের ছবি"
+        },
+        {
+          "en": "Spray paint on city walls",
+          "bn": "শহরের দেয়ালে স্প্রে রং"
+        }
+      ],
+      "aliases": ["grafiti", "deyal likhon"]
+    },
+    {
+      "id": "shop-shutter",
+      "en": "Shop shutter",
+      "bn": "দোকানের শাটার",
+      "close": {
+        "en": "Padlock",
+        "bn": "তালা"
+      },
+      "hints": [
+        {
+          "en": "Rolling metal",
+          "bn": "গোটানো লোহা"
+        },
+        {
+          "en": "Pulled down loudly at closing time",
+          "bn": "বন্ধের সময় ঘড়ঘড় করে নামানো"
+        }
+      ],
+      "aliases": ["shutter", "shatar"]
+    },
+    {
+      "id": "street-dog",
+      "en": "Street dog",
+      "bn": "রাস্তার কুকুর",
+      "close": {
+        "en": "Stray cat",
+        "bn": "রাস্তার বিড়াল"
+      },
+      "hints": [
+        {
+          "en": "Night guard",
+          "bn": "রাতের পাহারাদার"
+        },
+        {
+          "en": "Barks at bikes, sleeps under cars",
+          "bn": "বাইক দেখলে ঘেউ, গাড়ির নিচে ঘুম"
+        }
+      ],
+      "aliases": ["stray dog", "rastar kukur"]
+    },
+    {
+      "id": "winter-badminton",
+      "en": "Winter badminton",
+      "bn": "শীতের ব্যাডমিন্টন",
+      "close": {
+        "en": "Adda",
+        "bn": "আড্ডা"
+      },
+      "hints": [
+        {
+          "en": "Lane court",
+          "bn": "গলির কোর্ট"
+        },
+        {
+          "en": "Net and bulbs strung up on cold nights",
+          "bn": "ঠান্ডা রাতে নেট আর বাল্ব টাঙানো"
+        }
+      ],
+      "aliases": ["badminton", "night badminton"]
+    },
+    {
+      "id": "pitha-stall",
+      "en": "Pitha stall",
+      "bn": "পিঠার দোকান",
+      "close": {
+        "en": "Hawker",
+        "bn": "হকার"
+      },
+      "hints": [
+        {
+          "en": "Winter evening",
+          "bn": "শীতের সন্ধ্যা"
+        },
+        {
+          "en": "Clay ovens on the footpath, chitoi and bhapa",
+          "bn": "ফুটপাতে মাটির চুলা, চিতই আর ভাপা"
+        }
+      ],
+      "aliases": ["pithar dokan"]
+    },
+    {
+      "id": "doctors-serial",
+      "en": "Doctor's serial",
+      "bn": "ডাক্তারের সিরিয়াল",
+      "close": {
+        "en": "Rush hour",
+        "bn": "অফিস টাইমের ভিড়"
+      },
+      "hints": [
+        {
+          "en": "Waiting number",
+          "bn": "অপেক্ষার নম্বর"
+        },
+        {
+          "en": "Call days ahead to see the specialist",
+          "bn": "বিশেষজ্ঞ দেখাতে কয়েক দিন আগে ফোন"
+        }
+      ],
+      "aliases": ["serial", "doctor serial"]
+    },
+    {
+      "id": "finding-the-address",
+      "en": "Finding the address",
+      "bn": "ঠিকানা খোঁজা",
+      "close": {
+        "en": "House hunting",
+        "bn": "বাসা খোঁজা"
+      },
+      "hints": [
+        {
+          "en": "Lost",
+          "bn": "হারিয়ে যাওয়া"
+        },
+        {
+          "en": "House 12, but which lane?",
+          "bn": "বাসা নম্বর ১২, কিন্তু কোন গলি?"
+        }
+      ],
+      "aliases": ["address khoja", "thikana khoja"]
+    },
+    {
+      "id": "clothes-on-the-roof",
+      "en": "Clothes on the roof",
+      "bn": "ছাদে কাপড় শুকানো",
+      "close": {
+        "en": "Roof garden",
+        "bn": "ছাদবাগান"
+      },
+      "hints": [
+        {
+          "en": "Sunny chore",
+          "bn": "রোদের কাজ"
+        },
+        {
+          "en": "Washing line and clips, run when it rains",
+          "bn": "দড়িতে ক্লিপ, বৃষ্টি এলে দৌড়"
+        }
+      ],
+      "aliases": ["kapor shukano"]
+    },
+    {
+      "id": "damp-wall",
+      "en": "Damp wall",
+      "bn": "স্যাঁতসেঁতে দেয়াল",
+      "close": {
+        "en": "Waterlogging",
+        "bn": "জলাবদ্ধতা"
+      },
+      "hints": [
+        {
+          "en": "Monsoon mark",
+          "bn": "বর্ষার দাগ"
+        },
+        {
+          "en": "Paint peeling, fungus in the corner",
+          "bn": "রং উঠে যায়, কোনায় শ্যাওলা"
+        }
+      ],
+      "aliases": ["damp", "shatshete deyal"]
+    },
+    {
+      "id": "garbage-bill",
+      "en": "Garbage bill",
+      "bn": "ময়লার বিল",
+      "close": {
+        "en": "Electricity bill",
+        "bn": "বিদ্যুৎ বিল"
+      },
+      "hints": [
+        {
+          "en": "Monthly fee",
+          "bn": "মাসিক টাকা"
+        },
+        {
+          "en": "Paid to the van man who takes the trash",
+          "bn": "আবর্জনা নেওয়া ভ্যানওয়ালাকে দেওয়া"
+        }
+      ],
+      "aliases": ["moylar bill"]
+    },
+    {
+      "id": "drain",
+      "en": "Drain",
+      "bn": "ড্রেন",
+      "close": {
+        "en": "Manhole",
+        "bn": "ম্যানহোল"
+      },
+      "hints": [
+        {
+          "en": "Overflowing",
+          "bn": "উপচে পড়া"
+        },
+        {
+          "en": "Clogged with plastic, smells in the rain",
+          "bn": "প্লাস্টিকে আটকানো, বৃষ্টিতে গন্ধ"
+        }
+      ],
+      "aliases": ["nala", "nordoma"]
+    },
+    {
+      "id": "ladies-seat",
+      "en": "Ladies seat",
+      "bn": "মহিলা সিট",
+      "close": {
+        "en": "Window seat",
+        "bn": "জানালার পাশের সিট"
+      },
+      "hints": [
+        {
+          "en": "Reserved",
+          "bn": "সংরক্ষিত"
+        },
+        {
+          "en": "Front rows of the bus kept for women",
+          "bn": "বাসের সামনের সারি নারীদের জন্য"
+        }
+      ],
+      "aliases": ["mohila seat", "womens seat"]
+    },
+    {
+      "id": "hanging-from-the-door",
+      "en": "Hanging from the door",
+      "bn": "দরজায় ঝুলে যাত্রা",
+      "close": {
+        "en": "Window seat",
+        "bn": "জানালার পাশের সিট"
+      },
+      "hints": [
+        {
+          "en": "No room",
+          "bn": "জায়গা নেই"
+        },
+        {
+          "en": "One foot on the bus step, gripping the rail",
+          "bn": "বাসের পাদানিতে এক পা, হাতল আঁকড়ে"
+        }
+      ],
+      "aliases": ["door hanging", "jhule jaoa"]
+    },
+    {
+      "id": "overtaking",
+      "en": "Overtaking",
+      "bn": "ওভারটেক",
+      "close": {
+        "en": "Bus race",
+        "bn": "বাসের রেষারেষি"
+      },
+      "hints": [
+        {
+          "en": "Risky pass",
+          "bn": "ঝুঁকির পাশ কাটানো"
+        },
+        {
+          "en": "Swerving past the bus in front",
+          "bn": "সামনের বাসকে পাশ কেটে এগোনো"
+        }
+      ],
+      "aliases": ["overtake", "obhartek"]
+    },
+    {
+      "id": "fare-chart",
+      "en": "Fare chart",
+      "bn": "ভাড়ার চার্ট",
+      "close": {
+        "en": "Fare argument",
+        "bn": "ভাড়া নিয়ে তর্ক"
+      },
+      "hints": [
+        {
+          "en": "Price list",
+          "bn": "দামের তালিকা"
+        },
+        {
+          "en": "Stuck inside the bus, nobody follows it",
+          "bn": "বাসের ভেতরে সাঁটা, কেউ মানে না"
+        }
+      ],
+      "aliases": ["vara chart", "bhara chart"]
+    },
+    {
+      "id": "night-coach",
+      "en": "Night coach",
+      "bn": "নাইট কোচ",
+      "close": {
+        "en": "Launch",
+        "bn": "লঞ্চ"
+      },
+      "hints": [
+        {
+          "en": "Overnight trip",
+          "bn": "রাতভর যাত্রা"
+        },
+        {
+          "en": "Leaves at 11, wakes you at a highway hotel",
+          "bn": "রাত এগারোটায় ছাড়ে, হাইওয়ে হোটেলে ঘুম ভাঙে"
+        }
+      ],
+      "aliases": ["night bus"]
+    },
+    {
+      "id": "rickshaw-hood",
+      "en": "Rickshaw hood",
+      "bn": "রিকশার হুড",
+      "close": {
+        "en": "Rickshaw rain cover",
+        "bn": "রিকশার পলিথিন"
+      },
+      "hints": [
+        {
+          "en": "Folding roof",
+          "bn": "ভাঁজ করা ছাদ"
+        },
+        {
+          "en": "Pulled up for sun, down for the breeze",
+          "bn": "রোদে তোলা, বাতাসে নামানো"
+        }
+      ],
+      "aliases": ["rikshar hood"]
+    },
+    {
+      "id": "para",
+      "en": "Para",
+      "bn": "পাড়া",
+      "close": {
+        "en": "Mess",
+        "bn": "মেস"
+      },
+      "hints": [
+        {
+          "en": "Your area",
+          "bn": "নিজের এলাকা"
+        },
+        {
+          "en": "Everyone knows everyone, boys at the corner",
+          "bn": "সবাই সবাইকে চেনে, মোড়ে ছেলেদের জটলা"
+        }
+      ],
+      "aliases": ["mohalla", "elaka"]
+    },
+    {
+      "id": "flat",
+      "en": "Flat",
+      "bn": "ফ্ল্যাট",
+      "close": {
+        "en": "Mess",
+        "bn": "মেস"
+      },
+      "hints": [
+        {
+          "en": "Home in a tower",
+          "bn": "দালানের ঘর"
+        },
+        {
+          "en": "Two bedrooms, drawing-dining, sixth floor",
+          "bn": "দুই বেডরুম, ড্রয়িং-ডাইনিং, ছয়তলায়"
+        }
+      ],
+      "aliases": ["apartment", "flat basha"]
+    },
+    {
+      "id": "advance-rent",
+      "en": "Advance rent",
+      "bn": "অগ্রিম ভাড়া",
+      "close": {
+        "en": "Rent hike",
+        "bn": "ভাড়া বৃদ্ধি"
+      },
+      "hints": [
+        {
+          "en": "Before moving in",
+          "bn": "ওঠার আগে"
+        },
+        {
+          "en": "Two months' money upfront to the landlord",
+          "bn": "বাড়িওয়ালাকে দুই মাসের টাকা আগেই"
+        }
+      ],
+      "aliases": ["advance", "agrim vara"]
+    },
+    {
+      "id": "car-parking",
+      "en": "Car parking",
+      "bn": "কার পার্কিং",
+      "close": {
+        "en": "Private car",
+        "bn": "প্রাইভেট কার"
+      },
+      "hints": [
+        {
+          "en": "Ground floor",
+          "bn": "নিচতলা"
+        },
+        {
+          "en": "Basement spots, one blocking the other",
+          "bn": "গ্যারেজে জায়গা, একটা আরেকটাকে আটকে রাখে"
+        }
+      ],
+      "aliases": ["parking", "garage"]
+    },
+    {
+      "id": "smog",
+      "en": "Smog",
+      "bn": "ধোঁয়াশা",
+      "close": {
+        "en": "Air pollution",
+        "bn": "বায়ুদূষণ"
+      },
+      "hints": [
+        {
+          "en": "Grey sky",
+          "bn": "ধূসর আকাশ"
+        },
+        {
+          "en": "Winter haze of smoke and fog",
+          "bn": "শীতে ধোঁয়া আর কুয়াশার চাদর"
+        }
+      ],
+      "aliases": ["dhoyasha", "haze"]
+    },
+    {
+      "id": "pedestrian",
+      "en": "Pedestrian",
+      "bn": "পথচারী",
+      "close": {
+        "en": "Hawker",
+        "bn": "হকার"
+      },
+      "hints": [
+        {
+          "en": "On foot",
+          "bn": "হেঁটে চলা"
+        },
+        {
+          "en": "Crosses anywhere, skips the overbridge",
+          "bn": "যেখানে-সেখানে পার হয়, ওভারব্রিজ এড়ায়"
+        }
+      ],
+      "aliases": ["pothchari", "walker"]
+    },
+    {
+      "id": "rickshaw-garage",
+      "en": "Rickshaw garage",
+      "bn": "রিকশার গ্যারেজ",
+      "close": {
+        "en": "Rickshaw stand",
+        "bn": "রিকশা স্ট্যান্ড"
+      },
+      "hints": [
+        {
+          "en": "Night parking",
+          "bn": "রাতের ঠাঁই"
+        },
+        {
+          "en": "Owner rents them out by the shift",
+          "bn": "মালিক পালা ধরে ভাড়া দেয়"
+        }
+      ],
+      "aliases": ["rikshar garage"]
+    },
+    {
+      "id": "kheya",
+      "en": "Kheya",
+      "bn": "খেয়া নৌকা",
+      "close": {
+        "en": "Launch",
+        "bn": "লঞ্চ"
+      },
+      "hints": [
+        {
+          "en": "River crossing",
+          "bn": "নদী পার"
+        },
+        {
+          "en": "Wooden boat across for a few taka",
+          "bn": "কয়েক টাকায় কাঠের ডিঙিতে পার"
+        }
+      ],
+      "aliases": ["kheya nouka", "kheya boat"]
+    },
+    {
+      "id": "snatching",
+      "en": "Snatching",
+      "bn": "ছিনতাই",
+      "close": {
+        "en": "Pickpocket",
+        "bn": "পকেটমার"
+      },
+      "hints": [
+        {
+          "en": "Grab and run",
+          "bn": "টান দিয়ে পালানো"
+        },
+        {
+          "en": "Bag or phone yanked by a passing bike",
+          "bn": "পাশ দিয়ে যাওয়া বাইক থেকে ব্যাগ-ফোন টান"
+        }
+      ],
+      "aliases": ["chhintai", "chintai"]
+    },
+    {
+      "id": "fruit-cart",
+      "en": "Fruit cart",
+      "bn": "ফলের ভ্যান",
+      "close": {
+        "en": "Hawker",
+        "bn": "হকার"
+      },
+      "hints": [
+        {
+          "en": "Mobile stall",
+          "bn": "চলন্ত দোকান"
+        },
+        {
+          "en": "Mango, malta and guava piled on wheels",
+          "bn": "চাকার ওপর আম, মাল্টা, পেয়ারা"
+        }
+      ],
+      "aliases": ["foler van", "fruit van"]
+    },
+    {
+      "id": "nameplate",
+      "en": "Nameplate",
+      "bn": "নেমপ্লেট",
+      "close": {
+        "en": "Number plate",
+        "bn": "নম্বর প্লেট"
+      },
+      "hints": [
+        {
+          "en": "Gate sign",
+          "bn": "গেটের ফলক"
+        },
+        {
+          "en": "Owner's name and house number on the wall",
+          "bn": "দেয়ালে মালিকের নাম আর বাড়ির নম্বর"
+        }
+      ],
+      "aliases": ["name plate"]
+    },
+    {
+      "id": "gate-closing-time",
+      "en": "Gate closing time",
+      "bn": "গেট বন্ধের সময়",
+      "close": {
+        "en": "Landlord",
+        "bn": "বাড়িওয়ালা"
+      },
+      "hints": [
+        {
+          "en": "Curfew at home",
+          "bn": "বাসার কারফিউ"
+        },
+        {
+          "en": "Back by 11 or the guard won't open",
+          "bn": "রাত এগারোটার মধ্যে ফেরো, নইলে দারোয়ান খুলবে না"
+        }
+      ],
+      "aliases": ["gate bondho", "gate lock"]
+    },
+    {
+      "id": "laundry",
+      "en": "Laundry",
+      "bn": "লন্ড্রি",
+      "close": {
+        "en": "Iron",
+        "bn": "ইস্ত্রি"
+      },
+      "hints": [
+        {
+          "en": "Pressed clothes",
+          "bn": "ইস্ত্রি করা কাপড়"
+        },
+        {
+          "en": "Shop that washes and irons, slip with a number",
+          "bn": "ধোয়া-ইস্ত্রির দোকান, নম্বরওয়ালা স্লিপ"
+        }
+      ],
+      "aliases": ["londri", "dry wash", "dry cleaning"]
+    },
+    {
+      "id": "no-change",
+      "en": "No change",
+      "bn": "ভাংতি নেই",
+      "close": {
+        "en": "Fare argument",
+        "bn": "ভাড়া নিয়ে তর্ক"
+      },
+      "hints": [
+        {
+          "en": "Big note problem",
+          "bn": "বড় নোটের ঝামেলা"
+        },
+        {
+          "en": "Conductor says give the exact fare",
+          "bn": "কন্ডাক্টর বলে খুচরা দেন"
+        }
+      ],
+      "aliases": ["bhangti nai", "vangti nai", "khuchra"]
+    },
+    {
+      "id": "running-for-the-bus",
+      "en": "Running for the bus",
+      "bn": "দৌড়ে বাস ধরা",
+      "close": {
+        "en": "Hanging from the door",
+        "bn": "দরজায় ঝুলে যাত্রা"
+      },
+      "hints": [
+        {
+          "en": "Last chance",
+          "bn": "শেষ সুযোগ"
+        },
+        {
+          "en": "It slows, you jump on while moving",
+          "bn": "একটু থামে, চলন্ত অবস্থায় লাফিয়ে ওঠা"
+        }
+      ],
+      "aliases": ["bus dhora", "doure bus dhora"]
+    },
+    {
+      "id": "office-bus",
+      "en": "Office bus",
+      "bn": "অফিসের বাস",
+      "close": {
+        "en": "Varsity bus",
+        "bn": "ভার্সিটির বাস"
+      },
+      "hints": [
+        {
+          "en": "Staff ride",
+          "bn": "কর্মীদের যাত্রা"
+        },
+        {
+          "en": "Picks employees from fixed points at 7",
+          "bn": "সকাল সাতটায় নির্দিষ্ট মোড় থেকে তোলে"
+        }
+      ],
+      "aliases": ["staff bus"]
+    },
+    {
+      "id": "high-rise",
+      "en": "High-rise",
+      "bn": "উঁচু দালান",
+      "close": {
+        "en": "Concrete jungle",
+        "bn": "ইট-পাথরের শহর"
+      },
+      "hints": [
+        {
+          "en": "Tall tower",
+          "bn": "লম্বা টাওয়ার"
+        },
+        {
+          "en": "Twenty floors, glass windows, lifts",
+          "bn": "বিশ তলা, কাচের জানালা, লিফট"
+        }
+      ],
+      "aliases": ["skyscraper", "building"]
+    },
+    {
+      "id": "pigeon-coop",
+      "en": "Pigeon coop",
+      "bn": "কবুতরের খোপ",
+      "close": {
+        "en": "Roof garden",
+        "bn": "ছাদবাগান"
+      },
+      "hints": [
+        {
+          "en": "Old Dhaka roof",
+          "bn": "পুরান ঢাকার ছাদ"
+        },
+        {
+          "en": "Wooden boxes for flying birds, whistled home",
+          "bn": "উড়ন্ত পাখির কাঠের ঘর, শিস দিয়ে ডাকা"
+        }
+      ],
+      "aliases": ["kobutorer khop"]
+    },
+    {
+      "id": "horse-carriage",
+      "en": "Horse carriage",
+      "bn": "ঘোড়ার গাড়ি",
+      "close": {
+        "en": "Rickshaw",
+        "bn": "রিকশা"
+      },
+      "hints": [
+        {
+          "en": "Clip-clop",
+          "bn": "টগবগ"
+        },
+        {
+          "en": "Old Dhaka ride from Gulistan to Sadarghat",
+          "bn": "গুলিস্তান থেকে সদরঘাট, পুরান ঢাকার সওয়ারি"
+        }
+      ],
+      "aliases": ["ghorar gari", "tanga"]
+    },
+    {
+      "id": "shared-cng",
+      "en": "Shared CNG",
+      "bn": "শেয়ারে সিএনজি",
+      "close": {
+        "en": "Leguna",
+        "bn": "লেগুনা"
+      },
+      "hints": [
+        {
+          "en": "Split the fare",
+          "bn": "ভাড়া ভাগ"
+        },
+        {
+          "en": "Strangers squeeze in, each pays a part",
+          "bn": "অপরিচিতরা গাদাগাদি বসে, প্রত্যেকে অংশ দেয়"
+        }
+      ],
+      "aliases": ["share cng"]
+    },
+    {
+      "id": "escalator",
+      "en": "Escalator",
+      "bn": "চলন্ত সিঁড়ি",
+      "close": {
+        "en": "Lift",
+        "bn": "লিফট"
+      },
+      "hints": [
+        {
+          "en": "Moving steps",
+          "bn": "চলমান ধাপ"
+        },
+        {
+          "en": "First-timers hesitate at the bottom",
+          "bn": "প্রথমবার উঠতে গিয়ে অনেকে থমকে যায়"
+        }
+      ],
+      "aliases": ["cholonto siri", "escalater"]
+    },
+    {
+      "id": "noise-pollution",
+      "en": "Noise pollution",
+      "bn": "শব্দদূষণ",
+      "close": {
+        "en": "Horn",
+        "bn": "হর্ন"
+      },
+      "hints": [
+        {
+          "en": "Ears ringing",
+          "bn": "কানে তালা"
+        },
+        {
+          "en": "Horns, drills and loudspeakers all day",
+          "bn": "সারাদিন হর্ন, ড্রিল আর মাইক"
+        }
+      ],
+      "aliases": ["sound pollution", "shobdo dushon"]
+    },
+    {
+      "id": "muggy-heat",
+      "en": "Muggy heat",
+      "bn": "ভ্যাপসা গরম",
+      "close": {
+        "en": "Heatwave",
+        "bn": "তাপপ্রবাহ"
+      },
+      "hints": [
+        {
+          "en": "Sticky",
+          "bn": "চটচটে"
+        },
+        {
+          "en": "Sweaty shirt, no breeze, before the rain",
+          "bn": "ঘামে ভেজা জামা, বাতাস নেই, বৃষ্টির আগে"
+        }
+      ],
+      "aliases": ["bhapsha gorom", "humidity"]
+    },
+    {
+      "id": "sudden-rain",
+      "en": "Sudden rain",
+      "bn": "হঠাৎ বৃষ্টি",
+      "close": {
+        "en": "Waterlogging",
+        "bn": "জলাবদ্ধতা"
+      },
+      "hints": [
+        {
+          "en": "No umbrella",
+          "bn": "ছাতা নেই"
+        },
+        {
+          "en": "Sunny one minute, soaked the next",
+          "bn": "এই রোদ, এই ভিজে একাকার"
+        }
+      ],
+      "aliases": ["hothat bristi", "shower"]
+    },
+    {
+      "id": "coin",
+      "en": "Coin",
+      "bn": "কয়েন",
+      "close": {
+        "en": "No change",
+        "bn": "ভাংতি নেই"
+      },
+      "hints": [
+        {
+          "en": "Small money",
+          "bn": "খুচরা টাকা"
+        },
+        {
+          "en": "One and two taka pieces nobody wants",
+          "bn": "এক-দুই টাকার ধাতব টুকরা, কেউ নিতে চায় না"
+        }
+      ],
+      "aliases": ["poysha", "koyen"]
+    },
+    {
+      "id": "neon-sign",
+      "en": "Neon sign",
+      "bn": "নিয়ন সাইন",
+      "close": {
+        "en": "Billboard",
+        "bn": "বিলবোর্ড"
+      },
+      "hints": [
+        {
+          "en": "Glowing",
+          "bn": "জ্বলজ্বলে"
+        },
+        {
+          "en": "Shop names lit in colour at night",
+          "bn": "রাতে রঙিন আলোয় দোকানের নাম"
+        }
+      ],
+      "aliases": ["neon", "neon light"]
+    },
+    {
+      "id": "seat-belt",
+      "en": "Seat belt",
+      "bn": "সিটবেল্ট",
+      "close": {
+        "en": "Helmet",
+        "bn": "হেলমেট"
+      },
+      "hints": [
+        {
+          "en": "Click",
+          "bn": "ক্লিক"
+        },
+        {
+          "en": "Strap across the chest in a car",
+          "bn": "গাড়িতে বুকের ওপর আড়াআড়ি ফিতা"
+        }
+      ],
+      "aliases": ["seatbelt"]
+    },
+    {
+      "id": "bus-jolt",
+      "en": "Bus jolt",
+      "bn": "বাসের ঝাঁকুনি",
+      "close": {
+        "en": "Speed breaker",
+        "bn": "স্পিড ব্রেকার"
+      },
+      "hints": [
+        {
+          "en": "Lurch",
+          "bn": "হেলে পড়া"
+        },
+        {
+          "en": "Sudden brake, everyone falls forward",
+          "bn": "হঠাৎ ব্রেক, সবাই সামনে হুমড়ি"
+        }
+      ],
+      "aliases": ["sudden brake", "bus er jhakuni"]
+    },
+    {
+      "id": "crossing-the-road",
+      "en": "Crossing the road",
+      "bn": "রাস্তা পার হওয়া",
+      "close": {
+        "en": "Foot overbridge",
+        "bn": "ফুট ওভারব্রিজ"
+      },
+      "hints": [
+        {
+          "en": "Hand raised",
+          "bn": "হাত উঁচু"
+        },
+        {
+          "en": "Weaving between buses, palm out to stop them",
+          "bn": "বাসের ফাঁক দিয়ে হাত তুলে এগোনো"
+        }
+      ],
+      "aliases": ["rasta par", "road crossing"]
+    },
+    {
+      "id": "jaben-mama",
+      "en": "Jaben mama?",
+      "bn": "যাবেন মামা?",
+      "close": {
+        "en": "Fare argument",
+        "bn": "ভাড়া নিয়ে তর্ক"
+      },
+      "hints": [
+        {
+          "en": "Street question",
+          "bn": "রাস্তার প্রশ্ন"
+        },
+        {
+          "en": "Asked of every rickshaw puller, mostly 'no'",
+          "bn": "প্রতিটা রিকশাওয়ালাকে জিজ্ঞাসা, বেশিরভাগ বলে না"
+        }
+      ],
+      "aliases": ["jaben", "jaben mama"]
+    },
+    {
+      "id": "night-guards-whistle",
+      "en": "Night guard's whistle",
+      "bn": "পাহারাদারের বাঁশি",
+      "close": {
+        "en": "Siren",
+        "bn": "সাইরেন"
+      },
+      "hints": [
+        {
+          "en": "Midnight sound",
+          "bn": "মাঝরাতের শব্দ"
+        },
+        {
+          "en": "Blown walking the lane at 2 am",
+          "bn": "রাত দুটোয় গলিতে হেঁটে হেঁটে বাজায়"
+        }
+      ],
+      "aliases": ["guard whistle", "night whistle"]
+    },
+    {
+      "id": "traffic-fine",
+      "en": "Traffic fine",
+      "bn": "ট্রাফিক জরিমানা",
+      "close": {
+        "en": "Driving licence",
+        "bn": "ড্রাইভিং লাইসেন্স"
+      },
+      "hints": [
+        {
+          "en": "Penalty",
+          "bn": "শাস্তি"
+        },
+        {
+          "en": "Sergeant writes a slip, pay at the bank",
+          "bn": "সার্জেন্ট স্লিপ কাটে, টাকা জমা ব্যাংকে"
+        }
+      ],
+      "aliases": ["traffic case", "jorimana"]
+    },
+    {
+      "id": "transformer",
+      "en": "Transformer",
+      "bn": "ট্রান্সফরমার",
+      "close": {
+        "en": "Electric pole",
+        "bn": "বিদ্যুতের খুঁটি"
+      },
+      "hints": [
+        {
+          "en": "Loud bang",
+          "bn": "বিকট শব্দ"
+        },
+        {
+          "en": "The box on the pole blows, then darkness",
+          "bn": "খুঁটির বাক্স ফাটে, তারপর অন্ধকার"
+        }
+      ],
+      "aliases": ["transformer blast"]
+    },
+    {
+      "id": "prepaid-meter",
+      "en": "Prepaid meter",
+      "bn": "প্রিপেইড মিটার",
+      "close": {
+        "en": "Electricity bill",
+        "bn": "বিদ্যুৎ বিল"
+      },
+      "hints": [
+        {
+          "en": "Card top-up",
+          "bn": "কার্ডে রিচার্জ"
+        },
+        {
+          "en": "Beeps when the balance runs low",
+          "bn": "ব্যালেন্স কমলে বিপ বিপ করে"
+        }
+      ],
+      "aliases": ["prepaid", "card meter"]
     }
   ]
 }

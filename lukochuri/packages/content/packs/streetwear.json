@@ -702,6 +702,1285 @@
         }
       ],
       "aliases": ["tie dye", "tiedye"]
+    },
+    {
+      "id": "t-shirt",
+      "en": "T-shirt",
+      "bn": "টি-শার্ট",
+      "close": {
+        "en": "Polo shirt",
+        "bn": "পোলো শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Everyday top",
+          "bn": "রোজকার জামা"
+        },
+        {
+          "en": "Round neck, short sleeves, cotton",
+          "bn": "গোল গলা, হাফ হাতা, সুতি"
+        }
+      ],
+      "aliases": ["genji", "tee shirt"]
+    },
+    {
+      "id": "polo-shirt",
+      "en": "Polo shirt",
+      "bn": "পোলো শার্ট",
+      "close": {
+        "en": "T-shirt",
+        "bn": "টি-শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Smart casual",
+          "bn": "স্মার্ট ক্যাজুয়াল"
+        },
+        {
+          "en": "Collar and two buttons, knit cotton",
+          "bn": "কলার আর দুই বোতাম, নিট কাপড়"
+        }
+      ],
+      "aliases": ["polo"]
+    },
+    {
+      "id": "hawaiian-shirt",
+      "en": "Hawaiian shirt",
+      "bn": "হাওয়াইয়ান শার্ট",
+      "close": {
+        "en": "Check shirt",
+        "bn": "চেক শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Beach vibes",
+          "bn": "সৈকতের মেজাজ"
+        },
+        {
+          "en": "Loud flowers and palm leaves, open collar",
+          "bn": "চড়া ফুল আর পামপাতা, খোলা কলার"
+        }
+      ],
+      "aliases": ["hawaii shirt", "floral shirt"]
+    },
+    {
+      "id": "jeans",
+      "en": "Jeans",
+      "bn": "জিন্স",
+      "close": {
+        "en": "Gabardine pants",
+        "bn": "গ্যাবার্ডিন প্যান্ট"
+      },
+      "hints": [
+        {
+          "en": "Blue trousers",
+          "bn": "নীল প্যান্ট"
+        },
+        {
+          "en": "Denim, rivets, five pockets",
+          "bn": "ডেনিম, ধাতব বোতাম, পাঁচ পকেট"
+        }
+      ],
+      "aliases": ["jins", "denim pant"]
+    },
+    {
+      "id": "gabardine-pants",
+      "en": "Gabardine pants",
+      "bn": "গ্যাবার্ডিন প্যান্ট",
+      "close": {
+        "en": "Jeans",
+        "bn": "জিন্স"
+      },
+      "hints": [
+        {
+          "en": "Office trousers",
+          "bn": "অফিসের ট্রাউজার"
+        },
+        {
+          "en": "Smooth twill, ironed crease",
+          "bn": "মসৃণ কাপড়, ইস্ত্রির ভাঁজ"
+        }
+      ],
+      "aliases": ["gabardine", "gabadin"]
+    },
+    {
+      "id": "half-pant",
+      "en": "Half pant",
+      "bn": "হাফপ্যান্ট",
+      "close": {
+        "en": "Three-quarter pants",
+        "bn": "থ্রি-কোয়ার্টার"
+      },
+      "hints": [
+        {
+          "en": "Short legs",
+          "bn": "খাটো ঝুল"
+        },
+        {
+          "en": "Above the knee, for home and football",
+          "bn": "হাঁটুর ওপরে, বাসায় আর খেলায়"
+        }
+      ],
+      "aliases": ["shorts", "haf pant"]
+    },
+    {
+      "id": "three-quarter-pants",
+      "en": "Three-quarter pants",
+      "bn": "থ্রি-কোয়ার্টার",
+      "close": {
+        "en": "Half pant",
+        "bn": "হাফপ্যান্ট"
+      },
+      "hints": [
+        {
+          "en": "Mid length",
+          "bn": "মাঝারি ঝুল"
+        },
+        {
+          "en": "Stops below the knee, many pockets",
+          "bn": "হাঁটুর নিচে শেষ, অনেক পকেট"
+        }
+      ],
+      "aliases": ["three quarter", "3/4 pant"]
+    },
+    {
+      "id": "tracksuit",
+      "en": "Tracksuit",
+      "bn": "ট্র্যাকস্যুট",
+      "close": {
+        "en": "Joggers",
+        "bn": "জগার্স"
+      },
+      "hints": [
+        {
+          "en": "Matching set",
+          "bn": "মিলিয়ে সেট"
+        },
+        {
+          "en": "Zip jacket and trousers with side stripes",
+          "bn": "চেইন জ্যাকেট আর পাশে দাগওয়ালা প্যান্ট"
+        }
+      ],
+      "aliases": ["track suit", "trackers"]
+    },
+    {
+      "id": "sweatshirt",
+      "en": "Sweatshirt",
+      "bn": "সোয়েটশার্ট",
+      "close": {
+        "en": "Hoodie",
+        "bn": "হুডি"
+      },
+      "hints": [
+        {
+          "en": "Cosy top",
+          "bn": "আরামের জামা"
+        },
+        {
+          "en": "Fleece inside, no hood, ribbed cuffs",
+          "bn": "ভেতরে নরম লোম, মাথার ঢাকনা নেই"
+        }
+      ],
+      "aliases": ["sweat shirt"]
+    },
+    {
+      "id": "sweater",
+      "en": "Sweater",
+      "bn": "সোয়েটার",
+      "close": {
+        "en": "Cardigan",
+        "bn": "কার্ডিগান"
+      },
+      "hints": [
+        {
+          "en": "Winter knit",
+          "bn": "শীতের বুনন"
+        },
+        {
+          "en": "Wool pullover, mum's handmade",
+          "bn": "উলের জামা, মায়ের হাতে বোনা"
+        }
+      ],
+      "aliases": ["soyetar", "jumper", "pullover"]
+    },
+    {
+      "id": "muffler",
+      "en": "Muffler",
+      "bn": "মাফলার",
+      "close": {
+        "en": "Shawl",
+        "bn": "শাল"
+      },
+      "hints": [
+        {
+          "en": "Neck warmer",
+          "bn": "গলা গরম"
+        },
+        {
+          "en": "Long wool strip wrapped round the neck",
+          "bn": "লম্বা উলের ফালি, গলায় প্যাঁচানো"
+        }
+      ],
+      "aliases": ["scarf", "mafler"]
+    },
+    {
+      "id": "monkey-cap",
+      "en": "Monkey cap",
+      "bn": "মাংকি টুপি",
+      "close": {
+        "en": "Beanie",
+        "bn": "বিনি টুপি"
+      },
+      "hints": [
+        {
+          "en": "Face hider",
+          "bn": "মুখ ঢাকা"
+        },
+        {
+          "en": "Wool covering the head, only the eyes show",
+          "bn": "উলের ঢাকনা, শুধু চোখ দেখা যায়"
+        }
+      ],
+      "aliases": ["monkey tupi", "balaclava"]
+    },
+    {
+      "id": "gloves",
+      "en": "Gloves",
+      "bn": "হাতমোজা",
+      "close": {
+        "en": "Socks",
+        "bn": "মোজা"
+      },
+      "hints": [
+        {
+          "en": "Five fingers",
+          "bn": "পাঁচ আঙুল"
+        },
+        {
+          "en": "Bikers wear them in winter",
+          "bn": "শীতে বাইকাররা পরে"
+        }
+      ],
+      "aliases": ["glove", "hatmoja"]
+    },
+    {
+      "id": "socks",
+      "en": "Socks",
+      "bn": "মোজা",
+      "close": {
+        "en": "Gloves",
+        "bn": "হাতমোজা"
+      },
+      "hints": [
+        {
+          "en": "Smelly",
+          "bn": "গন্ধ"
+        },
+        {
+          "en": "One of the pair goes missing in the wash",
+          "bn": "ধোয়ার পর জোড়ার একটা হারিয়ে যায়"
+        }
+      ],
+      "aliases": ["moja", "sock"]
+    },
+    {
+      "id": "puffer-jacket",
+      "en": "Puffer jacket",
+      "bn": "পাফার জ্যাকেট",
+      "close": {
+        "en": "Bomber jacket",
+        "bn": "বোম্বার জ্যাকেট"
+      },
+      "hints": [
+        {
+          "en": "Puffy",
+          "bn": "ফোলা"
+        },
+        {
+          "en": "Quilted pockets stuffed with fill",
+          "bn": "সেলাই করা খোপে তুলা ভরা"
+        }
+      ],
+      "aliases": ["puffer", "bubble jacket"]
+    },
+    {
+      "id": "leather-jacket",
+      "en": "Leather jacket",
+      "bn": "লেদার জ্যাকেট",
+      "close": {
+        "en": "Denim jacket",
+        "bn": "ডেনিম জ্যাকেট"
+      },
+      "hints": [
+        {
+          "en": "Biker style",
+          "bn": "বাইকার স্টাইল"
+        },
+        {
+          "en": "Black hide, zips and a collar",
+          "bn": "কালো চামড়া, চেইন আর কলার"
+        }
+      ],
+      "aliases": ["chamrar jacket"]
+    },
+    {
+      "id": "windbreaker",
+      "en": "Windbreaker",
+      "bn": "উইন্ডব্রেকার",
+      "close": {
+        "en": "Raincoat",
+        "bn": "রেইনকোট"
+      },
+      "hints": [
+        {
+          "en": "Light shell",
+          "bn": "হালকা খোল"
+        },
+        {
+          "en": "Thin nylon, rustles when you move",
+          "bn": "পাতলা নাইলন, নড়লে খসখস"
+        }
+      ],
+      "aliases": ["wind breaker"]
+    },
+    {
+      "id": "raincoat",
+      "en": "Raincoat",
+      "bn": "রেইনকোট",
+      "close": {
+        "en": "Windbreaker",
+        "bn": "উইন্ডব্রেকার"
+      },
+      "hints": [
+        {
+          "en": "Monsoon wear",
+          "bn": "বর্ষার পোশাক"
+        },
+        {
+          "en": "Waterproof, with a hood for the bike",
+          "bn": "পানিরোধী, বাইকের জন্য মাথা ঢাকা"
+        }
+      ],
+      "aliases": ["rain coat", "borshati"]
+    },
+    {
+      "id": "koti",
+      "en": "Koti",
+      "bn": "কটি",
+      "close": {
+        "en": "Blazer",
+        "bn": "ব্লেজার"
+      },
+      "hints": [
+        {
+          "en": "Over the panjabi",
+          "bn": "পাঞ্জাবির ওপর"
+        },
+        {
+          "en": "Sleeveless jacket with buttons",
+          "bn": "হাতাকাটা বোতামওয়ালা জ্যাকেট"
+        }
+      ],
+      "aliases": ["waistcoat", "coti"]
+    },
+    {
+      "id": "kurti",
+      "en": "Kurti",
+      "bn": "কুর্তি",
+      "close": {
+        "en": "Salwar kameez",
+        "bn": "সালোয়ার কামিজ"
+      },
+      "hints": [
+        {
+          "en": "Short top",
+          "bn": "ছোট জামা"
+        },
+        {
+          "en": "Hip-length tunic worn with jeans",
+          "bn": "কোমর পর্যন্ত লম্বা, জিন্সের সাথে"
+        }
+      ],
+      "aliases": ["kurta top"]
+    },
+    {
+      "id": "orna",
+      "en": "Orna",
+      "bn": "ওড়না",
+      "close": {
+        "en": "Shawl",
+        "bn": "শাল"
+      },
+      "hints": [
+        {
+          "en": "Draped",
+          "bn": "ঝোলানো"
+        },
+        {
+          "en": "Long scarf that comes with a salwar kameez",
+          "bn": "সালোয়ার কামিজের সঙ্গী লম্বা কাপড়"
+        }
+      ],
+      "aliases": ["dupatta", "urna"]
+    },
+    {
+      "id": "gamcha",
+      "en": "Gamcha",
+      "bn": "গামছা",
+      "close": {
+        "en": "Towel",
+        "bn": "তোয়ালে"
+      },
+      "hints": [
+        {
+          "en": "Checked cloth",
+          "bn": "চেক কাপড়"
+        },
+        {
+          "en": "Thin red cotton, towel or headband",
+          "bn": "পাতলা লাল সুতি, তোয়ালে থেকে মাথার পট্টি"
+        }
+      ],
+      "aliases": ["gamchha"]
+    },
+    {
+      "id": "sando-genji",
+      "en": "Sando Genji",
+      "bn": "স্যান্ডো গেঞ্জি",
+      "close": {
+        "en": "T-shirt",
+        "bn": "টি-শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Sleeveless",
+          "bn": "হাতাকাটা"
+        },
+        {
+          "en": "White, thin straps, under the shirt",
+          "bn": "সাদা, সরু ফিতা, শার্টের নিচে"
+        }
+      ],
+      "aliases": ["sando", "vest", "undershirt"]
+    },
+    {
+      "id": "dhoti",
+      "en": "Dhoti",
+      "bn": "ধুতি",
+      "close": {
+        "en": "Lungi",
+        "bn": "লুঙ্গি"
+      },
+      "hints": [
+        {
+          "en": "Wrapped",
+          "bn": "জড়ানো"
+        },
+        {
+          "en": "Long white cloth tucked between the legs",
+          "bn": "লম্বা সাদা কাপড়, পায়ের ফাঁকে গোঁজা"
+        }
+      ],
+      "aliases": ["dhuti"]
+    },
+    {
+      "id": "jamdani",
+      "en": "Jamdani",
+      "bn": "জামদানি",
+      "close": {
+        "en": "Saree",
+        "bn": "শাড়ি"
+      },
+      "hints": [
+        {
+          "en": "Woven art",
+          "bn": "বুননের শিল্প"
+        },
+        {
+          "en": "Sheer six yards with handwoven motifs",
+          "bn": "মিহি ছয় গজ, হাতে বোনা নকশা"
+        }
+      ],
+      "aliases": ["jamdani shari", "jamdani saree"]
+    },
+    {
+      "id": "skirt",
+      "en": "Skirt",
+      "bn": "স্কার্ট",
+      "close": {
+        "en": "Frock",
+        "bn": "ফ্রক"
+      },
+      "hints": [
+        {
+          "en": "Waist down",
+          "bn": "কোমর থেকে নিচে"
+        },
+        {
+          "en": "Flared, part of a girls' school uniform",
+          "bn": "ঘের দেওয়া, মেয়েদের স্কুলের ইউনিফর্মে"
+        }
+      ],
+      "aliases": ["iskert"]
+    },
+    {
+      "id": "frock",
+      "en": "Frock",
+      "bn": "ফ্রক",
+      "close": {
+        "en": "Skirt",
+        "bn": "স্কার্ট"
+      },
+      "hints": [
+        {
+          "en": "Little girls",
+          "bn": "ছোট মেয়েরা"
+        },
+        {
+          "en": "One-piece dress with frills",
+          "bn": "কুঁচিওয়ালা একখণ্ড জামা"
+        }
+      ],
+      "aliases": ["frok"]
+    },
+    {
+      "id": "jumpsuit",
+      "en": "Jumpsuit",
+      "bn": "জাম্পস্যুট",
+      "close": {
+        "en": "Dungarees",
+        "bn": "ডাংগারি"
+      },
+      "hints": [
+        {
+          "en": "One piece",
+          "bn": "এক টুকরা"
+        },
+        {
+          "en": "Top and trousers joined together",
+          "bn": "জামা আর প্যান্ট জোড়া লাগানো"
+        }
+      ],
+      "aliases": ["jump suit"]
+    },
+    {
+      "id": "dungarees",
+      "en": "Dungarees",
+      "bn": "ডাংগারি",
+      "close": {
+        "en": "Jumpsuit",
+        "bn": "জাম্পস্যুট"
+      },
+      "hints": [
+        {
+          "en": "Straps",
+          "bn": "ফিতা"
+        },
+        {
+          "en": "Bib front and shoulder straps",
+          "bn": "বুকের পট্টি আর কাঁধে ফিতা"
+        }
+      ],
+      "aliases": ["overalls", "dungaree"]
+    },
+    {
+      "id": "sandals",
+      "en": "Sandals",
+      "bn": "স্যান্ডেল",
+      "close": {
+        "en": "Slides",
+        "bn": "স্লাইডস"
+      },
+      "hints": [
+        {
+          "en": "Strappy",
+          "bn": "ফিতাওয়ালা"
+        },
+        {
+          "en": "Open toes, buckle at the ankle",
+          "bn": "খোলা আঙুল, গোড়ালিতে বকলেস"
+        }
+      ],
+      "aliases": ["sandal", "sendel"]
+    },
+    {
+      "id": "sponge-sandals",
+      "en": "Sponge sandals",
+      "bn": "স্পঞ্জের স্যান্ডেল",
+      "close": {
+        "en": "Sandals",
+        "bn": "স্যান্ডেল"
+      },
+      "hints": [
+        {
+          "en": "Bathroom footwear",
+          "bn": "বাথরুমের জুতা"
+        },
+        {
+          "en": "Rubber thong, snaps when worn out",
+          "bn": "রাবারের ফিতা, পুরোনো হলে ছিঁড়ে যায়"
+        }
+      ],
+      "aliases": ["sponge", "flip flops", "sponj sandal"]
+    },
+    {
+      "id": "loafers",
+      "en": "Loafers",
+      "bn": "লোফার",
+      "close": {
+        "en": "Boots",
+        "bn": "বুট"
+      },
+      "hints": [
+        {
+          "en": "Slip-on",
+          "bn": "পা গলানো"
+        },
+        {
+          "en": "No laces, smart casual footwear",
+          "bn": "ফিতা নেই, ভদ্রস্থ জুতা"
+        }
+      ],
+      "aliases": ["loafer"]
+    },
+    {
+      "id": "high-heels",
+      "en": "High heels",
+      "bn": "হাই হিল",
+      "close": {
+        "en": "Sandals",
+        "bn": "স্যান্ডেল"
+      },
+      "hints": [
+        {
+          "en": "Tall",
+          "bn": "উঁচু"
+        },
+        {
+          "en": "Pointed back, hard to walk in",
+          "bn": "সরু গোড়ালি, হাঁটা কঠিন"
+        }
+      ],
+      "aliases": ["heels", "hi heel"]
+    },
+    {
+      "id": "nagra",
+      "en": "Nagra",
+      "bn": "নাগরা",
+      "close": {
+        "en": "Loafers",
+        "bn": "লোফার"
+      },
+      "hints": [
+        {
+          "en": "With a panjabi",
+          "bn": "পাঞ্জাবির সাথে"
+        },
+        {
+          "en": "Embroidered pointed shoes, curled toe",
+          "bn": "কারুকাজ করা সুচালো জুতা, বাঁকানো মাথা"
+        }
+      ],
+      "aliases": ["nagra juta", "mojari"]
+    },
+    {
+      "id": "canvas-shoes",
+      "en": "Canvas shoes",
+      "bn": "ক্যানভাস জুতা",
+      "close": {
+        "en": "Sneakers",
+        "bn": "স্নিকার্স"
+      },
+      "hints": [
+        {
+          "en": "School footwear",
+          "bn": "স্কুলের পায়ের পোশাক"
+        },
+        {
+          "en": "Cloth upper, rubber sole, white laces",
+          "bn": "কাপড়ের ওপরের অংশ, রাবারের সোল, সাদা ফিতা"
+        }
+      ],
+      "aliases": ["canvas", "kapor juta"]
+    },
+    {
+      "id": "gumboot",
+      "en": "Gumboot",
+      "bn": "গামবুট",
+      "close": {
+        "en": "Boots",
+        "bn": "বুট"
+      },
+      "hints": [
+        {
+          "en": "Mud wear",
+          "bn": "কাদার পোশাক"
+        },
+        {
+          "en": "Tall rubber footwear for flooded streets",
+          "bn": "জলাবদ্ধ রাস্তার জন্য লম্বা রাবারের জুতা"
+        }
+      ],
+      "aliases": ["gum boot", "rain boots"]
+    },
+    {
+      "id": "smartwatch",
+      "en": "Smartwatch",
+      "bn": "স্মার্টওয়াচ",
+      "close": {
+        "en": "Wristband",
+        "bn": "রিস্টব্যান্ড"
+      },
+      "hints": [
+        {
+          "en": "Wrist gadget",
+          "bn": "কবজির যন্ত্র"
+        },
+        {
+          "en": "Counts steps, shows messages",
+          "bn": "পা গোনে, মেসেজ দেখায়"
+        }
+      ],
+      "aliases": ["smart watch"]
+    },
+    {
+      "id": "belt",
+      "en": "Belt",
+      "bn": "বেল্ট",
+      "close": {
+        "en": "Chain",
+        "bn": "চেইন"
+      },
+      "hints": [
+        {
+          "en": "Waist",
+          "bn": "কোমর"
+        },
+        {
+          "en": "Leather strip with a buckle",
+          "bn": "বকলেসওয়ালা চামড়ার ফিতা"
+        }
+      ]
+    },
+    {
+      "id": "backpack",
+      "en": "Backpack",
+      "bn": "ব্যাকপ্যাক",
+      "close": {
+        "en": "Tote bag",
+        "bn": "টোট ব্যাগ"
+      },
+      "hints": [
+        {
+          "en": "Two straps",
+          "bn": "দুই ফিতা"
+        },
+        {
+          "en": "On both shoulders, laptop inside",
+          "bn": "দুই কাঁধে ঝোলানো, ভেতরে ল্যাপটপ"
+        }
+      ],
+      "aliases": ["back pack", "school bag"]
+    },
+    {
+      "id": "sling-bag",
+      "en": "Sling bag",
+      "bn": "স্লিং ব্যাগ",
+      "close": {
+        "en": "Backpack",
+        "bn": "ব্যাকপ্যাক"
+      },
+      "hints": [
+        {
+          "en": "Crossbody",
+          "bn": "আড়াআড়ি"
+        },
+        {
+          "en": "Small pouch worn across the chest",
+          "bn": "বুকের ওপর আড়াআড়ি ছোট থলে"
+        }
+      ],
+      "aliases": ["crossbody bag", "side bag"]
+    },
+    {
+      "id": "vanity-bag",
+      "en": "Vanity bag",
+      "bn": "ভ্যানিটি ব্যাগ",
+      "close": {
+        "en": "Clutch",
+        "bn": "ক্লাচ"
+      },
+      "hints": [
+        {
+          "en": "Ladies' carry-all",
+          "bn": "মেয়েদের সঙ্গী"
+        },
+        {
+          "en": "Shoulder purse with lipstick and keys",
+          "bn": "কাঁধের পার্স, ভেতরে লিপস্টিক-চাবি"
+        }
+      ],
+      "aliases": ["handbag", "purse"]
+    },
+    {
+      "id": "clutch",
+      "en": "Clutch",
+      "bn": "ক্লাচ",
+      "close": {
+        "en": "Vanity bag",
+        "bn": "ভ্যানিটি ব্যাগ"
+      },
+      "hints": [
+        {
+          "en": "Party",
+          "bn": "পার্টি"
+        },
+        {
+          "en": "Tiny strapless purse held in the hand",
+          "bn": "হাতে ধরা ফিতাহীন ছোট পার্স"
+        }
+      ],
+      "aliases": ["clutch bag"]
+    },
+    {
+      "id": "anklet",
+      "en": "Anklet",
+      "bn": "নূপুর",
+      "close": {
+        "en": "Bangles",
+        "bn": "চুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Jingle",
+          "bn": "রুনুঝুনু"
+        },
+        {
+          "en": "Silver chain on the foot with tiny bells",
+          "bn": "পায়ে ঘুঙুরওয়ালা রুপার চেইন"
+        }
+      ],
+      "aliases": ["nupur", "payel", "payal"]
+    },
+    {
+      "id": "teep",
+      "en": "Teep",
+      "bn": "টিপ",
+      "close": {
+        "en": "Nose pin",
+        "bn": "নাকফুল"
+      },
+      "hints": [
+        {
+          "en": "Forehead",
+          "bn": "কপাল"
+        },
+        {
+          "en": "Small dot between the eyebrows",
+          "bn": "দুই ভুরুর মাঝে ছোট ফোঁটা"
+        }
+      ],
+      "aliases": ["tip", "bindi"]
+    },
+    {
+      "id": "hairband",
+      "en": "Hairband",
+      "bn": "হেয়ারব্যান্ড",
+      "close": {
+        "en": "Scrunchie",
+        "bn": "স্ক্রাঞ্চি"
+      },
+      "hints": [
+        {
+          "en": "Head arc",
+          "bn": "মাথার বাঁক"
+        },
+        {
+          "en": "Holds hair back from the face",
+          "bn": "মুখ থেকে চুল সরিয়ে রাখে"
+        }
+      ],
+      "aliases": ["hair band", "headband"]
+    },
+    {
+      "id": "bracelet",
+      "en": "Bracelet",
+      "bn": "ব্রেসলেট",
+      "close": {
+        "en": "Bangles",
+        "bn": "চুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Wrist",
+          "bn": "কবজি"
+        },
+        {
+          "en": "Chain or beads, often a gift",
+          "bn": "চেইন বা পুঁতি, প্রায়ই উপহার"
+        }
+      ],
+      "aliases": ["breslet"]
+    },
+    {
+      "id": "locket",
+      "en": "Locket",
+      "bn": "লকেট",
+      "close": {
+        "en": "Chain",
+        "bn": "চেইন"
+      },
+      "hints": [
+        {
+          "en": "Pendant",
+          "bn": "ঝোলানো গয়না"
+        },
+        {
+          "en": "Hangs on a chain, opens to a photo",
+          "bn": "চেইনে ঝোলে, খুললে ছবি"
+        }
+      ],
+      "aliases": ["pendant"]
+    },
+    {
+      "id": "tie",
+      "en": "Tie",
+      "bn": "টাই",
+      "close": {
+        "en": "Bow tie",
+        "bn": "বো টাই"
+      },
+      "hints": [
+        {
+          "en": "Formal",
+          "bn": "আনুষ্ঠানিক"
+        },
+        {
+          "en": "Knotted under the collar",
+          "bn": "কলারের নিচে গিঁট"
+        }
+      ],
+      "aliases": ["necktie", "neck tie"]
+    },
+    {
+      "id": "bow-tie",
+      "en": "Bow tie",
+      "bn": "বো টাই",
+      "close": {
+        "en": "Tie",
+        "bn": "টাই"
+      },
+      "hints": [
+        {
+          "en": "Butterfly",
+          "bn": "প্রজাপতি"
+        },
+        {
+          "en": "Small knot at the neck, suits and waiters",
+          "bn": "গলায় ছোট গিঁট, স্যুট আর ওয়েটারে"
+        }
+      ],
+      "aliases": ["bowtie"]
+    },
+    {
+      "id": "suit",
+      "en": "Suit",
+      "bn": "স্যুট",
+      "close": {
+        "en": "Blazer",
+        "bn": "ব্লেজার"
+      },
+      "hints": [
+        {
+          "en": "Formal set",
+          "bn": "আনুষ্ঠানিক সেট"
+        },
+        {
+          "en": "Matching jacket and trousers",
+          "bn": "মিলিয়ে কোট আর প্যান্ট"
+        }
+      ],
+      "aliases": ["coat pant"]
+    },
+    {
+      "id": "varsity-jacket",
+      "en": "Varsity jacket",
+      "bn": "ভার্সিটি জ্যাকেট",
+      "close": {
+        "en": "Bomber jacket",
+        "bn": "বোম্বার জ্যাকেট"
+      },
+      "hints": [
+        {
+          "en": "Campus style",
+          "bn": "ক্যাম্পাস স্টাইল"
+        },
+        {
+          "en": "Letter patch, leather sleeves",
+          "bn": "অক্ষরের প্যাচ, চামড়ার হাতা"
+        }
+      ],
+      "aliases": ["letterman jacket", "baseball jacket"]
+    },
+    {
+      "id": "graphic-tee",
+      "en": "Graphic tee",
+      "bn": "প্রিন্টেড টি-শার্ট",
+      "close": {
+        "en": "Oversized T-shirt",
+        "bn": "ওভারসাইজড টি-শার্ট"
+      },
+      "hints": [
+        {
+          "en": "Bold print",
+          "bn": "বড় ছাপ"
+        },
+        {
+          "en": "Big picture or slogan on the chest",
+          "bn": "বুকে বড় ছবি বা লেখা"
+        }
+      ],
+      "aliases": ["printed tshirt", "print tshirt"]
+    },
+    {
+      "id": "baggy-jeans",
+      "en": "Baggy jeans",
+      "bn": "ব্যাগি জিন্স",
+      "close": {
+        "en": "Ripped jeans",
+        "bn": "রিপড জিন্স"
+      },
+      "hints": [
+        {
+          "en": "Loose fit",
+          "bn": "ঢোলা কাট"
+        },
+        {
+          "en": "Wide denim that pools over sneakers",
+          "bn": "চওড়া ডেনিম, স্নিকারের ওপর জমে"
+        }
+      ],
+      "aliases": ["baggy pant", "loose jeans"]
+    },
+    {
+      "id": "bell-bottom",
+      "en": "Bell-bottom",
+      "bn": "বেলবটম",
+      "close": {
+        "en": "Palazzo",
+        "bn": "প্লাজো"
+      },
+      "hints": [
+        {
+          "en": "Retro",
+          "bn": "রেট্রো"
+        },
+        {
+          "en": "Flared wide at the ankle, 70s style",
+          "bn": "নিচে ঘের, সত্তরের দশকের স্টাইল"
+        }
+      ],
+      "aliases": ["flares"]
+    },
+    {
+      "id": "thrift-shopping",
+      "en": "Thrift shopping",
+      "bn": "থ্রিফট শপিং",
+      "close": {
+        "en": "Bargaining",
+        "bn": "দরদাম"
+      },
+      "hints": [
+        {
+          "en": "Second hand",
+          "bn": "সেকেন্ড হ্যান্ড"
+        },
+        {
+          "en": "Digging footpath piles for good finds",
+          "bn": "ফুটপাতের স্তূপ ঘেঁটে ভালো জিনিস খোঁজা"
+        }
+      ],
+      "aliases": ["thrift", "thrifting"]
+    },
+    {
+      "id": "embroidery",
+      "en": "Embroidery",
+      "bn": "এমব্রয়ডারি",
+      "close": {
+        "en": "Block print",
+        "bn": "ব্লক প্রিন্ট"
+      },
+      "hints": [
+        {
+          "en": "Needlework",
+          "bn": "সুইয়ের কাজ"
+        },
+        {
+          "en": "Coloured thread designs on cloth",
+          "bn": "কাপড়ে রঙিন সুতার নকশা"
+        }
+      ],
+      "aliases": ["sutar kaj", "embroydery"]
+    },
+    {
+      "id": "block-print",
+      "en": "Block print",
+      "bn": "ব্লক প্রিন্ট",
+      "close": {
+        "en": "Batik",
+        "bn": "বাটিক"
+      },
+      "hints": [
+        {
+          "en": "Stamped",
+          "bn": "ছাপ"
+        },
+        {
+          "en": "Carved wooden stamps dipped in dye",
+          "bn": "খোদাই করা কাঠের ছাঁচ রঙে ডুবিয়ে"
+        }
+      ],
+      "aliases": ["blockprint"]
+    },
+    {
+      "id": "batik",
+      "en": "Batik",
+      "bn": "বাটিক",
+      "close": {
+        "en": "Tie-dye",
+        "bn": "টাই-ডাই"
+      },
+      "hints": [
+        {
+          "en": "Wax art",
+          "bn": "মোমের শিল্প"
+        },
+        {
+          "en": "Wax-resist dyed cloth, crackle lines",
+          "bn": "মোম দিয়ে রং আটকে নকশা, ফাটা দাগ"
+        }
+      ],
+      "aliases": ["batik print"]
+    },
+    {
+      "id": "chumki",
+      "en": "Chumki",
+      "bn": "চুমকি",
+      "close": {
+        "en": "Embroidery",
+        "bn": "এমব্রয়ডারি"
+      },
+      "hints": [
+        {
+          "en": "Sparkle",
+          "bn": "ঝিকমিক"
+        },
+        {
+          "en": "Tiny shiny discs sewn on party wear",
+          "bn": "পার্টির পোশাকে সেলাই করা ছোট চকচকে চাকতি"
+        }
+      ],
+      "aliases": ["sequins", "sequin"]
+    },
+    {
+      "id": "trial-room",
+      "en": "Trial room",
+      "bn": "ট্রায়াল রুম",
+      "close": {
+        "en": "Mirror",
+        "bn": "আয়না"
+      },
+      "hints": [
+        {
+          "en": "Try first",
+          "bn": "আগে পরে দেখা"
+        },
+        {
+          "en": "Curtained box in the shop, mirror inside",
+          "bn": "দোকানের পর্দা ঘেরা ঘর, ভেতরে আয়না"
+        }
+      ],
+      "aliases": ["changing room", "fitting room"]
+    },
+    {
+      "id": "pyjama",
+      "en": "Pyjama",
+      "bn": "পায়জামা",
+      "close": {
+        "en": "Lungi",
+        "bn": "লুঙ্গি"
+      },
+      "hints": [
+        {
+          "en": "Loose bottoms",
+          "bn": "ঢিলা নিচের পোশাক"
+        },
+        {
+          "en": "Drawstring trousers, with a panjabi",
+          "bn": "ফিতা বাঁধা ঢোলা প্যান্ট, পাঞ্জাবির সাথে"
+        }
+      ],
+      "aliases": ["paijama", "pajama", "pyjamas"]
+    },
+    {
+      "id": "maxi",
+      "en": "Maxi",
+      "bn": "ম্যাক্সি",
+      "close": {
+        "en": "Kaftan",
+        "bn": "কাফতান"
+      },
+      "hints": [
+        {
+          "en": "Home wear",
+          "bn": "ঘরের পোশাক"
+        },
+        {
+          "en": "Long loose gown worn at home and to sleep",
+          "bn": "লম্বা ঢোলা জামা, ঘরে আর ঘুমের সময়"
+        }
+      ],
+      "aliases": ["nighty", "maxi dress"]
+    },
+    {
+      "id": "blouse",
+      "en": "Blouse",
+      "bn": "ব্লাউজ",
+      "close": {
+        "en": "Crop top",
+        "bn": "ক্রপ টপ"
+      },
+      "hints": [
+        {
+          "en": "Under the saree",
+          "bn": "শাড়ির সঙ্গী"
+        },
+        {
+          "en": "Fitted short top, tailor-made",
+          "bn": "আঁটসাঁট ছোট জামা, দর্জির বানানো"
+        }
+      ],
+      "aliases": ["blaus"]
+    },
+    {
+      "id": "poncho",
+      "en": "Poncho",
+      "bn": "পঞ্চো",
+      "close": {
+        "en": "Shawl",
+        "bn": "শাল"
+      },
+      "hints": [
+        {
+          "en": "Cape-like",
+          "bn": "কেপের মতো"
+        },
+        {
+          "en": "Head hole, drapes over the shoulders",
+          "bn": "মাথা গলানোর ফুটো, কাঁধে ঝোলে"
+        }
+      ],
+      "aliases": ["ponco"]
     }
   ]
 }

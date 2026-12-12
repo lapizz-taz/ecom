@@ -1407,6 +1407,1806 @@
         }
       ],
       "aliases": ["chola", "chhola bhuna", "chickpea bhuna"]
+    },
+    {
+      "id": "panta-bhat",
+      "en": "Panta Bhat",
+      "bn": "পান্তা ভাত",
+      "close": {
+        "en": "Sada Bhat",
+        "bn": "সাদা ভাত"
+      },
+      "hints": [
+        {
+          "en": "Summer breakfast",
+          "bn": "গরমের সকালের খাবার"
+        },
+        {
+          "en": "Soaked overnight in water, with onion and chilli",
+          "bn": "রাতভর পানিতে ভেজানো, পেঁয়াজ-মরিচ দিয়ে"
+        }
+      ],
+      "aliases": ["panta", "pantabhat"]
+    },
+    {
+      "id": "sada-bhat",
+      "en": "Sada Bhat",
+      "bn": "সাদা ভাত",
+      "close": {
+        "en": "Polao",
+        "bn": "পোলাও"
+      },
+      "hints": [
+        {
+          "en": "Daily staple",
+          "bn": "প্রতিদিনের খাবার"
+        },
+        {
+          "en": "Boiled rice, eaten with everything",
+          "bn": "সেদ্ধ চাল, সবকিছুর সাথে খাওয়া হয়"
+        }
+      ],
+      "aliases": ["bhat", "plain rice"]
+    },
+    {
+      "id": "polao",
+      "en": "Polao",
+      "bn": "পোলাও",
+      "close": {
+        "en": "Kacchi Biryani",
+        "bn": "কাচ্চি বিরিয়ানি"
+      },
+      "hints": [
+        {
+          "en": "Festive rice",
+          "bn": "উৎসবের চাল"
+        },
+        {
+          "en": "Fragrant rice cooked in ghee",
+          "bn": "ঘিয়ে রান্না সুগন্ধি চাল"
+        }
+      ],
+      "aliases": ["pulao", "polau"]
+    },
+    {
+      "id": "chicken-biryani",
+      "en": "Chicken Biryani",
+      "bn": "চিকেন বিরিয়ানি",
+      "close": {
+        "en": "Kacchi Biryani",
+        "bn": "কাচ্চি বিরিয়ানি"
+      },
+      "hints": [
+        {
+          "en": "Boxed lunch",
+          "bn": "প্যাকেট লাঞ্চ"
+        },
+        {
+          "en": "Spiced rice with a leg piece and potato",
+          "bn": "মসলাদার ভাত, লেগ পিস আর আলু"
+        }
+      ],
+      "aliases": ["murgir biryani", "chicken biriyani"]
+    },
+    {
+      "id": "murgir-jhol",
+      "en": "Murgir Jhol",
+      "bn": "মুরগির ঝোল",
+      "close": {
+        "en": "Roast",
+        "bn": "রোস্ট"
+      },
+      "hints": [
+        {
+          "en": "Home curry",
+          "bn": "বাসার তরকারি"
+        },
+        {
+          "en": "Chicken with potato in a thin gravy",
+          "bn": "আলু দিয়ে চিকেন, পাতলা সালন"
+        }
+      ],
+      "aliases": ["chicken curry", "murgir torkari"]
+    },
+    {
+      "id": "beef-bhuna",
+      "en": "Beef Bhuna",
+      "bn": "গরুর মাংস ভুনা",
+      "close": {
+        "en": "Kala Bhuna",
+        "bn": "কালাভুনা"
+      },
+      "hints": [
+        {
+          "en": "Rich curry",
+          "bn": "ঘন তরকারি"
+        },
+        {
+          "en": "Red meat slow-cooked dry with spices",
+          "bn": "মসলায় কষিয়ে শুকনো করে রান্না"
+        }
+      ],
+      "aliases": ["gorur mangsho", "gorur mangsho bhuna", "beef curry"]
+    },
+    {
+      "id": "kolija-bhuna",
+      "en": "Kolija Bhuna",
+      "bn": "কলিজা ভুনা",
+      "close": {
+        "en": "Beef Bhuna",
+        "bn": "গরুর মাংস ভুনা"
+      },
+      "hints": [
+        {
+          "en": "Iron rich",
+          "bn": "আয়রনে ভরা"
+        },
+        {
+          "en": "Spicy liver, cooked dry",
+          "bn": "ঝাল করে কষানো লিভার"
+        }
+      ],
+      "aliases": ["liver bhuna", "kolija"]
+    },
+    {
+      "id": "paya",
+      "en": "Paya",
+      "bn": "পায়া",
+      "close": {
+        "en": "Nihari",
+        "bn": "নেহারি"
+      },
+      "hints": [
+        {
+          "en": "Winter soup",
+          "bn": "শীতের স্যুপ"
+        },
+        {
+          "en": "Trotters in a sticky broth",
+          "bn": "খুর-হাড়ের আঠালো ঝোল"
+        }
+      ],
+      "aliases": ["paya soup", "payar shorba"]
+    },
+    {
+      "id": "dim-bhuna",
+      "en": "Dim Bhuna",
+      "bn": "ডিম ভুনা",
+      "close": {
+        "en": "Dim Bhaji",
+        "bn": "ডিম ভাজি"
+      },
+      "hints": [
+        {
+          "en": "Hostel favourite",
+          "bn": "হোস্টেলের প্রিয়"
+        },
+        {
+          "en": "Boiled eggs in onion gravy",
+          "bn": "পেঁয়াজ-মসলায় সেদ্ধ আন্ডা"
+        }
+      ],
+      "aliases": ["egg curry", "dimer torkari", "dim curry"]
+    },
+    {
+      "id": "dim-poach",
+      "en": "Dim Poach",
+      "bn": "ডিম পোচ",
+      "close": {
+        "en": "Dim Bhaji",
+        "bn": "ডিম ভাজি"
+      },
+      "hints": [
+        {
+          "en": "Breakfast",
+          "bn": "নাশতা"
+        },
+        {
+          "en": "Runny yolk, fried on one side",
+          "bn": "কুসুম কাঁচা, একপাশে ভাজা"
+        }
+      ],
+      "aliases": ["egg poach", "dim poch"]
+    },
+    {
+      "id": "sheddho-dim",
+      "en": "Sheddho Dim",
+      "bn": "সেদ্ধ ডিম",
+      "close": {
+        "en": "Dim Poach",
+        "bn": "ডিম পোচ"
+      },
+      "hints": [
+        {
+          "en": "Hawker's basket",
+          "bn": "ফেরিওয়ালার ঝুড়ি"
+        },
+        {
+          "en": "Peeled, sprinkled with salt and chilli",
+          "bn": "খোসা ছাড়িয়ে লবণ-মরিচ ছিটানো"
+        }
+      ],
+      "aliases": ["boiled egg", "shiddho dim"]
+    },
+    {
+      "id": "ilish-bhaja",
+      "en": "Ilish Bhaja",
+      "bn": "ইলিশ ভাজা",
+      "close": {
+        "en": "Shorshe Ilish",
+        "bn": "সরষে ইলিশ"
+      },
+      "hints": [
+        {
+          "en": "Rainy day treat",
+          "bn": "বর্ষার মজা"
+        },
+        {
+          "en": "Crispy fish slices, the oil mixed with rice",
+          "bn": "মচমচে মাছের টুকরা, তেলটুকু ভাতে মাখা"
+        }
+      ],
+      "aliases": ["ilish fry", "ilish macher bhaja"]
+    },
+    {
+      "id": "loitta-fry",
+      "en": "Loitta Fry",
+      "bn": "লইট্টা ফ্রাই",
+      "close": {
+        "en": "Ilish Bhaja",
+        "bn": "ইলিশ ভাজা"
+      },
+      "hints": [
+        {
+          "en": "Chattogram",
+          "bn": "চট্টগ্রাম"
+        },
+        {
+          "en": "Soft fish battered and fried crisp",
+          "bn": "নরম মাছ বেসনে মচমচে ভাজা"
+        }
+      ],
+      "aliases": ["loitta", "bombay duck fry", "loittya"]
+    },
+    {
+      "id": "rui-kalia",
+      "en": "Rui Macher Kalia",
+      "bn": "রুই মাছের কালিয়া",
+      "close": {
+        "en": "Macher Jhol",
+        "bn": "মাছের ঝোল"
+      },
+      "hints": [
+        {
+          "en": "Feast fish",
+          "bn": "দাওয়াতের পদ"
+        },
+        {
+          "en": "Big carp pieces in a rich gravy",
+          "bn": "বড় পেটির টুকরা, ঘন মসলায়"
+        }
+      ],
+      "aliases": ["rui kalia", "kalia", "rui fish curry"]
+    },
+    {
+      "id": "lau-chingri",
+      "en": "Lau Chingri",
+      "bn": "লাউ চিংড়ি",
+      "close": {
+        "en": "Chingri Malaikari",
+        "bn": "চিংড়ি মালাইকারি"
+      },
+      "hints": [
+        {
+          "en": "Homely curry",
+          "bn": "ঘরোয়া তরকারি"
+        },
+        {
+          "en": "Bottle gourd cooked with prawns",
+          "bn": "কদুর সাথে প্রন রান্না"
+        }
+      ],
+      "aliases": ["kodu chingri", "lau diye chingri"]
+    },
+    {
+      "id": "murighonto",
+      "en": "Murighonto",
+      "bn": "মুড়িঘণ্ট",
+      "close": {
+        "en": "Dal",
+        "bn": "ডাল"
+      },
+      "hints": [
+        {
+          "en": "Fish head",
+          "bn": "মাছের মাথা"
+        },
+        {
+          "en": "Lentils cooked with a fish head",
+          "bn": "মাছের মাথা দিয়ে রান্না ডাল"
+        }
+      ],
+      "aliases": ["muri ghonto", "murighanto"]
+    },
+    {
+      "id": "begun-bhorta",
+      "en": "Begun Bhorta",
+      "bn": "বেগুন ভর্তা",
+      "close": {
+        "en": "Alu Bhorta",
+        "bn": "আলু ভর্তা"
+      },
+      "hints": [
+        {
+          "en": "Smoky mash",
+          "bn": "পোড়া গন্ধ"
+        },
+        {
+          "en": "Burnt aubergine, onion, mustard oil",
+          "bn": "আগুনে পোড়া সবজি, পেঁয়াজ, সরষের তেল"
+        }
+      ],
+      "aliases": ["begun vorta", "brinjal bhorta", "baingan bharta"]
+    },
+    {
+      "id": "kalojira-bhorta",
+      "en": "Kalojira Bhorta",
+      "bn": "কালোজিরা ভর্তা",
+      "close": {
+        "en": "Shutki Bhorta",
+        "bn": "শুঁটকি ভর্তা"
+      },
+      "hints": [
+        {
+          "en": "Black paste",
+          "bn": "কালো মাখা"
+        },
+        {
+          "en": "Ground black seeds, garlic, chilli",
+          "bn": "বাটা কালো দানা, রসুন, মরিচ"
+        }
+      ],
+      "aliases": ["kalijira bhorta", "kalo jira bhorta"]
+    },
+    {
+      "id": "shak-bhaji",
+      "en": "Shak Bhaji",
+      "bn": "শাক ভাজি",
+      "close": {
+        "en": "Labra",
+        "bn": "লাবড়া"
+      },
+      "hints": [
+        {
+          "en": "Green plate",
+          "bn": "সবুজ পদ"
+        },
+        {
+          "en": "Stir-fried leafy greens with garlic",
+          "bn": "রসুন দিয়ে নাড়া পাতার সবজি"
+        }
+      ],
+      "aliases": ["shaak bhaji", "shak vaji"]
+    },
+    {
+      "id": "labra",
+      "en": "Labra",
+      "bn": "লাবড়া",
+      "close": {
+        "en": "Shukto",
+        "bn": "শুক্তো"
+      },
+      "hints": [
+        {
+          "en": "Mixed veg",
+          "bn": "মিশালি সবজি"
+        },
+        {
+          "en": "Pumpkin, potato, brinjal all together",
+          "bn": "কুমড়া, আলু, বেগুন একসাথে"
+        }
+      ],
+      "aliases": ["labda", "labra torkari"]
+    },
+    {
+      "id": "shukto",
+      "en": "Shukto",
+      "bn": "শুক্তো",
+      "close": {
+        "en": "Labra",
+        "bn": "লাবড়া"
+      },
+      "hints": [
+        {
+          "en": "Bitter start",
+          "bn": "তেতো দিয়ে শুরু"
+        },
+        {
+          "en": "Bitter gourd and veg in a milky gravy",
+          "bn": "করলা-সবজি দুধে রান্না"
+        }
+      ],
+      "aliases": ["sukto"]
+    },
+    {
+      "id": "alu-bhaji",
+      "en": "Alu Bhaji",
+      "bn": "আলু ভাজি",
+      "close": {
+        "en": "Alu Bhorta",
+        "bn": "আলু ভর্তা"
+      },
+      "hints": [
+        {
+          "en": "Breakfast side",
+          "bn": "নাশতার সঙ্গী"
+        },
+        {
+          "en": "Thin potato sticks fried with onion",
+          "bn": "চিকন করে কাটা, পেঁয়াজ দিয়ে ভাজা"
+        }
+      ],
+      "aliases": ["alu vaji", "aloo bhaji", "potato fry"]
+    },
+    {
+      "id": "korola-bhaji",
+      "en": "Korola Bhaji",
+      "bn": "করলা ভাজি",
+      "close": {
+        "en": "Shukto",
+        "bn": "শুক্তো"
+      },
+      "hints": [
+        {
+          "en": "Bitter",
+          "bn": "তেতো"
+        },
+        {
+          "en": "Thin crisp rings, first bite of lunch",
+          "bn": "পাতলা মচমচে চাকা, দুপুরের শুরুতে"
+        }
+      ],
+      "aliases": ["korola vaji", "bitter gourd fry"]
+    },
+    {
+      "id": "velpuri",
+      "en": "Velpuri",
+      "bn": "ভেলপুরি",
+      "close": {
+        "en": "Fuchka",
+        "bn": "ফুচকা"
+      },
+      "hints": [
+        {
+          "en": "Cart snack",
+          "bn": "ভ্যানের নাশতা"
+        },
+        {
+          "en": "Flat crispy disc with spicy potato mash",
+          "bn": "চ্যাপ্টা মচমচে চাকতি, ঝাল আলুমাখা"
+        }
+      ],
+      "aliases": ["bhelpuri", "vel puri", "bhel puri"]
+    },
+    {
+      "id": "ghugni",
+      "en": "Ghugni",
+      "bn": "ঘুগনি",
+      "close": {
+        "en": "Chola Bhuna",
+        "bn": "ছোলা ভুনা"
+      },
+      "hints": [
+        {
+          "en": "Evening bowl",
+          "bn": "বিকেলের বাটি"
+        },
+        {
+          "en": "Yellow peas curry, onion on top",
+          "bn": "হলুদ মটরের ঝোল, ওপরে পেঁয়াজকুচি"
+        }
+      ],
+      "aliases": ["ghugni dana", "ghugri"]
+    },
+    {
+      "id": "ghoti-gorom",
+      "en": "Ghoti Gorom",
+      "bn": "ঘটিগরম",
+      "close": {
+        "en": "Chanachur",
+        "bn": "চানাচুর"
+      },
+      "hints": [
+        {
+          "en": "Seller's cry",
+          "bn": "হাঁক দিয়ে বিক্রি"
+        },
+        {
+          "en": "Mixed crunchy bits with onion, chilli, lime",
+          "bn": "মচমচে মিশ্রণ, পেঁয়াজ-মরিচ-লেবু"
+        }
+      ],
+      "aliases": ["ghotigorom", "ghoti garam"]
+    },
+    {
+      "id": "china-badam",
+      "en": "China Badam",
+      "bn": "চিনাবাদাম",
+      "close": {
+        "en": "Chanachur",
+        "bn": "চানাচুর"
+      },
+      "hints": [
+        {
+          "en": "Paper cone",
+          "bn": "কাগজের ঠোঙা"
+        },
+        {
+          "en": "Roasted in hot sand, eaten with salt",
+          "bn": "গরম বালিতে ভাজা, লবণ দিয়ে খাওয়া"
+        }
+      ],
+      "aliases": ["badam", "peanuts", "chinabadam"]
+    },
+    {
+      "id": "bhutta-pora",
+      "en": "Bhutta Pora",
+      "bn": "ভুট্টা পোড়া",
+      "close": {
+        "en": "China Badam",
+        "bn": "চিনাবাদাম"
+      },
+      "hints": [
+        {
+          "en": "Charcoal",
+          "bn": "কয়লার আগুন"
+        },
+        {
+          "en": "Roasted corn cob rubbed with lime and salt",
+          "bn": "আগুনে সেঁকা মোচা, লেবু-লবণ মাখা"
+        }
+      ],
+      "aliases": ["bhutta", "roasted corn", "vutta pora"]
+    },
+    {
+      "id": "kalai-ruti",
+      "en": "Kalai Ruti",
+      "bn": "কালাই রুটি",
+      "close": {
+        "en": "Ruti",
+        "bn": "রুটি"
+      },
+      "hints": [
+        {
+          "en": "Rajshahi",
+          "bn": "রাজশাহী"
+        },
+        {
+          "en": "Thick lentil-flour flatbread with chilli mash",
+          "bn": "মাষকলাইয়ের আটার মোটা খাবার, মরিচ ভর্তা দিয়ে"
+        }
+      ],
+      "aliases": ["kalai roti", "kalair ruti"]
+    },
+    {
+      "id": "naan",
+      "en": "Naan",
+      "bn": "নান",
+      "close": {
+        "en": "Porota",
+        "bn": "পরোটা"
+      },
+      "hints": [
+        {
+          "en": "Tandoor bread",
+          "bn": "তন্দুরের খাবার"
+        },
+        {
+          "en": "Soft and fluffy, eaten with kebab",
+          "bn": "নরম ফোলা, কাবাবের সঙ্গী"
+        }
+      ],
+      "aliases": ["nan", "nan ruti", "naan ruti"]
+    },
+    {
+      "id": "boti-kabab",
+      "en": "Boti Kabab",
+      "bn": "বটি কাবাব",
+      "close": {
+        "en": "Shik Kabab",
+        "bn": "শিক কাবাব"
+      },
+      "hints": [
+        {
+          "en": "Charcoal grill",
+          "bn": "কয়লার গ্রিল"
+        },
+        {
+          "en": "Spiced meat cubes on a skewer",
+          "bn": "শিকে গাঁথা মসলা মাখানো মাংসের টুকরা"
+        }
+      ],
+      "aliases": ["boti kebab", "bati kabab"]
+    },
+    {
+      "id": "shami-kabab",
+      "en": "Shami Kabab",
+      "bn": "শামি কাবাব",
+      "close": {
+        "en": "Boti Kabab",
+        "bn": "বটি কাবাব"
+      },
+      "hints": [
+        {
+          "en": "Round patty",
+          "bn": "গোল চাকতি"
+        },
+        {
+          "en": "Minced meat and lentils, shallow fried",
+          "bn": "কিমা আর ডাল বেটে তেলে ভাজা"
+        }
+      ],
+      "aliases": ["shami kebab"]
+    },
+    {
+      "id": "grill-chicken",
+      "en": "Grill Chicken",
+      "bn": "গ্রিল চিকেন",
+      "close": {
+        "en": "Roast",
+        "bn": "রোস্ট"
+      },
+      "hints": [
+        {
+          "en": "Rotating rods",
+          "bn": "ঘোরানো শিক"
+        },
+        {
+          "en": "Whole bird turning in the shop window, with naan",
+          "bn": "দোকানের কাচে ঘুরতে থাকা আস্ত মুরগি, নানের সাথে"
+        }
+      ],
+      "aliases": ["grilled chicken", "grill"]
+    },
+    {
+      "id": "kofta",
+      "en": "Kofta",
+      "bn": "কোফতা",
+      "close": {
+        "en": "Shami Kabab",
+        "bn": "শামি কাবাব"
+      },
+      "hints": [
+        {
+          "en": "Meatballs",
+          "bn": "মাংসের বল"
+        },
+        {
+          "en": "Minced balls in a rich curry",
+          "bn": "ঘন ঝোলে কিমার গোলা"
+        }
+      ],
+      "aliases": ["kopta", "kofta curry"]
+    },
+    {
+      "id": "chira",
+      "en": "Chira",
+      "bn": "চিড়া",
+      "close": {
+        "en": "Muri",
+        "bn": "মুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Quick snack",
+          "bn": "ঝটপট নাশতা"
+        },
+        {
+          "en": "Pressed rice, mixed with yogurt and banana",
+          "bn": "চ্যাপ্টা চাল, দই-কলা দিয়ে মাখা"
+        }
+      ],
+      "aliases": ["chida", "flattened rice", "poha"]
+    },
+    {
+      "id": "muri",
+      "en": "Muri",
+      "bn": "মুড়ি",
+      "close": {
+        "en": "Chira",
+        "bn": "চিড়া"
+      },
+      "hints": [
+        {
+          "en": "Puffed",
+          "bn": "ফোলা"
+        },
+        {
+          "en": "Light puffed rice, eaten with tea",
+          "bn": "হালকা ফোলানো চাল, চায়ের সাথে"
+        }
+      ],
+      "aliases": ["moori", "puffed rice"]
+    },
+    {
+      "id": "khoi",
+      "en": "Khoi",
+      "bn": "খই",
+      "close": {
+        "en": "Muri",
+        "bn": "মুড়ি"
+      },
+      "hints": [
+        {
+          "en": "Popped",
+          "bn": "ফোটানো"
+        },
+        {
+          "en": "Popped paddy, eaten with molasses",
+          "bn": "ধান ফুটিয়ে বানানো, গুড় দিয়ে খাওয়া"
+        }
+      ],
+      "aliases": ["popped rice", "khoi bhaja"]
+    },
+    {
+      "id": "puli-pitha",
+      "en": "Puli Pitha",
+      "bn": "পুলি পিঠা",
+      "close": {
+        "en": "Patishapta",
+        "bn": "পাটিসাপটা"
+      },
+      "hints": [
+        {
+          "en": "Winter sweet",
+          "bn": "শীতের মিষ্টি"
+        },
+        {
+          "en": "Half-moon dumpling with coconut inside",
+          "bn": "অর্ধচাঁদ আকার, ভেতরে নারকেল"
+        }
+      ],
+      "aliases": ["puli", "dudh puli"]
+    },
+    {
+      "id": "nokshi-pitha",
+      "en": "Nokshi Pitha",
+      "bn": "নকশি পিঠা",
+      "close": {
+        "en": "Pakon Pitha",
+        "bn": "পাকন পিঠা"
+      },
+      "hints": [
+        {
+          "en": "Art you eat",
+          "bn": "খাওয়ার মতো শিল্প"
+        },
+        {
+          "en": "Dough carved with patterns, then fried",
+          "bn": "কারুকাজ করা খামি, পরে ভাজা"
+        }
+      ],
+      "aliases": ["nakshi pitha", "noksha pitha"]
+    },
+    {
+      "id": "pakon-pitha",
+      "en": "Pakon Pitha",
+      "bn": "পাকন পিঠা",
+      "close": {
+        "en": "Teler Pitha",
+        "bn": "তেলের পিঠা"
+      },
+      "hints": [
+        {
+          "en": "Syrupy",
+          "bn": "রসে ভেজানো"
+        },
+        {
+          "en": "Fried flower shape dipped in syrup",
+          "bn": "ফুলের মতো ভাজা, চিনির রসে ডোবানো"
+        }
+      ],
+      "aliases": ["pakon"]
+    },
+    {
+      "id": "teler-pitha",
+      "en": "Teler Pitha",
+      "bn": "তেলের পিঠা",
+      "close": {
+        "en": "Pakon Pitha",
+        "bn": "পাকন পিঠা"
+      },
+      "hints": [
+        {
+          "en": "Village snack",
+          "bn": "গ্রামের নাশতা"
+        },
+        {
+          "en": "Deep-fried jaggery batter, round and puffy",
+          "bn": "গুড়ের গোলা ডুবো ভাজা, গোল ফোলা"
+        }
+      ],
+      "aliases": ["tel pitha", "pua pitha"]
+    },
+    {
+      "id": "kanchagolla",
+      "en": "Kanchagolla",
+      "bn": "কাঁচাগোল্লা",
+      "close": {
+        "en": "Sandesh",
+        "bn": "সন্দেশ"
+      },
+      "hints": [
+        {
+          "en": "Natore",
+          "bn": "নাটোর"
+        },
+        {
+          "en": "Soft fresh cottage cheese sweet, no syrup",
+          "bn": "নরম ছানার মিষ্টি, রস নেই"
+        }
+      ],
+      "aliases": ["kacha golla", "kachagolla"]
+    },
+    {
+      "id": "monda",
+      "en": "Monda",
+      "bn": "মণ্ডা",
+      "close": {
+        "en": "Sandesh",
+        "bn": "সন্দেশ"
+      },
+      "hints": [
+        {
+          "en": "Muktagacha",
+          "bn": "মুক্তাগাছা"
+        },
+        {
+          "en": "Flat round milk sweet, centuries old",
+          "bn": "চ্যাপ্টা গোল দুধের মিষ্টি, শতবর্ষী"
+        }
+      ],
+      "aliases": ["mondha"]
+    },
+    {
+      "id": "balish-mishti",
+      "en": "Balish Mishti",
+      "bn": "বালিশ মিষ্টি",
+      "close": {
+        "en": "Chomchom",
+        "bn": "চমচম"
+      },
+      "hints": [
+        {
+          "en": "Netrokona",
+          "bn": "নেত্রকোনা"
+        },
+        {
+          "en": "Huge, shaped like a pillow",
+          "bn": "বিশাল আকার, মাথা রাখার জিনিসের মতো"
+        }
+      ],
+      "aliases": ["balish"]
+    },
+    {
+      "id": "laddu",
+      "en": "Laddu",
+      "bn": "লাড্ডু",
+      "close": {
+        "en": "Murir Moa",
+        "bn": "মুড়ির মোয়া"
+      },
+      "hints": [
+        {
+          "en": "Round sweet",
+          "bn": "গোল মিষ্টি"
+        },
+        {
+          "en": "Yellow ball of tiny gram drops",
+          "bn": "বেসনের দানার হলুদ গোলা"
+        }
+      ],
+      "aliases": ["ladoo", "ladu", "bundia laddu"]
+    },
+    {
+      "id": "barfi",
+      "en": "Barfi",
+      "bn": "বরফি",
+      "close": {
+        "en": "Sandesh",
+        "bn": "সন্দেশ"
+      },
+      "hints": [
+        {
+          "en": "Square sweet",
+          "bn": "চারকোনা মিষ্টি"
+        },
+        {
+          "en": "Milk fudge cut in diamonds",
+          "bn": "দুধের ঘন মিষ্টি, হীরার মতো কাটা"
+        }
+      ],
+      "aliases": ["borfi", "burfi"]
+    },
+    {
+      "id": "sonpapdi",
+      "en": "Sonpapdi",
+      "bn": "সনপাপড়ি",
+      "close": {
+        "en": "Barfi",
+        "bn": "বরফি"
+      },
+      "hints": [
+        {
+          "en": "Flaky box sweet",
+          "bn": "ঝুরঝুরে প্যাকেট মিষ্টি"
+        },
+        {
+          "en": "Melts in the mouth, crumbles everywhere",
+          "bn": "মুখে গলে যায়, চারদিকে গুঁড়া পড়ে"
+        }
+      ],
+      "aliases": ["son papdi", "sohan papdi", "sonpapri"]
+    },
+    {
+      "id": "kheer",
+      "en": "Kheer",
+      "bn": "ক্ষীর",
+      "close": {
+        "en": "Payesh",
+        "bn": "পায়েস"
+      },
+      "hints": [
+        {
+          "en": "Thick milk",
+          "bn": "ঘন দুধ"
+        },
+        {
+          "en": "Milk boiled down till sweet and solid",
+          "bn": "জ্বাল দিয়ে দিয়ে জমানো দুধ"
+        }
+      ],
+      "aliases": ["khir", "khirsha"]
+    },
+    {
+      "id": "pantua",
+      "en": "Pantua",
+      "bn": "পান্তুয়া",
+      "close": {
+        "en": "Kalojam",
+        "bn": "কালোজাম"
+      },
+      "hints": [
+        {
+          "en": "Fried sweet",
+          "bn": "ভাজা মিষ্টি"
+        },
+        {
+          "en": "Brown outside, soaked in syrup",
+          "bn": "বাইরে বাদামি, রসে ভেজানো"
+        }
+      ],
+      "aliases": ["pantuya", "ledikeni"]
+    },
+    {
+      "id": "roshkodom",
+      "en": "Roshkodom",
+      "bn": "রসকদম",
+      "close": {
+        "en": "Rosogolla",
+        "bn": "রসগোল্লা"
+      },
+      "hints": [
+        {
+          "en": "Hidden centre",
+          "bn": "ভেতরে লুকানো"
+        },
+        {
+          "en": "Small ball rolled in sweet crumbs",
+          "bn": "মিষ্টি গুঁড়ায় মোড়া ছোট গোলা"
+        }
+      ],
+      "aliases": ["rosh kadam", "roshkadam"]
+    },
+    {
+      "id": "kotkoti",
+      "en": "Kotkoti",
+      "bn": "কটকটি",
+      "close": {
+        "en": "Murir Moa",
+        "bn": "মুড়ির মোয়া"
+      },
+      "hints": [
+        {
+          "en": "Hard bite",
+          "bn": "শক্ত কামড়"
+        },
+        {
+          "en": "Sugar-coated fried dough sticks, Bogura",
+          "bn": "চিনির প্রলেপ দেওয়া ভাজা কাঠি, বগুড়া"
+        }
+      ],
+      "aliases": ["kotkoti mishti"]
+    },
+    {
+      "id": "tiler-khaja",
+      "en": "Tiler Khaja",
+      "bn": "তিলের খাজা",
+      "close": {
+        "en": "Kotkoti",
+        "bn": "কটকটি"
+      },
+      "hints": [
+        {
+          "en": "Seed sweet",
+          "bn": "দানার মিষ্টি"
+        },
+        {
+          "en": "Seeds and sugar, Kushtia",
+          "bn": "সাদা দানা আর চিনি, কুষ্টিয়া"
+        }
+      ],
+      "aliases": ["til khaja", "tilkhaja"]
+    },
+    {
+      "id": "patali-gur",
+      "en": "Patali Gur",
+      "bn": "পাটালি গুড়",
+      "close": {
+        "en": "Khejurer Rosh",
+        "bn": "খেজুরের রস"
+      },
+      "hints": [
+        {
+          "en": "Winter sweetener",
+          "bn": "শীতের মিঠা"
+        },
+        {
+          "en": "Solid cakes of date-palm sap",
+          "bn": "খেজুর রস জ্বাল দেওয়া জমাট চাকা"
+        }
+      ],
+      "aliases": ["patali", "khejurer gur"]
+    },
+    {
+      "id": "tok-doi",
+      "en": "Tok Doi",
+      "bn": "টক দই",
+      "close": {
+        "en": "Mishti Doi",
+        "bn": "মিষ্টি দই"
+      },
+      "hints": [
+        {
+          "en": "Cooling",
+          "bn": "ঠান্ডা রাখে"
+        },
+        {
+          "en": "Unsweetened set milk, goes into borhani",
+          "bn": "চিনি ছাড়া জমানো দুধ, বোরহানিতে লাগে"
+        }
+      ],
+      "aliases": ["tak doi", "plain yogurt", "tok dahi"]
+    },
+    {
+      "id": "matha",
+      "en": "Matha",
+      "bn": "মাঠা",
+      "close": {
+        "en": "Lacchi",
+        "bn": "লাচ্ছি"
+      },
+      "hints": [
+        {
+          "en": "Summer drink",
+          "bn": "গরমের পানীয়"
+        },
+        {
+          "en": "Salty buttermilk sold in bottles",
+          "bn": "নোনতা ঘোল, বোতলে বিক্রি"
+        }
+      ],
+      "aliases": ["mattha", "ghol"]
+    },
+    {
+      "id": "lal-cha",
+      "en": "Lal Cha",
+      "bn": "লাল চা",
+      "close": {
+        "en": "Dudh Cha",
+        "bn": "দুধ চা"
+      },
+      "hints": [
+        {
+          "en": "No milk",
+          "bn": "দুধ ছাড়া"
+        },
+        {
+          "en": "Dark brew, with lemon or ginger",
+          "bn": "কড়া লিকার, লেবু বা আদা দিয়ে"
+        }
+      ],
+      "aliases": ["red tea", "rong cha", "liquor cha"]
+    },
+    {
+      "id": "malai-cha",
+      "en": "Malai Cha",
+      "bn": "মালাই চা",
+      "close": {
+        "en": "Dudh Cha",
+        "bn": "দুধ চা"
+      },
+      "hints": [
+        {
+          "en": "Creamy cup",
+          "bn": "সরের কাপ"
+        },
+        {
+          "en": "Thick milk skin floated on top",
+          "bn": "ওপরে ঘন দুধের সর ভাসানো"
+        }
+      ],
+      "aliases": ["malai tea"]
+    },
+    {
+      "id": "bel",
+      "en": "Bel",
+      "bn": "বেল",
+      "close": {
+        "en": "Kodbel",
+        "bn": "কদবেল"
+      },
+      "hints": [
+        {
+          "en": "Hard shell fruit",
+          "bn": "শক্ত খোলের ফল"
+        },
+        {
+          "en": "Sticky orange pulp, made into sherbet",
+          "bn": "আঠালো কমলা শাঁস, শরবত হয়"
+        }
+      ],
+      "aliases": ["wood apple", "bael"]
+    },
+    {
+      "id": "kodbel",
+      "en": "Kodbel",
+      "bn": "কদবেল",
+      "close": {
+        "en": "Bel",
+        "bn": "বেল"
+      },
+      "hints": [
+        {
+          "en": "Sour street fruit",
+          "bn": "টক রাস্তার ফল"
+        },
+        {
+          "en": "Scooped out, mixed with chilli and salt",
+          "bn": "শাঁস বের করে মরিচ-লবণে মাখানো"
+        }
+      ],
+      "aliases": ["kothbel", "koth bel"]
+    },
+    {
+      "id": "jam",
+      "en": "Jam",
+      "bn": "জাম",
+      "close": {
+        "en": "Jamrul",
+        "bn": "জামরুল"
+      },
+      "hints": [
+        {
+          "en": "Purple fruit",
+          "bn": "বেগুনি ফল"
+        },
+        {
+          "en": "Stains your tongue, summer tree",
+          "bn": "জিভ রঙিন করে, গ্রীষ্মের গাছ"
+        }
+      ],
+      "aliases": ["black plum", "java plum"]
+    },
+    {
+      "id": "jamrul",
+      "en": "Jamrul",
+      "bn": "জামরুল",
+      "close": {
+        "en": "Jam",
+        "bn": "জাম"
+      },
+      "hints": [
+        {
+          "en": "Bell shaped",
+          "bn": "ঘণ্টার মতো"
+        },
+        {
+          "en": "Watery, crunchy, pink or white",
+          "bn": "রসালো, কচকচে, গোলাপি বা সাদা"
+        }
+      ],
+      "aliases": ["jamrool", "rose apple"]
+    },
+    {
+      "id": "kola",
+      "en": "Kola",
+      "bn": "কলা",
+      "close": {
+        "en": "Pepe",
+        "bn": "পেঁপে"
+      },
+      "hints": [
+        {
+          "en": "Bunch",
+          "bn": "ছড়া"
+        },
+        {
+          "en": "Peel it, yellow, monkeys love it",
+          "bn": "খোসা ছাড়াও, হলুদ, বানরের প্রিয়"
+        }
+      ],
+      "aliases": ["banana", "kala"]
+    },
+    {
+      "id": "narikel",
+      "en": "Narikel",
+      "bn": "নারকেল",
+      "close": {
+        "en": "Daber Pani",
+        "bn": "ডাবের পানি"
+      },
+      "hints": [
+        {
+          "en": "Hard shell",
+          "bn": "শক্ত খোসা"
+        },
+        {
+          "en": "White flesh, grated into pitha",
+          "bn": "সাদা শাঁস, কুরিয়ে পিঠায় দেওয়া"
+        }
+      ],
+      "aliases": ["narkel", "coconut", "narikol"]
+    },
+    {
+      "id": "tal",
+      "en": "Tal",
+      "bn": "তাল",
+      "close": {
+        "en": "Narikel",
+        "bn": "নারকেল"
+      },
+      "hints": [
+        {
+          "en": "Bhadro month",
+          "bn": "ভাদ্র মাস"
+        },
+        {
+          "en": "Black palm fruit, made into pitha",
+          "bn": "কালো আঁশওয়ালা ফল, পিঠা হয়"
+        }
+      ],
+      "aliases": ["palmyra", "taal", "palm fruit"]
+    },
+    {
+      "id": "kamranga",
+      "en": "Kamranga",
+      "bn": "কামরাঙা",
+      "close": {
+        "en": "Amra",
+        "bn": "আমড়া"
+      },
+      "hints": [
+        {
+          "en": "Sour",
+          "bn": "টক"
+        },
+        {
+          "en": "Star shape when sliced",
+          "bn": "কাটলে তারার মতো"
+        }
+      ],
+      "aliases": ["star fruit"]
+    },
+    {
+      "id": "lotkon",
+      "en": "Lotkon",
+      "bn": "লটকন",
+      "close": {
+        "en": "Lichu",
+        "bn": "লিচু"
+      },
+      "hints": [
+        {
+          "en": "Clusters",
+          "bn": "থোকায় থোকায়"
+        },
+        {
+          "en": "Yellow skin, sweet-sour pods, Narsingdi",
+          "bn": "হলুদ খোসা, টকমিষ্টি কোয়া, নরসিংদী"
+        }
+      ],
+      "aliases": ["latkan", "burmese grape"]
+    },
+    {
+      "id": "ata",
+      "en": "Ata",
+      "bn": "আতা",
+      "close": {
+        "en": "Sofeda",
+        "bn": "সফেদা"
+      },
+      "hints": [
+        {
+          "en": "Bumpy",
+          "bn": "এবড়োখেবড়ো"
+        },
+        {
+          "en": "Creamy white pods, black seeds",
+          "bn": "সাদা ক্রিমি কোয়া, কালো বিচি"
+        }
+      ],
+      "aliases": ["custard apple", "sharifa"]
+    },
+    {
+      "id": "sofeda",
+      "en": "Sofeda",
+      "bn": "সফেদা",
+      "close": {
+        "en": "Ata",
+        "bn": "আতা"
+      },
+      "hints": [
+        {
+          "en": "Brown fruit",
+          "bn": "বাদামি ফল"
+        },
+        {
+          "en": "Sweet, grainy, tastes like brown sugar",
+          "bn": "মিষ্টি, দানাদার, চিনির মতো স্বাদ"
+        }
+      ],
+      "aliases": ["sapodilla", "chiku", "sobeda"]
+    },
+    {
+      "id": "pepe",
+      "en": "Pepe",
+      "bn": "পেঁপে",
+      "close": {
+        "en": "Kola",
+        "bn": "কলা"
+      },
+      "hints": [
+        {
+          "en": "Orange inside",
+          "bn": "ভেতরে কমলা"
+        },
+        {
+          "en": "Green for curry, ripe for breakfast",
+          "bn": "কাঁচা তরকারিতে, পাকা নাশতায়"
+        }
+      ],
+      "aliases": ["papaya", "pepey"]
+    },
+    {
+      "id": "tormuj",
+      "en": "Tormuj",
+      "bn": "তরমুজ",
+      "close": {
+        "en": "Bangi",
+        "bn": "বাঙ্গি"
+      },
+      "hints": [
+        {
+          "en": "Summer fruit",
+          "bn": "গরমের ফল"
+        },
+        {
+          "en": "Green outside, red and juicy inside",
+          "bn": "বাইরে সবুজ, ভেতরে লাল রসালো"
+        }
+      ],
+      "aliases": ["watermelon", "tarmuj"]
+    },
+    {
+      "id": "bangi",
+      "en": "Bangi",
+      "bn": "বাঙ্গি",
+      "close": {
+        "en": "Tormuj",
+        "bn": "তরমুজ"
+      },
+      "hints": [
+        {
+          "en": "Soft melon",
+          "bn": "নরম ফল"
+        },
+        {
+          "en": "Cracks open when ripe, eaten with sugar",
+          "bn": "পাকলে ফেটে যায়, চিনি দিয়ে খায়"
+        }
+      ],
+      "aliases": ["futi", "musk melon"]
+    },
+    {
+      "id": "dalim",
+      "en": "Dalim",
+      "bn": "ডালিম",
+      "close": {
+        "en": "Komola",
+        "bn": "কমলা"
+      },
+      "hints": [
+        {
+          "en": "Red seeds",
+          "bn": "লাল দানা"
+        },
+        {
+          "en": "Crown on top, juicy jewels inside",
+          "bn": "মাথায় মুকুট, ভেতরে রসালো দানা"
+        }
+      ],
+      "aliases": ["anar", "pomegranate", "bedana"]
+    },
+    {
+      "id": "komola",
+      "en": "Komola",
+      "bn": "কমলা",
+      "close": {
+        "en": "Malta",
+        "bn": "মাল্টা"
+      },
+      "hints": [
+        {
+          "en": "Winter fruit",
+          "bn": "শীতের ফল"
+        },
+        {
+          "en": "Peel by hand, juicy segments",
+          "bn": "হাতে খোসা ছাড়ে, রসালো কোয়া"
+        }
+      ],
+      "aliases": ["orange", "kamala"]
+    },
+    {
+      "id": "malta",
+      "en": "Malta",
+      "bn": "মাল্টা",
+      "close": {
+        "en": "Komola",
+        "bn": "কমলা"
+      },
+      "hints": [
+        {
+          "en": "Green skin",
+          "bn": "সবুজ খোসা"
+        },
+        {
+          "en": "Citrus for juice, sold from carts",
+          "bn": "রসের জন্য টকমিষ্টি ফল, ভ্যানে বিক্রি"
+        }
+      ],
+      "aliases": ["green orange"]
+    },
+    {
+      "id": "jolpai",
+      "en": "Jolpai",
+      "bn": "জলপাই",
+      "close": {
+        "en": "Amra",
+        "bn": "আমড়া"
+      },
+      "hints": [
+        {
+          "en": "Pickle fruit",
+          "bn": "আচারের ফল"
+        },
+        {
+          "en": "Small, green, sour, winter",
+          "bn": "ছোট, সবুজ, টক, শীতকালীন"
+        }
+      ],
+      "aliases": ["olive", "jalpai"]
+    },
+    {
+      "id": "amloki",
+      "en": "Amloki",
+      "bn": "আমলকী",
+      "close": {
+        "en": "Jolpai",
+        "bn": "জলপাই"
+      },
+      "hints": [
+        {
+          "en": "Sour then sweet",
+          "bn": "টক, পরে মিষ্টি"
+        },
+        {
+          "en": "Small green berry, water tastes sweet after",
+          "bn": "ছোট সবুজ ফল, খেয়ে পানি খেলে মিষ্টি লাগে"
+        }
+      ],
+      "aliases": ["amla", "amlaki", "gooseberry"]
+    },
+    {
+      "id": "tetul",
+      "en": "Tetul",
+      "bn": "তেঁতুল",
+      "close": {
+        "en": "Achar",
+        "bn": "আচার"
+      },
+      "hints": [
+        {
+          "en": "Sour pod",
+          "bn": "টক শুঁটি"
+        },
+        {
+          "en": "Brown sticky pulp, makes fuchka water",
+          "bn": "বাদামি আঠালো শাঁস, ফুচকার টক পানি"
+        }
+      ],
+      "aliases": ["tamarind", "tentul"]
+    },
+    {
+      "id": "kacha-morich",
+      "en": "Kacha Morich",
+      "bn": "কাঁচা মরিচ",
+      "close": {
+        "en": "Peyaj",
+        "bn": "পেঁয়াজ"
+      },
+      "hints": [
+        {
+          "en": "Heat",
+          "bn": "ঝাল"
+        },
+        {
+          "en": "Green, bitten raw with rice",
+          "bn": "সবুজ, ভাতের সাথে কামড়ে খাওয়া"
+        }
+      ],
+      "aliases": ["green chilli", "kacha moris", "kachamorich"]
+    },
+    {
+      "id": "dhonepata",
+      "en": "Dhonepata",
+      "bn": "ধনেপাতা",
+      "close": {
+        "en": "Tejpata",
+        "bn": "তেজপাতা"
+      },
+      "hints": [
+        {
+          "en": "Garnish",
+          "bn": "ওপরে ছিটানো"
+        },
+        {
+          "en": "Fresh green leaves on dal and bhorta",
+          "bn": "ডাল আর ভর্তার ওপর তাজা সবুজ কুচি"
+        }
+      ],
+      "aliases": ["coriander", "dhonia pata", "dhoniapata"]
+    },
+    {
+      "id": "shorishar-tel",
+      "en": "Shorishar Tel",
+      "bn": "সরিষার তেল",
+      "close": {
+        "en": "Panch Phoron",
+        "bn": "পাঁচফোড়ন"
+      },
+      "hints": [
+        {
+          "en": "Pungent",
+          "bn": "ঝাঁঝালো"
+        },
+        {
+          "en": "Yellow and sharp, for bhorta and massage",
+          "bn": "হলুদ রঙের ঝাঁঝ, ভর্তায় আর গায়ে মাখায়"
+        }
+      ],
+      "aliases": ["mustard oil", "shorsher tel", "sorishar tel"]
+    },
+    {
+      "id": "peyaj",
+      "en": "Peyaj",
+      "bn": "পেঁয়াজ",
+      "close": {
+        "en": "Kacha Morich",
+        "bn": "কাঁচা মরিচ"
+      },
+      "hints": [
+        {
+          "en": "Tears",
+          "bn": "চোখে পানি"
+        },
+        {
+          "en": "Price jumps make the news, layers",
+          "bn": "দাম বাড়লে খবর হয়, স্তরে স্তরে"
+        }
+      ],
+      "aliases": ["piyaj", "onion", "peyaz"]
+    },
+    {
+      "id": "kochu",
+      "en": "Kochu",
+      "bn": "কচু",
+      "close": {
+        "en": "Potol",
+        "bn": "পটল"
+      },
+      "hints": [
+        {
+          "en": "Itchy throat",
+          "bn": "গলা চুলকায়"
+        },
+        {
+          "en": "Root and leaves, cooked with shrimp",
+          "bn": "মুখি আর পাতা, চিংড়ি দিয়ে রান্না"
+        }
+      ],
+      "aliases": ["taro", "kochur loti"]
+    },
+    {
+      "id": "potol",
+      "en": "Potol",
+      "bn": "পটল",
+      "close": {
+        "en": "Dheros",
+        "bn": "ঢেঁড়স"
+      },
+      "hints": [
+        {
+          "en": "Green veg",
+          "bn": "সবুজ সবজি"
+        },
+        {
+          "en": "Striped, stuffed and fried as dolma",
+          "bn": "ডোরাকাটা, পুর ভরে দোলমা হয়"
+        }
+      ],
+      "aliases": ["parwal", "pointed gourd"]
+    },
+    {
+      "id": "dheros",
+      "en": "Dheros",
+      "bn": "ঢেঁড়স",
+      "close": {
+        "en": "Potol",
+        "bn": "পটল"
+      },
+      "hints": [
+        {
+          "en": "Slimy",
+          "bn": "পিচ্ছিল"
+        },
+        {
+          "en": "Green fingers, sticky when cut",
+          "bn": "সবুজ আঙুলের মতো, কাটলে আঠা"
+        }
+      ],
+      "aliases": ["okra", "bhindi", "dherosh"]
+    },
+    {
+      "id": "mula",
+      "en": "Mula",
+      "bn": "মুলা",
+      "close": {
+        "en": "Potol",
+        "bn": "পটল"
+      },
+      "hints": [
+        {
+          "en": "Winter root",
+          "bn": "শীতের মূল"
+        },
+        {
+          "en": "White, sharp smell, grated into salad",
+          "bn": "সাদা, ঝাঁঝালো গন্ধ, কুচিয়ে সালাদ"
+        }
+      ],
+      "aliases": ["radish", "mulo"]
+    },
+    {
+      "id": "toast-biscuit",
+      "en": "Toast Biscuit",
+      "bn": "টোস্ট বিস্কুট",
+      "close": {
+        "en": "Bon Ruti",
+        "bn": "বনরুটি"
+      },
+      "hints": [
+        {
+          "en": "Tea partner",
+          "bn": "চায়ের সঙ্গী"
+        },
+        {
+          "en": "Long crunchy rusk dipped in tea",
+          "bn": "লম্বা মচমচে, চায়ে ডুবিয়ে খাওয়া"
+        }
+      ],
+      "aliases": ["toast", "rusk"]
+    },
+    {
+      "id": "bon-ruti",
+      "en": "Bon Ruti",
+      "bn": "বনরুটি",
+      "close": {
+        "en": "Toast Biscuit",
+        "bn": "টোস্ট বিস্কুট"
+      },
+      "hints": [
+        {
+          "en": "Tea stall",
+          "bn": "টং দোকান"
+        },
+        {
+          "en": "Soft round bun with a banana",
+          "bn": "নরম গোল বান, কলার সাথে"
+        }
+      ],
+      "aliases": ["bun", "bon roti", "banruti"]
+    },
+    {
+      "id": "nimki",
+      "en": "Nimki",
+      "bn": "নিমকি",
+      "close": {
+        "en": "Chanachur",
+        "bn": "চানাচুর"
+      },
+      "hints": [
+        {
+          "en": "Salty bite",
+          "bn": "নোনতা কামড়"
+        },
+        {
+          "en": "Crisp fried dough diamonds with black seeds",
+          "bn": "কালোজিরা দেওয়া ভাজা খামির টুকরা"
+        }
+      ],
+      "aliases": ["nimkey"]
+    },
+    {
+      "id": "patties",
+      "en": "Patties",
+      "bn": "প্যাটিস",
+      "close": {
+        "en": "Singara",
+        "bn": "সিঙাড়া"
+      },
+      "hints": [
+        {
+          "en": "Bakery snack",
+          "bn": "বেকারির নাশতা"
+        },
+        {
+          "en": "Flaky pastry with chicken or veg filling",
+          "bn": "ঝুরঝুরে খোলে মুরগি বা সবজির পুর"
+        }
+      ],
+      "aliases": ["patis", "pattice", "chicken patties"]
+    },
+    {
+      "id": "pudding",
+      "en": "Pudding",
+      "bn": "পুডিং",
+      "close": {
+        "en": "Payesh",
+        "bn": "পায়েস"
+      },
+      "hints": [
+        {
+          "en": "Dessert",
+          "bn": "ডেজার্ট"
+        },
+        {
+          "en": "Egg and milk, caramel on top, wobbly",
+          "bn": "ডিম-দুধ, ওপরে ক্যারামেল, থলথলে"
+        }
+      ],
+      "aliases": ["caramel pudding", "puding"]
     }
   ]
 }
