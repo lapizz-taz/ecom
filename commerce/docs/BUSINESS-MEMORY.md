@@ -1238,6 +1238,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   order, pending and never printed, where the shop lets the assistant change orders; into the web order's customer note, added to
   what was there, never replacing it). Tests: `engine.test.ts` (the two live chats), `supabase/tests/db/ai-order-note.test.ts`.
   The Page-on-hold message in the same chat is Meta's (code 10, subcode 1893063), as on 9 and 11 Dec.
+- Meta's Page hold, waited out by the AI (live 3ad3d42, 12 Dec 2026; SQL 26 `20261231000900_ai_hold_retry.sql` run on the live
+  database by the owner, checked). The owner: holds last 15 to 20 minutes, "the reply will not go to human, that will be AI
+  managing". While Meta holds a Page (code 10, subcode 1893063) nothing is sent there for 20 minutes after its last refusal (was
+  30); the chat stays with the assistant (not Unreplied, not handed over) and is due again then (`ai_hold_wait`: due_at, the try
+  not counted, memory.held); a new refusal waits 20 more. The answer after the hold begins with a short sorry for the wait (never
+  why). `ai_claim` answers such a chat though its message is older than 30 minutes. Only inside Meta's 24 hours: a hold that
+  outlasts them sends the chat to Unreplied. Other refusals (signed out, permission) still go to the team. Not seen on a live hold yet.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
