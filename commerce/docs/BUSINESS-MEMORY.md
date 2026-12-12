@@ -1292,6 +1292,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Theme → Website settings (`src/features/settings/website-settings.tsx`: Home page, Checkout fields, Policies; each card saves at
   once as before), under the product page blocks, so they show only while customers buy on Our store (the Theme page is closed by
   WebsiteGate otherwise). Business profile keeps the business details and the invoice details.
+- AI onboarding (live 3069f5c, 12 Dec 2026; no SQL), from the owner's design "Set up Fullfilio AI": until a store has finished the
+  AI setup or turned the AI on, AI Messaging shows only "Fullfilio AI" in its menu and, on every one of its pages, a small turn-on
+  page (the Fullfilio logo, "An AI sales agent for your chats", one line, a small "Turn on Fullfilio AI" button; the owner made the
+  text and button smaller and took out the line under it). Only managers (inbox.manage) see the button; others are told a manager
+  turns it on. The button opens the setup (`src/features/ai-messaging/onboarding/`): a welcome, then Channels (connected Pages ticked,
+  Connect for the missing ones), What you sell, Delivery (the store's real delivery zones, districts and free delivery), Payment,
+  Returns, How it talks (reply language and greeting), Learn from chats (optional; Auto-Train's suggestions, ticked ones approved)
+  and Try it and go live (a summary and a test chat; Go live finishes the setup and turns the AI on for the chosen Pages), then "Fullfilio
+  AI is live". Each step saves on Continue; closing keeps it and the button reads "Continue setup". A window with the steps beside it
+  on a computer, full screen with dashes on a phone. Found while testing: the setup's own save refuses "Banglish or English", so the
+  reply language is saved through the AI settings. Stores already set up or on see nothing new (checked live: one store set up, one
+  started and never answered a customer, 11 with no AI yet).
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
