@@ -1,6 +1,6 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, History, Inbox, LayoutDashboard,
-  MessageCircleReply, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Workflow,
+  MessageCircleReply, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Wand2, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -9,9 +9,9 @@ import { BrandLogo } from '@/components/brand/brand-logo'
 import { LogoMark } from '@/components/brand/logo'
 
 /**
- * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is nine rows: the dashboard,
+ * AI Messaging: a workspace of its own, apart from the normal Messaging menu. Its menu is ten rows: the dashboard,
  * Unified Inbox (the inbox itself, filling the page; added 9 Dec 2026 at the owner's word, as in the main menu),
- * AI Controls and Version Control (managers; 11 Dec 2026), and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
+ * AI Agent Builder (managers; 12 Dec 2026), AI Controls and Version Control (managers; 11 Dec 2026), and five groups that open to show their pages (since 9 Dec 2026, at the owner's word: the flat list of 22 pages was
  * too long). Every page is still in it, under the group it was listed with; Credits sits with Billing under Settings.
  * On a computer (11 Dec 2026, at the owner's word, like LazyChat's Conversation menu) the menu lists the groups and the
  * open group's pages stand in a panel of their own beside it (AiPagesPanel in sidebar.tsx); on a phone they open under the row.
@@ -52,6 +52,11 @@ export const AI_NAV: AiNavGroup[] = [
       label: 'Unified Inbox', to: `${AI_HOME}/inbox`, icon: <Inbox />,
       badge: (c) => (c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) || undefined,
     }],
+  },
+  {
+    // The AI sales agent set up by chatting, with Auto-Train from the team's own replies (12 Dec 2026, at the owner's word).
+    label: 'AI Agent Builder', icon: <Wand2 />,
+    items: [{ label: 'AI Agent Builder', to: `${AI_HOME}/builder`, icon: <Wand2 />, permission: MANAGE }],
   },
   {
     // Fullfilio AI on and off, how it replies and how it shows products, on one page (11 Dec 2026, at the owner's word).

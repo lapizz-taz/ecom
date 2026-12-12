@@ -19,6 +19,8 @@
 //   comment_posts_load  the Page's latest posts from Meta, for Post settings                                  inbox.manage
 //   trainer_propose  the AI Trainer: the owner's words → one change kept until Go live                         inbox.manage
 //   trainer_check    the Full check: practice chats answered by the engine (nothing sent) and graded           inbox.manage
+//   builder_chat     AI Agent Builder: the owner sets the agent up by chatting; the changes come back to save   inbox.manage
+//   auto_train       Auto-Train: the team's replies in 90 days → answers to approve (saved as drafts)           inbox.manage
 //
 // Scheduled (x-cron-secret): automation_cron sends the follow-ups that are due.
 //   ai_cron: the AI assistant's answers that did not finish right after the message arrived, and product photo
@@ -64,6 +66,7 @@ import { aiCronForStore, answerConversation, continueConversation, geminiFor, pr
 import type { AiMessage } from '../_shared/ai/types.ts'
 import { describeProductPhoto } from '../_shared/ai/vision.ts'
 import { type DeliveryFacts, setupPrompt, type SetupKnowledge } from '../_shared/ai/setup.ts'
+import { autoTrain, type BuilderState, builderTurn, type ChatPair } from '../_shared/ai/builder.ts'
 import {
   checkScore, gradePractice, PRACTICE, type ProposedChange, proposeChange, readProposal, stagedOverrides, type TrainerState,
 } from '../_shared/ai/trainer.ts'
@@ -166,6 +169,12 @@ const schema = z.discriminatedUnion('action', [
   // AI Trainer: teach by chatting, and the Full check.
   z.object({ action: z.literal('trainer_propose'), instruction: z.string().trim().min(2).max(1000) }),
   z.object({ action: z.literal('trainer_check'), with_changes: z.boolean().optional() }),
+  // AI Agent Builder: the setup chat (the owner's and the builder's messages so far), and Auto-Train.
+  z.object({
+    action: z.literal('builder_chat'),
+    messages: z.array(z.object({ role: z.enum(['owner', 'builder']), text: z.string().trim().min(1).max(4000) })).min(1).max(40),
+  }),
+  z.object({ action: z.literal('auto_train'), days: z.number().int().min(7).max(180).optional() }),
   z.object({ action: z.literal('media'), channel_id: z.string().uuid(), media_id: digits }),
   // Train AI: a customer's photo the assistant could not recognise, linked to the product it shows (the photo from Test
   // your assistant, or a customer's photo in a chat).
@@ -1229,6 +1238,47 @@ export default (
           p: { kind: proposal.change.kind, title: proposal.change.title, instruction: input.instruction, payload: proposal.change.payload },
         })
         return json(req, { change, reply: proposal.reply, ai: !!g })
+      }
+
+      case 'builder_chat': {
+        if (input.messages[input.messages.length - 1].role !== 'owner') throw new HttpError(400, 'The last message must be yours', 'VALIDATION')
+        const [view, setup] = await Promise.all([
+          rpc<{ settings: TrainerState['settings'] & { greeting?: string | null }; platform: { model: string; has_key: boolean }; shop_name: string | null; examples: number }>(staff.client, 'ai_settings_view', {}),
+          rpc<{ knowledge: SetupKnowledge; store: { name: string | null }; delivery: { zones: BuilderState['zones']; free_over: number; can_edit: boolean } } | null>(staff.client, 'ai_setup_view', {}).catch(() => null),
+        ])
+        const state: BuilderState = {
+          shop_name: setup?.store.name ?? view.shop_name, knowledge: setup?.knowledge ?? {},
+          zones: setup?.delivery.zones ?? [], free_over: Number(setup?.delivery.free_over) || 0, can_edit_delivery: !!setup?.delivery.can_edit,
+          reply_language: view.settings.reply_language, greeting: view.settings.greeting ?? null, handoff_message: view.settings.handoff_message ?? '',
+          shop_notes: view.settings.shop_notes ?? '', handover_notes: view.settings.handover_notes ?? '', approved_answers: view.examples ?? 0,
+        }
+        const g = view.platform.has_key ? await geminiFor(admin, view.platform.model) : null
+        try {
+          return json(req, await builderTurn(g, input.messages, state))
+        } catch (e) {
+          if (!(e instanceof GeminiError)) throw e
+          throw new HttpError(503, 'The AI model did not answer. Try again in a moment.', 'AI_UNAVAILABLE')
+        }
+      }
+
+      case 'auto_train': {
+        const view = await rpc<{ platform: { model: string; has_key: boolean }; shop_name: string | null }>(staff.client, 'ai_settings_view', {})
+        if (!view.platform.has_key) throw new HttpError(422, 'The AI model is not connected yet (Fullfilio support connects it)', 'AI_UNAVAILABLE')
+        const days = input.days ?? 90
+        const found = await rpc<{ pairs: ChatPair[]; chats: number }>(staff.client, 'ai_auto_train_pairs', { p_days: days, p_limit: 200 })
+        if (found.pairs.length < 3) return json(req, { saved: 0, skipped: 0, replies: found.pairs.length, chats: found.chats, days, few: true })
+        const existing = await rpc<Array<{ customer_text: string }>>(staff.client, 'ai_examples_list', {}).catch(() => [])
+        const g = await geminiFor(admin, view.platform.model)
+        if (!g) throw new HttpError(422, 'The AI model is not connected yet (Fullfilio support connects it)', 'AI_UNAVAILABLE')
+        let items: Awaited<ReturnType<typeof autoTrain>>
+        try {
+          items = await autoTrain(g, found.pairs, view.shop_name, existing.map((e) => e.customer_text))
+        } catch (e) {
+          if (!(e instanceof GeminiError)) throw e
+          throw new HttpError(503, 'The AI model did not answer. Try again in a moment.', 'AI_UNAVAILABLE')
+        }
+        const saved = items.length ? await rpc<{ saved: number; skipped: number }>(staff.client, 'ai_auto_train_save', { p: { items } }) : { saved: 0, skipped: 0 }
+        return json(req, { ...saved, replies: found.pairs.length, chats: found.chats, days, few: false })
       }
 
       case 'trainer_check': {
