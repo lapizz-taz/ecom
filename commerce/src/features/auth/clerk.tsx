@@ -186,11 +186,13 @@ async function oneTabAtATime(fn: () => Promise<void>): Promise<void> {
  * (12 Dec 2026) not while Clerk is signed out but the account here is still open just after a Sign out: the sign-in page
  * used to treat that as signed in and showed the dashboard until the account closed.
  */
-export function linkReady(s: { isLoaded: boolean; isSignedIn: boolean; userId: string | null; linkedTo: string | null; error: boolean; gaveUp: boolean; justSignedOut: boolean }): boolean {
+export function linkReady(s: { isLoaded: boolean; isSignedIn: boolean; userId: string | null; linkedTo: string | null; error: boolean; gaveUp: boolean; justSignedOut: boolean; clerkCookieSignedOut?: boolean }): boolean {
   if (!s.isLoaded) return s.gaveUp
   if (s.error) return true
   if (s.isSignedIn) return s.linkedTo === s.userId
-  return !(s.justSignedOut && s.linkedTo)
+  // Clerk signed out (our Sign out, or Clerk's own cookie says so: another tab, Clerk's own screens) with the account
+  // here still open: wait for it to close instead of showing the dashboard.
+  return !((s.justSignedOut || s.clerkCookieSignedOut) && s.linkedTo)
 }
 
 export interface ClerkLink {
@@ -270,9 +272,10 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
       }
       autoSyncs.current.push(now)
       sync().then(() => clearSignOutMark()).catch((e: Error) => { setError(e); reportLinkError(e) })
-    } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user && justSignedOut) {
-      // Just signed out and Clerk agrees: close the account here at once (another tab may have opened it again).
-      void endSupabaseSession('local')
+    } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user && (justSignedOut || clerkSignedInHere(document.cookie) === false)) {
+      // Just signed out, or Clerk's own cookie says this browser is signed out (another tab, Clerk's own screens):
+      // close the account here at once, not after the grace below (another tab may have opened it again).
+      void disablePush().catch(() => dropLocalPush()).finally(() => void endSupabaseSession('local'))
     } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user) {
       // Signed out of Clerk: close the account in this browser too (only here: other devices
       // keep theirs). Clerk can show "signed out" for a moment (right after the account opens
@@ -314,7 +317,7 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
     if (userId && linkedTo === userId) setError((e) => (e ? null : e))
   }, [userId, linkedTo])
 
-  const ready = linkReady({ isLoaded, isSignedIn: Boolean(isSignedIn), userId: userId ?? null, linkedTo, error: error !== null, gaveUp, justSignedOut: Boolean(mark) })
+  const ready = linkReady({ isLoaded, isSignedIn: Boolean(isSignedIn), userId: userId ?? null, linkedTo, error: error !== null, gaveUp, justSignedOut: Boolean(mark), clerkCookieSignedOut: clerkSignedInHere(document.cookie) === false })
   const signedIn = Boolean(isLoaded && isSignedIn)
   const shownError = error ?? (!isLoaded && gaveUp ? new Error('Could not reach the sign-in service. Check your connection and reload the page.') : null)
   // A failed link is not retried by itself: pages show the error with "Try again" instead.
