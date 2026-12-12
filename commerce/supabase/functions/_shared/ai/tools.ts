@@ -7,11 +7,11 @@
 //     it is applied).
 import { placeFromAddress } from '../bd-places.ts'
 import { type BrowsePage, browseMemory, browsePage, budgetIn, cardOf, colourCount, matchingHits, MAX_CARDS, noMatchText, type ProductQuestion, productQuestion, questionOf, showProducts, variantCard, variantColour } from './availability.ts'
-import { quantityWritten } from './confirm.ts'
+import { isYes, quantityWritten } from './confirm.ts'
 import type { FunctionDeclaration } from './gemini.ts'
 import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
-import { cancelledText, changedConfirmation, changeSummary, confirmingLine, photoAskText, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
+import { cancelledText, changedConfirmation, changeSummary, confirmingLine, photoAskText, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, noteAddedText, noteOnOrderText, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
 import { notFoundText, onNumber, phonesIn } from './tracking.ts'
 import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
 import { runServiceTool, SERVICE_TOOLS, serviceNote, takesBookings } from './services.ts'
@@ -48,16 +48,17 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   { name: 'prepare_order', description: 'Make the order summary for the customer to confirm. Call it as soon as the customer has chosen what to order, with whatever details you have: the quantity is 1 unless they gave a number (never ask how many). It returns the summary, or the question for the details still missing; either goes to the customer for you exactly as written, so write nothing yourself and call no other tool after it.',
     parameters: obj({ items, customer_name: str('Full name, as the customer wrote it. Leave it out to use the name they gave for an earlier order in this chat'),
       phone: str('Mobile number, 11 digits starting with 01. Leave it out when the customer says to use the same number as before (it is filled in from their earlier order in this chat)'),
-      address: str('Full delivery address. Leave it out when the customer says to use the same address as before (filled in from their earlier order in this chat)'), note: str('Anything the customer asked to note on the order (optional)'),
+      address: str('Full delivery address. Leave it out when the customer says to use the same address as before (filled in from their earlier order in this chat)'),
+      note: str('A note the customer asked for on the order (a gift box, gift wrap, a delivery time, "call before coming"), in their words. Pass it every time you call prepare_order for this order. The summary shows it and the customer is told it was added'),
       coupon_code: str('A coupon or promo code the customer gave (optional)'),
       again: { type: 'boolean', description: 'Only when the customer clearly asks to order the same products once more, right after an order of them was placed in this chat' } }, ['items']) },
-  { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message.',
-    parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order') }, ['confirmation']) },
+  { name: 'place_order', description: 'Place the order the customer just confirmed. Only after they said yes to the summary in a new message. When they also ask for a note in the same messages (a gift box, a delivery time), pass it as note: it goes on the order and they are told; do not prepare the summary again for a note.',
+    parameters: obj({ confirmation: str('The customer\'s exact words that confirm the order'), note: str('A note they asked for along with their yes (optional)') }, ['confirmation']) },
   { name: 'find_orders', description: 'Find the customer\'s own orders: call it whenever they ask about an order they placed (where it is, when it comes, its status), in any wording. Pass the order number and the mobile number when they gave them (now or earlier in the chat); with neither, it still finds the orders made in this chat (and on WhatsApp, those on the sender\'s number).',
     parameters: obj({ order_number: str('Order number if the customer gave one'), phone: str('Mobile number if the customer gave one, as they wrote it') }) },
-  { name: 'prepare_order_change', description: 'Prepare a change to one of the customer\'s orders (products, quantity, address, name, mobile, note). Returns the revised summary to send exactly, or why the order cannot change.',
+  { name: 'prepare_order_change', description: 'Change one of the customer\'s orders (products, quantity, address, name, mobile, note). A note alone (a gift box, a delivery time) is added at once and the customer is told; anything else returns the revised summary to send exactly, or why the order cannot change.',
     parameters: obj({ order_number: str('The order to change'), items: { ...items, description: 'The complete new list of products for the order, if products or quantities change' },
-      address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note for the order, if any') }, ['order_number']) },
+      address: str('New delivery address, if it changes'), customer_name: str('New name, if it changes'), phone: str('New mobile number, if it changes'), note: str('A note the customer asked to add to the order, in their words') }, ['order_number']) },
   { name: 'apply_order_change', description: 'Apply the change the customer just confirmed. Only after they said yes to the revised summary in a new message.',
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the change') }, ['confirmation']) },
   { name: 'cancel_order', description: 'The customer asks to cancel an order they placed, or says they do not want the order whose summary is waiting for their yes. Cancels it when it is still pending and its label was never printed, and tells the customer for you; write nothing yourself. An order that is printed, booked or on its way cannot be cancelled here: it says why, and the request goes to the team.',
@@ -339,6 +340,20 @@ export function metaImageUrl(url: string): boolean {
   }
 }
 
+/** A note the customer asked for (a gift box, a delivery time), tidied; null when there is none. */
+function cleanNote(raw: unknown): string | null {
+  const t = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, 300) : ''
+  return t.length >= 2 ? t : null
+}
+const itemsKey = (list: Array<{ variant_id: string; quantity: number }>) => list.map((i) => `${i.variant_id}x${i.quantity}`).sort().join(',')
+
+/** A plain yes from the customer, in a message after the summary was shown to them ("Confirm", "ji"). */
+function yesAfterSummary(deps: ToolDeps, pending: Pending): AiMessage | null {
+  if (!pending.presented_at) return null
+  const after = Date.parse(pending.presented_at)
+  return deps.unanswered.find((m) => Date.parse(m.created_at) > after && !m.attachments?.length && isYes(m.body)) ?? null
+}
+
 /** How long after an order the same products are not ordered again without the customer asking to. */
 const REORDER_MS = 30 * 60_000
 
@@ -572,6 +587,16 @@ const TOOLS: Record<string, Tool> = {
     const name = given && writtenByCustomer(given, deps.context.messages) ? given : (!given && saved.name ? saved.name : '')
     const phone = bdMobile(typedPhone) ?? (!typedPhone && saved.phone ? bdMobile(saved.phone) : null)
     const address = typedAddress.length >= 10 || !saved.address ? typedAddress : saved.address
+    const note = cleanNote(args.note)
+    // The summary was shown and the customer said yes, asking for a note with it ("gift box er akta nite die confirm kore
+    // din", "Confirm"; the owner's live chat, 12 Dec 2026): the note does not change the price, so the order is placed
+    // with it, not summarised again.
+    const shown = deps.pendingAtStart
+    if (note && shown?.kind === 'NEW_ORDER' && state.pending?.id === shown.id && itemsKey(shown.items ?? []) === itemsKey(list)
+      && (!typedPhone || bdMobile(typedPhone) === shown.customer?.phone)) {
+      const yes = yesAfterSummary(deps, shown)
+      if (yes) return TOOLS.place_order({ confirmation: yes.body ?? '', note }, deps, state)
+    }
     const missing: string[] = []
     const need: MissingDetails = {}
     if (!list.length) missing.push('the product and variant')
@@ -610,11 +635,13 @@ const TOOLS: Record<string, Tool> = {
     const pending: Pending = {
       id: crypto.randomUUID(), kind: 'NEW_ORDER', items: list,
       customer: { name, phone: phone!, address, district }, total: Number(quote.total),
-      summary: orderSummary(totals, { name, phone: phone!, address }, deps.lang),
+      // A note they asked for is shown, and said first, so they see it was taken (the owner, 12 Dec 2026).
+      summary: [note && note !== deps.pendingAtStart?.note ? noteAddedText(note, deps.lang) : null,
+        orderSummary(totals, { name, phone: phone!, address, note }, deps.lang)].filter(Boolean).join('\n\n'),
       // For the confirmation once they say yes: the products, the delivery charge, the total and the delivery days.
       totals, days: quote.estimated_days ?? null,
       created_at: deps.now().toISOString(), presented_at: null,
-      ...(typeof args.note === 'string' && args.note.trim() ? { note: args.note.trim().slice(0, 300) } : {}),
+      ...(note ? { note } : {}),
       ...(coupon && quote.coupon?.valid ? { coupon } : {}),
     }
     state.pending = pending
@@ -631,6 +658,12 @@ const TOOLS: Record<string, Tool> = {
     }
     if (!confirmedAfter(deps, pending, String(args.confirmation ?? ''))) {
       return { error: 'The customer has not said yes to the summary in a new message. Ask them to confirm.' }
+    }
+    // A note asked for along with the yes, not on the summary yet: added to the order once it is placed.
+    const asked = cleanNote(args.note)
+    const extraNote = asked && !(pending.note ?? '').toLowerCase().includes(asked.toLowerCase()) ? asked : null
+    if (extraNote && !deps.env.addNote) {
+      return { error: 'Call prepare_order again with the same details and this note: the summary with the note goes to the customer to confirm.' }
     }
     let r: Awaited<ReturnType<ToolEnv['placeOrder']>>
     try {
@@ -654,12 +687,25 @@ const TOOLS: Record<string, Tool> = {
       key: (pending.items ?? []).map((i) => `${i.variant_id}x${i.quantity}`).sort().join(','), at: deps.now().toISOString() }
     delete state.memory.photo_asked
     state.mustSay = [r.order_number]
+    let noted = pending.note ?? null
+    let ack: string | null = null
+    if (extraNote) {
+      try {
+        await deps.env.addNote!(r.order_id, extraNote)
+        noted = [pending.note, extraNote].filter(Boolean).join('; ')
+        ack = noteAddedText(extraNote, deps.lang)
+      } catch {
+        // The order is in; the note could not be added (the database is not ready for it): the team adds it.
+        state.handover = `The customer asked to note on order ${r.order_number}: ${extraNote}`
+      }
+    }
     // The confirmation as the owner wrote it, from the summary the customer said yes to (same total: the order is
     // refused otherwise). A summary made before this existed has no totals: the short confirmation then.
     state.placed = pending.totals && pending.customer
       ? placedConfirmation({ number: r.order_number, lines: pending.totals.lines, delivery_charge: pending.totals.delivery_charge, discount: pending.totals.discount,
-        coupon: pending.totals.coupon ?? null, total: Number(r.total), phone: pending.customer.phone, address: pending.customer.address, days: pending.days ?? null }, deps.lang)
+        coupon: pending.totals.coupon ?? null, total: Number(r.total), phone: pending.customer.phone, address: pending.customer.address, days: pending.days ?? null, note: noted }, deps.lang)
       : null
+    if (ack) state.placed = [ack, state.placed].filter(Boolean).join('\n\n')
     state.done = true
     return { order_number: r.order_number, total: Number(r.total), advice: 'The confirmation with the order number, the products, the delivery charge and the total goes to the customer for you: add nothing to it.' }
   },
@@ -718,6 +764,23 @@ const TOOLS: Record<string, Tool> = {
     if (!order) return { found: 0, needs: r.needs, advice: 'First find the order (find_orders) with its number and the mobile number used on it.' }
     if (order.lock) return { can_change: false, order_number: order.number, reason: lockReason(order.lock, deps.lang, order.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
     const newItems = asItems(args.items)
+    // A note alone ("Note ta die dien", a gift box, a delivery time) changes no product, price or address: it is added at
+    // once and the customer is told, with no second summary to confirm (the owner's live chat, 12 Dec 2026).
+    const note = cleanNote(args.note)
+    const sameItems = !newItems.length || itemsKey(newItems) === itemsKey(order.items.filter((i) => i.variant_id).map((i) => ({ variant_id: i.variant_id!, quantity: i.quantity })))
+    const blank = (v: unknown) => typeof v !== 'string' || !v.trim()
+    if (note && sameItems && blank(args.address) && blank(args.customer_name) && blank(args.phone) && deps.env.addNote) {
+      try {
+        await deps.env.addNote(order.id, note)
+        state.changed = state.orderId === order.id ? noteAddedText(note, deps.lang) : noteOnOrderText(order.number, note, deps.lang)
+        state.done = true
+        return { noted: true, order_number: order.number, advice: 'The note is on the order and the customer is told for you. Write nothing.' }
+      } catch (e) {
+        const lock = /ORDER_LOCKED:\s*([A-Z_]+)/.exec((e as Error).message)?.[1]
+        if (lock) return { can_change: false, order_number: order.number, reason: lockReason(lock, deps.lang, order.number), advice: 'Explain the reason and offer to pass the request to the team (hand_over).' }
+        // The database is not ready for it yet: the change summary below, which shows the note.
+      }
+    }
     // A new quantity above 1 is the customer's own number ("2 ta nibo"), never one read out of a product's name.
     const texts = deps.context.messages.filter((m) => m.direction === 'IN').map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`)
     for (const item of newItems) {
@@ -748,7 +811,7 @@ const TOOLS: Record<string, Tool> = {
     const pending: Pending = {
       id: crypto.randomUUID(), kind: 'CHANGE_ORDER', order_id: order.id, order_number: order.number,
       ...(newItems.length ? { items: newItems } : {}), changes, total: Number(quote.total),
-      summary: changeSummary(order.number, totals, { name: name ?? order.customer_name, phone: phone ?? `…${order.phone_last_digits}`, address: address ?? order.address }, deps.lang),
+      summary: changeSummary(order.number, totals, { name: name ?? order.customer_name, phone: phone ?? `…${order.phone_last_digits}`, address: address ?? order.address, note: note ?? null }, deps.lang),
       // For the words once they say yes: the order as it will be, and the quantities it had ("from 1 to 2").
       totals,
       ...(newItems.length ? { before: order.items.map((i) => ({ name: i.name, variant: i.variant ?? null, quantity: i.quantity })) } : {}),

@@ -75,7 +75,7 @@ describe('the setup told to the assistant', () => {
         'Orders are taken here in the chat.',
         'answer from the product\'s own description, options and variants.',
         'If the product\'s own details do not say, do not guess',
-        'put the wish in the order note',
+        'put the wish in the order\'s note',
         'Pre-orders: only for a product (or the size or colour asked) that is out of stock and that get_product marks pre_order: true',
         'then call request_preorder',
         'Never use prepare_order or place_order for a pre-order.',

@@ -113,6 +113,7 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     findOrders: (num, phone) => rpc<FindResult>(admin, 'ai_find_orders', { p_conversation: conversationId, p_order_number: num, p_phone: phone }),
     placeOrder: (p) => rpc<PlaceResult>(admin, 'ai_place_order', { p_conversation: conversationId, p_pending_id: p.id }),
     applyChange: (p) => rpc<OrderJson>(admin, 'ai_apply_order_change', { p_conversation: conversationId, p_pending_id: p.id }),
+    addNote: (orderId, note) => rpc<OrderJson>(admin, 'ai_add_order_note', { p_conversation: conversationId, p_order_id: orderId, p_note: note }),
     cancelOrder: (orderId, words) => rpc<OrderJson>(admin, 'ai_cancel_order', { p_conversation: conversationId, p_order: orderId, p_words: words }),
     createTicket: (kind, summary, orderNumber) => rpc<TicketResult>(admin, 'ai_create_ticket', { p_conversation: conversationId, p_kind: kind, p_summary: summary, p_order_number: orderNumber }),
     image: (url) => productImage(url),
@@ -902,6 +903,14 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       if (!o) throw new Error('NOT_FOUND: order not found')
       if (o.lock) throw new Error(`ORDER_LOCKED: ${o.lock}`)
       return { ...o, total: p.total }
+    },
+    // The test chat writes nothing: the note is "added" to the order as the live chat would add it.
+    addNote: async (orderId) => {
+      const found = await rpc<FindResult>(staff, 'ai_preview_find_orders', { p_platform: input.platform, p_sender_phone: input.phone ?? null, p_known: [...verified], p_order_number: null, p_phone: null })
+      const o = found.orders.find((x) => x.id === orderId)
+      if (!o) throw new Error('NOT_FOUND: order not found')
+      if (o.lock) throw new Error(`ORDER_LOCKED: ${o.lock}`)
+      return o
     },
     // The test chat cancels nothing: it answers as the live chat would for an order that can still be cancelled.
     cancelOrder: async (orderId) => {
