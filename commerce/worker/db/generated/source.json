@@ -1,5 +1,5 @@
 {
-  "migrations": 257,
-  "last": "20261231001100_ai_inbox_all_tab.sql",
-  "sha256": "f44a9c57aa388308d12c6bec598baf4e2e3dd50d3b919a2cc5d8be1a5a422caa"
+  "migrations": 258,
+  "last": "20261231001200_ai_auto_train.sql",
+  "sha256": "43e2721fcfdd75dfd50c06a974e914caa6813b2692ced6325f27d5dc24de58b0"
 }
