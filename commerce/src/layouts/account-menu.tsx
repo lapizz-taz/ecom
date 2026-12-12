@@ -34,7 +34,8 @@ function Avatar({ name, image, className }: { name: string; image: string | null
     : <span className={cn('flex items-center justify-center rounded-full bg-foreground text-[11px] font-medium text-background', className)}>{initials(name)}</span>
 }
 
-const row = 'h-9 gap-2.5 rounded-[8px] px-2.5 text-[13.5px] [&_svg]:size-4 [&_svg]:text-muted-foreground'
+// Phones (the owner's reference, 12 Dec 2026): smaller and quieter, 32 px rows, 13 px text and 15 px icons.
+const row = 'h-9 gap-2.5 rounded-[8px] px-2.5 text-[13.5px] [&_svg]:size-4 [&_svg]:text-muted-foreground max-lg:h-8 max-lg:gap-2 max-lg:rounded-[7px] max-lg:px-2 max-lg:text-[13px] max-lg:[&_svg]:size-[15px]'
 
 function Item({ icon, children, trail, onSelect, to, href }: { icon: ReactNode; children: ReactNode; trail?: ReactNode; onSelect?: () => void; to?: string; href?: string }) {
   const body = <>{icon}<span className="min-w-0 flex-1 truncate">{children}</span>{trail}</>
@@ -49,7 +50,7 @@ function PlanBadge() {
   const name = plan.data?.subscription?.plan.name
   if (!name) return null
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-[6px] bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
+    <span className="inline-flex items-center gap-0.5 rounded-[6px] bg-emerald-500/15 px-1.5 py-0.5 text-[11px] max-lg:rounded-[5px] max-lg:px-1 max-lg:text-[10.5px] font-medium text-emerald-700">
       <Zap className="size-3! fill-current text-current!" aria-hidden /> {name}
     </span>
   )
@@ -65,17 +66,17 @@ export function AccountMenu({ showLowStock, showSettings, onInstall, onHelp, ima
       <DropdownMenuTrigger asChild>
         <button type="button" aria-label="Account menu"
           className="ml-0.5 rounded-full p-0.5 ring-1 ring-border transition-shadow outline-none hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring">
-          <Avatar name={name} image={image} className="size-8" />
+          <Avatar name={name} image={image} className="size-8 max-lg:size-7" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}
-        className="w-64 rounded-[14px] p-1.5 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.22),0_2px_6px_rgb(0_0_0/0.05)]">
-        <div className="mb-1 flex items-center gap-3 rounded-[10px] border bg-card px-3 py-2.5">
+        className="w-64 rounded-[14px] p-1.5 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.22),0_2px_6px_rgb(0_0_0/0.05)] max-lg:w-[224px] max-lg:rounded-[12px] max-lg:p-1">
+        <div className="mb-1 flex items-center gap-3 rounded-[10px] border bg-card px-3 py-2.5 max-lg:gap-2 max-lg:rounded-[9px] max-lg:px-2.5 max-lg:py-2">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-medium">{name}</p>
-            <p className="truncate text-[12.5px] text-muted-foreground">{access?.email}</p>
+            <p className="truncate text-[14px] font-medium max-lg:text-[13px]">{name}</p>
+            <p className="truncate text-[12.5px] text-muted-foreground max-lg:text-[11.5px]">{access?.email}</p>
           </div>
-          <Avatar name={name} image={image} className="size-9 shrink-0 ring-1 ring-border" />
+          <Avatar name={name} image={image} className="size-9 shrink-0 ring-1 ring-border max-lg:size-8" />
         </div>
         <Item icon={<UserRound />} to="/admin/account">My account</Item>
         {showSettings && <Item icon={<CreditCard />} to="/admin/settings/billing" trail={<PlanBadge />}>Subscription</Item>}
@@ -84,7 +85,7 @@ export function AccountMenu({ showLowStock, showSettings, onInstall, onHelp, ima
         <Item icon={<Smartphone />} onSelect={onInstall}>{isStandalone() ? 'App and notifications' : 'Install the app'}</Item>
         {store.url && <Item icon={<Store />} href={store.url}>View store</Item>}
         {showLowStock && <Item icon={<Boxes />} to="/admin/inventory?view=alerts">Low stock</Item>}
-        <DropdownMenuSeparator className="mx-1 my-1.5" />
+        <DropdownMenuSeparator className="mx-1 my-1.5 max-lg:my-1" />
         <Item icon={<CircleHelp />} onSelect={onHelp}>Help center</Item>
         <Item icon={<LogOut />} onSelect={() => void signOut().then(() => navigate('/admin/login'))}>Sign out</Item>
       </DropdownMenuContent>
