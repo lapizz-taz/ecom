@@ -46,6 +46,37 @@ export class ManualCourierProvider implements CourierProvider {
   }
 }
 
+/**
+ * The business's own riders (Own Delivery, docs/OWN-DELIVERY.md). There is no outside API: booking asks the
+ * database, which issues the tracking code (the business's prefix and 8 letters and digits), sets the parcel BOOKED
+ * and its cost (the rider's delivered fee for the zone plus the extra cost per parcel). Riders and the office move
+ * the parcel from then on, so a status check has nothing to ask and a cancel is the database's own rule (only
+ * before the parcel goes out for delivery).
+ */
+export class OwnDeliveryProvider implements CourierProvider {
+  readonly code = 'own'
+  constructor(private readonly trackingTemplate: string | null = null) {}
+
+  createShipment(): Promise<ShipmentCreated> {
+    return Promise.resolve({ consignmentId: null, trackingNumber: null, status: 'BOOKED', cost: null, raw: { own_delivery: true } })
+  }
+  cancelShipment(): Promise<void> {
+    return Promise.resolve()
+  }
+  getShipmentStatus(): Promise<ShipmentStatusResult> {
+    return Promise.resolve({ status: null, providerStatus: 'Updated by your riders', raw: null })
+  }
+  getTracking(ref: ShipmentRef): Promise<TrackingInfo> {
+    return Promise.resolve({ url: trackingUrl(this.trackingTemplate, ref.trackingNumber), events: [] })
+  }
+  getDeliveryCost(): Promise<number | null> {
+    return Promise.resolve(null)
+  }
+  testConnection(): Promise<{ ok: boolean; message: string }> {
+    return Promise.resolve({ ok: true, message: 'Your own riders: nothing to connect' })
+  }
+}
+
 /** Steadfast Courier (packzy) API. */
 export const STEADFAST_STATUS: Record<string, ShipmentStatus | null> = {
   in_review: 'BOOKED',

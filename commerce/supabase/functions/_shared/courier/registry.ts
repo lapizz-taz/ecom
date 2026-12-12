@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { env } from '../env.ts'
 import { HttpError } from '../http.ts'
-import { ManualCourierProvider, PathaoProvider, RedxProvider, SteadfastProvider } from './providers.ts'
+import { ManualCourierProvider, OwnDeliveryProvider, PathaoProvider, RedxProvider, SteadfastProvider } from './providers.ts'
 import type { CourierProvider } from './types.ts'
 import { checkedBaseUrl, guardedFetch } from '../net.ts'
 
@@ -115,6 +115,8 @@ export function buildCourierProvider(provider: string, creds: CourierCredentials
         accessToken: text(creds.access_token), sandbox, trackingTemplate, storeId: text(options.store_id) || null,
         allowWithoutArea: options.allow_without_zone === true,
       })
+    case 'own':
+      return new OwnDeliveryProvider(trackingTemplate ?? null)
     default:
       return new ManualCourierProvider(trackingTemplate ?? null)
   }
@@ -138,6 +140,8 @@ function envCredentials(provider: string): CourierCredentials | null {
  * "Connect courier" form through the service role) or function secrets.
  */
 export async function courierProviderFor(admin: SupabaseClient, courier: CourierRow): Promise<CourierProvider> {
+  // Own Delivery has no keys: the database books, tracks and moves its parcels (refusing bookings while it is off).
+  if (courier.provider === 'own') return new OwnDeliveryProvider(courier.tracking_url_template)
   if (!courier.api_enabled || courier.provider === 'manual' || !COURIER_FIELDS[courier.provider]) {
     return new ManualCourierProvider(courier.tracking_url_template)
   }
