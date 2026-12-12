@@ -11,6 +11,7 @@ import { reportError } from '@/lib/monitoring'
 import { supabase } from '@/lib/supabase'
 import { currentClerkLink, endSupabaseSession, exchangeClerkSession } from '@/services/clerk-auth'
 import { disablePush, dropLocalPush } from '@/services/push'
+import { clearSignOutMark, markSignedOut, mayOpenAccount, signOutMark } from './sign-out-mark'
 
 // Clerk handles sign-up, e-mail codes, sign-in (password, e-mail code, Google)
 // and password resets on the Fullfilio site and the staff pages, with Clerk's
@@ -180,6 +181,18 @@ async function oneTabAtATime(fn: () => Promise<void>): Promise<void> {
   else await fn()
 }
 
+/**
+ * Whether pages may act on the session yet. Not while Clerk is signed in but the account here is not opened for it, and
+ * (12 Dec 2026) not while Clerk is signed out but the account here is still open just after a Sign out: the sign-in page
+ * used to treat that as signed in and showed the dashboard until the account closed.
+ */
+export function linkReady(s: { isLoaded: boolean; isSignedIn: boolean; userId: string | null; linkedTo: string | null; error: boolean; gaveUp: boolean; justSignedOut: boolean }): boolean {
+  if (!s.isLoaded) return s.gaveUp
+  if (s.error) return true
+  if (s.isSignedIn) return s.linkedTo === s.userId
+  return !(s.justSignedOut && s.linkedTo)
+}
+
 export interface ClerkLink {
   /** Clerk has loaded and the database session matches it (or nobody is signed in). */
   ready: boolean
@@ -238,9 +251,15 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
     return inflight.current
   }, [getToken, userId])
 
+  // Just signed out (this tab or another): see sign-out-mark.ts.
+  const mark = signOutMark()
+
   useEffect(() => {
     if (!isLoaded || leaving.current) return
+    const justSignedOut = signOutMark()
     if (isSignedIn && userId && linkedTo !== userId) {
+      // Never open the account again for the Clerk session being signed out (another tab closed it a moment ago).
+      if (!mayOpenAccount(clerk.session?.id, justSignedOut)) return
       // Something keeps closing the account right after it opens (e.g. an old Fullfilio tab):
       // stop instead of opening it again and again, and say so.
       const now = Date.now()
@@ -250,7 +269,10 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
         return
       }
       autoSyncs.current.push(now)
-      sync().catch((e: Error) => { setError(e); reportLinkError(e) })
+      sync().then(() => clearSignOutMark()).catch((e: Error) => { setError(e); reportLinkError(e) })
+    } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user && justSignedOut) {
+      // Just signed out and Clerk agrees: close the account here at once (another tab may have opened it again).
+      void endSupabaseSession('local')
     } else if (!isSignedIn && linkedTo && !inflight.current && !clerk.user) {
       // Signed out of Clerk: close the account in this browser too (only here: other devices
       // keep theirs). Clerk can show "signed out" for a moment (right after the account opens
@@ -273,7 +295,7 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return
     setSessionRenewer(async () => {
-      if (leaving.current) return false
+      if (leaving.current || !mayOpenAccount(clerk.session?.id, signOutMark())) return false
       const refreshed = await supabase.auth.refreshSession().catch(() => null)
       if (refreshed?.data.session && !refreshed.error) {
         const { error } = await supabase.auth.getUser()
@@ -285,14 +307,14 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
       return true
     })
     return () => setSessionRenewer(null)
-  }, [isLoaded, isSignedIn, getToken])
+  }, [isLoaded, isSignedIn, getToken, clerk])
 
   // Opened (here or by another tab): an error from an earlier try no longer applies.
   useEffect(() => {
     if (userId && linkedTo === userId) setError((e) => (e ? null : e))
   }, [userId, linkedTo])
 
-  const ready = (isLoaded && (!isSignedIn || linkedTo === userId || error !== null)) || (!isLoaded && gaveUp)
+  const ready = linkReady({ isLoaded, isSignedIn: Boolean(isSignedIn), userId: userId ?? null, linkedTo, error: error !== null, gaveUp, justSignedOut: Boolean(mark) })
   const signedIn = Boolean(isLoaded && isSignedIn)
   const shownError = error ?? (!isLoaded && gaveUp ? new Error('Could not reach the sign-in service. Check your connection and reload the page.') : null)
   // A failed link is not retried by itself: pages show the error with "Try again" instead.
@@ -303,6 +325,8 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
   }, [sync])
   const signOut = useCallback(async () => {
     leaving.current = true
+    // Every tab of the site: do not open the account again for this Clerk session (sign-out-mark.ts).
+    markSignedOut(clerk.session?.id ?? null)
     await signOutInOrder(
       () => endSupabaseSession().catch((e) => { reportError(e, { where: 'sign-out' }); return endSupabaseSession('local') }),
       () => clerk.signOut().catch((e) => reportError(e, { where: 'clerk-sign-out' })),
