@@ -184,7 +184,9 @@ describe('the switch and the feature', () => {
       const done = await value<{ result: string; status: string }>(db, `select public.rider_record_outcome($1, '{"outcome": "DELIVERED"}'::jsonb)`, [a.ship])
       expect(done).toMatchObject({ result: 'DONE', status: 'DELIVERED' })
       await asUser(db, st.owner)
-      const h = await value<{ difference: number }>(db, `select public.receive_handover($1, $2)`, [st.rider, await cash(db, st.rider)])
+      await asUser(db, st.owner)
+      const expected = num(await value(db, `select public.rider_handover_preview($1) ->> 'expected'`, [st.rider]))
+      const h = await value<{ difference: number }>(db, `select public.receive_handover($1, $2)`, [st.rider, expected])
       expect(num(h.difference)).toBe(0)
     }))
 
@@ -298,6 +300,14 @@ describe('booking, the status machine and outcomes', () => {
       await asSystem(db)
       expect(await value(db, `select count(*)::int from public.delivery_attempts where shipment_id = $1`, [a.ship])).toBe(2)
       expect(await value(db, `select return_type from public.own_parcels where shipment_id = $1`, [a.ship])).toBe('UNPAID')
+      // Back at the office: the existing return scan finishes it and the stock comes back.
+      const code = await codeOf(db, a.ship)
+      await asUser(db, st.owner)
+      const scan = await value<{ result?: string; status?: string }>(db, `select public.scan_parcel($1, 'RETURNED')`, [code])
+      expect(JSON.stringify(scan)).not.toMatch(/ERROR|NOT_FOUND/)
+      await asSystem(db)
+      expect(await shipStatus(db, a.ship)).toBe('RETURNED')
+      expect(await orderStatus(db, a.order.id)).toBe('RETURNED')
     }))
 
   it('no message is queued for this courier while other couriers still send theirs', () =>
@@ -363,6 +373,13 @@ describe('approvals', () => {
       expect(await shipStatus(db, a.ship)).toBe('OUT_FOR_DELIVERY')
       await asRider(db, st)
       expect(await value(db, `select public.rider_parcel($1) -> 'approval' ->> 'note'`, [a.ship])).toBe('Call the customer again')
+      // The rider sees what to collect, never the value of the items or the old amount.
+      const seen = await value<Record<string, unknown>>(db, `select public.rider_parcel($1) -> 'approval'`, [a.ship])
+      expect(JSON.stringify(seen)).not.toMatch(/returned_value|old_amount|line_total|unit_price/)
+      expect(num(seen.collect)).toBe(num(a.order.cod_amount) - back)
+      const preview = await value<{ collect: number; units_back: number }>(db, `select public.rider_partial_preview($1, $2::jsonb)`,
+        [a.ship, JSON.stringify([{ order_item_id: item.id, quantity: 1 }])])
+      expect([num(preview.collect), preview.units_back]).toEqual([num(a.order.cod_amount) - back, 1])
 
       // Then approve.
       const r2 = await value<{ approval: { id: string } }>(db, `select public.rider_record_outcome($1, $2::jsonb)`,
@@ -413,72 +430,109 @@ describe('approvals', () => {
 })
 
 describe('cash', () => {
-  it('collected, fee kept from the cash, handover with a difference, an adjustment by finance', () =>
+  it('the worked example: 10 parcels, fees kept from the cash at the handover, ৳90 short stays on the balance', () =>
     inTx(async (db) => {
-      const st = await store(db)
-      const a = await booked(db, st)
-      const b = await booked(db, st)
-      await out(db, st, a.ship)
-      await out(db, st, b.ship)
+      const st = await store(db, MERCHANT_1, { approvals_enabled: false })
+      const parcels = []
+      for (let i = 0; i < 10; i++) parcels.push(await booked(db, st))
+      for (const p of parcels) await out(db, st, p.ship)
+      await asSystem(db)
+      const partialItem = await value<string>(db, `select id from public.order_items where order_id = $1`, [parcels[7].order.id])
       await asRider(db, st)
-      await db.query(`select public.rider_record_outcome($1, '{"outcome": "DELIVERED"}'::jsonb)`, [a.ship])
-      await db.query(`select public.rider_record_outcome($1, '{"outcome": "RETURN", "reason": "CUSTOMER_REFUSED", "return_type": "UNPAID"}'::jsonb)`, [b.ship])
-      const cod = num(a.order.cod_amount)
-      // Delivered fee 40 kept from the cash; an unpaid return pays 0.
-      expect(await cash(db, st.rider)).toBe(cod - 40)
-      await asRider(db, st)
-      expect(num(await value(db, `select public.rider_my_cash() ->> 'cash_with_you'`))).toBe(cod - 40)
-      expect(await value(db, `select public.rider_my_cash() -> 'earnings_today'`)).toBeNull()
+      const record = (ship: string, body: Record<string, unknown>) =>
+        db.query(`select public.rider_record_outcome($1, $2::jsonb)`, [ship, JSON.stringify(body)])
+      for (let i = 0; i < 7; i++) await record(parcels[i].ship, { outcome: 'DELIVERED', amount: 1200 })
+      await record(parcels[7].ship, { outcome: 'PARTIAL', kept: [{ order_item_id: partialItem, quantity: 1 }], amount: 650 })
+      await record(parcels[8].ship, { outcome: 'RETURN', reason: 'CUSTOMER_REFUSED', return_type: 'PAID', charge: 80 })
+      await record(parcels[9].ship, { outcome: 'RETURN', reason: 'CUSTOMER_REFUSED', return_type: 'UNPAID' })
 
-      const codeB = await codeOf(db, b.ship)
+      // Cash with the rider: what they collected (nothing handed over yet).
+      expect(num(await value(db, `select public.rider_my_cash() ->> 'cash_with_you'`))).toBe(9130)
+      expect(await value(db, `select public.rider_my_cash() -> 'unpaid_fees'`)).toBeNull()
       await asUser(db, st.owner)
-      const bal = await value<Array<{ balance: number; returns_with_rider: number }>>(db, `select public.rider_balances()`)
-      expect(num(bal[0].balance)).toBe(cod - 40)
-      expect(bal[0].returns_with_rider).toBe(1)
-      const h = await value<{ expected_cash: number; difference: number; returns_received: number; balance_after: number }>(db,
-        `select public.receive_handover($1, $2, array[$3])`, [st.rider, cod - 50, codeB])
-      expect(num(h.expected_cash)).toBe(cod - 40)
-      expect(num(h.difference)).toBe(-10)
-      expect(h.returns_received).toBe(1)
-      expect(await cash(db, st.rider)).toBe(10)
+      const pre = await value<{ cash_with_rider: number; fees_to_keep: number; expected: number; unpaid_fees: number; returns: unknown[] }>(db,
+        `select public.rider_handover_preview($1)`, [st.rider])
+      expect([num(pre.cash_with_rider), num(pre.fees_to_keep), num(pre.expected), num(pre.unpaid_fees)]).toEqual([9130, 340, 8790, 340])
+      expect(pre.returns).toHaveLength(2)
 
-      const fin = await createStaff(db, 'MANAGER')
-      await asUser(db, fin)
-      await expectError(db, `select public.rider_cash_adjust($1, -10, 'Paid the rest in bKash')`, [st.rider], /PERMISSION|permission/)
+      const h = await value<{ expected_cash: number; difference: number; fees_kept: number; balance_after: number; parcels_settled: number }>(db,
+        `select public.receive_handover($1, 8700)`, [st.rider])
+      expect([num(h.expected_cash), num(h.difference), num(h.fees_kept), num(h.balance_after)]).toEqual([8790, -90, 340, 90])
+      expect(await cash(db, st.rider)).toBe(90)
       await asUser(db, st.owner)
-      await expectError(db, `select public.rider_cash_adjust($1, -10, '')`, [st.rider], /say why/)
-      await db.query(`select public.rider_cash_adjust($1, -10, 'Paid the rest in bKash')`, [st.rider])
+      expect(num(await value(db, `select public.rider_handover_preview($1) ->> 'unpaid_fees'`, [st.rider]))).toBe(0)
+      // ৳9,040 reached the business: every parcel but the last one collected is settled (oldest first); 90 short waits.
+      expect(h.parcels_settled).toBe(8)
+      await asSystem(db)
+      expect(await value(db, `select count(*)::int from public.order_payments where idempotency_key like 'cod:%'
+        and order_id = any($1::uuid[])`, [parcels.map((p) => p.order.id)])).toBe(7)
+
+      // The shortage is paid by bKash later: an adjustment with a reason (finance.manage), then the last parcel settles.
+      const manager = await createStaff(db, 'MANAGER')
+      await asUser(db, manager)
+      await expectError(db, `select public.rider_cash_adjust($1, -90, 'Paid the rest in bKash')`, [st.rider], /PERMISSION|permission/)
+      await asUser(db, st.owner)
+      await expectError(db, `select public.rider_cash_adjust($1, -90, '')`, [st.rider], /say why/)
+      await db.query(`select public.rider_cash_adjust($1, -90, 'Paid the rest in bKash')`, [st.rider])
       expect(await cash(db, st.rider)).toBe(0)
 
-      // Earnings shown to the rider only when the store allows it.
       await asUser(db, st.owner)
-      await db.query(`select public.own_delivery_save_settings('{"show_rider_earnings": true}'::jsonb)`)
-      await asRider(db, st)
-      expect(num(await value(db, `select public.rider_my_cash() ->> 'earnings_today'`))).toBe(40)
-
-      await asUser(db, st.owner)
-      const rep = await value<{ riders: Array<{ delivered: number; returned: number; collected: number; fees: number }> }>(db,
+      const rep = await value<{ riders: Array<Record<string, unknown>>; zones: unknown[]; days: Array<{ collected: number }> }>(db,
         `select public.own_delivery_report(current_date - 1, current_date + 1)`)
-      expect(rep.riders[0]).toMatchObject({ delivered: 1, returned: 1 })
-      expect(num(rep.riders[0].fees)).toBe(40)
-      const ov = await value<{ delivered: number; rts: number }>(db, `select public.own_delivery_overview()`)
-      expect(ov).toMatchObject({ rts: 1 })
+      expect(rep.riders[0]).toMatchObject({ delivered: 7, partial: 1, returned: 2, success_rate: 80 })
+      expect([num(rep.riders[0].fees), num(rep.riders[0].collected), num(rep.riders[0].shortages)]).toEqual([340, 9130, 90])
+      expect(rep.days.reduce((t, d) => t + num(d.collected), 0)).toBe(9130)
+      const ov = await value<Record<string, unknown>>(db, `select public.own_delivery_overview()`)
+      expect(ov).toMatchObject({ rts: 2 })
+      expect([num(ov.collected_today), num(ov.handed_over_today), num(ov.short_or_over_today)]).toEqual([9130, 8700, -90])
+      const runs = await value<Array<{ outcomes: { delivered: number }; returns_with_rider: number }>>(db, `select public.own_delivery_runs()`)
+      expect(runs[0]).toMatchObject({ outcomes: { delivered: 7 }, returns_with_rider: 2 })
     }))
 
-  it('pay separately keeps no fee from the cash; a rider over the cash limit is not sent out', () =>
+  it('pay separately: the whole ৳9,130 is expected and ৳340 stays payable until paid', () =>
     inTx(async (db) => {
-      const st = await store(db, MERCHANT_1, { fee_mode: 'PAY_SEPARATELY', rider_cash_limit: 100 })
+      const st = await store(db, MERCHANT_1, { approvals_enabled: false, fee_mode: 'PAY_SEPARATELY', show_rider_earnings: true })
+      const parcels = []
+      for (let i = 0; i < 3; i++) parcels.push(await booked(db, st))
+      for (const p of parcels) await out(db, st, p.ship)
+      await asRider(db, st)
+      await db.query(`select public.rider_record_outcome($1, '{"outcome": "DELIVERED", "amount": 1200}'::jsonb)`, [parcels[0].ship])
+      await db.query(`select public.rider_record_outcome($1, '{"outcome": "DELIVERED", "amount": 1200}'::jsonb)`, [parcels[1].ship])
+      await db.query(`select public.rider_record_outcome($1, '{"outcome": "RETURN", "reason": "NO_MONEY", "return_type": "PAID", "charge": 80}'::jsonb)`, [parcels[2].ship])
+      const mine = await value<Record<string, unknown>>(db, `select public.rider_my_cash()`)
+      expect([num(mine.cash_with_you), num(mine.earnings_today), num(mine.unpaid_fees)]).toEqual([2480, 100, 100])
+      await asUser(db, st.owner)
+      const pre = await value<Record<string, unknown>>(db, `select public.rider_handover_preview($1)`, [st.rider])
+      expect([num(pre.expected), num(pre.fees_to_keep), num(pre.unpaid_fees)]).toEqual([2480, 0, 100])
+      const h = await value<Record<string, unknown>>(db, `select public.receive_handover($1, 2480)`, [st.rider])
+      expect(num(h.difference)).toBe(0)
+      await expectError(db, `select public.rider_fee_pay($1, 500)`, [st.rider], /unpaid/)
+      expect(num(await value(db, `select public.rider_fee_pay($1, 100, 'Weekly') ->> 'unpaid_fees'`, [st.rider]))).toBe(0)
+      const hist = await value<{ ledger: unknown[]; handovers: unknown[] }>(db, `select public.rider_cash_history($1)`, [st.rider])
+      expect(hist.ledger).toHaveLength(4)
+      expect(hist.handovers).toHaveLength(1)
+    }))
+
+  it('a rider over the cash limit gets no new parcels unless the office gives a reason', () =>
+    inTx(async (db) => {
+      const st = await store(db, MERCHANT_1, { rider_cash_limit: 100 })
       const a = await booked(db, st)
       const b = await booked(db, st)
+      const c = await booked(db, st)
       await out(db, st, a.ship)
       await asRider(db, st)
       await db.query(`select public.rider_record_outcome($1, '{"outcome": "DELIVERED"}'::jsonb)`, [a.ship])
-      expect(await cash(db, st.rider)).toBe(num(a.order.cod_amount))
       const codeB = await codeOf(db, b.ship)
       await asUser(db, st.owner)
       const r = await value<{ result: string; message: string }>(db, `select public.dispatch_scan($1, $2, 'OUT')`, [codeB, st.rider])
-      expect(r.result).toBe('ERROR')
-      expect(r.message).toMatch(/over the limit/)
+      expect(r.result).toBe('CASH_LIMIT')
+      expect(r.message).toMatch(/over the ৳100 limit/)
+      await expectError(db, `select public.dispatch_assign(array[$1::uuid], $2)`, [c.ship, st.rider], /CASH_LIMIT/)
+      const ok = await value<{ result: string }>(db, `select public.dispatch_scan($1, $2, 'OUT', 'Last parcel on the way back')`, [codeB, st.rider])
+      expect(ok.result).toBe('OK')
+      expect(await value<{ assigned: number }>(db, `select public.dispatch_assign(array[$1::uuid], $2, 'Same area')`, [c.ship, st.rider])).toMatchObject({ assigned: 1 })
+      await asSystem(db)
+      expect(await value(db, `select count(*)::int from public.audit_logs where action = 'own_delivery.cash_limit_override'`)).toBe(2)
     }))
 })
 

@@ -255,7 +255,6 @@ create table if not exists public.rider_earnings (
   shipment_id uuid references public.shipments(id) on delete set null,
   outcome text not null check (outcome in ('DELIVERED', 'PARTIAL', 'PAID_RETURN', 'UNPAID_RETURN', 'FAILED_ATTEMPT', 'PICKUP')),
   amount numeric(12,2) not null check (amount >= 0),
-  paid_in uuid,
   created_at timestamptz not null default now()
 );
 create index if not exists rider_earnings_rider_idx on public.rider_earnings (merchant_id, rider_id, created_at);
@@ -276,6 +275,31 @@ begin
     execute format('create index if not exists %I on public.%I (merchant_id)', left(t, 45) || '_merchant_idx', t);
   end loop;
 end $$;
+
+-- Fees paid to riders: kept from the cash at a handover (KEEP_FROM_CASH) or paid separately (PAY_SEPARATELY).
+-- A rider's unpaid fees are their earnings less these.
+create table if not exists public.rider_fee_payouts (
+  id uuid primary key default gen_random_uuid(),
+  merchant_id uuid not null default public.current_merchant_id() references public.merchants(id),
+  rider_id uuid not null references public.riders(id),
+  kind text not null check (kind in ('KEPT_FROM_CASH', 'PAID')),
+  amount numeric(12,2) not null check (amount > 0),
+  handover_id uuid references public.rider_handovers(id),
+  note text check (note is null or length(note) <= 500),
+  created_by uuid,
+  created_at timestamptz not null default now()
+);
+create index if not exists rider_fee_payouts_rider_idx on public.rider_fee_payouts (merchant_id, rider_id, created_at);
+alter table public.rider_fee_payouts enable row level security;
+drop policy if exists tenant_isolation on public.rider_fee_payouts;
+create policy tenant_isolation on public.rider_fee_payouts as restrictive for all to public
+  using (merchant_id = (select public.current_merchant_id()))
+  with check (merchant_id = (select public.current_merchant_id()) and not (select public._support_read_only()));
+drop policy if exists app_owner_all on public.rider_fee_payouts;
+create policy app_owner_all on public.rider_fee_payouts for all to app_owner using (true) with check (true);
+revoke all on public.rider_fee_payouts from anon, authenticated;
+drop trigger if exists rider_fee_payouts_immutable on public.rider_fee_payouts;
+create trigger rider_fee_payouts_immutable before update or delete on public.rider_fee_payouts for each row execute function public.prevent_mutation();
 
 -- Permanent records: corrections are new rows, never edits.
 drop trigger if exists delivery_attempts_immutable on public.delivery_attempts;
@@ -301,7 +325,7 @@ as $$
   select array['inventory_movements', 'order_status_history', 'order_payments', 'order_merges', 'shipment_events',
                'shipment_charges', 'parcel_scans', 'fraud_reviews', 'fraud_checks', 'production_status_history',
                'finance_transactions', 'finance_account_movements',
-               'delivery_attempts', 'rider_cash_ledger', 'rider_earnings']
+               'delivery_attempts', 'rider_cash_ledger', 'rider_earnings', 'rider_fee_payouts']
 $$;
 
 -- ---------------------------------------------------------------- settings and helpers
@@ -481,8 +505,12 @@ $c$);
 select pg_temp.od_internal('public._raw_record_partial_delivery(uuid,jsonb,text)',
   '_raw_record_partial_delivery', '_record_partial_delivery', $c$  perform public.require_permission('orders.status');
 $c$);
+select pg_temp.od_internal('public.record_order_payment(uuid,public.order_payment_kind,public.payment_channel,numeric,text,text,text)',
+  'record_order_payment', '_record_order_payment', $c$  perform public.require_permission('payments.record');
+$c$);
 revoke all on function public._apply_shipment_status(uuid, public.shipment_status, text, text, timestamptz, public.data_source, jsonb, text),
-  public._record_partial_delivery(uuid, jsonb, text) from public, anon, authenticated;
+  public._record_partial_delivery(uuid, jsonb, text),
+  public._record_order_payment(uuid, public.order_payment_kind, public.payment_channel, numeric, text, text, text) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------- booking and the status machine
 -- A parcel booked with the own courier gets its tracking code, BOOKED and its cost (the rider's DELIVERED fee for
@@ -950,6 +978,29 @@ as $$
   select p_reason in ('CUSTOMER_REFUSED', 'NOT_REACHABLE', 'PHONE_OFF', 'WRONG_ADDRESS', 'ASKED_LATER_DATE', 'NO_MONEY', 'DAMAGED', 'OTHER')
 $$;
 
+-- A partial delivery names what the customer kept ("kept": [{order_item_id, quantity}], or "kept_item_ids": whole
+-- lines kept) or what came back ("items"). Turned into the items coming back, which the rest of the code uses.
+create or replace function public._od_items_from(p_order uuid, p jsonb)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select case
+    when p ? 'items' then p -> 'items'
+    when p ? 'kept' or p ? 'kept_item_ids' then coalesce((
+      select jsonb_agg(jsonb_build_object('order_item_id', oi.id, 'quantity', oi.quantity - k.kept))
+      from public.order_items oi
+      cross join lateral (select least(oi.quantity, greatest(0, coalesce(
+          (select sum(greatest(coalesce((r ->> 'quantity')::int, 0), 0)) from jsonb_array_elements(coalesce(p -> 'kept', '[]'::jsonb)) r
+            where (r ->> 'order_item_id')::uuid = oi.id),
+          case when oi.id::text in (select jsonb_array_elements_text(coalesce(p -> 'kept_item_ids', '[]'::jsonb))) then oi.quantity end,
+          0)))::int as kept) k
+      where oi.order_id = p_order and oi.quantity - k.kept > 0), '[]'::jsonb)
+    else '[]'::jsonb end
+$$;
+
 -- The value of the items coming back, and the units.
 create or replace function public._od_items_back(p_order uuid, p_items jsonb)
 returns table (value numeric, units int, all_units int)
@@ -1060,6 +1111,7 @@ begin
     v_fee_outcome := 'DELIVERED';
     v_text := 'Delivered';
   elsif v_outcome = 'PARTIAL' then
+    p := p || jsonb_build_object('items', public._od_items_from(v_ship.order_id, p));
     select * into v_back from public._od_items_back(v_ship.order_id, p -> 'items');
     if v_back.units = 0 then
       raise exception 'VALIDATION: choose the items the customer gave back' using errcode = '22023';
@@ -1135,10 +1187,6 @@ begin
     if v_fee > 0 then
       insert into public.rider_earnings (merchant_id, rider_id, shipment_id, outcome, amount)
       values (v_par.merchant_id, v_par.rider_id, p_shipment, v_fee_outcome, v_fee);
-      if v_s ->> 'fee_mode' = 'KEEP_FROM_CASH' then
-        insert into public.rider_cash_ledger (merchant_id, rider_id, shipment_id, kind, amount, note, created_by)
-        values (v_par.merchant_id, v_par.rider_id, p_shipment, 'FEE_KEPT', -v_fee, 'Fee kept from the cash', auth.uid());
-      end if;
     end if;
   end if;
   return jsonb_build_object('shipment_id', p_shipment, 'status', v_to, 'collected', v_amount, 'attempt', v_attempt, 'returning_after_max', v_rts);
@@ -1169,7 +1217,15 @@ begin
   select order_id into v_order from public.shipments where id = p_par.shipment_id;
   v_req := v_req || jsonb_build_object('old_amount', p_par.collect_amount);
   if p ->> 'outcome' = 'PARTIAL' then
+    p := p || jsonb_build_object('items', public._od_items_from(v_order, p));
+    v_req := (v_req - 'kept' - 'kept_item_ids') || jsonb_build_object('items', p -> 'items');
     select * into v_back from public._od_items_back(v_order, p -> 'items');
+    if v_back.units = 0 then
+      raise exception 'VALIDATION: choose the items the customer gave back' using errcode = '22023';
+    end if;
+    if v_back.units >= v_back.all_units then
+      raise exception 'VALIDATION: everything came back: record a return instead' using errcode = '22023';
+    end if;
     v_req := v_req || jsonb_build_object('returned_value', v_back.value,
       'new_amount', coalesce((p ->> 'amount')::numeric, greatest(0, p_par.collect_amount - v_back.value)),
       'items_back', coalesce((select jsonb_agg(jsonb_build_object('order_item_id', oi.id, 'name', oi.product_name, 'variant', oi.variant_title,
@@ -1222,7 +1278,11 @@ as $$
                                         order by oi.product_name) from public.order_items oi where oi.order_id = o.id), '[]'::jsonb),
     'collect', greatest(0, p.collect_amount - p.collected_amount), 'attempt_count', p.attempt_count, 'max_attempts', p.max_attempts,
     'next_attempt_on', p.next_attempt_on, 'calls', p.calls,
-    'approval', (select jsonb_build_object('id', a.id, 'kind', a.kind, 'status', a.status, 'note', a.decision_note, 'requested', a.requested - 'old_amount',
+    -- The request as the rider may see it: what changes for them (the new amount to collect, the items coming back),
+    -- never the value of the items or the old amount.
+    'approval', (select jsonb_build_object('id', a.id, 'kind', a.kind, 'status', a.status, 'note', a.decision_note,
+                                           'collect', coalesce(a.requested -> 'amount', a.requested -> 'charge', a.requested -> 'new_amount', a.requested -> 'default_charge'),
+                                           'items_back', a.requested -> 'items_back', 'reason', a.requested -> 'reason', 'date', a.requested -> 'date',
                                            'created_at', a.created_at, 'decided_at', a.decided_at)
                  from public.own_delivery_approvals a where a.shipment_id = s.id order by a.created_at desc limit 1))
   from public.shipments s
@@ -1402,8 +1462,10 @@ declare
   v_me public.riders := public._od_me();
   v_s jsonb := public._od_settings();
   v_today date := (now() at time zone public.store_timezone())::date;
+  v_show boolean := coalesce((v_s ->> 'show_rider_earnings')::boolean, false);
 begin
   return jsonb_build_object(
+    -- What they collected less what they handed over (and fees they kept at a handover).
     'cash_with_you', (select coalesce(sum(amount), 0) from public.rider_cash_ledger where rider_id = v_me.id),
     'collected_today', (select coalesce(sum(amount), 0) from public.rider_cash_ledger where rider_id = v_me.id and kind = 'COLLECTED'
                         and (created_at at time zone public.store_timezone())::date = v_today),
@@ -1411,9 +1473,37 @@ begin
                           and (created_at at time zone public.store_timezone())::date = v_today),
     'last_handover', (select jsonb_build_object('at', h.created_at, 'received', h.received_cash) from public.rider_handovers h
                       where h.rider_id = v_me.id order by h.created_at desc limit 1),
-    'earnings_today', case when coalesce((v_s ->> 'show_rider_earnings')::boolean, false)
-      then (select coalesce(sum(e.amount), 0) from public.rider_earnings e where e.rider_id = v_me.id
-            and (e.created_at at time zone public.store_timezone())::date = v_today) end);
+    'returns', coalesce((select jsonb_agg(jsonb_build_object('shipment_id', p.shipment_id, 'tracking_code', p.tracking_code,
+                  'order_number', (select coalesce(o.order_number, o.web_number) from public.orders o where o.id = s.order_id),
+                  'customer_name', (select o.customer_name from public.orders o where o.id = s.order_id)) order by s.updated_at)
+                from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+                where p.rider_id = v_me.id and s.status = 'RETURNING'), '[]'::jsonb),
+    'show_earnings', v_show,
+    'earnings_today', case when v_show then (select coalesce(sum(e.amount), 0) from public.rider_earnings e where e.rider_id = v_me.id
+                      and (e.created_at at time zone public.store_timezone())::date = v_today) end,
+    'unpaid_fees', case when v_show then public._od_unpaid_fees(v_me.id) end);
+end;
+$$;
+
+-- What the rider collects if the customer keeps these items (the server works it out; no prices go to the rider).
+create or replace function public.rider_partial_preview(p_shipment uuid, p_kept jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_par public.own_parcels := public._od_my_parcel(p_shipment::text);
+  v_order uuid;
+  v_items jsonb;
+  v_back record;
+begin
+  select order_id into v_order from public.shipments where id = v_par.shipment_id;
+  v_items := public._od_items_from(v_order, case when jsonb_typeof(p_kept) = 'array' and (jsonb_array_length(p_kept) = 0 or jsonb_typeof(p_kept -> 0) = 'string')
+                                                 then jsonb_build_object('kept_item_ids', p_kept) else jsonb_build_object('kept', p_kept) end);
+  select * into v_back from public._od_items_back(v_order, v_items);
+  return jsonb_build_object('collect', greatest(0, v_par.collect_amount - v_par.collected_amount - v_back.value),
+    'units_back', v_back.units, 'units_kept', v_back.all_units - v_back.units);
 end;
 $$;
 
@@ -1454,7 +1544,40 @@ begin
 end;
 $$;
 
-create or replace function public.dispatch_assign(p_shipments uuid[], p_rider uuid)
+
+drop function if exists public.dispatch_assign(uuid[], uuid);
+drop function if exists public.dispatch_scan(text, uuid, text);
+
+-- A rider over their cash limit gets no new parcels until they hand over; the office can let them go anyway with a
+-- reason (written to the audit log). Returns null when they may go, else the sentence to show.
+create or replace function public._od_cash_check(p_rider public.riders, p_override text)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_limit numeric := coalesce(p_rider.cash_limit, nullif(public._od_settings() ->> 'rider_cash_limit', '')::numeric);
+  v_cash numeric;
+begin
+  if v_limit is null then
+    return null;
+  end if;
+  select coalesce(sum(amount), 0) into v_cash from public.rider_cash_ledger where rider_id = p_rider.id;
+  if v_cash < v_limit then
+    return null;
+  end if;
+  if length(btrim(coalesce(p_override, ''))) >= 3 then
+    perform public.log_audit('own_delivery.cash_limit_override', 'rider', p_rider.id::text, null,
+      jsonb_build_object('cash', v_cash, 'limit', v_limit, 'reason', btrim(p_override)));
+    return null;
+  end if;
+  return format('%s holds ৳%s in cash, over the ৳%s limit. Receive a handover first, or give a reason to send them anyway.',
+    p_rider.name, to_char(v_cash, 'FM999,999,990'), to_char(v_limit, 'FM999,999,990'));
+end;
+$$;
+
+create or replace function public.dispatch_assign(p_shipments uuid[], p_rider uuid, p_override text default null)
 returns jsonb
 language plpgsql
 security definer
@@ -1464,9 +1587,14 @@ declare
   v_rider public.riders;
   v_run uuid;
   v_n int;
+  v_block text;
 begin
   perform public._od_require('own_delivery.dispatch');
   v_rider := public._od_rider_ok(p_rider);
+  v_block := public._od_cash_check(v_rider, p_override);
+  if v_block is not null then
+    raise exception 'CASH_LIMIT: %', v_block using errcode = 'P0001';
+  end if;
   v_run := public._od_open_run(v_rider.id, 'DELIVERY');
   update public.own_parcels p set rider_id = v_rider.id, run_id = v_run
   from public.shipments s
@@ -1497,7 +1625,7 @@ end;
 $$;
 
 -- The office's scan: OUT hands the parcel to the rider (out for delivery), PICKUP and HUB record those steps.
-create or replace function public.dispatch_scan(p_code text, p_rider uuid default null, p_action text default 'OUT')
+create or replace function public.dispatch_scan(p_code text, p_rider uuid default null, p_action text default 'OUT', p_override text default null)
 returns jsonb
 language plpgsql
 security definer
@@ -1510,8 +1638,7 @@ declare
   v_ship public.shipments;
   v_rider public.riders;
   v_to public.shipment_status;
-  v_limit numeric;
-  v_cash numeric;
+  v_block text;
   v_key text;
 begin
   perform public._od_require('own_delivery.dispatch');
@@ -1543,11 +1670,9 @@ begin
       lower(replace(v_to::text, '_', ' '))), 'parcel', public._od_parcel_json(v_par.shipment_id));
   end if;
   if v_action = 'OUT' then
-    v_limit := coalesce(v_rider.cash_limit, nullif(public._od_settings() ->> 'rider_cash_limit', '')::numeric);
-    select coalesce(sum(amount), 0) into v_cash from public.rider_cash_ledger where rider_id = v_rider.id;
-    if v_limit is not null and v_cash >= v_limit then
-      return jsonb_build_object('result', 'ERROR', 'message', format('%s holds %s in cash, over the limit. Receive a handover first.', v_rider.name, v_cash),
-        'parcel', public._od_parcel_json(v_par.shipment_id));
+    v_block := public._od_cash_check(v_rider, p_override);
+    if v_block is not null then
+      return jsonb_build_object('result', 'CASH_LIMIT', 'message', v_block, 'parcel', public._od_parcel_json(v_par.shipment_id));
     end if;
   end if;
   if v_rider.id is not null then
@@ -1819,9 +1944,11 @@ set search_path = public, pg_temp
 as $$
 declare
   v_day date := coalesce(p_date, (now() at time zone public.store_timezone())::date);
+  v_cash boolean := public.has_permission('own_delivery.cash');
+  v jsonb;
 begin
   perform public._od_require('own_delivery.view', true);
-  return (select jsonb_build_object(
+  select jsonb_build_object(
     'date', v_day,
     'to_dispatch', count(*) filter (where s.status in ('BOOKED', 'PICKED_UP', 'IN_TRANSIT')),
     'unassigned', count(*) filter (where s.status in ('BOOKED', 'PICKED_UP', 'IN_TRANSIT') and p.rider_id is null),
@@ -1833,8 +1960,54 @@ begin
     'rts', count(*) filter (where s.status = 'RETURNING'),
     'due_today', count(*) filter (where s.status in ('FAILED', 'ON_HOLD') and p.next_attempt_on <= v_day),
     'approvals', (select count(*) from public.own_delivery_approvals where status = 'PENDING'),
-    'cash_with_riders', (select coalesce(sum(amount), 0) from public.rider_cash_ledger))
-    from public.own_parcels p join public.shipments s on s.id = p.shipment_id where s.is_active);
+    'expected_out', case when v_cash then coalesce(sum(greatest(0, p.collect_amount - p.collected_amount)) filter (where s.status = 'OUT_FOR_DELIVERY'), 0) end)
+  into v
+  from public.own_parcels p join public.shipments s on s.id = p.shipment_id where s.is_active;
+  if v_cash then
+    v := v || jsonb_build_object(
+      'cash_with_riders', (select coalesce(sum(amount), 0) from public.rider_cash_ledger),
+      'collected_today', (select coalesce(sum(amount), 0) from public.rider_cash_ledger
+                          where kind = 'COLLECTED' and (created_at at time zone public.store_timezone())::date = v_day),
+      'handed_over_today', (select coalesce(-sum(amount), 0) from public.rider_cash_ledger
+                            where kind = 'HANDED_OVER' and (created_at at time zone public.store_timezone())::date = v_day),
+      'short_or_over_today', (select coalesce(sum(difference), 0) from public.rider_handovers
+                              where (created_at at time zone public.store_timezone())::date = v_day));
+  end if;
+  return v;
+end;
+$$;
+
+-- Today's runs: one line per rider with parcels on them or a run today.
+create or replace function public.own_delivery_runs(p_date date default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_day date := coalesce(p_date, (now() at time zone public.store_timezone())::date);
+  v_cash boolean := public.has_permission('own_delivery.cash');
+begin
+  perform public._od_require('own_delivery.view', true);
+  return coalesce((
+    select jsonb_agg(x order by x ->> 'name') from (
+      select jsonb_build_object('rider_id', r.id, 'name', r.name, 'phone', r.phone, 'vehicle', r.vehicle,
+        'run_open', exists (select 1 from public.delivery_runs d where d.rider_id = r.id and d.run_date = v_day and d.status = 'OPEN'),
+        'assigned', (select count(*) from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+                     where p.rider_id = r.id and s.is_active and s.status in ('BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'FAILED', 'ON_HOLD')),
+        'out', (select count(*) from public.own_parcels p join public.shipments s on s.id = p.shipment_id where p.rider_id = r.id and s.status = 'OUT_FOR_DELIVERY'),
+        'returns_with_rider', (select count(*) from public.own_parcels p join public.shipments s on s.id = p.shipment_id where p.rider_id = r.id and s.status = 'RETURNING'),
+        'outcomes', (select jsonb_build_object(
+                       'delivered', count(*) filter (where a.outcome = 'DELIVERED'), 'partial', count(*) filter (where a.outcome = 'PARTIAL'),
+                       'failed', count(*) filter (where a.outcome = 'FAILED'), 'on_hold', count(*) filter (where a.outcome = 'ON_HOLD'),
+                       'returned', count(*) filter (where a.outcome = 'RETURN'))
+                     from public.delivery_attempts a where a.rider_id = r.id and (a.occurred_at at time zone public.store_timezone())::date = v_day),
+        'cash_with_rider', case when v_cash then (select coalesce(sum(l.amount), 0) from public.rider_cash_ledger l where l.rider_id = r.id) end,
+        'cash_limit', case when v_cash then coalesce(r.cash_limit, nullif(public._od_settings() ->> 'rider_cash_limit', '')::numeric) end) as x
+      from public.riders r
+      where r.is_active or exists (select 1 from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+                                   where p.rider_id = r.id and s.status in ('OUT_FOR_DELIVERY', 'RETURNING'))) t), '[]'::jsonb);
 end;
 $$;
 
@@ -1857,7 +2030,7 @@ begin
                                           and (l.created_at at time zone public.store_timezone())::date = v_today), 0),
              'returns_with_rider', (select count(*) from public.own_parcels p join public.shipments s on s.id = p.shipment_id
                                     where p.rider_id = r.id and s.status = 'RETURNING'),
-             'earnings_unpaid', coalesce((select sum(e.amount) from public.rider_earnings e where e.rider_id = r.id and e.paid_in is null), 0),
+             'unpaid_fees', public._od_unpaid_fees(r.id),
              'last_handover', (select jsonb_build_object('at', h.created_at, 'received', h.received_cash, 'difference', h.difference)
                                from public.rider_handovers h where h.rider_id = r.id order by h.created_at desc limit 1))
            order by r.name)
@@ -1866,6 +2039,67 @@ end;
 $$;
 
 -- The rider hands over the cash (and the returns): expected is what they hold, the difference stays on their balance.
+create or replace function public._od_unpaid_fees(p_rider uuid)
+returns numeric
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce((select sum(amount) from public.rider_earnings where rider_id = p_rider), 0)
+       - coalesce((select sum(amount) from public.rider_fee_payouts where rider_id = p_rider), 0)
+$$;
+
+-- The cash a rider hands over settles their parcels in the order they were collected: each parcel whose cash has now
+-- reached the business is recorded as COD received on its order (the same record as a courier's COD settlement,
+-- idempotency key cod:<shipment>), so the COD wallet, payments and profit stay right. A paid return only marks the
+-- charge as received. A parcel whose cash is still short waits for the next handover.
+create or replace function public._od_settle_cod(p_rider uuid, p_handover uuid)
+returns int
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_paid_in numeric;
+  v_settled numeric;
+  v_left numeric;
+  r record;
+  v_due numeric;
+  v_n int := 0;
+begin
+  -- Everything the rider collected that they no longer owe has reached the business (handed over, kept as fees,
+  -- or adjusted away with a reason).
+  select coalesce(sum(amount) filter (where kind = 'COLLECTED'), 0) - coalesce(sum(amount), 0)
+  into v_paid_in from public.rider_cash_ledger where rider_id = p_rider;
+  select coalesce(sum(s.collected_amount), 0) into v_settled
+  from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+  where p.rider_id = p_rider and s.cod_collected_at is not null and coalesce(s.collected_amount, 0) > 0;
+  v_left := v_paid_in - v_settled;
+  for r in
+    select s.id as shipment_id, s.order_id, s.status, s.collected_amount
+    from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+    where p.rider_id = p_rider and s.cod_collected_at is null and coalesce(s.collected_amount, 0) > 0
+    order by coalesce(s.delivered_at, s.updated_at), s.id
+  loop
+    exit when r.collected_amount > v_left;
+    if r.status in ('DELIVERED', 'PARTIALLY_DELIVERED') then
+      select total_amount - amount_paid into v_due from public.orders where id = r.order_id;
+      if least(r.collected_amount, v_due) > 0 then
+        perform public._record_order_payment(r.order_id, 'COD', 'COURIER_COD', least(r.collected_amount, v_due),
+          'handover:' || left(p_handover::text, 8), 'Cash handed over by the rider (Own Delivery)', 'cod:' || r.shipment_id);
+      end if;
+    end if;
+    update public.shipments set cod_collected = r.collected_amount, cod_collected_at = now() where id = r.shipment_id;
+    v_left := v_left - r.collected_amount;
+    v_n := v_n + 1;
+  end loop;
+  return v_n;
+end;
+$$;
+
+-- The rider hands over the cash and the returns. With KEEP_FROM_CASH the rider first keeps their unpaid fees
+-- (FEE_KEPT). Expected = what they hold after that; whatever is short (or over) stays on their balance, never hidden.
 create or replace function public.receive_handover(p_rider uuid, p_received numeric, p_returned_codes text[] default '{}', p_note text default null)
 returns jsonb
 language plpgsql
@@ -1874,11 +2108,15 @@ set search_path = public, pg_temp
 as $$
 declare
   v_rider public.riders;
+  v_s jsonb := public._od_settings();
+  v_balance numeric;
+  v_fees numeric := 0;
   v_expected numeric;
   v_codes text[] := coalesce((select array_agg(distinct upper(regexp_replace(c, '\s', '', 'g'))) from unnest(coalesce(p_returned_codes, '{}')) c), '{}');
   v_returns int;
   v_got int;
   v_row public.rider_handovers;
+  v_settled int;
 begin
   perform public._od_require('own_delivery.cash', true);
   select * into v_rider from public.riders where id = p_rider;
@@ -1889,25 +2127,106 @@ begin
     raise exception 'VALIDATION: enter the cash received' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('od-handover:' || p_rider::text, 0));
-  select coalesce(sum(amount), 0) into v_expected from public.rider_cash_ledger where rider_id = p_rider;
+  select coalesce(sum(amount), 0) into v_balance from public.rider_cash_ledger where rider_id = p_rider;
+  if v_s ->> 'fee_mode' = 'KEEP_FROM_CASH' then
+    v_fees := greatest(0, least(public._od_unpaid_fees(p_rider), greatest(v_balance, 0)));
+  end if;
+  v_expected := v_balance - v_fees;
   select count(*), count(*) filter (where p.tracking_code = any (v_codes))
   into v_returns, v_got
   from public.own_parcels p join public.shipments s on s.id = p.shipment_id where p.rider_id = p_rider and s.status = 'RETURNING';
   insert into public.rider_handovers (rider_id, expected_cash, received_cash, difference, returns_expected, returns_received, received_by, note)
   values (p_rider, v_expected, p_received, p_received - v_expected, v_returns, v_got, auth.uid(), nullif(btrim(coalesce(p_note, '')), ''))
   returning * into v_row;
+  if v_fees > 0 then
+    insert into public.rider_cash_ledger (rider_id, kind, amount, handover_id, note, created_by)
+    values (p_rider, 'FEE_KEPT', -v_fees, v_row.id, 'Fees kept from the cash', auth.uid());
+    insert into public.rider_fee_payouts (rider_id, kind, amount, handover_id, created_by)
+    values (p_rider, 'KEPT_FROM_CASH', v_fees, v_row.id, auth.uid());
+  end if;
   if p_received > 0 then
     insert into public.rider_cash_ledger (rider_id, kind, amount, handover_id, note, created_by)
     values (p_rider, 'HANDED_OVER', -p_received, v_row.id, 'Cash handed over', auth.uid());
   end if;
-  -- The money of the parcels this rider delivered is now with the business.
-  update public.shipments s set cod_collected = coalesce(s.collected_amount, 0), cod_collected_at = now()
-  from public.own_parcels p
-  where p.shipment_id = s.id and p.rider_id = p_rider and s.cod_collected_at is null and coalesce(s.collected_amount, 0) > 0
-    and p_received >= v_expected;
+  v_settled := public._od_settle_cod(p_rider, v_row.id);
   perform public.log_audit('own_delivery.handover', 'rider', p_rider::text, null,
-    jsonb_build_object('expected', v_expected, 'received', p_received, 'returns_expected', v_returns, 'returns_received', v_got));
-  return to_jsonb(v_row) || jsonb_build_object('balance_after', v_expected - p_received);
+    jsonb_build_object('expected', v_expected, 'received', p_received, 'fees_kept', v_fees, 'returns_expected', v_returns, 'returns_received', v_got));
+  return to_jsonb(v_row) || jsonb_build_object('fees_kept', v_fees, 'balance_after', v_expected - p_received, 'parcels_settled', v_settled);
+end;
+$$;
+
+-- What the office would expect at a handover now (shown before the cash is counted).
+create or replace function public.rider_handover_preview(p_rider uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_balance numeric;
+  v_fees numeric := 0;
+begin
+  perform public._od_require('own_delivery.cash', true);
+  if not exists (select 1 from public.riders where id = p_rider) then
+    raise exception 'NOT_FOUND: rider not found' using errcode = 'P0002';
+  end if;
+  select coalesce(sum(amount), 0) into v_balance from public.rider_cash_ledger where rider_id = p_rider;
+  if public._od_settings() ->> 'fee_mode' = 'KEEP_FROM_CASH' then
+    v_fees := greatest(0, least(public._od_unpaid_fees(p_rider), greatest(v_balance, 0)));
+  end if;
+  return jsonb_build_object('cash_with_rider', v_balance, 'fees_to_keep', v_fees, 'expected', v_balance - v_fees,
+    'unpaid_fees', public._od_unpaid_fees(p_rider), 'fee_mode', public._od_settings() ->> 'fee_mode',
+    'returns', coalesce((select jsonb_agg(public._od_parcel_json(p.shipment_id) order by s.updated_at)
+                         from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+                         where p.rider_id = p_rider and s.status = 'RETURNING'), '[]'::jsonb));
+end;
+$$;
+
+-- Fees paid to a rider separately (PAY_SEPARATELY), up to what is unpaid.
+create or replace function public.rider_fee_pay(p_rider uuid, p_amount numeric, p_note text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_unpaid numeric;
+begin
+  perform public._od_require('own_delivery.cash', true);
+  perform public.require_permission('finance.manage');
+  perform pg_advisory_xact_lock(hashtextextended('od-handover:' || p_rider::text, 0));
+  v_unpaid := public._od_unpaid_fees(p_rider);
+  if p_amount is null or p_amount <= 0 or p_amount > v_unpaid then
+    raise exception 'VALIDATION: pay between ৳1 and the ৳% unpaid', v_unpaid using errcode = '22023';
+  end if;
+  insert into public.rider_fee_payouts (rider_id, kind, amount, note, created_by)
+  values (p_rider, 'PAID', p_amount, nullif(btrim(coalesce(p_note, '')), ''), auth.uid());
+  perform public.log_audit('own_delivery.fee_paid', 'rider', p_rider::text, null, jsonb_build_object('amount', p_amount));
+  return jsonb_build_object('unpaid_fees', v_unpaid - p_amount);
+end;
+$$;
+
+-- One rider's cash: every ledger line and handover, newest first.
+create or replace function public.rider_cash_history(p_rider uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  perform public._od_require('own_delivery.cash', true);
+  return jsonb_build_object(
+    'ledger', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'at', l.created_at, 'kind', l.kind, 'amount', l.amount, 'note', l.note,
+                 'order_number', (select coalesce(o.order_number, o.web_number) from public.shipments s join public.orders o on o.id = s.order_id where s.id = l.shipment_id),
+                 'by', (select coalesce(nullif(btrim(pr.full_name), ''), pr.email) from public.profiles pr where pr.id = l.created_by))
+               order by l.created_at desc, l.id)
+             from (select * from public.rider_cash_ledger where rider_id = p_rider order by created_at desc limit 300) l), '[]'::jsonb),
+    'handovers', coalesce((select jsonb_agg(to_jsonb(h) || jsonb_build_object('received_by_name',
+                 (select coalesce(nullif(btrim(pr.full_name), ''), pr.email) from public.profiles pr where pr.id = h.received_by)) order by h.created_at desc)
+             from (select * from public.rider_handovers where rider_id = p_rider order by created_at desc limit 100) h), '[]'::jsonb),
+    'unpaid_fees', public._od_unpaid_fees(p_rider));
 end;
 $$;
 
@@ -1942,25 +2261,52 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
+declare
+  v_cash boolean := public.has_permission('own_delivery.cash');
 begin
   perform public._od_require('own_delivery.view', true);
   if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 366 then
     raise exception 'VALIDATION: choose a period of up to a year' using errcode = '22023';
   end if;
-  return jsonb_build_object('from', p_from, 'to', p_to, 'riders', coalesce((
-    select jsonb_agg(x.row order by x.name) from (
-      select r.name, jsonb_build_object('rider_id', r.id, 'name', r.name,
-               'delivered', count(a.id) filter (where a.outcome = 'DELIVERED'),
-               'partial', count(a.id) filter (where a.outcome = 'PARTIAL'),
-               'failed', count(a.id) filter (where a.outcome = 'FAILED'),
-               'on_hold', count(a.id) filter (where a.outcome = 'ON_HOLD'),
-               'returned', count(a.id) filter (where a.outcome = 'RETURN'),
-               'collected', coalesce(sum(a.amount_collected), 0),
-               'fees', coalesce((select sum(e.amount) from public.rider_earnings e where e.rider_id = r.id
-                                 and (e.created_at at time zone public.store_timezone())::date between p_from and p_to), 0)) as row
-      from public.riders r
-      left join public.delivery_attempts a on a.rider_id = r.id and (a.occurred_at at time zone public.store_timezone())::date between p_from and p_to
-      group by r.id, r.name) x), '[]'::jsonb));
+  return jsonb_build_object('from', p_from, 'to', p_to,
+    'riders', coalesce((
+      select jsonb_agg(x.row order by x.name) from (
+        select r.name, jsonb_build_object('rider_id', r.id, 'name', r.name,
+                 'assigned', (select count(*) from public.own_parcels p join public.shipments s on s.id = p.shipment_id
+                              where p.rider_id = r.id and (s.created_at at time zone public.store_timezone())::date between p_from and p_to),
+                 'delivered', count(a.id) filter (where a.outcome = 'DELIVERED'),
+                 'partial', count(a.id) filter (where a.outcome = 'PARTIAL'),
+                 'failed', count(a.id) filter (where a.outcome = 'FAILED'),
+                 'on_hold', count(a.id) filter (where a.outcome = 'ON_HOLD'),
+                 'returned', count(a.id) filter (where a.outcome = 'RETURN'),
+                 'success_rate', case when count(a.id) filter (where a.outcome in ('DELIVERED', 'PARTIAL', 'RETURN')) = 0 then null
+                                      else round(100.0 * count(a.id) filter (where a.outcome in ('DELIVERED', 'PARTIAL'))
+                                                 / count(a.id) filter (where a.outcome in ('DELIVERED', 'PARTIAL', 'RETURN')), 1) end,
+                 'average_attempts', round(avg(a.attempt_no) filter (where a.outcome in ('DELIVERED', 'PARTIAL', 'RETURN')), 2),
+                 'collected', case when v_cash then coalesce(sum(a.amount_collected), 0) end,
+                 'shortages', case when v_cash then (select coalesce(-sum(h.difference) filter (where h.difference < 0), 0) from public.rider_handovers h
+                               where h.rider_id = r.id and (h.created_at at time zone public.store_timezone())::date between p_from and p_to) end,
+                 'fees', case when v_cash then coalesce((select sum(e.amount) from public.rider_earnings e where e.rider_id = r.id
+                                 and (e.created_at at time zone public.store_timezone())::date between p_from and p_to), 0) end) as row
+        from public.riders r
+        left join public.delivery_attempts a on a.rider_id = r.id and (a.occurred_at at time zone public.store_timezone())::date between p_from and p_to
+        group by r.id, r.name) x), '[]'::jsonb),
+    'zones', coalesce((
+      select jsonb_agg(jsonb_build_object('zone_id', z.id, 'zone', coalesce(z.name, 'No zone'), 'finished', z.finished, 'delivered', z.delivered,
+               'success_rate', case when z.finished = 0 then null else round(100.0 * z.delivered / z.finished, 1) end) order by z.name)
+      from (select p.zone_id as id, (select name from public.delivery_zones where id = p.zone_id) as name,
+                   count(*) filter (where a.outcome in ('DELIVERED', 'PARTIAL', 'RETURN')) as finished,
+                   count(*) filter (where a.outcome in ('DELIVERED', 'PARTIAL')) as delivered
+            from public.delivery_attempts a join public.own_parcels p on p.shipment_id = a.shipment_id
+            where (a.occurred_at at time zone public.store_timezone())::date between p_from and p_to
+            group by p.zone_id) z), '[]'::jsonb),
+    'days', case when v_cash then coalesce((
+      select jsonb_agg(jsonb_build_object('day', d.day, 'collected', d.collected, 'handed_over', d.handed_over, 'short_or_over', d.diff) order by d.day)
+      from (select g::date as day,
+                   (select coalesce(sum(amount), 0) from public.rider_cash_ledger where kind = 'COLLECTED' and (created_at at time zone public.store_timezone())::date = g::date) as collected,
+                   (select coalesce(-sum(amount), 0) from public.rider_cash_ledger where kind = 'HANDED_OVER' and (created_at at time zone public.store_timezone())::date = g::date) as handed_over,
+                   (select coalesce(sum(difference), 0) from public.rider_handovers where (created_at at time zone public.store_timezone())::date = g::date) as diff
+            from generate_series(p_from, p_to, interval '1 day') g) d), '[]'::jsonb) end);
 end;
 $$;
 
@@ -2028,6 +2374,38 @@ insert into public.tenancy_exempt_functions (name, reason)
 values ('track_parcel', 'Public parcel tracking by its code: finds the parcel in any store by the code alone and returns only what the public page shows')
 on conflict do nothing;
 
+-- ---------------------------------------------------------------- proof photos (private)
+-- Riders upload into their store's folder; staff who can see Own Delivery read them through 5-minute signed links.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('delivery-proof', 'delivery-proof', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "delivery proof read" on storage.objects;
+create policy "delivery proof read" on storage.objects for select to authenticated
+  using (bucket_id = 'delivery-proof' and (storage.foldername(name))[1] = (select public.current_merchant_id())::text
+         and ((select public.has_permission('own_delivery.view')) or (select public.has_permission('rider.app'))));
+drop policy if exists "delivery proof write" on storage.objects;
+create policy "delivery proof write" on storage.objects for insert to authenticated
+  with check (bucket_id = 'delivery-proof' and (storage.foldername(name))[1] = (select public.current_merchant_id())::text
+              and ((select public.has_permission('rider.app')) or (select public.has_permission('own_delivery.dispatch'))));
+
+do $$
+declare
+  v text := replace(pg_get_functiondef('public.file_access(text,text)'::regprocedure), E'\r', '');
+  v_at text := '    when ''documents'' then case p_action';
+begin
+  if position('delivery-proof' in v) > 0 then
+    return;
+  end if;
+  if position(v_at in v) = 0 then
+    raise exception 'own delivery: file_access has changed; add the delivery-proof bucket by hand';
+  end if;
+  v := replace(v, v_at, $b$    when 'delivery-proof' then case p_action
+      when 'read' then public.has_permission('own_delivery.view') or public.has_permission('rider.app')
+      when 'write' then public.has_permission('rider.app') or public.has_permission('own_delivery.dispatch') end
+$b$ || v_at);
+  execute v;
+end $$;
+
 -- ---------------------------------------------------------------- store reset
 do $$
 declare
@@ -2058,28 +2436,33 @@ revoke all on function public._od_role_grants(), public._od_settings(), public._
   public._od_shipment_before_update(), public._od_put_settings(jsonb), public._od_reason_ok(text), public._od_items_back(uuid, jsonb),
   public._od_refusal_charge(uuid), public._od_approval_kind(public.own_parcels, jsonb), public._od_outcome(uuid, jsonb, uuid, text),
   public._od_request(public.own_parcels, jsonb, text), public._od_me(), public._od_rider_parcel_json(uuid), public._od_my_parcel(text),
-  public._od_open_run(uuid, text), public._od_rider_ok(uuid), public._od_parcel_json(uuid)
+  public._od_open_run(uuid, text), public._od_rider_ok(uuid), public._od_parcel_json(uuid),
+  public._od_items_from(uuid, jsonb), public._od_cash_check(public.riders, text), public._od_unpaid_fees(uuid), public._od_settle_cod(uuid, uuid)
   from public, anon, authenticated;
 
 revoke all on function public.own_delivery_settings(), public.own_delivery_set_enabled(boolean, text), public.own_delivery_save_settings(jsonb),
   public.riders_list(), public.rider_save(jsonb), public.rider_deactivate(uuid), public.rider_fee_rules_save(jsonb),
   public.rider_my_day(), public.rider_parcel(text), public.rider_record_outcome(uuid, jsonb), public.rider_request_approval(uuid, jsonb),
   public.rider_cancel_approval(uuid), public.rider_log_call(uuid, text), public.rider_my_cash(),
-  public.dispatch_assign(uuid[], uuid), public.dispatch_unassign(uuid[]), public.dispatch_scan(text, uuid, text),
+  public.dispatch_assign(uuid[], uuid, text), public.dispatch_unassign(uuid[]), public.dispatch_scan(text, uuid, text, text),
   public.own_parcel_reschedule(uuid, date, text), public.own_parcel_record_outcome(uuid, jsonb), public.own_parcel_correct(uuid, public.shipment_status, text),
   public.own_delivery_approvals_list(text), public.own_delivery_approval_decide(uuid, boolean, text), public.own_parcels_list(jsonb),
   public.own_parcel_timeline(uuid), public.own_delivery_overview(date), public.rider_balances(), public.receive_handover(uuid, numeric, text[], text),
-  public.rider_cash_adjust(uuid, numeric, text), public.own_delivery_report(date, date)
+  public.rider_cash_adjust(uuid, numeric, text), public.own_delivery_report(date, date),
+  public.rider_handover_preview(uuid), public.rider_fee_pay(uuid, numeric, text), public.rider_cash_history(uuid),
+  public.own_delivery_runs(date), public.rider_partial_preview(uuid, jsonb)
   from public, anon;
 grant execute on function public.own_delivery_settings(), public.own_delivery_set_enabled(boolean, text), public.own_delivery_save_settings(jsonb),
   public.riders_list(), public.rider_save(jsonb), public.rider_deactivate(uuid), public.rider_fee_rules_save(jsonb),
   public.rider_my_day(), public.rider_parcel(text), public.rider_record_outcome(uuid, jsonb), public.rider_request_approval(uuid, jsonb),
   public.rider_cancel_approval(uuid), public.rider_log_call(uuid, text), public.rider_my_cash(),
-  public.dispatch_assign(uuid[], uuid), public.dispatch_unassign(uuid[]), public.dispatch_scan(text, uuid, text),
+  public.dispatch_assign(uuid[], uuid, text), public.dispatch_unassign(uuid[]), public.dispatch_scan(text, uuid, text, text),
   public.own_parcel_reschedule(uuid, date, text), public.own_parcel_record_outcome(uuid, jsonb), public.own_parcel_correct(uuid, public.shipment_status, text),
   public.own_delivery_approvals_list(text), public.own_delivery_approval_decide(uuid, boolean, text), public.own_parcels_list(jsonb),
   public.own_parcel_timeline(uuid), public.own_delivery_overview(date), public.rider_balances(), public.receive_handover(uuid, numeric, text[], text),
-  public.rider_cash_adjust(uuid, numeric, text), public.own_delivery_report(date, date)
+  public.rider_cash_adjust(uuid, numeric, text), public.own_delivery_report(date, date),
+  public.rider_handover_preview(uuid), public.rider_fee_pay(uuid, numeric, text), public.rider_cash_history(uuid),
+  public.own_delivery_runs(date), public.rider_partial_preview(uuid, jsonb)
   to authenticated, service_role;
 
 revoke all on function public.track_parcel(text) from public;

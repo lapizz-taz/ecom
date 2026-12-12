@@ -5175,7 +5175,6 @@ CREATE TABLE rider_earnings (
   shipment_id TEXT CHECK (shipment_id IS NULL OR length(shipment_id) = 36),
   outcome TEXT NOT NULL,
   amount REAL NOT NULL,
-  paid_in TEXT CHECK (paid_in IS NULL OR length(paid_in) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   PRIMARY KEY (id),
   CONSTRAINT rider_earnings_amount_check CHECK (amount >= 0),
@@ -5190,6 +5189,31 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_earnings rows cannot be updat
 
 CREATE TRIGGER rider_earnings_no_delete BEFORE DELETE ON rider_earnings FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
 BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_earnings rows cannot be deleted; record a correcting entry instead'); END;
+
+CREATE TABLE rider_fee_payouts (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  rider_id TEXT NOT NULL CHECK (length(rider_id) = 36),
+  kind TEXT NOT NULL,
+  amount REAL NOT NULL,
+  handover_id TEXT CHECK (handover_id IS NULL OR length(handover_id) = 36),
+  note TEXT,
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT rider_fee_payouts_amount_check CHECK (amount > 0),
+  CONSTRAINT rider_fee_payouts_kind_check CHECK (kind IN ('KEPT_FROM_CASH', 'PAID')),
+  CONSTRAINT rider_fee_payouts_note_check CHECK ((note is null) or (length(note) <= 500)),
+  CONSTRAINT rider_fee_payouts_handover_id_fkey FOREIGN KEY (handover_id) REFERENCES rider_handovers (id),
+  CONSTRAINT rider_fee_payouts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT rider_fee_payouts_rider_id_fkey FOREIGN KEY (rider_id) REFERENCES riders (id)
+) STRICT;
+
+CREATE TRIGGER rider_fee_payouts_no_update BEFORE UPDATE ON rider_fee_payouts FOR EACH ROW
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_fee_payouts rows cannot be updated; record a correcting entry instead'); END;
+
+CREATE TRIGGER rider_fee_payouts_no_delete BEFORE DELETE ON rider_fee_payouts FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: rider_fee_payouts rows cannot be deleted; record a correcting entry instead'); END;
 
 CREATE TABLE rider_fee_rules (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
@@ -6892,6 +6916,8 @@ CREATE INDEX rider_cash_ledger_rider_idx ON rider_cash_ledger (merchant_id, ride
 CREATE INDEX rider_earnings_merchant_idx ON rider_earnings (merchant_id);
 
 CREATE INDEX rider_earnings_rider_idx ON rider_earnings (merchant_id, rider_id, created_at);
+
+CREATE INDEX rider_fee_payouts_rider_idx ON rider_fee_payouts (merchant_id, rider_id, created_at);
 
 CREATE INDEX rider_fee_rules_merchant_idx ON rider_fee_rules (merchant_id);
 
