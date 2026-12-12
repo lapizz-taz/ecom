@@ -986,6 +986,1584 @@
         }
       ],
       "aliases": ["pretzels"]
+    },
+    {
+      "id": "apple",
+      "en": "Apple",
+      "close": {
+        "en": "Pear"
+      },
+      "hints": [
+        {
+          "en": "Crunchy fruit"
+        },
+        {
+          "en": "Teacher's gift, red or green"
+        }
+      ],
+      "aliases": ["apples"]
+    },
+    {
+      "id": "orange",
+      "en": "Orange",
+      "close": {
+        "en": "Tangerine"
+      },
+      "hints": [
+        {
+          "en": "Citrus fruit"
+        },
+        {
+          "en": "Peel it, juicy segments"
+        }
+      ],
+      "aliases": ["oranges"]
+    },
+    {
+      "id": "pear",
+      "en": "Pear",
+      "close": {
+        "en": "Apple"
+      },
+      "hints": [
+        {
+          "en": "Green fruit"
+        },
+        {
+          "en": "Shaped like a light bulb"
+        }
+      ],
+      "aliases": ["pears"]
+    },
+    {
+      "id": "cherry",
+      "en": "Cherry",
+      "close": {
+        "en": "Plum"
+      },
+      "hints": [
+        {
+          "en": "Small fruit"
+        },
+        {
+          "en": "Red, with a stalk"
+        }
+      ],
+      "aliases": ["cherries"]
+    },
+    {
+      "id": "peach",
+      "en": "Peach",
+      "close": {
+        "en": "Apricot"
+      },
+      "hints": [
+        {
+          "en": "Summer fruit"
+        },
+        {
+          "en": "Fuzzy skin, big stone"
+        }
+      ],
+      "aliases": ["peaches"]
+    },
+    {
+      "id": "mango",
+      "en": "Mango",
+      "close": {
+        "en": "Papaya"
+      },
+      "hints": [
+        {
+          "en": "Tropical fruit"
+        },
+        {
+          "en": "Sweet orange flesh, large seed"
+        }
+      ],
+      "aliases": ["mangoes", "mangos"]
+    },
+    {
+      "id": "kiwi",
+      "en": "Kiwi",
+      "close": {
+        "en": "Gooseberry"
+      },
+      "hints": [
+        {
+          "en": "Small fruit"
+        },
+        {
+          "en": "Brown fuzzy, green inside"
+        }
+      ],
+      "aliases": ["kiwi fruit", "kiwifruit", "kiwis"]
+    },
+    {
+      "id": "blueberry",
+      "en": "Blueberry",
+      "close": {
+        "en": "Blackberry"
+      },
+      "hints": [
+        {
+          "en": "Tiny fruit"
+        },
+        {
+          "en": "Small, round, dark berry"
+        }
+      ],
+      "aliases": ["blueberries"]
+    },
+    {
+      "id": "raspberry",
+      "en": "Raspberry",
+      "close": {
+        "en": "Blackberry"
+      },
+      "hints": [
+        {
+          "en": "Red fruit"
+        },
+        {
+          "en": "Soft berry, hollow inside"
+        }
+      ],
+      "aliases": ["raspberries"]
+    },
+    {
+      "id": "lime",
+      "en": "Lime",
+      "close": {
+        "en": "Lemon"
+      },
+      "hints": [
+        {
+          "en": "Sour fruit"
+        },
+        {
+          "en": "Small green citrus"
+        }
+      ],
+      "aliases": ["limes"]
+    },
+    {
+      "id": "plum",
+      "en": "Plum",
+      "close": {
+        "en": "Prune"
+      },
+      "hints": [
+        {
+          "en": "Purple fruit"
+        },
+        {
+          "en": "Dried, it becomes a prune"
+        }
+      ],
+      "aliases": ["plums"]
+    },
+    {
+      "id": "pomegranate",
+      "en": "Pomegranate",
+      "close": {
+        "en": "Grapefruit"
+      },
+      "hints": [
+        {
+          "en": "Red fruit"
+        },
+        {
+          "en": "Hundreds of juicy seeds"
+        }
+      ],
+      "aliases": ["pomegranates"]
+    },
+    {
+      "id": "tomato",
+      "en": "Tomato",
+      "close": {
+        "en": "Red Pepper"
+      },
+      "hints": [
+        {
+          "en": "Red and round"
+        },
+        {
+          "en": "Ketchup is made from it"
+        }
+      ],
+      "aliases": ["tomatoes"]
+    },
+    {
+      "id": "cucumber",
+      "en": "Cucumber",
+      "close": {
+        "en": "Courgette"
+      },
+      "hints": [
+        {
+          "en": "Long and green"
+        },
+        {
+          "en": "Sliced on eyes at spas"
+        }
+      ],
+      "aliases": ["cucumbers"]
+    },
+    {
+      "id": "lettuce",
+      "en": "Lettuce",
+      "close": {
+        "en": "Cabbage"
+      },
+      "hints": [
+        {
+          "en": "Leafy green"
+        },
+        {
+          "en": "Crisp leaves in salads"
+        }
+      ],
+      "aliases": ["lettuces"]
+    },
+    {
+      "id": "cabbage",
+      "en": "Cabbage",
+      "close": {
+        "en": "Lettuce"
+      },
+      "hints": [
+        {
+          "en": "Leafy ball"
+        },
+        {
+          "en": "Coleslaw's main vegetable"
+        }
+      ],
+      "aliases": ["cabbages"]
+    },
+    {
+      "id": "garlic",
+      "en": "Garlic",
+      "close": {
+        "en": "Ginger"
+      },
+      "hints": [
+        {
+          "en": "Strong smell"
+        },
+        {
+          "en": "Cloves that scare vampires"
+        }
+      ],
+      "aliases": ["garlic clove"]
+    },
+    {
+      "id": "corn-on-the-cob",
+      "en": "Corn on the Cob",
+      "close": {
+        "en": "Popcorn"
+      },
+      "hints": [
+        {
+          "en": "Summer side"
+        },
+        {
+          "en": "Yellow kernels, eaten by hand"
+        }
+      ],
+      "aliases": ["corn", "sweetcorn", "maize"]
+    },
+    {
+      "id": "peas",
+      "en": "Peas",
+      "close": {
+        "en": "Green Beans"
+      },
+      "hints": [
+        {
+          "en": "Tiny and green"
+        },
+        {
+          "en": "Little balls from a pod"
+        }
+      ],
+      "aliases": ["pea", "green peas"]
+    },
+    {
+      "id": "spinach",
+      "en": "Spinach",
+      "close": {
+        "en": "Kale"
+      },
+      "hints": [
+        {
+          "en": "Leafy vegetable"
+        },
+        {
+          "en": "Gives the sailor his strength"
+        }
+      ]
+    },
+    {
+      "id": "bell-pepper",
+      "en": "Bell Pepper",
+      "close": {
+        "en": "Chilli"
+      },
+      "hints": [
+        {
+          "en": "Crunchy vegetable"
+        },
+        {
+          "en": "Red, yellow or green, hollow"
+        }
+      ],
+      "aliases": ["capsicum", "sweet pepper", "peppers"]
+    },
+    {
+      "id": "chilli",
+      "en": "Chilli",
+      "close": {
+        "en": "Bell Pepper"
+      },
+      "hints": [
+        {
+          "en": "Very hot"
+        },
+        {
+          "en": "Small, red and fiery"
+        }
+      ],
+      "aliases": ["chili", "chilli pepper", "chillies", "chilies"]
+    },
+    {
+      "id": "aubergine",
+      "en": "Aubergine",
+      "close": {
+        "en": "Courgette"
+      },
+      "hints": [
+        {
+          "en": "Purple vegetable"
+        },
+        {
+          "en": "Shiny, dark and egg-shaped"
+        }
+      ],
+      "aliases": ["eggplant", "aubergines", "eggplants"]
+    },
+    {
+      "id": "cauliflower",
+      "en": "Cauliflower",
+      "close": {
+        "en": "Broccoli"
+      },
+      "hints": [
+        {
+          "en": "White vegetable"
+        },
+        {
+          "en": "Looks like a little cloud"
+        }
+      ]
+    },
+    {
+      "id": "celery",
+      "en": "Celery",
+      "close": {
+        "en": "Rhubarb"
+      },
+      "hints": [
+        {
+          "en": "Crunchy sticks"
+        },
+        {
+          "en": "Pale green stalks, very watery"
+        }
+      ]
+    },
+    {
+      "id": "sweet-potato",
+      "en": "Sweet Potato",
+      "close": {
+        "en": "Pumpkin"
+      },
+      "hints": [
+        {
+          "en": "Orange root"
+        },
+        {
+          "en": "Orange-fleshed, baked or fried"
+        }
+      ],
+      "aliases": ["sweet potatoes", "yam"]
+    },
+    {
+      "id": "beetroot",
+      "en": "Beetroot",
+      "close": {
+        "en": "Radish"
+      },
+      "hints": [
+        {
+          "en": "Purple root"
+        },
+        {
+          "en": "Stains your fingers deep red"
+        }
+      ],
+      "aliases": ["beet", "beets", "beetroots"]
+    },
+    {
+      "id": "peanut",
+      "en": "Peanut",
+      "close": {
+        "en": "Almond"
+      },
+      "hints": [
+        {
+          "en": "Salty snack"
+        },
+        {
+          "en": "Grows underground, in shells"
+        }
+      ],
+      "aliases": ["peanuts", "groundnut", "groundnuts"]
+    },
+    {
+      "id": "almond",
+      "en": "Almond",
+      "close": {
+        "en": "Walnut"
+      },
+      "hints": [
+        {
+          "en": "Healthy nut"
+        },
+        {
+          "en": "Makes a dairy-free milk"
+        }
+      ],
+      "aliases": ["almonds"]
+    },
+    {
+      "id": "rice",
+      "en": "Rice",
+      "close": {
+        "en": "Pasta"
+      },
+      "hints": [
+        {
+          "en": "Tiny grains"
+        },
+        {
+          "en": "Boiled white grains, side dish"
+        }
+      ]
+    },
+    {
+      "id": "bread",
+      "en": "Bread",
+      "close": {
+        "en": "Toast"
+      },
+      "hints": [
+        {
+          "en": "Bakery staple"
+        },
+        {
+          "en": "Sliced loaf for sandwiches"
+        }
+      ],
+      "aliases": ["loaf", "bread loaf"]
+    },
+    {
+      "id": "egg",
+      "en": "Egg",
+      "close": {
+        "en": "Omelette"
+      },
+      "hints": [
+        {
+          "en": "Breakfast item"
+        },
+        {
+          "en": "Hens lay it"
+        }
+      ],
+      "aliases": ["eggs", "boiled egg"]
+    },
+    {
+      "id": "butter",
+      "en": "Butter",
+      "close": {
+        "en": "Margarine"
+      },
+      "hints": [
+        {
+          "en": "Yellow spread"
+        },
+        {
+          "en": "Melts on warm toast"
+        }
+      ]
+    },
+    {
+      "id": "milk",
+      "en": "Milk",
+      "close": {
+        "en": "Cream"
+      },
+      "hints": [
+        {
+          "en": "White drink"
+        },
+        {
+          "en": "Comes from cows"
+        }
+      ]
+    },
+    {
+      "id": "sugar",
+      "en": "Sugar",
+      "close": {
+        "en": "Honey"
+      },
+      "hints": [
+        {
+          "en": "Sweet crystals"
+        },
+        {
+          "en": "Spoonful stirred into tea"
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "en": "Salt",
+      "close": {
+        "en": "Sugar"
+      },
+      "hints": [
+        {
+          "en": "Table seasoning"
+        },
+        {
+          "en": "White crystals from the sea"
+        }
+      ]
+    },
+    {
+      "id": "olive-oil",
+      "en": "Olive Oil",
+      "close": {
+        "en": "Vinegar"
+      },
+      "hints": [
+        {
+          "en": "Cooking liquid"
+        },
+        {
+          "en": "Pressed from small green fruit"
+        }
+      ]
+    },
+    {
+      "id": "vinegar",
+      "en": "Vinegar",
+      "close": {
+        "en": "Lemon Juice"
+      },
+      "hints": [
+        {
+          "en": "Sour liquid"
+        },
+        {
+          "en": "Sprinkled on chips"
+        }
+      ]
+    },
+    {
+      "id": "jam",
+      "en": "Jam",
+      "close": {
+        "en": "Jelly"
+      },
+      "hints": [
+        {
+          "en": "Fruit spread"
+        },
+        {
+          "en": "Sweet and sticky on toast"
+        }
+      ],
+      "aliases": ["jelly jam", "preserves"]
+    },
+    {
+      "id": "mayonnaise",
+      "en": "Mayonnaise",
+      "close": {
+        "en": "Ketchup"
+      },
+      "hints": [
+        {
+          "en": "White sauce"
+        },
+        {
+          "en": "Creamy, eggs and oil"
+        }
+      ],
+      "aliases": ["mayo"]
+    },
+    {
+      "id": "pickle",
+      "en": "Pickle",
+      "close": {
+        "en": "Olive"
+      },
+      "hints": [
+        {
+          "en": "Sour snack"
+        },
+        {
+          "en": "Cucumber kept in brine"
+        }
+      ],
+      "aliases": ["pickles", "gherkin", "gherkins"]
+    },
+    {
+      "id": "gravy",
+      "en": "Gravy",
+      "close": {
+        "en": "Soup"
+      },
+      "hints": [
+        {
+          "en": "Brown sauce"
+        },
+        {
+          "en": "Poured over a roast dinner"
+        }
+      ]
+    },
+    {
+      "id": "whipped-cream",
+      "en": "Whipped Cream",
+      "close": {
+        "en": "Ice Cream"
+      },
+      "hints": [
+        {
+          "en": "Fluffy topping"
+        },
+        {
+          "en": "Sprayed on desserts"
+        }
+      ]
+    },
+    {
+      "id": "maple-syrup",
+      "en": "Maple Syrup",
+      "close": {
+        "en": "Honey"
+      },
+      "hints": [
+        {
+          "en": "Sticky topping"
+        },
+        {
+          "en": "Poured over pancakes, from trees"
+        }
+      ],
+      "aliases": ["syrup"]
+    },
+    {
+      "id": "mac-and-cheese",
+      "en": "Mac and Cheese",
+      "close": {
+        "en": "Lasagna"
+      },
+      "hints": [
+        {
+          "en": "Comfort food"
+        },
+        {
+          "en": "Pasta in a gooey sauce"
+        }
+      ],
+      "aliases": ["macaroni and cheese", "macaroni cheese", "mac n cheese"]
+    },
+    {
+      "id": "ravioli",
+      "en": "Ravioli",
+      "close": {
+        "en": "Dumpling"
+      },
+      "hints": [
+        {
+          "en": "Italian dish"
+        },
+        {
+          "en": "Stuffed little pasta squares"
+        }
+      ]
+    },
+    {
+      "id": "ramen",
+      "en": "Ramen",
+      "close": {
+        "en": "Pho"
+      },
+      "hints": [
+        {
+          "en": "Noodle bowl"
+        },
+        {
+          "en": "Japanese broth with toppings"
+        }
+      ],
+      "aliases": ["ramen noodles"]
+    },
+    {
+      "id": "fish-and-chips",
+      "en": "Fish and Chips",
+      "close": {
+        "en": "Fish Fingers"
+      },
+      "hints": [
+        {
+          "en": "Seaside meal"
+        },
+        {
+          "en": "Battered cod with fries"
+        }
+      ],
+      "aliases": ["fish 'n' chips", "fish n chips"]
+    },
+    {
+      "id": "roast-turkey",
+      "en": "Roast Turkey",
+      "close": {
+        "en": "Roast Chicken"
+      },
+      "hints": [
+        {
+          "en": "Festive meal"
+        },
+        {
+          "en": "Big bird, carved at table"
+        }
+      ]
+    },
+    {
+      "id": "spare-ribs",
+      "en": "Spare Ribs",
+      "close": {
+        "en": "Pork Chop"
+      },
+      "hints": [
+        {
+          "en": "Messy meat"
+        },
+        {
+          "en": "Sticky barbecue bones"
+        }
+      ],
+      "aliases": ["ribs", "bbq ribs"]
+    },
+    {
+      "id": "kebab",
+      "en": "Kebab",
+      "close": {
+        "en": "Burger"
+      },
+      "hints": [
+        {
+          "en": "Late-night food"
+        },
+        {
+          "en": "Meat on a skewer"
+        }
+      ],
+      "aliases": ["kebabs", "shish kebab", "kabob"]
+    },
+    {
+      "id": "spring-roll",
+      "en": "Spring Roll",
+      "close": {
+        "en": "Egg Roll"
+      },
+      "hints": [
+        {
+          "en": "Crispy starter"
+        },
+        {
+          "en": "Fried wrapper, vegetables inside"
+        }
+      ],
+      "aliases": ["spring rolls"]
+    },
+    {
+      "id": "fried-rice",
+      "en": "Fried Rice",
+      "close": {
+        "en": "Risotto"
+      },
+      "hints": [
+        {
+          "en": "Takeaway dish"
+        },
+        {
+          "en": "Grains tossed in a wok"
+        }
+      ],
+      "aliases": ["egg fried rice"]
+    },
+    {
+      "id": "stew",
+      "en": "Stew",
+      "close": {
+        "en": "Soup"
+      },
+      "hints": [
+        {
+          "en": "Slow-cooked meal"
+        },
+        {
+          "en": "Chunky meat and vegetables"
+        }
+      ],
+      "aliases": ["stews", "casserole"]
+    },
+    {
+      "id": "chicken-nuggets",
+      "en": "Chicken Nuggets",
+      "close": {
+        "en": "Fish Fingers"
+      },
+      "hints": [
+        {
+          "en": "Kids' meal"
+        },
+        {
+          "en": "Bite-size breaded pieces"
+        }
+      ],
+      "aliases": ["nuggets", "chicken nugget"]
+    },
+    {
+      "id": "grilled-cheese",
+      "en": "Grilled Cheese",
+      "close": {
+        "en": "Toastie"
+      },
+      "hints": [
+        {
+          "en": "Melty snack"
+        },
+        {
+          "en": "Toasted sandwich, oozing inside"
+        }
+      ],
+      "aliases": ["grilled cheese sandwich", "cheese toastie"]
+    },
+    {
+      "id": "chicken-wings",
+      "en": "Chicken Wings",
+      "close": {
+        "en": "Drumsticks"
+      },
+      "hints": [
+        {
+          "en": "Party food"
+        },
+        {
+          "en": "Spicy, saucy, eaten with fingers"
+        }
+      ],
+      "aliases": ["wings", "buffalo wings", "hot wings"]
+    },
+    {
+      "id": "mashed-potatoes",
+      "en": "Mashed Potatoes",
+      "close": {
+        "en": "Chips"
+      },
+      "hints": [
+        {
+          "en": "Side dish"
+        },
+        {
+          "en": "Creamy, with butter and milk"
+        }
+      ],
+      "aliases": ["mash", "mashed potato", "mashed spuds"]
+    },
+    {
+      "id": "fish-fingers",
+      "en": "Fish Fingers",
+      "close": {
+        "en": "Chicken Nuggets"
+      },
+      "hints": [
+        {
+          "en": "Freezer food"
+        },
+        {
+          "en": "Breaded strips from the sea"
+        }
+      ],
+      "aliases": ["fish sticks", "fish finger"]
+    },
+    {
+      "id": "hummus",
+      "en": "Hummus",
+      "close": {
+        "en": "Guacamole"
+      },
+      "hints": [
+        {
+          "en": "Creamy dip"
+        },
+        {
+          "en": "Chickpeas blended with tahini"
+        }
+      ],
+      "aliases": ["houmous", "hummous"]
+    },
+    {
+      "id": "garlic-bread",
+      "en": "Garlic Bread",
+      "close": {
+        "en": "Toast"
+      },
+      "hints": [
+        {
+          "en": "Side dish"
+        },
+        {
+          "en": "Buttery slices, strong smell"
+        }
+      ]
+    },
+    {
+      "id": "baked-beans",
+      "en": "Baked Beans",
+      "close": {
+        "en": "Peas"
+      },
+      "hints": [
+        {
+          "en": "Breakfast side"
+        },
+        {
+          "en": "Tinned, in tomato sauce"
+        }
+      ],
+      "aliases": ["beans", "beans on toast"]
+    },
+    {
+      "id": "scrambled-eggs",
+      "en": "Scrambled Eggs",
+      "close": {
+        "en": "Omelette"
+      },
+      "hints": [
+        {
+          "en": "Breakfast dish"
+        },
+        {
+          "en": "Stirred in a pan, fluffy"
+        }
+      ],
+      "aliases": ["scrambled egg"]
+    },
+    {
+      "id": "cheesecake",
+      "en": "Cheesecake",
+      "close": {
+        "en": "Sponge Cake"
+      },
+      "hints": [
+        {
+          "en": "Rich dessert"
+        },
+        {
+          "en": "Creamy filling, biscuit base"
+        }
+      ],
+      "aliases": ["cheesecakes"]
+    },
+    {
+      "id": "birthday-cake",
+      "en": "Birthday Cake",
+      "close": {
+        "en": "Cupcake"
+      },
+      "hints": [
+        {
+          "en": "Party dessert"
+        },
+        {
+          "en": "Blow out the candles"
+        }
+      ],
+      "aliases": ["birthday cakes"]
+    },
+    {
+      "id": "muffin",
+      "en": "Muffin",
+      "close": {
+        "en": "Cupcake"
+      },
+      "hints": [
+        {
+          "en": "Bakery treat"
+        },
+        {
+          "en": "Domed top, maybe blueberries"
+        }
+      ],
+      "aliases": ["muffins"]
+    },
+    {
+      "id": "jelly",
+      "en": "Jelly",
+      "close": {
+        "en": "Pudding"
+      },
+      "hints": [
+        {
+          "en": "Wobbly dessert"
+        },
+        {
+          "en": "Shakes on the plate"
+        }
+      ],
+      "aliases": ["jello", "jellies", "gelatin"]
+    },
+    {
+      "id": "cotton-candy",
+      "en": "Cotton Candy",
+      "close": {
+        "en": "Marshmallow"
+      },
+      "hints": [
+        {
+          "en": "Fairground treat"
+        },
+        {
+          "en": "Pink fluffy sugar cloud"
+        }
+      ],
+      "aliases": ["candy floss", "fairy floss"]
+    },
+    {
+      "id": "gummy-bears",
+      "en": "Gummy Bears",
+      "close": {
+        "en": "Jelly Beans"
+      },
+      "hints": [
+        {
+          "en": "Chewy sweets"
+        },
+        {
+          "en": "Little coloured animal shapes"
+        }
+      ],
+      "aliases": ["gummies", "gummy bear", "jelly babies"]
+    },
+    {
+      "id": "chewing-gum",
+      "en": "Chewing Gum",
+      "close": {
+        "en": "Mint"
+      },
+      "hints": [
+        {
+          "en": "Sticky treat"
+        },
+        {
+          "en": "Blow bubbles, never swallow"
+        }
+      ],
+      "aliases": ["gum", "bubble gum", "bubblegum"]
+    },
+    {
+      "id": "caramel",
+      "en": "Caramel",
+      "close": {
+        "en": "Toffee"
+      },
+      "hints": [
+        {
+          "en": "Golden sweet"
+        },
+        {
+          "en": "Melted sugar, brown and sticky"
+        }
+      ],
+      "aliases": ["caramels"]
+    },
+    {
+      "id": "custard",
+      "en": "Custard",
+      "close": {
+        "en": "Pudding"
+      },
+      "hints": [
+        {
+          "en": "Yellow dessert"
+        },
+        {
+          "en": "Warm, poured over apple crumble"
+        }
+      ]
+    },
+    {
+      "id": "tiramisu",
+      "en": "Tiramisu",
+      "close": {
+        "en": "Trifle"
+      },
+      "hints": [
+        {
+          "en": "Italian dessert"
+        },
+        {
+          "en": "Coffee-soaked layers with cocoa"
+        }
+      ]
+    },
+    {
+      "id": "ice-lolly",
+      "en": "Ice Lolly",
+      "close": {
+        "en": "Ice Cream"
+      },
+      "hints": [
+        {
+          "en": "Summer treat"
+        },
+        {
+          "en": "Frozen juice on a stick"
+        }
+      ],
+      "aliases": ["ice pop", "ice lollies"]
+    },
+    {
+      "id": "candy-cane",
+      "en": "Candy Cane",
+      "close": {
+        "en": "Lollipop"
+      },
+      "hints": [
+        {
+          "en": "Festive sweet"
+        },
+        {
+          "en": "Striped red and white hook"
+        }
+      ],
+      "aliases": ["candy canes"]
+    },
+    {
+      "id": "gingerbread-man",
+      "en": "Gingerbread Man",
+      "close": {
+        "en": "Cookie"
+      },
+      "hints": [
+        {
+          "en": "Festive biscuit"
+        },
+        {
+          "en": "Spiced biscuit with a face"
+        }
+      ],
+      "aliases": ["gingerbread", "gingerbread men"]
+    },
+    {
+      "id": "banana-split",
+      "en": "Banana Split",
+      "close": {
+        "en": "Sundae"
+      },
+      "hints": [
+        {
+          "en": "Diner dessert"
+        },
+        {
+          "en": "Halved fruit under ice cream"
+        }
+      ]
+    },
+    {
+      "id": "fruit-salad",
+      "en": "Fruit Salad",
+      "close": {
+        "en": "Smoothie"
+      },
+      "hints": [
+        {
+          "en": "Healthy dessert"
+        },
+        {
+          "en": "Chopped pieces of many kinds"
+        }
+      ]
+    },
+    {
+      "id": "cinnamon-roll",
+      "en": "Cinnamon Roll",
+      "close": {
+        "en": "Croissant"
+      },
+      "hints": [
+        {
+          "en": "Sweet pastry"
+        },
+        {
+          "en": "Spiral bun with icing"
+        }
+      ],
+      "aliases": ["cinnamon bun", "cinnamon rolls"]
+    },
+    {
+      "id": "churros",
+      "en": "Churros",
+      "close": {
+        "en": "Doughnut"
+      },
+      "hints": [
+        {
+          "en": "Fried treat"
+        },
+        {
+          "en": "Sugary sticks dipped in chocolate"
+        }
+      ],
+      "aliases": ["churro"]
+    },
+    {
+      "id": "crepe",
+      "en": "Crepe",
+      "close": {
+        "en": "Pancake"
+      },
+      "hints": [
+        {
+          "en": "French dessert"
+        },
+        {
+          "en": "Very thin, folded, with fillings"
+        }
+      ],
+      "aliases": ["crepes"]
+    },
+    {
+      "id": "sundae",
+      "en": "Sundae",
+      "close": {
+        "en": "Milkshake"
+      },
+      "hints": [
+        {
+          "en": "Ice cream treat"
+        },
+        {
+          "en": "Sauce, nuts, cherry on top"
+        }
+      ],
+      "aliases": ["sundaes", "ice cream sundae"]
+    },
+    {
+      "id": "lemonade",
+      "en": "Lemonade",
+      "close": {
+        "en": "Iced Tea"
+      },
+      "hints": [
+        {
+          "en": "Summer drink"
+        },
+        {
+          "en": "Sour fruit, sugar and water"
+        }
+      ],
+      "aliases": ["lemonades"]
+    },
+    {
+      "id": "hot-chocolate",
+      "en": "Hot Chocolate",
+      "close": {
+        "en": "Coffee"
+      },
+      "hints": [
+        {
+          "en": "Winter drink"
+        },
+        {
+          "en": "Cocoa with marshmallows"
+        }
+      ],
+      "aliases": ["cocoa", "hot cocoa"]
+    },
+    {
+      "id": "smoothie",
+      "en": "Smoothie",
+      "close": {
+        "en": "Milkshake"
+      },
+      "hints": [
+        {
+          "en": "Healthy drink"
+        },
+        {
+          "en": "Blended fruit in a glass"
+        }
+      ],
+      "aliases": ["smoothies"]
+    },
+    {
+      "id": "iced-tea",
+      "en": "Iced Tea",
+      "close": {
+        "en": "Lemonade"
+      },
+      "hints": [
+        {
+          "en": "Cold drink"
+        },
+        {
+          "en": "Brewed leaves served over ice"
+        }
+      ],
+      "aliases": ["ice tea"]
+    },
+    {
+      "id": "fizzy-drink",
+      "en": "Fizzy Drink",
+      "close": {
+        "en": "Juice"
+      },
+      "hints": [
+        {
+          "en": "Sugary bubbles"
+        },
+        {
+          "en": "Sweet, sold in cans"
+        }
+      ],
+      "aliases": ["soda", "soft drink", "pop", "fizzy pop"]
+    },
+    {
+      "id": "cappuccino",
+      "en": "Cappuccino",
+      "close": {
+        "en": "Latte"
+      },
+      "hints": [
+        {
+          "en": "Café order"
+        },
+        {
+          "en": "Espresso topped with frothy milk"
+        }
+      ],
+      "aliases": ["cappuccinos"]
+    },
+    {
+      "id": "espresso",
+      "en": "Espresso",
+      "close": {
+        "en": "Cappuccino"
+      },
+      "hints": [
+        {
+          "en": "Strong drink"
+        },
+        {
+          "en": "Tiny cup, quick shot"
+        }
+      ],
+      "aliases": ["espressos"]
+    },
+    {
+      "id": "green-tea",
+      "en": "Green Tea",
+      "close": {
+        "en": "Herbal Tea"
+      },
+      "hints": [
+        {
+          "en": "Healthy drink"
+        },
+        {
+          "en": "Japanese cup, leaves not black"
+        }
+      ]
+    },
+    {
+      "id": "crisps",
+      "en": "Crisps",
+      "close": {
+        "en": "Popcorn"
+      },
+      "hints": [
+        {
+          "en": "Salty snack"
+        },
+        {
+          "en": "Thin fried potato slices"
+        }
+      ],
+      "aliases": ["potato chips", "crisp"]
+    },
+    {
+      "id": "granola",
+      "en": "Granola",
+      "close": {
+        "en": "Muesli"
+      },
+      "hints": [
+        {
+          "en": "Breakfast bowl"
+        },
+        {
+          "en": "Toasted oats, nuts and honey"
+        }
+      ]
+    },
+    {
+      "id": "tofu",
+      "en": "Tofu",
+      "close": {
+        "en": "Cheese"
+      },
+      "hints": [
+        {
+          "en": "Vegan protein"
+        },
+        {
+          "en": "Soybean curd in blocks"
+        }
+      ],
+      "aliases": ["bean curd"]
+    },
+    {
+      "id": "ham",
+      "en": "Ham",
+      "close": {
+        "en": "Bacon"
+      },
+      "hints": [
+        {
+          "en": "Sandwich meat"
+        },
+        {
+          "en": "Pink slices from a pig"
+        }
+      ]
+    },
+    {
+      "id": "lobster",
+      "en": "Lobster",
+      "close": {
+        "en": "Crab"
+      },
+      "hints": [
+        {
+          "en": "Fancy seafood"
+        },
+        {
+          "en": "Red claws, dipped in butter"
+        }
+      ],
+      "aliases": ["lobsters"]
+    },
+    {
+      "id": "coleslaw",
+      "en": "Coleslaw",
+      "close": {
+        "en": "Potato Salad"
+      },
+      "hints": [
+        {
+          "en": "Side salad"
+        },
+        {
+          "en": "Shredded cabbage in mayo"
+        }
+      ],
+      "aliases": ["slaw"]
+    },
+    {
+      "id": "soy-sauce",
+      "en": "Soy Sauce",
+      "close": {
+        "en": "Fish Sauce"
+      },
+      "hints": [
+        {
+          "en": "Asian condiment"
+        },
+        {
+          "en": "Salty dip for sushi"
+        }
+      ],
+      "aliases": ["soya sauce", "soy"]
+    },
+    {
+      "id": "pork-chop",
+      "en": "Pork Chop",
+      "close": {
+        "en": "Lamb Chop"
+      },
+      "hints": [
+        {
+          "en": "Dinner meat"
+        },
+        {
+          "en": "Bone-in cut from a pig"
+        }
+      ],
+      "aliases": ["pork chops"]
+    },
+    {
+      "id": "jelly-beans",
+      "en": "Jelly Beans",
+      "close": {
+        "en": "Gummy Bears"
+      },
+      "hints": [
+        {
+          "en": "Candy jar"
+        },
+        {
+          "en": "Tiny chewy ovals, every flavour"
+        }
+      ],
+      "aliases": ["jellybeans", "jelly bean"]
+    },
+    {
+      "id": "fortune-cookie",
+      "en": "Fortune Cookie",
+      "close": {
+        "en": "Cracker"
+      },
+      "hints": [
+        {
+          "en": "Takeaway treat"
+        },
+        {
+          "en": "Crack it, read message"
+        }
+      ],
+      "aliases": ["fortune cookies"]
     }
   ]
 }

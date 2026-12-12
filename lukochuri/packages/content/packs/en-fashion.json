@@ -515,6 +515,1078 @@
         }
       ],
       "aliases": ["cardi"]
+    },
+    {
+      "id": "t-shirt",
+      "en": "T-Shirt",
+      "close": {
+        "en": "Polo Shirt"
+      },
+      "hints": [
+        {
+          "en": "Casual top"
+        },
+        {
+          "en": "Short sleeves, printed slogan"
+        }
+      ],
+      "aliases": ["tee", "t shirt", "tshirt", "t-shirts"]
+    },
+    {
+      "id": "polo-shirt",
+      "en": "Polo Shirt",
+      "close": {
+        "en": "T-Shirt"
+      },
+      "hints": [
+        {
+          "en": "Smart casual"
+        },
+        {
+          "en": "Collar, buttons, short sleeves"
+        }
+      ],
+      "aliases": ["polo", "polo shirts"]
+    },
+    {
+      "id": "blouse",
+      "en": "Blouse",
+      "close": {
+        "en": "Shirt"
+      },
+      "hints": [
+        {
+          "en": "Office wear"
+        },
+        {
+          "en": "Silky women's top"
+        }
+      ],
+      "aliases": ["blouses"]
+    },
+    {
+      "id": "tank-top",
+      "en": "Tank Top",
+      "close": {
+        "en": "Crop Top"
+      },
+      "hints": [
+        {
+          "en": "Gym wear"
+        },
+        {
+          "en": "No sleeves at all"
+        }
+      ],
+      "aliases": ["vest top", "singlet", "tank tops"]
+    },
+    {
+      "id": "crop-top",
+      "en": "Crop Top",
+      "close": {
+        "en": "Tank Top"
+      },
+      "hints": [
+        {
+          "en": "Short shirt"
+        },
+        {
+          "en": "Shows off your belly"
+        }
+      ],
+      "aliases": ["crop tops"]
+    },
+    {
+      "id": "sweater",
+      "en": "Sweater",
+      "close": {
+        "en": "Cardigan"
+      },
+      "hints": [
+        {
+          "en": "Winter top"
+        },
+        {
+          "en": "Knitted, pulled over your head"
+        }
+      ],
+      "aliases": ["jumper", "pullover", "sweaters", "jumpers"]
+    },
+    {
+      "id": "turtleneck",
+      "en": "Turtleneck",
+      "close": {
+        "en": "Sweater"
+      },
+      "hints": [
+        {
+          "en": "Cosy top"
+        },
+        {
+          "en": "High folded collar"
+        }
+      ],
+      "aliases": ["polo neck", "roll neck", "turtlenecks"]
+    },
+    {
+      "id": "blazer",
+      "en": "Blazer",
+      "close": {
+        "en": "Suit"
+      },
+      "hints": [
+        {
+          "en": "Smart jacket"
+        },
+        {
+          "en": "Over a shirt, for work"
+        }
+      ],
+      "aliases": ["blazers", "sports coat"]
+    },
+    {
+      "id": "waistcoat",
+      "en": "Waistcoat",
+      "close": {
+        "en": "Blazer"
+      },
+      "hints": [
+        {
+          "en": "Formal layer"
+        },
+        {
+          "en": "Sleeveless, buttoned under a jacket"
+        }
+      ],
+      "aliases": ["waistcoats"]
+    },
+    {
+      "id": "raincoat",
+      "en": "Raincoat",
+      "close": {
+        "en": "Trench Coat"
+      },
+      "hints": [
+        {
+          "en": "Wet weather"
+        },
+        {
+          "en": "Waterproof, with a hood"
+        }
+      ],
+      "aliases": ["rain jacket", "anorak", "raincoats"]
+    },
+    {
+      "id": "puffer-jacket",
+      "en": "Puffer Jacket",
+      "close": {
+        "en": "Raincoat"
+      },
+      "hints": [
+        {
+          "en": "Winter coat"
+        },
+        {
+          "en": "Padded and quilted, very warm"
+        }
+      ],
+      "aliases": ["puffer", "down jacket", "puffa jacket"]
+    },
+    {
+      "id": "denim-jacket",
+      "en": "Denim Jacket",
+      "close": {
+        "en": "Leather Jacket"
+      },
+      "hints": [
+        {
+          "en": "Casual layer"
+        },
+        {
+          "en": "Blue, matches your jeans"
+        }
+      ],
+      "aliases": ["jean jacket"]
+    },
+    {
+      "id": "overalls",
+      "en": "Overalls",
+      "close": {
+        "en": "Jumpsuit"
+      },
+      "hints": [
+        {
+          "en": "Workwear"
+        },
+        {
+          "en": "Bib with shoulder straps"
+        }
+      ],
+      "aliases": ["dungarees", "overall"]
+    },
+    {
+      "id": "jumpsuit",
+      "en": "Jumpsuit",
+      "close": {
+        "en": "Overalls"
+      },
+      "hints": [
+        {
+          "en": "One-piece outfit"
+        },
+        {
+          "en": "Top and trousers joined"
+        }
+      ],
+      "aliases": ["jumpsuits", "playsuit"]
+    },
+    {
+      "id": "shorts",
+      "en": "Shorts",
+      "close": {
+        "en": "Skirt"
+      },
+      "hints": [
+        {
+          "en": "Summer wear"
+        },
+        {
+          "en": "Trousers ending above knee"
+        }
+      ],
+      "aliases": ["board shorts"]
+    },
+    {
+      "id": "cargo-pants",
+      "en": "Cargo Pants",
+      "close": {
+        "en": "Jeans"
+      },
+      "hints": [
+        {
+          "en": "Casual trousers"
+        },
+        {
+          "en": "Lots of big side pockets"
+        }
+      ],
+      "aliases": ["cargo trousers", "cargos"]
+    },
+    {
+      "id": "leggings",
+      "en": "Leggings",
+      "close": {
+        "en": "Tights"
+      },
+      "hints": [
+        {
+          "en": "Stretchy wear"
+        },
+        {
+          "en": "Tight, for yoga or running"
+        }
+      ],
+      "aliases": ["yoga pants"]
+    },
+    {
+      "id": "sweatpants",
+      "en": "Sweatpants",
+      "close": {
+        "en": "Leggings"
+      },
+      "hints": [
+        {
+          "en": "Lazy day wear"
+        },
+        {
+          "en": "Soft, baggy, elastic waist"
+        }
+      ],
+      "aliases": ["joggers", "tracksuit bottoms", "trackies"]
+    },
+    {
+      "id": "maxi-dress",
+      "en": "Maxi Dress",
+      "close": {
+        "en": "Sundress"
+      },
+      "hints": [
+        {
+          "en": "Long outfit"
+        },
+        {
+          "en": "Floaty, down to ankles"
+        }
+      ],
+      "aliases": ["maxi", "maxi dresses"]
+    },
+    {
+      "id": "pencil-skirt",
+      "en": "Pencil Skirt",
+      "close": {
+        "en": "Miniskirt"
+      },
+      "hints": [
+        {
+          "en": "Office wear"
+        },
+        {
+          "en": "Tight, straight, to the knee"
+        }
+      ],
+      "aliases": ["pencil skirts"]
+    },
+    {
+      "id": "tutu",
+      "en": "Tutu",
+      "close": {
+        "en": "Ballet Shoes"
+      },
+      "hints": [
+        {
+          "en": "Dance outfit"
+        },
+        {
+          "en": "Stiff netting, ballerina's skirt"
+        }
+      ],
+      "aliases": ["tutus"]
+    },
+    {
+      "id": "kimono",
+      "en": "Kimono",
+      "close": {
+        "en": "Bathrobe"
+      },
+      "hints": [
+        {
+          "en": "Japanese wear"
+        },
+        {
+          "en": "Wide sleeves, tied sash"
+        }
+      ],
+      "aliases": ["kimonos"]
+    },
+    {
+      "id": "poncho",
+      "en": "Poncho",
+      "close": {
+        "en": "Cape"
+      },
+      "hints": [
+        {
+          "en": "Outerwear"
+        },
+        {
+          "en": "Blanket with a head hole"
+        }
+      ],
+      "aliases": ["ponchos"]
+    },
+    {
+      "id": "cape",
+      "en": "Cape",
+      "close": {
+        "en": "Poncho"
+      },
+      "hints": [
+        {
+          "en": "Costume piece"
+        },
+        {
+          "en": "Superheroes wear one"
+        }
+      ],
+      "aliases": ["cloak", "capes"]
+    },
+    {
+      "id": "bathrobe",
+      "en": "Bathrobe",
+      "close": {
+        "en": "Pyjamas"
+      },
+      "hints": [
+        {
+          "en": "Spa wear"
+        },
+        {
+          "en": "Fluffy, tied at waist"
+        }
+      ],
+      "aliases": ["robe", "dressing gown", "bathrobes"]
+    },
+    {
+      "id": "socks",
+      "en": "Socks",
+      "close": {
+        "en": "Slippers"
+      },
+      "hints": [
+        {
+          "en": "Footwear"
+        },
+        {
+          "en": "Always lost in the wash"
+        }
+      ],
+      "aliases": ["sock", "pair of socks"]
+    },
+    {
+      "id": "tights",
+      "en": "Tights",
+      "close": {
+        "en": "Leggings"
+      },
+      "hints": [
+        {
+          "en": "Legwear"
+        },
+        {
+          "en": "Thin, see-through, under dresses"
+        }
+      ],
+      "aliases": ["pantyhose", "stockings"]
+    },
+    {
+      "id": "gloves",
+      "en": "Gloves",
+      "close": {
+        "en": "Mittens"
+      },
+      "hints": [
+        {
+          "en": "Winter wear"
+        },
+        {
+          "en": "Five fingers to keep warm"
+        }
+      ],
+      "aliases": ["glove", "pair of gloves"]
+    },
+    {
+      "id": "mittens",
+      "en": "Mittens",
+      "close": {
+        "en": "Gloves"
+      },
+      "hints": [
+        {
+          "en": "Winter wear"
+        },
+        {
+          "en": "Thumb alone, no fingers"
+        }
+      ],
+      "aliases": ["mitten", "mitts"]
+    },
+    {
+      "id": "belt",
+      "en": "Belt",
+      "close": {
+        "en": "Suspenders"
+      },
+      "hints": [
+        {
+          "en": "Accessory"
+        },
+        {
+          "en": "Buckle holds up trousers"
+        }
+      ],
+      "aliases": ["belts"]
+    },
+    {
+      "id": "suspenders",
+      "en": "Suspenders",
+      "close": {
+        "en": "Belt"
+      },
+      "hints": [
+        {
+          "en": "Accessory"
+        },
+        {
+          "en": "Straps over your shoulders"
+        }
+      ],
+      "aliases": ["braces"]
+    },
+    {
+      "id": "cufflinks",
+      "en": "Cufflinks",
+      "close": {
+        "en": "Tie Clip"
+      },
+      "hints": [
+        {
+          "en": "Formal accessory"
+        },
+        {
+          "en": "Fasten a smart shirt's sleeves"
+        }
+      ],
+      "aliases": ["cufflink", "cuff links"]
+    },
+    {
+      "id": "baseball-cap",
+      "en": "Baseball Cap",
+      "close": {
+        "en": "Visor"
+      },
+      "hints": [
+        {
+          "en": "Casual hat"
+        },
+        {
+          "en": "Peak at the front"
+        }
+      ],
+      "aliases": ["cap", "caps", "snapback"]
+    },
+    {
+      "id": "cowboy-hat",
+      "en": "Cowboy Hat",
+      "close": {
+        "en": "Top Hat"
+      },
+      "hints": [
+        {
+          "en": "Wild West"
+        },
+        {
+          "en": "Wide brim, ranch wear"
+        }
+      ],
+      "aliases": ["cowboy hats"]
+    },
+    {
+      "id": "beret",
+      "en": "Beret",
+      "close": {
+        "en": "Beanie"
+      },
+      "hints": [
+        {
+          "en": "French hat"
+        },
+        {
+          "en": "Soft, flat and round, tilted"
+        }
+      ],
+      "aliases": ["berets"]
+    },
+    {
+      "id": "headband",
+      "en": "Headband",
+      "close": {
+        "en": "Scrunchie"
+      },
+      "hints": [
+        {
+          "en": "Hair accessory"
+        },
+        {
+          "en": "Keeps hair off your face"
+        }
+      ],
+      "aliases": ["headbands", "alice band", "hairband"]
+    },
+    {
+      "id": "scrunchie",
+      "en": "Scrunchie",
+      "close": {
+        "en": "Headband"
+      },
+      "hints": [
+        {
+          "en": "Hair accessory"
+        },
+        {
+          "en": "Fabric loop for a ponytail"
+        }
+      ],
+      "aliases": ["scrunchies", "hair tie"]
+    },
+    {
+      "id": "bandana",
+      "en": "Bandana",
+      "close": {
+        "en": "Scarf"
+      },
+      "hints": [
+        {
+          "en": "Head scarf"
+        },
+        {
+          "en": "Paisley square, cowboy or pirate"
+        }
+      ],
+      "aliases": ["bandanna", "bandanas"]
+    },
+    {
+      "id": "boots",
+      "en": "Boots",
+      "close": {
+        "en": "Sneakers"
+      },
+      "hints": [
+        {
+          "en": "Footwear"
+        },
+        {
+          "en": "Tall shoes up your ankle"
+        }
+      ],
+      "aliases": ["boot", "ankle boots"]
+    },
+    {
+      "id": "wellington-boots",
+      "en": "Wellington Boots",
+      "close": {
+        "en": "Flip-Flops"
+      },
+      "hints": [
+        {
+          "en": "Rainy footwear"
+        },
+        {
+          "en": "Rubber, for splashing in puddles"
+        }
+      ],
+      "aliases": ["wellies", "wellingtons", "rain boots", "gumboots"]
+    },
+    {
+      "id": "sandals",
+      "en": "Sandals",
+      "close": {
+        "en": "Flip-Flops"
+      },
+      "hints": [
+        {
+          "en": "Summer footwear"
+        },
+        {
+          "en": "Open toes, straps"
+        }
+      ],
+      "aliases": ["sandal"]
+    },
+    {
+      "id": "slippers",
+      "en": "Slippers",
+      "close": {
+        "en": "Socks"
+      },
+      "hints": [
+        {
+          "en": "Indoor footwear"
+        },
+        {
+          "en": "Fluffy, worn at home"
+        }
+      ],
+      "aliases": ["slipper"]
+    },
+    {
+      "id": "loafers",
+      "en": "Loafers",
+      "close": {
+        "en": "Sneakers"
+      },
+      "hints": [
+        {
+          "en": "Smart shoes"
+        },
+        {
+          "en": "Slip on, no laces"
+        }
+      ],
+      "aliases": ["loafer", "moccasins"]
+    },
+    {
+      "id": "wristwatch",
+      "en": "Wristwatch",
+      "close": {
+        "en": "Bracelet"
+      },
+      "hints": [
+        {
+          "en": "Accessory"
+        },
+        {
+          "en": "Tells time on your arm"
+        }
+      ],
+      "aliases": ["watch", "watches", "wristwatches"]
+    },
+    {
+      "id": "bracelet",
+      "en": "Bracelet",
+      "close": {
+        "en": "Necklace"
+      },
+      "hints": [
+        {
+          "en": "Jewellery"
+        },
+        {
+          "en": "Worn on your wrist"
+        }
+      ],
+      "aliases": ["bracelets", "bangle", "bangles"]
+    },
+    {
+      "id": "diamond-ring",
+      "en": "Diamond Ring",
+      "close": {
+        "en": "Necklace"
+      },
+      "hints": [
+        {
+          "en": "Jewellery"
+        },
+        {
+          "en": "Sparkly, on your finger"
+        }
+      ],
+      "aliases": ["ring", "engagement ring", "rings"]
+    },
+    {
+      "id": "brooch",
+      "en": "Brooch",
+      "close": {
+        "en": "Badge"
+      },
+      "hints": [
+        {
+          "en": "Jewellery"
+        },
+        {
+          "en": "Pinned onto a coat"
+        }
+      ],
+      "aliases": ["brooches"]
+    },
+    {
+      "id": "tiara",
+      "en": "Tiara",
+      "close": {
+        "en": "Crown"
+      },
+      "hints": [
+        {
+          "en": "Princess wear"
+        },
+        {
+          "en": "Sparkly band on the head"
+        }
+      ],
+      "aliases": ["tiaras", "diadem"]
+    },
+    {
+      "id": "bum-bag",
+      "en": "Bum Bag",
+      "close": {
+        "en": "Handbag"
+      },
+      "hints": [
+        {
+          "en": "Waist pouch"
+        },
+        {
+          "en": "Zipped pouch around your hips"
+        }
+      ],
+      "aliases": ["fanny pack", "waist bag", "belt bag"]
+    },
+    {
+      "id": "tote-bag",
+      "en": "Tote Bag",
+      "close": {
+        "en": "Handbag"
+      },
+      "hints": [
+        {
+          "en": "Shopping carrier"
+        },
+        {
+          "en": "Canvas with two handles"
+        }
+      ],
+      "aliases": ["tote", "tote bags"]
+    },
+    {
+      "id": "perfume",
+      "en": "Perfume",
+      "close": {
+        "en": "Deodorant"
+      },
+      "hints": [
+        {
+          "en": "Nice smell"
+        },
+        {
+          "en": "Sprayed on your neck"
+        }
+      ],
+      "aliases": ["fragrance", "cologne", "scent", "perfumes"]
+    },
+    {
+      "id": "lipstick",
+      "en": "Lipstick",
+      "close": {
+        "en": "Lip Gloss"
+      },
+      "hints": [
+        {
+          "en": "Makeup"
+        },
+        {
+          "en": "Red colour for your mouth"
+        }
+      ],
+      "aliases": ["lipsticks"]
+    },
+    {
+      "id": "nail-polish",
+      "en": "Nail Polish",
+      "close": {
+        "en": "Lipstick"
+      },
+      "hints": [
+        {
+          "en": "Makeup"
+        },
+        {
+          "en": "Painted on your fingertips"
+        }
+      ],
+      "aliases": ["nail varnish", "nail paint"]
+    },
+    {
+      "id": "mascara",
+      "en": "Mascara",
+      "close": {
+        "en": "Eyeliner"
+      },
+      "hints": [
+        {
+          "en": "Makeup"
+        },
+        {
+          "en": "Makes your lashes look longer"
+        }
+      ],
+      "aliases": ["mascaras"]
+    },
+    {
+      "id": "ponytail",
+      "en": "Ponytail",
+      "close": {
+        "en": "Braid"
+      },
+      "hints": [
+        {
+          "en": "Hairstyle"
+        },
+        {
+          "en": "Hair tied back high"
+        }
+      ],
+      "aliases": ["pony tail", "ponytails"]
+    },
+    {
+      "id": "braid",
+      "en": "Braid",
+      "close": {
+        "en": "Ponytail"
+      },
+      "hints": [
+        {
+          "en": "Hairstyle"
+        },
+        {
+          "en": "Three strands woven together"
+        }
+      ],
+      "aliases": ["plait", "plaits", "braids"]
+    },
+    {
+      "id": "mannequin",
+      "en": "Mannequin",
+      "close": {
+        "en": "Scarecrow"
+      },
+      "hints": [
+        {
+          "en": "Shop window"
+        },
+        {
+          "en": "Plastic body that wears clothes"
+        }
+      ],
+      "aliases": ["dummy", "mannequins"]
+    },
+    {
+      "id": "fitting-room",
+      "en": "Fitting Room",
+      "close": {
+        "en": "Catwalk"
+      },
+      "hints": [
+        {
+          "en": "In a shop"
+        },
+        {
+          "en": "Try on before you buy"
+        }
+      ],
+      "aliases": ["changing room", "dressing room", "fitting rooms"]
+    },
+    {
+      "id": "sewing-machine",
+      "en": "Sewing Machine",
+      "close": {
+        "en": "Needle and Thread"
+      },
+      "hints": [
+        {
+          "en": "Tailor's tool"
+        },
+        {
+          "en": "Stitches fabric fast"
+        }
+      ],
+      "aliases": ["sewing machines"]
+    },
+    {
+      "id": "zip",
+      "en": "Zip",
+      "close": {
+        "en": "Button"
+      },
+      "hints": [
+        {
+          "en": "Fastener"
+        },
+        {
+          "en": "Metal teeth that slide"
+        }
+      ],
+      "aliases": ["zipper", "zips", "zippers"]
+    },
+    {
+      "id": "button",
+      "en": "Button",
+      "close": {
+        "en": "Zip"
+      },
+      "hints": [
+        {
+          "en": "Fastener"
+        },
+        {
+          "en": "Round, through a hole"
+        }
+      ],
+      "aliases": ["buttons"]
+    },
+    {
+      "id": "sequins",
+      "en": "Sequins",
+      "close": {
+        "en": "Glitter"
+      },
+      "hints": [
+        {
+          "en": "Sparkly fabric"
+        },
+        {
+          "en": "Tiny shiny discs"
+        }
+      ],
+      "aliases": ["sequin", "sequinned"]
+    },
+    {
+      "id": "leopard-print",
+      "en": "Leopard Print",
+      "close": {
+        "en": "Polka Dots"
+      },
+      "hints": [
+        {
+          "en": "Wild pattern"
+        },
+        {
+          "en": "Spotty like a big cat"
+        }
+      ],
+      "aliases": ["animal print", "leopard-print"]
+    },
+    {
+      "id": "stripes",
+      "en": "Stripes",
+      "close": {
+        "en": "Polka Dots"
+      },
+      "hints": [
+        {
+          "en": "Pattern"
+        },
+        {
+          "en": "Lines on a sailor's shirt"
+        }
+      ],
+      "aliases": ["striped", "stripy", "stripey"]
+    },
+    {
+      "id": "tartan",
+      "en": "Tartan",
+      "close": {
+        "en": "Stripes"
+      },
+      "hints": [
+        {
+          "en": "Scottish pattern"
+        },
+        {
+          "en": "Checked kilt fabric"
+        }
+      ],
+      "aliases": ["plaid", "tartans"]
+    },
+    {
+      "id": "tracksuit",
+      "en": "Tracksuit",
+      "close": {
+        "en": "Pyjamas"
+      },
+      "hints": [
+        {
+          "en": "Sporty outfit"
+        },
+        {
+          "en": "Zip top and matching bottoms"
+        }
+      ],
+      "aliases": ["tracksuits", "track suit"]
+    },
+    {
+      "id": "veil",
+      "en": "Veil",
+      "close": {
+        "en": "Tiara"
+      },
+      "hints": [
+        {
+          "en": "Bridal wear"
+        },
+        {
+          "en": "See-through cover over the face"
+        }
+      ],
+      "aliases": ["veils", "bridal veil"]
     }
   ]
 }

@@ -997,6 +997,1606 @@
         }
       ],
       "aliases": ["swans"]
+    },
+    {
+      "id": "leopard",
+      "en": "Leopard",
+      "close": {
+        "en": "Cheetah"
+      },
+      "hints": [
+        {
+          "en": "Big cat"
+        },
+        {
+          "en": "Spotted, climbs trees"
+        }
+      ],
+      "aliases": ["leopards"]
+    },
+    {
+      "id": "jaguar",
+      "en": "Jaguar",
+      "close": {
+        "en": "Leopard"
+      },
+      "hints": [
+        {
+          "en": "Jungle cat"
+        },
+        {
+          "en": "Spotted rainforest hunter"
+        }
+      ],
+      "aliases": ["jaguars"]
+    },
+    {
+      "id": "rhinoceros",
+      "en": "Rhinoceros",
+      "close": {
+        "en": "Hippopotamus"
+      },
+      "hints": [
+        {
+          "en": "Huge animal"
+        },
+        {
+          "en": "Horn on its nose"
+        }
+      ],
+      "aliases": ["rhino", "rhinos", "rhinoceroses"]
+    },
+    {
+      "id": "grizzly-bear",
+      "en": "Grizzly Bear",
+      "close": {
+        "en": "Polar Bear"
+      },
+      "hints": [
+        {
+          "en": "Forest giant"
+        },
+        {
+          "en": "Brown, catches salmon in rivers"
+        }
+      ],
+      "aliases": ["grizzly", "brown bear", "grizzlies"]
+    },
+    {
+      "id": "hyena",
+      "en": "Hyena",
+      "close": {
+        "en": "Jackal"
+      },
+      "hints": [
+        {
+          "en": "Scavenger"
+        },
+        {
+          "en": "Spotted, sounds like laughing"
+        }
+      ],
+      "aliases": ["hyenas", "hyaena"]
+    },
+    {
+      "id": "meerkat",
+      "en": "Meerkat",
+      "close": {
+        "en": "Prairie Dog"
+      },
+      "hints": [
+        {
+          "en": "Desert animal"
+        },
+        {
+          "en": "Stands up on guard duty"
+        }
+      ],
+      "aliases": ["meerkats"]
+    },
+    {
+      "id": "chimpanzee",
+      "en": "Chimpanzee",
+      "close": {
+        "en": "Gorilla"
+      },
+      "hints": [
+        {
+          "en": "Clever ape"
+        },
+        {
+          "en": "Closest relative of humans"
+        }
+      ],
+      "aliases": ["chimp", "chimps", "chimpanzees"]
+    },
+    {
+      "id": "orangutan",
+      "en": "Orangutan",
+      "close": {
+        "en": "Gorilla"
+      },
+      "hints": [
+        {
+          "en": "Tree ape"
+        },
+        {
+          "en": "Long arms, orange hair"
+        }
+      ],
+      "aliases": ["orangutans", "orangutang"]
+    },
+    {
+      "id": "baboon",
+      "en": "Baboon",
+      "close": {
+        "en": "Monkey"
+      },
+      "hints": [
+        {
+          "en": "Noisy primate"
+        },
+        {
+          "en": "Bright red bottom"
+        }
+      ],
+      "aliases": ["baboons"]
+    },
+    {
+      "id": "bat",
+      "en": "Bat",
+      "close": {
+        "en": "Owl"
+      },
+      "hints": [
+        {
+          "en": "Night flyer"
+        },
+        {
+          "en": "Sleeps upside down in caves"
+        }
+      ],
+      "aliases": ["bats"]
+    },
+    {
+      "id": "mole",
+      "en": "Mole",
+      "close": {
+        "en": "Mouse"
+      },
+      "hints": [
+        {
+          "en": "Digging animal"
+        },
+        {
+          "en": "Nearly blind, lives underground"
+        }
+      ],
+      "aliases": ["moles"]
+    },
+    {
+      "id": "otter",
+      "en": "Otter",
+      "close": {
+        "en": "Beaver"
+      },
+      "hints": [
+        {
+          "en": "River animal"
+        },
+        {
+          "en": "Floats on back, holds hands"
+        }
+      ],
+      "aliases": ["otters", "sea otter"]
+    },
+    {
+      "id": "walrus",
+      "en": "Walrus",
+      "close": {
+        "en": "Seal"
+      },
+      "hints": [
+        {
+          "en": "Arctic animal"
+        },
+        {
+          "en": "Huge tusks and whiskers"
+        }
+      ],
+      "aliases": ["walruses"]
+    },
+    {
+      "id": "moose",
+      "en": "Moose",
+      "close": {
+        "en": "Deer"
+      },
+      "hints": [
+        {
+          "en": "Forest giant"
+        },
+        {
+          "en": "Huge flat antlers, Canada"
+        }
+      ],
+      "aliases": ["elk"]
+    },
+    {
+      "id": "reindeer",
+      "en": "Reindeer",
+      "close": {
+        "en": "Deer"
+      },
+      "hints": [
+        {
+          "en": "Snowy animal"
+        },
+        {
+          "en": "Pulls Santa's sleigh"
+        }
+      ],
+      "aliases": ["caribou"]
+    },
+    {
+      "id": "llama",
+      "en": "Llama",
+      "close": {
+        "en": "Camel"
+      },
+      "hints": [
+        {
+          "en": "Woolly animal"
+        },
+        {
+          "en": "Spits, lives in the Andes"
+        }
+      ],
+      "aliases": ["llamas", "alpaca", "alpacas"]
+    },
+    {
+      "id": "donkey",
+      "en": "Donkey",
+      "close": {
+        "en": "Horse"
+      },
+      "hints": [
+        {
+          "en": "Farm animal"
+        },
+        {
+          "en": "Long ears, says hee-haw"
+        }
+      ],
+      "aliases": ["donkeys", "ass"]
+    },
+    {
+      "id": "goat",
+      "en": "Goat",
+      "close": {
+        "en": "Sheep"
+      },
+      "hints": [
+        {
+          "en": "Farm animal"
+        },
+        {
+          "en": "Beard, horns, eats everything"
+        }
+      ],
+      "aliases": ["goats", "billy goat", "nanny goat"]
+    },
+    {
+      "id": "bison",
+      "en": "Bison",
+      "close": {
+        "en": "Cow"
+      },
+      "hints": [
+        {
+          "en": "Grassland giant"
+        },
+        {
+          "en": "Shaggy, hump, roams prairies"
+        }
+      ],
+      "aliases": ["buffalo", "bisons"]
+    },
+    {
+      "id": "armadillo",
+      "en": "Armadillo",
+      "close": {
+        "en": "Hedgehog"
+      },
+      "hints": [
+        {
+          "en": "Armoured animal"
+        },
+        {
+          "en": "Rolls into a shelled ball"
+        }
+      ],
+      "aliases": ["armadillos"]
+    },
+    {
+      "id": "anteater",
+      "en": "Anteater",
+      "close": {
+        "en": "Aardvark"
+      },
+      "hints": [
+        {
+          "en": "Long nose"
+        },
+        {
+          "en": "Long tongue licks up insects"
+        }
+      ],
+      "aliases": ["anteaters"]
+    },
+    {
+      "id": "porcupine",
+      "en": "Porcupine",
+      "close": {
+        "en": "Hedgehog"
+      },
+      "hints": [
+        {
+          "en": "Prickly animal"
+        },
+        {
+          "en": "Long sharp quills"
+        }
+      ],
+      "aliases": ["porcupines"]
+    },
+    {
+      "id": "badger",
+      "en": "Badger",
+      "close": {
+        "en": "Skunk"
+      },
+      "hints": [
+        {
+          "en": "Night digger"
+        },
+        {
+          "en": "Black and white striped face"
+        }
+      ],
+      "aliases": ["badgers"]
+    },
+    {
+      "id": "ferret",
+      "en": "Ferret",
+      "close": {
+        "en": "Weasel"
+      },
+      "hints": [
+        {
+          "en": "Sneaky pet"
+        },
+        {
+          "en": "Long thin body, steals socks"
+        }
+      ],
+      "aliases": ["ferrets"]
+    },
+    {
+      "id": "guinea-pig",
+      "en": "Guinea Pig",
+      "close": {
+        "en": "Hamster"
+      },
+      "hints": [
+        {
+          "en": "Small pet"
+        },
+        {
+          "en": "Squeaky pet, no tail"
+        }
+      ],
+      "aliases": ["guinea pigs", "cavy"]
+    },
+    {
+      "id": "rat",
+      "en": "Rat",
+      "close": {
+        "en": "Mouse"
+      },
+      "hints": [
+        {
+          "en": "Sewer animal"
+        },
+        {
+          "en": "Long bare tail, big rodent"
+        }
+      ],
+      "aliases": ["rats"]
+    },
+    {
+      "id": "platypus",
+      "en": "Platypus",
+      "close": {
+        "en": "Beaver"
+      },
+      "hints": [
+        {
+          "en": "Weird animal"
+        },
+        {
+          "en": "Duck bill, lays eggs"
+        }
+      ],
+      "aliases": ["platypuses", "duck-billed platypus"]
+    },
+    {
+      "id": "antelope",
+      "en": "Antelope",
+      "close": {
+        "en": "Deer"
+      },
+      "hints": [
+        {
+          "en": "Savanna runner"
+        },
+        {
+          "en": "Fast, with curved horns"
+        }
+      ],
+      "aliases": ["antelopes"]
+    },
+    {
+      "id": "warthog",
+      "en": "Warthog",
+      "close": {
+        "en": "Pig"
+      },
+      "hints": [
+        {
+          "en": "Wild animal"
+        },
+        {
+          "en": "Tusks and facial bumps"
+        }
+      ],
+      "aliases": ["warthogs"]
+    },
+    {
+      "id": "coyote",
+      "en": "Coyote",
+      "close": {
+        "en": "Wolf"
+      },
+      "hints": [
+        {
+          "en": "Desert dog"
+        },
+        {
+          "en": "Howls in American deserts"
+        }
+      ],
+      "aliases": ["coyotes"]
+    },
+    {
+      "id": "lemur",
+      "en": "Lemur",
+      "close": {
+        "en": "Monkey"
+      },
+      "hints": [
+        {
+          "en": "Madagascar animal"
+        },
+        {
+          "en": "Big eyes, ringed tail"
+        }
+      ],
+      "aliases": ["lemurs"]
+    },
+    {
+      "id": "sea-lion",
+      "en": "Sea Lion",
+      "close": {
+        "en": "Seal"
+      },
+      "hints": [
+        {
+          "en": "Ocean animal"
+        },
+        {
+          "en": "Barks, balances balls at shows"
+        }
+      ],
+      "aliases": ["sea lions"]
+    },
+    {
+      "id": "narwhal",
+      "en": "Narwhal",
+      "close": {
+        "en": "Dolphin"
+      },
+      "hints": [
+        {
+          "en": "Arctic whale"
+        },
+        {
+          "en": "Unicorn of the sea"
+        }
+      ],
+      "aliases": ["narwhals"]
+    },
+    {
+      "id": "pigeon",
+      "en": "Pigeon",
+      "close": {
+        "en": "Dove"
+      },
+      "hints": [
+        {
+          "en": "City bird"
+        },
+        {
+          "en": "Lives on squares, eats crumbs"
+        }
+      ],
+      "aliases": ["pigeons"]
+    },
+    {
+      "id": "crow",
+      "en": "Crow",
+      "close": {
+        "en": "Raven"
+      },
+      "hints": [
+        {
+          "en": "Black bird"
+        },
+        {
+          "en": "Caws, scared off by scarecrows"
+        }
+      ],
+      "aliases": ["crows"]
+    },
+    {
+      "id": "sparrow",
+      "en": "Sparrow",
+      "close": {
+        "en": "Robin"
+      },
+      "hints": [
+        {
+          "en": "Small bird"
+        },
+        {
+          "en": "Little brown garden bird"
+        }
+      ],
+      "aliases": ["sparrows"]
+    },
+    {
+      "id": "robin",
+      "en": "Robin",
+      "close": {
+        "en": "Sparrow"
+      },
+      "hints": [
+        {
+          "en": "Garden bird"
+        },
+        {
+          "en": "Red breast, Christmas cards"
+        }
+      ],
+      "aliases": ["robins", "robin redbreast"]
+    },
+    {
+      "id": "seagull",
+      "en": "Seagull",
+      "close": {
+        "en": "Pelican"
+      },
+      "hints": [
+        {
+          "en": "Beach bird"
+        },
+        {
+          "en": "Steals chips at the seaside"
+        }
+      ],
+      "aliases": ["gull", "gulls", "seagulls"]
+    },
+    {
+      "id": "woodpecker",
+      "en": "Woodpecker",
+      "close": {
+        "en": "Parrot"
+      },
+      "hints": [
+        {
+          "en": "Forest bird"
+        },
+        {
+          "en": "Drills holes in trees"
+        }
+      ],
+      "aliases": ["woodpeckers"]
+    },
+    {
+      "id": "hummingbird",
+      "en": "Hummingbird",
+      "close": {
+        "en": "Butterfly"
+      },
+      "hints": [
+        {
+          "en": "Tiny bird"
+        },
+        {
+          "en": "Hovers, wings beat super fast"
+        }
+      ],
+      "aliases": ["hummingbirds"]
+    },
+    {
+      "id": "pelican",
+      "en": "Pelican",
+      "close": {
+        "en": "Stork"
+      },
+      "hints": [
+        {
+          "en": "Water bird"
+        },
+        {
+          "en": "Big bill pouch for fish"
+        }
+      ],
+      "aliases": ["pelicans"]
+    },
+    {
+      "id": "toucan",
+      "en": "Toucan",
+      "close": {
+        "en": "Parrot"
+      },
+      "hints": [
+        {
+          "en": "Tropical bird"
+        },
+        {
+          "en": "Huge colourful beak"
+        }
+      ],
+      "aliases": ["toucans"]
+    },
+    {
+      "id": "vulture",
+      "en": "Vulture",
+      "close": {
+        "en": "Eagle"
+      },
+      "hints": [
+        {
+          "en": "Scavenger bird"
+        },
+        {
+          "en": "Circles over dead animals"
+        }
+      ],
+      "aliases": ["vultures", "buzzard"]
+    },
+    {
+      "id": "falcon",
+      "en": "Falcon",
+      "close": {
+        "en": "Eagle"
+      },
+      "hints": [
+        {
+          "en": "Bird of prey"
+        },
+        {
+          "en": "Fastest diver in the sky"
+        }
+      ],
+      "aliases": ["falcons", "hawk"]
+    },
+    {
+      "id": "stork",
+      "en": "Stork",
+      "close": {
+        "en": "Pelican"
+      },
+      "hints": [
+        {
+          "en": "Tall bird"
+        },
+        {
+          "en": "Delivers babies in stories"
+        }
+      ],
+      "aliases": ["storks"]
+    },
+    {
+      "id": "turkey",
+      "en": "Turkey",
+      "close": {
+        "en": "Chicken"
+      },
+      "hints": [
+        {
+          "en": "Farm bird"
+        },
+        {
+          "en": "Gobbles, big Thanksgiving dinner"
+        }
+      ],
+      "aliases": ["turkeys"]
+    },
+    {
+      "id": "goose",
+      "en": "Goose",
+      "close": {
+        "en": "Duck"
+      },
+      "hints": [
+        {
+          "en": "Farm bird"
+        },
+        {
+          "en": "Honks, flies in a V"
+        }
+      ],
+      "aliases": ["geese"]
+    },
+    {
+      "id": "canary",
+      "en": "Canary",
+      "close": {
+        "en": "Parrot"
+      },
+      "hints": [
+        {
+          "en": "Yellow bird"
+        },
+        {
+          "en": "Sings in a cage"
+        }
+      ],
+      "aliases": ["canaries"]
+    },
+    {
+      "id": "emu",
+      "en": "Emu",
+      "close": {
+        "en": "Ostrich"
+      },
+      "hints": [
+        {
+          "en": "Big bird"
+        },
+        {
+          "en": "Can't fly, from Australia"
+        }
+      ],
+      "aliases": ["emus"]
+    },
+    {
+      "id": "heron",
+      "en": "Heron",
+      "close": {
+        "en": "Stork"
+      },
+      "hints": [
+        {
+          "en": "Wading bird"
+        },
+        {
+          "en": "Stands on one leg"
+        }
+      ],
+      "aliases": ["herons"]
+    },
+    {
+      "id": "puffin",
+      "en": "Puffin",
+      "close": {
+        "en": "Penguin"
+      },
+      "hints": [
+        {
+          "en": "Sea bird"
+        },
+        {
+          "en": "Colourful beak, black and white"
+        }
+      ],
+      "aliases": ["puffins"]
+    },
+    {
+      "id": "seahorse",
+      "en": "Seahorse",
+      "close": {
+        "en": "Starfish"
+      },
+      "hints": [
+        {
+          "en": "Sea creature"
+        },
+        {
+          "en": "Curly tail, dad carries babies"
+        }
+      ],
+      "aliases": ["seahorses", "sea horse"]
+    },
+    {
+      "id": "squid",
+      "en": "Squid",
+      "close": {
+        "en": "Octopus"
+      },
+      "hints": [
+        {
+          "en": "Sea creature"
+        },
+        {
+          "en": "Tentacles, squirts ink"
+        }
+      ],
+      "aliases": ["squids", "calamari"]
+    },
+    {
+      "id": "eel",
+      "en": "Eel",
+      "close": {
+        "en": "Snake"
+      },
+      "hints": [
+        {
+          "en": "Slippery fish"
+        },
+        {
+          "en": "Long, wriggly, can shock"
+        }
+      ],
+      "aliases": ["eels"]
+    },
+    {
+      "id": "clownfish",
+      "en": "Clownfish",
+      "close": {
+        "en": "Goldfish"
+      },
+      "hints": [
+        {
+          "en": "Reef fish"
+        },
+        {
+          "en": "Orange and white, anemones"
+        }
+      ],
+      "aliases": ["clown fish"]
+    },
+    {
+      "id": "stingray",
+      "en": "Stingray",
+      "close": {
+        "en": "Shark"
+      },
+      "hints": [
+        {
+          "en": "Flat fish"
+        },
+        {
+          "en": "Flat glider with a barb"
+        }
+      ],
+      "aliases": ["stingrays", "ray", "manta ray"]
+    },
+    {
+      "id": "swordfish",
+      "en": "Swordfish",
+      "close": {
+        "en": "Shark"
+      },
+      "hints": [
+        {
+          "en": "Ocean fish"
+        },
+        {
+          "en": "Long pointed nose"
+        }
+      ],
+      "aliases": ["swordfishes"]
+    },
+    {
+      "id": "pufferfish",
+      "en": "Pufferfish",
+      "close": {
+        "en": "Jellyfish"
+      },
+      "hints": [
+        {
+          "en": "Spiky fish"
+        },
+        {
+          "en": "Blows up like a balloon"
+        }
+      ],
+      "aliases": ["puffer fish", "blowfish"]
+    },
+    {
+      "id": "orca",
+      "en": "Orca",
+      "close": {
+        "en": "Dolphin"
+      },
+      "hints": [
+        {
+          "en": "Ocean hunter"
+        },
+        {
+          "en": "Black and white killer"
+        }
+      ],
+      "aliases": ["killer whale", "orcas"]
+    },
+    {
+      "id": "sea-urchin",
+      "en": "Sea Urchin",
+      "close": {
+        "en": "Starfish"
+      },
+      "hints": [
+        {
+          "en": "Spiky creature"
+        },
+        {
+          "en": "Ball of spines on rocks"
+        }
+      ],
+      "aliases": ["sea urchins", "urchin"]
+    },
+    {
+      "id": "piranha",
+      "en": "Piranha",
+      "close": {
+        "en": "Shark"
+      },
+      "hints": [
+        {
+          "en": "River fish"
+        },
+        {
+          "en": "Sharp teeth, attacks in shoals"
+        }
+      ],
+      "aliases": ["piranhas"]
+    },
+    {
+      "id": "manatee",
+      "en": "Manatee",
+      "close": {
+        "en": "Walrus"
+      },
+      "hints": [
+        {
+          "en": "Gentle giant"
+        },
+        {
+          "en": "Sea cow, slow and chubby"
+        }
+      ],
+      "aliases": ["manatees", "sea cow"]
+    },
+    {
+      "id": "hermit-crab",
+      "en": "Hermit Crab",
+      "close": {
+        "en": "Snail"
+      },
+      "hints": [
+        {
+          "en": "Beach creature"
+        },
+        {
+          "en": "Lives in a borrowed shell"
+        }
+      ],
+      "aliases": ["hermit crabs"]
+    },
+    {
+      "id": "lizard",
+      "en": "Lizard",
+      "close": {
+        "en": "Snake"
+      },
+      "hints": [
+        {
+          "en": "Reptile"
+        },
+        {
+          "en": "Basks on warm rocks"
+        }
+      ],
+      "aliases": ["lizards"]
+    },
+    {
+      "id": "iguana",
+      "en": "Iguana",
+      "close": {
+        "en": "Chameleon"
+      },
+      "hints": [
+        {
+          "en": "Green reptile"
+        },
+        {
+          "en": "Spiky back, pet lizard"
+        }
+      ],
+      "aliases": ["iguanas"]
+    },
+    {
+      "id": "gecko",
+      "en": "Gecko",
+      "close": {
+        "en": "Chameleon"
+      },
+      "hints": [
+        {
+          "en": "Small reptile"
+        },
+        {
+          "en": "Sticks to walls and ceilings"
+        }
+      ],
+      "aliases": ["geckos"]
+    },
+    {
+      "id": "tortoise",
+      "en": "Tortoise",
+      "close": {
+        "en": "Hedgehog"
+      },
+      "hints": [
+        {
+          "en": "Slow animal"
+        },
+        {
+          "en": "Shell, lives over 100 years"
+        }
+      ],
+      "aliases": ["tortoises"]
+    },
+    {
+      "id": "alligator",
+      "en": "Alligator",
+      "close": {
+        "en": "Lizard"
+      },
+      "hints": [
+        {
+          "en": "Swamp reptile"
+        },
+        {
+          "en": "Big jaws, Florida swamps"
+        }
+      ],
+      "aliases": ["gator", "alligators"]
+    },
+    {
+      "id": "cobra",
+      "en": "Cobra",
+      "close": {
+        "en": "Rattlesnake"
+      },
+      "hints": [
+        {
+          "en": "Deadly snake"
+        },
+        {
+          "en": "Hood up, deadly bite"
+        }
+      ],
+      "aliases": ["cobras", "king cobra"]
+    },
+    {
+      "id": "python",
+      "en": "Python",
+      "close": {
+        "en": "Anaconda"
+      },
+      "hints": [
+        {
+          "en": "Huge snake"
+        },
+        {
+          "en": "Squeezes its prey"
+        }
+      ],
+      "aliases": ["pythons"]
+    },
+    {
+      "id": "rattlesnake",
+      "en": "Rattlesnake",
+      "close": {
+        "en": "Cobra"
+      },
+      "hints": [
+        {
+          "en": "Desert snake"
+        },
+        {
+          "en": "Shakes its tail before biting"
+        }
+      ],
+      "aliases": ["rattlesnakes", "rattler"]
+    },
+    {
+      "id": "komodo-dragon",
+      "en": "Komodo Dragon",
+      "close": {
+        "en": "Crocodile"
+      },
+      "hints": [
+        {
+          "en": "Giant reptile"
+        },
+        {
+          "en": "World's biggest lizard"
+        }
+      ],
+      "aliases": ["komodo", "komodo dragons"]
+    },
+    {
+      "id": "toad",
+      "en": "Toad",
+      "close": {
+        "en": "Frog"
+      },
+      "hints": [
+        {
+          "en": "Bumpy amphibian"
+        },
+        {
+          "en": "Warty and lives on land"
+        }
+      ],
+      "aliases": ["toads"]
+    },
+    {
+      "id": "tadpole",
+      "en": "Tadpole",
+      "close": {
+        "en": "Fish"
+      },
+      "hints": [
+        {
+          "en": "Pond baby"
+        },
+        {
+          "en": "Turns into a frog"
+        }
+      ],
+      "aliases": ["tadpoles", "pollywog"]
+    },
+    {
+      "id": "salamander",
+      "en": "Salamander",
+      "close": {
+        "en": "Gecko"
+      },
+      "hints": [
+        {
+          "en": "Amphibian"
+        },
+        {
+          "en": "Slimy, can grow back limbs"
+        }
+      ],
+      "aliases": ["salamanders", "newt"]
+    },
+    {
+      "id": "mosquito",
+      "en": "Mosquito",
+      "close": {
+        "en": "Fly"
+      },
+      "hints": [
+        {
+          "en": "Annoying insect"
+        },
+        {
+          "en": "Buzzes and bites at night"
+        }
+      ],
+      "aliases": ["mosquitoes", "mozzie"]
+    },
+    {
+      "id": "housefly",
+      "en": "Housefly",
+      "close": {
+        "en": "Bee"
+      },
+      "hints": [
+        {
+          "en": "Buzzing pest"
+        },
+        {
+          "en": "Lands on your food"
+        }
+      ],
+      "aliases": ["fly", "flies", "houseflies"]
+    },
+    {
+      "id": "wasp",
+      "en": "Wasp",
+      "close": {
+        "en": "Bee"
+      },
+      "hints": [
+        {
+          "en": "Stinging insect"
+        },
+        {
+          "en": "Yellow and black, ruins picnics"
+        }
+      ],
+      "aliases": ["wasps", "hornet"]
+    },
+    {
+      "id": "grasshopper",
+      "en": "Grasshopper",
+      "close": {
+        "en": "Cricket"
+      },
+      "hints": [
+        {
+          "en": "Jumping insect"
+        },
+        {
+          "en": "Long back legs, green"
+        }
+      ],
+      "aliases": ["grasshoppers", "locust"]
+    },
+    {
+      "id": "dragonfly",
+      "en": "Dragonfly",
+      "close": {
+        "en": "Butterfly"
+      },
+      "hints": [
+        {
+          "en": "Pond insect"
+        },
+        {
+          "en": "Four see-through wings, darts"
+        }
+      ],
+      "aliases": ["dragonflies"]
+    },
+    {
+      "id": "caterpillar",
+      "en": "Caterpillar",
+      "close": {
+        "en": "Worm"
+      },
+      "hints": [
+        {
+          "en": "Leaf eater"
+        },
+        {
+          "en": "Becomes a butterfly"
+        }
+      ],
+      "aliases": ["caterpillars"]
+    },
+    {
+      "id": "beetle",
+      "en": "Beetle",
+      "close": {
+        "en": "Cockroach"
+      },
+      "hints": [
+        {
+          "en": "Hard bug"
+        },
+        {
+          "en": "Shiny shell, six legs"
+        }
+      ],
+      "aliases": ["beetles"]
+    },
+    {
+      "id": "cockroach",
+      "en": "Cockroach",
+      "close": {
+        "en": "Beetle"
+      },
+      "hints": [
+        {
+          "en": "Kitchen pest"
+        },
+        {
+          "en": "Could survive anything"
+        }
+      ],
+      "aliases": ["roach", "cockroaches", "roaches"]
+    },
+    {
+      "id": "moth",
+      "en": "Moth",
+      "close": {
+        "en": "Butterfly"
+      },
+      "hints": [
+        {
+          "en": "Night insect"
+        },
+        {
+          "en": "Flies to the light"
+        }
+      ],
+      "aliases": ["moths"]
+    },
+    {
+      "id": "firefly",
+      "en": "Firefly",
+      "close": {
+        "en": "Moth"
+      },
+      "hints": [
+        {
+          "en": "Glowing insect"
+        },
+        {
+          "en": "Lights up summer nights"
+        }
+      ],
+      "aliases": ["fireflies", "lightning bug"]
+    },
+    {
+      "id": "scorpion",
+      "en": "Scorpion",
+      "close": {
+        "en": "Spider"
+      },
+      "hints": [
+        {
+          "en": "Desert creature"
+        },
+        {
+          "en": "Pincers and stinging tail"
+        }
+      ],
+      "aliases": ["scorpions"]
+    },
+    {
+      "id": "centipede",
+      "en": "Centipede",
+      "close": {
+        "en": "Caterpillar"
+      },
+      "hints": [
+        {
+          "en": "Many legs"
+        },
+        {
+          "en": "Long, fast, lots of legs"
+        }
+      ],
+      "aliases": ["centipedes", "millipede"]
+    },
+    {
+      "id": "earthworm",
+      "en": "Earthworm",
+      "close": {
+        "en": "Snake"
+      },
+      "hints": [
+        {
+          "en": "Garden creature"
+        },
+        {
+          "en": "Wriggles in soil, bird food"
+        }
+      ],
+      "aliases": ["worm", "worms", "earthworms"]
+    },
+    {
+      "id": "praying-mantis",
+      "en": "Praying Mantis",
+      "close": {
+        "en": "Grasshopper"
+      },
+      "hints": [
+        {
+          "en": "Green insect"
+        },
+        {
+          "en": "Folded arms, eats its mate"
+        }
+      ],
+      "aliases": ["mantis", "praying mantises"]
+    },
+    {
+      "id": "flea",
+      "en": "Flea",
+      "close": {
+        "en": "Ant"
+      },
+      "hints": [
+        {
+          "en": "Tiny pest"
+        },
+        {
+          "en": "Jumps on dogs and cats"
+        }
+      ],
+      "aliases": ["fleas"]
+    },
+    {
+      "id": "slug",
+      "en": "Slug",
+      "close": {
+        "en": "Snail"
+      },
+      "hints": [
+        {
+          "en": "Slimy creature"
+        },
+        {
+          "en": "Like a snail, no shell"
+        }
+      ],
+      "aliases": ["slugs"]
+    },
+    {
+      "id": "budgie",
+      "en": "Budgie",
+      "close": {
+        "en": "Parrot"
+      },
+      "hints": [
+        {
+          "en": "Pet bird"
+        },
+        {
+          "en": "Small chatty cage bird"
+        }
+      ],
+      "aliases": ["budgerigar", "parakeet", "budgies"]
+    },
+    {
+      "id": "chipmunk",
+      "en": "Chipmunk",
+      "close": {
+        "en": "Squirrel"
+      },
+      "hints": [
+        {
+          "en": "Small rodent"
+        },
+        {
+          "en": "Stripes, stuffs its cheeks"
+        }
+      ],
+      "aliases": ["chipmunks"]
+    },
+    {
+      "id": "bull",
+      "en": "Bull",
+      "close": {
+        "en": "Cow"
+      },
+      "hints": [
+        {
+          "en": "Farm animal"
+        },
+        {
+          "en": "Charges at a red cape"
+        }
+      ],
+      "aliases": ["bulls", "ox"]
+    },
+    {
+      "id": "wild-boar",
+      "en": "Wild Boar",
+      "close": {
+        "en": "Pig"
+      },
+      "hints": [
+        {
+          "en": "Forest animal"
+        },
+        {
+          "en": "Hairy with tusks"
+        }
+      ],
+      "aliases": ["boar", "wild boars"]
+    },
+    {
+      "id": "tarantula",
+      "en": "Tarantula",
+      "close": {
+        "en": "Spider"
+      },
+      "hints": [
+        {
+          "en": "Hairy creature"
+        },
+        {
+          "en": "Big hairy eight legs"
+        }
+      ],
+      "aliases": ["tarantulas"]
+    },
+    {
+      "id": "poodle",
+      "en": "Poodle",
+      "close": {
+        "en": "Bulldog"
+      },
+      "hints": [
+        {
+          "en": "Fancy dog"
+        },
+        {
+          "en": "Curly fur, show haircut"
+        }
+      ],
+      "aliases": ["poodles"]
+    },
+    {
+      "id": "dalmatian",
+      "en": "Dalmatian",
+      "close": {
+        "en": "Beagle"
+      },
+      "hints": [
+        {
+          "en": "Spotty dog"
+        },
+        {
+          "en": "White with black spots"
+        }
+      ],
+      "aliases": ["dalmatians"]
+    },
+    {
+      "id": "yak",
+      "en": "Yak",
+      "close": {
+        "en": "Bison"
+      },
+      "hints": [
+        {
+          "en": "Mountain animal"
+        },
+        {
+          "en": "Long hair, Himalayas"
+        }
+      ],
+      "aliases": ["yaks"]
+    },
+    {
+      "id": "gazelle",
+      "en": "Gazelle",
+      "close": {
+        "en": "Cheetah"
+      },
+      "hints": [
+        {
+          "en": "Fast animal"
+        },
+        {
+          "en": "Leaps across the savanna"
+        }
+      ],
+      "aliases": ["gazelles"]
     }
   ]
 }
