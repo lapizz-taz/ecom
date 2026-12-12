@@ -339,6 +339,18 @@ export default function AdminLayout() {
     )
   }
 
+  // A Delivery man (only the rider app) works in /rider: the dashboard address takes them there, and any other admin
+  // page says it is not for them, with no admin menu around it.
+  if (access.role !== 'OWNER' && access.permissions.length > 0 && access.permissions.every((p) => p === 'rider.app')) {
+    if (location.pathname.replace(/\/+$/, '') === '/admin') return <Navigate to="/rider/" replace />
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center p-6">
+        <PermissionDenied />
+        <Button asChild variant="outline" size="sm"><Link to="/rider/">Open the rider app</Link></Button>
+      </div>
+    )
+  }
+
   if (access.device_blocked) {
     return <DeviceGate status={access.device?.status} email={access.email} onSignOut={() => void signOut().then(() => navigate('/admin/login'))} />
   }

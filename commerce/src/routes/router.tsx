@@ -131,6 +131,18 @@ const shared: RouteObject[] = [
   { path: '/unsubscribe/:merchant/:token', errorElement: <RouteError />, ...page(() => import('@/pages/customer/unsubscribe')) },
   // A customer follows an Own Delivery parcel here (any address: the platform's and the store's own domain).
   { path: '/t/:code', errorElement: <RouteError />, ...page(() => import('@/pages/customer/track-parcel')) },
+  // The rider (Delivery man) app: its own layout, no admin menu.
+  {
+    path: '/rider',
+    ...page(() => import('@/layouts/rider-layout')),
+    errorElement: <RouteError />,
+    children: [
+      { index: true, ...page(() => import('@/pages/rider/today')) },
+      { path: 'parcel/:id', ...page(() => import('@/pages/rider/parcel')) },
+      { path: 'scan', ...page(() => import('@/pages/rider/scan')) },
+      { path: 'cash', ...page(() => import('@/pages/rider/cash')) },
+    ],
+  },
   { path: '/start/finish', errorElement: <RouteError />, ...page(() => import('@/pages/start/finish')) },
   { path: '/admin/login', errorElement: <RouteError />, ...page(() => import('@/pages/admin/login')) },
   { path: '/admin/forgot-password', ...page(() => import('@/pages/storefront/forgot-password')) },

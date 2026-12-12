@@ -9,8 +9,8 @@
 /** Kept out of search results, and their links are not followed. */
 export const PRIVATE_ROBOTS = 'noindex, nofollow'
 
-/** Admin, sign-up and Super Admin pages, and a customer's order-confirm and unsubscribe pages: never indexed, on any address. */
-export const PRIVATE_PATH = /^\/(admin|super-admin|start|order-confirm|unsubscribe)(\/|$)/
+/** Admin, sign-up and Super Admin pages, a customer's order-confirm, unsubscribe and parcel-tracking pages, and the rider app: never indexed, on any address. */
+export const PRIVATE_PATH = /^\/(admin|super-admin|start|order-confirm|unsubscribe|rider|t)(\/|$)/
 
 /** The admin keeps its own tab title (the business's name, set once it loads); every other area uses the title here. */
 export type PrivateArea = 'admin' | 'super-admin' | 'account' | 'customer'
@@ -65,6 +65,8 @@ const OTHER_PAGES: ReadonlyArray<readonly [path: string, area: PrivateArea, titl
   ['/start/finish', 'account', 'Open your business · Fullfilio', 'Confirm your e-mail and sign in, and your business on Fullfilio opens right after.'],
   ['/order-confirm/:merchant/:token', 'customer', 'Confirm your order', 'Confirm or cancel your order with the shop.'],
   ['/unsubscribe/:merchant/:token', 'customer', 'Unsubscribe', 'Stop offer e-mails from this shop.'],
+  ['/t/:code', 'customer', 'Track your parcel', 'Where your parcel is now and when it should reach you.'],
+  ['/rider', 'account', 'Rider · Fullfilio', 'Today\'s parcels, scans and cash for a delivery rider.'],
 ]
 
 /** Any other admin page: the business's name replaces this title once the admin has loaded. */
@@ -91,6 +93,7 @@ export function privateHead(pathname: string): PrivateHead | null {
   if (other) return { area: other[1], title: other[2], description: other[3], robots: PRIVATE_ROBOTS }
   if (path.startsWith('/super-admin')) return { area: 'super-admin', title: SUPER_ADMIN, description: SUPER_ADMIN_DESCRIPTION, robots: PRIVATE_ROBOTS }
   if (path.startsWith('/admin')) return { area: 'admin', title: ADMIN_TITLE, description: ADMIN_DESCRIPTION, robots: PRIVATE_ROBOTS }
+  if (path.startsWith('/rider')) return { area: 'account', title: 'Rider · Fullfilio', description: 'Today\'s parcels, scans and cash for a delivery rider.', robots: PRIVATE_ROBOTS }
   // Another address under sign-up or a customer's link: still never indexed.
   return { area: path.startsWith('/start') ? 'account' : 'customer', title: path.startsWith('/start') ? 'Fullfilio' : 'Your order', description: path.startsWith('/start') ? ADMIN_DESCRIPTION : 'Your order with the shop.', robots: PRIVATE_ROBOTS }
 }

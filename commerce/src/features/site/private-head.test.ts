@@ -30,8 +30,10 @@ describe('pages search engines never show', () => {
     expect(privateHead('/start')).toMatchObject({ area: 'account', title: 'Create your business · Fullfilio' })
     expect(privateHead('/order-confirm/m1/abc')).toMatchObject({ area: 'customer', title: 'Confirm your order' })
     expect(privateHead('/unsubscribe/m1/abc')).toMatchObject({ area: 'customer', title: 'Unsubscribe' })
+    expect(privateHead('/t/DLX7K3M9QAB')).toMatchObject({ area: 'customer', title: 'Track your parcel', robots: 'noindex, nofollow' })
+    expect(privateHead('/rider/parcel/abc')).toMatchObject({ area: 'account', title: 'Rider · Fullfilio', robots: 'noindex, nofollow' })
     expect(privateHead('/super-admin/no-such-page')).toMatchObject({ area: 'super-admin', title: 'Fullfilio Super Admin', robots: 'noindex, nofollow' })
-    for (const path of ['/', '/blog', '/contact', '/administrator', '/starting', '/s/atheron']) {
+    for (const path of ['/', '/blog', '/contact', '/administrator', '/starting', '/s/atheron', '/track-order', '/riders']) {
       expect(privateHead(path), path).toBeNull()
       expect(PRIVATE_PATH.test(path), path).toBe(false)
     }
