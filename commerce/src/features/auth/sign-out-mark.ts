@@ -40,3 +40,27 @@ export function mayOpenAccount(clerkSessionId: string | null | undefined, mark: 
   if (!mark) return true
   return !(clerkSessionId && mark.sid && clerkSessionId === mark.sid)
 }
+
+/**
+ * "Signing out" in this tab (12 Dec 2026, the owner: two loading screens after Sign out, "Signing out…" then "Loading your
+ * workspace…" and the sign-in page's spinner). Kept in sessionStorage so it outlives Clerk's reload to the sign-in page:
+ * every page shows the one "Signing out…" screen until the sign-in form is ready, which clears it. It lapses by itself.
+ */
+const LEAVING = 'fullfilio-signing-out'
+export const LEAVING_MS = 20_000
+const tabStore = (): Store | null => { try { return window.sessionStorage } catch { return null } }
+
+export function markLeaving(now = Date.now(), s: Store | null = tabStore()): void {
+  try { s?.setItem(LEAVING, String(now)) } catch { /* the page still signs out */ }
+}
+
+export function isLeaving(now = Date.now(), s: Store | null = tabStore()): boolean {
+  try {
+    const at = Number(s?.getItem(LEAVING))
+    return Number.isFinite(at) && at > 0 && now - at >= 0 && now - at < LEAVING_MS
+  } catch { return false }
+}
+
+export function clearLeaving(s: Store | null = tabStore()): void {
+  try { s?.removeItem(LEAVING) } catch { /* nothing kept */ }
+}
