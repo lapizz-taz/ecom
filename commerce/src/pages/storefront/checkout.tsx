@@ -33,7 +33,7 @@ import { checkoutQuote, initiatePayment, placeOrder, trackEvent } from '@/servic
 import type { CheckoutFieldMode, PaymentMethod } from '@/types/domain'
 import { lastOrderKey, mergedOrderKey } from '@/features/cart/last-order'
 
-/** A box the store can switch off, make optional or make required (Settings → Checkout fields). */
+/** A box the store can switch off, make optional or make required (Store → Theme → Checkout fields). */
 const text = (mode: CheckoutFieldMode, max: number, message: string) =>
   mode === 'required' ? z.string().trim().min(1, message).max(max) : z.string().trim().max(max)
 

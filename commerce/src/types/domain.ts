@@ -113,7 +113,7 @@ export interface StoreConfig {
     /** OWN = this store takes orders; otherwise it is closed (enforced when an order is placed). */
     mode?: StoreMode
     redirect_url?: string | null
-    /** Which optional checkout fields are shown (Settings → Business profile → Checkout fields). */
+    /** Which optional checkout fields are shown (Store → Theme → Website settings → Checkout fields). */
     checkout_fields?: Partial<Record<string, CheckoutFieldMode>>
   }
   policies: Record<string, string>
