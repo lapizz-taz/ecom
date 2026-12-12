@@ -118,6 +118,12 @@ export const AI_NAV: AiNavGroup[] = [
   },
 ]
 
+/** The whole menu before the AI is set up (12 Dec 2026, at the owner's word): its turn-on page, nothing else. */
+export const AI_LOCKED_GROUP: AiNavGroup = {
+  label: 'Fullfilio AI', icon: <LogoMark className="size-4 rounded-[4px] dark:ring-0" />,
+  items: [{ label: 'Fullfilio AI', to: AI_HOME, icon: <LogoMark className="size-4 rounded-[4px] dark:ring-0" /> }],
+}
+
 /** Icons kept for pages that show them outside the menu (the dashboard's shortcuts). */
 export const AI_ICONS = { orders: <ShoppingBag />, bookings: <CalendarClock />, money: <BadgeDollarSign /> }
 

@@ -7,7 +7,8 @@ import { useMerchantFeatures } from '@/features/billing/use-features'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { hasAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
-import { AI_WORKSPACE as AI_WORKSPACE_ACCESS, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
+import { useAiSetupState } from '@/features/ai-messaging/onboarding/gate'
+import { AI_HOME, AI_LOCKED_GROUP, AI_WORKSPACE as AI_WORKSPACE_ACCESS, currentAiGroup, currentAiLink, inAiWorkspace, visibleAiNav } from './ai-nav'
 import { linkMatches, MORE_PAGES, NAV, type NavCounts, type NavItem, visibleNav } from './nav-config'
 
 export type ShellAction = NonNullable<NavItem['action']>
@@ -77,8 +78,10 @@ const reveal = (expanded: boolean, index: number) => ({
 function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, pagesPanel }: Pick<SidebarProps, 'counts' | 'collapsed' | 'onToggleCollapsed' | 'onNavigate' | 'pagesPanel'>) {
   const { can } = useAuth()
   const { pathname } = useLocation()
-  const groups = useMemo(() => visibleAiNav(can), [can])
-  const current = currentAiLink(pathname)
+  // Before the AI is set up the menu is one row, Fullfilio AI (the turn-on page); the other pages come after the setup.
+  const setup = useAiSetupState()
+  const groups = useMemo(() => (setup.locked ? [AI_LOCKED_GROUP] : setup.loading ? [] : visibleAiNav(can)), [can, setup.locked, setup.loading])
+  const current = setup.locked ? AI_HOME : currentAiLink(pathname)
   const home = currentAiGroup(pathname)
   // What the person opened or closed by hand holds until they go to a page of another group.
   const [picked, setPicked] = useState<{ from: string | null; open: string | null } | null>(null)
@@ -166,6 +169,9 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, page
             </div>
           )
         })}
+        {setup.locked && !collapsed && (
+          <p className="px-2.5 pt-2 text-xs leading-relaxed text-sidebar-muted" data-testid="ai-nav-locked">Inbox, Trainer, Controls and the other pages show here once the AI is set up.</p>
+        )}
       </div>
       {onToggleCollapsed && (
         <button type="button" onClick={onToggleCollapsed} className={cn(PLAIN_ROW, collapsed && 'justify-center px-0 py-2', 'mt-1')} aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}>
@@ -197,9 +203,11 @@ export function MenuPagesPanel({ counts }: { counts: NavCounts }) {
   const mainCurrent = useCurrentLink()
   const [hidden, setHidden] = useState(readHidden)
   const ai = inAiWorkspace(pathname)
+  const setup = useAiSetupState(ai)
   const current = ai ? currentAiLink(pathname) : mainCurrent
   const panel = useMemo((): { title: string; pages: PanelPage[] } | null => {
     if (ai) {
+      if (setup.locked || setup.loading) return null
       const group = visibleAiNav(can).find((g) => g.items.some((i) => i.to === current))
       return group ? { title: group.label, pages: group.items.map((i) => ({ label: i.label, to: i.to, icon: i.icon, badge: i.badge?.(counts) })) } : null
     }
@@ -211,7 +219,7 @@ export function MenuPagesPanel({ counts }: { counts: NavCounts }) {
       }
     }
     return null
-  }, [ai, can, own, current, counts, isOff])
+  }, [ai, can, own, current, counts, isOff, setup.locked, setup.loading])
   if (!panel || panel.pages.length < 2) return null
   const toggle = () => setHidden((h) => { try { localStorage.setItem(PANEL_KEY, h ? '0' : '1') } catch { /* storage off */ } return !h })
   if (hidden) {

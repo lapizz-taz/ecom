@@ -28,7 +28,7 @@ import {
 // late parcels, sizes and care, gifts) the assistant handles with common sense (prompt.ts). Each step saves on its
 // own; delivery charges and times are the store's own delivery zones and free-delivery offer.
 
-interface ZoneDraft { id?: string; name: string; districts: string; areas: string; charge: string; days: string; return_charge: number; is_default: boolean }
+export interface ZoneDraft { id?: string; name: string; districts: string; areas: string; charge: string; days: string; return_charge: number; is_default: boolean }
 interface Common { id?: string; q: string; a: string }
 interface Draft {
   k: SetupKnowledge
@@ -88,7 +88,7 @@ const PRESET_ZONES: ZoneDraft[] = [
   { name: 'Rest of Bangladesh', districts: '', areas: '', charge: '130', days: '3-5', return_charge: 0, is_default: true },
 ]
 
-const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
+export const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
 const list = (s: string) => s.split(/[,\n]/).map((x) => x.trim().toLowerCase()).filter(Boolean)
 
 function initial(v: AiSetupView, examples: AiExample[]): Draft {
@@ -268,7 +268,8 @@ async function saveStep(step: StepDef, d: Draft, v: AiSetupView, nextStep: numbe
   await aiSetupSave(p)
 }
 
-async function saveDelivery(d: Draft, v: AiSetupView) {
+/** Saves the delivery areas (the store's own delivery zones) and the free-delivery offer; also used by the AI onboarding. */
+export async function saveDelivery(d: Pick<Draft, 'zones' | 'removed' | 'freeOver'>, v: AiSetupView) {
   if (!v.delivery.can_edit) return
   for (const id of d.removed) await saveDeliveryZone({ id, is_active: false } as Parameters<typeof saveDeliveryZone>[0])
   // The default ("everywhere else") last, so only one is the default at any moment.
