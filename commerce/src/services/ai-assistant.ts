@@ -92,6 +92,8 @@ export interface AiUnanswered {
 
 // ---------------------------------------------------------------- AI Management
 export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'PAYMENT' | 'TICKET' | 'RESOLVED' | 'SPAM'
+/** A tab of the AI Unified Inbox: one list, or All of them (SQL 28). */
+export type AiTab = AiQueue | 'ALL'
 export type AiIntent = 'PRODUCT' | 'ORDER' | 'TRACKING' | 'CHANGE' | 'PROBLEM' | 'OTHER'
 export type TicketKind = 'DAMAGED' | 'MISSING_ITEM' | 'WRONG_ITEM' | 'DELIVERY' | 'RETURN_REFUND' | 'OTHER'
 export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
@@ -235,7 +237,7 @@ export const aiInboxCounts = () => rpc<AiInboxCounts | null>('ai_inbox_counts').
   if (notInstalled(e)) return null
   throw e
 })
-export const aiInboxList = (p: { queue: AiQueue; q?: string; platform?: string; limit?: number; offset?: number }) =>
+export const aiInboxList = (p: { queue: AiTab; q?: string; platform?: string; limit?: number; offset?: number }) =>
   rpc<{ total: number; items: AiInboxItem[] }>('ai_inbox_list', { p: Object.fromEntries(Object.entries(p).filter(([, v]) => v !== '' && v !== undefined)) })
 export const inboxTicketCreate = (p: { conversation_id: string; kind: TicketKind; summary: string; order_id?: string | null }) => rpc<InboxTicket>('inbox_ticket_create', { p })
 export const inboxTicketUpdate = (id: string, p: { status?: TicketStatus; kind?: TicketKind; note?: string | null }) => rpc<InboxTicket>('inbox_ticket_update', { p_id: id, p })

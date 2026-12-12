@@ -4,6 +4,7 @@ import {
   Star, UserRound,
 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { friendlySendError } from './send-error'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -186,7 +187,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
             return (
               <Fragment key={m.id}>
                 {newDay && <div className="my-4 flex justify-center"><span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{dayLabel(m.created_at)}</span></div>}
-                <Bubble m={m} channelId={c.channel_id} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff} waiting={waits}
+                <Bubble m={m} channelId={c.channel_id} platform={c.platform} pinned={c.pinned_message_id === m.id} customerName={c.customer_name} handoff={handoff} waiting={waits}
                   replied={repliedTo(m, messages)}
                   onReply={() => setReplyTo(m)} onPin={() => update.mutate({ pinned_message_id: c.pinned_message_id === m.id ? null : m.id })}
                   onTeach={c.kind === 'MESSAGE' && can('inbox.reply') && m.direction === 'OUT' && m.body && m.auto_kind !== 'AI_HANDOFF' ? () => setTeachFrom(m.id) : undefined}
@@ -211,7 +212,9 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
   )
 }
 
-function Bubble({ m, channelId, pinned, customerName, handoff, waiting, replied, onReply, onPin, onTeach, onTrainImage }: {
+function Bubble({ m, channelId, platform, pinned, customerName, handoff, waiting, replied, onReply, onPin, onTeach, onTrainImage }: {
+  /** Which app the chat is on (Facebook, Instagram, WhatsApp), named in a failed message's explanation. */
+  platform?: string
   /** The message this one was a reply to (Messenger's and WhatsApp's reply), for the quote above it. */
   replied?: Replied | null
   m: InboxMessage; channelId: string; pinned: boolean; customerName: string | null; onReply: () => void; onPin: () => void
@@ -254,7 +257,7 @@ function Bubble({ m, channelId, pinned, customerName, handoff, waiting, replied,
           {out && <StatusTick status={m.status} />}
           {pinned && <Pin className="size-3" />}
         </div>
-        {m.status === 'FAILED' && m.error && <p className="flex items-start gap-1 px-1 text-[11px] text-destructive"><AlertCircle className="mt-0.5 size-3 shrink-0" /> {m.error}</p>}
+        {m.status === 'FAILED' && m.error && <SendErrorNote error={m.error} platform={platform} byAi={m.sender_name === 'AI assistant'} out={out} />}
       </div>
       {!out && <Actions onReply={onReply} onPin={onPin} pinned={pinned} body={m.body} onTrainImage={onTrainImage} />}
     </div>
@@ -357,3 +360,25 @@ function AttachmentView({ a, channelId, out }: { a: Attachment; channelId: strin
 }
 
 export type { InboxThread }
+
+/** Why a message did not go, in plain words; Meta's own words and numbers behind Details (for support). */
+function SendErrorNote({ error, platform, byAi, out }: { error: string; platform?: string; byAi: boolean; out: boolean }) {
+  const [open, setOpen] = useState(false)
+  const { text, details } = friendlySendError(error, platform, byAi)
+  return (
+    <div className={cn('max-w-full px-1 text-[12px] leading-snug text-destructive', out && 'text-right')} data-testid="send-error">
+      <p className={cn('inline-flex items-start gap-1 text-left', out && 'justify-end')}>
+        <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+        <span>
+          {text}
+          {details && (
+            <> <button type="button" onClick={() => setOpen((v) => !v)} className="text-muted-foreground underline underline-offset-2 hover:text-foreground" aria-expanded={open}>
+              {open ? 'Hide details' : 'Details'}
+            </button></>
+          )}
+        </span>
+      </p>
+      {open && details && <p className="mt-1 text-left font-mono text-[10.5px] break-words text-muted-foreground select-all">{details}</p>}
+    </div>
+  )
+}

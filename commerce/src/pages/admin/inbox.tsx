@@ -16,10 +16,10 @@ import { PlatformIcon } from '@/features/inbox/ui'
 import { inAiWorkspace } from '@/features/shell/ai-nav'
 import { useUrlState } from '@/hooks/use-url-state'
 import { cn } from '@/lib/utils'
-import { aiInboxCounts, type AiQueue } from '@/services/ai-assistant'
+import { aiInboxCounts, type AiTab } from '@/services/ai-assistant'
 import { type InboxFilters, type InboxPlatform, inboxOverview } from '@/services/inbox'
 
-const QUEUES: AiQueue[] = ['ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED', 'PREORDER', 'PAYMENT', 'SPAM']
+const QUEUES: AiTab[] = ['ALL', 'ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED', 'PREORDER', 'PAYMENT', 'SPAM']
 
 /**
  * The inbox: every chat from the connected channels. Two views of it, both in the menu under Messaging and in the tab
@@ -31,7 +31,7 @@ export default function InboxPage() {
   const { can } = useAuth()
   const [state, update] = useUrlState({
     c: '', status: 'OPEN', platform: '', kind: 'MESSAGE', label: '', assigned: '', unread: '', starred: '', awaiting: '', orders: '', tagged: '', sort: '',
-    view: '', queue: 'ACTIVE',
+    view: '', queue: 'ALL',
   })
   const [orderDraft, setOrderDraft] = useState(false)
   const [panel, setPanel] = useState(true)
@@ -45,7 +45,7 @@ export default function InboxPage() {
   // no Messaging tab row and no channel chips over it).
   const inAi = inAiWorkspace(useLocation().pathname)
   const showAi = aiOn && (state.view === 'ai' || inAi)
-  const queue = (QUEUES.includes(state.queue as AiQueue) ? state.queue : 'ACTIVE') as AiQueue
+  const queue = (QUEUES.includes(state.queue as AiTab) ? state.queue : 'ALL') as AiTab
 
   const filters: InboxFilters = {
     status: state.status as InboxFilters['status'], platform: state.platform as InboxFilters['platform'], kind: state.kind as InboxFilters['kind'],
