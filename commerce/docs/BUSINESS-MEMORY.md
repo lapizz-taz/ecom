@@ -1189,6 +1189,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   `userButtonPopoverActionButton__signOut` and index.css) and the menu has our Sign out (ClerkAccountMenu in admin-layout).
   When Clerk signs out by itself (its own cookie `__client_uat` says this browser is signed out: another tab, Clerk's own
   screens), the account here closes at once instead of after 2 s, and pages wait instead of showing the dashboard.
+- One "Signing out…" screen (live 476ff8e, 12 Dec 2026; no SQL). The owner's recording: after Sign out came "Signing out…",
+  then "Loading your workspace…", then the sign-in page's spinner. Now the screen is kept in the tab (sessionStorage
+  `fullfilio-signing-out`, 20 s at most; `markLeaving` / `isLeaving` in `sign-out-mark.ts`) so it outlives Clerk's reload, the
+  page that signed out keeps it until that reload (4 s at most), and the sign-in page ends it only when its form can show
+  (`finishSigningOut`); the next sign-in clears the mark. Turning off the device's new-order notifications is waited on for
+  1.5 s at most. A sign-out that fails ends the screen.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
