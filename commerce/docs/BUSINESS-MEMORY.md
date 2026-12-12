@@ -1183,6 +1183,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (`sign-out-mark.ts`): no tab opens the account again for that session (a new sign-in is never held back and clears it), a
   page that loads closes any account it finds open first, and pages wait (linkReady) instead of going to the dashboard;
   the account closes at once, not after 2 s. Tabs opened before this still run the old code until reloaded.
+- Sign-out from the account menu (live f0a564b, 12 Dec 2026; no SQL). The owner's screen recording: Sign out in the menu under
+  the profile picture still showed the dashboard for seconds. That menu is Clerk's UserButton, and its own Sign out signed
+  out of Clerk alone, so the account here stayed open and none of the steps above ran. Clerk's item is hidden (appearance
+  `userButtonPopoverActionButton__signOut` and index.css) and the menu has our Sign out (ClerkAccountMenu in admin-layout).
+  When Clerk signs out by itself (its own cookie `__client_uat` says this browser is signed out: another tab, Clerk's own
+  screens), the account here closes at once instead of after 2 s, and pages wait instead of showing the dashboard.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
