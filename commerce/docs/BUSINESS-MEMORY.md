@@ -1259,6 +1259,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     sign-in link with Copy link at the foot. Filters, grid view and Roles & permissions kept.
   - Sign-in on a computer: the dark panel inset on the left (headline at the top, what Fullfilio does at the foot), the form
     on the right. Phones unchanged.
+- The safety limit after a hold only (live 0e5a2f7, 12 Dec 2026; SQL 27 `20261231001000_ai_limit_after_hold.sql` run on the live
+  database by the owner, checked: one Page marked as held). The owner: "after hold only, many pages don't have limit". The 15 AI
+  messages to one customer in 15 minutes limit applies only to a Page Meta held in the last 20 days (`limitedPage`,
+  LIMIT_AFTER_HOLD_MS in `runner.ts`; inbox_channels.last_hold_at, set by the trigger inbox_channels_note_hold when the hold is
+  noted beside the channel, filled from the last 20 days of refusals). Every other Page sends as the store chose, with no limit; a
+  new hold starts the 20 days again. The 20-minute wait after a hold is per Page too. 30 days was suggested; the owner kept 20.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
