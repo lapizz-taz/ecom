@@ -1176,6 +1176,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   iPhone zooms), the e-mail first and the password on Clerk's next step, "New to Fullfilio? Open your business"
   (/start), the links across the foot; the phone's bars take the page's colour instead of the logo's blue (theme-color
   while an auth page is open). No dark header block on phones on the sign-up and password pages either.
+- Sign-out flash, the cause found (live a616959, 12 Dec 2026; no SQL). The owner still saw the dashboard (loading) for 1-2 s
+  after Sign out. Signing out closes the account here before Clerk's; in between, another Fullfilio tab or the installed
+  app, still signed in to Clerk, saw the account close and opened it again by itself, and the sign-in page that Clerk then
+  loaded found it open. Now a "just signed out" mark is shared by every tab for 60 s with the Clerk session being signed out
+  (`sign-out-mark.ts`): no tab opens the account again for that session (a new sign-in is never held back and clears it), a
+  page that loads closes any account it finds open first, and pages wait (linkReady) instead of going to the dashboard;
+  the account closes at once, not after 2 s. Tabs opened before this still run the old code until reloaded.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
