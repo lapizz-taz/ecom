@@ -1,9 +1,9 @@
 import { MessagesSquare, RotateCcw, ShieldCheck, Store, Truck, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Logo } from '@/components/brand/logo'
+import { Logo, LogoMark } from '@/components/brand/logo'
 import { LabelTag } from '@/features/site/parcel-label'
 import { cn } from '@/lib/utils'
-import { brandIn, BrandLogo, BrandName, type Brand } from '@/components/brand/brand-logo'
+import { BrandLogo, type Brand } from '@/components/brand/brand-logo'
 
 /** The website (sign-in also opens on a store's own domain, where these pages are not the store's). */
 const SITE = 'https://fullfilio.com'
@@ -84,60 +84,73 @@ function BrandPanel({ kind }: { kind: 'signin' | 'signup' }) {
   )
 }
 
-const PHONE_HEADER = {
-  signin: { title: 'Sign in to Fullfilio', text: 'Your orders, couriers and profit, where you left them', chips: ['Couriers', 'Fake-order check', 'Inbox', 'Real profit'] },
-  signup: { title: 'Grow your COD business', text: 'Orders, couriers, returns and real profit in one place. Built for sellers in Bangladesh.', chips: ['Steadfast · Pathao · RedX', 'Fake-order check', 'Real profit'] },
+/** The page's own colour for the phone's status and navigation bars (they showed the logo's blue above and below). */
+const BAR_COLOR = { dark: '#12110f', light: '#f7f4ee' }
+
+function useBarColor(dark: boolean) {
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) return
+    const before = meta.content
+    meta.content = dark ? BAR_COLOR.dark : BAR_COLOR.light
+    return () => { meta.content = before }
+  }, [dark])
 }
 
-/** Phones and tablets: the brand on the website's warm near-black, the form below it. */
-function PhoneHeader({ kind }: { kind: 'signin' | 'signup' }) {
-  const h = PHONE_HEADER[kind]
+/** Phones only: the heading of an auth page, centred under the icon (the owner's reference, 12 Dec 2026). */
+export function AuthHeading({ title, text }: { title: ReactNode; text?: ReactNode }) {
   return (
-    <header data-site-theme="dark"
-      className="site relative isolate overflow-hidden rounded-b-[24px] border-b border-(--s-line) bg-(--s-bg) px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 text-(--s-fg) lg:hidden">
-      <a href={`${SITE}/`} className="inline-flex rounded-lg focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none" aria-label="Fullfilio home">
-        <Logo />
-      </a>
-      <h1 className="mt-10 text-[28px] leading-[1.12] font-medium tracking-[-0.025em] text-balance">{h.title}</h1>
-      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-(--s-fg2)">{h.text}</p>
-      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-(--s-muted)">
-        {h.chips.flatMap((c) => c.split(' · ')).map((c, i) => <span key={c} className="inline-flex items-center gap-1.5">{i > 0 && <span aria-hidden>·</span>}<BrandName brand={brandIn(c)} size={14}>{c}</BrandName></span>)}
-      </p>
+    <header className="mb-6 text-center lg:hidden">
+      <h1 className="text-[18px] leading-[1.25] font-medium tracking-[-0.01em] text-balance">{title}</h1>
+      {text && <p className="mt-1 text-[12.5px] leading-snug text-balance text-(--s-muted)">{text}</p>}
     </header>
   )
 }
 
 /**
  * Sign-in, sign-up and the password screens. Large screens: the logo and the form straight on the
- * page on the left, the warm dark panel on the right. Phones and tablets: a warm dark header on top,
- * the form below it with large touch targets. The website's look (.site-auth in index.css): light or
+ * page on the left, the warm dark panel on the right. Phones and tablets (12 Dec 2026, the owner's
+ * reference): one calm page, the Fullfilio icon centred on top, the centred heading and form in the
+ * middle, the links at the foot; the phone's bars take the page's colour. The website's look (.site-auth in index.css): light or
  * dark follows the admin's theme; the panel and the header are always the dark version.
  */
 export function AuthShell({ children, footer, wide, className, panel = 'signin' }: {
   children: ReactNode; footer?: ReactNode; wide?: boolean; className?: string; panel?: 'signin' | 'signup'
 }) {
   const dark = useDarkPage()
+  useBarColor(dark)
   return (
     <div className="site site-auth flex min-h-dvh flex-col lg:p-4" data-site-theme={dark ? 'dark' : 'light'}>
-      <PhoneHeader kind={panel} />
       <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col px-6 pt-8 pb-6 sm:px-10 lg:min-h-[calc(100dvh-2rem)] lg:py-8">
-          <div className={cn('mx-auto flex w-full flex-1 flex-col lg:justify-center', wide ? 'max-w-[560px]' : 'max-w-[380px] max-lg:max-w-[440px]', className)}>
+        <div className="flex flex-col px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] sm:px-10 lg:min-h-[calc(100dvh-2rem)] lg:py-8">
+          <div className={cn('mx-auto flex w-full flex-1 flex-col justify-center max-lg:pt-8 max-lg:pb-12', wide ? 'max-w-[560px]' : 'max-w-[380px] max-lg:max-w-[340px]', className)}>
+            <a href={`${SITE}/`} className="mx-auto mb-4 w-fit rounded-[8px] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:hidden" aria-label="Fullfilio home">
+              <LogoMark className="size-8" />
+            </a>
             <a href={`${SITE}/`} className="mb-8 hidden w-fit rounded-lg text-(--s-fg) focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:block" aria-label="Fullfilio home">
               <Logo />
             </a>
             {children}
           </div>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-(--s-muted)">
-            {footer ?? (
-              <>
+          {footer ? (
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-(--s-muted) lg:mt-10">{footer}</div>
+          ) : (
+            <>
+              {/* Phones (the owner's reference): the links spread across the foot of the page. */}
+              <div className="flex items-center justify-between gap-3 text-[11px] text-(--s-muted) lg:hidden">
+                <span>Fullfilio © {new Date().getFullYear()}</span>
+                <a href={`${SITE}/privacy`} className="hover:text-(--s-fg)">Privacy Policy</a>
+                <a href={`${SITE}/terms`} className="hover:text-(--s-fg)">Terms</a>
+                <a href={`${SITE}/contact`} className="hover:text-(--s-fg)">Help</a>
+              </div>
+              <div className="mt-10 hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-(--s-muted) lg:flex">
                 <span>© {new Date().getFullYear()} Fullfilio</span>
                 <a href={`${SITE}/privacy`} className="hover:text-(--s-fg)">Privacy</a>
                 <a href={`${SITE}/terms`} className="hover:text-(--s-fg)">Terms</a>
                 <a href={`${SITE}/contact`} className="hover:text-(--s-fg)">Help</a>
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
         <BrandPanel kind={panel} />
       </div>
@@ -153,8 +166,8 @@ export function AuthFrame({ admin, title, description, children }: { admin: bool
   if (admin) {
     return (
       <AuthShell>
-        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.025em]">{title}</h1>
-        {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.025em] max-lg:text-center max-lg:text-[24px]">{title}</h1>
+        {description && <p className="mt-2 text-sm text-muted-foreground max-lg:text-center">{description}</p>}
         <div className="mt-8">{children}</div>
       </AuthShell>
     )
