@@ -10,7 +10,8 @@
   // SQLite-backed storage: the only kind on the Workers Free plan, and 2 MB per value.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "vars": {
-    // Comma-separated web origins allowed to use the rooms. Empty: any (local dev).
+    // Comma-separated web origins allowed to use the rooms (the deployed web app). Empty: any.
+    // `npm run dev` sets it empty, so local dev and the e2e tests accept any origin.
     "ALLOWED_ORIGINS": "",
   },
 }

@@ -49,6 +49,76 @@ Packs stay on the phone. The share button copies a link (`/#pack=…`) that carr
 the address's hash; opening it on another phone offers "Add this pack". In an online room the host's
 chosen pack goes to the room, and the other phones see only its name. Details in `DECISIONS.md`.
 
+## Adding words
+
+The ready-made packs are JSON files in `packages/content/packs/`, one per pack. A word looks like:
+
+```json
+{
+  "id": "elephant",
+  "en": "Elephant",
+  "bn": "হাতি",
+  "close": { "en": "Rhinoceros", "bn": "গন্ডার" },
+  "hints": [
+    { "en": "Huge animal", "bn": "বিশাল প্রাণী" },
+    { "en": "Trunk and tusks", "bn": "শুঁড় আর দাঁত" }
+  ],
+  "aliases": ["hati"]
+}
+```
+
+- `id`: lowercase words joined by `-`, never used twice in the pack.
+- `close`: a different but related word, the imposter's card in blind mode.
+- `hints`: the first vague (1 to 3 words), the second stronger (2 to 5); neither may contain the word.
+- `aliases`: other spellings a Last Gasp guess may use (optional).
+
+A word may appear in one pack only. No brand names, real people, religious or political offence,
+and nothing sexual outside the 18+ pack. Then check every pack:
+
+```bash
+npm run validate:packs   # names the pack, the word and what is wrong
+npm test -w @lukochuri/content
+```
+
+A new pack file also needs one line in `packages/content/src/index.ts` (the `import` and its place
+in `BUILT_IN_PACKS`). Packs need 60 words (30 for a premium pack).
+
+## Deploying
+
+Two parts: the web app (static files) on Vercel, and the room server on Cloudflare Workers (one
+Durable Object per room, which Vercel does not have). One Phone needs only the web app.
+
+1. **Room server (Cloudflare).** In `apps/server/wrangler.jsonc` set `ALLOWED_ORIGINS` to the web
+   app's address (for example `https://lukochuri.vercel.app`), then:
+
+   ```bash
+   cd apps/server
+   npx wrangler login        # or set CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" template)
+   npm run deploy            # prints https://lukochuri-server.<your-subdomain>.workers.dev
+   ```
+
+   The Workers Free plan is enough (SQLite-backed Durable Objects). The first deploy on an account
+   asks you to pick a `workers.dev` subdomain in the Cloudflare dashboard.
+
+2. **Web app (Vercel).** A Vercel project for this repository with **Root Directory**
+   `lukochuri/apps/web`. `apps/web/vercel.json` sets the rest: install from the `lukochuri`
+   workspace, `npm run build`, `dist`, every path served by `index.html` (so `/join/CODE` works),
+   long caching for hashed files, and no build when nothing under `lukochuri/` changed. Add the
+   environment variable:
+
+   ```
+   VITE_SERVER_URL=https://lukochuri-server.<your-subdomain>.workers.dev
+   ```
+
+   It is read at build time, so redeploy after changing it.
+
+3. **Check:** open the site on two phones: One phone plays offline after the first visit; Online
+   room → Create a room on one, join with the code or the QR on the other.
+
+The server refuses rooms from any other website (`ALLOWED_ORIGINS`). Requests with no Origin
+(scripts, `npm run play` with `SERVER_URL`) are allowed; the rate limit and message checks still
+apply. No accounts, analytics, ads or trackers on either side.
+
 ## The room server
 
 `apps/server` runs locally with `wrangler dev` (no Cloudflare account needed). It speaks:

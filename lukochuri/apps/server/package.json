@@ -10,10 +10,11 @@
     "./protocol": "./src/protocol.ts"
   },
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "wrangler dev --port 8787 --var ALLOWED_ORIGINS:",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "play": "tsx scripts/play-round.ts"
+    "play": "tsx scripts/play-round.ts",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@lukochuri/content": "0.1.0",

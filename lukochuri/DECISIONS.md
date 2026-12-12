@@ -271,3 +271,15 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   root at `lukochuri/apps/web`, not the repository's existing project. Online rooms need a Durable
   Object per room, which Vercel does not offer, so `apps/server` stays on Cloudflare Workers and the
   web app reads its address from an environment variable. Nothing is deployed before phase 8.
+- **Config (phase 8):** `apps/web/vercel.json` installs from the `lukochuri` workspace root (the
+  web app imports the engine, content and server packages as source), serves every path with
+  `index.html` (join links), caches hashed files for a year and the service worker never, and adds
+  plain security headers (no CSP yet: the inline styles of the animation library would need
+  `unsafe-inline`). Its `ignoreCommand` skips a build when nothing under `lukochuri/` changed, so
+  the rest of the repository does not rebuild the game.
+- **Origins:** the deployed Worker accepts browsers only from `ALLOWED_ORIGINS` (the Vercel
+  address); `npm run dev` passes it empty so local dev, phones on the same Wi-Fi and the tests
+  accept any. Checked locally with the origin restricted as in production: the full e2e suite
+  passes and another origin gets 403.
+- **Preview deployments** of the web app use the production room server only if their address is
+  added to `ALLOWED_ORIGINS`; by default only the production address is.
