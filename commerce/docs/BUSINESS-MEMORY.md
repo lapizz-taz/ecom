@@ -1166,6 +1166,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   newest 1 Nov 2026 (likely removed staff), none in the 30 days before.
   Sign out: the account here closes before Clerk (`signOutInOrder`), and nothing re-opens it while leaving; before, Clerk's
   sign-out moved to the sign-in page while the account was still open and that page sent it to the dashboard for a moment.
+- Sign-out flash, the real fix, and the phone sign-in (live 0bd5eca, 12 Dec 2026; no SQL). After Sign out the dashboard still
+  showed for about 2 s: a global Supabase sign-out that fails keeps the session in the browser, so Clerk's reload to the
+  sign-in page found an open account. Now the session here always closes (`endSupabaseSession` falls back to local), and
+  from the press of Sign out the admin, Super Admin and sign-in pages show "Signing out…" (`signingOut` in auth-context).
+  The sign-in on phones follows the owner's reference picture (the computer is exactly as before, at the owner's word):
+  the Fullfilio icon centred, "Welcome to Fullfilio" and one line, Google as a small white button, "or", the e-mail
+  field without a label, a flat blue Continue (no glow), controls 36 px with 8 px corners (field text 16 px, or the
+  iPhone zooms), the e-mail first and the password on Clerk's next step, "New to Fullfilio? Open your business"
+  (/start), the links across the foot; the phone's bars take the page's colour instead of the logo's blue (theme-color
+  while an auth page is open). No dark header block on phones on the sign-up and password pages either.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
