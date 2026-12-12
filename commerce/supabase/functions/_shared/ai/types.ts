@@ -205,6 +205,8 @@ export interface ToolEnv {
   findOrders(orderNumber: string | null, phone: string | null): Promise<FindResult>
   placeOrder(pending: Pending): Promise<PlaceResult>
   applyChange(pending: Pending): Promise<OrderJson>
+  /** Adds the customer's note to one of their orders at once (SQL 25); missing before SQL 25 is run. */
+  addNote?(orderId: string, note: string): Promise<OrderJson>
   /** Cancels an order the customer proved is theirs, while it is pending and never printed (ORDER_LOCKED otherwise). */
   cancelOrder?(orderId: string, words: string): Promise<OrderJson>
   /** Opens a ticket for the team (or adds to this conversation's open one). */

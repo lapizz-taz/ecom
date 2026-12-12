@@ -1923,3 +1923,90 @@ describe('the output check', () => {
     expect(system).toContain('may contain mistakes')
   })
 })
+
+// The owner's live chats of 12 Dec 2026 (Sonar's Messenger): a note asked for with the yes got the same summary again,
+// with no word about the note; "Note ta die dien" after the order got a second summary to confirm.
+describe('AI assistant: a note the customer asks for', () => {
+  const totals = { lines: [{ name: 'Four Leaf Clover Bracelet', variant: 'Black', quantity: 1, unit_price: 409, line_total: 409 }], subtotal: 409, delivery_charge: 80, discount: 0, total: 489, delivery_zone: 'Inside Dhaka' }
+  const shownOrder = (): Pending => ({ id: 'pend-note', kind: 'NEW_ORDER', items: [{ variant_id: 'v-silver', quantity: 1 }],
+    customer: { name: 'Yeasin', phone: '01301734510', address: 'Dhaka Mirpur 150 no house kazipara', district: 'Dhaka' },
+    total: 489, totals, summary: 'Order summary …', created_at: at(60), presented_at: at(50) })
+  const noting = () => {
+    const notes: Array<{ order: string; note: string }> = []
+    return { notes, addNote: async (orderId: string, note: string) => { notes.push({ order: orderId, note }); return order({ id: orderId }) } }
+  }
+  const turn = async (msgs: ReturnType<typeof msg>[], calls: Array<{ name: string; args: Record<string, unknown> }>, e: ReturnType<typeof env>, pending: Pending | null = shownOrder()) =>
+    runTurn(context(msgs, { state: { memory: {}, pending, language: 'BANGLISH', verified_order_ids: ['o-1'], answered_until: at(50) } }),
+      { env: e, gemini: gem(fakeGemini([{ calls }, { text: 'ok' }]).f), now: () => now })
+
+  it('"add a gift box and confirm", then "Confirm": the order is placed with the note, and the customer is told', async () => {
+    const n = noting()
+    const e = env({ addNote: n.addNote })
+    const r = await turn([msg('s1', 'OUT', 'Order summary …', 50), msg('m1', 'IN', 'Atr sathe ki gift box er akta nite die conforim kore din', 20), msg('m2', 'IN', 'Pls', 15), msg('m3', 'IN', 'Confirm', 10)],
+      // Live, the model prepared the same summary again (with the note): now the order is placed with it.
+      [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], note: 'gift box er akta' } }], e)
+    expect(e.placed).toHaveLength(1)
+    expect(n.notes).toEqual([{ order: 'o-1', note: 'gift box er akta' }])
+    expect(r.text).toContain('Ji, apnar note ta add kore dilam: gift box er akta')
+    expect(r.text).toContain('Apnar order successfully place hoyeche ✅')
+    expect(r.text).toContain('Note: gift box er akta')
+    expect(r.text).not.toContain('Order confirm korte')
+  })
+
+  it('the model passes the note with place_order: the same', async () => {
+    const n = noting()
+    const e = env({ addNote: n.addNote })
+    const r = await turn([msg('s1', 'OUT', 'Order summary …', 50), msg('m1', 'IN', 'gift wrap kore diben, confirm', 10)],
+      [{ name: 'place_order', args: { confirmation: 'confirm', note: 'gift wrap' } }], e)
+    expect(e.placed).toHaveLength(1)
+    expect(n.notes).toEqual([{ order: 'o-1', note: 'gift wrap' }])
+    expect(r.text).toMatch(/^Ji, apnar note ta add kore dilam: gift wrap/)
+  })
+
+  it('a note before any yes: the summary shows it, and says it was added', async () => {
+    const r = await turn([msg('m1', 'IN', 'Yeasin, 01301734510, Dhaka Mirpur 150 no house kazipara. gift box e diben', 10)],
+      [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Yeasin', phone: '01301734510', address: 'Dhaka Mirpur 150 no house kazipara', note: 'gift box' } }],
+      env(), null)
+    expect(r.text).toContain('Ji, apnar note ta add kore dilam: gift box')
+    expect(r.text).toContain('Note: gift box\n\nOrder confirm korte')
+    expect(r.state.pending).toMatchObject({ kind: 'NEW_ORDER', note: 'gift box' })
+  })
+
+  it('"Note ta die dien" after the order: added at once, one line, no second summary to confirm', async () => {
+    const n = noting()
+    const placed = order({ id: 'o-1', number: 'W10556' })
+    const e = env({ addNote: n.addNote, findOrders: async () => ({ verified_by: 'THREAD', orders: [placed], needs: [] }) })
+    const r = await turn([msg('m1', 'IN', 'Note ta die dien', 10)], [{ name: 'prepare_order_change', args: { order_number: 'W10556', note: 'gift box er akta' } }], e, null)
+    expect(n.notes).toEqual([{ order: 'o-1', note: 'gift box er akta' }])
+    expect(r.text).toBe('Ji, order W10556 e apnar note ta add kore diyechi ✅\nNote: gift box er akta')
+    expect(r.state.pending).toBeNull()
+    // Bangla and English too, in the chat's language.
+    const bn = await runTurn(context([msg('m1', 'IN', 'নোটটা দিয়ে দিন', 10)], { state: { memory: {}, pending: null, language: 'BN', verified_order_ids: ['o-1'], answered_until: null } }),
+      { env: e, gemini: gem(fakeGemini([{ calls: [{ name: 'prepare_order_change', args: { order_number: 'W10556', note: 'গিফট বক্স' } }] }]).f), now: () => now })
+    expect(bn.text).toContain('জি, অর্ডার W10556 এ আপনার নোটটা যোগ করে দিয়েছি ✅')
+  })
+
+  it('"Yes" and "Note ta die dien" together: one confirmation with the note, no change summary', async () => {
+    const n = noting()
+    const e = env({ addNote: n.addNote, findOrders: async () => ({ verified_by: 'THREAD', orders: [order({ id: 'o-1', number: 'W10501' })], needs: [] }) })
+    const r = await turn([msg('s1', 'OUT', 'Order summary …', 50), msg('m1', 'IN', 'Yes', 12), msg('m2', 'IN', 'Note ta die dien', 10)],
+      [{ name: 'place_order', args: { confirmation: 'Yes' } }, { name: 'prepare_order_change', args: { order_number: 'W10501', note: 'gift box' } }], e)
+    expect(e.placed).toHaveLength(1)
+    expect(r.text).toContain('Apnar order successfully place hoyeche ✅')
+    expect(r.text).toContain('Ji, apnar note ta add kore dilam: gift box')
+    expect(r.text).not.toContain('Change ta korte')
+  })
+
+  it('a printed order: the note is not added, the customer hears why', async () => {
+    const e = env({ addNote: async () => { throw new Error('ORDER_LOCKED: PRINTED') }, findOrders: async () => ({ verified_by: 'THREAD', orders: [order({ id: 'o-1' })], needs: [] }) })
+    const r = await turn([msg('m1', 'IN', 'Note ta die dien', 10)], [{ name: 'prepare_order_change', args: { order_number: 'W10501', note: 'gift box' } }], e, null)
+    expect(r.state.steps.find((s) => s.tool === 'prepare_order_change')?.result).toContain('can_change')
+    expect(r.text).not.toContain('add kore diyechi')
+  })
+
+  it('before SQL 25 (no way to add a note at once): the change summary, which now shows the note', async () => {
+    const e = env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [order({ id: 'o-1' })], needs: [] }) })
+    const r = await turn([msg('m1', 'IN', 'Note ta die dien', 10)], [{ name: 'prepare_order_change', args: { order_number: 'W10501', note: 'gift box' } }], e, null)
+    expect(r.text).toContain('Note: gift box')
+  })
+})

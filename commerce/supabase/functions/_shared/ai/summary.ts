@@ -9,7 +9,7 @@ export interface Totals {
   /** The coupon behind the discount (or the free delivery). */
   coupon?: string | null; delivery_discount?: number
 }
-export interface Customer { name: string; phone: string; address: string }
+export interface Customer { name: string; phone: string; address: string; /** The customer's note (gift box, a delivery time…), shown so they see it was taken. */ note?: string | null }
 
 const item = (l: SummaryLine, lang: Lang) =>
   `• ${l.name}${l.variant ? ` (${l.variant})` : ''} × ${qty(l.quantity, lang)}: ${taka(l.line_total, lang)}`
@@ -18,7 +18,7 @@ const T = {
   EN: {
     title: 'Order summary', subtotal: 'Products', delivery: 'Delivery charge', free: 'Free', discount: 'Discount', off: 'off', total: 'Total', cod: 'cash on delivery',
     coupon: 'Coupon', freeDelivery: 'free delivery',
-    name: 'Name', phone: 'Mobile', address: 'Address', confirm: 'Reply "yes" to confirm this order.',
+    name: 'Name', phone: 'Mobile', address: 'Address', note: 'Note', confirm: 'Reply "yes" to confirm this order.',
     changeTitle: (n: string) => `Order ${n}, after the change`, changeConfirm: 'Reply "yes" to make this change.',
     placed: (n: string, t: string) => `Your order is placed. Order number: ${n}. Total ${t}, cash on delivery. Thank you!`,
     changed: (n: string, t: string) => `Order ${n} is updated. New total ${t}.`,
@@ -26,7 +26,7 @@ const T = {
   BN: {
     title: 'অর্ডারের বিবরণ', subtotal: 'পণ্যের দাম', delivery: 'ডেলিভারি চার্জ', free: 'ফ্রি', discount: 'ছাড়', off: 'ছাড়', total: 'মোট', cod: 'ক্যাশ অন ডেলিভারি',
     coupon: 'কুপন', freeDelivery: 'ফ্রি ডেলিভারি',
-    name: 'নাম', phone: 'মোবাইল', address: 'ঠিকানা', confirm: 'অর্ডারটি কনফার্ম করতে "হ্যাঁ" লিখুন।',
+    name: 'নাম', phone: 'মোবাইল', address: 'ঠিকানা', note: 'নোট', confirm: 'অর্ডারটি কনফার্ম করতে "হ্যাঁ" লিখুন।',
     changeTitle: (n: string) => `অর্ডার ${n}, পরিবর্তনের পর`, changeConfirm: 'পরিবর্তনটি করতে "হ্যাঁ" লিখুন।',
     placed: (n: string, t: string) => `আপনার অর্ডার হয়ে গেছে। অর্ডার নম্বর: ${n}। মোট ${t}, ক্যাশ অন ডেলিভারি। ধন্যবাদ!`,
     changed: (n: string, t: string) => `অর্ডার ${n} আপডেট হয়েছে। নতুন মোট ${t}।`,
@@ -34,7 +34,7 @@ const T = {
   BANGLISH: {
     title: 'Order summary', subtotal: 'Product er dam', delivery: 'Delivery charge', free: 'Free', discount: 'Discount', off: 'chhar', total: 'Total', cod: 'cash on delivery',
     coupon: 'Coupon', freeDelivery: 'free delivery',
-    name: 'Nam', phone: 'Mobile', address: 'Thikana', confirm: 'Order confirm korte "ji" ba "yes" likhun.',
+    name: 'Nam', phone: 'Mobile', address: 'Thikana', note: 'Note', confirm: 'Order confirm korte "ji" ba "yes" likhun.',
     changeTitle: (n: string) => `Order ${n}, change er por`, changeConfirm: 'Change ta korte "ji" ba "yes" likhun.',
     placed: (n: string, t: string) => `Apnar order hoye geche. Order number: ${n}. Total ${t}, cash on delivery. Dhonnobad!`,
     changed: (n: string, t: string) => `Order ${n} update hoyeche. Notun total ${t}.`,
@@ -56,13 +56,27 @@ function totalsBlock(t: Totals, lang: Lang): string[] {
 
 export function orderSummary(t: Totals, c: Customer, lang: Lang): string {
   const w = T[lang]
-  return [w.title, ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, '', w.confirm].join('\n')
+  return [w.title, ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, ...noteLine(c, lang), '', w.confirm].join('\n')
 }
 
 export function changeSummary(orderNumber: string, t: Totals, c: Customer, lang: Lang): string {
   const w = T[lang]
-  return [w.changeTitle(orderNumber), ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, '', w.changeConfirm].join('\n')
+  return [w.changeTitle(orderNumber), ...totalsBlock(t, lang), `${w.name}: ${c.name}`, `${w.phone}: ${c.phone}`, `${w.address}: ${c.address}`, ...noteLine(c, lang), '', w.changeConfirm].join('\n')
 }
+
+const noteLine = (c: { note?: string | null }, lang: Lang) => (c.note?.trim() ? [`${T[lang].note}: ${c.note.trim()}`] : [])
+
+/**
+ * The customer asked for a note (the owner, 12 Dec 2026: "when I told to add the note, it should reply like yes sir,
+ * we will add the note", in the chat's language). Said first, so they see it was taken.
+ */
+const NOTE = {
+  EN: { added: (n: string) => `Sure, I've added your note: ${n}`, onOrder: (o: string, n: string) => `Sure, I've added your note to order ${o} ✅\nNote: ${n}` },
+  BANGLISH: { added: (n: string) => `Ji, apnar note ta add kore dilam: ${n}`, onOrder: (o: string, n: string) => `Ji, order ${o} e apnar note ta add kore diyechi ✅\nNote: ${n}` },
+  BN: { added: (n: string) => `জি, আপনার নোটটা যোগ করে দিলাম: ${n}`, onOrder: (o: string, n: string) => `জি, অর্ডার ${o} এ আপনার নোটটা যোগ করে দিয়েছি ✅\nনোট: ${n}` },
+} as const
+export const noteAddedText = (note: string, lang: Lang) => NOTE[lang].added(note.trim())
+export const noteOnOrderText = (orderNumber: string, note: string, lang: Lang) => NOTE[lang].onOrder(orderNumber, note.trim())
 
 export const placedText = (orderNumber: string, total: number, lang: Lang) => T[lang].placed(orderNumber, taka(total, lang))
 
@@ -97,7 +111,7 @@ export function detailsAsk(m: MissingDetails, lang: Lang): string | null {
 }
 
 /** An order the assistant placed, for the confirmation. */
-export interface Placed { number: string; lines: SummaryLine[]; delivery_charge: number; discount?: number; coupon?: string | null; total: number; phone: string; address: string; days?: string | null }
+export interface Placed { number: string; lines: SummaryLine[]; delivery_charge: number; discount?: number; coupon?: string | null; total: number; phone: string; address: string; days?: string | null; note?: string | null }
 
 /** "1-2" (a delivery area's working days) in words: "1 to 2 working days"; null when it is not a number of days. */
 function daysText(raw: string | null | undefined, lang: Lang): string | null {
@@ -144,6 +158,7 @@ export function placedConfirmation(p: Placed, lang: Lang): string {
     w.details,
     `${w.phone}: ${p.phone}`,
     `${w.address}: ${p.address}`,
+    ...(p.note?.trim() ? [`${T[lang].note}: ${p.note.trim()}`] : []),
     '',
     w.when(daysText(p.days, lang)),
     w.thanks,
