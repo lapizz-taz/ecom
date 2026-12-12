@@ -8,7 +8,7 @@ import { functionsUrl } from '@/lib/env'
 import { functionHeaders, functionResult } from '@/lib/functions'
 import { merchantFetch } from '@/lib/merchant'
 
-export type FileBucket = 'product-images' | 'courier-invoices'
+export type FileBucket = 'product-images' | 'courier-invoices' | 'delivery-proof'
 
 export const R2_PREFIX = 'r2:'
 export const isR2Path = (path: string) => path.startsWith(R2_PREFIX)

@@ -38,8 +38,12 @@ export function ShippingLabel({ order, template, store, paper = paperOf(template
   wrap?: (block: LabelBlock, node: ReactNode) => ReactNode
 }) {
   const shipment = (order.shipments ?? []).find((s) => s.is_active)
-  const courierName = (shipment?.couriers as { name: string } | null)?.name
+  const courier = shipment?.couriers as { name: string; provider?: string; tracking_url_template?: string | null } | null
+  const courierName = courier?.name
   const tracking = shipment?.consignment_id || shipment?.tracking_number || null
+  // Own Delivery (the business's own riders): the label carries a QR to the public tracking page of the parcel.
+  const ownLink = courier?.provider === 'own' && tracking && courier.tracking_url_template
+    ? courier.tracking_url_template.replace('{tracking}', encodeURIComponent(tracking)) : null
   const due = Math.max(toNumber(order.total_amount) - toNumber(order.amount_paid), 0)
   const items = order.order_items ?? []
   const totalQty = items.reduce((s, i) => s + i.quantity, 0)
@@ -49,6 +53,7 @@ export function ShippingLabel({ order, template, store, paper = paperOf(template
   const qr = blocks.find((b) => b.id === 'qr')
   const qrBeside = !!qr?.qr_beside_address && blocks.some((b) => b.id === 'recipient')
   const qrValue = qr?.qr_content === 'order' ? order.order_number
+    : ownLink ? ownLink
     : qr?.qr_content === 'track_page' ? `${(store.siteUrl ?? '').replace(/\/+$/, '')}/track-order?order=${encodeURIComponent(order.order_number)}`
     : tracking ?? order.order_number
   const qrSize = `${Math.round(Math.min(paper.width, Math.min(paper.height, 150)) * (tiny ? 0.32 : wide ? 0.16 : 0.24))}mm`
@@ -150,7 +155,7 @@ export function ShippingLabel({ order, template, store, paper = paperOf(template
         return (
           <section className="flex items-center gap-[2mm] py-[1.5mm]" style={{ justifyContent: b.align === 'left' ? 'flex-start' : b.align === 'right' ? 'flex-end' : 'center' }}>
             <QrCode value={qrValue} className="block shrink-0" style={{ width: 'var(--qr)', height: 'var(--qr)' }} />
-            <span className="max-w-[50%] font-mono text-[0.8em] break-all">{qr?.qr_content === 'track_page' ? 'Scan to track your order' : qrValue}</span>
+            <span className="max-w-[50%] font-mono text-[0.8em] break-all">{ownLink && qrValue === ownLink ? 'Scan to track your parcel' : qr?.qr_content === 'track_page' ? 'Scan to track your order' : qrValue}</span>
           </section>
         )
       case 'courier':
@@ -162,6 +167,12 @@ export function ShippingLabel({ order, template, store, paper = paperOf(template
               <span className="font-semibold">{courierName ?? 'Courier'}</span>
               {tracking && <span className="font-mono text-[0.9em] font-semibold">{tracking}</span>}
             </div>
+            {ownLink && !qr && !tiny && (
+              <div className="mt-[1mm] flex items-center gap-[2mm]">
+                <QrCode value={ownLink} className="block shrink-0" style={{ width: 'var(--qr)', height: 'var(--qr)' }} />
+                <span className="text-[0.8em]">Scan to track your parcel</span>
+              </div>
+            )}
           </section>
         )
       case 'cod_badge':

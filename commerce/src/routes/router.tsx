@@ -129,6 +129,8 @@ const shared: RouteObject[] = [
   { path: '/order-confirm/:merchant/:token', errorElement: <RouteError />, ...page(() => import('@/pages/customer/order-confirm')) },
   // "Unsubscribe" from a cart reminder or review request email (any address, like the confirm page).
   { path: '/unsubscribe/:merchant/:token', errorElement: <RouteError />, ...page(() => import('@/pages/customer/unsubscribe')) },
+  // A customer follows an Own Delivery parcel here (any address: the platform's and the store's own domain).
+  { path: '/t/:code', errorElement: <RouteError />, ...page(() => import('@/pages/customer/track-parcel')) },
   { path: '/start/finish', errorElement: <RouteError />, ...page(() => import('@/pages/start/finish')) },
   { path: '/admin/login', errorElement: <RouteError />, ...page(() => import('@/pages/admin/login')) },
   { path: '/admin/forgot-password', ...page(() => import('@/pages/storefront/forgot-password')) },
@@ -178,6 +180,18 @@ const shared: RouteObject[] = [
       admin('customers', () => import('@/pages/admin/customers'), 'customers.view'),
       admin('customers/:id', () => import('@/pages/admin/customer-detail'), 'customers.view'),
       admin('couriers', () => import('@/pages/admin/couriers'), 'couriers.view'),
+      // Own Delivery: the business's own riders under its own brand (each page says so while it is switched off).
+      admin('own-delivery', () => import('@/pages/admin/own-delivery/overview'), 'own_delivery.view'),
+      admin('own-delivery/parcels', () => import('@/pages/admin/own-delivery/parcels'), 'own_delivery.view'),
+      admin('own-delivery/parcels/:id', () => import('@/pages/admin/own-delivery/parcel'), 'own_delivery.view'),
+      admin('own-delivery/approvals', () => import('@/pages/admin/own-delivery/approvals'), 'own_delivery.view'),
+      admin('own-delivery/dispatch', () => import('@/pages/admin/own-delivery/dispatch'), 'own_delivery.dispatch'),
+      admin('own-delivery/runs', () => import('@/pages/admin/own-delivery/runs'), 'own_delivery.view'),
+      admin('own-delivery/riders', () => import('@/pages/admin/own-delivery/riders'), 'own_delivery.view'),
+      admin('own-delivery/returns', () => import('@/pages/admin/own-delivery/returns'), 'own_delivery.view'),
+      admin('own-delivery/cash', () => import('@/pages/admin/own-delivery/cash'), 'own_delivery.cash'),
+      admin('own-delivery/reports', () => import('@/pages/admin/own-delivery/reports'), 'own_delivery.view'),
+      admin('own-delivery/settings', () => import('@/pages/admin/own-delivery/settings'), 'own_delivery.view'),
       admin('courier-management', () => import('@/pages/admin/courier-management'), 'couriers.view'),
       admin('courier-invoices', () => import('@/pages/admin/courier-invoices'), 'couriers.view'),
       admin('store/sync', () => import('@/pages/admin/shopify-sync'), 'inventory.view'),

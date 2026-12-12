@@ -283,7 +283,8 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [filter, setFilter] = useState('')
 
-  const sections = useMemo(() => visibleNav(can, own), [can, own])
+  const sections = useMemo(() => visibleNav(can, own).map((sec) => ({ ...sec, items: sec.items.filter((i) => !i.when || i.when(counts)) }))
+    .filter((sec) => sec.items.length), [can, own, counts])
 
   // Menu search: a flat list of every page whose name matches.
   const term = filter.trim().toLowerCase()

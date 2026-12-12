@@ -17,6 +17,8 @@ import { PhoneProvider } from '@/features/voicedrive/phone-context'
 import { CodWalletButton } from '@/features/finance/cod-wallet'
 import { PhoneWidget } from '@/features/voicedrive/phone-widget'
 import { WorkdayLayer, WorkGate } from '@/features/hr/workday'
+import { approvals as ownApprovals, ownDeliverySettings } from '@/services/own-delivery'
+import { useMerchantFeatures } from '@/features/billing/use-features'
 import { useAuth } from '@/features/auth/auth-context'
 import { AccountRestricted, ReadOnlyBanner, RenewalBanner } from '@/features/billing/account-restricted'
 import { SupportViewBanner } from '@/features/support/support-view-banner'
@@ -58,13 +60,19 @@ function readCollapsed(): boolean {
 }
 
 /** Live counts for the menu badges. */
-function useNavCounts(enabled: boolean, canFraud: boolean, canInbox: boolean): NavCounts {
+function useNavCounts(enabled: boolean, canFraud: boolean, canInbox: boolean, canOwnDelivery: boolean, canDispatch: boolean): NavCounts {
   const queue = useQuery({ queryKey: ['orders', 'queue-counts'], queryFn: queueCounts, enabled, staleTime: 30_000, refetchInterval: 120_000 })
   const status = useQuery({ queryKey: ['orders', 'status-counts'], queryFn: statusCounts, enabled: enabled && canFraud, staleTime: 30_000, refetchInterval: 120_000 })
   const inbox = useQuery({ queryKey: ['inbox-unread'], queryFn: inboxUnread, enabled: canInbox, staleTime: 20_000, refetchInterval: 30_000 })
   // Whether the AI assistant is on (Messaging then lists Unified Inbox, its lists) and what waits for a person.
   const ai = useQuery({ queryKey: ['ai-inbox-counts'], queryFn: aiInboxCounts, enabled: canInbox, staleTime: 20_000, refetchInterval: 30_000 })
-  return { queue: queue.data, status: status.data, inbox: inbox.data, ai: ai.data }
+  // Own Delivery: the menu item shows while the business has it on; dispatch staff see the requests waiting.
+  // Asked only once the platform has the feature on for this business, so nothing new is called while it is off.
+  const features = useMerchantFeatures()
+  const own = useQuery({ queryKey: ['own-delivery', 'settings'], queryFn: ownDeliverySettings, enabled: canOwnDelivery && features.isOn('own_delivery'), staleTime: 60_000 })
+  const ownActive = !!own.data?.active
+  const waiting = useQuery({ queryKey: ['own-delivery', 'approvals', 'PENDING'], queryFn: () => ownApprovals('PENDING'), enabled: ownActive && canDispatch, refetchInterval: 30_000 })
+  return { queue: queue.data, status: status.data, inbox: inbox.data, ai: ai.data, ownDelivery: own.data ? { active: ownActive, approvals: waiting.data?.pending ?? 0 } : null }
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -291,7 +299,8 @@ export default function AdminLayout() {
   const hearsOrders = Boolean(access && can('orders.view') && !access.support_session)
   const alerts = useNewOrderAlerts(Boolean(access && can('orders.view')), session?.user.id, hearsOrders)
   useOrderSound(hearsOrders)
-  const counts = useNavCounts(Boolean(access && can('orders.view')), Boolean(access && can('fraud.view')), Boolean(access && can('inbox.view')))
+  const counts = useNavCounts(Boolean(access && can('orders.view')), Boolean(access && can('fraud.view')), Boolean(access && can('inbox.view')),
+    Boolean(access && can('own_delivery.view')), Boolean(access && can('own_delivery.dispatch')))
   const theme = useAdminThemePreference()
   useAdminTheme()
   useIdleSignOut(access?.idle_logout_minutes ?? 0, signOut)

@@ -389,7 +389,7 @@ export async function labelOrders(ids: string[]) {
       subtotal, delivery_charge, delivery_discount, discount_total, delivery_method,
       label_printed_at, label_print_count,
       order_items(product_name, variant_title, sku, quantity, unit_price, line_subtotal),
-      shipments(is_active, tracking_number, consignment_id, couriers(name))`)
+      shipments(is_active, tracking_number, consignment_id, couriers(name, provider, tracking_url_template))`)
     .in('id', ids.slice(0, 200))
   if (error) throw error
   const order = new Map(ids.map((id, i) => [id, i]))

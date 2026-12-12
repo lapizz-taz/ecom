@@ -540,6 +540,10 @@ export default function OrderDetailPage() {
                         Track <ExternalLink className="size-3" />
                       </a>
                     )}
+                    {/* An Own Delivery parcel has its own page: rider, attempts, approvals and cash in one timeline. */}
+                    {shipment.couriers?.provider === 'own' && can('own_delivery.view') && (
+                      <Link to={`/admin/own-delivery/parcels/${shipment.id}`} className="underline">Parcel page</Link>
+                    )}
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
                     <div><dt className="text-xs text-muted-foreground">Shipping cost</dt><dd><Money value={shipment.shipping_cost} /></dd></div>

@@ -23,7 +23,7 @@ export interface FilesEnv {
   FILES_PUBLIC_URL?: string
 }
 
-type Bucket = 'product-images' | 'courier-invoices' | 'order-files' | 'documents'
+type Bucket = 'product-images' | 'courier-invoices' | 'order-files' | 'documents' | 'delivery-proof'
 
 const IMAGE_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' }
 const DOCUMENT_TYPES: Record<string, string> = {
@@ -39,6 +39,8 @@ const BUCKETS: Record<Bucket, { public: boolean; maxBytes: number; types: Record
   'courier-invoices': { public: false, maxBytes: 10 * 1024 * 1024, types: DOCUMENT_TYPES },
   'order-files': { public: false, maxBytes: 10 * 1024 * 1024, types: DOCUMENT_TYPES },
   documents: { public: false, maxBytes: 10 * 1024 * 1024, types: DOCUMENT_TYPES },
+  // Own Delivery: a rider's photo of the parcel at the door (staff read it through signed links).
+  'delivery-proof': { public: false, maxBytes: 5 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } },
 }
 
 const SIGNED_LINK_SECONDS = 300

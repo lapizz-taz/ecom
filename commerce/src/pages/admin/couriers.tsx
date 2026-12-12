@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { CourierPerformance } from '@/features/couriers/courier-performance'
 import { CourierStatements } from '@/features/couriers/courier-statements'
+import { OwnDeliverySwitchCard } from '@/features/own-delivery/settings-form'
 import { CourierWebhookLog, WebhookSetupDialog } from '@/features/couriers/courier-webhooks'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
@@ -264,6 +265,8 @@ function CourierList() {
         )
       })}
     </div>
+    {/* The business's own riders under its own brand; shown only once Fullfilio has the feature on for it. */}
+    <OwnDeliverySwitchCard />
     <ConnectCourierDialog integration={connecting} existing={connecting ? (couriers.data ?? []).find((c) => c.provider === connecting.code)
       ?? (couriers.data ?? []).find((c) => c.name.trim().toLowerCase() === connecting.name.toLowerCase()) : undefined}
       onClose={() => setConnecting(null)} onConnected={() => void queryClient.invalidateQueries({ queryKey: ['couriers'] })}
@@ -277,7 +280,8 @@ function CourierList() {
       <CardContent className="space-y-3">
         {can('couriers.manage') && <Button size="sm" onClick={() => setEditing({ provider: 'manual', is_active: true })}><Plus /> Add courier</Button>}
         <ul className="divide-y">
-          {(couriers.data ?? []).map((c) => (
+          {/* The Own Delivery courier is named and switched in Own Delivery, not edited here. */}
+          {(couriers.data ?? []).filter((c) => c.provider !== 'own').map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div>
                 <p className="flex items-center gap-2 font-medium"><CourierDot provider={c.provider} name={c.name} size={20} />{c.name}

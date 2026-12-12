@@ -16,6 +16,8 @@ export interface NavCounts {
   inbox?: { messages: number; comments: number }
   /** Unified Inbox (the AI assistant's lists): whether the assistant is on, and what waits in each list. */
   ai?: AiInboxCounts | null
+  /** Own Delivery: on for this business (the feature and its switch), and the riders' requests waiting. */
+  ownDelivery?: { active: boolean; approvals: number } | null
 }
 
 const some = (n: number | null | undefined) => n || undefined
@@ -61,6 +63,8 @@ export interface NavItem {
    * the owner's word, like LazyChat); the row itself opens its first page. On a phone they open under the row.
    */
   panel?: boolean
+  /** Listed only while this is true (Own Delivery: while the business has it on). */
+  when?: (c: NavCounts) => boolean
 }
 
 export interface NavSection {
@@ -127,6 +131,11 @@ export const NAV: NavSection[] = [
           { label: 'Courier Invoice Upload', to: '/admin/courier-invoices', permission: 'couriers.view' },
           { label: 'Courier Management', to: '/admin/courier-management', permission: 'couriers.view' },
         ],
+      },
+      // The business's own riders (docs/OWN-DELIVERY.md): only while the platform feature and the business's switch are on.
+      {
+        label: 'Own Delivery', to: '/admin/own-delivery', icon: <Truck />, permission: 'own_delivery.view',
+        when: (c) => !!c.ownDelivery?.active, badge: (c) => some(c.ownDelivery?.approvals),
       },
       {
         // Stock and products, and the purchases that bring stock in. The stock views are tabs of Inventory Dashboard.
