@@ -1211,6 +1211,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   order in the chat (memory.customer, kept across sessions; the summary shows them before the yes); Banglish like "Amk kichu
   bracelet dekhan" is Banglish (more words; a sentence in English letters is never answered in Bangla script); the Meta safety
   limit (15 messages in 15 minutes) holds for Carousel and One by one too (the picker: Carousel or One by one).
+- Phone bars and the account menu (live 2547574, 12 Dec 2026; no SQL). The phone's status and navigation bars take the
+  admin's top bar colour for its theme (white in light, #11100f in dark) instead of the logo's blue; the loading screen its own
+  colour from the saved theme (a dark phone had white bars: it read the light colour before the dark class was on). Stores
+  and the website keep the blue (`lib/bar-color.ts`, setBarBase in use-admin-theme). The account menu under the profile
+  picture follows the owner's reference (`layouts/account-menu.tsx`, Clerk and the built-in sign-in alike): a card with the
+  name, e-mail and picture; My account, Subscription (the plan as a small green badge), Settings (both with settings.view),
+  Password and sign-in (Clerk's profile), Install the app, View store, Low stock; Help center and Sign out under a hairline.
+  On phones it is narrower and quieter (224 px, 13 px text, 15 px icons, 32 px rows). Clerk's UserButton is no longer used.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
