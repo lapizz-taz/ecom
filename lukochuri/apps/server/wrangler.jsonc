@@ -1,0 +1,16 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "lukochuri-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+  },
+  // SQLite-backed storage: the only kind on the Workers Free plan, and 2 MB per value.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // Comma-separated web origins allowed to use the rooms. Empty: any (local dev).
+    "ALLOWED_ORIGINS": "",
+  },
+}

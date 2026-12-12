@@ -151,6 +151,50 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   (`no-manifest`). Lighthouse 13 (mobile) on the built app: performance, accessibility and best
   practices 100 each (11 Dec 2026).
 
+## Room server (phase 5)
+
+- **One core, two shells.** `apps/server/src/core.ts` (RoomCore) is everything a room does; it
+  talks to the platform through a small interface (storage, alarm, sockets, clock). The Durable
+  Object (`room.ts`) is a thin shell over it using the WebSocket Hibernation API, and the tests use
+  an in-memory stand-in (`test/harness.ts`), the spec's "thin in-memory adapter". The Workers
+  Vitest pool needs Vitest 4 and this repo is on Vitest 3. The real Worker is checked with
+  `wrangler dev` and the scripted client (`npm run play`).
+- **The server sends actions; the engine decides.** Joining is `addPlayer`, a dropped socket
+  `playerDisconnected`, a timer `timeUp`, the host hand-over `transferHost`, a seat given up
+  `removePlayer`; all sent without an actor, as the system. A phone's actions carry its own seat as
+  the actor, so the engine's own checks (host-only, self-only, phase, turn) apply.
+- **What a phone may send** is a zod list (`protocol.ts`): the system actions and the one-phone
+  quick vote are not on it. Unknown fields are refused. Raw text is capped at 200 characters and a
+  message at 4 KB; the engine then cuts names to 16 and clues to 40 after stripping HTML.
+- **The host is the first player to join**, normally the creator, who joins the moment the room is
+  made (nobody else has the code yet). `POST /api/rooms` therefore returns only `{ code }`, as the
+  spec says, with no extra creator secret.
+- **Tokens.** A seat's reconnect token is 16 random bytes, sent once in the `welcome` message and
+  kept only in the room's storage (never in a view). A token for a seat that no longer exists
+  simply joins as a new player. Opening the same seat on a second tab closes the first (code 4001)
+  without marking the player disconnected.
+- **When a disconnected player counts as gone** (the engine leaves this to the server): 1 minute in
+  the lobby, 5 minutes once a game has started, so a locked phone can come back with its score.
+  Then the room sends `removePlayer`, with the engine's rules for leaving (an imposter voids the
+  round). The host is handed over after 30 seconds away, to the longest-connected player.
+- **Timers.** Every timer is one Durable Object alarm set to the earliest of: the phase's end (not
+  while paused), the host hand-over, a seat given up, and expiry. A refused `timeUp` is not tried
+  again until the state changes, so an alarm can never spin.
+- **Expiry.** A room is deleted 2 hours after the last message from any player (timers firing do
+  not count), and at once when every player has left; its code can then be used again.
+- **Rate limit:** 10 messages in any one second per socket; extra ones are dropped, with one
+  `RATE_LIMITED` error a second. `{"t":"ping"}` is answered by the runtime itself
+  (`setWebSocketAutoResponse`), so pings do not wake a hibernating room.
+- **New rooms start with the default packs** (Deshi Food, Dhaka Life, Animals). The room's catalog
+  has every built-in pack, the 18+ one included; each phone offers that pack only when it is
+  switched on there. Custom packs online arrive with phase 7.
+- **Origins.** `ALLOWED_ORIGINS` (a Worker variable) lists the web origins that may use the rooms;
+  empty allows any, for local dev. Phase 8 sets it to the Vercel address. Requests with no Origin
+  (scripts) are allowed. `POST /api/rooms` has no per-address limit yet; codes come from 23^5
+  (about 6.4 million) and a code in use is never handed out twice.
+- **Storage** is SQLite-backed (`new_sqlite_classes`), the only kind on the Workers Free plan, with
+  room for long endless games (2 MB a value).
+
 ## Deploy (decided 11 Dec 2026, for phase 8)
 
 - **The web app goes to Vercel** (the owner's choice), as a new Vercel project of its own with its

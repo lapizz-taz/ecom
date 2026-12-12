@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run dev -w @lukochuri/web",
+    "dev": "concurrently -k -n web,server -c yellow,magenta \"npm run dev -w @lukochuri/web\" \"npm run dev -w @lukochuri/server\"",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e -w @lukochuri/web",
     "coverage": "npm run coverage --workspaces --if-present",
@@ -21,12 +21,16 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate:packs": "npm run validate:packs -w @lukochuri/content --"
+    "validate:packs": "npm run validate:packs -w @lukochuri/content --",
+    "dev:web": "npm run dev -w @lukochuri/web",
+    "dev:server": "npm run dev -w @lukochuri/server",
+    "play": "npm run play -w @lukochuri/server"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^3.2.7",
+    "concurrently": "^10.1.0",
     "eslint": "^9.39.5",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",

@@ -1,0 +1,27 @@
+{
+  "name": "@lukochuri/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lukochuri online rooms: a Cloudflare Worker with one Room Durable Object per room code.",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "play": "tsx scripts/play-round.ts"
+  },
+  "dependencies": {
+    "@lukochuri/content": "0.1.0",
+    "@lukochuri/engine": "0.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "wrangler": "^4.173.1"
+  }
+}
