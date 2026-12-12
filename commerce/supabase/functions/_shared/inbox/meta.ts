@@ -135,7 +135,7 @@ export interface SendFailure {
 export const PAGE_ON_HOLD = 'Meta has temporarily stopped this Page from sending messages.'
 
 const ACTIONS: Record<SendFailureKind, string | null> = {
-  RESTRICTED: `${PAGE_ON_HOLD} Fullfilio cannot lift this. Open Meta Business Suite → Inbox, and Page Quality (or Account Quality for the account that connected the Page), to see the restriction and when it ends. Customer messages still arrive here and wait in Unreplied; replies go again once Meta lifts it.`,
+  RESTRICTED: `${PAGE_ON_HOLD} Fullfilio cannot lift this. Open Meta Business Suite → Inbox, and Page Quality (or Account Quality for the account that connected the Page), to see the restriction and when it ends. Customer messages still arrive here. The AI assistant keeps its chats and tries again by itself every 20 minutes until Meta lifts it (nothing is sent meanwhile).`,
   TOKEN: 'The connection to this Page expired or was revoked. Connect it again under Messaging → Channels (its chats stay).',
   PERMISSION: 'Meta did not let Fullfilio message for this Page. Connect it again under Messaging → Channels and allow every permission asked (messages and Page access); in Meta Business Suite check that Fullfilio is still connected to the Page.',
   WINDOW: null,

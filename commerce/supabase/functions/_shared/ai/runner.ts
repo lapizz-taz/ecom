@@ -217,15 +217,36 @@ const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send 
  * bursts to one customer, 30 and then 46 messages in 15 minutes (each product went as its photo, then its words).
  * Several products now go as carousels on Messenger and Instagram (up to 10 in one message), one by one at most 5, and,
  * by default, at most 15 assistant messages reach one customer in 15 minutes (the store chooses, AI Controls → Showing
- * products). While Meta holds the Page, nothing is tried there for 30 minutes after its last refusal.
+ * products). While Meta holds the Page, nothing is tried there for 20 minutes after its last refusal (Meta's holds
+ * lasted about 15 to 20 minutes); the chat stays with the assistant, which tries again by itself then (waitOutHold).
  */
 /** At most this many products go one by one with their photos; the rest go in one text message. */
 export const ONE_BY_ONE_MAX = 5
 /** CAROUSEL_LIMIT: at most this many assistant messages to one customer in LIMIT_WINDOW_MS. */
 export const SEND_LIMIT = 15
 export const LIMIT_WINDOW_MS = 15 * 60_000
-/** After Meta refused because the Page is on hold, nothing is tried there for this long (then one try). */
-export const HOLD_PAUSE_MS = 30 * 60_000
+/** After Meta refused because the Page is on hold, nothing is tried there for this long; then the assistant tries again by itself. */
+export const HOLD_PAUSE_MS = 20 * 60_000
+
+/**
+ * Meta holds the Page: the chat stays with the assistant, which tries again by itself HOLD_PAUSE_MS after Meta's last
+ * refusal (the owner, 12 Dec 2026: "the reply will not go to human, that will be AI managing"). The customer's messages
+ * stay unanswered for it, and the next answer begins with a sorry for the wait (memory.held). Nothing goes to the team,
+ * unless the hold outlasts Meta's 24 hours to reply ('ENDED': the chat then waits in Unreplied). 'MISSING': before
+ * SQL 26 is run, the chat is handed to the team as before.
+ */
+async function waitOutHold(deps: LiveDeps, conversationId: string, lease: string | null | undefined,
+  p: { until: number; error: string; ms: number; model?: string; steps: unknown[] }): Promise<'WAITING' | 'ENDED' | 'MISSING'> {
+  const at = new Date(p.until).toISOString()
+  try {
+    const r = await rpc<{ waiting?: boolean; ended?: boolean } | null>(deps.admin, 'ai_hold_wait', { p_conversation: conversationId, p_lease: lease ?? null,
+      p: { until: at, error: p.error.slice(0, 500), ms: p.ms, model: p.model ?? null,
+        steps: [...p.steps, { tool: 'hold', note: `Meta has this Page on hold: nothing was sent. The assistant keeps this chat and tries again by itself at ${at} (${HOLD_PAUSE_MS / 60_000} minutes after Meta's last refusal)` }].slice(0, 30) } })
+    return r?.waiting ? 'WAITING' : r?.ended ? 'ENDED' : 'MISSING'
+  } catch {
+    return 'MISSING'
+  }
+}
 
 /** How this store sends several products; none saved: a carousel and the limit. */
 export const productSend = (c: Pick<AiContext, 'settings'>): ProductSend => {
@@ -481,8 +502,12 @@ export async function continueConversation(deps: LiveDeps, conversationId: strin
           if (failed.failure.final) {
             await rpc(deps.admin, 'ai_unsent_stop', { p_conversation: conversationId, p_at: part.at }).catch(() => undefined)
             await noteChannel(deps, ctx.channel, failed.failure)
-            await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId,
-              p_reason: `${KIND_LABEL[failed.failure.kind === 'UNCONFIRMED' ? 'UNCONFIRMED' : 'SEND_FAILED']}: ${failed.message.slice(0, 240)}` }).catch(() => undefined)
+            // A Page on hold: the answer itself went; the chat stays with the assistant (the owner, 12 Dec 2026), which
+            // answers the customer's next message once the hold is over.
+            if (failed.failure.kind !== 'RESTRICTED') {
+              await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId,
+                p_reason: `${KIND_LABEL[failed.failure.kind === 'UNCONFIRMED' ? 'UNCONFIRMED' : 'SEND_FAILED']}: ${failed.message.slice(0, 240)}` }).catch(() => undefined)
+            }
           }
           throw failed
         })
@@ -559,15 +584,20 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: reason }).catch(() => undefined)
       return { status: 'FAILED', replies }
     }
-    // Meta holds the Page: no answer is made or sent until 30 minutes after its last refusal (then one try). Each try
-    // during a hold is one more message Meta refuses; the customer's message waits for the team with the reason.
+    // Meta holds the Page: no answer is made or sent until 20 minutes after its last refusal. Each try during a hold is
+    // one more message Meta refuses. The chat stays with the assistant, which tries again by itself then.
     const held = heldSince(channelRow as Parameters<typeof heldSince>[0])
     if (held) {
-      const reason = `${KIND_LABEL.SEND_FAILED}: ${PAGE_ON_HOLD} Nothing is sent there until 30 minutes after Meta's last refusal (${held}).`
-      await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
-        p: { status: 'FAILED', kind: 'SEND_FAILED', final: true, error: reason.slice(0, 500), ms: 0, model: context.platform.model, answered_until: claim.last_customer_at,
-          steps: [{ tool: 'delivery', note: 'Meta has this Page on hold: nothing was written or sent (tried again 30 minutes after Meta\'s last refusal)' }] } }).catch(() => undefined)
-      await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: reason.slice(0, 280) }).catch(() => undefined)
+      const until = Date.parse(held) + HOLD_PAUSE_MS
+      const reason = `${PAGE_ON_HOLD} The assistant tries again by itself at ${new Date(until).toISOString()}, 20 minutes after Meta's last refusal (${held}).`
+      const waited = await waitOutHold(deps, conversationId, claim.lease, { until, error: reason, ms: 0, model: context.platform.model, steps: [] })
+      if (waited === 'WAITING') return { status: 'WAITING', replies }
+      if (waited === 'MISSING') {
+        await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
+          p: { status: 'FAILED', kind: 'SEND_FAILED', final: true, error: reason.slice(0, 500), ms: 0, model: context.platform.model, answered_until: claim.last_customer_at,
+            steps: [{ tool: 'delivery', note: 'Meta has this Page on hold: nothing was written or sent' }] } }).catch(() => undefined)
+      }
+      await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `${KIND_LABEL.SEND_FAILED}: ${reason}`.slice(0, 280) }).catch(() => undefined)
       return { status: 'FAILED', replies }
     }
     try {
@@ -674,6 +704,19 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       // Meta refused the Page or the customer, or did not say whether the reply arrived: trying again by itself cannot
       // help (and could send the same reply twice), so the chat waits for a person at once.
       const final = !!send?.final
+      // Meta put the Page on hold: shown beside the channel; the chat stays with the assistant, which tries again by
+      // itself 20 minutes later (nothing to the team, nothing in the error log). What this answer did (an order placed
+      // for a summary) is done again safely then: the order's key is its summary.
+      if (send?.kind === 'RESTRICTED') {
+        await noteChannel(deps, { id: context.channel.id, status: context.channel.status ?? 'OK' }, send)
+        const waited = await waitOutHold(deps, conversationId, claim.lease, { until: Date.now() + HOLD_PAUSE_MS, error: message, ms: Date.now() - started,
+          model: context.platform.model, steps: [...(turn?.state.steps ?? []), { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL.SEND_FAILED}: ${message.slice(0, 200)}` }] })
+        if (waited === 'WAITING') return { status: 'WAITING', replies }
+        if (waited === 'ENDED') {
+          await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `${KIND_LABEL.SEND_FAILED}: ${message.slice(0, 240)}` }).catch(() => undefined)
+          return { status: 'FAILED', replies }
+        }
+      }
       // A refusal about the store's own Page, connection or customer is not written to the error log (storeSideRefusal);
       // a model failure, an unknown refusal or a send Meta did not confirm is.
       if (!storeSideRefusal(e)) {

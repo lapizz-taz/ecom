@@ -249,6 +249,13 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
     delete state.memory.resumed
     state.steps.push({ tool: 'resumed', note: 'The team had not answered in the time the store set: the assistant answers again' })
   }
+  // Meta held the Page and the chat waited for it to end (the database tried again by itself): a short sorry first.
+  // Cleared from the memory once this answer is saved; a hold that comes back keeps it until one goes through.
+  const held = !!context.state.memory?.held
+  if (held) {
+    delete state.memory.held
+    state.steps.push({ tool: 'hold', note: 'Meta had held the Page: the assistant tried again by itself and begins with a sorry for the wait' })
+  }
   if (session.fresh) state.steps.push({ tool: 'session', note: 'A new chat session: the customer was away for 12 hours or more, so earlier messages are not used' })
   // The product this session is about, when nothing says so yet (the chat began with the team or another AI model):
   // the one product photo the shop last sent in it.
@@ -305,7 +312,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
 
   // How this shop shows products (AI assistant → Settings → Showing products).
   const show = showProducts(context.settings.products)
-  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied, resumed })
+  const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied, resumed, held })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: ctx.state.pending }
   /** Products are on their way (send_product_photos). */
   const showing = () => !!state.browse || state.outgoing.some((o) => o.kind === 'cards')
