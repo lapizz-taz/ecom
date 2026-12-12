@@ -1,4 +1,5 @@
 import { SignIn } from '@clerk/clerk-react'
+import { useEffect } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { BrandLoader } from '@/components/brand/logo'
@@ -29,11 +30,14 @@ function NewBusiness() {
 export default function AdminLoginPage() {
   useAdminTheme()
   const dark = useDarkPage()
-  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk, signingOut } = useAuth()
+  const { session, access, loading, accessLoading, accessError, clerkError, usesClerk, signingOut, finishSigningOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next') ?? '/admin'
+  // After Sign out: one "Signing out…" screen until the sign-in form can show (no account open, nothing loading).
+  const formReady = !loading && !session
+  useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])
   if (signingOut) return <BrandLoader label="Signing out…" />
   if (session && access) return <Navigate to={next} replace />
 

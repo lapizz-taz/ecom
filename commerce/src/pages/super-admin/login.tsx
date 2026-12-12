@@ -1,4 +1,5 @@
 import { SignIn } from '@clerk/clerk-react'
+import { useEffect } from 'react'
 import { dark } from '@clerk/themes'
 import { Lock, ShieldCheck } from 'lucide-react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
@@ -19,11 +20,13 @@ const safeNext = (next: string | null) => (next && next.startsWith('/super-admin
  * address; who may use the panel is still decided by the database.
  */
 export default function SuperAdminLoginPage() {
-  const { session, loading, clerkError, usesClerk, signingOut } = useAuth()
+  const { session, loading, clerkError, usesClerk, signingOut, finishSigningOut } = useAuth()
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
+  const formReady = !loading && !session
+  useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])
   if (!superAdminUnlocked()) return <MarketingNotFound />
   if (signingOut) return <BrandLoader label="Signing out…" />
   if (session) return <Navigate to={next} replace />

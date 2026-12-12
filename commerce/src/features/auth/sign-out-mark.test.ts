@@ -68,3 +68,26 @@ describe('linkReady when Clerk signs out by itself', async () => {
     expect(linkReady({ ...base, clerkCookieSignedOut: false })).toBe(true)
   })
 })
+
+describe('one "Signing out…" screen across the reload', async () => {
+  const { markLeaving, isLeaving, clearLeaving, LEAVING_MS } = await import('./sign-out-mark')
+  function memory() {
+    const m = new Map<string, string>()
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
+  }
+
+  it('stays set after the reload until the sign-in form is ready, then clears', () => {
+    const s = memory()
+    markLeaving(1000, s)
+    expect(isLeaving(3000, s)).toBe(true)
+    clearLeaving(s)
+    expect(isLeaving(3000, s)).toBe(false)
+  })
+
+  it('lapses by itself, so no page is ever stuck on it', () => {
+    const s = memory()
+    markLeaving(1000, s)
+    expect(isLeaving(1000 + LEAVING_MS, s)).toBe(false)
+    expect(isLeaving(0, null)).toBe(false)
+  })
+})

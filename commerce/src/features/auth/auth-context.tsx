@@ -1,6 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { type ClerkLink, clerkEnabled, ClerkSessionSync } from '@/features/auth/clerk'
 import { accessRecheckMs, sessionIdOf } from '@/lib/access-refresh'
 import { registerDevice } from '@/lib/device'
@@ -9,7 +9,7 @@ import { setMonitoringUser } from '@/lib/monitoring'
 import { getMyAccess } from '@/services/users'
 import { disablePush } from '@/services/push'
 import { supabase } from '@/lib/supabase'
-import { signOutMark } from './sign-out-mark'
+import { clearLeaving, isLeaving, markLeaving, signOutMark } from './sign-out-mark'
 import type { MyAccess } from '@/types/domain'
 
 interface AuthState {
@@ -22,8 +22,10 @@ interface AuthState {
   isStaff: boolean
   can: (permission: string) => boolean
   signOut: () => Promise<void>
-  /** Sign out was pressed: pages show "Signing out…", never the dashboard, until the sign-in page opens. */
+  /** Sign out was pressed: pages show "Signing out…", never the dashboard, until the sign-in form is ready. */
   signingOut: boolean
+  /** The sign-in page is ready to show its form: the one "Signing out…" screen ends. */
+  finishSigningOut: () => void
   /** Clerk is the sign-in on this page (otherwise the built-in sign-in is used). */
   usesClerk: boolean
   /** After a Clerk sign-in: resolves once the account is open in this browser. */
@@ -51,7 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [usesClerk] = useState(clerkEnabled)
   const [clerk, setClerk] = useState<ClerkLink | null>(null)
-  const [signingOut, setSigningOut] = useState(false)
+  // Kept across Clerk's reload to the sign-in page (sessionStorage), so only one "Signing out…" screen shows.
+  const [signingOut, setSigningOut] = useState(() => isLeaving())
+  const reloadDueAt = useRef(0)
 
   useEffect(() => {
     // Just signed out (sign-out-mark.ts): an account found open now was opened again by another tab during the
@@ -67,6 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     return () => data.subscription.unsubscribe()
   }, [queryClient, usesClerk])
+
+  // Signed in again (not while signing out): the "Signing out…" mark of this tab is done with.
+  useEffect(() => { if (session && !signingOut) clearLeaving() }, [session, signingOut])
 
   const userId = session?.user.id
   const accessToken = session?.access_token
@@ -111,18 +118,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         && (access.access_mode !== 'READ_ONLY' || /\.(view|export)$/.test(permission))
         && (access.role === 'OWNER' || access.permissions.includes(permission))),
       signOut: async () => {
+        markLeaving()
         setSigningOut(true)
         try {
-          // New-order notifications belong to the person signed in on this device.
-          await disablePush().catch(() => undefined)
-          if (clerk) await clerk.signOut()
-          else await supabase.auth.signOut()
-        } finally {
-          // Clerk's sign-out usually reloads the page on the sign-in page first; otherwise the caller goes there now.
+          // New-order notifications belong to the person signed in on this device (not waited on for more than 1.5 s).
+          await Promise.race([disablePush().catch(() => undefined), new Promise((r) => setTimeout(r, 1500))])
+          if (clerk) {
+            await clerk.signOut()
+            // Clerk reloads the page on the sign-in page now: this page keeps "Signing out…" until then (4 s at most).
+            reloadDueAt.current = Date.now() + 4000
+          } else await supabase.auth.signOut()
+        } catch (e) {
+          // The sign-out failed: the page goes on as it was.
+          clearLeaving()
           setSigningOut(false)
+          throw e
         }
+        // Signed out: "Signing out…" stays until the sign-in page is ready (finishSigningOut), through Clerk's reload too.
       },
       signingOut,
+      // Ends the screen in this page only: the mark stays for a reload that may still come (Clerk's), until a sign-in.
+      finishSigningOut: () => {
+        const wait = reloadDueAt.current - Date.now()
+        if (wait > 0) window.setTimeout(() => setSigningOut(false), wait)
+        else setSigningOut(false)
+      },
       usesClerk,
       syncClerk: () => clerk?.sync() ?? Promise.resolve(),
       clerkError: clerk?.error ?? null,
