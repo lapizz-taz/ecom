@@ -20,7 +20,7 @@ export function showOf(saved: Partial<AiShowProducts> | null | undefined): AiSho
 }
 
 /** Always on, whichever way is chosen (the owner, 12 Dec 2026: "so that error never comes up"). */
-const LIMIT = 'Safety limit, always on: never more than 15 messages to one customer in 15 minutes; anything more goes as one text list. Meta puts a Page on hold when it sends many messages at once.'
+const LIMIT = 'Safety limit, only on a Page Meta put on hold in the last 20 days: never more than 15 messages to one customer in 15 minutes; anything more goes as one text list. Other Pages have no limit.'
 
 // Error #17765 (12 Dec 2026): sending every product as its own photo and words put a Page on hold at Meta, so that way
 // is gone; one by one stops at 5. The safety limit holds for both.

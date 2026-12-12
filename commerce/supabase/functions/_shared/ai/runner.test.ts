@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { answerConversation, clearAnswerCaches } from './runner.ts'
+import { answerConversation, clearAnswerCaches, limitedPage } from './runner.ts'
 import type { AiContext, AiMessage, ProductSend } from './types.ts'
 
 // A real conversation answered end to end against a stand-in database, AI models and Meta (the owner's acceptance
@@ -70,7 +70,7 @@ interface Setup {
   /** How the store sends several products (none saved: carousel and the limit). */
   send?: ProductSend
   /** The channel's row (status, the refusal noted beside it, when). */
-  channelRow?: { status: string; status_error: string | null; updated_at: string }
+  channelRow?: { status: string; status_error: string | null; updated_at: string; last_hold_at?: string | null }
   /** Messages the assistant sent this customer in the last 15 minutes. */
   recent?: number
   /** What ai_hold_wait answers (SQL 26). Without it the SQL is "not installed": the chat goes to the team as before. */
@@ -362,6 +362,8 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     gemini: [{ calls: [{ name: 'send_product_photos', args: { product_ids: ids(n), message: 'Ji, ache.' } }] }],
     ...extra,
   })
+  // A Page Meta held 2 days ago: the safety limit is on for it (SQL 27, 20 days after a hold).
+  const heldPage = { channelRow: { status: 'OK', status_error: null, updated_at: new Date().toISOString(), last_hold_at: new Date(Date.now() - 2 * 86_400_000).toISOString() } }
   const sentTexts = (w: World) => w.meta.map((m) => m.text ?? '').join('\n')
   const photos = (w: World) => w.meta.filter((m) => m.attachment).length
 
@@ -393,7 +395,7 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
   })
 
   it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go as one text message', async () => {
-    const { admin, w } = show(12, { recent: 14 })
+    const { admin, w } = show(12, { recent: 14, ...heldPage })
     await run(admin)
     expect(w.meta.some((m) => m.cards)).toBe(false)
     expect(photos(w)).toBe(0)
@@ -404,17 +406,35 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
 
   // The owner, 12 Dec 2026: "the carousel also will have the safety limit, and one by one also".
   it('"Carousel" saved before: the safety limit holds too', async () => {
-    const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14 })
+    const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14, ...heldPage })
     await run(admin)
     expect(w.meta.some((m) => m.cards)).toBe(false)
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 
   it('"One by one": the safety limit holds too', async () => {
-    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12 })
+    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12, ...heldPage })
     await run(admin)
     expect(w.meta.some((m) => m.attachment)).toBe(false)
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer/.test(x.note ?? ''))).toBe(true)
+  })
+
+  // The owner, 12 Dec 2026: "after hold only", most Pages have no limit. A Page never held, or held over 20 days ago,
+  // sends as the store chose however many messages went before.
+  it('a Page Meta never held (or held over 20 days ago) has no safety limit', async () => {
+    for (const last_hold_at of [null, new Date(Date.now() - 21 * 86_400_000).toISOString()]) {
+      const { admin, w } = show(12, { recent: 14, channelRow: { status: 'OK', status_error: null, updated_at: new Date().toISOString(), last_hold_at } })
+      await run(admin)
+      expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+      expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit/.test(x.note ?? ''))).toBe(false)
+    }
+  })
+
+  it('limitedPage: on for 20 days after the last hold, off before SQL 27 is run', () => {
+    expect(limitedPage(null)).toBe(false)
+    expect(limitedPage({ last_hold_at: null })).toBe(false)
+    expect(limitedPage({ last_hold_at: new Date(Date.now() - 19 * 86_400_000).toISOString() })).toBe(true)
+    expect(limitedPage({ last_hold_at: new Date(Date.now() - 20 * 86_400_000 - 1000).toISOString() })).toBe(false)
   })
 
   const hold = (minutesAgo: number) => ({ status: 'FAILED', updated_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),

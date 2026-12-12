@@ -2320,6 +2320,7 @@ CREATE TABLE inbox_channels (
   connected_by TEXT CHECK (connected_by IS NULL OR length(connected_by) = 36),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  last_hold_at TEXT CHECK (last_hold_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_hold_at) = last_hold_at),
   PRIMARY KEY (id),
   CONSTRAINT inbox_channels_avatar_url_check CHECK (length(avatar_url) <= 1000),
   CONSTRAINT inbox_channels_display_phone_check CHECK (length(display_phone) <= 30),

@@ -124,3 +124,25 @@ describe('Meta holds the Page: the assistant waits and tries again by itself', (
       await expectError(db, `select public.ai_hold_wait($1, null, '{}'::jsonb)`, [m.conversation_id], /permission denied|PERMISSION_DENIED/i)
     }))
 })
+
+// SQL 27: when Meta last held a Page is kept, so the safety limit is on for that Page only, for 20 days.
+describe('the last hold is remembered per Page', () => {
+  it('noted when the hold is written beside the channel; another refusal or a send that works leaves it', () =>
+    inTx(async (db) => {
+      await platform(db)
+      const held = await channel(db, '5559401')
+      const fine = await channel(db, '5559402')
+      const lastHold = async (id: string) => { await asSystem(db); return value<string | null>(db, `select last_hold_at from public.inbox_channels where id = $1`, [id]) }
+      expect(await lastHold(held)).toBeNull()
+      await asService(db)
+      await db.query(`select public.inbox_channel_status($1, 'FAILED', $2)`, [held, 'Meta has temporarily stopped this Page from sending messages. Fullfilio cannot lift this. [HTTP 400, code 10, subcode 1893063]'])
+      await db.query(`select public.inbox_channel_status($1, 'FAILED', $2)`, [fine, 'The connection to this Page expired or was revoked.'])
+      const at = await lastHold(held)
+      expect(at).toBeTruthy()
+      expect(await lastHold(fine)).toBeNull()
+      // A reply that goes through again: the Page is OK, and the hold is still remembered (the limit stays 20 days).
+      await asService(db)
+      await db.query(`select public.inbox_channel_status($1, 'OK', null)`, [held])
+      expect(await lastHold(held)).toEqual(at)
+    }))
+})
