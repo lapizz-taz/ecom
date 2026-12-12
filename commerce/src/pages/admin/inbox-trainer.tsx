@@ -76,8 +76,8 @@ export default function InboxTrainerPage({ embedded = false }: { embedded?: bool
 
 // ------------------------------------------------------------------ the plan
 // "Getting started" (12 Dec 2026, the owner's reference video): one row per step of a customer's journey with its
-// status (a green tick when done, an orange dashed circle when started, a grey one when not), a progress ring under
-// the card, and the card folds into a small "Getting started: 40%" pill (remembered on this device).
+// status (a green tick when done, an orange dashed circle when started, a grey one when not), a progress ring on
+// the title's line, and the card folds into a small "Getting started: 40%" pill (remembered on this device).
 const FOLDED = 'ai-trainer-plan-folded'
 const readFolded = () => { try { return localStorage.getItem(FOLDED) === '1' } catch { return false } }
 
@@ -135,13 +135,12 @@ function Plan({ v }: { v: TrainerView }) {
         <button type="button" onClick={() => fold(true)} aria-expanded aria-label={`Getting started: your AI is ${plan.readiness}% ready. Fold the list`}
           className="flex w-full items-center gap-3 px-5 pt-4 pb-3 text-left">
           <span className="min-w-0">
-            <span className="block text-[17px] font-medium tracking-[-0.01em]">Getting started</span>
-            <span className="block text-xs text-muted-foreground tabular-nums">{plan.done} of {plan.total} done</span>
-          </span>
-          {/* The progress ring beside the title (the owner, 12 Dec 2026), not under the card. */}
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card py-1 pr-1 pl-2.5 shadow-[0_4px_12px_-6px_rgb(0_0_0/0.18)]">
-            <span className="text-xs font-medium tabular-nums">{plan.readiness}%</span>
-            <Ring value={plan.readiness} size={22} stroke={3} />
+            <span className="flex items-center gap-2.5">
+              <span className="text-[17px] font-medium tracking-[-0.01em]">Getting started</span>
+              {/* The progress ring on the title's line (the owner's sketch, 12 Dec 2026), not under the card. */}
+              <Ring value={plan.readiness} size={20} stroke={3} />
+            </span>
+            <span className="block text-xs text-muted-foreground tabular-nums">Your AI is {plan.readiness}% ready · {plan.done} of {plan.total} done</span>
           </span>
           <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
         </button>
