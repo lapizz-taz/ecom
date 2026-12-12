@@ -1196,6 +1196,21 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (`finishSigningOut`); the next sign-in clears the mark. Turning off the device's new-order notifications is waited on for
   1.5 s at most. A sign-out that fails ends the screen.
 
+- Sign-in and sign-out, one screen each (live 61d627a, 12 Dec 2026; no SQL). "Signing out…" showed when signing in: the tab's
+  sign-out mark (20 s) was read on the dashboard after a quick sign-in and never cleared. Now it is read only on the sign-in pages,
+  ends when it lapses, and any sign-in ends it. Signing in is one "Signing in…" screen from Clerk's sign-in (or Google's return,
+  #/sso-callback) to the dashboard, across Clerk's reload (sessionStorage `fullfilio-signing-in`, `signing-in.tsx`); the "Opening
+  your account…" spinner is gone (its errors stay). index.html has a first screen for the admin and sign-in pages (the same
+  loader in the admin theme's colours; the sign-in page only its background; nothing on /super-admin for a visitor), its sha256
+  in the CSP report-only header (`public/_headers`, `vercel.json`, test `boot-screen.test.ts`), and the app waits for the
+  page's code before replacing it, so no blank page. The phone's bars take the loader's colour (`lib/bar-color.ts`).
+- The AI, from the owner's live Soñar chats (live 61d627a, 12 Dec 2026; no SQL): an answer that did nothing yet is not sent when
+  the customer wrote again meanwhile (two identical answers to "Yee / Yes / Same / E thakbe" and "cenl koren / Cancel"; orders
+  placed, changed or cancelled and hand-overs always go); a cancelled order no longer blocks ordering the same again (that loop
+  asked for the details three times and ended in Unreplied); "same details" uses the name, mobile and address from the earlier
+  order in the chat (memory.customer, kept across sessions; the summary shows them before the yes); Banglish like "Amk kichu
+  bracelet dekhan" is Banglish (more words; a sentence in English letters is never answered in Bangla script); the Meta safety
+  limit (15 messages in 15 minutes) holds for Carousel and One by one too (the picker: Carousel or One by one).
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
