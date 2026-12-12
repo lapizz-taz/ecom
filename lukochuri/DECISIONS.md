@@ -332,3 +332,16 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 - **Not in blind mode:** a blind imposter gets a word card and does not know they are an
   imposter, so they never learn of a partner. In Chaos, only the imposters learn that this round
   has two; everyone else still learns the count at the result.
+
+## The country decides which languages are offered
+
+- Bangladesh offers Bangla and English, India offers Hindi and English, and every other country
+  (United States, United Kingdom, Canada, Australia, elsewhere) offers English only. Settings shows
+  the Language switch only when there is more than one to choose; outside Bangladesh and India it is
+  not there at all (`COUNTRY_LANGS`, `langsFor` in `apps/web/src/store/app.ts`).
+- The country can be changed later in Settings → Country. Changing it switches the language and the
+  packs to that country's own, as on the first launch.
+- `setLang` ignores a language the country does not offer, and a phone saved before this rule with
+  such a language goes back to its country's own language on the next load.
+- English has no Bangla or Banglish words anywhere: the How to play example is now "Pizza", and the
+  language hint no longer names other languages.

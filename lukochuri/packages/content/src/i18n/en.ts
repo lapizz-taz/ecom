@@ -68,11 +68,11 @@ export const en = {
   'how.4.title': 'The last gasp',
   'how.4.body':
     'Caught imposters get one guess at the word. Guess right and they still steal points.',
-  'how.example.word': 'Fuchka',
-  'how.example.clue1': '“Tangy”',
-  'how.example.clue2': '“Crunchy”',
+  'how.example.word': 'Pizza',
+  'how.example.clue1': '“Cheesy”',
+  'how.example.clue2': '“Slices”',
   'how.example.clue3': '“Uh… round?”',
-  'how.example.guess': 'Fu…?',
+  'how.example.guess': 'Pie…?',
   'how.start': 'Let’s play',
 
   // Setup (one phone)
@@ -143,8 +143,11 @@ export const en = {
   'settings.language.en': 'English',
   'settings.language.bn': 'বাংলা',
   'settings.language.hi': 'हिन्दी',
-  'settings.languageHint':
-    'The menus and the words change together: English has words known everywhere, Bangla has words from Bangladesh, Hindi has words from India.',
+  'settings.languageHint': 'The menus and the words change together.',
+  'settings.country': 'Country',
+  'settings.countryHint':
+    'Picks the language and the word packs. Outside Bangladesh and India the game is in English.',
+  'settings.countryChanged': 'Country changed. The packs for it are chosen for your next game.',
   'settings.languageChanged': 'Language changed. The packs for it are chosen for your next game.',
   'settings.sound': 'Sound',
   'settings.vibration': 'Vibration',

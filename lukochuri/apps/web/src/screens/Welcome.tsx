@@ -8,7 +8,7 @@ import { Mascot } from '../components/Mascot';
 import { useT } from '../lib/i18n';
 import { COUNTRIES, COUNTRY_LANG, useApp, type Country } from '../store/app';
 
-const FLAG: Record<Country, string> = {
+export const FLAG: Record<Country, string> = {
   bd: '🇧🇩',
   in: '🇮🇳',
   us: '🇺🇸',

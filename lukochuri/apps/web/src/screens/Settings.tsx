@@ -4,7 +4,9 @@ import { Mascot } from '../components/Mascot';
 import { Button, Dialog, Section, Segmented, Switch } from '../components/ui';
 import { feedback } from '../lib/feedback';
 import { useT } from '../lib/i18n';
-import { useApp } from '../store/app';
+import { COUNTRIES, langsFor, useApp, type Country } from '../store/app';
+import { FLAG } from './Welcome';
+import { Icon } from '../components/Icon';
 
 export function Settings() {
   const { t } = useT();
@@ -12,6 +14,8 @@ export function Settings() {
   const prefs = useApp((s) => s.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
   const setLang = useApp((s) => s.setLang);
+  const chooseCountry = useApp((s) => s.chooseCountry);
+  const langs = langsFor(prefs.country);
   const resetAll = useApp((s) => s.resetAll);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -23,19 +27,47 @@ export function Settings() {
       onLead={() => go('home')}
     >
       <div className="space-y-9 pt-2">
-        <Section title={t('settings.language')}>
-          <Segmented
-            compact
-            label={t('settings.language')}
-            value={prefs.lang}
-            options={(['en', 'bn', 'hi'] as const).map((v) => ({
-              value: v,
-              label: t(`settings.language.${v}`),
-            }))}
-            onChange={setLang}
-          />
-          <p className="mt-2 text-sm text-fog">{t('settings.languageHint')}</p>
+        <Section title={t('settings.country')}>
+          <label className="relative block">
+            <span className="sr-only">{t('settings.country')}</span>
+            <select
+              data-testid="settings-country"
+              value={prefs.country ?? 'other'}
+              onChange={(e) => chooseCountry(e.target.value as Country, true)}
+              className="min-h-12 w-full appearance-none rounded-2xl bg-dusk py-3 pr-11 pl-4 font-semibold text-paper outline-none focus-visible:ring-2 focus-visible:ring-glow"
+            >
+              {COUNTRIES.map((c) => (
+                <option key={c} value={c}>
+                  {FLAG[c]} {t(`welcome.country.${c}`)}
+                </option>
+              ))}
+            </select>
+            <Icon
+              name="forward"
+              size={18}
+              className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 rotate-90 text-fog"
+            />
+          </label>
+          <p className="mt-2 text-sm text-fog">{t('settings.countryHint')}</p>
         </Section>
+
+        {/* Only the country's languages: Bangladesh Bangla or English, India Hindi or English,
+            anywhere else English only (then there is nothing to choose). */}
+        {langs.length > 1 && (
+          <Section title={t('settings.language')}>
+            <Segmented
+              compact
+              label={t('settings.language')}
+              value={prefs.lang}
+              options={langs.map((v) => ({
+                value: v,
+                label: t(`settings.language.${v}`),
+              }))}
+              onChange={setLang}
+            />
+            <p className="mt-2 text-sm text-fog">{t('settings.languageHint')}</p>
+          </Section>
+        )}
 
         <Section title={t('settings.theme')}>
           <Segmented

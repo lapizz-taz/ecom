@@ -142,8 +142,11 @@ export const bn: Dictionary = {
   'settings.language.en': 'English',
   'settings.language.bn': 'বাংলা',
   'settings.language.hi': 'हिन्दी',
-  'settings.languageHint':
-    'মেনু আর শব্দ একসাথে বদলায়: English-এ সব দেশের চেনা শব্দ, বাংলায় বাংলাদেশের শব্দ, हिन्दी-তে ভারতের শব্দ।',
+  'settings.languageHint': 'মেনু আর শব্দ একসাথে বদলায়।',
+  'settings.country': 'দেশ',
+  'settings.countryHint':
+    'এটা থেকেই ভাষা আর শব্দের প্যাক ঠিক হয়। বাংলাদেশ আর ভারতের বাইরে খেলা ইংরেজিতে।',
+  'settings.countryChanged': 'দেশ বদলেছে। পরের খেলার জন্য সেই দেশের প্যাক বাছা হলো।',
   'settings.languageChanged': 'ভাষা বদলেছে। পরের খেলার জন্য সেই ভাষার প্যাক বাছা হলো।',
   'settings.sound': 'শব্দ',
   'settings.vibration': 'ভাইব্রেশন',

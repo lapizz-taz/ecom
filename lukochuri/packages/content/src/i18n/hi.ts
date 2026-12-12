@@ -143,8 +143,10 @@ export const hi: Dictionary = {
   'settings.language.en': 'English',
   'settings.language.bn': 'বাংলা',
   'settings.language.hi': 'हिन्दी',
-  'settings.languageHint':
-    'मेन्यू और शब्द साथ में बदलते हैं: English में हर जगह जाने-पहचाने शब्द हैं, बांग्ला में बांग्लादेश के शब्द, हिन्दी में भारत के शब्द।',
+  'settings.languageHint': 'मेन्यू और शब्द साथ में बदलते हैं।',
+  'settings.country': 'देश',
+  'settings.countryHint': 'इसी से भाषा और शब्दों के पैक तय होते हैं। बांग्लादेश और भारत के बाहर खेल अंग्रेज़ी में है।',
+  'settings.countryChanged': 'देश बदल गया। उसके पैक तुम्हारे अगले खेल के लिए चुन लिए गए हैं।',
   'settings.languageChanged': 'भाषा बदल गई। उसके पैक तुम्हारे अगले खेल के लिए चुन लिए गए हैं।',
   'settings.sound': 'आवाज़',
   'settings.vibration': 'वाइब्रेशन',

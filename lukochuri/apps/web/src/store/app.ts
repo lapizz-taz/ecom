@@ -59,6 +59,22 @@ export const COUNTRY_LANG: Record<Country, UiLang> = {
   other: 'en',
 };
 
+/** The languages a country may play in: its own first, then English. Elsewhere English only. */
+export const COUNTRY_LANGS: Record<Country, readonly UiLang[]> = {
+  bd: ['bn', 'en'],
+  in: ['hi', 'en'],
+  us: ['en'],
+  gb: ['en'],
+  ca: ['en'],
+  au: ['en'],
+  other: ['en'],
+};
+
+/** The languages this phone may switch to (all three before the country is known). */
+export function langsFor(country: Country | null): readonly UiLang[] {
+  return country ? COUNTRY_LANGS[country] : ['en', 'bn', 'hi'];
+}
+
 export interface Prefs {
   lang: UiLang;
   /** Null until the first-launch question is answered. */
@@ -120,8 +136,8 @@ export interface AppState {
   go: (screen: Screen) => void;
   /** Settings → Language: the app and the cards change, and so do the ready-made packs. */
   setLang: (lang: UiLang) => void;
-  /** The first-launch answer: sets the language and its packs. */
-  chooseCountry: (country: Country) => void;
+  /** The first-launch answer, or Settings → Country: sets the language and its packs. */
+  chooseCountry: (country: Country, notice?: boolean) => void;
   setPrefs: (patch: Partial<Prefs>) => void;
   /** Settings → Reset all data: back to a fresh install on this phone. */
   resetAll: () => void;
@@ -208,7 +224,8 @@ export const useApp = create<AppState>()(
       go: (screen) => set({ screen }),
       setLang: (lang) =>
         set((s) =>
-          s.prefs.lang === lang
+          // Only the country's own languages: outside Bangladesh no Bangla, outside India no Hindi.
+          s.prefs.lang === lang || !langsFor(s.prefs.country).includes(lang)
             ? {}
             : {
                 prefs: { ...s.prefs, lang },
@@ -216,12 +233,14 @@ export const useApp = create<AppState>()(
                 notice: 'settings.languageChanged',
               },
         ),
-      chooseCountry: (country) =>
+      chooseCountry: (country, notice = false) =>
         set((s) => {
+          if (s.prefs.country === country) return {};
           const lang = COUNTRY_LANG[country];
           return {
             prefs: { ...s.prefs, country, lang },
             draft: draftFor(s.draft, lang, s.customPacks),
+            ...(notice ? { notice: 'settings.countryChanged' as const } : {}),
           };
         }),
       setPrefs: (patch) =>
@@ -341,6 +360,12 @@ export const useApp = create<AppState>()(
         // Saved before languages were per country: 'both' and Bangla-only cards become the
         // phone's language, and the first-launch question is asked once.
         if (!['en', 'bn', 'hi'].includes(merged.prefs.lang)) merged.prefs.lang = 'en';
+        // A language the country does not offer (set before countries limited it) goes back to
+        // the country's own, with its packs.
+        if (!langsFor(merged.prefs.country).includes(merged.prefs.lang)) {
+          merged.prefs.lang = merged.prefs.country ? COUNTRY_LANG[merged.prefs.country] : 'en';
+          if (merged.draft) merged.draft = draftFor(merged.draft, merged.prefs.lang, []);
+        }
         if (merged.draft && !['en', 'bn', 'hi'].includes(merged.draft.settings.language)) {
           merged.draft = draftFor(merged.draft, merged.prefs.lang, []);
         }

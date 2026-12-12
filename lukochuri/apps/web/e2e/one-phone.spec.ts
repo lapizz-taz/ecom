@@ -184,6 +184,47 @@ for (const [country, lang, script, other] of [
   });
 }
 
+for (const [country, langs] of [
+  ['us', []],
+  ['ca', []],
+  ['in', ['हिन्दी', 'English']],
+  ['bd', ['বাংলা', 'English']],
+] as const) {
+  test(`Settings offers only the country's languages (${country})`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await chooseCountry(page, country);
+    await page.getByTestId('home-settings').click();
+    await expect(page.getByTestId('settings-country')).toBeVisible();
+    const group = page.getByRole('radiogroup', { name: /^(Language|ভাষা|भाषा)$/ });
+    if (langs.length === 0) {
+      // English only: no language to choose, and not a letter of Bangla or Hindi anywhere.
+      await expect(group).toHaveCount(0);
+      expect(await page.locator('main').innerText()).not.toMatch(/[ऀ-৿]/);
+    } else {
+      await expect(group.getByRole('radio')).toHaveText([...langs]);
+    }
+  });
+}
+
+test('changing the country in Settings changes the language and the packs', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await chooseCountry(page, 'us');
+  await page.getByTestId('home-settings').click();
+  await page.getByTestId('settings-country').selectOption('in');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  await page.getByTestId('settings-country').selectOption('gb');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByTestId('settings-country').selectOption('bd');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+  await page.getByRole('button', { name: /^(Back|পেছনে|पीछे)$/ }).first().click();
+  await page.getByTestId('home-packs').click();
+  expect(await page.locator('main').innerText()).toMatch(/[ঀ-৿]/);
+});
+
 test('double trouble: each imposter sees the other on their card, nobody else does', async ({
   page,
 }) => {
