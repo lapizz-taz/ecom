@@ -552,6 +552,1286 @@
         }
       ],
       "aliases": ["valentine day", "वेलेंटाइन डे"]
+    },
+    {
+      "id": "flirt",
+      "en": "Flirt",
+      "hi": "फ़्लर्ट",
+      "close": {
+        "en": "Pickup line",
+        "hi": "पिकअप लाइन"
+      },
+      "hints": [
+        {
+          "en": "Smooth talk",
+          "hi": "मीठी बातें"
+        },
+        {
+          "en": "Cheeky compliments, sly smile",
+          "hi": "शरारती तारीफ़ें, मुस्कान"
+        }
+      ],
+      "aliases": ["flirting", "फ़्लर्टिंग"]
+    },
+    {
+      "id": "candle-light-dinner",
+      "en": "Candle light dinner",
+      "hi": "कैंडल लाइट डिनर",
+      "close": {
+        "en": "Coffee date",
+        "hi": "कॉफ़ी डेट"
+      },
+      "hints": [
+        {
+          "en": "Romantic",
+          "hi": "रोमांटिक"
+        },
+        {
+          "en": "Dim table, roses, wine",
+          "hi": "धीमी रोशनी, गुलाब, वाइन"
+        }
+      ],
+      "aliases": ["candlelight dinner", "candle dinner"]
+    },
+    {
+      "id": "movie-date",
+      "en": "Movie date",
+      "hi": "मूवी डेट",
+      "close": {
+        "en": "Coffee date",
+        "hi": "कॉफ़ी डेट"
+      },
+      "hints": [
+        {
+          "en": "Popcorn",
+          "hi": "पॉपकॉर्न"
+        },
+        {
+          "en": "Corner seats in the dark",
+          "hi": "अंधेरे हॉल, कोने की सीट"
+        }
+      ],
+      "aliases": ["movie pe jana", "picture date", "पिक्चर डेट"]
+    },
+    {
+      "id": "coffee-date",
+      "en": "Coffee date",
+      "hi": "कॉफ़ी डेट",
+      "close": {
+        "en": "Movie date",
+        "hi": "मूवी डेट"
+      },
+      "hints": [
+        {
+          "en": "Cafe",
+          "hi": "कैफ़े"
+        },
+        {
+          "en": "Two cups, long talks",
+          "hi": "दो कप, लंबी बातें"
+        }
+      ],
+      "aliases": ["coffee pe chalein", "कॉफ़ी पे चलें"]
+    },
+    {
+      "id": "long-drive",
+      "en": "Long drive",
+      "hi": "लॉन्ग ड्राइव",
+      "close": {
+        "en": "Coffee date",
+        "hi": "कॉफ़ी डेट"
+      },
+      "hints": [
+        {
+          "en": "Highway",
+          "hi": "हाईवे"
+        },
+        {
+          "en": "Music, windows down, nowhere",
+          "hi": "गाने, खुली खिड़की, बेमंज़िल"
+        }
+      ],
+      "aliases": ["longdrive", "लॉंग ड्राइव"]
+    },
+    {
+      "id": "lal-gulab",
+      "en": "Lal gulab",
+      "hi": "लाल गुलाब",
+      "close": {
+        "en": "Teddy bear",
+        "hi": "टेडी बियर"
+      },
+      "hints": [
+        {
+          "en": "Thorns",
+          "hi": "काँटे"
+        },
+        {
+          "en": "Says I love you",
+          "hi": "इज़हार का फूल"
+        }
+      ],
+      "aliases": ["red rose", "rose", "गुलाब"]
+    },
+    {
+      "id": "teddy-bear",
+      "en": "Teddy bear",
+      "hi": "टेडी बियर",
+      "close": {
+        "en": "Lal gulab",
+        "hi": "लाल गुलाब"
+      },
+      "hints": [
+        {
+          "en": "Soft toy",
+          "hi": "सॉफ़्ट टॉय"
+        },
+        {
+          "en": "Fluffy gift to cuddle",
+          "hi": "रुई जैसा तोहफ़ा, गले लगाओ"
+        }
+      ],
+      "aliases": ["teddy", "टेडी", "tedy bear"]
+    },
+    {
+      "id": "rose-day",
+      "en": "Rose day",
+      "hi": "रोज़ डे",
+      "close": {
+        "en": "Valentine's Day",
+        "hi": "वैलेंटाइन डे"
+      },
+      "hints": [
+        {
+          "en": "February",
+          "hi": "फ़रवरी"
+        },
+        {
+          "en": "Seventh, flowers of every colour",
+          "hi": "सात तारीख़, रंग-बिरंगे फूल"
+        }
+      ],
+      "aliases": ["roseday", "रोज डे"]
+    },
+    {
+      "id": "anniversary",
+      "en": "Anniversary",
+      "hi": "एनिवर्सरी",
+      "close": {
+        "en": "Valentine's Day",
+        "hi": "वैलेंटाइन डे"
+      },
+      "hints": [
+        {
+          "en": "Every year",
+          "hi": "हर साल"
+        },
+        {
+          "en": "The day you got together",
+          "hi": "साथ आने का दिन, केक"
+        }
+      ],
+      "aliases": ["annivarsary", "saalgirah", "सालगिरह", "एनीवर्सरी"]
+    },
+    {
+      "id": "flying-kiss",
+      "en": "Flying kiss",
+      "hi": "फ़्लाइंग किस",
+      "close": {
+        "en": "Aankh maarna",
+        "hi": "आँख मारना"
+      },
+      "hints": [
+        {
+          "en": "Blow",
+          "hi": "फूँक"
+        },
+        {
+          "en": "From the palm, through air",
+          "hi": "हथेली से हवा में भेजो"
+        }
+      ],
+      "aliases": ["flying kis", "फ्लाइंग किस"]
+    },
+    {
+      "id": "jhappi",
+      "en": "Jhappi",
+      "hi": "झप्पी",
+      "close": {
+        "en": "Haath pakadna",
+        "hi": "हाथ पकड़ना"
+      },
+      "hints": [
+        {
+          "en": "Tight",
+          "hi": "कसकर"
+        },
+        {
+          "en": "Warm hug that fixes everything",
+          "hi": "प्यार से गले लगाना"
+        }
+      ],
+      "aliases": ["jaadu ki jhappi", "जादू की झप्पी", "hug", "jhappee"]
+    },
+    {
+      "id": "haath-pakadna",
+      "en": "Haath pakadna",
+      "hi": "हाथ पकड़ना",
+      "close": {
+        "en": "Jhappi",
+        "hi": "झप्पी"
+      },
+      "hints": [
+        {
+          "en": "Fingers",
+          "hi": "उँगलियाँ"
+        },
+        {
+          "en": "Walking together, palms linked",
+          "hi": "साथ चलते, हथेली में हथेली"
+        }
+      ],
+      "aliases": ["hand holding", "holding hands"]
+    },
+    {
+      "id": "couple-goals",
+      "en": "Couple goals",
+      "hi": "कपल गोल्स",
+      "close": {
+        "en": "Couple DP",
+        "hi": "कपल डीपी"
+      },
+      "hints": [
+        {
+          "en": "Envy",
+          "hi": "रश्क"
+        },
+        {
+          "en": "Perfect pair everyone wants",
+          "hi": "सबको जलाने वाली परफ़ेक्ट जोड़ी"
+        }
+      ],
+      "aliases": ["couplegoals", "#couplegoals"]
+    },
+    {
+      "id": "couple-dp",
+      "en": "Couple DP",
+      "hi": "कपल डीपी",
+      "close": {
+        "en": "Couple goals",
+        "hi": "कपल गोल्स"
+      },
+      "hints": [
+        {
+          "en": "Profile picture",
+          "hi": "प्रोफ़ाइल फ़ोटो"
+        },
+        {
+          "en": "Matching photos, everyone knows",
+          "hi": "दोनों की एक जैसी तस्वीर"
+        }
+      ],
+      "aliases": ["matching dp", "couple pic"]
+    },
+    {
+      "id": "profile-stalking",
+      "en": "Profile stalking",
+      "hi": "प्रोफ़ाइल स्टॉकिंग",
+      "close": {
+        "en": "Blue tick",
+        "hi": "ब्लू टिक"
+      },
+      "hints": [
+        {
+          "en": "Scrolling",
+          "hi": "स्क्रॉल"
+        },
+        {
+          "en": "Old photos at 2 am",
+          "hi": "रात दो बजे, पुरानी फ़ोटो"
+        }
+      ],
+      "aliases": ["stalking", "stalk karna", "स्टॉक करना"]
+    },
+    {
+      "id": "blue-tick",
+      "en": "Blue tick",
+      "hi": "ब्लू टिक",
+      "close": {
+        "en": "Ghosting",
+        "hi": "घोस्टिंग"
+      },
+      "hints": [
+        {
+          "en": "Seen",
+          "hi": "सीन"
+        },
+        {
+          "en": "Read but no reply",
+          "hi": "पढ़ा पर जवाब नहीं"
+        }
+      ],
+      "aliases": ["blue ticks", "seen zone", "double blue tick"]
+    },
+    {
+      "id": "swipe-right",
+      "en": "Swipe right",
+      "hi": "स्वाइप राइट",
+      "close": {
+        "en": "Dating app",
+        "hi": "डेटिंग ऐप"
+      },
+      "hints": [
+        {
+          "en": "Like",
+          "hi": "पसंद"
+        },
+        {
+          "en": "Thumb moves, it's a match",
+          "hi": "अंगूठा सरकाओ, मैच हुआ"
+        }
+      ],
+      "aliases": ["right swipe", "राइट स्वाइप"]
+    },
+    {
+      "id": "pehli-nazar-ka-pyaar",
+      "en": "Pehli nazar ka pyaar",
+      "hi": "पहली नज़र का प्यार",
+      "close": {
+        "en": "Crush",
+        "hi": "क्रश"
+      },
+      "hints": [
+        {
+          "en": "Instant",
+          "hi": "तुरंत"
+        },
+        {
+          "en": "One look and heart gone",
+          "hi": "एक झलक और दिल गया"
+        }
+      ],
+      "aliases": ["love at first sight", "pehli nazar", "पहली नजर का प्यार"]
+    },
+    {
+      "id": "ektarfa-pyaar",
+      "en": "Ektarfa pyaar",
+      "hi": "एकतरफ़ा प्यार",
+      "close": {
+        "en": "Friend zone",
+        "hi": "फ़्रेंड ज़ोन"
+      },
+      "hints": [
+        {
+          "en": "Unanswered",
+          "hi": "बेजवाब"
+        },
+        {
+          "en": "Only one heart beating",
+          "hi": "दिल बस इधर धड़कता है"
+        }
+      ],
+      "aliases": ["one sided love", "एकतरफा प्यार", "one-sided love"]
+    },
+    {
+      "id": "jaanu",
+      "en": "Jaanu",
+      "hi": "जानू",
+      "close": {
+        "en": "Babu shona",
+        "hi": "बाबू-शोना"
+      },
+      "hints": [
+        {
+          "en": "Pet name",
+          "hi": "प्यार का नाम"
+        },
+        {
+          "en": "Couples call each other this",
+          "hi": "मीठा सा बुलाने का नाम"
+        }
+      ],
+      "aliases": ["janu", "jaan", "जान"]
+    },
+    {
+      "id": "babu-shona",
+      "en": "Babu shona",
+      "hi": "बाबू-शोना",
+      "close": {
+        "en": "Jaanu",
+        "hi": "जानू"
+      },
+      "hints": [
+        {
+          "en": "Cringe",
+          "hi": "क्रिंज"
+        },
+        {
+          "en": "Did my baby eat?",
+          "hi": "मेरे बच्चे ने खाना खाया?"
+        }
+      ],
+      "aliases": ["babu sona", "बाबू शोना", "shona babu"]
+    },
+    {
+      "id": "gold-digger",
+      "en": "Gold digger",
+      "hi": "गोल्ड डिगर",
+      "close": {
+        "en": "Red flag",
+        "hi": "रेड फ़्लैग"
+      },
+      "hints": [
+        {
+          "en": "Wallet",
+          "hi": "पर्स"
+        },
+        {
+          "en": "Dates you for money",
+          "hi": "पैसों के लिए साथ"
+        }
+      ],
+      "aliases": ["golddigger"]
+    },
+    {
+      "id": "wingman",
+      "en": "Wingman",
+      "hi": "विंगमैन",
+      "close": {
+        "en": "Kabab mein haddi",
+        "hi": "कबाब में हड्डी"
+      },
+      "hints": [
+        {
+          "en": "Best friend",
+          "hi": "जिगरी"
+        },
+        {
+          "en": "Helps you talk to them",
+          "hi": "सेटिंग करवाने वाला दोस्त"
+        }
+      ],
+      "aliases": ["wing man", "setting karane wala"]
+    },
+    {
+      "id": "kabab-mein-haddi",
+      "en": "Kabab mein haddi",
+      "hi": "कबाब में हड्डी",
+      "close": {
+        "en": "Wingman",
+        "hi": "विंगमैन"
+      },
+      "hints": [
+        {
+          "en": "Extra",
+          "hi": "फ़ालतू"
+        },
+        {
+          "en": "Third person on a date",
+          "hi": "कपल के बीच तीसरा"
+        }
+      ],
+      "aliases": ["third wheel", "kebab mein haddi", "थर्ड व्हील"]
+    },
+    {
+      "id": "double-date",
+      "en": "Double date",
+      "hi": "डबल डेट",
+      "close": {
+        "en": "Blind date",
+        "hi": "ब्लाइंड डेट"
+      },
+      "hints": [
+        {
+          "en": "Four people",
+          "hi": "चार लोग"
+        },
+        {
+          "en": "Two couples go out together",
+          "hi": "दो जोड़े एक साथ बाहर"
+        }
+      ],
+      "aliases": ["double dating"]
+    },
+    {
+      "id": "surprise-party",
+      "en": "Surprise party",
+      "hi": "सरप्राइज़ पार्टी",
+      "close": {
+        "en": "Birthday party",
+        "hi": "बर्थडे पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Lights off",
+          "hi": "बत्ती बंद"
+        },
+        {
+          "en": "Everyone hides and jumps out",
+          "hi": "सब छुपें, अचानक चिल्लाएँ"
+        }
+      ],
+      "aliases": ["surprise", "सरप्राइज़"]
+    },
+    {
+      "id": "birthday-party",
+      "en": "Birthday party",
+      "hi": "बर्थडे पार्टी",
+      "close": {
+        "en": "Surprise party",
+        "hi": "सरप्राइज़ पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Candles",
+          "hi": "मोमबत्तियाँ"
+        },
+        {
+          "en": "Cake on face, song",
+          "hi": "चेहरे पर केक, गाना"
+        }
+      ],
+      "aliases": ["bday party", "janamdin", "जन्मदिन", "birthday"]
+    },
+    {
+      "id": "house-party",
+      "en": "House party",
+      "hi": "हाउस पार्टी",
+      "close": {
+        "en": "Daru party",
+        "hi": "दारू पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Parents away",
+          "hi": "मम्मी-पापा बाहर"
+        },
+        {
+          "en": "Loud music, neighbours complain",
+          "hi": "तेज़ गाने, पड़ोसी परेशान"
+        }
+      ],
+      "aliases": ["ghar pe party", "घर पे पार्टी", "houseparty"]
+    },
+    {
+      "id": "pool-party",
+      "en": "Pool party",
+      "hi": "पूल पार्टी",
+      "close": {
+        "en": "House party",
+        "hi": "हाउस पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Splash",
+          "hi": "छपाक"
+        },
+        {
+          "en": "Swimming, music, floating tubes",
+          "hi": "तैराकी, गाने, रबर ट्यूब"
+        }
+      ],
+      "aliases": ["poolparty"]
+    },
+    {
+      "id": "new-year-party",
+      "en": "New Year party",
+      "hi": "न्यू ईयर पार्टी",
+      "close": {
+        "en": "Birthday party",
+        "hi": "बर्थडे पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Countdown",
+          "hi": "उल्टी गिनती"
+        },
+        {
+          "en": "Midnight, ten nine eight",
+          "hi": "आधी रात, आतिशबाज़ी"
+        }
+      ],
+      "aliases": ["new years eve", "31st party", "थर्टी फ़र्स्ट"]
+    },
+    {
+      "id": "club",
+      "en": "Club",
+      "hi": "क्लब",
+      "close": {
+        "en": "Pub",
+        "hi": "पब"
+      },
+      "hints": [
+        {
+          "en": "Loud",
+          "hi": "तेज़ आवाज़"
+        },
+        {
+          "en": "Bouncer at the door, DJ",
+          "hi": "दरवाज़े पर बाउंसर, डीजे, रोशनियाँ"
+        }
+      ],
+      "aliases": ["nightclub", "night club", "नाइट क्लब"]
+    },
+    {
+      "id": "pub",
+      "en": "Pub",
+      "hi": "पब",
+      "close": {
+        "en": "Club",
+        "hi": "क्लब"
+      },
+      "hints": [
+        {
+          "en": "Happy hours",
+          "hi": "हैप्पी आवर्स"
+        },
+        {
+          "en": "Bar with music, after work",
+          "hi": "बार, गाने, ऑफ़िस के बाद"
+        }
+      ],
+      "aliases": ["bar", "बार", "pab"]
+    },
+    {
+      "id": "dance-floor",
+      "en": "Dance floor",
+      "hi": "डांस फ़्लोर",
+      "close": {
+        "en": "Slow dance",
+        "hi": "स्लो डांस"
+      },
+      "hints": [
+        {
+          "en": "Lights",
+          "hi": "रोशनियाँ"
+        },
+        {
+          "en": "Everyone jumps when it drops",
+          "hi": "गाना बजे, सब कूदें"
+        }
+      ],
+      "aliases": ["dancefloor", "डांस फ्लोर"]
+    },
+    {
+      "id": "cocktail",
+      "en": "Cocktail",
+      "hi": "कॉकटेल",
+      "close": {
+        "en": "Mocktail",
+        "hi": "मॉकटेल"
+      },
+      "hints": [
+        {
+          "en": "Umbrella",
+          "hi": "छोटी छतरी"
+        },
+        {
+          "en": "Mixed drink, colourful glass",
+          "hi": "रंगीन गिलास, मिलाई ड्रिंक"
+        }
+      ],
+      "aliases": ["coctail", "काकटेल"]
+    },
+    {
+      "id": "beer",
+      "en": "Beer",
+      "hi": "बियर",
+      "close": {
+        "en": "Cocktail",
+        "hi": "कॉकटेल"
+      },
+      "hints": [
+        {
+          "en": "Chilled",
+          "hi": "ठंडी"
+        },
+        {
+          "en": "Foam on top, bottle opener",
+          "hi": "ऊपर झाग, बोतल खोलो"
+        }
+      ],
+      "aliases": ["biyar", "बीयर"]
+    },
+    {
+      "id": "shots",
+      "en": "Shots",
+      "hi": "शॉट्स",
+      "close": {
+        "en": "Patiala peg",
+        "hi": "पटियाला पैग"
+      },
+      "hints": [
+        {
+          "en": "Tiny glass",
+          "hi": "छोटा गिलास"
+        },
+        {
+          "en": "One gulp, salt, lemon",
+          "hi": "एक घूँट, नमक-नींबू"
+        }
+      ],
+      "aliases": ["shot", "शॉट", "tequila shot"]
+    },
+    {
+      "id": "cheers",
+      "en": "Cheers",
+      "hi": "चियर्स",
+      "close": {
+        "en": "Shots",
+        "hi": "शॉट्स"
+      },
+      "hints": [
+        {
+          "en": "Clink",
+          "hi": "टन"
+        },
+        {
+          "en": "Raise glasses together",
+          "hi": "गिलास टकराओ"
+        }
+      ],
+      "aliases": ["chiyars", "toast"]
+    },
+    {
+      "id": "patiala-peg",
+      "en": "Patiala peg",
+      "hi": "पटियाला पैग",
+      "close": {
+        "en": "Shots",
+        "hi": "शॉट्स"
+      },
+      "hints": [
+        {
+          "en": "Large",
+          "hi": "बड़ा"
+        },
+        {
+          "en": "Measured with fingers, Punjabi style",
+          "hi": "उँगलियों से नापा, पंजाबी अंदाज़"
+        }
+      ],
+      "aliases": ["patiala", "peg", "पैग"]
+    },
+    {
+      "id": "chakna",
+      "en": "Chakna",
+      "hi": "चखना",
+      "close": {
+        "en": "Beer",
+        "hi": "बियर"
+      },
+      "hints": [
+        {
+          "en": "Namkeen",
+          "hi": "नमकीन"
+        },
+        {
+          "en": "Peanuts with the drinks",
+          "hi": "ड्रिंक्स के साथ मूँगफली"
+        }
+      ],
+      "aliases": ["chakhna", "snacks"]
+    },
+    {
+      "id": "truth-or-dare",
+      "en": "Truth or dare",
+      "hi": "ट्रुथ ऑर डेयर",
+      "close": {
+        "en": "Spin the bottle",
+        "hi": "बोतल घुमाओ"
+      },
+      "hints": [
+        {
+          "en": "Secrets",
+          "hi": "राज़"
+        },
+        {
+          "en": "Answer honestly or do task",
+          "hi": "सच बोलो या टास्क करो"
+        }
+      ],
+      "aliases": ["truth and dare", "sach ya himmat", "सच या हिम्मत"]
+    },
+    {
+      "id": "spin-the-bottle",
+      "en": "Spin the bottle",
+      "hi": "बोतल घुमाओ",
+      "close": {
+        "en": "Truth or dare",
+        "hi": "ट्रुथ ऑर डेयर"
+      },
+      "hints": [
+        {
+          "en": "Circle",
+          "hi": "गोला"
+        },
+        {
+          "en": "Whoever it points to",
+          "hi": "जिसकी तरफ़ रुके"
+        }
+      ],
+      "aliases": ["bottle ghumao", "spin bottle"]
+    },
+    {
+      "id": "karaoke",
+      "en": "Karaoke",
+      "hi": "कराओके",
+      "close": {
+        "en": "Antakshari",
+        "hi": "अंताक्षरी"
+      },
+      "hints": [
+        {
+          "en": "Mic",
+          "hi": "माइक"
+        },
+        {
+          "en": "Lyrics on screen, off-key",
+          "hi": "स्क्रीन पर बोल, बेसुरा गाना"
+        }
+      ],
+      "aliases": ["karoke", "करओके"]
+    },
+    {
+      "id": "naagin-dance",
+      "en": "Naagin dance",
+      "hi": "नागिन डांस",
+      "close": {
+        "en": "Bhangra",
+        "hi": "भांगड़ा"
+      },
+      "hints": [
+        {
+          "en": "Baraat",
+          "hi": "बारात"
+        },
+        {
+          "en": "Rolling on the road, hanky",
+          "hi": "सड़क पर लोटना, रुमाल-बीन"
+        }
+      ],
+      "aliases": ["nagin dance", "नागिन", "naagin"]
+    },
+    {
+      "id": "after-party",
+      "en": "After party",
+      "hi": "आफ़्टर पार्टी",
+      "close": {
+        "en": "House party",
+        "hi": "हाउस पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Late night",
+          "hi": "देर रात"
+        },
+        {
+          "en": "When the main event ends",
+          "hi": "असली मस्ती बाद में"
+        }
+      ],
+      "aliases": ["afterparty", "आफ्टर पार्टी"]
+    },
+    {
+      "id": "gatecrasher",
+      "en": "Gatecrasher",
+      "hi": "बिन बुलाया मेहमान",
+      "close": {
+        "en": "Kabab mein haddi",
+        "hi": "कबाब में हड्डी"
+      },
+      "hints": [
+        {
+          "en": "Sneaks in",
+          "hi": "चुपके से घुसा"
+        },
+        {
+          "en": "Came without an invite",
+          "hi": "न्योता नहीं, फिर भी हाज़िर"
+        }
+      ],
+      "aliases": ["gate crasher", "bin bulaya mehmaan", "bin bulaye mehman"]
+    },
+    {
+      "id": "secret-relationship",
+      "en": "Secret relationship",
+      "hi": "छुपा रिश्ता",
+      "close": {
+        "en": "Situationship",
+        "hi": "सिचुएशनशिप"
+      },
+      "hints": [
+        {
+          "en": "Hidden",
+          "hi": "गुप्त"
+        },
+        {
+          "en": "Parents don't know, fake names",
+          "hi": "घरवालों से चोरी, नक़ली नाम"
+        }
+      ],
+      "aliases": ["chupa rishta", "chhupa rishta", "secret love"]
+    },
+    {
+      "id": "bachelorette-party",
+      "en": "Bachelorette party",
+      "hi": "बैचलरेट पार्टी",
+      "close": {
+        "en": "Bachelor party",
+        "hi": "बैचलर पार्टी"
+      },
+      "hints": [
+        {
+          "en": "Bride squad",
+          "hi": "दुल्हन की टोली"
+        },
+        {
+          "en": "Girls' night before the wedding",
+          "hi": "शादी से पहले, सहेलियाँ"
+        }
+      ],
+      "aliases": ["hen party", "bride to be party"]
+    },
+    {
+      "id": "love-guru",
+      "en": "Love guru",
+      "hi": "लव गुरु",
+      "close": {
+        "en": "Wingman",
+        "hi": "विंगमैन"
+      },
+      "hints": [
+        {
+          "en": "Advice",
+          "hi": "सलाह"
+        },
+        {
+          "en": "Solves everyone's romance problems",
+          "hi": "सबके दिल के मामले सुलझाए"
+        }
+      ],
+      "aliases": ["loveguru", "pyaar ka guru"]
+    },
+    {
+      "id": "commitment",
+      "en": "Commitment",
+      "hi": "कमिटमेंट",
+      "close": {
+        "en": "Situationship",
+        "hi": "सिचुएशनशिप"
+      },
+      "hints": [
+        {
+          "en": "Serious",
+          "hi": "सीरियस"
+        },
+        {
+          "en": "Promise to stay, labels",
+          "hi": "साथ रहने का पक्का वादा"
+        }
+      ],
+      "aliases": ["comitment", "commitment issues"]
+    },
+    {
+      "id": "live-in",
+      "en": "Live-in",
+      "hi": "लिव-इन",
+      "close": {
+        "en": "Love marriage",
+        "hi": "लव मैरिज"
+      },
+      "hints": [
+        {
+          "en": "Same flat",
+          "hi": "एक फ़्लैट"
+        },
+        {
+          "en": "Together before marriage",
+          "hi": "शादी के बिना साथ रहना"
+        }
+      ],
+      "aliases": ["live in", "live-in relationship", "लिव इन"]
+    },
+    {
+      "id": "possessive",
+      "en": "Possessive",
+      "hi": "पज़ेसिव",
+      "close": {
+        "en": "Jalan",
+        "hi": "जलन"
+      },
+      "hints": [
+        {
+          "en": "Mine only",
+          "hi": "सिर्फ़ मेरा"
+        },
+        {
+          "en": "Who were you talking to?",
+          "hi": "किससे बात कर रहे थे?"
+        }
+      ],
+      "aliases": ["posessive", "पजेसिव"]
+    },
+    {
+      "id": "green-flag",
+      "en": "Green flag",
+      "hi": "ग्रीन फ़्लैग",
+      "close": {
+        "en": "Red flag",
+        "hi": "रेड फ़्लैग"
+      },
+      "hints": [
+        {
+          "en": "Good sign",
+          "hi": "अच्छा संकेत"
+        },
+        {
+          "en": "Listens, respects, texts back",
+          "hi": "सुनता है, इज़्ज़त करता"
+        }
+      ],
+      "aliases": ["greenflag", "ग्रीन फ्लैग"]
+    },
+    {
+      "id": "butterflies",
+      "en": "Butterflies",
+      "hi": "पेट में तितलियाँ",
+      "close": {
+        "en": "Sharmana",
+        "hi": "शर्माना"
+      },
+      "hints": [
+        {
+          "en": "Nervous",
+          "hi": "घबराहट"
+        },
+        {
+          "en": "Fluttery tummy when they look",
+          "hi": "नज़र मिले तो अंदर गुदगुदी"
+        }
+      ],
+      "aliases": ["butterflies in stomach", "pet mein titliyan", "पेट में तितली"]
+    },
+    {
+      "id": "eye-contact",
+      "en": "Eye contact",
+      "hi": "आई कॉन्टैक्ट",
+      "close": {
+        "en": "Aankh maarna",
+        "hi": "आँख मारना"
+      },
+      "hints": [
+        {
+          "en": "Staring",
+          "hi": "टकटकी"
+        },
+        {
+          "en": "Looks meet across the room",
+          "hi": "कमरे के पार नज़रें मिलीं"
+        }
+      ],
+      "aliases": ["nazar milna", "नज़रें मिलना", "eye-contact"]
+    },
+    {
+      "id": "number-maangna",
+      "en": "Number maangna",
+      "hi": "नंबर माँगना",
+      "close": {
+        "en": "Pickup line",
+        "hi": "पिकअप लाइन"
+      },
+      "hints": [
+        {
+          "en": "Brave",
+          "hi": "हिम्मत"
+        },
+        {
+          "en": "Asking for their phone digits",
+          "hi": "फ़ोन के दस अंक पूछना"
+        }
+      ],
+      "aliases": ["number mangna", "नंबर मांगना", "number lena"]
+    },
+    {
+      "id": "slow-dance",
+      "en": "Slow dance",
+      "hi": "स्लो डांस",
+      "close": {
+        "en": "Dance floor",
+        "hi": "डांस फ़्लोर"
+      },
+      "hints": [
+        {
+          "en": "Close",
+          "hi": "क़रीब"
+        },
+        {
+          "en": "Hands on waist, soft song",
+          "hi": "कमर पर हाथ, धीमा गाना"
+        }
+      ],
+      "aliases": ["slowdance", "couple dance"]
+    },
+    {
+      "id": "couple-entry",
+      "en": "Couple entry",
+      "hi": "कपल एंट्री",
+      "close": {
+        "en": "Stag entry",
+        "hi": "स्टैग एंट्री"
+      },
+      "hints": [
+        {
+          "en": "Club rule",
+          "hi": "क्लब का नियम"
+        },
+        {
+          "en": "Allowed in only as pairs",
+          "hi": "सिर्फ़ जोड़े में अंदर"
+        }
+      ],
+      "aliases": ["couples entry", "couple only"]
+    },
+    {
+      "id": "stag-entry",
+      "en": "Stag entry",
+      "hi": "स्टैग एंट्री",
+      "close": {
+        "en": "Couple entry",
+        "hi": "कपल एंट्री"
+      },
+      "hints": [
+        {
+          "en": "Single boys",
+          "hi": "अकेले लड़के"
+        },
+        {
+          "en": "Pay extra at the door",
+          "hi": "गेट पर ज़्यादा पैसे"
+        }
+      ],
+      "aliases": ["stag", "स्टैग", "stags not allowed"]
+    },
+    {
+      "id": "ladies-night",
+      "en": "Ladies night",
+      "hi": "लेडीज़ नाइट",
+      "close": {
+        "en": "Stag entry",
+        "hi": "स्टैग एंट्री"
+      },
+      "hints": [
+        {
+          "en": "Wednesday",
+          "hi": "बुधवार"
+        },
+        {
+          "en": "Free drinks for women",
+          "hi": "लड़कियों के लिए मुफ़्त ड्रिंक्स"
+        }
+      ],
+      "aliases": ["ladies nite", "लेडीज नाइट"]
+    },
+    {
+      "id": "party-animal",
+      "en": "Party animal",
+      "hi": "पार्टी एनिमल",
+      "close": {
+        "en": "Party pooper",
+        "hi": "पार्टी पूपर"
+      },
+      "hints": [
+        {
+          "en": "Never tired",
+          "hi": "कभी नहीं थकता"
+        },
+        {
+          "en": "Last to leave every celebration",
+          "hi": "हर जश्न में आख़िर तक"
+        }
+      ],
+      "aliases": ["partyanimal"]
+    },
+    {
+      "id": "party-pooper",
+      "en": "Party pooper",
+      "hi": "पार्टी पूपर",
+      "close": {
+        "en": "Party animal",
+        "hi": "पार्टी एनिमल"
+      },
+      "hints": [
+        {
+          "en": "Spoilsport",
+          "hi": "मज़ा किरकिरा"
+        },
+        {
+          "en": "Wants to go home early",
+          "hi": "दस बजे घर जाना है"
+        }
+      ],
+      "aliases": ["killjoy", "mood spoiler", "मूड ख़राब करने वाला"]
+    },
+    {
+      "id": "manana",
+      "en": "Manana",
+      "hi": "मनाना",
+      "close": {
+        "en": "Roothna",
+        "hi": "रूठना"
+      },
+      "hints": [
+        {
+          "en": "Sorry",
+          "hi": "सॉरी"
+        },
+        {
+          "en": "Flowers after a fight",
+          "hi": "झगड़े के बाद फूल, चॉकलेट"
+        }
+      ],
+      "aliases": ["manaana", "mana lena", "मना लेना"]
+    },
+    {
+      "id": "roothna",
+      "en": "Roothna",
+      "hi": "रूठना",
+      "close": {
+        "en": "Manana",
+        "hi": "मनाना"
+      },
+      "hints": [
+        {
+          "en": "Sulk",
+          "hi": "मुँह फुलाना"
+        },
+        {
+          "en": "Silent until they say sorry",
+          "hi": "सॉरी बोलो तब बात"
+        }
+      ],
+      "aliases": ["ruthna", "रूठ जाना", "ruth jana"]
+    },
+    {
+      "id": "nakhre",
+      "en": "Nakhre",
+      "hi": "नख़रे",
+      "close": {
+        "en": "Roothna",
+        "hi": "रूठना"
+      },
+      "hints": [
+        {
+          "en": "Drama",
+          "hi": "ड्रामा"
+        },
+        {
+          "en": "Fussy, hard to please",
+          "hi": "भाव खाना, ऐटिट्यूड"
+        }
+      ],
+      "aliases": ["nakhra", "नखरे", "nakhrey"]
     }
   ]
 }

@@ -1061,6 +1061,1806 @@
         }
       ],
       "aliases": ["influenser", "इन्फ्लुएंसर", "content creator", "कंटेंट क्रिएटर"]
+    },
+    {
+      "id": "havaldar",
+      "en": "Havaldar",
+      "hi": "हवलदार",
+      "close": {
+        "en": "Daroga",
+        "hi": "दरोगा"
+      },
+      "hints": [
+        {
+          "en": "Khaki",
+          "hi": "ख़ाकी"
+        },
+        {
+          "en": "Lathi and whistle",
+          "hi": "लाठी और सीटी"
+        }
+      ],
+      "aliases": ["hawaldar", "constable", "कांस्टेबल", "sipahi", "सिपाही"]
+    },
+    {
+      "id": "traffic-police",
+      "en": "Traffic police",
+      "hi": "ट्रैफ़िक पुलिस",
+      "close": {
+        "en": "Havaldar",
+        "hi": "हवलदार"
+      },
+      "hints": [
+        {
+          "en": "Chauraha",
+          "hi": "चौराहा"
+        },
+        {
+          "en": "White gloves, challan",
+          "hi": "सफ़ेद दस्ताने, चालान"
+        }
+      ],
+      "aliases": ["traffic wala", "ट्रैफ़िक वाला", "traffic cop", "ट्रैफिक पुलिस"]
+    },
+    {
+      "id": "sarpanch",
+      "en": "Sarpanch",
+      "hi": "सरपंच",
+      "close": {
+        "en": "Patwari",
+        "hi": "पटवारी"
+      },
+      "hints": [
+        {
+          "en": "Panchayat",
+          "hi": "पंचायत"
+        },
+        {
+          "en": "Decides village matters",
+          "hi": "गाँव के फ़ैसले सुनाए"
+        }
+      ],
+      "aliases": ["pradhan", "प्रधान", "mukhiya", "मुखिया", "sarpanchji"]
+    },
+    {
+      "id": "patwari",
+      "en": "Patwari",
+      "hi": "पटवारी",
+      "close": {
+        "en": "Tehsildar",
+        "hi": "तहसीलदार"
+      },
+      "hints": [
+        {
+          "en": "Land records",
+          "hi": "ज़मीन का हिसाब"
+        },
+        {
+          "en": "Measures fields, keeps khasra",
+          "hi": "खेत नापे, खसरा-खतौनी"
+        }
+      ],
+      "aliases": ["lekhpal", "लेखपाल", "patvari"]
+    },
+    {
+      "id": "babu",
+      "en": "Babu",
+      "hi": "बाबू",
+      "close": {
+        "en": "Chaprasi",
+        "hi": "चपरासी"
+      },
+      "hints": [
+        {
+          "en": "Files",
+          "hi": "फ़ाइलें"
+        },
+        {
+          "en": "Government office, come tomorrow",
+          "hi": "सरकारी दफ़्तर, कल आना"
+        }
+      ],
+      "aliases": ["clerk", "क्लर्क", "sarkari babu", "सरकारी बाबू"]
+    },
+    {
+      "id": "bank-manager",
+      "en": "Bank manager",
+      "hi": "बैंक मैनेजर",
+      "close": {
+        "en": "Cashier",
+        "hi": "कैशियर"
+      },
+      "hints": [
+        {
+          "en": "Loan",
+          "hi": "लोन"
+        },
+        {
+          "en": "Sits in cabin, approves loans",
+          "hi": "केबिन में बैठे, लोन पास"
+        }
+      ],
+      "aliases": ["manager saab", "मैनेजर साहब", "bank wale manager"]
+    },
+    {
+      "id": "kabadiwala",
+      "en": "Kabadiwala",
+      "hi": "कबाड़ीवाला",
+      "close": {
+        "en": "Raddi wala",
+        "hi": "रद्दी वाला"
+      },
+      "hints": [
+        {
+          "en": "Old newspapers",
+          "hi": "पुराने अख़बार"
+        },
+        {
+          "en": "Buys scrap by the kilo",
+          "hi": "टूटा-फूटा किलो के भाव ले"
+        }
+      ],
+      "aliases": ["kabadi wala", "कबाड़ी वाला", "kabadi", "kabaadiwala"]
+    },
+    {
+      "id": "doodhwala",
+      "en": "Doodhwala",
+      "hi": "दूधवाला",
+      "close": {
+        "en": "Gwala",
+        "hi": "ग्वाला"
+      },
+      "hints": [
+        {
+          "en": "Morning bell",
+          "hi": "सुबह की घंटी"
+        },
+        {
+          "en": "Canisters on the cycle",
+          "hi": "साइकिल पर डिब्बे, लीटर"
+        }
+      ],
+      "aliases": ["doodh wala", "दूध वाला", "milkman", "dudhwala"]
+    },
+    {
+      "id": "sabziwala",
+      "en": "Sabziwala",
+      "hi": "सब्ज़ीवाला",
+      "close": {
+        "en": "Phalwala",
+        "hi": "फलवाला"
+      },
+      "hints": [
+        {
+          "en": "Thela",
+          "hi": "ठेला"
+        },
+        {
+          "en": "Tomato, onion, free dhaniya",
+          "hi": "टमाटर, प्याज़, मुफ़्त धनिया"
+        }
+      ],
+      "aliases": ["sabzi wala", "सब्ज़ी वाला", "sabjiwala", "सब्जीवाला"]
+    },
+    {
+      "id": "istriwala",
+      "en": "Istriwala",
+      "hi": "इस्त्रीवाला",
+      "close": {
+        "en": "Dhobi",
+        "hi": "धोबी"
+      },
+      "hints": [
+        {
+          "en": "Coal iron",
+          "hi": "कोयले वाली प्रेस"
+        },
+        {
+          "en": "Removes creases, per piece",
+          "hi": "कपड़ों की सलवटें मिटाए"
+        }
+      ],
+      "aliases": ["press wala", "प्रेस वाला", "istri wala", "इस्तरी वाला"]
+    },
+    {
+      "id": "rickshawala",
+      "en": "Rickshawala",
+      "hi": "रिक्शावाला",
+      "close": {
+        "en": "Auto wala",
+        "hi": "ऑटो वाला"
+      },
+      "hints": [
+        {
+          "en": "Pedals",
+          "hi": "पैडल"
+        },
+        {
+          "en": "Three wheels, fare bargaining",
+          "hi": "तीन पहिये, भाड़ा, मोलभाव"
+        }
+      ],
+      "aliases": ["rickshaw wala", "रिक्शा वाला", "rickshaw puller"]
+    },
+    {
+      "id": "conductor",
+      "en": "Conductor",
+      "hi": "कंडक्टर",
+      "close": {
+        "en": "TT",
+        "hi": "टीटी"
+      },
+      "hints": [
+        {
+          "en": "Ticket",
+          "hi": "टिकट"
+        },
+        {
+          "en": "Bus, loose change, move back",
+          "hi": "खुले पैसे, पीछे चलो"
+        }
+      ],
+      "aliases": ["bus conductor", "बस कंडक्टर", "kandaktar"]
+    },
+    {
+      "id": "station-master",
+      "en": "Station master",
+      "hi": "स्टेशन मास्टर",
+      "close": {
+        "en": "Train guard",
+        "hi": "ट्रेन गार्ड"
+      },
+      "hints": [
+        {
+          "en": "Platform",
+          "hi": "प्लेटफ़ॉर्म"
+        },
+        {
+          "en": "Green flag, red flag, signals",
+          "hi": "हरी-लाल झंडी, सिग्नल"
+        }
+      ],
+      "aliases": ["stationmaster", "स्टेशन मास्टर साहब"]
+    },
+    {
+      "id": "loco-pilot",
+      "en": "Loco pilot",
+      "hi": "लोको पायलट",
+      "close": {
+        "en": "Station master",
+        "hi": "स्टेशन मास्टर"
+      },
+      "hints": [
+        {
+          "en": "Engine",
+          "hi": "इंजन"
+        },
+        {
+          "en": "Drives the train, blows horn",
+          "hi": "रेलगाड़ी चलाए, सीटी बजाए"
+        }
+      ],
+      "aliases": ["train driver", "ट्रेन ड्राइवर", "engine driver"]
+    },
+    {
+      "id": "ship-captain",
+      "en": "Ship captain",
+      "hi": "जहाज़ का कप्तान",
+      "close": {
+        "en": "Mallah",
+        "hi": "मल्लाह"
+      },
+      "hints": [
+        {
+          "en": "Port",
+          "hi": "बंदरगाह"
+        },
+        {
+          "en": "Steers on the ocean, salutes",
+          "hi": "समंदर में स्टीयरिंग, सलामी"
+        }
+      ],
+      "aliases": ["ship ka captain", "जहाज का कप्तान", "navy captain"]
+    },
+    {
+      "id": "machhuara",
+      "en": "Machhuara",
+      "hi": "मछुआरा",
+      "close": {
+        "en": "Mallah",
+        "hi": "मल्लाह"
+      },
+      "hints": [
+        {
+          "en": "Net",
+          "hi": "जाल"
+        },
+        {
+          "en": "Boat at dawn, big catch",
+          "hi": "सुबह नाव, जाल भर पकड़"
+        }
+      ],
+      "aliases": ["machuara", "fisherman", "machhera", "मछेरा"]
+    },
+    {
+      "id": "mallah",
+      "en": "Mallah",
+      "hi": "मल्लाह",
+      "close": {
+        "en": "Machhuara",
+        "hi": "मछुआरा"
+      },
+      "hints": [
+        {
+          "en": "Oars",
+          "hi": "चप्पू"
+        },
+        {
+          "en": "Takes you across the river",
+          "hi": "नदी पार कराए, नाव खेए"
+        }
+      ],
+      "aliases": ["naav wala", "नाव वाला", "boatman", "kevat", "केवट"]
+    },
+    {
+      "id": "charwaha",
+      "en": "Charwaha",
+      "hi": "चरवाहा",
+      "close": {
+        "en": "Gwala",
+        "hi": "ग्वाला"
+      },
+      "hints": [
+        {
+          "en": "Flock",
+          "hi": "झुंड"
+        },
+        {
+          "en": "Stick, sheep and goats",
+          "hi": "लाठी, भेड़-बकरियाँ, बाँसुरी"
+        }
+      ],
+      "aliases": ["shepherd", "charvaha", "gadariya", "गड़रिया"]
+    },
+    {
+      "id": "madari",
+      "en": "Madari",
+      "hi": "मदारी",
+      "close": {
+        "en": "Sapera",
+        "hi": "सपेरा"
+      },
+      "hints": [
+        {
+          "en": "Damru",
+          "hi": "डमरू"
+        },
+        {
+          "en": "Monkey show on the street",
+          "hi": "बंदर-बंदरिया का खेल दिखाए"
+        }
+      ],
+      "aliases": ["madaari", "bandar wala", "बंदर वाला"]
+    },
+    {
+      "id": "sapera",
+      "en": "Sapera",
+      "hi": "सपेरा",
+      "close": {
+        "en": "Madari",
+        "hi": "मदारी"
+      },
+      "hints": [
+        {
+          "en": "Been",
+          "hi": "बीन"
+        },
+        {
+          "en": "Basket, cobra dances",
+          "hi": "टोकरी से नाग निकाले"
+        }
+      ],
+      "aliases": ["snake charmer", "saperaa", "सँपेरा"]
+    },
+    {
+      "id": "joker",
+      "en": "Joker",
+      "hi": "जोकर",
+      "close": {
+        "en": "Ringmaster",
+        "hi": "रिंगमास्टर"
+      },
+      "hints": [
+        {
+          "en": "Red nose",
+          "hi": "लाल नाक"
+        },
+        {
+          "en": "Circus, makes kids laugh",
+          "hi": "सर्कस में सबको हँसाए"
+        }
+      ],
+      "aliases": ["clown", "jokar"]
+    },
+    {
+      "id": "kathputli-wala",
+      "en": "Kathputli wala",
+      "hi": "कठपुतली वाला",
+      "close": {
+        "en": "Madari",
+        "hi": "मदारी"
+      },
+      "hints": [
+        {
+          "en": "Strings",
+          "hi": "धागे"
+        },
+        {
+          "en": "Wooden dolls dance on stage",
+          "hi": "लकड़ी की गुड़िया नचाए"
+        }
+      ],
+      "aliases": ["puppeteer", "kathputliwala", "कठपुतलीवाला"]
+    },
+    {
+      "id": "pehelwan",
+      "en": "Pehelwan",
+      "hi": "पहलवान",
+      "close": {
+        "en": "Boxer",
+        "hi": "बॉक्सर"
+      },
+      "hints": [
+        {
+          "en": "Langot",
+          "hi": "लंगोट"
+        },
+        {
+          "en": "Mud pit, almonds and milk",
+          "hi": "मिट्टी का अखाड़ा, दूध-बादाम"
+        }
+      ],
+      "aliases": ["pahalwan", "wrestler", "pehlwan", "पहेलवान"]
+    },
+    {
+      "id": "boxer",
+      "en": "Boxer",
+      "hi": "मुक्केबाज़",
+      "close": {
+        "en": "Pehelwan",
+        "hi": "पहलवान"
+      },
+      "hints": [
+        {
+          "en": "Gloves",
+          "hi": "दस्ताने"
+        },
+        {
+          "en": "Ring, punches, knockout",
+          "hi": "रिंग, घूँसे, नॉकआउट"
+        }
+      ],
+      "aliases": ["mukkebaaz", "बॉक्सर", "mukkebaz", "मुक्केबाज"]
+    },
+    {
+      "id": "lifeguard",
+      "en": "Lifeguard",
+      "hi": "लाइफ़गार्ड",
+      "close": {
+        "en": "Gotakhor",
+        "hi": "गोताख़ोर"
+      },
+      "hints": [
+        {
+          "en": "Whistle",
+          "hi": "सीटी"
+        },
+        {
+          "en": "Saves drowning people, poolside",
+          "hi": "डूबते को बचाए, पूल किनारे"
+        }
+      ],
+      "aliases": ["life guard", "लाइफगार्ड"]
+    },
+    {
+      "id": "security-guard",
+      "en": "Security guard",
+      "hi": "सिक्योरिटी गार्ड",
+      "close": {
+        "en": "Chowkidar",
+        "hi": "चौकीदार"
+      },
+      "hints": [
+        {
+          "en": "Register",
+          "hi": "रजिस्टर"
+        },
+        {
+          "en": "Uniform at the gate, entry",
+          "hi": "गेट पर वर्दी, एंट्री करवाए"
+        }
+      ],
+      "aliases": ["security", "सिक्योरिटी"]
+    },
+    {
+      "id": "delivery-boy",
+      "en": "Delivery boy",
+      "hi": "डिलीवरी बॉय",
+      "close": {
+        "en": "Dakiya",
+        "hi": "डाकिया"
+      },
+      "hints": [
+        {
+          "en": "Parcel",
+          "hi": "पार्सल"
+        },
+        {
+          "en": "Bike, OTP, rings bell",
+          "hi": "बाइक, ओटीपी, दरवाज़े पर घंटी"
+        }
+      ],
+      "aliases": ["delivery wala", "डिलीवरी वाला", "delivery agent"]
+    },
+    {
+      "id": "kaamwali-bai",
+      "en": "Kaamwali bai",
+      "hi": "कामवाली बाई",
+      "close": {
+        "en": "Aaya",
+        "hi": "आया"
+      },
+      "hints": [
+        {
+          "en": "Chhutti",
+          "hi": "छुट्टी"
+        },
+        {
+          "en": "Utensils, mopping, surprise leaves",
+          "hi": "बर्तन-पोछा, बिना बताए छुट्टी"
+        }
+      ],
+      "aliases": ["maid", "kaamwali", "कामवाली", "kaam wali bai"]
+    },
+    {
+      "id": "driving-instructor",
+      "en": "Driving instructor",
+      "hi": "ड्राइविंग इंस्ट्रक्टर",
+      "close": {
+        "en": "Truck driver",
+        "hi": "ट्रक ड्राइवर"
+      },
+      "hints": [
+        {
+          "en": "L board",
+          "hi": "एल बोर्ड"
+        },
+        {
+          "en": "Clutch, brake, dual control",
+          "hi": "क्लच, ब्रेक, गाड़ी सिखाए"
+        }
+      ],
+      "aliases": ["driving teacher", "driving school wala", "ड्राइविंग स्कूल वाला"]
+    },
+    {
+      "id": "bartender",
+      "en": "Bartender",
+      "hi": "बारटेंडर",
+      "close": {
+        "en": "Waiter",
+        "hi": "वेटर"
+      },
+      "hints": [
+        {
+          "en": "Shaker",
+          "hi": "शेकर"
+        },
+        {
+          "en": "Mixes drinks at the counter",
+          "hi": "काउंटर पर ड्रिंक्स मिलाए"
+        }
+      ],
+      "aliases": ["bar tender", "barman", "बारमैन"]
+    },
+    {
+      "id": "tattoo-artist",
+      "en": "Tattoo artist",
+      "hi": "टैटू आर्टिस्ट",
+      "close": {
+        "en": "Mehendi wali",
+        "hi": "मेहंदी वाली"
+      },
+      "hints": [
+        {
+          "en": "Needle",
+          "hi": "सुई"
+        },
+        {
+          "en": "Ink on skin, forever",
+          "hi": "स्याही से हमेशा का निशान"
+        }
+      ],
+      "aliases": ["tattoo wala", "टैटू वाला", "tatoo artist"]
+    },
+    {
+      "id": "welder",
+      "en": "Welder",
+      "hi": "वेल्डर",
+      "close": {
+        "en": "Lohar",
+        "hi": "लोहार"
+      },
+      "hints": [
+        {
+          "en": "Sparks",
+          "hi": "चिंगारी"
+        },
+        {
+          "en": "Dark mask, joins iron",
+          "hi": "काला चश्मा, लोहा जोड़े"
+        }
+      ],
+      "aliases": ["welding wala", "वेल्डिंग वाला"]
+    },
+    {
+      "id": "bunkar",
+      "en": "Bunkar",
+      "hi": "बुनकर",
+      "close": {
+        "en": "Darzi",
+        "hi": "दर्ज़ी"
+      },
+      "hints": [
+        {
+          "en": "Loom",
+          "hi": "करघा"
+        },
+        {
+          "en": "Makes cloth from threads",
+          "hi": "धागों से कपड़ा तैयार करे"
+        }
+      ],
+      "aliases": ["julaha", "जुलाहा", "weaver"]
+    },
+    {
+      "id": "baker",
+      "en": "Baker",
+      "hi": "बेकर",
+      "close": {
+        "en": "Halwai",
+        "hi": "हलवाई"
+      },
+      "hints": [
+        {
+          "en": "Oven",
+          "hi": "ओवन"
+        },
+        {
+          "en": "Bread, cake, rusk",
+          "hi": "पाव, केक, रस्क"
+        }
+      ],
+      "aliases": ["bakery wala", "बेकरी वाला"]
+    },
+    {
+      "id": "kasai",
+      "en": "Kasai",
+      "hi": "क़साई",
+      "close": {
+        "en": "Chicken wala",
+        "hi": "चिकन वाला"
+      },
+      "hints": [
+        {
+          "en": "Cleaver",
+          "hi": "बड़ा चाकू"
+        },
+        {
+          "en": "Meat shop, chopping block",
+          "hi": "मीट की दुकान, ठीहा"
+        }
+      ],
+      "aliases": ["qasai", "कसाई", "butcher"]
+    },
+    {
+      "id": "murtikar",
+      "en": "Murtikar",
+      "hi": "मूर्तिकार",
+      "close": {
+        "en": "Kumhar",
+        "hi": "कुम्हार"
+      },
+      "hints": [
+        {
+          "en": "Chisel",
+          "hi": "छेनी"
+        },
+        {
+          "en": "Carves statues from stone",
+          "hi": "पत्थर तराशकर बुत बनाए"
+        }
+      ],
+      "aliases": ["sculptor", "moortikar", "murtikaar"]
+    },
+    {
+      "id": "lekhak",
+      "en": "Lekhak",
+      "hi": "लेखक",
+      "close": {
+        "en": "Kavi",
+        "hi": "कवि"
+      },
+      "hints": [
+        {
+          "en": "Pen",
+          "hi": "क़लम"
+        },
+        {
+          "en": "Writes novels and stories",
+          "hi": "किताबें, कहानियाँ, उपन्यास"
+        }
+      ],
+      "aliases": ["writer", "author", "राइटर"]
+    },
+    {
+      "id": "kavi",
+      "en": "Kavi",
+      "hi": "कवि",
+      "close": {
+        "en": "Lekhak",
+        "hi": "लेखक"
+      },
+      "hints": [
+        {
+          "en": "Rhyme",
+          "hi": "तुकबंदी"
+        },
+        {
+          "en": "Recites verses, wah wah",
+          "hi": "मंच पर छंद सुनाए, वाह-वाह"
+        }
+      ],
+      "aliases": ["poet", "shayar", "शायर"]
+    },
+    {
+      "id": "rj",
+      "en": "RJ",
+      "hi": "आरजे",
+      "close": {
+        "en": "Anchor",
+        "hi": "एंकर"
+      },
+      "hints": [
+        {
+          "en": "Mic",
+          "hi": "माइक"
+        },
+        {
+          "en": "Radio voice, good morning",
+          "hi": "रेडियो पर गुड मॉर्निंग, गाने"
+        }
+      ],
+      "aliases": ["radio jockey", "रेडियो जॉकी", "आर जे"]
+    },
+    {
+      "id": "call-center-agent",
+      "en": "Call center agent",
+      "hi": "कॉल सेंटर एजेंट",
+      "close": {
+        "en": "Receptionist",
+        "hi": "रिसेप्शनिस्ट"
+      },
+      "hints": [
+        {
+          "en": "Headset",
+          "hi": "हेडसेट"
+        },
+        {
+          "en": "Night shift, may I help",
+          "hi": "नाइट शिफ़्ट, कैसे मदद करूँ"
+        }
+      ],
+      "aliases": ["call centre", "customer care", "कस्टमर केयर", "call centre agent"]
+    },
+    {
+      "id": "hr",
+      "en": "HR",
+      "hi": "एचआर",
+      "close": {
+        "en": "Manager",
+        "hi": "मैनेजर"
+      },
+      "hints": [
+        {
+          "en": "Interview",
+          "hi": "इंटरव्यू"
+        },
+        {
+          "en": "Hiring, leaves, salary slip",
+          "hi": "छुट्टियाँ, सैलरी स्लिप, भर्ती"
+        }
+      ],
+      "aliases": ["hr manager", "एच आर", "human resources"]
+    },
+    {
+      "id": "property-dealer",
+      "en": "Property dealer",
+      "hi": "प्रॉपर्टी डीलर",
+      "close": {
+        "en": "Bima agent",
+        "hi": "बीमा एजेंट"
+      },
+      "hints": [
+        {
+          "en": "Plot",
+          "hi": "प्लॉट"
+        },
+        {
+          "en": "Commission on flats and land",
+          "hi": "कमीशन, फ़्लैट और ज़मीन"
+        }
+      ],
+      "aliases": ["broker", "ब्रोकर", "dalal", "दलाल", "property wala"]
+    },
+    {
+      "id": "bima-agent",
+      "en": "Bima agent",
+      "hi": "बीमा एजेंट",
+      "close": {
+        "en": "Property dealer",
+        "hi": "प्रॉपर्टी डीलर"
+      },
+      "hints": [
+        {
+          "en": "Policy",
+          "hi": "पॉलिसी"
+        },
+        {
+          "en": "Premium, keeps calling you",
+          "hi": "प्रीमियम, बार-बार फ़ोन, सुरक्षा"
+        }
+      ],
+      "aliases": ["insurance agent", "इंश्योरेंस एजेंट", "bima wala"]
+    },
+    {
+      "id": "travel-agent",
+      "en": "Travel agent",
+      "hi": "ट्रैवल एजेंट",
+      "close": {
+        "en": "Guide",
+        "hi": "गाइड"
+      },
+      "hints": [
+        {
+          "en": "Package",
+          "hi": "पैकेज"
+        },
+        {
+          "en": "Books tickets and hotels",
+          "hi": "टिकट और होटल बुक करे"
+        }
+      ],
+      "aliases": ["tour agent", "टूर एजेंट"]
+    },
+    {
+      "id": "compounder",
+      "en": "Compounder",
+      "hi": "कंपाउंडर",
+      "close": {
+        "en": "Nurse",
+        "hi": "नर्स"
+      },
+      "hints": [
+        {
+          "en": "Clinic",
+          "hi": "क्लिनिक"
+        },
+        {
+          "en": "Doctor's helper, packs medicines",
+          "hi": "डॉक्टर का सहायक, दवा बाँधे"
+        }
+      ],
+      "aliases": ["kampoundar", "कम्पाउंडर"]
+    },
+    {
+      "id": "surgeon",
+      "en": "Surgeon",
+      "hi": "सर्जन",
+      "close": {
+        "en": "Doctor",
+        "hi": "डॉक्टर"
+      },
+      "hints": [
+        {
+          "en": "Scalpel",
+          "hi": "नश्तर"
+        },
+        {
+          "en": "Operation, mask and stitches",
+          "hi": "ऑपरेशन, मास्क, टाँके"
+        }
+      ],
+      "aliases": ["sarjan"]
+    },
+    {
+      "id": "vet",
+      "en": "Vet",
+      "hi": "जानवरों का डॉक्टर",
+      "close": {
+        "en": "Dentist",
+        "hi": "दाँतों का डॉक्टर"
+      },
+      "hints": [
+        {
+          "en": "Pets",
+          "hi": "पालतू"
+        },
+        {
+          "en": "Treats dogs, cows, cats",
+          "hi": "कुत्ते, गाय, बिल्ली का इलाज"
+        }
+      ],
+      "aliases": ["veterinary", "pashu doctor", "पशु चिकित्सक", "janwaron ka doctor"]
+    },
+    {
+      "id": "vaidya",
+      "en": "Vaidya",
+      "hi": "वैद्य",
+      "close": {
+        "en": "Hakeem",
+        "hi": "हकीम"
+      },
+      "hints": [
+        {
+          "en": "Jadi-booti",
+          "hi": "जड़ी-बूटी"
+        },
+        {
+          "en": "Checks pulse, gives kadha",
+          "hi": "नब्ज़ देखे, काढ़ा दे"
+        }
+      ],
+      "aliases": ["vaid", "vaidji", "वैद्य जी"]
+    },
+    {
+      "id": "physiotherapist",
+      "en": "Physiotherapist",
+      "hi": "फ़िज़ियोथेरेपिस्ट",
+      "close": {
+        "en": "Gym trainer",
+        "hi": "जिम ट्रेनर"
+      },
+      "hints": [
+        {
+          "en": "Exercise",
+          "hi": "कसरत"
+        },
+        {
+          "en": "Fixes back pain, stretches",
+          "hi": "कमर दर्द, खिंचाव, सिकाई"
+        }
+      ],
+      "aliases": ["physio", "फ़िज़ियो", "physiotherapy"]
+    },
+    {
+      "id": "jasoos",
+      "en": "Jasoos",
+      "hi": "जासूस",
+      "close": {
+        "en": "Daroga",
+        "hi": "दरोगा"
+      },
+      "hints": [
+        {
+          "en": "Magnifying glass",
+          "hi": "आतिशी शीशा"
+        },
+        {
+          "en": "Follows people, finds clues",
+          "hi": "पीछा करे, सुराग ढूँढे"
+        }
+      ],
+      "aliases": ["detective", "spy", "jasus", "डिटेक्टिव"]
+    },
+    {
+      "id": "commando",
+      "en": "Commando",
+      "hi": "कमांडो",
+      "close": {
+        "en": "Fauji",
+        "hi": "फ़ौजी"
+      },
+      "hints": [
+        {
+          "en": "Black cat",
+          "hi": "ब्लैक कैट"
+        },
+        {
+          "en": "Special mission, gun, jumps",
+          "hi": "ख़ास मिशन, बंदूक, छलाँग"
+        }
+      ],
+      "aliases": ["kamando"]
+    },
+    {
+      "id": "yoga-teacher",
+      "en": "Yoga teacher",
+      "hi": "योग शिक्षक",
+      "close": {
+        "en": "Gym trainer",
+        "hi": "जिम ट्रेनर"
+      },
+      "hints": [
+        {
+          "en": "Mat",
+          "hi": "चटाई"
+        },
+        {
+          "en": "Breathing, asanas at dawn",
+          "hi": "सुबह आसन, प्राणायाम"
+        }
+      ],
+      "aliases": ["yoga instructor", "योगा टीचर", "yoga trainer"]
+    },
+    {
+      "id": "puncture-wala",
+      "en": "Puncture wala",
+      "hi": "पंक्चर वाला",
+      "close": {
+        "en": "Mechanic",
+        "hi": "मैकेनिक"
+      },
+      "hints": [
+        {
+          "en": "Tube",
+          "hi": "ट्यूब"
+        },
+        {
+          "en": "Tyre, tub of water, patch",
+          "hi": "टायर, पानी का टब, पैच"
+        }
+      ],
+      "aliases": ["puncturewala", "पंचर वाला", "panchar wala"]
+    },
+    {
+      "id": "chaabi-wala",
+      "en": "Chaabi wala",
+      "hi": "चाबी वाला",
+      "close": {
+        "en": "Mochi",
+        "hi": "मोची"
+      },
+      "hints": [
+        {
+          "en": "Duplicate",
+          "hi": "डुप्लीकेट"
+        },
+        {
+          "en": "Makes keys, opens locks",
+          "hi": "ताले खोले, नई बनाए"
+        }
+      ],
+      "aliases": ["chabiwala", "locksmith", "taale wala", "ताले वाला"]
+    },
+    {
+      "id": "cable-wala",
+      "en": "Cable wala",
+      "hi": "केबल वाला",
+      "close": {
+        "en": "Electrician",
+        "hi": "इलेक्ट्रीशियन"
+      },
+      "hints": [
+        {
+          "en": "Channels",
+          "hi": "चैनल"
+        },
+        {
+          "en": "TV wire, monthly bill",
+          "hi": "टीवी का तार, बिल"
+        }
+      ],
+      "aliases": ["cablewala", "cable operator", "केबल ऑपरेटर"]
+    },
+    {
+      "id": "akhbar-wala",
+      "en": "Akhbar wala",
+      "hi": "अख़बार वाला",
+      "close": {
+        "en": "Dakiya",
+        "hi": "डाकिया"
+      },
+      "hints": [
+        {
+          "en": "Bundle",
+          "hi": "गट्ठर"
+        },
+        {
+          "en": "Throws it on the balcony",
+          "hi": "सुबह-सुबह बालकनी में फेंके"
+        }
+      ],
+      "aliases": ["paperwala", "paper wala", "पेपर वाला", "hawker", "अखबार वाला"]
+    },
+    {
+      "id": "cylinder-wala",
+      "en": "Cylinder wala",
+      "hi": "सिलेंडर वाला",
+      "close": {
+        "en": "Doodhwala",
+        "hi": "दूधवाला"
+      },
+      "hints": [
+        {
+          "en": "Booking",
+          "hi": "बुकिंग"
+        },
+        {
+          "en": "Red tank on a cart",
+          "hi": "ठेले पर लाल टंकी, रसोई"
+        }
+      ],
+      "aliases": ["gas wala", "गैस वाला", "cylinderwala"]
+    },
+    {
+      "id": "ice-cream-wala",
+      "en": "Ice cream wala",
+      "hi": "आइसक्रीम वाला",
+      "close": {
+        "en": "Gubbare wala",
+        "hi": "गुब्बारे वाला"
+      },
+      "hints": [
+        {
+          "en": "Cart bell",
+          "hi": "ठेले की घंटी"
+        },
+        {
+          "en": "Summer afternoon, cone, kulfi",
+          "hi": "गर्मी की दोपहर, कोन, कुल्फ़ी"
+        }
+      ],
+      "aliases": ["icecream wala", "ice-cream wala", "आइसक्रीमवाला"]
+    },
+    {
+      "id": "gubbare-wala",
+      "en": "Gubbare wala",
+      "hi": "गुब्बारे वाला",
+      "close": {
+        "en": "Ice cream wala",
+        "hi": "आइसक्रीम वाला"
+      },
+      "hints": [
+        {
+          "en": "Fair",
+          "hi": "मेला"
+        },
+        {
+          "en": "Colourful bunch on a stick",
+          "hi": "रंग-बिरंगे, हवा भरे, डंडी पर"
+        }
+      ],
+      "aliases": ["balloon wala", "बैलून वाला", "gubbarewala"]
+    },
+    {
+      "id": "lakadhara",
+      "en": "Lakadhara",
+      "hi": "लकड़हारा",
+      "close": {
+        "en": "Shikari",
+        "hi": "शिकारी"
+      },
+      "hints": [
+        {
+          "en": "Axe",
+          "hi": "कुल्हाड़ी"
+        },
+        {
+          "en": "Chops trees in the jungle",
+          "hi": "जंगल में पेड़ काटे"
+        }
+      ],
+      "aliases": ["lakadhaara", "woodcutter", "lakkadhara"]
+    },
+    {
+      "id": "shikari",
+      "en": "Shikari",
+      "hi": "शिकारी",
+      "close": {
+        "en": "Lakadhara",
+        "hi": "लकड़हारा"
+      },
+      "hints": [
+        {
+          "en": "Gun",
+          "hi": "बंदूक"
+        },
+        {
+          "en": "Trap and aim, jungle",
+          "hi": "जंगल में जाल, निशाना"
+        }
+      ],
+      "aliases": ["hunter", "shikaari"]
+    },
+    {
+      "id": "ringmaster",
+      "en": "Ringmaster",
+      "hi": "रिंगमास्टर",
+      "close": {
+        "en": "Joker",
+        "hi": "जोकर"
+      },
+      "hints": [
+        {
+          "en": "Whip",
+          "hi": "चाबुक"
+        },
+        {
+          "en": "Circus boss, tall hat",
+          "hi": "सर्कस का मालिक, लंबी टोपी"
+        }
+      ],
+      "aliases": ["ring master"]
+    },
+    {
+      "id": "model",
+      "en": "Model",
+      "hi": "मॉडल",
+      "close": {
+        "en": "Photographer",
+        "hi": "फ़ोटोग्राफ़र"
+      },
+      "hints": [
+        {
+          "en": "Ramp",
+          "hi": "रैंप"
+        },
+        {
+          "en": "Photoshoot, catwalk, poses",
+          "hi": "फ़ोटोशूट, कैटवॉक, पोज़"
+        }
+      ],
+      "aliases": ["modal", "मोडल"]
+    },
+    {
+      "id": "interior-designer",
+      "en": "Interior designer",
+      "hi": "इंटीरियर डिज़ाइनर",
+      "close": {
+        "en": "Architect",
+        "hi": "आर्किटेक्ट"
+      },
+      "hints": [
+        {
+          "en": "Decor",
+          "hi": "सजावट"
+        },
+        {
+          "en": "Curtains, colours, sofa layout",
+          "hi": "पर्दे, रंग, सोफ़ा कहाँ रखें"
+        }
+      ],
+      "aliases": ["interior decorator", "इंटीरियर डेकोरेटर"]
+    },
+    {
+      "id": "dj",
+      "en": "DJ",
+      "hi": "डीजे",
+      "close": {
+        "en": "RJ",
+        "hi": "आरजे"
+      },
+      "hints": [
+        {
+          "en": "Bass",
+          "hi": "बेस"
+        },
+        {
+          "en": "Mixes songs at weddings",
+          "hi": "शादी में गाने बजाए, मिक्सिंग"
+        }
+      ],
+      "aliases": ["dee jay", "डी जे", "dj wala", "डीजे वाला"]
+    },
+    {
+      "id": "safai-karmachari",
+      "en": "Safai karmachari",
+      "hi": "सफ़ाई कर्मचारी",
+      "close": {
+        "en": "Kabadiwala",
+        "hi": "कबाड़ीवाला"
+      },
+      "hints": [
+        {
+          "en": "Broom",
+          "hi": "झाड़ू"
+        },
+        {
+          "en": "Sweeps roads at dawn",
+          "hi": "सुबह सड़कें बुहारे, नगर निगम"
+        }
+      ],
+      "aliases": ["sweeper", "safai wala", "सफ़ाई वाला"]
+    },
+    {
+      "id": "lineman",
+      "en": "Lineman",
+      "hi": "लाइनमैन",
+      "close": {
+        "en": "Electrician",
+        "hi": "इलेक्ट्रीशियन"
+      },
+      "hints": [
+        {
+          "en": "Pole",
+          "hi": "खंभा"
+        },
+        {
+          "en": "Climbs electric poles, fixes faults",
+          "hi": "बिजली के खंभे पर चढ़े"
+        }
+      ],
+      "aliases": ["line man"]
+    },
+    {
+      "id": "dabbawala",
+      "en": "Dabbawala",
+      "hi": "डब्बावाला",
+      "close": {
+        "en": "Delivery boy",
+        "hi": "डिलीवरी बॉय"
+      },
+      "hints": [
+        {
+          "en": "Mumbai",
+          "hi": "मुंबई"
+        },
+        {
+          "en": "Lunch to offices by train",
+          "hi": "लोकल से दफ़्तर तक टिफ़िन"
+        }
+      ],
+      "aliases": ["dabba wala", "डब्बा वाला", "tiffin wala", "टिफ़िन वाला"]
+    },
+    {
+      "id": "khalasi",
+      "en": "Khalasi",
+      "hi": "ख़लासी",
+      "close": {
+        "en": "Truck driver",
+        "hi": "ट्रक ड्राइवर"
+      },
+      "hints": [
+        {
+          "en": "Helper",
+          "hi": "हेल्पर"
+        },
+        {
+          "en": "Rides the truck, shouts directions",
+          "hi": "ट्रक के साथ, आवाज़ें"
+        }
+      ],
+      "aliases": ["khalaasi", "cleaner", "क्लीनर", "खलासी"]
+    },
+    {
+      "id": "tehsildar",
+      "en": "Tehsildar",
+      "hi": "तहसीलदार",
+      "close": {
+        "en": "Collector",
+        "hi": "कलेक्टर"
+      },
+      "hints": [
+        {
+          "en": "Revenue",
+          "hi": "राजस्व"
+        },
+        {
+          "en": "Land papers, stamps, office",
+          "hi": "ज़मीन के काग़ज़, मुहर, दफ़्तर"
+        }
+      ],
+      "aliases": ["tahsildar", "tehsildaar"]
+    },
+    {
+      "id": "stock-broker",
+      "en": "Stock broker",
+      "hi": "स्टॉक ब्रोकर",
+      "close": {
+        "en": "Munim",
+        "hi": "मुनीम"
+      },
+      "hints": [
+        {
+          "en": "Shares",
+          "hi": "शेयर"
+        },
+        {
+          "en": "Trading screen, market up-down",
+          "hi": "ट्रेडिंग स्क्रीन, बाज़ार ऊपर-नीचे"
+        }
+      ],
+      "aliases": ["share broker", "शेयर ब्रोकर", "stockbroker"]
+    },
+    {
+      "id": "vyapari",
+      "en": "Vyapari",
+      "hi": "व्यापारी",
+      "close": {
+        "en": "Dukandaar",
+        "hi": "दुकानदार"
+      },
+      "hints": [
+        {
+          "en": "Profit",
+          "hi": "मुनाफ़ा"
+        },
+        {
+          "en": "Buys and sells goods",
+          "hi": "माल ख़रीदे-बेचे, बही-खाता"
+        }
+      ],
+      "aliases": ["businessman", "seth", "सेठ", "vyapaari", "बिज़नेसमैन"]
+    },
+    {
+      "id": "thekedar",
+      "en": "Thekedar",
+      "hi": "ठेकेदार",
+      "close": {
+        "en": "Raj mistri",
+        "hi": "राजमिस्त्री"
+      },
+      "hints": [
+        {
+          "en": "Site",
+          "hi": "साइट"
+        },
+        {
+          "en": "Building contracts, hires labour",
+          "hi": "मज़दूर लगवाए, बिल्डिंग का काम"
+        }
+      ],
+      "aliases": ["contractor", "कॉन्ट्रैक्टर", "thekedaar"]
+    },
+    {
+      "id": "mr",
+      "en": "MR",
+      "hi": "एमआर",
+      "close": {
+        "en": "Chemist",
+        "hi": "केमिस्ट"
+      },
+      "hints": [
+        {
+          "en": "Samples",
+          "hi": "सैंपल"
+        },
+        {
+          "en": "Bag of medicines, waits outside",
+          "hi": "दवाइयों का बैग, बाहर इंतज़ार"
+        }
+      ],
+      "aliases": ["medical representative", "medical rep", "मेडिकल रिप्रेज़ेंटेटिव"]
+    },
+    {
+      "id": "pest-control-wala",
+      "en": "Pest control wala",
+      "hi": "पेस्ट कंट्रोल वाला",
+      "close": {
+        "en": "Safai karmachari",
+        "hi": "सफ़ाई कर्मचारी"
+      },
+      "hints": [
+        {
+          "en": "Cockroach",
+          "hi": "कॉकरोच"
+        },
+        {
+          "en": "Sprays, termites, leave the house",
+          "hi": "दीमक, छिड़काव, घर ख़ाली करो"
+        }
+      ],
+      "aliases": ["pest control", "पेस्ट कंट्रोल"]
+    },
+    {
+      "id": "phoolwala",
+      "en": "Phoolwala",
+      "hi": "फूलवाला",
+      "close": {
+        "en": "Mali",
+        "hi": "माली"
+      },
+      "hints": [
+        {
+          "en": "Garland",
+          "hi": "माला"
+        },
+        {
+          "en": "Roses and marigolds for sale",
+          "hi": "गेंदा, गुलाब, गजरा बेचे"
+        }
+      ],
+      "aliases": ["phool wala", "फूल वाला", "florist"]
+    },
+    {
+      "id": "chashme-wala",
+      "en": "Chashme wala",
+      "hi": "चश्मे वाला",
+      "close": {
+        "en": "Eye doctor",
+        "hi": "आँखों का डॉक्टर"
+      },
+      "hints": [
+        {
+          "en": "Frames",
+          "hi": "फ़्रेम"
+        },
+        {
+          "en": "Eye test chart, lenses",
+          "hi": "आँख जाँच, लेंस, नंबर"
+        }
+      ],
+      "aliases": ["optician", "chashmewala", "चश्मेवाला"]
+    },
+    {
+      "id": "ghadi-wala",
+      "en": "Ghadi wala",
+      "hi": "घड़ी वाला",
+      "close": {
+        "en": "Chashme wala",
+        "hi": "चश्मे वाला"
+      },
+      "hints": [
+        {
+          "en": "Tiny screws",
+          "hi": "छोटे पेंच"
+        },
+        {
+          "en": "Eyepiece, fixes tiny hands",
+          "hi": "आँख पर लेंस, टिक-टिक"
+        }
+      ],
+      "aliases": ["watch repair", "ghadisaaz", "घड़ीसाज़", "ghadiwala"]
+    },
+    {
+      "id": "mobile-repair-wala",
+      "en": "Mobile repair wala",
+      "hi": "मोबाइल रिपेयर वाला",
+      "close": {
+        "en": "Electrician",
+        "hi": "इलेक्ट्रीशियन"
+      },
+      "hints": [
+        {
+          "en": "Screen guard",
+          "hi": "स्क्रीन गार्ड"
+        },
+        {
+          "en": "Broken screen, tiny shop",
+          "hi": "टूटी स्क्रीन, छोटी दुकान"
+        }
+      ],
+      "aliases": ["mobile wala", "मोबाइल वाला", "phone repair"]
+    },
+    {
+      "id": "jailor",
+      "en": "Jailor",
+      "hi": "जेलर",
+      "close": {
+        "en": "Havaldar",
+        "hi": "हवलदार"
+      },
+      "hints": [
+        {
+          "en": "Bars",
+          "hi": "सलाख़ें"
+        },
+        {
+          "en": "Counts prisoners, holds cell keys",
+          "hi": "क़ैदियों की गिनती, चाबियाँ"
+        }
+      ],
+      "aliases": ["jailer", "जेलर साहब"]
+    },
+    {
+      "id": "bodyguard",
+      "en": "Bodyguard",
+      "hi": "बॉडीगार्ड",
+      "close": {
+        "en": "Security guard",
+        "hi": "सिक्योरिटी गार्ड"
+      },
+      "hints": [
+        {
+          "en": "Black suit",
+          "hi": "काला सूट"
+        },
+        {
+          "en": "Walks behind the VIP",
+          "hi": "वीआईपी के पीछे चले, हिफ़ाज़त"
+        }
+      ],
+      "aliases": ["body guard", "अंगरक्षक", "angrakshak"]
+    },
+    {
+      "id": "gotakhor",
+      "en": "Gotakhor",
+      "hi": "गोताख़ोर",
+      "close": {
+        "en": "Lifeguard",
+        "hi": "लाइफ़गार्ड"
+      },
+      "hints": [
+        {
+          "en": "Oxygen tank",
+          "hi": "ऑक्सीजन सिलेंडर"
+        },
+        {
+          "en": "Dives deep under water",
+          "hi": "गहरे पानी में डुबकी, खोज"
+        }
+      ],
+      "aliases": ["diver", "गोताखोर", "scuba diver"]
+    },
+    {
+      "id": "mahavat",
+      "en": "Mahavat",
+      "hi": "महावत",
+      "close": {
+        "en": "Tangewala",
+        "hi": "तांगेवाला"
+      },
+      "hints": [
+        {
+          "en": "Ankush",
+          "hi": "अंकुश"
+        },
+        {
+          "en": "Rides on the elephant's neck",
+          "hi": "हाथी की गर्दन पर बैठे"
+        }
+      ],
+      "aliases": ["mahout", "mahawat"]
+    },
+    {
+      "id": "tangewala",
+      "en": "Tangewala",
+      "hi": "तांगेवाला",
+      "close": {
+        "en": "Rickshawala",
+        "hi": "रिक्शावाला"
+      },
+      "hints": [
+        {
+          "en": "Horse cart",
+          "hi": "घोड़ागाड़ी"
+        },
+        {
+          "en": "Clip-clop, whip, old town",
+          "hi": "टक-टक, चाबुक, पुराना शहर"
+        }
+      ],
+      "aliases": ["tanga wala", "तांगा वाला", "tonga wala", "tangawala"]
+    },
+    {
+      "id": "dietician",
+      "en": "Dietician",
+      "hi": "डाइटीशियन",
+      "close": {
+        "en": "Gym trainer",
+        "hi": "जिम ट्रेनर"
+      },
+      "hints": [
+        {
+          "en": "Calories",
+          "hi": "कैलोरी"
+        },
+        {
+          "en": "Food chart, less sugar",
+          "hi": "खाने का चार्ट, कम चीनी"
+        }
+      ],
+      "aliases": ["dietitian", "nutritionist", "न्यूट्रिशनिस्ट"]
+    },
+    {
+      "id": "maalish-wala",
+      "en": "Maalish wala",
+      "hi": "मालिश वाला",
+      "close": {
+        "en": "Nai",
+        "hi": "नाई"
+      },
+      "hints": [
+        {
+          "en": "Oil",
+          "hi": "तेल"
+        },
+        {
+          "en": "Champi, sore back, relief",
+          "hi": "चंपी, थकी कमर, आराम"
+        }
+      ],
+      "aliases": ["malish wala", "massage wala", "champi wala", "चंपी वाला"]
+    },
+    {
+      "id": "cartoonist",
+      "en": "Cartoonist",
+      "hi": "कार्टूनिस्ट",
+      "close": {
+        "en": "Painter",
+        "hi": "पेंटर"
+      },
+      "hints": [
+        {
+          "en": "Comic",
+          "hi": "कॉमिक"
+        },
+        {
+          "en": "Funny drawings in the newspaper",
+          "hi": "अख़बार में मज़ेदार चित्र"
+        }
+      ],
+      "aliases": ["cartoon wala", "कार्टून बनाने वाला"]
+    },
+    {
+      "id": "graphic-designer",
+      "en": "Graphic designer",
+      "hi": "ग्राफ़िक डिज़ाइनर",
+      "close": {
+        "en": "Interior designer",
+        "hi": "इंटीरियर डिज़ाइनर"
+      },
+      "hints": [
+        {
+          "en": "Logo",
+          "hi": "लोगो"
+        },
+        {
+          "en": "Posters and banners on computer",
+          "hi": "कंप्यूटर पर पोस्टर, बैनर"
+        }
+      ],
+      "aliases": ["designer", "डिज़ाइनर", "graphics designer"]
+    },
+    {
+      "id": "hacker",
+      "en": "Hacker",
+      "hi": "हैकर",
+      "close": {
+        "en": "Software engineer",
+        "hi": "सॉफ़्टवेयर इंजीनियर"
+      },
+      "hints": [
+        {
+          "en": "Password",
+          "hi": "पासवर्ड"
+        },
+        {
+          "en": "Hoodie, green code, breaks in",
+          "hi": "हुडी, हरा कोड, सेंधमारी"
+        }
+      ],
+      "aliases": ["haikar"]
+    },
+    {
+      "id": "anganwadi-worker",
+      "en": "Anganwadi worker",
+      "hi": "आंगनवाड़ी कार्यकर्ता",
+      "close": {
+        "en": "Aaya",
+        "hi": "आया"
+      },
+      "hints": [
+        {
+          "en": "Village kids",
+          "hi": "गाँव के बच्चे"
+        },
+        {
+          "en": "Meals, vaccines, weighs babies",
+          "hi": "पोषण, टीके, बच्चों का वज़न"
+        }
+      ],
+      "aliases": ["anganwadi didi", "आंगनवाड़ी दीदी", "anganwadi wali"]
     }
   ]
 }

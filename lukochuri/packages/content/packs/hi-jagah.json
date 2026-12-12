@@ -1061,6 +1061,1806 @@
         }
       ],
       "aliases": ["machan"]
+    },
+    {
+      "id": "chidiyaghar",
+      "en": "Chidiyaghar",
+      "hi": "चिड़ियाघर",
+      "close": {
+        "en": "National park",
+        "hi": "नेशनल पार्क"
+      },
+      "hints": [
+        {
+          "en": "Cages",
+          "hi": "पिंजरे"
+        },
+        {
+          "en": "Lion, monkeys, Sunday picnic",
+          "hi": "शेर, बंदर, संडे पिकनिक"
+        }
+      ],
+      "aliases": ["zoo", "ज़ू", "chidiya ghar", "chidiyakhana"]
+    },
+    {
+      "id": "water-park",
+      "en": "Water park",
+      "hi": "वॉटर पार्क",
+      "close": {
+        "en": "Swimming pool",
+        "hi": "स्विमिंग पूल"
+      },
+      "hints": [
+        {
+          "en": "Slides",
+          "hi": "स्लाइड"
+        },
+        {
+          "en": "Wave pool, wet clothes",
+          "hi": "लहरों वाला पूल, भीगे कपड़े"
+        }
+      ],
+      "aliases": ["waterpark", "वाटर पार्क"]
+    },
+    {
+      "id": "fire-station",
+      "en": "Fire station",
+      "hi": "फ़ायर स्टेशन",
+      "close": {
+        "en": "Thana",
+        "hi": "थाना"
+      },
+      "hints": [
+        {
+          "en": "Red trucks",
+          "hi": "लाल गाड़ियाँ"
+        },
+        {
+          "en": "Siren, hoses, ladders ready",
+          "hi": "सायरन, पाइप, सीढ़ी तैयार"
+        }
+      ],
+      "aliases": ["fire brigade", "damkal", "दमकल केंद्र"]
+    },
+    {
+      "id": "chhawani",
+      "en": "Chhawani",
+      "hi": "छावनी",
+      "close": {
+        "en": "Qila",
+        "hi": "क़िला"
+      },
+      "hints": [
+        {
+          "en": "Army",
+          "hi": "फ़ौज"
+        },
+        {
+          "en": "Barracks, parade, salute",
+          "hi": "बैरक, परेड, सलामी"
+        }
+      ],
+      "aliases": ["cantonment", "cantt", "कैंट", "chhavni"]
+    },
+    {
+      "id": "sarhad",
+      "en": "Sarhad",
+      "hi": "सरहद",
+      "close": {
+        "en": "Check post",
+        "hi": "चेक पोस्ट"
+      },
+      "hints": [
+        {
+          "en": "Fence",
+          "hi": "बाड़"
+        },
+        {
+          "en": "Soldiers guard the country's edge",
+          "hi": "देश की आख़िरी लकीर, पहरा"
+        }
+      ],
+      "aliases": ["border", "बॉर्डर", "seema", "सीमा"]
+    },
+    {
+      "id": "clinic",
+      "en": "Clinic",
+      "hi": "क्लिनिक",
+      "close": {
+        "en": "Hospital",
+        "hi": "अस्पताल"
+      },
+      "hints": [
+        {
+          "en": "Waiting bench",
+          "hi": "बेंच पर इंतज़ार"
+        },
+        {
+          "en": "Small doctor's room, prescription",
+          "hi": "डॉक्टर का छोटा कमरा, पर्ची"
+        }
+      ],
+      "aliases": ["dawakhana", "दवाखाना", "dispensary"]
+    },
+    {
+      "id": "icu",
+      "en": "ICU",
+      "hi": "आईसीयू",
+      "close": {
+        "en": "Operation theatre",
+        "hi": "ऑपरेशन थिएटर"
+      },
+      "hints": [
+        {
+          "en": "Machines",
+          "hi": "मशीनें"
+        },
+        {
+          "en": "Beeping monitors, no visitors",
+          "hi": "बीप करते मॉनिटर, मिलना मना"
+        }
+      ],
+      "aliases": ["intensive care", "आई सी यू"]
+    },
+    {
+      "id": "ropeway",
+      "en": "Ropeway",
+      "hi": "रोपवे",
+      "close": {
+        "en": "View point",
+        "hi": "व्यू पॉइंट"
+      },
+      "hints": [
+        {
+          "en": "Cable car",
+          "hi": "केबल कार"
+        },
+        {
+          "en": "Hanging cabin over the valley",
+          "hi": "घाटी के ऊपर लटकता डिब्बा"
+        }
+      ],
+      "aliases": ["rope way", "udan khatola", "उड़न खटोला"]
+    },
+    {
+      "id": "maidan",
+      "en": "Maidan",
+      "hi": "मैदान",
+      "close": {
+        "en": "Bagicha",
+        "hi": "बगीचा"
+      },
+      "hints": [
+        {
+          "en": "Open ground",
+          "hi": "खुली जगह"
+        },
+        {
+          "en": "Kids play football, grass",
+          "hi": "शाम को बच्चे खेलें, घास"
+        }
+      ],
+      "aliases": ["ground", "ग्राउंड", "playground", "khel ka maidan"]
+    },
+    {
+      "id": "golf-course",
+      "en": "Golf course",
+      "hi": "गोल्फ़ कोर्स",
+      "close": {
+        "en": "Maidan",
+        "hi": "मैदान"
+      },
+      "hints": [
+        {
+          "en": "Little holes",
+          "hi": "छोटे छेद"
+        },
+        {
+          "en": "Green grass, club, white ball",
+          "hi": "हरी घास, स्टिक, सफ़ेद गेंद"
+        }
+      ],
+      "aliases": ["golf ground", "गोल्फ कोर्स"]
+    },
+    {
+      "id": "astabal",
+      "en": "Astabal",
+      "hi": "अस्तबल",
+      "close": {
+        "en": "Gaushala",
+        "hi": "गौशाला"
+      },
+      "hints": [
+        {
+          "en": "Hay",
+          "hi": "चारा"
+        },
+        {
+          "en": "Where horses are kept",
+          "hi": "घोड़ों का घर, नाल, लगाम"
+        }
+      ],
+      "aliases": ["stable", "ghudsal", "घुड़साल"]
+    },
+    {
+      "id": "gaushala",
+      "en": "Gaushala",
+      "hi": "गौशाला",
+      "close": {
+        "en": "Astabal",
+        "hi": "अस्तबल"
+      },
+      "hints": [
+        {
+          "en": "Fodder",
+          "hi": "भूसा"
+        },
+        {
+          "en": "Shelter full of cows",
+          "hi": "गायों का घर, गोबर"
+        }
+      ],
+      "aliases": ["goshala", "गोशाला", "cowshed", "tabela", "तबेला"]
+    },
+    {
+      "id": "poultry-farm",
+      "en": "Poultry farm",
+      "hi": "पोल्ट्री फ़ार्म",
+      "close": {
+        "en": "Dairy",
+        "hi": "डेयरी"
+      },
+      "hints": [
+        {
+          "en": "Eggs",
+          "hi": "अंडे"
+        },
+        {
+          "en": "Rows of chickens in cages",
+          "hi": "मुर्गियाँ ही मुर्गियाँ, दड़बे"
+        }
+      ],
+      "aliases": ["murgi farm", "मुर्गी फ़ार्म", "poultry"]
+    },
+    {
+      "id": "dairy",
+      "en": "Dairy",
+      "hi": "डेयरी",
+      "close": {
+        "en": "Gaushala",
+        "hi": "गौशाला"
+      },
+      "hints": [
+        {
+          "en": "Milk cans",
+          "hi": "दूध के डिब्बे"
+        },
+        {
+          "en": "Buffaloes, paneer, morning queue",
+          "hi": "भैंसें, पनीर, सुबह की लाइन"
+        }
+      ],
+      "aliases": ["dairy farm", "डेरी", "doodh dairy"]
+    },
+    {
+      "id": "restaurant",
+      "en": "Restaurant",
+      "hi": "रेस्टोरेंट",
+      "close": {
+        "en": "Dhaba",
+        "hi": "ढाबा"
+      },
+      "hints": [
+        {
+          "en": "Menu card",
+          "hi": "मेन्यू"
+        },
+        {
+          "en": "Waiter, bill, tip",
+          "hi": "वेटर, बिल, टिप"
+        }
+      ],
+      "aliases": ["restaurent", "रेस्तराँ", "restraunt", "रेस्टोरेन्ट"]
+    },
+    {
+      "id": "resort",
+      "en": "Resort",
+      "hi": "रिसॉर्ट",
+      "close": {
+        "en": "Hotel",
+        "hi": "होटल"
+      },
+      "hints": [
+        {
+          "en": "Weekend getaway",
+          "hi": "छुट्टी"
+        },
+        {
+          "en": "Pool, lawns, room service",
+          "hi": "पूल, लॉन, रूम सर्विस"
+        }
+      ],
+      "aliases": ["risort", "रिजॉर्ट"]
+    },
+    {
+      "id": "dharamshala",
+      "en": "Dharamshala",
+      "hi": "धर्मशाला",
+      "close": {
+        "en": "Guest house",
+        "hi": "गेस्ट हाउस"
+      },
+      "hints": [
+        {
+          "en": "Cheap stay",
+          "hi": "सस्ता ठहरना"
+        },
+        {
+          "en": "Pilgrims' rest house, big rooms",
+          "hi": "यात्रियों का ठिकाना, बड़े कमरे"
+        }
+      ],
+      "aliases": ["dharmshala", "धरमशाला"]
+    },
+    {
+      "id": "camp",
+      "en": "Camp",
+      "hi": "कैंप",
+      "close": {
+        "en": "Resort",
+        "hi": "रिसॉर्ट"
+      },
+      "hints": [
+        {
+          "en": "Tents",
+          "hi": "तंबू"
+        },
+        {
+          "en": "Bonfire, sleeping bags, stars",
+          "hi": "अलाव, स्लीपिंग बैग, तारे"
+        }
+      ],
+      "aliases": ["camping", "कैम्प", "campsite", "shivir", "शिविर"]
+    },
+    {
+      "id": "farmhouse",
+      "en": "Farmhouse",
+      "hi": "फ़ार्महाउस",
+      "close": {
+        "en": "Haveli",
+        "hi": "हवेली"
+      },
+      "hints": [
+        {
+          "en": "Outskirts",
+          "hi": "शहर के बाहर"
+        },
+        {
+          "en": "Big lawn, parties, fields",
+          "hi": "बड़ा लॉन, पार्टी, खेत"
+        }
+      ],
+      "aliases": ["farm house", "फार्महाउस"]
+    },
+    {
+      "id": "bungalow",
+      "en": "Bungalow",
+      "hi": "बंगला",
+      "close": {
+        "en": "Haveli",
+        "hi": "हवेली"
+      },
+      "hints": [
+        {
+          "en": "Rich",
+          "hi": "अमीर"
+        },
+        {
+          "en": "Big house, garden, gate",
+          "hi": "बगीचे वाला बड़ा मकान, गेट"
+        }
+      ],
+      "aliases": ["bangla", "bunglow", "kothi", "कोठी"]
+    },
+    {
+      "id": "haveli",
+      "en": "Haveli",
+      "hi": "हवेली",
+      "close": {
+        "en": "Mahal",
+        "hi": "महल"
+      },
+      "hints": [
+        {
+          "en": "Old family",
+          "hi": "पुराना ख़ानदान"
+        },
+        {
+          "en": "Courtyard, carved jharokhas",
+          "hi": "आँगन, नक़्क़ाशीदार झरोखे"
+        }
+      ],
+      "aliases": ["haweli"]
+    },
+    {
+      "id": "jhopdi",
+      "en": "Jhopdi",
+      "hi": "झोपड़ी",
+      "close": {
+        "en": "Bungalow",
+        "hi": "बंगला"
+      },
+      "hints": [
+        {
+          "en": "Thatch",
+          "hi": "छप्पर"
+        },
+        {
+          "en": "Small hut of mud",
+          "hi": "मिट्टी-घास का छोटा घर"
+        }
+      ],
+      "aliases": ["jhonpdi", "jhopadi", "hut", "kutiya", "कुटिया"]
+    },
+    {
+      "id": "igloo",
+      "en": "Igloo",
+      "hi": "इग्लू",
+      "close": {
+        "en": "Jhopdi",
+        "hi": "झोपड़ी"
+      },
+      "hints": [
+        {
+          "en": "Ice blocks",
+          "hi": "बर्फ़ की ईंटें"
+        },
+        {
+          "en": "Round snow house, freezing land",
+          "hi": "बर्फ़ीला गोल घर, ठंडा देश"
+        }
+      ],
+      "aliases": ["iglu", "इगलू"]
+    },
+    {
+      "id": "minar",
+      "en": "Minar",
+      "hi": "मीनार",
+      "close": {
+        "en": "Ghantaghar",
+        "hi": "घंटाघर"
+      },
+      "hints": [
+        {
+          "en": "Tall",
+          "hi": "ऊँची"
+        },
+        {
+          "en": "Climb the stairs, view",
+          "hi": "सीढ़ियाँ, ऊपर से नज़ारा"
+        }
+      ],
+      "aliases": ["meenar", "tower", "टावर"]
+    },
+    {
+      "id": "ghantaghar",
+      "en": "Ghantaghar",
+      "hi": "घंटाघर",
+      "close": {
+        "en": "Minar",
+        "hi": "मीनार"
+      },
+      "hints": [
+        {
+          "en": "Chimes",
+          "hi": "टन-टन"
+        },
+        {
+          "en": "Big clock in the town",
+          "hi": "शहर के बीच बड़ी घड़ी"
+        }
+      ],
+      "aliases": ["clock tower", "घंटा घर", "ghanta ghar"]
+    },
+    {
+      "id": "baandh",
+      "en": "Baandh",
+      "hi": "बाँध",
+      "close": {
+        "en": "Nahar",
+        "hi": "नहर"
+      },
+      "hints": [
+        {
+          "en": "Gates",
+          "hi": "फाटक"
+        },
+        {
+          "en": "Holds the river, makes electricity",
+          "hi": "नदी रोके, बिजली बनाए"
+        }
+      ],
+      "aliases": ["dam", "डैम", "bandh", "बांध"]
+    },
+    {
+      "id": "nahar",
+      "en": "Nahar",
+      "hi": "नहर",
+      "close": {
+        "en": "Nadi",
+        "hi": "नदी"
+      },
+      "hints": [
+        {
+          "en": "Irrigation",
+          "hi": "सिंचाई"
+        },
+        {
+          "en": "Man-made channel to fields",
+          "hi": "खेतों तक बनाई गई धारा"
+        }
+      ],
+      "aliases": ["canal", "nehar"]
+    },
+    {
+      "id": "ghaati",
+      "en": "Ghaati",
+      "hi": "घाटी",
+      "close": {
+        "en": "Pahad",
+        "hi": "पहाड़"
+      },
+      "hints": [
+        {
+          "en": "Between mountains",
+          "hi": "पहाड़ों के बीच"
+        },
+        {
+          "en": "Low green land, echo",
+          "hi": "हरी नीची ज़मीन, गूँज"
+        }
+      ],
+      "aliases": ["valley", "ghati", "वादी", "vaadi"]
+    },
+    {
+      "id": "glacier",
+      "en": "Glacier",
+      "hi": "हिमनद",
+      "close": {
+        "en": "Pahad",
+        "hi": "पहाड़"
+      },
+      "hints": [
+        {
+          "en": "Ice river",
+          "hi": "बर्फ़ की नदी"
+        },
+        {
+          "en": "Slow ice in the Himalaya",
+          "hi": "हिमालय पर धीरे खिसकती बर्फ़"
+        }
+      ],
+      "aliases": ["himnad", "ग्लेशियर", "glaciar"]
+    },
+    {
+      "id": "national-park",
+      "en": "National park",
+      "hi": "नेशनल पार्क",
+      "close": {
+        "en": "Chidiyaghar",
+        "hi": "चिड़ियाघर"
+      },
+      "hints": [
+        {
+          "en": "Wildlife",
+          "hi": "वन्यजीव"
+        },
+        {
+          "en": "Jeep, wild tigers, forest guard",
+          "hi": "जीप, जंगली बाघ, फ़ॉरेस्ट गार्ड"
+        }
+      ],
+      "aliases": ["rashtriya udyan", "राष्ट्रीय उद्यान", "jungle safari", "जंगल सफ़ारी"]
+    },
+    {
+      "id": "daldal",
+      "en": "Daldal",
+      "hi": "दलदल",
+      "close": {
+        "en": "Jheel",
+        "hi": "झील"
+      },
+      "hints": [
+        {
+          "en": "Sinking",
+          "hi": "धँसना"
+        },
+        {
+          "en": "Mud that pulls you in",
+          "hi": "कीचड़ जो अंदर खींचे"
+        }
+      ],
+      "aliases": ["swamp", "quicksand", "marsh"]
+    },
+    {
+      "id": "platform",
+      "en": "Platform",
+      "hi": "प्लेटफ़ॉर्म",
+      "close": {
+        "en": "Railway station",
+        "hi": "रेलवे स्टेशन"
+      },
+      "hints": [
+        {
+          "en": "Announcement",
+          "hi": "अनाउंसमेंट"
+        },
+        {
+          "en": "Waiting for the train, coolie",
+          "hi": "ट्रेन का इंतज़ार, कुली"
+        }
+      ],
+      "aliases": ["platfarm", "प्लेटफार्म", "platform number"]
+    },
+    {
+      "id": "ticket-khidki",
+      "en": "Ticket khidki",
+      "hi": "टिकट खिड़की",
+      "close": {
+        "en": "Platform",
+        "hi": "प्लेटफ़ॉर्म"
+      },
+      "hints": [
+        {
+          "en": "Queue",
+          "hi": "लाइन"
+        },
+        {
+          "en": "Small window, pay, get pass",
+          "hi": "छोटी जाली, पैसे, पर्ची"
+        }
+      ],
+      "aliases": ["ticket counter", "टिकट काउंटर", "booking window", "टिकट घर"]
+    },
+    {
+      "id": "runway",
+      "en": "Runway",
+      "hi": "रनवे",
+      "close": {
+        "en": "Helipad",
+        "hi": "हेलीपैड"
+      },
+      "hints": [
+        {
+          "en": "Takeoff",
+          "hi": "टेकऑफ़"
+        },
+        {
+          "en": "Long strip where planes land",
+          "hi": "लंबी पट्टी, जहाज़ उतरे"
+        }
+      ],
+      "aliases": ["run way", "हवाई पट्टी"]
+    },
+    {
+      "id": "helipad",
+      "en": "Helipad",
+      "hi": "हेलीपैड",
+      "close": {
+        "en": "Runway",
+        "hi": "रनवे"
+      },
+      "hints": [
+        {
+          "en": "Big H",
+          "hi": "बड़ा एच"
+        },
+        {
+          "en": "Rooftop landing for choppers",
+          "hi": "छत पर चॉपर उतरे"
+        }
+      ],
+      "aliases": ["heli pad", "हैलीपैड"]
+    },
+    {
+      "id": "space-station",
+      "en": "Space station",
+      "hi": "अंतरिक्ष स्टेशन",
+      "close": {
+        "en": "Taramandal",
+        "hi": "तारामंडल"
+      },
+      "hints": [
+        {
+          "en": "Zero gravity",
+          "hi": "ज़ीरो ग्रैविटी"
+        },
+        {
+          "en": "Astronauts float above Earth",
+          "hi": "धरती के ऊपर तैरते एस्ट्रोनॉट"
+        }
+      ],
+      "aliases": ["antariksh station", "स्पेस स्टेशन"]
+    },
+    {
+      "id": "art-gallery",
+      "en": "Art gallery",
+      "hi": "आर्ट गैलरी",
+      "close": {
+        "en": "Museum",
+        "hi": "संग्रहालय"
+      },
+      "hints": [
+        {
+          "en": "Paintings",
+          "hi": "पेंटिंग्स"
+        },
+        {
+          "en": "Frames on white walls",
+          "hi": "सफ़ेद दीवारें, फ़्रेम, प्रदर्शनी"
+        }
+      ],
+      "aliases": ["kala dirgha", "कला दीर्घा", "gallery"]
+    },
+    {
+      "id": "radio-station",
+      "en": "Radio station",
+      "hi": "रेडियो स्टेशन",
+      "close": {
+        "en": "Chhapakhana",
+        "hi": "छापाख़ाना"
+      },
+      "hints": [
+        {
+          "en": "On air",
+          "hi": "ऑन एयर"
+        },
+        {
+          "en": "Mic, headphones, RJ",
+          "hi": "माइक, हेडफ़ोन, आरजे"
+        }
+      ],
+      "aliases": ["fm station", "एफ़एम स्टेशन"]
+    },
+    {
+      "id": "chhapakhana",
+      "en": "Chhapakhana",
+      "hi": "छापाख़ाना",
+      "close": {
+        "en": "Daftar",
+        "hi": "दफ़्तर"
+      },
+      "hints": [
+        {
+          "en": "Ink",
+          "hi": "स्याही"
+        },
+        {
+          "en": "Machines make newspapers and books",
+          "hi": "मशीनें अख़बार-किताबें तैयार करें"
+        }
+      ],
+      "aliases": ["printing press", "प्रिंटिंग प्रेस", "chhapakhaana"]
+    },
+    {
+      "id": "daftar",
+      "en": "Daftar",
+      "hi": "दफ़्तर",
+      "close": {
+        "en": "Factory",
+        "hi": "फ़ैक्टरी"
+      },
+      "hints": [
+        {
+          "en": "Nine to five",
+          "hi": "नौ से पाँच"
+        },
+        {
+          "en": "Desks, files, boss's cabin",
+          "hi": "डेस्क, फ़ाइलें, बॉस का केबिन"
+        }
+      ],
+      "aliases": ["office", "ऑफ़िस", "दफ्तर"]
+    },
+    {
+      "id": "construction-site",
+      "en": "Construction site",
+      "hi": "कंस्ट्रक्शन साइट",
+      "close": {
+        "en": "Factory",
+        "hi": "फ़ैक्टरी"
+      },
+      "hints": [
+        {
+          "en": "Helmets",
+          "hi": "हेलमेट"
+        },
+        {
+          "en": "Cement, bricks, crane",
+          "hi": "सीमेंट, ईंटें, क्रेन"
+        }
+      ],
+      "aliases": ["construction", "under construction", "निर्माण स्थल"]
+    },
+    {
+      "id": "bijlighar",
+      "en": "Bijlighar",
+      "hi": "बिजलीघर",
+      "close": {
+        "en": "Baandh",
+        "hi": "बाँध"
+      },
+      "hints": [
+        {
+          "en": "Turbines",
+          "hi": "टरबाइन"
+        },
+        {
+          "en": "Powers the whole city",
+          "hi": "शहर को करंट दे"
+        }
+      ],
+      "aliases": ["power house", "power plant", "पावर हाउस", "bijli ghar"]
+    },
+    {
+      "id": "cold-storage",
+      "en": "Cold storage",
+      "hi": "कोल्ड स्टोरेज",
+      "close": {
+        "en": "Godam",
+        "hi": "गोदाम"
+      },
+      "hints": [
+        {
+          "en": "Freezing",
+          "hi": "कड़ाके की ठंड"
+        },
+        {
+          "en": "Potatoes kept for months",
+          "hi": "आलू महीनों ठंडे रखे"
+        }
+      ],
+      "aliases": ["cold store", "शीत भंडार"]
+    },
+    {
+      "id": "mandi",
+      "en": "Mandi",
+      "hi": "मंडी",
+      "close": {
+        "en": "Haat",
+        "hi": "हाट"
+      },
+      "hints": [
+        {
+          "en": "Wholesale",
+          "hi": "थोक"
+        },
+        {
+          "en": "Trucks of grain, auction",
+          "hi": "अनाज-सब्ज़ी के ट्रक, बोली"
+        }
+      ],
+      "aliases": ["sabzi mandi", "सब्ज़ी मंडी", "anaj mandi", "mandee"]
+    },
+    {
+      "id": "supermarket",
+      "en": "Supermarket",
+      "hi": "सुपरमार्केट",
+      "close": {
+        "en": "Kirana dukaan",
+        "hi": "किराने की दुकान"
+      },
+      "hints": [
+        {
+          "en": "Trolley",
+          "hi": "ट्रॉली"
+        },
+        {
+          "en": "Aisles, billing counter, offers",
+          "hi": "शेल्फ़ की कतारें, बिलिंग काउंटर"
+        }
+      ],
+      "aliases": ["super market", "grocery store", "मार्ट"]
+    },
+    {
+      "id": "khilone-ki-dukaan",
+      "en": "Khilone ki dukaan",
+      "hi": "खिलौनों की दुकान",
+      "close": {
+        "en": "Kirana dukaan",
+        "hi": "किराने की दुकान"
+      },
+      "hints": [
+        {
+          "en": "Kids tantrum",
+          "hi": "बच्चों की ज़िद"
+        },
+        {
+          "en": "Dolls, cars, puzzles, balls",
+          "hi": "गुड़िया, गाड़ियाँ, पज़ल, गेंद"
+        }
+      ],
+      "aliases": ["toy shop", "टॉय शॉप", "khilona dukaan", "खिलौने की दुकान"]
+    },
+    {
+      "id": "ration-ki-dukaan",
+      "en": "Ration ki dukaan",
+      "hi": "राशन की दुकान",
+      "close": {
+        "en": "Kirana dukaan",
+        "hi": "किराने की दुकान"
+      },
+      "hints": [
+        {
+          "en": "Card",
+          "hi": "कार्ड"
+        },
+        {
+          "en": "Cheap wheat, rice, kerosene",
+          "hi": "सस्ता गेहूँ, चावल, केरोसिन"
+        }
+      ],
+      "aliases": ["ration shop", "राशन शॉप", "sarkari dukaan"]
+    },
+    {
+      "id": "atm",
+      "en": "ATM",
+      "hi": "एटीएम",
+      "close": {
+        "en": "Bank",
+        "hi": "बैंक"
+      },
+      "hints": [
+        {
+          "en": "PIN",
+          "hi": "पिन"
+        },
+        {
+          "en": "Insert card, cash comes out",
+          "hi": "कार्ड डालो, नोट निकालो"
+        }
+      ],
+      "aliases": ["atm machine", "एटीएम मशीन", "ए टी एम"]
+    },
+    {
+      "id": "bunker",
+      "en": "Bunker",
+      "hi": "बंकर",
+      "close": {
+        "en": "Tehkhana",
+        "hi": "तहख़ाना"
+      },
+      "hints": [
+        {
+          "en": "Underground",
+          "hi": "ज़मीन के नीचे"
+        },
+        {
+          "en": "Bomb shelter, thick walls",
+          "hi": "बम से बचाव, मोटी दीवारें"
+        }
+      ],
+      "aliases": ["bankar"]
+    },
+    {
+      "id": "car-showroom",
+      "en": "Car showroom",
+      "hi": "कार शोरूम",
+      "close": {
+        "en": "Garage",
+        "hi": "गैरेज"
+      },
+      "hints": [
+        {
+          "en": "Test drive",
+          "hi": "टेस्ट ड्राइव"
+        },
+        {
+          "en": "Shiny new cars, salesman",
+          "hi": "चमचमाती नई गाड़ियाँ, सेल्समैन"
+        }
+      ],
+      "aliases": ["showroom", "शोरूम", "car shoroom"]
+    },
+    {
+      "id": "store-room",
+      "en": "Store room",
+      "hi": "स्टोर रूम",
+      "close": {
+        "en": "Tehkhana",
+        "hi": "तहख़ाना"
+      },
+      "hints": [
+        {
+          "en": "Junk",
+          "hi": "कबाड़"
+        },
+        {
+          "en": "Old boxes, dust, stuff",
+          "hi": "पुराने बक्से, धूल, सामान"
+        }
+      ],
+      "aliases": ["storeroom", "kothri", "कोठरी"]
+    },
+    {
+      "id": "bedroom",
+      "en": "Bedroom",
+      "hi": "बेडरूम",
+      "close": {
+        "en": "Drawing room",
+        "hi": "ड्राइंग रूम"
+      },
+      "hints": [
+        {
+          "en": "Sleep",
+          "hi": "नींद"
+        },
+        {
+          "en": "Pillows, wardrobe, lights off",
+          "hi": "पलंग, तकिए, अलमारी"
+        }
+      ],
+      "aliases": ["bed room", "सोने का कमरा", "sone ka kamra"]
+    },
+    {
+      "id": "bathroom",
+      "en": "Bathroom",
+      "hi": "बाथरूम",
+      "close": {
+        "en": "Bedroom",
+        "hi": "बेडरूम"
+      },
+      "hints": [
+        {
+          "en": "Bucket",
+          "hi": "बाल्टी"
+        },
+        {
+          "en": "Shower, soap, tap, geyser",
+          "hi": "शावर, साबुन, नल, गीज़र"
+        }
+      ],
+      "aliases": ["bath room", "ghusalkhana", "ग़ुसलख़ाना", "washroom"]
+    },
+    {
+      "id": "drawing-room",
+      "en": "Drawing room",
+      "hi": "ड्राइंग रूम",
+      "close": {
+        "en": "Bedroom",
+        "hi": "बेडरूम"
+      },
+      "hints": [
+        {
+          "en": "Guests",
+          "hi": "मेहमान"
+        },
+        {
+          "en": "Sofa, TV, tea for visitors",
+          "hi": "सोफ़ा, टीवी, चाय-नाश्ता"
+        }
+      ],
+      "aliases": ["living room", "लिविंग रूम", "baithak", "बैठक", "hall"]
+    },
+    {
+      "id": "baramda",
+      "en": "Baramda",
+      "hi": "बरामदा",
+      "close": {
+        "en": "Aangan",
+        "hi": "आँगन"
+      },
+      "hints": [
+        {
+          "en": "Shade",
+          "hi": "छाँव"
+        },
+        {
+          "en": "Covered space at the front",
+          "hi": "घर के आगे ढकी जगह"
+        }
+      ],
+      "aliases": ["verandah", "veranda", "बरांडा", "baramdah"]
+    },
+    {
+      "id": "tubewell",
+      "en": "Tubewell",
+      "hi": "ट्यूबवेल",
+      "close": {
+        "en": "Kuan",
+        "hi": "कुआँ"
+      },
+      "hints": [
+        {
+          "en": "Motor",
+          "hi": "मोटर"
+        },
+        {
+          "en": "Fields, gushing cold water",
+          "hi": "खेत में ठंडा पानी, नहाना"
+        }
+      ],
+      "aliases": ["tube well", "ट्यूब वेल", "borewell", "बोरवेल"]
+    },
+    {
+      "id": "atta-chakki",
+      "en": "Atta chakki",
+      "hi": "आटा चक्की",
+      "close": {
+        "en": "Cheeni mill",
+        "hi": "चीनी मिल"
+      },
+      "hints": [
+        {
+          "en": "Flour dust",
+          "hi": "सफ़ेद धूल"
+        },
+        {
+          "en": "Grind wheat, loud machine",
+          "hi": "गेहूँ पिसवाओ, शोर, थैले"
+        }
+      ],
+      "aliases": ["chakki", "चक्की", "flour mill", "aate ki chakki"]
+    },
+    {
+      "id": "eent-bhatta",
+      "en": "Eent bhatta",
+      "hi": "ईंट भट्ठा",
+      "close": {
+        "en": "Factory",
+        "hi": "फ़ैक्टरी"
+      },
+      "hints": [
+        {
+          "en": "Clay",
+          "hi": "गीली मिट्टी"
+        },
+        {
+          "en": "Tall chimney, red blocks baked",
+          "hi": "ऊँची चिमनी, पकते लाल ढेले"
+        }
+      ],
+      "aliases": ["brick kiln", "bhatta", "भट्ठा", "int bhatta", "ईंट भट्टा"]
+    },
+    {
+      "id": "cheeni-mill",
+      "en": "Cheeni mill",
+      "hi": "चीनी मिल",
+      "close": {
+        "en": "Atta chakki",
+        "hi": "आटा चक्की"
+      },
+      "hints": [
+        {
+          "en": "Sugarcane",
+          "hi": "गन्ना"
+        },
+        {
+          "en": "Cane trolleys, sweet smell",
+          "hi": "गन्ने की ट्रॉलियाँ, मीठी महक"
+        }
+      ],
+      "aliases": ["sugar mill", "शुगर मिल", "chini mill"]
+    },
+    {
+      "id": "garam-kund",
+      "en": "Garam kund",
+      "hi": "गर्म कुंड",
+      "close": {
+        "en": "Jharna",
+        "hi": "झरना"
+      },
+      "hints": [
+        {
+          "en": "Steam",
+          "hi": "भाप"
+        },
+        {
+          "en": "Hot spring in the hills",
+          "hi": "पहाड़ों में खौलता पानी"
+        }
+      ],
+      "aliases": ["hot spring", "गरम कुंड", "tatta pani"]
+    },
+    {
+      "id": "bhoot-bangla",
+      "en": "Bhoot bangla",
+      "hi": "भूत बंगला",
+      "close": {
+        "en": "Khandhar",
+        "hi": "खंडहर"
+      },
+      "hints": [
+        {
+          "en": "Scary",
+          "hi": "डरावना"
+        },
+        {
+          "en": "Creaking doors, noises at night",
+          "hi": "चरमराते दरवाज़े, रात में आवाज़ें"
+        }
+      ],
+      "aliases": ["haunted house", "भूतिया बंगला", "bhootiya bangla"]
+    },
+    {
+      "id": "bhool-bhulaiya",
+      "en": "Bhool bhulaiya",
+      "hi": "भूलभुलैया",
+      "close": {
+        "en": "Gufa",
+        "hi": "गुफा"
+      },
+      "hints": [
+        {
+          "en": "Lost",
+          "hi": "गुम"
+        },
+        {
+          "en": "Twisting paths, find exit",
+          "hi": "घुमावदार रास्ते, बाहर निकलो"
+        }
+      ],
+      "aliases": ["maze", "bhulbhulaiya", "bhool bhulaiyaa"]
+    },
+    {
+      "id": "shauchalay",
+      "en": "Shauchalay",
+      "hi": "शौचालय",
+      "close": {
+        "en": "Bathroom",
+        "hi": "बाथरूम"
+      },
+      "hints": [
+        {
+          "en": "Public",
+          "hi": "सार्वजनिक"
+        },
+        {
+          "en": "Gents and ladies signs, queue",
+          "hi": "जेंट्स-लेडीज़ का निशान, लाइन"
+        }
+      ],
+      "aliases": ["toilet", "टॉयलेट", "public toilet", "sauchalay"]
+    },
+    {
+      "id": "spa",
+      "en": "Spa",
+      "hi": "स्पा",
+      "close": {
+        "en": "Salon",
+        "hi": "सैलून"
+      },
+      "hints": [
+        {
+          "en": "Relax",
+          "hi": "आराम"
+        },
+        {
+          "en": "Massage, candles, soft music",
+          "hi": "मसाज, मोमबत्ती, धीमा संगीत"
+        }
+      ],
+      "aliases": ["spaa", "massage centre"]
+    },
+    {
+      "id": "passport-office",
+      "en": "Passport office",
+      "hi": "पासपोर्ट ऑफ़िस",
+      "close": {
+        "en": "Dakghar",
+        "hi": "डाकघर"
+      },
+      "hints": [
+        {
+          "en": "Token",
+          "hi": "टोकन"
+        },
+        {
+          "en": "Documents, photo, police verification",
+          "hi": "काग़ज़ात, फ़ोटो, वेरिफ़िकेशन"
+        }
+      ],
+      "aliases": ["passport seva kendra", "पासपोर्ट दफ़्तर"]
+    },
+    {
+      "id": "cyber-cafe",
+      "en": "Cyber cafe",
+      "hi": "साइबर कैफ़े",
+      "close": {
+        "en": "Gaming zone",
+        "hi": "गेमिंग ज़ोन"
+      },
+      "hints": [
+        {
+          "en": "Per hour",
+          "hi": "घंटे का किराया"
+        },
+        {
+          "en": "Rows of computers, printouts",
+          "hi": "कतार में कंप्यूटर, प्रिंट"
+        }
+      ],
+      "aliases": ["internet cafe", "साइबर कैफे", "cyber cafe shop"]
+    },
+    {
+      "id": "gaming-zone",
+      "en": "Gaming zone",
+      "hi": "गेमिंग ज़ोन",
+      "close": {
+        "en": "Cyber cafe",
+        "hi": "साइबर कैफ़े"
+      },
+      "hints": [
+        {
+          "en": "Arcade",
+          "hi": "आर्केड"
+        },
+        {
+          "en": "Bumper cars, VR, high scores",
+          "hi": "बंपर कार, वीआर, स्कोर"
+        }
+      ],
+      "aliases": ["game zone", "गेम ज़ोन", "gaming arcade"]
+    },
+    {
+      "id": "fawwara",
+      "en": "Fawwara",
+      "hi": "फ़व्वारा",
+      "close": {
+        "en": "Jharna",
+        "hi": "झरना"
+      },
+      "hints": [
+        {
+          "en": "Splash",
+          "hi": "छपाक"
+        },
+        {
+          "en": "Water shooting up, coloured lights",
+          "hi": "उछलता पानी, रंगीन रोशनी"
+        }
+      ],
+      "aliases": ["fountain", "फव्वारा", "fuvvara", "फ़ाउंटेन"]
+    },
+    {
+      "id": "pyramid",
+      "en": "Pyramid",
+      "hi": "पिरामिड",
+      "close": {
+        "en": "Qila",
+        "hi": "क़िला"
+      },
+      "hints": [
+        {
+          "en": "Egypt",
+          "hi": "मिस्र"
+        },
+        {
+          "en": "Pointed tomb in the desert",
+          "hi": "रेगिस्तान में नुकीली क़ब्र, ममी"
+        }
+      ],
+      "aliases": ["piramid"]
+    },
+    {
+      "id": "skyscraper",
+      "en": "Skyscraper",
+      "hi": "गगनचुंबी इमारत",
+      "close": {
+        "en": "Minar",
+        "hi": "मीनार"
+      },
+      "hints": [
+        {
+          "en": "Very tall",
+          "hi": "बहुत ऊँची"
+        },
+        {
+          "en": "Glass tower, hundred floors",
+          "hi": "शीशे की, सौ मंज़िलें, लिफ़्ट"
+        }
+      ],
+      "aliases": ["gaganchumbi imarat", "sky scraper", "ऊँची बिल्डिंग"]
+    },
+    {
+      "id": "food-court",
+      "en": "Food court",
+      "hi": "फ़ूड कोर्ट",
+      "close": {
+        "en": "Restaurant",
+        "hi": "रेस्टोरेंट"
+      },
+      "hints": [
+        {
+          "en": "Counters",
+          "hi": "काउंटर"
+        },
+        {
+          "en": "Many stalls, shared tables",
+          "hi": "मॉल में कई स्टॉल"
+        }
+      ],
+      "aliases": ["foodcourt", "फूड कोर्ट"]
+    },
+    {
+      "id": "general-dibba",
+      "en": "General dibba",
+      "hi": "जनरल डिब्बा",
+      "close": {
+        "en": "Platform",
+        "hi": "प्लेटफ़ॉर्म"
+      },
+      "hints": [
+        {
+          "en": "Crowd",
+          "hi": "भीड़"
+        },
+        {
+          "en": "Train coach, no reservation",
+          "hi": "बिना रिज़र्वेशन, ठसाठस ट्रेन"
+        }
+      ],
+      "aliases": ["general coach", "जनरल कोच", "general bogie", "जनरल बोगी"]
+    },
+    {
+      "id": "cockpit",
+      "en": "Cockpit",
+      "hi": "कॉकपिट",
+      "close": {
+        "en": "Control room",
+        "hi": "कंट्रोल रूम"
+      },
+      "hints": [
+        {
+          "en": "Buttons",
+          "hi": "बटन"
+        },
+        {
+          "en": "Front of the plane",
+          "hi": "जहाज़ का अगला हिस्सा, पायलट"
+        }
+      ],
+      "aliases": ["kokpit"]
+    },
+    {
+      "id": "samandar",
+      "en": "Samandar",
+      "hi": "समंदर",
+      "close": {
+        "en": "Jheel",
+        "hi": "झील"
+      },
+      "hints": [
+        {
+          "en": "Waves",
+          "hi": "लहरें"
+        },
+        {
+          "en": "Endless salty water, ships",
+          "hi": "खारा पानी, दूर तक, जहाज़"
+        }
+      ],
+      "aliases": ["samudra", "समुद्र", "sea", "ocean", "sagar", "सागर"]
+    },
+    {
+      "id": "chai-bagaan",
+      "en": "Chai bagaan",
+      "hi": "चाय बागान",
+      "close": {
+        "en": "Khet",
+        "hi": "खेत"
+      },
+      "hints": [
+        {
+          "en": "Leaf pluckers",
+          "hi": "पत्ती तोड़ने वाले"
+        },
+        {
+          "en": "Green slopes, Assam, Darjeeling",
+          "hi": "असम-दार्जिलिंग की हरी ढलानें"
+        }
+      ],
+      "aliases": ["tea garden", "tea estate", "chai ka bagan"]
+    },
+    {
+      "id": "nursery",
+      "en": "Nursery",
+      "hi": "नर्सरी",
+      "close": {
+        "en": "Bagicha",
+        "hi": "बगीचा"
+      },
+      "hints": [
+        {
+          "en": "Saplings",
+          "hi": "पौधे"
+        },
+        {
+          "en": "Pots for sale, gardener",
+          "hi": "गमले बिकें, माली की दुकान"
+        }
+      ],
+      "aliases": ["plant nursery", "पौधशाला"]
+    },
+    {
+      "id": "houseboat",
+      "en": "Houseboat",
+      "hi": "हाउसबोट",
+      "close": {
+        "en": "Resort",
+        "hi": "रिसॉर्ट"
+      },
+      "hints": [
+        {
+          "en": "Lake",
+          "hi": "झील"
+        },
+        {
+          "en": "Floating home, Kashmir, Kerala",
+          "hi": "पानी पर तैरता घर"
+        }
+      ],
+      "aliases": ["house boat", "हाउस बोट"]
+    },
+    {
+      "id": "treehouse",
+      "en": "Treehouse",
+      "hi": "ट्री हाउस",
+      "close": {
+        "en": "Machaan",
+        "hi": "मचान"
+      },
+      "hints": [
+        {
+          "en": "Branches",
+          "hi": "डालियाँ"
+        },
+        {
+          "en": "Kids' wooden hideout up high",
+          "hi": "पेड़ पर बच्चों का कमरा"
+        }
+      ],
+      "aliases": ["tree house", "पेड़ घर"]
+    },
+    {
+      "id": "darbar",
+      "en": "Darbar",
+      "hi": "दरबार",
+      "close": {
+        "en": "Mahal",
+        "hi": "महल"
+      },
+      "hints": [
+        {
+          "en": "Throne",
+          "hi": "सिंहासन"
+        },
+        {
+          "en": "King's court, ministers bow",
+          "hi": "राजा की सभा, मंत्री, फ़रमान"
+        }
+      ],
+      "aliases": ["durbar", "raj darbar", "राजदरबार"]
+    },
+    {
+      "id": "lockup",
+      "en": "Lockup",
+      "hi": "लॉकअप",
+      "close": {
+        "en": "Jail",
+        "hi": "जेल"
+      },
+      "hints": [
+        {
+          "en": "Bars",
+          "hi": "सलाख़ें"
+        },
+        {
+          "en": "Small cell, police station",
+          "hi": "थाने की छोटी कोठरी"
+        }
+      ],
+      "aliases": ["lock up", "hawalat", "हवालात"]
+    },
+    {
+      "id": "machhli-bazaar",
+      "en": "Machhli bazaar",
+      "hi": "मछली बाज़ार",
+      "close": {
+        "en": "Mandi",
+        "hi": "मंडी"
+      },
+      "hints": [
+        {
+          "en": "Smell",
+          "hi": "बदबू"
+        },
+        {
+          "en": "Ice, scales, shouting sellers",
+          "hi": "बर्फ़, तराज़ू, रोहू-झींगा"
+        }
+      ],
+      "aliases": ["fish market", "मछली मार्केट", "machli bazar"]
+    },
+    {
+      "id": "chor-bazaar",
+      "en": "Chor bazaar",
+      "hi": "चोर बाज़ार",
+      "close": {
+        "en": "Haat",
+        "hi": "हाट"
+      },
+      "hints": [
+        {
+          "en": "Second hand",
+          "hi": "सेकंड हैंड"
+        },
+        {
+          "en": "Cheap old goods, bargain hard",
+          "hi": "सस्ता पुराना माल, मोलभाव"
+        }
+      ],
+      "aliases": ["chor bazar", "flea market", "कबाड़ी बाज़ार"]
+    },
+    {
+      "id": "view-point",
+      "en": "View point",
+      "hi": "व्यू पॉइंट",
+      "close": {
+        "en": "Hill station",
+        "hi": "हिल स्टेशन"
+      },
+      "hints": [
+        {
+          "en": "Photos",
+          "hi": "फ़ोटो"
+        },
+        {
+          "en": "Hilltop, sunset, railing",
+          "hi": "पहाड़ी की चोटी, सूर्यास्त"
+        }
+      ],
+      "aliases": ["viewpoint", "sunset point", "सनसेट पॉइंट"]
+    },
+    {
+      "id": "pawan-chakki",
+      "en": "Pawan chakki",
+      "hi": "पवनचक्की",
+      "close": {
+        "en": "Bijlighar",
+        "hi": "बिजलीघर"
+      },
+      "hints": [
+        {
+          "en": "Wind",
+          "hi": "हवा"
+        },
+        {
+          "en": "Giant blades turning on hills",
+          "hi": "पहाड़ी पर घूमते बड़े पंखे"
+        }
+      ],
+      "aliases": ["windmill", "पवन चक्की", "wind mill"]
+    },
+    {
+      "id": "control-room",
+      "en": "Control room",
+      "hi": "कंट्रोल रूम",
+      "close": {
+        "en": "Cockpit",
+        "hi": "कॉकपिट"
+      },
+      "hints": [
+        {
+          "en": "Screens",
+          "hi": "स्क्रीनें"
+        },
+        {
+          "en": "Monitors, wireless, watching everything",
+          "hi": "मॉनिटर, वायरलेस, सब पर नज़र"
+        }
+      ],
+      "aliases": ["control centre", "नियंत्रण कक्ष"]
+    },
+    {
+      "id": "check-post",
+      "en": "Check post",
+      "hi": "चेक पोस्ट",
+      "close": {
+        "en": "Sarhad",
+        "hi": "सरहद"
+      },
+      "hints": [
+        {
+          "en": "Barrier",
+          "hi": "बैरियर"
+        },
+        {
+          "en": "Stop the car, show papers",
+          "hi": "गाड़ी रोको, काग़ज़ दिखाओ"
+        }
+      ],
+      "aliases": ["checkpost", "naka", "नाका"]
+    },
+    {
+      "id": "blood-bank",
+      "en": "Blood bank",
+      "hi": "ब्लड बैंक",
+      "close": {
+        "en": "Hospital",
+        "hi": "अस्पताल"
+      },
+      "hints": [
+        {
+          "en": "Donors",
+          "hi": "दान"
+        },
+        {
+          "en": "Red bags in a fridge",
+          "hi": "फ़्रिज में ख़ून की थैलियाँ"
+        }
+      ],
+      "aliases": ["rakt kosh", "रक्त कोष", "blood donation centre"]
+    },
+    {
+      "id": "panghat",
+      "en": "Panghat",
+      "hi": "पनघट",
+      "close": {
+        "en": "Kuan",
+        "hi": "कुआँ"
+      },
+      "hints": [
+        {
+          "en": "Pots",
+          "hi": "घड़े"
+        },
+        {
+          "en": "Village women fetch water",
+          "hi": "गाँव की औरतें पानी भरें"
+        }
+      ],
+      "aliases": ["panghaat"]
+    },
+    {
+      "id": "khai",
+      "en": "Khai",
+      "hi": "खाई",
+      "close": {
+        "en": "Ghaati",
+        "hi": "घाटी"
+      },
+      "hints": [
+        {
+          "en": "Edge",
+          "hi": "किनारा"
+        },
+        {
+          "en": "Deep drop, don't slip",
+          "hi": "गहरा गड्ढा, फिसले तो गए"
+        }
+      ],
+      "aliases": ["cliff", "gorge", "khaai"]
+    },
+    {
+      "id": "north-pole",
+      "en": "North pole",
+      "hi": "उत्तरी ध्रुव",
+      "close": {
+        "en": "Registan",
+        "hi": "रेगिस्तान"
+      },
+      "hints": [
+        {
+          "en": "Polar bears",
+          "hi": "सफ़ेद भालू"
+        },
+        {
+          "en": "Top of the Earth, ice",
+          "hi": "धरती का सबसे ऊपर, बर्फ़"
+        }
+      ],
+      "aliases": ["uttari dhruv", "north pol"]
     }
   ]
 }
