@@ -1758,6 +1758,33 @@ describe('AI assistant: the owner\'s list of 11 Dec 2026', () => {
     expect(r3.state.pending).toMatchObject({ kind: 'NEW_ORDER' })
   })
 
+  // The owner's live chat, 12 Dec 2026: W10555 was cancelled, the customer wanted the bracelet again with the same
+  // number and address ("Yes", "Same", "E thakbe"), and got "1. Apnar nam 2. Mobile number 3. Delivery address" again
+  // and again: the cancelled order still blocked the same products, and the details they kept were not used.
+  it('a cancelled order does not block ordering the same again, and "same" uses the details given before', async () => {
+    const memory = { last_order: { id: 'o1', number: 'W10501', total: 1310, key: 'v-silverx1', at: at(120) },
+      customer: { name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }
+    const state = { memory, pending: null, language: 'BANGLISH' as const, verified_order_ids: ['o1'], answered_until: at(100) }
+    // Cancelled in the chat: the order is no longer "just placed".
+    const g1 = fakeGemini([{ calls: [{ name: 'cancel_order', args: { words: 'Cancel koren' } }] }])
+    const r1 = await runTurn(context([msg('m1', 'IN', 'Cancel koren', 50)], { state }),
+      { env: env({ findOrders: async () => ({ verified_by: 'THREAD', orders: [order()], needs: [] }), cancelOrder: async () => order({ lock: 'CANCELLED', stage: 'CANCELLED' }) }), gemini: gem(g1.f), now: () => now })
+    expect(r1.state.memory.last_order?.key).toBeUndefined()
+    // "Same": the model leaves the number and address out; they come from the earlier order, the summary shows them.
+    const after = { ...state, memory: r1.state.memory, answered_until: at(40) }
+    const g2 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }] } }] }])
+    const r2 = await runTurn(context([msg('m2', 'IN', 'Moon Ring silver ta abar nibo', 30), msg('s1', 'OUT', 'Ager number ar address e thakbe?', 20), msg('m3', 'IN', 'Same', 5)], { state: after }),
+      { env: env(), gemini: gem(g2.f), now: () => now })
+    expect(r2.state.steps.find((x) => x.tool === 'prepare_order')?.result).not.toContain('already_ordered')
+    expect(r2.state.pending).toMatchObject({ kind: 'NEW_ORDER', customer: { name: 'Nadia Hossain', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } })
+    expect(r2.text).not.toContain('Apnar nam')
+    expect(systemOf(g2.requests[0])).toContain('Never ask again for details they said to keep')
+    // A new name they type wins over the saved one; a new address too.
+    const g3 = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], customer_name: 'Yeasin', address: 'House 150, Kazipara, Mirpur, Dhaka' } }] }])
+    const r3 = await runTurn(context([msg('m4', 'IN', 'Yeasin', 10), msg('m5', 'IN', 'House 150, Kazipara, Mirpur, Dhaka', 5)], { state: after }), { env: env(), gemini: gem(g3.f), now: () => now })
+    expect(r3.state.pending).toMatchObject({ customer: { name: 'Yeasin', phone: '01711000701', address: 'House 150, Kazipara, Mirpur, Dhaka' } })
+  })
+
   it('6. a quantity change, once saved: the item and "from 1 to 2", in the customer\'s language; nothing said when the save fails', async () => {
     const change = (): Pending => ({ id: 'chg-1', kind: 'CHANGE_ORDER', order_id: 'o1', order_number: 'W10501', items: [{ variant_id: 'v-silver', quantity: 2 }], changes: {}, total: 2560,
       summary: 'Order W10501, change er por …', created_at: at(60), presented_at: at(50), before: [{ name: 'Moon Ring', variant: 'Silver', quantity: 1 }],

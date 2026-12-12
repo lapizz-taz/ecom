@@ -202,7 +202,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   const session = sessionOf(context.messages, context.state.memory)
   const messages = session.messages.map((m) => ({ ...m, attachments: m.attachments ?? [] }))
   const ctx: AiContext = { ...context, messages,
-    state: session.fresh ? { ...context.state, memory: {}, pending: null, language: null } : context.state }
+    state: session.fresh ? { ...context.state, memory: context.state.memory?.customer ? { customer: context.state.memory.customer } : {}, pending: null, language: null } : context.state }
 
   // The customer messages this answer is for, and their voice notes as text.
   const pre = buildHistory(messages, ctx.state.answered_until, new Map())

@@ -55,6 +55,10 @@ export function systemPrompt(p: PromptInput): string {
     memory.push(`Photo ${ref} matched: ${matches.map((m) => `${m.name} (product_id ${m.product_id}, ${Math.round(m.confidence * 100)}%)`).join('; ')}.`)
   }
   if (p.memory.last_order) memory.push(`Last order placed in this chat: ${p.memory.last_order.number}.`)
+  // The customer's details from an earlier order here: "same address" needs no new question (the owner, 12 Dec 2026).
+  if (p.memory.customer?.phone || p.memory.customer?.address) {
+    memory.push('The customer gave their details for an earlier order in this chat. When they say to use the same details (yes, same, ager tai, oi address e), call prepare_order without phone and address (and without customer_name unless they give a new one): they are filled in, and the summary shows them for the customer to confirm. Never ask again for details they said to keep.')
+  }
   if (p.memory.last_order) memory.push('A question about that order\'s product after it (its link, a photo, details) is answered with get_product; a new order is started only when the customer asks to order again.')
   if (p.memory.photo_asked) memory.push('You asked the customer which product their photo shows (it matched none with confidence). If their answer names or picks a product, carry on with that product. If you still cannot tell which product it is, call hand_over.')
   const b = p.memory.browse
