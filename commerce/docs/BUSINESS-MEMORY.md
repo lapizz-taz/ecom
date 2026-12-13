@@ -1312,6 +1312,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   approval, cash with them, works offline and sends when back online); the customer's page /t/<code> (Bangla or English, steps, amount
   to pay, the rider's first name and phone while out). No SMS from this module. Off for a store until its owner turns it on. Details in
   `docs/OWN-DELIVERY.md`. Not tried on the live site yet with a real rider or parcel.
+  Since live 93d4fbc (13 Dec 2026, build passed; no SQL): Settings → Courier Integration has a Fullfilio Delivery card (the Fullfilio
+  mark, first of four cards, two per row) whose Turn on does the whole setup in one click: the courier named Fullfilio Delivery
+  (always that name, at the owner's word), tracking codes starting FF, the default rider fees; then Open and Turn off. The Own
+  Delivery pages' off screen has the same button, and the own courier shows the Fullfilio mark wherever couriers are listed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
