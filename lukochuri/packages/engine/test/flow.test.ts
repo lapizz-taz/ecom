@@ -346,3 +346,32 @@ describe('rounds and the end of the game', () => {
     );
   });
 });
+
+describe('showAnswer (one phone, talk it out)', () => {
+  it('goes from the clues straight to the result: the answer shown, nobody out, no points', () => {
+    const s = revealAll(start(5, { settings: { imposterCount: 2 } }));
+    expect(s.phase).toBe('clues');
+    const shown = act(s, { type: 'showAnswer' });
+    expect(shown.phase).toBe('result');
+    expect(round(shown).eliminatedId).toBeNull();
+    expect(round(shown).answerOnly).toBe(true);
+    const outcome = viewFor(shown, null).round?.outcome;
+    expect(outcome?.imposterIds.slice().sort()).toEqual(imposters(s).slice().sort());
+    expect(outcome?.word).toBeTruthy();
+    const scored = act(shown, { type: 'advance' });
+    expect(scored.phase).toBe('scoreboard');
+    expect(scored.players.every((p) => p.score === 0)).toBe(true);
+    expect(scored.roundsPlayed).toBe(1);
+    expect(act(scored, { type: 'nextRound' }).phase).toBe('reveal');
+  });
+
+  it('works from discussion and vote too, but not before everyone has seen their card', () => {
+    const clues = revealAll(start(4));
+    const discussion = act(clues, { type: 'startDiscussion' });
+    expect(act(discussion, { type: 'showAnswer' }).phase).toBe('result');
+    const vote = act(discussion, { type: 'endDiscussion' });
+    expect(act(vote, { type: 'showAnswer' }).phase).toBe('result');
+    expect(fail(start(4), { type: 'showAnswer' }).code).toBe('WRONG_PHASE');
+    expect(fail(clues, { type: 'showAnswer' }, { actorId: 'p2' }).code).toBe('NOT_ALLOWED');
+  });
+});

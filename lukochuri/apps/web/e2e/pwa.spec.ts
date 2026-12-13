@@ -110,7 +110,9 @@ test('Settings: theme, 18+ packs and reset', async ({ page }) => {
   await page.getByRole('switch', { name: /Show 18\+ packs/ }).click();
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'One phone' }).click();
+  await page.getByTestId('tile-packs').click();
   await expect(page.getByRole('button', { name: /After Dark/ })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Back' }).click();
 
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -118,5 +120,6 @@ test('Settings: theme, 18+ packs and reset', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Everything on this phone was reset.')).toBeVisible();
   await page.getByRole('button', { name: 'One phone' }).click();
+  await page.getByTestId('tile-packs').click();
   await expect(page.getByRole('button', { name: /After Dark/ })).toHaveCount(0);
 });

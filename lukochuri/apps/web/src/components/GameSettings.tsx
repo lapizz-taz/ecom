@@ -25,11 +25,14 @@ export function GameSettings({
   extra,
   custom = [],
   onMakePack,
+  onAdult,
 }: {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   online?: boolean;
   adult: boolean;
+  /** Turns 18+ packs on (the same switch as in Settings). */
+  onAdult?: (adult: boolean) => void;
   extra?: ReactNode;
   /** The player's own packs, listed after the built-in ones. */
   custom?: readonly (Pick<Pack, 'id' | 'name' | 'emoji' | 'premium' | 'adult'> & {
@@ -38,14 +41,8 @@ export function GameSettings({
   /** Opens the pack screens ("Make your own pack"). */
   onMakePack?: () => void;
 }) {
-  const { t, tc, n, text } = useT();
+  const { t, tc, n } = useT();
   const [more, setMore] = useState(false);
-  const customIds = new Set(custom.map((p) => p.id));
-  const packs = [
-    // Only the card language's ready-made packs: English never lists Bangla or Hindi words.
-    ...packsFor(s.language).filter((p) => adult || !p.adult || s.packIds.includes(p.id)),
-    ...custom,
-  ];
   const chooseMode = (mode: Mode) => setSettings({ mode, ...MODE_PRESETS[mode] });
   // "Imposters know each other" matters only when a round can have two (never in blind mode,
   // where an imposter does not know they are one).
@@ -56,50 +53,8 @@ export function GameSettings({
 
   return (
     <>
-      {/* Mode */}
       <Section title={t('setup.mode')}>
-        <div role="radiogroup" aria-label={t('setup.mode')} className="space-y-2">
-          {MODES.map((mode) => {
-            const onlineOnly = mode === 'ghostRound' && !online;
-            const on = s.mode === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                disabled={onlineOnly}
-                onClick={() => chooseMode(mode)}
-                className={`flex w-full items-start gap-3 rounded-2xl px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200 ${
-                  on
-                    ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
-                    : 'bg-dusk hover:bg-dusk-2'
-                } disabled:opacity-45`}
-              >
-                <span
-                  className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 ${
-                    on ? 'border-glow' : 'border-line'
-                  }`}
-                >
-                  {on && <span className="size-2 rounded-full bg-glow" />}
-                </span>
-                <span className="flex-1">
-                  <span className="flex items-center gap-2 font-semibold">
-                    {t(`mode.${mode}`)}
-                    {onlineOnly && (
-                      <span className="rounded-md bg-dusk-3 px-1.5 py-0.5 text-xs font-medium text-mist">
-                        {t('mode.onlineOnly')}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-sm text-pretty text-fog">
-                    {t(`mode.${mode}.desc`)}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <ModePicker mode={s.mode} online={online} onChoose={chooseMode} />
       </Section>
 
       {/* Packs */}
@@ -109,61 +64,14 @@ export function GameSettings({
           <span className="text-sm text-fog">{tc('setup.packsChosen', s.packIds.length)}</span>
         }
       >
-        <ul className="grid grid-cols-2 gap-2">
-          {packs.map((p) => {
-            const on = s.packIds.includes(p.id);
-            const locked = isPackLocked(p);
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  disabled={locked}
-                  onClick={() =>
-                    setSettings({
-                      packIds: on ? s.packIds.filter((id) => id !== p.id) : [...s.packIds, p.id],
-                    })
-                  }
-                  className={`relative flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl p-3 text-left transition-[background-color,box-shadow] duration-200 ${
-                    on
-                      ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
-                      : 'bg-dusk hover:bg-dusk-2'
-                  }`}
-                >
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="text-xl leading-none" aria-hidden="true">
-                      {p.emoji}
-                    </span>
-                    {on && <Icon name="check" size={18} className="text-glow" />}
-                  </span>
-                  <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
-                    {text(p.name)}
-                  </span>
-                  <span className="text-xs text-fog">
-                    {tc('packs.words', p.words.length)}
-                    {customIds.has(p.id) && ` · ${t('packs.yours')}`}
-                    {p.premium && ` · ${locked ? t('packs.locked') : t('packs.premium')}`}
-                    {p.adult && ` · ${t('packs.adult')}`}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          {onMakePack && (
-            <li>
-              <button
-                type="button"
-                onClick={onMakePack}
-                className="flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl border-[1.5px] border-dashed border-line p-3 text-left text-mist transition-colors hover:border-fog hover:text-paper"
-              >
-                <Icon name="plus" size={20} />
-                <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
-                  {t('setup.managePacks')}
-                </span>
-              </button>
-            </li>
-          )}
-        </ul>
+        <PackGrid
+          settings={s}
+          onChange={setSettings}
+          adult={adult}
+          onAdult={onAdult}
+          custom={custom}
+          onMakePack={onMakePack}
+        />
       </Section>
 
       {/* Quick settings */}
@@ -295,5 +203,170 @@ export function GameSettings({
         </AnimatePresence>
       </section>
     </>
+  );
+}
+
+/** The six modes as a list of radio cards. Ghost round is online only. */
+export function ModePicker({
+  mode: current,
+  online,
+  onChoose,
+}: {
+  mode: Mode;
+  online: boolean;
+  onChoose: (mode: Mode) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div role="radiogroup" aria-label={t('setup.mode')} className="space-y-2">
+      {MODES.map((mode) => {
+        const onlineOnly = mode === 'ghostRound' && !online;
+        const on = current === mode;
+        return (
+          <button
+            key={mode}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={onlineOnly}
+            onClick={() => onChoose(mode)}
+            className={`flex w-full items-start gap-3 rounded-2xl px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200 ${
+              on
+                ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
+                : 'bg-dusk hover:bg-dusk-2'
+            } disabled:opacity-45`}
+          >
+            <span
+              className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 ${
+                on ? 'border-glow' : 'border-line'
+              }`}
+            >
+              {on && <span className="size-2 rounded-full bg-glow" />}
+            </span>
+            <span className="flex-1">
+              <span className="flex items-center gap-2 font-semibold">
+                {t(`mode.${mode}`)}
+                {onlineOnly && (
+                  <span className="rounded-md bg-dusk-3 px-1.5 py-0.5 text-xs font-medium text-mist">
+                    {t('mode.onlineOnly')}
+                  </span>
+                )}
+              </span>
+              <span className="block text-sm text-pretty text-fog">{t(`mode.${mode}.desc`)}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+type PackLike = Pick<Pack, 'id' | 'name' | 'emoji' | 'premium' | 'adult'> & {
+  words: readonly unknown[];
+};
+
+/**
+ * The packs of the card language as tiles, the player's own after them, and the 18+ packs in a
+ * section of their own (behind the "I am 18 or older" switch).
+ */
+export function PackGrid({
+  settings: s,
+  onChange: setSettings,
+  adult,
+  onAdult,
+  custom = [],
+  onMakePack,
+}: {
+  settings: Settings;
+  onChange: (patch: Partial<Settings>) => void;
+  adult: boolean;
+  onAdult?: (adult: boolean) => void;
+  custom?: readonly PackLike[];
+  onMakePack?: () => void;
+}) {
+  const { t, tc, text } = useT();
+  const customIds = new Set(custom.map((p) => p.id));
+  // Only the card language's ready-made packs: English never lists Bangla or Hindi words.
+  const builtIn = packsFor(s.language);
+  const adultPacks = builtIn.filter((p) => p.adult);
+  const tiles = (list: readonly PackLike[], makePack?: () => void) => (
+    <ul className="grid grid-cols-2 gap-2">
+      {list.map((p) => {
+        const on = s.packIds.includes(p.id);
+        const locked = isPackLocked(p);
+        return (
+          <li key={p.id}>
+            <button
+              type="button"
+              aria-pressed={on}
+              disabled={locked}
+              onClick={() =>
+                setSettings({
+                  packIds: on ? s.packIds.filter((id) => id !== p.id) : [...s.packIds, p.id],
+                })
+              }
+              className={`relative flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl p-3 text-left transition-[background-color,box-shadow] duration-200 ${
+                on
+                  ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
+                  : 'bg-dusk hover:bg-dusk-2'
+              }`}
+            >
+              <span className="flex items-start justify-between gap-2">
+                <span className="text-xl leading-none" aria-hidden="true">
+                  {p.emoji}
+                </span>
+                {on && <Icon name="check" size={18} className="text-glow" />}
+              </span>
+              <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
+                {text(p.name)}
+              </span>
+              <span className="text-xs text-fog">
+                {tc('packs.words', p.words.length)}
+                {customIds.has(p.id) && ` · ${t('packs.yours')}`}
+                {p.premium && ` · ${locked ? t('packs.locked') : t('packs.premium')}`}
+                {p.adult && ` · ${t('packs.adult')}`}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+      {makePack && (
+        <li>
+          <button
+            type="button"
+            onClick={makePack}
+            className="flex min-h-[4.5rem] w-full flex-col justify-between rounded-2xl border-[1.5px] border-dashed border-line p-3 text-left text-mist transition-colors hover:border-fog hover:text-paper"
+          >
+            <Icon name="plus" size={20} />
+            <span className="mt-2 block text-[0.9375rem] leading-tight font-semibold">
+              {t('setup.managePacks')}
+            </span>
+          </button>
+        </li>
+      )}
+    </ul>
+  );
+  return (
+    <div className="space-y-6">
+      {tiles([...builtIn.filter((p) => !p.adult), ...custom], onMakePack)}
+      {adultPacks.length > 0 && (
+        <section
+          data-testid="adult-packs"
+          className="space-y-3 rounded-[var(--radius-card)] bg-dusk p-4"
+        >
+          <div>
+            <h3 className="font-bold">{t('setup.adultSection')}</h3>
+            <p className="text-sm text-fog">{t('setup.adultNote')}</p>
+          </div>
+          {adult ? (
+            tiles(adultPacks)
+          ) : onAdult ? (
+            <Switch label={t('setup.adultUnlock')} checked={false} onChange={onAdult} />
+          ) : (
+            <p className="text-sm text-mist">{t('packs.adultHidden')}</p>
+          )}
+        </section>
+      )}
+    </div>
   );
 }

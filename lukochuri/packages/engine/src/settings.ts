@@ -4,8 +4,10 @@ import type { Mode, Settings } from './types';
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
-/** Two imposters (setting 2, auto, double trouble) need this many players. */
-export const MIN_PLAYERS_FOR_TWO = 7;
+/** Two imposters (setting 2, double trouble) need this many players. */
+export const MIN_PLAYERS_FOR_TWO = 4;
+/** "Auto" picks two imposters from this many players. */
+export const AUTO_TWO_FROM = 7;
 /** Chaos may pick 2 imposters from this many players. */
 export const CHAOS_MIN_FOR_TWO = 6;
 export const MAX_IMPOSTER_STREAK = 2;

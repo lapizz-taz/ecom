@@ -294,3 +294,70 @@ export function Section({
     </section>
   );
 }
+
+/** A panel that slides up from the bottom, for a group of choices. Done (or Escape) closes it. */
+export function Sheet({
+  open,
+  title,
+  done,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  done: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-night/70 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={id}
+            className="safe-bottom flex max-h-[90svh] w-full max-w-md flex-col rounded-t-[var(--radius-card)] bg-dusk-2 shadow-[0_-24px_60px_-12px_rgb(0_0_0/0.7)]"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 px-5 pt-3 pb-2">
+              <span
+                aria-hidden="true"
+                className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-line"
+              />
+              <h2 id={id} className="flex-1 pt-2 text-xl font-bold">
+                {title}
+              </h2>
+              <button
+                type="button"
+                autoFocus
+                onClick={onClose}
+                className="mt-2 min-h-11 rounded-xl px-3 font-semibold text-lantern hover:bg-dusk-3"
+              >
+                {done}
+              </button>
+            </div>
+            <div className="overflow-y-auto overscroll-contain px-5 pt-2 pb-6">{children}</div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

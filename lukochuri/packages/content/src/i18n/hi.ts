@@ -95,12 +95,13 @@ export const hi: Dictionary = {
   'setup.needPlayers': 'शुरू करने के लिए कम से कम {min} खिलाड़ी जोड़ो।',
   'setup.needPacks': 'कम से कम एक पैक चुनो।',
   'setup.tooMany': 'ज़्यादा से ज़्यादा {max} खिलाड़ी।',
-  'setup.twoNeed7': 'दो इम्पोस्टर के लिए 7 खिलाड़ी चाहिए। इस खेल में 1 होगा।',
+  'setup.twoNeed4': 'दो इम्पोस्टर के लिए कम से कम 4 खिलाड़ी चाहिए। इस खेल में 1 होगा।',
   'setup.voteStyle': 'वोटिंग',
   'setup.voteSecret': 'सीक्रेट वोट',
-  'setup.voteSecretHint': 'फ़ोन पास करो, सब छुपकर वोट देंगे।',
-  'setup.voteQuick': 'साथ में वोट',
-  'setup.voteQuickHint': 'आपस में तय करो, फिर जिसे चुना उस पर टैप करो।',
+  'setup.voteSecretHint': 'पूरा खेल: क्लू राउंड, चर्चा का टाइमर, और फ़ोन पर सब छिपकर वोट देते हैं।',
+  'setup.voteQuick': 'बोलकर',
+  'setup.voteQuickHint':
+    'फ़ोन पर वोट नहीं: सब एक-एक शब्द बोलो, जिस पर शक हो उसकी तरफ़ इशारा करो, फिर दबाकर देखो कौन था।',
 
   // Modes
   'mode.classic': 'क्लासिक',
@@ -110,7 +111,7 @@ export const hi: Dictionary = {
   'mode.blind': 'अंधा इम्पोस्टर',
   'mode.blind.desc': 'इम्पोस्टर को मिलता-जुलता पर अलग शब्द मिलता है, और उसे पता ही नहीं कि वो इम्पोस्टर है।',
   'mode.doubleTrouble': 'डबल ट्रबल',
-  'mode.doubleTrouble.desc': 'दो इम्पोस्टर, एक ही टीम में। 7 या ज़्यादा खिलाड़ी।',
+  'mode.doubleTrouble.desc': 'दो इम्पोस्टर, एक ही टीम में। 4 या ज़्यादा खिलाड़ी।',
   'mode.ghostRound': 'घोस्ट राउंड',
   'mode.ghostRound.desc': 'सब एक साथ अपना क्लू टाइप करते हैं, फिर सारे एक साथ दिखते हैं। सिर्फ़ ऑनलाइन।',
   'mode.chaos': 'कैओस',
@@ -219,8 +220,6 @@ export const hi: Dictionary = {
   'vote.cast': 'वोट हो गया',
   'vote.waiting': '{count} और वोट का इंतज़ार…',
   'vote.cannotSelf': 'तुम खुद को वोट नहीं दे सकते।',
-  'vote.quickTitle': 'तुमने किसे चुना?',
-  'vote.quickNobody': 'किसी को नहीं (टाई)',
   'vote.timeLeft': 'वोटिंग {n} सेकंड में बंद होगी',
 
   // Result
@@ -412,7 +411,7 @@ export const hi: Dictionary = {
   'custom.discard': 'निकलो',
 
   // Notices
-  'notice.TWO_IMPOSTERS_NEED_7': 'दो इम्पोस्टर के लिए 7 खिलाड़ी चाहिए, इसलिए इस राउंड में एक है।',
+  'notice.TWO_IMPOSTERS_NEED_4': 'दो इम्पोस्टर के लिए कम से कम 4 खिलाड़ी चाहिए, इसलिए इस राउंड में एक है।',
   'notice.reshuffled': 'सारे शब्द हो गए, फिर से फेंट रहे हैं।',
 
   // Engine errors
@@ -437,4 +436,24 @@ export const hi: Dictionary = {
   'error.PAUSED': 'खिलाड़ियों के वापस आने का इंतज़ार।',
   'error.network': 'कनेक्शन में दिक्कत। फिर से कोशिश कर रहे हैं…',
   'error.rateLimit': 'थोड़ा धीरे।',
+  'setup.twoHalf': 'आधे खिलाड़ी इम्पोस्टर हैं, और वो एक-दूसरे को जानते हैं। मज़ा आएगा!',
+  'setup.imposters': 'इम्पोस्टर',
+  'setup.impostersMore': 'दो इम्पोस्टर',
+  'setup.impostersLess': 'एक इम्पोस्टर',
+  'setup.rules': 'नियम',
+  'setup.packsTile': 'पैक',
+  'setup.adultSection': '18+ · पागलपन और मसाला',
+  'setup.adultUnlock': '18+ पैक दिखाओ (मेरी उम्र 18 या ज़्यादा है)',
+  'setup.adultNote': 'शरारती और मज़ेदार, कुछ भी अश्लील नहीं।',
+  'setup.addPlayerName': 'नाम लिखो और + दबाओ',
+  'talk.starts': '{name} से शुरू',
+  'talk.howTo':
+    'इसी क्रम में बारी-बारी, हर कोई सीक्रेट शब्द के बारे में एक शब्द बोले। फिर जिस पर शक हो, उसकी तरफ़ इशारा करो।',
+  'talk.hold': 'कौन था? दबाकर रखो',
+  'talk.keepHolding': 'दबाए रखो…',
+  'answer.imposter': 'इम्पोस्टर',
+  'answer.imposters': 'इम्पोस्टर्स',
+  'answer.word': 'सीक्रेट शब्द',
+  'answer.again': 'फिर से खेलो',
+  'answer.end': 'खेल खत्म',
 };

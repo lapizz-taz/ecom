@@ -106,8 +106,8 @@ export interface Clue {
 }
 
 export type Notice =
-  /** Two imposters were asked for but fewer than 7 players are playing: 1 imposter this round. */
-  'TWO_IMPOSTERS_NEED_7';
+  /** Two imposters were asked for but fewer than 4 players are playing: 1 imposter this round. */
+  'TWO_IMPOSTERS_NEED_4';
 
 export interface Round {
   /** 0-based count of rounds dealt in this game, voided ones included. */
@@ -137,6 +137,8 @@ export interface Round {
   deltas: Record<string, number>;
   voided?: boolean;
   deckReshuffled?: boolean;
+  /** Ended with showAnswer: the answer was shown without a vote, so nobody scores. */
+  answerOnly?: boolean;
   notices: Notice[];
 }
 
@@ -177,6 +179,11 @@ export type Action =
   | { type: 'castVote'; voterId: string; targetId: string }
   /** One-phone quick vote: the host enters who got the most raised hands (null: nobody). */
   | { type: 'decideVote'; targetId: string | null }
+  /**
+   * One-phone "talk it out": no typed clues and no vote. The host holds "Who was it?" and the
+   * round goes straight to the result with nobody eliminated and no points.
+   */
+  | { type: 'showAnswer' }
   /** Move on from the result reveal (to Last Gasp or the scoreboard). */
   | { type: 'advance' }
   | { type: 'submitLastGasp'; guess: string; playerId?: string }

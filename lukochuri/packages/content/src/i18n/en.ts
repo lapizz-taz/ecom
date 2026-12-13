@@ -95,12 +95,14 @@ export const en = {
   'setup.needPlayers': 'Add at least {min} players to start.',
   'setup.needPacks': 'Choose at least one pack.',
   'setup.tooMany': 'At most {max} players.',
-  'setup.twoNeed7': 'Two imposters need 7 players. This game will have 1.',
+  'setup.twoNeed4': 'Two imposters need at least 4 players. This game will have 1.',
   'setup.voteStyle': 'Voting',
   'setup.voteSecret': 'Secret ballot',
-  'setup.voteSecretHint': 'Pass the phone, everyone votes privately.',
-  'setup.voteQuick': 'Vote together',
-  'setup.voteQuickHint': 'Decide out loud, then tap who you picked.',
+  'setup.voteSecretHint':
+    'The full game: clue rounds, a discussion timer, and everyone votes in secret on the phone.',
+  'setup.voteQuick': 'Talk it out',
+  'setup.voteQuickHint':
+    'No phone voting: say a word each, point at who you think, then hold to see who it was.',
 
   // Modes
   'mode.classic': 'Classic',
@@ -110,7 +112,7 @@ export const en = {
   'mode.blind': 'Blind imposter',
   'mode.blind.desc': 'The imposter gets a close but different word and doesn’t know they are it.',
   'mode.doubleTrouble': 'Double trouble',
-  'mode.doubleTrouble.desc': 'Two imposters on one team. 7 players or more.',
+  'mode.doubleTrouble.desc': 'Two imposters on one team. 4 players or more.',
   'mode.ghostRound': 'Ghost round',
   'mode.ghostRound.desc': 'Everyone types their clue at once, then they all appear. Online only.',
   'mode.chaos': 'Chaos',
@@ -221,8 +223,6 @@ export const en = {
   'vote.cast': 'Vote cast',
   'vote.waiting': 'Waiting for {count} more votes…',
   'vote.cannotSelf': 'You can’t vote for yourself.',
-  'vote.quickTitle': 'Who did you pick?',
-  'vote.quickNobody': 'Nobody (a tie)',
   'vote.timeLeft': 'Voting closes in {n}s',
 
   // Result
@@ -414,7 +414,7 @@ export const en = {
   'custom.discard': 'Leave',
 
   // Notices
-  'notice.TWO_IMPOSTERS_NEED_7': 'Two imposters need 7 players, so this round has one.',
+  'notice.TWO_IMPOSTERS_NEED_4': 'Two imposters need at least 4 players, so this round has one.',
   'notice.reshuffled': 'All words used, reshuffling.',
 
   // Engine errors
@@ -439,6 +439,26 @@ export const en = {
   'error.PAUSED': 'Waiting for players to come back.',
   'error.network': 'Connection problem. Trying again…',
   'error.rateLimit': 'Slow down a little.',
+  'setup.twoHalf': 'Half the players are imposters, and they know each other. Wild!',
+  'setup.imposters': 'Imposters',
+  'setup.impostersMore': 'Two imposters',
+  'setup.impostersLess': 'One imposter',
+  'setup.rules': 'Rules',
+  'setup.packsTile': 'Packs',
+  'setup.adultSection': '18+ · Crazy & spicy',
+  'setup.adultUnlock': 'Show 18+ packs (I am 18 or older)',
+  'setup.adultNote': 'Cheeky and silly, nothing explicit.',
+  'setup.addPlayerName': 'Type a name and press +',
+  'talk.starts': '{name} starts',
+  'talk.howTo':
+    'Go round in this order. Each says one word about the secret word. Then point at who you think it is.',
+  'talk.hold': 'Who was it? Hold',
+  'talk.keepHolding': 'Keep holding…',
+  'answer.imposter': 'The imposter',
+  'answer.imposters': 'The imposters',
+  'answer.word': 'Secret word',
+  'answer.again': 'Play again',
+  'answer.end': 'End game',
 } as const;
 
 export type MessageKey = keyof typeof en;

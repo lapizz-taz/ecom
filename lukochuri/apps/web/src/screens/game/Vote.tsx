@@ -2,7 +2,6 @@ import type { PlayerView } from '@lukochuri/engine';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
-import { Icon } from '../../components/Icon';
 import { Button } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
@@ -11,9 +10,9 @@ import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
 import { GameFrame, NameGrid, namesOf, playerOf } from './shared';
 
+/** One phone, secret ballot (talking it out has no vote screen: see Talk.tsx). */
 export function Vote({ view }: { view: PlayerView }) {
-  const voteStyle = useApp((s) => s.voteStyle);
-  return voteStyle === 'quick' ? <QuickVote view={view} /> : <SecretBallot view={view} />;
+  return <SecretBallot view={view} />;
 }
 
 export function Heading({ view }: { view: PlayerView }) {
@@ -175,70 +174,6 @@ function Ballot({
           onChoose={setChosen}
         />
       </motion.div>
-    </GameFrame>
-  );
-}
-
-function QuickVote({ view }: { view: PlayerView }) {
-  const { t } = useT();
-  const dispatch = useApp((s) => s.dispatch);
-  const [chosen, setChosen] = useState<string | 'tie' | null>(null);
-  const ids = view.round?.revoteCandidates ?? seated(view);
-  const target = chosen && chosen !== 'tie' ? playerOf(view, chosen) : undefined;
-
-  return (
-    <GameFrame
-      view={view}
-      footer={
-        <Button
-          variant="primary"
-          icon="check"
-          className="w-full"
-          disabled={chosen === null}
-          onClick={() => {
-            feedback('vote', 'confirm');
-            dispatch({ type: 'decideVote', targetId: chosen === 'tie' ? null : chosen });
-          }}
-        >
-          {target
-            ? t('vote.confirm', { name: target.name })
-            : chosen === 'tie'
-              ? t('vote.quickNobody')
-              : t('vote.quickTitle')}
-        </Button>
-      }
-    >
-      <div className="flex flex-1 flex-col justify-center">
-        <div className="flex justify-center text-glow">
-          <Icon name="hand" size={40} />
-        </div>
-        <h1 className="mt-3 text-center text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-balance">
-          {t('vote.quickTitle')}
-        </h1>
-        <Choices
-          view={view}
-          ids={ids}
-          chosen={chosen === 'tie' ? null : chosen}
-          onChoose={setChosen}
-          extra={
-            <li className="col-span-2">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={chosen === 'tie'}
-                onClick={() => setChosen('tie')}
-                className={`flex min-h-14 w-full items-center justify-center rounded-2xl px-3 font-semibold transition-[background-color,box-shadow] duration-200 ${
-                  chosen === 'tie'
-                    ? 'bg-dusk-3 shadow-[inset_0_0_0_1.5px_var(--color-glow)]'
-                    : 'bg-dusk hover:bg-dusk-2'
-                }`}
-              >
-                {t('vote.quickNobody')}
-              </button>
-            </li>
-          }
-        />
-      </div>
     </GameFrame>
   );
 }

@@ -94,12 +94,13 @@ export const bn: Dictionary = {
   'setup.needPlayers': 'শুরু করতে অন্তত {min} জন খেলোয়াড় লাগবে।',
   'setup.needPacks': 'অন্তত একটা প্যাক বেছে নাও।',
   'setup.tooMany': 'সর্বোচ্চ {max} জন খেলোয়াড়।',
-  'setup.twoNeed7': 'দুইজন ইমপোস্টারের জন্য ৭ জন লাগে। এই খেলায় একজন থাকবে।',
+  'setup.twoNeed4': 'দুইজন ইমপোস্টারের জন্য অন্তত ৪ জন লাগে। এই খেলায় একজন থাকবে।',
   'setup.voteStyle': 'ভোট',
   'setup.voteSecret': 'গোপন ভোট',
-  'setup.voteSecretHint': 'ফোন ঘুরবে, সবাই লুকিয়ে ভোট দেবে।',
-  'setup.voteQuick': 'একসাথে ভোট',
-  'setup.voteQuickHint': 'মুখে মুখে ঠিক করো, তারপর যাকে বেছেছ তাকে চাপো।',
+  'setup.voteSecretHint': 'পুরো খেলা: ক্লু রাউন্ড, আলোচনার টাইমার, আর ফোনে সবাই গোপনে ভোট দেয়।',
+  'setup.voteQuick': 'মুখে মুখে',
+  'setup.voteQuickHint':
+    'ফোনে ভোট নেই: সবাই একটা করে শব্দ বলো, যাকে সন্দেহ তাকে দেখাও, তারপর চেপে ধরে দেখো কে ছিল।',
 
   // Modes
   'mode.classic': 'ক্লাসিক',
@@ -109,7 +110,7 @@ export const bn: Dictionary = {
   'mode.blind': 'অন্ধ ইমপোস্টার',
   'mode.blind.desc': 'ইমপোস্টার কাছাকাছি কিন্তু আলাদা একটা শব্দ পাবে, আর জানবেই না যে সে-ই ইমপোস্টার।',
   'mode.doubleTrouble': 'ডাবল ঝামেলা',
-  'mode.doubleTrouble.desc': 'দুইজন ইমপোস্টার, একই দলে। ৭ জন বা তার বেশি লাগবে।',
+  'mode.doubleTrouble.desc': 'দুইজন ইমপোস্টার, একই দলে। ৪ জন বা তার বেশি লাগবে।',
   'mode.ghostRound': 'ভূতের রাউন্ড',
   'mode.ghostRound.desc': 'সবাই একসাথে ক্লু লিখবে, তারপর সব একসাথে দেখা যাবে। শুধু অনলাইনে।',
   'mode.chaos': 'হযবরল',
@@ -219,8 +220,6 @@ export const bn: Dictionary = {
   'vote.cast': 'ভোট দেওয়া হয়েছে',
   'vote.waiting': 'আরও {count}টা ভোটের অপেক্ষা…',
   'vote.cannotSelf': 'নিজেকে ভোট দেওয়া যায় না।',
-  'vote.quickTitle': 'তোমরা কাকে বেছে নিলে?',
-  'vote.quickNobody': 'কাউকে না (টাই)',
   'vote.timeLeft': '{n} সেকেন্ডে ভোট বন্ধ হবে',
 
   // Result
@@ -412,7 +411,7 @@ export const bn: Dictionary = {
   'custom.discard': 'চলে যাও',
 
   // Notices
-  'notice.TWO_IMPOSTERS_NEED_7': 'দুইজন ইমপোস্টারের জন্য ৭ জন লাগে, তাই এই রাউন্ডে একজন।',
+  'notice.TWO_IMPOSTERS_NEED_4': 'দুইজন ইমপোস্টারের জন্য অন্তত ৪ জন লাগে, তাই এই রাউন্ডে একজন।',
   'notice.reshuffled': 'সব শব্দ শেষ, আবার মেশানো হচ্ছে।',
 
   // Engine errors
@@ -437,4 +436,24 @@ export const bn: Dictionary = {
   'error.PAUSED': 'খেলোয়াড়দের ফেরার অপেক্ষা।',
   'error.network': 'সংযোগে সমস্যা। আবার চেষ্টা হচ্ছে…',
   'error.rateLimit': 'একটু আস্তে।',
+  'setup.twoHalf': 'অর্ধেকই ইমপোস্টার, আর তারা একে অপরকে চেনে। জমবে!',
+  'setup.imposters': 'ইমপোস্টার',
+  'setup.impostersMore': 'দুইজন ইমপোস্টার',
+  'setup.impostersLess': 'একজন ইমপোস্টার',
+  'setup.rules': 'নিয়ম',
+  'setup.packsTile': 'প্যাক',
+  'setup.adultSection': '১৮+ · পাগলামি আর ঝাল',
+  'setup.adultUnlock': '১৮+ প্যাক দেখাও (আমার বয়স ১৮ বা বেশি)',
+  'setup.adultNote': 'দুষ্টু আর মজার, অশ্লীল কিছু নেই।',
+  'setup.addPlayerName': 'নাম লিখে + চাপো',
+  'talk.starts': '{name} শুরু করবে',
+  'talk.howTo':
+    'এই ক্রমে ঘুরে ঘুরে সবাই গোপন শব্দটা নিয়ে একটা করে শব্দ বলো। তারপর যাকে সন্দেহ, তাকে দেখাও।',
+  'talk.hold': 'কে ছিল? চেপে ধরো',
+  'talk.keepHolding': 'ধরে রাখো…',
+  'answer.imposter': 'ইমপোস্টার',
+  'answer.imposters': 'ইমপোস্টাররা',
+  'answer.word': 'গোপন শব্দ',
+  'answer.again': 'আবার খেলো',
+  'answer.end': 'খেলা শেষ',
 };

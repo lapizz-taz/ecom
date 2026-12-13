@@ -29,6 +29,7 @@ export function Lobby({ view }: { view: PlayerView }) {
   const { act, host, meId, leave } = useTable();
   const code = useOnline((s) => s.code) ?? '';
   const adult = useApp((s) => s.prefs.adult);
+  const setPrefs = useApp((s) => s.setPrefs);
   const customPacks = useApp((s) => s.customPacks);
   const openPacks = useApp((s) => s.openPacks);
   const roomPacks = useOnline((s) => s.packs);
@@ -147,6 +148,7 @@ export function Lobby({ view }: { view: PlayerView }) {
               settings={settings}
               online
               adult={adult}
+              onAdult={(on) => setPrefs({ adult: on })}
               custom={custom}
               onMakePack={() => openPacks('room')}
               onChange={changeSettings}

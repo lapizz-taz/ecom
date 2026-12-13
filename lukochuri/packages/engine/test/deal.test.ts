@@ -34,14 +34,15 @@ describe('dealing a round', () => {
     expect(imposterFirst).toBeGreaterThan(20);
   });
 
-  it('two imposters need 7 players: falls back to 1 with a notice', () => {
-    const six = round(start(6, { settings: { mode: 'doubleTrouble' } }));
-    expect(six.imposterIds).toHaveLength(1);
-    expect(six.notices).toEqual(['TWO_IMPOSTERS_NEED_7']);
-    const seven = round(start(7, { settings: { mode: 'doubleTrouble' } }));
-    expect(seven.imposterIds).toHaveLength(2);
-    expect(new Set(seven.imposterIds).size).toBe(2);
-    expect(seven.notices).toEqual([]);
+  it('two imposters need 4 players: falls back to 1 with a notice', () => {
+    const three = round(start(3, { settings: { mode: 'doubleTrouble' } }));
+    expect(three.imposterIds).toHaveLength(1);
+    expect(three.notices).toEqual(['TWO_IMPOSTERS_NEED_4']);
+    const four = round(start(4, { settings: { mode: 'doubleTrouble' } }));
+    expect(four.imposterIds).toHaveLength(2);
+    expect(new Set(four.imposterIds).size).toBe(2);
+    expect(four.notices).toEqual([]);
+    expect(imposters(start(4, { settings: { imposterCount: 2 } }))).toHaveLength(2);
   });
 
   it('auto picks 2 imposters from 7 players', () => {

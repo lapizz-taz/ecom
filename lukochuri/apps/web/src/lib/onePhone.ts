@@ -57,11 +57,27 @@ export function checkSetup(draft: Draft): SetupCheck {
   else if (draft.settings.packIds.length === 0) problem = { key: 'setup.needPacks' };
   const s = draft.settings;
   const wantsTwo = s.mode === 'doubleTrouble' || (s.mode !== 'chaos' && s.imposterCount === 2);
-  const warning = wantsTwo && count < MIN_PLAYERS_FOR_TWO ? 'setup.twoNeed7' : null;
+  const warning: MessageKey | null = !wantsTwo
+    ? null
+    : count < MIN_PLAYERS_FOR_TWO
+      ? 'setup.twoNeed4'
+      : count < 6
+        ? 'setup.twoHalf'
+        : null;
   return { problem, warning };
 }
 
 export type BuildResult = { ok: true; state: GameState } | { ok: false; error: GameError };
+
+/**
+ * The settings a game really starts with. Talking it out has no clue timer and no set number of
+ * rounds: "Play again" always deals the next one.
+ */
+export function playSettings(draft: Draft): Settings {
+  return draft.voteStyle === 'quick'
+    ? { ...draft.settings, clueTimerSec: 0, rounds: 'endless' }
+    : draft.settings;
+}
 
 /** A new one-phone game with these players, already dealt (phase 'reveal'). */
 export function buildGame(
@@ -72,7 +88,7 @@ export function buildGame(
 ): BuildResult {
   let state = createGame({ id: options.id, seed: options.seed, createdAt: options.now });
   const steps = [
-    { type: 'updateSettings' as const, settings: draft.settings },
+    { type: 'updateSettings' as const, settings: playSettings(draft) },
     ...names.map((name, i) => ({ type: 'addPlayer' as const, id: `p${i + 1}`, name })),
     { type: 'startGame' as const },
   ];

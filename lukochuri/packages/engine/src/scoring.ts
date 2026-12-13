@@ -33,6 +33,11 @@ export function computeDeltas(s: GameState, round: Round): Record<string, number
 
 /** Applies a round's points and stats to the players. */
 export function scoreRound(s: GameState, round: Round): void {
+  if (round.answerOnly) {
+    // Shown without a vote: nobody earns or loses anything.
+    round.deltas = Object.fromEntries(s.players.filter((p) => !p.spectator).map((p) => [p.id, 0]));
+    return;
+  }
   round.deltas = computeDeltas(s, round);
   for (const p of s.players) {
     const delta = round.deltas[p.id] ?? 0;

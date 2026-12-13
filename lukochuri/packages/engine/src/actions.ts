@@ -359,6 +359,20 @@ function reduce(s: GameState, a: Action, ctx: ActionContext): GameError | null {
       return null;
     }
 
+    case 'showAnswer': {
+      const guard = first(
+        requireHost(s, ctx),
+        requirePhase(s, 'clues', 'discussion', 'vote', 'revote'),
+        requireRunning(s),
+      );
+      if (guard) return guard;
+      const round = s.round as Round;
+      round.votes = {};
+      round.answerOnly = true;
+      enterResult(s, round, null);
+      return null;
+    }
+
     case 'advance': {
       const guard = first(requireHost(s, ctx), requirePhase(s, 'result'));
       if (guard) return guard;

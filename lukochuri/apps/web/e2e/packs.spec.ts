@@ -84,6 +84,7 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   for (let i = 0; i < NAMES.length; i++) {
     await b.page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(NAMES[i]!);
   }
+  await b.page.getByTestId('tile-packs').click();
   const tiles = b.page.locator('button[aria-pressed]');
   for (const tile of await tiles.all()) {
     const text = await tile.innerText();
@@ -92,8 +93,11 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   }
   await expect(b.page.locator('button[aria-pressed=true]')).toHaveCount(1);
   await expect(b.page.locator('button[aria-pressed=true]')).toContainText(PACK);
+  await b.page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   // The other voting option: a secret ballot, one voter at a time.
+  await b.page.getByTestId('tile-rules').click();
   await b.page.getByRole('radio', { name: 'Secret ballot' }).click();
+  await b.page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await b.page.getByRole('button', { name: 'Start game' }).click();
 
   // Reveal: every civilian gets the same word, and it is one of the pack's.

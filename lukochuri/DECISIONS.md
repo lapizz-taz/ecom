@@ -36,9 +36,11 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 
 - **Vote timer.** The spec has no vote timer setting but says voting closes when the timer ends, so
   there is `voteSec` (0/30/60/90). Default 60 online, off on one phone (the ballot is passed around).
-- **Two imposters need 7 players** whether they come from the setting 2, auto or Double Trouble.
-  With fewer, the round has 1 imposter and carries the notice `TWO_IMPOSTERS_NEED_7` for the host.
-  Chaos may pick 2 from 6 players, as the spec says.
+- **Two imposters need 4 players** (was 7 until 13 Dec 2026, when the owner asked for two
+  imposters to be easy) when they come from the setting 2 or Double Trouble. With fewer, the round
+  has 1 imposter and carries the notice `TWO_IMPOSTERS_NEED_4` for the host. With 4 or 5 players
+  setup says that half the players are imposters and know each other, and still lets the game
+  start. "Auto" still picks 2 only from 7 players. Chaos may pick 2 from 6, as the spec says.
 - **Fairness.** Imposters are picked uniformly among players who have not been imposter in each of
   the last 2 rounds. (The fallback to everyone, for when too few are eligible, cannot happen with
   the player minimums above; it is there so a deal never fails.)
@@ -381,3 +383,38 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   Tap your name, hold the card, tap Done (or "Not me"), and the names come back, in any order;
   names already done are marked and cannot be tapped again. The secret vote works the same way:
   tap your name, pick, confirm. The engine already accepted any order.
+
+## Talk it out, two imposters in one tap, and the 18+ crazy packs (13 Dec 2026)
+
+The owner sent a screen recording of another party app ("like this, very easy steps, not many")
+and asked for two imposters and an 18+ section of crazy, funny words. The mechanics were taken,
+not the look: the screens use Lukochuri's own colours, mascot and type.
+
+- **Talk it out** is the first voting option and the default (it replaces "Vote together"). After
+  the names list, one screen says who starts and shows everyone round a circle in speaking order,
+  with an arrow from the first to the second. The group says a word each and points; then someone
+  holds "Who was it?" (just under a second, so a stray tap does nothing) and the answer shows: the
+  imposters' names and the secret word with its pack. "Play again" deals the next round at once.
+  No typed clues, no discussion timer, no vote screen, no Last Gasp, no scores.
+- The engine ends that round: a new host action `showAnswer` (from clues, discussion or vote) goes
+  to the result with nobody voted out and marks the round `answerOnly`, which scores 0 for
+  everyone. The UI never decides the outcome. The Worker does not accept it (one phone only).
+- Talking it out starts with no clue timer and endless rounds (`playSettings`), so no timer moves
+  the phases on behind the talk screen and "Play again" never runs out of rounds.
+- The secret ballot keeps the full game: clue rounds, discussion, the vote on the phone, the
+  result flip, Last Gasp and scores. The old "vote together" screen (one tap for who the group
+  picked) is gone, since talking it out does the same without a tap.
+- **Setup is one screen**: names in two columns (each with ×, "Add player" focuses the new one,
+  Enter adds the next), saved groups, then three tiles above Start: Imposters (a tap switches 1
+  and 2), Packs and Rules. Packs and Rules open a sheet from the bottom. Rules has the voting
+  style, the mode, imposters, hint, "Imposters know each other", "Imposter never goes first",
+  and, for the secret ballot only, rounds, clue rounds, discussion, clue timer and Last Gasp. The
+  online lobby keeps its own long settings screen and shares the mode and pack pickers.
+- **18+ section**: the packs sheet (and the online lobby) shows the 18+ packs in a section of their
+  own, "18+ · Crazy & spicy", with the same "I am 18 or older" switch as Settings when it is off.
+- **New 18+ packs**, one per language, premium and adult like the other spicy packs: "Crazy Night
+  (18+)" (`en-crazy`, 80 words), "পাগলামি (১৮+)" (`pagla`, 78) and "पागलपन (18+)" (`hi-pagalpan`,
+  79). Funny, embarrassing moments of adult life (group chats, weddings, exes, nosy relatives,
+  office parties); cheeky but nothing explicit, no anatomy, no drugs; no alcohol in the Bangla pack.
+  Three words were taken out after review: a religious official (কাজী অফিস), a weight comment
+  (মোটা হয়ে গেছো) and a mild insult (बेवड़ा).

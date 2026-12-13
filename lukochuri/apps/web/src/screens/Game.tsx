@@ -11,6 +11,7 @@ import { LastGasp } from './game/LastGasp';
 import { Result } from './game/Result';
 import { Reveal } from './game/Reveal';
 import { Scores } from './game/Scores';
+import { TalkAnswer, TalkRound } from './game/Talk';
 import { Vote } from './game/Vote';
 
 const SCREENS: Partial<Record<Phase, (props: { view: PlayerView }) => React.ReactNode>> = {
@@ -25,6 +26,16 @@ const SCREENS: Partial<Record<Phase, (props: { view: PlayerView }) => React.Reac
   gameOver: GameOver,
 };
 
+/** Talk it out: after the cards, one screen to talk and point, then the answer. */
+const TALK_SCREENS: Partial<Record<Phase, (props: { view: PlayerView }) => React.ReactNode>> = {
+  ...SCREENS,
+  clues: TalkRound,
+  discussion: TalkRound,
+  vote: TalkRound,
+  revote: TalkRound,
+  result: TalkAnswer,
+};
+
 /** The one-phone game: the shared table view picks the screen; the phone's clock runs timers. */
 export function Game() {
   const view = useTableView();
@@ -33,6 +44,7 @@ export function Game() {
   const rematch = useApp((s) => s.rematch);
   const leaveGame = useApp((s) => s.leaveGame);
   const go = useApp((s) => s.go);
+  const talk = useApp((s) => s.voteStyle) === 'quick';
   const endsAt = view?.phaseEndsAt ?? null;
 
   const table = useMemo<Table>(
@@ -68,11 +80,17 @@ export function Game() {
   usePhaseSounds(view);
 
   if (!view) return null;
-  const Screen = SCREENS[view.phase];
+  const Screen = (talk ? TALK_SCREENS : SCREENS)[view.phase];
   // Keyed by phase and round so local state (who holds the phone) resets between them.
   return (
     <TableProvider value={table}>
-      {Screen ? <Screen key={`${view.round?.number ?? 0}-${view.phase}`} view={view} /> : null}
+      {Screen ? (
+        <Screen
+          // The talk screen stays put across the clue, discussion and vote phases.
+          key={`${view.round?.number ?? 0}-${talk && Screen === TalkRound ? 'talk' : view.phase}`}
+          view={view}
+        />
+      ) : null}
     </TableProvider>
   );
 }

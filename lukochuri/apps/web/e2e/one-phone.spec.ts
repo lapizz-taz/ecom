@@ -3,6 +3,7 @@ import { chooseCountry } from './welcome';
 
 // A full one-phone game for 4 players over 2 rounds at 360x740: setup, pass-and-peek reveal,
 // clues, discussion, secret ballot, the result flip, Last Gasp, scores and the end screen.
+// And the short way (talking it out, the default): cards, one screen, hold, the answer.
 // Also: the imposter's card never shows the word, and a reload mid-round keeps the game.
 
 const NAMES = ['Rafi', 'তাসনিম', 'Mitu', 'Joy'];
@@ -74,10 +75,13 @@ async function playRound(page: Page, round: number, opts: { reloadMidRound?: boo
   await expect(page.getByRole('heading', { name: 'Discuss' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to the vote' }).click();
 
-  // Voting together (the default): the group decides out loud, one tap records who they picked.
-  await expect(page.getByRole('heading', { name: 'Who did you pick?' })).toBeVisible();
-  await page.getByRole('radio', { name: imposter, exact: true }).click();
-  await page.getByRole('button', { name: `Vote for ${imposter}` }).click();
+  // The secret ballot: tap your name, pick, confirm, and the names come back.
+  for (const voter of NAMES) {
+    await page.getByTestId('name-grid').getByRole('button', { name: voter, exact: true }).click();
+    const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
+    await page.getByRole('radio', { name: target, exact: true }).click();
+    await page.getByRole('button', { name: `Vote for ${target}` }).click();
+  }
 
   // Result: the voted player's card flips to show the role.
   await expect(page.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();
@@ -118,10 +122,14 @@ test('a 4-player one-phone game over 2 rounds', async ({ page }) => {
   for (let i = 0; i < NAMES.length; i++) {
     await page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(NAMES[i]!);
   }
+  // The full game: secret ballot and 3 rounds, both under Rules.
+  await page.getByTestId('tile-rules').click();
+  await page.getByRole('radio', { name: 'Secret ballot' }).click();
   await page
     .getByRole('radiogroup', { name: 'Rounds', exact: true })
     .getByRole('radio', { name: '3' })
     .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
 
   const first = await playRound(page, 1, { reloadMidRound: true });
@@ -240,7 +248,9 @@ test('double trouble: each imposter sees the other on their card, nobody else do
   for (let i = 0; i < names.length; i++) {
     await page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(names[i]!);
   }
+  await page.getByTestId('tile-rules').click();
   await page.getByRole('radio', { name: /Double trouble/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
 
   const partnerOf: Record<string, string | null> = {};
@@ -264,4 +274,75 @@ test('double trouble: each imposter sees the other on their card, nobody else do
   expect(imposters).toHaveLength(2);
   expect(partnerOf[imposters[0]!]).toBe(imposters[1]);
   expect(partnerOf[imposters[1]!]).toBe(imposters[0]);
+});
+
+test('talk it out: two imposters, the cards, one screen, hold, the answer, play again', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await chooseCountry(page);
+  await page.getByRole('button', { name: 'One phone' }).click();
+  for (let i = 0; i < NAMES.length; i++) {
+    await page.getByRole('textbox', { name: `Name ${i + 1}` }).fill(NAMES[i]!);
+  }
+
+  // Two imposters is one tap, from 4 players.
+  const tile = page.getByTestId('tile-imposters');
+  await expect(tile).toHaveAccessibleName('Imposters: One imposter');
+  await tile.click();
+  await expect(tile).toHaveAccessibleName('Imposters: Two imposters');
+  await expect(page.getByText('Half the players are imposters', { exact: false })).toBeVisible();
+
+  // The 18+ packs have a section of their own, behind the age switch.
+  await page.getByTestId('tile-packs').click();
+  const adult = page.getByTestId('adult-packs');
+  await expect(adult.getByRole('button', { name: /Crazy Night/ })).toHaveCount(0);
+  await adult.getByRole('switch', { name: /18 or older/ }).click();
+  await expect(adult.getByRole('button', { name: /Crazy Night/ })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  // The cards, any order; each imposter's card names the other.
+  const imposters: string[] = [];
+  for (const name of NAMES) {
+    await page.getByTestId('name-grid').getByRole('button', { name, exact: true }).click();
+    const card = page.getByTestId('peek-card');
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(page.getByTestId('card-face')).toBeVisible();
+    if (await page.getByTestId('card-imposter').isVisible()) {
+      imposters.push(name);
+      await expect(page.getByTestId('card-partner')).toBeVisible();
+    }
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
+  expect(imposters).toHaveLength(2);
+
+  // One screen: who starts and the way round. No clues to type, no vote.
+  await expect(page.getByTestId('talk-starts')).toContainText('starts');
+  await expect(page.getByTestId('seat')).toHaveCount(NAMES.length);
+
+  // A tap is not enough: it takes a hold.
+  const hold = page.getByTestId('hold-reveal');
+  await hold.click();
+  await expect(page.getByTestId('answer-imposters')).toHaveCount(0);
+  const box = (await hold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(page.getByTestId('answer-imposters')).toBeVisible({ timeout: 3000 });
+  await page.mouse.up();
+  for (const name of imposters) {
+    await expect(page.getByTestId('answer-imposters')).toContainText(name);
+  }
+  await expect(page.getByTestId('result-word')).not.toBeEmpty();
+
+  // Play again: straight into the next round's cards.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.getByText('Round 2')).toBeVisible();
+  await expect(page.getByTestId('name-grid').getByRole('button')).toHaveCount(4);
 });

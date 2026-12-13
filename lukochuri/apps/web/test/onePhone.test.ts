@@ -17,8 +17,8 @@ const catalog = catalogFor();
 const NOW = 1_000_000;
 const names = ['Rafi', 'তাসনিম', 'Mitu', 'Joy'];
 
-function newGame(seed = 7): GameState {
-  const r = buildGame(defaultDraft(DEFAULT_PACKS.bn, 'bn'), names, catalog, {
+function newGame(seed = 7, voteStyle: 'quick' | 'secret' = 'secret'): GameState {
+  const r = buildGame({ ...defaultDraft(DEFAULT_PACKS.bn, 'bn'), voteStyle }, names, catalog, {
     id: 'g',
     seed,
     now: NOW,
@@ -60,14 +60,19 @@ describe('setup', () => {
     expect(checkSetup(d).problem).toBeNull();
   });
 
-  it('warns that two imposters need 7 players, but still allows the start', () => {
+  it('warns that two imposters need 4 players, but still allows the start', () => {
     const d = defaultDraft(DEFAULT_PACKS.bn, 'bn');
     const dt = {
       ...d,
       settings: { ...d.settings, mode: 'doubleTrouble' as const, imposterCount: 2 as const },
     };
-    expect(checkSetup(dt)).toEqual({ problem: null, warning: 'setup.twoNeed7' });
-    expect(checkSetup({ ...dt, names: Array(7).fill('x') }).warning).toBeNull();
+    expect(checkSetup({ ...dt, names: Array(3).fill('x') })).toEqual({
+      problem: null,
+      warning: 'setup.twoNeed4',
+    });
+    // Four or five players: allowed, with a note that half of them are imposters.
+    expect(checkSetup(dt).warning).toBe('setup.twoHalf');
+    expect(checkSetup({ ...dt, names: Array(6).fill('x') }).warning).toBeNull();
     expect(checkSetup({ ...d, settings: { ...d.settings, mode: 'chaos' } }).warning).toBeNull();
   });
 
@@ -129,6 +134,15 @@ describe('who holds the phone', () => {
     const view = viewFor(s, null);
     expect(voteOptions(view, 'p3').sort()).toEqual(['p1', 'p2']);
     expect(voteOptions(view, 'p1')).toEqual(['p2']);
+  });
+
+  it('talking it out has no clue timer and no last round', () => {
+    const d = defaultDraft(DEFAULT_PACKS.bn, 'bn');
+    expect(d.voteStyle).toBe('quick');
+    const s = newGame(7, 'quick');
+    expect(s.settings.rounds).toBe('endless');
+    expect(s.settings.clueTimerSec).toBe(0);
+    expect(newGame(7, 'secret').settings.rounds).toBe(d.settings.rounds);
   });
 
   it('knows when the last round has been scored', () => {
