@@ -5,11 +5,10 @@ import {
   type PublicPlayer,
   type Text,
 } from '@lukochuri/engine';
-import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Frame } from '../../components/Frame';
-import { Mascot } from '../../components/Mascot';
+import { Icon } from '../../components/Icon';
 import { useT } from '../../lib/i18n';
 import { useTable } from '../../lib/table';
 
@@ -24,47 +23,56 @@ export function namesOf(view: PlayerView, ids: string[], join = ', '): string {
   return ids.map((id) => playerOf(view, id)?.name ?? '?').join(join);
 }
 
-/** "Give the phone to NAME": the screen everyone may see between private moments. */
-export function PassPhone({
-  player,
-  lead,
-  after,
-  children,
+/**
+ * Everyone's name, for passing one phone around in any order: tap your name, do your private
+ * thing, come back here. Names already done are marked and cannot be tapped again.
+ */
+export function NameGrid({
+  view,
+  ids,
+  doneIds,
+  doneLabel,
+  onPick,
 }: {
-  player: PublicPlayer;
-  lead: string;
-  /** Who holds the phone after them ("Next: Mitu"); null when they are the last one. */
-  after?: PublicPlayer | null;
-  children?: ReactNode;
+  view: PlayerView;
+  ids: string[];
+  doneIds: readonly string[];
+  doneLabel: string;
+  onPick: (id: string) => void;
 }) {
-  const { t } = useT();
+  const done = new Set(doneIds);
   return (
-    <motion.div
-      key={player.id}
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -40 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-1 flex-col items-center justify-center text-center"
-    >
-      <Mascot size={96} mood="peek" />
-      <p className="mt-6 text-lg text-mist">{lead}</p>
-      <div className="mt-3 flex items-center gap-3">
-        <Avatar avatar={player.avatar} size={48} ring />
-        <h1
-          data-testid="pass-name"
-          className="max-w-[14ch] truncate text-[2.5rem] leading-tight font-extrabold tracking-[-0.03em]"
-        >
-          {player.name}
-        </h1>
-      </div>
-      {after !== undefined && (
-        <p data-testid="pass-after" className="mt-3 max-w-[24ch] truncate text-sm text-fog">
-          {after ? t('pass.next', { name: after.name }) : t('pass.last')}
-        </p>
-      )}
-      {children}
-    </motion.div>
+    <ul data-testid="name-grid" className="grid w-full grid-cols-2 gap-2">
+      {ids.map((id) => {
+        const p = playerOf(view, id);
+        if (!p) return null;
+        const finished = done.has(id);
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              disabled={finished}
+              aria-label={finished ? `${p.name}, ${doneLabel}` : p.name}
+              onClick={() => onPick(id)}
+              className={`flex min-h-16 w-full items-center gap-3 rounded-2xl px-3 text-left transition-[background-color,transform] duration-150 active:scale-[0.97] ${
+                finished ? 'bg-dusk text-fog' : 'bg-dusk-2 hover:bg-dusk-3'
+              }`}
+            >
+              <Avatar avatar={p.avatar} size={36} dim={finished} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{p.name}</span>
+                {finished && (
+                  <span className="flex items-center gap-1 text-xs text-glow">
+                    <Icon name="check" size={12} />
+                    {doneLabel}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -376,3 +376,8 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   options"): the group decides out loud and one tap records who they picked (or nobody, for a
   tie). The secret ballot stays as the second option in game setup. Phones saved before this
   switch to voting together once (store version 2).
+- Seeing the cards and the vote on the phone use a list of everyone's names (13 Dec 2026, the
+  owner: "the names, then click there, then hold to see, then back, then again all names").
+  Tap your name, hold the card, tap Done (or "Not me"), and the names come back, in any order;
+  names already done are marked and cannot be tapped again. The secret vote works the same way:
+  tap your name, pick, confirm. The engine already accepted any order.

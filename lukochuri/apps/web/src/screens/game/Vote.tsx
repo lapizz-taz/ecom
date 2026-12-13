@@ -6,10 +6,10 @@ import { Icon } from '../../components/Icon';
 import { Button } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
-import { afterVoter, nextVoter, seated, voteOptions } from '../../lib/onePhone';
+import { seated, voteOptions } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
-import { GameFrame, namesOf, playerOf } from './shared';
+import { GameFrame, NameGrid, namesOf, playerOf } from './shared';
 
 export function Vote({ view }: { view: PlayerView }) {
   const voteStyle = useApp((s) => s.voteStyle);
@@ -80,60 +80,93 @@ export function Choices({
   );
 }
 
+/** The vote on the phone: everyone's name; tap yours, pick, confirm, and the names come back. */
 function SecretBallot({ view }: { view: PlayerView }) {
-  const voter = playerOf(view, nextVoter(view));
-  if (!voter || !view.round) return null;
-  // Keyed by voter so nobody sees the last person's choice.
-  return <Ballot key={voter.id} view={view} voterId={voter.id} />;
+  const { t, n } = useT();
+  const [holder, setHolder] = useState<string | null>(null);
+  if (!view.round) return null;
+  const ids = seated(view);
+  const doneIds = view.round.votedIds;
+  if (holder && !doneIds.includes(holder) && playerOf(view, holder)) {
+    return <Ballot key={holder} view={view} voterId={holder} onClose={() => setHolder(null)} />;
+  }
+  return (
+    <GameFrame view={view}>
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="mb-6 text-center">
+          <Heading view={view} />
+          <p className="mt-3 font-semibold text-mist">{t('vote.tapYourName')}</p>
+          <p className="tabular mt-1 text-sm text-fog" aria-live="polite">
+            {t('vote.progress', { done: n(doneIds.length), total: n(ids.length) })}
+          </p>
+        </div>
+        <NameGrid
+          view={view}
+          ids={ids}
+          doneIds={doneIds}
+          doneLabel={t('vote.voted')}
+          onPick={(id) => {
+            feedback('tap');
+            setHolder(id);
+          }}
+        />
+      </div>
+    </GameFrame>
+  );
 }
 
-/** One voter's turn: their name, the choices and one confirm. No separate "I'm ready" step. */
-function Ballot({ view, voterId }: { view: PlayerView; voterId: string }) {
-  const { t, n } = useT();
+/** One voter's private moment: the choices and one confirm, then back to the names. */
+function Ballot({
+  view,
+  voterId,
+  onClose,
+}: {
+  view: PlayerView;
+  voterId: string;
+  onClose: () => void;
+}) {
+  const { t } = useT();
   const dispatch = useApp((s) => s.dispatch);
   const [chosen, setChosen] = useState<string | null>(null);
   const voter = playerOf(view, voterId)!;
-  const after = playerOf(view, afterVoter(view)) ?? null;
-  const left = seated(view).length - (view.round?.votedIds.length ?? 0);
   const target = playerOf(view, chosen);
   return (
     <GameFrame
       view={view}
       footer={
-        <Button
-          variant="primary"
-          icon="check"
-          className="w-full"
-          disabled={!target}
-          onClick={() => {
-            if (!target) return;
-            feedback('vote', 'confirm');
-            dispatch({ type: 'castVote', voterId: voter.id, targetId: target.id });
-          }}
-        >
-          {target ? t('vote.confirm', { name: target.name }) : t('vote.prompt')}
-        </Button>
+        <>
+          <Button
+            variant="primary"
+            icon="check"
+            className="w-full"
+            disabled={!target}
+            onClick={() => {
+              if (!target) return;
+              feedback('vote', 'confirm');
+              onClose();
+              dispatch({ type: 'castVote', voterId: voter.id, targetId: target.id });
+            }}
+          >
+            {target ? t('vote.confirm', { name: target.name }) : t('vote.prompt')}
+          </Button>
+          <Button variant="ghost" className="w-full" onClick={onClose}>
+            {t('reveal.notMe')}
+          </Button>
+        </>
       }
     >
       <motion.div
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-1 flex-col justify-center"
       >
-        <div className="mb-5 text-center">
-          <p className="text-mist">{t('reveal.giveTo')}</p>
-          <p
-            data-testid="pass-name"
-            className="mt-1 truncate text-[2rem] leading-tight font-extrabold tracking-[-0.03em]"
-          >
-            {voter.name}
-          </p>
-          <p data-testid="pass-after" className="mt-1 truncate text-sm text-fog">
-            {after ? t('pass.next', { name: after.name }) : t('pass.last')}
-            <span className="sr-only"> · {t('vote.waiting', { count: n(left) })}</span>
-          </p>
-        </div>
+        <p
+          data-testid="pass-name"
+          className="mb-4 truncate text-center text-[2rem] leading-tight font-extrabold tracking-[-0.03em]"
+        >
+          {voter.name}
+        </p>
         <Heading view={view} />
         <Choices
           view={view}

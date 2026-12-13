@@ -94,8 +94,8 @@ describe('translate', () => {
   it('fills placeholders, with Bangla digits in Bangla', () => {
     expect(translate('en', 'clues.round', { n: 2, total: 3 })).toBe('Round 2 of 3');
     expect(translate('bn', 'clues.round', { n: 2, total: 3 })).toBe('রাউন্ড ২ / ৩');
-    expect(translate('bn', 'pass.next', { name: 'Rafi' })).toBe('এরপর: Rafi');
-    expect(translate('en', 'pass.next')).toBe('Next: {name}');
+    expect(translate('bn', 'clues.speaking', { name: 'Rafi' })).toBe('Rafi ক্লু দিচ্ছে');
+    expect(translate('en', 'clues.speaking')).toBe('{name} gives a clue');
   });
 
   it('picks plurals', () => {

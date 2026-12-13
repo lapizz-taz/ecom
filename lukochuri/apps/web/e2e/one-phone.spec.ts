@@ -24,19 +24,26 @@ async function holdCard(page: Page) {
 
 async function revealAll(page: Page) {
   const cards: Record<string, { imposter: boolean; word: string | null; all: string }> = {};
-  for (let i = 0; i < NAMES.length; i++) {
-    const name = await page.getByTestId('pass-name').innerText();
-    expect(cards[name]).toBeUndefined();
-    // Who gets the phone after this player, so nobody has to ask.
-    await expect(page.getByTestId('pass-after')).toHaveText(
-      i < NAMES.length - 1 ? /^Next: \S/ : 'Last one',
-    );
-    // The card is on screen at once, covered until pressed.
+  // Everyone's name is on one screen; "Not me" goes back without using up the turn.
+  const grid = page.getByTestId('name-grid');
+  await grid.getByRole('button', { name: NAMES[0], exact: true }).click();
+  await page.getByRole('button', { name: 'Not me' }).click();
+  await expect(grid.getByRole('button', { name: NAMES[0], exact: true })).toBeEnabled();
+  // Any order works: here, the last name first.
+  const order = [...NAMES].reverse();
+  for (let i = 0; i < order.length; i++) {
+    const name = order[i]!;
+    await grid.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByTestId('pass-name')).toHaveText(name);
+    // The card is covered until pressed, and Done waits until it has been seen.
     await expect(page.getByTestId('card-face')).toBeHidden();
-    const hide = page.getByRole('button', { name: 'Hide and pass on' });
-    await expect(hide).toBeDisabled();
+    const done = page.getByRole('button', { name: 'Done' });
+    await expect(done).toBeDisabled();
     cards[name] = await holdCard(page);
-    await hide.click();
+    await done.click();
+    if (i < order.length - 1) {
+      await expect(grid.getByRole('button', { name: `${name}, Seen it` })).toBeDisabled();
+    }
   }
   const imposters = Object.keys(cards).filter((n) => cards[n]!.imposter);
   const civilians = Object.keys(cards).filter((n) => !cards[n]!.imposter);
@@ -135,7 +142,7 @@ test('a 4-player one-phone game over 2 rounds', async ({ page }) => {
 
   // Play again deals a new game with the same four players.
   await page.getByRole('button', { name: 'Play again' }).click();
-  await expect(page.getByTestId('pass-name')).toBeVisible();
+  await expect(page.getByTestId('name-grid').getByRole('button')).toHaveCount(4);
 });
 
 test('start is blocked with fewer than 3 players', async ({ page }) => {
@@ -237,8 +244,8 @@ test('double trouble: each imposter sees the other on their card, nobody else do
   await page.getByRole('button', { name: 'Start game' }).click();
 
   const partnerOf: Record<string, string | null> = {};
-  for (let i = 0; i < names.length; i++) {
-    const name = await page.getByTestId('pass-name').innerText();
+  for (const name of names) {
+    await page.getByTestId('name-grid').getByRole('button', { name, exact: true }).click();
     const card = page.getByTestId('peek-card');
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -251,7 +258,7 @@ test('double trouble: each imposter sees the other on their card, nobody else do
       await expect(page.getByTestId('card-partner')).toHaveCount(0);
     }
     await page.mouse.up();
-    await page.getByRole('button', { name: 'Hide and pass on' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
   }
   const imposters = Object.keys(partnerOf);
   expect(imposters).toHaveLength(2);

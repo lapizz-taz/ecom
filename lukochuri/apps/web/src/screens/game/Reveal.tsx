@@ -4,96 +4,116 @@ import { useState } from 'react';
 import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
 import { useT } from '../../lib/i18n';
-import { afterReveal, nextToReveal, seated } from '../../lib/onePhone';
+import { seated } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp, usePrivateView } from '../../store/app';
-import { GameFrame, PartnerLine, playerOf, WordText } from './shared';
+import { GameFrame, NameGrid, PartnerLine, playerOf, WordText } from './shared';
 
+/**
+ * Seeing the cards with one phone: everyone's name on one screen. Tap your name, hold the card to
+ * see it, tap Done and the names come back for the next person, in any order.
+ */
 export function Reveal({ view }: { view: PlayerView }) {
   const { t, n } = useT();
   const dispatch = useApp((s) => s.dispatch);
-  const nextId = nextToReveal(view);
-  // Who has looked at the card on screen now; the key below resets it for the next player.
-  const [peeked, setPeeked] = useState<string | null>(null);
-  const mine = usePrivateView(nextId ?? null);
-  const player = playerOf(view, nextId);
-  if (!player || !view.round || !mine?.me?.card) return null;
+  const [holder, setHolder] = useState<string | null>(null);
+  const [peeked, setPeeked] = useState(false);
+  const mine = usePrivateView(holder);
+  if (!view.round) return null;
 
-  const total = seated(view).length;
-  const done = view.round.revealedIds.length;
-  const notices = done === 0 ? view.round.notices : [];
-  const reshuffled = done === 0 && view.round.deckReshuffled;
-  const after = playerOf(view, afterReveal(view)) ?? null;
+  const ids = seated(view);
+  const doneIds = view.round.revealedIds;
+  const player = playerOf(view, holder);
+  const card = player && !doneIds.includes(player.id) ? mine?.me?.card : undefined;
 
-  // One screen per player: whose turn it is, and their covered card. Hold to see, then pass on.
-  return (
-    <GameFrame
-      view={view}
-      footer={
-        <Button
-          variant="primary"
-          className="w-full"
-          disabled={peeked !== player.id}
-          onClick={() => {
-            feedback('pass');
-            dispatch({ type: 'revealDone', playerId: player.id });
-          }}
-        >
-          {t('reveal.next')}
-        </Button>
-      }
-    >
-      {/* No exit animation: the next player's card must be the one on screen at once. */}
-      <motion.div
-        key={player.id}
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="flex flex-1 flex-col items-center justify-center gap-5 text-center"
+  if (player && card) {
+    return (
+      <GameFrame
+        view={view}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              icon="check"
+              className="w-full"
+              disabled={!peeked}
+              onClick={() => {
+                feedback('pass');
+                setHolder(null);
+                dispatch({ type: 'revealDone', playerId: player.id });
+              }}
+            >
+              {t('reveal.done')}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={() => setHolder(null)}>
+              {t('reveal.notMe')}
+            </Button>
+          </>
+        }
       >
-        <div>
-          <p className="text-mist">{t('reveal.giveTo')}</p>
+        <motion.div
+          key={player.id}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-1 flex-col items-center justify-center gap-5 text-center"
+        >
           <h1
             data-testid="pass-name"
-            className="mt-1 max-w-[14ch] truncate text-[2.25rem] leading-tight font-extrabold tracking-[-0.03em]"
+            className="max-w-[14ch] truncate text-[2.25rem] leading-tight font-extrabold tracking-[-0.03em]"
           >
             {player.name}
           </h1>
-          <p data-testid="pass-after" className="mt-1 max-w-[24ch] truncate text-sm text-fog">
-            {after ? t('pass.next', { name: after.name }) : t('pass.last')}
+          <PeekCard
+            card={card}
+            language={view.settings.language}
+            players={view.players}
+            onPeek={() => setPeeked(true)}
+          />
+          <p className="text-sm text-fog">{t('reveal.releaseToHide')}</p>
+        </motion.div>
+      </GameFrame>
+    );
+  }
+
+  const done = doneIds.length;
+  const notices = done === 0 ? view.round.notices : [];
+  const reshuffled = done === 0 && view.round.deckReshuffled;
+  return (
+    <GameFrame view={view}>
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="mb-6 text-center">
+          <div className="flex justify-center">
+            <Mascot size={72} mood="peek" />
+          </div>
+          <h1 className="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+            {t('reveal.tapYourName')}
+          </h1>
+          <p className="tabular mt-2 text-sm text-fog" aria-live="polite">
+            {t('reveal.progress', { done: n(done), total: n(ids.length) })}
           </p>
         </div>
-        <PeekCard
-          card={mine.me.card}
-          language={view.settings.language}
-          players={view.players}
-          onPeek={() => setPeeked(player.id)}
+        <NameGrid
+          view={view}
+          ids={ids}
+          doneIds={doneIds}
+          doneLabel={t('reveal.seen')}
+          onPick={(id) => {
+            feedback('tap');
+            setPeeked(false);
+            setHolder(id);
+          }}
         />
-        <Progress done={done} total={total} />
         {(notices.length > 0 || reshuffled) && (
-          <div className="space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
+          <div className="mt-6 space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
             {reshuffled && <p>{t('notice.reshuffled')}</p>}
             {notices.map((code) => (
               <p key={code}>{t(`notice.${code}`)}</p>
             ))}
           </div>
         )}
-        <p className="sr-only">{t('reveal.waiting', { count: n(total - done) })}</p>
-      </motion.div>
+      </div>
     </GameFrame>
-  );
-}
-
-function Progress({ done, total }: { done: number; total: number }) {
-  return (
-    <div className="flex gap-1.5" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={`h-1.5 w-5 rounded-full transition-colors ${i < done ? 'bg-lantern' : 'bg-dusk-3'}`}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -142,7 +162,7 @@ export function PeekCard({
       onKeyUp={() => show(false)}
       onBlur={() => show(false)}
       onContextMenu={(e) => e.preventDefault()}
-      className={`no-callout relative aspect-[3/4] w-full max-w-[min(16rem,calc((100svh-330px)*0.75))] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
+      className={`no-callout relative aspect-[3/4] w-full max-w-[min(16rem,calc((100svh-360px)*0.75))] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
         open && imposter ? 'bg-lantern text-ember' : 'bg-dusk-2 text-paper'
       }`}
     >

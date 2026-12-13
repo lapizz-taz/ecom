@@ -99,8 +99,8 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   // Reveal: every civilian gets the same word, and it is one of the pack's.
   const civilianWords = new Set<string>();
   let imposter = '';
-  for (let i = 0; i < NAMES.length; i++) {
-    const name = await b.page.getByTestId('pass-name').innerText();
+  for (const name of NAMES) {
+    await b.page.getByTestId('name-grid').getByRole('button', { name, exact: true }).click();
     const card = b.page.getByTestId('peek-card');
     const box = (await card.boundingBox())!;
     await b.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -112,7 +112,7 @@ test('a custom pack shared by link and played on another phone', async ({ browse
       civilianWords.add((await b.page.getByTestId('card-word').innerText()).trim());
     }
     await b.page.mouse.up();
-    await b.page.getByRole('button', { name: 'Hide and pass on' }).click();
+    await b.page.getByRole('button', { name: 'Done' }).click();
   }
   expect(imposter).not.toBe('');
   expect(civilianWords.size).toBe(1);
@@ -123,8 +123,10 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   await expect(b.page.getByTestId('speaker')).toBeVisible();
   await b.page.getByRole('button', { name: 'Everyone has spoken' }).click();
   await b.page.getByRole('button', { name: 'Go to the vote' }).click();
-  for (let i = 0; i < NAMES.length; i++) {
-    const voter = await b.page.getByTestId('pass-name').innerText();
+  // The vote on the phone: tap your name, pick, confirm, and the names come back.
+  for (const voter of NAMES) {
+    await b.page.getByTestId('name-grid').getByRole('button', { name: voter, exact: true }).click();
+    await expect(b.page.getByRole('radio', { name: voter, exact: true })).toHaveCount(0);
     const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
     await b.page.getByRole('radio', { name: target, exact: true }).click();
     await b.page.getByRole('button', { name: `Vote for ${target}` }).click();

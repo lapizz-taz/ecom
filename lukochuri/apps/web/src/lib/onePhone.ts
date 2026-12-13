@@ -101,19 +101,9 @@ export function nextToReveal(view: PlayerView): string | null {
   return waiting(view, view.round?.revealedIds)[0] ?? null;
 }
 
-/** Who gets the phone after the one looking now ("Next: Mitu"), or null for the last one. */
-export function afterReveal(view: PlayerView): string | null {
-  return waiting(view, view.round?.revealedIds)[1] ?? null;
-}
-
 /** Who casts a secret ballot next, or null when everyone has. */
 export function nextVoter(view: PlayerView): string | null {
   return waiting(view, view.round?.votedIds)[0] ?? null;
-}
-
-/** Who votes after the one voting now, or null for the last one. */
-export function afterVoter(view: PlayerView): string | null {
-  return waiting(view, view.round?.votedIds)[1] ?? null;
 }
 
 /** Who a voter may vote for: everyone else, or in a revote the tied players other than them. */
