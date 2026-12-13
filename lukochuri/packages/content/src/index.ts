@@ -38,6 +38,7 @@ import objects from '../packs/objects.json';
 import places from '../packs/places.json';
 import spicy from '../packs/spicy.json';
 import pagla from '../packs/pagla.json';
+import dushtu from '../packs/dushtu.json';
 import streetwear from '../packs/streetwear.json';
 
 export * from './custom';
@@ -68,6 +69,7 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   moviesDrama,
   spicy,
   pagla,
+  dushtu,
   enFood,
   enAnimals,
   enEveryday,

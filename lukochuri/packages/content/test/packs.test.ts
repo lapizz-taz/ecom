@@ -23,7 +23,7 @@ const FREE = [
   'places',
   'objects',
 ];
-const PREMIUM = ['streetwear', 'movies-drama', 'spicy', 'pagla'];
+const PREMIUM = ['streetwear', 'movies-drama', 'spicy', 'pagla', 'dushtu'];
 const EN_FREE = [
   'en-food',
   'en-animals',
@@ -48,7 +48,7 @@ const HI_FREE = [
 ];
 const HI_PREMIUM = ['hi-filmy', 'hi-fashion', 'hi-masala', 'hi-pagalpan'];
 const ALL_PREMIUM = [...PREMIUM, ...EN_PREMIUM, ...HI_PREMIUM];
-const ADULT = ['spicy', 'pagla', 'en-spicy', 'en-crazy', 'hi-masala', 'hi-pagalpan'];
+const ADULT = ['spicy', 'pagla', 'dushtu', 'en-spicy', 'en-crazy', 'hi-masala', 'hi-pagalpan'];
 
 describe('built-in packs', () => {
   it('pass validation', () => {

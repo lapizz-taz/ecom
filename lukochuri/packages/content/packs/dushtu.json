@@ -1,0 +1,1556 @@
+{
+  "id": "dushtu",
+  "lang": "bn",
+  "name": {
+    "en": "Naughty (18+)",
+    "bn": "দুষ্টু (১৮+)"
+  },
+  "emoji": "🔥",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "sex",
+      "en": "Sex",
+      "bn": "সেক্স",
+      "close": {
+        "en": "Romance",
+        "bn": "রোমান্স"
+      },
+      "hints": [
+        {
+          "en": "Bedroom",
+          "bn": "বেডরুম"
+        },
+        {
+          "en": "Grown-ups only activity",
+          "bn": "শুধু বড়দের কাজ"
+        }
+      ]
+    },
+    {
+      "id": "condom",
+      "en": "Condom",
+      "bn": "কনডম",
+      "close": {
+        "en": "Balloon",
+        "bn": "বেলুন"
+      },
+      "hints": [
+        {
+          "en": "Protection",
+          "bn": "সুরক্ষা"
+        },
+        {
+          "en": "Whispered request at pharmacy",
+          "bn": "ফার্মেসিতে ফিসফিস করে চাওয়া"
+        }
+      ]
+    },
+    {
+      "id": "dildo",
+      "en": "Dildo",
+      "bn": "ডিলডো",
+      "close": {
+        "en": "Massager",
+        "bn": "ম্যাসাজার"
+      },
+      "hints": [
+        {
+          "en": "Toy",
+          "bn": "খেলনা"
+        },
+        {
+          "en": "Lonely night companion",
+          "bn": "একা রাতের সঙ্গী"
+        }
+      ]
+    },
+    {
+      "id": "vibrator",
+      "en": "Vibrator",
+      "bn": "ভাইব্রেটর",
+      "close": {
+        "en": "Electric toothbrush",
+        "bn": "ইলেকট্রিক টুথব্রাশ"
+      },
+      "hints": [
+        {
+          "en": "Buzzing",
+          "bn": "ভোঁ ভোঁ শব্দ"
+        },
+        {
+          "en": "Needs batteries, hidden drawer",
+          "bn": "ব্যাটারি লাগে, ড্রয়ারে লুকানো"
+        }
+      ]
+    },
+    {
+      "id": "lingerie",
+      "en": "Lingerie",
+      "bn": "লঞ্জারি",
+      "close": {
+        "en": "Babydoll",
+        "bn": "বেবিডল"
+      },
+      "hints": [
+        {
+          "en": "Lace",
+          "bn": "লেস"
+        },
+        {
+          "en": "Worn for someone special",
+          "bn": "বিশেষ কারো জন্য পরা"
+        }
+      ]
+    },
+    {
+      "id": "french-kiss",
+      "en": "French kiss",
+      "bn": "ফ্রেঞ্চ কিস",
+      "close": {
+        "en": "Peck on the cheek",
+        "bn": "গালে চুমু"
+      },
+      "hints": [
+        {
+          "en": "Tongue",
+          "bn": "জিভ"
+        },
+        {
+          "en": "How the movie date ends",
+          "bn": "সিনেমা ডেট যেভাবে শেষ হয়"
+        }
+      ]
+    },
+    {
+      "id": "hickey",
+      "en": "Hickey",
+      "bn": "হিকি",
+      "close": {
+        "en": "Bruise",
+        "bn": "কালশিটে দাগ"
+      },
+      "hints": [
+        {
+          "en": "Neck mark",
+          "bn": "গলায় দাগ"
+        },
+        {
+          "en": "Hidden with a scarf",
+          "bn": "ওড়না দিয়ে ঢাকা"
+        }
+      ],
+      "aliases": ["Love bite"]
+    },
+    {
+      "id": "one-night-stand",
+      "en": "One night stand",
+      "bn": "ওয়ান নাইট স্ট্যান্ড",
+      "close": {
+        "en": "Fling",
+        "bn": "ফ্লিং"
+      },
+      "hints": [
+        {
+          "en": "No names",
+          "bn": "নাম জানা নেই"
+        },
+        {
+          "en": "Gone before breakfast",
+          "bn": "সকালের আগেই উধাও"
+        }
+      ]
+    },
+    {
+      "id": "booty-call",
+      "en": "Booty call",
+      "bn": "বুটি কল",
+      "close": {
+        "en": "Midnight text",
+        "bn": "মাঝরাতের মেসেজ"
+      },
+      "hints": [
+        {
+          "en": "2 AM",
+          "bn": "রাত দুইটা"
+        },
+        {
+          "en": "You up? Come over",
+          "bn": "জেগে আছো? চলে আসো"
+        }
+      ]
+    },
+    {
+      "id": "basor-raat",
+      "en": "Basor Raat",
+      "bn": "বাসর রাত",
+      "close": {
+        "en": "Fulshojja",
+        "bn": "ফুলশয্যা"
+      },
+      "hints": [
+        {
+          "en": "Flower bed",
+          "bn": "ফুলে সাজানো খাট"
+        },
+        {
+          "en": "Newlyweds, finally alone",
+          "bn": "নবদম্পতি, অবশেষে একা"
+        }
+      ],
+      "aliases": ["Bashor Raat", "Wedding night"]
+    },
+    {
+      "id": "sex-toy",
+      "en": "Sex toy",
+      "bn": "সেক্স টয়",
+      "close": {
+        "en": "Stress ball",
+        "bn": "স্ট্রেস বল"
+      },
+      "hints": [
+        {
+          "en": "Secret box",
+          "bn": "গোপন বাক্স"
+        },
+        {
+          "en": "Hidden in the closet",
+          "bn": "আলমারিতে লুকানো"
+        }
+      ]
+    },
+    {
+      "id": "fluffy-handcuffs",
+      "en": "Fluffy handcuffs",
+      "bn": "ফ্লাফি হ্যান্ডকাফ",
+      "close": {
+        "en": "Police handcuffs",
+        "bn": "পুলিশের হাতকড়া"
+      },
+      "hints": [
+        {
+          "en": "Pink and soft",
+          "bn": "গোলাপি, তুলতুলে"
+        },
+        {
+          "en": "Playful arrest at the bedpost",
+          "bn": "খাটের সাথে মজার গ্রেপ্তার"
+        }
+      ]
+    },
+    {
+      "id": "striptease",
+      "en": "Striptease",
+      "bn": "স্ট্রিপটিজ",
+      "close": {
+        "en": "Belly dance",
+        "bn": "বেলি ড্যান্স"
+      },
+      "hints": [
+        {
+          "en": "Slowly",
+          "bn": "ধীরে ধীরে"
+        },
+        {
+          "en": "Clothes off to music",
+          "bn": "গানের তালে কাপড় খোলা"
+        }
+      ]
+    },
+    {
+      "id": "porn",
+      "en": "Porn",
+      "bn": "পর্ন",
+      "close": {
+        "en": "Romantic movie",
+        "bn": "রোমান্টিক সিনেমা"
+      },
+      "hints": [
+        {
+          "en": "Late-night tab",
+          "bn": "রাতের গোপন ট্যাব"
+        },
+        {
+          "en": "Clear the history after",
+          "bn": "পরে হিস্ট্রি মুছে ফেলো"
+        }
+      ],
+      "aliases": ["Blue film", "Porn video"]
+    },
+    {
+      "id": "nude-photo",
+      "en": "Nude photo",
+      "bn": "নুড ছবি",
+      "close": {
+        "en": "Selfie",
+        "bn": "সেলফি"
+      },
+      "hints": [
+        {
+          "en": "Delete it",
+          "bn": "ডিলিট করো"
+        },
+        {
+          "en": "Never in the family group",
+          "bn": "ফ্যামিলি গ্রুপে ভুলেও না"
+        }
+      ],
+      "aliases": ["Nudes"]
+    },
+    {
+      "id": "sexting",
+      "en": "Sexting",
+      "bn": "সেক্সটিং",
+      "close": {
+        "en": "Flirty text",
+        "bn": "ফ্লার্টি মেসেজ"
+      },
+      "hints": [
+        {
+          "en": "Naughty chat",
+          "bn": "দুষ্টু চ্যাট"
+        },
+        {
+          "en": "Phone kept face down",
+          "bn": "ফোন উল্টো করে রাখা"
+        }
+      ]
+    },
+    {
+      "id": "foreplay",
+      "en": "Foreplay",
+      "bn": "ফোরপ্লে",
+      "close": {
+        "en": "Warm-up",
+        "bn": "ওয়ার্ম আপ"
+      },
+      "hints": [
+        {
+          "en": "Before the main",
+          "bn": "আসল খেলার আগে"
+        },
+        {
+          "en": "Don't skip this part",
+          "bn": "এই অংশ বাদ দিও না"
+        }
+      ]
+    },
+    {
+      "id": "orgasm",
+      "en": "Orgasm",
+      "bn": "অর্গাজম",
+      "close": {
+        "en": "Climax",
+        "bn": "ক্লাইম্যাক্স"
+      },
+      "hints": [
+        {
+          "en": "Peak",
+          "bn": "চূড়া"
+        },
+        {
+          "en": "Toes curl, eyes close",
+          "bn": "পায়ের আঙুল কুঁকড়ে যায়"
+        }
+      ]
+    },
+    {
+      "id": "moaning",
+      "en": "Moaning",
+      "bn": "শীৎকার",
+      "close": {
+        "en": "Snoring",
+        "bn": "নাক ডাকা"
+      },
+      "hints": [
+        {
+          "en": "Night sounds",
+          "bn": "রাতের আওয়াজ"
+        },
+        {
+          "en": "Turn the music up",
+          "bn": "গান জোরে চালাও"
+        }
+      ],
+      "aliases": ["Moan", "Shitkar"]
+    },
+    {
+      "id": "quickie",
+      "en": "Quickie",
+      "bn": "কুইকি",
+      "close": {
+        "en": "Power nap",
+        "bn": "পাওয়ার ন্যাপ"
+      },
+      "hints": [
+        {
+          "en": "Five minutes",
+          "bn": "পাঁচ মিনিট"
+        },
+        {
+          "en": "Before the guests arrive",
+          "bn": "মেহমান আসার আগেই"
+        }
+      ]
+    },
+    {
+      "id": "emergency-pill",
+      "en": "Emergency pill",
+      "bn": "ইমার্জেন্সি পিল",
+      "close": {
+        "en": "Vitamin tablet",
+        "bn": "ভিটামিন ট্যাবলেট"
+      },
+      "hints": [
+        {
+          "en": "Oops",
+          "bn": "ভুল হয়ে গেছে"
+        },
+        {
+          "en": "Within 72 hours",
+          "bn": "৭২ ঘণ্টার মধ্যে"
+        }
+      ],
+      "aliases": ["Morning-after pill"]
+    },
+    {
+      "id": "pregnancy-test",
+      "en": "Pregnancy test",
+      "bn": "প্রেগন্যান্সি টেস্ট",
+      "close": {
+        "en": "Blood test",
+        "bn": "রক্ত পরীক্ষা"
+      },
+      "hints": [
+        {
+          "en": "Two lines",
+          "bn": "দুই দাগ"
+        },
+        {
+          "en": "Holding breath in the bathroom",
+          "bn": "বাথরুমে দম আটকে অপেক্ষা"
+        }
+      ]
+    },
+    {
+      "id": "birth-control-pill",
+      "en": "Birth control pill",
+      "bn": "বার্থ কন্ট্রোল পিল",
+      "close": {
+        "en": "Calcium tablet",
+        "bn": "ক্যালসিয়াম ট্যাবলেট"
+      },
+      "hints": [
+        {
+          "en": "Every day",
+          "bn": "রোজ একটা"
+        },
+        {
+          "en": "Not ready for babies",
+          "bn": "এখনই বাচ্চা না"
+        }
+      ],
+      "aliases": ["Khabar bori", "The pill"]
+    },
+    {
+      "id": "sex-education",
+      "en": "Sex education",
+      "bn": "যৌনশিক্ষা",
+      "close": {
+        "en": "Biology class",
+        "bn": "বায়োলজি ক্লাস"
+      },
+      "hints": [
+        {
+          "en": "Awkward lesson",
+          "bn": "অস্বস্তির পাঠ"
+        },
+        {
+          "en": "What parents never explained",
+          "bn": "যা বাবা-মা কখনো বোঝায়নি"
+        }
+      ],
+      "aliases": ["Jouno shikkha"]
+    },
+    {
+      "id": "virginity",
+      "en": "Virginity",
+      "bn": "ভার্জিনিটি",
+      "close": {
+        "en": "First kiss",
+        "bn": "প্রথম চুমু"
+      },
+      "hints": [
+        {
+          "en": "First time",
+          "bn": "প্রথমবার"
+        },
+        {
+          "en": "Lost once, never found",
+          "bn": "একবার হারালে আর ফেরে না"
+        }
+      ],
+      "aliases": ["Virgin"]
+    },
+    {
+      "id": "threesome",
+      "en": "Threesome",
+      "bn": "থ্রিসাম",
+      "close": {
+        "en": "Love triangle",
+        "bn": "ত্রিভুজ প্রেম"
+      },
+      "hints": [
+        {
+          "en": "Crowded bed",
+          "bn": "ভিড় খাট"
+        },
+        {
+          "en": "One bed, three people",
+          "bn": "এক খাটে তিনজন"
+        }
+      ]
+    },
+    {
+      "id": "friends-with-benefits",
+      "en": "Friends with benefits",
+      "bn": "ফ্রেন্ডস উইথ বেনিফিটস",
+      "close": {
+        "en": "Situationship",
+        "bn": "সিচুয়েশনশিপ"
+      },
+      "hints": [
+        {
+          "en": "No labels",
+          "bn": "কোনো লেবেল নেই"
+        },
+        {
+          "en": "Just buddies, but more",
+          "bn": "শুধু বন্ধু, তবে আরেকটু বেশি"
+        }
+      ],
+      "aliases": ["FWB"]
+    },
+    {
+      "id": "squeaky-bed",
+      "en": "Squeaky bed",
+      "bn": "খাটের ক্যাঁচক্যাঁচ",
+      "close": {
+        "en": "Creaky door",
+        "bn": "দরজার ক্যাঁচক্যাঁচ"
+      },
+      "hints": [
+        {
+          "en": "Noise",
+          "bn": "আওয়াজ"
+        },
+        {
+          "en": "Old wooden khat complains",
+          "bn": "পুরোনো কাঠের খাট নালিশ করে"
+        }
+      ],
+      "aliases": ["Bed squeaking"]
+    },
+    {
+      "id": "lube",
+      "en": "Lube",
+      "bn": "লুব",
+      "close": {
+        "en": "Coconut oil",
+        "bn": "নারকেল তেল"
+      },
+      "hints": [
+        {
+          "en": "Slippery",
+          "bn": "পিচ্ছিল"
+        },
+        {
+          "en": "Makes everything smoother",
+          "bn": "সবকিছু মসৃণ করে"
+        }
+      ],
+      "aliases": ["Lubricant"]
+    },
+    {
+      "id": "massage-oil",
+      "en": "Massage oil",
+      "bn": "ম্যাসাজ অয়েল",
+      "close": {
+        "en": "Body lotion",
+        "bn": "বডি লোশন"
+      },
+      "hints": [
+        {
+          "en": "Candles",
+          "bn": "মোমবাতি"
+        },
+        {
+          "en": "Warm hands, slow back rub",
+          "bn": "গরম হাতে পিঠ মালিশ"
+        }
+      ]
+    },
+    {
+      "id": "lap-dance",
+      "en": "Lap dance",
+      "bn": "ল্যাপ ড্যান্স",
+      "close": {
+        "en": "Slow dance",
+        "bn": "স্লো ড্যান্স"
+      },
+      "hints": [
+        {
+          "en": "On the chair",
+          "bn": "চেয়ারে বসিয়ে"
+        },
+        {
+          "en": "No touching, only watching",
+          "bn": "হাত না, শুধু দেখো"
+        }
+      ]
+    },
+    {
+      "id": "pole-dance",
+      "en": "Pole dance",
+      "bn": "পোল ড্যান্স",
+      "close": {
+        "en": "Belly dance",
+        "bn": "বেলি ড্যান্স"
+      },
+      "hints": [
+        {
+          "en": "Metal bar",
+          "bn": "লোহার খুঁটি"
+        },
+        {
+          "en": "Spinning in heels",
+          "bn": "হিল পরে ঘুরপাক"
+        }
+      ]
+    },
+    {
+      "id": "blindfold",
+      "en": "Blindfold",
+      "bn": "চোখ বাঁধা",
+      "close": {
+        "en": "Sleep mask",
+        "bn": "ঘুমের মাস্ক"
+      },
+      "hints": [
+        {
+          "en": "Can't see",
+          "bn": "কিছুই দেখা যায় না"
+        },
+        {
+          "en": "Silk scarf, all dark",
+          "bn": "সিল্কের কাপড়ে সব অন্ধকার"
+        }
+      ]
+    },
+    {
+      "id": "gopon-rog-poster",
+      "en": "Gopon rog poster",
+      "bn": "গোপন রোগের পোস্টার",
+      "close": {
+        "en": "Herbal medicine",
+        "bn": "হারবাল ওষুধ"
+      },
+      "hints": [
+        {
+          "en": "Wall ads",
+          "bn": "দেয়ালের বিজ্ঞাপন"
+        },
+        {
+          "en": "Bus stand canvasser shouting",
+          "bn": "বাসস্ট্যান্ডের ক্যানভাসার"
+        }
+      ]
+    },
+    {
+      "id": "choti-golpo",
+      "en": "Choti golpo",
+      "bn": "চটি গল্প",
+      "close": {
+        "en": "Romance novel",
+        "bn": "রোমান্টিক উপন্যাস"
+      },
+      "hints": [
+        {
+          "en": "Secret reading",
+          "bn": "গোপনে পড়া"
+        },
+        {
+          "en": "Read under the blanket",
+          "bn": "কম্বলের নিচে পড়া"
+        }
+      ],
+      "aliases": ["Choti", "Erotic story"]
+    },
+    {
+      "id": "bikini",
+      "en": "Bikini",
+      "bn": "বিকিনি",
+      "close": {
+        "en": "Swimsuit",
+        "bn": "সুইমস্যুট"
+      },
+      "hints": [
+        {
+          "en": "Beach",
+          "bn": "সমুদ্র সৈকত"
+        },
+        {
+          "en": "Two tiny pieces",
+          "bn": "দুই টুকরো ছোট্ট কাপড়"
+        }
+      ]
+    },
+    {
+      "id": "thong",
+      "en": "Thong",
+      "bn": "থং",
+      "close": {
+        "en": "Panty",
+        "bn": "প্যান্টি"
+      },
+      "hints": [
+        {
+          "en": "Tiny",
+          "bn": "একদম ছোট"
+        },
+        {
+          "en": "Only a string behind",
+          "bn": "পেছনে শুধু সুতা"
+        }
+      ]
+    },
+    {
+      "id": "bra",
+      "en": "Bra",
+      "bn": "ব্রা",
+      "close": {
+        "en": "Vest",
+        "bn": "গেঞ্জি"
+      },
+      "hints": [
+        {
+          "en": "Hooks",
+          "bn": "হুক"
+        },
+        {
+          "en": "One-handed unhooking skill",
+          "bn": "এক হাতে খোলার দক্ষতা"
+        }
+      ]
+    },
+    {
+      "id": "boxer-shorts",
+      "en": "Boxer shorts",
+      "bn": "বক্সার",
+      "close": {
+        "en": "Briefs",
+        "bn": "জাঙ্গিয়া"
+      },
+      "hints": [
+        {
+          "en": "Heart print",
+          "bn": "হার্ট প্রিন্ট"
+        },
+        {
+          "en": "Loose, under the trousers",
+          "bn": "প্যান্টের নিচে ঢিলেঢালা"
+        }
+      ],
+      "aliases": ["Boxer", "Boxers"]
+    },
+    {
+      "id": "strip-poker",
+      "en": "Strip poker",
+      "bn": "স্ট্রিপ পোকার",
+      "close": {
+        "en": "Truth or dare",
+        "bn": "ট্রুথ অর ডেয়ার"
+      },
+      "hints": [
+        {
+          "en": "Cards",
+          "bn": "তাস"
+        },
+        {
+          "en": "Lose a hand, lose clothes",
+          "bn": "হারলেই এক কাপড় খোলো"
+        }
+      ]
+    },
+    {
+      "id": "making-out",
+      "en": "Making out",
+      "bn": "মেকআউট",
+      "close": {
+        "en": "Cuddling",
+        "bn": "জড়িয়ে ধরা"
+      },
+      "hints": [
+        {
+          "en": "Lips locked",
+          "bn": "ঠোঁটে ঠোঁট"
+        },
+        {
+          "en": "Lips busy, no talking",
+          "bn": "ঠোঁট ব্যস্ত, কথা বন্ধ"
+        }
+      ],
+      "aliases": ["Make out"]
+    },
+    {
+      "id": "room-date",
+      "en": "Room date",
+      "bn": "রুম ডেট",
+      "close": {
+        "en": "Coffee date",
+        "bn": "কফি ডেট"
+      },
+      "hints": [
+        {
+          "en": "Empty flat",
+          "bn": "ফাঁকা বাসা"
+        },
+        {
+          "en": "Parents out of town",
+          "bn": "বাবা-মা গ্রামে গেছে"
+        }
+      ]
+    },
+    {
+      "id": "do-not-disturb-sign",
+      "en": "Do not disturb sign",
+      "bn": "ডু নট ডিস্টার্ব",
+      "close": {
+        "en": "Room service",
+        "bn": "রুম সার্ভিস"
+      },
+      "hints": [
+        {
+          "en": "Door handle",
+          "bn": "দরজার হাতলে ঝোলানো"
+        },
+        {
+          "en": "Hotel room, busy inside",
+          "bn": "হোটেলের রুম, ভেতরে ব্যস্ত"
+        }
+      ],
+      "aliases": ["Do not disturb", "DND"]
+    },
+    {
+      "id": "spooning",
+      "en": "Spooning",
+      "bn": "স্পুনিং",
+      "close": {
+        "en": "Bear hug",
+        "bn": "শক্ত করে জড়ানো"
+      },
+      "hints": [
+        {
+          "en": "Side by side",
+          "bn": "পাশাপাশি শোয়া"
+        },
+        {
+          "en": "Hugged from behind in bed",
+          "bn": "পেছন থেকে জড়িয়ে শোয়া"
+        }
+      ]
+    },
+    {
+      "id": "sugar-daddy",
+      "en": "Sugar daddy",
+      "bn": "সুগার ড্যাডি",
+      "close": {
+        "en": "Rich uncle",
+        "bn": "বড়লোক আঙ্কেল"
+      },
+      "hints": [
+        {
+          "en": "Expensive gifts",
+          "bn": "দামি উপহার"
+        },
+        {
+          "en": "Older, rich, pays everything",
+          "bn": "বয়স বেশি, টাকাও বেশি"
+        }
+      ]
+    },
+    {
+      "id": "sexy",
+      "en": "Sexy",
+      "bn": "সেক্সি",
+      "close": {
+        "en": "Cute",
+        "bn": "কিউট"
+      },
+      "hints": [
+        {
+          "en": "Hot",
+          "bn": "হট"
+        },
+        {
+          "en": "Makes people whistle",
+          "bn": "দেখলে সিটি বাজে"
+        }
+      ]
+    },
+    {
+      "id": "turn-on",
+      "en": "Turn-on",
+      "bn": "টার্ন অন",
+      "close": {
+        "en": "Turn-off",
+        "bn": "টার্ন অফ"
+      },
+      "hints": [
+        {
+          "en": "Spark",
+          "bn": "স্পার্ক"
+        },
+        {
+          "en": "What gets you going",
+          "bn": "যা দেখলে মন চঞ্চল হয়"
+        }
+      ]
+    },
+    {
+      "id": "horny",
+      "en": "Horny",
+      "bn": "হর্নি",
+      "close": {
+        "en": "Hungry",
+        "bn": "ক্ষুধার্ত"
+      },
+      "hints": [
+        {
+          "en": "In the mood",
+          "bn": "মুডে আছে"
+        },
+        {
+          "en": "Only one thing on mind",
+          "bn": "মাথায় শুধু একটাই চিন্তা"
+        }
+      ]
+    },
+    {
+      "id": "fetish",
+      "en": "Fetish",
+      "bn": "ফেটিশ",
+      "close": {
+        "en": "Hobby",
+        "bn": "শখ"
+      },
+      "hints": [
+        {
+          "en": "Weird liking",
+          "bn": "অদ্ভুত পছন্দ"
+        },
+        {
+          "en": "Feet, leather, uniforms",
+          "bn": "পা, লেদার, ইউনিফর্ম"
+        }
+      ]
+    },
+    {
+      "id": "roleplay",
+      "en": "Roleplay",
+      "bn": "রোলপ্লে",
+      "close": {
+        "en": "Costume party",
+        "bn": "কস্টিউম পার্টি"
+      },
+      "hints": [
+        {
+          "en": "Pretend",
+          "bn": "অভিনয়"
+        },
+        {
+          "en": "Nurse costume, tonight only",
+          "bn": "আজ রাতে নার্সের সাজ"
+        }
+      ]
+    },
+    {
+      "id": "dirty-talk",
+      "en": "Dirty talk",
+      "bn": "ডার্টি টক",
+      "close": {
+        "en": "Sweet talk",
+        "bn": "মিষ্টি কথা"
+      },
+      "hints": [
+        {
+          "en": "Whispers",
+          "bn": "কানে কানে"
+        },
+        {
+          "en": "Naughty words in bed",
+          "bn": "বিছানায় দুষ্টু কথা"
+        }
+      ]
+    },
+    {
+      "id": "shower-together",
+      "en": "Shower together",
+      "bn": "একসাথে গোসল",
+      "close": {
+        "en": "Bubble bath",
+        "bn": "বাবল বাথ"
+      },
+      "hints": [
+        {
+          "en": "Saving water",
+          "bn": "পানি বাঁচানো"
+        },
+        {
+          "en": "Bathroom for two",
+          "bn": "দুজনের বাথরুম"
+        }
+      ]
+    },
+    {
+      "id": "nude-beach",
+      "en": "Nude beach",
+      "bn": "নুড বিচ",
+      "close": {
+        "en": "Sea beach",
+        "bn": "সি বিচ"
+      },
+      "hints": [
+        {
+          "en": "No clothes",
+          "bn": "কাপড় নেই"
+        },
+        {
+          "en": "Sunbathing with nothing on",
+          "bn": "রোদ পোহানো, গায়ে কিছু নেই"
+        }
+      ]
+    },
+    {
+      "id": "cleavage",
+      "en": "Cleavage",
+      "bn": "ক্লিভেজ",
+      "close": {
+        "en": "Deep neck",
+        "bn": "ডিপ নেক"
+      },
+      "hints": [
+        {
+          "en": "Peek",
+          "bn": "উঁকি"
+        },
+        {
+          "en": "Eyes up here, please",
+          "bn": "চোখ উপরে রাখুন"
+        }
+      ]
+    },
+    {
+      "id": "wardrobe-malfunction",
+      "en": "Wardrobe malfunction",
+      "bn": "ওয়ারড্রোব ম্যালফাংশন",
+      "close": {
+        "en": "Torn pants",
+        "bn": "প্যান্ট ছেঁড়া"
+      },
+      "hints": [
+        {
+          "en": "Oops moment",
+          "bn": "উফ মুহূর্ত"
+        },
+        {
+          "en": "Dress slips on stage",
+          "bn": "স্টেজে জামা সরে যায়"
+        }
+      ]
+    },
+    {
+      "id": "size-matters",
+      "en": "Size matters",
+      "bn": "সাইজ ম্যাটার্স",
+      "close": {
+        "en": "Height matters",
+        "bn": "হাইট ম্যাটার্স"
+      },
+      "hints": [
+        {
+          "en": "Inches",
+          "bn": "ইঞ্চি"
+        },
+        {
+          "en": "Is bigger really better?",
+          "bn": "বড় হলেই কি ভালো?"
+        }
+      ]
+    },
+    {
+      "id": "night-video-call",
+      "en": "Night video call",
+      "bn": "রাতের ভিডিও কল",
+      "close": {
+        "en": "Voice call",
+        "bn": "ভয়েস কল"
+      },
+      "hints": [
+        {
+          "en": "Headphones",
+          "bn": "হেডফোন"
+        },
+        {
+          "en": "Door locked, camera on",
+          "bn": "দরজা বন্ধ, ক্যামেরা অন"
+        }
+      ]
+    },
+    {
+      "id": "makeup-sex",
+      "en": "Makeup sex",
+      "bn": "মেকআপ সেক্স",
+      "close": {
+        "en": "Apology gift",
+        "bn": "সরি গিফট"
+      },
+      "hints": [
+        {
+          "en": "After a fight",
+          "bn": "ঝগড়ার পর"
+        },
+        {
+          "en": "Argument ends in bed",
+          "bn": "ঝগড়া শেষ বিছানায়"
+        }
+      ]
+    },
+    {
+      "id": "backseat-romance",
+      "en": "Backseat romance",
+      "bn": "ব্যাকসিট রোমান্স",
+      "close": {
+        "en": "Long drive",
+        "bn": "লং ড্রাইভ"
+      },
+      "hints": [
+        {
+          "en": "Parked car",
+          "bn": "পার্ক করা গাড়ি"
+        },
+        {
+          "en": "Foggy windows, nobody around",
+          "bn": "কাঁচ ঘোলা, আশেপাশে কেউ নেই"
+        }
+      ]
+    },
+    {
+      "id": "walk-of-shame",
+      "en": "Walk of shame",
+      "bn": "ওয়াক অফ শেম",
+      "close": {
+        "en": "Morning jog",
+        "bn": "সকালের জগিং"
+      },
+      "hints": [
+        {
+          "en": "Yesterday's clothes",
+          "bn": "কালকের জামা"
+        },
+        {
+          "en": "Sneaking home at dawn",
+          "bn": "ভোরে চুপিচুপি বাসায় ফেরা"
+        }
+      ]
+    },
+    {
+      "id": "sexologist",
+      "en": "Sexologist",
+      "bn": "সেক্সোলজিস্ট",
+      "close": {
+        "en": "Gynaecologist",
+        "bn": "গাইনি ডাক্তার"
+      },
+      "hints": [
+        {
+          "en": "Secret doctor",
+          "bn": "গোপন ডাক্তার"
+        },
+        {
+          "en": "Bedroom problem specialist",
+          "bn": "বেডরুম সমস্যার বিশেষজ্ঞ"
+        }
+      ]
+    },
+    {
+      "id": "mom-knocking",
+      "en": "Mom knocking",
+      "bn": "আম্মুর দরজা নক",
+      "close": {
+        "en": "Doorbell",
+        "bn": "কলিং বেল"
+      },
+      "hints": [
+        {
+          "en": "Bad timing",
+          "bn": "ভুল সময়"
+        },
+        {
+          "en": "Right at the best moment",
+          "bn": "ঠিক আসল মুহূর্তে"
+        }
+      ],
+      "aliases": ["Ammu knocking"]
+    },
+    {
+      "id": "body-count",
+      "en": "Body count",
+      "bn": "বডি কাউন্ট",
+      "close": {
+        "en": "Number of exes",
+        "bn": "এক্সের সংখ্যা"
+      },
+      "hints": [
+        {
+          "en": "Past number",
+          "bn": "অতীতের হিসাব"
+        },
+        {
+          "en": "How many before me?",
+          "bn": "আমার আগে কতজন?"
+        }
+      ]
+    },
+    {
+      "id": "topless",
+      "en": "Topless",
+      "bn": "টপলেস",
+      "close": {
+        "en": "Sleeveless",
+        "bn": "স্লিভলেস"
+      },
+      "hints": [
+        {
+          "en": "Shirt off",
+          "bn": "শার্ট খোলা"
+        },
+        {
+          "en": "Nothing above the waist",
+          "bn": "কোমরের ওপরে কিছু নেই"
+        }
+      ]
+    },
+    {
+      "id": "strip-club",
+      "en": "Strip club",
+      "bn": "স্ট্রিপ ক্লাব",
+      "close": {
+        "en": "Night club",
+        "bn": "নাইট ক্লাব"
+      },
+      "hints": [
+        {
+          "en": "Throwing dollars",
+          "bn": "ডলার ছোড়া"
+        },
+        {
+          "en": "Poles, lights, dancers",
+          "bn": "খুঁটি, আলো, নাচিয়ে"
+        }
+      ]
+    },
+    {
+      "id": "adult-shop",
+      "en": "Adult shop",
+      "bn": "অ্যাডাল্ট শপ",
+      "close": {
+        "en": "Gift shop",
+        "bn": "গিফট শপ"
+      },
+      "hints": [
+        {
+          "en": "Abroad",
+          "bn": "বিদেশে"
+        },
+        {
+          "en": "Shelves of naughty toys",
+          "bn": "দুষ্টু খেলনার তাক"
+        }
+      ],
+      "aliases": ["Sex shop"]
+    },
+    {
+      "id": "18-plus-warning",
+      "en": "18+ warning",
+      "bn": "১৮+ সতর্কবার্তা",
+      "close": {
+        "en": "Spoiler alert",
+        "bn": "স্পয়লার অ্যালার্ট"
+      },
+      "hints": [
+        {
+          "en": "Age check",
+          "bn": "বয়স যাচাই"
+        },
+        {
+          "en": "Click yes, I'm old enough",
+          "bn": "হ্যাঁ চাপুন, বয়স হয়েছে"
+        }
+      ],
+      "aliases": ["Eighteen plus warning", "Adult warning"]
+    },
+    {
+      "id": "incognito-mode",
+      "en": "Incognito mode",
+      "bn": "ইনকগনিটো মোড",
+      "close": {
+        "en": "Airplane mode",
+        "bn": "এয়ারপ্লেন মোড"
+      },
+      "hints": [
+        {
+          "en": "Hidden",
+          "bn": "লুকানো"
+        },
+        {
+          "en": "Private browsing, no trace",
+          "bn": "প্রাইভেট ব্রাউজিং, কোনো চিহ্ন নেই"
+        }
+      ],
+      "aliases": ["Incognito"]
+    },
+    {
+      "id": "lipstick-on-the-collar",
+      "en": "Lipstick on the collar",
+      "bn": "কলারে লিপস্টিকের দাগ",
+      "close": {
+        "en": "Perfume smell",
+        "bn": "পারফিউমের গন্ধ"
+      },
+      "hints": [
+        {
+          "en": "Caught",
+          "bn": "ধরা খাওয়া"
+        },
+        {
+          "en": "Red mark on shirt",
+          "bn": "শার্টে লাল চিহ্ন"
+        }
+      ],
+      "aliases": ["Lipstick mark"]
+    },
+    {
+      "id": "g-spot",
+      "en": "G-spot",
+      "bn": "জি-স্পট",
+      "close": {
+        "en": "Tickle spot",
+        "bn": "কাতুকুতুর জায়গা"
+      },
+      "hints": [
+        {
+          "en": "Hard to find",
+          "bn": "খুঁজে পাওয়া কঠিন"
+        },
+        {
+          "en": "Treasure hunt in bed",
+          "bn": "বিছানায় গুপ্তধন খোঁজা"
+        }
+      ]
+    },
+    {
+      "id": "porokiya",
+      "en": "Porokiya",
+      "bn": "পরকীয়া",
+      "close": {
+        "en": "Two-timing",
+        "bn": "টু-টাইমিং"
+      },
+      "hints": [
+        {
+          "en": "Secret affair",
+          "bn": "গোপন সম্পর্ক"
+        },
+        {
+          "en": "Married, but someone else",
+          "bn": "বিবাহিত, তবু অন্য কেউ"
+        }
+      ],
+      "aliases": ["Extramarital affair", "Affair"]
+    },
+    {
+      "id": "sex-doll",
+      "en": "Sex doll",
+      "bn": "সেক্স ডল",
+      "close": {
+        "en": "Teddy bear",
+        "bn": "টেডি বিয়ার"
+      },
+      "hints": [
+        {
+          "en": "Silent partner",
+          "bn": "চুপচাপ সঙ্গী"
+        },
+        {
+          "en": "Inflatable girlfriend",
+          "bn": "বাতাস ভরা গার্লফ্রেন্ড"
+        }
+      ]
+    },
+    {
+      "id": "chill-at-my-place",
+      "en": "Chill at my place",
+      "bn": "আমার বাসায় চিল",
+      "close": {
+        "en": "Movie date",
+        "bn": "মুভি ডেট"
+      },
+      "hints": [
+        {
+          "en": "Invitation",
+          "bn": "দাওয়াত"
+        },
+        {
+          "en": "Movie on, nobody watching",
+          "bn": "মুভি চলছে, কেউ দেখছে না"
+        }
+      ]
+    },
+    {
+      "id": "hookup",
+      "en": "Hookup",
+      "bn": "হুকআপ",
+      "close": {
+        "en": "Blind date",
+        "bn": "ব্লাইন্ড ডেট"
+      },
+      "hints": [
+        {
+          "en": "Swipe right",
+          "bn": "রাইট সোয়াইপ"
+        },
+        {
+          "en": "Meet tonight, no strings",
+          "bn": "আজ রাতেই দেখা, কোনো বাঁধন নেই"
+        }
+      ],
+      "aliases": ["Hook up"]
+    },
+    {
+      "id": "open-relationship",
+      "en": "Open relationship",
+      "bn": "ওপেন রিলেশনশিপ",
+      "close": {
+        "en": "Long-distance relationship",
+        "bn": "লং ডিস্ট্যান্স রিলেশনশিপ"
+      },
+      "hints": [
+        {
+          "en": "Free pass",
+          "bn": "ফ্রি পাস"
+        },
+        {
+          "en": "Together, but others allowed",
+          "bn": "একসাথে, তবু অন্যরাও চলবে"
+        }
+      ]
+    },
+    {
+      "id": "whipped-cream",
+      "en": "Whipped cream",
+      "bn": "হুইপড ক্রিম",
+      "close": {
+        "en": "Ice cream",
+        "bn": "আইসক্রিম"
+      },
+      "hints": [
+        {
+          "en": "Dessert",
+          "bn": "ডেজার্ট"
+        },
+        {
+          "en": "Not only for cakes",
+          "bn": "শুধু কেকের জন্য না"
+        }
+      ]
+    },
+    {
+      "id": "cold-shower",
+      "en": "Cold shower",
+      "bn": "ঠান্ডা পানিতে গোসল",
+      "close": {
+        "en": "Hot shower",
+        "bn": "গরম পানিতে গোসল"
+      },
+      "hints": [
+        {
+          "en": "Calm down",
+          "bn": "শান্ত হও"
+        },
+        {
+          "en": "Too excited, need water",
+          "bn": "বেশি উত্তেজনা, পানি দরকার"
+        }
+      ]
+    },
+    {
+      "id": "baby-planning",
+      "en": "Baby planning",
+      "bn": "বেবি প্ল্যানিং",
+      "close": {
+        "en": "Pregnancy scare",
+        "bn": "প্রেগন্যান্সির ভয়"
+      },
+      "hints": [
+        {
+          "en": "Trying",
+          "bn": "চেষ্টা চলছে"
+        },
+        {
+          "en": "Mother wants a grandchild",
+          "bn": "আম্মা নাতি-নাতনি চায়"
+        }
+      ]
+    },
+    {
+      "id": "family-planning",
+      "en": "Family planning",
+      "bn": "পরিবার পরিকল্পনা",
+      "close": {
+        "en": "Population control",
+        "bn": "জনসংখ্যা নিয়ন্ত্রণ"
+      },
+      "hints": [
+        {
+          "en": "Government poster",
+          "bn": "সরকারি পোস্টার"
+        },
+        {
+          "en": "Two children are enough",
+          "bn": "দুটি সন্তানই যথেষ্ট"
+        }
+      ]
+    },
+    {
+      "id": "ceiling-mirror",
+      "en": "Ceiling mirror",
+      "bn": "ছাদে আয়না",
+      "close": {
+        "en": "Dressing table",
+        "bn": "ড্রেসিং টেবিল"
+      },
+      "hints": [
+        {
+          "en": "Look up",
+          "bn": "উপরে তাকাও"
+        },
+        {
+          "en": "Watch yourselves from bed",
+          "bn": "বিছানা থেকে নিজেদের দেখা"
+        }
+      ]
+    }
+  ]
+}
