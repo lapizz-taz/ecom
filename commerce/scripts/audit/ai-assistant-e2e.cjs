@@ -2625,16 +2625,16 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
           JSON.stringify({ groupNames, open: await openNow(), names }))
         await shoot(page, '70-ai-messaging-dashboard-desk')
         // A group opens its pages under it; one group is open at a time; a page keeps its group open.
-        await menu.locator('button', { hasText: 'Sales Funnel' }).click()
+        await menu.locator('button', { hasText: 'Sales Funnel' }).click({ timeout: 3000 }).catch(() => {})
         await page.waitForTimeout(500)
         const funnelOpen = await openNow()
         const funnelPages = await pagesOf('Sales Funnel')
-        await menu.locator('button', { hasText: 'Growth' }).click()
+        await menu.locator('button', { hasText: 'Growth' }).click({ timeout: 3000 }).catch(() => {})
         await page.waitForTimeout(500)
         const growthOpen = await openNow()
-        await menu.locator('button', { hasText: 'Sales Funnel' }).click()
+        await menu.locator('button', { hasText: 'Sales Funnel' }).click({ timeout: 3000 }).catch(() => {})
         await page.waitForTimeout(400)
-        await menu.getByRole('link', { name: 'Lead Center' }).click()
+        await menu.getByRole('link', { name: 'Lead Center' }).click({ timeout: 3000 }).catch(() => {})
         await page.waitForTimeout(2500)
         const onLeads = { url: page.url(), open: await openNow(), here: clean(await menu.locator('a[aria-current="page"]').allInnerTexts().catch(() => [])) }
         step('a group opens to show its pages, one group at a time, and stays open on the page chosen from it',
