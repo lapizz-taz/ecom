@@ -1330,7 +1330,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   A rider cash limit of ৳0 means no limit (live, a store's ৳0 limit had held back a rider holding ৳0). Dispatch shows, for the chosen
   rider, the cash with them, their unpaid earnings, what they hand over and their parcels. Own Delivery → Overview has "How Fullfilio
   Delivery works" (seven steps; closed to start with, opens with an animation when tapped: published 13 Dec 2026, live 81f2f6b, the Cloudflare build passed).
-- One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; built, not published; no SQL):
+- One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; published 13 Dec 2026, live c79c27c, the Cloudflare build passed; no SQL):
   every part of the admin and Super Admin that folds open does it like "How Fullfilio Delivery works": the height grows on an
   ease-out curve and what is inside rises in (lists one item after another), the arrow turns, nothing moves with reduced motion
   (`Expand` in `src/components/ui/expand.tsx`, `.expand-in` / `.expand-stagger` in index.css). Used by Help Center's questions,
