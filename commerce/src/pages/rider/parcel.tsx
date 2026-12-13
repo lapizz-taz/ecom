@@ -17,7 +17,7 @@ import { isoDate } from '@/lib/dates'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { type Outcome, type OutcomeInput, type Reason, riderCancelApproval, riderParcel, riderPartialPreview, type RiderParcel } from '@/services/own-delivery'
+import { type Outcome, type OutcomeInput, type Reason, riderCancelApproval, riderParcel, riderPartialPreview, type RiderParcel, riderReceive } from '@/services/own-delivery'
 
 type Action = 'DELIVERED' | 'PARTIAL' | 'FAILED' | 'ON_HOLD' | 'RETURN'
 const FAIL_REASONS: Reason[] = ['NOT_REACHABLE', 'PHONE_OFF', 'WRONG_ADDRESS', 'NO_MONEY', 'DAMAGED', 'OTHER']
@@ -57,6 +57,13 @@ export default function RiderParcelPage() {
   const cancel = useMutation({
     mutationFn: (approvalId: string) => riderCancelApproval(approvalId),
     onSuccess: (p) => { queryClient.setQueryData(['rider', 'parcel', id], p); void queryClient.invalidateQueries({ queryKey: RIDER_DAY }); toast.success(t.cancelled) },
+    onError: (e) => toast.error(isTransient(e) ? t.needsSignal : toUserMessage(e)),
+  })
+
+  // A parcel given to this rider that has not gone out yet: "I have it" takes it out for delivery (label printed first).
+  const receive = useMutation({
+    mutationFn: () => riderReceive(id),
+    onSuccess: (r) => { queryClient.setQueryData(['rider', 'parcel', id], r); void queryClient.invalidateQueries({ queryKey: RIDER_DAY }); toast.success(t.receivedToast) },
     onError: (e) => toast.error(isTransient(e) ? t.needsSignal : toUserMessage(e)),
   })
 
@@ -159,6 +166,19 @@ export default function RiderParcelPage() {
           ))}
         </ul>
       </section>
+
+      {['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'FAILED', 'ON_HOLD'].includes(p.status) && !waiting && (
+        <div className="fixed inset-x-0 z-20 mx-auto max-w-md px-4" style={{ bottom: 'calc(6.25rem + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="rounded-xl border bg-background p-2 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+            {p.label_printed === false
+              ? <p className="px-2 py-3 text-center text-[13px] text-muted-foreground">{t.labelNotPrinted}</p>
+              : <button type="button" disabled={receive.isPending} onClick={() => receive.mutate()}
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-brand text-[15px] font-medium text-brand-foreground active:opacity-90 disabled:opacity-60">
+                  {receive.isPending ? <Spinner /> : <Truck className="size-5" />} {t.receive}
+                </button>}
+          </div>
+        </div>
+      )}
 
       {canAct && (
         <div className="fixed inset-x-0 z-20 mx-auto max-w-md px-4" style={{ bottom: 'calc(6.25rem + env(safe-area-inset-bottom, 0px))' }}>

@@ -5266,6 +5266,7 @@ CREATE TABLE riders (
   note TEXT,
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  areas TEXT DEFAULT '[]' NOT NULL CHECK (json_type(areas) = 'array'),
   PRIMARY KEY (id),
   CONSTRAINT riders_cash_limit_check CHECK ((cash_limit is null) or (cash_limit >= 0)),
   CONSTRAINT riders_fee_overrides_check CHECK (json_type(fee_overrides) = 'object'),

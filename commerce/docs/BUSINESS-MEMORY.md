@@ -1318,6 +1318,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Delivery pages' off screen has the same button, and the own courier shows the Fullfilio mark wherever couriers are listed.
   Released to every store on 13 Dec 2026 (release_stage GA; it was BETA, so no store saw it: a BETA feature shows only to stores
   enrolled one by one). Stores whose plan includes it see the card (Founder and Pro: 6 of 13 on 13 Dec); the other 7 also lack AI Messaging.
+- Own Delivery, the owner's flow (13 Dec 2026; built, not published; SQL `20261231001500_od_cash_limit_zero.sql` and
+  `20261231001600_od_rider_areas.sql` not run yet): a rider gets areas (Mirpur, Kazipara…; riders.areas) and/or whole zones (Inside
+  Dhaka); booking gives each parcel to the rider whose area the order's area or address names (whole words), else whose zone it is in,
+  with no setting (`_od_rider_for_order`). Approved Orders shows "Book N orders with Fullfilio Delivery" for orders not booked yet
+  that a rider covers (`own_delivery_bookable`, opens the usual booking window on the own courier). A parcel goes to a rider only once
+  its label is printed (Give to, the office's Out scan, the rider app's new "I have it · Start delivery" = `rider_receive`, and
+  Shipped); Dispatch marks "Print first". Marking the order Shipped sends the parcel out with its rider (unless no rider covers the area
+  or the rider is over the cash limit). Cancelling the order cancels a parcel still at the shop and makes it inactive (as other couriers
+  do), so it leaves Dispatch and the order can be booked again; live on 13 Dec one cancelled parcel had stayed active, fixed by the SQL.
+  A rider cash limit of ৳0 means no limit (live, a store's ৳0 limit had held back a rider holding ৳0). Dispatch shows, for the chosen
+  rider, the cash with them, their unpaid earnings, what they hand over and their parcels. Own Delivery → Overview has "How Fullfilio
+  Delivery works" (seven steps, folds away).
 - English only on the screens we make for customers and riders (13 Dec 2026, the owner: "no Bangla word by us"; built, not published): the
   parcel tracking page (/t/<code>) and the rider app have no Bangla/English switch, and the tracking page shows the Fullfilio logo beside
   "Fullfilio Delivery". Bangla-script labels in the admin read "Bangla". Kept, as they are not our words: the AI's replies in the customer's own

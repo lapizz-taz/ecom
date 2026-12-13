@@ -22,7 +22,9 @@ import { listDeliveryZones } from '@/services/settings'
 import { listStaffUsers } from '@/services/users'
 
 type Draft = Partial<Rider> & { name: string }
-const blank: Draft = { name: '', phone: '', vehicle: 'BIKE', zone_ids: [], is_active: true, cash_limit: null, fee_overrides: {}, note: '', profile_id: null }
+/** "Mirpur, Kazipara" or one per line → ["Mirpur", "Kazipara"]. */
+const splitAreas = (text: string) => [...new Set(text.split(/[,\n]/).map((a) => a.trim()).filter(Boolean))]
+const blank: Draft = { name: '', phone: '', vehicle: 'BIKE', zone_ids: [], areas: [], is_active: true, cash_limit: null, fee_overrides: {}, note: '', profile_id: null }
 
 /** Riders and pickup men: their login (a staff user with the Delivery man role) or none, zones, fees and cash limit. */
 export default function OwnRidersPage() {
@@ -31,9 +33,13 @@ export default function OwnRidersPage() {
   const list = useQuery({ queryKey: ['own-delivery', 'riders'], queryFn: riders, enabled: active })
   const [editing, setEditing] = useState<Draft | null>(null)
   const manage = can('own_delivery.manage')
+  const zoneNames = useQuery({ queryKey: ['delivery-zones'], queryFn: listDeliveryZones, enabled: active }).data ?? []
   const columns: Column<Rider>[] = [
     { key: 'name', header: 'Rider', primary: true, cell: (r) => <span><span className="font-medium">{r.name}</span>{!r.is_active && <Badge variant="neutral" className="ml-2">off</Badge>}<span className="block font-mono text-xs text-muted-foreground">{r.phone ?? 'No phone'}</span></span> },
     { key: 'login', header: 'Login', cell: (r) => r.login ?? <span className="text-muted-foreground">No login (office records for them)</span> },
+    { key: 'areas', header: 'Areas', cell: (r) => (r.areas?.length || r.zone_ids?.length)
+      ? <span className="text-[13px]">{[...(r.areas ?? []), ...(zoneNames.length ? r.zone_ids.map((id) => zoneNames.find((z) => z.id === id)?.name).filter(Boolean) as string[] : [])].join(', ')}</span>
+      : <span className="text-muted-foreground">Not set</span> },
     { key: 'vehicle', header: 'Vehicle', hideOnMobile: true, cell: (r) => VEHICLES[r.vehicle] },
     { key: 'out', header: 'Out now', align: 'right', cell: (r) => <span className="tabular-nums">{r.parcels_out}</span> },
     { key: 'cash', header: 'Cash with them', align: 'right', cell: (r) => <Money value={r.cash_with_rider} /> },
@@ -52,13 +58,14 @@ function RiderDialog({ draft, onClose }: { draft: Draft | null; onClose: () => v
   const qc = useQueryClient()
   const { can } = useAuth()
   const [d, setD] = useState<Draft>(blank)
-  useEffect(() => { if (draft) setD({ ...blank, ...draft }) }, [draft])
+  const [areasText, setAreasText] = useState('')
+  useEffect(() => { if (draft) { setD({ ...blank, ...draft }); setAreasText((draft.areas ?? []).join(', ')) } }, [draft])
   const zones = useQuery({ queryKey: ['delivery-zones'], queryFn: listDeliveryZones, enabled: !!draft })
   const staff = useQuery({ queryKey: ['staff-users'], queryFn: listStaffUsers, enabled: !!draft && can('users.manage'), retry: false })
   const deliveryMen = (staff.data ?? []).filter((u) => u.roles?.code === 'DELIVERY_MAN' && u.is_active)
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
   const save = useMutation({
-    mutationFn: () => saveRider({ ...d, phone: d.phone || null, note: d.note || null }),
+    mutationFn: () => saveRider({ ...d, areas: splitAreas(areasText), phone: d.phone || null, note: d.note || null }),
     onSuccess: () => { toast.success('Rider saved'); void qc.invalidateQueries({ queryKey: ['own-delivery'] }); onClose() },
   })
   const fee = (o: FeeOutcome, v: string) => setD((x) => {
@@ -99,7 +106,10 @@ function RiderDialog({ draft, onClose }: { draft: Draft | null; onClose: () => v
               <Input type="number" min={0} value={d.cash_limit ?? ''} onChange={(e) => set('cash_limit', e.target.value === '' ? null : Number(e.target.value))} />
             </Field>
           </div>
-          <Field label="Zones" hint="Used to give parcels to riders by zone at booking, when that is on.">
+          <Field label="Areas" hint="Comma separated, e.g. Mirpur, Kazipara, Shewrapara, Senpara. Orders whose area or address names one go to this rider when booked.">
+            <Input value={areasText} onChange={(e) => setAreasText(e.target.value)} onBlur={() => set('areas', splitAreas(areasText))} placeholder="Mirpur, Kazipara, Shewrapara" />
+          </Field>
+          <Field label="Whole zones" hint="Every order in a zone you tick goes to this rider (an area match comes first).">
             <div className="grid gap-1.5 sm:grid-cols-2">
               {(zones.data ?? []).map((z) => (
                 <label key={z.id} className="flex items-center gap-2 text-sm">

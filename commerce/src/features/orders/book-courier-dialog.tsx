@@ -38,16 +38,19 @@ export const trackingUrl = (c: { tracking_url_template: string | null; provider:
  * lookup first and skipped at once; the rest go up a few at a time, each row live: queued →
  * uploading → its tracking ID or the courier's reason. A van drives along the road as they go.
  */
-export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, onDone }: {
+export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, onDone, courierId: preset }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   orderIds: string[]
   orderNumber: (id: string) => string
   onDone: () => void
+  /** The courier to start on (Approved Orders' "Book with Fullfilio Delivery"). */
+  courierId?: string
 }) {
   const couriers = useQuery({ queryKey: ['couriers', 'active'], queryFn: () => listCouriers(true), enabled: open })
   const connected = (couriers.data ?? []).filter((c) => c.api_enabled)
-  const [courierId, setCourierId] = useState('')
+  const [courierId, setCourierId] = useState(preset ?? '')
+  useEffect(() => { if (open && preset) setCourierId(preset) }, [open, preset])
   const chosen = connected.find((c) => c.id === courierId) ?? connected[0]
   // Pathao: pick the pickup store for this batch (the default store unless changed).
   const cfg = courierConfig(chosen)

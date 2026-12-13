@@ -1,5 +1,5 @@
 {
-  "migrations": 261,
-  "last": "20261231001500_od_cash_limit_zero.sql",
-  "sha256": "26bfd58511d5f912e642d266804cb6820ddd5805ec5e10f66dffbde9ac66697e"
+  "migrations": 262,
+  "last": "20261231001600_od_rider_areas.sql",
+  "sha256": "5dcd1113bdd0c3e471aeb99e4b7e09ca877838ed9e79844eb7ce0a1ec0ef743c"
 }

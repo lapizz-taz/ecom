@@ -62,7 +62,12 @@ export default function OwnDispatchPage() {
 
   const assign = useMutation({
     mutationFn: (why?: string) => dispatchAssign([...selected], state.rider, why),
-    onSuccess: (r) => { toast.success(`${r.assigned} given to ${rider?.name}${r.skipped ? ` · ${r.skipped} skipped` : ''}`); setSelected(new Set()); setOverride(null); refresh() },
+    onSuccess: (r) => {
+      if (r.assigned) toast.success(`${r.assigned} given to ${rider?.name}`)
+      if (r.not_printed) toast.error(`${r.not_printed} not given: print ${r.not_printed === 1 ? 'its label' : 'their labels'} first`)
+      else if (r.skipped) toast.info(`${r.skipped} skipped (already out or finished)`)
+      setSelected(new Set()); setOverride(null); refresh()
+    },
     onError: (e) => { if (String((e as Error).message).includes('over the')) setOverride({ kind: 'assign' }) },
     meta: { silent: true },
   })
@@ -171,7 +176,8 @@ export default function OwnDispatchPage() {
                   <li key={p.shipment_id} className="flex items-center gap-3 py-2 text-sm">
                     <Checkbox checked={selected.has(p.shipment_id)} onCheckedChange={(v) => toggle(p.shipment_id, v === true)} aria-label={`Select ${p.tracking_code}`} />
                     <span className="min-w-0 flex-1"><span className="font-mono">{p.tracking_code}</span> · {p.customer_name}
-                      <span className="block text-xs text-muted-foreground">{[p.area, p.district].filter(Boolean).join(', ')}{p.rider ? ` · now with ${p.rider}` : ''}{p.next_attempt_on ? ` · due ${p.next_attempt_on}` : ''}</span></span>
+                      <span className="block text-xs text-muted-foreground">{[p.area, p.district].filter(Boolean).join(', ')}{p.rider ? ` · for ${p.rider}` : ' · no rider for this area'}{p.next_attempt_on ? ` · due ${p.next_attempt_on}` : ''}</span></span>
+                    {p.label_printed === false && <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800">Print first</span>}
                     <StatusBadge value={p.status} map={PARCEL_STATUS} />
                     <span className="w-20 text-right font-mono tabular-nums">{formatMoney(Math.max(0, Number(p.collect_amount) - Number(p.collected_amount)))}</span>
                   </li>

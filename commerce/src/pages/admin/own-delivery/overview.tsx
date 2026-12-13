@@ -4,6 +4,7 @@ import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { Card, CardContent } from '@/components/ui/card'
 import { useAuth } from '@/features/auth/auth-context'
+import { OwnDeliveryHowItWorks } from '@/features/own-delivery/how-it-works'
 import { OD, OdPage, useOwnDelivery } from '@/features/own-delivery/od-page'
 import { formatMoney, toNumber } from '@/lib/format'
 import { overview, runs } from '@/services/own-delivery'
@@ -19,6 +20,7 @@ export default function OwnDeliveryOverviewPage() {
     <OdPage title="Own Delivery">
       {data.isLoading ? <LoadingState /> : data.error ? <ErrorState error={data.error} onRetry={() => void data.refetch()} /> : o && (
         <div className="space-y-4">
+          <OwnDeliveryHowItWorks />
           <StatGroup>
             <StatCard label="To dispatch" value={o.to_dispatch} hint={o.unassigned ? `${o.unassigned} without a rider` : 'All have a rider'} to={`${OD}/dispatch`} />
             <StatCard label="Out for delivery" value={o.out_for_delivery} to={`${OD}/parcels?stage=OUT_FOR_DELIVERY`} />

@@ -35,13 +35,16 @@ async function store(db: Db, merchant = MERCHANT_1, settings: Record<string, unk
 }
 
 /** An order ready to ship, booked with the own courier the way the courier function books it. */
-async function booked(db: Db, st: Store, merchant = MERCHANT_1, price = 600) {
+async function booked(db: Db, st: Store, merchant = MERCHANT_1, price = 600, opts: { printed?: boolean; area?: string } = {}) {
   await asSystem(db, merchant)
   const p = await createProduct(db, { price, cost: 250, stock: 10 })
   const order = await createOrder(db, { items: [{ variantId: p.variantIds[0], quantity: 2 }], merchantId: merchant })
   await advanceOrder(db, order.id, ['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
   await asSystem(db, merchant)
+  if (opts.area) await db.query(`update public.orders set shipping_area = $2 where id = $1`, [order.id, opts.area])
   const ship = await value<string>(db, `select id from public.assign_courier($1, $2, null, 70, null, null)`, [order.id, st.courier])
+  // The label is printed before the parcel goes to a rider (the owner's rule), unless a test says otherwise.
+  if (opts.printed !== false) await db.query(`update public.orders set label_printed_at = now() where id = $1`, [order.id])
   return { order, ship, variant: p.variantIds[0] }
 }
 
@@ -129,7 +132,7 @@ describe('permissions and the Delivery man role', () => {
       expect(day.parcels).toHaveLength(1)
       const p = day.parcels[0]
       expect(Object.keys(p).sort()).toEqual(['address', 'approval', 'area', 'attempt_count', 'calls', 'collect', 'customer_name', 'district',
-        'items', 'max_attempts', 'next_attempt_on', 'note', 'order_number', 'phone', 'shipment_id', 'status', 'tracking_code'])
+        'items', 'label_printed', 'max_attempts', 'next_attempt_on', 'note', 'order_number', 'phone', 'shipment_id', 'status', 'tracking_code'])
       expect(Object.keys((p.items as Array<Record<string, unknown>>)[0]).sort()).toEqual(['name', 'order_item_id', 'quantity', 'variant'])
       expect(num(p.collect)).toBe(num(a.order.cod_amount))
       expect(day.earnings_today).toBeNull()
@@ -548,6 +551,104 @@ describe('cash', () => {
       expect(await value<{ assigned: number }>(db, `select public.dispatch_assign(array[$1::uuid], $2)`, [b.ship, st.rider])).toMatchObject({ assigned: 1 })
       const run = (await value<Array<{ rider_id: string; cash_limit: number | null }>>(db, `select public.own_delivery_runs()`)).find((r) => r.rider_id === st.rider)
       expect(run?.cash_limit ?? null).toBeNull()
+    }))
+})
+
+describe('rider areas, print first, Shipped and cancel (the owner\'s flow, 13 Dec 2026)', () => {
+  it('booking picks the rider whose areas name the order\'s area or address; an area beats a zone', () =>
+    inTx(async (db) => {
+      const st = await store(db)
+      await asUser(db, st.owner)
+      const zone = await value<string>(db, `select id from public.delivery_zones where is_active order by sort_order limit 1`)
+      const arman = await value<{ id: string; areas: string[] }>(db, `select public.rider_save($1::jsonb)`,
+        [JSON.stringify({ name: 'Arman', areas: ['Mirpur', ' Kazipara ', 'Shewrapara', 'Mirpur'] })])
+      expect(arman.areas).toEqual(['Kazipara', 'Mirpur', 'Shewrapara'])
+      await db.query(`select public.rider_save($1::jsonb)`, [JSON.stringify({ id: st.rider, name: 'Rakib Hasan', profile_id: st.riderUser, zone_ids: [zone] })])
+      const a = await booked(db, st, MERCHANT_1, 600, { area: 'Mirpur 10' })
+      const b = await booked(db, st, MERCHANT_1, 600, { area: 'Gulshan' })
+      await asSystem(db)
+      expect(await value(db, `select rider_id from public.own_parcels where shipment_id = $1`, [a.ship])).toBe(arman.id)
+      // "Mirpur" is a whole word: "Mirpurbazar" would not match, and no rider covers Gulshan by area.
+      expect(await value(db, `select public._od_area_hit('Mirpurbazar', '', array['Mirpur'])`)).toBe(false)
+      const rb = await value<string | null>(db, `select rider_id from public.own_parcels where shipment_id = $1`, [b.ship])
+      expect(rb === null || rb === st.rider).toBe(true)
+      await asUser(db, st.owner)
+      const list = await value<Array<{ id: string; areas: string[] }>>(db, `select public.riders_list()`)
+      expect(list.find((r) => r.id === arman.id)?.areas).toEqual(['Kazipara', 'Mirpur', 'Shewrapara'])
+    }))
+
+  it('lists approved orders a rider can take that are not booked yet', () =>
+    inTx(async (db) => {
+      const st = await store(db)
+      await asUser(db, st.owner)
+      await db.query(`select public.rider_save($1::jsonb)`, [JSON.stringify({ name: 'Arman', areas: ['Kazipara'] })])
+      await asSystem(db)
+      const p = await createProduct(db, { price: 500, cost: 200, stock: 10 })
+      const o = await createOrder(db, { items: [{ variantId: p.variantIds[0], quantity: 1 }] })
+      await advanceOrder(db, o.id, ['CONFIRMED'])
+      await asSystem(db)
+      await db.query(`update public.orders set shipping_area = 'Kazipara' where id = $1`, [o.id])
+      await asUser(db, st.owner)
+      const r = await value<{ enabled: boolean; courier_id: string; total: number; orders: Array<{ id: string; rider: string }> }>(db, `select public.own_delivery_bookable()`)
+      expect(r.enabled).toBe(true)
+      expect(r.courier_id).toBe(st.courier)
+      expect(r.orders.find((x) => x.id === o.id)?.rider).toBe('Arman')
+      await asSystem(db)
+      await db.query(`select public.assign_courier($1, $2, null, 70, null, null)`, [o.id, st.courier])
+      await asUser(db, st.owner)
+      const after = await value<{ orders: Array<{ id: string }> }>(db, `select public.own_delivery_bookable()`)
+      expect(after.orders.some((x) => x.id === o.id)).toBe(false)
+    }))
+
+  it('a parcel goes to a rider only after its label is printed', () =>
+    inTx(async (db) => {
+      const st = await store(db)
+      const a = await booked(db, st, MERCHANT_1, 600, { printed: false })
+      const code = await codeOf(db, a.ship)
+      await asUser(db, st.owner)
+      const r = await value<{ result: string; message: string }>(db, `select public.dispatch_scan($1, $2, 'OUT')`, [code, st.rider])
+      expect(r).toMatchObject({ result: 'ERROR', message: expect.stringMatching(/Print the label first/) })
+      expect(await value(db, `select public.dispatch_assign(array[$1::uuid], $2)`, [a.ship, st.rider])).toMatchObject({ assigned: 0, not_printed: 1 })
+      await asSystem(db)
+      await db.query(`update public.own_parcels set rider_id = $2 where shipment_id = $1`, [a.ship, st.rider])
+      await asRider(db, st)
+      await expectError(db, `select public.rider_receive($1)`, [a.ship], /not printed yet/)
+      await asSystem(db)
+      await db.query(`update public.orders set label_printed_at = now() where id = $1`, [a.order.id])
+      await asRider(db, st)
+      expect(await value<{ result: string }>(db, `select public.rider_receive($1)`, [a.ship])).toMatchObject({ result: 'OK' })
+      await asSystem(db)
+      expect(await shipStatus(db, a.ship)).toBe('OUT_FOR_DELIVERY')
+    }))
+
+  it('marking the order Shipped sends the parcel out with its area rider', () =>
+    inTx(async (db) => {
+      const st = await store(db)
+      await asUser(db, st.owner)
+      const arman = await value<{ id: string }>(db, `select public.rider_save($1::jsonb)`, [JSON.stringify({ name: 'Arman', areas: ['Senpara'] })])
+      const a = await booked(db, st, MERCHANT_1, 600, { area: 'Senpara Parbata' })
+      await asSystem(db)
+      await db.query(`select public._transition_order($1, 'SHIPPED', 'Handed over')`, [a.order.id])
+      expect(await shipStatus(db, a.ship)).toBe('OUT_FOR_DELIVERY')
+      expect(await value(db, `select rider_id from public.own_parcels where shipment_id = $1`, [a.ship])).toBe(arman.id)
+      // Not printed: Shipped does not send it out; it waits on Dispatch (in transit) for the label.
+      const b = await booked(db, st, MERCHANT_1, 600, { area: 'Senpara', printed: false })
+      await asSystem(db)
+      await db.query(`select public._transition_order($1, 'SHIPPED', 'Handed over')`, [b.order.id])
+      expect(['BOOKED', 'IN_TRANSIT']).toContain(await shipStatus(db, b.ship))
+    }))
+
+  it('cancelling the order cancels its parcel at the shop, which leaves the lists and can be booked again', () =>
+    inTx(async (db) => {
+      const st = await store(db)
+      const a = await booked(db, st)
+      await asSystem(db)
+      await db.query(`select public._transition_order($1, 'CANCELLED', 'Customer cancelled')`, [a.order.id])
+      expect(await shipStatus(db, a.ship)).toBe('CANCELLED')
+      expect(await value(db, `select is_active from public.shipments where id = $1`, [a.ship])).toBe(false)
+      await asUser(db, st.owner)
+      const list = await value<{ rows: Array<{ shipment_id: string }> }>(db, `select public.own_parcels_list('{"stage": "BOOKED"}'::jsonb)`)
+      expect(list.rows.some((r) => r.shipment_id === a.ship)).toBe(false)
     }))
 })
 

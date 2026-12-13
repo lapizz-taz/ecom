@@ -123,8 +123,10 @@ async function shot(page, name, full = false) {
     await owner.client.rpc('own_delivery_save_settings', { p: { dispatch_phone: '01700000001' } })
     const riderUser = await staff('od-rider@example.com', 'DELIVERY_MAN', 'Rakib Hasan')
     step('Delivery man login made', Boolean(riderUser.session), JSON.stringify(riderUser.error ?? riderUser.setError))
-    const rider = await owner.client.rpc('rider_save', { p: { name: 'Rakib Hasan', phone: '01711000222', vehicle: 'BIKE', profile_id: riderUser.id } })
-    step('owner adds the rider', !rider.error && Boolean(rider.data?.id), JSON.stringify(rider.error ?? rider.data))
+    const rider = await owner.client.rpc('rider_save', { p: { name: 'Rakib Hasan', phone: '01711000222', vehicle: 'BIKE', profile_id: riderUser.id, areas: ['Dhanmondi', 'Mirpur'] } })
+    step('owner adds the rider with his areas (Dhanmondi, Mirpur)', !rider.error && Boolean(rider.data?.id) && rider.data?.areas?.length === 2, JSON.stringify(rider.error ?? rider.data))
+    const arman = await owner.client.rpc('rider_save', { p: { name: 'Arman', phone: '01711000333', vehicle: 'BIKE', areas: ['Banani'] } })
+    step('a second rider covers Banani', !arman.error && arman.data?.areas?.[0] === 'Banani', JSON.stringify(arman.error ?? arman.data))
 
     // --- three orders booked with the own courier --------------------------------------------------
     const product = await owner.client.rpc('admin_save_product', { p_payload: { name: 'Linen Shirt', slug: 'linen-shirt', status: 'ACTIVE', price: 1450, cost_price: 600, track_inventory: true, requires_production: false,
@@ -144,12 +146,25 @@ async function shot(page, name, full = false) {
     const fourthId = fourth.body?.order?.id
     for (const to of ['CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP']) await owner.client.rpc('transition_order_status', { p_order_id: fourthId, p_to: to })
     const fourthNo = (await call('GET', `/rest/v1/orders?id=eq.${fourthId}&select=order_number`)).body?.[0]?.order_number
+    {
+      const bk = await owner.client.rpc('own_delivery_bookable')
+      step('the order in Arman\'s area (Banani) is listed to book with Deluxe Delivery', bk.data?.total === 1 && bk.data?.orders?.[0]?.id === fourthId && bk.data?.orders?.[0]?.rider === 'Arman', JSON.stringify(bk.error ?? bk.data))
+    }
 
     const parcels = (await call('GET', `/rest/v1/own_parcels?merchant_id=eq.${M1}&select=tracking_code,shipment_id,shipments(order_id,status)`)).body ?? []
     const byOrder = (id) => parcels.find((p) => p.shipments?.order_id === id)
     step('three parcels booked, each with its own tracking code', parcels.length === 3 && parcels.every((p) => /^[A-Z]{2,4}[A-HJ-NP-Z2-9]{8}$/.test(p.tracking_code) && p.shipments?.status === 'BOOKED'),
       JSON.stringify([orders.map((o) => o.booked.error), parcels]))
     const [p1, p2, p3] = orders.map((o) => byOrder(o.id))
+    {
+      const assigned = (await call('GET', `/rest/v1/own_parcels?merchant_id=eq.${M1}&select=shipment_id,rider_id`)).body ?? []
+      const riderOf = (p) => assigned.find((a) => a.shipment_id === p.shipment_id)?.rider_id
+      step('booking gives the Dhanmondi and Mirpur parcels to Rakib (his areas), Uttara to nobody', riderOf(p1) === rider.data.id && riderOf(p2) === rider.data.id && !riderOf(p3), JSON.stringify(assigned))
+      const early = await owner.client.rpc('dispatch_scan', { p_code: p1.tracking_code, p_rider: rider.data.id, p_action: 'OUT' })
+      step('dispatch: a parcel whose label is not printed cannot go out', early.data?.result === 'ERROR' && /Print the label first/.test(early.data?.message ?? ''), JSON.stringify(early.error ?? early.data))
+      const printed = await owner.client.rpc('mark_labels_printed', { p_order_ids: orders.map((o) => o.id), p_format: 'A6' })
+      step('labels printed', !printed.error, JSON.stringify(printed.error))
+    }
     for (const p of [p1, p2]) {
       const r = await owner.client.rpc('dispatch_scan', { p_code: p.tracking_code, p_rider: rider.data.id, p_action: 'OUT' })
       step(`dispatch: ${p.tracking_code} out with the rider`, r.data?.result === 'OK', JSON.stringify(r.error ?? r.data))
@@ -166,6 +181,9 @@ async function shot(page, name, full = false) {
       await shot(office.page, name)
     }
     await go('/admin/own-delivery', /Out for delivery[\s\S]*Deluxe Delivery|Deluxe Delivery[\s\S]*Out for delivery/i, 'desktop-overview')
+    step('overview: "How Fullfilio Delivery works" guide is shown', /How Fullfilio Delivery works[\s\S]*Give each rider their areas[\s\S]*Print the label/.test(await text(office.page)))
+    await go('/admin/orders/approved', /Book 1 order with Deluxe Delivery[\s\S]*Arman 1/, 'desktop-approved-book-banner')
+    await go('/admin/own-delivery/riders', /Rakib Hasan[\s\S]*Dhanmondi, Mirpur|Arman[\s\S]*Banani/, 'desktop-riders-areas')
     const nav = await text(office.page)
     step('office: "Own Delivery" is in the menu', /Own Delivery/.test(nav), nav.slice(0, 300))
     await go('/admin/own-delivery/parcels', new RegExp(p1.tracking_code), 'desktop-parcels')

@@ -34,6 +34,7 @@ import { copyText, PhoneMenu } from '@/features/orders/phone-menu'
 import { itemOutcome, OutcomeTags, partialRecorded } from '@/features/orders/item-outcome'
 import { ApprovedActionsMenu, BulkTagDialog, DuplicateCheckDialog, DuplicatesPanel } from '@/features/orders/approved-actions'
 import { BookCourierDialog } from '@/features/orders/book-courier-dialog'
+import { OwnDeliveryBookableBanner } from '@/features/own-delivery/bookable-banner'
 import { CourierJourneyButton } from '@/features/orders/courier-journey'
 import { EMPTY_FILTERS, type FilterValues, filtersFromValues, OrderFilterButton } from '@/features/orders/order-filter-panel'
 import { paidBadge } from '@/features/orders/order-source-card'
@@ -482,6 +483,7 @@ export function OrdersPage({ view }: { view: View }) {
         }
       />
       {view === 'web' && <StoreImportsBanner />}
+      {view === 'approved' && <OwnDeliveryBookableBanner onBooked={refresh} />}
 
       {chips.length > 0 && (
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

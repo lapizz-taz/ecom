@@ -69,6 +69,8 @@ export interface Rider {
   phone: string | null
   vehicle: Vehicle
   zone_ids: string[]
+  /** Areas this rider covers (Mirpur, Kazipara…): orders whose area or address names one are theirs. */
+  areas: string[]
   is_active: boolean
   cash_limit: number | null
   fee_overrides: Partial<Record<FeeOutcome, number>>
@@ -79,6 +81,16 @@ export interface Rider {
   parcels_out: number
 }
 export const riders = () => rpc<Rider[]>('riders_list')
+
+/** Approved orders not booked yet that a rider covers (their areas or zones): "Book N orders with Fullfilio Delivery". */
+export interface Bookable {
+  enabled: boolean; courier_id: string | null; brand: string; total: number
+  orders: Array<{ id: string; order_number: string; rider_id: string; rider: string }>
+  riders: Array<{ name: string; count: number }>
+}
+export const ownBookable = () => rpc<Bookable>('own_delivery_bookable')
+/** The rider takes a parcel given to them: out for delivery (once the label is printed). */
+export const riderReceive = (shipmentId: string) => rpc<RiderParcel & { result: 'OK' | 'ALREADY' }>('rider_receive', { p_shipment: shipmentId })
 export const saveRider = (r: Partial<Rider> & { name: string }) => rpc<Rider>('rider_save', { p: r })
 export const deactivateRider = (id: string) => rpc<Rider>('rider_deactivate', { p_rider: id })
 
@@ -111,6 +123,8 @@ export interface OwnParcel {
   booked_at: string
   updated_at: string
   delivered_at: string | null
+  /** The order's label is printed: only then may the parcel go to a rider. */
+  label_printed?: boolean
 }
 export interface ParcelFilters { stage?: string; rider_id?: string; zone_id?: string; from?: string; to?: string; q?: string; limit?: number; offset?: number }
 export const ownParcels = (f: ParcelFilters) => rpc<{ total: number; rows: OwnParcel[] }>('own_parcels_list', { p: f })
@@ -149,7 +163,7 @@ export const correctParcel = (shipmentId: string, status: ParcelStatus, reason: 
 export interface ScanResult { result: 'OK' | 'ALREADY' | 'ERROR' | 'NOT_FOUND' | 'CASH_LIMIT'; message: string; parcel?: OwnParcel; code?: string }
 export const dispatchScan = (code: string, riderId: string | null, action: 'OUT' | 'PICKUP' | 'HUB' = 'OUT', override?: string) =>
   rpc<ScanResult>('dispatch_scan', { p_code: code, p_rider: riderId, p_action: action, p_override: override ?? null })
-export const dispatchAssign = (shipmentIds: string[], riderId: string, override?: string) =>
+export const dispatchAssign = (shipmentIds: string[], riderId: string, override?: string): Promise<{ assigned: number; skipped: number; not_printed?: number }> =>
   rpc<{ assigned: number; skipped: number }>('dispatch_assign', { p_shipments: shipmentIds, p_rider: riderId, p_override: override ?? null })
 export const dispatchUnassign = (shipmentIds: string[]) => rpc<{ unassigned: number; skipped: number }>('dispatch_unassign', { p_shipments: shipmentIds })
 
@@ -261,6 +275,7 @@ export interface RiderParcel {
   items: Array<{ order_item_id: string; name: string; variant: string | null; quantity: number }>
   /** The one figure a rider sees: what to collect now. */
   collect: number
+  label_printed?: boolean
   attempt_count: number
   max_attempts: number
   next_attempt_on: string | null
