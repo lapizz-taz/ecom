@@ -262,7 +262,7 @@ export function OwnDeliverySettingsForm({ settings }: { settings: OwnDeliverySet
             </SelectContent>
           </Select>
         </Row>
-        <Row title="Cash limit per rider" hint="A rider holding this much gets no new parcels until they hand over. Empty means no limit; a rider's own limit wins.">
+        <Row title="Cash limit per rider" hint="A rider holding this much gets no new parcels until they hand over. Empty or 0 means no limit; a rider's own limit wins.">
           <Input type="number" min={0} value={draft.rider_cash_limit ?? ''} onChange={(e) => set('rider_cash_limit', e.target.value === '' ? null : Number(e.target.value))} className="w-28" disabled={!manage} />
         </Row>
         <Row title="Show riders their earnings" hint="Off: riders see only the cash they hold.">

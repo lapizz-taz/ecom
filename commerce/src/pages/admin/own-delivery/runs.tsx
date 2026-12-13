@@ -20,7 +20,7 @@ export default function OwnRunsPage() {
         : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {data.data.map((r) => {
-              const over = r.cash_limit != null && r.cash_with_rider != null && Number(r.cash_with_rider) >= Number(r.cash_limit)
+              const over = Number(r.cash_limit ?? 0) > 0 && r.cash_with_rider != null && Number(r.cash_with_rider) >= Number(r.cash_limit)
               return (
                 <Card key={r.rider_id} className="gap-3 p-4">
                   <div className="flex items-start justify-between gap-2">

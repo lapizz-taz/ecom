@@ -534,6 +534,21 @@ describe('cash', () => {
       await asSystem(db)
       expect(await value(db, `select count(*)::int from public.audit_logs where action = 'own_delivery.cash_limit_override'`)).toBe(2)
     }))
+
+  // Live on 13 Dec 2026 a store had saved its limit as 0, and a rider holding ৳0 was "over the cash limit".
+  it('a cash limit of ৳0 means no limit', () =>
+    inTx(async (db) => {
+      const st = await store(db, MERCHANT_1, { rider_cash_limit: 0 })
+      const a = await booked(db, st)
+      const b = await booked(db, st)
+      await out(db, st, a.ship)
+      await asRider(db, st)
+      await db.query(`select public.rider_record_outcome($1, '{"outcome": "DELIVERED"}'::jsonb)`, [a.ship])
+      await asUser(db, st.owner)
+      expect(await value<{ assigned: number }>(db, `select public.dispatch_assign(array[$1::uuid], $2)`, [b.ship, st.rider])).toMatchObject({ assigned: 1 })
+      const run = (await value<Array<{ rider_id: string; cash_limit: number | null }>>(db, `select public.own_delivery_runs()`)).find((r) => r.rider_id === st.rider)
+      expect(run?.cash_limit ?? null).toBeNull()
+    }))
 })
 
 describe('the public tracking page', () => {

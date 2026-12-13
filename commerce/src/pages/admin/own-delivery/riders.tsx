@@ -95,7 +95,7 @@ function RiderDialog({ draft, onClose }: { draft: Draft | null; onClose: () => v
                 <SelectContent>{(Object.keys(VEHICLES) as Vehicle[]).map((v) => <SelectItem key={v} value={v}>{VEHICLES[v]}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field label="Cash limit" hint="Empty uses the business's limit.">
+            <Field label="Cash limit" hint="Empty uses the business's limit. 0 means no limit.">
               <Input type="number" min={0} value={d.cash_limit ?? ''} onChange={(e) => set('cash_limit', e.target.value === '' ? null : Number(e.target.value))} />
             </Field>
           </div>

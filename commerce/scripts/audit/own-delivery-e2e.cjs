@@ -172,6 +172,8 @@ async function shot(page, name, full = false) {
     await go(`/admin/own-delivery/parcels/${p1.shipment_id}`, new RegExp(p1.tracking_code), 'desktop-parcel')
     await go('/admin/own-delivery/dispatch', /Rakib|Assign|Dispatch/i, 'desktop-dispatch')
     await go('/admin/own-delivery/dispatch?mode=scan', /Scan/i, 'desktop-dispatch-scan')
+    await go(`/admin/own-delivery/dispatch?rider=${rider.data.id}`, /Cash with Rakib Hasan[\s\S]*Their earnings[\s\S]*They hand over/, 'desktop-dispatch-rider-money')
+    step('dispatch: no cash limit warning for a rider under the limit', !/over the .* cash limit/.test(await text(office.page)))
     await go('/admin/own-delivery/riders', /Rakib Hasan/, 'desktop-riders')
     // The Book courier dialog lists the own courier under its brand name, like any courier (not started here).
     await office.page.goto(`${base}/admin/orders/approved`, { waitUntil: 'domcontentloaded', timeout: 60000 })

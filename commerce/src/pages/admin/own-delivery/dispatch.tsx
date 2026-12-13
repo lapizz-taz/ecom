@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Printer, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Printer, Wallet, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Field } from '@/components/common/field'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Button } from '@/components/ui/button'
@@ -17,7 +19,7 @@ import { useUrlState } from '@/hooks/use-url-state'
 import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { dispatchAssign, dispatchScan, type OwnParcel, ownParcels, riders, type ScanResult } from '@/services/own-delivery'
+import { dispatchAssign, dispatchScan, handoverPreview, type OwnParcel, ownParcels, riders, type ScanResult } from '@/services/own-delivery'
 
 type Logged = ScanResult & { at: number; code: string }
 
@@ -47,7 +49,16 @@ export default function OwnDispatchPage() {
   const [reason, setReason] = useState('')
   const refresh = () => void qc.invalidateQueries({ queryKey: ['own-delivery'] })
   const rider = people.data?.find((r) => r.id === state.rider)
-  const overLimit = rider && (rider.cash_limit ?? s?.rider_cash_limit) != null && Number(rider.cash_with_rider) >= Number(rider.cash_limit ?? s?.rider_cash_limit)
+  // A limit of ৳0 (or none) means no limit: riders always collect cash, so only a limit above 0 holds one back.
+  const limit = Number(rider?.cash_limit || s?.rider_cash_limit || 0)
+  const overLimit = !!rider && limit > 0 && Number(rider.cash_with_rider) >= limit
+  // What the chosen rider holds now, has earned and hands over (the same figures as Cash → Receive).
+  const money = useQuery({
+    queryKey: ['own-delivery', 'handover-preview', state.rider],
+    enabled: active && !!state.rider,
+    queryFn: () => handoverPreview(state.rider),
+  })
+  const m = money.data
 
   const assign = useMutation({
     mutationFn: (why?: string) => dispatchAssign([...selected], state.rider, why),
@@ -99,8 +110,22 @@ export default function OwnDispatchPage() {
       </div>
       {rider && overLimit && (
         <p className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <AlertTriangle className="size-4 shrink-0" /> {rider.name} holds {formatMoney(rider.cash_with_rider)}, over the cash limit. Receive a handover first, or give a reason to send them anyway.
+          <AlertTriangle className="size-4 shrink-0" /> {rider.name} holds {formatMoney(rider.cash_with_rider)}, over the {formatMoney(limit)} cash limit. Receive a handover first, or give a reason to send them anyway.
         </p>
+      )}
+      {rider && m && (
+        <div className="space-y-2">
+          <StatGroup>
+            <StatCard label={`Cash with ${rider.name}`} value={formatMoney(m.cash_with_rider)} hint="Collected, not handed over yet" />
+            <StatCard label="Their earnings" value={formatMoney(m.unpaid_fees)}
+              hint={m.fee_mode === 'KEEP_FROM_CASH' ? `Not paid yet · ${formatMoney(m.fees_to_keep)} kept from the cash` : 'Not paid yet · you pay these separately'} />
+            <StatCard label="They hand over" value={formatMoney(m.expected)} hint={m.fee_mode === 'KEEP_FROM_CASH' ? 'Cash less their earnings' : 'All the cash they collected'} />
+            <StatCard label="Parcels with them" value={String(out.data?.rows.length ?? rider.parcels_out ?? 0)} hint={m.returns.length ? `${m.returns.length} to return to you` : 'Out for delivery now'} />
+          </StatGroup>
+          {(m.cash_with_rider > 0 || m.returns.length > 0) && (
+            <Button size="sm" variant="outline" asChild><Link to="/admin/own-delivery/cash"><Wallet /> Receive cash from {rider.name}</Link></Button>
+          )}
+        </div>
       )}
 
       {state.mode === 'scan' ? (
@@ -161,7 +186,7 @@ export default function OwnDispatchPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Over the cash limit</DialogTitle>
-            <DialogDescription>{rider?.name} holds {formatMoney(rider?.cash_with_rider)}. Send them anyway? Your reason is kept in the audit log.</DialogDescription>
+            <DialogDescription>{rider?.name} holds {formatMoney(rider?.cash_with_rider)}, over the {formatMoney(limit)} limit. Send them anyway? Your reason is kept in the audit log.</DialogDescription>
           </DialogHeader>
           <Input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Last parcel on the way back" />
           <DialogFooter>
