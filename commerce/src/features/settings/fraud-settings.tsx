@@ -25,7 +25,7 @@ import {
 } from '@/services/settings'
 import type { Enums } from '@/types/database'
 import { ADVANCE_OPTIONS } from './payment-settings'
-import { NumberSetting, SelectSetting, SettingCard, SwitchSetting, TextareaSetting, TextSetting, useSettingDraft } from './setting-form'
+import { NumberSetting, SelectSetting, SettingCard, SwitchSetting, TextareaSetting, useSettingDraft } from './setting-form'
 import { BrandName } from '@/components/brand/brand-logo'
 
 export function FraudSettings() {
@@ -241,12 +241,9 @@ function FraudGeneral() {
       ? [...new Set([...providers.filter((p) => p !== 'courier_panel'), 'courier_history'])]
       : providers.filter((p) => p !== 'courier_history' && p !== 'courier_panel'))
   }
-  const t = (k: string) => Number(s.get(['thresholds', k]))
-  const validate = () => {
-    if (!(0 <= t('medium') && t('medium') < t('high') && t('high') < t('critical') && t('critical') <= 100)) return 'Thresholds must satisfy 0 ≤ medium < high < critical ≤ 100'
-    if (!providers.length) return 'Choose at least one provider'
-    return null
-  }
+  // Risk score bands, the score for unknown numbers, how long a check is reused and any other API are
+  // Fullfilio's own engine settings: not shown here, and kept by the server whatever is sent.
+  const validate = () => (providers.some((p) => p !== 'http') || courierRecord ? null : 'Choose at least one provider')
   return (
     <SettingCard setting={s} title="Fraud detection" validate={validate}
       description="Every storefront order is scored before it is accepted. Scores and provider data are only ever shown to staff.">
@@ -264,32 +261,8 @@ function FraudGeneral() {
             <span className="block text-xs text-muted-foreground">BD Courier and the couriers' own panels, asked together and merged per courier — counts as one check</span>
           </span>
         </label>
-        <label className="flex items-start gap-2 text-sm">
-          <Checkbox checked={providers.includes('http')} onCheckedChange={(v) => toggleProvider('http', v === true)} className="mt-0.5" />
-          <span>
-            Other courier-history API (advanced)
-            <span className="block text-xs text-muted-foreground">
-              A courier-ratio / fraud-check API. URL and key are Edge Function secrets (<code>FRAUD_API_URL</code> with a <code>{'{phone}'}</code> placeholder, <code>FRAUD_API_KEY</code>) — never stored in the database.
-            </span>
-          </span>
-        </label>
       </div>
-      {providers.includes('http') && (
-        <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
-          <SelectSetting s={s} path={['http', 'method']} label="Request method" options={[{ value: 'GET', label: 'GET' }, { value: 'POST', label: 'POST' }]} />
-          <NumberSetting s={s} path={['http', 'timeout_ms']} label="Timeout (ms)" min={1000} step={500} nullable />
-          <p className="text-xs text-muted-foreground sm:col-span-2">Where each value is in the API's JSON response (dot paths, e.g. <code>summary.total_parcel</code>):</p>
-          {['total', 'delivered', 'cancelled', 'returned', 'failed', 'success_ratio', 'risk_score'].map((k) => (
-            <TextSetting key={k} s={s} path={['http', 'mapping', k]} label={k.replace('_', ' ')} mono nullable />
-          ))}
-        </div>
-      )}
       <div className="grid gap-4 sm:grid-cols-3">
-        <NumberSetting s={s} path={['thresholds', 'medium']} label="Medium risk from score" min={0} max={100} />
-        <NumberSetting s={s} path={['thresholds', 'high']} label="High risk from score" min={0} max={100} />
-        <NumberSetting s={s} path={['thresholds', 'critical']} label="Critical risk from score" min={0} max={100} />
-        <NumberSetting s={s} path={['new_customer_score']} label="Score for unknown numbers" min={0} max={100} hint="Used when there is no history at all" />
-        <NumberSetting s={s} path={['cache_minutes']} label="Reuse a check for (minutes)" min={0} />
         <SelectSetting s={s} path={['on_provider_error']} label="If courier history can't be read" hint="Used when the delivery success check is off (when it is on, its “Check failed” action decides)"
           options={[{ value: 'REVIEW', label: 'Send to manual review' }, { value: 'ADVANCE', label: 'Ask for the default advance' }, { value: 'ALLOW', label: 'Continue with available data' }]} />
         <SelectSetting s={s} path={['block_mode']} label="When a rule blocks an order" options={[{ value: 'REJECT', label: 'Reject automatically' }, { value: 'REVIEW', label: 'Hold for review' }]} />

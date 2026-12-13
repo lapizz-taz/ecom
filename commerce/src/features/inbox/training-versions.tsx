@@ -160,7 +160,7 @@ export function TrainingVersions() {
   if (q.isLoading) return <LoadingState />
   if (q.error || !q.data) {
     return versionsNotInstalled(q.error)
-      ? <EmptyState icon={<History />} title="Versions are not installed yet" description="Run the latest SQL in Supabase (SQL 12), then reload this page." />
+      ? <EmptyState icon={<History />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
       : <ErrorState error={q.error} onRetry={() => q.refetch()} />
   }
   const v = q.data

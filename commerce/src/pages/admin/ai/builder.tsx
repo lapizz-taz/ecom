@@ -320,7 +320,7 @@ function AutoTrainSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           {view.error ? <ErrorState error={view.error} onRetry={() => view.refetch()} /> : v === undefined ? <LoadingState /> : v === null ? (
-            <p className="rounded-lg border px-3 py-2 text-sm text-muted-foreground">Auto-Train needs one database update (SQL 29) before it can run.</p>
+            <p className="rounded-lg border px-3 py-2 text-sm text-muted-foreground">Auto-Train is not ready for your store yet. Please contact Fullfilio support.</p>
           ) : (
             <>
               <div className="space-y-2 rounded-lg border p-3">

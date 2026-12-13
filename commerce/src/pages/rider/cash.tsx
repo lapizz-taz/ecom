@@ -8,12 +8,12 @@ import { riderMyCash } from '@/services/own-delivery'
 
 /** The cash the rider holds (collected less handed over), the returns to bring back, and earnings when the owner shows them. */
 export default function RiderCash() {
-  const { t, fill, money, digits, lang } = useRiderText()
+  const { t, fill, money, digits } = useRiderText()
   const q = useQuery({ queryKey: ['rider', 'cash'], queryFn: riderMyCash, refetchInterval: 30_000, networkMode: 'always' })
   if (q.isLoading) return <p className="flex items-center justify-center gap-2 py-24 text-[13px] text-muted-foreground"><Spinner /> {t.loading}</p>
   if (!q.data) return <p className="px-6 py-24 text-center text-[13px] text-muted-foreground">{toUserMessage(q.error)}</p>
   const c = q.data
-  const when = c.last_handover ? new Date(c.last_handover.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null
+  const when = c.last_handover ? new Date(c.last_handover.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null
 
   return (
     <div className="space-y-4 px-4 py-4">

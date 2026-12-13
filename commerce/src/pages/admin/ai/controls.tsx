@@ -15,7 +15,7 @@ import { aiProductsSave, type AiSettings, aiSettingsSave, aiSettingsView, type R
 export const REPLY_LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
   { value: 'AUTO', label: 'Customer\'s language', hint: 'Follows the customer: Bangla script, Banglish or English, and switches when they ask.' },
   { value: 'BANGLISH_EN', label: 'Banglish + English', hint: 'Follows the customer, in English letters only: English gets English, Banglish or Bangla gets Banglish. Never Bangla script.' },
-  { value: 'BN', label: 'বাংলা', hint: 'Always in Bangla script, whatever the customer writes.' },
+  { value: 'BN', label: 'Bangla', hint: 'Always in Bangla script, whatever the customer writes.' },
   { value: 'EN', label: 'English', hint: 'Always in English.' },
   { value: 'BANGLISH', label: 'Banglish', hint: 'Always Bangla in English letters ("Ji, ring ta ache, dam 1,250 taka").' },
 ]

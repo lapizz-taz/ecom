@@ -40,7 +40,7 @@ type Tab = (typeof TABS)[number][0]
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
   { value: 'AUTO', label: 'Auto', hint: 'Follows the customer: Bangla script, Banglish or English, and switches when they ask.' },
   { value: 'BANGLISH_EN', label: 'Banglish + English', hint: 'Follows the customer, in English letters only: English to English, Banglish to Banglish or Bangla. Never Bangla script.' },
-  { value: 'BN', label: 'বাংলা', hint: 'Always in Bangla script, whatever the customer writes.' },
+  { value: 'BN', label: 'Bangla', hint: 'Always in Bangla script, whatever the customer writes.' },
   { value: 'EN', label: 'English', hint: 'Always in English.' },
   { value: 'BANGLISH', label: 'Banglish', hint: 'Always Bangla in English letters ("Apu, ring ta ache, dam 1,250 taka").' },
 ]
@@ -256,7 +256,7 @@ export function SettingsTab({ v, setupDone, onSetup }: { v: AiSettingsView; setu
         )}
       </Section>
 
-      <Section title="Reply language" hint="Customers write বাংলা, English and Banglish, misspelt and mixed; the assistant understands all of it.">
+      <Section title="Reply language" hint="Customers write Bangla, English and Banglish, misspelt and mixed; the assistant understands all of it.">
         <div className="inline-flex flex-wrap gap-0.5 rounded-lg bg-muted p-0.5" role="radiogroup" aria-label="Reply language">
           {LANGUAGES.map((l) => (
             <button key={l.value} type="button" role="radio" aria-checked={draft.reply_language === l.value} disabled={!manage}

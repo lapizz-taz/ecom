@@ -1318,6 +1318,19 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Delivery pages' off screen has the same button, and the own courier shows the Fullfilio mark wherever couriers are listed.
   Released to every store on 13 Dec 2026 (release_stage GA; it was BETA, so no store saw it: a BETA feature shows only to stores
   enrolled one by one). Stores whose plan includes it see the card (Founder and Pro: 6 of 13 on 13 Dec); the other 7 also lack AI Messaging.
+- English only on the screens we make for customers and riders (13 Dec 2026, the owner: "no Bangla word by us"; built, not published): the
+  parcel tracking page (/t/<code>) and the rider app have no Bangla/English switch, and the tracking page shows the Fullfilio logo beside
+  "Fullfilio Delivery". Bangla-script labels in the admin read "Bangla". Kept, as they are not our words: the AI's replies in the customer's own
+  language, the shop's chosen language for SMS, email, WhatsApp and the order-confirm and unsubscribe pages, examples of what customers write,
+  and the taka sign.
+- Settings audit (13 Dec 2026; report given to the owner, items 1, 2, 3, 4 and 6 approved; built, not published; SQL
+  `20261231001400_settings_locked.sql` not run yet): Settings no longer shows what is Fullfilio's own, and admin_update_setting keeps it
+  whatever a save sends (`_settings_locked`): the 64 districts (always all of them), the delivery methods (Standard always on; the shop only
+  turns Express on or off and sets its charge), currency, locale, time zone, phone country code and phone pattern (Advanced keeps only the order
+  prefix), and the fraud engine's score bands, unknown-number score, reuse time and the other courier-history API. Pages not ready for a store
+  say "Please contact Fullfilio support." (no more "Run the latest SQL in Supabase"). Delivery zones read on a phone ("1 day", no Sort order box).
+  Not approved, unchanged: the SSLCommerz sandbox switch (5), courier automation's switch (7), the courier sandbox switch (8), the Own Delivery
+  name lock (9). Every store with saved settings was on these values (checked live), so no store's value changes.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

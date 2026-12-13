@@ -203,6 +203,31 @@ async function shot(page, name, full = false) {
     step('Courier Integration: one click turns it back on as Fullfilio Delivery, courier active', onOk && after.data?.active === true && after.data?.courier?.is_active === true && after.data?.brand_name === 'Fullfilio Delivery' && after.data?.courier?.name === 'Fullfilio Delivery',
       JSON.stringify(after.error ?? { active: after.data?.active, brand: after.data?.brand_name, courier: after.data?.courier }))
 
+    // --- Settings audit (13 Dec 2026): what is Fullfilio's own is not on the shop's screens ---------
+    await go('/admin/settings?tab=delivery', /Delivery zones[\s\S]*Delivery options[\s\S]*Offer express delivery/, 'desktop-settings-delivery')
+    {
+      const st = await text(office.page)
+      step('settings: delivery has no district list and no method codes', !/Districts offered at checkout|Add method|Code · name/.test(st), st.slice(0, 600))
+    }
+    await go('/admin/settings?tab=fraud', /Fraud detection[\s\S]*Store history/, 'desktop-settings-fraud')
+    {
+      const st = await text(office.page)
+      step('settings: fraud has no other API, score bands, unknown score or reuse time', !/Other courier-history API|Medium risk from score|Score for unknown numbers|Reuse a check for/.test(st), st.slice(0, 600))
+    }
+    await go('/admin/settings?tab=advanced', /Order numbers[\s\S]*Order number prefix/, 'desktop-settings-advanced')
+    {
+      const st = await text(office.page)
+      step('settings: advanced keeps only the order prefix', !/Currency code|Time zone|Phone country code|Local phone pattern/.test(st), st.slice(0, 600))
+    }
+    {
+      const ph = await signedIn(browser, owner, { width: 390, height: 844 })
+      await ph.page.goto(`${base}/admin/settings?tab=delivery`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+      const ok = await settle(ph.page, /Delivery zones[\s\S]*Delivery[\s\S]*Return/)
+      const wideSet = await ph.page.evaluate(() => document.documentElement.scrollWidth)
+      step('settings: delivery zones read on a phone (no sideways scroll)', ok && wideSet <= 390, `${wideSet} ${(await text(ph.page)).slice(0, 400)}`)
+      await shot(ph.page, 'phone-settings-delivery', true)
+      await ph.ctx?.close?.()
+    }
     // --- the rider on a phone (360 px) -------------------------------------------------------------
     const phone = await signedIn(browser, riderUser, { width: 360, height: 800 })
     await phone.page.goto(`${base}/admin`, { waitUntil: 'domcontentloaded', timeout: 60000 })
@@ -210,13 +235,11 @@ async function shot(page, name, full = false) {
     step('Delivery man: /admin takes them to /rider/', /\/rider\/$/.test(phone.page.url()), phone.page.url())
     const today = await settle(phone.page, /Farhana Akter[\s\S]*Imran Hossain|Imran Hossain[\s\S]*Farhana Akter/)
     const tt = await text(phone.page)
-    step('rider: today lists both parcels in Bangla, with what to collect and no prices', today && /আজ/.test(tt) && /নিতে হবে/.test(tt) && !/1,450|১,৪৫০/.test(tt), tt.slice(0, 600))
-    await shot(phone.page, 'rider-360-today-bangla')
+    step('rider: today lists both parcels in English only, with what to collect and no prices', today && /Today/.test(tt) && /To collect/.test(tt) && !/[\u0980-\u09F2\u09F4-\u09FF]/.test(tt) && !/1,450/.test(tt), tt.slice(0, 600))
+    await shot(phone.page, 'rider-360-today')
     const wide = await phone.page.evaluate(() => document.documentElement.scrollWidth)
     step('rider: no sideways scrolling at 360 px', wide <= 360, String(wide))
-    await phone.page.getByRole('button', { name: 'English' }).click()
-    await settle(phone.page, /Today[\s\S]*My cash/)
-    await shot(phone.page, 'rider-360-today-english')
+    step('rider: no language switch', (await phone.page.getByRole('button', { name: /English|Bangla/ }).count()) === 0)
 
     await phone.page.getByText('Farhana Akter').first().click()
     await settle(phone.page, /Delivered[\s\S]*Other outcome/)
@@ -280,15 +303,12 @@ async function shot(page, name, full = false) {
     const pub = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DSF })
     const cp = await pub.newPage()
     await cp.goto(`${base}/t/${p3.tracking_code}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
-    const pubOk = await settle(cp, /ডেলিভারির জন্য বের হয়েছে/)
+    const pubOk = await settle(cp, /Out for delivery/)
     const pubText = await text(cp)
-    step('public page: Bangla, out for delivery, the rider\'s first name and the amount to pay', pubOk && /Rakib/.test(pubText) && /৳/.test(pubText) && !/Hasan/.test(pubText), pubText.slice(0, 500))
-    await shot(cp, 'public-tracking-bangla', true)
-    await cp.getByRole('button', { name: 'English' }).click()
-    await settle(cp, /Out for delivery/)
-    await shot(cp, 'public-tracking-english', true)
+    step('public page: English only (no language switch), Fullfilio Delivery with the Fullfilio logo, out for delivery, the rider\'s first name and the amount to pay', pubOk && /Fullfilio Delivery/.test(pubText) && /Rakib/.test(pubText) && /৳/.test(pubText) && !/Hasan/.test(pubText) && !/[\u0980-\u09F2\u09F4-\u09FF]/.test(pubText) && (await cp.getByRole('button', { name: /English|Bangla/ }).count()) === 0 && (await cp.locator('header svg[aria-label="Fullfilio"]').count()) === 1, pubText.slice(0, 500))
+    await shot(cp, 'public-tracking', true)
     await cp.goto(`${base}/t/ZZZZ23456789`, { waitUntil: 'domcontentloaded', timeout: 60000 })
-    step('public page: an unknown code says so', await settle(cp, /No parcel has this code|এই কোডে কোনো পার্সেল পাওয়া যায়নি/))
+    step('public page: an unknown code says so', await settle(cp, /No parcel has this code/))
     const robots = await fetch(`${base}/t/${p3.tracking_code}`).then((r) => r.headers.get('x-robots-tag')).catch(() => null)
     step('public page: kept out of search engines (X-Robots-Tag)', /noindex/.test(String(robots)), String(robots))
 

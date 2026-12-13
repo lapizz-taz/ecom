@@ -14,9 +14,18 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { deleteDeliveryZone, type DeliveryZone, listDeliveryZones, saveDeliveryZone } from '@/services/settings'
-import { ListSetting, NumberSetting, SettingCard, useSettingDraft } from './setting-form'
+import { NumberSetting, SettingCard, SettingRow, useSettingDraft } from './setting-form'
 
 const splitList = (v: string) => v.split(/[,\n]/).map((x) => x.trim()).filter(Boolean)
+const titleCase = (d: string) => d.replace(/\b\p{Ll}/gu, (c) => c.toUpperCase())
+
+/** "1" → "1 day", "1-2" → "1–2 days"; text that already says days (or anything else) stays as written. */
+export function daysText(value: string) {
+  const v = value.trim()
+  if (/^\d+$/.test(v)) return `${v} ${v === '1' ? 'day' : 'days'}`
+  if (/^\d+\s*[-–]\s*\d+$/.test(v)) return `${v.replace(/\s*[-–]\s*/, '–')} days`
+  return v
+}
 
 export function DeliverySettings() {
   return (
@@ -48,26 +57,29 @@ function DeliveryZones() {
         {zones.isLoading ? <LoadingState /> : !zones.data?.length ? <EmptyState title="No delivery zones" description="Add at least a default zone so checkout can price delivery." /> : (
           <ul className="divide-y">
             {zones.data.map((z) => (
-              <li key={z.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">
-                    {z.name} {z.is_default && <Badge variant="info">default</Badge>} {!z.is_active && <Badge variant="neutral">inactive</Badge>}
+              <li key={z.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-1.5 font-medium">
+                    <span className="min-w-0 break-words">{z.name}</span>
+                    {z.is_default && <Badge variant="info">Default</Badge>}
+                    {!z.is_active && <Badge variant="neutral">Off</Badge>}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {z.districts.length ? z.districts.join(', ') : z.is_default ? 'Everywhere else' : 'No districts'}
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    {z.districts.length ? z.districts.map(titleCase).join(', ') : z.is_default ? 'Everywhere else' : 'No districts'}
                     {z.areas.length ? ` · areas: ${z.areas.join(', ')}` : ''}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p><Money value={z.charge} /> <span className="text-xs text-muted-foreground">· return <Money value={z.return_charge} /></span></p>
-                  {z.estimated_days && <p className="text-xs text-muted-foreground">{z.estimated_days} days</p>}
-                </div>
-                {canEdit && (
+                {canEdit ? (
                   <div className="flex gap-1">
                     <Button size="icon-sm" variant="ghost" aria-label={`Edit ${z.name}`} onClick={() => setEditing(z)}><Pencil /></Button>
                     <Button size="icon-sm" variant="ghost" aria-label={`Delete ${z.name}`} onClick={() => confirm(`Delete zone ${z.name}?`) && remove.mutate(z.id)}><Trash2 /></Button>
                   </div>
-                )}
+                ) : <span />}
+                <dl className="col-span-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                  <div className="flex gap-1.5"><dt className="text-muted-foreground">Delivery</dt><dd className="font-mono tabular-nums text-foreground"><Money value={z.charge} /></dd></div>
+                  <div className="flex gap-1.5"><dt className="text-muted-foreground">Return</dt><dd className="font-mono tabular-nums text-foreground"><Money value={z.return_charge} /></dd></div>
+                  {z.estimated_days && <div className="flex gap-1.5"><dt className="text-muted-foreground">Time</dt><dd className="text-foreground">{daysText(z.estimated_days)}</dd></div>}
+                </dl>
               </li>
             ))}
           </ul>
@@ -107,15 +119,14 @@ function ZoneDialog({ value, onClose, onSaved }: { value: Partial<DeliveryZone> 
       <Field label="Areas" htmlFor="z-areas" hint="Optional thana/area names for finer pricing inside a district">
         <Input id="z-areas" value={form.areas} onChange={(e) => set({ areas: e.target.value })} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Delivery charge" htmlFor="z-charge" required><Input id="z-charge" type="number" min="0" step="1" value={form.charge} onChange={(e) => set({ charge: e.target.value })} /></Field>
-        <Field label="Return charge" htmlFor="z-return"><Input id="z-return" type="number" min="0" step="1" value={form.return_charge} onChange={(e) => set({ return_charge: e.target.value })} /></Field>
-        <Field label="Estimated days" htmlFor="z-days"><Input id="z-days" value={form.estimated_days} onChange={(e) => set({ estimated_days: e.target.value })} placeholder="1-2" /></Field>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <Field label="Delivery charge" htmlFor="z-charge" required><Input id="z-charge" type="number" min="0" step="1" inputMode="numeric" value={form.charge} onChange={(e) => set({ charge: e.target.value })} /></Field>
+        <Field label="Return charge" htmlFor="z-return"><Input id="z-return" type="number" min="0" step="1" inputMode="numeric" value={form.return_charge} onChange={(e) => set({ return_charge: e.target.value })} /></Field>
+        <Field label="Delivery time" htmlFor="z-days" hint="Days, e.g. 1-2" className="col-span-2 sm:col-span-1"><Input id="z-days" value={form.estimated_days} onChange={(e) => set({ estimated_days: e.target.value })} placeholder="1-2" /></Field>
       </div>
       <div className="flex flex-wrap items-center gap-6">
         <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_default} onCheckedChange={(v) => set({ is_default: v })} /> Default zone</label>
         <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_active} onCheckedChange={(v) => set({ is_active: v })} /> Active</label>
-        <Field label="Sort order" htmlFor="z-sort" className="w-24"><Input id="z-sort" type="number" value={form.sort_order} onChange={(e) => set({ sort_order: e.target.value })} /></Field>
       </div>
     </FormDialog>
   )
@@ -123,34 +134,45 @@ function ZoneDialog({ value, onClose, onSaved }: { value: Partial<DeliveryZone> 
 
 interface DeliveryMethod { code: string; name: string; extra_charge: number; active: boolean }
 
+/**
+ * Two fixed methods: Standard (always on, no extra) and Express (the shop turns it on and sets its extra charge).
+ * Every store uses Fullfilio's full list of 64 districts; neither the methods' codes nor the list is shown here,
+ * and the server keeps both whatever is sent (admin_update_setting).
+ */
+export function fixedMethods(methods: DeliveryMethod[] | undefined, express: { active?: boolean; extra_charge?: number } = {}): DeliveryMethod[] {
+  const old = (methods ?? []).find((m) => m.code === 'express')
+  return [
+    { code: 'standard', name: 'Standard delivery', extra_charge: 0, active: true },
+    {
+      code: 'express', name: 'Express delivery',
+      extra_charge: Math.max(0, Number(express.extra_charge ?? old?.extra_charge ?? 60) || 0),
+      active: express.active ?? old?.active ?? false,
+    },
+  ]
+}
+
 function DeliveryOptions() {
   const s = useSettingDraft('delivery')
-  const methods = (s.get(['methods']) as DeliveryMethod[] | undefined) ?? []
-  const districts = (s.get(['districts']) as string[] | undefined) ?? []
-  const validate = () => {
-    if (!methods.some((m) => m.active)) return 'Keep at least one delivery method active'
-    if (methods.some((m) => !/^[a-z0-9_]+$/.test(m.code) || !m.name.trim())) return 'Each method needs a name and a lowercase code'
-    if (new Set(methods.map((m) => m.code)).size !== methods.length) return 'Method codes must be unique'
-    return null
-  }
+  const express = fixedMethods(s.get(['methods']) as DeliveryMethod[] | undefined)[1]
+  const setExpress = (patch: { active?: boolean; extra_charge?: number }) =>
+    s.set(['methods'], fixedMethods(s.get(['methods']) as DeliveryMethod[] | undefined, { ...express, ...patch }))
   return (
-    <SettingCard setting={s} title="Delivery methods & districts" validate={validate}>
-      <div className="grid gap-2">
-        <p className="text-sm font-medium">Methods</p>
-        {methods.map((m, i) => (
-          <div key={i} className="grid grid-cols-[1fr_2fr_7rem_auto_auto] items-center gap-2">
-            <Input aria-label="Code" className="font-mono" value={m.code} onChange={(e) => s.set(['methods', i, 'code'], e.target.value.toLowerCase())} />
-            <Input aria-label="Name" value={m.name} onChange={(e) => s.set(['methods', i, 'name'], e.target.value)} />
-            <Input aria-label="Extra charge" type="number" min="0" value={m.extra_charge} onChange={(e) => s.set(['methods', i, 'extra_charge'], Number(e.target.value) || 0)} />
-            <Switch aria-label="Active" checked={m.active} onCheckedChange={(v) => s.set(['methods', i, 'active'], v)} />
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Remove method" onClick={() => s.set(['methods'], methods.filter((_, j) => j !== i))}><Trash2 /></Button>
-          </div>
-        ))}
-        <p className="text-xs text-muted-foreground">Code · name · extra charge on top of the zone charge · active</p>
-        <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => s.set(['methods'], [...methods, { code: '', name: '', extra_charge: 0, active: true }])}><Plus /> Add method</Button>
+    <SettingCard setting={s} title="Delivery options"
+      description="Standard delivery is always offered at the zone charge. Orders can go to any of Bangladesh's 64 districts.">
+      <div className="setting-row flex items-center justify-between gap-6 border-b border-separator py-3.5">
+        <label htmlFor="set-express" className="min-w-0 text-sm">
+          Offer express delivery
+          <span className="mt-0.5 block max-w-[60ch] text-[13px] text-muted-foreground">Customers can choose it at checkout for an extra charge on top of the zone charge</span>
+        </label>
+        <Switch id="set-express" checked={express.active} onCheckedChange={(v) => setExpress({ active: v })} className="shrink-0" />
       </div>
-      <NumberSetting s={s} path={['free_delivery_threshold']} label="Free delivery over" min={0} hint="Order subtotal that unlocks free delivery. 0 turns it off." className="max-w-xs" />
-      <ListSetting s={s} path={['districts']} label="Districts offered at checkout" rows={6} hint={`${districts.length} districts, one per line`} />
+      {express.active && (
+        <SettingRow label="Express extra charge" hint="Added to the zone charge" htmlFor="set-express-charge">
+          <Input id="set-express-charge" type="number" min="0" step="1" inputMode="numeric" value={express.extra_charge}
+            onChange={(e) => setExpress({ extra_charge: Number(e.target.value) || 0 })} />
+        </SettingRow>
+      )}
+      <NumberSetting s={s} path={['free_delivery_threshold']} label="Free delivery over" min={0} hint="Order subtotal that unlocks free delivery. 0 turns it off." />
     </SettingCard>
   )
 }

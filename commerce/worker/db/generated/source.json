@@ -1,5 +1,5 @@
 {
-  "migrations": 259,
-  "last": "20261231001300_own_delivery.sql",
-  "sha256": "d74ccbc6c58081103050268659948694e3801591c367f01b11840d730849c332"
+  "migrations": 260,
+  "last": "20261231001400_settings_locked.sql",
+  "sha256": "f3f6d87b5c3b2438634d5efdf7879c0ab9ddd88fe15afd4571f3ac4ced73fac7"
 }

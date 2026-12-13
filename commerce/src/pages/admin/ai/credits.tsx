@@ -25,7 +25,7 @@ export default function AiCreditsPage() {
   if (q.error || !q.data) {
     return (
       <div className="space-y-4">{head}
-        {creditsNotInstalled(q.error) ? <EmptyState icon={<Coins />} title="Credits are not installed yet" description="Run the latest SQL in Supabase (SQL 13), then reload this page." />
+        {creditsNotInstalled(q.error) ? <EmptyState icon={<Coins />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
           : <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       </div>
     )

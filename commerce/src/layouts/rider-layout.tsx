@@ -3,10 +3,9 @@ import { Banknote, CloudOff, House, LogOut, RefreshCw, ScanLine, ShieldAlert } f
 import { type ReactNode, useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { BrandLoader } from '@/components/brand/logo'
-import { LangSwitch } from '@/components/common/lang-switch'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
-import { setRiderLang, useRiderText } from '@/features/rider/i18n'
+import { useRiderText } from '@/features/rider/i18n'
 import { flush, startQueue, useRiderQueue } from '@/features/rider/offline-queue'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
 import { errorCode, toUserMessage } from '@/lib/errors'
@@ -101,7 +100,6 @@ export default function RiderLayout() {
             <p className="truncate text-[15px] font-medium leading-tight">{name || t.appName}</p>
             <p className="truncate text-xs text-muted-foreground">{day.data?.brand_name ?? t.appName}</p>
           </div>
-          <LangSwitch value={lang} onChange={setRiderLang} />
           <button type="button" onClick={() => void signOut()} aria-label={t.signOut}
             className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted">
             <LogOut className="size-[18px]" />

@@ -24,7 +24,7 @@ export const STEPS: StepDef[] = [
 export const LANGUAGES: Array<{ value: ReplyLanguage; label: string; hint: string }> = [
   { value: 'AUTO', label: 'Same as the customer', hint: 'Bangla, Banglish or English, whichever they write in.' },
   { value: 'BANGLISH_EN', label: 'Banglish or English', hint: 'Follows the customer in English letters. Never Bangla script.' },
-  { value: 'BN', label: 'Always Bangla', hint: 'বাংলায়, whatever the customer writes.' },
+  { value: 'BN', label: 'Always Bangla', hint: 'In Bangla script, whatever the customer writes.' },
   { value: 'BANGLISH', label: 'Always Banglish', hint: 'Bangla in English letters: “Ji, ring ta ache, dam 1,250 taka”.' },
   { value: 'EN', label: 'Always English', hint: 'Whatever the customer writes.' },
 ]

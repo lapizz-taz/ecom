@@ -20,7 +20,7 @@ import {
 } from '@/services/messaging'
 import { BrandLogo } from '@/components/brand/brand-logo'
 
-const LANGUAGE: Record<MessageLanguage, string> = { en: 'English', bn: 'Bangla (বাংলা)' }
+const LANGUAGE: Record<MessageLanguage, string> = { en: 'English', bn: 'Bangla' }
 const CHANNEL: Record<MessageChannelAll, { label: string; to: string }> = {
   SMS: { label: 'SMS', to: '/admin/sms?tab=automations' },
   EMAIL: { label: 'Email', to: '/admin/email' },

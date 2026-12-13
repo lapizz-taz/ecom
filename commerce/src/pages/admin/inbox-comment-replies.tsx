@@ -67,7 +67,7 @@ export default function InboxCommentRepliesPage() {
       <div className="space-y-4">
         {head}
         {notInstalled(q.error)
-          ? <EmptyState icon={<MessageSquareReply />} title="Comment replies are not installed yet" description="Run the latest SQL in Supabase (SQL 7), then reload this page." />
+          ? <EmptyState icon={<MessageSquareReply />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
           : <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       </div>
     )

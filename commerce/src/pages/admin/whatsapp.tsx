@@ -192,7 +192,7 @@ function Setup({ settings, canManage, saving, onSave }: {
               <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="en">English</SelectItem>
-                <SelectItem value="bn">Bangla (বাংলা)</SelectItem>
+                <SelectItem value="bn">Bangla</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">

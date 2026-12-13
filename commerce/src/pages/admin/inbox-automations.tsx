@@ -117,7 +117,7 @@ export default function InboxAutomationsPage() {
     </>
   )
   if (!v) {
-    return <div className="space-y-4">{head}<EmptyState icon={<Workflow />} title="Automations are not installed yet" description="Run the latest SQL in Supabase, then reload this page." /></div>
+    return <div className="space-y-4">{head}<EmptyState icon={<Workflow />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." /></div>
   }
 
   return (

@@ -17,11 +17,14 @@ export function PageHead({ icon, title, description, children }: { icon: ReactNo
   )
 }
 
-/** Loading, "run the SQL first" or the error, for a page that reads one thing from the database. */
-export function Waiting({ loading, error, onRetry, icon, sql = 'SQL 14' }: { loading: boolean; error: unknown; onRetry: () => void; icon: ReactNode; sql?: string }) {
+/**
+ * Loading, "not ready for your store" or the error, for a page that reads one thing from the database.
+ * `sql` names the database update the page needs, for us only: shops are told to contact support.
+ */
+export function Waiting({ loading, error, onRetry, icon }: { loading: boolean; error: unknown; onRetry: () => void; icon: ReactNode; sql?: string }) {
   if (loading) return <LoadingState />
   return pagesNotInstalled(error)
-    ? <EmptyState icon={icon} title="This page is not installed yet" description={`Run the latest SQL in Supabase (${sql}), then reload this page.`} />
+    ? <EmptyState icon={icon} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
     : <ErrorState error={error} onRetry={onRetry} />
 }
 

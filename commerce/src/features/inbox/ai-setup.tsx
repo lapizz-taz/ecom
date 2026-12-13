@@ -78,7 +78,7 @@ const STEPS: StepDef[] = [
 ]
 
 const LANGUAGES: Array<{ value: ReplyLanguage; label: string }> = [
-  { value: 'AUTO', label: 'Match each customer' }, { value: 'BN', label: 'বাংলা' }, { value: 'EN', label: 'English' }, { value: 'BANGLISH', label: 'Banglish' },
+  { value: 'AUTO', label: 'Match each customer' }, { value: 'BN', label: 'Bangla' }, { value: 'EN', label: 'English' }, { value: 'BANGLISH', label: 'Banglish' },
 ]
 
 /** New stores start from the three areas most Bangladeshi shops price separately. */

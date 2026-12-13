@@ -72,7 +72,7 @@ export default function InboxProductMapPage() {
     return (
       <div className="space-y-4">
         {head}
-        {notInstalled(q.error) ? <EmptyState icon={<MapIcon />} title="The product map is not installed yet" description="Run the latest SQL in Supabase (SQL 7), then reload this page." />
+        {notInstalled(q.error) ? <EmptyState icon={<MapIcon />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
           : <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       </div>
     )
