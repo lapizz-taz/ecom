@@ -1316,6 +1316,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   mark, first of four cards, two per row) whose Turn on does the whole setup in one click: the courier named Fullfilio Delivery
   (always that name, at the owner's word), tracking codes starting FF, the default rider fees; then Open and Turn off. The Own
   Delivery pages' off screen has the same button, and the own courier shows the Fullfilio mark wherever couriers are listed.
+  Released to every store on 13 Dec 2026 (release_stage GA; it was BETA, so no store saw it: a BETA feature shows only to stores
+  enrolled one by one). Stores whose plan includes it see the card (Founder and Pro: 6 of 13 on 13 Dec); the other 7 also lack AI Messaging.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
