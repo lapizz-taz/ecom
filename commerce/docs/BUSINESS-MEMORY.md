@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 11 Dec 2026.
+Last updated: 13 Dec 2026.
 
 ## What Fullfilio is
 
@@ -1318,8 +1318,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Delivery pages' off screen has the same button, and the own courier shows the Fullfilio mark wherever couriers are listed.
   Released to every store on 13 Dec 2026 (release_stage GA; it was BETA, so no store saw it: a BETA feature shows only to stores
   enrolled one by one). Stores whose plan includes it see the card (Founder and Pro: 6 of 13 on 13 Dec); the other 7 also lack AI Messaging.
-- Own Delivery, the owner's flow (13 Dec 2026; built, not published; SQL `20261231001500_od_cash_limit_zero.sql` and
-  `20261231001600_od_rider_areas.sql` not run yet): a rider gets areas (Mirpur, Kazipara…; riders.areas) and/or whole zones (Inside
+- Own Delivery, the owner's flow (13 Dec 2026; published 13 Dec 2026, live add398a, its build passed; SQL `20261231001500_od_cash_limit_zero.sql` and
+  `20261231001600_od_rider_areas.sql` run on the live database by the owner, checked): a rider gets areas (Mirpur, Kazipara…; riders.areas) and/or whole zones (Inside
   Dhaka); booking gives each parcel to the rider whose area the order's area or address names (whole words), else whose zone it is in,
   with no setting (`_od_rider_for_order`). Approved Orders shows "Book N orders with Fullfilio Delivery" for orders not booked yet
   that a rider covers (`own_delivery_bookable`, opens the usual booking window on the own courier). A parcel goes to a rider only once
@@ -1330,13 +1330,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   A rider cash limit of ৳0 means no limit (live, a store's ৳0 limit had held back a rider holding ৳0). Dispatch shows, for the chosen
   rider, the cash with them, their unpaid earnings, what they hand over and their parcels. Own Delivery → Overview has "How Fullfilio
   Delivery works" (seven steps, folds away).
-- English only on the screens we make for customers and riders (13 Dec 2026, the owner: "no Bangla word by us"; built, not published): the
+- English only on the screens we make for customers and riders (13 Dec 2026, the owner: "no Bangla word by us"; published 13 Dec 2026, live add398a): the
   parcel tracking page (/t/<code>) and the rider app have no Bangla/English switch, and the tracking page shows the Fullfilio logo beside
   "Fullfilio Delivery". Bangla-script labels in the admin read "Bangla". Kept, as they are not our words: the AI's replies in the customer's own
   language, the shop's chosen language for SMS, email, WhatsApp and the order-confirm and unsubscribe pages, examples of what customers write,
   and the taka sign.
-- Settings audit (13 Dec 2026; report given to the owner, items 1, 2, 3, 4 and 6 approved; built, not published; SQL
-  `20261231001400_settings_locked.sql` not run yet): Settings no longer shows what is Fullfilio's own, and admin_update_setting keeps it
+- Settings audit (13 Dec 2026; report given to the owner, items 1, 2, 3, 4 and 6 approved; published 13 Dec 2026, live add398a; SQL
+  `20261231001400_settings_locked.sql` run on the live database by the owner, checked): Settings no longer shows what is Fullfilio's own, and admin_update_setting keeps it
   whatever a save sends (`_settings_locked`): the 64 districts (always all of them), the delivery methods (Standard always on; the shop only
   turns Express on or off and sets its charge), currency, locale, time zone, phone country code and phone pattern (Advanced keeps only the order
   prefix), and the fraud engine's score bands, unknown-number score, reuse time and the other courier-history API. Pages not ready for a store
