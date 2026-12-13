@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download } from 'lucide-react'
+import { ChevronRight, Download } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/page-header'
@@ -86,7 +86,7 @@ export default function PlatformAuditPage() {
                 {logs.data.items.map((r) => (
                   <Fragment key={r.id}>
                     <TableRow className="cursor-pointer" onClick={() => toggle(r.id)}>
-                      <TableCell>{open.has(r.id) ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</TableCell>
+                      <TableCell><ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', open.has(r.id) && 'rotate-90')} /></TableCell>
                       <TableCell className="text-xs whitespace-nowrap">{formatDateTime(r.created_at)}</TableCell>
                       <TableCell className="text-xs">{r.actor_email ?? 'system'}</TableCell>
                       <TableCell><code className="text-xs">{r.action}</code></TableCell>
@@ -95,7 +95,7 @@ export default function PlatformAuditPage() {
                       <TableCell className="max-w-64 truncate text-xs text-muted-foreground">{r.reason ?? ''}</TableCell>
                     </TableRow>
                     {open.has(r.id) && (
-                      <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableRow className="expand-in bg-muted/30 hover:bg-muted/30">
                         <TableCell />
                         <TableCell colSpan={6} className="py-3">
                           <div className="grid gap-3 text-xs md:grid-cols-2">

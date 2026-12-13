@@ -15,6 +15,7 @@ import { formatDate, formatNumber, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { type AiProductHit, aiProductVariants, aiTrainedImage, aiTrainedImageDelete, aiTrainedImages, aiTrainedImageUpdate, type TrainedImage } from '@/services/ai-assistant'
 import { ProductPicker } from './product-picker'
+import { Expand } from '@/components/ui/expand'
 
 const ANY = 'ANY'
 const notInstalled = (e: unknown) => /ai_photo_links_list|PGRST202|42883|does not exist|Could not find the function/i.test(e instanceof Error ? e.message : JSON.stringify(e ?? ''))
@@ -107,7 +108,7 @@ export function TrainedImages() {
         </div>
         {d && d.history.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setShowHistory((v) => !v)}>{showHistory ? 'Hide history' : 'History'}</Button>}
       </div>
-      {showHistory && d && (
+      {d && <Expand open={showHistory}>
         <ul className="mt-3 divide-y rounded-lg border text-sm">
           {d.history.map((h, i) => (
             <li key={i} className="flex flex-wrap items-baseline gap-x-2 px-3 py-1.5">
@@ -117,7 +118,7 @@ export function TrainedImages() {
             </li>
           ))}
         </ul>
-      )}
+      </Expand>}
       {!d ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : d.rows.length === 0 ? (
         <p className="mt-4 rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{q || status ? 'No trained image matches.' : 'No trained images yet. They are made from a chat: a customer\'s photo, then Train this image.'}</p>
       ) : (

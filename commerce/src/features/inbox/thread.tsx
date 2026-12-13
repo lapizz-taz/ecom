@@ -24,6 +24,7 @@ import { TeachDialog } from './teach-dialog'
 import { TrainImageDialog } from './train-image'
 import { waitingMessages } from './unreplied'
 import { ChatAvatar, dayLabel, PLATFORM } from './ui'
+import { Expand } from '@/components/ui/expand'
 
 const STATUS_LABEL: Record<ConversationStatus, string> = { OPEN: 'Open', FOLLOW_UP: 'Follow-up', DONE: 'Done' }
 
@@ -378,7 +379,7 @@ function SendErrorNote({ error, platform, byAi, out }: { error: string; platform
           )}
         </span>
       </p>
-      {open && details && <p className="mt-1 text-left font-mono text-[10.5px] break-words text-muted-foreground select-all">{details}</p>}
+      {details && <Expand open={open}><p className="mt-1 text-left font-mono text-[10.5px] break-words text-muted-foreground select-all">{details}</p></Expand>}
     </div>
   )
 }

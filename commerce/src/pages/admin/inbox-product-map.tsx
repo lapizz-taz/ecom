@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download, History, Map as MapIcon, Plus, Search, Sparkles, Trash2 } from 'lucide-react'
+import { ChevronRight, Download, History, Map as MapIcon, Plus, Search, Sparkles, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -17,6 +17,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type MapGroup, type MapProduct, productMapSave, productMapView, type ProductMapView, productRecommend } from '@/services/ai-trainer'
 import { inboxOverview } from '@/services/inbox'
+import { Expand } from '@/components/ui/expand'
 
 const notInstalled = (e: unknown) => /ai_product_map|PGRST202|42883|does not exist|Could not find the function/i.test(toUserMessage(e))
 const NONE = '__none__'
@@ -131,7 +132,7 @@ export default function InboxProductMapPage() {
                       <div className="flex items-center gap-2 px-4 py-2.5">
                         <button type="button" aria-expanded={isOpen} aria-label={isOpen ? `Collapse ${g.name}` : `Expand ${g.name}`} className="text-muted-foreground hover:text-foreground"
                           onClick={() => { const n = new Set(open); if (isOpen) { n.delete(`${i}`); n.delete(key) } else n.add(`${i}`); setOpen(n) }}>
-                          {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                          <ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', isOpen && 'rotate-90')} />
                         </button>
                         {v.can_manage ? (
                           <Input value={g.name} onChange={(e) => setGroup(i, { ...g, name: e.target.value.slice(0, 60) })} placeholder="Group name" aria-label="Group name"
@@ -141,7 +142,7 @@ export default function InboxProductMapPage() {
                         <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">{g.words.slice(0, 6).join(', ')}</span>
                         {v.can_manage && <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label={`Remove ${g.name || 'group'}`} onClick={() => setDraft(groups.filter((_, j) => j !== i))}><Trash2 /></Button>}
                       </div>
-                      {isOpen && (
+                      <Expand open={isOpen}>
                         <div className="space-y-3 bg-muted/30 px-4 py-3 sm:pl-10">
                           <div className="space-y-1.5">
                             <p className="text-xs text-muted-foreground">Words customers use (English, Banglish, Bangla)</p>
@@ -156,7 +157,7 @@ export default function InboxProductMapPage() {
                             </ul>
                           ) : <p className="text-xs text-muted-foreground">No products in this group yet: move some here from another group or from Not in a group.</p>}
                         </div>
-                      )}
+                      </Expand>
                     </li>
                   )
                 })}

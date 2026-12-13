@@ -651,6 +651,31 @@ html.admin svg.lucide {
   .record-shimmer { animation: none; opacity: 0.4; transform: none; }
 }
 
+/* Anything that folds open (Expand in components/ui/expand.tsx, and every <details> in the admin): the height grows on
+   an ease-out curve while what is inside rises in, one child after another for lists. Like "How Fullfilio Delivery works". */
+@keyframes expand-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+.expand-in { animation: expand-in 380ms var(--ease-out) 60ms both; }
+.expand-stagger > * { animation: expand-in 380ms var(--ease-out) both; animation-delay: 300ms; }
+.expand-stagger > :nth-child(1) { animation-delay: 60ms; }
+.expand-stagger > :nth-child(2) { animation-delay: 100ms; }
+.expand-stagger > :nth-child(3) { animation-delay: 140ms; }
+.expand-stagger > :nth-child(4) { animation-delay: 180ms; }
+.expand-stagger > :nth-child(5) { animation-delay: 220ms; }
+.expand-stagger > :nth-child(6) { animation-delay: 260ms; }
+html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease-out) 60ms both; }
+@supports (interpolate-size: allow-keywords) {
+  html.admin { interpolate-size: allow-keywords; }
+  html.admin details::details-content {
+    height: 0; overflow: clip;
+    transition: height 300ms cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 300ms allow-discrete;
+  }
+  html.admin details[open]::details-content { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expand-in, .expand-stagger > *, html.admin details[open] > :not(summary) { animation: none; }
+  html.admin details::details-content { transition: none; }
+}
+
 /* Horizontal tab rows that scroll on narrow screens without a visible bar. */
 /* The Fullfilio website (marketing pages). Dark by default; visitors can switch to the white
    version with the toggle in the header (data-site-theme="light"). The product demos follow the

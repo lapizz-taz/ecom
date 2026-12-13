@@ -15,6 +15,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { getSeoItem, saveSeoItem, SEO_MODES, type SeoItem, type SeoItemChanges, type SeoItemType, type SeoSource } from '@/services/seo'
 import { DESCRIPTION_MAX, descriptionIdeas, TITLE_MAX, titleIdeas } from './writer'
+import { Expand } from '@/components/ui/expand'
 
 // One item's SEO (a product, a collection or a store page): how it shows in search results and
 // when shared, and the fields behind it. Under Hybrid a field the merchant writes is locked
@@ -326,7 +327,7 @@ function FieldActions({ hint, error, ideas, max, current, onPick, onReset }: {
           {onReset && <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={onReset}><RotateCcw /> Reset to automatic</Button>}
         </div>
       </div>
-      {open && (
+      <Expand open={open}>
         <div className="space-y-1.5 rounded-lg border bg-muted/30 p-2">
           <p className="px-1 text-[11px] text-muted-foreground">Written from this item's own details and your focus keyword. Pick one, then edit it if you like.</p>
           <ul className="space-y-1">
@@ -342,7 +343,7 @@ function FieldActions({ hint, error, ideas, max, current, onPick, onReset }: {
             ))}
           </ul>
         </div>
-      )}
+      </Expand>
     </div>
   )
 }

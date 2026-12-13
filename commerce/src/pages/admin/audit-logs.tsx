@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/page-header'
@@ -115,7 +115,7 @@ export default function AuditLogsPage() {
                   return (
                     <Fragment key={row.id}>
                       <TableRow className="cursor-pointer" onClick={() => toggle(row.id)}>
-                        <TableCell>{expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</TableCell>
+                        <TableCell><ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', expanded && 'rotate-90')} /></TableCell>
                         <TableCell className="text-xs whitespace-nowrap">{formatDateTime(row.created_at)}</TableCell>
                         <TableCell className="text-sm">{row.actor_id ? nameOf(row.actor_id) : <Badge variant="neutral">system</Badge>}{row.actor_email && <p className="text-xs text-muted-foreground">{row.actor_email}</p>}</TableCell>
                         <TableCell><code className="text-xs">{row.action}</code></TableCell>
@@ -130,7 +130,7 @@ export default function AuditLogsPage() {
                         </TableCell>
                       </TableRow>
                       {expanded && (
-                        <TableRow className="bg-muted/30 hover:bg-muted/30">
+                        <TableRow className="expand-in bg-muted/30 hover:bg-muted/30">
                           <TableCell />
                           <TableCell colSpan={5} className="py-3">
                             {diff.length > 0 && (

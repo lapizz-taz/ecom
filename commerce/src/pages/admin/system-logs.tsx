@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCheck, ChevronDown, ChevronRight } from 'lucide-react'
+import { CheckCheck, ChevronRight } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/common/page-header'
@@ -101,10 +101,10 @@ export default function SystemLogsPage() {
                     <TableCell className="whitespace-nowrap">{titleCase(r.category)}<span className="block text-xs text-muted-foreground">{r.source}</span></TableCell>
                     <TableCell className="max-w-xl"><p className="line-clamp-2">{r.message}</p></TableCell>
                     <TableCell className="text-right tabular-nums">{r.occurrences}</TableCell>
-                    <TableCell className="w-8 text-muted-foreground">{open.has(r.id) ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</TableCell>
+                    <TableCell className="w-8 text-muted-foreground"><ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', open.has(r.id) && 'rotate-90')} /></TableCell>
                   </TableRow>
                   {open.has(r.id) && (
-                    <TableRow className="hover:bg-transparent">
+                    <TableRow className="expand-in hover:bg-transparent">
                       <TableCell />
                       <TableCell colSpan={6} className="pb-4">
                         <p className="mb-2 text-xs text-muted-foreground">

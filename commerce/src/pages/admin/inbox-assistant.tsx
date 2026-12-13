@@ -33,6 +33,7 @@ import {
 } from '@/services/ai-assistant'
 import { importCatalog } from '@/services/channels'
 import { BrandName } from '@/components/brand/brand-logo'
+import { Expand } from '@/components/ui/expand'
 
 const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Test'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
@@ -884,7 +885,7 @@ function TryBubble({ m, onTrain }: { m: ChatItem; onTrain?: () => void }) {
           <div className="flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-muted-foreground">
             {!!m.steps?.length && (
               <button type="button" className="inline-flex items-center gap-0.5 hover:text-foreground" onClick={() => setOpen(!open)} aria-expanded={open}>
-                What it did <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
+                What it did <ChevronDown className={cn('size-3 transition-transform duration-300 ease-out motion-reduce:transition-none', open && 'rotate-180')} />
               </button>
             )}
             {m.version && <span data-testid="answered-by" title="The training that wrote this reply">{m.version}</span>}
@@ -897,7 +898,7 @@ function TryBubble({ m, onTrain }: { m: ChatItem; onTrain?: () => void }) {
             )}
           </div>
         )}
-        {open && m.steps && <Steps steps={m.steps} />}
+        {m.steps && <Expand open={open}><Steps steps={m.steps} /></Expand>}
       </div>
     </div>
   )
@@ -1030,10 +1031,10 @@ export function ActivityTab() {
           {(r.reply || r.error) && <p className={cn('mt-1 line-clamp-2 text-sm', r.error ? 'text-destructive' : 'text-muted-foreground')}>{r.error ?? r.reply}</p>}
           {r.steps.length > 0 && (
             <button type="button" className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-muted-foreground hover:text-foreground" onClick={() => setOpen(open === r.id ? null : r.id)}>
-              {r.steps.length} step{r.steps.length === 1 ? '' : 's'} <ChevronDown className={cn('size-3 transition-transform', open === r.id && 'rotate-180')} />
+              {r.steps.length} step{r.steps.length === 1 ? '' : 's'} <ChevronDown className={cn('size-3 transition-transform duration-300 ease-out motion-reduce:transition-none', open === r.id && 'rotate-180')} />
             </button>
           )}
-          {open === r.id && <div className="mt-2"><Steps steps={r.steps} /></div>}
+          <Expand open={open === r.id} className="mt-2"><Steps steps={r.steps} /></Expand>
         </li>
       ))}
     </ul>

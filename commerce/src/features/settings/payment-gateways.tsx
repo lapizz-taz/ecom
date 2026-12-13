@@ -17,6 +17,7 @@ import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
 import {
   connectGateway, disconnectGateway, type Gateway, type GatewayCredentials, getSettings, integrationStatus, testGateway,
 } from '@/services/settings'
+import { Expand } from '@/components/ui/expand'
 
 const GATEWAYS: Array<{
   code: Gateway
@@ -161,13 +162,12 @@ function ConnectGatewayDialog({ gateway, sandbox: initialSandbox, onClose, onCon
       <label className="flex items-center gap-2 text-sm">
         <Switch checked={sandbox} onCheckedChange={setSandbox} /> Sandbox (test credentials from {gateway.name})
       </label>
-      {advanced ? (
+      {!advanced && <button type="button" className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline" onClick={() => setAdvanced(true)}>Advanced</button>}
+      <Expand open={advanced}>
         <Field label="API address (optional)" htmlFor="gw-base" hint="Leave empty unless the gateway gave you a different address.">
           <Input id="gw-base" placeholder="https://" value={values.base_url ?? ''} onChange={(e) => setValues((v) => ({ ...v, base_url: e.target.value }))} />
         </Field>
-      ) : (
-        <button type="button" className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline" onClick={() => setAdvanced(true)}>Advanced</button>
-      )}
+      </Expand>
       {connect.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{connect.error.message}</p>}
     </FormDialog>
   )

@@ -30,6 +30,7 @@ import {
   commentAction, type CommentFilters, type CommentItem, type CommentOp, type CommentPost, commentsList, commentsOverview, type CommentState,
   inboxAutomation, inboxBulk, inboxOverview, inboxStaff, inboxThread, inboxUpdate, type InboxPlatform, refreshPost,
 } from '@/services/inbox'
+import { Expand } from '@/components/ui/expand'
 
 const STATES: Array<{ value: CommentState; label: string }> = [
   { value: 'all', label: 'All' }, { value: 'awaiting', label: 'Awaiting reply' }, { value: 'replied', label: 'Replied' },
@@ -191,17 +192,15 @@ export default function InboxCommentsPage() {
         <div className="rounded-xl border bg-card">
           <div className="flex items-center gap-2 px-3 py-2 text-sm">
             <button type="button" onClick={() => setProgressOpen((o) => !o)} className="flex flex-1 items-center gap-1.5 font-medium">
-              {progressOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />} Comment action progress
+              <ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', progressOpen && 'rotate-90')} /> Comment action progress
             </button>
             <span className="text-xs text-muted-foreground tabular-nums">{progress.label}: {progress.done}/{progress.total}{progress.failed.length ? ` · ${progress.failed.length} failed` : ''}</span>
             <Button size="icon-sm" variant="ghost" onClick={() => setProgress(null)} aria-label="Close"><X /></Button>
           </div>
-          {progressOpen && (
-            <div className="space-y-2 border-t px-3 py-2">
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(100 * progress.done) / progress.total}%` }} /></div>
-              {progress.failed.map((f) => <p key={f} className="text-xs text-destructive">{f}</p>)}
-            </div>
-          )}
+          <Expand open={progressOpen} className="space-y-2 border-t px-3 py-2">
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(100 * progress.done) / progress.total}%` }} /></div>
+            {progress.failed.map((f) => <p key={f} className="text-xs text-destructive">{f}</p>)}
+          </Expand>
         </div>
       )}
 
@@ -580,10 +579,10 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
 
         <section className="rounded-lg border">
           <button type="button" className="flex w-full items-center gap-1.5 px-3 py-2 text-xs font-medium" onClick={() => setHistoryOpen((o) => !o)}>
-            {historyOpen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />} Action history & reply outcomes
+            <ChevronRight className={cn('size-3.5 transition-transform duration-300 ease-out motion-reduce:transition-none', historyOpen && 'rotate-90')} /> Action history & reply outcomes
             <span className="ml-auto text-muted-foreground">{t?.history.length ?? 0}</span>
           </button>
-          {historyOpen && (
+          <Expand open={historyOpen}>
             <ul className="space-y-1.5 border-t px-3 py-2">
               {(t?.history ?? []).length === 0 && <li className="text-xs text-muted-foreground">Nothing yet.</li>}
               {t?.history.map((h) => (
@@ -596,7 +595,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
                 </li>
               ))}
             </ul>
-          )}
+          </Expand>
         </section>
       </div>
     </div>

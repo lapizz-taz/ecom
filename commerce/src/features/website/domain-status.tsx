@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { DomainGlobe } from '@/features/website/domain-globe'
 import type { DomainDiagnosis, RegionCheck, StoreDomain } from '@/services/website'
+import { Expand } from '@/components/ui/expand'
 
 const copy = (v: string) => void navigator.clipboard.writeText(v).then(() => toast.success('Copied'))
 
@@ -108,9 +109,9 @@ function Section({ icon, title, sub, badge, children, defaultOpen = true }: { ic
           {sub && <span className="block text-[11px] text-muted-foreground">{sub}</span>}
         </span>
         {badge}
-        {children && <ChevronDown className={cn('mt-px size-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} />}
+        {children && <ChevronDown className={cn('mt-px size-3.5 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none', open && 'rotate-180')} />}
       </button>
-      {children && open && <div className="mt-2.5 space-y-2.5 pl-6">{children}</div>}
+      {children && <Expand open={open} className="mt-2.5 space-y-2.5 pl-6">{children}</Expand>}
     </div>
   )
 }

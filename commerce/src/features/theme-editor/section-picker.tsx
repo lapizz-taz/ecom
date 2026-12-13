@@ -2,6 +2,7 @@ import { ChevronDown, CircleHelp, Film, Image, LayoutGrid, Mail, Megaphone, Pane
 import { useMemo, useState, type ReactNode } from 'react'
 import { SECTIONS, type SectionType } from '@/features/storefront/theme'
 import { cn } from '@/lib/utils'
+import { Expand } from '@/components/ui/expand'
 
 const GROUPS = ['Banners', 'Collections', 'Products', 'Text', 'Media', 'Trust'] as const
 
@@ -56,14 +57,16 @@ export function SectionPicker({ onPick }: { onPick: (type: SectionType) => void 
             return (
               <div key={g}>
                 <button type="button" className="flex w-full items-center justify-between px-2 pt-2.5 pb-1 text-xs font-semibold text-[#1a1a1a]" onClick={() => setClosed(open ? [...closed, g] : closed.filter((x) => x !== g))}>
-                  {g} <ChevronDown className={cn('size-3.5 text-[#71717a] transition-transform', !open && '-rotate-90')} />
+                  {g} <ChevronDown className={cn('size-3.5 text-[#71717a] transition-transform duration-300 ease-out motion-reduce:transition-none', !open && '-rotate-90')} />
                 </button>
-                {open && list.map((t) => (
-                  <button key={t} type="button" onMouseEnter={() => setHover(t)} onFocus={() => setHover(t)} onClick={() => onPick(t)}
-                    className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[#1a1a1a] outline-none', hover === t ? 'bg-[#ebebeb]' : 'hover:bg-[#f4f4f4]')}>
-                    <span className="text-[#71717a]">{SECTION_ICON[t]}</span>{SECTIONS[t].label}
-                  </button>
-                ))}
+                <Expand open={open} stagger>
+                  {list.map((t) => (
+                    <button key={t} type="button" onMouseEnter={() => setHover(t)} onFocus={() => setHover(t)} onClick={() => onPick(t)}
+                      className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[#1a1a1a] outline-none', hover === t ? 'bg-[#ebebeb]' : 'hover:bg-[#f4f4f4]')}>
+                      <span className="text-[#71717a]">{SECTION_ICON[t]}</span>{SECTIONS[t].label}
+                    </button>
+                  ))}
+                </Expand>
               </div>
             )
           })}

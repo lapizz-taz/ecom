@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Check, ChevronDown, ChevronRight, X } from 'lucide-react'
+import { Check, ChevronRight, X } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -16,6 +16,7 @@ import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { type BillingPayment, type Invoice, PAYMENT_METHODS, recordPayment, verifyPayment, voidInvoice } from '@/services/billing'
 import { BrandLogo } from '@/components/brand/brand-logo'
+import { cn } from '@/lib/utils'
 
 const INVOICE_STATUS = { OPEN: 'warning', PAID: 'success', VOID: 'neutral' } as const
 const PAYMENT_STATUS = { PENDING: 'warning', SUCCEEDED: 'success', FAILED: 'danger', REJECTED: 'neutral' } as const
@@ -116,7 +117,7 @@ export function InvoiceTable({ invoices, payments = [], showMerchant, canManage,
             {invoices.map((i) => (
               <Fragment key={i.id}>
                 <TableRow className="cursor-pointer" onClick={() => setOpen(open === i.id ? null : i.id)}>
-                  <TableCell>{open === i.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</TableCell>
+                  <TableCell><ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', open === i.id && 'rotate-90')} /></TableCell>
                   <TableCell className="font-mono text-xs">{i.number}</TableCell>
                   {showMerchant && <TableCell className="text-xs"><Link className="underline" to={`/super-admin/merchants/${i.merchant_id}?tab=billing`} onClick={(e) => e.stopPropagation()}>#{i.merchant_number} {i.merchant_name}</Link></TableCell>}
                   <TableCell className="text-xs whitespace-nowrap">{i.period_start ? `${formatDate(i.period_start)} – ${formatDate(i.period_end)}` : '—'}</TableCell>
@@ -134,7 +135,7 @@ export function InvoiceTable({ invoices, payments = [], showMerchant, canManage,
                   </TableCell>
                 </TableRow>
                 {open === i.id && (
-                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableRow className="expand-in bg-muted/30 hover:bg-muted/30">
                     <TableCell />
                     <TableCell colSpan={showMerchant ? 8 : 7} className="space-y-1 py-3 text-xs">
                       {i.lines.map((l, n) => <div key={n} className="flex justify-between gap-4"><span>{l.label}</span><span className="tabular-nums">{formatMoney(l.amount)}</span></div>)}

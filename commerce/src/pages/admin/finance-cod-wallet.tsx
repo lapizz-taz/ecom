@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, ChevronDown, ChevronRight, Clock, FileSpreadsheet, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Check, ChevronRight, Clock, FileSpreadsheet, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { DateRangeFilter } from '@/components/common/date-range-filter'
@@ -188,7 +188,7 @@ function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenIn
             <Fragment key={r.id}>
               <tr className={cn('cursor-pointer border-t hover:bg-muted/40 [&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap', open === r.id && 'bg-muted/40')}
                 onClick={() => setOpen(open === r.id ? null : r.id)}>
-                <td className="text-muted-foreground">{open === r.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</td>
+                <td className="text-muted-foreground"><ChevronRight className={cn('size-4 transition-transform duration-300 ease-out motion-reduce:transition-none', open === r.id && 'rotate-90')} /></td>
                 <td className="tabular-nums">{day(r.day)}</td>
                 <td><span className="flex items-center gap-2 font-medium"><CourierDot provider={r.provider} name={r.courier} />{r.courier}</span></td>
                 <td className="font-mono text-xs">
@@ -203,7 +203,7 @@ function PayoutTable({ rows, canOpenInvoice }: { rows: WalletPayout[]; canOpenIn
                 <td><CheckBadge r={r} /></td>
               </tr>
               {open === r.id && (
-                <tr className="bg-muted/40"><td colSpan={10} className="px-3 pb-3"><PayoutLines payout={r} canOpenInvoice={canOpenInvoice} /></td></tr>
+                <tr className="expand-in bg-muted/40"><td colSpan={10} className="px-3 pb-3"><PayoutLines payout={r} canOpenInvoice={canOpenInvoice} /></td></tr>
               )}
             </Fragment>
           ))}

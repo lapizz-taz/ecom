@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { sendTestSms, type SmsProviderCode } from '@/services/sms'
 import { smsParts } from './sms-text'
+import { Expand } from '@/components/ui/expand'
 
 interface CredentialField { key: string; label: string; secret?: boolean; placeholder?: string; hint?: string }
 
@@ -105,13 +106,13 @@ export function ConnectSmsDialog({ current, connect: connectFn, onClose, onDone 
       {code !== 'http' && (
         <div>
           <button type="button" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={() => setAdvanced((a) => !a)}>
-            <ChevronDown className={`size-3 transition-transform ${advanced ? 'rotate-180' : ''}`} /> Advanced
+            <ChevronDown className={`size-3 transition-transform duration-300 ease-out motion-reduce:transition-none ${advanced ? 'rotate-180' : ''}`} /> Advanced
           </button>
-          {advanced && (
+          <Expand open={advanced}>
             <Field label="API address" htmlFor="sms-base" hint="Leave empty to use the provider’s normal address." className="mt-2">
               <Input id="sms-base" value={values.base_url ?? ''} onChange={(e) => setValues((v) => ({ ...v, base_url: e.target.value }))} placeholder="https://…" />
             </Field>
-          )}
+          </Expand>
         </div>
       )}
     </FormDialog>

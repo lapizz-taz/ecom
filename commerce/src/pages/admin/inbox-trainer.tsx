@@ -19,6 +19,7 @@ import {
 } from '@/services/ai-trainer'
 import { inboxOverview } from '@/services/inbox'
 import type { TrainerChange } from '../../../supabase/functions/_shared/ai/trainer.ts'
+import { Expand } from '@/components/ui/expand'
 
 const notInstalled = (e: unknown) => /ai_trainer_view|PGRST202|42883|does not exist|Could not find the function/i.test(toUserMessage(e))
 const KIND_LABEL: Record<TrainerChange['kind'], string> = { RULE: 'Rule', ANSWER: 'Answer', SETTING: 'Setting' }
@@ -172,8 +173,8 @@ function StageRow({ s, open, onToggle }: { s: PlanStage; open: boolean; onToggle
         {!complete && <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{s.done}/{s.total}</span>}
         <ChevronRight className={cn('size-4 shrink-0 text-muted-foreground/60 transition-[color,transform] duration-200 group-hover:text-foreground motion-reduce:transition-none', open && 'rotate-90 text-foreground')} />
       </button>
-      {open && (
-        <div className="space-y-3 bg-muted/30 px-5 py-3 pl-12 animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none">
+      <Expand open={open}>
+        <div className="space-y-3 bg-muted/30 px-5 py-3 pl-12">
           {!!s.asks.length && (
             <p className="text-xs text-muted-foreground">Customers often ask: {s.asks.map((a) => <span key={a} className="mr-1 inline-block rounded-[5px] bg-background px-1.5 py-0.5 text-foreground">{a}</span>)}</p>
           )}
@@ -191,7 +192,7 @@ function StageRow({ s, open, onToggle }: { s: PlanStage; open: boolean; onToggle
             ))}
           </ul>
         </div>
-      )}
+      </Expand>
     </li>
   )
 }

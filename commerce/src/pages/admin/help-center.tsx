@@ -12,6 +12,7 @@ import { GO_SHORTCUTS } from '@/features/shell/nav-config'
 import { useStaffDirectory } from '@/hooks/use-staff-directory'
 import { cn } from '@/lib/utils'
 import { SUPPORT_EMAIL } from '@/features/site/site-meta'
+import { Expand } from '@/components/ui/expand'
 
 interface Article { topic: string; q: string; a: string; to?: string; permission?: string }
 
@@ -91,14 +92,12 @@ export default function HelpCenterPage() {
                       <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-muted/40" aria-expanded={isOpen}
                         onClick={() => setOpen(open === a.q ? null : a.q)}>
                         <span className="flex-1">{a.q}</span>
-                        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', isOpen && 'rotate-180')} />
+                        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none', isOpen && 'rotate-180')} />
                       </button>
-                      {isOpen && (
-                        <div className="space-y-2 px-4 pb-4 text-sm text-muted-foreground">
-                          <p>{a.a}</p>
-                          {a.to && <Link to={a.to} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">Go there <ArrowRight className="size-3.5" /></Link>}
-                        </div>
-                      )}
+                      <Expand open={isOpen} className="space-y-2 px-4 pb-4 text-sm text-muted-foreground">
+                        <p>{a.a}</p>
+                        {a.to && <Link to={a.to} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">Go there <ArrowRight className="size-3.5" /></Link>}
+                      </Expand>
                     </div>
                   )
                 })}

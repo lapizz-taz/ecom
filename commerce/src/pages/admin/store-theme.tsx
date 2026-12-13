@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils'
 import { getCategories, listProducts } from '@/services/storefront'
 import { useStoreAddress } from '@/hooks/use-store-address'
 import { WebsiteGate } from '@/features/storefront/website-off'
+import { Expand } from '@/components/ui/expand'
 
 type Tab = 'sections' | 'settings'
 type Page = 'home' | 'collection' | 'product' | 'cart'
@@ -794,9 +795,9 @@ function Accordion({ title, children, defaultOpen }: { title: string; children: 
   return (
     <div className="border-b border-zinc-200 dark:border-black/10">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-11 w-full items-center justify-between px-4 font-medium hover:bg-zinc-50 dark:hover:bg-black/[0.06]">
-        {title}<ChevronDown className={cn('size-4 text-zinc-500 transition-transform', open && 'rotate-180')} />
+        {title}<ChevronDown className={cn('size-4 text-zinc-500 transition-transform duration-300 ease-out motion-reduce:transition-none', open && 'rotate-180')} />
       </button>
-      {open && <div className="space-y-4 px-4 pb-4">{children}</div>}
+      <Expand open={open} className="space-y-4 px-4 pb-4">{children}</Expand>
     </div>
   )
 }

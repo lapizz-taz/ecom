@@ -1,6 +1,7 @@
 import { ChevronDown, ClipboardCheck, HandCoins, MapPin, PackageCheck, Printer, Truck, XCircle } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
+import { Expand } from '@/components/ui/expand'
 import { cn } from '@/lib/utils'
 import { OD } from './od-page'
 
@@ -46,9 +47,7 @@ const STEPS: Array<{ icon: ReactNode; title: string; text: ReactNode }> = [
  *  and the steps coming in one by one (no movement with reduced motion). */
 export function OwnDeliveryHowItWorks() {
   const [open, setOpen] = useState(false)
-  // Counts the openings, so the steps come in again each time it opens.
-  const [opened, setOpened] = useState(0)
-  const toggle = () => setOpen((o) => { if (!o) setOpened((n) => n + 1); return !o })
+  const toggle = () => setOpen((o) => !o)
   return (
     <section className="rounded-xl border bg-card">
       <button type="button" onClick={toggle} aria-expanded={open} aria-controls="od-how-it-works"
@@ -59,24 +58,17 @@ export function OwnDeliveryHowItWorks() {
         </span>
         <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none', open && 'rotate-180')} />
       </button>
-      {/* Height animates with grid rows 0fr → 1fr; the steps are inert while closed. */}
-      <div id="od-how-it-works" inert={!open}
-        className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
-        <div className="overflow-hidden">
-          <ol key={opened} className="grid gap-x-6 gap-y-4 border-t px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={cn('flex gap-3', open && 'record-tile')} style={open ? { animationDelay: `${80 + i * 45}ms` } : undefined}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">{s.icon}</span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium"><span className="font-mono text-xs text-muted-foreground tabular-nums">{i + 1}</span> {s.title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{s.text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      <Expand id="od-how-it-works" open={open} stagger className="grid gap-x-6 gap-y-4 border-t px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <div key={s.title} className="flex gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">{s.icon}</span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium"><span className="font-mono text-xs text-muted-foreground tabular-nums">{i + 1}</span> {s.title}</span>
+              <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{s.text}</span>
+            </span>
+          </div>
+        ))}
+      </Expand>
     </section>
   )
 }

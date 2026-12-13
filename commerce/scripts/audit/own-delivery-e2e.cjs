@@ -195,6 +195,25 @@ async function shot(page, name, full = false) {
       await office.page.waitForTimeout(500)
       step('overview: tapping again closes it', (await guide.getAttribute('aria-expanded')) === 'false' && (await guideHeight()) < 2)
     }
+    {
+      // Every fold-open part of the admin opens the same way (components/ui/expand.tsx): Help Center's questions.
+      await office.page.goto(`${base}/admin/help`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+      const q = office.page.locator('button[aria-expanded]').filter({ hasText: /\?$/ }).first()
+      await q.waitFor({ timeout: 30000 })
+      const panel = q.locator('xpath=following-sibling::div[1]')
+      const h = () => panel.evaluate((el) => el.getBoundingClientRect().height)
+      step('help center: a question starts closed', (await q.getAttribute('aria-expanded')) === 'false' && (await h()) < 2)
+      await q.click()
+      await office.page.waitForTimeout(150)
+      const mid = await h()
+      await office.page.waitForTimeout(600)
+      const full = await h()
+      step('help center: the answer grows open, not at once', mid < full && full > 20, `mid ${mid}, full ${full}`)
+      await shot(office.page, 'desktop-help-answer-open')
+      await q.click()
+      await office.page.waitForTimeout(500)
+      step('help center: it folds shut again', (await h()) < 2)
+    }
     await go('/admin/orders/approved', /Book 1 order with Deluxe Delivery[\s\S]*Arman 1/, 'desktop-approved-book-banner')
     await go('/admin/own-delivery/riders', /Rakib Hasan[\s\S]*Dhanmondi, Mirpur|Arman[\s\S]*Banani/, 'desktop-riders-areas')
     const nav = await text(office.page)

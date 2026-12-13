@@ -60,6 +60,7 @@ import {
 } from '@/services/orders'
 import type { OrderStatus } from '@/types/domain'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
+import { Expand } from '@/components/ui/expand'
 
 type DialogName = 'payment' | 'refund' | 'retain' | 'courier' | 'shipment' | 'edit' | 'items' | 'return' | 'partial' | 'exchange' | 'exchange_return' | null
 
@@ -949,7 +950,7 @@ function CourierCharges({ charges }: { charges: OrderDetail['shipments'][number]
         ))}
         <div><dt className="text-xs text-muted-foreground">Total</dt><dd className="font-medium"><Money value={total} /></dd></div>
       </dl>
-      {open && (
+      <Expand open={open}>
         <ul className="mt-2 space-y-0.5 border-t pt-2 text-xs">
           {sorted.map((c) => (
             <li key={c.id} className="flex justify-between gap-3">
@@ -958,7 +959,7 @@ function CourierCharges({ charges }: { charges: OrderDetail['shipments'][number]
             </li>
           ))}
         </ul>
-      )}
+      </Expand>
     </div>
   )
 }
