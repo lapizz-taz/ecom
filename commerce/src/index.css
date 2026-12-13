@@ -517,6 +517,27 @@ html.admin {
   --default-font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
+/* The public parcel page (/t/<code>): the website's warm paper, Fullfilio's blue for the one action and the steps
+   done, Instrument Sans with Geist Mono for the code and figures. Light only, like the other customer pages. */
+.track-page {
+  --background: #f7f4ee;
+  --foreground: #1f1b16;
+  --card: #fdfbf7;
+  --card-foreground: #1f1b16;
+  --muted: #efe9df;
+  --muted-foreground: #6f675b;
+  --border: rgb(31 27 22 / 0.09);
+  --brand: #2142e7;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgb(33 66 231 / 0.08);
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+}
+.track-page svg.lucide {
+  stroke-width: 1.75;
+}
+
 /* One stroke for every line icon in the admin. */
 html.admin svg.lucide {
   stroke-width: 1.75;

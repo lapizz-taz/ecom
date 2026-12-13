@@ -77,7 +77,7 @@ export default function RiderLayout() {
     return (
       <Shell>
         <Notice icon={<ShieldAlert />} title="You don't have access to this page" text="Ask an owner or admin to update your role if you need it.">
-          <Button variant="outline" className="mt-6 h-11 rounded-full" onClick={() => void signOut()}><LogOut /> {t.signOut}</Button>
+          <Button variant="outline" className="mt-6 h-11 rounded-lg" onClick={() => void signOut()}><LogOut /> {t.signOut}</Button>
         </Notice>
       </Shell>
     )
@@ -92,13 +92,13 @@ export default function RiderLayout() {
     <Shell>
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="flex h-16 items-center gap-3 px-4">
-          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-[15px] font-medium text-foreground">
             {(name || t.appName).slice(0, 1).toUpperCase()}
             <span className={cn('absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-background', online ? 'bg-emerald-500' : 'bg-amber-500')}
               aria-label={online ? t.online : t.offlineShort} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold leading-tight">{name || t.appName}</p>
+            <p className="truncate text-[15px] font-medium leading-tight">{name || t.appName}</p>
             <p className="truncate text-xs text-muted-foreground">{day.data?.brand_name ?? t.appName}</p>
           </div>
           <LangSwitch value={lang} onChange={setRiderLang} />
@@ -127,7 +127,7 @@ export default function RiderLayout() {
           <Notice icon={<ShieldAlert />} title={t.notRider} text={t.notRiderText} />
         ) : day.error && !day.data ? (
           <Notice icon={<CloudOff />} title={toUserMessage(day.error)}>
-            <Button variant="outline" className="mt-5 h-11 rounded-full" onClick={() => void day.refetch()}><RefreshCw /> {t.retry}</Button>
+            <Button variant="outline" className="mt-5 h-11 rounded-lg" onClick={() => void day.refetch()}><RefreshCw /> {t.retry}</Button>
           </Notice>
         ) : <Outlet />}
       </main>
@@ -138,10 +138,10 @@ export default function RiderLayout() {
           <NavLink to={`${RIDER}/scan`} aria-label={t.scan} className="flex flex-col items-center gap-1">
             {({ isActive }) => (
               <>
-                <span className={cn('-mt-7 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background [&_svg]:size-6', isActive && 'ring-primary/20')}>
+                <span className={cn('-mt-7 flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-sm ring-4 ring-background [&_svg]:size-6', isActive && 'ring-brand/25')}>
                   <ScanLine />
                 </span>
-                <span className={cn('text-[11px] font-medium', isActive ? 'text-primary' : 'text-muted-foreground')}>{t.scan}</span>
+                <span className={cn('text-xs font-medium', isActive ? 'text-brand' : 'text-muted-foreground')}>{t.scan}</span>
               </>
             )}
           </NavLink>
@@ -160,8 +160,8 @@ function Notice({ icon, title, text, children }: { icon: ReactNode; title: strin
   return (
     <div className="px-6 py-20 text-center">
       <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground [&_svg]:size-6">{icon}</span>
-      <h1 className="font-semibold">{title}</h1>
-      {text && <p className="mt-1 text-sm text-muted-foreground">{text}</p>}
+      <h1 className="font-medium">{title}</h1>
+      {text && <p className="mt-1 text-[13px] text-muted-foreground">{text}</p>}
       {children}
     </div>
   )
@@ -169,7 +169,7 @@ function Notice({ icon, title, text, children }: { icon: ReactNode; title: strin
 
 function Tab({ to, icon, label, end }: { to: string; icon: ReactNode; label: string; end?: boolean }) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => cn('flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium [&_svg]:size-[22px]', isActive ? 'text-primary' : 'text-muted-foreground')}>
+    <NavLink to={to} end={end} className={({ isActive }) => cn('flex h-full flex-col items-center justify-center gap-1 text-xs font-medium [&_svg]:size-[22px]', isActive ? 'text-brand' : 'text-muted-foreground')}>
       {icon}
       {label}
     </NavLink>

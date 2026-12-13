@@ -149,37 +149,37 @@ export default function TrackParcelPage() {
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   return (
-    <main lang={lang} className="min-h-dvh bg-stone-100 px-4 pb-10 text-stone-900">
+    <main lang={lang} className="track-page min-h-dvh bg-background px-4 pb-10 text-foreground">
       <div className="mx-auto w-full max-w-md">
         <header className="flex items-center gap-3 py-4">
           {p?.brand_logo
-            ? <img src={p.brand_logo} alt="" className="size-10 rounded-xl bg-white object-contain ring-1 ring-stone-200" />
-            : <span className="flex size-10 items-center justify-center rounded-xl bg-teal-700 text-base font-semibold text-white">{(p?.brand_name ?? 'P').slice(0, 1).toUpperCase()}</span>}
+            ? <img src={p.brand_logo} alt="" className="size-9 rounded-lg bg-card object-contain ring-1 ring-border" />
+            : <span className="flex size-9 items-center justify-center rounded-lg bg-brand text-[15px] font-medium text-brand-foreground">{(p?.brand_name ?? 'P').slice(0, 1).toUpperCase()}</span>}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold leading-tight">{p?.brand_name ?? t.tracking}</p>
-            <p className="truncate text-xs text-stone-500">{p?.store_name ? fill(t.from, { store: p.store_name }) : t.tracking}</p>
+            <p className="truncate text-[15px] font-medium leading-tight">{p?.brand_name ?? t.tracking}</p>
+            <p className="truncate text-xs text-muted-foreground">{p?.store_name ? fill(t.from, { store: p.store_name }) : t.tracking}</p>
           </div>
-          <LangSwitch value={lang} onChange={choose} className="border-stone-200 bg-stone-200/60" />
+          <LangSwitch value={lang} onChange={choose} />
         </header>
 
         {q.isLoading ? (
-          <p className="flex items-center justify-center gap-2 py-24 text-sm text-stone-500"><Spinner /> {t.loading}</p>
+          <p className="flex items-center justify-center gap-2 py-24 text-[13px] text-muted-foreground"><Spinner /> {t.loading}</p>
         ) : q.error ? (
           <Card className="space-y-3 px-5 py-10 text-center">
-            <p className="text-sm text-stone-500">{t.offline}</p>
-            <button type="button" onClick={() => void q.refetch()} className="h-10 rounded-full bg-teal-700 px-5 text-sm font-medium text-white">{t.retry}</button>
+            <p className="text-[13px] text-muted-foreground">{t.offline}</p>
+            <button type="button" onClick={() => void q.refetch()} className="h-10 rounded-lg bg-brand px-4 text-[13px] font-medium text-brand-foreground">{t.retry}</button>
           </Card>
         ) : !p ? (
           <Card className="space-y-2 px-6 py-12 text-center">
-            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-stone-100 text-stone-500"><Package className="size-6" /></span>
-            <h1 className="pt-2 text-lg font-semibold">{t.notFound}</h1>
-            <p className="text-sm text-stone-500">{t.notFoundText}</p>
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><Package className="size-5" /></span>
+            <h1 className="pt-2 text-[17px] font-medium">{t.notFound}</h1>
+            <p className="text-[13px] text-muted-foreground">{t.notFoundText}</p>
           </Card>
         ) : (
           <Parcel p={p} lang={lang} />
         )}
 
-        <a href="https://fullfilio.com" className="mt-8 flex items-center justify-center gap-2 text-xs text-stone-500 hover:text-stone-800">
+        <a href="https://fullfilio.com" className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
           <LogoMark className="size-4" /> {t.powered}
         </a>
       </div>
@@ -200,10 +200,10 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
     <div className="space-y-3">
       <Card className="p-5">
         <CodeChip code={p.code} lang={lang} />
-        <h1 className="mt-4 text-[26px] font-semibold leading-tight tracking-tight text-balance">{headline}</h1>
+        <h1 className="mt-4 text-[28px] leading-tight font-medium text-balance">{headline}</h1>
         {p.expected && !done && !offPath && (
-          <p className="mt-2 flex items-center gap-2 text-sm text-stone-600">
-            <CalendarDays className="size-4 shrink-0 text-teal-700" />
+          <p className="mt-2 flex items-center gap-2 text-[13px] text-muted-foreground">
+            <CalendarDays className="size-4 shrink-0" />
             {trouble ? fill(t.nextTry, { day: dayText(lang, p.expected) }) : fill(t.expectedDays, { days: daysText(lang, p.expected) })}
           </p>
         )}
@@ -214,15 +214,15 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
               const state = i < reached || (i === reached && done) ? 'done' : i === reached ? (trouble ? 'warn' : 'now') : 'next'
               return (
                 <li key={s.key} className="relative flex flex-1 flex-col items-center gap-2 text-center">
-                  {i > 0 && <span className={cn('absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2', i <= reached ? 'bg-teal-600' : 'bg-stone-200')} aria-hidden />}
+                  {i > 0 && <span className={cn('absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2', i <= reached ? 'bg-brand' : 'bg-border')} aria-hidden />}
                   <span className={cn('relative z-10 flex size-8 items-center justify-center rounded-full [&_svg]:size-4',
-                    state === 'done' && 'bg-teal-600 text-white',
-                    state === 'now' && 'bg-white text-teal-700 ring-2 ring-teal-600',
-                    state === 'warn' && 'bg-white text-amber-600 ring-2 ring-amber-500',
-                    state === 'next' && 'bg-stone-100 text-stone-400')}>
+                    state === 'done' && 'bg-brand text-brand-foreground',
+                    state === 'now' && 'bg-card text-brand ring-[1.5px] ring-brand',
+                    state === 'warn' && 'bg-card text-amber-700 ring-[1.5px] ring-amber-600',
+                    state === 'next' && 'bg-muted text-muted-foreground/70')}>
                     {state === 'done' ? <Check /> : s.icon}
                   </span>
-                  <span className={cn('text-[11px] leading-tight', state === 'next' ? 'text-stone-400' : 'font-medium text-stone-800')}>{t[s.key]}</span>
+                  <span className={cn('text-xs leading-tight', state === 'next' ? 'text-muted-foreground' : 'font-medium text-foreground')}>{t[s.key]}</span>
                 </li>
               )
             })}
@@ -230,8 +230,8 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
         )}
 
         {note && (
-          <p className={cn('mt-5 flex gap-2 rounded-xl px-3.5 py-3 text-sm',
-            done ? 'bg-teal-50 text-teal-900' : p.status === 'FAILED' ? 'bg-amber-50 text-amber-900' : 'bg-stone-100 text-stone-700')}>
+          <p className={cn('mt-5 flex gap-2 rounded-lg px-3 py-2.5 text-[13px]',
+            done ? 'bg-green-50 text-green-800' : p.status === 'FAILED' ? 'bg-amber-50 text-amber-900' : 'bg-muted text-foreground')}>
             {done ? <Check className="mt-0.5 size-4 shrink-0" /> : p.status === 'CANCELLED' ? <CircleX className="mt-0.5 size-4 shrink-0" />
               : offPath ? <RotateCcw className="mt-0.5 size-4 shrink-0" /> : <Info className="mt-0.5 size-4 shrink-0" />}
             <span>{note}</span>
@@ -243,29 +243,29 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
         <Card className="p-5">
           {p.amount_to_pay > 0 ? (
             <>
-              <p className="text-xs font-medium tracking-wide text-teal-700">{t.cod}</p>
+              <p className="text-xs text-muted-foreground">{t.cod}</p>
               <div className="mt-1 flex items-baseline justify-between gap-3">
-                <span className="text-sm text-stone-600">{t.pay}</span>
-                <span className="text-3xl font-semibold tabular-nums">৳{num(lang, p.amount_to_pay)}</span>
+                <span className="text-[13px] text-muted-foreground">{t.pay}</span>
+                <span className="text-[28px] leading-none font-medium tabular-nums">৳{num(lang, p.amount_to_pay)}</span>
               </div>
-              <p className="mt-3 border-t border-stone-100 pt-3 text-xs text-stone-500">{t.keepReady}</p>
+              <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">{t.keepReady}</p>
             </>
           ) : (
-            <p className="flex items-center gap-2 text-sm font-medium text-teal-800"><Check className="size-4" /> {t.paid}</p>
+            <p className="flex items-center gap-2 text-[13px] font-medium"><Check className="size-4" /> {t.paid}</p>
           )}
         </Card>
       )}
 
       {p.rider && (
         <Card className="flex items-center gap-3 p-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-lg font-semibold text-teal-800">{p.rider.name.slice(0, 1).toUpperCase()}</span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-[15px] font-medium">{p.rider.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium text-teal-700">{t.rider}</p>
-            <p className="truncate text-[17px] font-semibold">{p.rider.name}</p>
-            <p className="text-xs text-stone-500">{t.riderComing}</p>
+            <p className="text-xs text-muted-foreground">{t.rider}</p>
+            <p className="truncate text-[15px] font-medium">{p.rider.name}</p>
+            <p className="text-xs text-muted-foreground">{t.riderComing}</p>
           </div>
           {p.rider.phone && (
-            <a href={`tel:${p.rider.phone}`} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+            <a href={`tel:${p.rider.phone}`} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-[13px] font-medium text-brand-foreground transition-opacity hover:opacity-90">
               <Phone className="size-4" /> {t.call}
             </a>
           )}
@@ -274,13 +274,13 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
 
       {p.steps.length > 0 && (
         <Card className="p-5">
-          <h2 className="mb-4 text-sm font-semibold">{t.history}</h2>
-          <ol className="relative space-y-4 border-l border-stone-200 pl-5">
+          <h2 className="mb-4 text-[15px] font-medium">{t.history}</h2>
+          <ol className="relative space-y-4 border-l pl-5">
             {[...p.steps].reverse().map((e, i) => (
               <li key={`${e.status}-${e.at}`} className="relative">
-                <span className={cn('absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-white', i === 0 ? 'bg-teal-600' : 'bg-stone-300')} aria-hidden />
-                <p className={cn('text-sm', i === 0 ? 'font-semibold' : 'text-stone-600')}>{t[e.status]}</p>
-                <p className="text-xs tabular-nums text-stone-500">{timeText(lang, e.at)}</p>
+                <span className={cn('absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-card', i === 0 ? 'bg-brand' : 'bg-muted-foreground/40')} aria-hidden />
+                <p className={cn('text-[13px]', i === 0 ? 'font-medium' : 'text-muted-foreground')}>{t[e.status]}</p>
+                <p className="font-mono text-xs text-muted-foreground tabular-nums">{timeText(lang, e.at)}</p>
               </li>
             ))}
           </ol>
@@ -300,17 +300,17 @@ function CodeChip({ code, lang }: { code: string; lang: Lang }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-xs text-stone-500">{t.parcel}</p>
-        <p className="font-mono text-[15px] font-medium tracking-[0.12em] select-all">{code}</p>
+        <p className="text-xs text-muted-foreground">{t.parcel}</p>
+        <p className="font-mono text-[15px] font-medium tracking-[0.08em] select-all">{code}</p>
       </div>
       <button type="button" onClick={() => void copy()} aria-label={t.copy}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stone-200 px-3 text-xs font-medium text-stone-700 hover:bg-stone-50">
-        {copied ? <Check className="size-3.5 text-teal-700" /> : <Copy className="size-3.5" />} {copied ? t.copied : t.copyShort}
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs text-foreground transition-colors hover:bg-muted">
+        {copied ? <Check className="size-3.5 text-brand" /> : <Copy className="size-3.5" />} {copied ? t.copied : t.copyShort}
       </button>
     </div>
   )
 }
 
 function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn('rounded-2xl border border-stone-200/80 bg-white', className)}>{children}</section>
+  return <section className={cn('rounded-xl border bg-card', className)}>{children}</section>
 }

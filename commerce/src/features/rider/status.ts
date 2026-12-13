@@ -28,7 +28,7 @@ export function toneOf(p: RiderParcel): 'go' | 'ok' | 'warn' | 'muted' {
 }
 
 export const TONE_CLASS: Record<ReturnType<typeof toneOf>, string> = {
-  go: 'bg-blue-50 text-blue-700',
+  go: 'bg-brand-soft text-brand',
   ok: 'bg-emerald-50 text-emerald-700',
   warn: 'bg-amber-50 text-amber-800',
   muted: 'bg-muted text-muted-foreground',
