@@ -209,7 +209,7 @@ async function shot(page, name, full = false) {
     await shot(phone.page, 'rider-360-today-english')
 
     await phone.page.getByText('Farhana Akter').first().click()
-    await settle(phone.page, /Delivered[\s\S]*Customer refused/)
+    await settle(phone.page, /Delivered[\s\S]*Other outcome/)
     const pt = await text(phone.page)
     step('rider: the parcel shows the address, items and collect amount, no item prices', /Dhanmondi/.test(pt) && /Linen Shirt/.test(pt) && !/1,450/.test(pt.replace(/৳[\d,]+/g, '')), pt.slice(0, 600))
     await shot(phone.page, 'rider-360-parcel', true)
@@ -223,8 +223,11 @@ async function shot(page, name, full = false) {
     step('rider: Delivered is recorded', done && s1 === 'DELIVERED', String(s1))
 
     await phone.page.goto(`${base}/rider/parcel/${p2.shipment_id}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
-    await settle(phone.page, /Partly delivered/)
-    await phone.page.getByRole('button', { name: 'Partly delivered' }).click()
+    await settle(phone.page, /Other outcome/)
+    await phone.page.getByRole('button', { name: 'Other outcome' }).click()
+    await settle(phone.page, /What happened at the door\?/)
+    await shot(phone.page, 'rider-360-other-outcomes')
+    await phone.page.getByRole('button', { name: /Partly delivered/ }).click()
     await settle(phone.page, /What did the customer keep\?/)
     await phone.page.getByRole('button', { name: '−' }).first().click()
     await phone.page.waitForTimeout(800)

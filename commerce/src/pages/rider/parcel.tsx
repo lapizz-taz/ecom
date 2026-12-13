@@ -1,13 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Camera, Check, Clock, MapPin, Minus, PackageX, Phone, Plus, RotateCcw, Truck, X } from 'lucide-react'
+import { ArrowLeft, Camera, Check, ChevronRight, Clock, MapPin, Minus, Navigation, PackageX, Phone, Plus, RotateCcw, StickyNote, Truck, X } from 'lucide-react'
 import { type ReactNode, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { waNumber } from '@/features/storefront/whatsapp-confirm'
 import { useRiderText } from '@/features/rider/i18n'
-import { enqueue, isTransient, queuedItem, lastResults, newEventKey, shrinkPhoto, useRiderQueue } from '@/features/rider/offline-queue'
+import { enqueue, isTransient, lastResults, newEventKey, queuedItem, shrinkPhoto, useRiderQueue } from '@/features/rider/offline-queue'
+import { TONE_CLASS, toneOf } from '@/features/rider/status'
 import { RIDER_DAY, useRiderDay } from '@/layouts/rider-layout'
 import { isoDate } from '@/lib/dates'
 import { toUserMessage } from '@/lib/errors'
@@ -33,9 +37,10 @@ async function quietLocation(): Promise<{ lat: number; lng: number } | null> {
 }
 
 /**
- * One parcel for the rider: the customer, the address, the items without prices and what to collect, then what
- * happened at the door. Without a signal the outcome waits on the phone; with approvals on for that kind, the office
- * decides first and the screen says so, with a way to call the office or cancel the request.
+ * One parcel for the rider: what to collect first, then the customer with call, WhatsApp and map, the items without
+ * prices, and a bar at the bottom with Delivered and the other outcomes. Without a signal the outcome waits on the
+ * phone; with approvals on for that kind, the office decides first and the screen says so, with a way to call the
+ * office or cancel the request.
  */
 export default function RiderParcelPage() {
   const { id = '' } = useParams()
@@ -47,6 +52,7 @@ export default function RiderParcelPage() {
   const cached = dayQ.data?.parcels.find((p) => p.shipment_id === id)
   const q = useQuery({ queryKey: ['rider', 'parcel', id], queryFn: () => riderParcel(id), initialData: cached, refetchInterval: 15_000, networkMode: 'always', retry: 1 })
   const [action, setAction] = useState<Action | null>(null)
+  const [picking, setPicking] = useState(false)
 
   const cancel = useMutation({
     mutationFn: (approvalId: string) => riderCancelApproval(approvalId),
@@ -55,14 +61,18 @@ export default function RiderParcelPage() {
   })
 
   const p = q.data
-  if (!p) return q.isLoading ? <p className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground"><Spinner /> {t.loading}</p>
-    : <p className="px-6 py-20 text-center text-sm text-muted-foreground">{q.error ? toUserMessage(q.error) : t.notYours}</p>
+  if (!p) return q.isLoading ? <p className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Spinner /> {t.loading}</p>
+    : <p className="px-6 py-24 text-center text-sm text-muted-foreground">{q.error ? toUserMessage(q.error) : t.notYours}</p>
 
   const queued = queue.items.find((i) => i.shipment_id === p.shipment_id && i.kind === 'outcome')
   const waiting = p.approval?.status === 'PENDING'
   const canAct = p.status === 'OUT_FOR_DELIVERY' && !waiting && !queued
   const dispatchPhone = dayQ.data?.dispatch_phone
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.address, p.area, p.district].filter(Boolean).join(', '))}`
+  const address = [p.address, p.area, p.district].filter(Boolean).join(', ')
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+  const wa = waNumber(p.phone)
+  const tone = toneOf(p)
+  const logCall = () => void enqueue({ event_key: newEventKey(), kind: 'call', shipment_id: p.shipment_id, order_number: p.order_number, created_at: Date.now() })
 
   const saved = (key: string) => {
     setAction(null)
@@ -74,83 +84,140 @@ export default function RiderParcelPage() {
     else toast.success(t.done)
     void queryClient.invalidateQueries({ queryKey: ['rider'] })
   }
+  const choose = (a: Action) => { setPicking(false); setAction(a) }
 
   return (
-    <div className="space-y-4 px-4 py-4">
-      <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="size-4" /> {t.back}</button>
+    <div className={cn('space-y-3 px-4 py-3', canAct && 'pb-32')}>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => navigate(-1)} aria-label={t.back} className="flex size-10 items-center justify-center rounded-full border bg-card"><ArrowLeft className="size-[18px]" /></button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] text-muted-foreground">{t.order}</p>
+          <p className="truncate font-mono text-[15px] font-medium">{p.order_number} <span className="text-muted-foreground">· {p.tracking_code}</span></p>
+        </div>
+        <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', TONE_CLASS[tone])}>{waiting ? t.waitingApproval : t.status[p.status]}</span>
+      </div>
 
-      <section className="space-y-3 rounded-lg border bg-background p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-medium">{p.customer_name}</h1>
-            <p className="font-mono text-xs text-muted-foreground">{p.order_number} · {p.tracking_code}</p>
-          </div>
-          <span className="shrink-0 rounded-[4px] bg-muted px-1.5 py-0.5 text-[11px] font-medium">{t.status[p.status]}</span>
-        </div>
-        <p className="flex gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><span>{p.address}{p.area ? `, ${p.area}` : ''}{p.district ? `, ${p.district}` : ''}</span></p>
-        <div className="grid grid-cols-2 gap-2">
-          <Button asChild variant="outline" className="h-11"><a href={`tel:${p.phone}`} onClick={() => void enqueue({ event_key: newEventKey(), kind: 'call', shipment_id: p.shipment_id, order_number: p.order_number, created_at: Date.now() })}><Phone /> {t.call}</a></Button>
-          <Button asChild variant="outline" className="h-11"><a href={mapUrl} target="_blank" rel="noreferrer"><MapPin /> {t.map}</a></Button>
-        </div>
-        <p className="font-mono text-sm tabular-nums text-muted-foreground">{p.phone}</p>
-        {p.note && <p className="rounded-md bg-muted px-3 py-2 text-sm"><span className="text-muted-foreground">{t.note}: </span>{p.note}</p>}
-      </section>
-
-      <section className="rounded-lg border bg-background">
-        <h2 className="border-b px-4 py-2 text-xs font-medium text-muted-foreground">{t.items}</h2>
-        <ul className="divide-y">
-          {p.items.map((i) => (
-            <li key={i.order_item_id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-              <span className="min-w-0"><span className="block truncate">{i.name}</span>{i.variant && <span className="block truncate text-xs text-muted-foreground">{i.variant}</span>}</span>
-              <span className="shrink-0 tabular-nums">×{digits(i.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-baseline justify-between border-t px-4 py-3">
-          <span className="text-sm text-muted-foreground">{t.attempt.replace('{n}', digits(p.attempt_count + 1)).replace('{max}', digits(p.max_attempts))}</span>
-          <span className="text-xl font-medium tabular-nums">{p.collect > 0 ? `৳${money(p.collect)}` : t.nothingToCollect}</span>
-        </div>
-        {p.next_attempt_on && <p className="border-t px-4 py-2 text-sm text-muted-foreground">{fill(t.nextTry, { day: day(p.next_attempt_on) })}</p>}
+      {/* What to collect: the one figure that matters at the door. */}
+      <section className="rounded-3xl border bg-card px-5 py-6 text-center">
+        <p className="text-[13px] text-muted-foreground">{t.toCollect}</p>
+        <p className="mt-1 text-[42px] leading-none font-semibold tracking-tight tabular-nums">৳{money(p.collect)}</p>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+          <Truck className="size-3.5" /> {t.attempt.replace('{n}', digits(p.attempt_count + 1)).replace('{max}', digits(p.max_attempts))}
+        </p>
+        {p.next_attempt_on && <p className="mt-2 text-xs text-muted-foreground">{fill(t.nextTry, { day: day(p.next_attempt_on) })}</p>}
       </section>
 
       {waiting && p.approval && (
-        <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
-          <p className="flex items-center gap-2 font-medium"><Clock className="size-4" /> {t.waitingApproval}</p>
-          {p.approval.collect != null && <p className="text-sm">{t.collectNow}: ৳{money(p.approval.collect)}</p>}
+        <section className="space-y-3 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <p className="flex items-center gap-2 font-semibold"><Clock className="size-[18px]" /> {t.waitingApproval}</p>
+          {p.approval.collect != null && <p className="text-sm">{t.collectNow}: <span className="font-semibold tabular-nums">৳{money(p.approval.collect)}</span></p>}
           <div className="grid grid-cols-2 gap-2">
-            {dispatchPhone && <Button asChild variant="outline" className="h-11 bg-background"><a href={`tel:${dispatchPhone}`}><Phone /> {t.callOffice}</a></Button>}
-            <Button variant="outline" className="h-11 bg-background" disabled={cancel.isPending} onClick={() => cancel.mutate(p.approval!.id)}>{cancel.isPending ? <Spinner /> : <X />} {t.cancelRequest}</Button>
+            {dispatchPhone && <a href={`tel:${dispatchPhone}`} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-amber-900 text-sm font-medium text-amber-50"><Phone className="size-4" /> {t.callOffice}</a>}
+            <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate(p.approval!.id)}
+              className={cn('flex h-12 items-center justify-center gap-2 rounded-2xl border border-amber-300 bg-background text-sm font-medium', !dispatchPhone && 'col-span-2')}>
+              {cancel.isPending ? <Spinner /> : <X className="size-4" />} {t.cancelRequest}
+            </button>
           </div>
         </section>
       )}
       {p.approval && p.approval.status !== 'PENDING' && p.approval.decided_at && (
-        <p className={cn('rounded-md px-3 py-2 text-sm', p.approval.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800')}>
+        <p className={cn('rounded-2xl px-4 py-3 text-sm', p.approval.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800')}>
           {p.approval.status === 'APPROVED' ? t.approved : p.approval.status === 'REJECTED' ? t.rejected : t.cancelled}{p.approval.note ? `: ${p.approval.note}` : ''}
         </p>
       )}
-      {queued && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{queued.error ?? t.queued}</p>}
+      {queued && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{queued.error ?? t.queued}</p>}
 
-      {canAct && !action && (
-        <section className="grid grid-cols-2 gap-2">
-          <ActionButton className="col-span-2 h-14 bg-emerald-600 text-white hover:bg-emerald-700" icon={<Check />} label={t.delivered} onClick={() => setAction('DELIVERED')} />
-          <ActionButton icon={<Truck />} label={t.partial} onClick={() => setAction('PARTIAL')} />
-          <ActionButton icon={<PackageX />} label={t.failed} onClick={() => setAction('FAILED')} />
-          <ActionButton icon={<Clock />} label={t.onHold} onClick={() => setAction('ON_HOLD')} />
-          <ActionButton icon={<RotateCcw />} label={t.refused} onClick={() => setAction('RETURN')} />
-        </section>
+      {/* The customer: who, where, and three ways to reach them. */}
+      <section className="space-y-4 rounded-3xl border bg-card p-4">
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-base font-semibold">{p.customer_name.slice(0, 1).toUpperCase()}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] text-muted-foreground">{t.customer}</p>
+            <p className="truncate text-[17px] font-semibold">{p.customer_name}</p>
+          </div>
+          <a href={`tel:${p.phone}`} onClick={logCall} className="shrink-0 font-mono text-[13px] tabular-nums text-muted-foreground">{p.phone}</a>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <a href={`tel:${p.phone}`} onClick={logCall} className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-primary text-[12px] font-medium text-primary-foreground"><Phone className="size-5" />{t.call}</a>
+          {wa ? (
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-muted text-[12px] font-medium"><BrandLogo brand="whatsapp" size={20} decorative />{t.whatsapp}</a>
+          ) : <span />}
+          <a href={mapUrl} target="_blank" rel="noreferrer" className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-muted text-[12px] font-medium"><Navigation className="size-5" />{t.map}</a>
+        </div>
+        <p className="flex gap-2 text-[15px] leading-snug"><MapPin className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" /><span>{address}</span></p>
+        {p.note && <p className="flex gap-2 rounded-2xl bg-amber-50 px-3.5 py-3 text-sm text-amber-900"><StickyNote className="mt-0.5 size-4 shrink-0" /><span>{p.note}</span></p>}
+      </section>
+
+      <section className="rounded-3xl border bg-card">
+        <h2 className="px-4 pt-4 pb-2 text-[13px] font-medium text-muted-foreground">{t.items} · {digits(p.items.reduce((n, i) => n + i.quantity, 0))}</h2>
+        <ul className="divide-y">
+          {p.items.map((i) => (
+            <li key={i.order_item_id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="min-w-0"><span className="block truncate text-[15px]">{i.name}</span>{i.variant && <span className="block truncate text-xs text-muted-foreground">{i.variant}</span>}</span>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium tabular-nums">{digits(i.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {canAct && (
+        <div className="fixed inset-x-0 z-20 mx-auto max-w-md px-4" style={{ bottom: 'calc(6.25rem + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="flex gap-2 rounded-3xl border bg-background/95 p-2 shadow-lg backdrop-blur">
+            <button type="button" className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-base font-medium text-white active:bg-emerald-700" onClick={() => setAction('DELIVERED')}><Check className="size-5" /> {t.delivered}</button>
+            <button type="button" className="flex h-14 items-center justify-center rounded-2xl border bg-card px-4 text-[15px] font-medium active:bg-muted" onClick={() => setPicking(true)}>{t.moreOutcomes}</button>
+          </div>
+        </div>
       )}
-      {canAct && action && <OutcomeForm p={p} action={action} photoRequired={dayQ.data?.proof_required === 'PHOTO'} onCancel={() => setAction(null)} onSaved={saved} />}
 
-      <Link to="/rider/" className="block py-2 text-center text-sm text-muted-foreground">{t.today}</Link>
+      {/* The other outcomes, one tap each. */}
+      <Sheet open={picking} onOpenChange={setPicking}>
+        <SheetContent side="bottom" className="mx-auto max-w-md gap-0 rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]">
+          <SheetHeader className="pb-2">
+            <SheetTitle className="text-lg">{t.whatHappened}</SheetTitle>
+            <SheetDescription className="sr-only">{t.moreOutcomes}</SheetDescription>
+          </SheetHeader>
+          <div className="space-y-2 px-4">
+            <OutcomeChoice icon={<Truck />} label={t.partial} hint={t.partialHint} onClick={() => choose('PARTIAL')} />
+            <OutcomeChoice icon={<PackageX />} label={t.failed} hint={t.failedHint} onClick={() => choose('FAILED')} />
+            <OutcomeChoice icon={<Clock />} label={t.onHold} hint={t.onHoldHint} onClick={() => choose('ON_HOLD')} />
+            <OutcomeChoice icon={<RotateCcw />} label={t.refused} hint={t.refusedHint} onClick={() => choose('RETURN')} />
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={canAct && action !== null} onOpenChange={(o) => { if (!o) setAction(null) }}>
+        <SheetContent side="bottom" className="mx-auto max-h-[92dvh] max-w-md gap-0 overflow-y-auto rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]">
+          {action && <OutcomeForm p={p} action={action} photoRequired={dayQ.data?.proof_required === 'PHOTO'} onSaved={saved} />}
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }
 
-function ActionButton({ icon, label, onClick, className }: { icon: ReactNode; label: string; onClick: () => void; className?: string }) {
-  return <Button variant="outline" className={cn('h-12 justify-center text-[15px]', className)} onClick={onClick}>{icon} {label}</Button>
+function OutcomeChoice({ icon, label, hint, onClick }: { icon: ReactNode; label: string; hint: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border bg-card p-3.5 text-left active:bg-muted">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted [&_svg]:size-5">{icon}</span>
+      <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </button>
+  )
 }
 
-function OutcomeForm({ p, action, photoRequired, onCancel, onSaved }: { p: RiderParcel; action: Action; photoRequired: boolean; onCancel: () => void; onSaved: (eventKey: string) => void }) {
+function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={selected}
+      className={cn('flex min-h-12 items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors',
+        selected ? 'border-primary bg-primary/8 font-medium text-primary' : 'bg-card')}>
+      <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border', selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40')}>
+        {selected && <Check className="size-3" />}
+      </span>
+      {children}
+    </button>
+  )
+}
+
+function OutcomeForm({ p, action, photoRequired, onSaved }: { p: RiderParcel; action: Action; photoRequired: boolean; onSaved: (eventKey: string) => void }) {
   const { t, fill, money, digits } = useRiderText()
   const [reason, setReason] = useState<Reason | null>(action === 'RETURN' ? 'CUSTOMER_REFUSED' : action === 'ON_HOLD' ? 'ASKED_LATER_DATE' : null)
   const [note, setNote] = useState('')
@@ -207,86 +274,82 @@ function OutcomeForm({ p, action, photoRequired, onCancel, onSaved }: { p: Rider
   const title = { DELIVERED: t.delivered, PARTIAL: t.partial, FAILED: t.failed, ON_HOLD: t.onHold, RETURN: t.refused }[action]
 
   return (
-    <section className="space-y-4 rounded-lg border bg-background p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-medium">{title}</h2>
-        <button type="button" onClick={onCancel} aria-label={t.back} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"><X className="size-4" /></button>
-      </div>
+    <div className="space-y-5 px-4 pt-5">
+      <SheetHeader className="p-0 pr-8">
+        <SheetTitle className="text-lg">{title}</SheetTitle>
+        <SheetDescription>{p.customer_name} · <span className="font-mono">{p.order_number}</span></SheetDescription>
+      </SheetHeader>
 
-      {action === 'DELIVERED' && !otherAmount && <p className="text-sm">{fill(t.confirmDelivered, { amount: money(p.collect) })}</p>}
+      {action === 'DELIVERED' && !otherAmount && (
+        <div className="rounded-2xl bg-emerald-50 px-4 py-4 text-center text-emerald-900">
+          <p className="text-[13px]">{t.toCollect}</p>
+          <p className="text-3xl font-semibold tabular-nums">৳{money(p.collect)}</p>
+          <p className="mt-1 text-[13px]">{fill(t.confirmDelivered, { amount: money(p.collect) })}</p>
+        </div>
+      )}
 
       {action === 'PARTIAL' && (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">{t.whatKept}</p>
-          <ul className="divide-y rounded-md border">
+          <p className="text-sm font-medium">{t.whatKept}</p>
+          <ul className="divide-y rounded-2xl border">
             {p.items.map((i) => {
               const n = kept[i.order_item_id] ?? 0
               const setN = (v: number) => setKept((k) => ({ ...k, [i.order_item_id]: Math.max(0, Math.min(i.quantity, v)) }))
               return (
-                <li key={i.order_item_id} className="flex items-center gap-3 px-3 py-2">
+                <li key={i.order_item_id} className="flex items-center gap-3 px-3.5 py-3">
                   <span className="min-w-0 flex-1 text-sm"><span className="block truncate">{i.name}</span>{i.variant && <span className="block truncate text-xs text-muted-foreground">{i.variant}</span>}</span>
                   <div className="flex items-center gap-1">
-                    <Button type="button" size="icon" variant="outline" className="size-9" onClick={() => setN(n - 1)} aria-label="−"><Minus /></Button>
-                    <span className="w-12 text-center text-sm tabular-nums">{digits(n)}/{digits(i.quantity)}</span>
-                    <Button type="button" size="icon" variant="outline" className="size-9" onClick={() => setN(n + 1)} aria-label="+"><Plus /></Button>
+                    <Button type="button" size="icon" variant="outline" className="size-10 rounded-full" onClick={() => setN(n - 1)} aria-label="−"><Minus /></Button>
+                    <span className="w-12 text-center text-sm font-medium tabular-nums">{digits(n)}/{digits(i.quantity)}</span>
+                    <Button type="button" size="icon" variant="outline" className="size-10 rounded-full" onClick={() => setN(n + 1)} aria-label="+"><Plus /></Button>
                   </div>
                 </li>
               )
             })}
           </ul>
-          {preview.data && !otherAmount && <p className="flex justify-between text-sm"><span className="text-muted-foreground">{t.collectNow}</span><span className="font-medium tabular-nums">৳{money(preview.data.collect)}</span></p>}
+          {preview.data && !otherAmount && (
+            <p className="flex items-baseline justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span className="text-muted-foreground">{t.collectNow}</span><span className="text-lg font-semibold tabular-nums">৳{money(preview.data.collect)}</span></p>
+          )}
         </div>
       )}
 
       {reasons.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">{t.reason}</p>
+          <p className="text-sm font-medium">{t.reason}</p>
           <div className="grid grid-cols-2 gap-2">
-            {reasons.map((r) => (
-              <button key={r} type="button" onClick={() => setReason(r)}
-                className={cn('min-h-11 rounded-md border px-3 py-2 text-left text-sm', reason === r ? 'border-primary bg-primary/5 font-medium text-primary' : 'text-foreground')}>
-                {t.reasons[r]}
-              </button>
-            ))}
+            {reasons.map((r) => <Choice key={r} selected={reason === r} onClick={() => setReason(r)}>{t.reasons[r]}</Choice>)}
           </div>
         </div>
       )}
 
       {action === 'ON_HOLD' && (
-        <label className="block space-y-1 text-sm"><span className="text-muted-foreground">{t.whichDay}</span>
-          <Input type="date" value={date} min={isoDate(new Date())} onChange={(e) => setDate(e.target.value)} className="h-11 text-base" />
+        <label className="block space-y-1.5"><span className="text-sm font-medium">{t.whichDay}</span>
+          <Input type="date" value={date} min={isoDate(new Date())} onChange={(e) => setDate(e.target.value)} className="h-12 rounded-2xl text-base" />
         </label>
       )}
 
       {action === 'RETURN' && (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">{t.paidCharge}</p>
+          <p className="text-sm font-medium">{t.paidCharge}</p>
           <div className="grid grid-cols-2 gap-2">
-            {(['PAID', 'UNPAID'] as const).map((v) => (
-              <button key={v} type="button" onClick={() => setPaid(v)}
-                className={cn('min-h-11 rounded-md border px-3 py-2 text-sm', paid === v ? 'border-primary bg-primary/5 font-medium text-primary' : '')}>
-                {v === 'PAID' ? t.paidYes : t.paidNo}
-              </button>
-            ))}
+            {(['PAID', 'UNPAID'] as const).map((v) => <Choice key={v} selected={paid === v} onClick={() => setPaid(v)}>{v === 'PAID' ? t.paidYes : t.paidNo}</Choice>)}
           </div>
         </div>
       )}
 
       {(action === 'DELIVERED' || action === 'PARTIAL' || (action === 'RETURN' && paid === 'PAID')) && (
         otherAmount ? (
-          <label className="block space-y-1 text-sm"><span className="text-muted-foreground">{action === 'RETURN' ? t.chargeReceived : t.amountReceived}</span>
-            <Input type="number" inputMode="decimal" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 text-base" autoFocus />
+          <label className="block space-y-1.5"><span className="text-sm font-medium">{action === 'RETURN' ? t.chargeReceived : t.amountReceived}</span>
+            <Input type="number" inputMode="decimal" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 rounded-2xl text-lg tabular-nums" autoFocus />
           </label>
-        ) : action !== 'RETURN' ? (
-          <button type="button" onClick={() => setOtherAmount(true)} className="text-sm text-muted-foreground underline">{t.differentAmount}</button>
         ) : (
-          <button type="button" onClick={() => setOtherAmount(true)} className="text-sm text-muted-foreground underline">{t.chargeReceived}</button>
+          <button type="button" onClick={() => setOtherAmount(true)} className="text-sm font-medium underline underline-offset-4">{action === 'RETURN' ? t.chargeReceived : t.differentAmount}</button>
         )
       )}
 
       {(reasons.length > 0 || otherAmount) && (
-        <label className="block space-y-1 text-sm"><span className="text-muted-foreground">{t.writeWhat}</span>
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="text-base" />
+        <label className="block space-y-1.5"><span className="text-sm font-medium">{t.writeWhat}</span>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-2xl text-base" />
         </label>
       )}
 
@@ -301,19 +364,28 @@ function OutcomeForm({ p, action, photoRequired, onCancel, onSaved }: { p: Rider
               setPhoto((old) => { if (old) URL.revokeObjectURL(old.url); return { blob, url: URL.createObjectURL(blob) } })
             }} />
           {photo ? (
-            <div className="flex items-center gap-3">
-              <img src={photo.url} alt="" className="size-16 rounded-md border object-cover" />
-              <span className="flex-1 text-sm">{t.photoTaken}</span>
+            <div className="flex items-center gap-3 rounded-2xl border p-2">
+              <img src={photo.url} alt="" className="size-16 rounded-xl object-cover" />
+              <span className="flex-1 text-sm font-medium">{t.photoTaken}</span>
               <Button type="button" variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>{t.retakePhoto}</Button>
             </div>
           ) : (
-            <Button type="button" variant="outline" className="h-11 w-full" onClick={() => fileRef.current?.click()}><Camera /> {t.takePhoto}</Button>
+            <button type="button" onClick={() => fileRef.current?.click()}
+              className={cn('flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-dashed text-sm font-medium', needsPhoto ? 'border-primary text-primary' : 'text-muted-foreground')}>
+              <Camera className="size-5" /> {t.takePhoto}
+            </button>
           )}
           {needsPhoto && !photo && <p className="text-xs text-muted-foreground">{t.photoNeeded}</p>}
         </div>
       )}
 
-      <Button className="h-12 w-full text-[15px]" disabled={!valid || busy} onClick={() => void save()}>{busy ? <Spinner /> : <Check />} {t.save}</Button>
-    </section>
+      <div className="sticky bottom-0 -mx-4 bg-card px-4 pt-2 pb-1">
+        <button type="button" disabled={!valid || busy} onClick={() => void save()}
+          className={cn('flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-medium disabled:opacity-40',
+            action === 'DELIVERED' ? 'bg-emerald-600 text-white active:bg-emerald-700' : 'bg-primary text-primary-foreground')}>
+          {busy ? <Spinner /> : <Check className="size-5" />} {t.save}
+        </button>
+      </div>
+    </div>
   )
 }
