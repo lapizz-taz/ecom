@@ -181,7 +181,20 @@ async function shot(page, name, full = false) {
       await shot(office.page, name)
     }
     await go('/admin/own-delivery', /Out for delivery[\s\S]*Deluxe Delivery|Deluxe Delivery[\s\S]*Out for delivery/i, 'desktop-overview')
-    step('overview: "How Fullfilio Delivery works" guide is shown', /How Fullfilio Delivery works[\s\S]*Give each rider their areas[\s\S]*Print the label/.test(await text(office.page)))
+    {
+      const guide = office.page.getByRole('button', { name: /How Fullfilio Delivery works/ })
+      step('overview: the guide starts closed', (await guide.getAttribute('aria-expanded')) === 'false')
+      const guideHeight = () => office.page.evaluate(() => document.getElementById('od-how-it-works')?.getBoundingClientRect().height ?? -1)
+      step('overview: closed guide shows no steps', (await guideHeight()) < 2, String(await guideHeight()))
+      await guide.click()
+      await office.page.waitForTimeout(700)
+      step('overview: tapping opens the guide', (await guide.getAttribute('aria-expanded')) === 'true'
+        && (await guideHeight()) > 100 && await office.page.getByText('Give each rider their areas').isVisible())
+      await shot(office.page, 'desktop-overview-guide-open')
+      await guide.click()
+      await office.page.waitForTimeout(500)
+      step('overview: tapping again closes it', (await guide.getAttribute('aria-expanded')) === 'false' && (await guideHeight()) < 2)
+    }
     await go('/admin/orders/approved', /Book 1 order with Deluxe Delivery[\s\S]*Arman 1/, 'desktop-approved-book-banner')
     await go('/admin/own-delivery/riders', /Rakib Hasan[\s\S]*Dhanmondi, Mirpur|Arman[\s\S]*Banani/, 'desktop-riders-areas')
     const nav = await text(office.page)
