@@ -1371,6 +1371,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   minutes) sends as many one by one as fit and offers the rest ("Aro 3 ta ache. Dekhte chaile bolun."); they count as not shown,
   so "aro dekhan" brings them. Carousel stays carousels, also at the limit. AI Controls → Showing products says so. No SQL.
   Published 13 Dec 2026, live 0b9c4dd, its build passed.
+- AI Controls → Advanced settings tidier on a phone (13 Dec 2026, the owner: "optimize this section"; published 13 Dec 2026, live f0dac46,
+  its build passed; no SQL): each channel shows its own logo before the page name (the website chat, with no logo, keeps "Website: …"),
+  "If your team does not answer" has its dropdown under the text at full width on a phone (beside it on a computer), the hints are one
+  short line each, the comments heading is "Comments" with the Facebook and Instagram logos, and the status dot sits on the first line.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
