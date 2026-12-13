@@ -139,6 +139,12 @@ async function shot(page, name, full = false) {
       const booked = await owner.client.rpc('assign_courier', { p_order_id: id, p_courier_id: courierId, p_tracking_number: null, p_shipping_cost: null })
       orders.push({ id, booked })
     }
+    // A fourth order, ready to ship and not booked yet, for the Book courier dialog.
+    const fourth = await place(vid, 'Tanvir Ahmed', '01512345674', 'od-e2e-order-3-000001', 1, 'Road 11, Banani')
+    const fourthId = fourth.body?.order?.id
+    for (const to of ['CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP']) await owner.client.rpc('transition_order_status', { p_order_id: fourthId, p_to: to })
+    const fourthNo = (await call('GET', `/rest/v1/orders?id=eq.${fourthId}&select=order_number`)).body?.[0]?.order_number
+
     const parcels = (await call('GET', `/rest/v1/own_parcels?merchant_id=eq.${M1}&select=tracking_code,shipment_id,shipments(order_id,status)`)).body ?? []
     const byOrder = (id) => parcels.find((p) => p.shipments?.order_id === id)
     step('three parcels booked, each with its own tracking code', parcels.length === 3 && parcels.every((p) => /^[A-Z]{2,4}[A-HJ-NP-Z2-9]{8}$/.test(p.tracking_code) && p.shipments?.status === 'BOOKED'),
@@ -165,7 +171,25 @@ async function shot(page, name, full = false) {
     await go('/admin/own-delivery/parcels', new RegExp(p1.tracking_code), 'desktop-parcels')
     await go(`/admin/own-delivery/parcels/${p1.shipment_id}`, new RegExp(p1.tracking_code), 'desktop-parcel')
     await go('/admin/own-delivery/dispatch', /Rakib|Assign|Dispatch/i, 'desktop-dispatch')
+    await go('/admin/own-delivery/dispatch?mode=scan', /Scan/i, 'desktop-dispatch-scan')
     await go('/admin/own-delivery/riders', /Rakib Hasan/, 'desktop-riders')
+    // The Book courier dialog lists the own courier under its brand name, like any courier (not started here).
+    await office.page.goto(`${base}/admin/orders/approved`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    await settle(office.page, /Ready to ship/)
+    await office.page.locator('a, button, [role=tab]').filter({ hasText: /^\s*Ready to ship/ }).first().click({ timeout: 10000 }).catch(() => undefined)
+    const listed = await settle(office.page, /Tanvir Ahmed/)
+    const row = office.page.locator('tr', { hasText: 'Tanvir Ahmed' }).first()
+    if (listed && await row.count()) {
+      await row.getByRole('checkbox').first().click({ timeout: 10000 })
+      await office.page.getByRole('button', { name: /^Actions/ }).first().click({ timeout: 10000 })
+      await office.page.getByRole('menuitem', { name: /Book courier/ }).first().click({ timeout: 10000 })
+      const box = office.page.getByRole('dialog')
+      let dialog = false
+      for (let i = 0; i < 40 && !dialog; i++) { dialog = /Deluxe Delivery/.test(await box.innerText().catch(() => '')); if (!dialog) await office.page.waitForTimeout(500) }
+      step('Book courier dialog offers "Deluxe Delivery"', dialog, await box.innerText().catch((x) => String(x)))
+      await shot(office.page, 'desktop-book-courier-dialog')
+      await office.page.keyboard.press('Escape')
+    } else step('Book courier dialog offers "Deluxe Delivery"', false, `order ${fourthNo} not listed: ${(await text(office.page)).slice(-700)}`)
     await go('/admin/own-delivery/settings', /Deluxe Delivery/, 'desktop-settings')
     await go('/admin/couriers', /Own Delivery|Deluxe Delivery/, 'desktop-couriers-card')
 
@@ -220,6 +244,7 @@ async function shot(page, name, full = false) {
     const s2 = (await call('GET', `/rest/v1/shipments?id=eq.${p2.shipment_id}&select=status`)).body?.[0]?.status
     step('office: approving records the partial delivery', s2 === 'PARTIALLY_DELIVERED', `${s2} :: ${answer}`)
     await go('/admin/own-delivery/cash', /Rakib Hasan/, 'desktop-cash')
+    await go('/admin/own-delivery/reports', /Rakib Hasan/, 'desktop-reports')
 
     await phone.page.goto(`${base}/rider/cash`, { waitUntil: 'domcontentloaded', timeout: 60000 })
     const ct = await settle(phone.page, /Cash with you/)

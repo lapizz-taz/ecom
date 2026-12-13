@@ -191,7 +191,7 @@ on Postgres and the Cloudflare copy). Notes from building it:
   Location is added only when the phone already allows it (never a prompt). `public/rider.webmanifest` and
   `public/rider-sw.js` (scope `/rider/` only; caches the app's page and built files, never data). A rider-only login
   that opens `/admin` goes to `/rider/`; other admin pages show "You don't have access to this page" with no menu.
-- Checked in a browser on the local copy: `scripts/audit/own-delivery-e2e.cjs` (34 checks: enrol, switch on, rider,
+- Checked in a browser on the local copy: `scripts/audit/own-delivery-e2e.cjs` (37 checks: enrol, switch on, rider, the Book courier dialog with the brand,
   three bookings, dispatch, every admin page, the rider at 360 px with no sideways scroll, delivered, a partial that
   waits and is approved, cash, scan, the refused admin page, the public page in Bangla and English, an unknown code,
   noindex). Pictures in `docs/own-delivery-screens/`.
