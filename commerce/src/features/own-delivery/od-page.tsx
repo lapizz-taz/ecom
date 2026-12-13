@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { useMerchantFeatures } from '@/features/billing/use-features'
 import { approvals, ownDeliverySettings } from '@/services/own-delivery'
+import { FULLFILIO_DELIVERY, useTurnOnOwnDelivery } from './turn-on'
 
 export const OD = '/admin/own-delivery'
 
@@ -50,6 +51,7 @@ export function OdPage({ title, description, actions, children, wide }: { title:
   const active = !!settings.data?.active
   const pending = usePendingApprovals(active && can('own_delivery.dispatch') && !pathname.startsWith(`${OD}/approvals`))
   const brand = settings.data?.brand_name
+  const turnOn = useTurnOnOwnDelivery()
 
   let body: ReactNode = children
   if (settings.isLoading) body = <LoadingState />
@@ -58,9 +60,11 @@ export function OdPage({ title, description, actions, children, wide }: { title:
     body = (
       <EmptyState icon={<Truck />} title={settings.data?.feature ? 'Own Delivery is switched off' : 'Own Delivery is not available yet'}
         description={settings.data?.feature
-          ? 'Turn it on, give your delivery service a name, and add your riders.'
+          ? `One click turns on ${FULLFILIO_DELIVERY} with everything set up. Then add your riders.`
           : 'Fullfilio has not switched Own Delivery on for this business yet.'}
-        action={settings.data?.feature && can('own_delivery.manage') ? <Button asChild size="sm"><Link to={`${OD}/settings`}>Open settings</Link></Button> : undefined} />
+        action={settings.data?.feature && can('own_delivery.manage')
+          ? <Button size="sm" onClick={() => turnOn.mutate(settings.data)} disabled={turnOn.isPending}>{turnOn.isPending ? 'Turning on…' : 'Turn on'}</Button>
+          : undefined} />
     )
   }
 

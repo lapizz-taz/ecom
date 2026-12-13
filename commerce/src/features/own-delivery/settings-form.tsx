@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2, Truck } from 'lucide-react'
+import { ArrowRight, CircleCheck, Power, Trash2, Truck } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { LogoMark } from '@/components/brand/logo'
 import { Field } from '@/components/common/field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ import {
 } from '@/services/own-delivery'
 import { APPROVAL_KINDS, FEE_OUTCOMES } from './labels'
 import { OD, useOwnDelivery } from './od-page'
+import { FULLFILIO_DELIVERY, useTurnOnOwnDelivery } from './turn-on'
 
 const KEY = ['own-delivery', 'settings']
 
@@ -88,8 +90,63 @@ export function OwnDeliverySwitchCard({ compact }: { compact?: boolean }) {
         <Switch checked={s.enabled} disabled={!manage || toggle.isPending} aria-label="Own Delivery"
           onCheckedChange={(on) => { if (on) setAsking(true); else toggle.mutate({ on: false }) }} />
       </div>
-      <BrandDialog open={asking} onClose={() => setAsking(false)} saving={toggle.isPending} initial={s.brand_name ?? ''}
+      <BrandDialog open={asking} onClose={() => setAsking(false)} saving={toggle.isPending} initial={s.brand_name ?? FULLFILIO_DELIVERY}
         onSave={(brand) => toggle.mutate({ on: true, brand }, { onSuccess: () => setAsking(false) })} />
+    </Card>
+  )
+}
+
+/**
+ * Fullfilio Delivery on Settings → Courier Integration, beside Steadfast, Pathao and RedX: one click turns Own Delivery
+ * on with everything set up (the courier, the brand name, tracking codes starting FF, the default rider fees and the
+ * Delivery man role), then the next step is adding a rider. Shown only while the platform has the feature on.
+ */
+export function OwnDeliveryIntegrationCard() {
+  const { can } = useAuth()
+  const qc = useQueryClient()
+  const settings = useOwnDelivery()
+  const s = settings.data
+  const on = useTurnOnOwnDelivery()
+  const off = useMutation({
+    mutationFn: () => setOwnDeliveryEnabled(false),
+    onSuccess: (next) => {
+      qc.setQueryData(KEY, next)
+      void qc.invalidateQueries({ queryKey: ['couriers'] })
+      toast.success('Turned off. Parcels already out can still be finished.')
+    },
+  })
+  if (!s?.feature) return null
+  const manage = can('own_delivery.manage')
+  const name = s.enabled ? s.brand_name || FULLFILIO_DELIVERY : FULLFILIO_DELIVERY
+  return (
+    <Card className="gap-3 p-5">
+      <div className="flex items-center gap-3">
+        <LogoMark className="size-10" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">{name}</p>
+          {s.enabled
+            ? <p className="flex items-center gap-1 text-xs text-emerald-700"><CircleCheck className="size-3.5" /> On · your own riders</p>
+            : <p className="text-xs text-muted-foreground">Not turned on · Beta</p>}
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {s.enabled
+          ? 'Book it like any courier. Riders use the rider app; customers follow the parcel on its tracking page.'
+          : 'Deliver with your own riders. Rider app, scan to update, cash and a tracking page, set up in one click.'}
+      </p>
+      {manage && (
+        <div className="mt-auto flex flex-wrap gap-2">
+          {s.enabled ? (
+            <>
+              <Button size="sm" variant="outline" asChild><Link to={OD}><ArrowRight /> Open</Link></Button>
+              <Button size="sm" variant="ghost" onClick={() => off.mutate()} disabled={off.isPending}><Power /> Turn off</Button>
+            </>
+          ) : (
+            <Button size="sm" onClick={() => on.mutate(s)} disabled={on.isPending}><Power /> {on.isPending ? 'Turning on…' : 'Turn on'}</Button>
+          )}
+        </div>
+      )}
+      {s.enabled && !manage && <Link to={OD} className="inline-flex items-center gap-1 text-[13px] text-brand hover:underline">Open Own Delivery <ArrowRight className="size-3.5" /></Link>}
     </Card>
   )
 }

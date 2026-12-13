@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronDown, RefreshCw, TriangleAlert, Wallet } from
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BrandLogo, brandOf } from '@/components/brand/brand-logo'
+import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -19,6 +20,8 @@ import { getWalletOverview, refreshWallet, type WalletCourier, type WalletOvervi
  * "RedX") gets that one's icon; any other courier added by hand gets a plain grey circle with its first letter.
  */
 export function CourierDot({ provider, name, className, size = 20 }: { provider: string; name: string; className?: string; size?: number }) {
+  // Own Delivery is Fullfilio's own: its mark, never a stand-in letter.
+  if (provider === 'own') return <span aria-hidden className={cn('inline-flex shrink-0', className)} style={{ width: size, height: size }}><LogoMark className="size-full" /></span>
   const brand = brandOf(provider) ?? brandOf(name)
   if (brand) return <BrandLogo brand={brand} size={size} className={className} decorative />
   return (

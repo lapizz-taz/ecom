@@ -191,7 +191,17 @@ async function shot(page, name, full = false) {
       await office.page.keyboard.press('Escape')
     } else step('Book courier dialog offers "Deluxe Delivery"', false, `order ${fourthNo} not listed: ${(await text(office.page)).slice(-700)}`)
     await go('/admin/own-delivery/settings', /Deluxe Delivery/, 'desktop-settings')
-    await go('/admin/couriers', /Own Delivery|Deluxe Delivery/, 'desktop-couriers-card')
+    await go('/admin/couriers', /Deluxe Delivery[\s\S]*On · your own riders/, 'desktop-couriers-card')
+    // One click on Courier Integration: off, then on again with everything set up (the brand chosen before is kept).
+    await office.page.getByRole('button', { name: 'Turn off' }).click()
+    const offOk = await settle(office.page, /Fullfilio Delivery[\s\S]*Not turned on/)
+    step('Courier Integration: Turn off shows Fullfilio Delivery with a Turn on button', offOk && await office.page.getByRole('button', { name: 'Turn on' }).isVisible(), (await text(office.page)).slice(0, 600))
+    await shot(office.page, 'desktop-couriers-off')
+    await office.page.getByRole('button', { name: 'Turn on' }).click()
+    const onOk = await settle(office.page, /Deluxe Delivery[\s\S]*On · your own riders/)
+    const after = await owner.client.rpc('own_delivery_settings')
+    step('Courier Integration: one click turns it back on, courier active, brand kept', onOk && after.data?.active === true && after.data?.courier?.is_active === true && after.data?.brand_name === 'Deluxe Delivery',
+      JSON.stringify(after.error ?? { active: after.data?.active, brand: after.data?.brand_name, courier: after.data?.courier }))
 
     // --- the rider on a phone (360 px) -------------------------------------------------------------
     const phone = await signedIn(browser, riderUser, { width: 360, height: 800 })

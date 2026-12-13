@@ -25,7 +25,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { CourierPerformance } from '@/features/couriers/courier-performance'
 import { CourierStatements } from '@/features/couriers/courier-statements'
-import { OwnDeliverySwitchCard } from '@/features/own-delivery/settings-form'
+import { OwnDeliveryIntegrationCard } from '@/features/own-delivery/settings-form'
 import { CourierWebhookLog, WebhookSetupDialog } from '@/features/couriers/courier-webhooks'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
@@ -223,7 +223,9 @@ function CourierList() {
   })
   return (
     <div className="space-y-4">
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      {/* Fullfilio Delivery: the business's own riders, turned on in one click; shown only once Fullfilio has the feature on for it. */}
+      <OwnDeliveryIntegrationCard />
       {INTEGRATIONS.map((integration) => {
         const row = (couriers.data ?? []).find((c) => c.provider === integration.code && c.api_enabled)
           ?? (couriers.data ?? []).find((c) => c.provider === integration.code)
@@ -265,8 +267,6 @@ function CourierList() {
         )
       })}
     </div>
-    {/* The business's own riders under its own brand; shown only once Fullfilio has the feature on for it. */}
-    <OwnDeliverySwitchCard />
     <ConnectCourierDialog integration={connecting} existing={connecting ? (couriers.data ?? []).find((c) => c.provider === connecting.code)
       ?? (couriers.data ?? []).find((c) => c.name.trim().toLowerCase() === connecting.name.toLowerCase()) : undefined}
       onClose={() => setConnecting(null)} onConnected={() => void queryClient.invalidateQueries({ queryKey: ['couriers'] })}
