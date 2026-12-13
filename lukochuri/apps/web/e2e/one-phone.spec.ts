@@ -67,14 +67,10 @@ async function playRound(page: Page, round: number, opts: { reloadMidRound?: boo
   await expect(page.getByRole('heading', { name: 'Discuss' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to the vote' }).click();
 
-  // Secret ballot: everyone votes for the imposter; the imposter votes for someone else.
-  for (let i = 0; i < NAMES.length; i++) {
-    const voter = await page.getByTestId('pass-name').innerText();
-    const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
-    await expect(page.getByRole('radio', { name: voter, exact: true })).toHaveCount(0);
-    await page.getByRole('radio', { name: target, exact: true }).click();
-    await page.getByRole('button', { name: `Vote for ${target}` }).click();
-  }
+  // Voting together (the default): the group decides out loud, one tap records who they picked.
+  await expect(page.getByRole('heading', { name: 'Who did you pick?' })).toBeVisible();
+  await page.getByRole('radio', { name: imposter, exact: true }).click();
+  await page.getByRole('button', { name: `Vote for ${imposter}` }).click();
 
   // Result: the voted player's card flips to show the role.
   await expect(page.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();

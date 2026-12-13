@@ -101,8 +101,8 @@ export const en = {
   'setup.voteStyle': 'Voting',
   'setup.voteSecret': 'Secret ballot',
   'setup.voteSecretHint': 'Pass the phone, everyone votes privately.',
-  'setup.voteQuick': 'Show of hands',
-  'setup.voteQuickHint': 'Point together, the host enters the result.',
+  'setup.voteQuick': 'Vote together',
+  'setup.voteQuickHint': 'Decide out loud, then tap who you picked.',
 
   // Modes
   'mode.classic': 'Classic',
@@ -218,8 +218,8 @@ export const en = {
   'vote.cast': 'Vote cast',
   'vote.waiting': 'Waiting for {count} more votes…',
   'vote.cannotSelf': 'You can’t vote for yourself.',
-  'vote.quickTitle': 'Who got the most hands?',
-  'vote.quickNobody': 'It was a tie',
+  'vote.quickTitle': 'Who did you pick?',
+  'vote.quickNobody': 'Nobody (a tie)',
   'vote.timeLeft': 'Voting closes in {n}s',
 
   // Result

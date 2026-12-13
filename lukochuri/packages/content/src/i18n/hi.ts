@@ -101,8 +101,8 @@ export const hi: Dictionary = {
   'setup.voteStyle': 'वोटिंग',
   'setup.voteSecret': 'सीक्रेट वोट',
   'setup.voteSecretHint': 'फ़ोन पास करो, सब छुपकर वोट देंगे।',
-  'setup.voteQuick': 'हाथ उठाकर',
-  'setup.voteQuickHint': 'सब एक साथ इशारा करो, होस्ट नतीजा डालेगा।',
+  'setup.voteQuick': 'साथ में वोट',
+  'setup.voteQuickHint': 'आपस में तय करो, फिर जिसे चुना उस पर टैप करो।',
 
   // Modes
   'mode.classic': 'क्लासिक',
@@ -216,8 +216,8 @@ export const hi: Dictionary = {
   'vote.cast': 'वोट हो गया',
   'vote.waiting': '{count} और वोट का इंतज़ार…',
   'vote.cannotSelf': 'तुम खुद को वोट नहीं दे सकते।',
-  'vote.quickTitle': 'सबसे ज़्यादा हाथ किसके लिए उठे?',
-  'vote.quickNobody': 'टाई हो गया',
+  'vote.quickTitle': 'तुमने किसे चुना?',
+  'vote.quickNobody': 'किसी को नहीं (टाई)',
   'vote.timeLeft': 'वोटिंग {n} सेकंड में बंद होगी',
 
   // Result

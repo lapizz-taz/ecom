@@ -200,8 +200,8 @@ export function Setup() {
                 label={t('setup.voteStyle')}
                 value={draft.voteStyle}
                 options={[
-                  { value: 'secret', label: t('setup.voteSecret') },
                   { value: 'quick', label: t('setup.voteQuick') },
+                  { value: 'secret', label: t('setup.voteSecret') },
                 ]}
                 onChange={(voteStyle) => setDraft((d) => ({ ...d, voteStyle }))}
               />

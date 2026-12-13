@@ -92,6 +92,8 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   }
   await expect(b.page.locator('button[aria-pressed=true]')).toHaveCount(1);
   await expect(b.page.locator('button[aria-pressed=true]')).toContainText(PACK);
+  // The other voting option: a secret ballot, one voter at a time.
+  await b.page.getByRole('radio', { name: 'Secret ballot' }).click();
   await b.page.getByRole('button', { name: 'Start game' }).click();
 
   // Reveal: every civilian gets the same word, and it is one of the pack's.

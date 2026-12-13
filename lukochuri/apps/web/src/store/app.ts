@@ -183,7 +183,7 @@ export const useApp = create<AppState>()(
       draft: defaultDraft(DEFAULT_PACKS.en, 'en'),
       groups: [],
       game: null,
-      voteStyle: 'secret',
+      voteStyle: 'quick',
       error: null,
       leaveOpen: false,
       notice: null,
@@ -268,7 +268,7 @@ export const useApp = create<AppState>()(
           draft: defaultDraft(DEFAULT_PACKS[s.prefs.lang], s.prefs.lang),
           groups: [],
           game: null,
-          voteStyle: 'secret',
+          voteStyle: 'quick',
           screen: 'home',
           room: null,
           onlineName: '',
@@ -340,8 +340,14 @@ export const useApp = create<AppState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      // Version 2: voting together became the default, also for phones that kept the old one.
+      migrate: (saved, version) => {
+        const s = saved as Partial<AppState>;
+        if (version < 2 && s.draft) s.draft = { ...s.draft, voteStyle: 'quick' };
+        return s as AppState;
+      },
       partialize: (s) => ({
         screen: s.screen,
         prefs: s.prefs,

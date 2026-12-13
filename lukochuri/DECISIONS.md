@@ -372,3 +372,7 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
 - Result: the card turns over by itself after a short drumroll (also online).
 - Last Gasp: the guess box shows at once, under "Give the phone to …".
 - A 4-player round went from about 30 taps to about 15. The rules and the engine did not change.
+- Voting together is the default (13 Dec 2026, the owner: "it will be on us and there will be two
+  options"): the group decides out loud and one tap records who they picked (or nobody, for a
+  tie). The secret ballot stays as the second option in game setup. Phones saved before this
+  switch to voting together once (store version 2).

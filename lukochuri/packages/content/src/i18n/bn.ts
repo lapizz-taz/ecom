@@ -100,8 +100,8 @@ export const bn: Dictionary = {
   'setup.voteStyle': 'ভোট',
   'setup.voteSecret': 'গোপন ভোট',
   'setup.voteSecretHint': 'ফোন ঘুরবে, সবাই লুকিয়ে ভোট দেবে।',
-  'setup.voteQuick': 'হাত তুলে',
-  'setup.voteQuickHint': 'সবাই একসাথে আঙুল তোলো, হোস্ট ফলাফল দেবে।',
+  'setup.voteQuick': 'একসাথে ভোট',
+  'setup.voteQuickHint': 'মুখে মুখে ঠিক করো, তারপর যাকে বেছেছ তাকে চাপো।',
 
   // Modes
   'mode.classic': 'ক্লাসিক',
@@ -216,8 +216,8 @@ export const bn: Dictionary = {
   'vote.cast': 'ভোট দেওয়া হয়েছে',
   'vote.waiting': 'আরও {count}টা ভোটের অপেক্ষা…',
   'vote.cannotSelf': 'নিজেকে ভোট দেওয়া যায় না।',
-  'vote.quickTitle': 'কে সবচেয়ে বেশি হাত পেল?',
-  'vote.quickNobody': 'টাই হয়েছে',
+  'vote.quickTitle': 'তোমরা কাকে বেছে নিলে?',
+  'vote.quickNobody': 'কাউকে না (টাই)',
   'vote.timeLeft': '{n} সেকেন্ডে ভোট বন্ধ হবে',
 
   // Result

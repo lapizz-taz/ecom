@@ -33,7 +33,7 @@ export function defaultDraft(packIds: readonly string[], language: Language = 'e
     names: ['', '', '', ''],
     // The cards are in the phone's language (chosen on first launch, changed in Settings).
     settings: { ...defaultSettings(false), packIds: packIds.slice(), language },
-    voteStyle: 'secret',
+    voteStyle: 'quick',
   };
 }
 
