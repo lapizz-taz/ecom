@@ -1304,6 +1304,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   on a computer, full screen with dashes on a phone. Found while testing: the setup's own save refuses "Banglish or English", so the
   reply language is saved through the AI settings. Stores already set up or on see nothing new (checked live: one store set up, one
   started and never answered a customer, 11 with no AI yet).
+- Own Delivery (live 49ddc48, 13 Dec 2026; the build passed; SQL `20261231001300_own_delivery.sql` applied to the live database in five
+  parts, checked; courier function version 22; feature `own_delivery` switched on for every plan, BETA). The merchant's own riders under
+  their own delivery brand: Settings → Couriers turns it on per store (brand name, tracking prefix, attempts, proof photo, approvals,
+  fees, cash limit); the Own Delivery tab (Overview, Parcels, Approvals, Dispatch, Runs, Riders, Returns, Cash, Reports, Settings);
+  the Delivery man role and the rider app at /rider (Bangla or English, scan, Delivered or another outcome, partial delivery with
+  approval, cash with them, works offline and sends when back online); the customer's page /t/<code> (Bangla or English, steps, amount
+  to pay, the rider's first name and phone while out). No SMS from this module. Off for a store until its owner turns it on. Details in
+  `docs/OWN-DELIVERY.md`. Not tried on the live site yet with a real rider or parcel.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
