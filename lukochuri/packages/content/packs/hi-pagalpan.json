@@ -1,0 +1,1356 @@
+{
+  "id": "hi-pagalpan",
+  "lang": "hi",
+  "name": {
+    "en": "Crazy (18+)",
+    "hi": "पागलपन (18+)"
+  },
+  "emoji": "🤪",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "ladki-dekhna",
+      "en": "Ladki dekhna",
+      "hi": "लड़की देखना",
+      "close": {
+        "hi": "रिश्ता पक्का"
+      },
+      "hints": [
+        {
+          "hi": "समोसे और चाय"
+        },
+        {
+          "hi": "ट्रे लेकर शर्माती एंट्री"
+        }
+      ],
+      "aliases": ["ladki dekhne jana", "लड़की दिखाई"]
+    },
+    {
+      "id": "shaadi-kab-karoge",
+      "en": "Shaadi kab karoge",
+      "hi": "शादी कब करोगे",
+      "close": {
+        "hi": "गुड न्यूज़ कब"
+      },
+      "hints": [
+        {
+          "hi": "बुआ का सवाल"
+        },
+        {
+          "hi": "हर फ़ंक्शन में यही"
+        }
+      ],
+      "aliases": ["shadi kab karoge", "shaadi kab karogi"]
+    },
+    {
+      "id": "good-news-kab",
+      "en": "Good news kab",
+      "hi": "गुड न्यूज़ कब",
+      "close": {
+        "hi": "शादी कब करोगे"
+      },
+      "hints": [
+        {
+          "hi": "शादी के बाद"
+        },
+        {
+          "hi": "आंटियों का अगला सवाल"
+        }
+      ],
+      "aliases": ["good news kab de rahe ho"]
+    },
+    {
+      "id": "salary-kitni-hai",
+      "en": "Salary kitni hai",
+      "hi": "सैलरी कितनी है",
+      "close": {
+        "hi": "शर्मा जी का बेटा"
+      },
+      "hints": [
+        {
+          "hi": "रिश्तेदारों की जिज्ञासा"
+        },
+        {
+          "hi": "पैकेज बताओ, सबके सामने"
+        }
+      ],
+      "aliases": ["salary kitni h", "package kitna hai"]
+    },
+    {
+      "id": "sharma-ji-ka-beta",
+      "en": "Sharma ji ka beta",
+      "hi": "शर्मा जी का बेटा",
+      "close": {
+        "hi": "पापा की परी"
+      },
+      "hints": [
+        {
+          "hi": "तुलना"
+        },
+        {
+          "hi": "पड़ोस वाला टॉपर लड़का"
+        }
+      ],
+      "aliases": ["sharmaji ka beta", "padosi ka beta"]
+    },
+    {
+      "id": "biodata",
+      "en": "Biodata",
+      "hi": "बायोडाटा",
+      "close": {
+        "hi": "कुंडली"
+      },
+      "hints": [
+        {
+          "hi": "रिश्ते का कागज़"
+        },
+        {
+          "hi": "हाइट, रंग, सैलरी, शौक"
+        }
+      ],
+      "aliases": ["shaadi ka biodata", "bio data"]
+    },
+    {
+      "id": "ex-ki-shaadi",
+      "en": "Ex ki shaadi",
+      "hi": "एक्स की शादी",
+      "close": {
+        "hi": "क्रश की शादी"
+      },
+      "hints": [
+        {
+          "hi": "अजीब न्योता"
+        },
+        {
+          "hi": "पुराना प्यार स्टेज पर"
+        }
+      ],
+      "aliases": ["ex ki shadi", "ex ki wedding"]
+    },
+    {
+      "id": "crush-ki-shaadi",
+      "en": "Crush ki shaadi",
+      "hi": "क्रश की शादी",
+      "close": {
+        "hi": "एक्स की शादी"
+      },
+      "hints": [
+        {
+          "hi": "दिल टूटा"
+        },
+        {
+          "hi": "कभी बोल नहीं पाए"
+        }
+      ],
+      "aliases": ["crush ki shadi"]
+    },
+    {
+      "id": "bhaag-ke-shaadi",
+      "en": "Bhaag ke shaadi",
+      "hi": "भाग के शादी",
+      "close": {
+        "hi": "कोर्ट मैरिज"
+      },
+      "hints": [
+        {
+          "hi": "रात की ट्रेन"
+        },
+        {
+          "hi": "घरवाले नहीं माने, सीढ़ी लगाई"
+        }
+      ],
+      "aliases": ["bhag ke shadi", "bhaag ke shaadi karna", "elope"]
+    },
+    {
+      "id": "court-marriage",
+      "en": "Court marriage",
+      "hi": "कोर्ट मैरिज",
+      "close": {
+        "hi": "भाग के शादी"
+      },
+      "hints": [
+        {
+          "hi": "सादा तरीका"
+        },
+        {
+          "hi": "दो गवाह, एक रजिस्टर"
+        }
+      ],
+      "aliases": ["court shaadi", "court marriage karna"]
+    },
+    {
+      "id": "baraat-late",
+      "en": "Baraat late",
+      "hi": "बारात लेट",
+      "close": {
+        "hi": "नाराज़ फूफा"
+      },
+      "hints": [
+        {
+          "hi": "लंबा इंतज़ार"
+        },
+        {
+          "hi": "घोड़ी पर दूल्हा, नाच जारी"
+        }
+      ],
+      "aliases": ["late baraat", "barat late"]
+    },
+    {
+      "id": "baraat-ka-jhagda",
+      "en": "Baraat ka jhagda",
+      "hi": "बारात का झगड़ा",
+      "close": {
+        "hi": "बारात लेट"
+      },
+      "hints": [
+        {
+          "hi": "गाना बदलो"
+        },
+        {
+          "hi": "डीजे पर चाचाओं की भिड़ंत"
+        }
+      ],
+      "aliases": ["barat ka jhagda", "shaadi ka jhagda"]
+    },
+    {
+      "id": "buffet-ki-line",
+      "en": "Buffet ki line",
+      "hi": "बुफ़े की लाइन",
+      "close": {
+        "hi": "पनीर ख़त्म"
+      },
+      "hints": [
+        {
+          "hi": "धक्का-मुक्की"
+        },
+        {
+          "hi": "प्लेट पहाड़ जैसी भरी"
+        }
+      ],
+      "aliases": ["buffet line", "bufe ki line"]
+    },
+    {
+      "id": "khana-thanda-tha",
+      "en": "Khana thanda tha",
+      "hi": "खाना ठंडा था",
+      "close": {
+        "hi": "पनीर ख़त्म"
+      },
+      "hints": [
+        {
+          "hi": "शिकायत"
+        },
+        {
+          "hi": "फूफा जी का रिव्यू"
+        }
+      ],
+      "aliases": ["khana thanda", "khaana thanda tha"]
+    },
+    {
+      "id": "paneer-khatam",
+      "en": "Paneer khatam",
+      "hi": "पनीर ख़त्म",
+      "close": {
+        "hi": "बुफ़े की लाइन"
+      },
+      "hints": [
+        {
+          "hi": "देर से पहुँचे"
+        },
+        {
+          "hi": "डोंगे में बस ग्रेवी"
+        }
+      ],
+      "aliases": ["paneer khatm", "paneer khatam ho gaya"]
+    },
+    {
+      "id": "stage-wali-photo",
+      "en": "Stage wali photo",
+      "hi": "स्टेज वाली फ़ोटो",
+      "close": {
+        "hi": "फ़ोटोबॉम्ब"
+      },
+      "hints": [
+        {
+          "hi": "रिसेप्शन की कतार"
+        },
+        {
+          "hi": "लिफ़ाफ़ा दो, दूल्हा-दुल्हन संग क्लिक"
+        }
+      ],
+      "aliases": ["stage photo", "stage pe photo"]
+    },
+    {
+      "id": "jija-saali",
+      "en": "Jija saali",
+      "hi": "जीजा-साली",
+      "close": {
+        "hi": "देवर-भाभी"
+      },
+      "hints": [
+        {
+          "hi": "मीठी नोकझोंक"
+        },
+        {
+          "hi": "जूते छुपाने वाली रिश्तेदार"
+        }
+      ],
+      "aliases": ["jiju saali", "jeeja saali", "जीजू-साली"]
+    },
+    {
+      "id": "pehli-baar-sasural",
+      "en": "Pehli baar sasural",
+      "hi": "पहली बार ससुराल",
+      "close": {
+        "hi": "लड़की देखना"
+      },
+      "hints": [
+        {
+          "hi": "घबराहट"
+        },
+        {
+          "hi": "सास-ससुर के घर डिनर"
+        }
+      ],
+      "aliases": ["pehli bar sasural", "first time sasural"]
+    },
+    {
+      "id": "saas-ka-taana",
+      "en": "Saas ka taana",
+      "hi": "सास का ताना",
+      "close": {
+        "hi": "ननद का ड्रामा"
+      },
+      "hints": [
+        {
+          "hi": "मीठी छुरी"
+        },
+        {
+          "hi": "बहू, नमक कम है"
+        }
+      ],
+      "aliases": ["saas ke taane", "saas ka tana"]
+    },
+    {
+      "id": "bachpan-ki-photo",
+      "en": "Bachpan ki photo",
+      "hi": "बचपन की फ़ोटो",
+      "close": {
+        "hi": "स्टेज वाली फ़ोटो"
+      },
+      "hints": [
+        {
+          "hi": "पुराना एल्बम"
+        },
+        {
+          "hi": "मम्मी ने मंगेतर को दिखाई"
+        }
+      ],
+      "aliases": ["bachpan ki photos", "childhood photo"]
+    },
+    {
+      "id": "same-dress",
+      "en": "Same dress",
+      "hi": "सेम ड्रेस",
+      "close": {
+        "hi": "रिपीट आउटफ़िट"
+      },
+      "hints": [
+        {
+          "hi": "पार्टी में टक्कर"
+        },
+        {
+          "hi": "दो आंटियाँ, एक जैसा सूट"
+        }
+      ],
+      "aliases": ["same outfit", "same dress pehna"]
+    },
+    {
+      "id": "gift-recycle",
+      "en": "Gift recycle",
+      "hi": "गिफ़्ट रीसायकल",
+      "close": {
+        "hi": "रिटर्न गिफ़्ट"
+      },
+      "hints": [
+        {
+          "hi": "पुराना तोहफ़ा"
+        },
+        {
+          "hi": "जिसने दिया, उसी को लौटा"
+        }
+      ],
+      "aliases": ["gift recycling", "regift"]
+    },
+    {
+      "id": "sanskari-uncle",
+      "en": "Sanskari uncle",
+      "hi": "संस्कारी अंकल",
+      "close": {
+        "hi": "गॉसिप आंटी"
+      },
+      "hints": [
+        {
+          "hi": "मोरल पुलिस"
+        },
+        {
+          "hi": "पार्क में कपल भगाए"
+        }
+      ],
+      "aliases": ["sanskaari uncle", "moral police uncle"]
+    },
+    {
+      "id": "gossip-aunty",
+      "en": "Gossip aunty",
+      "hi": "गॉसिप आंटी",
+      "close": {
+        "hi": "संस्कारी अंकल"
+      },
+      "hints": [
+        {
+          "hi": "बालकनी रिपोर्टर"
+        },
+        {
+          "hi": "सबकी ख़बर, सबसे पहले"
+        }
+      ],
+      "aliases": ["gossip aunty ji", "chugalkhor aunty"]
+    },
+    {
+      "id": "galat-group-message",
+      "en": "Galat group message",
+      "hi": "ग़लत ग्रुप मैसेज",
+      "close": {
+        "hi": "डिलीट फ़ॉर एवरीवन"
+      },
+      "hints": [
+        {
+          "hi": "उफ़्फ़ वाला पल"
+        },
+        {
+          "hi": "पर्सनल बात, पापा ने पढ़ी"
+        }
+      ],
+      "aliases": ["wrong group message", "रॉन्ग ग्रुप मैसेज", "galat group me message"]
+    },
+    {
+      "id": "delete-for-everyone",
+      "en": "Delete for everyone",
+      "hi": "डिलीट फ़ॉर एवरीवन",
+      "close": {
+        "hi": "डिलीट फ़ॉर मी"
+      },
+      "hints": [
+        {
+          "hi": "पछतावा बटन"
+        },
+        {
+          "hi": "भेज दिया, अब मिटाओ"
+        }
+      ],
+      "aliases": ["delete for all", "sabke liye delete"]
+    },
+    {
+      "id": "screenshot-leak",
+      "en": "Screenshot leak",
+      "hi": "स्क्रीनशॉट लीक",
+      "close": {
+        "hi": "ग़लत ग्रुप मैसेज"
+      },
+      "hints": [
+        {
+          "hi": "धोखा"
+        },
+        {
+          "hi": "प्राइवेट चैट, पूरे ग्रुप में"
+        }
+      ],
+      "aliases": ["ss leak", "screenshot viral"]
+    },
+    {
+      "id": "galti-se-voice-note",
+      "en": "Galti se voice note",
+      "hi": "ग़लती से वॉइस नोट",
+      "close": {
+        "hi": "पॉकेट डायल"
+      },
+      "hints": [
+        {
+          "hi": "रिकॉर्ड हो गया"
+        },
+        {
+          "hi": "जेब में बटन दब गया"
+        }
+      ],
+      "aliases": ["galti se voice message", "voice note galti"]
+    },
+    {
+      "id": "good-morning-forward",
+      "en": "Good morning forward",
+      "hi": "गुड मॉर्निंग फ़ॉरवर्ड",
+      "close": {
+        "hi": "फ़ेक न्यूज़ फ़ॉरवर्ड"
+      },
+      "hints": [
+        {
+          "hi": "फ़ैमिली ग्रुप"
+        },
+        {
+          "hi": "फूल, सूरज, रोज़ सुबह"
+        }
+      ],
+      "aliases": ["good morning message", "gm forward"]
+    },
+    {
+      "id": "family-group-exit",
+      "en": "Family group exit",
+      "hi": "फ़ैमिली ग्रुप एग्ज़िट",
+      "close": {
+        "hi": "ग्रुप म्यूट"
+      },
+      "hints": [
+        {
+          "hi": "बग़ावत"
+        },
+        {
+          "hi": "मामा ने फिर ऐड किया"
+        }
+      ],
+      "aliases": ["family group left", "group chhodna"]
+    },
+    {
+      "id": "mummy-ka-comment",
+      "en": "Mummy ka comment",
+      "hi": "मम्मी का कमेंट",
+      "close": {
+        "hi": "पापा की फ़्रेंड रिक्वेस्ट"
+      },
+      "hints": [
+        {
+          "hi": "सोशल मीडिया"
+        },
+        {
+          "hi": "फ़ोटो पर: नज़र न लगे"
+        }
+      ],
+      "aliases": ["mom ka comment", "mummy comment"]
+    },
+    {
+      "id": "papa-ki-friend-request",
+      "en": "Papa ki friend request",
+      "hi": "पापा की फ़्रेंड रिक्वेस्ट",
+      "close": {
+        "hi": "मम्मी का कमेंट"
+      },
+      "hints": [
+        {
+          "hi": "दुविधा"
+        },
+        {
+          "hi": "एक्सेप्ट करूँ या छुपाऊँ"
+        }
+      ],
+      "aliases": ["papa ki request", "dad ki friend request"]
+    },
+    {
+      "id": "mummy-ka-call",
+      "en": "Mummy ka call",
+      "hi": "मम्मी का कॉल",
+      "close": {
+        "hi": "बॉस का कॉल"
+      },
+      "hints": [
+        {
+          "hi": "पार्टी के बीच"
+        },
+        {
+          "hi": "सब चुप, म्यूज़िक बंद"
+        }
+      ],
+      "aliases": ["mummy ka phone", "mom ka call"]
+    },
+    {
+      "id": "pocket-dial",
+      "en": "Pocket dial",
+      "hi": "पॉकेट डायल",
+      "close": {
+        "hi": "ग़लती से वॉइस नोट"
+      },
+      "hints": [
+        {
+          "hi": "अनजाने में"
+        },
+        {
+          "hi": "जेब से बॉस को फ़ोन"
+        }
+      ],
+      "aliases": ["butt dial", "galti se call"]
+    },
+    {
+      "id": "drunk-call",
+      "en": "Drunk call",
+      "hi": "ड्रंक कॉल",
+      "close": {
+        "hi": "ड्रंक टेक्स्ट"
+      },
+      "hints": [
+        {
+          "hi": "आधी रात"
+        },
+        {
+          "hi": "नशे में एक्स को फ़ोन"
+        }
+      ],
+      "aliases": ["peeke call", "drunk dial"]
+    },
+    {
+      "id": "ex-ka-message",
+      "en": "Ex ka message",
+      "hi": "एक्स का मैसेज",
+      "close": {
+        "hi": "ड्रंक कॉल"
+      },
+      "hints": [
+        {
+          "hi": "अचानक \"हाय\""
+        },
+        {
+          "hi": "दो साल बाद: कैसे हो?"
+        }
+      ],
+      "aliases": ["ex ka text", "ex ka msg"]
+    },
+    {
+      "id": "wrong-number",
+      "en": "Wrong number",
+      "hi": "रॉन्ग नंबर",
+      "close": {
+        "hi": "पॉकेट डायल"
+      },
+      "hints": [
+        {
+          "hi": "अनजान आवाज़"
+        },
+        {
+          "hi": "ग़लती से मिला, प्यार हुआ"
+        }
+      ],
+      "aliases": ["galat number"]
+    },
+    {
+      "id": "sad-status",
+      "en": "Sad status",
+      "hi": "सैड स्टेटस",
+      "close": {
+        "hi": "एटीट्यूड स्टेटस"
+      },
+      "hints": [
+        {
+          "hi": "ब्रेकअप के बाद"
+        },
+        {
+          "hi": "दर्द भरी शायरी, सबको दिखे"
+        }
+      ],
+      "aliases": ["sad shayari status", "dukhi status"]
+    },
+    {
+      "id": "cringe-reel",
+      "en": "Cringe reel",
+      "hi": "क्रिंज रील",
+      "close": {
+        "hi": "फ़ोटोबॉम्ब"
+      },
+      "hints": [
+        {
+          "hi": "शर्मिंदगी"
+        },
+        {
+          "hi": "चाचा का लिप-सिंक डांस"
+        }
+      ],
+      "aliases": ["cringe video", "cringe reels"]
+    },
+    {
+      "id": "photobomb",
+      "en": "Photobomb",
+      "hi": "फ़ोटोबॉम्ब",
+      "close": {
+        "hi": "स्टेज वाली फ़ोटो"
+      },
+      "hints": [
+        {
+          "hi": "बिन बुलाया चेहरा"
+        },
+        {
+          "hi": "सेल्फ़ी के पीछे मुँह बनाया"
+        }
+      ],
+      "aliases": ["photo bomb", "photobombing"]
+    },
+    {
+      "id": "phone-checking",
+      "en": "Phone checking",
+      "hi": "फ़ोन चेकिंग",
+      "close": {
+        "hi": "पासवर्ड शेयर"
+      },
+      "hints": [
+        {
+          "hi": "शक की सुई"
+        },
+        {
+          "hi": "सोते पार्टनर की चैट पढ़ी"
+        }
+      ],
+      "aliases": ["phone check karna", "mobile checking"]
+    },
+    {
+      "id": "full-talli",
+      "en": "Full talli",
+      "hi": "फ़ुल टल्ली",
+      "close": {
+        "hi": "बेवड़ा"
+      },
+      "hints": [
+        {
+          "hi": "पूरी चढ़ी"
+        },
+        {
+          "hi": "सीधा चल नहीं पा रहा"
+        }
+      ],
+      "aliases": ["full tight", "talli", "fully talli"]
+    },
+    {
+      "id": "daaru-wali-english",
+      "en": "Daaru wali English",
+      "hi": "दारू वाली इंग्लिश",
+      "close": {
+        "hi": "सेंटी मोड"
+      },
+      "hints": [
+        {
+          "hi": "अचानक अंग्रेज़"
+        },
+        {
+          "hi": "दो पेग बाद फ़र्राटेदार"
+        }
+      ],
+      "aliases": ["peeke english", "pee ke english", "daru wali english"]
+    },
+    {
+      "id": "senti-mode",
+      "en": "Senti mode",
+      "hi": "सेंटी मोड",
+      "close": {
+        "hi": "दारू वाली इंग्लिश"
+      },
+      "hints": [
+        {
+          "hi": "आँसू और गिलास"
+        },
+        {
+          "hi": "भाई, तू मेरा भाई है"
+        }
+      ],
+      "aliases": ["senti", "senti ho gaya"]
+    },
+    {
+      "id": "elaichi-chabana",
+      "en": "Elaichi chabana",
+      "hi": "इलायची चबाना",
+      "close": {
+        "hi": "दीवार फाँदना"
+      },
+      "hints": [
+        {
+          "hi": "बदबू छुपाओ"
+        },
+        {
+          "hi": "घर घुसने से पहले"
+        }
+      ],
+      "aliases": ["elaichi khana", "ilaichi chabana"]
+    },
+    {
+      "id": "blackout",
+      "en": "Blackout",
+      "hi": "ब्लैकआउट",
+      "close": {
+        "hi": "हैंगओवर"
+      },
+      "hints": [
+        {
+          "hi": "याद ग़ायब"
+        },
+        {
+          "hi": "कल रात क्या हुआ था?"
+        }
+      ],
+      "aliases": ["black out", "kuch yaad nahi"]
+    },
+    {
+      "id": "subah-ka-pachtava",
+      "en": "Subah ka pachtava",
+      "hi": "सुबह का पछतावा",
+      "close": {
+        "hi": "ब्लैकआउट"
+      },
+      "hints": [
+        {
+          "hi": "अगला दिन"
+        },
+        {
+          "hi": "रात की हरकतें याद आईं"
+        }
+      ],
+      "aliases": ["subah ka pachtawa", "morning regret"]
+    },
+    {
+      "id": "khaali-ghar",
+      "en": "Khaali ghar",
+      "hi": "ख़ाली घर",
+      "close": {
+        "hi": "हाउस पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "मम्मी-पापा बाहर"
+        },
+        {
+          "hi": "तुरंत दोस्तों को बुलाओ"
+        }
+      ],
+      "aliases": ["khali ghar", "ghar khali hai"]
+    },
+    {
+      "id": "deewar-phaandna",
+      "en": "Deewar phaandna",
+      "hi": "दीवार फाँदना",
+      "close": {
+        "hi": "रंगे हाथ"
+      },
+      "hints": [
+        {
+          "hi": "चुपके से"
+        },
+        {
+          "hi": "रात दो बजे घर वापसी"
+        }
+      ],
+      "aliases": ["deewar kudna", "diwar phandna"]
+    },
+    {
+      "id": "range-haath",
+      "en": "Range haath",
+      "hi": "रंगे हाथ",
+      "close": {
+        "hi": "दीवार फाँदना"
+      },
+      "hints": [
+        {
+          "hi": "पकड़े गए"
+        },
+        {
+          "hi": "पापा ठीक पीछे खड़े थे"
+        }
+      ],
+      "aliases": ["rangey haath", "range hathon"]
+    },
+    {
+      "id": "cake-smash",
+      "en": "Cake smash",
+      "hi": "केक स्मैश",
+      "close": {
+        "hi": "पूल में धक्का"
+      },
+      "hints": [
+        {
+          "hi": "मीठा हमला"
+        },
+        {
+          "hi": "मोमबत्ती बुझी, चेहरा क्रीम-क्रीम"
+        }
+      ],
+      "aliases": ["cake face pe", "cake lagana"]
+    },
+    {
+      "id": "pool-mein-dhakka",
+      "en": "Pool mein dhakka",
+      "hi": "पूल में धक्का",
+      "close": {
+        "hi": "केक स्मैश"
+      },
+      "hints": [
+        {
+          "hi": "बर्थडे की बदमाशी"
+        },
+        {
+          "hi": "कपड़ों समेत गीला"
+        }
+      ],
+      "aliases": ["pool me dhakka", "pool mein phenkna"]
+    },
+    {
+      "id": "bhaiya-zone",
+      "en": "Bhaiya zone",
+      "hi": "भैया ज़ोन",
+      "close": {
+        "hi": "फ़्रेंड ज़ोन"
+      },
+      "hints": [
+        {
+          "hi": "क्रश का जवाब"
+        },
+        {
+          "hi": "प्रपोज़ किया, राखी मिली"
+        }
+      ],
+      "aliases": ["bhaiyya zone", "bhai zone"]
+    },
+    {
+      "id": "aunty-mat-bolo",
+      "en": "Aunty mat bolo",
+      "hi": "आंटी मत बोलो",
+      "close": {
+        "hi": "अंकल बन गए"
+      },
+      "hints": [
+        {
+          "hi": "उम्र का झटका"
+        },
+        {
+          "hi": "पड़ोस के बच्चे ने कहा"
+        }
+      ],
+      "aliases": ["aunty mat kaho", "mujhe aunty mat bolo"]
+    },
+    {
+      "id": "catfish",
+      "en": "Catfish",
+      "hi": "कैटफ़िश",
+      "close": {
+        "hi": "फ़ेक प्रोफ़ाइल"
+      },
+      "hints": [
+        {
+          "hi": "नकली फ़ोटो"
+        },
+        {
+          "hi": "मिलने गए, कोई और निकला"
+        }
+      ],
+      "aliases": ["catfishing", "cat fish"]
+    },
+    {
+      "id": "love-bite",
+      "en": "Love bite",
+      "hi": "लव बाइट",
+      "close": {
+        "hi": "कॉलर पे लिपस्टिक"
+      },
+      "hints": [
+        {
+          "hi": "रहस्यमय निशान"
+        },
+        {
+          "hi": "बोला, मच्छर ने काटा"
+        }
+      ],
+      "aliases": ["lovebite", "hickey"]
+    },
+    {
+      "id": "collar-pe-lipstick",
+      "en": "Collar pe lipstick",
+      "hi": "कॉलर पे लिपस्टिक",
+      "close": {
+        "hi": "लव बाइट"
+      },
+      "hints": [
+        {
+          "hi": "सबूत"
+        },
+        {
+          "hi": "पत्नी ने धुलाई में देखा"
+        }
+      ],
+      "aliases": ["collar par lipstick", "lipstick ka nishaan"]
+    },
+    {
+      "id": "proposal-reject",
+      "en": "Proposal reject",
+      "hi": "प्रपोज़ल रिजेक्ट",
+      "close": {
+        "hi": "भैया ज़ोन"
+      },
+      "hints": [
+        {
+          "hi": "सबके सामने"
+        },
+        {
+          "hi": "अँगूठी निकाली, जवाब ना"
+        }
+      ],
+      "aliases": ["proposal rejected", "propose reject"]
+    },
+    {
+      "id": "worst-date",
+      "en": "Worst date",
+      "hi": "वर्स्ट डेट",
+      "close": {
+        "hi": "ऑकवर्ड साइलेंस"
+      },
+      "hints": [
+        {
+          "hi": "बोरियत"
+        },
+        {
+          "hi": "पूरी शाम एक्स की बातें"
+        }
+      ],
+      "aliases": ["bad date", "bekaar date"]
+    },
+    {
+      "id": "awkward-silence",
+      "en": "Awkward silence",
+      "hi": "ऑकवर्ड साइलेंस",
+      "close": {
+        "hi": "वर्स्ट डेट"
+      },
+      "hints": [
+        {
+          "hi": "सन्नाटा"
+        },
+        {
+          "hi": "बात ख़त्म, दोनों फ़ोन देखें"
+        }
+      ],
+      "aliases": ["awkward chuppi", "akward silence"]
+    },
+    {
+      "id": "two-timer",
+      "en": "Two timer",
+      "hi": "टू टाइमर",
+      "close": {
+        "hi": "फ़ोन चेकिंग"
+      },
+      "hints": [
+        {
+          "hi": "डबल गेम"
+        },
+        {
+          "hi": "दो पार्टनर, एक ही वीकेंड"
+        }
+      ],
+      "aliases": ["two timing", "do naav ki sawari"]
+    },
+    {
+      "id": "breakup-party",
+      "en": "Breakup party",
+      "hi": "ब्रेकअप पार्टी",
+      "close": {
+        "hi": "सैड स्टेटस"
+      },
+      "hints": [
+        {
+          "hi": "आज़ादी का जश्न"
+        },
+        {
+          "hi": "दिल टूटा, दोस्तों ने पिलाई"
+        }
+      ],
+      "aliases": ["breakup ki party"]
+    },
+    {
+      "id": "forever-single",
+      "en": "Forever single",
+      "hi": "फ़ॉरएवर सिंगल",
+      "close": {
+        "hi": "फ़्रेंड ज़ोन"
+      },
+      "hints": [
+        {
+          "hi": "अकेले"
+        },
+        {
+          "hi": "हर शादी में बिन जोड़ी"
+        }
+      ],
+      "aliases": ["single forever", "hamesha single"]
+    },
+    {
+      "id": "mummas-boy",
+      "en": "Mumma's boy",
+      "hi": "मम्माज़ बॉय",
+      "close": {
+        "hi": "पापा की परी"
+      },
+      "hints": [
+        {
+          "hi": "लाडला"
+        },
+        {
+          "hi": "हर फ़ैसला मम्मी से पूछकर"
+        }
+      ],
+      "aliases": ["mamma's boy", "mama's boy", "mummy ka ladla"]
+    },
+    {
+      "id": "papa-ki-pari",
+      "en": "Papa ki pari",
+      "hi": "पापा की परी",
+      "close": {
+        "hi": "मम्माज़ बॉय"
+      },
+      "hints": [
+        {
+          "hi": "लाडली"
+        },
+        {
+          "hi": "स्कूटी पे उड़ने वाली"
+        }
+      ],
+      "aliases": ["papa ki pari hai", "papa ki princess"]
+    },
+    {
+      "id": "office-party",
+      "en": "Office party",
+      "hi": "ऑफ़िस पार्टी",
+      "close": {
+        "hi": "ऑफ़िस रोमांस"
+      },
+      "hints": [
+        {
+          "hi": "साल का अंत"
+        },
+        {
+          "hi": "बॉस ने डांस फ़्लोर संभाला"
+        }
+      ],
+      "aliases": ["office ki party", "company party"]
+    },
+    {
+      "id": "office-romance",
+      "en": "Office romance",
+      "hi": "ऑफ़िस रोमांस",
+      "close": {
+        "hi": "ऑफ़िस पार्टी"
+      },
+      "hints": [
+        {
+          "hi": "कैबिन की गपशप"
+        },
+        {
+          "hi": "कलीग से चुपके इश्क़"
+        }
+      ],
+      "aliases": ["office affair", "office pyaar"]
+    },
+    {
+      "id": "boss-ka-call",
+      "en": "Boss ka call",
+      "hi": "बॉस का कॉल",
+      "close": {
+        "hi": "मम्मी का कॉल"
+      },
+      "hints": [
+        {
+          "hi": "संडे वाला डर"
+        },
+        {
+          "hi": "छुट्टी वाले दिन फ़ोन"
+        }
+      ],
+      "aliases": ["boss ka phone", "boss ka sunday call"]
+    },
+    {
+      "id": "fake-sick-leave",
+      "en": "Fake sick leave",
+      "hi": "फ़ेक सिक लीव",
+      "close": {
+        "hi": "बॉस का कॉल"
+      },
+      "hints": [
+        {
+          "hi": "झूठा बुख़ार"
+        },
+        {
+          "hi": "छुट्टी ली, फ़ोटो पार्टी की"
+        }
+      ],
+      "aliases": ["jhoothi sick leave", "fake leave"]
+    },
+    {
+      "id": "camera-on",
+      "en": "Camera on",
+      "hi": "कैमरा ऑन",
+      "close": {
+        "hi": "म्यूट भूल गए"
+      },
+      "hints": [
+        {
+          "hi": "ऑनलाइन मीटिंग"
+        },
+        {
+          "hi": "पायजामे में पकड़े गए"
+        }
+      ],
+      "aliases": ["galti se camera on", "video on"]
+    },
+    {
+      "id": "goa-plan-cancel",
+      "en": "Goa plan cancel",
+      "hi": "गोवा प्लान कैंसल",
+      "close": {
+        "hi": "कंजूस दोस्त"
+      },
+      "hints": [
+        {
+          "hi": "हर साल"
+        },
+        {
+          "hi": "ग्रुप में जोश, फिर ग़ायब"
+        }
+      ],
+      "aliases": ["goa plan", "goa trip cancel"]
+    },
+    {
+      "id": "kanjoos-dost",
+      "en": "Kanjoos dost",
+      "hi": "कंजूस दोस्त",
+      "close": {
+        "hi": "बिल स्प्लिट"
+      },
+      "hints": [
+        {
+          "hi": "बटुआ भूल गया"
+        },
+        {
+          "hi": "बिल आते ही वॉशरूम"
+        }
+      ],
+      "aliases": ["kanjus dost", "makkhichoos dost"]
+    },
+    {
+      "id": "bill-split",
+      "en": "Bill split",
+      "hi": "बिल स्प्लिट",
+      "close": {
+        "hi": "कंजूस दोस्त"
+      },
+      "hints": [
+        {
+          "hi": "हिसाब किताब"
+        },
+        {
+          "hi": "तूने तीन पेग ज़्यादा पिए"
+        }
+      ],
+      "aliases": ["bill batna", "split the bill"]
+    },
+    {
+      "id": "triple-riding",
+      "en": "Triple riding",
+      "hi": "ट्रिपल राइडिंग",
+      "close": {
+        "hi": "चालान"
+      },
+      "hints": [
+        {
+          "hi": "तीन सवारी"
+        },
+        {
+          "hi": "एक स्कूटर, तीन दोस्त, पुलिस"
+        }
+      ],
+      "aliases": ["triple ride", "teen sawari"]
+    },
+    {
+      "id": "month-end",
+      "en": "Month end",
+      "hi": "मंथ एंड",
+      "close": {
+        "hi": "सैलरी डे"
+      },
+      "hints": [
+        {
+          "hi": "ख़ाली जेब"
+        },
+        {
+          "hi": "सैलरी से पहले खिचड़ी"
+        }
+      ],
+      "aliases": ["mahine ka ant", "month end kangali"]
+    },
+    {
+      "id": "no-bachelors",
+      "en": "No bachelors",
+      "hi": "नो बैचलर्स",
+      "close": {
+        "hi": "बैचलर का कमरा"
+      },
+      "hints": [
+        {
+          "hi": "मकान मालिक"
+        },
+        {
+          "hi": "कुँवारों को कमरा नहीं"
+        }
+      ],
+      "aliases": ["no bachelor", "bachelors not allowed"]
+    },
+    {
+      "id": "kharrate",
+      "en": "Kharrate",
+      "hi": "खर्राटे",
+      "close": {
+        "hi": "नींद में बोलना"
+      },
+      "hints": [
+        {
+          "hi": "रात का शोर"
+        },
+        {
+          "hi": "ट्रिप पर रूममेट ट्रैक्टर"
+        }
+      ],
+      "aliases": ["kharate", "snoring"]
+    },
+    {
+      "id": "wardrobe-malfunction",
+      "en": "Wardrobe malfunction",
+      "hi": "वॉर्डरोब मालफ़ंक्शन",
+      "close": {
+        "hi": "पैंट फटना"
+      },
+      "hints": [
+        {
+          "hi": "शर्मिंदगी"
+        },
+        {
+          "hi": "भरी महफ़िल, कपड़ों ने धोखा"
+        }
+      ],
+      "aliases": ["kapdon ka dhokha"]
+    },
+    {
+      "id": "pant-phatna",
+      "en": "Pant phatna",
+      "hi": "पैंट फटना",
+      "close": {
+        "hi": "वॉर्डरोब मालफ़ंक्शन"
+      },
+      "hints": [
+        {
+          "hi": "चर्र"
+        },
+        {
+          "hi": "नागिन डांस में सिलाई खुली"
+        }
+      ],
+      "aliases": ["pant phat gayi", "pant fatna"]
+    }
+  ]
+}

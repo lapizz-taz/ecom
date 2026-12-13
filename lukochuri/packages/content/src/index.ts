@@ -17,6 +17,7 @@ import enNature from '../packs/en-nature.json';
 import enMovies from '../packs/en-movies.json';
 import enFashion from '../packs/en-fashion.json';
 import enSpicy from '../packs/en-spicy.json';
+import enCrazy from '../packs/en-crazy.json';
 import hiKhana from '../packs/hi-khana.json';
 import hiShahar from '../packs/hi-shahar.json';
 import hiJanwar from '../packs/hi-janwar.json';
@@ -29,12 +30,14 @@ import hiCheezein from '../packs/hi-cheezein.json';
 import hiFilmy from '../packs/hi-filmy.json';
 import hiFashion from '../packs/hi-fashion.json';
 import hiMasala from '../packs/hi-masala.json';
+import hiPagalpan from '../packs/hi-pagalpan.json';
 import eidFestivals from '../packs/eid-festivals.json';
 import jobs from '../packs/jobs.json';
 import moviesDrama from '../packs/movies-drama.json';
 import objects from '../packs/objects.json';
 import places from '../packs/places.json';
 import spicy from '../packs/spicy.json';
+import pagla from '../packs/pagla.json';
 import streetwear from '../packs/streetwear.json';
 
 export * from './custom';
@@ -64,6 +67,7 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   streetwear,
   moviesDrama,
   spicy,
+  pagla,
   enFood,
   enAnimals,
   enEveryday,
@@ -75,6 +79,7 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   enMovies,
   enFashion,
   enSpicy,
+  enCrazy,
   hiKhana,
   hiShahar,
   hiJanwar,
@@ -87,6 +92,7 @@ export const BUILT_IN_PACKS: readonly Pack[] = [
   hiFilmy,
   hiFashion,
   hiMasala,
+  hiPagalpan,
 ] as Pack[];
 
 /** Packs chosen for a brand-new game, per language. */

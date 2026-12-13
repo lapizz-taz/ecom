@@ -1,0 +1,1573 @@
+{
+  "id": "pagla",
+  "lang": "bn",
+  "name": {
+    "en": "Crazy (18+)",
+    "bn": "পাগলামি (১৮+)"
+  },
+  "emoji": "🤪",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "biye-kobe",
+      "en": "Biye Kobe?",
+      "bn": "বিয়ে কবে?",
+      "close": {
+        "en": "Chakri Koi?",
+        "bn": "চাকরি কই?"
+      },
+      "hints": [
+        {
+          "en": "Nosy relatives",
+          "bn": "আত্মীয়দের প্রশ্ন"
+        },
+        {
+          "en": "Khala asks at every dawat",
+          "bn": "প্রতি দাওয়াতে খালার একই জেরা"
+        }
+      ],
+      "aliases": ["biye kobe korbi", "when is your wedding", "bie kobe"]
+    },
+    {
+      "id": "sukhbor-kobe",
+      "en": "Sukhbor Kobe?",
+      "bn": "সুখবর কবে?",
+      "close": {
+        "en": "Biye Kobe?",
+        "bn": "বিয়ে কবে?"
+      },
+      "hints": [
+        {
+          "en": "After the honeymoon",
+          "bn": "হানিমুনের পরের জেরা"
+        },
+        {
+          "en": "Aunties waiting for a baby",
+          "bn": "আন্টিরা বাচ্চার অপেক্ষায়"
+        }
+      ],
+      "aliases": ["shukhobor kobe", "good news kobe", "sukhobor kobe"]
+    },
+    {
+      "id": "beton-koto",
+      "en": "Beton Koto?",
+      "bn": "বেতন কত?",
+      "close": {
+        "en": "Result Koto?",
+        "bn": "রেজাল্ট কত?"
+      },
+      "hints": [
+        {
+          "en": "Money question",
+          "bn": "টাকার খোঁজখবর"
+        },
+        {
+          "en": "Uncle wants your pay slip",
+          "bn": "চাচা পে-স্লিপ দেখতে চান"
+        }
+      ],
+      "aliases": ["salary koto", "baton koto"]
+    },
+    {
+      "id": "result-koto",
+      "en": "Result Koto?",
+      "bn": "রেজাল্ট কত?",
+      "close": {
+        "en": "Beton Koto?",
+        "bn": "বেতন কত?"
+      },
+      "hints": [
+        {
+          "en": "Exam season",
+          "bn": "পরীক্ষার পরে"
+        },
+        {
+          "en": "Compared with a cousin's GPA",
+          "bn": "কাজিনের জিপিএর সাথে তুলনা"
+        }
+      ],
+      "aliases": ["gpa koto", "rezalt koto"]
+    },
+    {
+      "id": "chinte-parcho",
+      "en": "Chinte Parcho?",
+      "bn": "চিনতে পারছো?",
+      "close": {
+        "en": "Koto Boro Hoye Gecho",
+        "bn": "কত বড় হয়ে গেছো"
+      },
+      "hints": [
+        {
+          "en": "Unknown aunty",
+          "bn": "অচেনা আন্টি"
+        },
+        {
+          "en": "\"I held you as a baby!\"",
+          "bn": "\"ছোটবেলায় কোলে নিয়েছিলাম!\""
+        }
+      ],
+      "aliases": ["amake chinte parcho", "chinte parso", "chinte paro"]
+    },
+    {
+      "id": "natbou-dekhe-morbo",
+      "en": "Natbou Dekhe Morbo",
+      "bn": "নাতবউ দেখে মরবো",
+      "close": {
+        "en": "Dadur Shesh Ichha",
+        "bn": "দাদুর শেষ ইচ্ছা"
+      },
+      "hints": [
+        {
+          "en": "Grandma's wish",
+          "bn": "দাদির আবদার"
+        },
+        {
+          "en": "Wants a grandson's bride, now",
+          "bn": "যাওয়ার আগে নাতির সংসার চাই"
+        }
+      ],
+      "aliases": ["nat bou dekhe morbo", "natbou dekhe more", "natbou dekhe jabo"]
+    },
+    {
+      "id": "biyer-por-bujhbi",
+      "en": "Biyer Por Bujhbi",
+      "bn": "বিয়ের পর বুঝবি",
+      "close": {
+        "en": "Bou Ashle Thik Hobe",
+        "bn": "বউ আসলে ঠিক হবে"
+      },
+      "hints": [
+        {
+          "en": "Married friend's warning",
+          "bn": "বিবাহিত বন্ধুর হুমকি"
+        },
+        {
+          "en": "Enjoy freedom while you can",
+          "bn": "যতদিন স্বাধীন, মজা করে নে"
+        }
+      ],
+      "aliases": ["biyer pore bujhbi", "biye korle bujhbi"]
+    },
+    {
+      "id": "love-na-arranged",
+      "en": "Love Na Arranged?",
+      "bn": "লাভ না অ্যারেঞ্জড?",
+      "close": {
+        "en": "Love cum Arranged",
+        "bn": "লাভ কাম অ্যারেঞ্জড"
+      },
+      "hints": [
+        {
+          "en": "Wedding question",
+          "bn": "বিয়েতে সবার প্রশ্ন"
+        },
+        {
+          "en": "Your pick or your parents' pick?",
+          "bn": "নিজের পছন্দ, নাকি মা-বাবার?"
+        }
+      ],
+      "aliases": ["love marriage na arranged", "love naki arranged"]
+    },
+    {
+      "id": "meye-dekha",
+      "en": "Meye Dekha",
+      "bn": "মেয়ে দেখা",
+      "close": {
+        "en": "Chele Dekha",
+        "bn": "ছেলে দেখা"
+      },
+      "hints": [
+        {
+          "en": "Tea tray walk",
+          "bn": "চায়ের ট্রে হাতে"
+        },
+        {
+          "en": "Groom's family visits the bride",
+          "bn": "পাত্রপক্ষ কনের বাড়িতে"
+        }
+      ],
+      "aliases": ["patri dekha", "meye dekhte jawa", "bride viewing"]
+    },
+    {
+      "id": "ranna-paro",
+      "en": "Ranna Paro?",
+      "bn": "রান্না পারো?",
+      "close": {
+        "en": "Gaan Paro?",
+        "bn": "গান পারো?"
+      },
+      "hints": [
+        {
+          "en": "Bride interview",
+          "bn": "কনের ইন্টারভিউ"
+        },
+        {
+          "en": "Can she cook for the in-laws?",
+          "bn": "শ্বশুরবাড়ির জন্য রাঁধতে জানে?"
+        }
+      ],
+      "aliases": ["ranna paren", "rana paro"]
+    },
+    {
+      "id": "patro-pokkher-jera",
+      "en": "Patro Pokkher Jera",
+      "bn": "পাত্রপক্ষের জেরা",
+      "close": {
+        "en": "Meye Dekha",
+        "bn": "মেয়ে দেখা"
+      },
+      "hints": [
+        {
+          "en": "Interrogation",
+          "bn": "প্রশ্নের বন্যা"
+        },
+        {
+          "en": "Groom's uncles grill the bride's side",
+          "bn": "ছেলের মামারা একের পর এক প্রশ্ন করেন"
+        }
+      ],
+      "aliases": ["patro pokkho", "patropokkher jera", "patro pokkher jera"]
+    },
+    {
+      "id": "ghotok-khala",
+      "en": "Ghotok Khala",
+      "bn": "ঘটক খালা",
+      "close": {
+        "en": "Matrimony Site",
+        "bn": "ম্যাট্রিমনি সাইট"
+      },
+      "hints": [
+        {
+          "en": "Matchmaker",
+          "bn": "সম্বন্ধের কারিগর"
+        },
+        {
+          "en": "Carries a bag full of biodatas",
+          "bn": "ব্যাগভর্তি পাত্র-পাত্রীর ছবি"
+        }
+      ],
+      "aliases": ["ghotok", "ghotok aunty", "matchmaker aunty"]
+    },
+    {
+      "id": "biyer-biodata",
+      "en": "Biyer Biodata",
+      "bn": "বিয়ের বায়োডাটা",
+      "close": {
+        "en": "Job CV",
+        "bn": "চাকরির সিভি"
+      },
+      "hints": [
+        {
+          "en": "Paper profile",
+          "bn": "কাগজের প্রোফাইল"
+        },
+        {
+          "en": "Height, family and job, all listed",
+          "bn": "উচ্চতা, পরিবার, চাকরি সব লেখা"
+        }
+      ],
+      "aliases": ["biodata", "marriage biodata", "bio data"]
+    },
+    {
+      "id": "kone-palano",
+      "en": "Kone Palano",
+      "bn": "কনে পালানো",
+      "close": {
+        "en": "Bor Palano",
+        "bn": "বর পালানো"
+      },
+      "hints": [
+        {
+          "en": "Empty stage",
+          "bn": "ফাঁকা স্টেজ"
+        },
+        {
+          "en": "Bride vanished on the big day",
+          "bn": "শুভদিনেই নববধূ হাওয়া"
+        }
+      ],
+      "aliases": ["konya palano", "runaway bride", "bou palano"]
+    },
+    {
+      "id": "bor-ashte-deri",
+      "en": "Bor Ashte Deri",
+      "bn": "বর আসতে দেরি",
+      "close": {
+        "en": "Kazi Ashe Nai",
+        "bn": "কাজী আসেনি"
+      },
+      "hints": [
+        {
+          "en": "Waiting guests",
+          "bn": "অপেক্ষায় অতিথিরা"
+        },
+        {
+          "en": "Groom's car stuck in a jam",
+          "bn": "নতুন জামাইয়ের গাড়ি জ্যামে"
+        }
+      ],
+      "aliases": ["bor deri", "bor ashche na", "groom late"]
+    },
+    {
+      "id": "biyete-ex",
+      "en": "Biyete Ex",
+      "bn": "বিয়েতে এক্স",
+      "close": {
+        "en": "Ex er Biye",
+        "bn": "এক্সের বিয়ে"
+      },
+      "hints": [
+        {
+          "en": "Awkward guest",
+          "bn": "অস্বস্তিকর অতিথি"
+        },
+        {
+          "en": "Old flame in the buffet line",
+          "bn": "পুরোনো প্রেম বুফে লাইনে"
+        }
+      ],
+      "aliases": ["biye te ex", "ex at the wedding", "wedding e ex"]
+    },
+    {
+      "id": "crush-er-biyer-card",
+      "en": "Crush er Biyer Card",
+      "bn": "ক্রাশের বিয়ের কার্ড",
+      "close": {
+        "en": "Ex er Biye",
+        "bn": "এক্সের বিয়ে"
+      },
+      "hints": [
+        {
+          "en": "Heartbreak in an envelope",
+          "bn": "বুক ভাঙা খাম"
+        },
+        {
+          "en": "Invited to their big day",
+          "bn": "তার শুভদিনে তোমারই দাওয়াত"
+        }
+      ],
+      "aliases": ["crush er biye", "crusher biyer card", "crush wedding card"]
+    },
+    {
+      "id": "kacchi-shesh",
+      "en": "Kacchi Shesh",
+      "bn": "কাচ্চি শেষ",
+      "close": {
+        "en": "Roast Kom Pora",
+        "bn": "রোস্ট কম পড়া"
+      },
+      "hints": [
+        {
+          "en": "Feast disaster",
+          "bn": "দাওয়াতের দুর্ঘটনা"
+        },
+        {
+          "en": "Last batch gets only potatoes",
+          "bn": "লাস্ট ব্যাচের প্লেটে শুধু আলু"
+        }
+      ],
+      "aliases": ["kachchi shesh", "kacchi sesh", "biryani shesh"]
+    },
+    {
+      "id": "plate-e-pahar",
+      "en": "Plate e Pahar",
+      "bn": "প্লেটে পাহাড়",
+      "close": {
+        "en": "Second Round",
+        "bn": "সেকেন্ড রাউন্ড"
+      },
+      "hints": [
+        {
+          "en": "Buffet greed",
+          "bn": "বুফেতে লোভ"
+        },
+        {
+          "en": "Rice piled like a mountain",
+          "bn": "ভাতের স্তূপ, যেন হিমালয়"
+        }
+      ],
+      "aliases": ["plete pahar", "overloaded plate", "plate pahar"]
+    },
+    {
+      "id": "first-batch-e-bosa",
+      "en": "First Batch e Bosa",
+      "bn": "প্রথম ব্যাচে বসা",
+      "close": {
+        "en": "Chair Dokhol",
+        "bn": "চেয়ার দখল"
+      },
+      "hints": [
+        {
+          "en": "Feast race",
+          "bn": "দাওয়াতে দৌড়"
+        },
+        {
+          "en": "Grab a seat before the food runs out",
+          "bn": "খাবার ফুরানোর আগেই আসন দখল"
+        }
+      ],
+      "aliases": ["first batch", "prothom batch", "first batche bosa"]
+    },
+    {
+      "id": "khame-kom-taka",
+      "en": "Khame Kom Taka",
+      "bn": "খামে কম টাকা",
+      "close": {
+        "en": "Khali Hate Daoat",
+        "bn": "খালি হাতে দাওয়াত"
+      },
+      "hints": [
+        {
+          "en": "Stingy gift",
+          "bn": "কিপটে উপহার"
+        },
+        {
+          "en": "Ate for three, gave five hundred",
+          "bn": "পেট ভরে খেয়ে ৫০০-র নোট"
+        }
+      ],
+      "aliases": ["kham e kom taka", "khame kom", "cheap envelope"]
+    },
+    {
+      "id": "mamar-nach",
+      "en": "Mamar Nach",
+      "bn": "মামার নাচ",
+      "close": {
+        "en": "Boss er Nach",
+        "bn": "বসের নাচ"
+      },
+      "hints": [
+        {
+          "en": "Uncle moves",
+          "bn": "আঙ্কেলের কোমর দোলানো"
+        },
+        {
+          "en": "Uncle takes over the holud stage",
+          "bn": "হলুদে সবার আগে স্টেজে আঙ্কেল"
+        }
+      ],
+      "aliases": ["mama nach", "mamar dance", "uncle dance"]
+    },
+    {
+      "id": "holud-dance-practice",
+      "en": "Holud Dance Practice",
+      "bn": "হলুদের নাচের প্র্যাকটিস",
+      "close": {
+        "en": "Flash Mob",
+        "bn": "ফ্ল্যাশ মব"
+      },
+      "hints": [
+        {
+          "en": "Cousin rehearsal",
+          "bn": "কাজিনদের রিহার্সাল"
+        },
+        {
+          "en": "Learning steps for weeks before the wedding",
+          "bn": "বিয়ের আগে রাত জেগে স্টেপ শেখা"
+        }
+      ],
+      "aliases": ["holuder dance", "holud practice", "dance practice"]
+    },
+    {
+      "id": "biye-barite-line-mara",
+      "en": "Biye Barite Line Mara",
+      "bn": "বিয়েবাড়িতে লাইন মারা",
+      "close": {
+        "en": "Chokhachokhi",
+        "bn": "চোখাচোখি"
+      },
+      "hints": [
+        {
+          "en": "Feast flirting",
+          "bn": "দাওয়াতে ফ্লার্টিং"
+        },
+        {
+          "en": "Eyeing the bride's cousin all night",
+          "bn": "সারারাত কনের কাজিনের দিকে তাকিয়ে"
+        }
+      ],
+      "aliases": ["line mara", "biyete line mara", "wedding flirting"]
+    },
+    {
+      "id": "shalir-dushtami",
+      "en": "Shalir Dushtami",
+      "bn": "শালির দুষ্টামি",
+      "close": {
+        "en": "Dulabhai Roast",
+        "bn": "দুলাভাইকে পচানো"
+      },
+      "hints": [
+        {
+          "en": "Wife's little sister",
+          "bn": "বউয়ের ছোট বোন"
+        },
+        {
+          "en": "Teasing the new brother-in-law",
+          "bn": "নতুন দুলাভাইকে নাকানিচুবানি"
+        }
+      ],
+      "aliases": ["shalir dushtumi", "shali dushtami", "shalika"]
+    },
+    {
+      "id": "bashor-ghor-atkano",
+      "en": "Bashor Ghor Atkano",
+      "bn": "বাসর ঘর আটকানো",
+      "close": {
+        "en": "Gate Dhora",
+        "bn": "গেট ধরা"
+      },
+      "hints": [
+        {
+          "en": "Door blocked",
+          "bn": "দরজায় পাহারা"
+        },
+        {
+          "en": "Cousins want cash before the wedding night",
+          "bn": "টাকা না দিলে নবদম্পতির ঢোকা মানা"
+        }
+      ],
+      "aliases": ["bashor ghor", "basor ghor atkano", "bashor atkano"]
+    },
+    {
+      "id": "jamaike-jhal-pitha",
+      "en": "Jamaike Jhal Pitha",
+      "bn": "জামাইকে ঝাল পিঠা",
+      "close": {
+        "en": "Lobon Cha",
+        "bn": "লবণ দেওয়া চা"
+      },
+      "hints": [
+        {
+          "en": "In-law prank",
+          "bn": "শ্বশুরবাড়ির দুষ্টুমি"
+        },
+        {
+          "en": "Chilli hidden in the sweet",
+          "bn": "মিষ্টির ভেতরে লুকানো মরিচ"
+        }
+      ],
+      "aliases": ["jamai ke jhal pitha", "jhal pitha", "morich pitha"]
+    },
+    {
+      "id": "jamai-ador",
+      "en": "Jamai Ador",
+      "bn": "জামাই আদর",
+      "close": {
+        "en": "Shoshurbarir Daoat",
+        "bn": "শ্বশুরবাড়ির দাওয়াত"
+      },
+      "hints": [
+        {
+          "en": "Royal treatment",
+          "bn": "রাজার হালে"
+        },
+        {
+          "en": "Mother-in-law cooks ten dishes for him",
+          "bn": "শাশুড়ি দশ পদ রেঁধে খাওয়ান"
+        }
+      ],
+      "aliases": ["jamai adar", "son-in-law treatment", "jamai aador"]
+    },
+    {
+      "id": "notun-bour-ranna",
+      "en": "Notun Bour Ranna",
+      "bn": "নতুন বউয়ের রান্না",
+      "close": {
+        "en": "Lobon Beshi",
+        "bn": "লবণ বেশি"
+      },
+      "hints": [
+        {
+          "en": "Kitchen test",
+          "bn": "হাঁড়ির পরীক্ষা"
+        },
+        {
+          "en": "Whole family tastes her first dish",
+          "bn": "পুরো পরিবার চেখে দেখে প্রথম পদ"
+        }
+      ],
+      "aliases": ["notun bou ranna", "new bride cooking", "bou er ranna"]
+    },
+    {
+      "id": "family-honeymoon",
+      "en": "Family Honeymoon",
+      "bn": "হানিমুনে পুরো ফ্যামিলি",
+      "close": {
+        "en": "Sathe Choto Bhai",
+        "bn": "সাথে ছোট ভাই"
+      },
+      "hints": [
+        {
+          "en": "Crowded trip",
+          "bn": "ভিড়ের ট্রিপ"
+        },
+        {
+          "en": "Mum and aunts join the newlyweds",
+          "bn": "নবদম্পতির সাথে মা-খালারাও কক্সবাজারে"
+        }
+      ],
+      "aliases": ["honeymoon e family", "family niye honeymoon"]
+    },
+    {
+      "id": "same-dress-e-duijon",
+      "en": "Same Dress e Duijon",
+      "bn": "একই জামায় দুজন",
+      "close": {
+        "en": "Dress Repeat",
+        "bn": "ড্রেস রিপিট"
+      },
+      "hints": [
+        {
+          "en": "Fashion clash",
+          "bn": "ফ্যাশন দুর্ঘটনা"
+        },
+        {
+          "en": "Two guests, identical outfit",
+          "bn": "দুই অতিথির হুবহু এক পোশাক"
+        }
+      ],
+      "aliases": ["same dress", "matching by mistake", "eki jama"]
+    },
+    {
+      "id": "biye-barir-cameraman",
+      "en": "Biye Barir Cameraman",
+      "bn": "বিয়েবাড়ির ক্যামেরাম্যান",
+      "close": {
+        "en": "Drone Camera",
+        "bn": "ড্রোন ক্যামেরা"
+      },
+      "hints": [
+        {
+          "en": "Say cheese",
+          "bn": "একটু হাসুন"
+        },
+        {
+          "en": "Shouts \"chin up\" at the couple",
+          "bn": "বর-কনেকে বলে থুতনি একটু উপরে"
+        }
+      ],
+      "aliases": ["wedding photographer", "cameraman", "biyer photographer"]
+    },
+    {
+      "id": "biyer-video-viral",
+      "en": "Biyer Video Viral",
+      "bn": "বিয়ের ভিডিও ভাইরাল",
+      "close": {
+        "en": "Dance Reel",
+        "bn": "নাচের রিল"
+      },
+      "hints": [
+        {
+          "en": "Internet fame",
+          "bn": "রাতারাতি বিখ্যাত"
+        },
+        {
+          "en": "Groom's dance on a million phones",
+          "bn": "বরের নাচ লাখো মানুষের ফোনে"
+        }
+      ],
+      "aliases": ["viral biye video", "wedding video viral"]
+    },
+    {
+      "id": "aunty-gossip",
+      "en": "Aunty Gossip",
+      "bn": "আন্টিদের গসিপ",
+      "close": {
+        "en": "Uncle der Adda",
+        "bn": "আঙ্কেলদের আড্ডা"
+      },
+      "hints": [
+        {
+          "en": "Corner sofa",
+          "bn": "কোণার সোফা"
+        },
+        {
+          "en": "Whose daughter ran off with whom",
+          "bn": "কার মেয়ে কার সাথে পালালো"
+        }
+      ],
+      "aliases": ["auntyder gossip", "khala gossip", "aunty gosip"]
+    },
+    {
+      "id": "hothat-shashuri",
+      "en": "Hothat Shashuri",
+      "bn": "হঠাৎ শাশুড়ি হাজির",
+      "close": {
+        "en": "Hothat Mehman",
+        "bn": "হঠাৎ মেহমান"
+      },
+      "hints": [
+        {
+          "en": "Surprise visit",
+          "bn": "না বলে আগমন"
+        },
+        {
+          "en": "Mother-in-law at the door, house a mess",
+          "bn": "ঘর অগোছালো, দরজায় স্বামীর মা"
+        }
+      ],
+      "aliases": ["shashuri hajir", "surprise mother-in-law", "hothat sasuri"]
+    },
+    {
+      "id": "family-group-e-bhul",
+      "en": "Family Group e Bhul",
+      "bn": "ফ্যামিলি গ্রুপে ভুল মেসেজ",
+      "close": {
+        "en": "Office Group e Bhul",
+        "bn": "অফিস গ্রুপে ভুল মেসেজ"
+      },
+      "hints": [
+        {
+          "en": "Send regret",
+          "bn": "সেন্ড করেই আফসোস"
+        },
+        {
+          "en": "Love note lands with Dad and the aunts",
+          "bn": "প্রেমের কথা চলে গেল আব্বু-খালাদের কাছে"
+        }
+      ],
+      "aliases": ["family group", "wrong family group", "family groupe bhul"]
+    },
+    {
+      "id": "abbur-friend-request",
+      "en": "Abbur Friend Request",
+      "bn": "আব্বুর ফ্রেন্ড রিকোয়েস্ট",
+      "close": {
+        "en": "Ammur Comment",
+        "bn": "আম্মুর কমেন্ট"
+      },
+      "hints": [
+        {
+          "en": "Dad joined social media",
+          "bn": "বাবাও এখন সোশ্যাল মিডিয়ায়"
+        },
+        {
+          "en": "Accept, and he sees every photo",
+          "bn": "অ্যাকসেপ্ট করলেই সব ছবি দেখবে"
+        }
+      ],
+      "aliases": ["abbu friend request", "dad friend request", "abbur request"]
+    },
+    {
+      "id": "ammur-comment",
+      "en": "Ammur Comment",
+      "bn": "আম্মুর কমেন্ট",
+      "close": {
+        "en": "Abbur Friend Request",
+        "bn": "আব্বুর ফ্রেন্ড রিকোয়েস্ট"
+      },
+      "hints": [
+        {
+          "en": "Proud mum",
+          "bn": "গর্বিত মা"
+        },
+        {
+          "en": "\"My handsome son\" under every selfie",
+          "bn": "প্রতিটা সেলফির নিচে \"আমার সোনা ছেলে\""
+        }
+      ],
+      "aliases": ["ammu comment", "mom comment", "ammur coment"]
+    },
+    {
+      "id": "childhood-chobi-post",
+      "en": "Childhood Chobi Post",
+      "bn": "ছোটবেলার ছবি পোস্ট",
+      "close": {
+        "en": "Screenshot Fash",
+        "bn": "স্ক্রিনশট ফাঁস"
+      },
+      "hints": [
+        {
+          "en": "Cousin's revenge",
+          "bn": "কাজিনের প্রতিশোধ"
+        },
+        {
+          "en": "Bowl-cut photo up on your birthday",
+          "bn": "জন্মদিনে বাটি-ছাঁট চুলের পুরোনো স্মৃতি সবার সামনে"
+        }
+      ],
+      "aliases": ["chotobelar chobi", "childhood photo", "old photo post"]
+    },
+    {
+      "id": "screenshot-fash",
+      "en": "Screenshot Fash",
+      "bn": "স্ক্রিনশট ফাঁস",
+      "close": {
+        "en": "Voice Record Fash",
+        "bn": "ভয়েস রেকর্ড ফাঁস"
+      },
+      "hints": [
+        {
+          "en": "Trust broken",
+          "bn": "বিশ্বাসভঙ্গ"
+        },
+        {
+          "en": "Your private chat on everyone's phone",
+          "bn": "গোপন চ্যাট এখন সবার ফোনে"
+        }
+      ],
+      "aliases": ["screenshot leak", "ss fash", "screenshot fas"]
+    },
+    {
+      "id": "phone-check",
+      "en": "Phone Check",
+      "bn": "ফোন চেক",
+      "close": {
+        "en": "Password Share",
+        "bn": "পাসওয়ার্ড শেয়ার"
+      },
+      "hints": [
+        {
+          "en": "Suspicion",
+          "bn": "সন্দেহ"
+        },
+        {
+          "en": "Partner scrolls your chats at night",
+          "bn": "রাতে সঙ্গী চুপিচুপি চ্যাট ঘাঁটে"
+        }
+      ],
+      "aliases": ["phone chek", "mobile check", "phone check kora"]
+    },
+    {
+      "id": "chat-delete",
+      "en": "Chat Delete",
+      "bn": "চ্যাট ডিলিট",
+      "close": {
+        "en": "Archive Kora",
+        "bn": "আর্কাইভ করা"
+      },
+      "hints": [
+        {
+          "en": "Evidence gone",
+          "bn": "প্রমাণ গায়েব"
+        },
+        {
+          "en": "Done before handing over the phone",
+          "bn": "মোবাইল দেওয়ার আগে সব মুছে ফেলা"
+        }
+      ],
+      "aliases": ["chat delete kora", "delete chat", "chat muche fela"]
+    },
+    {
+      "id": "fake-id",
+      "en": "Fake ID",
+      "bn": "ফেক আইডি",
+      "close": {
+        "en": "Second Account",
+        "bn": "সেকেন্ড অ্যাকাউন্ট"
+      },
+      "hints": [
+        {
+          "en": "Secret profile",
+          "bn": "গোপন প্রোফাইল"
+        },
+        {
+          "en": "Flower picture, spies on the ex",
+          "bn": "ফুলের ছবি দিয়ে লুকিয়ে নজরদারি"
+        }
+      ],
+      "aliases": ["fake account", "fek id", "duplicate id"]
+    },
+    {
+      "id": "three-am-online",
+      "en": "3 AM Online",
+      "bn": "রাত ৩টায় অনলাইন",
+      "close": {
+        "en": "Last Seen Lukano",
+        "bn": "লাস্ট সিন লুকানো"
+      },
+      "hints": [
+        {
+          "en": "Green dot",
+          "bn": "সবুজ বাতি"
+        },
+        {
+          "en": "Crush awake, but not texting you",
+          "bn": "ক্রাশ জেগে, অথচ তোমাকে নক নেই"
+        }
+      ],
+      "aliases": ["raat 3 tay online", "3am online", "raat tintay online"]
+    },
+    {
+      "id": "last-seen-lukano",
+      "en": "Last Seen Lukano",
+      "bn": "লাস্ট সিন লুকানো",
+      "close": {
+        "en": "3 AM Online",
+        "bn": "রাত ৩টায় অনলাইন"
+      },
+      "hints": [
+        {
+          "en": "Privacy trick",
+          "bn": "গোপনীয়তার কৌশল"
+        },
+        {
+          "en": "So nobody knows you were awake",
+          "bn": "কেউ যেন না জানে কখন জেগে ছিলে"
+        }
+      ],
+      "aliases": ["last seen hide", "last seen off", "hide last seen"]
+    },
+    {
+      "id": "inbox-e-proposal",
+      "en": "Inbox e Proposal",
+      "bn": "ইনবক্সে বিয়ের প্রস্তাব",
+      "close": {
+        "en": "Hi Dear Message",
+        "bn": "হাই ডিয়ার মেসেজ"
+      },
+      "hints": [
+        {
+          "en": "Stranger danger",
+          "bn": "অচেনা আইডি"
+        },
+        {
+          "en": "\"Will u marry me\" from a random uncle",
+          "bn": "অচেনা লোকের মেসেজ: সংসার করবেন?"
+        }
+      ],
+      "aliases": ["inbox proposal", "inboxe proposal", "dm proposal"]
+    },
+    {
+      "id": "khocha-mara-status",
+      "en": "Khocha Mara Status",
+      "bn": "খোঁচা মারা স্ট্যাটাস",
+      "close": {
+        "en": "Sad Song Story",
+        "bn": "দুঃখের গানের স্টোরি"
+      },
+      "hints": [
+        {
+          "en": "Indirect attack",
+          "bn": "ঘুরিয়ে আক্রমণ"
+        },
+        {
+          "en": "A post aimed at someone, no names",
+          "bn": "নাম না নিয়ে কাউকে উদ্দেশ্য করে পোস্ট"
+        }
+      ],
+      "aliases": ["khoncha mara status", "indirect status", "khocha status"]
+    },
+    {
+      "id": "bhule-live",
+      "en": "Bhule Live",
+      "bn": "ভুলে লাইভ চালু",
+      "close": {
+        "en": "Bhule Video Call",
+        "bn": "ভুলে ভিডিও কল"
+      },
+      "hints": [
+        {
+          "en": "Camera rolling",
+          "bn": "ক্যামেরা অন"
+        },
+        {
+          "en": "Hundreds watch you pick your nose",
+          "bn": "শত লোক দেখছে তুমি নাক খুঁটছো"
+        }
+      ],
+      "aliases": ["bhul kore live", "accidental live", "bhule live chalu"]
+    },
+    {
+      "id": "bhule-video-call",
+      "en": "Bhule Video Call",
+      "bn": "ভুলে ভিডিও কল",
+      "close": {
+        "en": "Pocket Dial",
+        "bn": "পকেট ডায়াল"
+      },
+      "hints": [
+        {
+          "en": "Wrong button",
+          "bn": "বেখেয়ালি টাচ"
+        },
+        {
+          "en": "Boss sees you in a towel",
+          "bn": "গামছা পরা অবস্থায় বস দেখে ফেলল"
+        }
+      ],
+      "aliases": ["bhul kore video call", "accidental video call", "bhul video call"]
+    },
+    {
+      "id": "pocket-dial",
+      "en": "Pocket Dial",
+      "bn": "পকেট ডায়াল",
+      "close": {
+        "en": "Bhule Video Call",
+        "bn": "ভুলে ভিডিও কল"
+      },
+      "hints": [
+        {
+          "en": "Silent listener",
+          "bn": "নীরব শ্রোতা"
+        },
+        {
+          "en": "Your ex hears the whole conversation",
+          "bn": "পুরো আলাপ শুনে ফেলল এক্স"
+        }
+      ],
+      "aliases": ["butt dial", "pocket call", "pocket e call"]
+    },
+    {
+      "id": "prank-call",
+      "en": "Prank Call",
+      "bn": "প্র্যাঙ্ক কল",
+      "close": {
+        "en": "Wrong Number Prem",
+        "bn": "রং নাম্বারে প্রেম"
+      },
+      "hints": [
+        {
+          "en": "Fake voice",
+          "bn": "গলা বদলে"
+        },
+        {
+          "en": "Friend rings pretending to be your boss",
+          "bn": "বন্ধু বস সেজে ফোন দেয়"
+        }
+      ],
+      "aliases": ["prank kol", "fake call", "prank phone"]
+    },
+    {
+      "id": "wrong-number-prem",
+      "en": "Wrong Number Prem",
+      "bn": "রং নাম্বারে প্রেম",
+      "close": {
+        "en": "Missed Call Prem",
+        "bn": "মিসড কল প্রেম"
+      },
+      "hints": [
+        {
+          "en": "Lucky mistake",
+          "bn": "ভাগ্যের ভুল"
+        },
+        {
+          "en": "Dialled a stranger, now dating",
+          "bn": "অচেনা কণ্ঠে শুরু হলো সম্পর্ক"
+        }
+      ],
+      "aliases": ["rong number prem", "wrong number love", "rong nambar prem"]
+    },
+    {
+      "id": "missed-call-prem",
+      "en": "Missed Call Prem",
+      "bn": "মিসড কল প্রেম",
+      "close": {
+        "en": "Night Package",
+        "bn": "নাইট প্যাকেজ"
+      },
+      "hints": [
+        {
+          "en": "Zero-taka romance",
+          "bn": "বিনা খরচের ভালোবাসা"
+        },
+        {
+          "en": "One ring means \"I miss you\"",
+          "bn": "একবার রিং মানে তোমায় মনে পড়ছে"
+        }
+      ],
+      "aliases": ["miss call prem", "missed call love", "missd call prem"]
+    },
+    {
+      "id": "night-package",
+      "en": "Night Package",
+      "bn": "নাইট প্যাকেজ",
+      "close": {
+        "en": "Kambol er Niche Call",
+        "bn": "কম্বলের নিচে ফোন"
+      },
+      "hints": [
+        {
+          "en": "Cheap minutes",
+          "bn": "সস্তা মিনিট"
+        },
+        {
+          "en": "Talking till sunrise for ten taka",
+          "bn": "দশ টাকায় ভোর পর্যন্ত কথা"
+        }
+      ],
+      "aliases": ["night pack", "raat er package", "nite package"]
+    },
+    {
+      "id": "kambol-er-niche-call",
+      "en": "Kambol er Niche Call",
+      "bn": "কম্বলের নিচে ফোন",
+      "close": {
+        "en": "Bathroom e Call",
+        "bn": "বাথরুমে ফোন"
+      },
+      "hints": [
+        {
+          "en": "Whisper mode",
+          "bn": "ফিসফিস"
+        },
+        {
+          "en": "Hiding the late talk from parents",
+          "bn": "মা-বাবার ভয়ে লুকিয়ে রাতের আলাপ"
+        }
+      ],
+      "aliases": ["kombol er niche call", "blanket call", "kambole phone"]
+    },
+    {
+      "id": "seventeen-missed-calls",
+      "en": "17 Missed Calls",
+      "bn": "১৭টা মিসড কল",
+      "close": {
+        "en": "Phone Silent Chilo",
+        "bn": "ফোন সাইলেন্ট ছিল"
+      },
+      "hints": [
+        {
+          "en": "You are in trouble",
+          "bn": "আজ খবর আছে"
+        },
+        {
+          "en": "All from your wife, while out with friends",
+          "bn": "বন্ধুদের আড্ডায়, সবগুলো বউয়ের নাম্বার থেকে"
+        }
+      ],
+      "aliases": ["17 missed call", "sotero missed call", "17 ta missed call"]
+    },
+    {
+      "id": "bhule-reply-all",
+      "en": "Bhule Reply All",
+      "bn": "ভুলে রিপ্লাই অল",
+      "close": {
+        "en": "Boss ke CC",
+        "bn": "বসকে সিসি"
+      },
+      "hints": [
+        {
+          "en": "Office email",
+          "bn": "অফিসের মেইল"
+        },
+        {
+          "en": "Your gossip sent to the whole company",
+          "bn": "গসিপটা চলে গেল পুরো কোম্পানির কাছে"
+        }
+      ],
+      "aliases": ["reply all", "accidental reply all", "bhul reply all"]
+    },
+    {
+      "id": "boss-ke-bhul-text",
+      "en": "Boss ke Bhul Text",
+      "bn": "বসকে ভুল মেসেজ",
+      "close": {
+        "en": "Bhule Reply All",
+        "bn": "ভুলে রিপ্লাই অল"
+      },
+      "hints": [
+        {
+          "en": "Career over",
+          "bn": "চাকরি খতম"
+        },
+        {
+          "en": "A complaint about him, sent to him",
+          "bn": "যাকে নিয়ে নালিশ, তাকেই সেন্ড"
+        }
+      ],
+      "aliases": ["boss ke bhul message", "wrong text to boss", "bosske bhul text"]
+    },
+    {
+      "id": "mute-bhule-jaoa",
+      "en": "Mute Bhule Jaoa",
+      "bn": "মিউট করতে ভুলে যাওয়া",
+      "close": {
+        "en": "Camera On Rekhe Deoa",
+        "bn": "ক্যামেরা অন রেখে দেওয়া"
+      },
+      "hints": [
+        {
+          "en": "Online meeting",
+          "bn": "অনলাইন মিটিং"
+        },
+        {
+          "en": "Everyone hears you scold your mum",
+          "bn": "সবাই শুনলো তুমি মায়ের সাথে চেঁচাচ্ছো"
+        }
+      ],
+      "aliases": ["forgot mute", "unmute", "mute bhule gesi"]
+    },
+    {
+      "id": "office-crush",
+      "en": "Office Crush",
+      "bn": "অফিস ক্রাশ",
+      "close": {
+        "en": "Coaching Crush",
+        "bn": "কোচিং ক্রাশ"
+      },
+      "hints": [
+        {
+          "en": "Desk romance",
+          "bn": "ডেস্কের প্রেম"
+        },
+        {
+          "en": "Extra tea breaks near their desk",
+          "bn": "তার টেবিলের পাশে বারবার চা খেতে যাওয়া"
+        }
+      ],
+      "aliases": ["office crash", "work crush"]
+    },
+    {
+      "id": "boss-er-gaan",
+      "en": "Boss er Gaan",
+      "bn": "বসের গান",
+      "close": {
+        "en": "Boss er Nach",
+        "bn": "বসের নাচ"
+      },
+      "hints": [
+        {
+          "en": "Forced applause",
+          "bn": "জোর করে হাততালি"
+        },
+        {
+          "en": "Off-key singing at the office party",
+          "bn": "অফিস পার্টিতে বেসুরো গলায় মাইক হাতে"
+        }
+      ],
+      "aliases": ["boss er gan", "boss singing", "bosser gaan"]
+    },
+    {
+      "id": "fake-sick-leave",
+      "en": "Fake Sick Leave",
+      "bn": "ভুয়া সিক লিভ",
+      "close": {
+        "en": "Nanir Ashukh",
+        "bn": "নানির অসুখ"
+      },
+      "hints": [
+        {
+          "en": "Office lie",
+          "bn": "অফিসে মিথ্যা"
+        },
+        {
+          "en": "Beach photo blows your cover",
+          "bn": "সমুদ্রের ছবিতেই ধরা"
+        }
+      ],
+      "aliases": ["bhuya sick leave", "fake leave", "sick leave"]
+    },
+    {
+      "id": "jame-atke-achi",
+      "en": "Jame Atke Achi",
+      "bn": "জ্যামে আটকে আছি",
+      "close": {
+        "en": "Panch Minute e Ashchi",
+        "bn": "পাঁচ মিনিটে আসছি"
+      },
+      "hints": [
+        {
+          "en": "Classic excuse",
+          "bn": "পুরোনো অজুহাত"
+        },
+        {
+          "en": "Said from bed, not from the road",
+          "bn": "আসলে এখনও বিছানায়"
+        }
+      ],
+      "aliases": ["jame atke asi", "jaame atke achi", "stuck in traffic"]
+    },
+    {
+      "id": "panch-minute-e-ashchi",
+      "en": "Panch Minute e Ashchi",
+      "bn": "পাঁচ মিনিটে আসছি",
+      "close": {
+        "en": "Jame Atke Achi",
+        "bn": "জ্যামে আটকে আছি"
+      },
+      "hints": [
+        {
+          "en": "Time lie",
+          "bn": "সময়ের মিথ্যা"
+        },
+        {
+          "en": "Still in the shower an hour later",
+          "bn": "এক ঘণ্টা পরেও গোসলে"
+        }
+      ],
+      "aliases": ["5 minute e ashchi", "5 min e ashchi", "pach minute e asci"]
+    },
+    {
+      "id": "biller-somoy-bathroom",
+      "en": "Biller Somoy Bathroom",
+      "bn": "বিলের সময় বাথরুমে",
+      "close": {
+        "en": "Treat Chai",
+        "bn": "ট্রিট চাই"
+      },
+      "hints": [
+        {
+          "en": "Stingy friend",
+          "bn": "কিপটে বন্ধু"
+        },
+        {
+          "en": "Vanishes when the waiter brings the check",
+          "bn": "ওয়েটার কাগজ আনলেই উধাও"
+        }
+      ],
+      "aliases": ["bill time bathroom", "biller shomoy bathroom", "bill er somoy washroom"]
+    },
+    {
+      "id": "treat-chai",
+      "en": "Treat Chai",
+      "bn": "ট্রিট চাই",
+      "close": {
+        "en": "Biller Somoy Bathroom",
+        "bn": "বিলের সময় বাথরুমে"
+      },
+      "hints": [
+        {
+          "en": "Friends' demand",
+          "bn": "বন্ধুদের দাবি"
+        },
+        {
+          "en": "New job or new love? Buy kacchi!",
+          "bn": "নতুন চাকরি বা প্রেম, এবার খাওয়া!"
+        }
+      ],
+      "aliases": ["treat de", "treat dao", "tritt chai"]
+    },
+    {
+      "id": "dhar-niye-lapatta",
+      "en": "Dhar Niye Lapatta",
+      "bn": "ধার নিয়ে লাপাত্তা",
+      "close": {
+        "en": "Kal Dibo",
+        "bn": "কাল দিবো"
+      },
+      "hints": [
+        {
+          "en": "Missing money",
+          "bn": "টাকা গায়েব"
+        },
+        {
+          "en": "Friend borrowed, now never picks up",
+          "bn": "বন্ধু টাকা পেয়েই আর ফোন ধরে না"
+        }
+      ],
+      "aliases": ["borrowed and vanished", "dhar ar ferot na", "dhar niye lapata"]
+    },
+    {
+      "id": "trip-plan-fail",
+      "en": "Trip Plan Fail",
+      "bn": "ট্রিপ প্ল্যান ফেইল",
+      "close": {
+        "en": "Last Minute Back Out",
+        "bn": "শেষ মুহূর্তে কেটে পড়া"
+      },
+      "hints": [
+        {
+          "en": "Group chat dream",
+          "bn": "গ্রুপের স্বপ্ন"
+        },
+        {
+          "en": "Planned for years, never left Dhaka",
+          "bn": "বছর ধরে পরিকল্পনা, ঢাকা ছাড়া হলো না"
+        }
+      ],
+      "aliases": ["trip cancel", "tour plan fail", "plan cancel"]
+    },
+    {
+      "id": "ghume-kotha-bola",
+      "en": "Ghume Kotha Bola",
+      "bn": "ঘুমের ঘোরে কথা বলা",
+      "close": {
+        "en": "Nak Daka",
+        "bn": "নাক ডাকা"
+      },
+      "hints": [
+        {
+          "en": "Night leak",
+          "bn": "রাতের ফাঁস"
+        },
+        {
+          "en": "Mumbling another person's name in a dream",
+          "bn": "স্বপ্নে বিড়বিড় করে অন্য কারও নাম"
+        }
+      ],
+      "aliases": ["sleep talking", "ghumer ghore kotha", "ghume kotha"]
+    },
+    {
+      "id": "bhul-name-e-daka",
+      "en": "Bhul Name e Daka",
+      "bn": "ভুল নামে ডাকা",
+      "close": {
+        "en": "Ghume Kotha Bola",
+        "bn": "ঘুমের ঘোরে কথা বলা"
+      },
+      "hints": [
+        {
+          "en": "Slip of the tongue",
+          "bn": "জিভ ফসকানো"
+        },
+        {
+          "en": "She is Mina, you said Rina",
+          "bn": "সে মিনা, অথচ মুখে এল রিনা"
+        }
+      ],
+      "aliases": ["wrong name", "bhul nam", "bhul name daka"]
+    },
+    {
+      "id": "bhul-manush-ke-hat-nara",
+      "en": "Bhul Manush ke Hat Nara",
+      "bn": "ভুল মানুষকে হাত নাড়া",
+      "close": {
+        "en": "Chena Chena Laga",
+        "bn": "চেনা চেনা লাগা"
+      },
+      "hints": [
+        {
+          "en": "Awkward wave",
+          "bn": "বিব্রতকর ইশারা"
+        },
+        {
+          "en": "They were waving at someone behind you",
+          "bn": "আসলে উনি পেছনের জনকে ডাকছিলেন"
+        }
+      ],
+      "aliases": ["wrong wave", "bhul manush ke wave", "waving back wrong"]
+    },
+    {
+      "id": "lungi-khule-jaoa",
+      "en": "Lungi Khule Jaoa",
+      "bn": "লুঙ্গি খুলে যাওয়া",
+      "close": {
+        "en": "Sharite Pa Pechano",
+        "bn": "শাড়িতে পা পেঁচানো"
+      },
+      "hints": [
+        {
+          "en": "Wardrobe malfunction",
+          "bn": "পোশাক বিপর্যয়"
+        },
+        {
+          "en": "The knot gives way in front of guests",
+          "bn": "মেহমানদের সামনে গিঁট ঢিলা"
+        }
+      ],
+      "aliases": ["lungi khule gelo", "lungi khola", "lungi khule jawa"]
+    },
+    {
+      "id": "photobomb",
+      "en": "Photobomb",
+      "bn": "ফটোবম্ব",
+      "close": {
+        "en": "Chokh Bondho Chobi",
+        "bn": "চোখ বন্ধ ছবি"
+      },
+      "hints": [
+        {
+          "en": "Uninvited face",
+          "bn": "অনাহূত মুখ"
+        },
+        {
+          "en": "Cousin pulls a face behind the couple",
+          "bn": "বর-কনের ছবির পেছনে কাজিনের ভেংচি"
+        }
+      ],
+      "aliases": ["photo bomb", "photobombing"]
+    },
+    {
+      "id": "park-e-dhora-khawa",
+      "en": "Park e Dhora Khawa",
+      "bn": "পার্কে ধরা খাওয়া",
+      "close": {
+        "en": "Coaching Faki",
+        "bn": "কোচিং ফাঁকি"
+      },
+      "hints": [
+        {
+          "en": "Busted date",
+          "bn": "ডেট ফাঁস"
+        },
+        {
+          "en": "Uncle spots you on a bench with someone",
+          "bn": "বেঞ্চে দুজন, সামনে হঠাৎ মামা"
+        }
+      ],
+      "aliases": ["parke dhora", "park e dhora", "caught in the park"]
+    },
+    {
+      "id": "bhabi-daka",
+      "en": "Bhabi Daka",
+      "bn": "ভাবি ডাকা",
+      "close": {
+        "en": "Dulabhai Daka",
+        "bn": "দুলাভাই ডাকা"
+      },
+      "hints": [
+        {
+          "en": "Friends tease",
+          "bn": "বন্ধুদের খোঁচা"
+        },
+        {
+          "en": "First date, friends already call her wife",
+          "bn": "প্রথম ডেটেই বন্ধুরা বানিয়ে দিল ঘরের বউ"
+        }
+      ],
+      "aliases": ["vabi daka", "bhabi bola", "vabi bola"]
+    },
+    {
+      "id": "bachelor-bhara-nai",
+      "en": "Bachelor Bhara Nai",
+      "bn": "ব্যাচেলর ভাড়া নেই",
+      "close": {
+        "en": "Shudhu Family",
+        "bn": "শুধু ফ্যামিলি"
+      },
+      "hints": [
+        {
+          "en": "House hunt pain",
+          "bn": "বাসা খোঁজার কষ্ট"
+        },
+        {
+          "en": "Landlord slams the door on singles",
+          "bn": "অবিবাহিত শুনেই বাড়িওয়ালা দরজা বন্ধ"
+        }
+      ],
+      "aliases": ["bachelor not allowed", "no bachelor", "bachelor vara nai"]
+    },
+    {
+      "id": "shopping-lukano",
+      "en": "Shopping Lukano",
+      "bn": "শপিং লুকানো",
+      "close": {
+        "en": "Credit Card Bill",
+        "bn": "ক্রেডিট কার্ডের বিল"
+      },
+      "hints": [
+        {
+          "en": "Secret bags",
+          "bn": "গোপন ব্যাগ"
+        },
+        {
+          "en": "Twelfth saree hidden under the bed",
+          "bn": "বারো নম্বর শাড়ি খাটের নিচে"
+        }
+      ],
+      "aliases": ["shopping lukiye rakha", "hiding shopping", "shoping lukano"]
+    },
+    {
+      "id": "uncle-er-upodesh",
+      "en": "Uncle er Upodesh",
+      "bn": "আঙ্কেলের উপদেশ",
+      "close": {
+        "en": "Khalar Totka",
+        "bn": "খালার টোটকা"
+      },
+      "hints": [
+        {
+          "en": "Free advice",
+          "bn": "বিনা পয়সার জ্ঞান"
+        },
+        {
+          "en": "\"Forget business, sit for BCS\"",
+          "bn": "\"ব্যবসা ছেড়ে বিসিএস দাও\""
+        }
+      ],
+      "aliases": ["uncle advice", "uncler upodesh", "free advice"]
+    }
+  ]
+}

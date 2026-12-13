@@ -1,0 +1,1270 @@
+{
+  "id": "en-crazy",
+  "lang": "en",
+  "name": {
+    "en": "Crazy Night (18+)"
+  },
+  "emoji": "🤪",
+  "premium": true,
+  "adult": true,
+  "words": [
+    {
+      "id": "butt-dial",
+      "en": "Butt Dial",
+      "close": {
+        "en": "Pocket Text"
+      },
+      "hints": [
+        {
+          "en": "Pocket oops"
+        },
+        {
+          "en": "Your phone calls someone itself"
+        }
+      ],
+      "aliases": ["butt dialing", "pocket dial"]
+    },
+    {
+      "id": "wrong-group-chat",
+      "en": "Wrong Group Chat",
+      "close": {
+        "en": "Wrong Recipient"
+      },
+      "hints": [
+        {
+          "en": "Instant panic"
+        },
+        {
+          "en": "Gossip sent to its subject"
+        }
+      ],
+      "aliases": ["wrong chat"]
+    },
+    {
+      "id": "accidental-reply-all",
+      "en": "Accidental Reply All",
+      "close": {
+        "en": "Forwarded Email"
+      },
+      "hints": [
+        {
+          "en": "Office meltdown"
+        },
+        {
+          "en": "Whole company sees your email"
+        }
+      ],
+      "aliases": ["reply all"]
+    },
+    {
+      "id": "drunk-shopping",
+      "en": "Drunk Shopping",
+      "close": {
+        "en": "Impulse Buy"
+      },
+      "hints": [
+        {
+          "en": "Mystery parcels"
+        },
+        {
+          "en": "Online orders after midnight drinks"
+        }
+      ]
+    },
+    {
+      "id": "sleep-talking",
+      "en": "Sleep Talking",
+      "close": {
+        "en": "Sleepwalking"
+      },
+      "hints": [
+        {
+          "en": "Night secrets"
+        },
+        {
+          "en": "Mumbling confessions while snoring"
+        }
+      ],
+      "aliases": ["sleeptalking"]
+    },
+    {
+      "id": "wardrobe-malfunction",
+      "en": "Wardrobe Malfunction",
+      "close": {
+        "en": "Broken Zip"
+      },
+      "hints": [
+        {
+          "en": "Outfit oops"
+        },
+        {
+          "en": "Clothes fail you in public"
+        }
+      ]
+    },
+    {
+      "id": "skinny-dipping",
+      "en": "Skinny Dipping",
+      "close": {
+        "en": "Midnight Swim"
+      },
+      "hints": [
+        {
+          "en": "Cheeky splash"
+        },
+        {
+          "en": "Swimming with no swimsuit"
+        }
+      ],
+      "aliases": ["skinny dip"]
+    },
+    {
+      "id": "fake-moustache",
+      "en": "Fake Moustache",
+      "close": {
+        "en": "Fake Beard"
+      },
+      "hints": [
+        {
+          "en": "Disguise"
+        },
+        {
+          "en": "Stick-on facial hair"
+        }
+      ],
+      "aliases": ["fake mustache"]
+    },
+    {
+      "id": "exs-wedding",
+      "en": "Ex's Wedding",
+      "close": {
+        "en": "Ex's Engagement"
+      },
+      "hints": [
+        {
+          "en": "Awkward invite"
+        },
+        {
+          "en": "Watching your old flame marry"
+        }
+      ],
+      "aliases": ["ex wedding"]
+    },
+    {
+      "id": "accidental-like",
+      "en": "Accidental Like",
+      "close": {
+        "en": "Profile Stalking"
+      },
+      "hints": [
+        {
+          "en": "Thumb slip"
+        },
+        {
+          "en": "Hearting their ancient photo"
+        }
+      ]
+    },
+    {
+      "id": "nosy-relative",
+      "en": "Nosy Relative",
+      "close": {
+        "en": "Nosy Neighbour"
+      },
+      "hints": [
+        {
+          "en": "Too many questions"
+        },
+        {
+          "en": "When are you getting married?"
+        }
+      ],
+      "aliases": ["nosy aunt", "nosy auntie"]
+    },
+    {
+      "id": "office-romance",
+      "en": "Office Romance",
+      "close": {
+        "en": "Work Crush"
+      },
+      "hints": [
+        {
+          "en": "Desk drama"
+        },
+        {
+          "en": "Secretly dating a colleague"
+        }
+      ],
+      "aliases": ["workplace romance"]
+    },
+    {
+      "id": "drunk-speech",
+      "en": "Drunk Speech",
+      "close": {
+        "en": "Rambling Toast"
+      },
+      "hints": [
+        {
+          "en": "Wobbly microphone"
+        },
+        {
+          "en": "Slurred toast at a reception"
+        }
+      ]
+    },
+    {
+      "id": "wedding-crasher",
+      "en": "Wedding Crasher",
+      "close": {
+        "en": "Uninvited Guest"
+      },
+      "hints": [
+        {
+          "en": "Free cake"
+        },
+        {
+          "en": "Sneaking into strangers' receptions"
+        }
+      ],
+      "aliases": ["wedding crashers", "wedding crashing"]
+    },
+    {
+      "id": "dad-dancing",
+      "en": "Dad Dancing",
+      "close": {
+        "en": "Robot Dance"
+      },
+      "hints": [
+        {
+          "en": "Cringe moves"
+        },
+        {
+          "en": "Embarrassing parent hits the floor"
+        }
+      ],
+      "aliases": ["dad dance"]
+    },
+    {
+      "id": "passed-out",
+      "en": "Passed Out",
+      "close": {
+        "en": "Couch Crash"
+      },
+      "hints": [
+        {
+          "en": "Zonked"
+        },
+        {
+          "en": "Asleep still in party clothes"
+        }
+      ],
+      "aliases": ["passing out"]
+    },
+    {
+      "id": "toga-party",
+      "en": "Toga Party",
+      "close": {
+        "en": "Fancy Dress Party"
+      },
+      "hints": [
+        {
+          "en": "Bedsheet outfit"
+        },
+        {
+          "en": "Dressed like ancient Romans"
+        }
+      ]
+    },
+    {
+      "id": "date-from-hell",
+      "en": "Date From Hell",
+      "close": {
+        "en": "Awkward Silence"
+      },
+      "hints": [
+        {
+          "en": "Disaster dinner"
+        },
+        {
+          "en": "Counting minutes until escape"
+        }
+      ],
+      "aliases": ["bad date", "worst date", "nightmare date"]
+    },
+    {
+      "id": "rescue-call",
+      "en": "Rescue Call",
+      "close": {
+        "en": "Fake Emergency"
+      },
+      "hints": [
+        {
+          "en": "Exit plan"
+        },
+        {
+          "en": "Friend phones to save you"
+        }
+      ]
+    },
+    {
+      "id": "sneaking-out",
+      "en": "Sneaking Out",
+      "close": {
+        "en": "Curfew"
+      },
+      "hints": [
+        {
+          "en": "Tiptoe"
+        },
+        {
+          "en": "Leaving without anyone noticing"
+        }
+      ],
+      "aliases": ["sneak out"]
+    },
+    {
+      "id": "awkward-hug",
+      "en": "Awkward Hug",
+      "close": {
+        "en": "Air Kiss"
+      },
+      "hints": [
+        {
+          "en": "Clumsy goodbye"
+        },
+        {
+          "en": "Arms tangle, nobody knows how"
+        }
+      ]
+    },
+    {
+      "id": "wrong-name",
+      "en": "Wrong Name",
+      "close": {
+        "en": "Forgotten Name"
+      },
+      "hints": [
+        {
+          "en": "Huge oops"
+        },
+        {
+          "en": "Calling your date Sam"
+        }
+      ]
+    },
+    {
+      "id": "meet-the-parents",
+      "en": "Meet the Parents",
+      "close": {
+        "en": "Family Dinner"
+      },
+      "hints": [
+        {
+          "en": "Nervous handshake"
+        },
+        {
+          "en": "Impressing your partner's family"
+        }
+      ],
+      "aliases": ["meeting the parents"]
+    },
+    {
+      "id": "vegas-wedding",
+      "en": "Vegas Wedding",
+      "close": {
+        "en": "Elopement"
+      },
+      "hints": [
+        {
+          "en": "Spontaneous"
+        },
+        {
+          "en": "Quick chapel vows after partying"
+        }
+      ],
+      "aliases": ["las vegas wedding", "drunk wedding"]
+    },
+    {
+      "id": "screenshot-leak",
+      "en": "Screenshot Leak",
+      "close": {
+        "en": "Forwarded Chat"
+      },
+      "hints": [
+        {
+          "en": "Evidence"
+        },
+        {
+          "en": "Private messages shared around"
+        }
+      ],
+      "aliases": ["leaked screenshot"]
+    },
+    {
+      "id": "long-voice-note",
+      "en": "Long Voice Note",
+      "close": {
+        "en": "Rambling Voicemail"
+      },
+      "hints": [
+        {
+          "en": "Endless ramble"
+        },
+        {
+          "en": "Ten-minute audio message"
+        }
+      ],
+      "aliases": ["voice note"]
+    },
+    {
+      "id": "autocorrect-fail",
+      "en": "Autocorrect Fail",
+      "close": {
+        "en": "Typo"
+      },
+      "hints": [
+        {
+          "en": "Phone betrayal"
+        },
+        {
+          "en": "Your keyboard changes words wrongly"
+        }
+      ],
+      "aliases": ["autocorrect"]
+    },
+    {
+      "id": "accidental-video-call",
+      "en": "Accidental Video Call",
+      "close": {
+        "en": "Accidental Voice Note"
+      },
+      "hints": [
+        {
+          "en": "Camera on"
+        },
+        {
+          "en": "Answering in pyjamas by mistake"
+        }
+      ]
+    },
+    {
+      "id": "unmuted-mic",
+      "en": "Unmuted Mic",
+      "close": {
+        "en": "Camera Left On"
+      },
+      "hints": [
+        {
+          "en": "Office horror"
+        },
+        {
+          "en": "Everyone hears your private comment"
+        }
+      ],
+      "aliases": ["unmuted microphone", "hot mic"]
+    },
+    {
+      "id": "fake-sick-day",
+      "en": "Fake Sick Day",
+      "close": {
+        "en": "Long Lunch"
+      },
+      "hints": [
+        {
+          "en": "Cough cough"
+        },
+        {
+          "en": "Phoning in after partying"
+        }
+      ],
+      "aliases": ["sickie", "pulling a sickie"]
+    },
+    {
+      "id": "office-gossip",
+      "en": "Office Gossip",
+      "close": {
+        "en": "Water Cooler Chat"
+      },
+      "hints": [
+        {
+          "en": "Whispers"
+        },
+        {
+          "en": "Rumours about the boss"
+        }
+      ]
+    },
+    {
+      "id": "locked-out",
+      "en": "Locked Out",
+      "close": {
+        "en": "Lost Key Card"
+      },
+      "hints": [
+        {
+          "en": "Stuck outside"
+        },
+        {
+          "en": "Hotel corridor, only a towel"
+        }
+      ]
+    },
+    {
+      "id": "snoring-roommate",
+      "en": "Snoring Roommate",
+      "close": {
+        "en": "Earplugs"
+      },
+      "hints": [
+        {
+          "en": "Noisy night"
+        },
+        {
+          "en": "Chainsaw noises from next bed"
+        }
+      ],
+      "aliases": ["snoring flatmate"]
+    },
+    {
+      "id": "booze-cruise",
+      "en": "Booze Cruise",
+      "close": {
+        "en": "Pub Crawl"
+      },
+      "hints": [
+        {
+          "en": "Floating party"
+        },
+        {
+          "en": "Drinking all day afloat"
+        }
+      ]
+    },
+    {
+      "id": "drunk-tattoo",
+      "en": "Drunk Tattoo",
+      "close": {
+        "en": "Matching Tattoos"
+      },
+      "hints": [
+        {
+          "en": "Permanent mistake"
+        },
+        {
+          "en": "Ink you got after drinks"
+        }
+      ],
+      "aliases": ["tattoo regret"]
+    },
+    {
+      "id": "breakup-haircut",
+      "en": "Breakup Haircut",
+      "close": {
+        "en": "Breakup Playlist"
+      },
+      "hints": [
+        {
+          "en": "Fresh start"
+        },
+        {
+          "en": "New hairstyle after heartbreak"
+        }
+      ]
+    },
+    {
+      "id": "glow-up",
+      "en": "Glow Up",
+      "close": {
+        "en": "Makeover"
+      },
+      "hints": [
+        {
+          "en": "Transformation"
+        },
+        {
+          "en": "Suddenly looking amazing after years"
+        }
+      ],
+      "aliases": ["glowup"]
+    },
+    {
+      "id": "ugly-crying",
+      "en": "Ugly Crying",
+      "close": {
+        "en": "Happy Tears"
+      },
+      "hints": [
+        {
+          "en": "Messy"
+        },
+        {
+          "en": "Sobbing with mascara running"
+        }
+      ],
+      "aliases": ["ugly cry"]
+    },
+    {
+      "id": "on-off-relationship",
+      "en": "On-Off Relationship",
+      "close": {
+        "en": "Getting Back Together"
+      },
+      "hints": [
+        {
+          "en": "Again and again"
+        },
+        {
+          "en": "Splitting up then making up"
+        }
+      ],
+      "aliases": ["on and off relationship", "on again off again"]
+    },
+    {
+      "id": "proposal-fail",
+      "en": "Proposal Fail",
+      "close": {
+        "en": "Ring in the Cake"
+      },
+      "hints": [
+        {
+          "en": "Crowd watching"
+        },
+        {
+          "en": "Asking to marry, hearing no"
+        }
+      ],
+      "aliases": ["failed proposal"]
+    },
+    {
+      "id": "flash-mob",
+      "en": "Flash Mob",
+      "close": {
+        "en": "Surprise Dance"
+      },
+      "hints": [
+        {
+          "en": "Sudden crowd"
+        },
+        {
+          "en": "Strangers burst into choreography"
+        }
+      ],
+      "aliases": ["flashmob"]
+    },
+    {
+      "id": "drunk-uncle",
+      "en": "Drunk Uncle",
+      "close": {
+        "en": "Embarrassing Dad"
+      },
+      "hints": [
+        {
+          "en": "Family shame"
+        },
+        {
+          "en": "Relative too merry at weddings"
+        }
+      ]
+    },
+    {
+      "id": "embarrassing-baby-photos",
+      "en": "Embarrassing Baby Photos",
+      "close": {
+        "en": "Childhood Stories"
+      },
+      "hints": [
+        {
+          "en": "Parents' revenge"
+        },
+        {
+          "en": "Toddler pictures shown to dates"
+        }
+      ],
+      "aliases": ["baby photos", "baby pictures"]
+    },
+    {
+      "id": "overshare",
+      "en": "Overshare",
+      "close": {
+        "en": "TMI"
+      },
+      "hints": [
+        {
+          "en": "Too honest"
+        },
+        {
+          "en": "Telling strangers private details"
+        }
+      ],
+      "aliases": ["oversharing"]
+    },
+    {
+      "id": "humble-brag",
+      "en": "Humble Brag",
+      "close": {
+        "en": "Show-Off"
+      },
+      "hints": [
+        {
+          "en": "Fake modesty"
+        },
+        {
+          "en": "Moaning about first class seats"
+        }
+      ],
+      "aliases": ["humblebrag", "humblebragging"]
+    },
+    {
+      "id": "cryptic-status",
+      "en": "Cryptic Status",
+      "close": {
+        "en": "Attention Seeking"
+      },
+      "hints": [
+        {
+          "en": "Mysterious"
+        },
+        {
+          "en": "Sad post fishing for comments"
+        }
+      ],
+      "aliases": ["vague post", "cryptic post"]
+    },
+    {
+      "id": "thirst-trap",
+      "en": "Thirst Trap",
+      "close": {
+        "en": "Gym Selfie"
+      },
+      "hints": [
+        {
+          "en": "Look at me"
+        },
+        {
+          "en": "Sultry photo posted for likes"
+        }
+      ],
+      "aliases": ["thirst traps"]
+    },
+    {
+      "id": "red-wine-spill",
+      "en": "Red Wine Spill",
+      "close": {
+        "en": "Coffee Stain"
+      },
+      "hints": [
+        {
+          "en": "Splash"
+        },
+        {
+          "en": "Ruined white outfit at dinner"
+        }
+      ],
+      "aliases": ["wine spill", "spilled wine"]
+    },
+    {
+      "id": "fake-number",
+      "en": "Fake Number",
+      "close": {
+        "en": "Ghosting"
+      },
+      "hints": [
+        {
+          "en": "Polite rejection"
+        },
+        {
+          "en": "Wrong digits for an admirer"
+        }
+      ],
+      "aliases": ["fake phone number"]
+    },
+    {
+      "id": "stood-up",
+      "en": "Stood Up",
+      "close": {
+        "en": "Late Date"
+      },
+      "hints": [
+        {
+          "en": "Waiting alone"
+        },
+        {
+          "en": "Your date never arrives"
+        }
+      ],
+      "aliases": ["getting stood up"]
+    },
+    {
+      "id": "ripped-trousers",
+      "en": "Ripped Trousers",
+      "close": {
+        "en": "Broken Heel"
+      },
+      "hints": [
+        {
+          "en": "Sudden tear sound"
+        },
+        {
+          "en": "Seam splits as you bend"
+        }
+      ],
+      "aliases": ["ripped pants", "split trousers"]
+    },
+    {
+      "id": "table-dancing",
+      "en": "Table Dancing",
+      "close": {
+        "en": "Dance-Off"
+      },
+      "hints": [
+        {
+          "en": "Wobbly stage"
+        },
+        {
+          "en": "Busting moves on furniture"
+        }
+      ],
+      "aliases": ["dancing on tables", "dancing on the table"]
+    },
+    {
+      "id": "prank-call",
+      "en": "Prank Call",
+      "close": {
+        "en": "Doorbell Ditch"
+      },
+      "hints": [
+        {
+          "en": "Fake voice"
+        },
+        {
+          "en": "Phoning strangers for laughs"
+        }
+      ],
+      "aliases": ["prank calls", "crank call"]
+    },
+    {
+      "id": "photobomb",
+      "en": "Photobomb",
+      "close": {
+        "en": "Selfie"
+      },
+      "hints": [
+        {
+          "en": "Sneaky"
+        },
+        {
+          "en": "Pulling faces behind someone's picture"
+        }
+      ],
+      "aliases": ["photobombing", "photo bomb"]
+    },
+    {
+      "id": "duck-face",
+      "en": "Duck Face",
+      "close": {
+        "en": "Pout"
+      },
+      "hints": [
+        {
+          "en": "Selfie pose"
+        },
+        {
+          "en": "Pushed-out puckered expression"
+        }
+      ],
+      "aliases": ["duckface"]
+    },
+    {
+      "id": "midlife-crisis",
+      "en": "Midlife Crisis",
+      "close": {
+        "en": "Sports Car"
+      },
+      "hints": [
+        {
+          "en": "Sudden change"
+        },
+        {
+          "en": "Dad buys a motorbike"
+        }
+      ],
+      "aliases": ["mid-life crisis"]
+    },
+    {
+      "id": "double-texting",
+      "en": "Double Texting",
+      "close": {
+        "en": "Left on Read"
+      },
+      "hints": [
+        {
+          "en": "Desperate"
+        },
+        {
+          "en": "Second message before any answer"
+        }
+      ],
+      "aliases": ["double text"]
+    },
+    {
+      "id": "sliding-into-dms",
+      "en": "Sliding Into DMs",
+      "close": {
+        "en": "Pickup Line"
+      },
+      "hints": [
+        {
+          "en": "Bold move"
+        },
+        {
+          "en": "Private message to a crush"
+        }
+      ],
+      "aliases": ["slide into dms", "sliding into the dms", "slide into the dms"]
+    },
+    {
+      "id": "fake-tan",
+      "en": "Fake Tan",
+      "close": {
+        "en": "Tan Lines"
+      },
+      "hints": [
+        {
+          "en": "Orange"
+        },
+        {
+          "en": "Bottle bronze gone wrong"
+        }
+      ],
+      "aliases": ["spray tan", "fake tan fail"]
+    },
+    {
+      "id": "bridezilla",
+      "en": "Bridezilla",
+      "close": {
+        "en": "Groomzilla"
+      },
+      "hints": [
+        {
+          "en": "Demanding"
+        },
+        {
+          "en": "Wedding diva throwing tantrums"
+        }
+      ]
+    },
+    {
+      "id": "glitter-bomb",
+      "en": "Glitter Bomb",
+      "close": {
+        "en": "Confetti Cannon"
+      },
+      "hints": [
+        {
+          "en": "Sparkly mess"
+        },
+        {
+          "en": "Finding sparkles for weeks after"
+        }
+      ],
+      "aliases": ["glitter everywhere"]
+    },
+    {
+      "id": "foam-party",
+      "en": "Foam Party",
+      "close": {
+        "en": "Pool Party"
+      },
+      "hints": [
+        {
+          "en": "Bubbles"
+        },
+        {
+          "en": "Dancing in soapy suds"
+        }
+      ]
+    },
+    {
+      "id": "silent-disco",
+      "en": "Silent Disco",
+      "close": {
+        "en": "Dance Floor"
+      },
+      "hints": [
+        {
+          "en": "Headphones"
+        },
+        {
+          "en": "Dancing to music nobody hears"
+        }
+      ]
+    },
+    {
+      "id": "noise-complaint",
+      "en": "Noise Complaint",
+      "close": {
+        "en": "Neighbours Knocking"
+      },
+      "hints": [
+        {
+          "en": "Too loud"
+        },
+        {
+          "en": "Neighbours report your party"
+        }
+      ]
+    },
+    {
+      "id": "thin-walls",
+      "en": "Thin Walls",
+      "close": {
+        "en": "Noisy Neighbours"
+      },
+      "hints": [
+        {
+          "en": "Overheard"
+        },
+        {
+          "en": "Hearing everything next door"
+        }
+      ],
+      "aliases": ["paper-thin walls"]
+    },
+    {
+      "id": "caught-kissing",
+      "en": "Caught Kissing",
+      "close": {
+        "en": "Parents Walk In"
+      },
+      "hints": [
+        {
+          "en": "Busted"
+        },
+        {
+          "en": "Spotted mid smooch"
+        }
+      ]
+    },
+    {
+      "id": "lipstick-on-collar",
+      "en": "Lipstick on Collar",
+      "close": {
+        "en": "Perfume Smell"
+      },
+      "hints": [
+        {
+          "en": "Evidence"
+        },
+        {
+          "en": "Red smudge, white shirt"
+        }
+      ],
+      "aliases": ["lipstick on the collar", "lipstick on his collar"]
+    },
+    {
+      "id": "phone-snooping",
+      "en": "Phone Snooping",
+      "close": {
+        "en": "Checking Their Location"
+      },
+      "hints": [
+        {
+          "en": "Trust issues"
+        },
+        {
+          "en": "Reading a partner's messages secretly"
+        }
+      ],
+      "aliases": ["snooping"]
+    },
+    {
+      "id": "secret-relationship",
+      "en": "Secret Relationship",
+      "close": {
+        "en": "Sneaking Around"
+      },
+      "hints": [
+        {
+          "en": "Hush"
+        },
+        {
+          "en": "Dating, but nobody knows"
+        }
+      ],
+      "aliases": ["secret romance"]
+    },
+    {
+      "id": "friends-ex",
+      "en": "Friend's Ex",
+      "close": {
+        "en": "Ex's Best Friend"
+      },
+      "hints": [
+        {
+          "en": "Forbidden"
+        },
+        {
+          "en": "Breaking the loyalty code"
+        }
+      ],
+      "aliases": ["best friend's ex", "dating your friend's ex"]
+    },
+    {
+      "id": "faceplant",
+      "en": "Faceplant",
+      "close": {
+        "en": "Slipping on Ice"
+      },
+      "hints": [
+        {
+          "en": "Ouch"
+        },
+        {
+          "en": "Falling flat in public"
+        }
+      ],
+      "aliases": ["face plant"]
+    },
+    {
+      "id": "fomo",
+      "en": "FOMO",
+      "close": {
+        "en": "YOLO"
+      },
+      "hints": [
+        {
+          "en": "Envy"
+        },
+        {
+          "en": "Scared to miss the party"
+        }
+      ],
+      "aliases": ["fear of missing out"]
+    },
+    {
+      "id": "couples-costume",
+      "en": "Couples Costume",
+      "close": {
+        "en": "Matching Outfits"
+      },
+      "hints": [
+        {
+          "en": "Dynamic duo"
+        },
+        {
+          "en": "Dressing as a famous pair"
+        }
+      ],
+      "aliases": ["couple costume", "couples costumes"]
+    },
+    {
+      "id": "pool-push",
+      "en": "Pool Push",
+      "close": {
+        "en": "Cannonball"
+      },
+      "hints": [
+        {
+          "en": "Surprise splash"
+        },
+        {
+          "en": "Thrown in fully dressed"
+        }
+      ],
+      "aliases": ["pushed in the pool"]
+    },
+    {
+      "id": "hot-sauce-challenge",
+      "en": "Hot Sauce Challenge",
+      "close": {
+        "en": "Ice Bucket Challenge"
+      },
+      "hints": [
+        {
+          "en": "Burning"
+        },
+        {
+          "en": "Fiery wings for a dare"
+        }
+      ],
+      "aliases": ["chilli challenge", "spicy challenge"]
+    },
+    {
+      "id": "embarrassing-nickname",
+      "en": "Embarrassing Nickname",
+      "close": {
+        "en": "Pet Name"
+      },
+      "hints": [
+        {
+          "en": "Teasing"
+        },
+        {
+          "en": "Silly title friends still use"
+        }
+      ]
+    },
+    {
+      "id": "inside-joke",
+      "en": "Inside Joke",
+      "close": {
+        "en": "Group Chat Meme"
+      },
+      "hints": [
+        {
+          "en": "Shared laugh"
+        },
+        {
+          "en": "Funny only to your friends"
+        }
+      ],
+      "aliases": ["in-joke", "inside jokes"]
+    },
+    {
+      "id": "family-group-chat",
+      "en": "Family Group Chat",
+      "close": {
+        "en": "Forwarded Message"
+      },
+      "hints": [
+        {
+          "en": "Good morning spam"
+        },
+        {
+          "en": "Relatives sharing silly videos"
+        }
+      ],
+      "aliases": ["family chat"]
+    },
+    {
+      "id": "drunk-confession",
+      "en": "Drunk Confession",
+      "close": {
+        "en": "Spilled Secret"
+      },
+      "hints": [
+        {
+          "en": "Secrets out"
+        },
+        {
+          "en": "Truth slips after drinks"
+        }
+      ]
+    },
+    {
+      "id": "divorce-party",
+      "en": "Divorce Party",
+      "close": {
+        "en": "Breakup Party"
+      },
+      "hints": [
+        {
+          "en": "Freedom"
+        },
+        {
+          "en": "Celebrating the marriage ending"
+        }
+      ]
+    }
+  ]
+}
