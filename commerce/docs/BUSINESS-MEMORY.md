@@ -1329,7 +1329,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   do), so it leaves Dispatch and the order can be booked again; live on 13 Dec one cancelled parcel had stayed active, fixed by the SQL.
   A rider cash limit of ৳0 means no limit (live, a store's ৳0 limit had held back a rider holding ৳0). Dispatch shows, for the chosen
   rider, the cash with them, their unpaid earnings, what they hand over and their parcels. Own Delivery → Overview has "How Fullfilio
-  Delivery works" (seven steps; closed to start with, opens with an animation when tapped: built 13 Dec 2026, not published).
+  Delivery works" (seven steps; closed to start with, opens with an animation when tapped: published 13 Dec 2026, live 81f2f6b, the Cloudflare build passed).
 - English only on the screens we make for customers and riders (13 Dec 2026, the owner: "no Bangla word by us"; published 13 Dec 2026, live add398a): the
   parcel tracking page (/t/<code>) and the rider app have no Bangla/English switch, and the tracking page shows the Fullfilio logo beside
   "Fullfilio Delivery". Bangla-script labels in the admin read "Bangla". Kept, as they are not our words: the AI's replies in the customer's own
