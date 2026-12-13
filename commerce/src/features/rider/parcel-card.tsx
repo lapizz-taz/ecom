@@ -24,7 +24,7 @@ export function RiderParcelCard({ p, queued }: { p: RiderParcel; queued?: boolea
           <span className="truncate font-medium">{p.customer_name}</span>
           <span className={cn('shrink-0 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium', TONE[p.status] ?? 'bg-muted text-muted-foreground')}>{t.status[p.status]}</span>
         </div>
-        <p className="flex items-center gap-1 truncate text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" />{[p.area, p.district].filter(Boolean).join(', ') || p.address}</p>
+        <p className="flex items-center gap-1 truncate text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{[p.address, p.area, p.district].filter(Boolean).join(', ')}</span></p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="font-medium tabular-nums">{p.collect > 0 ? fill(t.collect, { amount: money(p.collect) }) : t.nothingToCollect}</span>
           <span className="font-mono text-xs text-muted-foreground">{p.order_number}</span>

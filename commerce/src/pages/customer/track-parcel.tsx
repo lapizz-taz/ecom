@@ -88,6 +88,11 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
 const locale = (l: Lang) => (l === 'bn' ? 'bn-BD' : 'en-GB')
 const num = (l: Lang, n: number) => n.toLocaleString(locale(l), { maximumFractionDigits: 2 })
 const dayText = (l: Lang, iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(locale(l), { weekday: 'long', day: 'numeric', month: 'long' })
+/** The zone's delivery days ("1-2", "1-2 days", "3") as just the numbers, in the page's digits. */
+const daysText = (l: Lang, raw: string) => {
+  const n = /\d+(\s*[-–]\s*\d+)?/.exec(raw)?.[0].replace(/\s*[-–]\s*/, '–') ?? raw
+  return l === 'bn' ? n.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : n
+}
 const timeText = (l: Lang, iso: string) => new Date(iso).toLocaleString(locale(l), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 /** The five steps of a parcel going well; a parcel off that path shows its own state above them. */
@@ -189,7 +194,7 @@ function Parcel({ p, lang }: { p: PublicParcel; lang: Lang }) {
               <p className="text-sm text-muted-foreground">
                 {p.status === 'FAILED' || p.status === 'ON_HOLD'
                   ? fill(t.nextTry, { day: dayText(lang, p.expected) })
-                  : fill(t.expectedDays, { days: lang === 'bn' ? p.expected.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : p.expected })}
+                  : fill(t.expectedDays, { days: daysText(lang, p.expected) })}
               </p>
             )}
           </div>

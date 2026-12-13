@@ -2080,7 +2080,9 @@ begin
     select s.id as shipment_id, s.order_id, s.status, s.collected_amount
     from public.own_parcels p join public.shipments s on s.id = p.shipment_id
     where p.rider_id = p_rider and s.cod_collected_at is null and coalesce(s.collected_amount, 0) > 0
-    order by coalesce(s.delivered_at, s.updated_at), s.id
+    -- Oldest first; parcels finished at the same moment go smallest first, so the cash covers as many as it can
+    -- and the order never depends on a random id.
+    order by coalesce(s.delivered_at, s.updated_at), s.collected_amount, s.id
   loop
     exit when r.collected_amount > v_left;
     if r.status in ('DELIVERED', 'PARTIALLY_DELIVERED') then

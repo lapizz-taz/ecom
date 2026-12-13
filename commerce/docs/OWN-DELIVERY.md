@@ -135,9 +135,9 @@ kind off, the action applies at once. The dispatcher can record an outcome for t
   per-store isolation (on the tenancy exempt list, like the other cross-store lookups) and returns only what the
   public page shows: brand name and logo, the store name only if allowed, the stages in plain words, the expected
   day, the amount to pay, and while out for delivery the rider's first name and phone if allowed. Never the address,
-  never other orders. On a store's own domain it answers only for that store's parcels. The limit on lookups per
-  caller is added with the public page in Phase 2 (at the server that serves `/t/<code>`); the code itself is 8
-  characters from 32, so guessing one is not practical.
+  never other orders. On a store's own domain it answers only for that store's parcels. Lookups are limited like the
+  storefront's own order lookup (`track_order`), which has no limit of its own beyond the platform's; the code is 8
+  characters from 32 symbols (about 10^12 codes), so guessing one is not practical.
 - Also built in Phase 1: `own_parcel_correct(shipment, status, reason)` for a manager to change a parcel after it
   was delivered (reason in the timeline and the audit log).
 
@@ -152,7 +152,7 @@ kind off, the action applies at once. The dispatcher can record an outcome for t
 
 ## Phase 1 as built
 
-`supabase/migrations/20261231001300_own_delivery.sql`, tested in `supabase/tests/db/own-delivery.test.ts` (14 cases,
+`supabase/migrations/20261231001300_own_delivery.sql`, tested in `supabase/tests/db/own-delivery.test.ts` (15 cases,
 on Postgres and the Cloudflare copy). Notes from building it:
 
 - The internal copies are made from the live definitions when the migration runs: `_apply_shipment_status` from
@@ -167,8 +167,38 @@ on Postgres and the Cloudflare copy). Notes from building it:
   skips the delivery messages for an order whose parcel is with the own courier. Tested with SMS switched on, with a
   Pathao parcel in the same test still queueing its message.
 
+## Phases 2 to 4 as built (12 Dec 2026)
+
+- Booking: `OwnDeliveryProvider` (provider `own`, `supabase/functions/_shared/courier/providers.ts`) books without an
+  outside call; the database trigger issues the code (`DE` + 8 characters), sets BOOKED and the cost (the DELIVERED fee
+  for the zone plus `extra_cost_per_parcel`). The Book courier dialog, bulk booking and automation use it like any
+  courier; auto-assign by zone is a setting. Store fulfilment sends the brand name, the code and the public link
+  (`tracking_url_template` = `https://fullfilio.com/t/{tracking}`).
+- Labels: the brand, a barcode of the code and a QR to the public page (`shipping-label.tsx`).
+- Admin pages (`src/pages/admin/own-delivery/`, services in `src/services/own-delivery.ts`): Overview, Parcels and the
+  parcel page (one timeline: order, parcel, attempts, approvals, scans, calls, cash; reschedule and correct), Approvals,
+  Dispatch (by zone, bulk assign, scan mode, cash-limit override with a reason, run sheet), Runs, Riders, Returns,
+  Cash (handover with the preview, returns scanned, the difference; history, adjust, pay fees), Reports (CSV) and
+  Settings. The menu item shows only while the feature and the business switch are on; its badge counts approvals.
+  Settings → Couriers has the Own Delivery card; the order page links to the parcel page.
+- Public page `/t/<code>` (`src/pages/customer/track-parcel.tsx`): Bangla first with an English switch, the brand,
+  the stage, expected days or the next try, the amount to pay, the rider's first name and a call button while out.
+  Kept out of search engines (`private-head.ts`).
+- Rider app `/rider/` (`src/layouts/rider-layout.tsx`, `src/pages/rider/`, `src/features/rider/`): Today, the parcel
+  screen, Scan (camera or typed code; reads the QR link too) and My cash. Bangla first. What is recorded without a
+  signal waits in IndexedDB with a client event key and is sent when the signal is back (a resend is a DUPLICATE, not
+  a second record). Photo proof is made smaller on the phone and uploaded to the private `delivery-proof` bucket.
+  Location is added only when the phone already allows it (never a prompt). `public/rider.webmanifest` and
+  `public/rider-sw.js` (scope `/rider/` only; caches the app's page and built files, never data). A rider-only login
+  that opens `/admin` goes to `/rider/`; other admin pages show "You don't have access to this page" with no menu.
+- Checked in a browser on the local copy: `scripts/audit/own-delivery-e2e.cjs` (34 checks: enrol, switch on, rider,
+  three bookings, dispatch, every admin page, the rider at 360 px with no sideways scroll, delivered, a partial that
+  waits and is approved, cash, scan, the refused admin page, the public page in Bangla and English, an unknown code,
+  noindex). Pictures in `docs/own-delivery-screens/`.
+
 ## Phases
 
-0. This plan. 1. Database. 2. Booking, labels, tracking pages, store fulfilment. 3. The Own Delivery tab. Later
-phases (the rider app and the rest) follow the owner's brief; the brief arrived cut off at "Overview (today):
-parcels to dispatch, out for delivery, delivered, failed, RTS, approv", so what comes after that is not known yet.
+0. This plan. 1. Database. 2. Booking, labels, tracking pages, store fulfilment. 3. The Own Delivery tab. 4. The
+rider app. 5. Cash rules (in the Phase 1 migration: fees kept at the handover, COD posted through the existing path,
+the worked example as a test, the cash limit with an override). 6. Checks, pictures and this note. Nothing is live
+until the owner says "live it".
