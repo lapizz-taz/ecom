@@ -1370,6 +1370,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   text list after it are gone). On a Page Meta held in the last 20 days, the safety limit (15 messages to one customer in 15
   minutes) sends as many one by one as fit and offers the rest ("Aro 3 ta ache. Dekhte chaile bolun."); they count as not shown,
   so "aro dekhan" brings them. Carousel stays carousels, also at the limit. AI Controls → Showing products says so. No SQL.
+  Published 13 Dec 2026, live 0b9c4dd, its build passed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
