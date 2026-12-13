@@ -386,29 +386,31 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect(w.meta.some((m) => m.cards)).toBe(false)
   })
 
-  it('"One by one": at most 5 go with photos, the other 3 as text, every name still sent', async () => {
+  // The owner's live chat, 13 Dec 2026: the first ring with its photo, then the others as text. Never again on Messenger
+  // or Instagram: the ones past the first 5 go in a carousel with their photos.
+  it('"One by one": the first ones as photos (3 in the first call), the other 5 in a carousel with theirs, never names without photos', async () => {
     const { admin, w } = show(8, { send: 'ONE_BY_ONE' })
     await run(admin)
-    expect(w.meta.some((m) => m.cards)).toBe(false)
-    expect(photos(w)).toBeLessThanOrEqual(5)
-    for (let i = 1; i <= 8; i++) expect(sentTexts(w)).toContain(`Bracelet ${i}`)
+    expect(photos(w)).toBe(3)
+    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([5])
+    expect(w.meta.some((m) => /Bracelet [45678]/.test(m.text ?? ''))).toBe(false)
   })
 
-  it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go as one text message', async () => {
+  it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go in one carousel (one message), with their photos', async () => {
     const { admin, w } = show(12, { recent: 14, ...heldPage })
     await run(admin)
-    expect(w.meta.some((m) => m.cards)).toBe(false)
     expect(photos(w)).toBe(0)
-    const list = w.meta.find((m) => (m.text ?? '').includes('Bracelet 1\n'))
-    expect(list?.text).toContain('Bracelet 12')
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 15 messages to this customer/.test(x.note ?? ''))).toBe(true)
+    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+    expect(w.meta.some((m) => (m.text ?? '').includes('Bracelet 1\n'))).toBe(false)
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 15 messages to this customer.*carousel with their photos/.test(x.note ?? ''))).toBe(true)
   })
 
   // The owner, 12 Dec 2026: "the carousel also will have the safety limit, and one by one also".
   it('"Carousel" saved before: the safety limit holds too', async () => {
     const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14, ...heldPage })
     await run(admin)
-    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBe(0)
+    expect(w.meta.some((m) => (m.text ?? '').includes('Bracelet 1\n'))).toBe(false)
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 

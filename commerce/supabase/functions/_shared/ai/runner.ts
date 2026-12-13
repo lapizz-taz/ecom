@@ -420,8 +420,10 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
         before ??= await recentSent(deps, conversationId)
         const need = carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) : Math.min(cards.length, ONE_BY_ONE_MAX) * 2
         if (before + sent + need > SEND_LIMIT) {
-          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went as one text message (at most ${SEND_LIMIT} in 15 minutes)` })
-          sent += await sendRecorded(cards, () => sendCardsAsText(graph, target, cards))
+          // Never a list of names without photos on Messenger or Instagram (the owner, 13 Dec 2026): one carousel per
+          // 10 products is one message, as few as a text would be.
+          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went ${onMeta ? 'in one carousel with their photos' : 'as one text message'} (at most ${SEND_LIMIT} in 15 minutes)` })
+          sent += await sendRecorded(cards, () => (onMeta ? sendCarousel(graph, target, cards, view) : sendCardsAsText(graph, target, cards)))
           continue
         }
       }
@@ -438,6 +440,15 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       sent += r.sent
       if (r.sent) await worked()
       if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
+      // On Messenger and Instagram the products that could not go one by one (out of time in this call, or past the
+      // first 5) go now, in a carousel with their photos: never as a list of names without photos (the owner's live
+      // chat, 13 Dec 2026: the first ring with its photo, then the others as one long text).
+      if (onMeta && (r.rest.length || extra.length)) {
+        const left = [...r.rest, ...extra]
+        turn.state.steps.push({ tool: 'delivery', note: `${left.length} more product${left.length === 1 ? '' : 's'} went in a carousel with their photos` })
+        sent += await sendRecorded(left, () => sendCarousel(graph, target, left, view))
+        continue
+      }
       if (r.rest.length) {
         const words = extra.map(cardText).join('\n\n')
         rest = { cards: r.rest, after: extra.length ? [words.length > 1990 ? `${words.slice(0, 1989)}…` : words] : [], lang: turn.lang, at: new Date().toISOString() }
@@ -465,7 +476,10 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
 /** What is left of an answer, in one message as text and then the words after it (when it cannot go in a later call). */
 async function sendRestAsText(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, rest: Unsent): Promise<number> {
   let sent = 0
-  for (const r of await sendCardsAsText(graph, target, rest.cards)) {
+  // Messenger and Instagram: a carousel with the photos, never names without photos.
+  const onMeta = target.platform === 'FACEBOOK' || target.platform === 'INSTAGRAM'
+  const view = VIEW[rest.lang as Lang] ?? VIEW.EN
+  for (const r of await (onMeta ? sendCarousel(graph, target, rest.cards, view) : sendCardsAsText(graph, target, rest.cards))) {
     await record(deps, conversationId, 'AI', r)
     sent++
   }

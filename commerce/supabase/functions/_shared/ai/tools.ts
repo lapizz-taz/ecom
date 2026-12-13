@@ -652,6 +652,8 @@ const TOOLS: Record<string, Tool> = {
   },
 
   async place_order(args, deps, state) {
+    // AI Controls → Take orders off: nothing is placed, not even a summary shown before it was switched off.
+    if (!deps.context.settings.can_take_orders) return { error: 'This shop does not let the assistant take orders: hand over.' }
     const pending = deps.pendingAtStart
     if (!pending || pending.kind !== 'NEW_ORDER' || !state.pending || state.pending.id !== pending.id) {
       return { error: 'There is no order summary the customer has seen yet. Call prepare_order and send its summary first.' }
@@ -824,6 +826,7 @@ const TOOLS: Record<string, Tool> = {
   },
 
   async apply_order_change(args, deps, state) {
+    if (!deps.context.settings.can_change_orders) return { error: 'This shop does not let the assistant change orders: hand over.' }
     const pending = deps.pendingAtStart
     if (!pending || pending.kind !== 'CHANGE_ORDER' || !state.pending || state.pending.id !== pending.id) {
       return { error: 'There is no change summary the customer has seen yet. Call prepare_order_change first.' }

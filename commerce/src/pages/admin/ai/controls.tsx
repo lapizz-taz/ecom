@@ -5,7 +5,6 @@ import { AiControls } from '@/features/ai-messaging/ai-controls'
 import { PageHead, Panel, Waiting } from '@/features/ai-messaging/parts'
 import { ShowProductsFields, showOf } from '@/features/inbox/show-products'
 import { Link } from 'react-router'
-import { trainingView } from '@/services/ai-training'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -35,21 +34,19 @@ function Row({ label, hint, checked, disabled, onChange }: { label: string; hint
 /**
  * AI Messaging → AI Controls: everything that turns Fullfilio AI on or off and decides how it answers, on one page
  * (11 Dec 2026, at the owner's word: not on the dashboard, a page of its own in the side menu). Two switches at the
- * top, AI replies and AI comment replies, each with what it is doing now; the rest is below as advanced settings. The
- * reply language, what it may do with orders and how it shows products are part of the training, so they reach
- * customers after Publish, which lives on its own page, Version Control (the note at the bottom says when something waits).
+ * top, AI replies and AI comment replies, each with what it is doing now; the rest is below as advanced settings. Every
+ * setting here reaches customers the moment it is saved (13 Dec 2026, the owner: no draft, no extra Publish): the server
+ * writes the reply language, the order switches and Showing products into the published version too
+ * (20261231001700_ai_controls_live.sql). The shop's own training still goes through Version Control.
  */
 export default function AiControlsPage() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
-  // How many changes to the training wait to be published (the versions live on their own page, Version Control).
-  const training = useQuery({ queryKey: ['ai-training'], queryFn: trainingView, retry: false })
-  const waiting = training.data?.unpublished?.total ?? 0
   const v = view.data
   const done = (next: Awaited<ReturnType<typeof aiSettingsView>>) => {
     qc.setQueryData(['ai-settings'], next)
     void qc.invalidateQueries({ queryKey: ['ai-training'] })
-    toast.success('Saved')
+    toast.success('Saved. Customers get it with their next message')
   }
   const save = useMutation({ mutationFn: (patch: Partial<AiSettings>) => aiSettingsSave(patch), onSuccess: done, onError: (e) => toast.error(toUserMessage(e)) })
   const saveProducts = useMutation({ mutationFn: aiProductsSave, onSuccess: done, onError: (e) => toast.error(toUserMessage(e)) })
@@ -93,9 +90,8 @@ export default function AiControlsPage() {
             )}
           </div>
           <p className="text-xs text-muted-foreground" data-testid="controls-versions-note">
-            The switches at the top work the moment you press them. How it replies and Showing products are part of your AI training: customers get a change after you publish it in{' '}
-            <Link to="/admin/ai/versions" className="text-primary hover:underline">Version Control</Link>
-            {waiting > 0 ? ` (${waiting} change${waiting === 1 ? '' : 's'} not published yet).` : '.'}
+            Everything on this page works the moment you press it: customers get the change with their next message. Your training (notes, answers, documents, the product map) is published in{' '}
+            <Link to="/admin/ai/versions" className="text-primary hover:underline">Version Control</Link>.
           </p>
         </>
       )}

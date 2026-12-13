@@ -542,10 +542,11 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   text = humanize(text.trim(), lang)
   // In the customer's language: a reply the model wrote in the other script is written again in the right one (the
   // owner's live chat, 9 Dec 2026: English messages answered in Bangla script).
-  if (text && wrongScript(text, lang) && !(deps.deadline && Date.now() > deps.deadline)) {
+  const fixedLang = ['EN', 'BANGLISH'].includes(String(context.settings.reply_language ?? 'AUTO'))
+  if (text && wrongScript(text, lang, fixedLang) && !(deps.deadline && Date.now() > deps.deadline)) {
     const fixed = await inLanguage(deps.gemini, text, lang).catch(() => null)
     if (fixed) add(fixed.usage)
-    if (fixed?.text && !wrongScript(fixed.text, lang) && !unsafeReply(fixed.text)) {
+    if (fixed?.text && !wrongScript(fixed.text, lang, fixedLang) && !unsafeReply(fixed.text)) {
       text = humanize(fixed.text, lang)
       state.steps.push({ tool: 'language', note: `The reply was in the wrong language: written again in ${lang === 'EN' ? 'English' : lang === 'BN' ? 'Bangla' : 'Banglish'}` })
     }

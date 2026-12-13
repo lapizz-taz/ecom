@@ -1,5 +1,5 @@
 {
-  "migrations": 262,
-  "last": "20261231001600_od_rider_areas.sql",
-  "sha256": "25a8593eee850c18e800e375ed45075df4646ea4040a5c0cd1438c393a6daf9a"
+  "migrations": 263,
+  "last": "20261231001700_ai_controls_live.sql",
+  "sha256": "1b354887e1e85db36e88ce65701d1310eab985326766b206cbf97692f573d57b"
 }

@@ -1351,6 +1351,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   say "Please contact Fullfilio support." (no more "Run the latest SQL in Supabase"). Delivery zones read on a phone ("1 day", no Sort order box).
   Not approved, unchanged: the SSLCommerz sandbox switch (5), courier automation's switch (7), the courier sandbox switch (8), the Own Delivery
   name lock (9). Every store with saved settings was on these values (checked live), so no store's value changes.
+- AI Controls work at once, and products never go as a text list (13 Dec 2026; SQL `20261231001700_ai_controls_live.sql`). Live on
+  Sonar, Bangla chosen in AI Controls got Banglish replies: the server that answers customers reads the published training version,
+  and AI Controls only changed the draft, so nothing chosen there reached customers without Publish. Now reply language, Take
+  orders, Track orders, Change and cancel orders and Showing products are written into the live version the moment they are
+  saved (a trigger on ai_settings; no new version, no Publish; the training itself, notes, answers, documents and the map, is
+  still published in Version Control). Every choice was tested to change what the customer gets: Bangla or English or Banglish
+  fixed holds (a reply in the other one is written again before it goes); Take orders off places nothing, also on a plain yes;
+  Track orders off looks nothing up; Change and cancel off refuses both. Also live on Sonar (set to One by one): the first ring
+  went with its photo and the other three as text, because the call ran out of time. On Messenger and Instagram the products
+  that do not go one by one (past the first ones, out of time, or over the safety limit) now go in a carousel with their
+  photos, never as names without photos; only a carousel Meta refuses falls back to text. WhatsApp and the website chat unchanged.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

@@ -2033,3 +2033,65 @@ describe('AI assistant: a note the customer asks for', () => {
     expect(r.text).toContain('Note: gift box')
   })
 })
+
+// The owner's live test on Sonar's Messenger, 13 Dec 2026: Bangla chosen in AI Controls → How it replies, then "Collection
+// show", "Me", "Ki ki ase" got a Banglish reply. The choice had waited in the draft (fixed in SQL, 20261231001700); here,
+// each AI Controls choice is checked where the engine uses it, with the owner's own messages.
+describe('AI Controls: each choice changes what the customer gets', () => {
+  const live = [msg('m1', 'IN', 'Collection show', 30), msg('m2', 'IN', 'Me', 25), msg('m3', 'IN', 'Ki ki ase', 20)]
+  const banglish = 'Amader kache sundor sob jewellery collection ache, apni ki dhoroner jewellery dekhte chan?'
+  const withSettings = (s: Partial<AiContext['settings']>) => context(live, { settings: { ...context([]).settings, ...s } })
+
+  it('Bangla: always Bangla script, even to Banglish messages (a Banglish reply is written again in Bangla)', async () => {
+    const g = fakeGemini([{ text: banglish }, { text: 'আমাদের কাছে সুন্দর সব জুয়েলারি কালেকশন আছে। আপনি কী ধরনের জুয়েলারি দেখতে চান?' }])
+    const r = await runTurn(withSettings({ reply_language: 'BN' }), { env: env(), gemini: gem(g.f), now: () => now })
+    expect(r.text).toBe('আমাদের কাছে সুন্দর সব জুয়েলারি কালেকশন আছে। আপনি কী ধরনের জুয়েলারি দেখতে চান?')
+    expect(r.state.steps.some((s) => s.tool === 'language')).toBe(true)
+    // The model is told to write in Bangla script.
+    expect(JSON.stringify(g.requests[0])).toMatch(/Bangla script/i)
+  })
+
+  it('English: always English; Banglish: always Bangla in English letters; Customer\'s language: Banglish to Banglish', async () => {
+    const en = fakeGemini([{ text: banglish }, { text: 'We have a lovely jewellery collection. What kind of jewellery would you like to see?' }])
+    expect((await runTurn(withSettings({ reply_language: 'EN' }), { env: env(), gemini: gem(en.f), now: () => now })).text)
+      .toBe('We have a lovely jewellery collection. What kind of jewellery would you like to see?')
+    const bgl = fakeGemini([{ text: 'আমাদের কাছে সুন্দর কালেকশন আছে।' }, { text: 'Amader kache sundor collection ache.' }])
+    expect((await runTurn(context([msg('m1', 'IN', 'আপনাদের কী কী আছে?', 5)], { settings: { ...context([]).settings, reply_language: 'BANGLISH' } }), { env: env(), gemini: gem(bgl.f), now: () => now })).text)
+      .toBe('Amader kache sundor collection ache.')
+    const auto = fakeGemini([{ text: banglish }])
+    const a = await runTurn(withSettings({ reply_language: 'AUTO' }), { env: env(), gemini: gem(auto.f), now: () => now })
+    expect(a.text).toBe(banglish)
+    expect(auto.requests).toHaveLength(1)
+  })
+
+  it('Take orders off: no summary is prepared and a "yes" places nothing', async () => {
+    const g = fakeGemini([{ calls: [{ name: 'prepare_order', args: { items: [{ variant_id: 'v-silver', quantity: 1 }], name: 'Nadia', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' } }] }, { text: 'Amader team apnar sathe jogajog korbe.' }])
+    const e = env()
+    const r = await runTurn(context([msg('m1', 'IN', 'Moon Ring silver nibo, Nadia, 01711000701, House 9, Road 2, Mirpur 10, Dhaka', 5)], { settings: { ...context([]).settings, can_take_orders: false } }), { env: e, gemini: gem(g.f), now: () => now })
+    expect(r.state.pending).toBeNull()
+    expect(String(r.state.steps.find((s) => s.tool === 'prepare_order')?.result ?? '')).toMatch(/does not let the assistant take orders/)
+
+    const pending: Pending = { id: 'pend-off', kind: 'NEW_ORDER', items: [{ variant_id: 'v-silver', quantity: 1 }], customer: { name: 'Nadia', phone: '01711000701', address: 'House 9, Road 2, Mirpur 10, Dhaka' },
+      total: 1310, summary: 'Order summary …', created_at: at(60), presented_at: at(50) }
+    const e2 = env()
+    await runTurn(context([msg('s', 'OUT', 'Order summary …', 50), msg('y', 'IN', 'ji confirm', 5)], { settings: { ...context([]).settings, can_take_orders: false }, state: { memory: {}, pending, language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } }),
+      { env: e2, gemini: gem(fakeGemini([{ text: 'Amader team apnar sathe jogajog korbe.' }]).f), now: () => now })
+    expect(e2.placed).toHaveLength(0)
+  })
+
+  it('Track orders off: orders are not looked up; Change and cancel orders off: an order is not cancelled', async () => {
+    let looked = 0
+    const g = fakeGemini([{ calls: [{ name: 'find_orders', args: { order_number: 'W10501', phone: '01711000701' } }] }, { text: 'Amader team apnake janabe.' }])
+    const r = await runTurn(context([msg('m1', 'IN', 'amar order W10501 kothay? 01711000701', 5)], { settings: { ...context([]).settings, can_track_orders: false } }),
+      { env: env({ findOrders: async () => { looked++; return { verified_by: 'NUMBER_AND_PHONE', orders: [order()], needs: [] } } }), gemini: gem(g.f), now: () => now })
+    expect(looked).toBe(0)
+    expect(String(r.state.steps.find((s) => s.tool === 'find_orders')?.result ?? '')).toMatch(/does not let the assistant track orders/)
+
+    let cancelled = 0
+    const c = fakeGemini([{ calls: [{ name: 'cancel_order', args: { order_number: 'W10501', words: 'order ta cancel koren' } }] }, { text: 'Amader team dekhbe.' }])
+    const rc = await runTurn(context([msg('m1', 'IN', 'order ta cancel koren', 5)], { settings: { ...context([]).settings, can_change_orders: false }, state: { memory: {}, pending: null, language: 'BANGLISH', verified_order_ids: ['o1'], answered_until: null } }),
+      { env: env({ cancelOrder: async () => { cancelled++; return { ok: true } } } as Partial<ToolEnv>), gemini: gem(c.f), now: () => now })
+    expect(cancelled).toBe(0)
+    expect(String(rc.state.steps.find((s) => s.tool === 'cancel_order')?.result ?? '')).toMatch(/does not let the assistant cancel orders/)
+  })
+})

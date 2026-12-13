@@ -128,11 +128,17 @@ function latinSentence(text: string): boolean {
  * live chat, 9 Dec 2026: the customer wrote in English and was answered in Bangla), or none in one that should be
  * Bangla. A Bangla product name inside an English sentence does not count (letters, not a word or two, decide).
  */
-export function wrongScript(text: string, lang: Lang): boolean {
+export function wrongScript(text: string, lang: Lang, fixed = false): boolean {
   const bangla = (text.match(/[\u0980-\u09E5]/g) ?? []).length
   const latin = (text.replace(/https?:\/\/\S+/g, '').match(LATIN) ?? []).length
   if (lang === 'BN') return bangla === 0 && latin >= 20
-  return bangla >= 4 && bangla > (bangla + latin) * 0.3
+  if (bangla >= 4 && bangla > (bangla + latin) * 0.3) return true
+  // Both in English letters: English asked and the reply is Banglish, or the other way round (13 Dec 2026: every reply
+  // language in AI Controls must hold). Only when the shop fixed the language (Auto follows the customer, whose short
+  // messages cannot tell the two apart) and the reply is long enough to tell; product names and prices decide nothing.
+  if (!fixed || latin < 20) return false
+  const said = detectLanguage(text.replace(/https?:\/\/\S+/g, ''))
+  return (lang === 'EN' && said === 'BANGLISH') || (lang === 'BANGLISH' && said === 'EN')
 }
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
