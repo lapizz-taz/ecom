@@ -20,13 +20,13 @@ export function showOf(saved: Partial<AiShowProducts> | null | undefined): AiSho
 }
 
 /** Always on, whichever way is chosen (the owner, 12 Dec 2026: "so that error never comes up"). */
-const LIMIT = 'Safety limit, only on a Page Meta put on hold in the last 20 days: never more than 15 messages to one customer in 15 minutes; anything more goes as one text list. Other Pages have no limit.'
+const LIMIT = 'Safety limit, only on a Page Meta put on hold in the last 20 days: never more than 15 messages to one customer in 15 minutes. Other Pages have no limit.'
 
-// Error #17765 (12 Dec 2026): sending every product as its own photo and words put a Page on hold at Meta, so that way
-// is gone; one by one stops at 5. The safety limit holds for both.
+// Never a list of names without photos (the owner, 13 Dec 2026): Carousel sends every product in carousels, One by one
+// every product as its own photo and words (never a carousel). The safety limit holds for both.
 const SENDS: Array<{ value: AiProductSend; label: string; hint: string }> = [
-  { value: 'CAROUSEL_LIMIT', label: 'Carousel', hint: `Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words. ${LIMIT}` },
-  { value: 'ONE_BY_ONE', label: 'One by one', hint: `Each product as its photo, then its name and price, for the first 5. Any more go together in one text message. ${LIMIT}` },
+  { value: 'CAROUSEL_LIMIT', label: 'Carousel', hint: `Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words. ${LIMIT} At the limit they still go in one carousel.` },
+  { value: 'ONE_BY_ONE', label: 'One by one', hint: `Every product as its own photo, then its name and price. Never a carousel. ${LIMIT} At the limit, what fits goes one by one and the rest is offered ("Aro 3 ta ache. Dekhte chaile bolun.").` },
 ]
 
 const AMOUNTS: Array<{ value: number; label: string; hint: string }> = [

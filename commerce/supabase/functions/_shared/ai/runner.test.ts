@@ -75,6 +75,8 @@ interface Setup {
   recent?: number
   /** What ai_hold_wait answers (SQL 26). Without it the SQL is "not installed": the chat goes to the team as before. */
   hold?: { waiting?: boolean; ended?: boolean }
+  /** The database keeps the products left for the next call (SQL 10) and calls the server back. */
+  unsent?: boolean
 }
 
 function world(s: Setup): { admin: SupabaseClient; w: World } {
@@ -100,6 +102,7 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
     ai_save_transcript: () => null,
     ai_unsent_stop: () => null,
     ...(s.hold ? { ai_hold_wait: () => s.hold } : {}),
+    ...(s.unsent ? { ai_unsent_save: () => null, ai_kick: () => true } : {}),
   }
   const table = (name: string) => {
     const row = name === 'platform_settings' ? { value: { enabled: true, providers: s.providers ?? [{ id: 'GEMINI', on: true, model: 'gemini-3.5-flash-lite' }] } }
@@ -388,12 +391,31 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
 
   // The owner's live chat, 13 Dec 2026: the first ring with its photo, then the others as text. Never again on Messenger
   // or Instagram: the ones past the first 5 go in a carousel with their photos.
-  it('"One by one": the first ones as photos (3 in the first call), the other 5 in a carousel with theirs, never names without photos', async () => {
+  // The owner's live chat, 13 Dec 2026, One by one chosen: the first bracelet with its photo, then the others in a
+  // carousel. One by one is never a carousel and never a list of names: every product as its photo and its words.
+  const products = (w: World) => w.meta.filter((m) => /Bracelet \d/.test(m.text ?? ''))
+  const listed = (w: World) => w.meta.some((m) => ((m.text ?? '').match(/Bracelet \d+/g) ?? []).length > 1)
+  it('"One by one": the first 3 go as photo and words in this call, the other 5 wait for the next calls (one by one too): no carousel, no list', async () => {
+    const { admin, w } = show(8, { send: 'ONE_BY_ONE', unsent: true })
+    await run(admin)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBe(3)
+    expect(products(w)).toHaveLength(3)
+    expect(listed(w)).toBe(false)
+    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
+    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 4', 'Bracelet 5', 'Bracelet 6', 'Bracelet 7', 'Bracelet 8'])
+    // The question which one to order waits for the last of them.
+    expect(saved.after.join(' ')).toMatch(/order korte chan/)
+    expect(sentTexts(w)).not.toMatch(/order korte chan/)
+  })
+
+  it('"One by one" where the database cannot keep the rest: every product still goes as its photo and words in this call', async () => {
     const { admin, w } = show(8, { send: 'ONE_BY_ONE' })
     await run(admin)
-    expect(photos(w)).toBe(3)
-    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([5])
-    expect(w.meta.some((m) => /Bracelet [45678]/.test(m.text ?? ''))).toBe(false)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBe(8)
+    expect(listed(w)).toBe(false)
+    for (let i = 1; i <= 8; i++) expect(sentTexts(w)).toContain(`Bracelet ${i}`)
   })
 
   it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go in one carousel (one message), with their photos', async () => {
@@ -414,11 +436,15 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 
-  it('"One by one": the safety limit holds too', async () => {
+  it('"One by one" on a Page Meta held: what the limit leaves room for goes one by one, the rest is offered (never a carousel or a list)', async () => {
     const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12, ...heldPage })
     await run(admin)
-    expect(w.meta.some((m) => m.attachment)).toBe(false)
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer/.test(x.note ?? ''))).toBe(true)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(listed(w)).toBe(false)
+    // 3 messages of room (the yes took one of them): one product, its photo and its words, then the offer.
+    expect(photos(w)).toBe(1)
+    expect(sentTexts(w)).toContain('Aro 3 ta ache. Dekhte chaile bolun.')
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer.*1 of the 4 products went one by one and the other 3 were offered/.test(x.note ?? ''))).toBe(true)
   })
 
   // The owner, 12 Dec 2026: "after hold only", most Pages have no limit. A Page never held, or held over 20 days ago,

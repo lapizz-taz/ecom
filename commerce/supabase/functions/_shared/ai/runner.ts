@@ -5,11 +5,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { callsMade } from '../calls.ts'
 import type { BookingJson, BookResult, BusinessInfo, DaySlots } from './services.ts'
-import { type CardInput, cardText, CAROUSEL_SIZE, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsAsText, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
+import { type CardInput, CAROUSEL_SIZE, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
-import { notShown } from './availability.ts'
+import { leftText, notShown } from './availability.ts'
 import { runTurn, type TurnResult } from './engine.ts'
 import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
@@ -220,8 +220,6 @@ const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send 
  * products). While Meta holds the Page, nothing is tried there for 20 minutes after its last refusal (Meta's holds
  * lasted about 15 to 20 minutes); the chat stays with the assistant, which tries again by itself then (waitOutHold).
  */
-/** At most this many products go one by one with their photos; the rest go in one text message. */
-export const ONE_BY_ONE_MAX = 5
 /** CAROUSEL_LIMIT: at most this many assistant messages to one customer in LIMIT_WINDOW_MS. */
 export const SEND_LIMIT = 15
 export const LIMIT_WINDOW_MS = 15 * 60_000
@@ -418,12 +416,35 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // in 15 minutes, they go as one text message with every name, price and link.
       if (limited && target.platform !== 'WEB') {
         before ??= await recentSent(deps, conversationId)
-        const need = carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) : Math.min(cards.length, ONE_BY_ONE_MAX) * 2
-        if (before + sent + need > SEND_LIMIT) {
-          // Never a list of names without photos on Messenger or Instagram (the owner, 13 Dec 2026): one carousel per
-          // 10 products is one message, as few as a text would be.
-          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went ${onMeta ? 'in one carousel with their photos' : 'as one text message'} (at most ${SEND_LIMIT} in 15 minutes)` })
-          sent += await sendRecorded(cards, () => (onMeta ? sendCarousel(graph, target, cards, view) : sendCardsAsText(graph, target, cards)))
+        const room = SEND_LIMIT - before - sent
+        if (carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) > room : cards.length * 2 > room) {
+          if (carousel) {
+            // Never a list of names without photos on Messenger or Instagram (the owner, 13 Dec 2026): one carousel per
+            // 10 products is one message, as few as a text would be.
+            turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went in one carousel with their photos (at most ${SEND_LIMIT} in 15 minutes)` })
+            sent += await sendRecorded(cards, () => sendCarousel(graph, target, cards, view))
+            continue
+          }
+          // One by one (the store's choice): never a carousel and never a list of names (the owner, 13 Dec 2026). As
+          // many go, each as its photo and its words, as the limit leaves room for; the others are offered ("Aro 6 ta
+          // ache. Dekhte chaile bolun.") and count as not shown, so "aro dekhan" brings them.
+          const fit = Math.max(0, Math.floor(room / 2))
+          const now = cards.slice(0, fit)
+          const held: CardInput[] = cards.slice(fit)
+          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so ${now.length} of the ${cards.length} products went one by one and the other ${held.length} were offered (at most ${SEND_LIMIT} in 15 minutes)` })
+          if (now.length) {
+            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(now.length),
+              next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
+            sent += r.sent
+            if (r.sent) await worked()
+            if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
+            held.unshift(...r.rest)
+          }
+          turn.state.memory = notShown(turn.state.memory, held.map((c) => c.product_id ?? '').filter(Boolean))
+          const offer = leftText(held.length, turn.lang as Lang)
+          const r = await sendMessage(graph, target, { text: offer })
+          await record(deps, conversationId, autoKind, { body: offer, external_id: r.external_id, attachments: r.attachments })
+          sent++
           continue
         }
       }
@@ -431,30 +452,15 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
         sent += await sendRecorded(cards, () => sendCarousel(graph, target, cards, view))
         continue
       }
-      // One by one, each as its photo and then its words: at most 5 (the website chat: all of them); the others after
-      // them in one text message.
-      const cap = target.platform === 'WEB' ? cards.length : ONE_BY_ONE_MAX
-      const extra = cards.slice(cap)
-      const r = await sendProducts(deps, conversationId, graph, target, cards.slice(0, cap), turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
+      // One by one, each as its photo and then its words, every one of them (the owner, 13 Dec 2026: One by one is never
+      // a carousel and never a list of names). What does not fit in this call (its time, its requests) goes in the next
+      // calls, one by one too (ai_conversations.unsent), and the words after them wait with them.
+      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
         next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
       sent += r.sent
       if (r.sent) await worked()
       if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
-      // On Messenger and Instagram the products that could not go one by one (out of time in this call, or past the
-      // first 5) go now, in a carousel with their photos: never as a list of names without photos (the owner's live
-      // chat, 13 Dec 2026: the first ring with its photo, then the others as one long text).
-      if (onMeta && (r.rest.length || extra.length)) {
-        const left = [...r.rest, ...extra]
-        turn.state.steps.push({ tool: 'delivery', note: `${left.length} more product${left.length === 1 ? '' : 's'} went in a carousel with their photos` })
-        sent += await sendRecorded(left, () => sendCarousel(graph, target, left, view))
-        continue
-      }
-      if (r.rest.length) {
-        const words = extra.map(cardText).join('\n\n')
-        rest = { cards: r.rest, after: extra.length ? [words.length > 1990 ? `${words.slice(0, 1989)}…` : words] : [], lang: turn.lang, at: new Date().toISOString() }
-      } else if (extra.length) {
-        sent += await sendRecorded(extra, () => sendCardsAsText(graph, target, extra))
-      }
+      if (r.rest.length) rest = { cards: r.rest, after: [], lang: turn.lang, at: new Date().toISOString() }
       continue
     }
     const body = o.kind === 'text' ? o.text : o.caption ?? ''
@@ -474,18 +480,20 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
 }
 
 /** What is left of an answer, in one message as text and then the words after it (when it cannot go in a later call). */
-async function sendRestAsText(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, rest: Unsent): Promise<number> {
+async function sendRestAsText(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, rest: Unsent, turn: TurnResult): Promise<number> {
   let sent = 0
-  // Messenger and Instagram: a carousel with the photos, never names without photos.
-  const onMeta = target.platform === 'FACEBOOK' || target.platform === 'INSTAGRAM'
-  const view = VIEW[rest.lang as Lang] ?? VIEW.EN
-  for (const r of await (onMeta ? sendCarousel(graph, target, rest.cards, view) : sendCardsAsText(graph, target, rest.cards))) {
-    await record(deps, conversationId, 'AI', r)
-    sent++
+  // Each as its photo and its words, as many as this call still has room for; the others are offered ("Aro 3 ta ache.
+  // Dekhte chaile bolun.") and count as not shown. Never a carousel or a list of names (the owner, 13 Dec 2026).
+  const r = await sendProducts(deps, conversationId, graph, target, rest.cards, rest.lang, 'AI', { max: roomFor(rest.cards.length) })
+  sent += r.sent
+  const after = [...rest.after]
+  if (r.rest.length) {
+    turn.state.memory = notShown(turn.state.memory, r.rest.map((c) => c.product_id ?? '').filter(Boolean))
+    after.unshift(leftText(r.rest.length, rest.lang as Lang))
   }
-  for (const text of rest.after) {
-    const r = await sendMessage(graph, target, { text })
-    await record(deps, conversationId, 'AI', { body: text, external_id: r.external_id, attachments: r.attachments })
+  for (const text of after) {
+    const m = await sendMessage(graph, target, { text })
+    await record(deps, conversationId, 'AI', { body: text, external_id: m.external_id, attachments: m.attachments })
     sent++
   }
   return sent
@@ -682,7 +690,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       let later = false
       if (out.rest) {
         later = await rpc(deps.admin, 'ai_unsent_save', { p_conversation: conversationId, p_unsent: out.rest }).then(() => true, () => false)
-        if (!later) sent += await sendRestAsText(deps, conversationId, graph, (await sendTarget(deps, conversationId)).target, out.rest)
+        if (!later) sent += await sendRestAsText(deps, conversationId, graph, (await sendTarget(deps, conversationId)).target, out.rest, turn)
       }
       // What the earlier answer still had to send is over (this answer's own rest took its place when it has one).
       if (waiting && !later) await rpc(deps.admin, 'ai_unsent_stop', { p_conversation: conversationId, p_at: waiting.at }).catch(() => undefined)
