@@ -1351,7 +1351,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   say "Please contact Fullfilio support." (no more "Run the latest SQL in Supabase"). Delivery zones read on a phone ("1 day", no Sort order box).
   Not approved, unchanged: the SSLCommerz sandbox switch (5), courier automation's switch (7), the courier sandbox switch (8), the Own Delivery
   name lock (9). Every store with saved settings was on these values (checked live), so no store's value changes.
-- AI Controls work at once, and products never go as a text list (13 Dec 2026; SQL `20261231001700_ai_controls_live.sql`). Live on
+- AI Controls work at once, and products never go as a text list (13 Dec 2026; published 13 Dec 2026, live 767aa7b, its build passed; SQL
+  `20261231001700_ai_controls_live.sql` run on the live database by the owner, checked: the trigger, and both stores' live version matches). Live on
   Sonar, Bangla chosen in AI Controls got Banglish replies: the server that answers customers reads the published training version,
   and AI Controls only changed the draft, so nothing chosen there reached customers without Publish. Now reply language, Take
   orders, Track orders, Change and cancel orders and Showing products are written into the live version the moment they are
