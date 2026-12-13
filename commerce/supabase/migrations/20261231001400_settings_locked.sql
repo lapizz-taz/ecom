@@ -96,6 +96,9 @@ declare
   v_old text := replace(pg_get_functiondef(p_fn::regprocedure), E'\r', '');
   v_hits int;
 begin
+  -- A copy and paste can turn line ends into \r\n; the function's own text has \n.
+  p_from := replace(p_from, E'\r', '');
+  p_to := replace(p_to, E'\r', '');
   if position(p_to in v_old) > 0 then
     return; -- already patched
   end if;
