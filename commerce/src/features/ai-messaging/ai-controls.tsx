@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { aiAccess, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
 import { commentSettings, commentSettingsSave, type CommentSettingsView } from '@/services/comment-replies'
-import { BrandLogo } from '@/components/brand/brand-logo'
+import { BrandLogo, BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
 /** Fullfilio's AI for this business: on or off, in plain switches. Each one is saved the moment it is pressed. */
 export const AI_NAME = 'Fullfilio AI'
@@ -44,14 +44,18 @@ export function aiStatus(v: AiSettingsView, comments: CommentSettingsView | null
   return { on: false, text: 'Off: your team answers everything' }
 }
 
-function Row({ label, hint, children, indent }: { label: string; hint?: string; children: React.ReactNode; indent?: boolean }) {
+/**
+ * One setting: its name (with a brand logo when it is a channel) and a short hint on the left, the control on the right.
+ * `stack`: a wide control (a dropdown) goes under the text on a phone, so the text keeps the whole width.
+ */
+function Row({ label, icon, hint, children, stack }: { label: string; icon?: React.ReactNode; hint?: string; children: React.ReactNode; stack?: boolean }) {
   return (
-    <div className={cn('flex min-h-11 items-center justify-between gap-4 py-2', indent && 'pl-4')}>
+    <div className={cn('flex min-h-12 gap-x-4 gap-y-2 py-2.5', stack ? 'flex-col sm:flex-row sm:items-center sm:justify-between' : 'items-center justify-between')}>
       <span className="min-w-0">
-        <span className="block text-sm">{label}</span>
-        {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
+        <span className="flex min-w-0 items-center gap-2 text-sm">{icon}<span className="truncate">{label}</span></span>
+        {hint && <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{hint}</span>}
       </span>
-      <span className="shrink-0">{children}</span>
+      <span className={cn('shrink-0', stack && 'sm:w-auto')}>{children}</span>
     </div>
   )
 }
@@ -64,8 +68,8 @@ function TopSwitch({ id, label, about, state, checked, disabled, onChange }: {
     <div className="flex items-start justify-between gap-4 rounded-md border p-4" data-testid={id}>
       <div className="min-w-0">
         <p className="text-base font-medium">{label}</p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm" data-testid={`${id}-status`}>
-          <span className={cn('size-1.5 shrink-0 rounded-full', state.working ? 'bg-emerald-500' : state.on ? 'bg-amber-500' : 'bg-muted-foreground/50')} aria-hidden />
+        <p className="mt-1 flex items-start gap-1.5 text-sm" data-testid={`${id}-status`}>
+          <span className={cn('mt-[7px] size-1.5 shrink-0 rounded-full', state.working ? 'bg-emerald-500' : state.on ? 'bg-amber-500' : 'bg-muted-foreground/50')} aria-hidden />
           <span className={state.working ? '' : 'text-muted-foreground'}>{state.text}</span>
         </p>
         <p className="mt-1 text-xs text-muted-foreground">{about}</p>
@@ -135,24 +139,27 @@ export function AiControls() {
 
       <div className="rounded-md border p-4 sm:p-5" data-testid="ai-advanced">
         <h2 className="text-sm font-medium">Advanced settings</h2>
-        <p className="text-xs text-muted-foreground">Which channels it answers on, when it comes back after your team, and what it does with comments. Each is saved when you press it.</p>
+        <p className="text-xs text-muted-foreground">Each change is saved when you press it.</p>
         <div className="mt-2 grid gap-x-10 lg:grid-cols-2">
           <div>
             <h3 className="mt-2 border-b pb-1.5 text-xs text-muted-foreground">Chats</h3>
             <div className="divide-y">
               {v.channels.map((ch) => (
-                <Row key={ch.id} label={`${PLATFORM[ch.platform]?.label ?? ch.platform}: ${ch.name}`}
-                  hint={ch.status === 'DISCONNECTED' ? 'Not connected: connect it again under Messaging → Channels' : !v.settings.enabled ? 'Waits for AI replies to be on' : undefined}>
-                  <Switch aria-label={`Answer on ${ch.name}`} checked={ch.on} disabled={!manage || busy || ch.status === 'DISCONNECTED'} onCheckedChange={(on) => setChannel(ch.id, on)} />
+                <Row key={ch.id}
+                  // The channel's own logo before its name; one with no logo (the website chat) says what it is in words.
+                  label={brandOf(PLATFORM[ch.platform]?.label) ? ch.name : `${PLATFORM[ch.platform]?.label ?? ch.platform}: ${ch.name}`}
+                  icon={<BrandLogoFor value={PLATFORM[ch.platform]?.label ?? ch.platform} size={18} decorative={false} />}
+                  hint={ch.status === 'DISCONNECTED' ? 'Not connected. Connect it again in Messaging → Channels' : !v.settings.enabled ? 'Starts when AI replies is on' : undefined}>
+                  <Switch aria-label={`Answer on ${PLATFORM[ch.platform]?.label ?? ch.platform}: ${ch.name}`} checked={ch.on} disabled={!manage || busy || ch.status === 'DISCONNECTED'} onCheckedChange={(on) => setChannel(ch.id, on)} />
                 </Row>
               ))}
               {v.channels.length === 0 && (
                 <p className="py-2 text-xs text-muted-foreground">No channel is connected yet. <Link to="/admin/inbox/channels" className="text-primary hover:underline">Connect a Page</Link></p>
               )}
               {hasResume && (
-                <Row label="When your team has not answered" hint="A chat the AI passed to your team goes back to the AI after this long, and it answers the customer again.">
+                <Row stack label="If your team does not answer" hint="A chat the AI handed to your team comes back to the AI after this long.">
                   <Select value={String(v.settings.resume_after_minutes ?? 0)} onValueChange={(x) => saveResume.mutate(Number(x))} disabled={!manage || busy}>
-                    <SelectTrigger className="h-8 w-[13.5rem] text-sm" aria-label="When your team has not answered"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-9 w-full text-sm sm:h-8 sm:w-[12rem]" aria-label="When your team has not answered"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {RESUME_CHOICES.map(([m, label]) => <SelectItem key={m} value={String(m)}>{label}</SelectItem>)}
                       {!RESUME_CHOICES.some(([m]) => m === (v.settings.resume_after_minutes ?? 0)) && (
@@ -165,24 +172,24 @@ export function AiControls() {
             </div>
           </div>
           <div>
-            <h3 className="mt-2 flex items-center gap-1.5 border-b pb-1.5 text-xs text-muted-foreground"><BrandLogo brand="facebook" size={14} decorative /><BrandLogo brand="instagram" size={14} decorative />Comments on Facebook and Instagram</h3>
+            <h3 className="mt-2 flex items-center gap-1.5 border-b pb-1.5 text-xs text-muted-foreground"><BrandLogo brand="facebook" size={14} decorative /><BrandLogo brand="instagram" size={14} decorative />Comments</h3>
             {!c ? (
               <p className="py-3 text-xs text-muted-foreground">{comments.isLoading ? 'Loading…' : 'Comment replies are not set up for this business yet.'}</p>
             ) : (
               <div className="divide-y">
-                <Row label="Reply under comments" hint="A public answer under the customer's comment.">
+                <Row label="Reply under comments" hint="A public reply on the post.">
                   <Switch aria-label="Reply under comments" checked={c.settings.public.on} disabled={!c.can_manage || !allowed || busy}
                     onCheckedChange={(on) => saveComments.mutate({ public: { ...c.settings.public, on } })} />
                 </Row>
-                <Row label="Send the answer to their inbox" hint="One private message for each comment.">
+                <Row label="Send the answer to their inbox" hint="One private message per comment.">
                   <Switch aria-label="Send the answer to their inbox" checked={c.settings.private.on} disabled={!c.can_manage || !allowed || busy}
                     onCheckedChange={(on) => saveComments.mutate({ private: { ...c.settings.private, on } })} />
                 </Row>
-                <Row label="Remove bad comments" hint="Bad words, and the links, numbers or words you chose, are deleted or hidden.">
+                <Row label="Remove bad comments" hint="Bad words, links and numbers are hidden or deleted.">
                   <Switch aria-label="Remove bad comments" checked={c.settings.removal.on} disabled={!c.can_manage || busy}
                     onCheckedChange={(on) => saveComments.mutate({ removal: { on } })} />
                 </Row>
-                <p className="py-2 text-xs text-muted-foreground"><Link to="/admin/ai/comment-reply" className="text-primary hover:underline">Comment Reply</Link> has the wording, the price choice and each post's own settings.</p>
+                <p className="py-2.5 text-xs text-muted-foreground">Wording, price and each post's settings: <Link to="/admin/ai/comment-reply" className="text-primary hover:underline">Comment Reply</Link></p>
               </div>
             )}
           </div>

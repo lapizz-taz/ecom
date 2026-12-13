@@ -2720,10 +2720,17 @@ async function say(thread, payload, { expectRun = true, wait = 35000 } = {}) {
         const note = await page.getByTestId('controls-versions-note').innerText().catch(() => '')
         await page.mouse.move(0, 0)
         await shoot(page, '85-ai-controls-desk', true)
+        // The same page at phone width: the Advanced settings card (13 Dec 2026, the owner: "optimize this section").
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.waitForTimeout(600)
+        await page.getByTestId('ai-advanced').screenshot({ path: join(OUT, '85c-ai-advanced-phone.png') }).catch(() => {})
+        shots.push('85c-ai-advanced-phone')
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await page.waitForTimeout(400)
         step('AI Controls: two switches at the top, AI replies and AI comment replies, each with what it is doing now; off and on are saved at once; the rest is under Advanced settings',
           dashHasSwitches === 0 && /AI Controls/.test(controlsPage) && /How it replies/.test(controlsPage) && /Banglish \+ English/.test(controlsPage) && /Change and cancel orders/.test(controlsPage)
             && /Showing products/.test(controlsPage) && /How many at once/.test(controlsPage) && /AI replies/.test(controlsText) && /AI comment replies/.test(controlsText) && /Advanced settings/.test(controlsText)
-            && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText) && /Remove bad comments/.test(controlsText) && /When your team has not answered/.test(controlsText)
+            && /Reply under comments/.test(controlsText) && /Send the answer to their inbox/.test(controlsText) && /Remove bad comments/.test(controlsText) && /If your team does not answer/.test(controlsText)
             && wasOn && /^On: answering chats on \d+ channel/.test(onText.trim()) && offNow && /^Off: your team answers every chat/.test(offText.trim()) && onAgain && timer === 720
             && commentsWereOn !== null && (commentsWereOn ? /^Off/.test(commentsFlipped.trim()) && under === false && inbox === false : /^On: replies under the comment and in their inbox/.test(commentsFlipped.trim()) && under === true && inbox === true)
             && (commentsWereOn ? /^On/.test(commentsBack.trim()) : /^Off/.test(commentsBack.trim())),
