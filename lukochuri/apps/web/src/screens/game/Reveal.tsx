@@ -27,52 +27,47 @@ export function Reveal({ view }: { view: PlayerView }) {
   const card = player && !doneIds.includes(player.id) ? mine?.me?.card : undefined;
 
   if (player && card) {
+    // The whole phone is the card: hold anywhere on it to see the word.
     return (
-      <GameFrame
-        view={view}
-        footer={
-          <>
-            <Button
-              variant="primary"
-              icon="check"
-              className="w-full"
-              disabled={!peeked}
-              onClick={() => {
-                feedback('pass');
-                setHolder(null);
-                dispatch({ type: 'revealDone', playerId: player.id });
-              }}
-            >
-              {t('reveal.done')}
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={() => setHolder(null)}>
-              {t('reveal.notMe')}
-            </Button>
-          </>
-        }
+      <motion.div
+        key={player.id}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="safe-top safe-bottom mx-auto flex h-dvh w-full max-w-md flex-col gap-3 px-3 pb-3"
       >
-        <motion.div
-          key={player.id}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-1 flex-col items-center justify-center gap-5 text-center"
+        <h1
+          data-testid="pass-name"
+          className="truncate px-2 pt-1 text-center text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em]"
         >
-          <h1
-            data-testid="pass-name"
-            className="max-w-[14ch] truncate text-[2.25rem] leading-tight font-extrabold tracking-[-0.03em]"
+          {player.name}
+        </h1>
+        <PeekCard
+          fill
+          card={card}
+          language={view.settings.language}
+          players={view.players}
+          onPeek={() => setPeeked(true)}
+        />
+        <div className="flex gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => setHolder(null)}>
+            {t('reveal.notMe')}
+          </Button>
+          <Button
+            variant="primary"
+            icon="check"
+            className="flex-[2]"
+            disabled={!peeked}
+            onClick={() => {
+              feedback('pass');
+              setHolder(null);
+              dispatch({ type: 'revealDone', playerId: player.id });
+            }}
           >
-            {player.name}
-          </h1>
-          <PeekCard
-            card={card}
-            language={view.settings.language}
-            players={view.players}
-            onPeek={() => setPeeked(true)}
-          />
-          <p className="text-sm text-fog">{t('reveal.releaseToHide')}</p>
-        </motion.div>
-      </GameFrame>
+            {t('reveal.done')}
+          </Button>
+        </div>
+      </motion.div>
     );
   }
 
@@ -123,12 +118,15 @@ export function PeekCard({
   language,
   players,
   onPeek,
+  fill = false,
 }: {
   card: Card;
   language: Language;
   /** To name a fellow imposter on the card. */
   players: readonly PublicPlayer[];
   onPeek: () => void;
+  /** Fill the space it is given (the whole screen on one phone) instead of a card shape. */
+  fill?: boolean;
 }) {
   const { t, text } = useT();
   const [open, setOpen] = useState(false);
@@ -162,7 +160,11 @@ export function PeekCard({
       onKeyUp={() => show(false)}
       onBlur={() => show(false)}
       onContextMenu={(e) => e.preventDefault()}
-      className={`no-callout relative aspect-[3/4] w-full max-w-[min(16rem,calc((100svh-360px)*0.75))] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
+      className={`no-callout relative w-full overflow-hidden ${
+        fill
+          ? 'min-h-0 flex-1'
+          : 'aspect-[3/4] max-w-[min(16rem,calc((100svh-360px)*0.75))] active:scale-[0.985]'
+      } rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 ${
         open && imposter ? 'bg-lantern text-ember' : 'bg-dusk-2 text-paper'
       }`}
     >
@@ -181,7 +183,7 @@ export function PeekCard({
               <>
                 <span className="sr-only">{t('reveal.yourWord')}</span>
                 <span data-testid="card-word">
-                  <WordText word={card.word} language={language} />
+                  <WordText word={card.word} language={language} size={fill ? 'xl' : 'lg'} />
                 </span>
                 <span className="mt-2 text-sm text-mist">
                   {card.pack.emoji} {text(card.pack.name)}
@@ -190,10 +192,14 @@ export function PeekCard({
             )}
             {card.kind === 'imposter' && (
               <>
-                <Mascot size={card.partnerIds.length > 0 ? 64 : 88} mood="sly" tone="light" />
+                <Mascot
+                  size={(card.partnerIds.length > 0 ? 64 : 88) * (fill ? 1.4 : 1)}
+                  mood="sly"
+                  tone="light"
+                />
                 <span
                   data-testid="card-imposter"
-                  className="text-[1.75rem] leading-tight font-extrabold text-balance"
+                  className={`${fill ? 'text-[2.5rem]' : 'text-[1.75rem]'} leading-tight font-extrabold text-balance`}
                 >
                   {t('reveal.youAreImposter')}
                 </span>
@@ -225,10 +231,13 @@ export function PeekCard({
             transition={{ duration: 0.12 }}
             className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"
           >
-            <Mascot size={104} />
-            <span className="max-w-[16ch] font-semibold text-balance text-mist">
+            <Mascot size={fill ? 144 : 104} />
+            <span
+              className={`max-w-[16ch] font-semibold text-balance text-mist ${fill ? 'text-xl' : ''}`}
+            >
               {t('reveal.holdToPeek')}
             </span>
+            {fill && <span className="text-sm text-fog">{t('reveal.releaseToHide')}</span>}
           </motion.div>
         )}
       </AnimatePresence>

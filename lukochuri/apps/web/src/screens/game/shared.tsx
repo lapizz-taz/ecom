@@ -93,9 +93,14 @@ export function WordText({
 }: {
   word: Text;
   language: Language;
-  size?: 'lg' | 'md';
+  size?: 'xl' | 'lg' | 'md';
 }) {
-  const big = size === 'lg' ? 'text-[2.5rem]' : 'text-[1.75rem]';
+  const big =
+    size === 'xl'
+      ? 'text-[clamp(2.5rem,11vw,4.25rem)] text-balance break-words'
+      : size === 'lg'
+        ? 'text-[2.5rem]'
+        : 'text-[1.75rem]';
   const value = textIn(word, language);
   const script = scriptOf(value);
   return (

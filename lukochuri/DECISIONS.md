@@ -442,3 +442,9 @@ not the look: the screens use Lukochuri's own colours, mascot and type.
   consent (no leaked videos), no sex work, no slurs or curse words, no brands (no Viagra).
 - The 18+ note now says "Some packs are properly naughty", so nobody switches it on expecting only
   the mild spicy packs.
+
+## The card to see your word fills the screen (13 Dec 2026)
+
+- On one phone, after tapping your name, the whole screen is the card: the name at the top, the
+  card filling everything down to "Not me" and "Done", and the word in very large type while you
+  hold it. No header on that screen ("Not me" goes back). The online reveal keeps the card shape.
