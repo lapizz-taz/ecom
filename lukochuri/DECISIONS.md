@@ -418,3 +418,27 @@ not the look: the screens use Lukochuri's own colours, mascot and type.
   office parties); cheeky but nothing explicit, no anatomy, no drugs; no alcohol in the Bangla pack.
   Three words were taken out after review: a religious official (কাজী অফিস), a weight comment
   (মোটা হয়ে গেছো) and a mild insult (बेवड़ा).
+
+## Three imposters (13 Dec 2026)
+
+- Imposters can be 1, 2, 3 or auto. Three needs 6 players: with fewer the engine deals two (from 4
+  players) or one, and says so with the notice `THREE_IMPOSTERS_NEED_6`, as it already did for two.
+  Auto still picks two from 7 players and never three; three is only ever chosen on purpose.
+- The Imposters tile on Setup cycles 1 → 2 → 3 → 1 with one tap each. Setup warns before Start:
+  three with fewer than 6 players, two with fewer than 4, and "Lots of imposters for this many
+  players" when there are fewer than two crewmates per imposter plus two (two below 6, three below 8).
+- With "Imposters know each other" on (the default), each imposter's card lists the other
+  imposters' names, so with three each sees two names. `partnerIds` was already a list, so the
+  secrecy rule is unchanged: only an imposter's own card carries it, and no one else's view does.
+
+## "দুষ্টু (১৮+)", a properly adult Bangla pack (13 Dec 2026)
+
+- Asked for by the owner ("Bangla 18+ words like dildo, condom, sex"). `dushtu`, 80 words, premium
+  and adult, so it shows only in the 18+ section after "I am 18 or older" is switched on. The spec
+  bans sexual words in non-adult packs only; this pack is adult, so sexual words are allowed here.
+- Single words and short phrases about adult life: sex, condom, dildo, lingerie, a quickie, the
+  emergency pill, a booty call, বাসর রাত, পরকীয়া, চটি গল্প, the গোপন রোগ wall posters. Hints are
+  cheeky, never graphic. Consenting adults only: nothing about minors or puberty, nothing without
+  consent (no leaked videos), no sex work, no slurs or curse words, no brands (no Viagra).
+- The 18+ note now says "Some packs are properly naughty", so nobody switches it on expecting only
+  the mild spicy packs.

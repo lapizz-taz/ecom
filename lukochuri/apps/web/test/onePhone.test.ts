@@ -71,8 +71,13 @@ describe('setup', () => {
       warning: 'setup.twoNeed4',
     });
     // Four or five players: allowed, with a note that half of them are imposters.
-    expect(checkSetup(dt).warning).toBe('setup.twoHalf');
+    expect(checkSetup(dt).warning).toBe('setup.manyImposters');
     expect(checkSetup({ ...dt, names: Array(6).fill('x') }).warning).toBeNull();
+    // Three imposters: 6 players at least, a note up to 7, nothing from 8.
+    const three = { ...d, settings: { ...d.settings, imposterCount: 3 as const } };
+    expect(checkSetup({ ...three, names: Array(5).fill('x') }).warning).toBe('setup.threeNeed6');
+    expect(checkSetup({ ...three, names: Array(7).fill('x') }).warning).toBe('setup.manyImposters');
+    expect(checkSetup({ ...three, names: Array(8).fill('x') }).warning).toBeNull();
     expect(checkSetup({ ...d, settings: { ...d.settings, mode: 'chaos' } }).warning).toBeNull();
   });
 

@@ -45,6 +45,19 @@ describe('dealing a round', () => {
     expect(imposters(start(4, { settings: { imposterCount: 2 } }))).toHaveLength(2);
   });
 
+  it('three imposters need 6 players: 2 from 4, otherwise 1, with a notice', () => {
+    const six = round(start(6, { settings: { imposterCount: 3 } }));
+    expect(six.imposterIds).toHaveLength(3);
+    expect(new Set(six.imposterIds).size).toBe(3);
+    expect(six.notices).toEqual([]);
+    const five = round(start(5, { settings: { imposterCount: 3 } }));
+    expect(five.imposterIds).toHaveLength(2);
+    expect(five.notices).toEqual(['THREE_IMPOSTERS_NEED_6']);
+    const three = round(start(3, { settings: { imposterCount: 3 } }));
+    expect(three.imposterIds).toHaveLength(1);
+    expect(three.notices).toEqual(['THREE_IMPOSTERS_NEED_6']);
+  });
+
   it('auto picks 2 imposters from 7 players', () => {
     expect(imposters(start(6, { settings: { imposterCount: 'auto' } }))).toHaveLength(1);
     expect(imposters(start(7, { settings: { imposterCount: 'auto' } }))).toHaveLength(2);

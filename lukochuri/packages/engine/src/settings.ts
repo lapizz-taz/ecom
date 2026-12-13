@@ -6,6 +6,8 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
 /** Two imposters (setting 2, double trouble) need this many players. */
 export const MIN_PLAYERS_FOR_TWO = 4;
+/** Three imposters (setting 3) need this many players. */
+export const MIN_PLAYERS_FOR_THREE = 6;
 /** "Auto" picks two imposters from this many players. */
 export const AUTO_TWO_FROM = 7;
 /** Chaos may pick 2 imposters from this many players. */
@@ -55,7 +57,7 @@ export function defaultSettings(online: boolean): Settings {
 
 const ALLOWED: { [K in keyof Settings]?: readonly unknown[] } = {
   mode: MODES,
-  imposterCount: [1, 2, 'auto'],
+  imposterCount: [1, 2, 3, 'auto'],
   clueRounds: [1, 2, 3],
   clueTimerSec: [0, 15, 30, 45],
   discussionSec: [0, 60, 90, 120],

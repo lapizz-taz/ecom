@@ -19,7 +19,7 @@ import { checkSetup, finalNames } from '../lib/onePhone';
 import { useApp } from '../store/app';
 
 /** The imposters a round will have, as the tile shows it (chaos: unknown). */
-function imposterShown(s: Settings): 1 | 2 | 'auto' | null {
+function imposterShown(s: Settings): 1 | 2 | 3 | 'auto' | null {
   if (s.mode === 'chaos') return null;
   if (s.mode === 'doubleTrouble') return 2;
   return s.imposterCount;
@@ -69,17 +69,15 @@ export function Setup() {
     inputs?.[inputs.length - 1]?.focus();
   }, [draft.names.length]);
 
+  // One tap each: 1 → 2 → 3 → 1.
   const toggleImposters = () => {
     feedback('tap');
-    if (imposters === 2) {
-      setSettings(
-        s.mode === 'doubleTrouble'
-          ? { mode: 'classic', ...MODE_PRESETS.classic, imposterCount: 1 }
-          : { imposterCount: 1 },
-      );
-    } else {
-      setSettings({ imposterCount: 2 });
-    }
+    const next = imposters === 3 ? 1 : imposters === 2 ? 3 : 2;
+    setSettings(
+      s.mode === 'doubleTrouble' && next !== 2
+        ? { mode: 'classic', ...MODE_PRESETS.classic, imposterCount: next }
+        : { imposterCount: next },
+    );
   };
 
   const chooseMode = (mode: Mode) => setSettings({ mode, ...MODE_PRESETS[mode] });
@@ -124,11 +122,13 @@ export function Setup() {
               className={tile}
               disabled={imposters === null}
               aria-label={`${t('setup.imposters')}: ${
-                imposters === 2
-                  ? t('setup.impostersMore')
-                  : imposters === null
-                    ? t('mode.chaos')
-                    : t('setup.impostersLess')
+                imposters === 3
+                  ? t('setup.impostersThree')
+                  : imposters === 2
+                    ? t('setup.impostersMore')
+                    : imposters === null
+                      ? t('mode.chaos')
+                      : t('setup.impostersLess')
               }`}
               onClick={toggleImposters}
             >
@@ -361,6 +361,7 @@ export function Setup() {
                 options={[
                   { value: 1, label: n(1) },
                   { value: 2, label: n(2) },
+                  { value: 3, label: n(3) },
                   { value: 'auto', label: t('settings.imposters.auto') },
                 ]}
                 onChange={(imposterCount) => setSettings({ imposterCount })}

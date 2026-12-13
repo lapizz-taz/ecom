@@ -149,6 +149,7 @@ export function GameSettings({
                     options={[
                       { value: 1, label: n(1) },
                       { value: 2, label: n(2) },
+                      { value: 3, label: n(3) },
                       { value: 'auto', label: t('settings.imposters.auto') },
                     ]}
                     onChange={(imposterCount) => setSettings({ imposterCount })}

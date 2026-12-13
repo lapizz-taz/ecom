@@ -322,6 +322,22 @@ describe('secrecy', () => {
     }
   });
 
+  it('three imposters each see the other two, and nobody else sees any', () => {
+    const s = start(7, { seed: 5, settings: { imposterCount: 3 } });
+    const team = imposters(s);
+    expect(team).toHaveLength(3);
+    for (const id of team) {
+      const card = viewFor(s, id).me?.card;
+      expect(card?.kind).toBe('imposter');
+      if (card?.kind === 'imposter') {
+        expect(card.partnerIds.slice().sort()).toEqual(team.filter((x) => x !== id).sort());
+      }
+    }
+    for (const viewer of [null, ...civilians(s)]) {
+      expect(JSON.stringify(viewFor(s, viewer))).not.toContain('partnerIds');
+    }
+  });
+
   it('blind imposters never learn of a partner: they do not know they are imposters', () => {
     const s = start(8, { seed: 3, settings: { mode: 'blind', imposterCount: 2 } });
     expect(imposters(s)).toHaveLength(2);

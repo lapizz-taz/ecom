@@ -10,6 +10,7 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   MIN_PLAYERS_FOR_TWO,
+  MIN_PLAYERS_FOR_THREE,
   type Catalog,
   type GameError,
   type GameState,
@@ -56,14 +57,20 @@ export function checkSetup(draft: Draft): SetupCheck {
   else if (count > MAX_PLAYERS) problem = { key: 'setup.tooMany', vars: { max: MAX_PLAYERS } };
   else if (draft.settings.packIds.length === 0) problem = { key: 'setup.needPacks' };
   const s = draft.settings;
-  const wantsTwo = s.mode === 'doubleTrouble' || (s.mode !== 'chaos' && s.imposterCount === 2);
-  const warning: MessageKey | null = !wantsTwo
-    ? null
-    : count < MIN_PLAYERS_FOR_TWO
-      ? 'setup.twoNeed4'
-      : count < 6
-        ? 'setup.twoHalf'
-        : null;
+  // How many imposters the setup asks for (chaos decides by itself; auto starts at one).
+  const wanted =
+    s.mode === 'chaos'
+      ? 1
+      : s.mode === 'doubleTrouble'
+        ? 2
+        : s.imposterCount === 'auto'
+          ? 1
+          : s.imposterCount;
+  let warning: MessageKey | null = null;
+  if (wanted === 3 && count < MIN_PLAYERS_FOR_THREE) warning = 'setup.threeNeed6';
+  else if (wanted === 2 && count < MIN_PLAYERS_FOR_TWO) warning = 'setup.twoNeed4';
+  // Allowed, but say so: this many imposters is a lot for so few players.
+  else if (wanted > 1 && count < 2 * wanted + 2) warning = 'setup.manyImposters';
   return { problem, warning };
 }
 

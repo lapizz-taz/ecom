@@ -43,7 +43,7 @@ const ERROR_CODES: ErrorCode[] = [
   'TIMER_NOT_DONE',
   'PAUSED',
 ];
-const NOTICES: Notice[] = ['TWO_IMPOSTERS_NEED_4'];
+const NOTICES: Notice[] = ['TWO_IMPOSTERS_NEED_4', 'THREE_IMPOSTERS_NEED_6'];
 
 describe('UI dictionaries', () => {
   it('have the same keys in English and Bangla', () => {

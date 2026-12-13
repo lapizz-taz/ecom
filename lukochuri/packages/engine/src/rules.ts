@@ -8,6 +8,7 @@ import {
   MIN_PLAYERS,
   MIN_PLAYERS_FOR_TWO,
   AUTO_TWO_FROM,
+  MIN_PLAYERS_FOR_THREE,
 } from './settings';
 import { Rng } from './rng';
 import { scoreRound } from './scoring';
@@ -140,6 +141,10 @@ function imposterCountFor(s: GameState, players: number, rng: Rng): [number, Not
     return [players >= CHAOS_MIN_FOR_TWO && rng.next() < 0.5 ? 2 : 1, []];
   }
   if (imposterCount === 'auto') return [players >= AUTO_TWO_FROM ? 2 : 1, []];
+  if (imposterCount === 3) {
+    if (players >= MIN_PLAYERS_FOR_THREE) return [3, []];
+    return [players >= MIN_PLAYERS_FOR_TWO ? 2 : 1, ['THREE_IMPOSTERS_NEED_6']];
+  }
   if (imposterCount === 2) {
     return players >= MIN_PLAYERS_FOR_TWO ? [2, []] : [1, ['TWO_IMPOSTERS_NEED_4']];
   }

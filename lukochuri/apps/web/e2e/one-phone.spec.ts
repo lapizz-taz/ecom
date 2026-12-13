@@ -293,7 +293,9 @@ test('talk it out: two imposters, the cards, one screen, hold, the answer, play 
   await expect(tile).toHaveAccessibleName('Imposters: One imposter');
   await tile.click();
   await expect(tile).toHaveAccessibleName('Imposters: Two imposters');
-  await expect(page.getByText('Half the players are imposters', { exact: false })).toBeVisible();
+  await expect(
+    page.getByText('Lots of imposters for this many players', { exact: false }),
+  ).toBeVisible();
 
   // The 18+ packs have a section of their own, behind the age switch.
   await page.getByTestId('tile-packs').click();

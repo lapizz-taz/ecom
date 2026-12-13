@@ -134,7 +134,8 @@ export const en = {
   'settings.hint.strong': 'Strong',
   'settings.imposterNeverFirst': 'Imposter never goes first',
   'settings.imposterTeam': 'Imposters know each other',
-  'settings.imposterTeamHint': 'With two imposters, each one’s card shows who the other is.',
+  'settings.imposterTeamHint':
+    'With two or three imposters, each one’s card shows who the others are.',
   'settings.lastGasp': 'Last gasp',
   'settings.lastGaspHint': 'A caught imposter can guess the word.',
   'settings.rounds': 'Rounds',
@@ -176,7 +177,7 @@ export const en = {
   'reveal.category': 'Category',
   'reveal.hint': 'Hint',
   'reveal.blendIn': 'Blend in. Listen to the clues and guess the word.',
-  'reveal.partner': 'Your partner',
+  'reveal.partner': 'Your team',
   'reveal.spectator': 'You’re watching this round. You’ll play from the next one.',
   'reveal.waiting': 'Waiting for {count} more to look at their card…',
   'reveal.seen': 'Seen it',
@@ -439,7 +440,7 @@ export const en = {
   'error.PAUSED': 'Waiting for players to come back.',
   'error.network': 'Connection problem. Trying again…',
   'error.rateLimit': 'Slow down a little.',
-  'setup.twoHalf': 'Half the players are imposters, and they know each other. Wild!',
+  'setup.manyImposters': 'Lots of imposters for this many players, and they know each other. Wild!',
   'setup.imposters': 'Imposters',
   'setup.impostersMore': 'Two imposters',
   'setup.impostersLess': 'One imposter',
@@ -447,7 +448,7 @@ export const en = {
   'setup.packsTile': 'Packs',
   'setup.adultSection': '18+ · Crazy & spicy',
   'setup.adultUnlock': 'Show 18+ packs (I am 18 or older)',
-  'setup.adultNote': 'Cheeky and silly, nothing explicit.',
+  'setup.adultNote': 'For adults only. Some packs are properly naughty.',
   'setup.addPlayerName': 'Type a name and press +',
   'talk.starts': '{name} starts',
   'talk.howTo':
@@ -459,6 +460,10 @@ export const en = {
   'answer.word': 'Secret word',
   'answer.again': 'Play again',
   'answer.end': 'End game',
+  'notice.THREE_IMPOSTERS_NEED_6':
+    'Three imposters need at least 6 players, so this round has fewer.',
+  'setup.threeNeed6': 'Three imposters need at least 6 players. This game will have fewer.',
+  'setup.impostersThree': 'Three imposters',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -37,7 +37,7 @@ export interface Catalog {
 }
 
 export type Mode = 'classic' | 'easy' | 'blind' | 'doubleTrouble' | 'ghostRound' | 'chaos';
-export type ImposterCount = 1 | 2 | 'auto';
+export type ImposterCount = 1 | 2 | 3 | 'auto';
 export type HintLevel = 'off' | 'vague' | 'strong';
 /** The language the words are shown in: the language of the phone that set up the game. */
 export type Language = Lang;
@@ -107,7 +107,9 @@ export interface Clue {
 
 export type Notice =
   /** Two imposters were asked for but fewer than 4 players are playing: 1 imposter this round. */
-  'TWO_IMPOSTERS_NEED_4';
+  | 'TWO_IMPOSTERS_NEED_4'
+  /** Three imposters were asked for but fewer than 6 players are playing: fewer this round. */
+  | 'THREE_IMPOSTERS_NEED_6';
 
 export interface Round {
   /** 0-based count of rounds dealt in this game, voided ones included. */
