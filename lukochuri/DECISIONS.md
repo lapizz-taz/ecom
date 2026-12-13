@@ -359,3 +359,16 @@ Choices made where the spec was unclear or silent. Each keeps the rules in the s
   18+ packs, next to the ones already there.
 - New Hindi words also carry an English line in their close word and hints. The game shows the
   game's language, so this changes nothing on screen.
+
+## Fewer steps in a One Phone game (13 Dec 2026, the owner's request)
+
+- Seeing your card: the card is on the pass screen at once (whose turn, who is next). Hold to see,
+  then "Hide and pass on". The separate "I'm Rafi" tap is gone: anyone could press it, so it never
+  kept a card secret.
+- Clues: one screen with the speaking order and one tap, "Everyone has spoken" (the engine's
+  `startDiscussion`). Clues are said out loud, so there is no tap per speaker. With a clue timer
+  the engine still moves the turn on by itself and the current speaker is marked.
+- Secret vote: pick a name and confirm; no "I'm Rafi" tap. Each voter's screen starts empty.
+- Result: the card turns over by itself after a short drumroll (also online).
+- Last Gasp: the guess box shows at once, under "Give the phone to …".
+- A 4-player round went from about 30 taps to about 15. The rules and the engine did not change.

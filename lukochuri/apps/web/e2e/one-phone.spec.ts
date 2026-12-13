@@ -31,8 +31,7 @@ async function revealAll(page: Page) {
     await expect(page.getByTestId('pass-after')).toHaveText(
       i < NAMES.length - 1 ? /^Next: \S/ : 'Last one',
     );
-    await page.getByRole('button', { name: `I’m ${name}` }).click();
-    // The card is covered until pressed.
+    // The card is on screen at once, covered until pressed.
     await expect(page.getByTestId('card-face')).toBeHidden();
     const hide = page.getByRole('button', { name: 'Hide and pass on' });
     await expect(hide).toBeDisabled();
@@ -56,16 +55,14 @@ async function playRound(page: Page, round: number, opts: { reloadMidRound?: boo
   await expect(page.getByText(`Round ${round} of 3`).first()).toBeVisible();
   const { imposter, word } = await revealAll(page);
 
-  // Clues: 4 players x 2 clue rounds.
+  // Clues are said out loud: one screen with the speaking order and one tap.
   await expect(page.getByTestId('speaker')).toBeVisible();
-  for (let turn = 0; turn < 8; turn++) {
-    if (opts.reloadMidRound && turn === 3) {
-      const speaker = await page.getByTestId('speaker-now').innerText();
-      await page.reload();
-      await expect(page.getByTestId('speaker-now')).toHaveText(speaker);
-    }
-    await page.getByRole('button', { name: 'Next player' }).click();
+  await expect(page.getByTestId('speaker').getByRole('listitem')).toHaveCount(NAMES.length);
+  if (opts.reloadMidRound) {
+    await page.reload();
+    await expect(page.getByTestId('speaker').getByRole('listitem')).toHaveCount(NAMES.length);
   }
+  await page.getByRole('button', { name: 'Everyone has spoken' }).click();
 
   await expect(page.getByRole('heading', { name: 'Discuss' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to the vote' }).click();
@@ -73,7 +70,6 @@ async function playRound(page: Page, round: number, opts: { reloadMidRound?: boo
   // Secret ballot: everyone votes for the imposter; the imposter votes for someone else.
   for (let i = 0; i < NAMES.length; i++) {
     const voter = await page.getByTestId('pass-name').innerText();
-    await page.getByRole('button', { name: `I’m ${voter}` }).click();
     const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
     await expect(page.getByRole('radio', { name: voter, exact: true })).toHaveCount(0);
     await page.getByRole('radio', { name: target, exact: true }).click();
@@ -82,14 +78,12 @@ async function playRound(page: Page, round: number, opts: { reloadMidRound?: boo
 
   // Result: the voted player's card flips to show the role.
   await expect(page.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();
-  await page.getByTestId('result-card').click();
   await expect(page.getByTestId('result-role')).toHaveText('…and was the imposter!');
   // The word stays hidden until the Last Gasp is over.
   await expect(page.getByTestId('result-word')).toHaveCount(0);
   await page.getByRole('button', { name: 'Last gasp' }).click();
 
   // Last Gasp: wrong in round 1, right in round 2.
-  await page.getByRole('button', { name: `I’m ${imposter}` }).click();
   await page.getByPlaceholder('The secret word').fill(round === 1 ? 'definitely not it' : word);
   await page.getByRole('button', { name: 'Guess', exact: true }).click();
 
@@ -249,7 +243,6 @@ test('double trouble: each imposter sees the other on their card, nobody else do
   const partnerOf: Record<string, string | null> = {};
   for (let i = 0; i < names.length; i++) {
     const name = await page.getByTestId('pass-name').innerText();
-    await page.getByRole('button', { name: `I’m ${name}` }).click();
     const card = page.getByTestId('peek-card');
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

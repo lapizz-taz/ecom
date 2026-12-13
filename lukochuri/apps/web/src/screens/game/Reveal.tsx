@@ -7,64 +7,25 @@ import { useT } from '../../lib/i18n';
 import { afterReveal, nextToReveal, seated } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp, usePrivateView } from '../../store/app';
-import { GameFrame, PartnerLine, PassPhone, playerOf, WordText } from './shared';
+import { GameFrame, PartnerLine, playerOf, WordText } from './shared';
 
 export function Reveal({ view }: { view: PlayerView }) {
   const { t, n } = useT();
   const dispatch = useApp((s) => s.dispatch);
   const nextId = nextToReveal(view);
-  const [holder, setHolder] = useState<string | null>(null);
-  const [peeked, setPeeked] = useState(false);
-  const mine = usePrivateView(holder === nextId ? holder : null);
+  // Who has looked at the card on screen now; the key below resets it for the next player.
+  const [peeked, setPeeked] = useState<string | null>(null);
+  const mine = usePrivateView(nextId ?? null);
   const player = playerOf(view, nextId);
-  if (!player || !view.round) return null;
+  if (!player || !view.round || !mine?.me?.card) return null;
 
   const total = seated(view).length;
   const done = view.round.revealedIds.length;
   const notices = done === 0 ? view.round.notices : [];
   const reshuffled = done === 0 && view.round.deckReshuffled;
+  const after = playerOf(view, afterReveal(view)) ?? null;
 
-  if (holder !== player.id || !mine?.me?.card) {
-    return (
-      <GameFrame
-        view={view}
-        footer={
-          <Button
-            variant="primary"
-            className="w-full"
-            onClick={() => {
-              feedback('tap');
-              setHolder(player.id);
-              setPeeked(false);
-            }}
-          >
-            {t('reveal.imReady', { name: player.name })}
-          </Button>
-        }
-      >
-        <AnimatePresence mode="wait">
-          <PassPhone
-            key={player.id}
-            player={player}
-            lead={t('reveal.giveTo')}
-            after={playerOf(view, afterReveal(view)) ?? null}
-          >
-            <Progress done={done} total={total} />
-            {(notices.length > 0 || reshuffled) && (
-              <div className="mt-6 space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
-                {reshuffled && <p>{t('notice.reshuffled')}</p>}
-                {notices.map((code) => (
-                  <p key={code}>{t(`notice.${code}`)}</p>
-                ))}
-              </div>
-            )}
-            <p className="sr-only">{t('reveal.waiting', { count: n(total - done) })}</p>
-          </PassPhone>
-        </AnimatePresence>
-      </GameFrame>
-    );
-  }
-
+  // One screen per player: whose turn it is, and their covered card. Hold to see, then pass on.
   return (
     <GameFrame
       view={view}
@@ -72,10 +33,9 @@ export function Reveal({ view }: { view: PlayerView }) {
         <Button
           variant="primary"
           className="w-full"
-          disabled={!peeked}
+          disabled={peeked !== player.id}
           onClick={() => {
             feedback('pass');
-            setHolder(null);
             dispatch({ type: 'revealDone', playerId: player.id });
           }}
         >
@@ -83,23 +43,50 @@ export function Reveal({ view }: { view: PlayerView }) {
         </Button>
       }
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-6">
-        <p className="text-center text-mist">{player.name}</p>
+      {/* No exit animation: the next player's card must be the one on screen at once. */}
+      <motion.div
+        key={player.id}
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="flex flex-1 flex-col items-center justify-center gap-5 text-center"
+      >
+        <div>
+          <p className="text-mist">{t('reveal.giveTo')}</p>
+          <h1
+            data-testid="pass-name"
+            className="mt-1 max-w-[14ch] truncate text-[2.25rem] leading-tight font-extrabold tracking-[-0.03em]"
+          >
+            {player.name}
+          </h1>
+          <p data-testid="pass-after" className="mt-1 max-w-[24ch] truncate text-sm text-fog">
+            {after ? t('pass.next', { name: after.name }) : t('pass.last')}
+          </p>
+        </div>
         <PeekCard
           card={mine.me.card}
           language={view.settings.language}
           players={view.players}
-          onPeek={() => setPeeked(true)}
+          onPeek={() => setPeeked(player.id)}
         />
-        <p className="text-center text-sm text-fog">{t('reveal.releaseToHide')}</p>
-      </div>
+        <Progress done={done} total={total} />
+        {(notices.length > 0 || reshuffled) && (
+          <div className="space-y-1 rounded-2xl bg-dusk-2 px-4 py-3 text-sm text-lantern-soft">
+            {reshuffled && <p>{t('notice.reshuffled')}</p>}
+            {notices.map((code) => (
+              <p key={code}>{t(`notice.${code}`)}</p>
+            ))}
+          </div>
+        )}
+        <p className="sr-only">{t('reveal.waiting', { count: n(total - done) })}</p>
+      </motion.div>
     </GameFrame>
   );
 }
 
 function Progress({ done, total }: { done: number; total: number }) {
   return (
-    <div className="mt-8 flex gap-1.5" aria-hidden="true">
+    <div className="flex gap-1.5" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
@@ -155,7 +142,7 @@ export function PeekCard({
       onKeyUp={() => show(false)}
       onBlur={() => show(false)}
       onContextMenu={(e) => e.preventDefault()}
-      className={`no-callout relative aspect-[3/4] w-full max-w-[18rem] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
+      className={`no-callout relative aspect-[3/4] w-full max-w-[min(16rem,calc((100svh-330px)*0.75))] overflow-hidden rounded-[var(--radius-card)] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 active:scale-[0.985] ${
         open && imposter ? 'bg-lantern text-ember' : 'bg-dusk-2 text-paper'
       }`}
     >

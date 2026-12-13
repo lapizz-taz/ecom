@@ -169,7 +169,6 @@ export const en = {
 
   // Pass-the-phone reveal
   'reveal.giveTo': 'Give the phone to',
-  'reveal.imReady': 'I’m {name}',
   'reveal.holdToPeek': 'Press and hold to see your card',
   'reveal.releaseToHide': 'Let go to hide it',
   'reveal.next': 'Hide and pass on',
@@ -198,6 +197,9 @@ export const en = {
   'clues.hidden': 'Hidden until everyone sends',
   'clues.spoken': 'said it out loud',
   'clues.order': 'Speaking order',
+  'clues.eachSays': 'Each person says one clue out loud, in this order.',
+  'clues.timesRound': 'Go round {n} times.',
+  'clues.allDone': 'Everyone has spoken',
 
   // Discussion
   'discussion.title': 'Discuss',
@@ -210,7 +212,6 @@ export const en = {
   'vote.prompt': 'Who is the imposter?',
   'vote.revoteTitle': 'Tie! Vote again',
   'vote.revotePrompt': 'Only between {names}.',
-  'vote.giveTo': 'Next to vote',
   'vote.passTo': 'Give the phone to {name} to vote',
   'vote.secretHint': 'Vote where nobody can see, then pass the phone on.',
   'vote.confirm': 'Vote for {name}',
@@ -231,7 +232,6 @@ export const en = {
   'result.impostersWere': 'The imposters were {names}',
   'result.word': 'The word was',
   'result.closeWord': 'The imposter had',
-  'result.tapToFlip': 'Tap to reveal',
   'result.toLastGasp': 'Last gasp',
   'result.toScores': 'See scores',
   'result.votes': 'Votes',

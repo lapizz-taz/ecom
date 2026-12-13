@@ -99,7 +99,6 @@ test('a custom pack shared by link and played on another phone', async ({ browse
   let imposter = '';
   for (let i = 0; i < NAMES.length; i++) {
     const name = await b.page.getByTestId('pass-name').innerText();
-    await b.page.getByRole('button', { name: `I’m ${name}` }).click();
     const card = b.page.getByTestId('peek-card');
     const box = (await card.boundingBox())!;
     await b.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -120,22 +119,16 @@ test('a custom pack shared by link and played on another phone', async ({ browse
 
   // Clues, discussion, vote, result and Last Gasp, to the scores.
   await expect(b.page.getByTestId('speaker')).toBeVisible();
-  const discuss = b.page.getByRole('heading', { name: 'Discuss' });
-  while (!(await discuss.isVisible())) {
-    await b.page.getByRole('button', { name: 'Next player' }).click();
-  }
+  await b.page.getByRole('button', { name: 'Everyone has spoken' }).click();
   await b.page.getByRole('button', { name: 'Go to the vote' }).click();
   for (let i = 0; i < NAMES.length; i++) {
     const voter = await b.page.getByTestId('pass-name').innerText();
-    await b.page.getByRole('button', { name: `I’m ${voter}` }).click();
     const target = voter === imposter ? NAMES.find((n) => n !== imposter)! : imposter;
     await b.page.getByRole('radio', { name: target, exact: true }).click();
     await b.page.getByRole('button', { name: `Vote for ${target}` }).click();
   }
   await expect(b.page.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();
-  await b.page.getByTestId('result-card').click();
   await b.page.getByRole('button', { name: 'Last gasp' }).click();
-  await b.page.getByRole('button', { name: `I’m ${imposter}` }).click();
   await b.page.getByPlaceholder('The secret word').fill(dealt);
   await b.page.getByRole('button', { name: 'Guess', exact: true }).click();
   await expect(b.page.getByText('Right! The imposter steals points.')).toBeVisible();

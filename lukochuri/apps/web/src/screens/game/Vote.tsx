@@ -1,5 +1,5 @@
 import type { PlayerView } from '@lukochuri/engine';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
@@ -9,7 +9,7 @@ import { useT } from '../../lib/i18n';
 import { afterVoter, nextVoter, seated, voteOptions } from '../../lib/onePhone';
 import { feedback } from '../../lib/feedback';
 import { useApp } from '../../store/app';
-import { GameFrame, namesOf, PassPhone, playerOf } from './shared';
+import { GameFrame, namesOf, playerOf } from './shared';
 
 export function Vote({ view }: { view: PlayerView }) {
   const voteStyle = useApp((s) => s.voteStyle);
@@ -81,49 +81,20 @@ export function Choices({
 }
 
 function SecretBallot({ view }: { view: PlayerView }) {
+  const voter = playerOf(view, nextVoter(view));
+  if (!voter || !view.round) return null;
+  // Keyed by voter so nobody sees the last person's choice.
+  return <Ballot key={voter.id} view={view} voterId={voter.id} />;
+}
+
+/** One voter's turn: their name, the choices and one confirm. No separate "I'm ready" step. */
+function Ballot({ view, voterId }: { view: PlayerView; voterId: string }) {
   const { t, n } = useT();
   const dispatch = useApp((s) => s.dispatch);
-  const voterId = nextVoter(view);
-  const [holder, setHolder] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const voter = playerOf(view, voterId);
-  if (!voter || !view.round) return null;
-
-  if (holder !== voter.id) {
-    const left = seated(view).length - view.round.votedIds.length;
-    return (
-      <GameFrame
-        view={view}
-        footer={
-          <Button
-            variant="primary"
-            className="w-full"
-            onClick={() => {
-              setHolder(voter.id);
-              setChosen(null);
-            }}
-          >
-            {t('reveal.imReady', { name: voter.name })}
-          </Button>
-        }
-      >
-        <AnimatePresence mode="wait">
-          <PassPhone
-            key={voter.id}
-            player={voter}
-            lead={t('vote.giveTo')}
-            after={playerOf(view, afterVoter(view)) ?? null}
-          >
-            <p className="mt-6 max-w-[26ch] text-sm text-balance text-fog">
-              {t('vote.secretHint')}
-            </p>
-            <p className="tabular mt-2 text-sm text-fog">{t('vote.waiting', { count: n(left) })}</p>
-          </PassPhone>
-        </AnimatePresence>
-      </GameFrame>
-    );
-  }
-
+  const voter = playerOf(view, voterId)!;
+  const after = playerOf(view, afterVoter(view)) ?? null;
+  const left = seated(view).length - (view.round?.votedIds.length ?? 0);
   const target = playerOf(view, chosen);
   return (
     <GameFrame
@@ -137,7 +108,6 @@ function SecretBallot({ view }: { view: PlayerView }) {
           onClick={() => {
             if (!target) return;
             feedback('vote', 'confirm');
-            setHolder(null);
             dispatch({ type: 'castVote', voterId: voter.id, targetId: target.id });
           }}
         >
@@ -146,11 +116,24 @@ function SecretBallot({ view }: { view: PlayerView }) {
       }
     >
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-1 flex-col justify-center"
       >
-        <p className="text-center text-mist">{voter.name}</p>
+        <div className="mb-5 text-center">
+          <p className="text-mist">{t('reveal.giveTo')}</p>
+          <p
+            data-testid="pass-name"
+            className="mt-1 truncate text-[2rem] leading-tight font-extrabold tracking-[-0.03em]"
+          >
+            {voter.name}
+          </p>
+          <p data-testid="pass-after" className="mt-1 truncate text-sm text-fog">
+            {after ? t('pass.next', { name: after.name }) : t('pass.last')}
+            <span className="sr-only"> · {t('vote.waiting', { count: n(left) })}</span>
+          </p>
+        </div>
         <Heading view={view} />
         <Choices
           view={view}

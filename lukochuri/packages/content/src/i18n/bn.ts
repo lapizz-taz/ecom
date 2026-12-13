@@ -167,7 +167,6 @@ export const bn: Dictionary = {
 
   // Pass-the-phone reveal
   'reveal.giveTo': 'ফোনটা দাও',
-  'reveal.imReady': 'আমি {name}',
   'reveal.holdToPeek': 'কার্ড দেখতে চেপে ধরে রাখো',
   'reveal.releaseToHide': 'ছেড়ে দিলেই লুকিয়ে যাবে',
   'reveal.next': 'লুকিয়ে পরের জনকে দাও',
@@ -196,6 +195,9 @@ export const bn: Dictionary = {
   'clues.hidden': 'সবাই পাঠালে দেখা যাবে',
   'clues.spoken': 'মুখে বলেছে',
   'clues.order': 'বলার পালা',
+  'clues.eachSays': 'এই ক্রমে সবাই জোরে একটা করে ক্লু বলো।',
+  'clues.timesRound': 'মোট {n} বার ঘুরবে।',
+  'clues.allDone': 'সবার বলা শেষ',
 
   // Discussion
   'discussion.title': 'আলোচনা',
@@ -208,7 +210,6 @@ export const bn: Dictionary = {
   'vote.prompt': 'ইমপোস্টার কে?',
   'vote.revoteTitle': 'টাই! আবার ভোট',
   'vote.revotePrompt': 'শুধু {names}-এর মধ্যে।',
-  'vote.giveTo': 'এবার ভোট দেবে',
   'vote.passTo': 'ভোট দিতে ফোনটা {name}-কে দাও',
   'vote.secretHint': 'কেউ যেন না দেখে এমনভাবে ভোট দাও, তারপর ফোন পরের জনকে দাও।',
   'vote.confirm': '{name}-কে ভোট দাও',
@@ -229,7 +230,6 @@ export const bn: Dictionary = {
   'result.impostersWere': 'ইমপোস্টার ছিল {names}',
   'result.word': 'শব্দটা ছিল',
   'result.closeWord': 'ইমপোস্টারের কাছে ছিল',
-  'result.tapToFlip': 'দেখতে চাপ দাও',
   'result.toLastGasp': 'শেষ সুযোগ',
   'result.toScores': 'স্কোর দেখো',
   'result.votes': 'ভোট',

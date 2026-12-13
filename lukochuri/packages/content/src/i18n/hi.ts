@@ -167,7 +167,6 @@ export const hi: Dictionary = {
 
   // Pass-the-phone reveal
   'reveal.giveTo': 'फ़ोन इसे दो',
-  'reveal.imReady': 'मैं {name} हूँ',
   'reveal.holdToPeek': 'अपना कार्ड देखने के लिए दबाकर रखो',
   'reveal.releaseToHide': 'छुपाने के लिए छोड़ दो',
   'reveal.next': 'छुपाओ और आगे दो',
@@ -196,6 +195,9 @@ export const hi: Dictionary = {
   'clues.hidden': 'सबके भेजने तक छुपा है',
   'clues.spoken': 'ज़ोर से बोल दिया',
   'clues.order': 'बोलने का क्रम',
+  'clues.eachSays': 'इसी क्रम में सब ज़ोर से एक-एक क्लू बोलो।',
+  'clues.timesRound': 'कुल {n} बार घूमना है।',
+  'clues.allDone': 'सबने बोल दिया',
 
   // Discussion
   'discussion.title': 'बहस',
@@ -208,7 +210,6 @@ export const hi: Dictionary = {
   'vote.prompt': 'इम्पोस्टर कौन है?',
   'vote.revoteTitle': 'टाई! फिर से वोट करो',
   'vote.revotePrompt': 'सिर्फ़ {names} में से।',
-  'vote.giveTo': 'अगला वोट',
   'vote.passTo': 'वोट के लिए फ़ोन {name} को दो',
   'vote.secretHint': 'ऐसी जगह वोट करो जहाँ कोई न देखे, फिर फ़ोन आगे दो।',
   'vote.confirm': '{name} को वोट दो',
@@ -229,7 +230,6 @@ export const hi: Dictionary = {
   'result.impostersWere': 'इम्पोस्टर थे {names}',
   'result.word': 'शब्द था',
   'result.closeWord': 'इम्पोस्टर के पास था',
-  'result.tapToFlip': 'देखने के लिए टैप करो',
   'result.toLastGasp': 'आख़िरी मौका',
   'result.toScores': 'स्कोर देखो',
   'result.votes': 'वोट',

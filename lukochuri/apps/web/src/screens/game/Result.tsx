@@ -1,6 +1,6 @@
 import type { PlayerView } from '@lukochuri/engine';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Mascot } from '../../components/Mascot';
 import { Button } from '../../components/ui';
@@ -16,6 +16,26 @@ export function Result({ view }: { view: PlayerView }) {
   const out_eliminated = playerOf(view, out?.eliminatedId);
   const [flipped, setFlipped] = useState(!out_eliminated);
   const reduced = useReducedMotion();
+  const caughtNow = !!out?.eliminatedWasImposter;
+  // The card turns over by itself after a short drumroll: one less tap.
+  useEffect(() => {
+    if (flipped) return;
+    play('drum');
+    const id = window.setTimeout(
+      () => {
+        setFlipped(true);
+        window.setTimeout(
+          () => {
+            play(caughtNow ? 'caught' : 'escaped');
+            buzz('reveal');
+          },
+          reduced ? 0 : 520,
+        );
+      },
+      reduced ? 300 : 1100,
+    );
+    return () => window.clearTimeout(id);
+  }, []);
   if (!out) return null;
 
   const caught = out.eliminatedWasImposter;
@@ -28,12 +48,7 @@ export function Result({ view }: { view: PlayerView }) {
       center={false}
       footer={
         host ? (
-          <Button
-            variant="primary"
-            className="w-full"
-            disabled={!flipped}
-            onClick={() => act({ type: 'advance' })}
-          >
+          <Button variant="primary" className="w-full" onClick={() => act({ type: 'advance' })}>
             {out.lastGaspPending ? t('result.toLastGasp') : t('result.toScores')}
           </Button>
         ) : (
@@ -49,23 +64,9 @@ export function Result({ view }: { view: PlayerView }) {
         {/* The card shrinks on short phones so the word and the footer both fit. */}
         {out_eliminated && (
           <div className="mt-6 w-[clamp(13rem,calc((100svh-470px)*0.8),17rem)] [perspective:1200px]">
-            <motion.button
-              type="button"
+            <motion.div
               data-testid="result-card"
-              aria-label={t('result.tapToFlip')}
-              aria-pressed={flipped}
-              disabled={flipped}
-              onClick={() => {
-                setFlipped(true);
-                play('drum');
-                window.setTimeout(
-                  () => {
-                    play(caught ? 'caught' : 'escaped');
-                    buzz('reveal');
-                  },
-                  reduced ? 0 : 520,
-                );
-              }}
+              aria-live="polite"
               animate={{ rotateY: flipped ? 180 : 0 }}
               transition={
                 reduced
@@ -80,7 +81,6 @@ export function Result({ view }: { view: PlayerView }) {
                 <span className="max-w-full truncate text-2xl font-bold">
                   {out_eliminated.name}
                 </span>
-                <span className="text-sm font-semibold text-glow">{t('result.tapToFlip')}</span>
               </span>
               {/* Face: the role. */}
               <span
@@ -102,7 +102,7 @@ export function Result({ view }: { view: PlayerView }) {
                   {caught ? t('result.wasImposter') : t('result.wasCivilian')}
                 </span>
               </span>
-            </motion.button>
+            </motion.div>
           </div>
         )}
 

@@ -72,8 +72,7 @@ test('One Phone works offline after the first visit', async ({ page, context }) 
     .last()
     .click();
   await page.getByRole('button', { name: 'Start game' }).click();
-  const first = await page.getByTestId('pass-name').innerText();
-  await page.getByRole('button', { name: `I’m ${first}` }).click();
+  await expect(page.getByTestId('pass-name')).toBeVisible();
   const card = page.getByTestId('peek-card');
   const box = (await card.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

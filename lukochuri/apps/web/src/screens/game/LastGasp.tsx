@@ -1,18 +1,16 @@
 import { MAX_CLUE_LENGTH, LAST_GASP_SEC, type PlayerView } from '@lukochuri/engine';
-import { AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { Button, TimerRing } from '../../components/ui';
 import { useSecondsLeft } from '../../lib/clock';
 import { useT } from '../../lib/i18n';
 import { useApp } from '../../store/app';
-import { GameFrame, PassPhone, playerOf } from './shared';
+import { GameFrame, playerOf } from './shared';
 
 export function LastGasp({ view }: { view: PlayerView }) {
   const { t, n } = useT();
   const dispatch = useApp((s) => s.dispatch);
   const left = useSecondsLeft(view.phaseEndsAt);
   const caught = playerOf(view, view.round?.outcome?.eliminatedId);
-  const [holding, setHolding] = useState(false);
   const [guess, setGuess] = useState('');
   if (!caught) return null;
 
@@ -20,25 +18,6 @@ export function LastGasp({ view }: { view: PlayerView }) {
     left !== null ? (
       <TimerRing left={left} total={LAST_GASP_SEC} size={96} label={n(left)} />
     ) : null;
-
-  if (!holding) {
-    return (
-      <GameFrame
-        view={view}
-        footer={
-          <Button variant="primary" className="w-full" onClick={() => setHolding(true)}>
-            {t('reveal.imReady', { name: caught.name })}
-          </Button>
-        }
-      >
-        <AnimatePresence mode="wait">
-          <PassPhone player={caught} lead={t('reveal.giveTo')}>
-            <div className="mt-8">{timer}</div>
-          </PassPhone>
-        </AnimatePresence>
-      </GameFrame>
-    );
-  }
 
   const submit = () => dispatch({ type: 'submitLastGasp', guess });
   return (
@@ -58,14 +37,17 @@ export function LastGasp({ view }: { view: PlayerView }) {
         }}
       >
         {timer}
-        <h1 className="mt-6 text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">
+        <p className="mt-6 text-mist">{t('reveal.giveTo')}</p>
+        <p data-testid="pass-name" className="mt-1 max-w-[14ch] truncate text-2xl font-extrabold">
+          {caught.name}
+        </p>
+        <h1 className="mt-4 text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">
           {t('lastGasp.title')}
         </h1>
         <p className="mt-2 max-w-[28ch] text-balance text-mist">
           {t('lastGasp.prompt', { name: caught.name })}
         </p>
         <input
-          autoFocus
           value={guess}
           maxLength={MAX_CLUE_LENGTH}
           onChange={(e) => setGuess(e.target.value)}

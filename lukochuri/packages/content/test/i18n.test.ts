@@ -94,8 +94,8 @@ describe('translate', () => {
   it('fills placeholders, with Bangla digits in Bangla', () => {
     expect(translate('en', 'clues.round', { n: 2, total: 3 })).toBe('Round 2 of 3');
     expect(translate('bn', 'clues.round', { n: 2, total: 3 })).toBe('রাউন্ড ২ / ৩');
-    expect(translate('bn', 'reveal.imReady', { name: 'Rafi' })).toBe('আমি Rafi');
-    expect(translate('en', 'reveal.imReady')).toBe('I’m {name}');
+    expect(translate('bn', 'pass.next', { name: 'Rafi' })).toBe('এরপর: Rafi');
+    expect(translate('en', 'pass.next')).toBe('Next: {name}');
   });
 
   it('picks plurals', () => {

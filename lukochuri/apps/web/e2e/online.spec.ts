@@ -155,7 +155,6 @@ test('three phones play a round online; a refresh keeps the seat', async ({ brow
   for (const p of Object.values(all)) {
     await expect(p.getByRole('heading', { name: `${imposter} was voted out…` })).toBeVisible();
   }
-  await a.getByTestId('result-card').click();
   await expect(a.getByTestId('result-role')).toHaveText('…and was the imposter!');
 
   // Last gasp: only the caught imposter's phone may guess.
