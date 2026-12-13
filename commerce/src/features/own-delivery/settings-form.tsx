@@ -98,7 +98,7 @@ export function OwnDeliverySwitchCard({ compact }: { compact?: boolean }) {
 
 /**
  * Fullfilio Delivery on Settings → Courier Integration, beside Steadfast, Pathao and RedX: one click turns Own Delivery
- * on with everything set up (the courier, the brand name, tracking codes starting FF, the default rider fees and the
+ * on with everything set up (the courier named Fullfilio Delivery, tracking codes starting FF, the default rider fees and the
  * Delivery man role), then the next step is adding a rider. Shown only while the platform has the feature on.
  */
 export function OwnDeliveryIntegrationCard() {
@@ -117,13 +117,12 @@ export function OwnDeliveryIntegrationCard() {
   })
   if (!s?.feature) return null
   const manage = can('own_delivery.manage')
-  const name = s.enabled ? s.brand_name || FULLFILIO_DELIVERY : FULLFILIO_DELIVERY
   return (
     <Card className="gap-3 p-5">
       <div className="flex items-center gap-3">
         <LogoMark className="size-10" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{name}</p>
+          <p className="truncate font-medium">{FULLFILIO_DELIVERY}</p>
           {s.enabled
             ? <p className="flex items-center gap-1 text-xs text-emerald-700"><CircleCheck className="size-3.5" /> On · your own riders</p>
             : <p className="text-xs text-muted-foreground">Not turned on · Beta</p>}
@@ -142,7 +141,7 @@ export function OwnDeliveryIntegrationCard() {
               <Button size="sm" variant="ghost" onClick={() => off.mutate()} disabled={off.isPending}><Power /> Turn off</Button>
             </>
           ) : (
-            <Button size="sm" onClick={() => on.mutate(s)} disabled={on.isPending}><Power /> {on.isPending ? 'Turning on…' : 'Turn on'}</Button>
+            <Button size="sm" onClick={() => on.mutate()} disabled={on.isPending}><Power /> {on.isPending ? 'Turning on…' : 'Turn on'}</Button>
           )}
         </div>
       )}

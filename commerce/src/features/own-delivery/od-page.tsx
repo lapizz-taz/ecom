@@ -63,7 +63,7 @@ export function OdPage({ title, description, actions, children, wide }: { title:
           ? `One click turns on ${FULLFILIO_DELIVERY} with everything set up. Then add your riders.`
           : 'Fullfilio has not switched Own Delivery on for this business yet.'}
         action={settings.data?.feature && can('own_delivery.manage')
-          ? <Button size="sm" onClick={() => turnOn.mutate(settings.data)} disabled={turnOn.isPending}>{turnOn.isPending ? 'Turning on…' : 'Turn on'}</Button>
+          ? <Button size="sm" onClick={() => turnOn.mutate()} disabled={turnOn.isPending}>{turnOn.isPending ? 'Turning on…' : 'Turn on'}</Button>
           : undefined} />
     )
   }

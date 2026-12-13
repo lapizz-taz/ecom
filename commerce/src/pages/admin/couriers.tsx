@@ -223,7 +223,7 @@ function CourierList() {
   })
   return (
     <div className="space-y-4">
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-2">
       {/* Fullfilio Delivery: the business's own riders, turned on in one click; shown only once Fullfilio has the feature on for it. */}
       <OwnDeliveryIntegrationCard />
       {INTEGRATIONS.map((integration) => {
