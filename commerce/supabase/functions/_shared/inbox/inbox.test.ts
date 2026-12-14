@@ -236,7 +236,13 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
         return new Response(JSON.stringify(url.includes('/media') ? { id } : { attachment_id: id }), { status: 200 })
       }
       if (opts.clock) opts.clock.now += opts.sendMs ?? 0
-      return new Response(JSON.stringify({ message_id: `m.${fetchFn.mock.calls.length}`, messages: [{ id: `wamid.${fetchFn.mock.calls.length}` }] }), { status: 200 })
+      // A photo sent by its link with is_reusable: Meta answers with the id it keeps the photo under.
+      let linked: string | undefined
+      try {
+        const u = (JSON.parse(body) as { message?: { attachment?: { payload?: { url?: string; is_reusable?: boolean } } } }).message?.attachment?.payload
+        if (u?.url && u.is_reusable) linked = `att-${u.url.split('/').pop()!.split(/[.?]/)[0]}`
+      } catch { /* not JSON */ }
+      return new Response(JSON.stringify({ message_id: `m.${fetchFn.mock.calls.length}`, messages: [{ id: `wamid.${fetchFn.mock.calls.length}` }], ...(linked ? { attachment_id: linked } : {}) }), { status: 200 })
     })
     return { g: new InboxGraph('TOKEN', '', fetchFn as unknown as typeof fetch), fetchFn, seen }
   }
@@ -294,14 +300,19 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
   ]
   const cardsText = ['Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'Four Leaf Clover Bracelet Silver\nDam ৳339']
 
-  /** What reached the customer, in order: each photo by its upload id, each text by its words. */
+  /** What reached the customer, in order: each photo by its id (or "link:<name>" when sent by its link), each text by its words. */
   const delivered = (fetchFn: ReturnType<typeof world>['fetchFn']) => calls(fetchFn).filter((x) => /\/messages$/.test(x.url)).map((x) =>
-    x.body.message?.attachment?.payload?.attachment_id ?? x.body.image?.id ?? x.body.message?.attachment?.type ?? x.body.message?.text ?? x.body.text?.body ?? x.body.image?.link)
+    x.body.message?.attachment?.payload?.attachment_id ?? x.body.image?.id
+      ?? (x.body.message?.attachment?.type === 'image' && x.body.message.attachment.payload?.url ? `link:${String(x.body.message.attachment.payload.url).split('/').pop()!.split(/[.?]/)[0]}` : undefined)
+      ?? x.body.message?.attachment?.type ?? x.body.message?.text ?? x.body.text?.body ?? x.body.image?.link)
 
   it('products go one by one: each photo with its name, price and link (the owner\'s way)', async () => {
-    const { g, fetchFn } = world()
+    const { g, fetchFn, seen } = world()
     const sent = await sendCards(g, messenger, cards, 'Dekhun')
-    expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
+    expect(delivered(fetchFn)).toEqual(['link:black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'link:silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
+    // Messenger fetches the photo from its link: the server downloads and uploads nothing (14 Dec 2026).
+    expect(seen.photos).toEqual([])
+    expect(calls(fetchFn).some((x) => x.url.includes('message_attachments'))).toBe(false)
     // The inbox records each message the customer got (the photo, then its words), so a reply to either is understood;
     // the photo keeps the product's own picture.
     expect(sent.map((s) => s.body)).toEqual(['', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', '', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
@@ -314,7 +325,7 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     const { g, fetchFn } = world()
     const sent = await sendCards(g, messenger, [{ ...cards[1], product_id: 'p-silver', feature: 'Gold plated stainless steel · Tarnish free' }], 'Dekhun')
     expect(sent[0].attachments).toEqual([{ type: 'image', url: 'https://cdn.shopify.com/s/files/1/silver.png', product_id: 'p-silver', name: 'Four Leaf Clover Bracelet Silver' }])
-    expect(delivered(fetchFn)).toEqual(['att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339\nGold plated stainless steel · Tarnish free'])
+    expect(delivered(fetchFn)).toEqual(['link:silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339\nGold plated stainless steel · Tarnish free'])
     // WhatsApp: one message, the photo with its words as the caption.
     const wa = world()
     const one = await sendCards(wa.g, whatsapp, [{ ...cards[1], product_id: 'p-silver' }], 'View')
@@ -322,14 +333,14 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(one[0]).toMatchObject({ body: 'Four Leaf Clover Bracelet Silver\nDam ৳339', attachments: [{ type: 'image', product_id: 'p-silver' }] })
   })
 
-  it('the photos are fetched and uploaded side by side, four at a time, and still reach the customer in order', async () => {
+  it('WhatsApp: the photos are fetched and uploaded side by side, four at a time, and still reach the customer in order', async () => {
     const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((k) => ({ title: `Ring ${k}`, subtitle: 'Dam ৳500', image_url: `https://cdn.shopify.com/s/files/1/${k}.png`, url: null }))
     const { g, fetchFn, seen } = world({ photoMs: 30 })
     const started = Date.now()
-    await sendCards(g, messenger, many, 'Dekhun')
+    await sendCards(g, whatsapp, many, 'View')
     expect(seen.maxPhotosAtOnce).toBe(4)
     expect(Date.now() - started).toBeLessThan(6 * 30)
-    expect(delivered(fetchFn)).toEqual(many.flatMap((c) => [`att-${c.title.slice(-1)}`, `${c.title}\nDam ৳500`]))
+    expect(delivered(fetchFn)).toEqual(many.map((c) => `att-${c.title.slice(-1)}`))
   })
 
   it('out of time: the products not sent yet go as one text message with every name and price, so the answer ends in time', async () => {
@@ -340,8 +351,8 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
       // Each message takes a second; the deadline falls after the second product.
       const { g, fetchFn } = world({ clock, sendMs: 1_000 })
       const sent = await sendCards(g, messenger, three, 'Dekhun', { deadline: 3_500 })
-      expect(delivered(fetchFn)).toEqual(['att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black',
-        'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339', 'Moon Ring\nDam ৳1,250'])
+      expect(delivered(fetchFn)).toEqual(['link:black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black',
+        'link:silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339', 'Moon Ring\nDam ৳1,250'])
       // The photo and its words for the first two, then one text message.
       expect(sent).toHaveLength(5)
 
@@ -361,8 +372,8 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     const { g, fetchFn, seen } = world()
     const recorded: string[] = []
     const first = await sendCardsBatch(g, messenger, seven, 'Dekhun', { max: 3, onSent: async (r) => { await new Promise((x) => setTimeout(x, 5)); recorded.push(r.body || r.external_id!) } })
-    expect(seen.photos).toHaveLength(3)
-    expect(delivered(fetchFn)).toEqual(['att-a', 'Ring a\nDam ৳500', 'att-b', 'Ring b\nDam ৳500', 'att-c', 'Ring c\nDam ৳500'])
+    expect(seen.photos).toEqual([])
+    expect(delivered(fetchFn)).toEqual(['link:a', 'Ring a\nDam ৳500', 'link:b', 'Ring b\nDam ৳500', 'link:c', 'Ring c\nDam ৳500'])
     expect(first.rest.map((c) => c.title)).toEqual(['Ring d', 'Ring e', 'Ring f', 'Ring g'])
     // Each message was handed over as it went, in order (the photo, then its words), and all before the call ended.
     expect(first.sent).toHaveLength(6)
@@ -370,18 +381,19 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     // The next call takes the rest; nothing left after it.
     const next = await sendCardsBatch(g, messenger, first.rest, 'Dekhun', { max: 5 })
     expect(next.rest).toEqual([])
-    expect(seen.photos).toHaveLength(7)
+    expect(delivered(fetchFn).filter((x) => String(x).startsWith('link:'))).toHaveLength(7)
     // No room at all in a call: nothing is fetched or sent, everything comes back.
     const none = world()
     const zero = await sendCardsBatch(none.g, messenger, seven, 'Dekhun', { max: 0 })
     expect(none.fetchFn).not.toHaveBeenCalled()
     expect(zero).toEqual({ sent: [], rest: seven })
     // Asked after each product whether the next may go: "no" (the customer wrote again) stops the batch there.
+    clearPhotoCache()
     const asked = world()
     let goes = 0
     const cutOff = await sendCardsBatch(asked.g, messenger, seven, 'Dekhun', { max: 5, next: async () => ++goes < 2 })
     expect(goes).toBe(2)
-    expect(delivered(asked.fetchFn)).toEqual(['att-a', 'Ring a\nDam ৳500', 'att-b', 'Ring b\nDam ৳500'])
+    expect(delivered(asked.fetchFn)).toEqual(['link:a', 'Ring a\nDam ৳500', 'link:b', 'Ring b\nDam ৳500'])
     expect(cutOff.stopped).toBe(true)
     expect(cutOff.rest.map((c) => c.title)).toEqual(['Ring c', 'Ring d', 'Ring e', 'Ring f', 'Ring g'])
     // "Yes" every time: the whole batch goes, asked once per product, and nothing says it was stopped.
@@ -398,10 +410,10 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(await sendCardsAsText(text.g, messenger, [])).toEqual([])
   })
 
-  it('a photo that hangs is not waited for past the deadline', async () => {
+  it('WhatsApp: a photo that hangs is not waited for past the deadline', async () => {
     const { g, fetchFn } = world({ photoMs: 400 })
     const started = Date.now()
-    await sendCards(g, messenger, [cards[1]], 'Dekhun', { deadline: Date.now() + 60 })
+    await sendCards(g, whatsapp, [cards[1]], 'View', { deadline: Date.now() + 60 })
     expect(Date.now() - started).toBeLessThan(350)
     expect(delivered(fetchFn)).toEqual(['Four Leaf Clover Bracelet Silver\nDam ৳339'])
   })
@@ -429,7 +441,7 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(fn).not.toHaveBeenCalled()
   })
 
-  it('each product goes as soon as its own photo is uploaded: the first is sent while the others still upload', async () => {
+  it('WhatsApp: each product goes as soon as its own photo is uploaded: the first is sent while the others still upload', async () => {
     const five = ['a', 'b', 'c', 'd', 'e'].map((k) => ({ title: `Ring ${k}`, subtitle: 'Dam ৳500', image_url: `https://cdn.shopify.com/s/files/1/${k}.png`, url: null }))
     const { g, fetchFn } = world({ photoMs: 40 })
     const events: string[] = []
@@ -438,11 +450,11 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
       const r = await real(input, init)
       const url = String(input)
       if (url.startsWith('https://cdn.shopify.com/')) events.push(`photo ${url.split('/').pop()!.split('.')[0]} fetched`)
-      if (/\/messages$/.test(url) && typeof init?.body === 'string' && init.body.includes('attachment_id')) events.push(`photo ${JSON.parse(init.body).message.attachment.payload.attachment_id.slice(4)} sent`)
+      if (/\/messages$/.test(url) && typeof init?.body === 'string' && init.body.includes('"image"')) events.push(`photo ${JSON.parse(init.body).image.id.slice(4)} sent`)
       return r
     })
-    await sendCards(g, messenger, five, 'Dekhun')
-    expect(delivered(fetchFn)).toEqual(five.flatMap((c) => [`att-${c.title.slice(-1)}`, `${c.title}\nDam ৳500`]))
+    await sendCards(g, whatsapp, five, 'View')
+    expect(delivered(fetchFn)).toEqual(five.map((c) => `att-${c.title.slice(-1)}`))
     // The fifth photo is fetched only after one of the first four (four at a time); the first product did not wait for it.
     expect(events.indexOf('photo a sent')).toBeLessThan(events.indexOf('photo e fetched'))
   })
@@ -483,7 +495,7 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(calls(text.fetchFn).at(-1)?.body).toMatchObject({ message: { text: 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black' } })
   })
 
-  it('the owner\'s live chat, 14 Dec 2026: an upload that fails still sends the product\'s own photo (by its JPEG link), then its words, never a card', async () => {
+  it('the owner\'s live chat, 14 Dec 2026: the product\'s own photo goes by its JPEG link, then its words, never a card, and nothing is uploaded', async () => {
     const { g, fetchFn } = world({ refuse: (url) => url.includes('message_attachments') })
     const sent = await sendCards(g, messenger, [{ ...cards[0], product_id: 'p-black' }], 'Dekhun')
     const out = calls(fetchFn).filter((x) => /\/messages$/.test(x.url)).map((x) => x.body.message)
@@ -494,18 +506,47 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     expect(calls(fetchFn).some((x) => x.body && typeof x.body === 'object' && x.body.message?.attachment?.type === 'template')).toBe(false)
     expect(sent.map((s) => s.body)).toEqual(['', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black'])
     expect(sent[0].attachments[0]).toMatchObject({ type: 'image', product_id: 'p-black' })
+    expect(calls(fetchFn).some((x) => x.url.includes('message_attachments'))).toBe(false)
   })
 
-  it('a product photo uploaded once to the Page is used again for the next customer, not fetched and uploaded again', async () => {
+  it('a photo Meta keeps for the Page (its id from the first send) goes by that id to the next customer; another Page sends its own link', async () => {
     const { g, fetchFn, seen } = world()
     await sendCards(g, messenger, [cards[0]], 'Dekhun')
     await sendCards(g, { ...messenger, to: 'PSID-2' }, [cards[0]], 'Dekhun')
-    expect(seen.photos).toHaveLength(1)
-    expect(calls(fetchFn).filter((x) => x.url.includes('message_attachments'))).toHaveLength(1)
-    expect(delivered(fetchFn).filter((x) => x === 'att-black')).toHaveLength(2)
-    // Another Page uploads its own.
+    const photos = () => delivered(fetchFn).filter((x) => x === 'link:black' || x === 'att-black')
+    expect(photos()).toEqual(['link:black', 'att-black'])
     await sendCards(g, { ...messenger, account_id: 'PAGE-2' }, [cards[0]], 'Dekhun')
+    expect(photos()).toEqual(['link:black', 'att-black', 'link:black'])
+    expect(seen.photos).toEqual([])
+  })
+
+  it('Meta refuses a photo by its link: it is uploaded and sent by its id, the reason is reported, and that Page uploads the next ones directly', async () => {
+    const { g, fetchFn, seen } = world({ refuse: (url, body) => url.endsWith('/messages') && body.includes('"url"') })
+    const issues: string[] = []
+    const out = await sendCardsBatch(g, messenger, cards, 'Dekhun', { onIssue: (why) => { issues.push(why) } })
+    // The refused try by link, then the uploaded photo and its words, then the second product uploaded directly.
+    expect(delivered(fetchFn)).toEqual(['link:black', 'att-black', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black', 'att-silver', 'Four Leaf Clover Bracelet Silver\nDam ৳339'])
+    // One refused link only: the second product did not try its link again.
+    expect(calls(fetchFn).filter((x) => /\/messages$/.test(x.url) && JSON.stringify(x.body).includes('"url"'))).toHaveLength(1)
     expect(seen.photos).toHaveLength(2)
+    expect(out.sent).toHaveLength(4)
+    expect(issues).toEqual(['Four Leaf Clover Bracelet Black: sending the photo by its link: code 100, HTTP 400, Upload attachment failure.'])
+  })
+
+  it('every way a photo can fail is reported with its cause: the photo server, the upload, the card', async () => {
+    const issues: string[] = []
+    // The link refused, the photo server answering 403, the card refused too: the words go, and each step says why.
+    const { g } = world({ photoType: 'text/html', refuse: (url, body) => url.endsWith('/messages') && /"url"|"template"/.test(body) })
+    await sendCardsBatch(g, messenger, [cards[0]], 'Dekhun', { onIssue: (why) => { issues.push(why) } })
+    expect(issues).toEqual([
+      'Four Leaf Clover Bracelet Black: sending the photo by its link: code 100, HTTP 400, Upload attachment failure.',
+      'Four Leaf Clover Bracelet Black: the photo server sent text/html',
+      'Four Leaf Clover Bracelet Black: the card was refused too: code 100, HTTP 400, Upload attachment failure.',
+      'Four Leaf Clover Bracelet Black: sent as words only',
+    ])
+    // A Page Meta has stopped (on hold): nothing else is tried, the refusal goes up to the caller.
+    const held = new InboxGraph('T', '', vi.fn(async () => new Response(JSON.stringify({ error: { code: 10, error_subcode: 1893063, message: 'You are temporarily restricted' } }), { status: 400 })) as unknown as typeof fetch)
+    await expect(sendCardsBatch(held, messenger, [cards[0]], 'Dekhun')).rejects.toThrow()
   })
 
   it('Meta errors come back in plain words', async () => {

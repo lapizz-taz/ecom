@@ -1386,6 +1386,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   server runs. On a held Page, One by one sends 3 per call and the rest the limit allows in the next calls; "Aro N ta ache" and the question
   which one to order come only after the last product. Why the uploads started failing is not proven (no Worker logs here).
   Published 14 Dec 2026, live 87cde2f, its build passed.
+- Product photos on Messenger and Instagram by their link (14 Dec 2026, the owner: "find the root cause why product photo upload fails";
+  no SQL). What the live log shows (inbox_messages, ai_runs): uploads worked until 13 Dec 20:32; on 14 Dec every photo step (the Worker
+  downloads the Shopify photo, encodes it and uploads it to Meta's message_attachments) took 25 to 30 seconds and then failed, so each
+  product fell back to a card, the rest ran past the call's time, and the first "Necklace" call was cut off by Cloudflare after it had
+  sent Butterfly and "Aro 7 ta ache" but before it saved anything, so the retry sent Butterfly again. The Page was not on hold and the Meta
+  app's rate limit was 0%. Why that step failed is not known: every part of it threw its error away (catch → null), and the Worker's own
+  logs are not reachable from here. Now: Messenger and Instagram get each photo by its JPEG link (Meta fetches it; one request, nothing
+  downloaded, encoded or uploaded by the Worker), then by the id Meta keeps it under (is_reusable, 6 hours); only when Meta refuses a link is
+  the photo uploaded (bytes sent as they are, no base64; fetch 8 s, upload 12 s), and that Page uploads directly for an hour; then a card,
+  then words. Every fallback is recorded with its cause (the photo server's HTTP status or type, Meta's code and words, the seconds it
+  took) in the answer's Activity and as a WARN in the error log (source ai-photos), so the next failure names itself. WhatsApp unchanged.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

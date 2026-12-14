@@ -76,18 +76,31 @@ export class InboxGraph {
    * Messenger and WhatsApp take), at most 8 MB; null when the photo cannot be had. Never sends the token.
    */
   async photoFile(url: string): Promise<OutgoingFile | null> {
-    if (!/^https?:\/\//i.test(url)) return null
+    return (await this.photo(url)).file ?? null
+  }
+
+  /** The same, with why it could not be had (kept in the answer's record, never the token or a customer's words). */
+  async photo(url: string): Promise<{ file?: OutgoingFile; why?: string }> {
+    if (!/^https?:\/\//i.test(url)) return { why: 'not a web link' }
+    const started = Date.now()
     try {
       // 8 seconds at most: a slow photo must not use up the call (the owner's live chat, 14 Dec 2026).
       const response = await this.fetchFn(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(8_000) })
-      if (!response.ok) return null
       const mime = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase().replace('image/jpg', 'image/jpeg')
-      if (!/^image\/(jpeg|png|gif)$/.test(mime)) return null
+      // A body that is not read keeps its connection open, and a Worker has only six at a time: always let it go.
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined)
+        return { why: `the photo server answered HTTP ${response.status}` }
+      }
+      if (!/^image\/(jpeg|png|gif)$/.test(mime)) {
+        await response.body?.cancel().catch(() => undefined)
+        return { why: `the photo server sent ${mime || 'no type'}` }
+      }
       const bytes = new Uint8Array(await response.arrayBuffer())
-      if (!bytes.length || bytes.length > 8_000_000) return null
-      return { name: `photo.${mime === 'image/jpeg' ? 'jpg' : mime.slice(6)}`, mime, data: base64(bytes) }
-    } catch {
-      return null
+      if (!bytes.length || bytes.length > 8_000_000) return { why: `the photo is ${bytes.length} bytes` }
+      return { file: { name: `photo.${mime === 'image/jpeg' ? 'jpg' : mime.slice(6)}`, mime, data: '', bytes } }
+    } catch (e) {
+      return { why: `the photo could not be fetched in ${Math.round((Date.now() - started) / 100) / 10} s (${e instanceof Error ? e.name : 'error'})` }
     }
   }
 
@@ -188,14 +201,15 @@ export function failureText(e: unknown): string {
 
 export const hint = (token: string) => `••••${token.slice(-4)}`
 
-export interface OutgoingFile { name: string; mime: string; data: string /* base64 */ }
-
-/** Bytes as base64, in chunks (a large photo would overflow the call stack in one go). */
-function base64(bytes: Uint8Array): string {
-  let bin = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(bin)
+export interface OutgoingFile {
+  name: string
+  mime: string
+  /** base64 (files the team attaches); empty when `bytes` is given. */
+  data: string
+  /** The raw bytes (product photos): sent as they are, without turning them into base64 and back. */
+  bytes?: Uint8Array
 }
+
 
 /**
  * A product photo as we fetch it to upload it ourselves: an http or https link (null otherwise, e.g. a drawn
@@ -232,6 +246,7 @@ export function attachmentType(mime: string): 'image' | 'video' | 'audio' | 'fil
 }
 
 function blobOf(file: OutgoingFile): Blob {
+  if (file.bytes) return new Blob([file.bytes], { type: file.mime })
   const bin = atob(file.data)
   const bytes = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
@@ -265,7 +280,7 @@ export interface SendInput {
 }
 
 /** Sends one message; returns the platform's message id and what was attached. */
-export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[]; recipient_id?: string | null; caption_id?: string | null }> {
+export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput): Promise<{ external_id: string | null; attachments: InboxAttachment[]; recipient_id?: string | null; caption_id?: string | null; attachment_id?: string | null }> {
   const text = input.text?.trim()
   // The store's website chat: nothing to send anywhere; the visitor's chat window picks the message up.
   if (t.platform === 'WEB') {
@@ -361,7 +376,7 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
   } else {
     message = { text: text ?? '' }
   }
-  const r = await g.post<{ message_id?: string; recipient_id?: string }>(`${sender}/messages`, { recipient, ...window, message }).catch((e: unknown) => {
+  const r = await g.post<{ message_id?: string; recipient_id?: string; attachment_id?: string }>(`${sender}/messages`, { recipient, ...window, message }).catch((e: unknown) => {
     throw t.kind === 'COMMENT' ? privateReplyError(e) : e
   })
   // A file goes as its own message; a caption follows as text (its own message id, so a reply to it is understood).
@@ -370,7 +385,8 @@ export async function sendMessage(g: InboxGraph, t: SendTarget, input: SendInput
     caption = (await g.post<{ message_id?: string }>(`${sender}/messages`, { recipient, ...window, message: { text } })).message_id ?? null
   }
   // A private reply to a comment: Meta also says who it went to (the chat it starts is theirs).
-  return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}), ...(caption ? { caption_id: caption } : {}) }
+  return { external_id: r.message_id ?? null, attachments, ...(t.kind === 'COMMENT' ? { recipient_id: r.recipient_id ?? null } : {}), ...(caption ? { caption_id: caption } : {}),
+    ...(r.attachment_id ? { attachment_id: r.attachment_id } : {}) }
 }
 
 /**
@@ -403,16 +419,21 @@ export const MAX_SENT_CARDS = 20
  * wrote again, a person took the chat over), and what was not sent comes back in `rest` with `stopped`.
  */
 export async function sendCardsBatch(g: InboxGraph, t: SendTarget, cards: CardInput[], view: string,
-  opts: { deadline?: number; max?: number; onSent?: (r: SentCard) => Promise<void>; next?: () => Promise<boolean> } = {}): Promise<{ sent: SentCard[]; rest: CardInput[]; stopped?: boolean }> {
+  opts: { deadline?: number; max?: number; onSent?: (r: SentCard) => Promise<void>; next?: () => Promise<boolean>; onIssue?: (issue: string) => void } = {}): Promise<{ sent: SentCard[]; rest: CardInput[]; stopped?: boolean }> {
   const all = cards.slice(0, MAX_SENT_CARDS)
   const list = all.slice(0, Math.max(0, opts.max ?? all.length))
-  // Every photo of this batch starts uploading at once, four at a time (none started past the deadline), and each
-  // product goes as soon as its own photo is ready, in order: the first ones reach the customer while the others still
-  // upload (the owner's live chat, 8 Dec 2026: waiting for all of them first left no time to send any).
-  const uploads = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => Promise.resolve(null)) : startPool(list, 4, async (c) => {
-    const source = photoSource(c.image_url)
-    return source ? productPhoto(g, t, source) : null
-  }, opts.deadline)
+  // Messenger and Instagram: the photo goes by its link (Meta fetches the JPEG copy itself), or by the id Meta gave
+  // it before; nothing is downloaded or uploaded here first (photoFirst). WhatsApp: each photo starts uploading at
+  // once, four at a time (none started past the deadline), and each product goes as soon as its own photo is ready.
+  const uploads = t.platform === 'WEB' || t.kind === 'COMMENT' || byLink(t)
+    ? list.map((c) => Promise.resolve(byLink(t) ? knownPhoto(t, photoSource(c.image_url)) : null))
+    : startPool(list, 4, async (c) => {
+      const source = photoSource(c.image_url)
+      if (!source) return null
+      const got = await productPhoto(g, t, source)
+      if (!got.id && got.why) opts.onIssue?.(`${c.title}: ${got.why}`)
+      return got.id ?? null
+    }, opts.deadline)
   const sent: SentCard[] = []
   // What was sent is handed over one after another, in order, without holding up the next send.
   let handed: Promise<void> = Promise.resolve()
@@ -424,8 +445,11 @@ export async function sendCardsBatch(g: InboxGraph, t: SendTarget, cards: CardIn
     for (const [i, c] of list.entries()) {
       const uploaded = await beforeDeadline(uploads[i], opts.deadline)
       // Out of time (the call must end before the server stops it): the rest is the caller's.
-      if (uploaded === LATE || (opts.deadline && Date.now() > opts.deadline)) return { sent, rest: all.slice(i) }
-      hand(await sendCard(g, t, c, view, uploaded))
+      if (uploaded === LATE || (opts.deadline && Date.now() > opts.deadline)) {
+        if (uploaded === LATE) opts.onIssue?.(`${c.title}: its photo was not ready before the call had to end`)
+        return { sent, rest: all.slice(i) }
+      }
+      hand(await sendCard(g, t, c, view, uploaded, (why) => opts.onIssue?.(`${c.title}: ${why}`)))
       if (opts.next && !(await opts.next())) return { sent, rest: all.slice(i + 1), stopped: true }
     }
     return { sent, rest: all.slice(list.length) }
@@ -529,40 +553,76 @@ export function startPool<T, R>(items: T[], size: number, fn: (item: T) => Promi
 }
 
 /**
- * Photos uploaded to a Page or Instagram account before (Messenger keeps them: is_reusable), by the account and the
- * photo's link, while this server runs: the same product photo is not fetched and uploaded again for every customer.
+ * Photos Meta already has for a Page or Instagram account (Messenger keeps them: is_reusable), by the account and the
+ * photo's link, while this server runs: the same product photo is not fetched, uploaded or fetched by Meta again.
  */
 const reusable = new Map<string, { id: string; at: number }>()
 const REUSE_MS = 6 * 60 * 60 * 1000
-/** Forgets the photos uploaded before (tests). */
+/** Accounts where Meta refused a photo by its link (it is uploaded there instead, for a while). */
+const linkRefused = new Map<string, number>()
+const REFUSED_MS = 60 * 60 * 1000
+/** Forgets the photos Meta has and the links it refused (tests). */
 export function clearPhotoCache(): void {
   reusable.clear()
+  linkRefused.clear()
 }
 
-/** A product photo for this chat: uploaded before to the same account, else fetched and uploaded now; null when it cannot be had. */
-export async function productPhoto(g: InboxGraph, t: SendTarget, source: string): Promise<string | null> {
-  const key = t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM' ? `${t.platform}:${t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id}:${source}` : null
+const accountOf = (t: SendTarget) => `${t.platform}:${t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id}`
+const photoKey = (t: SendTarget, source: string | null) => (source && (t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') ? `${accountOf(t)}:${source}` : null)
+
+/** The id Meta gave this photo for this account before, if any. */
+function knownPhoto(t: SendTarget, source: string | null): string | null {
+  const key = photoKey(t, source)
   const known = key ? reusable.get(key) : undefined
-  if (known && Date.now() - known.at < REUSE_MS) return known.id
-  const file = await g.photoFile(source)
-  if (!file) return null
-  const id = await uploadPhoto(g, t, file)
-  if (id && key) {
-    if (reusable.size > 2000) reusable.clear()
-    reusable.set(key, { id, at: Date.now() })
-  }
-  return id
+  return known && Date.now() - known.at < REUSE_MS ? known.id : null
+}
+
+function rememberPhoto(t: SendTarget, source: string | null, id: string | null | undefined): void {
+  const key = photoKey(t, source)
+  if (!key || !id) return
+  if (reusable.size > 2000) reusable.clear()
+  reusable.set(key, { id, at: Date.now() })
+}
+
+/**
+ * Messenger and Instagram take a product photo by its link: Meta fetches the JPEG copy itself, so the server sends one
+ * small request per photo instead of fetching the photo, encoding it and uploading it (14 Dec 2026: on Sonar every
+ * photo took 25 to 30 seconds that way and then failed, the products fell back to cards and the call ran out of time).
+ * Where Meta refused a link for that account in the last hour, the photo is uploaded instead.
+ */
+function byLink(t: SendTarget): boolean {
+  if ((t.platform !== 'FACEBOOK' && t.platform !== 'INSTAGRAM') || t.kind === 'COMMENT') return false
+  const refused = linkRefused.get(accountOf(t))
+  return !refused || Date.now() - refused > REFUSED_MS
+}
+
+/** A product photo for this chat: the id Meta has for it, else fetched and uploaded now; with why when it cannot be had. */
+export async function productPhoto(g: InboxGraph, t: SendTarget, source: string): Promise<{ id?: string; why?: string }> {
+  const known = knownPhoto(t, source)
+  if (known) return { id: known }
+  const got = await g.photo(source)
+  if (!got.file) return { why: got.why }
+  const up = await uploadPhotoWhy(g, t, got.file)
+  if (up.id) rememberPhoto(t, source, up.id)
+  return up
 }
 
 /** A photo uploaded for this chat: the attachment id (Messenger, Instagram) or the media id (WhatsApp); null when Meta refuses it. */
 export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFile): Promise<string | null> {
+  return (await uploadPhotoWhy(g, t, file)).id ?? null
+}
+
+async function uploadPhotoWhy(g: InboxGraph, t: SendTarget, file: OutgoingFile): Promise<{ id?: string; why?: string }> {
   const form = new FormData()
+  const started = Date.now()
   try {
     if (t.platform === 'WHATSAPP') {
       form.set('messaging_product', 'whatsapp')
       form.set('type', file.mime)
       form.set('file', blobOf(file), file.name)
-      return (await g.postForm<{ id?: string }>(`${t.account_id}/media`, form)).id ?? null
+      const up = await beforeDeadline(g.postForm<{ id?: string }>(`${t.account_id}/media`, form), Date.now() + 12_000)
+      if (up === LATE) return { why: 'the upload to WhatsApp took over 12 s' }
+      return up.id ? { id: up.id } : { why: 'WhatsApp gave no id for the upload' }
     }
     if (t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') {
       const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
@@ -571,34 +631,66 @@ export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFi
       form.set('filedata', blobOf(file), file.name)
       // 12 seconds at most: when the upload hangs, the photo goes by its link instead.
       const up = await beforeDeadline(g.postForm<{ attachment_id?: string }>(`${sender}/message_attachments`, form), Date.now() + 12_000)
-      return up === LATE ? null : up.attachment_id ?? null
+      if (up === LATE) return { why: 'the upload to Meta took over 12 s' }
+      return up.attachment_id ? { id: up.attachment_id } : { why: 'Meta gave no id for the upload' }
     }
-  } catch {
-    return null
+  } catch (e) {
+    return { why: `the upload was refused after ${Math.round((Date.now() - started) / 100) / 10} s: ${refusal(e)}` }
   }
-  return null
+  return { why: 'this channel takes no uploads' }
 }
 
-async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string, uploaded: string | null): Promise<SentCard[]> {
+/** Meta's refusal in short: its code and its own words, never the token. */
+function refusal(e: unknown): string {
+  if (e instanceof MetaApiError) return `${e.code ? `code ${e.code}${e.subcode ? `/${e.subcode}` : ''}, ` : ''}${e.status ? `HTTP ${e.status}, ` : ''}${(e.detail ?? e.message).slice(0, 160)}`
+  return e instanceof Error ? `${e.name}: ${e.message.slice(0, 160)}` : String(e).slice(0, 160)
+}
+
+async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string, uploaded: string | null, issue: (why: string) => void = () => undefined): Promise<SentCard[]> {
   const body = cardText(c)
   const photo = sendablePhoto(c.image_url)
+  const source = photoSource(c.image_url)
   // The photo's record says which product it shows, so a customer who replies "ata" to it is understood.
   const tag = (a: InboxAttachment[]) => a.map((x) => (x.type === 'image' && c.product_id ? { ...x, product_id: c.product_id, name: c.title } : x))
-  // The photo uploaded beforehand, with the name, price and link under it (the inbox shows the product's own photo).
-  // Messenger and Instagram get two messages (the photo, then its words): each is recorded, so a reply to either is understood.
+  /** The photo, then its words (two messages on Messenger and Instagram: each recorded, so a reply to either is understood). */
+  const pair = (r: Awaited<ReturnType<typeof sendMessage>>): SentCard[] => (r.caption_id
+    ? [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
+    : [{ external_id: r.external_id, attachments: tag(r.attachments), body }])
+  const failed = (step: string) => (e: unknown) => {
+    // Meta stopped the Page, its sign-in or this customer: nothing else would go either; the caller handles it.
+    if (sendFailure(e).final) throw e
+    issue(`${step}: ${refusal(e)}`)
+    return null
+  }
+  // A photo Meta already has (sent before, or uploaded just now), with the name, price and link under it.
   if (uploaded) {
-    const r = await sendMessage(g, t, { media_id: uploaded, image_url: c.image_url ?? undefined, text: body }).catch(() => null)
-    if (r?.caption_id) return [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
-    if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
+    const r = await sendMessage(g, t, { media_id: uploaded, image_url: c.image_url ?? undefined, text: body }).catch(failed('sending the photo by its id'))
+    if (r) return pair(r)
   }
-  // The website chat shows the photo from its link; WhatsApp, Messenger and Instagram are given the link (its JPEG copy)
-  // when the upload failed: still the product's own photo, then its words, never a card (the owner, 14 Dec 2026: "One by
-  // one" must not look like a carousel).
-  if (photo) {
-    const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(() => null)
-    if (r?.caption_id) return [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
-    if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
+  // Messenger and Instagram: the photo by its link (Meta fetches the JPEG copy), then its words.
+  if (photo && byLink(t)) {
+    const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(failed('sending the photo by its link'))
+    if (r) {
+      rememberPhoto(t, source, r.attachment_id)
+      // The inbox keeps the product's own photo (as it does for an uploaded one), not the copy Meta fetched.
+      return pair({ ...r, attachments: c.image_url ? [{ type: 'image', url: c.image_url }] : r.attachments })
+    }
+    linkRefused.set(accountOf(t), Date.now())
   }
+  // Messenger and Instagram when the link was refused: the photo uploaded here, then sent by its id.
+  if (source && !uploaded && (t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') && t.kind !== 'COMMENT') {
+    const up = await productPhoto(g, t, source)
+    if (up.id) {
+      const r = await sendMessage(g, t, { media_id: up.id, image_url: c.image_url ?? undefined, text: body }).catch(failed('sending the uploaded photo'))
+      if (r) return pair(r)
+    } else if (up.why) issue(up.why)
+  }
+  // The website chat shows the photo from its link; WhatsApp is given the link when the upload failed.
+  if (photo && (t.platform === 'WEB' || t.platform === 'WHATSAPP')) {
+    const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(failed('sending the photo by its link'))
+    if (r) return pair(r)
+  }
+  // Last before words alone: a card with the photo (Messenger and Instagram).
   if ((t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') && t.kind !== 'COMMENT') {
     const sender = t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id
     const window = t.inside_window ? { messaging_type: 'RESPONSE' } : { messaging_type: 'MESSAGE_TAG', tag: 'HUMAN_AGENT' }
@@ -615,12 +707,15 @@ async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string
         recipient: { id: t.to }, ...window,
         message: { attachment: { type: 'template', payload: { template_type: 'generic', elements: [element] } } },
       })
+      issue('sent as a card instead of a photo')
       return [{ external_id: r.message_id ?? null, attachments: tag(photo ? [{ type: 'image', url: photo }] : []), body }]
     } catch (e) {
-      console.warn(`A product card was refused by Meta, sent as text instead: ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`)
+      if (sendFailure(e).final) throw e
+      issue(`the card was refused too: ${refusal(e)}`)
     }
   }
   const r = await sendMessage(g, t, { text: body })
+  if (photo) issue('sent as words only')
   return [{ external_id: r.external_id, attachments: r.attachments, body }]
 }
 

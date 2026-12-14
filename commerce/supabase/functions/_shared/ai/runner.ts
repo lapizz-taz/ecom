@@ -342,12 +342,25 @@ async function record(deps: LiveDeps, conversationId: string, autoKind: string, 
 
 /** Products one by one (photo, name, price, main feature, the page to open), each message recorded as it goes. */
 async function sendProducts(deps: LiveDeps, conversationId: string, graph: InboxGraph, target: Target, cards: CardInput[], lang: string, autoKind: string,
-  opts: { deadline?: number; max: number; next?: () => Promise<boolean> }): Promise<{ sent: number; rest: CardInput[]; stopped: boolean }> {
+  opts: { deadline?: number; max: number; next?: () => Promise<boolean>; steps?: { push(step: { tool: string; note: string }): unknown } }): Promise<{ sent: number; rest: CardInput[]; stopped: boolean }> {
+  // Why a photo did not go as a photo, in the words of the step that failed (the photo server, Meta's code and words,
+  // the time it took): in the answer's Activity and in the error log, so the cause is never lost again (14 Dec 2026:
+  // every step swallowed its error and nobody could say why the photos failed).
+  const issues: string[] = []
+  const report = () => {
+    if (!issues.length) return
+    const note = `Product photos: ${issues.slice(0, 12).join('; ')}`.slice(0, 1500)
+    opts.steps?.push({ tool: 'delivery', note })
+    void logEvent({ level: 'WARN', category: 'META', source: 'ai-photos', merchantId: deps.merchantId, message: note,
+      context: { platform: target.platform, products: cards.length } })
+  }
   try {
     const out = await sendCardsBatch(graph, target, cards, VIEW[lang] ?? VIEW.EN, { deadline: opts.deadline, max: opts.max, next: opts.next,
-      onSent: (r: SentCard) => record(deps, conversationId, autoKind, r) })
+      onSent: (r: SentCard) => record(deps, conversationId, autoKind, r), onIssue: (why) => { issues.push(why) } })
+    report()
     return { sent: out.sent.length, rest: out.rest, stopped: !!out.stopped }
   } catch (e) {
+    report()
     const body = cards.map((c) => `• ${c.title}: ${c.subtitle}`).join('\n')
     const failed = asSendError(e)
     await record(deps, conversationId, autoKind, { body, error: failed.message.slice(0, 480) }).catch(() => undefined)
@@ -435,7 +448,7 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
           turn.state.memory = notShown(turn.state.memory, held.map((c) => c.product_id ?? '').filter(Boolean))
           const offer = held.length ? leftText(held.length, turn.lang as Lang) : null
           if (now.length) {
-            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(Math.min(now.length, FIRST_BATCH)),
+            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(Math.min(now.length, FIRST_BATCH)), steps: turn.state.steps,
               next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
             sent += r.sent
             if (r.sent) await worked()
@@ -463,7 +476,7 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // One by one, each as its photo and then its words, every one of them (the owner, 13 Dec 2026: One by one is never
       // a carousel and never a list of names). What does not fit in this call (its time, its requests) goes in the next
       // calls, one by one too (ai_conversations.unsent), and the words after them wait with them.
-      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH),
+      const r = await sendProducts(deps, conversationId, graph, target, cards, turn.lang, autoKind, { deadline, max: roomFor(FIRST_BATCH), steps: turn.state.steps,
         next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
       sent += r.sent
       if (r.sent) await worked()
@@ -492,7 +505,7 @@ async function sendRestAsText(deps: LiveDeps, conversationId: string, graph: Inb
   let sent = 0
   // Each as its photo and its words, as many as this call still has room for; the others are offered ("Aro 3 ta ache.
   // Dekhte chaile bolun.") and count as not shown. Never a carousel or a list of names (the owner, 13 Dec 2026).
-  const r = await sendProducts(deps, conversationId, graph, target, rest.cards, rest.lang, 'AI', { max: roomFor(rest.cards.length) })
+  const r = await sendProducts(deps, conversationId, graph, target, rest.cards, rest.lang, 'AI', { max: roomFor(rest.cards.length), steps: turn.state.steps })
   sent += r.sent
   const after = [...rest.after]
   if (r.rest.length) {

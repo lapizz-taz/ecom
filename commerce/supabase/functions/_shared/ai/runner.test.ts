@@ -148,9 +148,12 @@ function world(s: Setup): { admin: SupabaseClient; w: World } {
       if (path.endsWith('message_attachments')) return new Response(JSON.stringify({ attachment_id: `att-${w.meta.length + 1}` }), { status: 200 })
       if (s.metaFails === 'timeout') throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError' })
       if (s.metaFails) return new Response(JSON.stringify({ error: s.metaFails.error }), { status: s.metaFails.status })
-      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as { message?: { text?: string; attachment?: { payload?: { attachment_id?: string; elements?: unknown[] } } } } : {}
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as { message?: { text?: string; attachment?: { type?: string; payload?: { attachment_id?: string; url?: string; elements?: unknown[] } } } } : {}
       const elements = body.message?.attachment?.payload?.elements
-      w.meta.push({ path, text: body.message?.text, attachment: body.message?.attachment?.payload?.attachment_id, ...(elements ? { cards: elements.length } : {}) })
+      const payload = body.message?.attachment?.payload
+      // A photo goes by the id Meta gave it, or by its link (Meta fetches it: Messenger and Instagram since 14 Dec 2026).
+      const photo = payload?.attachment_id ?? (body.message?.attachment?.type === 'image' && payload?.url ? `link:${payload.url}` : undefined)
+      w.meta.push({ path, text: body.message?.text, attachment: photo, ...(elements ? { cards: elements.length } : {}) })
       return new Response(JSON.stringify({ recipient_id: 'psid-1', message_id: `mid.${w.meta.length}` }), { status: 200 })
     }
     // A product photo.
