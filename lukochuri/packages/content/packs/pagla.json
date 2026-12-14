@@ -454,8 +454,8 @@
       "en": "Holud Dance Practice",
       "bn": "হলুদের নাচের প্র্যাকটিস",
       "close": {
-        "en": "Flash Mob",
-        "bn": "ফ্ল্যাশ মব"
+        "en": "Group dance",
+        "bn": "দলবেঁধে নাচ"
       },
       "hints": [
         {
@@ -834,8 +834,8 @@
       "en": "Chat Delete",
       "bn": "চ্যাট ডিলিট",
       "close": {
-        "en": "Archive Kora",
-        "bn": "আর্কাইভ করা"
+        "en": "Hide the chat",
+        "bn": "চ্যাট লুকানো"
       },
       "hints": [
         {
@@ -974,8 +974,8 @@
       "en": "Bhule Video Call",
       "bn": "ভুলে ভিডিও কল",
       "close": {
-        "en": "Pocket Dial",
-        "bn": "পকেট ডায়াল"
+        "en": "Wrong call",
+        "bn": "ভুল কল"
       },
       "hints": [
         {
@@ -988,26 +988,6 @@
         }
       ],
       "aliases": ["bhul kore video call", "accidental video call", "bhul video call"]
-    },
-    {
-      "id": "pocket-dial",
-      "en": "Pocket Dial",
-      "bn": "পকেট ডায়াল",
-      "close": {
-        "en": "Bhule Video Call",
-        "bn": "ভুলে ভিডিও কল"
-      },
-      "hints": [
-        {
-          "en": "Silent listener",
-          "bn": "নীরব শ্রোতা"
-        },
-        {
-          "en": "Your ex hears the whole conversation",
-          "bn": "পুরো আলাপ শুনে ফেলল এক্স"
-        }
-      ],
-      "aliases": ["butt dial", "pocket call", "pocket e call"]
     },
     {
       "id": "prank-call",
@@ -1130,32 +1110,12 @@
       "aliases": ["17 missed call", "sotero missed call", "17 ta missed call"]
     },
     {
-      "id": "bhule-reply-all",
-      "en": "Bhule Reply All",
-      "bn": "ভুলে রিপ্লাই অল",
-      "close": {
-        "en": "Boss ke CC",
-        "bn": "বসকে সিসি"
-      },
-      "hints": [
-        {
-          "en": "Office email",
-          "bn": "অফিসের মেইল"
-        },
-        {
-          "en": "Your gossip sent to the whole company",
-          "bn": "গসিপটা চলে গেল পুরো কোম্পানির কাছে"
-        }
-      ],
-      "aliases": ["reply all", "accidental reply all", "bhul reply all"]
-    },
-    {
       "id": "boss-ke-bhul-text",
       "en": "Boss ke Bhul Text",
       "bn": "বসকে ভুল মেসেজ",
       "close": {
-        "en": "Bhule Reply All",
-        "bn": "ভুলে রিপ্লাই অল"
+        "en": "Wrong group message",
+        "bn": "ভুল গ্রুপে মেসেজ"
       },
       "hints": [
         {
@@ -1448,26 +1408,6 @@
         }
       ],
       "aliases": ["lungi khule gelo", "lungi khola", "lungi khule jawa"]
-    },
-    {
-      "id": "photobomb",
-      "en": "Photobomb",
-      "bn": "ফটোবম্ব",
-      "close": {
-        "en": "Chokh Bondho Chobi",
-        "bn": "চোখ বন্ধ ছবি"
-      },
-      "hints": [
-        {
-          "en": "Uninvited face",
-          "bn": "অনাহূত মুখ"
-        },
-        {
-          "en": "Cousin pulls a face behind the couple",
-          "bn": "বর-কনের ছবির পেছনে কাজিনের ভেংচি"
-        }
-      ],
-      "aliases": ["photo bomb", "photobombing"]
     },
     {
       "id": "park-e-dhora-khawa",

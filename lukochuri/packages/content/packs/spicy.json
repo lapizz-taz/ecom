@@ -188,70 +188,12 @@
       ]
     },
     {
-      "id": "red-flag",
-      "en": "Red flag",
-      "bn": "রেড ফ্ল্যাগ",
-      "close": {
-        "en": "Green flag",
-        "bn": "গ্রিন ফ্ল্যাগ"
-      },
-      "hints": [
-        {
-          "en": "Warning",
-          "bn": "সতর্ক সংকেত"
-        },
-        {
-          "en": "Checks your phone, then says 'just joking'",
-          "bn": "তোমার ফোন ঘাঁটে, তারপর বলে 'মজা করছিলাম'"
-        }
-      ]
-    },
-    {
-      "id": "ghosting",
-      "en": "Ghosting",
-      "bn": "ঘোস্টিং",
-      "close": {
-        "en": "Left on seen",
-        "bn": "সিন করে রাখা"
-      },
-      "hints": [
-        {
-          "en": "Vanishing act",
-          "bn": "হঠাৎ উধাও"
-        },
-        {
-          "en": "Stops replying without a word",
-          "bn": "কিছু না বলেই রিপ্লাই বন্ধ"
-        }
-      ],
-      "aliases": ["ghosted"]
-    },
-    {
-      "id": "situationship",
-      "en": "Situationship",
-      "bn": "সিচুয়েশনশিপ",
-      "close": {
-        "en": "Talking stage",
-        "bn": "টকিং স্টেজ"
-      },
-      "hints": [
-        {
-          "en": "Confusing",
-          "bn": "গোলমেলে"
-        },
-        {
-          "en": "More than friends, but no label",
-          "bn": "বন্ধুর চেয়ে বেশি, কিন্তু কোনো নাম নেই"
-        }
-      ]
-    },
-    {
       "id": "jealous-partner",
       "en": "Jealous partner",
       "bn": "হিংসুটে পার্টনার",
       "close": {
-        "en": "Possessive partner",
-        "bn": "পজেসিভ পার্টনার"
+        "en": "Jealous lover",
+        "bn": "হিংসুক প্রেমিক"
       },
       "hints": [
         {
@@ -310,8 +252,8 @@
       "en": "Pickup line",
       "bn": "পিকআপ লাইন",
       "close": {
-        "en": "Cheesy compliment",
-        "bn": "চিজি প্রশংসা"
+        "en": "Sweet talk",
+        "bn": "মিষ্টি কথা"
       },
       "hints": [
         {
@@ -363,26 +305,6 @@
         }
       ],
       "aliases": ["cheka khawa", "chheka khawa"]
-    },
-    {
-      "id": "rebound",
-      "en": "Rebound",
-      "bn": "রিবাউন্ড",
-      "close": {
-        "en": "Moving on",
-        "bn": "মুভ অন"
-      },
-      "hints": [
-        {
-          "en": "Too soon",
-          "bn": "খুব তাড়াতাড়ি"
-        },
-        {
-          "en": "A new romance right after a breakup",
-          "bn": "ব্রেকআপের ঠিক পরেই নতুন প্রেম"
-        }
-      ],
-      "aliases": ["rebound relationship"]
     },
     {
       "id": "friendzone",
@@ -448,8 +370,8 @@
       "en": "Love at first sight",
       "bn": "প্রথম দেখায় প্রেম",
       "close": {
-        "en": "Instant chemistry",
-        "bn": "ইনস্ট্যান্ট কেমিস্ট্রি"
+        "en": "Liked at first look",
+        "bn": "প্রথম দেখায় ভালো লাগা"
       },
       "hints": [
         {
@@ -541,26 +463,6 @@
       ]
     },
     {
-      "id": "wingman",
-      "en": "Wingman",
-      "bn": "উইংম্যান",
-      "close": {
-        "en": "Matchmaker",
-        "bn": "ঘটক"
-      },
-      "hints": [
-        {
-          "en": "Backup",
-          "bn": "পেছনের সাপোর্ট"
-        },
-        {
-          "en": "The friend who hypes you up in front of them",
-          "bn": "যে বন্ধু তার সামনে তোমার গুণগান গায়"
-        }
-      ],
-      "aliases": ["wing man"]
-    },
-    {
       "id": "dating-app",
       "en": "Dating app",
       "bn": "ডেটিং অ্যাপ",
@@ -578,26 +480,6 @@
           "bn": "প্রোফাইল, ম্যাচ, আর উত্তরহীন 'হাই'"
         }
       ]
-    },
-    {
-      "id": "commitment-issues",
-      "en": "Commitment issues",
-      "bn": "কমিটমেন্ট ফোবিয়া",
-      "close": {
-        "en": "Cold feet",
-        "bn": "পিছিয়ে যাওয়া"
-      },
-      "hints": [
-        {
-          "en": "Scared",
-          "bn": "ভয় পাওয়া"
-        },
-        {
-          "en": "Runs away whenever 'future' comes up",
-          "bn": "'ভবিষ্যৎ' শুনলেই পালায়"
-        }
-      ],
-      "aliases": ["commitment phobia"]
     },
     {
       "id": "meeting-the-parents",
@@ -624,8 +506,8 @@
       "en": "Blushing",
       "bn": "লজ্জায় লাল",
       "close": {
-        "en": "Butterflies",
-        "bn": "পেটে প্রজাপতি"
+        "en": "Heart racing",
+        "bn": "বুক ধড়ফড়"
       },
       "hints": [
         {
@@ -684,8 +566,8 @@
       "en": "Clingy",
       "bn": "চিপকু",
       "close": {
-        "en": "Overprotective",
-        "bn": "ওভারপ্রোটেক্টিভ"
+        "en": "Strict parents",
+        "bn": "কড়া বাবা-মা"
       },
       "hints": [
         {
@@ -959,25 +841,6 @@
       "aliases": ["bachelorette", "bachelors party"]
     },
     {
-      "id": "after-party",
-      "en": "After-party",
-      "bn": "আফটার পার্টি",
-      "close": {
-        "en": "House party",
-        "bn": "হাউস পার্টি"
-      },
-      "hints": [
-        {
-          "en": "Still going",
-          "bn": "এখনো চলছে"
-        },
-        {
-          "en": "The real fun once the event ends",
-          "bn": "অনুষ্ঠান শেষে আসল মজা"
-        }
-      ]
-    },
-    {
       "id": "house-party",
       "en": "House party",
       "bn": "হাউস পার্টি",
@@ -1161,8 +1024,8 @@
       "en": "Left on seen",
       "bn": "সিন করে রেখে দেওয়া",
       "close": {
-        "en": "Ghosting",
-        "bn": "ঘোস্টিং"
+        "en": "Stops replying",
+        "bn": "রিপ্লাই বন্ধ"
       },
       "hints": [
         {
@@ -1175,26 +1038,6 @@
         }
       ],
       "aliases": ["seen zone", "seen kore reply na"]
-    },
-    {
-      "id": "double-texting",
-      "en": "Double texting",
-      "bn": "ডাবল টেক্সটিং",
-      "close": {
-        "en": "Left on seen",
-        "bn": "সিন করে রেখে দেওয়া"
-      },
-      "hints": [
-        {
-          "en": "Impatient",
-          "bn": "অধৈর্য"
-        },
-        {
-          "en": "\"Hello?\" sent again before any reply",
-          "bn": "উত্তর আসার আগেই আবার \"হ্যালো?\""
-        }
-      ],
-      "aliases": ["double text"]
     },
     {
       "id": "good-night-text",
@@ -1317,26 +1160,6 @@
       "aliases": ["moner manush"]
     },
     {
-      "id": "speed-dating",
-      "en": "Speed dating",
-      "bn": "স্পিড ডেটিং",
-      "close": {
-        "en": "Blind date",
-        "bn": "ব্লাইন্ড ডেট"
-      },
-      "hints": [
-        {
-          "en": "Timer",
-          "bn": "টাইমার"
-        },
-        {
-          "en": "Five minutes each, then the bell rings",
-          "bn": "প্রতিজনের সাথে পাঁচ মিনিট, তারপর ঘণ্টা"
-        }
-      ],
-      "aliases": ["speed date"]
-    },
-    {
       "id": "double-date",
       "en": "Double date",
       "bn": "ডাবল ডেট",
@@ -1361,8 +1184,8 @@
       "en": "Third wheel",
       "bn": "কাবাব মে হাড্ডি",
       "close": {
-        "en": "Wingman",
-        "bn": "উইংম্যান"
+        "en": "Best friend",
+        "bn": "বেস্ট ফ্রেন্ড"
       },
       "hints": [
         {
@@ -1535,52 +1358,12 @@
       "aliases": ["kopale chumu"]
     },
     {
-      "id": "never-have-i-ever",
-      "en": "Never have I ever",
-      "bn": "নেভার হ্যাভ আই এভার",
-      "close": {
-        "en": "Truth or dare",
-        "bn": "ট্রুথ অর ডেয়ার"
-      },
-      "hints": [
-        {
-          "en": "Fingers down",
-          "bn": "আঙুল নামাও"
-        },
-        {
-          "en": "Confession game, put a finger down",
-          "bn": "স্বীকারোক্তির খেলা, আঙুল ভাঁজ করো"
-        }
-      ],
-      "aliases": ["nhie"]
-    },
-    {
-      "id": "dumb-charades",
-      "en": "Dumb charades",
-      "bn": "ডাম্ব শারাডস",
-      "close": {
-        "en": "Never have I ever",
-        "bn": "নেভার হ্যাভ আই এভার"
-      },
-      "hints": [
-        {
-          "en": "Acting",
-          "bn": "অভিনয়"
-        },
-        {
-          "en": "Act out a film title without speaking",
-          "bn": "কথা না বলে সিনেমার নাম অভিনয় করো"
-        }
-      ],
-      "aliases": ["charades", "dumb sharads"]
-    },
-    {
       "id": "pass-the-parcel",
       "en": "Pass the parcel",
       "bn": "বালিশ খেলা",
       "close": {
-        "en": "Musical chairs",
-        "bn": "মিউজিক্যাল চেয়ার"
+        "en": "Chair game",
+        "bn": "চেয়ার খেলা"
       },
       "hints": [
         {
@@ -1675,26 +1458,6 @@
       "aliases": ["barbecue", "bbq", "barbecue party"]
     },
     {
-      "id": "pajama-party",
-      "en": "Pajama party",
-      "bn": "পাজামা পার্টি",
-      "close": {
-        "en": "House party",
-        "bn": "হাউস পার্টি"
-      },
-      "hints": [
-        {
-          "en": "Sleepover",
-          "bn": "রাতভর থাকা"
-        },
-        {
-          "en": "Friends stay over in night clothes, gossip till dawn",
-          "bn": "রাতের জামায় বন্ধুরা থাকে, ভোর পর্যন্ত গল্প"
-        }
-      ],
-      "aliases": ["sleepover", "pyjama party"]
-    },
-    {
       "id": "girls-night-out",
       "en": "Girls' night out",
       "bn": "গার্লস নাইট আউট",
@@ -1739,8 +1502,8 @@
       "en": "Heart emoji",
       "bn": "লাভ ইমোজি",
       "close": {
-        "en": "Story reply",
-        "bn": "স্টোরি রিপ্লাই"
+        "en": "Inbox message",
+        "bn": "ইনবক্সে মেসেজ"
       },
       "hints": [
         {
@@ -1759,8 +1522,8 @@
       "en": "Blocking the ex",
       "bn": "এক্সকে ব্লক",
       "close": {
-        "en": "Ghosting",
-        "bn": "ঘোস্টিং"
+        "en": "Stops replying",
+        "bn": "রিপ্লাই বন্ধ"
       },
       "hints": [
         {
@@ -1799,8 +1562,8 @@
       "en": "Single",
       "bn": "সিঙ্গেল",
       "close": {
-        "en": "Situationship",
-        "bn": "সিচুয়েশনশিপ"
+        "en": "Half love",
+        "bn": "আধা প্রেম"
       },
       "hints": [
         {
@@ -1813,26 +1576,6 @@
         }
       ],
       "aliases": ["singel", "single life"]
-    },
-    {
-      "id": "love-guru",
-      "en": "Love guru",
-      "bn": "লাভ গুরু",
-      "close": {
-        "en": "Wingman",
-        "bn": "উইংম্যান"
-      },
-      "hints": [
-        {
-          "en": "Advice",
-          "bn": "পরামর্শ"
-        },
-        {
-          "en": "The friend who knows every trick, yet is alone",
-          "bn": "যে বন্ধু সব কৌশল জানে, অথচ একা"
-        }
-      ],
-      "aliases": ["love expert"]
     },
     {
       "id": "overthinking",
@@ -1853,26 +1596,6 @@
         }
       ],
       "aliases": ["overthink"]
-    },
-    {
-      "id": "butterflies",
-      "en": "Butterflies in the stomach",
-      "bn": "পেটে প্রজাপতি",
-      "close": {
-        "en": "Blushing",
-        "bn": "লজ্জায় লাল"
-      },
-      "hints": [
-        {
-          "en": "Nervous thrill",
-          "bn": "কাঁপুনি মেশানো আনন্দ"
-        },
-        {
-          "en": "That flutter when your crush walks in",
-          "bn": "ক্রাশ সামনে এলে ভেতরে সুড়সুড়ি"
-        }
-      ],
-      "aliases": ["butterflies", "pete projapoti"]
     },
     {
       "id": "party-popper",

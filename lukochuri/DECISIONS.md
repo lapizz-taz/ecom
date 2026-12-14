@@ -451,3 +451,12 @@ not the look: the screens use Lukochuri's own colours, mascot and type.
 - 14 Dec 2026: the online card fills the screen too (under the header, above "Seen it"). An installed
   app now looks for a new version whenever it comes back on screen and every 5 minutes, because a
   phone that kept the app open never saw the full-screen card after it was published.
+
+## Bangla 18+ packs: only words everyone knows (14 Dec 2026)
+
+- The owner and friends did not know many words: mostly English slang written in Bangla letters.
+  Taken out: from দুষ্টু 48 (ফোরপ্লে, ফেটিশ, স্পুনিং, শীৎকার, বুটি কল, থ্রিসাম, হিকি, লঞ্জারি and
+  the like), from স্পাইসি 14 (সিচুয়েশনশিপ, ঘোস্টিং, রিবাউন্ড, উইংম্যান, রেড ফ্ল্যাগ…), from পাগলামি
+  3 (ফটোবম্ব, ভুলে রিপ্লাই অল, পকেট ডায়াল). দুষ্টু got six easy words (প্রেগন্যান্ট, আন্ডারওয়্যার,
+  নাইটি, ডাবল বেড, দরজা লক, রোমান্টিক মুড), so it has 38. Hard close words (what an imposter sees
+  in blind mode) were made easy too. The English and Hindi 18+ packs are unchanged.
