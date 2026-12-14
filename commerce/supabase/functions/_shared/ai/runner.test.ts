@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { answerConversation, clearAnswerCaches } from './runner.ts'
+import { answerConversation, clearAnswerCaches, limitedPage } from './runner.ts'
 import type { AiContext, AiMessage, ProductSend } from './types.ts'
 import { clearPhotoCache } from '../inbox/meta.ts'
 import { beforeEach } from 'vitest'
@@ -424,22 +424,56 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     for (let i = 1; i <= 8; i++) expect(sentTexts(w)).toContain(`Bracelet ${i}`)
   })
 
-  // The safety limit (15 messages to one customer in 15 minutes, on a Page held in the last 20 days) was taken out on
-  // 14 Dec 2026 at the owner's word: live on Sonar it stopped every photo after the first 7 necklaces ("Aro 8 ta ache"
-  // again and again), and the Page had had no hold since 12 Dec. A Page held 2 days ago sends as the store chose.
-  it('no safety limit any more: a Page held 2 days ago, with 15 messages to this customer just before, still gets every product', async () => {
-    const one = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...heldPage })
+  // The owner, 14 Dec 2026: Smart, Carousel and One by one as the store's choice; Pages with no hold send normally, and
+  // a Page Meta held gets the limits; never "Aro N ta ache" with no photo sent (live on Sonar, the limit stopped every
+  // photo after 7 necklaces).
+  const heldNow = { channelRow: { status: 'OK', status_error: null, updated_at: new Date().toISOString(), last_hold_at: new Date(Date.now() - 86_400_000).toISOString() } }
+  const notHeld = { channelRow: { status: 'OK', status_error: null, updated_at: new Date().toISOString(), last_hold_at: new Date(Date.now() - 4 * 86_400_000).toISOString() } }
+  const steps = (w: World) => finished(w)[0].steps as Array<{ tool: string; note?: string }>
+
+  it('Smart: the first 3 each as its photo then its words, the rest in one carousel with photos, then the question', async () => {
+    const { admin, w } = show(8, { send: 'SMART', ...notHeld })
+    await run(admin)
+    expect(photos(w)).toBe(3)
+    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([5])
+    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache/)
+    expect(sentTexts(w)).toMatch(/order korte chan/)
+  })
+
+  it('a Page with no hold (or one over 3 days ago) sends normally: One by one goes on in the next calls, Carousel in carousels', async () => {
+    const one = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...notHeld })
     await run(one.admin)
     expect(photos(one.w)).toBe(3)
-    expect(sentTexts(one.w)).not.toMatch(/Aro \d+ ta ache|kichukkhon/)
+    expect(one.w.meta.some((m) => m.cards)).toBe(false)
     const saved = one.w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: unknown[]; after: string[] }
     expect(saved.cards).toHaveLength(5)
-    expect(saved.after.at(-1)).toMatch(/order korte chan/)
-    expect((finished(one.w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit/.test(x.note ?? ''))).toBe(false)
-
-    const many = show(12, { recent: 14, ...heldPage })
+    expect(steps(one.w).some((x) => /^Safety limit/.test(x.note ?? ''))).toBe(false)
+    const many = show(12, { recent: 14, ...notHeld })
     await run(many.admin)
     expect(many.w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
+  })
+
+  it('a Page Meta held yesterday: what fits goes one by one, every other product in one carousel with photos, never "Aro N ta ache" alone', async () => {
+    // 15 messages already: nothing fits one by one, so all 8 go in one carousel (one message).
+    const full = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...heldNow })
+    await run(full.admin)
+    expect(photos(full.w)).toBe(0)
+    expect(full.w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([8])
+    expect(sentTexts(full.w)).not.toMatch(/Aro \d+ ta ache/)
+    expect(full.w.calls.some((c) => c.fn === 'ai_unsent_save')).toBe(false)
+    // 9 messages already and the answer's own words: 2 fit one by one (4 messages, one kept for the carousel), 6 in one carousel.
+    const part = show(8, { send: 'SMART', recent: 9, ...heldNow })
+    await run(part.admin)
+    expect(photos(part.w)).toBe(2)
+    expect(part.w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([6])
+    expect(steps(part.w).some((x) => /^Safety limit \(Meta held this Page in the last 3 days\).*2 of the 8 products went one by one and the rest in one carousel/.test(x.note ?? ''))).toBe(true)
+  })
+
+  it('limitedPage: on for 3 days after the last hold, off before SQL 27 is run', () => {
+    expect(limitedPage(null)).toBe(false)
+    expect(limitedPage({ last_hold_at: null })).toBe(false)
+    expect(limitedPage({ last_hold_at: new Date(Date.now() - 2 * 86_400_000).toISOString() })).toBe(true)
+    expect(limitedPage({ last_hold_at: new Date(Date.now() - 3 * 86_400_000 - 1000).toISOString() })).toBe(false)
   })
 
   const hold = (minutesAgo: number) => ({ status: 'FAILED', updated_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),

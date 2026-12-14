@@ -14,7 +14,7 @@ export type ChannelBlock = 'FEATURE_OFF' | 'PLATFORM_OFF' | 'OFF' | 'DISCONNECTE
 
 /** How products are shown to a customer who wants to see them: all of them (0) or 3, 5 or 10 at a time, and what goes under each photo. */
 /** How several products are sent on Messenger and Instagram (SQL 24): a carousel or one by one. */
-export type AiProductSend = 'CAROUSEL_LIMIT' | 'CAROUSEL' | 'ONE_BY_ONE'
+export type AiProductSend = 'CAROUSEL_LIMIT' | 'CAROUSEL' | 'ONE_BY_ONE' | 'SMART'
 export interface AiShowProducts { show: number; link: boolean; feature: boolean; out_of_stock: boolean; send: AiProductSend }
 
 export interface AiSettings {
@@ -173,6 +173,11 @@ export const aiSettingsSave = (patch: Partial<AiSettings>) => rpc<AiSettingsView
 export const aiGreetingSave = (text: string) => rpc<AiSettingsView>('ai_greeting_save', { p_text: text })
 /** How this shop shows its products. */
 export const aiProductsSave = (p: AiShowProducts) => rpc<AiSettingsView>('ai_products_save', { p })
+
+/** A Page Meta held in the last 3 days (SQL 30): the safety limit is on for it until limit_until. */
+export interface AiChannelHold { id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; name: string; last_hold_at: string; held_now: boolean; limit_until: string }
+/** The store's Pages Meta held in the last 3 days; none before SQL 30 is run. */
+export const aiChannelHolds = () => rpc<AiChannelHold[]>('ai_channel_holds').catch(() => [] as AiChannelHold[])
 /** The hand-over timer: the assistant answers again after this many minutes without an answer from the team (null: never). */
 export const aiResumeSave = (minutes: number | null) => rpc<AiSettingsView>('ai_resume_save', { p_minutes: minutes ?? 0 })
 /** The choices for the hand-over timer. 23 hours 30 minutes: just before Meta closes the chat to the Page (24 hours). */

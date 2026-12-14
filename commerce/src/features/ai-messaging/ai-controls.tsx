@@ -6,7 +6,7 @@ import { PLATFORM } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { aiAccess, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
+import { aiAccess, aiChannelHolds, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
 import { commentSettings, commentSettingsSave, type CommentSettingsView } from '@/services/comment-replies'
 import { BrandLogo, BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
@@ -79,11 +79,15 @@ function TopSwitch({ id, label, about, state, checked, disabled, onChange }: {
   )
 }
 
+/** A date and time in Bangladesh, "14 Dec, 8:40 pm". */
+const dhakaTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso))
+
 export function AiControls() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   const comments = useQuery({ queryKey: ['comment-settings'], queryFn: commentSettings, retry: false })
   const access = useQuery({ queryKey: ['ai-access'], queryFn: aiAccess })
+  const holds = useQuery({ queryKey: ['ai-channel-holds'], queryFn: aiChannelHolds, refetchInterval: 60_000 })
   const v = view.data
   const c = comments.data ?? null
 
@@ -130,6 +134,18 @@ export function AiControls() {
       {allowed && !v.platform.ready && (
         <p className="rounded-md bg-muted/60 px-3 py-2 text-sm">The AI is not available yet: Fullfilio has not switched it on for stores.</p>
       )}
+      {(holds.data ?? []).map((h) => (
+        <div key={h.id} className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm" data-testid="ai-hold" role="status">
+          <p className="flex items-center gap-1.5 font-medium">
+            <BrandLogoFor value={PLATFORM[h.platform]?.label ?? h.platform} size={16} />
+            {h.held_now ? `Meta has paused messages from ${h.name} right now` : `Meta paused messages from ${h.name} on ${dhakaTime(h.last_hold_at)}`}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {h.held_now ? 'Nothing is sent there for about 20 minutes; Fullfilio AI tries again by itself. ' : ''}
+            Safe sending is on for this Page until {dhakaTime(h.limit_until)}: at most 15 messages to one customer in 15 minutes, and products that do not fit go in one carousel with their photos. Other Pages send normally. Check Page Quality in Meta Business Suite.
+          </p>
+        </div>
+      ))}
       <div className="grid gap-3 md:grid-cols-2">
         <TopSwitch id="ai-replies" label="AI replies" about="Fullfilio AI answers customers in Messenger, Instagram, WhatsApp and the website chat."
           state={top.chats} checked={v.settings.enabled} disabled={!manage || busy} onChange={setChats} />

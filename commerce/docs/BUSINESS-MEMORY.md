@@ -1421,6 +1421,19 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   AI Controls hints no longer mention it. Kept: while Meta really holds a Page (code 10, subcode 1893063) nothing is sent there for 20
   minutes after its refusal and the AI tries again by itself; inbox_channels.last_hold_at and its trigger stay in the database, unread.
   Both holds (9 and 11 Dec) came after bursts of product photos to one chat; that they caused them was never proven. Not yet published.
+- Smart sending and limits only after a hold (14 Dec 2026, night, the owner: "Smart and carousel option in store, if on hold it will be
+  shown on store settings, remove the 20 days hold, never 'aro 10 ta ache' with no photo"; then "pages with no hold send normally, if
+  hold, the limits apply"; SQL 30 `20261231001800_ai_smart_send.sql`, safe to run again, run after SQL 29; not yet run). AI Controls →
+  Showing products → How they are sent has three choices: Smart (new: the first 3 products each as its photo then its words, the rest
+  in one carousel with photos), Carousel (up to 10 in one swipeable message; none saved means this) and One by one (every product as its
+  photo then its words, the ones a call has no time for in the next calls). Pages Meta never held, or held over 3 days ago, send exactly
+  as chosen. A Page Meta held in the last 3 days (`limitedPage`, LIMIT_AFTER_HOLD_MS, was 20 days) gets safe sending whatever is chosen:
+  at most 15 assistant messages to one customer in 15 minutes; what fits goes as chosen and every other product goes at once in one
+  carousel with its photo (`sendAll` in `runner.ts`), so "Aro N ta ache" never goes without photos and nothing waits. AI Controls shows
+  each held Page above the switches (`ai_channel_holds`, refreshed every minute): "Meta paused messages from <Page> on <time>" (or
+  "right now", with the 20-minute wait), safe sending until when, and Page Quality. Before SQL 30 is run Smart cannot be saved and no
+  notice shows; the rest works. Tested: `runner.test.ts` (Smart, normal Pages, a held Page full and part full, 3 days), SQL 30 applied
+  to a local copy and rolled back. Not run with a real Meta connection.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

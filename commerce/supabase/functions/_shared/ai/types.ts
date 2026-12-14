@@ -235,4 +235,4 @@ export interface ToolEnv {
  * Messenger and Instagram; ONE_BY_ONE, every product as its own photo then its words (never a carousel or a list); or
  * CAROUSEL_LIMIT (the default, kept as the saved name), a carousel too: the safety limit it carried was taken out on 14 Dec 2026.
  */
-export type ProductSend = 'CAROUSEL' | 'ONE_BY_ONE' | 'CAROUSEL_LIMIT'
+export type ProductSend = 'CAROUSEL' | 'ONE_BY_ONE' | 'CAROUSEL_LIMIT' | 'SMART'
