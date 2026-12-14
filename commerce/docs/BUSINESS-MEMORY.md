@@ -1438,11 +1438,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   notice shows; the rest works. Tested: `runner.test.ts` (Smart, normal Pages, a held Page full and part full, 3 days), SQL 30 applied
   to a local copy and rolled back. Not run with a real Meta connection.
 - Safe sending off by hand (14 Dec 2026, night, the owner: "this can be forcefully offed, there will be an option"; SQL 31
-  `20261231001900_ai_hold_clear.sql`, safe to run again, run after SQL 30; not yet run). Each held Page's notice in AI Controls has
+  `20261231001900_ai_hold_clear.sql`, safe to run again, run after SQL 30; run on the live database by the owner, checked). Each held Page's notice in AI Controls has
   "Turn off safe sending" for managers (inbox.manage), with a second step ("Send as you chose on Soñar again?", Turn off / Cancel):
   `ai_channel_hold_clear` clears that Page's last_hold_at (the store's own Pages only, written to the audit log as
   ai.safe_sending_off), so it sends as chosen at once and the notice goes. Meta's next hold turns safe sending on again by itself (the
-  trigger from SQL 27). The 20-minute wait while Meta is holding the Page right now is Meta's and stays. Not yet published.
+  trigger from SQL 27). The 20-minute wait while Meta is holding the Page right now is Meta's and stays. Published 14 Dec 2026,
+  live 45d1f37, its build passed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
