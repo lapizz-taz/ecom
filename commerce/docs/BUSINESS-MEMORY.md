@@ -1397,6 +1397,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   the photo uploaded (bytes sent as they are, no base64; fetch 8 s, upload 12 s), and that Page uploads directly for an hour; then a card,
   then words. Every fallback is recorded with its cause (the photo server's HTTP status or type, Meta's code and words, the seconds it
   took) in the answer's Activity and as a WARN in the error log (source ai-photos), so the next failure names itself. WhatsApp unchanged.
+  Published 14 Dec 2026, live 6371b87, its build passed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
