@@ -5,11 +5,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { callsMade } from '../calls.ts'
 import type { BookingJson, BookResult, BusinessInfo, DaySlots } from './services.ts'
-import { type CardInput, CAROUSEL_SIZE, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
+import { type CardInput, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
-import { laterText, leftText, notShown } from './availability.ts'
+import { leftText, notShown } from './availability.ts'
 import { runTurn, type TurnResult } from './engine.ts'
 import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
@@ -215,14 +215,11 @@ const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send 
 /*
  * Error #17765 (12 Dec 2026): Meta put Sonar's Page on hold (code 10, subcode 1893063) about an hour after each of two
  * bursts to one customer, 30 and then 46 messages in 15 minutes (each product went as its photo, then its words).
- * Several products now go as carousels on Messenger and Instagram (up to 10 in one message), one by one at most 5, and,
- * by default, at most 15 assistant messages reach one customer in 15 minutes (the store chooses, AI Controls → Showing
- * products). While Meta holds the Page, nothing is tried there for 20 minutes after its last refusal (Meta's holds
+ * Several products go as carousels on Messenger and Instagram (up to 10 in one message), or one by one (the store
+ * chooses, AI Controls → Showing products). The 15-messages-in-15-minutes safety limit after a hold was taken out at the
+ * owner's word on 14 Dec 2026 (the Page had no hold since 12 Dec). While Meta holds the Page, nothing is tried there for 20 minutes after its last refusal (Meta's holds
  * lasted about 15 to 20 minutes); the chat stays with the assistant, which tries again by itself then (waitOutHold).
  */
-/** CAROUSEL_LIMIT: at most this many assistant messages to one customer in LIMIT_WINDOW_MS. */
-export const SEND_LIMIT = 15
-export const LIMIT_WINDOW_MS = 15 * 60_000
 /** After Meta refused because the Page is on hold, nothing is tried there for this long; then the assistant tries again by itself. */
 export const HOLD_PAUSE_MS = 20 * 60_000
 
@@ -260,32 +257,11 @@ export const productSend = (c: Pick<AiContext, 'settings'>): ProductSend => {
  */
 export const storeSideRefusal = (e: unknown) => e instanceof SendError && ['RESTRICTED', 'TOKEN', 'PERMISSION', 'WINDOW', 'UNREACHABLE'].includes(e.failure.kind)
 
-/** The safety limit is on for this long after Meta last held a Page (the owner, 12 Dec 2026: "after hold only"). */
-export const LIMIT_AFTER_HOLD_MS = 20 * 24 * 60 * 60_000
-
-/** Whether the safety limit applies to this Page: Meta held it in the last 20 days. Unknown (before SQL 27): no limit. */
-export function limitedPage(row: { last_hold_at?: string | null } | null | undefined, now = Date.now()): boolean {
-  const at = row?.last_hold_at ? Date.parse(row.last_hold_at) : NaN
-  return Number.isFinite(at) && now - at < LIMIT_AFTER_HOLD_MS
-}
-
 /** When Meta last refused because the Page is on hold, while that is less than HOLD_PAUSE_MS ago; else null. */
 export function heldSince(row: { status?: string | null; status_error?: string | null; updated_at?: string | null } | null | undefined, now = Date.now()): string | null {
   if (!row || row.status !== 'FAILED' || !row.updated_at || !String(row.status_error ?? '').startsWith(PAGE_ON_HOLD)) return null
   const at = Date.parse(row.updated_at)
   return Number.isFinite(at) && now - at < HOLD_PAUSE_MS ? row.updated_at : null
-}
-
-/** How many messages the assistant (or an automation) sent this customer in the last LIMIT_WINDOW_MS. */
-async function recentSent(deps: LiveDeps, conversationId: string): Promise<number> {
-  try {
-    const since = new Date(Date.now() - LIMIT_WINDOW_MS).toISOString()
-    const { count, error } = await deps.admin.from('inbox_messages').select('id', { count: 'exact', head: true })
-      .eq('conversation_id', conversationId).eq('direction', 'OUT').not('auto_kind', 'is', null).is('error', null).gte('created_at', since)
-    return error ? 0 : count ?? 0
-  } catch {
-    return 0
-  }
 }
 
 async function sendTarget(deps: LiveDeps, conversationId: string): Promise<{ ctx: SendCtx; target: Target }> {
@@ -375,7 +351,7 @@ async function sendProducts(deps: LiveDeps, conversationId: string, graph: Inbox
  * in `rest`, with the words that follow them.
  */
 async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph, turn: TurnResult, deadline?: number, maySend?: MaySend,
-  ready?: Promise<{ ctx: SendCtx; target: Target }>, style: ProductSend = 'CAROUSEL_LIMIT', checked?: { ok: boolean; newer: boolean }, limited = true): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
+  ready?: Promise<{ ctx: SendCtx; target: Target }>, style: ProductSend = 'CAROUSEL_LIMIT', checked?: { ok: boolean; newer: boolean }): Promise<{ sent: number; rest: Unsent | null; cancelled?: 'TAKEN_OVER' | 'CUSTOMER_WROTE' }> {
   // Where to send (read while the AI model was answering) and whether it may still go, side by side (asked once: a
   // check made just before is used).
   const [{ ctx, target }, allowed] = await Promise.all([ready ?? sendTarget(deps, conversationId), checked ? Promise.resolve(checked) : maySend ? maySend() : Promise.resolve({ ok: true, newer: false })])
@@ -404,8 +380,6 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       throw failed
     }
   }
-  /** Sent to this customer in the last 15 minutes before this answer (read once, when products are to go). */
-  let before: number | null = null
   for (const o of turn.outgoing) {
     // After products left for the next call, the words that follow them wait too (the question which one to order).
     if (rest) {
@@ -423,50 +397,6 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
       // Two or more on Messenger or Instagram: carousels, up to 10 products in one message (one product alone still goes
       // as its photo, then its words).
       const carousel = onMeta && style !== 'ONE_BY_ONE' && cards.length > 1
-      // The safety limit, whatever the store chose (the owner, 12 Dec 2026: Carousel and One by one too; the website chat
-      // is the store's own, not Meta's), and only on a Page Meta put on hold in the last 20 days (the owner, the same
-      // day: "after hold only", most Pages have no limit): when the products would take this customer past 15 messages
-      // in 15 minutes, they go as one text message with every name, price and link.
-      if (limited && target.platform !== 'WEB') {
-        before ??= await recentSent(deps, conversationId)
-        const room = SEND_LIMIT - before - sent
-        if (carousel ? Math.ceil(cards.length / CAROUSEL_SIZE) > room : cards.length * 2 > room) {
-          if (carousel) {
-            // Never a list of names without photos on Messenger or Instagram (the owner, 13 Dec 2026): one carousel per
-            // 10 products is one message, as few as a text would be.
-            turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so the ${cards.length} products went in one carousel with their photos (at most ${SEND_LIMIT} in 15 minutes)` })
-            sent += await sendRecorded(cards, () => sendCarousel(graph, target, cards, view))
-            continue
-          }
-          // One by one (the store's choice): never a carousel and never a list of names (the owner, 13 Dec 2026). As
-          // many go now, each as its photo and its words, as the limit leaves room for; the others wait and go one by
-          // one in the next calls as the 15 minutes free room (continueConversation checks the limit too), then the
-          // question which one to order. Never "Aro 8 ta ache. Dekhte chaile bolun." for products that cannot go (the
-          // owner's live chat, 14 Dec 2026: at the limit every "Chain ase?", "Aro 8 ta chain?" and "Ring er chobi dao"
-          // got that offer again and no photo at all).
-          const fit = Math.max(0, Math.floor(room / 2))
-          const now = cards.slice(0, fit)
-          const held: CardInput[] = cards.slice(fit)
-          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so ${now.length} of the ${cards.length} products went one by one now and the other ${held.length} follow as the limit leaves room (at most ${SEND_LIMIT} in 15 minutes)` })
-          let waiting: CardInput[] = held
-          if (now.length) {
-            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(Math.min(now.length, FIRST_BATCH)), steps: turn.state.steps,
-              next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
-            sent += r.sent
-            if (r.sent) await worked()
-            if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
-            waiting = [...r.rest, ...held]
-          } else {
-            // Nothing could go now: the customer is told their photos follow, so the wait is not silence.
-            const text = laterText(turn.lang as Lang)
-            const m = await sendMessage(graph, target, { text })
-            await record(deps, conversationId, autoKind, { body: text, external_id: m.external_id, attachments: m.attachments })
-            sent++
-          }
-          if (waiting.length) rest = { cards: waiting, after: [], lang: turn.lang, at: new Date().toISOString() }
-          continue
-        }
-      }
       if (carousel) {
         sent += await sendRecorded(cards, () => sendCarousel(graph, target, cards, view))
         continue
@@ -535,19 +465,8 @@ export async function continueConversation(deps: LiveDeps, conversationId: strin
   const token = ctx.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, ctx.channel.id)
   if (!token) throw new Error('The channel is disconnected')
   const graph = new InboxGraph(token, deps.appSecret)
-  // The safety limit holds here too (a Page Meta held in the last 20 days): only as many products as the 15 minutes
-  // leave room for, two messages each. With no room nothing is taken (no try is counted): the scheduled run comes back
-  // every minute and sends them as room frees.
-  let limitRoom = Infinity
-  if (ctx.channel.platform !== 'WEB') {
-    const hold = await Promise.resolve(deps.admin.from('inbox_channels').select('last_hold_at').eq('id', ctx.channel.id).maybeSingle())
-      .then((r) => (r.error ? null : r.data as { last_hold_at?: string | null } | null), () => null)
-    if (limitedPage(hold)) limitRoom = SEND_LIMIT - await recentSent(deps, conversationId)
-  }
   for (let hop = 0; hop < 10; hop++) {
-    const byLimit = Math.floor((limitRoom - sent) / 2)
-    if (byLimit < 1) return { sent, left: 1, skipped: 'Safety limit: no room in the last 15 minutes yet' }
-    const part = await rpc<Taken | null>(deps.admin, 'ai_unsent_take', { p_conversation: conversationId, p_max: Math.min(roomFor(NEXT_BATCH), byLimit) })
+    const part = await rpc<Taken | null>(deps.admin, 'ai_unsent_take', { p_conversation: conversationId, p_max: roomFor(NEXT_BATCH) })
     if (!part || !Array.isArray(part.cards)) return { sent, left: 0 }
     let left = Number(part.left) || 0
     // The call before this one could not send the first product: it goes without its photo this time (its name, price
@@ -627,7 +546,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     // Everything the answer needs before the AI model starts, read side by side (12 Dec 2026: one after another they took
     // about two seconds on the live database): the credits, the model's keys, products an earlier answer still had to
     // send, and the channel's token.
-    const [credits, geminiRead, waitingRead, tokenRead, channelRow, holdRow] = await Promise.all([
+    const [credits, geminiRead, waitingRead, tokenRead, channelRow] = await Promise.all([
       rpc<{ ok: boolean; charging?: boolean }>(deps.admin, 'ai_credit_gate', { p_conversation: conversationId }).catch(() => ({ ok: true })),
       geminiFor(deps.admin, context.platform.model, deps.fetch).then((g) => ({ g }), (error: unknown) => ({ error })),
       rpc<Pick<Unsent, 'cards' | 'at'> | null>(deps.admin, 'ai_unsent_peek', { p_conversation: conversationId }).catch(() => null),
@@ -636,9 +555,6 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       context.channel.status === 'FAILED'
         ? Promise.resolve(deps.admin.from('inbox_channels').select('status, status_error, updated_at').eq('id', context.channel.id).maybeSingle()).then((r) => r.data, () => null)
         : Promise.resolve(null),
-      // When Meta last held this Page (SQL 27): the safety limit is on for 20 days after it.
-      context.channel.platform === 'WEB' ? Promise.resolve(null)
-        : Promise.resolve(deps.admin.from('inbox_channels').select('last_hold_at').eq('id', context.channel.id).maybeSingle()).then((r) => (r.error ? null : r.data), () => null),
     ])
     const setupMs = Date.now() - started
     if (!credits.ok) {
@@ -704,7 +620,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       }
       // Photos stop 4 s before the deadline, leaving time for saving the answer and handing on what is left.
       const out: Awaited<ReturnType<typeof sendAll>> = turn.outgoing.length
-        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySend, ready, productSend(context), checked, limitedPage(holdRow))
+        ? await sendAll(deps, conversationId, graph, turn, opts.deadline - 4_000, maySend, ready, productSend(context), checked)
         : { sent: 0, rest: null }
       // Where this answer's time went, for Activity (the trace step).
       turn.timing = { ...(turn.timing ?? { model_ms: [], turn_ms: 0 }), setup_ms: setupMs, answered_ms: answeredMs, sent_ms: Date.now() - started }

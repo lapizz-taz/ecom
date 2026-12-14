@@ -10,23 +10,20 @@ export const SHOW_DEFAULT: AiShowProducts = { show: 0, link: true, feature: true
 
 /**
  * The saved choice with the defaults for what is missing (nothing saved: every product, with its feature and link, as a
- * carousel with the safety limit).
+ * carousel).
  */
 export function showOf(saved: Partial<AiShowProducts> | null | undefined): AiShowProducts {
   const show = Number(saved?.show)
-  // "Carousel" without the limit is gone (12 Dec 2026): the safety limit is always on, so it reads as Carousel.
+  // CAROUSEL and CAROUSEL_LIMIT both read as Carousel (the safety limit was taken out on 14 Dec 2026, at the owner's word).
   const send: AiProductSend = saved?.send === 'ONE_BY_ONE' ? 'ONE_BY_ONE' : 'CAROUSEL_LIMIT'
   return { show: [0, 3, 5, 10].includes(show) ? show : 0, link: saved?.link !== false, feature: saved?.feature !== false, out_of_stock: saved?.out_of_stock !== false, send }
 }
 
-/** Always on, whichever way is chosen (the owner, 12 Dec 2026: "so that error never comes up"). */
-const LIMIT = 'Safety limit, only on a Page Meta put on hold in the last 20 days: never more than 15 messages to one customer in 15 minutes. Other Pages have no limit.'
-
 // Never a list of names without photos (the owner, 13 Dec 2026): Carousel sends every product in carousels, One by one
-// every product as its own photo and words (never a carousel). The safety limit holds for both.
+// every product as its own photo and words (never a carousel).
 const SENDS: Array<{ value: AiProductSend; label: string; hint: string }> = [
-  { value: 'CAROUSEL_LIMIT', label: 'Carousel', hint: `Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words. ${LIMIT} At the limit they still go in one carousel.` },
-  { value: 'ONE_BY_ONE', label: 'One by one', hint: `Every product as its own photo, then its name and price. Never a carousel. ${LIMIT} At the limit, what fits goes one by one and the rest is offered ("Aro 3 ta ache. Dekhte chaile bolun.").` },
+  { value: 'CAROUSEL_LIMIT', label: 'Carousel', hint: `Up to 10 products in one message the customer swipes through: each with its photo, name, price and a button to its page. One product alone goes as its photo, then its words.` },
+  { value: 'ONE_BY_ONE', label: 'One by one', hint: `Every product as its own photo, then its name and price. Never a carousel.` },
 ]
 
 const AMOUNTS: Array<{ value: number; label: string; hint: string }> = [

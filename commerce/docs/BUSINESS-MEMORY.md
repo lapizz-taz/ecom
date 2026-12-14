@@ -1414,6 +1414,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   the question which one to order; with no room at all the customer gets one line, "Chobi gulo kichukkhon er moddhe pathacchi." The
   "Aro N ta ache" offer is gone from the limit. Asking for the very products shown in the last 15 minutes: the AI model is told once
   that they are in the chat above and decides (points to them, or sends them again when the customer wants that). Not yet published.
+- The safety limit taken out (14 Dec 2026, night, the owner: the Page's hold is solved, "remove that module"; no SQL). Checked live: Sonar's
+  Page is OK, Meta's last hold refusal was 12 Dec 08:40 and none since. The 15 messages to one customer in 15 minutes on a Page held in the
+  last 20 days is gone from the code (`limitedPage`, `SEND_LIMIT`, `recentSent`, the limit in sendAll and continueConversation, and the
+  "Chobi gulo kichukkhon er moddhe pathacchi" line built for it), so Carousel and One by one send every product as the store chose; the
+  AI Controls hints no longer mention it. Kept: while Meta really holds a Page (code 10, subcode 1893063) nothing is sent there for 20
+  minutes after its refusal and the AI tries again by itself; inbox_channels.last_hold_at and its trigger stay in the database, unread.
+  Both holds (9 and 11 Dec) came after bursts of product photos to one chat; that they caused them was never proven. Not yet published.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

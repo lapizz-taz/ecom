@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { answerConversation, clearAnswerCaches, limitedPage } from './runner.ts'
+import { answerConversation, clearAnswerCaches } from './runner.ts'
 import type { AiContext, AiMessage, ProductSend } from './types.ts'
 import { clearPhotoCache } from '../inbox/meta.ts'
 import { beforeEach } from 'vitest'
@@ -424,83 +424,22 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     for (let i = 1; i <= 8; i++) expect(sentTexts(w)).toContain(`Bracelet ${i}`)
   })
 
-  it('the safety limit: 14 messages to this customer in the last 15 minutes, so the products go in one carousel (one message), with their photos', async () => {
-    const { admin, w } = show(12, { recent: 14, ...heldPage })
-    await run(admin)
-    expect(photos(w)).toBe(0)
-    expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
-    expect(w.meta.some((m) => (m.text ?? '').includes('Bracelet 1\n'))).toBe(false)
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 15 messages to this customer.*carousel with their photos/.test(x.note ?? ''))).toBe(true)
-  })
-
-  // The owner, 12 Dec 2026: "the carousel also will have the safety limit, and one by one also".
-  it('"Carousel" saved before: the safety limit holds too', async () => {
-    const { admin, w } = show(12, { send: 'CAROUSEL', recent: 14, ...heldPage })
-    await run(admin)
-    expect(photos(w)).toBe(0)
-    expect(w.meta.some((m) => (m.text ?? '').includes('Bracelet 1\n'))).toBe(false)
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
-  })
-
-  it('"One by one" on a Page Meta held: what the limit leaves room for goes one by one now, the rest waits for room (never offered, a carousel or a list)', async () => {
-    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12, unsent: true, ...heldPage })
-    await run(admin)
-    expect(w.meta.some((m) => m.cards)).toBe(false)
-    expect(listed(w)).toBe(false)
-    // 3 messages of room (the yes took one of them): one product now, its photo and its words; no "Aro 3 ta ache".
-    expect(photos(w)).toBe(1)
-    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache/)
-    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
-    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 2', 'Bracelet 3', 'Bracelet 4'])
+  // The safety limit (15 messages to one customer in 15 minutes, on a Page held in the last 20 days) was taken out on
+  // 14 Dec 2026 at the owner's word: live on Sonar it stopped every photo after the first 7 necklaces ("Aro 8 ta ache"
+  // again and again), and the Page had had no hold since 12 Dec. A Page held 2 days ago sends as the store chose.
+  it('no safety limit any more: a Page held 2 days ago, with 15 messages to this customer just before, still gets every product', async () => {
+    const one = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...heldPage })
+    await run(one.admin)
+    expect(photos(one.w)).toBe(3)
+    expect(sentTexts(one.w)).not.toMatch(/Aro \d+ ta ache|kichukkhon/)
+    const saved = one.w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: unknown[]; after: string[] }
+    expect(saved.cards).toHaveLength(5)
     expect(saved.after.at(-1)).toMatch(/order korte chan/)
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer.*1 of the 4 products went one by one now and the other 3 follow as the limit leaves room/.test(x.note ?? ''))).toBe(true)
-  })
+    expect((finished(one.w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit/.test(x.note ?? ''))).toBe(false)
 
-  // The owner's live chat, 14 Dec 2026, evening (Sonar, held, One by one): after the necklaces the limit was used up, and
-  // "Chain ase?", "Aro 8 ta chain?" and "Ring er chobi dao" each got "Aro N ta ache. Dekhte chaile bolun." and no photo.
-  it('"One by one" at a full safety limit: no photo now, one line that the photos follow, every product waits for room', async () => {
-    const { admin, w } = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...heldPage })
-    await run(admin)
-    expect(photos(w)).toBe(0)
-    expect(sentTexts(w)).toContain('Chobi gulo kichukkhon er moddhe pathacchi.')
-    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache|order korte chan/)
-    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
-    expect(saved.cards).toHaveLength(8)
-    expect(saved.after.at(-1)).toMatch(/order korte chan/)
-  })
-
-  // The owner's live chat, 14 Dec 2026, "Ring dekhso" on Sonar (held, One by one): no ring photo reached the customer in
-  // time, and "Aro 10 ta ache" and "Kon ring ta order korte chan?" went alone. Now the ones this call has no time for go
-  // in the next calls, one by one, and the offer and the question come only after the last of them.
-  it('"One by one" on a held Page: 3 now, every other one in the next calls, then the question', async () => {
-    const { admin, w } = show(10, { send: 'ONE_BY_ONE', unsent: true, ...heldPage })
-    await run(admin)
-    expect(w.meta.some((m) => m.cards)).toBe(false)
-    expect(photos(w)).toBe(3)
-    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache|order korte chan/)
-    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
-    // The 4 this call had no time for and the 3 the limit had no room for: all wait, one by one, then the question.
-    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 4', 'Bracelet 5', 'Bracelet 6', 'Bracelet 7', 'Bracelet 8', 'Bracelet 9', 'Bracelet 10'])
-    expect(saved.after).toHaveLength(1)
-    expect(saved.after.at(-1)).toMatch(/order korte chan/)
-  })
-
-  // The owner, 12 Dec 2026: "after hold only", most Pages have no limit. A Page never held, or held over 20 days ago,
-  // sends as the store chose however many messages went before.
-  it('a Page Meta never held (or held over 20 days ago) has no safety limit', async () => {
-    for (const last_hold_at of [null, new Date(Date.now() - 21 * 86_400_000).toISOString()]) {
-      const { admin, w } = show(12, { recent: 14, channelRow: { status: 'OK', status_error: null, updated_at: new Date().toISOString(), last_hold_at } })
-      await run(admin)
-      expect(w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
-      expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit/.test(x.note ?? ''))).toBe(false)
-    }
-  })
-
-  it('limitedPage: on for 20 days after the last hold, off before SQL 27 is run', () => {
-    expect(limitedPage(null)).toBe(false)
-    expect(limitedPage({ last_hold_at: null })).toBe(false)
-    expect(limitedPage({ last_hold_at: new Date(Date.now() - 19 * 86_400_000).toISOString() })).toBe(true)
-    expect(limitedPage({ last_hold_at: new Date(Date.now() - 20 * 86_400_000 - 1000).toISOString() })).toBe(false)
+    const many = show(12, { recent: 14, ...heldPage })
+    await run(many.admin)
+    expect(many.w.meta.filter((m) => m.cards).map((m) => m.cards)).toEqual([10, 2])
   })
 
   const hold = (minutesAgo: number) => ({ status: 'FAILED', updated_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),

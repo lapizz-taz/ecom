@@ -322,13 +322,6 @@ const LEFT: Record<Lang, (n: string) => string> = {
   BANGLISH: (n) => `Aro ${n} ta ache. Dekhte chaile bolun.`,
   BN: (n) => `আরও ${n}টি আছে। দেখতে চাইলে বলুন।`,
 }
-const LATER: Record<Lang, string> = {
-  EN: 'I will send their photos in a few minutes.',
-  BANGLISH: 'Chobi gulo kichukkhon er moddhe pathacchi.',
-  BN: 'ছবিগুলো কিছুক্ষণের মধ্যে পাঠাচ্ছি।',
-}
-/** Products that wait for room under the safety limit: their photos follow in a few minutes. */
-export const laterText = (lang: Lang) => LATER[lang] ?? LATER.EN
 /** After a part of them: how many are left ("Aro 6 ta ache. Dekhte chaile bolun."). */
 export const leftText = (left: number, lang: Lang) => LEFT[lang](lang === 'BN' ? String(left).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(left))
 
