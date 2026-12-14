@@ -1385,6 +1385,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   then its words) before any card; photo fetch 8 s, upload 12 s at most; a photo uploaded once to a Page is used again for 6 hours while the
   server runs. On a held Page, One by one sends 3 per call and the rest the limit allows in the next calls; "Aro N ta ache" and the question
   which one to order come only after the last product. Why the uploads started failing is not proven (no Worker logs here).
+  Published 14 Dec 2026, live 87cde2f, its build passed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
