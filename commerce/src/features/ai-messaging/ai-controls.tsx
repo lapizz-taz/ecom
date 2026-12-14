@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -6,7 +7,7 @@ import { PLATFORM } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { aiAccess, aiChannelHolds, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
+import { aiAccess, type AiChannelHold, aiChannelHoldClear, aiChannelHolds, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
 import { commentSettings, commentSettingsSave, type CommentSettingsView } from '@/services/comment-replies'
 import { BrandLogo, BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
@@ -82,6 +83,50 @@ function TopSwitch({ id, label, about, state, checked, disabled, onChange }: {
 /** A date and time in Bangladesh, "14 Dec, 8:40 pm". */
 const dhakaTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso))
 
+/**
+ * A Page Meta held in the last 3 days: what happened, how long safe sending lasts, and (managers) a way to turn it off by
+ * hand (the owner, 14 Dec 2026). Turned off, the Page sends as chosen again until Meta's next hold turns it back on.
+ */
+function HoldNotice({ hold: h, manage }: { hold: AiChannelHold; manage: boolean }) {
+  const qc = useQueryClient()
+  const [asking, setAsking] = useState(false)
+  const clear = useMutation({
+    mutationFn: () => aiChannelHoldClear(h.id),
+    onSuccess: (rows) => { qc.setQueryData(['ai-channel-holds'], rows); toast.success(`Safe sending is off for ${h.name}`) },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
+  return (
+    <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm" data-testid="ai-hold" role="status">
+      <p className="flex items-center gap-1.5 font-medium">
+        <BrandLogoFor value={PLATFORM[h.platform]?.label ?? h.platform} size={16} />
+        {h.held_now ? `Meta has paused messages from ${h.name} right now` : `Meta paused messages from ${h.name} on ${dhakaTime(h.last_hold_at)}`}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {h.held_now ? 'Nothing is sent there for about 20 minutes; Fullfilio AI tries again by itself. ' : ''}
+        Safe sending is on for this Page until {dhakaTime(h.limit_until)}: at most 15 messages to one customer in 15 minutes, and products that do not fit go in one carousel with their photos. Other Pages send normally. Check Page Quality in Meta Business Suite.
+      </p>
+      {manage && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          {!asking ? (
+            <button type="button" className="rounded-md border bg-background px-2.5 py-1 font-medium hover:bg-muted" onClick={() => setAsking(true)} data-testid="ai-hold-off">
+              Turn off safe sending
+            </button>
+          ) : (
+            <>
+              <span>Send as you chose on {h.name} again? If Meta pauses it again, safe sending comes back by itself.</span>
+              <button type="button" className="rounded-md bg-primary px-2.5 py-1 font-medium text-primary-foreground disabled:opacity-60" disabled={clear.isPending}
+                onClick={() => clear.mutate()} data-testid="ai-hold-off-yes">
+                {clear.isPending ? 'Turning off…' : 'Turn off'}
+              </button>
+              <button type="button" className="rounded-md px-2 py-1 hover:bg-muted" onClick={() => setAsking(false)}>Cancel</button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function AiControls() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
@@ -135,16 +180,7 @@ export function AiControls() {
         <p className="rounded-md bg-muted/60 px-3 py-2 text-sm">The AI is not available yet: Fullfilio has not switched it on for stores.</p>
       )}
       {(holds.data ?? []).map((h) => (
-        <div key={h.id} className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm" data-testid="ai-hold" role="status">
-          <p className="flex items-center gap-1.5 font-medium">
-            <BrandLogoFor value={PLATFORM[h.platform]?.label ?? h.platform} size={16} />
-            {h.held_now ? `Meta has paused messages from ${h.name} right now` : `Meta paused messages from ${h.name} on ${dhakaTime(h.last_hold_at)}`}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {h.held_now ? 'Nothing is sent there for about 20 minutes; Fullfilio AI tries again by itself. ' : ''}
-            Safe sending is on for this Page until {dhakaTime(h.limit_until)}: at most 15 messages to one customer in 15 minutes, and products that do not fit go in one carousel with their photos. Other Pages send normally. Check Page Quality in Meta Business Suite.
-          </p>
-        </div>
+        <HoldNotice key={h.id} hold={h} manage={manage} />
       ))}
       <div className="grid gap-3 md:grid-cols-2">
         <TopSwitch id="ai-replies" label="AI replies" about="Fullfilio AI answers customers in Messenger, Instagram, WhatsApp and the website chat."

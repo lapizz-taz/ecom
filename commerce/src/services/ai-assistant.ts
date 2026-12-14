@@ -178,6 +178,8 @@ export const aiProductsSave = (p: AiShowProducts) => rpc<AiSettingsView>('ai_pro
 export interface AiChannelHold { id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP'; name: string; last_hold_at: string; held_now: boolean; limit_until: string }
 /** The store's Pages Meta held in the last 3 days; none before SQL 30 is run. */
 export const aiChannelHolds = () => rpc<AiChannelHold[]>('ai_channel_holds').catch(() => [] as AiChannelHold[])
+/** Turn safe sending off for a Page by hand (SQL 31): it sends as chosen again until Meta's next hold. */
+export const aiChannelHoldClear = (channelId: string) => rpc<AiChannelHold[]>('ai_channel_hold_clear', { p_channel: channelId })
 /** The hand-over timer: the assistant answers again after this many minutes without an answer from the team (null: never). */
 export const aiResumeSave = (minutes: number | null) => rpc<AiSettingsView>('ai_resume_save', { p_minutes: minutes ?? 0 })
 /** The choices for the hand-over timer. 23 hours 30 minutes: just before Meta closes the chat to the Page (24 hours). */
