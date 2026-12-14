@@ -147,6 +147,14 @@ function rangeLabel(range: DateRange) {
   return range.from === range.to ? day(range.from) : `${day(range.from)} – ${day(range.to)}`
 }
 
+/** "Good evening, Taz": the part of the day in Dhaka and the person's first name (14 Dec 2026, the owner's reference). */
+export function greeting(name: string | null | undefined, now = new Date()): string {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Dhaka' }).format(now)) % 24
+  const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const first = (name ?? '').includes('@') ? '' : (name ?? '').trim().split(/\s+/)[0] ?? ''
+  return first ? `${part}, ${first}` : part
+}
+
 /**
  * Every role has a dashboard (6 Dec 2026): the business figures for whoever may see them (dashboard.view), and for everyone
  * else their day, where they check in, take a break and check out.
@@ -216,7 +224,7 @@ function BusinessDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={config?.store.name ?? 'Dashboard'} description={`Figures for ${rangeLabel(range)}`}
+      <PageHeader title={greeting(access?.full_name)} description={`${config?.store.name ? `${config.store.name} · ` : ''}figures for ${rangeLabel(range)}`}
         actions={(
           // One row on phones too: the dates take the room the two buttons leave.
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -236,7 +244,8 @@ function BusinessDashboard() {
 
       {params.get('welcome') === '1' && <WelcomeChecklist onClose={() => { params.delete('welcome'); setParams(params, { replace: true }) }} />}
 
-      <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)} />
+      <KpiStrip c={center.data} prev={before.data} finance={can('finance.view')} onProfit={() => setProfitOpen(true)}
+        series={series.data as Array<Record<string, unknown>> | undefined} />
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
       {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
@@ -599,7 +608,9 @@ function RecentCustomers({ c }: { c: CommandCenter | undefined }) {
 }
 
 /** The headline numbers for the period: one strip of four figures, each with its change against the period before. */
-function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined; prev: CommandCenter | undefined; finance: boolean; onProfit: () => void }) {
+function KpiStrip({ c, prev, finance, onProfit, series }: {
+  c: CommandCenter | undefined; prev: CommandCenter | undefined; finance: boolean; onProfit: () => void; series?: Array<Record<string, unknown>>
+}) {
   if (!c) return <CardsSkeleton count={4} />
   const cards: Array<{ label: string; value: string; delta: number | null; fallback: string; to?: string; onClick?: () => void }> = [
     { label: 'Sales', value: formatMoney(c.period.sales), delta: prev ? percentChange(c.period.sales, prev.period.sales) : null, fallback: `${formatMoney(c.today.sales)} today`, to: '/admin/orders' },
@@ -613,33 +624,69 @@ function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined
       ? { label: 'Net profit', value: formatMoney(c.finance.net_profit), delta: prev?.finance ? percentChange(c.finance.net_profit, prev.finance.net_profit) : null, fallback: `gross ${formatMoney(c.finance.gross_profit)}`, to: '/admin/finance/profit-loss' }
       : { label: 'COD with couriers', value: formatMoney(c.cod_in_transit), delta: null, fallback: 'shipped, not yet delivered', to: '/admin/couriers?tab=cod' },
   ]
+  const [sales, ...rest] = cards
+  // The sales of each day (or hour, week) in the period, for the bars beside the big figure.
+  const bars = (series ?? []).map((r) => toNumber((r.revenue ?? r.gross_sales) as number | string | null | undefined))
+  const top = Math.max(1, ...bars)
+  const wrap = (k: typeof cards[number], cls: string, body: ReactNode) =>
+    k.to ? <Link key={k.label} to={k.to} className={cls}>{body}</Link>
+      : k.onClick ? <button key={k.label} type="button" onClick={k.onClick} className={cls}>{body}</button>
+      : <div key={k.label} className={cls}>{body}</div>
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card xl:grid-cols-4">
-      {cards.map((k, i) => {
-        const shown = k.delta != null && Number.isFinite(k.delta)
-        const up = (k.delta ?? 0) >= 0
-        const body = (
-          <>
-            <span className="block text-[13px] text-muted-foreground">{k.label}</span>
-            <span className="mt-2 block truncate text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[28px]">{k.value}</span>
-            <span className="mt-2.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              {shown && (
-                <span className={cn('inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums', up ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
-                  {up ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
-                  {Math.abs(k.delta!) >= 1000 ? '999+' : Math.abs(k.delta!).toFixed(Math.abs(k.delta!) < 10 ? 1 : 0)}%
-                </span>
-              )}
-              <span className="truncate">{shown ? 'vs previous period' : k.fallback}</span>
+    <section aria-label="Key numbers" className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      {/* The main figure, large, on a warm glow, with the period's sales as bars beside it. */}
+      {wrap(sales, cn('dash-hero group relative block min-w-0 overflow-hidden rounded-2xl border p-5 text-left sm:p-6', sales.to && 'transition-shadow hover:shadow-md'), (
+        <>
+          <span className="relative flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+            <span>{sales.label}</span>
+            {sales.to && <ArrowRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />}
+          </span>
+          <span className="relative mt-3 grid items-end gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+            <span className="min-w-0">
+              <span className="block truncate text-[36px] leading-none font-medium tracking-[-0.03em] tabular-nums sm:text-[44px]">{sales.value}</span>
+              <Delta k={sales} className="mt-3" />
             </span>
-          </>
-        )
-        const cls = cn('block min-w-0 p-4 text-left transition-colors sm:p-5', i % 2 === 1 && 'border-l', i >= 2 && 'border-t xl:border-t-0', i === 2 && 'xl:border-l',
-          (k.to || k.onClick) && 'hover:bg-muted/40')
-        if (k.to) return <Link key={k.label} to={k.to} className={cls}>{body}</Link>
-        if (k.onClick) return <button key={k.label} type="button" onClick={k.onClick} className={cls}>{body}</button>
-        return <div key={k.label} className={cls}>{body}</div>
-      })}
+            {bars.length > 1 && (
+              <span className="flex h-24 items-end gap-[3px]" aria-hidden>
+                {bars.slice(-24).map((v, i, all) => (
+                  <span key={i} className={cn('min-w-[3px] flex-1 rounded-t-[3px]', i === all.length - 1 ? 'bg-[#f06a2a]' : 'bg-[#f6a274]/55 dark:bg-[#f6a274]/35')}
+                    style={{ height: `${Math.max(4, (v / top) * 100)}%` }} />
+                ))}
+              </span>
+            )}
+          </span>
+        </>
+      ))}
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+        {rest.map((k) => wrap(k, cn('group block min-w-0 rounded-2xl border bg-card p-4 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow sm:px-5', (k.to || k.onClick) && 'hover:shadow-md'), (
+          <span className="flex items-end justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block text-[13px] text-muted-foreground">{k.label}</span>
+              <span className="mt-1.5 block truncate text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums">{k.value}</span>
+            </span>
+            <Delta k={k} className="shrink-0 justify-end" />
+          </span>
+        )))}
+      </div>
     </section>
+  )
+}
+
+/** The change against the period before (or what the figure is, when there is nothing to compare). */
+function Delta({ k, className }: { k: { delta: number | null; fallback: string }; className?: string }) {
+  const shown = k.delta != null && Number.isFinite(k.delta)
+  const up = (k.delta ?? 0) >= 0
+  return (
+    <span className={cn('flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground', className)}>
+      {shown && (
+        <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium tabular-nums',
+          up ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/10 text-red-700 dark:text-red-400')}>
+          {up ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
+          {Math.abs(k.delta!) >= 1000 ? '999+' : Math.abs(k.delta!).toFixed(Math.abs(k.delta!) < 10 ? 1 : 0)}%
+        </span>
+      )}
+      <span className="truncate">{shown ? 'vs before' : k.fallback}</span>
+    </span>
   )
 }
 

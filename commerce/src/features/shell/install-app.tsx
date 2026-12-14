@@ -9,6 +9,7 @@ import { canPromptInstall, isStandalone, onInstallPromptChange, phonePlatform, p
 import { ORDER_SOUND_URL, orderSoundOn, playOrderSound, setOrderSoundOn, unlockOrderSound } from '@/lib/order-sound'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { NotifyAsk } from '@/features/shell/notify-ask'
 import { disablePush, enablePush, type PushState, pushDevices, pushState, pushSupported, sendTestPush } from '@/services/push'
 
 // Fullfilio on the phone: how to add it to the home screen (iPhone and Android), and new-order
@@ -235,15 +236,15 @@ export function InstallAppDialog({ open, onOpenChange, showNotifications = true 
   )
 }
 
-/** In the installed app: one ask to turn new-order notifications on. */
+/** One ask to turn new-order notifications on (the bell card, NotifyAsk). */
 function NotificationsAsk({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const turnOn = async () => {
     setBusy(true)
     try {
       const s = await enablePush()
-      if (s === 'on') toast.success('Notifications are on', { description: 'You will hear about every new order on this phone.' })
-      else if (s === 'blocked') toast.error('Notifications are blocked', { description: 'You can allow them later in the phone\'s settings for Fullfilio.' })
+      if (s === 'on') toast.success('Notifications are on', { description: 'You will hear about every new order on this device.' })
+      else if (s === 'blocked') toast.error('Notifications are blocked', { description: 'You can allow them later in this device\'s settings for Fullfilio.' })
       onClose()
     } catch (e) {
       toast.error((e as Error).message || 'Something went wrong — please try again')
@@ -252,19 +253,9 @@ function NotificationsAsk({ open, onClose }: { open: boolean; onClose: () => voi
     }
   }
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <span className="mb-1 inline-flex items-center text-muted-foreground"><BellRing className="size-5" /></span>
-          <DialogTitle>Know about every new order</DialogTitle>
-          <DialogDescription>Turn on notifications and every new order shows up on this phone, even when Fullfilio is closed. You can turn them off any time in My account.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2 sm:justify-between">
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Not now</Button>
-          <Button onClick={() => void turnOn()} disabled={busy}><Bell /> Turn on notifications</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <NotifyAsk open={open} busy={busy} onTurnOn={() => void turnOn()} onClose={onClose}
+      title="Never miss an order"
+      body="Get a notification for every new order on this device, even when Fullfilio is closed. Turn it off any time in My account." />
   )
 }
 
@@ -275,9 +266,11 @@ function NotificationsAsk({ open, onClose }: { open: boolean; onClose: () => voi
 export function AppOnboarding({ canSeeOrders }: { canSeeOrders: boolean }) {
   const [show, setShow] = useState<'guide' | 'push' | null>(null)
   useEffect(() => {
-    const which = isStandalone()
+    // In the installed app, or on a computer: the ask for notifications. On a phone's browser: how to install the app.
+    const phoneBrowser = !isStandalone() && phonePlatform() !== 'other'
+    const which = !phoneBrowser
       ? (canSeeOrders && pushSupported() && Notification.permission === 'default' && !flag(PUSH_ASKED) ? 'push' : null)
-      : (phonePlatform() !== 'other' && !flag(GUIDE_SEEN) ? 'guide' : null)
+      : (!flag(GUIDE_SEEN) ? 'guide' : null)
     if (!which) return
     let tries = 0
     const timer = window.setInterval(() => {

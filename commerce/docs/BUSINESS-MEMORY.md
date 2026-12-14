@@ -17,6 +17,22 @@ own, or with the seller's Shopify or WooCommerce store.
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
   (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
+- The website, light and airy (14 Dec 2026, the owner's reference pictures of a Framer template; not published yet): white
+  (light) is the default version, the black one a tap away; cool white, ink text, the logo's blue for actions (rounded pill
+  buttons). Home (`src/pages/marketing/home.tsx`): a sky-blue hero with "Every COD order, from chat to doorstep" in two tones, a
+  "New · Fullfilio AI answers your Messenger chats" pill, the dashboard demo in a glass frame, the couriers and stores as logos;
+  a deep blue band ("Why Fullfilio": 4 couriers, 2,000 free checks a month, 1-click bulk booking, 2-way store sync); four feature
+  cards with the app's own screens; "More than an order list" with tabs (tour, Shopify & WooCommerce, your own store; /#integrations
+  and /#store open their tab); three steps; the plans; six questions; a closing card; the footer with the wordmark across the page.
+  The changelog section is gone (nav: Product, Features, Tour, Pricing, FAQ, Blog). The template's own words, pictures and mascot
+  were not copied; every figure is true of the app.
+- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a dark card whose top glows in the logo's
+  blue, a bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
+  (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's
+  browser, which gets the install guide first).
+- The dashboard's top (14 Dec 2026, the owner's reference; not published yet): "Good evening, Taz" (Dhaka time, first name) with
+  the store and the period under it; Sales as a large card on a warm glow with the period's sales as bars, Orders, Average order
+  and Profit beside it as cards with their change against the period before. Everything below is as before.
 - The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
   Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark
   #8ea0ff) for the main action, selection and links, status tags as small square-cornered labels, table headings and labels in
