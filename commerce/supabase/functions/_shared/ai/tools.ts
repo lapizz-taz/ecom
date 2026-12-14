@@ -187,6 +187,8 @@ export interface ToolState {
   notOurs?: string | null
   /** A product search found nothing by the customer's word and the model was shown what the shop sells (once per answer). */
   renamed?: boolean
+  /** The model was told once that the products it asked for were just shown. */
+  repeatAsked?: boolean
   /** The answer is complete (a summary, a question, a confirmation the engine writes): no further model round. */
   done?: boolean
 }
@@ -502,6 +504,15 @@ const TOOLS: Record<string, Tool> = {
             advice: `Nothing in the shop is named "${q.query || query}". Customers often use another word than the shop for the same kind of product (a chain may be sold as a necklace or pendant, a "bala" as a bangle or bracelet, "angti" as a ring). Look at what the shop sells${sells.length ? ' (shop_sells)' : ''} and some_products. If one of those kinds is what the customer means, call send_product_photos again now with that kind as query, and say nothing about the other word. Only if none of them is what they mean: say kindly that the shop does not have it and name what it does have. Do not say photos were sent.` }
         }
         return { none: true, advice: 'The shop has none of that kind: say so kindly, name the kinds it does have, and ask which they would like. Do not say photos were sent.' }
+      }
+      // The very products the customer was shown minutes ago (the owner's live chat, 14 Dec 2026: "Chain ase?" right
+      // after every necklace had gone got all of them again). The AI model is told, once, and decides: point to the
+      // ones above and ask which one, or send them again when the customer really wants that.
+      if (!more && !state.repeatAsked && last?.shown?.length && last.at && now().getTime() - Date.parse(last.at) < 15 * 60_000
+        && page.shown.every((h) => last.shown!.includes(h.product_id))) {
+        state.repeatAsked = true
+        return { none: true, already_shown: page.shown.map((h) => h.name),
+          advice: 'You showed exactly these products to the customer a few minutes ago; they are in the chat above. Unless the customer clearly asks to see them again, do not send them again: say in one short sentence, in their language, that these are the ones above, and ask which one they would like, or whether they want to see another kind. If they do want them again, call send_product_photos again with the same query. Do not say photos were sent.' }
       }
       // A second kind in the same answer ("ring ar bracelet dekhan") joins the first.
       const before = state.browse

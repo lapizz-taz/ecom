@@ -442,29 +442,46 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[45] messages to this customer/.test(x.note ?? ''))).toBe(true)
   })
 
-  it('"One by one" on a Page Meta held: what the limit leaves room for goes one by one, the rest is offered (never a carousel or a list)', async () => {
-    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12, ...heldPage })
+  it('"One by one" on a Page Meta held: what the limit leaves room for goes one by one now, the rest waits for room (never offered, a carousel or a list)', async () => {
+    const { admin, w } = show(4, { send: 'ONE_BY_ONE', recent: 12, unsent: true, ...heldPage })
     await run(admin)
     expect(w.meta.some((m) => m.cards)).toBe(false)
     expect(listed(w)).toBe(false)
-    // 3 messages of room (the yes took one of them): one product, its photo and its words, then the offer.
+    // 3 messages of room (the yes took one of them): one product now, its photo and its words; no "Aro 3 ta ache".
     expect(photos(w)).toBe(1)
-    expect(sentTexts(w)).toContain('Aro 3 ta ache. Dekhte chaile bolun.')
-    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer.*1 of the 4 products went one by one and the other 3 were offered/.test(x.note ?? ''))).toBe(true)
+    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache/)
+    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
+    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 2', 'Bracelet 3', 'Bracelet 4'])
+    expect(saved.after.at(-1)).toMatch(/order korte chan/)
+    expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer.*1 of the 4 products went one by one now and the other 3 follow as the limit leaves room/.test(x.note ?? ''))).toBe(true)
+  })
+
+  // The owner's live chat, 14 Dec 2026, evening (Sonar, held, One by one): after the necklaces the limit was used up, and
+  // "Chain ase?", "Aro 8 ta chain?" and "Ring er chobi dao" each got "Aro N ta ache. Dekhte chaile bolun." and no photo.
+  it('"One by one" at a full safety limit: no photo now, one line that the photos follow, every product waits for room', async () => {
+    const { admin, w } = show(8, { send: 'ONE_BY_ONE', recent: 15, unsent: true, ...heldPage })
+    await run(admin)
+    expect(photos(w)).toBe(0)
+    expect(sentTexts(w)).toContain('Chobi gulo kichukkhon er moddhe pathacchi.')
+    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache|order korte chan/)
+    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
+    expect(saved.cards).toHaveLength(8)
+    expect(saved.after.at(-1)).toMatch(/order korte chan/)
   })
 
   // The owner's live chat, 14 Dec 2026, "Ring dekhso" on Sonar (held, One by one): no ring photo reached the customer in
   // time, and "Aro 10 ta ache" and "Kon ring ta order korte chan?" went alone. Now the ones this call has no time for go
   // in the next calls, one by one, and the offer and the question come only after the last of them.
-  it('"One by one" on a held Page: 3 now, the others the limit allows in the next calls, then the offer of the rest, then the question', async () => {
+  it('"One by one" on a held Page: 3 now, every other one in the next calls, then the question', async () => {
     const { admin, w } = show(10, { send: 'ONE_BY_ONE', unsent: true, ...heldPage })
     await run(admin)
     expect(w.meta.some((m) => m.cards)).toBe(false)
     expect(photos(w)).toBe(3)
     expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache|order korte chan/)
     const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
-    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 4', 'Bracelet 5', 'Bracelet 6', 'Bracelet 7'])
-    expect(saved.after[0]).toBe('Aro 3 ta ache. Dekhte chaile bolun.')
+    // The 4 this call had no time for and the 3 the limit had no room for: all wait, one by one, then the question.
+    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 4', 'Bracelet 5', 'Bracelet 6', 'Bracelet 7', 'Bracelet 8', 'Bracelet 9', 'Bracelet 10'])
+    expect(saved.after).toHaveLength(1)
     expect(saved.after.at(-1)).toMatch(/order korte chan/)
   })
 

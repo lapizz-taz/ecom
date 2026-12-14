@@ -1405,6 +1405,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   customers use other words than the shop (a chain may be a necklace) and never to say the shop does not have something without searching
   for it; two kinds in one message get one search each. The model decides what the word means; no list of words. Published 14 Dec
   2026, live 30d16cb, its build passed.
+- The safety limit no longer stops photos (14 Dec 2026, night, the owner's live chat on Sonar, One by one; no SQL). After 30d16cb the AI
+  read "chain" as the necklaces by itself (the log shows query "necklace" each time; "Aunty ase?", "Angtu" as rings). What went wrong was
+  the safety limit on a Page Meta held (Sonar, 12 Dec): the first 7 necklaces took the 15 messages, and from then on every "Chain ase?",
+  "Aro 8 ta chain?" and "Ring er chobi dao" sent no photo, only "Aro 8 ta ache. Dekhte chaile bolun." and the question, again and again.
+  Now what the limit has no room for waits (ai_conversations.unsent) and goes one by one as the 15 minutes free room
+  (continueConversation checks the limit too and takes nothing without room, so no try is counted; the every-minute run comes back), then
+  the question which one to order; with no room at all the customer gets one line, "Chobi gulo kichukkhon er moddhe pathacchi." The
+  "Aro N ta ache" offer is gone from the limit. Asking for the very products shown in the last 15 minutes: the AI model is told once
+  that they are in the chat above and decides (points to them, or sends them again when the customer wants that). Not yet published.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

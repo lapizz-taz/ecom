@@ -9,7 +9,7 @@ import { type CardInput, CAROUSEL_SIZE, failureText, InboxGraph, inboxChannelKey
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
 import { rpc } from '../supabase.ts'
-import { leftText, notShown } from './availability.ts'
+import { laterText, leftText, notShown } from './availability.ts'
 import { runTurn, type TurnResult } from './engine.ts'
 import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
@@ -439,33 +439,31 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
             continue
           }
           // One by one (the store's choice): never a carousel and never a list of names (the owner, 13 Dec 2026). As
-          // many go, each as its photo and its words, as the limit leaves room for; the others are offered ("Aro 6 ta
-          // ache. Dekhte chaile bolun.") and count as not shown, so "aro dekhan" brings them.
+          // many go now, each as its photo and its words, as the limit leaves room for; the others wait and go one by
+          // one in the next calls as the 15 minutes free room (continueConversation checks the limit too), then the
+          // question which one to order. Never "Aro 8 ta ache. Dekhte chaile bolun." for products that cannot go (the
+          // owner's live chat, 14 Dec 2026: at the limit every "Chain ase?", "Aro 8 ta chain?" and "Ring er chobi dao"
+          // got that offer again and no photo at all).
           const fit = Math.max(0, Math.floor(room / 2))
           const now = cards.slice(0, fit)
           const held: CardInput[] = cards.slice(fit)
-          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so ${now.length} of the ${cards.length} products went one by one and the other ${held.length} were offered (at most ${SEND_LIMIT} in 15 minutes)` })
-          turn.state.memory = notShown(turn.state.memory, held.map((c) => c.product_id ?? '').filter(Boolean))
-          const offer = held.length ? leftText(held.length, turn.lang as Lang) : null
+          turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so ${now.length} of the ${cards.length} products went one by one now and the other ${held.length} follow as the limit leaves room (at most ${SEND_LIMIT} in 15 minutes)` })
+          let waiting: CardInput[] = held
           if (now.length) {
             const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(Math.min(now.length, FIRST_BATCH)), steps: turn.state.steps,
               next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
             sent += r.sent
             if (r.sent) await worked()
             if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
-            // The ones this call had no time for go in the next calls, one by one too, and only then the offer of
-            // the others and the question which one to order (the owner's live chat, 14 Dec 2026: no ring photo
-            // reached the customer in time, and "Aro 10 ta ache" and "Kon ring ta order korte chan?" went alone).
-            if (r.rest.length) {
-              rest = { cards: r.rest, after: offer ? [offer] : [], lang: turn.lang, at: new Date().toISOString() }
-              continue
-            }
-          }
-          if (offer) {
-            const m = await sendMessage(graph, target, { text: offer })
-            await record(deps, conversationId, autoKind, { body: offer, external_id: m.external_id, attachments: m.attachments })
+            waiting = [...r.rest, ...held]
+          } else {
+            // Nothing could go now: the customer is told their photos follow, so the wait is not silence.
+            const text = laterText(turn.lang as Lang)
+            const m = await sendMessage(graph, target, { text })
+            await record(deps, conversationId, autoKind, { body: text, external_id: m.external_id, attachments: m.attachments })
             sent++
           }
+          if (waiting.length) rest = { cards: waiting, after: [], lang: turn.lang, at: new Date().toISOString() }
           continue
         }
       }
@@ -537,8 +535,19 @@ export async function continueConversation(deps: LiveDeps, conversationId: strin
   const token = ctx.channel.platform === 'WEB' ? 'website-chat' : await channelToken(deps.admin, ctx.channel.id)
   if (!token) throw new Error('The channel is disconnected')
   const graph = new InboxGraph(token, deps.appSecret)
+  // The safety limit holds here too (a Page Meta held in the last 20 days): only as many products as the 15 minutes
+  // leave room for, two messages each. With no room nothing is taken (no try is counted): the scheduled run comes back
+  // every minute and sends them as room frees.
+  let limitRoom = Infinity
+  if (ctx.channel.platform !== 'WEB') {
+    const hold = await Promise.resolve(deps.admin.from('inbox_channels').select('last_hold_at').eq('id', ctx.channel.id).maybeSingle())
+      .then((r) => (r.error ? null : r.data as { last_hold_at?: string | null } | null), () => null)
+    if (limitedPage(hold)) limitRoom = SEND_LIMIT - await recentSent(deps, conversationId)
+  }
   for (let hop = 0; hop < 10; hop++) {
-    const part = await rpc<Taken | null>(deps.admin, 'ai_unsent_take', { p_conversation: conversationId, p_max: roomFor(NEXT_BATCH) })
+    const byLimit = Math.floor((limitRoom - sent) / 2)
+    if (byLimit < 1) return { sent, left: 1, skipped: 'Safety limit: no room in the last 15 minutes yet' }
+    const part = await rpc<Taken | null>(deps.admin, 'ai_unsent_take', { p_conversation: conversationId, p_max: Math.min(roomFor(NEXT_BATCH), byLimit) })
     if (!part || !Array.isArray(part.cards)) return { sent, left: 0 }
     let left = Number(part.left) || 0
     // The call before this one could not send the first product: it goes without its photo this time (its name, price

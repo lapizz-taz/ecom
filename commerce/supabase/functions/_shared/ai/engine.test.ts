@@ -1258,12 +1258,14 @@ describe('AI assistant: the owner\'s live chats on 8 Dec 2026', () => {
     expect(cards.map((c) => c.title)).toEqual(eleven.map((b) => b.name))
     expect(cards.every((c) => c.image_url && /^Dam ৳/.test(c.subtitle))).toBe(true)
     expect(r.outgoing[1]).toEqual({ kind: 'text', text: 'Kon bracelet ta order korte chan?' })
-    // Then "Pic" alone: the model, which has the chat, asks for the bracelets again, and all of them go.
-    const g2 = fakeGemini([{ calls: [{ name: 'send_product_photos', args: { query: 'bracelet' } }] }])
+    // Then "Pic" alone: the model, which has the chat, asks for the bracelets again; it is told once that these were just
+    // shown, and as the customer does want them again it asks once more, and all of them go.
+    const g2 = fakeGemini([{ calls: [{ name: 'send_product_photos', args: { query: 'bracelet' } }] }, { calls: [{ name: 'send_product_photos', args: { query: 'bracelet' } }] }])
     const pic = await runTurn(context([msg('m1', 'IN', 'Bracelet dekhao', 60), msg('o1', 'OUT', r.text, 50), msg('m2', 'IN', 'Pic', 5)],
       { state: { memory: r.state.memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } }),
     { env: env({ searchProducts: async () => eleven }), gemini: gem(g2.f), now: () => now })
     expect(system(g2.requests[0])).toContain('Products you last showed: Bracelet, 11 of them.')
+    expect(JSON.stringify(g2.requests[1])).toMatch(/showed exactly these products to the customer a few minutes ago/)
     expect(pic.outgoing.map((o) => (o.kind === 'text' ? o.text : `${o.kind}:${o.kind === 'cards' ? o.cards.length : ''}`))).toEqual(['cards:11', 'Kon bracelet ta order korte chan?'])
   })
 
