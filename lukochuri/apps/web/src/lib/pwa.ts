@@ -9,6 +9,19 @@ export function registerOffline() {
   registerSW({
     immediate: true,
     onOfflineReady: () => useApp.getState().setNotice('settings.offlineReady'),
+    // An installed app can stay open for days, and the browser only looks for a new version when
+    // the page is opened fresh. Look again whenever the app comes back on screen, and every few
+    // minutes; a new version then installs and reloads (the game is kept in localStorage).
+    onRegisteredSW: (_url, registration) => {
+      if (!registration) return;
+      const check = () => {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          registration.update().catch(() => undefined);
+        }
+      };
+      document.addEventListener('visibilitychange', check);
+      setInterval(check, 5 * 60 * 1000);
+    },
   });
 }
 

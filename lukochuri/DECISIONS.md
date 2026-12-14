@@ -448,3 +448,6 @@ not the look: the screens use Lukochuri's own colours, mascot and type.
 - On one phone, after tapping your name, the whole screen is the card: the name at the top, the
   card filling everything down to "Not me" and "Done", and the word in very large type while you
   hold it. No header on that screen ("Not me" goes back). The online reveal keeps the card shape.
+- 14 Dec 2026: the online card fills the screen too (under the header, above "Seen it"). An installed
+  app now looks for a new version whenever it comes back on screen and every 5 minutes, because a
+  phone that kept the app open never saw the full-screen card after it was published.

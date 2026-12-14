@@ -63,14 +63,14 @@ export function OnlineReveal({ view }: { view: PlayerView }) {
         )
       }
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-6">
+      <div className="flex flex-1 flex-col pb-1">
         <PeekCard
+          fill
           card={me.card}
           language={view.settings.language}
           players={view.players}
           onPeek={() => setPeeked(true)}
         />
-        <p className="text-center text-sm text-fog">{t('reveal.releaseToHide')}</p>
       </div>
     </GameFrame>
   );
