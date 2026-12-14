@@ -496,7 +496,7 @@ const TOOLS: Record<string, Tool> = {
         // decides, from what the shop really sells, whether one of those is what the customer means: no list of words.
         if (!state.renamed) {
           state.renamed = true
-          const sells = (context.product_map ?? []).map((g) => g.name).filter(Boolean).slice(0, 40)
+          const sells = [...(context.product_map ?? []).map((g) => g.name), ...(context.product_map?.length ? [] : context.catalog ?? [])].filter(Boolean).slice(0, 60)
           const some = (await env.searchProducts('', MAX_CARDS).catch(() => [])).map((h) => h.name).slice(0, 20)
           return { none: true, asked: q.query || query, shop_sells: sells.length ? sells : undefined, some_products: some.length ? some : undefined,
             advice: `Nothing in the shop is named "${q.query || query}". Customers often use another word than the shop for the same kind of product (a chain may be sold as a necklace or pendant, a "bala" as a bangle or bracelet, "angti" as a ring). Look at what the shop sells${sells.length ? ' (shop_sells)' : ''} and some_products. If one of those kinds is what the customer means, call send_product_photos again now with that kind as query, and say nothing about the other word. Only if none of them is what they mean: say kindly that the shop does not have it and name what it does have. Do not say photos were sent.` }

@@ -1398,6 +1398,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   then words. Every fallback is recorded with its cause (the photo server's HTTP status or type, Meta's code and words, the seconds it
   took) in the answer's Activity and as a WARN in the error log (source ai-photos), so the next failure names itself. WhatsApp unchanged.
   Published 14 Dec 2026, live 6371b87, its build passed.
+- What the shop sells, for every model (14 Dec 2026, evening, the owner's live chat on Sonar: "amk ring dekhao and chain" got "Amader
+  kache chain nei" and the rings, while Sonar sells 8 necklaces; no SQL). The log showed the AI never searched for chain: Sonar has no AI
+  Product Map, so its instructions had no picture of the catalog and the model decided by itself. Now a shop with no Product Map gives the
+  AI every product's name and category (up to 200, read once per 5 minutes; `shopCatalog` in `engine.ts`), and the AI is told that
+  customers use other words than the shop (a chain may be a necklace) and never to say the shop does not have something without searching
+  for it; two kinds in one message get one search each. The model decides what the word means; no list of words. Not yet published.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

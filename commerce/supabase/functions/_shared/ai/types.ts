@@ -149,6 +149,8 @@ export interface AiContext {
   passages?: Array<{ doc: string; heading: string | null; text: string }>
   /** What the shop sells, from the AI Product Map: each group with a few words customers use and how many products. */
   product_map?: Array<{ name: string; words: string[]; count: number }>
+  /** The shop's products by name and category, for a shop with no AI Product Map (set by the engine). */
+  catalog?: string[]
 }
 
 export interface InlineMedia { mime: string; data: string }

@@ -192,6 +192,23 @@ export function splitText(text: string, max = 1900): string[] {
   return out
 }
 
+/** The shop's products by name and category, kept 5 minutes per channel while the server runs. */
+const catalogCache = new Map<string, { at: number; names: string[] }>()
+const CATALOG_NAMES = 200
+export async function shopCatalog(env: ToolEnv, key: string, at: number): Promise<string[]> {
+  const hit = catalogCache.get(key)
+  if (hit && at - hit.at < 5 * 60_000) return hit.names
+  const items = await env.catalogBrief().catch(() => null)
+  if (!items) return hit?.names ?? []
+  const names = [...new Set(items.filter((i) => i?.name).map((i) => (i.category && !i.name.toLowerCase().includes(i.category.toLowerCase()) ? `${i.name} (${i.category})` : i.name)))]
+    .slice(0, CATALOG_NAMES)
+  if (catalogCache.size > 500) catalogCache.clear()
+  catalogCache.set(key, { at, names })
+  return names
+}
+/** Forget the kept product names (tests). */
+export function clearCatalogCache() { catalogCache.clear() }
+
 export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnResult> {
   const turnStarted = Date.now()
   const now = deps.now ?? (() => new Date())
@@ -312,6 +329,11 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
 
   // How this shop shows products (AI assistant → Settings → Showing products).
   const show = showProducts(context.settings.products)
+  // What the shop sells, for a shop with no AI Product Map (the owner's live chat, 14 Dec 2026: "amk ring dekhao and
+  // chain" got "Amader kache chain nei" from a shop with 8 necklaces; the model had no picture of the catalog and never
+  // searched). Every product's name and category go in the instructions, so the model itself sees what the customer's
+  // word means in this shop.
+  if (!ctx.product_map?.length) ctx.catalog = await shopCatalog(deps.env, ctx.channel.id, now().getTime())
   const system = systemPrompt({ context: ctx, lang, memory: state.memory, pending: state.pending, now: now(), greeting: greet ? greeting : null, replied, resumed, held })
   const toolDeps = { context: ctx, env: deps.env, gemini: deps.gemini, lang, refs: history.refs, unanswered: history.unanswered, now, pendingAtStart: ctx.state.pending }
   /** Products are on their way (send_product_photos). */

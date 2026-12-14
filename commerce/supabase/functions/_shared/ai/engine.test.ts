@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { notShown } from './availability.ts'
 import { quantityWritten } from './confirm.ts'
-import { DEFAULT_HANDOFF, geminiAudioForms, runTurn, splitText, transcribe } from './engine.ts'
+import { clearCatalogCache, DEFAULT_HANDOFF, geminiAudioForms, runTurn, splitText, transcribe } from './engine.ts'
 import { customerMedia, sniffAudio } from './media.ts'
 import { checkGeminiKey, DEFAULT_MODEL, friendlyGeminiError, GEMINI_KEY_PATTERN, generate, GeminiError, KEY_CHECK_PROMPT, suggestedModel } from './gemini.ts'
 import { askedLanguage, detectLanguage, replyLanguage, taka, wrongScript } from './language.ts'
@@ -1071,6 +1071,39 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
     const no = await runTurn(context([msg('m1', 'IN', 'saree dekhao', 5)]), { env: env({ searchProducts: async (q: string) => (q ? [] : necklaces) }), gemini: gem(none.f), now: () => now })
     expect(String(toolResult(none.requests[2]).advice)).toMatch(/has none of that kind: say so kindly, name the kinds it does have/)
     expect(no.outgoing).toEqual([{ kind: 'text', text: 'Dukkhito, saree nei. Ring ar necklace ache.' }])
+  })
+
+  it('the owner\'s live chat, 14 Dec 2026, evening: "amk ring dekhao and chain" in a shop with no AI Product Map: the AI sees every product by name and is told to show each kind, never "nei" unsearched', async () => {
+    clearCatalogCache()
+    const necklaces = [
+      { product_id: 'p-butterfly', name: 'Butterfly Pendant Necklace Gold', category: 'Necklace', price_min: 699, price_max: 699, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/butterfly.jpg' },
+      { product_id: 'p-clover', name: 'Four Leaf Clover Chain', category: 'Necklace', price_min: 549, price_max: 549, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/clover.jpg' },
+    ]
+    let briefs = 0
+    const brief = async () => { briefs++; return [
+      { product_id: 'p-ring', name: 'Moon Ring', category: 'Ring', image_url: null },
+      { product_id: 'p-butterfly', name: 'Butterfly Pendant Necklace Gold', category: 'Necklace', image_url: null },
+      { product_id: 'p-clover', name: 'Four Leaf Clover Chain', category: 'Necklace', image_url: null },
+    ] }
+    const search = async (q: string) => (/necklace/i.test(q) ? necklaces : /ring/i.test(q) ? rings : [...rings, ...necklaces])
+    // The model reads the list and shows both kinds: rings, and the necklaces for "chain".
+    const g = fakeGemini([{ calls: [{ name: 'send_product_photos', args: { query: 'ring' } }, { name: 'send_product_photos', args: { query: 'necklace' } }] }])
+    const r = await runTurn(context([msg('m1', 'IN', 'amk ring dekhao and chain', 5)]), { env: env({ searchProducts: search, catalogBrief: brief }), gemini: gem(g.f), now: () => now })
+    const system = String((g.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)
+    expect(system).toContain('WHAT THE SHOP SELLS (every product of the shop by name, with its category')
+    expect(system).toContain('- Moon Ring\n- Butterfly Pendant Necklace Gold\n- Four Leaf Clover Chain (Necklace)')
+    expect(system).toMatch(/a "chain" may be what the shop sells as a necklace.*never tell them the shop does not have something without first calling send_product_photos for it/)
+    expect(system).toMatch(/two kinds at once.*call send_product_photos once for each kind/)
+    expect(sent(r)[0]).toContain('Butterfly Pendant Necklace Gold')
+    expect(r.outgoing.some((o) => o.kind === 'text' && /nei|nai/i.test(o.text))).toBe(false)
+
+    // A shop with a Product Map keeps its groups (no product list), and the list is read once per 5 minutes.
+    const g2 = fakeGemini([{ text: 'Ji bolun.' }])
+    await runTurn(context([msg('m1', 'IN', 'hi', 5)], { product_map: [{ name: 'Ring', words: ['ring'], count: 4 }] }), { env: env({ catalogBrief: brief }), gemini: gem(g2.f), now: () => now })
+    expect(String((g2.requests[0] as { systemInstruction: { parts: Array<{ text: string }> } }).systemInstruction.parts[0].text)).not.toContain('every product of the shop by name')
+    const g3 = fakeGemini([{ text: 'Ji bolun.' }])
+    await runTurn(context([msg('m1', 'IN', 'hi', 5)]), { env: env({ catalogBrief: brief }), gemini: gem(g3.f), now: () => now })
+    expect(briefs).toBe(1)
   })
 
   it('particular products the model chooses (the look-alikes of a photo): the photos one by one, then its question', async () => {
