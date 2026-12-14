@@ -1413,17 +1413,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (continueConversation checks the limit too and takes nothing without room, so no try is counted; the every-minute run comes back), then
   the question which one to order; with no room at all the customer gets one line, "Chobi gulo kichukkhon er moddhe pathacchi." The
   "Aro N ta ache" offer is gone from the limit. Asking for the very products shown in the last 15 minutes: the AI model is told once
-  that they are in the chat above and decides (points to them, or sends them again when the customer wants that). Not yet published.
+  that they are in the chat above and decides (points to them, or sends them again when the customer wants that). Published 14 Dec
+  2026 with the two entries below, live a9c9cfe, its build passed (the waiting rest was then replaced by the carousel below).
 - The safety limit taken out (14 Dec 2026, night, the owner: the Page's hold is solved, "remove that module"; no SQL). Checked live: Sonar's
   Page is OK, Meta's last hold refusal was 12 Dec 08:40 and none since. The 15 messages to one customer in 15 minutes on a Page held in the
   last 20 days is gone from the code (`limitedPage`, `SEND_LIMIT`, `recentSent`, the limit in sendAll and continueConversation, and the
   "Chobi gulo kichukkhon er moddhe pathacchi" line built for it), so Carousel and One by one send every product as the store chose; the
   AI Controls hints no longer mention it. Kept: while Meta really holds a Page (code 10, subcode 1893063) nothing is sent there for 20
   minutes after its refusal and the AI tries again by itself; inbox_channels.last_hold_at and its trigger stay in the database, unread.
-  Both holds (9 and 11 Dec) came after bursts of product photos to one chat; that they caused them was never proven. Not yet published.
+  Both holds (9 and 11 Dec) came after bursts of product photos to one chat; that they caused them was never proven. Replaced the same
+  night by the entry below (limits again, only on a Page held in the last 3 days).
 - Smart sending and limits only after a hold (14 Dec 2026, night, the owner: "Smart and carousel option in store, if on hold it will be
   shown on store settings, remove the 20 days hold, never 'aro 10 ta ache' with no photo"; then "pages with no hold send normally, if
-  hold, the limits apply"; SQL 30 `20261231001800_ai_smart_send.sql`, safe to run again, run after SQL 29; not yet run). AI Controls →
+  hold, the limits apply"; SQL 30 `20261231001800_ai_smart_send.sql`, safe to run again, run after SQL 29; run on the live database by the owner, checked;
+  published 14 Dec 2026, live a9c9cfe, its build passed). AI Controls →
   Showing products → How they are sent has three choices: Smart (new: the first 3 products each as its photo then its words, the rest
   in one carousel with photos), Carousel (up to 10 in one swipeable message; none saved means this) and One by one (every product as its
   photo then its words, the ones a call has no time for in the next calls). Pages Meta never held, or held over 3 days ago, send exactly
