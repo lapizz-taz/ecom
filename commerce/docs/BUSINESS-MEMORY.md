@@ -1444,6 +1444,25 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   ai.safe_sending_off), so it sends as chosen at once and the notice goes. Meta's next hold turns safe sending on again by itself (the
   trigger from SQL 27). The 20-minute wait while Meta is holding the Page right now is Meta's and stays. Published 14 Dec 2026,
   live 45d1f37, its build passed.
+- Page holds: the owner hears, Carousel is offered, Super Admin sees them all (14 Dec 2026, night, the owner chose these three from
+  my list; SQL 32 `20261231002000_ai_hold_alerts.sql`, safe to run again, run after SQL 31; not yet run on the live database, not
+  published). Every store:
+  - Hold history (`inbox_channel_holds`): a trigger beside SQL 27's (`inbox_channels_hold_log`) opens a hold when Meta's hold words
+    are written beside the channel, counts each further refusal, and ends it when a message goes through (SENT); a refusal over 2
+    hours after the open hold's last one starts a new hold (the old one ends UNKNOWN). SQL 32 fills it once from the refusals on
+    messages in the last 30 days.
+  - Push alerts (`push_alerts`, `push_alert_claim`, sent by the push function with the new orders every 15 s): "Meta paused messages
+    from Soñar" (usually 15 to 20 minutes, the AI tries again by itself; for One by one or Smart "Tip: Carousel sends fewer
+    messages") and "Soñar is sending again" (after a pause of about N minutes; safe sending stays on 3 days), to the devices of the
+    owner and managers (inbox.manage) with notifications on (My account → App and notifications); tap opens AI Controls; one tag per
+    Page, so the second replaces the first. Once per hold, never per refusal; an alert older than an hour is dropped.
+  - AI Controls → the hold notice: a store sending One by one or Smart is told how many messages that is and gets "Switch to
+    Carousel" (managers; saves Showing products with every other choice kept; live at once like the rest of AI Controls).
+  - Super Admin → Credits & Wallets → AI replies → "Pages Meta paused" (`platform_ai_holds`, credits view, only the stores the
+    employee may see): each Page held in 30 days with its store, "Paused now", holds (and in 7 days), messages refused, how the store
+    sends products, safe sending until when, and its last 5 holds with how long each lasted. Counts and times only.
+  - Tested: `supabase/tests/db/ai-hold-alerts.test.ts` (6, Postgres and the Cloudflare copy), `push/handler.test.ts`,
+    `ai-controls.test.ts`, `ai-billing.test.ts`. Not tried with a real phone notification or a real Meta hold.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

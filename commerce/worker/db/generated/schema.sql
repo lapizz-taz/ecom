@@ -70,6 +70,7 @@ INSERT INTO _sequences (name, value) VALUES
   ('platform_notifications_id_seq', 0),
   ('platform_restore_tests_id_seq', 0),
   ('purchase_order_seq', 1000),
+  ('push_alerts_id_seq', 0),
   ('push_outbox_id_seq', 0),
   ('storefront_events_id_seq', 0),
   ('subscription_events_id_seq', 0),
@@ -2349,6 +2350,21 @@ CREATE TABLE inbox_broadcasts (
   CONSTRAINT inbox_broadcasts_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_broadcasts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_broadcasts_segment_id_fkey FOREIGN KEY (segment_id) REFERENCES inbox_segments (id) ON DELETE SET NULL
+) STRICT;
+
+CREATE TABLE inbox_channel_holds (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  channel_id TEXT NOT NULL CHECK (length(channel_id) = 36),
+  started_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
+  last_refusal_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', last_refusal_at) = last_refusal_at),
+  refusals INTEGER DEFAULT 1 NOT NULL,
+  ended_at TEXT CHECK (ended_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', ended_at) = ended_at),
+  ended_by TEXT,
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_channel_holds_ended_by_check CHECK (ended_by IN ('SENT', 'UNKNOWN')),
+  CONSTRAINT inbox_channel_holds_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES inbox_channels (id) ON DELETE CASCADE,
+  CONSTRAINT inbox_channel_holds_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE inbox_channels (
@@ -5113,6 +5129,24 @@ CREATE TABLE purchase_orders (
 CREATE TRIGGER purchase_orders_updated_at AFTER UPDATE ON purchase_orders FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE purchase_orders SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
 
+CREATE TABLE push_alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  url TEXT NOT NULL,
+  tag TEXT NOT NULL,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  sent_at TEXT CHECK (sent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', sent_at) = sent_at),
+  CONSTRAINT push_alerts_body_check CHECK (length(body) <= 300),
+  CONSTRAINT push_alerts_kind_check CHECK (kind IN ('PAGE_HOLD', 'PAGE_RESUMED')),
+  CONSTRAINT push_alerts_tag_check CHECK (length(tag) <= 80),
+  CONSTRAINT push_alerts_title_check CHECK (length(title) <= 120),
+  CONSTRAINT push_alerts_url_check CHECK (length(url) <= 200),
+  CONSTRAINT push_alerts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
 CREATE TABLE push_outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -6478,6 +6512,12 @@ CREATE INDEX inbox_broadcasts_due_idx ON inbox_broadcasts (scheduled_at) WHERE (
 
 CREATE INDEX inbox_broadcasts_merchant_idx ON inbox_broadcasts (merchant_id, created_at desc);
 
+CREATE INDEX inbox_channel_holds_channel_idx ON inbox_channel_holds (channel_id, started_at desc);
+
+CREATE INDEX inbox_channel_holds_open_idx ON inbox_channel_holds (channel_id) WHERE (ended_at is null);
+
+CREATE INDEX inbox_channel_holds_started_idx ON inbox_channel_holds (started_at);
+
 CREATE UNIQUE INDEX inbox_channels_one_store_idx ON inbox_channels (platform, external_id) WHERE (status <> 'DISCONNECTED');
 
 CREATE INDEX inbox_conversations_ad_idx ON inbox_conversations (merchant_id, ((ad_referral ->> 'ad_id'))) WHERE (ad_referral is not null);
@@ -6905,6 +6945,8 @@ CREATE INDEX purchase_orders_merchant_idx ON purchase_orders (merchant_id);
 CREATE INDEX purchase_orders_status_idx ON purchase_orders (status);
 
 CREATE INDEX purchase_orders_supplier_idx ON purchase_orders (supplier_id, order_date desc);
+
+CREATE INDEX push_alerts_pending_idx ON push_alerts (merchant_id, id) WHERE (sent_at is null);
 
 CREATE INDEX push_outbox_pending_idx ON push_outbox (merchant_id, id) WHERE (sent_at is null);
 

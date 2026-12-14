@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AiSettingsView } from '@/services/ai-assistant'
 import type { CommentSettingsView } from '@/services/comment-replies'
-import { aiStatus } from './ai-controls'
+import { aiStatus, carouselTip } from './ai-controls'
 
 const view = (enabled: boolean, channels: Array<{ on: boolean; live: boolean }>, ready = true) => ({
   settings: { enabled, channel_ids: [] }, platform: { ready, enabled: ready, has_key: ready, model: 'x' },
@@ -40,5 +40,14 @@ describe('the two switches at the top of AI Controls (11 Dec 2026)', () => {
     expect(of(false, true)).toMatchObject({ on: true, text: 'On: replies in their inbox' })
     expect(of(false, false)).toMatchObject({ on: false, text: 'Off: your team answers comments' })
     expect(topSwitches(view(false, []), null).comments).toMatchObject({ on: false, available: false })
+  })
+})
+
+describe('after a hold, Carousel is offered to stores that send more messages (14 Dec 2026)', () => {
+  it('one by one and Smart get the tip with the message counts; Carousel gets none', () => {
+    expect(carouselTip('ONE_BY_ONE')).toMatch(/about 2 messages per product.*Carousel sends up to 10 in one message/)
+    expect(carouselTip('SMART')).toMatch(/about 7 messages/)
+    expect(carouselTip('CAROUSEL_LIMIT')).toBeNull()
+    expect(carouselTip('CAROUSEL')).toBeNull()
   })
 })

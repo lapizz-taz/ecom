@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PushMessage, SendResult, VapidKeys } from '../_shared/web-push.ts'
-import { type ClaimedOrder, drain, money, newOrderMessage } from './handler.ts'
+import { alertMessages, type ClaimedAlert, type ClaimedOrder, drain, drainAlerts, money, newOrderMessage } from './handler.ts'
 
 const order = (n: number, extra: Partial<ClaimedOrder> = {}): ClaimedOrder => ({
   id: `o${n}`, number: String(1050 + n), customer: `Customer ${n}`, total: 379.9, created_by: null, source: 'STOREFRONT', channel: null, ...extra,
@@ -64,6 +64,58 @@ describe('sending a business\'s new orders', () => {
       expect((await drain(client, (async () => ({ ok: true, status: 201 })) as never, keysFor)).sent).toBe(0)
       expect(calls.map((c) => c.fn)).toEqual(['push_claim'])
     }
+    expect(asked).toBe(0)
+  })
+})
+
+describe('Page alerts (SQL 32)', () => {
+  const keys: VapidKeys = { public_key: 'pub', private_jwk: {} }
+  const alert = (id: number, kind: string, tag = 'page-hold-c1'): ClaimedAlert => ({
+    id, kind, tag, url: '/admin/ai/controls',
+    title: kind === 'PAGE_HOLD' ? 'Meta paused messages from Soñar' : 'Soñar is sending again',
+    body: kind === 'PAGE_HOLD' ? 'Usually for 15 to 20 minutes.' : 'Messages go out again after a pause of about 18 minutes.',
+  })
+  function fakeDb(claim: unknown, fail = false) {
+    const calls: Array<{ fn: string; args: Record<string, unknown> }> = []
+    const client = { rpc: async (fn: string, args: Record<string, unknown>) => {
+      calls.push({ fn, args })
+      if (fail && fn === 'push_alert_claim') return { data: null, error: { message: 'function public.push_alert_claim(integer) does not exist', code: '42883' } }
+      return { data: fn === 'push_alert_claim' ? claim : null, error: null }
+    } }
+    return { client: client as unknown as SupabaseClient, calls }
+  }
+
+  it('a pause and its end in the same run say only that the Page sends again; two Pages get one each', () => {
+    expect(alertMessages([alert(2, 'PAGE_RESUMED'), alert(1, 'PAGE_HOLD')]).map((m) => m.title)).toEqual(['Soñar is sending again'])
+    expect(alertMessages([alert(1, 'PAGE_HOLD'), alert(2, 'PAGE_HOLD', 'page-hold-c2')])).toHaveLength(2)
+    expect(alertMessages([{ ...alert(1, 'PAGE_HOLD'), url: 'https://elsewhere.example' }])[0].url).toBe('/admin')
+  })
+
+  it("tells the owner's and managers' devices, and records gone devices", async () => {
+    const { client, calls } = fakeDb({
+      alerts: [alert(1, 'PAGE_HOLD')],
+      devices: [
+        { id: 'd-owner', user_id: 'u1', endpoint: 'https://fcm.googleapis.com/a', p256dh: 'k', auth: 'a' },
+        { id: 'd-old', user_id: 'u2', endpoint: 'https://fcm.googleapis.com/b', p256dh: 'k', auth: 'a' },
+      ],
+    })
+    const sent: PushMessage[] = []
+    const send = async (device: { endpoint: string }, message: PushMessage): Promise<SendResult> => {
+      sent.push(message)
+      return device.endpoint.endsWith('/b') ? { ok: false, status: 410, gone: true, error: 'expired' } : { ok: true, status: 201 }
+    }
+    expect(await drainAlerts(client, send as never, async () => keys)).toEqual({ alerts: 1, sent: 1, gone: 1, failed: 0 })
+    expect(sent[0]).toEqual({ title: 'Meta paused messages from Soñar', body: 'Usually for 15 to 20 minutes.', url: '/admin/ai/controls', tag: 'page-hold-c1' })
+    expect(calls.at(-1)).toEqual({ fn: 'push_done', args: { p_sent: ['d-owner'], p_gone: ['d-old'], p_failed: [] } })
+  })
+
+  it('before SQL 32 (no claim function) or with nothing waiting, sends nothing and needs no keys', async () => {
+    let asked = 0
+    const keysFor = async () => { asked++; return keys }
+    const never = (async () => { throw new Error('not sent') }) as never
+    expect((await drainAlerts(fakeDb(null, true).client, never, keysFor)).sent).toBe(0)
+    expect((await drainAlerts(fakeDb({ alerts: [], devices: [] }).client, never, keysFor)).sent).toBe(0)
+    expect((await drainAlerts(fakeDb({ alerts: [alert(1, 'PAGE_HOLD')], devices: [] }).client, never, keysFor)).sent).toBe(0)
     expect(asked).toBe(0)
   })
 })

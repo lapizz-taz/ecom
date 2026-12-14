@@ -1,4 +1,5 @@
-// Push notifications for new orders (migration 20261213000100_push_notifications).
+// Push notifications for new orders (migration 20261213000100_push_notifications), and since SQL 32 alerts for the
+// owner and managers when Meta pauses a Page and when it sends again (20261231002000_ai_hold_alerts).
 //   key       signed-in staff: the public VAPID key a browser subscribes with (made the first time)
 //   test      signed-in staff: a test notification to their own devices (or one of them)
 //   dispatch  pg_cron (x-cron-secret), every 15 seconds while orders wait: sends and records
@@ -84,6 +85,55 @@ export async function drain(admin: SupabaseClient, send: Send = sendPush, keysFo
   return { orders: claim.orders.length, sent: sent.length, gone: gone.length, failed: failed.length }
 }
 
+/** A notification that is not about one order (SQL 32: Meta paused a Page, or it sends again). */
+export interface ClaimedAlert { id: number; kind: string; title: string; body: string; url: string; tag: string }
+
+/** One message per tag, the latest: a pause and its end in the same run say only that it sends again. */
+export function alertMessages(alerts: ClaimedAlert[]): PushMessage[] {
+  const byTag = new Map<string, PushMessage>()
+  for (const a of [...alerts].sort((x, y) => x.id - y.id)) {
+    byTag.delete(a.tag)
+    byTag.set(a.tag, { title: a.title, body: a.body, url: a.url.startsWith('/admin') ? a.url : '/admin', tag: a.tag })
+  }
+  return [...byTag.values()]
+}
+
+/**
+ * Sends one business's waiting alerts to its owner's and managers' devices and records what happened. Before SQL 32
+ * is run the claim does not exist: nothing to send.
+ */
+export async function drainAlerts(admin: SupabaseClient, send: Send = sendPush, keysFor: () => Promise<VapidKeys> = () => vapidKeys()) {
+  let claim: { alerts: ClaimedAlert[]; devices: ClaimedDevice[] }
+  try {
+    claim = await rpc<{ alerts: ClaimedAlert[]; devices: ClaimedDevice[] }>(admin, 'push_alert_claim', { p_limit: 50 })
+  } catch {
+    return { alerts: 0, sent: 0, gone: 0, failed: 0 }
+  }
+  const messages = alertMessages(claim.alerts ?? [])
+  if (!messages.length || !claim.devices?.length) return { alerts: messages.length, sent: 0, gone: 0, failed: 0 }
+  const keys = await keysFor()
+  const sent = new Set<string>()
+  const gone = new Set<string>()
+  const failed = new Set<string>()
+  for (const device of claim.devices) {
+    for (const message of messages) {
+      if (gone.has(device.id)) break
+      try {
+        const result = await send(device, message, keys)
+        if (result.ok) sent.add(device.id)
+        else (result.gone ? gone : failed).add(device.id)
+      } catch (error) {
+        failed.add(device.id)
+        void logEvent({ level: 'WARN', category: 'OTHER', source: 'push', message: 'A Page alert could not be sent', error, context: { device: device.id } })
+      }
+    }
+  }
+  for (const id of gone) { sent.delete(id); failed.delete(id) }
+  for (const id of sent) failed.delete(id)
+  await rpc(admin, 'push_done', { p_sent: [...sent], p_gone: [...gone], p_failed: [...failed] })
+  return { alerts: messages.length, sent: sent.size, gone: gone.size, failed: failed.size }
+}
+
 export default handle(async (req) => {
   const body = await readJson<{ action?: string; endpoint?: string }>(req)
   switch (body.action) {
@@ -114,7 +164,7 @@ export default handle(async (req) => {
     }
     case 'dispatch': {
       if (!(await isCronRequest(req, adminClient()))) throw new HttpError(401, 'Unauthorized', 'UNAUTHORIZED')
-      return json(req, await forEachMerchant('push', (admin) => drain(admin)))
+      return json(req, await forEachMerchant('push', async (admin) => ({ ...(await drain(admin)), page_alerts: await drainAlerts(admin) })))
     }
     default:
       throw new HttpError(400, 'Unknown action', 'UNKNOWN_ACTION')

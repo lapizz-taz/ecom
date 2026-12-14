@@ -14,7 +14,9 @@ import { AdjustCreditsDialog } from '@/features/platform/services/adjust-credits
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { setMerchantFeature } from '@/services/billing'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiUnlimited, platformAiUsage, type PlatformAiStore } from '@/services/credits'
+import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiHolds, type PlatformAiHoldPage, platformAiUnlimited, platformAiUsage, type PlatformAiStore } from '@/services/credits'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
+import { PLATFORM } from '@/features/inbox/ui'
 
 /**
  * Super Admin → Credits & Wallets → AI replies: whether stores are charged for AI replies, what was used and paid,
@@ -201,6 +203,8 @@ export function AiBillingPanel() {
         </div>
       )}
 
+      <HeldPages />
+
       <ConfirmDialog open={switching !== null} onOpenChange={(o) => !o && setSwitching(null)}
         title={switching ? 'Start charging for AI replies?' : 'Stop charging for AI replies?'}
         description={switching ? 'From now on each AI reply delivered costs the store one credit. A store without credits (and not marked unlimited) is no longer answered by the AI: its chats wait for its team in Unreplied.'
@@ -221,6 +225,72 @@ export function AiBillingPanel() {
         confirmLabel={marking?.unlimited ? 'Take away' : 'Put on the Owner plan'}
         onConfirm={() => { if (marking) unlimited.mutate(marking); setMarking(null) }} />
     </div>
+  )
+}
+
+const SEND: Record<string, string> = { ONE_BY_ONE: 'One by one', SMART: 'Smart', CAROUSEL: 'Carousel', CAROUSEL_LIMIT: 'Carousel' }
+
+/** How long a hold lasted, from its first refusal to the first message that went through again. */
+export function holdLength(h: { started_at: string; ended_at: string | null; ended_by: string | null }): string {
+  if (!h.ended_at) return 'still paused'
+  if (h.ended_by !== 'SENT') return 'end not seen'
+  const mins = Math.max(1, Math.round((Date.parse(h.ended_at) - Date.parse(h.started_at)) / 60_000))
+  return mins < 90 ? `${mins} min` : `${Math.round(mins / 60)} h`
+}
+
+/**
+ * Super Admin: every Page Meta paused in the last 30 days, in every store the employee may see, with how often, its
+ * last holds and how the store sends products (the owner, 14 Dec 2026). Counts and times only: no customer data.
+ */
+function HeldPages() {
+  const q = useQuery({ queryKey: ['platform-ai-holds'], queryFn: () => platformAiHolds(30), refetchInterval: 120_000 })
+  const v = q.data
+  if (!v) return null
+  return (
+    <section className="rounded-xl border" data-testid="platform-ai-holds">
+      <div className="flex flex-wrap items-baseline gap-x-3 border-b px-4 py-2.5">
+        <h2 className="text-sm font-medium">Pages Meta paused</h2>
+        <p className="text-xs text-muted-foreground">
+          Last {v.days} days, every store. {v.pages.length ? `${formatNumber(v.holds)} hold${v.holds === 1 ? '' : 's'} on ${formatNumber(v.pages.length)} Page${v.pages.length === 1 ? '' : 's'} in ${formatNumber(v.stores)} store${v.stores === 1 ? '' : 's'}.` : ''}
+        </p>
+      </div>
+      {v.pages.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">Meta paused no Page in the last {v.days} days.</p> : (
+        <ul className="divide-y text-sm">
+          {v.pages.map((p) => <HeldPage key={p.channel_id} p={p} />)}
+        </ul>
+      )}
+      <p className="border-t px-4 py-2 text-xs text-muted-foreground">
+        A hold is Meta stopping a Page from sending for a while (code 10, subcode 1893063). Refusals within 2 hours count as one hold. Safe sending: at most 15 AI messages to one customer in 15 minutes, for 3 days after a hold. Stores sending one by one are the likeliest to be paused again; the store's owner is offered Carousel in AI Controls.
+      </p>
+    </section>
+  )
+}
+
+function HeldPage({ p }: { p: PlatformAiHoldPage }) {
+  const label = PLATFORM[p.platform as keyof typeof PLATFORM]?.label ?? p.platform
+  return (
+    <li className="px-4 py-2.5" data-testid="platform-ai-hold">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+          <BrandLogoFor value={label} size={16} />
+          <span className="truncate font-medium">{p.page}</span>
+          <span className="truncate text-muted-foreground">· {p.store} {p.store_number != null && <span className="font-mono text-xs">#{p.store_number}</span>}</span>
+        </span>
+        {p.held_now && <Badge variant="warning">Paused now</Badge>}
+        <span className="font-mono tabular-nums" title="Holds in the period">{formatNumber(p.holds)}×</span>
+        <span className="text-xs text-muted-foreground">{formatNumber(p.holds_7d)} in 7 days · last {timeAgo(p.last_hold_at)}</span>
+      </p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        Sends products: {SEND[p.send] ?? p.send}
+        {p.safe_until ? ` · safe sending until ${formatDateTime(p.safe_until)}` : ' · safe sending off'}
+        {` · ${formatNumber(p.refusals)} message${p.refusals === 1 ? '' : 's'} refused`}
+      </p>
+      {(p.recent ?? []).length > 0 && (
+        <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs text-muted-foreground">
+          {(p.recent ?? []).map((h) => <span key={h.started_at}>{formatDateTime(h.started_at)}: {holdLength(h)}</span>)}
+        </p>
+      )}
+    </li>
   )
 }
 

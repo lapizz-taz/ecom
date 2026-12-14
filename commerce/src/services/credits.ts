@@ -280,3 +280,27 @@ export interface PlatformAiUsage {
 export const platformAiUsage = (merchant: string, days = 30) => platformRpc<PlatformAiUsage>('platform_ai_usage', { p_merchant: merchant, p_days: days })
 /** Null before SQL 18 is installed. */
 export const platformAiHealth = (days = 7) => platformRpc<PlatformAiHealth>('platform_ai_health', { p_days: days }).catch(() => null)
+
+/** Super Admin: every Page Meta paused in the period, in every store the employee may see, and how often (SQL 32). */
+export interface PlatformAiHoldPage {
+  channel_id: string
+  page: string
+  platform: string
+  status: string
+  store: string
+  store_id: string
+  store_number: number | string | null
+  held_now: boolean
+  last_hold_at: string
+  holds: number
+  holds_7d: number
+  refusals: number
+  /** Safe sending (15 messages to one customer in 15 minutes) is on until then; null when the last hold is 3 days old. */
+  safe_until: string | null
+  /** How the store sends products on Messenger and Instagram. */
+  send: string
+  recent: Array<{ started_at: string; ended_at: string | null; ended_by: 'SENT' | 'UNKNOWN' | null; refusals: number }> | null
+}
+export interface PlatformAiHolds { days: number; pages: PlatformAiHoldPage[]; holds: number; stores: number }
+/** Null before SQL 32 is installed. */
+export const platformAiHolds = (days = 30) => platformRpc<PlatformAiHolds>('platform_ai_holds', { p_days: days }).catch(() => null)

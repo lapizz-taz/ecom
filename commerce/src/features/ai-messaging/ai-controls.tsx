@@ -7,7 +7,8 @@ import { PLATFORM } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { aiAccess, type AiChannelHold, aiChannelHoldClear, aiChannelHolds, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
+import { aiAccess, type AiChannelHold, aiChannelHoldClear, aiChannelHolds, type AiProductSend, aiProductsSave, aiResumeSave, aiSettingsSave, aiSettingsView, type AiSettingsView, RESUME_CHOICES } from '@/services/ai-assistant'
+import { showOf } from '@/features/inbox/show-products'
 import { commentSettings, commentSettingsSave, type CommentSettingsView } from '@/services/comment-replies'
 import { BrandLogo, BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
 
@@ -87,7 +88,19 @@ const dhakaTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 
  * A Page Meta held in the last 3 days: what happened, how long safe sending lasts, and (managers) a way to turn it off by
  * hand (the owner, 14 Dec 2026). Turned off, the Page sends as chosen again until Meta's next hold turns it back on.
  */
-function HoldNotice({ hold: h, manage }: { hold: AiChannelHold; manage: boolean }) {
+/**
+ * After a hold, a store that sends products one by one (or Smart) is offered Carousel: the fewest messages (up to 10
+ * products in one), so the Page is less likely to be paused again (the owner, 14 Dec 2026). Null when it already is.
+ */
+export function carouselTip(send: AiProductSend): string | null {
+  if (send === 'ONE_BY_ONE') return 'You send products one by one: about 2 messages per product, so 10 products are about 20 messages. Carousel sends up to 10 in one message.'
+  if (send === 'SMART') return 'You send products Smart: the first 3 one by one, then a carousel (about 7 messages). Carousel sends up to 10 in one message.'
+  return null
+}
+
+function HoldNotice({ hold: h, manage, send, onCarousel, switching }: {
+  hold: AiChannelHold; manage: boolean; send: AiProductSend; onCarousel: () => void; switching: boolean
+}) {
   const qc = useQueryClient()
   const [asking, setAsking] = useState(false)
   const clear = useMutation({
@@ -105,6 +118,17 @@ function HoldNotice({ hold: h, manage }: { hold: AiChannelHold; manage: boolean 
         {h.held_now ? 'Nothing is sent there for about 20 minutes; Fullfilio AI tries again by itself. ' : ''}
         Safe sending is on for this Page until {dhakaTime(h.limit_until)}: at most 15 messages to one customer in 15 minutes, and products that do not fit go in one carousel with their photos. Other Pages send normally. Check Page Quality in Meta Business Suite.
       </p>
+      {carouselTip(send) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" data-testid="ai-hold-carousel">
+          <span className="min-w-0 flex-1">{carouselTip(send)}</span>
+          {manage && (
+            <button type="button" className="rounded-md bg-primary px-2.5 py-1 font-medium text-primary-foreground disabled:opacity-60" disabled={switching}
+              onClick={onCarousel} data-testid="ai-hold-carousel-yes">
+              {switching ? 'Switching…' : 'Switch to Carousel'}
+            </button>
+          )}
+        </div>
+      )}
       {manage && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           {!asking ? (
@@ -146,6 +170,12 @@ export function AiControls() {
     onSuccess: (next) => { qc.setQueryData(['ai-settings'], next); toast.success('Saved') },
     onError: (e) => toast.error(toUserMessage(e)),
   })
+  // The hold notice's "Switch to Carousel": the same save as Showing products, with every other choice kept.
+  const saveCarousel = useMutation({
+    mutationFn: () => aiProductsSave({ ...showOf(view.data?.settings.products), send: 'CAROUSEL_LIMIT' }),
+    onSuccess: (next) => { qc.setQueryData(['ai-settings'], next); toast.success('Products go in a carousel now') },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
   const saveComments = useMutation({
     mutationFn: (patch: Parameters<typeof commentSettingsSave>[0]) => commentSettingsSave(patch),
     onSuccess: (next) => { qc.setQueryData(['comment-settings'], next); toast.success('Saved') },
@@ -180,7 +210,8 @@ export function AiControls() {
         <p className="rounded-md bg-muted/60 px-3 py-2 text-sm">The AI is not available yet: Fullfilio has not switched it on for stores.</p>
       )}
       {(holds.data ?? []).map((h) => (
-        <HoldNotice key={h.id} hold={h} manage={manage} />
+        <HoldNotice key={h.id} hold={h} manage={manage} send={showOf(v.settings.products).send}
+          onCarousel={() => saveCarousel.mutate()} switching={saveCarousel.isPending} />
       ))}
       <div className="grid gap-3 md:grid-cols-2">
         <TopSwitch id="ai-replies" label="AI replies" about="Fullfilio AI answers customers in Messenger, Instagram, WhatsApp and the website chat."
