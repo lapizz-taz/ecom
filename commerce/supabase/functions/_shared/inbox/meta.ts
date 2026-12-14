@@ -78,7 +78,8 @@ export class InboxGraph {
   async photoFile(url: string): Promise<OutgoingFile | null> {
     if (!/^https?:\/\//i.test(url)) return null
     try {
-      const response = await this.fetchFn(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(15_000) })
+      // 8 seconds at most: a slow photo must not use up the call (the owner's live chat, 14 Dec 2026).
+      const response = await this.fetchFn(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(8_000) })
       if (!response.ok) return null
       const mime = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase().replace('image/jpg', 'image/jpeg')
       if (!/^image\/(jpeg|png|gif)$/.test(mime)) return null
@@ -410,8 +411,7 @@ export async function sendCardsBatch(g: InboxGraph, t: SendTarget, cards: CardIn
   // upload (the owner's live chat, 8 Dec 2026: waiting for all of them first left no time to send any).
   const uploads = t.platform === 'WEB' || t.kind === 'COMMENT' ? list.map(() => Promise.resolve(null)) : startPool(list, 4, async (c) => {
     const source = photoSource(c.image_url)
-    const file = source ? await g.photoFile(source) : null
-    return file ? uploadPhoto(g, t, file) : null
+    return source ? productPhoto(g, t, source) : null
   }, opts.deadline)
   const sent: SentCard[] = []
   // What was sent is handed over one after another, in order, without holding up the next send.
@@ -528,6 +528,32 @@ export function startPool<T, R>(items: T[], size: number, fn: (item: T) => Promi
   return promises
 }
 
+/**
+ * Photos uploaded to a Page or Instagram account before (Messenger keeps them: is_reusable), by the account and the
+ * photo's link, while this server runs: the same product photo is not fetched and uploaded again for every customer.
+ */
+const reusable = new Map<string, { id: string; at: number }>()
+const REUSE_MS = 6 * 60 * 60 * 1000
+/** Forgets the photos uploaded before (tests). */
+export function clearPhotoCache(): void {
+  reusable.clear()
+}
+
+/** A product photo for this chat: uploaded before to the same account, else fetched and uploaded now; null when it cannot be had. */
+export async function productPhoto(g: InboxGraph, t: SendTarget, source: string): Promise<string | null> {
+  const key = t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM' ? `${t.platform}:${t.platform === 'INSTAGRAM' ? (t.page_id ?? t.account_id) : t.account_id}:${source}` : null
+  const known = key ? reusable.get(key) : undefined
+  if (known && Date.now() - known.at < REUSE_MS) return known.id
+  const file = await g.photoFile(source)
+  if (!file) return null
+  const id = await uploadPhoto(g, t, file)
+  if (id && key) {
+    if (reusable.size > 2000) reusable.clear()
+    reusable.set(key, { id, at: Date.now() })
+  }
+  return id
+}
+
 /** A photo uploaded for this chat: the attachment id (Messenger, Instagram) or the media id (WhatsApp); null when Meta refuses it. */
 export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFile): Promise<string | null> {
   const form = new FormData()
@@ -543,7 +569,9 @@ export async function uploadPhoto(g: InboxGraph, t: SendTarget, file: OutgoingFi
       form.set('message', JSON.stringify({ attachment: { type: 'image', payload: { is_reusable: true } } }))
       if (t.platform === 'INSTAGRAM') form.set('platform', 'instagram')
       form.set('filedata', blobOf(file), file.name)
-      return (await g.postForm<{ attachment_id?: string }>(`${sender}/message_attachments`, form)).attachment_id ?? null
+      // 12 seconds at most: when the upload hangs, the photo goes by its link instead.
+      const up = await beforeDeadline(g.postForm<{ attachment_id?: string }>(`${sender}/message_attachments`, form), Date.now() + 12_000)
+      return up === LATE ? null : up.attachment_id ?? null
     }
   } catch {
     return null
@@ -563,9 +591,12 @@ async function sendCard(g: InboxGraph, t: SendTarget, c: CardInput, view: string
     if (r?.caption_id) return [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
     if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
   }
-  // The website chat shows the photo from its link; WhatsApp is given the link when the upload failed (not tried again).
-  if (photo && (t.platform === 'WEB' || t.platform === 'WHATSAPP' || t.kind === 'COMMENT')) {
+  // The website chat shows the photo from its link; WhatsApp, Messenger and Instagram are given the link (its JPEG copy)
+  // when the upload failed: still the product's own photo, then its words, never a card (the owner, 14 Dec 2026: "One by
+  // one" must not look like a carousel).
+  if (photo) {
     const r = await sendMessage(g, t, { image_url: photo, text: body, by_link: true }).catch(() => null)
+    if (r?.caption_id) return [{ external_id: r.external_id, attachments: tag(r.attachments), body: '' }, { external_id: r.caption_id, attachments: [], body }]
     if (r) return [{ external_id: r.external_id, attachments: tag(r.attachments), body }]
   }
   if ((t.platform === 'FACEBOOK' || t.platform === 'INSTAGRAM') && t.kind !== 'COMMENT') {

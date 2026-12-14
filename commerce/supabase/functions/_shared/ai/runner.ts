@@ -432,19 +432,27 @@ async function sendAll(deps: LiveDeps, conversationId: string, graph: InboxGraph
           const now = cards.slice(0, fit)
           const held: CardInput[] = cards.slice(fit)
           turn.state.steps.push({ tool: 'delivery', note: `Safety limit: ${before + sent} messages to this customer in the last 15 minutes, so ${now.length} of the ${cards.length} products went one by one and the other ${held.length} were offered (at most ${SEND_LIMIT} in 15 minutes)` })
+          turn.state.memory = notShown(turn.state.memory, held.map((c) => c.product_id ?? '').filter(Boolean))
+          const offer = held.length ? leftText(held.length, turn.lang as Lang) : null
           if (now.length) {
-            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(now.length),
+            const r = await sendProducts(deps, conversationId, graph, target, now, turn.lang, autoKind, { deadline, max: roomFor(Math.min(now.length, FIRST_BATCH)),
               next: maySend ? () => maySend().then((x) => x.ok && !x.newer) : undefined })
             sent += r.sent
             if (r.sent) await worked()
             if (r.stopped) return { sent, rest: null, cancelled: 'CUSTOMER_WROTE' }
-            held.unshift(...r.rest)
+            // The ones this call had no time for go in the next calls, one by one too, and only then the offer of
+            // the others and the question which one to order (the owner's live chat, 14 Dec 2026: no ring photo
+            // reached the customer in time, and "Aro 10 ta ache" and "Kon ring ta order korte chan?" went alone).
+            if (r.rest.length) {
+              rest = { cards: r.rest, after: offer ? [offer] : [], lang: turn.lang, at: new Date().toISOString() }
+              continue
+            }
           }
-          turn.state.memory = notShown(turn.state.memory, held.map((c) => c.product_id ?? '').filter(Boolean))
-          const offer = leftText(held.length, turn.lang as Lang)
-          const r = await sendMessage(graph, target, { text: offer })
-          await record(deps, conversationId, autoKind, { body: offer, external_id: r.external_id, attachments: r.attachments })
-          sent++
+          if (offer) {
+            const m = await sendMessage(graph, target, { text: offer })
+            await record(deps, conversationId, autoKind, { body: offer, external_id: m.external_id, attachments: m.attachments })
+            sent++
+          }
           continue
         }
       }

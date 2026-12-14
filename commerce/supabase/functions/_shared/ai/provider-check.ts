@@ -47,7 +47,7 @@ export function practiceContext(now = new Date()): AiContext {
     m('p1', 'IN', 'Bracelet ache?', 9),
     m('p2', 'OUT', 'Leaf Bracelet\nPrice: ৳690', 8, { attachments: [{ type: 'image', product_id: PRODUCT, name: 'Leaf Bracelet (Gold)' }] }),
     m('p3', 'IN', 'silver ta chai', 6),
-    m('p4', 'OUT', 'Ji apu, silver o ache. Dam ৳650.', 5),
+    m('p4', 'OUT', 'Ji, silver o ache. Dam ৳650.', 5),
     m('p5', 'IN', 'etar pic dao', 1),
   ]
   return {

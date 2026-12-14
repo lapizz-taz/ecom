@@ -109,7 +109,7 @@ describe('a chat session: 12 hours without a customer message ends it', () => {
     const r = await runTurn(greeted(history, { memory: { session: history[0].created_at, focus: { product_id: 'p-leaf', name: 'Leaf Bracelet' }, browse: { query: 'bracelet', kind: 'bracelet', words: ['bracelet'], extra: [], at: at(13 * 60), shown: ['p-leaf'] } },
       pending: null, answered_until: history[1].created_at }), { env: env(), gemini: model(m.f), now: () => now })
     // A new session: its greeting, then the AI's question which product they mean. No photo.
-    expect(r.outgoing).toEqual([{ kind: 'text', text: GREETING }, { kind: 'text', text: 'Kon product er pic chan apu? Naam ta bolben?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: GREETING }, { kind: 'text', text: 'Kon product er pic chan? Naam ta bolben?' }])
     // The model saw only the new session's message, and nothing remembered from the old one.
     expect(chat(m)).not.toContain('Bracelet ache?')
     expect(system(m)).not.toContain('Leaf Bracelet')
@@ -141,7 +141,7 @@ describe('the greeting: once per session, and the AI answers whatever they wrote
   it('a question as the first message: greeted and answered in the same reply', async () => {
     const m = fakeModel([{ calls: [{ name: 'get_product', args: { product_id: 'p-leaf' } }] }, { text: 'Leaf Bracelet silver er dam ৳650 apu.' }])
     const r = await runTurn(greeted([msg('m1', 'IN', 'Silver bracelet er price koto?', 0)]), { env: env(), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: GREETING }, { kind: 'text', text: 'Leaf Bracelet silver er dam ৳650 apu.' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: GREETING }, { kind: 'text', text: 'Leaf Bracelet silver er dam ৳650.' }])
   })
 
   it('the next message in the session is not greeted again, whichever model answers', async () => {
@@ -157,7 +157,7 @@ describe('the greeting: once per session, and the AI answers whatever they wrote
     const m = fakeModel([{ text: 'Ji apu, ache.' }])
     const history = [msg('m1', 'IN', 'hello', 5), msg('o1', 'OUT', 'Hello apu!', 4, { staff: true, auto_kind: null }), msg('m2', 'IN', 'ring ache?', 0)]
     const r = await runTurn(greeted(history), { env: env(), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ji apu, ache.' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ji, ache.' }])
   })
 
   it('the model fails on the first message: nothing is sent, so the chat waits in Unreplied and the greeting is not sent twice on the retry', async () => {
@@ -210,7 +210,7 @@ describe('every model reads the same chat, the team\'s part too', () => {
     ])
     const history = [msg('m1', 'IN', 'Leaf bracelet silver tar pic dao', 0)]
     const r = await runTurn(context(history), { env: env({ variantImages: async () => ({ 'v-gold': GOLD }) }), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Apu, silver tar alada chobi ekhono nei. Main chobi ta pathabo, na team ke bolbo?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Silver tar alada chobi ekhono nei. Main chobi ta pathabo, na team ke bolbo?' }])
     expect(r.state.steps.find((s) => s.tool === 'send_product_photos')?.note).toBe('Leaf Bracelet has no photo of its own for Silver: no other colour\'s photo was sent')
   })
 
@@ -224,7 +224,7 @@ describe('every model reads the same chat, the team\'s part too', () => {
   it('a variant_id that is not the product\'s is refused, not guessed', async () => {
     const m = fakeModel([{ calls: [{ name: 'send_product_photos', args: { product_ids: ['p-leaf'], variant_id: 'v-unknown' } }] }, { text: 'Kon colour ta chan apu, gold na silver?' }])
     const r = await runTurn(context([msg('m1', 'IN', 'oitar pic', 0)]), { env: env(), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Kon colour ta chan apu, gold na silver?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Kon colour ta chan, gold na silver?' }])
   })
 
   it('the product a session is about is read from the one photo the shop last sent; several sent together are no single product', () => {
@@ -244,7 +244,7 @@ describe('photos only when the message asks', () => {
     const m = fakeModel([{ text: 'Amader bracelet ar ring ache apu. Kon ta dekhte chan?' }])
     // The owner's live chat, 9 Dec 2026: "Amr kichu product lgbe", "Hey", "Hey" got every product's photo.
     const r = await runTurn(context([msg('m1', 'IN', 'Amr kichu product lgbe', 3), msg('m2', 'IN', 'Hey', 1), msg('m3', 'IN', 'Hey', 0)], {}, { answered_until: null }), { env: env(), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Amader bracelet ar ring ache apu. Kon ta dekhte chan?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Amader bracelet ar ring ache. Kon ta dekhte chan?' }])
     const rules = system(m)
     expect(rules).toContain('Send photos only when those messages ask to see products or pictures')
     expect(rules).toContain('Products or photos shown or talked about earlier are never a reason to send photos again')
@@ -262,7 +262,7 @@ describe('photos only when the message asks', () => {
       msg('o2', 'OUT', 'Leaf Bracelet\nDam ৳690', 29), msg('m2', 'IN', 'hey', 0)]
     const r = await runTurn(context(history, {}, { memory: { session: history[0].created_at, browse: { query: 'bracelet', kind: 'bracelet', words: ['bracelet'], extra: [], at: at(29), shown: ['p-leaf'], left: 3 } } }),
       { env: env(), gemini: model(m.f), now: () => now })
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ji apu, bolun?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Ji, bolun?' }])
   })
 })
 
@@ -274,7 +274,7 @@ describe('a new AI model answers a practice chat before it answers customers', (
       { calls: [{ name: 'send_product_photos', args: { product_ids: ['practice-bracelet'], variant_id: 'practice-silver' } }] }])
     expect(await call(m.f)).toEqual({ ok: true })
     // The practice chat is the acceptance case: the team showed gold, the customer asked for silver.
-    expect(practiceContext().messages.map((x) => x.body)).toEqual(['Bracelet ache?', 'Leaf Bracelet\nPrice: ৳690', 'silver ta chai', 'Ji apu, silver o ache. Dam ৳650.', 'etar pic dao'])
+    expect(practiceContext().messages.map((x) => x.body)).toEqual(['Bracelet ache?', 'Leaf Bracelet\nPrice: ৳690', 'silver ta chai', 'Ji, silver o ache. Dam ৳650.', 'etar pic dao'])
     expect(chat(m)).toContain('[team] (sent the photo of Leaf Bracelet (Gold), product_id practice-bracelet)')
   })
 

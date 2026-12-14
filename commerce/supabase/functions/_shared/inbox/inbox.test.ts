@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import { commentAction, fetchPost, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendCardsAsText, sendCardsBatch, sendMessage, startPool } from './meta.ts'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { clearPhotoCache, commentAction, fetchPost, InboxGraph, photoSource, privateReplyError, sendablePhoto, sendCards, sendCardsAsText, sendCardsBatch, sendMessage, startPool } from './meta.ts'
+beforeEach(() => clearPhotoCache())
 import { insideReplyWindow, messengerReferral, parseWebhook, toIso, validSignature, whatsappReferral } from './parse.ts'
 
 describe('inbox webhooks: Messenger and Instagram', () => {
@@ -480,6 +481,31 @@ describe('inbox: product photos reach the customer (8 Dec 2026: Meta refused Sho
     const sent = await sendCards(text.g, messenger, [cards[0]], 'Dekhun')
     expect(sent).toHaveLength(1)
     expect(calls(text.fetchFn).at(-1)?.body).toMatchObject({ message: { text: 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black' } })
+  })
+
+  it('the owner\'s live chat, 14 Dec 2026: an upload that fails still sends the product\'s own photo (by its JPEG link), then its words, never a card', async () => {
+    const { g, fetchFn } = world({ refuse: (url) => url.includes('message_attachments') })
+    const sent = await sendCards(g, messenger, [{ ...cards[0], product_id: 'p-black' }], 'Dekhun')
+    const out = calls(fetchFn).filter((x) => /\/messages$/.test(x.url)).map((x) => x.body.message)
+    expect(out).toEqual([
+      { attachment: { type: 'image', payload: { url: 'https://cdn.shopify.com/s/files/1/black.png?width=1080&format=jpg', is_reusable: true } } },
+      { text: 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black' },
+    ])
+    expect(calls(fetchFn).some((x) => x.body && typeof x.body === 'object' && x.body.message?.attachment?.type === 'template')).toBe(false)
+    expect(sent.map((s) => s.body)).toEqual(['', 'Four Leaf Clover Bracelet Black\nDam ৳409\nhttps://sonar.example/products/black'])
+    expect(sent[0].attachments[0]).toMatchObject({ type: 'image', product_id: 'p-black' })
+  })
+
+  it('a product photo uploaded once to the Page is used again for the next customer, not fetched and uploaded again', async () => {
+    const { g, fetchFn, seen } = world()
+    await sendCards(g, messenger, [cards[0]], 'Dekhun')
+    await sendCards(g, { ...messenger, to: 'PSID-2' }, [cards[0]], 'Dekhun')
+    expect(seen.photos).toHaveLength(1)
+    expect(calls(fetchFn).filter((x) => x.url.includes('message_attachments'))).toHaveLength(1)
+    expect(delivered(fetchFn).filter((x) => x === 'att-black')).toHaveLength(2)
+    // Another Page uploads its own.
+    await sendCards(g, { ...messenger, account_id: 'PAGE-2' }, [cards[0]], 'Dekhun')
+    expect(seen.photos).toHaveLength(2)
   })
 
   it('Meta errors come back in plain words', async () => {

@@ -2,6 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { answerConversation, clearAnswerCaches, limitedPage } from './runner.ts'
 import type { AiContext, AiMessage, ProductSend } from './types.ts'
+import { clearPhotoCache } from '../inbox/meta.ts'
+import { beforeEach } from 'vitest'
+beforeEach(() => clearPhotoCache())
 
 // A real conversation answered end to end against a stand-in database, AI models and Meta (the owner's acceptance
 // table, 9 Dec 2026): one reply per customer message whatever fails on the way, a refused send in Unreplied with
@@ -180,7 +183,7 @@ describe('AI reply credits', () => {
     expect(paid.w.calls.filter((c) => c.fn === 'ai_credit_charge').map((c) => c.args)).toEqual([{ p_conversation: 'c1', p_key: 'lease-1' }])
     const before = world({ messages: [msg('m1', 'IN', 'delivery charge koto?', 5)], gemini: [{ text: 'Dhakar vitore ৳60 apu.' }] })
     expect(await run(before.admin)).toMatchObject({ status: 'REPLIED', replies: 1 })
-    expect(before.w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60 apu.'])
+    expect(before.w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60.'])
   })
 
   it('an answer Meta refused is not charged', async () => {
@@ -199,7 +202,7 @@ describe('one reply per customer message', () => {
     })
     const r = await run(admin)
     expect(r).toMatchObject({ status: 'REPLIED', replies: 1 })
-    expect(w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60 apu.'])
+    expect(w.meta.map((m) => m.text)).toEqual(['Dhakar vitore ৳60.'])
     expect(w.asked.at(-1)).toBe('OPENAI')
     // Traced: which model answered, which customer message, what was delivered.
     const steps = finished(w)[0].steps as Array<{ tool: string; note?: string; args?: Record<string, unknown> }>
@@ -313,7 +316,7 @@ describe('what was about to be sent stops when a person or the customer steps in
     })
     const r = await run(admin)
     // The words went; the gold photo did not (no upload was sent as a message).
-    expect(w.meta.map((m) => m.text)).toEqual(['Ji apu.'])
+    expect(w.meta.map((m) => m.text)).toEqual(['Ji.'])
     expect(w.meta.some((m) => m.attachment)).toBe(false)
     expect(r.replies).toBe(1)
     const f = finished(w)[0]
@@ -445,6 +448,21 @@ describe('products without a burst, and nothing tried while Meta holds the Page'
     expect(photos(w)).toBe(1)
     expect(sentTexts(w)).toContain('Aro 3 ta ache. Dekhte chaile bolun.')
     expect((finished(w)[0].steps as Array<{ tool: string; note?: string }>).some((x) => /^Safety limit: 1[23] messages to this customer.*1 of the 4 products went one by one and the other 3 were offered/.test(x.note ?? ''))).toBe(true)
+  })
+
+  // The owner's live chat, 14 Dec 2026, "Ring dekhso" on Sonar (held, One by one): no ring photo reached the customer in
+  // time, and "Aro 10 ta ache" and "Kon ring ta order korte chan?" went alone. Now the ones this call has no time for go
+  // in the next calls, one by one, and the offer and the question come only after the last of them.
+  it('"One by one" on a held Page: 3 now, the others the limit allows in the next calls, then the offer of the rest, then the question', async () => {
+    const { admin, w } = show(10, { send: 'ONE_BY_ONE', unsent: true, ...heldPage })
+    await run(admin)
+    expect(w.meta.some((m) => m.cards)).toBe(false)
+    expect(photos(w)).toBe(3)
+    expect(sentTexts(w)).not.toMatch(/Aro \d+ ta ache|order korte chan/)
+    const saved = w.calls.find((c) => c.fn === 'ai_unsent_save')?.args.p_unsent as { cards: Array<{ title: string }>; after: string[] }
+    expect(saved.cards.map((c) => c.title)).toEqual(['Bracelet 4', 'Bracelet 5', 'Bracelet 6', 'Bracelet 7'])
+    expect(saved.after[0]).toBe('Aro 3 ta ache. Dekhte chaile bolun.')
+    expect(saved.after.at(-1)).toMatch(/order korte chan/)
   })
 
   // The owner, 12 Dec 2026: "after hold only", most Pages have no limit. A Page never held, or held over 20 days ago,

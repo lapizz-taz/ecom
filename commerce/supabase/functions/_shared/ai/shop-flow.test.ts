@@ -236,7 +236,7 @@ describe('advance payments and spam', () => {
     expect(r.state.payment).toEqual({ note: 'bKash: screenshot sent, TrxID 9A7B6C5D4E, ৳200' })
     expect(r.handoff).toBe(false)
     // The model already thanked them: only who checks it is added.
-    expect(r.text).toBe('Pelam apu.\n\nAmader team payment ta check kore apnake janabe.')
+    expect(r.text).toBe('Pelam.\n\nAmader team payment ta check kore apnake janabe.')
   })
 
   it('no screenshot yet: it asks for one instead', async () => {
@@ -263,7 +263,7 @@ describe('advance payments and spam', () => {
     const r = await runTurn(cleared, { env: env(), gemini: model(m.f), now: () => now })
     expect(r.route.queue).not.toBe('SPAM')
     expect(r.state.spam).toBeFalsy()
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Apu, kivabe help korte pari?' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Kivabe help korte pari?' }])
     expect(JSON.stringify(m.requests[0])).not.toContain('"mark_spam"')
     // Even a model that calls it anyway (an older tool list) cannot.
     const again = fakeModel([{ calls: [{ name: 'mark_spam', args: { reason: 'Abuse' } }] }, { text: 'Ji bolun.' }])
@@ -275,7 +275,7 @@ describe('advance payments and spam', () => {
     const m = fakeModel([{ text: 'Apu, order number ta din, ami dekhe janacchi.' }])
     const r = await runTurn(context([msg('m1', 'IN', 'bal er service, amar order ta kothay?', 5)], { settings: { ...context([]).settings, greeting: null } }), { env: env(), gemini: model(m.f), now: () => now })
     expect(r.route.queue).not.toBe('SPAM')
-    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Apu, order number ta din, ami dekhe janacchi.' }])
+    expect(r.outgoing).toEqual([{ kind: 'text', text: 'Order number ta din, ami dekhe janacchi.' }])
   })
 
   it('the model can mark a scam or an ad for another business as spam', async () => {
@@ -297,11 +297,15 @@ describe('the shop\'s way of writing', () => {
   it.each([
     ['Snake Wrap Open Ring Silver-ti 149৳!', 'BANGLISH', 'Snake Wrap Open Ring Silver ti ৳149!'],
     // A number before a price that is written right is not the price: the sign stays where it is.
-    ['Ji apu, Bracelet 2 ৳310. Koyta lagbe?', 'BANGLISH', 'Ji apu, Bracelet 2 ৳310. Koyta lagbe?'],
+    ['Ji apu, Bracelet 2 ৳310. Koyta lagbe?', 'BANGLISH', 'Ji, Bracelet 2 ৳310. Koyta lagbe?'],
+    ['Amader kache kono chain nei apu, apnader ki onno kichu dekhbo? 😊', 'BANGLISH', 'Amader kache kono chain nei, apnader ki onno kichu dekhbo? 😊'],
+    ['Apu, dam ৳1,250 🙂', 'BANGLISH', 'Dam ৳1,250 🙂'],
+    ['জি আপু, আছে।', 'BN', 'জি, আছে।'],
+    ['Sure sir, here it is: https://shop.example/p/apu-ring', 'EN', 'Sure, here it is: https://shop.example/p/apu-ring'],
     ['Moon Ring size 7 ৳1,250, size 8 ৳1,450', 'EN', 'Moon Ring size 7 ৳1,250, size 8 ৳1,450'],
     ['রিং সাইজ ৭ ৳১,২৫০', 'BN', 'রিং সাইজ ৭ ৳১,২৫০'],
     ['Silver 149 ৳, Gold 200৳ and 2 ta 380 ৳.', 'EN', 'Silver ৳149, Gold ৳200 and 2 ta ৳380.'],
-    ['Ring-ta 1250 ৳ apu', 'BANGLISH', 'Ring ta ৳1250 apu'],
+    ['Ring-ta 1250 ৳ apu', 'BANGLISH', 'Ring ta ৳1250'],
     ['দাম ৳১,২৫০–৳১,৪৫০', 'BN', 'দাম ৳১,২৫০ থেকে ৳১,৪৫০'],
     ['রিং-টি পাবেন', 'BN', 'রিংটি পাবেন'],
     ['Sizes 6-9 available — order now', 'EN', 'Sizes 6 to 9 available, order now'],

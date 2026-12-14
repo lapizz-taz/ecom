@@ -756,7 +756,7 @@ describe('AI assistant on OpenAI', () => {
     const o = fakeOpenAi([{ calls: [{ name: 'search_products', args: { query: 'ring' } }] }, { text: 'Apu, Moon Ring ৳1,250 theke shuru.' }])
     // ("Apnader shob product er list diben?" now gets every product at once, from the catalog.)
     const r = await runTurn(context([msg('m1', 'IN', 'Moon ring er material ki?', 5)]), { env: env(), gemini: openAi(o.f), now: () => now })
-    expect(r.text).toBe('Apu, Moon Ring ৳1,250 theke shuru.')
+    expect(r.text).toBe('Moon Ring ৳1,250 theke shuru.')
     expect(o.requests.map((q) => q.url.replace(/^.*\/v1/, ''))).toEqual(['/chat/completions', '/chat/completions'])
     expect(o.requests.every((q) => q.auth === 'Bearer sk-test-0000000000000000000000')).toBe(true)
     const second = o.requests[1].body as { model: string; messages: Array<{ role: string; content?: unknown; tool_calls?: Array<{ id: string; function: { name: string } }>; tool_call_id?: string }>; tools: Array<{ function: { name: string } }> }
@@ -837,7 +837,7 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
       }), gemini: gem(g.f), now: () => now })
       expect(lookups, words).toEqual([])
       expect(g.requests, words).toHaveLength(1)
-      expect(r.outgoing, words).toEqual([{ kind: 'text', text: 'Ji apu, bolun.' }])
+      expect(r.outgoing, words).toEqual([{ kind: 'text', text: 'Ji, bolun.' }])
     }
   })
 
@@ -952,7 +952,7 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
     // Nothing left: the model is told so, and says it.
     const fourth = await turn(third.r.state.memory, [show({ more: true }), { text: 'Apu, sob gulo dekhiyechi. Kon ta nite chan?' }])
     expect(toolResult(fourth.g.requests[1])).toMatchObject({ none: true })
-    expect(fourth.r.outgoing).toEqual([{ kind: 'text', text: 'Apu, sob gulo dekhiyechi. Kon ta nite chan?' }])
+    expect(fourth.r.outgoing).toEqual([{ kind: 'text', text: 'Sob gulo dekhiyechi. Kon ta nite chan?' }])
     // In Bangla and English.
     const bn = await runTurn(context([msg('m1', 'IN', 'ব্রেসলেট দেখান', 5)], withShow({ show: 3 })), { env: e(), gemini: gem(fakeGemini([show({ query: 'bracelet' })]).f), now: () => now })
     expect(bn.outgoing.at(-1)).toEqual({ kind: 'text', text: 'আরও ৮টি আছে। দেখতে চাইলে বলুন।\n\nকোন ব্রেসলেটটা অর্ডার করতে চান?' })
@@ -984,7 +984,7 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
     expect(ok.r.state.memory.browse!.cut).toBeUndefined()
     // They chose one: the model answers that and sends no more. The ones not shown stay remembered, said plainly next time.
     const chose = await turn('Bracelet 2 ta nibo', [{ text: 'Ji apu, Bracelet 2 ৳310. Koyta lagbe?' }])
-    expect(chose.r.outgoing).toEqual([{ kind: 'text', text: 'Ji apu, Bracelet 2 ৳310. Koyta lagbe?' }])
+    expect(chose.r.outgoing).toEqual([{ kind: 'text', text: 'Ji, Bracelet 2 ৳310. Koyta lagbe?' }])
     expect(chose.r.state.memory.browse).toMatchObject({ shown: eleven.slice(0, 5).map((b) => b.product_id), left: 6 })
     expect(chose.r.state.memory.browse!.cut).toBeUndefined()
     expect(JSON.stringify(chose.r.state.memory)).not.toContain('"cut"')
@@ -1040,13 +1040,37 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
 
     const none = fakeGemini([show({ query: 'saree' }), { text: 'Dukkhito apu, saree nai.' }])
     const no = await runTurn(context([msg('m1', 'IN', 'saree ache?', 5)]), { env: env({ searchProducts: async () => rings }), gemini: gem(none.f), now: () => now })
-    expect(String(toolResult(none.requests[1]).advice)).toMatch(/has none of that kind.*Do not say photos were sent/)
-    expect(no.outgoing).toEqual([{ kind: 'text', text: 'Dukkhito apu, saree nai.' }])
+    expect(String(toolResult(none.requests[1]).advice)).toMatch(/Nothing in the shop is named "saree".*send_product_photos again.*Do not say photos were sent/)
+    expect(no.outgoing).toEqual([{ kind: 'text', text: 'Dukkhito, saree nai.' }])
 
     const sold = fakeGemini([show({ query: 'ring' }), { text: 'Apu, ring ekhon stock e nai.' }])
     const out = await runTurn(context([msg('m1', 'IN', 'ring ache?', 5)]), { env: env({ searchProducts: async () => [rings[3]] }), gemini: gem(sold.f), now: () => now })
     expect(String(toolResult(sold.requests[1]).advice)).toMatch(/None of that kind is in stock/)
-    expect(out.outgoing).toEqual([{ kind: 'text', text: 'Apu, ring ekhon stock e nai.' }])
+    expect(out.outgoing).toEqual([{ kind: 'text', text: 'Ring ekhon stock e nai.' }])
+  })
+
+  it('the owner\'s live chat, 14 Dec 2026: "Chain dekhao" where chains are sold as necklaces: the AI is shown what the shop sells and shows the necklaces, no "nei", no "apu"', async () => {
+    const necklaces = [
+      { product_id: 'p-butterfly', name: 'Butterfly Pendant Necklace Gold', category: 'Necklace', price_min: 699, price_max: 699, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/butterfly.jpg' },
+      { product_id: 'p-clover', name: 'Four Leaf Clover Necklace Black', category: 'Necklace', price_min: 549, price_max: 549, in_stock: true, variants: 1, image_url: 'https://cdn.shopify.com/clover.jpg' },
+    ]
+    const search = async (q: string) => (/chain/i.test(q) ? [] : /necklace/i.test(q) ? necklaces : [...rings, ...necklaces])
+    // The model first looks for "chain", reads what the shop sells, then asks for necklaces itself.
+    const g = fakeGemini([show({ query: 'chain' }), show({ query: 'necklace' })])
+    const r = await runTurn(context([msg('m1', 'IN', 'Chain dekhao', 5)], { product_map: [{ name: 'Ring', words: ['ring'], count: 4 }, { name: 'Necklace', words: ['necklace'], count: 2 }] }),
+      { env: env({ searchProducts: search }), gemini: gem(g.f), now: () => now })
+    const told = toolResult(g.requests[1])
+    expect(told.shop_sells).toEqual(['Ring', 'Necklace'])
+    expect(told.some_products).toContain('Butterfly Pendant Necklace Gold')
+    expect(String(told.advice)).toMatch(/another word than the shop.*call send_product_photos again now/)
+    expect(sent(r)[0]).toBe('cards: Butterfly Pendant Necklace Gold, Four Leaf Clover Necklace Black')
+    expect(r.outgoing.some((o) => o.kind === 'text' && /nei|nai|apu/i.test(o.text))).toBe(false)
+
+    // A kind the shop really has none of: told once what it sells, then the model says so (and never "apu").
+    const none = fakeGemini([show({ query: 'saree' }), show({ query: 'saree' }), { text: 'Dukkhito apu, saree nei. Ring ar necklace ache.' }])
+    const no = await runTurn(context([msg('m1', 'IN', 'saree dekhao', 5)]), { env: env({ searchProducts: async (q: string) => (q ? [] : necklaces) }), gemini: gem(none.f), now: () => now })
+    expect(String(toolResult(none.requests[2]).advice)).toMatch(/has none of that kind: say so kindly, name the kinds it does have/)
+    expect(no.outgoing).toEqual([{ kind: 'text', text: 'Dukkhito, saree nei. Ring ar necklace ache.' }])
   })
 
   it('particular products the model chooses (the look-alikes of a photo): the photos one by one, then its question', async () => {
@@ -1056,7 +1080,7 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
     const r = await runTurn(context([msg('m1', 'IN', 'ei design er kichu ache?', 5)]), { env: two, gemini: gem(g.f), now: () => now })
     expect(g.requests).toHaveLength(1)
     expect(r.outgoing.map((o) => (o.kind === 'cards' ? o.cards.map((c) => c.product_id).join(',') : o.kind === 'text' ? o.text : o.kind))).toEqual([
-      'Duto kachakachi ache apu.', 'p-ring,p-star', 'Kon ta bujhacchen?'])
+      'Duto kachakachi ache.', 'p-ring,p-star', 'Kon ta bujhacchen?'])
     // No words from the model: the photos, then the shop's own question. One product: the chat is about it now.
     const bare = await runTurn(context([msg('m1', 'IN', 'ei design er kichu ache?', 5)]), { env: env(), gemini: gem(fakeGemini([show({ product_ids: ['p-ring'] })]).f), now: () => now })
     expect(bare.outgoing.map((o) => (o.kind === 'text' ? o.text : o.kind))).toEqual(['cards', 'Eta order korte chan?'])
@@ -1103,7 +1127,7 @@ describe('AI assistant: the AI model decides what to show, the shop decides how'
     const g = fakeGemini([{ text: 'Ji apu, ache.' }])
     const r = await runTurn(context([msg('m1', 'IN', 'ring ta ache?', 5)], { state: { memory: { focus: { product_id: 'p-ring', name: 'Moon Ring' } }, pending: null, language: null, verified_order_ids: [], answered_until: null } }),
       { env: env({ searchProducts: async (q) => { queries.push(q); return rings } }), gemini: gem(g.f), now: () => now })
-    expect(r.text).toBe('Ji apu, ache.')
+    expect(r.text).toBe('Ji, ache.')
     const g2 = fakeGemini([{ text: 'Inside Dhaka ৳60, outside ৳120.' }])
     await runTurn(context([msg('m1', 'IN', 'delivery charge koto?', 5)]), { env: env({ searchProducts: async (q) => { queries.push(q); return rings } }), gemini: gem(g2.f), now: () => now })
     expect(queries).toEqual([])
@@ -1927,7 +1951,7 @@ describe('the output check', () => {
   it('notes outside the reply tags are dropped without asking again', async () => {
     const g = fakeGemini([{ text: 'Language: Banglish. Style: short.\n<reply>Ji apu, delivery 2 theke 3 din lage.</reply>' }])
     const r = await runTurn(context([ask('Delivery koto din?')]), { env: env(), gemini: gem(g.f), now: () => now })
-    expect(r.text).toBe('Ji apu, delivery 2 theke 3 din lage.')
+    expect(r.text).toBe('Ji, delivery 2 theke 3 din lage.')
     expect(g.requests).toHaveLength(1)
   })
 

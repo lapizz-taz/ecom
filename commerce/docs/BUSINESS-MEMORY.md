@@ -1375,6 +1375,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   its build passed; no SQL): each channel shows its own logo before the page name (the website chat, with no logo, keeps "Website: …"),
   "If your team does not answer" has its dropdown under the text at full width on a phone (beside it on a computer), the hints are one
   short line each, the comments heading is "Comments" with the Facebook and Instagram logos, and the status dot sits on the first line.
+- The owner's live chat of 14 Dec 2026 on Sonar (One by one; no SQL): "Chain dekhao" got "kono chain nei apu" while the shop sells chains as
+  necklaces; "Ring dekhso" got "Aro 10 ta ache" and "Kon ring ta order korte chan?" with no ring photo; "Necklace" got one product as a card
+  (looked like a carousel) and Butterfly twice. Found in the log: since 13 Dec 20:32 the photo uploads to Meta fail or hang, so each product
+  fell back to a card and the call ran out of time. Now, every store: a product search that finds nothing by the customer's word shows the
+  AI model what the shop sells (its product groups and some product names) and the model itself decides whether that is what the customer
+  means (chain → necklace) and asks again; no list of words. The AI never writes "apu", "bhaiya", "bhai", "sir" or "madam" (the prompt
+  asked for them before; its output is checked too). A photo that cannot be uploaded goes by its JPEG link (still the product's own photo,
+  then its words) before any card; photo fetch 8 s, upload 12 s at most; a photo uploaded once to a Page is used again for 6 hours while the
+  server runs. On a held Page, One by one sends 3 per call and the rest the limit allows in the next calls; "Aro N ta ache" and the question
+  which one to order come only after the last product. Why the uploads started failing is not proven (no Worker logs here).
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

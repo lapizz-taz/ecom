@@ -185,6 +185,8 @@ export interface ToolState {
   cancelled?: string | null
   /** A customer's photo of something the shop does not sell at all: the customer is told so (no hand-over). */
   notOurs?: string | null
+  /** A product search found nothing by the customer's word and the model was shown what the shop sells (once per answer). */
+  renamed?: boolean
   /** The answer is complete (a summary, a question, a confirmation the engine writes): no further model round. */
   done?: boolean
 }
@@ -488,8 +490,18 @@ const TOOLS: Record<string, Tool> = {
           state.memory.browse = browseMemory(q, now(), true)
           return { none: true, say: noMatchText(q, lang), advice: 'None fits what they asked. Tell the customer this, in their language, and ask whether they would like to see the others (then call again without the limit).' }
         }
-        return { none: true, advice: matches.length ? 'None of that kind is in stock now: say so, and offer a pre-order only if the shop opened it. Do not say photos were sent.'
-          : 'The shop has none of that kind: say so kindly and ask what else they would like. Do not say photos were sent.' }
+        if (matches.length) return { none: true, advice: 'None of that kind is in stock now: say so, and offer a pre-order only if the shop opened it. Do not say photos were sent.' }
+        // Nothing by that word. Customers often call a product by another name than the shop does (the owner's live
+        // chat, 14 Dec 2026: "Chain dekhao" got "kono chain nei" while the shop sells chains as necklaces). The AI model
+        // decides, from what the shop really sells, whether one of those is what the customer means: no list of words.
+        if (!state.renamed) {
+          state.renamed = true
+          const sells = (context.product_map ?? []).map((g) => g.name).filter(Boolean).slice(0, 40)
+          const some = (await env.searchProducts('', MAX_CARDS).catch(() => [])).map((h) => h.name).slice(0, 20)
+          return { none: true, asked: q.query || query, shop_sells: sells.length ? sells : undefined, some_products: some.length ? some : undefined,
+            advice: `Nothing in the shop is named "${q.query || query}". Customers often use another word than the shop for the same kind of product (a chain may be sold as a necklace or pendant, a "bala" as a bangle or bracelet, "angti" as a ring). Look at what the shop sells${sells.length ? ' (shop_sells)' : ''} and some_products. If one of those kinds is what the customer means, call send_product_photos again now with that kind as query, and say nothing about the other word. Only if none of them is what they mean: say kindly that the shop does not have it and name what it does have. Do not say photos were sent.` }
+        }
+        return { none: true, advice: 'The shop has none of that kind: say so kindly, name the kinds it does have, and ask which they would like. Do not say photos were sent.' }
       }
       // A second kind in the same answer ("ring ar bracelet dekhan") joins the first.
       const before = state.browse

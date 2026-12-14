@@ -8,6 +8,10 @@ const RANGE: Record<Lang, string> = { EN: ' to ', BANGLISH: ' theke ', BN: ' থ
 /** Banglish endings written after a dash ("ring-ta", "Silver-ti-r", "Dhaka-e"). */
 const ENDING = new RegExp('([A-Za-z])-(ti|ta|tir|tar|r|er|e|te|gulo|guli|gula|der|ke)(?![A-Za-z])', 'g')
 
+/** Words that address the customer as a man or a woman. */
+const ADDRESS = /(^|[\s,])(?:apu+|apa|bhaiya|bhaia|vaiya|vaia|bhai|vai|sir|madam|ma'?am|bro|sis)(?=[\s,.!?😊🙂]|$)/gi
+const BN_ADDRESS = /(^|[\s,])(?:ভাইয়া|ভাইয়া|আপু|আপা|ভাই|স্যার|ম্যাডাম)(?=[\s,.!?।😊🙂]|$)/g
+
 function tidy(s: string, lang: Lang): string {
   let t = s
     // 149৳ or 149 ৳ → ৳149. Not when the sign already stands before the next amount ("size 7 ৳1,250" stays: the 7 is
@@ -23,6 +27,16 @@ function tidy(s: string, lang: Lang): string {
     .replace(/^([ \t]*)[-–—][ \t]+/gm, '$1• ')
   // The Banglish ending without its dash (twice: "Silver-ti-r" has two), "ti r" → "tir"
   t = t.replace(ENDING, '$1 $2').replace(ENDING, '$1 $2').replace(/\b(ti|ta) (r|er)\b/g, '$1$2')
+  // No "apu", "bhaiya", "sir" or "madam": the shop cannot know whether the customer is a man or a woman (the owner, 8 and
+  // 14 Dec 2026: "Amader kache kono chain nei apu" went live).
+  const before = t
+  t = t.replace(ADDRESS, '$1').replace(BN_ADDRESS, '$1')
+  if (t !== before) {
+    t = t.replace(/[ \t]+([,.!?।])/g, '$1').replace(/,(?=[,.!?।])/g, '').replace(/^[ \t]*[,.!?][ \t]*/gm, '').replace(/[ \t]{2,}/g, ' ')
+      // "Apu, dam ৳1,250" → "Dam ৳1,250"
+      .replace(/[ \t]+(?=\n)/g, '')
+      .replace(/(^|[.!?\n][ \t]*)([a-z])/g, (_m, a: string, c: string) => `${a}${c.toUpperCase()}`)
+  }
   return t
     // Bangla: "রিং-টি" → "রিংটি"
     .replace(/([ঀ-৿])-(?=[ঀ-৿])/g, '$1')
@@ -35,5 +49,5 @@ function tidy(s: string, lang: Lang): string {
 
 /** The model's words as the shop writes them: no dashes, the taka sign before amounts. Links stay as they are. */
 export function humanize(text: string, lang: Lang): string {
-  return text.split(/(https?:\/\/\S+)/g).map((part, i) => (i % 2 ? part : tidy(part, lang))).join('')
+  return text.split(/(https?:\/\/\S+)/g).map((part, i) => (i % 2 ? part : tidy(part, lang))).join('').replace(/[ \t]+$/, '')
 }
