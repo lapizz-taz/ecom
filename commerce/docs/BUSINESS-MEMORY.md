@@ -1403,7 +1403,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Product Map, so its instructions had no picture of the catalog and the model decided by itself. Now a shop with no Product Map gives the
   AI every product's name and category (up to 200, read once per 5 minutes; `shopCatalog` in `engine.ts`), and the AI is told that
   customers use other words than the shop (a chain may be a necklace) and never to say the shop does not have something without searching
-  for it; two kinds in one message get one search each. The model decides what the word means; no list of words. Not yet published.
+  for it; two kinds in one message get one search each. The model decides what the word means; no list of words. Published 14 Dec
+  2026, live 30d16cb, its build passed.
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.
