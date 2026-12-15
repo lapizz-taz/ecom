@@ -17,18 +17,17 @@ import { SUPPORT_EMAIL } from './site-meta'
 type SiteTheme = 'dark' | 'light'
 const THEME_KEY = 'fullfilio.site-theme'
 const listeners = new Set<() => void>()
-// Light (the white version) by default since 14 Dec 2026; the black version stays one tap away.
 function readTheme(): SiteTheme {
-  try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' }
+  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark' } catch { return 'dark' }
 }
-let current: SiteTheme = typeof window === 'undefined' ? 'light' : readTheme()
+let current: SiteTheme = typeof window === 'undefined' ? 'dark' : readTheme()
 function setSiteTheme(next: SiteTheme) {
   current = next
   try { localStorage.setItem(THEME_KEY, next) } catch { /* private mode: this visit only */ }
   for (const l of listeners) l()
 }
 export function useSiteTheme(): SiteTheme {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => current, () => 'light')
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => current, () => 'dark')
 }
 
 function ThemeToggle() {
@@ -63,7 +62,7 @@ export function SiteRoot({ children }: { children: ReactNode }) {
   useEffect(() => {
     // The browser chrome (overscroll, mobile address bar) follows the page.
     const prev = document.body.style.backgroundColor
-    document.body.style.backgroundColor = theme === 'light' ? '#f7f9fc' : '#12110f'
+    document.body.style.backgroundColor = theme === 'light' ? '#f7f4ee' : '#12110f'
     return () => { document.body.style.backgroundColor = prev }
   }, [theme])
   return (
@@ -74,12 +73,12 @@ export function SiteRoot({ children }: { children: ReactNode }) {
 }
 
 const NAV: Array<[string, string]> = [
-  ['Product', '/#product'], ['Features', '/#features'], ['Tour', '/#tour'], ['Pricing', '/#pricing'], ['FAQ', '/#faq'], ['Blog', '/blog'],
+  ['Product', '/#product'], ['Features', '/#orders'], ['Pricing', '/#pricing'], ['Changelog', '/#changelog'], ['Blog', '/blog'], ['Contact', '/contact'],
 ]
 
 const FOOTER: Array<[string, Array<[string, string]>]> = [
   ['Product', [['Orders', '/#orders'], ['Couriers', '/#couriers'], ['Fraud check', '/#fraud'], ['Store', '/#store'], ['Pricing', '/#pricing']]],
-  ['Features', [['Shopify & WooCommerce', '/#integrations'], ['Your own store', '/#store'], ['Insights', '/#insights'], ['Questions', '/#faq']]],
+  ['Features', [['Shopify & WooCommerce', '/#integrations'], ['Theme editor', '/#store'], ['Insights', '/#insights'], ['Changelog', '/#changelog']]],
   ['Account', [['Sign up', '/start'], ['Log in', '/admin/login'], ['Forgot password', '/admin/forgot-password']]],
   ['Company', [['Blog', '/blog'], ['Contact us', '/contact'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Data deletion', '/data-deletion']]],
 ]
@@ -96,7 +95,7 @@ function SiteLink({ to, className, onClick, children }: { to: string; className?
 export function SiteHeader() {
   const [menu, setMenu] = useState(false)
   return (
-    <header className="sticky top-0 z-50 border-b border-(--s-line) bg-(--s-bg)/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-(--s-line) bg-(--s-bg)/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
         <Link to="/" aria-label="Fullfilio home" className="text-(--s-fg)"><Wordmark className="h-[18px]" /></Link>
         {/* The six links need the width of a laptop; below that they live in the menu, so nothing wraps. */}
@@ -106,7 +105,7 @@ export function SiteHeader() {
         <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap lg:ml-4">
           <ThemeToggle />
           <Link to="/admin/login" className="hidden px-2 text-[14px] text-(--s-muted) transition-colors hover:text-(--s-fg) sm:inline">Log in</Link>
-          <Link to="/start" className="inline-flex h-9 items-center rounded-full bg-(--s-fg) px-4 text-[13px] font-medium text-(--s-bg) transition-opacity hover:opacity-85">Start for free</Link>
+          <Link to="/start" className="inline-flex h-8 items-center rounded-[9px] bg-(--s-cta) px-3.5 text-[13px] font-medium text-(--s-cta-fg) transition-colors hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Sign up</Link>
           <button type="button" className="grid size-8 place-items-center lg:hidden" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X className="size-4" /> : <Menu className="size-4" />}</button>
         </div>
       </div>
@@ -122,12 +121,9 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden border-t border-(--s-line)">
+    <footer className="border-t border-(--s-line)">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-[1fr_repeat(4,auto)] sm:gap-16">
-        <div className="max-w-[16rem]">
-          <Wordmark className="h-4 text-(--s-fg)" />
-          <p className="mt-4 text-[13px] leading-relaxed text-(--s-muted)">Order management for cash-on-delivery sellers in Bangladesh</p>
-        </div>
+        <div className="text-(--s-fg)"><Wordmark className="h-4" /></div>
         {FOOTER.map(([h, links]) => (
           <div key={h}>
             <p className="text-[13px] font-medium">{h}</p>
@@ -137,16 +133,12 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pb-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pb-10">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-(--s-subtle)">
           <span>© {new Date().getFullYear()} Fullfilio. Made in Bangladesh.</span>
           <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center gap-1.5 text-(--s-muted) hover:text-(--s-fg)"><Mail className="size-3.5" />{SUPPORT_EMAIL}</a>
         </p>
         <SocialLinks linkClassName="grid size-8 place-items-center rounded-full text-(--s-muted) hover:bg-(--s-tint-strong) hover:text-(--s-fg)" />
-      </div>
-      {/* The name, as large as the page is wide, sinking into the foot of the page. */}
-      <div className="mx-auto max-w-6xl px-5" aria-hidden>
-        <p className="text-center text-[23vw] leading-[0.8] font-semibold tracking-[-0.06em] text-(--s-fg) lg:text-[260px]">Fullfilio</p>
       </div>
     </footer>
   )

@@ -17,23 +17,10 @@ own, or with the seller's Shopify or WooCommerce store.
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
   (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
-- The website, light and airy (14 Dec 2026, the owner's reference pictures of a Framer template; not published yet): white
-  (light) is the default version, the black one a tap away; cool white, ink text, the logo's blue for actions (rounded pill
-  buttons). Home (`src/pages/marketing/home.tsx`): a sky-blue hero with "Every COD order, from chat to doorstep" in two tones, a
-  "New · Fullfilio AI answers your Messenger chats" pill, the dashboard demo in a glass frame, the couriers and stores as logos;
-  a deep blue band ("Why Fullfilio": 4 couriers, 2,000 free checks a month, 1-click bulk booking, 2-way store sync); four feature
-  cards with the app's own screens; "More than an order list" with tabs (tour, Shopify & WooCommerce, your own store; /#integrations
-  and /#store open their tab); three steps; the plans; six questions; a closing card; the footer with the wordmark across the page.
-  The changelog section is gone (nav: Product, Features, Tour, Pricing, FAQ, Blog). The template's own words, pictures and mascot
-  were not copied; every figure is true of the app. Revised 15 Dec 2026 at the owner's word ("the font doesn't look good, the text
-  too big, use the blend from the reference"): the website (not sign-in or sign-up) is set in Inter (`@fontsource-variable/inter`,
-  served from our own files), the headline one colour and smaller (40 px phone, 64 px computer), the hero sky blue fading to a soft
-  peach, three outline clouds, a line "Works with Steadfast, Pathao, RedX, Carrybee, Shopify and WooCommerce", and the footer's
-  "Fullfilio" as large text. The mascot the owner sent (a blue blob with a beret) is the template's own character, so it was not
-  used; Fullfilio has its own instead, a smiling blue parcel drawn in code (`src/features/site/mascot.tsx`) on the corner of the
-  dashboard demo, bobbing gently (still with reduced motion).
-- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a dark card whose top glows in the logo's
-  blue, a bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
+- A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
+  at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
+- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a card in the logo's blue (dark until 15 Dec 2026, then blue at the owner's word), lighter at the top,
+  a bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
   (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's
   browser, which gets the install guide first).
 - The dashboard's top (14 Dec 2026, the owner's reference; not published yet): "Good evening, Taz" (Dhaka time, first name) with

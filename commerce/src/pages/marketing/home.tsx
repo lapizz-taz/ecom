@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Check, MessageCircle, PlayCircle, Plus } from 'lucide-react'
+import { Check, MessageCircle, PlayCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BrandLogo } from '@/components/brand/brand-logo'
@@ -8,16 +8,17 @@ import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
 import { trackSite } from '@/features/site/site-pixel'
 import { CourierBooking, FraudCheck, InsightsMock, OrdersBoard } from '@/features/site/mockups'
-import { Cloud, Mascot } from '@/features/site/mascot'
+import { LabelTag } from '@/features/site/parcel-label'
 import { ThemeEditorDemo } from '@/features/site/theme-editor-demo'
 import { TourVideo } from '@/features/site/tour-video'
 import { cn } from '@/lib/utils'
 import { offerPeriod, signupOptions } from '@/services/onboarding'
 
-// The Fullfilio product site, light and airy since 14 Dec 2026 (the owner's reference): a sky-blue morning over the
-// headline, the app as the picture, one deep blue band with the facts, cards for what it does, a showcase with tabs,
-// three steps, the plans, questions and a closing card, then the large wordmark in the footer. Every feature and figure
-// shown here is true of the app; the wording and drawings are Fullfilio's own.
+// The Fullfilio product site, redesigned with unslop (by Damir Sokolovsky, CC BY 4.0): the packing
+// table at dusk. A warm near-black by default with a warm paper white version, quiet chrome and the
+// brand blue used rarely; the app itself is the picture (no parcel label since 6 Dec 2026). Every
+// feature shown here exists in the app.
+
 
 // Sections slide in as they scroll into view. Made as HTML at build time (src/site-prerender.tsx)
 // they are simply shown, and so is a page drawn over that HTML: text is never hidden from a crawler.
@@ -33,29 +34,12 @@ function useReveal<T extends HTMLElement>() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  return { ref, className: cn('transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0') }
+  return { ref, className: cn('transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0') }
 }
 
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   const r = useReveal<HTMLDivElement>()
   return <div ref={r.ref} className={cn(r.className, className)}>{children}</div>
-}
-
-const pill = 'inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,box-shadow,transform] active:scale-[0.98]'
-const primary = cn(pill, 'bg-(--s-cta) text-(--s-cta-fg) shadow-[0_8px_24px_-10px_rgb(33_66_231/0.7)] hover:bg-(--s-cta-hover)')
-const secondary = cn(pill, 'border border-(--s-line-strong) bg-(--s-card) text-(--s-fg) shadow-(--s-card-shadow) hover:bg-(--s-raised)')
-
-/** A heading in two tones: what it is, then the quieter second half. */
-function Title({ a, b, className, center }: { a: ReactNode; b: ReactNode; className?: string; center?: boolean }) {
-  return (
-    <h2 className={cn('text-[32px] leading-[1.06] font-medium tracking-[-0.03em] text-balance sm:text-[48px]', center && 'mx-auto text-center', className)}>
-      {a} <span className="text-(--s-subtle)">{b}</span>
-    </h2>
-  )
-}
-
-function Eyebrow({ children, center }: { children: ReactNode; center?: boolean }) {
-  return <p className={cn('text-[13px] font-medium text-(--s-accent)', center && 'text-center')}>{children}</p>
 }
 
 export default function MarketingHome() {
@@ -70,129 +54,130 @@ export default function MarketingHome() {
       <SiteHeader />
 
       <main id="top">
-        {/* Hero: a morning sky, the headline in two tones, two actions, then the app itself. */}
-        <section className="site-sky relative overflow-hidden" id="product">
-          <Cloud className="pointer-events-none absolute top-32 left-[4%] hidden w-40 md:block" />
-          <Cloud className="pointer-events-none absolute top-20 right-[8%] hidden w-32 md:block" />
-          <Cloud className="pointer-events-none absolute top-[22rem] right-[2%] hidden w-24 opacity-70 lg:block" />
-          <div className="relative mx-auto max-w-6xl px-5 pt-14 text-center sm:pt-20">
-            <Link to="/start" className="inline-flex items-center gap-2 rounded-full bg-white/70 py-1 pr-3 pl-1 text-[12px] text-(--s-fg2) shadow-[0_1px_2px_rgb(13_20_38/0.06)] backdrop-blur hover:text-(--s-fg)">
-              <span className="rounded-full bg-(--s-accent) px-2 py-0.5 text-[11px] font-medium text-white">New</span>
-              Fullfilio AI answers your Messenger chats
-              <ArrowRight className="size-3.5" />
-            </Link>
-            <h1 className="mx-auto mt-6 max-w-[760px] text-[40px] leading-[1.05] font-semibold tracking-[-0.045em] text-balance text-(--s-fg) sm:text-[64px]">
-              Every COD order, <br className="hidden sm:block" />from chat to doorstep.
+        {/* Hero: the headline, then the app below it. */}
+        <section className="relative overflow-hidden" id="product">
+          <div className="relative mx-auto max-w-6xl px-5 pt-14 sm:pt-24 lg:pt-28">
+            <h1 className="max-w-[720px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[1.04]">
+              The order system for online sellers in Bangladesh
             </h1>
-            <p className="mx-auto mt-5 max-w-[30rem] text-[15px] leading-relaxed text-(--s-fg2) sm:text-[16px]">
-              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers in Bangladesh, in one calm place.
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-(--s-fg2) sm:text-[19px]">
+              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers, from the first message to a delivered parcel
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/start" className={primary}>Start for free</Link>
-              <a href="#tour" className={secondary}><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
+              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
-            <p className="mt-4 text-[12px] text-(--s-muted)">Works with Steadfast, Pathao, RedX, Carrybee, Shopify and WooCommerce</p>
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-(--s-muted)"><span className="inline-flex items-center gap-1.5">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={18} />)}Steadfast, Pathao, RedX and Carrybee</span><span className="inline-flex items-center gap-1.5"><BrandLogo brand="shopify" size={18} /><BrandLogo brand="woocommerce" size={18} />Shopify and WooCommerce</span></p>
           </div>
-          <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-10 sm:pt-14">
-            <Mascot className="absolute -top-4 right-2 z-10 w-20 sm:-top-10 sm:-right-6 sm:w-28" />
-            <Reveal className="rounded-[18px] border border-white/80 bg-white/55 p-1.5 shadow-[0_30px_90px_-40px_rgb(33_66_231/0.45)] backdrop-blur-sm sm:p-2 dark:border-white/10 dark:bg-white/5">
+          <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-24 lg:pt-16">
+            <Reveal>
               <DashboardDemo />
             </Reveal>
           </div>
-          <div className="relative mx-auto max-w-6xl px-5 pb-20">
-            <p className="text-center text-[13px] text-(--s-muted)">Works with the couriers and stores you already use</p>
-            <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-[14px] font-medium text-(--s-fg2)">
-              {([['steadfast', 'Steadfast'], ['pathao', 'Pathao'], ['redx', 'RedX'], ['carrybee', 'Carrybee'], ['shopify', 'Shopify'], ['woocommerce', 'WooCommerce'], ['bkash', 'bKash']] as const).map(([b, n]) => (
-                <li key={b} className="inline-flex items-center gap-2"><BrandLogo brand={b} size={20} />{n}</li>
-              ))}
-            </ul>
-          </div>
         </section>
 
-        {/* The deep blue band: why, in one paragraph, and four facts. */}
-        <section className="site-band text-white">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
-            <Reveal>
-              <p className="text-[13px] font-medium text-white/60">Why Fullfilio</p>
-              <p className="mt-5 max-w-[920px] text-[26px] leading-[1.25] font-medium tracking-[-0.02em] text-balance sm:text-[38px]">
-                Fake orders and returned parcels eat your profit. <span className="text-white/55">Fullfilio checks every number against courier history, books a day's parcels at once and shows what each order really earned.</span>
-              </p>
+        {/* Product tour */}
+        <section id="tour" className="scroll-mt-20 border-t border-(--s-line)">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
+            <Reveal className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-[28px] leading-tight font-medium tracking-[-0.02em] sm:text-[40px]">One order, start to finish, in 38 seconds</h2>
+              <p className="max-w-sm text-[15px] text-(--s-fg2)">From the first order to a delivered parcel: sync, fraud checks, courier booking and returns.</p>
             </Reveal>
-            <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 lg:grid-cols-4">
-              {[
-                ['4', 'couriers connected', 'Steadfast, Pathao, RedX and Carrybee'],
-                ['2,000', 'courier checks a month', 'free on every plan'],
-                ['1 click', 'to book in bulk', 'labels printed, parcels tracked'],
-                ['2-way', 'store sync', 'Shopify and WooCommerce'],
-              ].map(([n, t, d]) => (
-                <Reveal key={t} className="bg-[#1534c9]/60 p-5 backdrop-blur sm:p-6">
-                  <p className="text-[36px] leading-none font-medium tracking-[-0.03em] tabular-nums sm:text-[48px]">{n}</p>
-                  <p className="mt-3 text-[14px] font-medium">{t}</p>
-                  <p className="mt-1 text-[13px] text-white/60">{d}</p>
-                </Reveal>
-              ))}
-            </div>
+            <Reveal className="mt-10"><TourVideo /></Reveal>
           </div>
         </section>
 
-        {/* What it does: four cards, each with the app's own screen. */}
-        <section id="features" className="scroll-mt-20">
-          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-            <Reveal>
-              <Eyebrow>What it does</Eyebrow>
-              <Title className="mt-3 max-w-3xl" a="Orders, couriers, fraud and profit." b="One app for all of it." />
-            </Reveal>
-            <div className="mt-14 grid gap-4 md:grid-cols-2">
-              <FeatureCard id="orders" title="Every order in one list" text="Website, Facebook, Shopify and WooCommerce orders land together. Call, note, merge duplicates and approve in a click."><OrdersBoard /></FeatureCard>
-              <FeatureCard id="couriers" title="Book every courier from one screen" text="Steadfast, Pathao, RedX and Carrybee in bulk, with labels, scanning and every delivery followed to the end."><CourierBooking /></FeatureCard>
-              <FeatureCard id="fraud" title="Stop fake orders before they ship" text="See how often a customer accepts parcels before you send another. Ask risky orders for an advance."><FraudCheck /></FeatureCard>
-              <FeatureCard id="insights" title="See the real profit of every order" text="Delivered, returned and paid, next to courier and ad costs. Know which products and ads make money."><InsightsMock /></FeatureCard>
-            </div>
-          </div>
-        </section>
-
-        <Showcase />
-
-        {/* Three steps to the first parcel. */}
+        {/* Statement + three pillars */}
         <section className="border-t border-(--s-line)">
           <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-            <Reveal className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-              <div>
-                <Eyebrow>Getting started</Eyebrow>
-                <Title className="mt-3" a="Open today." b="Ship tomorrow." />
-              </div>
-              <p className="max-w-md text-[16px] leading-relaxed text-(--s-fg2) md:justify-self-end">Our team sets your business up with you. Real people help you connect your store and couriers.</p>
+            <Reveal>
+              <p className="max-w-[860px] text-[26px] leading-[1.22] font-medium tracking-[-0.02em] text-balance sm:text-[36px]">
+                For teams that confirm, pack and ship every day: Fullfilio turns a messy inbox of orders into a pipeline you can trust
+              </p>
             </Reveal>
-            <ol className="mt-12 grid gap-4 md:grid-cols-3">
+            <div className="mt-16 grid overflow-hidden rounded-2xl border border-(--s-line) md:grid-cols-3">
               {[
-                ['Request your account', 'Send us a message on WhatsApp from the sign-up page. We open your business and send your login.'],
-                ['Connect store and courier', 'Shopify, WooCommerce or your own Fullfilio store, then Steadfast, Pathao, RedX or Carrybee.'],
-                ['Approve, book, ship', 'Orders come in, the fraud check runs, you approve and book the day\'s parcels in one go.'],
-              ].map(([t, d], i) => (
-                <Reveal key={t} className="rounded-[20px] border border-(--s-line) bg-(--s-card) p-6 shadow-(--s-card-shadow)">
-                  <span className="grid size-9 place-items-center rounded-full bg-(--s-accent)/10 font-mono text-[13px] font-medium text-(--s-accent)">{i + 1}</span>
-                  <p className="mt-6 text-[17px] font-medium tracking-[-0.01em]">{t}</p>
-                  <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{d}</p>
+                { k: 'COD', t: 'Built for cash on delivery', d: 'Calls, follow-ups, advance payments and duplicate checks are part of the flow, not an afterthought.' },
+                { k: 'SF · PT · RX · CB', t: 'Powered by courier data', d: 'Every phone number is checked against delivery history across couriers before you ship.' },
+                { k: '100 parcels', t: 'Made for busy days', d: 'Fast lists, bulk courier booking and label printing keep the packing table moving.' },
+              ].map((c) => (
+                <Reveal key={c.t} className="border-(--s-line) p-6 not-last:border-b md:not-last:border-r md:not-last:border-b-0">
+                  <LabelTag>{c.k}</LabelTag>
+                  <p className="mt-5 text-[16px] font-medium">{c.t}</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{c.d}</p>
                 </Reveal>
               ))}
-            </ol>
+            </div>
+          </div>
+        </section>
+
+        <Feature id="orders" n="01" tag="Orders" title={<>Every order<br />in one list</>}
+          text="Website, Facebook, Shopify and WooCommerce orders land in one list. Call the customer, record what happened, merge duplicates and approve in a click."
+          subs={['Web orders', 'Call queues', 'Duplicate merge', 'Abandoned carts']}><OrdersBoard /></Feature>
+        <Feature id="couriers" n="02" tag="Couriers" title={<>Ship with every courier<br />from one screen</>}
+          text="Book Steadfast, Pathao, RedX and Carrybee parcels in bulk, print labels, scan at the packing table and follow every delivery to the end."
+          subs={['Bulk booking', 'Labels and scanning', 'Delivery tracking', 'Invoice reconciliation']}><CourierBooking /></Feature>
+        <Feature id="fraud" n="03" tag="Fraud check" title={<>Stop fake orders<br />before they ship</>}
+          text="See how often a customer accepts their parcels before you send another one. Ask risky orders for an advance, block repeat offenders, keep good customers moving."
+          subs={['Courier success rate', 'Advance payments', 'Block list']}><FraudCheck /></Feature>
+        <Feature id="store" n="04" tag="Store" title={<>Your store,<br />your domain</>}
+          text="Launch a fast storefront with a visual theme editor, connect your own domain with HTTPS, or keep selling on Shopify and WooCommerce with two-way sync."
+          subs={['Theme editor', 'Custom domains', 'Shopify and WooCommerce', 'Website and External API']}><ThemeEditorDemo /></Feature>
+        <Feature id="insights" n="05" tag="Insights" title={<>See the real profit<br />of every order</>}
+          text="Delivered, returned and paid, next to ad spend and courier costs. Know which products and campaigns actually make money."
+          subs={['Profit and loss', 'Ads attribution', 'Inventory insights']}><InsightsMock /></Feature>
+
+        {/* Shopify and WooCommerce */}
+        <section id="integrations" className="scroll-mt-20 border-t border-(--s-line)">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
+            <Reveal className="grid gap-6 md:grid-cols-2 md:items-end">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[12px] text-(--s-muted)"><BrandLogo brand="shopify" size={20} decorative /><BrandLogo brand="woocommerce" size={20} decorative /> Shopify · WooCommerce</p>
+                <h2 className="mt-4 text-[32px] leading-[1.08] font-medium tracking-[-0.02em] sm:text-[44px]">Keep your store,<br />run the rest here</h2>
+              </div>
+              <p className="text-[15px] leading-relaxed text-(--s-fg2)">Connect Shopify or WooCommerce in a minute. Orders come in, couriers get booked, and every status, refund and restock goes back to your store, including parcels that come back. Press play to follow one order.</p>
+            </Reveal>
+            <Reveal className="mt-10"><IntegrationDemo /></Reveal>
+            <p className="mt-12 text-center text-[13px] text-(--s-muted)">Also works with</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-x-10 gap-y-4 text-[15px] font-medium text-(--s-subtle)">
+              {['Steadfast', 'Pathao', 'RedX', 'Carrybee', 'bKash', 'PayStation', 'Meta Ads', 'TikTok Ads', 'Google Ads'].map((n) => <span key={n}>{n}</span>)}
+            </div>
           </div>
         </section>
 
         <Pricing />
-        <Faq />
 
-        {/* Closing card */}
-        <section>
-          <div className="mx-auto max-w-6xl px-5 pb-24">
-            <Reveal className="site-cta-card relative overflow-hidden rounded-[28px] border border-(--s-line) px-6 py-16 text-center sm:py-20">
-              <h2 className="relative mx-auto max-w-2xl text-[36px] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:text-[56px]">
-                Ship more. <span className="text-(--s-subtle)">Return less.</span>
-              </h2>
-              <p className="relative mx-auto mt-5 max-w-md text-[16px] text-(--s-fg2)">From the first order to a delivered parcel, with the true profit of each one</p>
-              <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-                <Link to="/start" className={primary}>Start for free</Link>
-                <Link to="/contact" className={secondary}><MessageCircle className="size-4 text-(--s-muted)" />Talk to us</Link>
+        {/* Changelog */}
+        <section id="changelog" className="border-t border-(--s-line)">
+          <div className="mx-auto max-w-6xl px-5 py-24">
+            <h2 className="text-[32px] font-medium tracking-[-0.02em] sm:text-[40px]">Changelog</h2>
+            <div className="relative mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="absolute top-[5px] right-0 left-0 hidden h-px bg-(--s-tint-strong) lg:block" />
+              {[
+                { t: 'Store theme editor', d: 'Edit your store visually: sections, colours, fonts and a live preview, like the editors you know.', first: true },
+                { t: 'External API', d: 'Connect an ERP or warehouse app with scoped keys for orders, products, stock and customers.' },
+                { t: 'Custom domain status', d: 'See every DNS record, each region and HTTPS at a glance, with fixes for common problems.' },
+                { t: 'Self-service sign-up', d: 'Open a business in minutes: pick a plan, add your details and start taking orders.' },
+              ].map((c) => (
+                <Reveal key={c.t} className="relative">
+                  <span className={cn('relative z-10 block size-2.5 rounded-full border-2 border-(--s-bg)', c.first ? 'bg-(--s-accent)' : 'bg-(--s-art)')} />
+                  <p className="mt-6 text-[14px] font-medium">{c.t}</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{c.d}</p>
+                  <p className="mt-3 font-mono text-[12px] text-(--s-muted)">Oct 2026</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final call to action */}
+        <section className="border-t border-(--s-line) [background:var(--s-cta-band)]">
+          <div className="mx-auto max-w-6xl px-5 py-28 text-center sm:py-36">
+            <Reveal>
+              <h2 className="mx-auto max-w-3xl text-[36px] leading-[1.06] font-medium tracking-[-0.03em] text-balance sm:text-[56px]">From the first order to a delivered parcel</h2>
+              <div className="mt-8 flex justify-center gap-3">
+                <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
+                <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-5 text-sm font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><MessageCircle className="size-4 text-(--s-muted)" />Contact us</Link>
               </div>
             </Reveal>
           </div>
@@ -204,68 +189,21 @@ export default function MarketingHome() {
   )
 }
 
-function FeatureCard({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+function Feature({ id, n, tag, title, text, subs, children }: { id: string; n: string; tag: string; title: ReactNode; text: string; subs: string[]; children: ReactNode }) {
   return (
-    <Reveal>
-      <article id={id} className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-[22px] border border-(--s-line) bg-(--s-card) shadow-(--s-card-shadow)">
-        <div className="site-card-glow relative h-[280px] overflow-hidden px-5 pt-6 sm:h-[300px]" aria-hidden>
-          <div className="pointer-events-none origin-top-left scale-[0.92] select-none">{children}</div>
-          <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-(--s-card) to-transparent" />
-        </div>
-        <div className="p-6 pt-4">
-          <h3 className="text-[19px] font-medium tracking-[-0.01em]">{title}</h3>
-          <p className="mt-2 text-[14px] leading-relaxed text-(--s-fg2)">{text}</p>
-        </div>
-      </article>
-    </Reveal>
-  )
-}
-
-const SHOWCASE = [
-  { id: 'tour', label: 'Product tour', title: 'One order, start to finish, in 38 seconds' },
-  { id: 'integrations', label: 'Shopify & WooCommerce', title: 'Keep your store, run the rest here' },
-  { id: 'store', label: 'Your own store', title: 'Build a store with a visual editor and your own domain' },
-] as const
-type ShowId = (typeof SHOWCASE)[number]['id']
-
-/** More than order lists: the tour, the store sync and the store editor behind one row of tabs. */
-function Showcase() {
-  const [tab, setTab] = useState<ShowId>('tour')
-  useEffect(() => {
-    // /#integrations and /#store open their tab.
-    const pick = () => {
-      const h = window.location.hash.slice(1)
-      if (SHOWCASE.some((s) => s.id === h)) setTab(h as ShowId)
-    }
-    pick()
-    window.addEventListener('hashchange', pick)
-    return () => window.removeEventListener('hashchange', pick)
-  }, [])
-  const current = SHOWCASE.find((s) => s.id === tab)!
-  return (
-    <section id="tour" className="scroll-mt-20 border-t border-(--s-line) bg-(--s-panel)/50">
-      <span id="integrations" className="block scroll-mt-20" aria-hidden />
-      <span id="store" className="block scroll-mt-20" aria-hidden />
+    <section id={id} className="scroll-mt-20 border-t border-(--s-line)">
       <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-        <Reveal className="text-center">
-          <Eyebrow center>See it work</Eyebrow>
-          <Title center className="mt-3 max-w-2xl" a="More than" b="an order list." />
-          <div role="tablist" aria-label="Showcase" className="mx-auto mt-8 inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-(--s-line) bg-(--s-card) p-1 shadow-(--s-card-shadow) no-scrollbar">
-            {SHOWCASE.map((s) => (
-              <button key={s.id} type="button" role="tab" aria-selected={tab === s.id} onClick={() => setTab(s.id)}
-                className={cn('h-9 shrink-0 rounded-full px-4 text-[13px] font-medium whitespace-nowrap transition-colors',
-                  tab === s.id ? 'bg-(--s-fg) text-(--s-bg)' : 'text-(--s-muted) hover:text-(--s-fg)')}>
-                {s.label}
-              </button>
-            ))}
+        <Reveal className="grid gap-6 md:grid-cols-2 md:items-end md:gap-16">
+          <div>
+            <LabelTag>{n} {tag}</LabelTag>
+            <h2 className="mt-4 text-[30px] leading-[1.1] font-medium tracking-[-0.02em] sm:text-[44px]">{title}</h2>
           </div>
-          <p className="mt-5 text-[15px] text-(--s-fg2)">{current.title}</p>
+          <p className="max-w-[32rem] text-[16px] leading-relaxed text-(--s-fg2)">{text}</p>
         </Reveal>
-        <div className="mt-10" key={tab}>
-          <div className="expand-in">
-            {tab === 'tour' ? <TourVideo /> : tab === 'integrations' ? <IntegrationDemo /> : <ThemeEditorDemo />}
-          </div>
-        </div>
+        <Reveal className="mt-12">{children}</Reveal>
+        <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-(--s-muted)">
+          {subs.map((s) => <li key={s} className="before:mr-2 before:text-(--s-art) before:content-['—']">{s}</li>)}
+        </ul>
       </div>
     </section>
   )
@@ -288,79 +226,43 @@ function Pricing() {
     return () => seen.disconnect()
   }, [])
   return (
-    <section ref={ref} id="pricing" className="scroll-mt-20 border-t border-(--s-line)">
-      <div className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-        <Reveal className="text-center">
-          <Eyebrow center>Pricing</Eyebrow>
-          <Title center className="mt-3 max-w-2xl" a="Plans by" b="orders a month." />
-          <p className="mx-auto mt-5 max-w-md text-[16px] text-(--s-fg2)">Start on the plan that fits today and change it any time. Prices are in taka.</p>
-        </Reveal>
-        <div className={cn('mt-14 grid gap-4', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
-          {q.isLoading && [0, 1, 2].map((i) => <div key={i} className="h-80 rounded-[22px] border border-(--s-line) bg-(--s-tint)" />)}
+    <section ref={ref} id="pricing" className="border-t border-(--s-line)">
+      <div className="mx-auto max-w-6xl px-5 py-24">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-16">
+          <h2 className="text-[30px] leading-[1.1] font-medium tracking-[-0.02em] sm:text-[44px]">Plans by orders<br />a month</h2>
+          <p className="text-[16px] leading-relaxed text-(--s-fg2)">Start on a plan that fits today and change it any time from Plan &amp; Billing. Prices are in Bangladeshi taka.</p>
+        </div>
+        <div className={cn('mt-14 grid gap-3', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+          {q.isLoading && [0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
           {plans.map((p) => {
             const highlight = p.code === q.data?.default_plan
             return (
-              <div key={p.code} className={cn('relative flex flex-col overflow-hidden rounded-[22px] border p-6 shadow-(--s-card-shadow)',
-                highlight ? 'site-plan-on border-(--s-accent)/40' : 'border-(--s-line) bg-(--s-card)')}>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[16px] font-medium">{p.name}</p>
-                  {highlight ? <span className="rounded-full bg-(--s-accent) px-2.5 py-0.5 text-[11px] font-medium text-white">Recommended</span>
-                    : p.trial_days && !p.offer?.trial_price ? <span className="font-mono text-[12px] text-(--s-muted)">{p.trial_days}-day trial</span> : null}
+              <div key={p.code} className={cn('flex flex-col rounded-2xl border p-6', highlight ? 'border-(--s-accent)/50 bg-(--s-card) shadow-(--s-card-shadow)' : 'border-(--s-line) bg-(--s-card) shadow-(--s-card-shadow)')}>
+                <div className="flex items-center justify-between">
+                  <p className="text-[15px] font-medium">{p.name}</p>
+                  {p.trial_days && !p.offer?.trial_price ? <span className="font-mono text-[12px] text-(--s-muted)">{p.trial_days}-day trial</span> : null}
                 </div>
-                {p.description && <p className="mt-1 text-[13px] text-(--s-muted)">{p.description}</p>}
-                <p className="mt-6"><span className="text-[44px] leading-none font-medium tracking-[-0.03em] tabular-nums">৳{Number(p.price).toLocaleString('en-IN')}</span><span className="text-[13px] text-(--s-muted)"> / {p.billing_interval === 'YEAR' ? 'year' : 'month'}</span></p>
+                <p className="mt-4"><span className="text-[36px] font-medium tracking-tight tabular-nums">৳{Number(p.price).toLocaleString('en-IN')}</span><span className="text-[13px] text-(--s-muted)"> / {p.billing_interval === 'YEAR' ? 'year' : 'month'}</span></p>
                 {p.offer && (p.offer.first_price != null || !!p.offer.trial_price) && (
-                  <p className="mt-3 text-[13px] text-(--s-accent)">
+                  <p className="mt-2 text-[13px] text-(--s-accent)">
                     {p.offer.trial_price
                       ? `৳${Number(p.offer.trial_price).toLocaleString('en-IN')} for ${offerPeriod(p.offer, p.trial_days)}`
                       : `${p.trial_days ? `${p.trial_days} days free, then ` : 'Start for '}৳${Number(p.offer.first_price).toLocaleString('en-IN')} for your first ${p.offer.first_periods > 1 ? `${p.offer.first_periods} months` : 'month'}`}
                     {p.offer.setup_fee ? `, then a one-time ৳${Number(p.offer.setup_fee).toLocaleString('en-IN')} fee + the plan price` : ''}
                   </p>
                 )}
-                <Link to={`/start?plan=${encodeURIComponent(p.code)}`} className={cn('mt-6 w-full', highlight ? primary : secondary)}>Choose {p.name}</Link>
-                <ul className="mt-6 flex-1 space-y-2.5 border-t border-(--s-line) pt-6 text-[13px] text-(--s-fg2)">
-                  {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-accent)" strokeWidth={2} />{f}</li>)}
+                {p.description && <p className="mt-2 text-[13px] text-(--s-muted)">{p.description}</p>}
+                <ul className="mt-6 flex-1 space-y-2 text-[13px] text-(--s-fg2)">
+                  {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-muted)" strokeWidth={1.5} />{f}</li>)}
                 </ul>
+                <Link to={`/start?plan=${encodeURIComponent(p.code)}`}
+                  className={cn('mt-6 rounded-[10px] px-4 py-2.5 text-center text-sm font-medium btn-3d', highlight ? 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d-site' : 'border border-(--s-line-strong) text-(--s-fg2) hover:bg-(--s-tint) btn-3d-site-ghost')}>Choose {p.name}</Link>
               </div>
             )
           })}
           {!q.isLoading && !plans.length && <p className="text-[13px] text-(--s-muted)">Plans are being updated. <Link to="/start" className="text-(--s-fg) underline">Contact us</Link> to get started.</p>}
         </div>
-        {q.data?.order_fee && <p className="mt-6 text-center text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
-      </div>
-    </section>
-  )
-}
-
-const FAQ: Array<[string, string]> = [
-  ['Which couriers work with Fullfilio?', 'Steadfast, Pathao, RedX and Carrybee: connect your account, book parcels in bulk, print labels and get every status back. Any other courier can be added by hand.'],
-  ['Do I need Shopify or WooCommerce?', 'No. Fullfilio works on its own, with your own Fullfilio store if you want one. If you sell on Shopify or WooCommerce, orders, stock, prices and statuses sync both ways.'],
-  ['How does the fraud check work?', 'Before you ship, Fullfilio looks up the customer\'s number across courier history and shows how often they accept their parcels. Up to 2,000 checks a month are free.'],
-  ['Can my team use it?', 'Yes. Add moderators, call agents, packers and managers, and give each person only what they need. Check-in, breaks and call tracking are built in.'],
-  ['Is there a phone app?', 'Fullfilio installs on your phone from the browser, opens on your dashboard and can notify you of every new order.'],
-  ['How do I pay?', 'In taka, by bKash, PayStation or SSLCommerz. Change or renew your plan any time from Billing.'],
-]
-
-function Faq() {
-  return (
-    <section id="faq" className="scroll-mt-20 border-t border-(--s-line)">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-24 sm:py-28 md:grid-cols-[1fr_1.4fr] md:gap-16">
-        <Reveal>
-          <Eyebrow>Questions</Eyebrow>
-          <Title className="mt-3" a="Questions," b="answered." />
-          <p className="mt-5 max-w-sm text-[15px] text-(--s-fg2)">Something else? <Link to="/contact" className="text-(--s-fg) underline underline-offset-4">Ask us</Link> and a person answers.</p>
-        </Reveal>
-        <div className="divide-y divide-(--s-line) border-y border-(--s-line)">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-1">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
-                {q}
-                <Plus className="size-4 shrink-0 text-(--s-muted) transition-transform duration-300 group-open:rotate-45" />
-              </summary>
-              <p className="pb-5 text-[15px] leading-relaxed text-(--s-fg2)">{a}</p>
-            </details>
-          ))}
-        </div>
+        {q.data?.order_fee && <p className="mt-6 text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
       </div>
     </section>
   )

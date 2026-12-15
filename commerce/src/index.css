@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 /* Poppins: the one typeface across the admin, Super Admin and sign-up. */
 /* The Fullfilio website (.site): Instrument Sans, with Geist Mono for codes and figures. */
-@import "@fontsource-variable/inter/opsz.css";
 @import "@fontsource/instrument-sans/latin-400.css";
 @import "@fontsource/instrument-sans/latin-500.css";
 @import "@fontsource/instrument-sans/latin-600.css";
@@ -720,16 +719,14 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
 /* The white version: a cool paper white, ink text, and the demos as light app windows with soft
    blue-grey shadows (not the black version's drop shadows). */
 .site[data-site-theme="light"] {
-  /* A clear morning (14 Dec 2026, the owner's reference): cool white, ink text, the logo's blue for actions and
-     highlights, soft blue shadows. */
-  --s-bg: #f7f9fc; --s-panel: #eef2f9; --s-fg: #0d1426; --s-fg2: #3b4559; --s-muted: #5d6779;
-  --s-subtle: #9099ab; --s-art: #c6cee0; --s-accent: #2142e7;
-  --s-line: rgb(13 20 38 / 0.08); --s-line-strong: rgb(13 20 38 / 0.13);
-  --s-tint: rgb(13 20 38 / 0.03); --s-tint-strong: rgb(13 20 38 / 0.055);
-  --s-raised: #f1f4fa;
+  --s-bg: #f7f4ee; --s-panel: #efe9df; --s-fg: #1f1b16; --s-fg2: #4f473d; --s-muted: #6f675b;
+  --s-subtle: #958c7f; --s-art: #c9bfb0; --s-accent: #2142e7;
+  --s-line: rgb(31 27 22 / 0.09); --s-line-strong: rgb(31 27 22 / 0.15);
+  --s-tint: rgb(31 27 22 / 0.03); --s-tint-strong: rgb(31 27 22 / 0.055);
+  --s-raised: #efe9df;
   --s-ok: #16a34a; --s-bad: #dc2626;
-  --s-card: #ffffff; --s-surface: #ffffff;
-  --s-card-shadow: 0 1px 2px rgb(13 20 38 / 0.04), 0 14px 36px -18px rgb(33 66 231 / 0.22);
+  --s-card: #fdfbf7; --s-surface: #fdfbf7;
+  --s-card-shadow: 0 1px 2px rgb(31 27 22 / 0.05), 0 8px 24px -12px rgb(31 27 22 / 0.12);
   --s-hero-bg: none;
   --s-cta-band: none;
   --d-panel: #ffffff; --d-canvas: #f2f4f7; --d-pop: #ffffff;
@@ -738,10 +735,10 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
   --d-line-strong: rgb(15 23 42 / 0.11); --d-line-x: rgb(15 23 42 / 0.16);
   --d-tint-1: rgb(15 23 42 / 0.02); --d-tint-2: rgb(15 23 42 / 0.035); --d-tint-3: rgb(15 23 42 / 0.05); --d-tint-4: rgb(15 23 42 / 0.07);
   --d-ok: #16925a; --d-bad: #d23f3b; --d-warn: #b7791f; --d-info: #2142e7; --d-sky: #0b86b5; --d-bar-hi: #2142e7;
-  --d-bar: #cfd6e4; --d-bar-on: #2142e7;
-  --d-shadow: 0 0 0 1px rgb(13 20 38 / 0.04), 0 1px 2px rgb(13 20 38 / 0.05), 0 28px 70px -30px rgb(33 66 231 / 0.3);
-  --d-shadow-soft: 0 1px 2px rgb(13 20 38 / 0.05), 0 28px 70px -30px rgb(33 66 231 / 0.3);
-  --s-cta: #2142e7; --s-cta-fg: #ffffff; --s-cta-hover: #1a36cc;
+  --d-bar: #cdc6bb; --d-bar-on: #2142e7;
+  --d-shadow: 0 0 0 1px rgb(31 27 22 / 0.03), 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);
+  --d-shadow-soft: 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);
+  --s-cta: #0b0c0e; --s-cta-fg: #ffffff; --s-cta-hover: #25262a;
   --b3d-site: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 18px -8px rgb(0 0 0 / 0.55);
   --b3d-site-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.16), 0 12px 24px -10px rgb(0 0 0 / 0.6);
   --b3d-site-press: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.18);
@@ -751,8 +748,6 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
 }
 
 .site { font-family: var(--s-sans); }
-/* The website's face since 14 Dec 2026 (the owner's reference): Inter, with its display sizes for headings. */
-.site:not(.site-auth) { --s-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss01"; font-optical-sizing: auto; }
 .site .font-mono { font-family: var(--s-mono); }
 
 /* Sign-in, sign-up and the password pages (AuthShell) wear the website: the app's own components
@@ -1001,40 +996,3 @@ html.dark .dash-hero {
     var(--card);
 }
 
-/* The website's sky, band and cards (pages/marketing/home.tsx, 14 Dec 2026). Light: a morning sky over the headline;
-   dark: the same shapes at night. */
-.site-sky {
-  /* A clear morning, as in the owner's reference: sky blue at the top, paling, then a warm haze where the app sits. */
-  background:
-    radial-gradient(70% 45% at 50% 100%, rgb(255 226 200 / 0.7) 0%, transparent 70%),
-    linear-gradient(180deg, #7fb3f2 0%, #a9cdf6 26%, #d6e7fa 50%, #f3eee8 78%, var(--s-bg) 100%);
-}
-.site[data-site-theme="dark"] .site-sky {
-  background:
-    radial-gradient(60% 50% at 50% 0%, rgb(66 98 255 / 0.32) 0%, transparent 70%),
-    radial-gradient(40% 40% at 12% 22%, rgb(66 98 255 / 0.14) 0%, transparent 70%),
-    linear-gradient(180deg, #121733 0%, var(--s-bg) 70%);
-}
-.site-band {
-  background:
-    radial-gradient(70% 90% at 85% 110%, rgb(120 150 255 / 0.55) 0%, transparent 60%),
-    radial-gradient(60% 80% at 0% 0%, rgb(8 18 80 / 0.9) 0%, transparent 70%),
-    linear-gradient(160deg, #0a1655 0%, #1530c0 55%, #3a5cff 100%);
-}
-.site-card-glow { background: radial-gradient(90% 80% at 50% 0%, rgb(33 66 231 / 0.09) 0%, transparent 70%), var(--s-raised); }
-.site[data-site-theme="dark"] .site-card-glow { background: radial-gradient(90% 80% at 50% 0%, rgb(142 160 255 / 0.12) 0%, transparent 70%), var(--s-panel); }
-.site-plan-on { background: radial-gradient(120% 60% at 50% 0%, rgb(33 66 231 / 0.10) 0%, transparent 70%), var(--s-card); }
-.site-cta-card {
-  background:
-    radial-gradient(50% 80% at 15% 100%, rgb(150 180 255 / 0.45) 0%, transparent 70%),
-    radial-gradient(50% 80% at 85% 0%, rgb(170 195 255 / 0.5) 0%, transparent 70%),
-    linear-gradient(180deg, #eaf0ff 0%, #f7f9ff 100%);
-}
-.site[data-site-theme="dark"] .site-cta-card {
-  background: radial-gradient(60% 90% at 50% 0%, rgb(66 98 255 / 0.28) 0%, transparent 70%), var(--s-panel);
-}
-
-/* The mascot (features/site/mascot.tsx) bobs gently; still with reduced motion. */
-@keyframes mascot-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
-.mascot-bob .mascot-body { transform-box: view-box; transform-origin: 80px 130px; animation: mascot-bob 3.6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-@media (prefers-reduced-motion: reduce) { .mascot-bob .mascot-body { animation: none; } }
