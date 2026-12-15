@@ -19,11 +19,11 @@ own, or with the seller's Shopify or WooCommerce store.
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
-- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a dark card whose top glows in the logo's blue (the owner
+- The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
   tried an all-blue card and sky blue on 15 Dec 2026 and kept this), a blue bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
   (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's
   browser, which gets the install guide first).
-- The dashboard's top (14 Dec 2026, the owner's reference; not published yet): "Good evening, Taz" (Dhaka time, first name) with
+- The dashboard's top (14 Dec 2026, the owner's reference; published 15 Dec 2026, live b01521b): "Good evening, Taz" (Dhaka time, first name) with
   the store and the period under it; Sales as a large card on a warm glow with the period's sales as bars, Orders, Average order
   and Profit beside it as cards with their change against the period before. Everything below is as before.
 - The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
@@ -1454,8 +1454,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   trigger from SQL 27). The 20-minute wait while Meta is holding the Page right now is Meta's and stays. Published 14 Dec 2026,
   live 45d1f37, its build passed.
 - Page holds: the owner hears, Carousel is offered, Super Admin sees them all (14 Dec 2026, night, the owner chose these three from
-  my list; SQL 32 `20261231002000_ai_hold_alerts.sql`, safe to run again, run after SQL 31; not yet run on the live database, not
-  published). Every store:
+  my list; SQL 32 `20261231002000_ai_hold_alerts.sql`, safe to run again, run after SQL 31; run on the live database by the owner, checked;
+  published 15 Dec 2026, live b01521b, its build passed). Every store:
   - Hold history (`inbox_channel_holds`): a trigger beside SQL 27's (`inbox_channels_hold_log`) opens a hold when Meta's hold words
     are written beside the channel, counts each further refusal, and ends it when a message goes through (SENT); a refusal over 2
     hours after the open hold's last one starts a new hold (the old one ends UNKNOWN). SQL 32 fills it once from the refusals on
