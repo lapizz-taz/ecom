@@ -25,7 +25,13 @@ own, or with the seller's Shopify or WooCommerce store.
   cards with the app's own screens; "More than an order list" with tabs (tour, Shopify & WooCommerce, your own store; /#integrations
   and /#store open their tab); three steps; the plans; six questions; a closing card; the footer with the wordmark across the page.
   The changelog section is gone (nav: Product, Features, Tour, Pricing, FAQ, Blog). The template's own words, pictures and mascot
-  were not copied; every figure is true of the app.
+  were not copied; every figure is true of the app. Revised 15 Dec 2026 at the owner's word ("the font doesn't look good, the text
+  too big, use the blend from the reference"): the website (not sign-in or sign-up) is set in Inter (`@fontsource-variable/inter`,
+  served from our own files), the headline one colour and smaller (40 px phone, 64 px computer), the hero sky blue fading to a soft
+  peach, three outline clouds, a line "Works with Steadfast, Pathao, RedX, Carrybee, Shopify and WooCommerce", and the footer's
+  "Fullfilio" as large text. The mascot the owner sent (a blue blob with a beret) is the template's own character, so it was not
+  used; Fullfilio has its own instead, a smiling blue parcel drawn in code (`src/features/site/mascot.tsx`) on the corner of the
+  dashboard demo, bobbing gently (still with reduced motion).
 - The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a dark card whose top glows in the logo's
   blue, a bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
   (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's

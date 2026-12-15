@@ -8,6 +8,7 @@ import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
 import { trackSite } from '@/features/site/site-pixel'
 import { CourierBooking, FraudCheck, InsightsMock, OrdersBoard } from '@/features/site/mockups'
+import { Cloud, Mascot } from '@/features/site/mascot'
 import { ThemeEditorDemo } from '@/features/site/theme-editor-demo'
 import { TourVideo } from '@/features/site/tour-video'
 import { cn } from '@/lib/utils'
@@ -71,25 +72,30 @@ export default function MarketingHome() {
       <main id="top">
         {/* Hero: a morning sky, the headline in two tones, two actions, then the app itself. */}
         <section className="site-sky relative overflow-hidden" id="product">
-          <div className="relative mx-auto max-w-6xl px-5 pt-16 text-center sm:pt-24">
-            <Link to="/start" className="inline-flex items-center gap-2 rounded-full border border-(--s-line) bg-(--s-card)/80 py-1 pr-3 pl-1 text-[13px] text-(--s-fg2) shadow-(--s-card-shadow) backdrop-blur hover:text-(--s-fg)">
+          <Cloud className="pointer-events-none absolute top-32 left-[4%] hidden w-40 md:block" />
+          <Cloud className="pointer-events-none absolute top-20 right-[8%] hidden w-32 md:block" />
+          <Cloud className="pointer-events-none absolute top-[22rem] right-[2%] hidden w-24 opacity-70 lg:block" />
+          <div className="relative mx-auto max-w-6xl px-5 pt-14 text-center sm:pt-20">
+            <Link to="/start" className="inline-flex items-center gap-2 rounded-full bg-white/70 py-1 pr-3 pl-1 text-[12px] text-(--s-fg2) shadow-[0_1px_2px_rgb(13_20_38/0.06)] backdrop-blur hover:text-(--s-fg)">
               <span className="rounded-full bg-(--s-accent) px-2 py-0.5 text-[11px] font-medium text-white">New</span>
               Fullfilio AI answers your Messenger chats
               <ArrowRight className="size-3.5" />
             </Link>
-            <h1 className="mx-auto mt-7 max-w-[900px] text-[44px] leading-[1.02] font-medium tracking-[-0.04em] text-balance sm:text-[76px]">
-              Every COD order, <span className="text-(--s-subtle)">from chat to doorstep</span>
+            <h1 className="mx-auto mt-6 max-w-[760px] text-[40px] leading-[1.05] font-semibold tracking-[-0.045em] text-balance text-(--s-fg) sm:text-[64px]">
+              Every COD order, <br className="hidden sm:block" />from chat to doorstep.
             </h1>
-            <p className="mx-auto mt-6 max-w-[36rem] text-[17px] leading-relaxed text-(--s-fg2) sm:text-[19px]">
-              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers in Bangladesh, in one calm place
+            <p className="mx-auto mt-5 max-w-[30rem] text-[15px] leading-relaxed text-(--s-fg2) sm:text-[16px]">
+              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers in Bangladesh, in one calm place.
             </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/start" className={primary}>Start for free</Link>
               <a href="#tour" className={secondary}><PlayCircle className="size-4 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
+            <p className="mt-4 text-[12px] text-(--s-muted)">Works with Steadfast, Pathao, RedX, Carrybee, Shopify and WooCommerce</p>
           </div>
-          <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-10 sm:pt-16">
-            <Reveal className="rounded-[22px] border border-white/70 bg-white/50 p-2 shadow-[0_40px_120px_-40px_rgb(33_66_231/0.45)] backdrop-blur-sm sm:p-3 dark:border-white/10 dark:bg-white/5">
+          <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-10 sm:pt-14">
+            <Mascot className="absolute -top-4 right-2 z-10 w-20 sm:-top-10 sm:-right-6 sm:w-28" />
+            <Reveal className="rounded-[18px] border border-white/80 bg-white/55 p-1.5 shadow-[0_30px_90px_-40px_rgb(33_66_231/0.45)] backdrop-blur-sm sm:p-2 dark:border-white/10 dark:bg-white/5">
               <DashboardDemo />
             </Reveal>
           </div>

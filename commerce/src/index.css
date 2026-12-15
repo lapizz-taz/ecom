@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 /* Poppins: the one typeface across the admin, Super Admin and sign-up. */
 /* The Fullfilio website (.site): Instrument Sans, with Geist Mono for codes and figures. */
+@import "@fontsource-variable/inter/opsz.css";
 @import "@fontsource/instrument-sans/latin-400.css";
 @import "@fontsource/instrument-sans/latin-500.css";
 @import "@fontsource/instrument-sans/latin-600.css";
@@ -750,6 +751,8 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
 }
 
 .site { font-family: var(--s-sans); }
+/* The website's face since 14 Dec 2026 (the owner's reference): Inter, with its display sizes for headings. */
+.site:not(.site-auth) { --s-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss01"; font-optical-sizing: auto; }
 .site .font-mono { font-family: var(--s-mono); }
 
 /* Sign-in, sign-up and the password pages (AuthShell) wear the website: the app's own components
@@ -1001,11 +1004,10 @@ html.dark .dash-hero {
 /* The website's sky, band and cards (pages/marketing/home.tsx, 14 Dec 2026). Light: a morning sky over the headline;
    dark: the same shapes at night. */
 .site-sky {
+  /* A clear morning, as in the owner's reference: sky blue at the top, paling, then a warm haze where the app sits. */
   background:
-    radial-gradient(60% 50% at 50% 0%, rgb(122 160 255 / 0.55) 0%, transparent 70%),
-    radial-gradient(40% 40% at 10% 20%, rgb(180 205 255 / 0.6) 0%, transparent 70%),
-    radial-gradient(40% 40% at 90% 18%, rgb(196 214 255 / 0.65) 0%, transparent 70%),
-    linear-gradient(180deg, #dfe9ff 0%, #eef3ff 38%, var(--s-bg) 72%);
+    radial-gradient(70% 45% at 50% 100%, rgb(255 226 200 / 0.7) 0%, transparent 70%),
+    linear-gradient(180deg, #7fb3f2 0%, #a9cdf6 26%, #d6e7fa 50%, #f3eee8 78%, var(--s-bg) 100%);
 }
 .site[data-site-theme="dark"] .site-sky {
   background:
@@ -1031,3 +1033,8 @@ html.dark .dash-hero {
 .site[data-site-theme="dark"] .site-cta-card {
   background: radial-gradient(60% 90% at 50% 0%, rgb(66 98 255 / 0.28) 0%, transparent 70%), var(--s-panel);
 }
+
+/* The mascot (features/site/mascot.tsx) bobs gently; still with reduced motion. */
+@keyframes mascot-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+.mascot-bob .mascot-body { transform-box: view-box; transform-origin: 80px 130px; animation: mascot-bob 3.6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .mascot-bob .mascot-body { animation: none; } }

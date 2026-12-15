@@ -146,7 +146,7 @@ export function SiteFooter() {
       </div>
       {/* The name, as large as the page is wide, sinking into the foot of the page. */}
       <div className="mx-auto max-w-6xl px-5" aria-hidden>
-        <Wordmark className="h-auto w-full pb-6 text-(--s-fg)" title="" />
+        <p className="text-center text-[23vw] leading-[0.8] font-semibold tracking-[-0.06em] text-(--s-fg) lg:text-[260px]">Fullfilio</p>
       </div>
     </footer>
   )
