@@ -69,12 +69,12 @@ export default function OrderSheetsPage() {
       {ids.length > MAX && <p className="no-print mb-3 text-sm text-amber-700">Only the first {MAX} of {ids.length} selected orders fit on one sheet. Print the rest separately.</p>}
 
       <div className="rounded-lg border bg-white p-4 text-sm text-black sm:p-6 print:border-0 print:p-0">
-        <div className="mb-4 flex items-end justify-between border-b pb-3">
-          <div>
-            <p className="text-lg font-semibold">{kind === 'picking' ? 'Picking list' : 'Order sheet'}</p>
-            <p className="text-xs text-gray-600">{config?.store?.name} · {formatDateTime(new Date().toISOString())}</p>
+        <div className="mb-2 flex items-end justify-between gap-3 border-b border-gray-200 pb-3">
+          <div className="min-w-0">
+            <p className="text-base font-semibold">{kind === 'picking' ? 'Picking list' : 'Order sheet'}</p>
+            <p className="text-xs text-gray-500">{[config?.store?.name, formatDateTime(new Date().toISOString())].filter(Boolean).join(' · ')}</p>
           </div>
-          <p className="text-right text-xs text-gray-600">
+          <p className="shrink-0 text-right text-xs text-gray-500 tabular-nums">
             {list.length} order{list.length === 1 ? '' : 's'}
             {kind === 'picking' ? ` · ${units} item${units === 1 ? '' : 's'}` : ` · COD to collect ${formatMoney(cod)}`}
           </p>
@@ -82,29 +82,27 @@ export default function OrderSheetsPage() {
 
         {kind === 'picking' ? (
           <div>
-            <ul className="divide-y divide-gray-200">
-              {picking.map((l) => (
-                <li key={`${l.sku}|${l.name}|${l.variant}`} className="flex items-center gap-3 py-3 break-inside-avoid">
-                  <span aria-hidden className="size-5 shrink-0 rounded-[4px] border-[1.5px] border-gray-400" />
-                  <ProductThumb src={l.image} size={64} name={l.name} zoom className="rounded-lg border-gray-200 bg-gray-50" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] leading-5 font-medium text-black">{l.name}</p>
-                    {l.variant && <p className="mt-0.5 text-[13px] text-gray-700">{l.variant}</p>}
-                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
-                      {l.sku && <span className="font-mono">SKU {l.sku}</span>}
-                      <span>Order{l.orders.size === 1 ? '' : 's'} {[...l.orders].join(', ')}</span>
-                    </p>
-                  </div>
-                  <div className="grid w-14 shrink-0 place-items-center rounded-lg border border-gray-300 py-1.5 text-center">
-                    <span className="text-[10px] leading-none text-gray-500">Qty</span>
-                    <span className="mt-0.5 text-xl leading-6 font-semibold tabular-nums">{l.qty}</span>
-                  </div>
-                </li>
-              ))}
+            <ul className="divide-y divide-gray-100">
+              {picking.map((l) => {
+                const meta = [l.variant, l.sku && `SKU ${l.sku}`, `#${[...l.orders].join(', #')}`].filter(Boolean).join(' · ')
+                return (
+                  <li key={`${l.sku}|${l.name}|${l.variant}`} className="flex items-center gap-3 py-2.5 break-inside-avoid">
+                    <ProductThumb src={l.image} size={48} name={l.name} zoom className="rounded-md border-gray-100 bg-gray-50" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm leading-5 font-medium text-black">{l.name}</p>
+                      <p className="mt-0.5 text-xs text-gray-500 tabular-nums">{meta}</p>
+                    </div>
+                    <span className="shrink-0 text-base font-semibold tabular-nums">
+                      <span className="mr-0.5 text-xs font-normal text-gray-400">×</span>{l.qty}
+                    </span>
+                    <span aria-hidden className="ml-1 size-4 shrink-0 rounded-[4px] border border-gray-300" />
+                  </li>
+                )
+              })}
             </ul>
-            <div className="mt-1 flex items-center justify-between border-t-2 border-gray-900 pt-3">
-              <span className="font-medium">Total items</span>
-              <span className="text-xl font-semibold tabular-nums">{units}</span>
+            <div className="flex items-center justify-between border-t border-gray-200 pt-3 text-sm">
+              <span className="text-gray-500">Total items</span>
+              <span className="font-semibold tabular-nums">{units}</span>
             </div>
           </div>
         ) : (
