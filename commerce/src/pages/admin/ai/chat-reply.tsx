@@ -48,12 +48,12 @@ export default function AiChatReplyPage() {
         <h1 className="flex items-center gap-2 text-lg font-medium"><LogoMark className="size-5 rounded-[5px]" /> Fullfilio AI</h1>
         <p className="text-sm text-muted-foreground">Write as a customer and see how your AI sales agent answers. Nothing is sent to anyone, no order is made and no credit is used.</p>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid gap-1.5 sm:max-w-md">
         {versions.length > 0 && (
-          <div className="grid min-w-56 flex-1 gap-1.5 sm:max-w-xs">
+          <>
             <Label htmlFor="cr-version">Answer with</Label>
             <Select value={version} onValueChange={(value) => update({ version: value })}>
-              <SelectTrigger id="cr-version" aria-label="Training version to test"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="cr-version" className="w-full min-w-0" aria-label="Training version to test"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="draft">Your draft (what you are editing)</SelectItem>
                 {versions.map((x) => (
@@ -61,9 +61,9 @@ export default function AiChatReplyPage() {
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </>
         )}
-        <p className="min-w-0 flex-1 pb-2 text-xs text-muted-foreground" data-testid="chat-reply-version">
+        <p className="min-w-0 text-xs text-muted-foreground" data-testid="chat-reply-version">
           {version === 'draft' ? 'Answers come from your draft: what you see in AI Trainer and AI Knowledge now.'
             : picked?.status === 'PUBLISHED' ? `Answers come from Version ${picked.number}, the one your customers get.`
               : picked ? `Answers come from Version ${picked.number} (${picked.name}). Product groups are searched as in your draft.` : ''}

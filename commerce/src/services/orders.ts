@@ -388,12 +388,30 @@ export async function labelOrders(ids: string[]) {
       shipping_district, shipping_postal_code, total_amount, amount_paid, cod_amount, payment_method, customer_note,
       subtotal, delivery_charge, delivery_discount, discount_total, delivery_method,
       label_printed_at, label_print_count,
-      order_items(product_name, variant_title, sku, quantity, unit_price, line_subtotal),
+      order_items(product_name, variant_title, sku, quantity, unit_price, line_subtotal, image_url, product_id, variant_id),
       shipments(is_active, tracking_number, consignment_id, couriers(name, provider, tracking_url_template))`)
     .in('id', ids.slice(0, 200))
   if (error) throw error
   const order = new Map(ids.map((id, i) => [id, i]))
   return (data ?? []).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+}
+
+/**
+ * A picture for each order line that was saved without one: the variant's own photo, else the product's main photo.
+ * Keyed by variant id and by product id. A failed lookup leaves the lines without pictures.
+ */
+export async function linePictures(lines: Array<{ image_url?: string | null; product_id?: string | null; variant_id?: string | null }>) {
+  const products = [...new Set(lines.filter((l) => !l.image_url && l.product_id).map((l) => l.product_id as string))]
+  const out = new Map<string, string>()
+  if (!products.length) return out
+  const { data, error } = await supabase.from('product_images').select('product_id, variant_id, url, is_primary, position')
+    .in('product_id', products.slice(0, 300)).order('is_primary', { ascending: false }).order('position')
+  if (error) return out
+  for (const r of data ?? []) {
+    if (r.variant_id && !out.has(r.variant_id)) out.set(r.variant_id, r.url)
+    if (!out.has(r.product_id)) out.set(r.product_id, r.url)
+  }
+  return out
 }
 export type LabelOrder = Awaited<ReturnType<typeof labelOrders>>[number]
 

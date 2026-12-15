@@ -1495,6 +1495,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   order's source is Facebook Live. Tested: `claims.test.ts`, `supabase/tests/db/live-selling.test.ts` (Postgres and the Cloudflare
   copy). Not tried with a real live video or Meta.
 
+- Five screens from the owner's pictures (15 Dec 2026; no SQL; not published): Device approvals has its two switches as two rows
+  with the switch on the right of each; Team Rhythm's "Block work during breaks" is in line with the other settings (no indent; it says
+  to turn on Require check-in first while that is off); Fullfilio AI's test page has "Answer with" and its line under each other (the
+  line no longer covered the box); the AI answers "kokhon porjonto order neya hoy?" (orders are taken here in the chat at any time)
+  instead of handing it to the team; the picking list shows each product's picture (the line's own, else the variant's or the
+  product's photo), name, size, SKU, orders and a large quantity box, also when printed; the chat's action row (Status, Invoice,
+  Follow up, order, tags, customer, reminder, 24 hours left) has one height and corner and lines up with the message box, with the
+  three named buttons as icons on a phone.
+
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

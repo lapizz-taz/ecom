@@ -545,11 +545,9 @@ export function HrSettingsView() {
           <SettingRow title="Require check-in to work" hint="Staff must be checked in before any work: replying to messages and comments, taking and changing orders, stock, customers and couriers. Settings, the team and HR stay open. The owner and exempt staff are never held.">
             <Switch disabled={!edit} checked={v.require_check_in} onCheckedChange={(c) => set({ require_check_in: c })} aria-label="Require check-in to work" />
           </SettingRow>
-          <div className="pl-4">
-            <SettingRow title="Block work during breaks" hint="Work pages stay closed until the break ends." disabled={!v.require_check_in}>
-              <Switch disabled={!edit || !v.require_check_in} checked={v.block_during_breaks} onCheckedChange={(c) => set({ block_during_breaks: c })} aria-label="Block work during breaks" />
-            </SettingRow>
-          </div>
+          <SettingRow title="Block work during breaks" hint={v.require_check_in ? 'Work pages stay closed until the break ends.' : 'Turn on Require check-in to work first.'} disabled={!v.require_check_in}>
+            <Switch disabled={!edit || !v.require_check_in} checked={v.block_during_breaks} onCheckedChange={(c) => set({ block_during_breaks: c })} aria-label="Block work during breaks" />
+          </SettingRow>
           <SettingRow title="Automatic check-out" hint="At the end of the shift (or standard hours). Staff get a 10-minute warning and can keep working for the day; every session keeps its times.">
             <Switch disabled={!edit} checked={v.auto_checkout} onCheckedChange={(c) => set({ auto_checkout: c })} aria-label="Automatic check-out" />
           </SettingRow>

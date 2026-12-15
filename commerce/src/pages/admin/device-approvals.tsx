@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Laptop, MonitorSmartphone, ShieldCheck, Smartphone, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
@@ -8,7 +8,7 @@ import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/features/auth/auth-context'
@@ -54,27 +54,20 @@ export default function DeviceApprovalsPage() {
         description="Staff who sign in from a new phone or computer wait here until you approve it. Owners are never blocked." />
       {q.isLoading ? <LoadingState /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <>
-          <Card>
-            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <ShieldCheck className="size-4" /> Require approval for new devices
-                  <Badge variant={cfg?.enabled ? 'success' : 'neutral'}>{cfg?.enabled ? 'On' : 'Off'}</Badge>
-                </CardTitle>
-                <CardDescription className="mt-1 max-w-2xl">
-                  When on, a staff member on an unapproved device can sign in but sees nothing until it is approved — checked by the server on every request, not just in the browser.
-                  Devices are recorded even while it is off, so you can approve them first.
-                </CardDescription>
-              </div>
-              <Switch checked={!!cfg?.enabled} disabled={settings.isPending}
-                onCheckedChange={(v) => (v ? setEnableOpen(true) : settings.mutate({ enabled: false }))} aria-label="Require approval for new devices" />
-            </CardHeader>
-            <CardContent>
-              <label className="flex items-start gap-3 text-sm">
-                <Switch checked={cfg?.auto_approve_first ?? true} disabled={settings.isPending} onCheckedChange={(v) => settings.mutate({ auto_approve_first: v })} className="mt-0.5" />
-                <span>Approve each staff member's first device automatically<span className="block text-xs text-muted-foreground">Turn off to approve every device by hand, including a new staff member's first one.</span></span>
-              </label>
-            </CardContent>
+          <Card className="gap-0 py-0">
+            <div className="divide-y divide-separator">
+              <SwitchRow id="dev-require"
+                title={<span className="flex flex-wrap items-center gap-2"><ShieldCheck className="size-4 shrink-0 text-muted-foreground" />Require approval for new devices
+                  <Badge variant={cfg?.enabled ? 'success' : 'neutral'}>{cfg?.enabled ? 'On' : 'Off'}</Badge></span>}
+                hint="A staff member on a new device can sign in but sees nothing until you approve it. The server checks it on every request. Devices are recorded even while this is off, so you can approve them first."
+                control={<Switch id="dev-require" checked={!!cfg?.enabled} disabled={settings.isPending}
+                  onCheckedChange={(v) => (v ? setEnableOpen(true) : settings.mutate({ enabled: false }))} />} />
+              <SwitchRow id="dev-first"
+                title="Approve each staff member's first device automatically"
+                hint="Turn off to approve every device by hand, a new staff member's first one too."
+                control={<Switch id="dev-first" checked={cfg?.auto_approve_first ?? true} disabled={settings.isPending}
+                  onCheckedChange={(v) => settings.mutate({ auto_approve_first: v })} />} />
+            </div>
           </Card>
 
           <StatGroup>
@@ -162,6 +155,19 @@ export default function DeviceApprovalsPage() {
           }
         }} />
       {settings.isPending && <span className="sr-only"><Spinner /></span>}
+    </div>
+  )
+}
+
+/** One setting: its name and a line about it on the left, its switch on the right, lined up with the rows around it. */
+function SwitchRow({ id, title, hint, control }: { id: string; title: ReactNode; hint: ReactNode; control: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 px-4 py-4 sm:px-6">
+      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
+        <span className="block text-sm font-medium">{title}</span>
+        <span className="mt-1 block max-w-[62ch] text-[13px] leading-5 text-muted-foreground">{hint}</span>
+      </label>
+      <div className="shrink-0 pt-0.5">{control}</div>
     </div>
   )
 }

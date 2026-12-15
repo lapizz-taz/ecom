@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { formatDateTime, formatMoney, toNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { labelOrders } from '@/services/orders'
+import { ProductThumb } from '@/components/common/product-thumb'
+import { labelOrders, linePictures } from '@/services/orders'
 
 const MAX = 200
 
@@ -22,20 +23,25 @@ export default function OrderSheetsPage() {
   const ids = useMemo(() => (params.get('ids') ?? '').split(',').filter(Boolean), [params])
   const { data: config } = useStoreConfig()
   const orders = useQuery({ queryKey: ['label-orders', ids], enabled: ids.length > 0, queryFn: () => labelOrders(ids) })
+  const allLines = useMemo(() => (orders.data ?? []).flatMap((o) => o.order_items ?? []), [orders.data])
+  // Lines saved without a picture get the variant's or the product's own photo: the packer picks by sight.
+  const pictures = useQuery({ queryKey: ['line-pictures', ids], enabled: allLines.some((l) => !l.image_url && l.product_id), queryFn: () => linePictures(allLines) })
 
   const picking = useMemo(() => {
-    const lines = new Map<string, { sku: string | null; name: string; variant: string | null; qty: number; orders: Set<string> }>()
+    const lines = new Map<string, { sku: string | null; name: string; variant: string | null; image: string | null; qty: number; orders: Set<string> }>()
     for (const o of orders.data ?? []) {
       for (const i of o.order_items ?? []) {
         const key = `${i.sku ?? ''}|${i.product_name}|${i.variant_title ?? ''}`
-        const line = lines.get(key) ?? { sku: i.sku, name: i.product_name, variant: i.variant_title, qty: 0, orders: new Set<string>() }
+        const image = i.image_url || (i.variant_id && pictures.data?.get(i.variant_id)) || (i.product_id && pictures.data?.get(i.product_id)) || null
+        const line = lines.get(key) ?? { sku: i.sku, name: i.product_name, variant: i.variant_title, image, qty: 0, orders: new Set<string>() }
+        line.image ??= image
         line.qty += i.quantity
         line.orders.add(o.order_number)
         lines.set(key, line)
       }
     }
-    return [...lines.values()].sort((a, b) => (a.sku ?? a.name).localeCompare(b.sku ?? b.name))
-  }, [orders.data])
+    return [...lines.values()].sort((a, b) => a.name.localeCompare(b.name) || (a.variant ?? '').localeCompare(b.variant ?? ''))
+  }, [orders.data, pictures.data])
 
   if (!ids.length) return <EmptyState title="Nothing selected" description="Select orders in Approved Orders, then choose Actions → Picking or Sheet." />
   if (orders.isLoading) return <LoadingState />
@@ -62,7 +68,7 @@ export default function OrderSheetsPage() {
       </div>
       {ids.length > MAX && <p className="no-print mb-3 text-sm text-amber-700">Only the first {MAX} of {ids.length} selected orders fit on one sheet. Print the rest separately.</p>}
 
-      <div className="rounded-lg border bg-white p-6 text-sm text-black print:border-0 print:p-0">
+      <div className="rounded-lg border bg-white p-4 text-sm text-black sm:p-6 print:border-0 print:p-0">
         <div className="mb-4 flex items-end justify-between border-b pb-3">
           <div>
             <p className="text-lg font-semibold">{kind === 'picking' ? 'Picking list' : 'Order sheet'}</p>
@@ -75,26 +81,32 @@ export default function OrderSheetsPage() {
         </div>
 
         {kind === 'picking' ? (
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-gray-600 uppercase">
-                <th className="w-8 py-1.5">✓</th><th className="py-1.5">SKU</th><th className="py-1.5">Product</th>
-                <th className="py-1.5 text-right">Qty</th><th className="py-1.5 pl-4">Orders</th>
-              </tr>
-            </thead>
-            <tbody>
+          <div>
+            <ul className="divide-y divide-gray-200">
               {picking.map((l) => (
-                <tr key={`${l.sku}|${l.name}|${l.variant}`} className="border-b align-top">
-                  <td className="py-1.5"><span className="inline-block size-4 border border-gray-500" /></td>
-                  <td className="py-1.5 font-mono text-xs">{l.sku ?? '—'}</td>
-                  <td className="py-1.5">{l.name}{l.variant && <span className="text-gray-600"> · {l.variant}</span>}</td>
-                  <td className="py-1.5 text-right text-base font-semibold tabular-nums">{l.qty}</td>
-                  <td className="py-1.5 pl-4 text-xs text-gray-600">{[...l.orders].join(', ')}</td>
-                </tr>
+                <li key={`${l.sku}|${l.name}|${l.variant}`} className="flex items-center gap-3 py-3 break-inside-avoid">
+                  <span aria-hidden className="size-5 shrink-0 rounded-[4px] border-[1.5px] border-gray-400" />
+                  <ProductThumb src={l.image} size={64} name={l.name} zoom className="rounded-lg border-gray-200 bg-gray-50" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] leading-5 font-medium text-black">{l.name}</p>
+                    {l.variant && <p className="mt-0.5 text-[13px] text-gray-700">{l.variant}</p>}
+                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                      {l.sku && <span className="font-mono">SKU {l.sku}</span>}
+                      <span>Order{l.orders.size === 1 ? '' : 's'} {[...l.orders].join(', ')}</span>
+                    </p>
+                  </div>
+                  <div className="grid w-14 shrink-0 place-items-center rounded-lg border border-gray-300 py-1.5 text-center">
+                    <span className="text-[10px] leading-none text-gray-500">Qty</span>
+                    <span className="mt-0.5 text-xl leading-6 font-semibold tabular-nums">{l.qty}</span>
+                  </div>
+                </li>
               ))}
-            </tbody>
-            <tfoot><tr><td colSpan={3} className="pt-2 text-right font-medium">Total items</td><td className="pt-2 text-right font-semibold tabular-nums">{units}</td><td /></tr></tfoot>
-          </table>
+            </ul>
+            <div className="mt-1 flex items-center justify-between border-t-2 border-gray-900 pt-3">
+              <span className="font-medium">Total items</span>
+              <span className="text-xl font-semibold tabular-nums">{units}</span>
+            </div>
+          </div>
         ) : (
           <table className="w-full border-collapse text-xs">
             <thead>

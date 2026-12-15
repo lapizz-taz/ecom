@@ -37,27 +37,30 @@ export function ChatActions({ data, onInsert, onOrderDraft, onTogglePanel }: {
   const write = useMutation({ mutationFn: (kind: 'STATUS' | 'INVOICE') => orderMessage(order!.id, kind), onSuccess: onInsert, onError })
   const cancelFollowUp = useMutation({ mutationFn: () => setFollowUp(c.id, null), onSuccess: () => { toast.success('Follow-up cancelled'); refresh() }, onError })
   const win = windowLeft(c.last_customer_message_at)
-  const chip = 'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-muted disabled:opacity-40'
-  const icon = 'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5'
+  // One height and one corner for every button in the row, so it lines up with the message box under it.
+  // On a phone the three named buttons show their icon only (the name is their label for screen readers and the tooltip).
+  const chip = 'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-background px-2 text-xs font-medium whitespace-nowrap transition-colors hover:bg-muted disabled:opacity-40 sm:px-2.5 [&_svg]:size-4 [&_svg]:text-muted-foreground'
+  const icon = 'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-4'
+  const name = 'sr-only sm:not-sr-only'
 
   return (
-    <div className="border-t bg-background px-2 pt-2 sm:px-3">
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <div className="border-t bg-background px-3 pt-3 [&+*]:border-t-0 [&+*]:pt-2">
+      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:gap-1.5">
         {c.kind === 'MESSAGE' && (
           <>
             {/* An order's status and invoice are for staff who may see orders. */}
             {can('orders.view') && (
               <>
-                <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('STATUS')} title={order ? `Order ${order.order_number}` : 'No order yet'}>
-                  {write.isPending && write.variables === 'STATUS' ? <Loader2 className="size-3.5 animate-spin" /> : <PackageCheck className="size-3.5" />} Status
+                <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('STATUS')} title={order ? `Send the status of order ${order.order_number}` : 'No order yet'}>
+                  {write.isPending && write.variables === 'STATUS' ? <Loader2 className="animate-spin" /> : <PackageCheck />}<span className={name}>Status</span>
                 </button>
-                <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('INVOICE')} title={order ? `Order ${order.order_number}` : 'No order yet'}>
-                  {write.isPending && write.variables === 'INVOICE' ? <Loader2 className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />} Invoice
+                <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('INVOICE')} title={order ? `Send the invoice of order ${order.order_number}` : 'No order yet'}>
+                  {write.isPending && write.variables === 'INVOICE' ? <Loader2 className="animate-spin" /> : <FileText />}<span className={name}>Invoice</span>
                 </button>
               </>
             )}
             <FollowUpPopover id={c.id} minutesLeft={win.minutes} onDone={refresh} disabled={!win.open} className={chip} />
-            <span className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+            <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />
           </>
         )}
         <button type="button" className={icon} onClick={onOrderDraft} title="Order draft" aria-label="Order draft"><ShoppingBag /></button>
@@ -65,10 +68,10 @@ export function ChatActions({ data, onInsert, onOrderDraft, onTogglePanel }: {
         <button type="button" className={cn(icon, 'xl:hidden')} onClick={onTogglePanel} title="Customer" aria-label="Customer"><UserRound /></button>
         <TaskPopover id={c.id} current={c.remind_at} onDone={refresh} className={icon} />
         {c.kind === 'MESSAGE' && (
-          <span className={cn('ml-auto inline-flex shrink-0 items-center gap-1 pl-2 text-[11px] whitespace-nowrap tabular-nums',
+          <span className={cn('ml-auto inline-flex h-8 shrink-0 items-center gap-1 pl-2 text-xs whitespace-nowrap tabular-nums',
             win.open ? (win.minutes < 120 ? 'text-amber-600' : 'text-muted-foreground') : 'text-red-500')}
             title="Meta allows normal replies for 24 hours after the customer's last message">
-            <Clock className="size-3" /> {win.label}
+            <Clock className="size-3.5" /> {win.label}
           </span>
         )}
       </div>
@@ -103,7 +106,7 @@ function FollowUpPopover({ id, minutesLeft, onDone, disabled, className }: { id:
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" disabled={disabled} className={className} title={disabled ? 'The 24-hour window is closed' : 'Send a follow-up by itself if they do not answer'}>
-          <AlarmClock className="size-3.5" /> Follow up
+          <AlarmClock /><span className="sr-only sm:not-sr-only">Follow up</span>
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80 space-y-3" align="start">
