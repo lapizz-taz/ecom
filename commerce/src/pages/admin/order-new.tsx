@@ -32,6 +32,7 @@ import { abandonedCheckoutDraft, getStoreCart, linkAbandonedCheckout, linkStoreC
 import { findCustomerByPhone } from '@/services/customers'
 import { adminQuote, createManualOrder, getCheckoutLead, linkCheckoutLead, setOrderSource } from '@/services/orders'
 import { inboxUpdate } from '@/services/inbox'
+import { liveDraft, liveLink } from '@/services/live'
 import type { PastedOrder } from '@/lib/order-paste'
 import type { Enums } from '@/types/database'
 import { ProductThumb } from '@/components/common/product-thumb'
@@ -87,6 +88,29 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
   // Or from a Shopify or WooCommerce abandoned checkout.
   const checkoutId = !leadId && !cartId ? params.get('checkout') : null
   const checkout = useQuery({ queryKey: ['abandoned-checkout-draft', checkoutId], enabled: !!checkoutId, queryFn: () => abandonedCheckoutDraft(checkoutId!) })
+  // Or from a live (Live selling → Make order): the customer's claims in that live, as one order.
+  const liveId = !leadId && !cartId && !checkoutId ? params.get('live') : null
+  const live = useQuery({ queryKey: ['live-draft', liveId], enabled: !!liveId, queryFn: () => liveDraft(liveId!) })
+  const liveFilled = useRef(false)
+  useEffect(() => {
+    const d = live.data
+    if (!d || liveFilled.current) return
+    liveFilled.current = true
+    if (d.customer_name) setCustomer((v) => (v.full_name ? v : { ...v, full_name: d.customer_name! }))
+    if (d.missing_size.length) toast.warning(`Choose the size on the live page first, or add it by hand: ${d.missing_size.join(', ')}`)
+    if (!d.items.length) return
+    void variantsByIds([...new Set(d.items.map((i) => i.variant_id))]).then((variants) => {
+      setLines(variants.map((v) => ({
+        variant_id: v.variant_id!,
+        label: `${v.product_name}${v.variant_title && v.variant_title !== 'Default' ? ` · ${v.variant_title}` : ''}`,
+        sku: v.sku ?? '',
+        quantity: Math.max(1, d.items.filter((i) => i.variant_id === v.variant_id).reduce((a, i) => a + i.quantity, 0)),
+        unit_price: toNumber(v.unit_price),
+        available: v.track_inventory ? v.available : null,
+        image: v.image_url,
+      })))
+    }).catch(() => toast.warning('Could not load the claimed products — add them by hand'))
+  }, [live.data])
   const prefilled = useRef(false)
   useEffect(() => {
     const l = lead.data
@@ -206,6 +230,10 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
       } else if (order?.id && checkoutId && checkout.data) {
         await linkAbandonedCheckout(checkoutId, order.id).catch(() => toast.warning('Order created, but the abandoned checkout could not be marked recovered'))
         if (orderSource) await setOrderSource(order.id, orderSource).catch(() => toast.warning('Order created, but its source could not be saved'))
+      } else if (order?.id && liveId && live.data) {
+        // The claims become Ordered and the order's source is Facebook Live; the customer's chat is linked too.
+        await liveLink(live.data.claim_ids, order.id).catch(() => toast.warning('Order created, but the live claims could not be marked ordered'))
+        if (live.data.chat_id) await inboxUpdate(live.data.chat_id, { linked_order_id: order.id }).catch(() => undefined)
       } else if (order?.id && orderSource) {
         await setOrderSource(order.id, orderSource).catch(() => toast.warning('Order created, but its source could not be saved'))
       }
@@ -220,6 +248,11 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
     },
     onSuccess: async (order) => {
       toast.success(`Order ${order?.order_number} created`)
+      // Made from a live: back to that live's claims.
+      if (liveId && live.data) {
+        navigate(`/admin/inbox/live?s=${live.data.session_id}`)
+        return
+      }
       // Started from a chat: link the order to it and go back to the conversation.
       if (conversationId && order?.id) {
         await inboxUpdate(conversationId, { linked_order_id: order.id }).catch(() => toast.warning('Order created, but it could not be linked to the chat'))
@@ -274,6 +307,13 @@ export default function NewOrderPage({ draft, onCreated }: { draft?: ChatOrderDr
         <div className="rounded-lg border bg-card p-3 text-sm">
           From an incomplete checkout · {lead.data.phone}{lead.data.source ? <> · came from <span className="font-medium">{lead.data.source}</span></> : ''}.
           {' '}<span className="text-muted-foreground">The order keeps the visitor's ad source.</span>
+        </div>
+      )}
+      {live.data && (
+        <div className="rounded-lg border bg-card p-3 text-sm" data-testid="live-banner">
+          From the live <span className="font-medium">{live.data.title}</span>{live.data.customer_name ? ` · ${live.data.customer_name}` : ''}
+          {' · '}{live.data.claim_ids.length} {live.data.claim_ids.length === 1 ? 'claim' : 'claims'}.
+          {' '}<span className="text-muted-foreground">Add their phone and address from the chat; the order is marked Facebook Live.</span>
         </div>
       )}
       {cart.data && (

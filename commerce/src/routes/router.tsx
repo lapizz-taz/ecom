@@ -236,6 +236,8 @@ const shared: RouteObject[] = [
       admin('inbox', () => import('@/pages/admin/inbox'), 'inbox.view'),
       admin('inbox/channels', () => import('@/pages/admin/inbox-channels'), MESSAGING_SETUP),
       admin('inbox/comments', () => import('@/pages/admin/inbox-comments'), 'inbox.view'),
+      // Facebook Live selling (SQL 33): codes in live comments become claims, then orders.
+      admin('inbox/live', () => import('@/pages/admin/live-selling'), 'inbox.view'),
       admin('inbox/auto-replies', () => import('@/pages/admin/inbox-auto-replies'), MESSAGING_SETUP),
       // The AI sales agent's pages moved to the AI Messaging workspace (9 Dec 2026); their old addresses still open them.
       moved('inbox/assistant', '/admin/ai/trainer', {

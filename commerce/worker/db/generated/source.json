@@ -1,5 +1,5 @@
 {
-  "migrations": 266,
-  "last": "20261231002000_ai_hold_alerts.sql",
-  "sha256": "fcd495a206c4df9fc4647b5b9cb641399e68a1574a0085bd2775aa99a729b484"
+  "migrations": 267,
+  "last": "20261231002100_live_selling_ad_warnings.sql",
+  "sha256": "5c0fde5814f63b010364bb65ea9c1ccab5c025798902f0298e9ac518c12d29a4"
 }

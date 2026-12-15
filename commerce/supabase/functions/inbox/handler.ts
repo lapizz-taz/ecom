@@ -53,6 +53,7 @@ import {
 import { type InboxEvent, insideReplyWindow, parseWebhook, validSignature } from '../_shared/inbox/parse.ts'
 import { HISTORY_CHATS_PER_CALL, historyFields, parseHistory } from '../_shared/inbox/history.ts'
 import { webhookProblem } from '../_shared/inbox/webhook-log.ts'
+import { liveChatTitle, type LiveCode, liveDm, livePublic, parseLiveComment, type SavedClaim } from '../_shared/live/claims.ts'
 import { MetaApiError } from '../_shared/meta/graph.ts'
 import { logEvent } from '../_shared/monitoring.ts'
 import { REPLY_TEXTS, WHATSAPP_BUTTONS } from '../_shared/notifications/defaults.ts'
@@ -577,11 +578,14 @@ async function webhook(req: Request): Promise<Response> {
 
   // A customer's comment (Comment replies): removal first, then a matching keyword auto reply, else the comment
   // replies. `fresh`: new enough to answer (a late or edited comment is only checked for removal).
-  const automateComment = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }, fresh: boolean) => {
+  // `removalOnly`: a live claim was answered already (Live selling), so only the removal check runs.
+  const automateComment = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }, fresh: boolean, removalOnly = false) => {
     const plan = await rpc<AutomationPlan>(ctx.admin, 'inbox_automation_plan', { p_conversation: r.conversation_id, p_message: r.message_id })
-    const cm = plan.comments
+    const raw = plan.comments
+    const cm = raw && removalOnly ? { ...raw, reply: null, why_not: null } : raw
+    if (removalOnly) plan.replies = []
     // Before SQL 7: moderation and auto replies as before.
-    if (!cm) return fresh ? automate(ctx, c, e, r, plan) : undefined
+    if (!cm) return fresh && !removalOnly ? automate(ctx, c, e, r, plan) : undefined
     const commentId = e.message?.external_id
     if (!commentId || (c.platform !== 'FACEBOOK' && c.platform !== 'INSTAGRAM')) return
     const t = await tokenFor(ctx, c)
@@ -606,6 +610,45 @@ async function webhook(req: Request): Promise<Response> {
     }
     if (ruleWins) return automate(ctx, c, e, r, { replies: plan.replies })
     await sendCommentReplies(ctx.admin, app.app_secret ?? '', t, c, r, cm, decision, fresh, log)
+  }
+
+  /**
+   * Live selling (SQL 33): a top-level comment on the live video of a running live session that names its codes
+   * becomes claims, and one private message asks for the details (Meta allows one per comment). True when it was a
+   * claim (the comment replies then stand aside); false for any other comment, or before SQL 33.
+   */
+  const liveComment = async (ctx: StoreContext, c: Channel, e: InboxEvent, r: { conversation_id: string; message_id: string }): Promise<boolean> => {
+    if (c.platform !== 'FACEBOOK' && c.platform !== 'INSTAGRAM') return false
+    if (!e.post?.id || !e.message?.external_id || e.message.reply_to_external_id) return false
+    const target = await rpc<{ session_id: string; title: string; dm_text: string; public_text: string | null; codes: LiveCode[] } | null>(ctx.admin, 'live_target',
+      { p_channel: c.id, p_post: e.post.id }).catch(() => null)
+    if (!target) return false
+    const items = parseLiveComment(e.message.body, target.codes)
+    if (!items.length) return false
+    const saved = await rpc<SavedClaim[]>(ctx.admin, 'live_claim_save', { p: {
+      session_id: target.session_id, conversation_id: r.conversation_id, message_id: r.message_id, comment_external_id: e.message.external_id,
+      customer_external_id: e.customer?.external_id ?? null, customer_name: e.customer?.name ?? e.message.sender_name ?? null,
+      comment_text: e.message.body ?? '', items,
+    } })
+    const ids = saved.filter((s) => s.claim_id && !s.duplicate).map((s) => s.claim_id!)
+    if (!ids.length) return true
+    const name = e.customer?.name ?? e.message.sender_name ?? null
+    const dm = liveDm(target.dm_text, name, saved)
+    const t = await tokenFor(ctx, c)
+    const base = { conversation_id: r.conversation_id, message_id: r.message_id, log_kind: 'COMMENT_REPLY' as const }
+    let sent: false | { recipient_id: string | null } = false
+    if (dm && t) sent = await autoSend(ctx.admin, app.app_secret ?? '', t, { ...base, text: dm, auto: 'AUTO_REPLY', action: 'PRIVATE', private_reply: true })
+    await rpc(ctx.admin, 'live_claim_dm', { p_ids: ids, p_status: !dm ? 'SKIPPED' : sent ? 'SENT' : 'FAILED',
+      p_error: !dm || sent ? null : t ? 'Meta did not take the private message (see the comment\'s activity)' : 'The Page is not connected',
+      p_thread: sent ? sent.recipient_id : null }).catch(() => undefined)
+    // The chat the message starts knows what was claimed (the team sees it; the AI assistant takes the order from it).
+    if (sent && sent.recipient_id) {
+      await rpc(ctx.admin, 'inbox_referral_save', { p: { channel_id: c.id, thread_key: sent.recipient_id,
+        referral: { source: 'POST', post_id: e.post.id, ref: 'live', title: liveChatTitle(target.title, saved) } } }).catch(() => undefined)
+    }
+    const pub = livePublic(target.public_text, name, saved)
+    if (pub && t) await autoSend(ctx.admin, app.app_secret ?? '', t, { ...base, text: pub, auto: 'AUTO_REPLY', action: 'PUBLIC' })
+    return true
   }
 
   let stored = 0
@@ -694,7 +737,13 @@ async function webhook(req: Request): Promise<Response> {
       }
       // Comments: removal (a late one too), then the replies.
       if (!r.duplicate && r.direction === 'IN' && e.kind === 'COMMENT') {
-        await automateComment(store.ctx, channel, e, r, fresh).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
+        // Live selling first: a claim gets its own private message, so the comment replies stand aside.
+        const claimed = fresh ? await liveComment(store.ctx, channel, e, r).catch((err) => {
+          void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId, message: `Live claim failed: ${(err as Error).message}`,
+            context: { conversation_id: r.conversation_id } })
+          return false
+        }) : false
+        await automateComment(store.ctx, channel, e, r, fresh, claimed).catch((err) => void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId,
           message: `Comment automation failed: ${(err as Error).message}`, context: { conversation_id: r.conversation_id } }))
       }
       // An automation that already answered stands in for the keyword auto replies.

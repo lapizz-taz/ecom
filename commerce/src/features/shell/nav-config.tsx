@@ -176,6 +176,7 @@ export const NAV: NavSection[] = [
               badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET),
             },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
+            { label: 'Live selling', to: '/admin/inbox/live' },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },
             { label: 'Channels', to: '/admin/inbox/channels', permission: MESSAGING_SETUP },
           ]),

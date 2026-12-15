@@ -2799,6 +2799,96 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: inventory_movements rows cannot be 
 CREATE TRIGGER inventory_movements_no_delete BEFORE DELETE ON inventory_movements FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM _flags WHERE name = 'store_reset' AND value = OLD.merchant_id)
 BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_RECORD: inventory_movements rows cannot be deleted; record a correcting entry instead'); END;
 
+CREATE TABLE live_claims (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  session_id TEXT NOT NULL CHECK (length(session_id) = 36),
+  code_id TEXT NOT NULL CHECK (length(code_id) = 36),
+  conversation_id TEXT CHECK (conversation_id IS NULL OR length(conversation_id) = 36),
+  message_id TEXT CHECK (message_id IS NULL OR length(message_id) = 36),
+  comment_external_id TEXT NOT NULL,
+  customer_external_id TEXT,
+  customer_name TEXT,
+  comment_text TEXT,
+  variant_id TEXT CHECK (variant_id IS NULL OR length(variant_id) = 36),
+  option_text TEXT,
+  quantity INTEGER DEFAULT 1 NOT NULL,
+  status TEXT DEFAULT 'NEW' NOT NULL,
+  dm_status TEXT,
+  dm_error TEXT,
+  dm_thread_key TEXT,
+  order_id TEXT CHECK (order_id IS NULL OR length(order_id) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT live_claims_comment_external_id_check CHECK (length(comment_external_id) <= 200),
+  CONSTRAINT live_claims_comment_text_check CHECK (length(comment_text) <= 2000),
+  CONSTRAINT live_claims_customer_external_id_check CHECK (length(customer_external_id) <= 200),
+  CONSTRAINT live_claims_customer_name_check CHECK (length(customer_name) <= 200),
+  CONSTRAINT live_claims_dm_error_check CHECK (length(dm_error) <= 300),
+  CONSTRAINT live_claims_dm_status_check CHECK (dm_status IN ('SENT', 'FAILED', 'SKIPPED')),
+  CONSTRAINT live_claims_dm_thread_key_check CHECK (length(dm_thread_key) <= 200),
+  CONSTRAINT live_claims_option_text_check CHECK (length(option_text) <= 60),
+  CONSTRAINT live_claims_quantity_check CHECK (quantity >= 1 AND quantity <= 99),
+  CONSTRAINT live_claims_status_check CHECK (status IN ('NEW', 'NEEDS_SIZE', 'SOLD_OUT', 'ORDERED', 'CANCELLED')),
+  CONSTRAINT live_claims_code_id_fkey FOREIGN KEY (code_id) REFERENCES live_codes (id) ON DELETE CASCADE,
+  CONSTRAINT live_claims_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
+  CONSTRAINT live_claims_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT live_claims_message_id_fkey FOREIGN KEY (message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
+  CONSTRAINT live_claims_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
+  CONSTRAINT live_claims_session_id_fkey FOREIGN KEY (session_id) REFERENCES live_sessions (id) ON DELETE CASCADE,
+  CONSTRAINT live_claims_variant_id_fkey FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE SET NULL,
+  CONSTRAINT live_claims_session_id_comment_external_id_code_id_key UNIQUE (session_id, comment_external_id, code_id)
+) STRICT;
+
+CREATE TRIGGER live_claims_updated_at AFTER UPDATE ON live_claims FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE live_claims SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
+CREATE TABLE live_codes (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  session_id TEXT NOT NULL CHECK (length(session_id) = 36),
+  code TEXT NOT NULL,
+  product_id TEXT NOT NULL CHECK (length(product_id) = 36),
+  variant_id TEXT CHECK (variant_id IS NULL OR length(variant_id) = 36),
+  max_qty INTEGER,
+  position INTEGER DEFAULT 0 NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT live_codes_max_qty_check CHECK ((max_qty is null) or ((max_qty >= 1) and (max_qty <= 100000))),
+  CONSTRAINT live_codes_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT live_codes_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+  CONSTRAINT live_codes_session_id_fkey FOREIGN KEY (session_id) REFERENCES live_sessions (id) ON DELETE CASCADE,
+  CONSTRAINT live_codes_variant_id_fkey FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE SET NULL,
+  CONSTRAINT live_codes_session_id_code_key UNIQUE (session_id, code)
+) STRICT;
+
+CREATE TABLE live_sessions (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  channel_id TEXT NOT NULL CHECK (length(channel_id) = 36),
+  post_external_id TEXT,
+  title TEXT NOT NULL,
+  status TEXT DEFAULT 'ACTIVE' NOT NULL,
+  dm_text TEXT NOT NULL,
+  public_text TEXT,
+  started_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
+  ended_at TEXT CHECK (ended_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', ended_at) = ended_at),
+  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT live_sessions_dm_text_check CHECK (length(dm_text) >= 1 AND length(dm_text) <= 640),
+  CONSTRAINT live_sessions_post_external_id_check CHECK (length(post_external_id) <= 200),
+  CONSTRAINT live_sessions_public_text_check CHECK (length(public_text) <= 300),
+  CONSTRAINT live_sessions_status_check CHECK (status IN ('ACTIVE', 'ENDED')),
+  CONSTRAINT live_sessions_title_check CHECK (length(trim( title )) >= 1 AND length(trim( title )) <= 120),
+  CONSTRAINT live_sessions_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES inbox_channels (id) ON DELETE CASCADE,
+  CONSTRAINT live_sessions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TRIGGER live_sessions_updated_at AFTER UPDATE ON live_sessions FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE live_sessions SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
 CREATE TABLE marketing_campaigns (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   platform TEXT NOT NULL CHECK (platform IN ('META', 'GOOGLE', 'TIKTOK', 'OTHER')),
@@ -6581,6 +6671,18 @@ CREATE INDEX inventory_movements_reference_idx ON inventory_movements (reference
 CREATE INDEX inventory_movements_type_idx ON inventory_movements (movement_type, created_at desc);
 
 CREATE INDEX inventory_movements_variant_idx ON inventory_movements (variant_id, created_at desc);
+
+CREATE INDEX live_claims_code_idx ON live_claims (code_id) WHERE (status IN ('NEW', 'NEEDS_SIZE', 'ORDERED'));
+
+CREATE INDEX live_claims_customer_idx ON live_claims (session_id, customer_external_id);
+
+CREATE INDEX live_claims_session_idx ON live_claims (session_id, created_at desc);
+
+CREATE INDEX live_codes_session_idx ON live_codes (session_id, position);
+
+CREATE INDEX live_sessions_merchant_idx ON live_sessions (merchant_id, started_at desc);
+
+CREATE UNIQUE INDEX live_sessions_one_active ON live_sessions (channel_id) WHERE (status = 'ACTIVE');
 
 CREATE INDEX marketing_campaigns_merchant_idx ON marketing_campaigns (merchant_id);
 

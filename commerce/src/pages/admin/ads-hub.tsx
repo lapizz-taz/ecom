@@ -18,6 +18,7 @@ import { useDateRange } from '@/hooks/use-date-range'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDate, formatMoney, formatNumber, toNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { adWarning, losingAds } from '@/services/live'
 import { type AdPlatformCode, type AdsCampaign, type AdsReport, adsReport, type CampaignVerdict } from '@/services/marketing'
 
 type Tab = 'dashboard' | 'quality' | 'profit' | 'sales' | 'spend'
@@ -95,7 +96,7 @@ export default function AdsHubPage() {
 
       {report.error ? <ErrorState error={report.error} onRetry={() => report.refetch()} /> : !r ? <CardsSkeleton count={8} /> : (
         <>
-          {tab === 'dashboard' && <Dashboard r={r} onTab={(t) => update({ tab: t })} />}
+          {tab === 'dashboard' && <><LosingAds from={range.from} to={range.to} /><Dashboard r={r} onTab={(t) => update({ tab: t })} /></>}
           {tab === 'quality' && <Quality campaigns={r.campaigns} />}
           {tab === 'profit' && <Profit r={r} />}
           {tab === 'sales' && <Sales r={r} />}
@@ -103,6 +104,56 @@ export default function AdsHubPage() {
         </>
       )}
     </div>
+  )
+}
+
+/** "in the last 7 days" for a range ending today, else its dates. */
+export function periodText(from: string, to: string, today = new Date()): string {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
+  if (to === iso(today)) return days === 1 ? 'today' : `in the last ${days} days`
+  return `between ${formatDate(from)} and ${formatDate(to)}`
+}
+
+/**
+ * Ads that lose money (SQL 33, 15 Dec 2026, the owner's pick): each ad judged on its finished orders, after product
+ * cost, courier charges (returns too) and the spend for those orders. Hidden when no ad is losing.
+ */
+function LosingAds({ from, to }: { from: string; to: string }) {
+  const q = useQuery({ queryKey: ['ads-losing', from, to], queryFn: () => losingAds(from, to), retry: false })
+  const ads = q.data ?? []
+  if (!ads.length) return null
+  const period = periodText(from, to)
+  const lost = ads.filter((a) => a.kind === 'LOSS').reduce((n, a) => n + Math.abs(toNumber(a.profit)), 0)
+  return (
+    <section className="rounded-xl border border-red-500/30 bg-red-500/5 p-4" data-testid="ads-losing">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <AlertTriangle className="size-4 text-red-600" />
+        {ads.length === 1 ? 'One ad needs a look' : `${ads.length} ads need a look`}
+        {lost > 0 && <span className="font-normal text-muted-foreground">· {formatMoney(lost)} lost {period}</span>}
+      </p>
+      <ul className="mt-3 divide-y rounded-lg border bg-card">
+        {ads.slice(0, 8).map((a) => (
+          <li key={a.key} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{a.name}{a.level === 'CAMPAIGN' ? <span className="font-normal text-muted-foreground"> (campaign)</span> : null}</p>
+              {a.campaign_name && a.level === 'AD' && <p className="truncate text-xs text-muted-foreground">{a.campaign_name}</p>}
+              <p className={cn('mt-0.5 text-sm', a.kind === 'LOSS' ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-amber-400')}>
+                {adWarning(a, period, (n) => formatMoney(n))}
+              </p>
+            </div>
+            <dl className="grid shrink-0 grid-cols-3 gap-3 font-mono text-xs tabular-nums sm:w-72">
+              <div><dt className="font-sans text-muted-foreground">Orders</dt><dd>{a.orders}{a.in_progress > 0 ? <span className="block font-sans text-[11px] text-muted-foreground">{a.in_progress} on the way</span> : null}</dd></div>
+              <div><dt className="font-sans text-muted-foreground">Came back</dt><dd>{a.returned} of {a.settled}</dd></div>
+              <div><dt className="font-sans text-muted-foreground">Profit</dt><dd className={toNumber(a.profit) < 0 ? 'text-red-600' : undefined}><Money value={a.profit} signed /></dd></div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Judged on finished orders only (delivered or returned), after product cost, courier charges and the ad spend for those orders. Pause or change these in Meta Ads Manager.
+      </p>
+    </section>
   )
 }
 

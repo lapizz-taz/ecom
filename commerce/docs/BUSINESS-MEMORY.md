@@ -303,6 +303,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - An ads hub: spend, profit, campaign quality.
 - Attribution of each order to Paid, Organic, Direct or Referral.
 - SMS automation.
+- Ads that lose money (15 Dec 2026, the owner's pick; SQL 33 `20261231002100_live_selling_ad_warnings.sql`, not yet run on the live
+  database, not published): the Ads hub's Dashboard opens with "N ads need a look" when an ad's finished orders (delivered or
+  returned) lost money after product cost, courier charges (returns too) and the ad spend for those orders (spend shared by the
+  share of its orders that are finished or cancelled, so orders still on the way are not judged), or when 30% or more of them came
+  back. Each in one sentence ("40% of its finished orders came back; you lost ৳3,200 on it in the last 7 days."), with its orders,
+  how many came back and its profit, for the chosen dates (`report_ads_losing`, marketing.view; Meta ads by ad, other ads by
+  campaign; at least 3 finished orders). Hidden when no ad is losing. Pausing stays in Meta Ads Manager.
 
 **Messaging**
 - The names under Messaging (9 Dec 2026, at the owner's word; published 9 Dec 2026, live e3469e0, its build passed; no SQL): the row "Unified Inbox" that sat over
@@ -1471,6 +1478,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     sends products, safe sending until when, and its last 5 holds with how long each lasted. Counts and times only.
   - Tested: `supabase/tests/db/ai-hold-alerts.test.ts` (6, Postgres and the Cloudflare copy), `push/handler.test.ts`,
     `ai-controls.test.ts`, `ai-billing.test.ts`. Not tried with a real phone notification or a real Meta hold.
+- Facebook Live selling (15 Dec 2026, the owner's pick; SQL 33, not yet run on the live database, not published): Messaging → Live
+  selling (`/admin/inbox/live`, inbox.view; starting, changing and ending a live need inbox.manage, orders orders.create). A manager
+  starts a live for a Page before going live (the Page's next live video: the first comment on a live video connects it) or for one
+  already on, with product codes ("R12" = a product; optional "Sell up to"), the message customers get ({name}, {items}; English by
+  default, the shop's own words) and an optional reply under the comment. A top-level comment on that video naming codes ("R12 7",
+  "r-12 size m 2ta", "N5, R12 7", Bangla digits) becomes claims (`_shared/live/claims.ts`: the size or colour matched against the
+  product's own, how many from x2, 2pcs, 2 ta, 2টা, qty 2 or a bare 2 to 20 that is not a size); the codes are the shop's own, so this
+  is exact reading, not the AI deciding. Each comment gets one private message (Meta allows one per comment) with what was claimed,
+  a size question where none was written and what is sold out; the comment replies stand aside for a claim (bad-word removal still
+  runs). "Sell up to" and the stock stop claims past them (Sold out), checked one comment at a time. The chat the message starts
+  carries "Claimed in the live …", so the team sees it and the AI assistant, when on, takes exactly that order. The page counts
+  claims, customers, waiting, orders made and claimed value (every 5 s while live), each code's progress, and lists the claims
+  (Waiting, Needs size, Ordered, Sold out, Cancelled) with Choose size, Chat, Make order and Cancel. Make order opens New Order with
+  the customer's name and all their open claims in that live as one order; creating it marks them Ordered, links the chat, and the
+  order's source is Facebook Live. Tested: `claims.test.ts`, `supabase/tests/db/live-selling.test.ts` (Postgres and the Cloudflare
+  copy). Not tried with a real live video or Meta.
+
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
 - Customers, with a district map.

@@ -181,6 +181,11 @@ const quote = (t: string | undefined, n: number) => (t ? `"${t.replace(/\s+/g, '
 export function adSection(c: AiContext, memory: Memory): string {
   const a = c.ad
   if (!a || !['AD', 'POST', 'PRODUCT'].includes(a.source)) return ''
+  // Live selling (SQL 33): the shop's private message after a comment that claimed products in its live video.
+  if (a.ref === 'live' && a.title) {
+    return `WHERE THIS CHAT STARTED\nThe customer commented in the shop's live video and the shop sent them a message about it. ${quote(a.title, 280)}.\n`
+      + 'They want exactly these: search for each product, then take the order with prepare_order (ask only for what is missing: their name, mobile number, address with area, and a size or colour where one is not chosen). Do not offer other products unless they ask.'
+  }
   const what = a.source === 'AD' ? 'one of the shop\'s ads' : a.source === 'POST' ? 'one of the shop\'s posts' : 'a product in the shop\'s catalog'
   const lines = [`The customer started this chat from ${what}.`]
   const title = a.title ?? a.ad_name
