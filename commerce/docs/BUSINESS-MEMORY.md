@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 13 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## What Fullfilio is
 
@@ -303,8 +303,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - An ads hub: spend, profit, campaign quality.
 - Attribution of each order to Paid, Organic, Direct or Referral.
 - SMS automation.
-- Ads that lose money (15 Dec 2026, the owner's pick; SQL 33 `20261231002100_live_selling_ad_warnings.sql`, not yet run on the live
-  database, not published): the Ads hub's Dashboard opens with "N ads need a look" when an ad's finished orders (delivered or
+- Ads that lose money (15 Dec 2026, the owner's pick; SQL 33 `20261231002100_live_selling_ad_warnings.sql`, run on the live
+  database by the owner, checked; published 15 Dec 2026, live f52bef1, its build passed): the Ads hub's Dashboard opens with "N ads need a look" when an ad's finished orders (delivered or
   returned) lost money after product cost, courier charges (returns too) and the ad spend for those orders (spend shared by the
   share of its orders that are finished or cancelled, so orders still on the way are not judged), or when 30% or more of them came
   back. Each in one sentence ("40% of its finished orders came back; you lost ৳3,200 on it in the last 7 days."), with its orders,
@@ -1478,7 +1478,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     sends products, safe sending until when, and its last 5 holds with how long each lasted. Counts and times only.
   - Tested: `supabase/tests/db/ai-hold-alerts.test.ts` (6, Postgres and the Cloudflare copy), `push/handler.test.ts`,
     `ai-controls.test.ts`, `ai-billing.test.ts`. Not tried with a real phone notification or a real Meta hold.
-- Facebook Live selling (15 Dec 2026, the owner's pick; SQL 33, not yet run on the live database, not published): Messaging → Live
+- Facebook Live selling (15 Dec 2026, the owner's pick; SQL 33 run on the live database by the owner, checked; published 15 Dec 2026, live f52bef1, its build passed): Messaging → Live
   selling (`/admin/inbox/live`, inbox.view; starting, changing and ending a live need inbox.manage, orders orders.create). A manager
   starts a live for a Page before going live (the Page's next live video: the first comment on a live video connects it) or for one
   already on, with product codes ("R12" = a product; optional "Sell up to"), the message customers get ({name}, {items}; English by
@@ -1495,12 +1495,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   order's source is Facebook Live. Tested: `claims.test.ts`, `supabase/tests/db/live-selling.test.ts` (Postgres and the Cloudflare
   copy). Not tried with a real live video or Meta.
 
-- Five screens from the owner's pictures (15 Dec 2026; no SQL; not published): Device approvals has its two switches as two rows
+- Five screens from the owner's pictures (15 Dec 2026; no SQL; published 15 Dec 2026, live f52bef1, its build passed): Device approvals has its two switches as two rows
   with the switch on the right of each; Team Rhythm's "Block work during breaks" is in line with the other settings (no indent; it says
   to turn on Require check-in first while that is off); Fullfilio AI's test page has "Answer with" and its line under each other (the
   line no longer covered the box); the AI answers "kokhon porjonto order neya hoy?" (orders are taken here in the chat at any time)
   instead of handing it to the team; the picking list shows each product's picture (the line's own, else the variant's or the
-  product's photo), name, size, SKU, orders and a large quantity box, also when printed; the chat's action row (Status, Invoice,
+  product's photo), then the name and one grey line with size, SKU and orders, the quantity as ×2 and a small tick box at the end
+  (made quieter at the owner's word, "more minimal"), also when printed; the chat's action row (Status, Invoice,
   Follow up, order, tags, customer, reminder, 24 hours left) has one height and corner and lines up with the message box, with the
   three named buttons as icons on a phone.
 
