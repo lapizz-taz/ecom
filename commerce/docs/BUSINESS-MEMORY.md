@@ -19,8 +19,8 @@ own, or with the seller's Shopify or WooCommerce store.
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
-- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a card in the logo's blue (dark until 15 Dec 2026, then blue at the owner's word), lighter at the top,
-  a bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
+- The new-order notification ask (14 Dec 2026, the owner's video; not published yet): a dark card whose top glows sky blue (the owner's pick, 15 Dec 2026), a sky-blue
+  bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
   (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's
   browser, which gets the install guide first).
 - The dashboard's top (14 Dec 2026, the owner's reference; not published yet): "Good evening, Taz" (Dhaka time, first name) with
