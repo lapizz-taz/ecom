@@ -23,7 +23,7 @@ own, or with the seller's Shopify or WooCommerce store.
   tried an all-blue card and sky blue on 15 Dec 2026 and kept this), a blue bell drawn in code that swings every few seconds (still with reduced motion), "Never miss an order", Not now / Turn on
   (`src/features/shell/notify-ask.tsx`). Shown once per device in the installed app and now on computers too (not in a phone's
   browser, which gets the install guide first).
-- A dashboard top with a greeting and a large Sales card (14 Dec 2026, published 15 Dec 2026, live b01521b) was taken back
+- A dashboard top with a greeting and a large Sales card (14 Dec 2026, published 15 Dec 2026, live b01521b) was taken back (live 4c9b6a4, its build passed)
   the same day at the owner's word ("I want the old dashboard design"); the dashboard is as below.
 - The admin's look (unslop, since 5 Dec 2026; admin and Super Admin only, `html.admin` in `index.css`; stores keep their own):
   Instrument Sans with Geist Mono for order numbers, counts and figures, a warm graphite grey, the logo's blue (#2142e7, dark
