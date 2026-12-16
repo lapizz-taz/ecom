@@ -5,7 +5,7 @@ import { Wordmark } from '@/components/brand/logo'
 import { SocialLinks } from '@/components/brand/social'
 import { applySeo } from '@/features/storefront/seo-head'
 import { captureNavigation } from '@/lib/attribution'
-import { siteHead } from './site-head'
+import { siteHead, type SiteOffer } from './site-head'
 import { trackSite } from './site-pixel'
 import { SUPPORT_EMAIL } from './site-meta'
 
@@ -79,6 +79,14 @@ const NAV: Array<[string, string]> = [
 const FOOTER: Array<[string, Array<[string, string]>]> = [
   ['Product', [['Orders', '/#orders'], ['Couriers', '/#couriers'], ['Fraud check', '/#fraud'], ['Store', '/#store'], ['Pricing', '/#pricing']]],
   ['Features', [['Shopify & WooCommerce', '/#integrations'], ['Theme editor', '/#store'], ['Insights', '/#insights'], ['Changelog', '/#changelog']]],
+  ['Guides', [
+    ['Order management software', '/blog/best-order-management-software-bangladesh'],
+    ['Shopify orders', '/blog/shopify-order-management-bangladesh'],
+    ['WooCommerce orders', '/blog/woocommerce-order-management-bangladesh'],
+    ['Stock management', '/blog/inventory-management-online-sellers-bangladesh'],
+    ['Reduce returns (RTS)', '/blog/reduce-rts-bangladesh'],
+    ['AI sales agent', '/blog/messenger-ai-sales-agent-bangladesh'],
+  ]],
   ['Account', [['Sign up', '/start'], ['Log in', '/admin/login'], ['Forgot password', '/admin/forgot-password']]],
   ['Company', [['Blog', '/blog'], ['Contact us', '/contact'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Data deletion', '/data-deletion']]],
 ]
@@ -122,8 +130,8 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-(--s-line)">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-[1fr_repeat(4,auto)] sm:gap-16">
-        <div className="text-(--s-fg)"><Wordmark className="h-4" /></div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-5 py-14 sm:grid-cols-3 lg:grid-cols-[1fr_repeat(5,auto)] lg:gap-14">
+        <div className="col-span-2 text-(--s-fg) sm:col-span-3 lg:col-span-1"><Wordmark className="h-4" /></div>
         {FOOTER.map(([h, links]) => (
           <div key={h}>
             <p className="text-[13px] font-medium">{h}</p>
@@ -149,11 +157,13 @@ export function SiteFooter() {
  * click; the first page's comes from the Worker (worker/site.ts). An address the website does
  * not have keeps search engines out.
  */
-export function useSiteHead(fallbackTitle: string) {
+export function useSiteHead(fallbackTitle: string, offers?: SiteOffer[]) {
   const { pathname } = useLocation()
+  // The plans' prices go in the home page's structured data once loaded (the Worker sends them too).
+  const offerKey = JSON.stringify(offers ?? [])
   useEffect(() => {
-    applySeo(siteHead(pathname) ?? { status: 404, title: fallbackTitle, robots: 'noindex' })
-  }, [pathname, fallbackTitle])
+    applySeo(siteHead(pathname, undefined, JSON.parse(offerKey) as SiteOffer[]) ?? { status: 404, title: fallbackTitle, robots: 'noindex' })
+  }, [pathname, fallbackTitle, offerKey])
 }
 
 /** A website page: header, content, footer; sets the page's head. */

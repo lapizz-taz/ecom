@@ -38,9 +38,14 @@ export interface SitePageMeta {
   published?: string
   /** Last real change, for sitemap.xml. */
   modified?: string
+  /** The page's own picture for sharing (posts), else SITE_IMAGE. */
+  image?: string
 }
 
 const LEGAL_UPDATED = '2026-10-17'
+/** The home page's last real change (copy, sections, pricing), for sitemap.xml. */
+const HOME_UPDATED = '2026-12-16'
+const CONTACT_UPDATED = '2026-12-05'
 
 const POST_PAGES: SitePageMeta[] = POSTS.map((p) => ({
   path: `/blog/${p.slug}`,
@@ -49,16 +54,18 @@ const POST_PAGES: SitePageMeta[] = POSTS.map((p) => ({
   name: p.title,
   kind: 'post',
   published: p.date,
-  modified: p.date,
+  modified: p.updated ?? p.date,
+  image: p.image,
 }))
 
 export const SITE_PAGES: SitePageMeta[] = [
   {
     path: '/',
     title: 'Fullfilio | Order Management for COD Sellers in Bangladesh',
-    description: 'Orders, courier booking, fraud checks, stock and profit in one place. Built for cash-on-delivery online sellers in Bangladesh. Works with Shopify and WooCommerce.',
+    description: 'Orders, courier booking, fraud checks, stock and profit in one place, for cash-on-delivery sellers in Bangladesh. Works with Shopify and WooCommerce.',
     name: 'Fullfilio',
     kind: 'home',
+    modified: HOME_UPDATED,
   },
   {
     path: '/blog',
@@ -66,20 +73,21 @@ export const SITE_PAGES: SitePageMeta[] = [
     description: 'Practical guides for online sellers in Bangladesh: stop fake COD orders, book couriers in bulk, handle returns (RTS) and sync Shopify or WooCommerce.',
     name: 'Blog',
     kind: 'blog',
-    modified: POSTS[0]?.date,
+    modified: POSTS.map((p) => p.updated ?? p.date).sort().at(-1),
   },
   ...POST_PAGES,
   {
     path: '/contact',
     title: 'Contact Fullfilio | Plans, Setup and Support',
-    description: 'Questions about plans, moving from another tool, or connecting Shopify or WooCommerce? Send the Fullfilio team a message and a person replies by e-mail or phone.',
+    description: 'Questions about plans, moving from another tool, or connecting Shopify or WooCommerce? Message the Fullfilio team and a person replies.',
     name: 'Contact',
     kind: 'contact',
+    modified: CONTACT_UPDATED,
   },
   {
     path: '/privacy',
     title: 'Privacy Policy | Fullfilio',
-    description: 'What information Fullfilio handles for online stores in Bangladesh and their customers, why, how Facebook, Instagram and WhatsApp data is used, and your choices.',
+    description: 'What Fullfilio handles for online stores in Bangladesh and their customers, how Facebook, Instagram and WhatsApp data is used, and your choices.',
     name: 'Privacy policy',
     kind: 'legal',
     modified: '2026-11-01',
@@ -95,7 +103,7 @@ export const SITE_PAGES: SitePageMeta[] = [
   {
     path: '/data-deletion',
     title: 'Data Deletion Instructions | Fullfilio',
-    description: 'How to remove the information Fullfilio holds, including Facebook, Instagram and WhatsApp data: disconnect, remove the app, or ask us to delete it within 30 days.',
+    description: 'How to remove what Fullfilio holds, including Facebook, Instagram and WhatsApp data: disconnect, remove the app, or ask us to delete it in 30 days.',
     name: 'Data deletion instructions',
     kind: 'legal',
     modified: LEGAL_UPDATED,

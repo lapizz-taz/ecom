@@ -6,7 +6,7 @@
 // does not run JavaScript reads the same headings and text a visitor sees. www and old
 // addresses answer 301 to the one canonical address; an address the website does not have
 // answers 404. sitemap.xml, robots.txt and llms.txt list the public pages.
-import { siteHead, type SiteHead } from '../src/features/site/site-head.ts'
+import { siteHead, type SiteHead, type SiteOffer } from '../src/features/site/site-head.ts'
 import { SITE_NAME, SITE_PAGES, SITE_TAGLINE, siteFile, siteFileMark } from '../src/features/site/site-meta.ts'
 
 interface SiteEnv {
@@ -52,9 +52,21 @@ export function isCanonicalHost(url: URL, env: Pick<SiteEnv, 'PLATFORM_URL'>): b
   return url.hostname.toLowerCase() === platformHostname(env)
 }
 
-/** The page's head, or null when the website has no page at this address. */
-export function pageHead(url: URL, env: Pick<SiteEnv, 'PLATFORM_URL'>): SiteHead | null {
-  return siteHead(url.pathname, siteOrigin(env, url))
+/** The page's head, or null when the website has no page at this address. The home page carries the plans' prices. */
+export function pageHead(url: URL, env: Pick<SiteEnv, 'PLATFORM_URL'>, offers?: SiteOffer[] | null): SiteHead | null {
+  return siteHead(url.pathname, siteOrigin(env, url), offers ?? undefined)
+}
+
+/** The plans with their prices, read from the database at build time (scripts/prerender-site.mjs), or null. */
+export async function siteOffers(env: Pick<SiteEnv, 'ASSETS'>, url: URL): Promise<SiteOffer[] | null> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL('/_site/offers.json', url)))
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null
+    const list = await res.json() as unknown
+    return Array.isArray(list) ? list.filter((o): o is SiteOffer => !!o && typeof o.name === 'string' && Number.isFinite(Number(o.price))) : null
+  } catch {
+    return null
+  }
 }
 
 /** The page's HTML made at build time, or null (not built, or another file came back). */
