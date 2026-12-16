@@ -1504,11 +1504,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (made quieter at the owner's word, "more minimal"), also when printed; the chat's action row (Status, Invoice,
   Follow up, order, tags, customer, reminder, 24 hours left) has one height and corner and lines up with the message box, with the
   three named buttons as icons on a phone.
-- How to connect your Meta ad account (16 Dec 2026, the owner's ask; no SQL; not published): Ads hub → Meta Ads accounts and the Add
+- How to connect your Meta ad account (16 Dec 2026, the owner's ask; no SQL; published 16 Dec 2026, live f122be9, its build passed): Ads hub → Meta Ads accounts and the Add
   account window have a guide that folds open (`src/features/marketing/meta-connect-guide.tsx`; open to start with while no account
   is connected): 1 make a Meta app (App ID, App Secret, optional), 2 add a system user in Business settings, 3 assign it the ad account
   (View performance) and the app, 4 generate a token (expiry Never, ads_read), 5 the ad account ID from Ads Manager without act_,
   6 paste, Test Connection, Create; then what to do for the three common errors.
+- Web Orders row actions (16 Dec 2026, the owner's picture; no SQL; published 16 Dec 2026, live f122be9, its build passed): no WhatsApp logo
+  in the row's actions (the number itself still offers WhatsApp and Copy); on a phone Call, Status and Approve share the row's width at
+  one height, each with its name, Approve without the glow (WebRowActions `wide`); on a computer the same buttons as before, without the logo.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
