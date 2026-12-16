@@ -1544,14 +1544,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     Edit rack also lists the products on each shelf, top shelf first, with "+ Add product" per shelf and × to take one off; tapping a
     shelf marks it on the rack in the picture. A new rack gets its products once it is added.
   - Sides, zoom and the Add product fix (16 Dec 2026, the owner's list; published 16 Dec 2026, live 996cd7e, its build passed; SQL 35
-    `20261231002300_warehouse_sides.sql`, safe to run again, run after SQL 34, handed to the owner to run). The bug: Save in Add product
+    `20261231002300_warehouse_sides.sql`, safe to run again, run after SQL 34; run on the live database by the owner, 16 Dec 2026). The bug: Save in Add product
     opened from Edit rack also submitted Edit rack (React passes a portal's submit to the outer form), so both closed and the rack was
     saved; FormDialog now stops the submit at its own form (every nested form dialog in the app). New: a place can be Left, Middle or
     Right on its shelf, or anywhere (product_locations.side; left and right as the rack is seen on the map), shown as "Rack 2 · Shelf 3 ·
     Left" everywhere, packing included; tapping a shelf's left, middle or right on the selected rack (main map, Edit rack) opens Add
     product for that spot; Add product has the rack in 3D to pick it, shelf + / − and Left / Middle / Right / Anywhere; the map zooms
     with the mouse wheel or a pinch, moves by dragging (one finger on a phone only once zoomed in) and has + / − / whole-floor buttons;
-    each shelf in the rack panel and Edit rack opens into Left, Middle and Right with + and ×. Before SQL 35 is run the side is not saved.
+    each shelf in the rack panel and Edit rack opens into Left, Middle and Right with + and ×.
     Tested: `packing-warehouse.test.ts` (5, Postgres) and a browser run on sample data.
 
 **Operations**
