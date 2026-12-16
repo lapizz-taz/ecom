@@ -184,7 +184,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
       </ul>
 
       {/* Inside the page, under the items: the progress and the two actions. */}
-      <div className="sticky bottom-0 z-10 mt-2 rounded-xl border bg-card/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="sticky bottom-0 z-10 mt-2 rounded-xl border bg-card/95 py-2 pr-4 pl-11 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground"><span className="font-mono font-medium text-foreground tabular-nums">{packedUnits}</span> of <span className="font-mono tabular-nums">{units}</span> packed</p>
