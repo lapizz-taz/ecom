@@ -1513,6 +1513,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   row has only two small icon buttons, Call (phone) and WhatsApp (a plain chat bubble, not the brand logo, at the owner's word), 28 px,
   no words; Status and Approve are not in the phone row (the order page has them). The phone number's menu shows WhatsApp with the same
   plain icon. On a computer the row keeps Call, Status and Approve (WebRowActions `wide` is the phone).
+- Packing mode, the warehouse map and AI rack photos (16 Dec 2026, the owner's ask; built, not published; SQL 34
+  `20261231002200_packing_warehouse.sql`, safe to run again, run after SQL 33, not run on the live database yet). The owner chose the map with
+  AI photos over a true 3D scan (an outside paid service, quality not promised), and Ready to ship when an order is packed.
+  - Packing (Approved Orders → Packing, `/admin/packing`, orders.fulfill): approved orders not packed yet (Confirmed, Processing, Packing),
+    oldest approval first (`packing_queue`); Start packing takes the oldest one nobody else has (`packing_claim`: others see "Rima is
+    packing" for 15 minutes). One order at a time on the phone: each product as a big picture (the line's, else the size or colour's, else
+    the product's main photo), name, size or colour, SKU, ×quantity (blue when more than one), its place ("Rack B · Shelf 3", tap for Where
+    is it) and the customer's note; tap a card to tick it; Ready to ship when all are ticked (`packing_done`: the same checks as Scan
+    parcels → RTS, logged as a packing-desk scan and PACKED in the order's history), then the next order opens. Skip goes to the next.
+  - Warehouse map (Inventory → Warehouse Map, `/admin/warehouse`, inventory.view; changes inventory.adjust): racks on a floor grid (name,
+    place, length, depth, 1 to 12 shelves) drawn in 3D in code (`src/features/warehouse/warehouse-3d.tsx`, SVG; or From above). One place
+    per product or per size/colour (`product_locations`: rack, shelf counted from the bottom, a mark on the rack's photo). Where is it:
+    search a product or SKU, the rack lights in the logo's blue with its shelf and a pin, and the rack's photo shows the mark
+    (`WhereDialog`). Rack photos are kept in the database as a smaller JPEG (up to about 650 KB, 300 per store), staff only. Free.
+  - AI rack photos: a photo of a rack → the AI model (Super Admin's AI models) reads it against the catalog (up to 400 products), says
+    which are on it, the shelf and where in the photo, then checks up to 8 against their own photos (`_shared/warehouse/scan.ts`, the
+    `warehouse` server function); the team ticks what is right, fixes shelves and saves. Off until an owner or manager turns it on
+    (settings.manage), Super Admin can switch the feature `warehouse_ai` off per plan or store (in every plan to start), 200 scans per
+    store per month (`warehouse_ai_scans`). Not tried with a real AI model or a real rack yet.
+  - Tested: `supabase/tests/db/packing-warehouse.test.ts` (5, Postgres), `scan.test.ts` (stand-in model), menu test (65 pages).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.

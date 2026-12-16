@@ -578,6 +578,12 @@ html.admin svg.lucide {
   outline-offset: 1px;
 }
 
+/* Warehouse map: the pin over the rack "Where is it" found. */
+@keyframes pin-drop {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 /* Camera scanner: the guide box flashes when a code is read. */
 @keyframes scan-hit {
   0% { border-color: rgb(34 197 94); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgb(34 197 94 / 0.6); }

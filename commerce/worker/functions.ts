@@ -27,6 +27,7 @@ import push from '../supabase/functions/push/handler.ts'
 import siteApi from '../supabase/functions/site-api/handler.ts'
 import sms from '../supabase/functions/sms/handler.ts'
 import voicedrive from '../supabase/functions/voicedrive/handler.ts'
+import warehouse from '../supabase/functions/warehouse/handler.ts'
 
 export type Handler = (req: Request) => Promise<Response>
 
@@ -59,4 +60,5 @@ export const FUNCTIONS: Record<string, Handler> = {
   'site-api': siteApi,
   'sms': sms,
   'voicedrive': voicedrive,
+  'warehouse': warehouse,
 }

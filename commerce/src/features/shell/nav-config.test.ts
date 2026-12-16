@@ -14,7 +14,8 @@ describe('the merged menu', () => {
     // One entry per page: the tabs of a page are found on the page itself. The AI sales agent's six pages left
     // Messaging for the AI Messaging workspace on 9 Dec 2026 (67 before).
     // 62 since Messages and Unified Inbox (two views of the one inbox page) are two rows under Messaging, at the owner's word; 63 since Live selling (15 Dec 2026).
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(63)
+    // 65 since Packing (Approved Orders) and Warehouse Map (Inventory), 16 Dec 2026.
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(65)
   })
 
   it('keeps Messaging for chats and comments, and puts SMS, Email and WhatsApp in Marketing Messages, each behind the permission it had', () => {
