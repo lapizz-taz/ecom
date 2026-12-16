@@ -619,7 +619,7 @@ export function OrdersPage({ view }: { view: View }) {
           mobileRow={(o) => (
             <OrderMobileRow o={o} view={view} meta={statusMeta.get(o.review_status)}
               actions={view === 'web' ? (
-                <WebRowActions o={o} statuses={reviewStatuses.data ?? []} canSet={can('orders.update')} canApprove={can('orders.status')}
+                <WebRowActions o={o} statuses={reviewStatuses.data ?? []} canSet={can('orders.update')} canApprove={can('orders.status')} wide
                   busy={approve.isPending || quickStatus.isPending}
                   onStatus={(code) => chooseStatus([o.id], code)} onApprove={() => approve.mutate({ ids: [o.id] })} />
               ) : (
@@ -813,7 +813,11 @@ function StageCell({ o, meta }: { o: OrderListItem; meta: ReviewStatus | undefin
   )
 }
 
-function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onApprove }: {
+/**
+ * A web order's row actions: Call, the call status and Approve. WhatsApp is not here: the number itself offers it
+ * (and Copy). On a phone (`wide`) the three share the row's full width at one height.
+ */
+function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onApprove, wide = false }: {
   o: OrderListItem
   statuses: ReviewStatus[]
   canSet: boolean
@@ -821,23 +825,29 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
   busy: boolean
   onStatus: (code: string) => void
   onApprove: () => void
+  wide?: boolean
 }) {
   const closed = CLOSED.includes(o.status)
   const approved = o.stage !== 'WEB'
-  const wa = waNumber(o.customer_phone)
+  const btn = wide ? 'h-9 flex-1 gap-1.5 px-3 text-[13px]' : 'h-7 gap-1 px-2 text-xs'
   return (
-    <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-      <Button size="icon-sm" variant="ghost" asChild><OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone /></OrderCallLink></Button>
-      {wa && <Button size="icon-sm" variant="ghost" asChild><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={16} decorative /></a></Button>}
+    <div className={cn('flex items-center gap-1.5', wide ? 'w-full' : 'justify-end')} onClick={(e) => e.stopPropagation()}>
+      {wide ? (
+        <Button size="sm" variant="outline" className={btn} asChild>
+          <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone className="size-3.5" /> Call</OrderCallLink>
+        </Button>
+      ) : (
+        <Button size="icon-sm" variant="ghost" asChild><OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone /></OrderCallLink></Button>
+      )}
       {approved && (
-        <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" asChild title="Approved already: open it to see where it is now">
+        <Button size="sm" variant="outline" className={btn} asChild title="Approved already: open it to see where it is now">
           <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
         </Button>
       )}
       {canSet && !approved && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" aria-label="Call status">Status <ChevronDown className="size-3" /></Button>
+            <Button size="sm" variant="outline" className={cn(btn, wide && 'justify-between')} aria-label="Call status">Status <ChevronDown className="size-3.5 text-muted-foreground" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             {statuses.filter((s) => !closed || s.closes_order).map((s) => (
@@ -848,7 +858,9 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      {canApprove && !closed && !approved && <Button size="sm" className="h-7" disabled={busy} onClick={onApprove}>Approve</Button>}
+      {canApprove && !closed && !approved && (
+        <Button size="sm" className={cn(btn, wide && 'shadow-none')} disabled={busy} onClick={onApprove}><Check className="size-3.5" /> Approve</Button>
+      )}
     </div>
   )
 }
@@ -930,7 +942,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
         {/* Approved Orders: the ⋯ menu at the end of the status line, not on a line of its own. */}
         {actions && view !== 'web' && <span className="-my-1.5 ml-auto">{actions}</span>}
       </div>
-      {actions && view === 'web' && <div className="flex justify-start pt-1 [&>div]:justify-start">{actions}</div>}
+      {actions && view === 'web' && <div className="flex pt-2">{actions}</div>}
     </div>
   )
 }
