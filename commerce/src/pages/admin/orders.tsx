@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, PackageCheck, Phone, Plus, Printer,
+  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
   ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
@@ -814,8 +814,8 @@ function StageCell({ o, meta }: { o: OrderListItem; meta: ReviewStatus | undefin
 }
 
 /**
- * A web order's row actions: Call, the call status and Approve. WhatsApp is not here: the number itself offers it
- * (and Copy). On a phone (`wide`) the three share the row's full width at one height.
+ * A web order's row actions. Computer: Call, the call status and Approve. Phone (`wide`): only Call and WhatsApp,
+ * as plain line icons; the call status and Approve are on the order page.
  */
 function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onApprove, wide = false }: {
   o: OrderListItem
@@ -829,16 +829,21 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
 }) {
   const closed = CLOSED.includes(o.status)
   const approved = o.stage !== 'WEB'
-  const btn = wide ? 'h-9 flex-1 gap-1.5 px-3 text-[13px]' : 'h-7 gap-1 px-2 text-xs'
+  const btn = 'h-7 gap-1 px-2 text-xs'
+  // Phone: only Call and WhatsApp, two quiet line icons (the owner, 16 Dec 2026). Status and Approve are on the order page.
+  if (wide) {
+    const wa = waNumber(o.customer_phone)
+    const quiet = 'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px] text-foreground transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground'
+    return (
+      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+        <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER" className={quiet}><Phone /> Call</OrderCallLink>
+        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className={quiet}><MessageCircle /> WhatsApp</a>}
+      </div>
+    )
+  }
   return (
-    <div className={cn('flex items-center gap-1.5', wide ? 'w-full' : 'justify-end')} onClick={(e) => e.stopPropagation()}>
-      {wide ? (
-        <Button size="sm" variant="outline" className={btn} asChild>
-          <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone className="size-3.5" /> Call</OrderCallLink>
-        </Button>
-      ) : (
-        <Button size="icon-sm" variant="ghost" asChild><OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone /></OrderCallLink></Button>
-      )}
+    <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+      <Button size="icon-sm" variant="ghost" asChild><OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER"><Phone /></OrderCallLink></Button>
       {approved && (
         <Button size="sm" variant="outline" className={btn} asChild title="Approved already: open it to see where it is now">
           <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
@@ -847,7 +852,7 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
       {canSet && !approved && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className={cn(btn, wide && 'justify-between')} aria-label="Call status">Status <ChevronDown className="size-3.5 text-muted-foreground" /></Button>
+            <Button size="sm" variant="outline" className={btn} aria-label="Call status">Status <ChevronDown className="size-3.5 text-muted-foreground" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             {statuses.filter((s) => !closed || s.closes_order).map((s) => (
@@ -859,7 +864,7 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
         </DropdownMenu>
       )}
       {canApprove && !closed && !approved && (
-        <Button size="sm" className={cn(btn, wide && 'shadow-none')} disabled={busy} onClick={onApprove}><Check className="size-3.5" /> Approve</Button>
+        <Button size="sm" className={btn} disabled={busy} onClick={onApprove}><Check className="size-3.5" /> Approve</Button>
       )}
     </div>
   )
