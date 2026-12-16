@@ -1509,9 +1509,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   is connected): 1 make a Meta app (App ID, App Secret, optional), 2 add a system user in Business settings, 3 assign it the ad account
   (View performance) and the app, 4 generate a token (expiry Never, ads_read), 5 the ad account ID from Ads Manager without act_,
   6 paste, Test Connection, Create; then what to do for the three common errors.
-- Web Orders row actions (16 Dec 2026, the owner's picture; no SQL; published 16 Dec 2026, live f122be9, its build passed): no WhatsApp logo
-  in the row's actions (the number itself still offers WhatsApp and Copy); on a phone Call, Status and Approve share the row's width at
-  one height, each with its name, Approve without the glow (WebRowActions `wide`); on a computer the same buttons as before, without the logo.
+- Web Orders row actions (16 Dec 2026, the owner's pictures; no SQL; published 16 Dec 2026, live 70b8c08, its build passed): on a phone each
+  row has only two small icon buttons, Call (phone) and WhatsApp (a plain chat bubble, not the brand logo, at the owner's word), 28 px,
+  no words; Status and Approve are not in the phone row (the order page has them). The phone number's menu shows WhatsApp with the same
+  plain icon. On a computer the row keeps Call, Status and Approve (WebRowActions `wide` is the phone).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
