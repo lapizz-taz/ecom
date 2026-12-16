@@ -378,7 +378,11 @@ export async function dismissDuplicate(orderId: string) {
 export async function markLabelsPrinted(orderIds: string[], format: string, sort?: string) {
   const args: Record<string, unknown> = { p_order_ids: orderIds, p_format: format }
   if (sort && sort !== 'LISTED') args.p_sort = sort
-  const { data, error } = await supabase.rpc('mark_labels_printed', args as never)
+  let { data, error } = await supabase.rpc('mark_labels_printed', args as never)
+  // Before SQL 38 the database has no print order yet: record the print the old way.
+  if (error && args.p_sort && (error.code === 'PGRST202' || /p_sort|function .*does not exist/i.test(error.message ?? ''))) {
+    ({ data, error } = await supabase.rpc('mark_labels_printed', { p_order_ids: orderIds, p_format: format }))
+  }
   if (error) throw error
   return fromJson<{ printed: number; reprinted: number; skipped: Array<{ order_number: string; reason: string }> }>(data)
 }
