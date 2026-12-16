@@ -27,6 +27,7 @@ import {
   type MetaSyncRun, type MetaTestResult, saveMetaAccount, setMetaTax, syncMeta, testMetaAccount,
 } from '@/services/marketing'
 import { BrandName } from '@/components/brand/brand-logo'
+import { MetaConnectGuide } from './meta-connect-guide'
 
 const SYNC_PROBLEM: Record<string, string> = {
   TOKEN_INVALID: 'The access token stopped working (expired or revoked). Edit the account and paste a new one.',
@@ -154,6 +155,7 @@ export function MetaAccounts() {
         )}
       </CardHeader>
       <CardContent className="grid gap-3">
+        {manage && !list.isLoading && <MetaConnectGuide key={accounts.length ? 'has' : 'none'} defaultOpen={accounts.length === 0} />}
         {manage && accounts.some((a) => a.is_active) && (
           <SyncBar busy={sync.isPending} onSync={(range) => sync.mutate(range)} last={lastRun} />
         )}
@@ -267,8 +269,9 @@ function MetaAccountDialog({ account, storeCurrency, onClose, onSaved }: {
   return (
     <FormDialog open onOpenChange={(o) => !o && onClose()} wide
       title={editing ? `Edit ${account!.name}` : 'Add Meta Ads Account'}
-      description="Enter your Meta Ads API credentials to track ad expenses. From Meta for Developers: the app's ID and secret (App settings → Basic), and a System User access token with ads_read."
+      description="Bring in your ad spend and results. Not sure where each value is in Meta? Open the steps just below."
       submitLabel={editing ? 'Save' : 'Create'} onSubmit={() => save.mutate()} busy={save.isPending} disabled={!canSubmit}>
+      <MetaConnectGuide compact />
       <Field label="Account Name" htmlFor="ma-name" required hint="A friendly name to identify this account">
         <Input id="ma-name" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Isolation main" maxLength={80} />
       </Field>
