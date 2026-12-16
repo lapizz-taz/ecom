@@ -1,19 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, SkipForward } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, Search, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { placeLabel } from '@/features/warehouse/warehouse-3d'
-import { WhereDialog } from '@/features/warehouse/where-dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { placeLabel, Warehouse3D } from '@/features/warehouse/warehouse-3d'
+import { ViewSwitch } from '@/features/warehouse/where-dialog'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem, type PackOrder, type Place } from '@/services/warehouse'
+import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem, type PackOrder, warehouseView } from '@/services/warehouse'
 
 /**
  * Packing mode (16 Dec 2026, the owner): the orders waiting to be packed, then one order at a time with each product's
@@ -131,7 +133,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
   onDone: () => Promise<void>
 }) {
   const [ticked, setTicked] = useState<Set<string>>(new Set())
-  const [where, setWhere] = useState<{ place: Place; name: string } | null>(null)
+  const [find, setFind] = useState<PackItem | null>(null)
   const units = useMemo(() => order.items.reduce((a, i) => a + i.quantity, 0), [order.items])
   const packedUnits = order.items.filter((i) => ticked.has(i.id)).reduce((a, i) => a + i.quantity, 0)
   const all = order.items.length > 0 && ticked.size === order.items.length
@@ -178,8 +180,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
 
       <ul className="divide-y overflow-hidden rounded-xl border bg-card">
         {order.items.map((i) => (
-          <ItemRow key={i.id} item={i} ticked={ticked.has(i.id)} onToggle={() => toggle(i.id)}
-            onWhere={i.location ? () => setWhere({ place: i.location!, name: i.name }) : undefined} />
+          <ItemRow key={i.id} item={i} ticked={ticked.has(i.id)} onToggle={() => toggle(i.id)} onFind={() => setFind(i)} />
         ))}
       </ul>
 
@@ -198,12 +199,64 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
           </Button>
         </div>
       </div>
-      <WhereDialog place={where?.place ?? null} product={where?.name} open={!!where} onOpenChange={(o) => !o && setWhere(null)} />
+      <FindDialog item={find} onClose={() => setFind(null)} />
     </div>
   )
 }
 
-function ItemRow({ item, ticked, onToggle, onWhere }: { item: PackItem; ticked: boolean; onToggle: () => void; onWhere?: () => void }) {
+/**
+ * "Can't find it?": the product's picture large, its size or colour, SKU and how many, then where it sits
+ * (the warehouse map moved in to its rack and shelf), or how to set its place when none is set yet.
+ */
+function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => void }) {
+  const open = !!item
+  const place = item?.location ?? null
+  const view = useQuery({ queryKey: ['warehouse'], queryFn: warehouseView, enabled: open && !!place, staleTime: 60_000 })
+  const [mode, setMode] = useState<'3d' | 'top'>('3d')
+  const [broken, setBroken] = useState(false)
+  useEffect(() => setBroken(false), [item?.id])
+  const meta = item ? [item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ') : ''
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
+        {item && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-base">{item.name}</DialogTitle>
+              <DialogDescription className="text-xs">
+                {meta ? `${meta} · ` : ''}Pack <span className="font-mono text-foreground tabular-nums">×{item.quantity}</span>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border bg-muted">
+              {item.image && !broken
+                ? <img src={item.image} alt={item.name} className="size-full object-contain" onError={() => setBroken(true)} />
+                : <Package className="size-12 text-muted-foreground/50" strokeWidth={1.25} />}
+            </div>
+            {place ? (
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 text-sm font-medium"><MapPin className="size-4 text-brand" /> {placeLabel(place)}</p>
+                <div className="relative rounded-md border bg-card p-2">
+                  {view.data
+                    ? <Warehouse3D racks={view.data.racks} selected={place.rack_id} shelf={place.shelf} view={mode} />
+                    : <div className="aspect-[16/10] animate-pulse rounded bg-muted" />}
+                  <ViewSwitch mode={mode} onChange={setMode} />
+                </div>
+                <p className="text-xs text-muted-foreground">{place.note ? `${place.note} · ` : ''}Shelves count from the bottom.</p>
+              </div>
+            ) : (
+              <p className="rounded-md border px-3 py-2 text-xs text-muted-foreground">
+                No rack is set for this product yet. Set its place in{' '}
+                <Link to="/admin/warehouse" className="font-medium text-brand hover:underline">Warehouse Map</Link>, so it shows here next time.
+              </p>
+            )}
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ItemRow({ item, ticked, onToggle, onFind }: { item: PackItem; ticked: boolean; onToggle: () => void; onFind: () => void }) {
   return (
     <li role="checkbox" aria-checked={ticked} tabIndex={0} onClick={onToggle}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle() } }}
@@ -222,12 +275,20 @@ function ItemRow({ item, ticked, onToggle, onWhere }: { item: PackItem; ticked: 
         {(item.variant || item.sku) && (
           <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{[item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ')}</p>
         )}
-        {onWhere && item.location && (
-          <button type="button" onClick={(e) => { e.stopPropagation(); onWhere() }}
-            className="mt-1 inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10.5px] font-medium transition-colors hover:bg-muted">
-            <MapPin className="size-3 text-brand" /> {placeLabel(item.location)}
-          </button>
-        )}
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {item.location && (
+            <button type="button" onClick={(e) => { e.stopPropagation(); onFind() }}
+              className="inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10.5px] font-medium transition-colors hover:bg-muted">
+              <MapPin className="size-3 text-brand" /> {placeLabel(item.location)}
+            </button>
+          )}
+          {!ticked && (
+            <button type="button" onClick={(e) => { e.stopPropagation(); onFind() }}
+              className="inline-flex h-5 items-center gap-1 text-[10.5px] font-medium text-brand hover:underline">
+              <Search className="size-3" /> Can't find it?
+            </button>
+          )}
+        </div>
       </div>
       <span className={cn('shrink-0 font-mono text-sm font-medium tabular-nums', item.quantity > 1 && !ticked ? 'text-brand' : ticked && 'text-muted-foreground')}>
         <span className="mr-0.5 text-[11px] text-muted-foreground">×</span>{item.quantity}
