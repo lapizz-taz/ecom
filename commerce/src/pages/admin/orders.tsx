@@ -833,9 +833,9 @@ function WebRowActions({ o, statuses, canSet, canApprove, busy, onStatus, onAppr
   // Phone: only Call and WhatsApp, two quiet line icons (the owner, 16 Dec 2026). Status and Approve are on the order page.
   if (wide) {
     const wa = waNumber(o.customer_phone)
-    const quiet = 'inline-flex size-9 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-4'
+    const quiet = 'inline-flex size-7 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5'
     return (
-      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
         <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="WEB_ORDER" className={quiet}><Phone /></OrderCallLink>
         {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className={quiet} aria-label={`WhatsApp ${o.customer_name}`}><MessageCircle /></a>}
       </div>
