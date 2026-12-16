@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { placeLabel, Warehouse3D } from '@/features/warehouse/warehouse-3d'
 import { ViewSwitch } from '@/features/warehouse/where-dialog'
+import { FeatureOff } from '@/features/warehouse/feature-off'
+import { usePackingFeatures } from '@/features/warehouse/packing-features'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
@@ -23,6 +25,14 @@ import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem,
  * the order is Ready to ship and the next one opens. Styled like the dashboard (one figures strip, compact rows).
  */
 export default function PackingPage() {
+  const features = usePackingFeatures()
+  if (!features.loading && !features.packing) {
+    return <FeatureOff title="Packing" what="Packers take approved orders one at a time here, with each product's picture and its place in the warehouse." />
+  }
+  return <PackingScreen />
+}
+
+function PackingScreen() {
   const qc = useQueryClient()
   const queue = useQuery({ queryKey: ['packing-queue'], queryFn: packingQueue, refetchInterval: 20_000 })
   const [activeId, setActiveId] = useState<string | null>(null)

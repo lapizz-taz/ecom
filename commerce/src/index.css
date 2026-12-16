@@ -356,6 +356,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-border: var(--border);
+  /* The hairline between settings rows and sections (it had no colour, so the panel's cards drew a bright line). */
+  --color-separator: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -947,7 +949,7 @@ html:not([data-surface="store"]) .btn-glow:not(:is([data-store-theme], [data-the
 .settings-panel > :is(div, section):not([data-slot='card']) > * + * { margin-top: 0; }
 .settings-panel [data-slot='card']:not([data-slot='card'] [data-slot='card']) {
   border-width: 0 0 1px; border-radius: 0; background: transparent; box-shadow: none; padding-block: 20px;
-  border-color: var(--color-separator);
+  border-color: var(--border);
 }
 .settings-panel > :is(div, section):not([data-slot='card']) > :last-child,
 .settings-panel > [data-slot='card']:last-child { border-bottom-width: 0; }

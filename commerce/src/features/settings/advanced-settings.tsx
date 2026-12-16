@@ -26,8 +26,8 @@ export function AdvancedSettings() {
       <SettingCard setting={advanced} title="Session security" description="Applies to every staff member. Owners can also require approval for new devices."
         validate={() => (idle < 0 || idle > 1440 ? 'Between 0 (off) and 1440 minutes' : null)}>
         <NumberSetting s={advanced} path={['idle_logout_minutes']} label="Sign out after inactivity (minutes)" min={0} max={1440}
-          hint={idle > 0 ? `Staff are signed out after ${idle} minutes without using the admin.` : '0 = stay signed in'} className="max-w-xs" />
-        <p className="text-sm text-muted-foreground">New sign-in devices: <Link to="/admin/settings/devices" className="underline">Device approvals</Link></p>
+          hint={idle > 0 ? `Staff are signed out after ${idle} minutes without using the admin.` : '0 means staff stay signed in.'} />
+        <p className="pt-3 text-[13px] text-muted-foreground">New sign-in devices: <Link to="/admin/settings/devices" className="text-brand hover:underline">Device approvals</Link></p>
       </SettingCard>
 
       <CourierAutomation />

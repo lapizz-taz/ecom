@@ -112,6 +112,25 @@ describe('warehouse map', () => {
         .toMatchObject({ shelf: null, side: null })
     }))
 
+  // SQL 36: Settings → Packing turns Packing mode and the Warehouse map on or off.
+  it('saves the Packing switches for this store only, keeps what was not sent, and needs settings rights', () =>
+    inTx(async (db) => {
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      expect(await value(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ packing_mode: false })]))
+        .toEqual({ packing_mode: false, warehouse_map: true })
+      // Only the switch sent changes; the other keeps its value.
+      expect(await value(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ warehouse_map: false })]))
+        .toEqual({ packing_mode: false, warehouse_map: false })
+      expect(await value(db, `select value from public.settings where key = 'packing'`)).toEqual({ packing_mode: false, warehouse_map: false })
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ packing_mode: true })], /settings.manage|permission/i)
+      // Another store has no row: both stay on there.
+      const other = await createMerchant(db)
+      await asUser(db, await createStaff(db, 'OWNER', undefined, other))
+      expect(await value(db, `select count(*)::int from public.settings where key = 'packing'`)).toBe(0)
+    }))
+
   it('only staff with stock rights change racks; another store sees none of it', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'OWNER'))

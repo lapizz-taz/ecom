@@ -91,3 +91,8 @@ export const savePlaces = (items: PlaceInput[]) => rpc<{ saved: number }>('wareh
 export const deletePlace = (id: string) => rpc<null>('warehouse_location_delete', { p_id: id })
 export const searchWarehouse = (q: string) => rpc<SearchHit[]>('warehouse_search', { p_query: q, p_limit: 20 })
 
+
+// ---------------------------------------------------------------- Settings → Packing (SQL 36)
+/** Packing mode and the Warehouse map on or off; a store with nothing saved has both on. */
+export interface PackingFeatures { packing_mode: boolean; warehouse_map: boolean }
+export const savePackingFeatures = (p: Partial<PackingFeatures>) => rpc<PackingFeatures>('packing_settings_save', { p })

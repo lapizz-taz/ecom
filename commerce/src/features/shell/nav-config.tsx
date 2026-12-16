@@ -18,6 +18,8 @@ export interface NavCounts {
   ai?: AiInboxCounts | null
   /** Own Delivery: on for this business (the feature and its switch), and the riders' requests waiting. */
   ownDelivery?: { active: boolean; approvals: number } | null
+  /** Settings → Packing: Packing mode and the Warehouse map on or off (on until switched off). */
+  packing?: { packing: boolean; warehouse: boolean }
 }
 
 const some = (n: number | null | undefined) => n || undefined
@@ -126,7 +128,7 @@ export const NAV: NavSection[] = [
           { label: 'Order List', to: '/admin/orders/approved' },
           { label: 'Orders Dashboard', to: '/admin/orders/dashboard' },
           { label: 'Super Edit', to: '/admin/orders/super-edit', permission: 'orders.override' },
-          { label: 'Packing', to: '/admin/packing', permission: 'orders.fulfill' },
+          { label: 'Packing', to: '/admin/packing', permission: 'orders.fulfill', when: (c) => c.packing?.packing !== false },
           { label: 'Scan To Update', to: '/admin/scan', permission: 'orders.fulfill' },
           { label: 'Exchanges', to: '/admin/orders/exchanges' },
           { label: 'Courier Invoice Upload', to: '/admin/courier-invoices', permission: 'couriers.view' },
@@ -146,7 +148,7 @@ export const NAV: NavSection[] = [
             { label: 'Inventory Dashboard', to: '/admin/inventory' },
             { label: 'Products', to: '/admin/products', permission: 'products.view' },
             { label: 'Adjustments', to: '/admin/inventory/adjustments' },
-            { label: 'Warehouse Map', to: '/admin/warehouse' },
+            { label: 'Warehouse Map', to: '/admin/warehouse', when: (c) => c.packing?.warehouse !== false },
             { label: 'Branches', to: '/admin/inventory/branches' },
             { label: 'Production', to: '/admin/production', permission: 'production.view' },
           ]),

@@ -1,4 +1,4 @@
-import { Building2, ChevronLeft, ChevronRight, ClipboardList, Inbox, MessageSquare, PieChart, ShieldCheck, SlidersHorizontal, Tag, Truck, UserRound, Wallet } from 'lucide-react'
+import { Building2, ChevronLeft, ChevronRight, ClipboardList, Inbox, MessageSquare, PackageCheck, PieChart, ShieldCheck, SlidersHorizontal, Tag, Truck, UserRound, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/common/page-header'
@@ -11,6 +11,7 @@ import { MerchantProfile } from '@/features/settings/merchant-profile'
 import { NotificationSettings } from '@/features/settings/notification-settings'
 import { OperationsSettings } from '@/features/settings/operations-settings'
 import { OrderSourcesSettings } from '@/features/settings/order-sources'
+import { PackingSettings } from '@/features/settings/packing-settings'
 import { PaymentSettings } from '@/features/settings/payment-settings'
 import { SettingsPanel } from '@/features/settings/setting-form'
 import { StoreSettings } from '@/features/settings/store-settings'
@@ -28,6 +29,7 @@ const SECTIONS: Section[] = [
   { key: 'notifications', label: 'Customer messages', hint: 'What customers are told, and when', icon: <MessageSquare />, render: () => <NotificationSettings /> },
   { key: 'sources', label: 'Order sources', hint: 'Where orders come from', icon: <Inbox />, render: () => <OrderSourcesSettings /> },
   { key: 'finance', label: 'Finance categories', hint: 'Income and expense categories', icon: <PieChart />, permission: 'finance.view', render: () => <FinanceCategories /> },
+  { key: 'packing', label: 'Packing', hint: 'Packing mode and the warehouse map', icon: <PackageCheck />, render: () => <PackingSettings /> },
   { key: 'labels', label: 'Label builder', hint: 'Parcel labels and invoices', icon: <Tag />, to: '/admin/label-builder' },
   { key: 'advanced', label: 'Advanced', hint: 'Everything else', icon: <SlidersHorizontal />, render: () => <AdvancedSettings /> },
 ]

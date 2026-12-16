@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Expand } from '@/components/ui/expand'
 import { placeLabel, rackTitle, SIDE_LABEL, SIDES, type Slot, Warehouse3D } from '@/features/warehouse/warehouse-3d'
 import { ViewSwitch } from '@/features/warehouse/where-dialog'
+import { FeatureOff } from '@/features/warehouse/feature-off'
+import { usePackingFeatures } from '@/features/warehouse/packing-features'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -23,6 +25,14 @@ import { deletePlace, deleteRack, type Place, type Rack, type RackItem, rackDeta
  * costs anything to use.
  */
 export default function WarehousePage() {
+  const features = usePackingFeatures()
+  if (!features.loading && !features.warehouse) {
+    return <FeatureOff title="Warehouse map" what="The racks and shelves in 3D, and which rack and shelf each product is on." />
+  }
+  return <WarehouseScreen />
+}
+
+function WarehouseScreen() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['warehouse'], queryFn: warehouseView })
   const [selected, setSelected] = useState<string | null>(null)

@@ -48,6 +48,7 @@ import { useNoAutoKeyboard } from '@/hooks/use-no-auto-keyboard'
 import { unlockSuperAdmin } from '@/lib/super-admin-gate'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { setPageTitle } from '@/lib/page-title'
+import { usePackingFeatures } from '@/features/warehouse/packing-features'
 
 const COLLAPSED_KEY = 'admin-sidebar-collapsed'
 
@@ -72,7 +73,13 @@ function useNavCounts(enabled: boolean, canFraud: boolean, canInbox: boolean, ca
   const own = useQuery({ queryKey: ['own-delivery', 'settings'], queryFn: ownDeliverySettings, enabled: canOwnDelivery && features.isOn('own_delivery'), staleTime: 60_000 })
   const ownActive = !!own.data?.active
   const waiting = useQuery({ queryKey: ['own-delivery', 'approvals', 'PENDING'], queryFn: () => ownApprovals('PENDING'), enabled: ownActive && canDispatch, refetchInterval: 30_000 })
-  return { queue: queue.data, status: status.data, inbox: inbox.data, ai: ai.data, ownDelivery: own.data ? { active: ownActive, approvals: waiting.data?.pending ?? 0 } : null }
+  // Settings → Packing: Packing and Warehouse Map leave the menu while switched off.
+  const packing = usePackingFeatures()
+  return {
+    queue: queue.data, status: status.data, inbox: inbox.data, ai: ai.data,
+    ownDelivery: own.data ? { active: ownActive, approvals: waiting.data?.pending ?? 0 } : null,
+    packing: { packing: packing.packing, warehouse: packing.warehouse },
+  }
 }
 
 function isTyping(target: EventTarget | null): boolean {
