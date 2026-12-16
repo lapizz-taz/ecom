@@ -1529,6 +1529,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     racks fade. Free: no AI, no photos. AI rack photos and a 3D scan were built and then taken out the same day at the owner's word
     ("remove the costly one"); nothing of them was published.
   - Tested: `supabase/tests/db/packing-warehouse.test.ts` (4, Postgres), menu test (65 pages).
+  - SQL 34 run on the live database by the owner (Packing seen working live, 16 Dec 2026). Packing restyled like the dashboard the same
+    day at the owner's word (published 16 Dec 2026, live ca78d4e, its build passed; no SQL): one strip of figures (orders to pack, items,
+    labels printed, being packed), compact rows, small buttons and text, 52 px pictures; tapping a picture opens it large without ticking
+    the item; the bar under the items (progress, Next, Ready to ship) is a card that starts where the pictures start.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
