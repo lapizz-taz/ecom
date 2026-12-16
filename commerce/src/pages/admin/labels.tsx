@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { measuredHeight, pageCss, PAPERS, type PaperId, paperOf } from '@/features/fulfillment/label-template'
 import { printTemplate, rememberPaper, storedPaper } from '@/features/fulfillment/direct-print'
 import { printInFrame } from '@/features/fulfillment/print-frame'
+import { PRINT_SORTS, type PrintSort, rememberSort, sortForPrint, storedSort } from '@/features/fulfillment/print-order'
 import { LabelPages, type LabelStore } from '@/features/fulfillment/shipping-label'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { formatDateTime } from '@/lib/format'
@@ -33,10 +34,12 @@ export default function LabelsPage() {
   const template = useMemo(() => printTemplate(fulfillment, kind, paperId), [fulfillment, kind, paperId])
   const paper = paperOf(template)
   const [confirmReprint, setConfirmReprint] = useState(false)
+  // The order the labels come out in (remembered on this computer); packing follows it.
+  const [sort, setSort] = useState<PrintSort>(storedSort)
   const pagesRef = useRef<HTMLDivElement>(null)
 
   const orders = useQuery({ queryKey: ['label-orders', ids], enabled: ids.length > 0, queryFn: () => labelOrders(ids) })
-  const printable = (orders.data ?? []).filter((o) => !['CANCELLED', 'REJECTED_FRAUD'].includes(o.status))
+  const printable = sortForPrint((orders.data ?? []).filter((o) => !['CANCELLED', 'REJECTED_FRAUD'].includes(o.status)), sort)
   const already = printable.filter((o) => o.label_printed_at)
   const store: LabelStore = {
     name: config?.store.name ?? 'Store', phone: config?.store.phone, address: config?.store.address,
@@ -50,7 +53,7 @@ export default function LabelsPage() {
         await printInFrame(pagesRef.current?.innerHTML ?? '', css, `Invoices ${printable[0]?.order_number ?? ''}`)
         return null
       }
-      const result = await markLabelsPrinted(printable.map((o) => o.id), template.paper)
+      const result = await markLabelsPrinted(printable.map((o) => o.id), template.paper, sort)
       await printInFrame(pagesRef.current?.innerHTML ?? '', css, `Labels ${printable[0]?.order_number ?? ''}`)
       return result
     },
@@ -99,6 +102,12 @@ export default function LabelsPage() {
             {PAPERS.filter((p) => p.id !== 'A4' && p.id !== 'A5').map((p) => <SelectItem key={p.id} value={p.id} title={p.hint}>{p.label}</SelectItem>)}
           </SelectContent>
         </Select>}
+        <Select value={sort} onValueChange={(v) => { setSort(v as PrintSort); rememberSort(v as PrintSort) }}>
+          <SelectTrigger className="w-40" aria-label="Print order"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {PRINT_SORTS.map((p) => <SelectItem key={p.id} value={p.id} title={p.hint}>{p.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <Button variant="outline" size="sm" asChild><Link to="/admin/label-builder"><Palette /> Edit design</Link></Button>
         <Button size="lg" onClick={start} disabled={!printable.length || print.isPending}>
           {print.isPending ? <Spinner /> : <Printer />} Print {printable.length} {kind === 'invoice' ? 'invoice' : 'label'}{printable.length === 1 ? '' : 's'}
@@ -106,6 +115,7 @@ export default function LabelsPage() {
       </div>
       <p className="text-xs text-muted-foreground">
         In the print dialog choose your label printer, paper size {paper.sheet ? 'A4' : `${paper.width} × ${paper.height} mm`}, margins “None” and scale 100%.
+        {kind === 'label' && ' Packing follows the order the labels come out in.'}
       </p>
 
       {kind === 'label' && already.length > 0 && (

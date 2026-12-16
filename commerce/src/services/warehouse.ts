@@ -25,7 +25,9 @@ export interface Place {
 }
 
 // ---------------------------------------------------------------- packing mode
-export interface PackItem { id: string; name: string; variant: string | null; sku: string | null; quantity: number; image: string | null; location: Place | null }
+export interface PackItem { id: string; name: string; variant: string | null; sku: string | null; barcode?: string | null; quantity: number; image: string | null; location: Place | null }
+/** Where the order's label came in its print run (SQL 38): label 3 of 40, printed then, as listed / by SKU / by product. */
+export interface PackSerial { pos: number; of: number; at: string; sort: 'LISTED' | 'SKU' | 'PRODUCT' }
 export interface PackOrder {
   id: string
   order_number: string
@@ -40,10 +42,14 @@ export interface PackOrder {
   courier: string | null
   packing: { user_id: string | null; name: string | null; mine: boolean; since: string } | null
   items: PackItem[]
+  serial?: PackSerial | null
 }
 export interface PackQueue { orders: PackOrder[]; waiting: number; label_first: boolean }
 
-export const packingQueue = () => rpc<PackQueue>('packing_queue', { p_limit: 60 })
+export const packingQueue = () => rpc<PackQueue>('packing_queue', { p_limit: 150 })
+/** A scanned label or parcel barcode: its order and whether it can be packed now (SQL 38). */
+export const packingFind = (code: string) =>
+  rpc<{ result: 'PACK' | 'NOT_PACKABLE' | 'NOT_FOUND'; code: string; order_id?: string; order_number?: string; status?: string }>('packing_find', { p_code: code })
 export const packingClaim = (orderId: string, force = false) =>
   rpc<{ ok: boolean; name?: string; since?: string }>('packing_claim', { p_order: orderId, p_force: force })
 export const packingRelease = (orderId: string) => rpc<null>('packing_release', { p_order: orderId })

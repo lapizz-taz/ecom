@@ -374,8 +374,11 @@ export async function dismissDuplicate(orderId: string) {
   if (error) throw error
 }
 
-export async function markLabelsPrinted(orderIds: string[], format: string) {
-  const { data, error } = await supabase.rpc('mark_labels_printed', { p_order_ids: orderIds, p_format: format })
+/** Records a label print; the ids in the order the labels came out (sort: how they were ordered, SQL 38). */
+export async function markLabelsPrinted(orderIds: string[], format: string, sort?: string) {
+  const args: Record<string, unknown> = { p_order_ids: orderIds, p_format: format }
+  if (sort && sort !== 'LISTED') args.p_sort = sort
+  const { data, error } = await supabase.rpc('mark_labels_printed', args as never)
   if (error) throw error
   return fromJson<{ printed: number; reprinted: number; skipped: Array<{ order_number: string; reason: string }> }>(data)
 }

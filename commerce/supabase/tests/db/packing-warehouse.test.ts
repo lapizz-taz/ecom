@@ -44,6 +44,38 @@ describe('packing mode', () => {
       await expectError(db, `select public.packing_done($1)`, [notYet.id], /not approved yet/)
     }))
 
+  // SQL 38: packing follows the print order; a scanned label finds its order.
+  it('lists printed orders in the serial their labels came out in, and finds an order by its scanned label', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [a, b, c, d] = [await make(), await make(), await make(), await make()]
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      // Printed c, a, b (by SKU); d has no label yet.
+      expect(await value(db, `select public.mark_labels_printed($1, '100x150', 'sku')`, [[c.id, a.id, b.id]])).toMatchObject({ printed: 3 })
+      type Q = { orders: Array<{ id: string; order_number: string; serial: { pos: number; of: number; sort: string } | null }> }
+      const q = await value<Q>(db, `select public.packing_queue()`)
+      const mine = q.orders.filter((o) => [a.id, b.id, c.id, d.id].includes(o.id))
+      expect(mine.map((o) => o.id)).toEqual([c.id, a.id, b.id, d.id])
+      expect(mine[0].serial).toMatchObject({ pos: 1, of: 3, sort: 'SKU' })
+      expect(mine[3].serial).toBeNull()
+      // Calls with two arguments still work (listed order).
+      await db.query(`select public.mark_labels_printed($1, '100x150')`, [[d.id]])
+      expect((await value<Q>(db, `select public.packing_queue()`)).orders.find((o) => o.id === d.id)!.serial).toMatchObject({ pos: 1, of: 1, sort: 'LISTED' })
+      // A scanned label finds its order; a packed or unknown one says so.
+      expect(await value(db, `select public.packing_find($1)`, [` ${mine[1].order_number.toLowerCase()} `])).toMatchObject({ result: 'PACK', order_id: a.id })
+      await db.query(`select public.packing_done($1)`, [a.id])
+      expect(await value(db, `select public.packing_find($1)`, [mine[1].order_number])).toMatchObject({ result: 'NOT_PACKABLE', status: 'READY_TO_SHIP' })
+      expect(await value(db, `select public.packing_find('NOPE-404')`)).toMatchObject({ result: 'NOT_FOUND' })
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.packing_find($1)`, [mine[0].order_number], /orders.fulfill|permission/i)
+    }))
+
   it('needs the fulfil permission', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'VIEWER'))

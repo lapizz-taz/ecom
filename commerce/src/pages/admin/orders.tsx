@@ -58,6 +58,7 @@ import { syncAllShipments } from '@/services/couriers'
 import type { DuplicateGroup } from '@/services/orders'
 import type { CheckoutLead, OrderListItem, OrderStatus, ReviewStatus } from '@/types/domain'
 import { isoDate } from '@/lib/dates'
+import { PRINT_SORTS, rememberSort, storedSort } from '@/features/fulfillment/print-order'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
@@ -573,7 +574,21 @@ export function OrdersPage({ view }: { view: View }) {
             <>
               {can('orders.fulfill') && (
                 <>
-                  <Button size="sm" variant="outline" disabled={directPrint.busy} onClick={() => void directPrint.print([...selected], 'label')}><Printer /> Print labels</Button>
+                  {/* Labels come out as listed, by SKU or by product (remembered on this computer); packing follows that order. */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline" disabled={directPrint.busy}><Printer /> Print labels <ChevronDown className="size-3.5 opacity-60" /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-60">
+                      {PRINT_SORTS.map((p) => (
+                        <DropdownMenuItem key={p.id} onSelect={() => { rememberSort(p.id); void directPrint.print([...selected], 'label', p.id) }}
+                          className="flex-col items-start gap-0">
+                          <span className="flex w-full items-center justify-between font-medium">{p.label}{p.id === storedSort() && <Check className="size-3.5 text-brand" />}</span>
+                          <span className="text-xs text-muted-foreground">{p.hint}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" disabled={directPrint.busy} onClick={() => void directPrint.print([...selected], 'invoice')}><Printer /> Print invoices</Button>
                 </>
               )}
