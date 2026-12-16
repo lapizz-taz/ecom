@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, MapPin, Package, PackageCheck, Printer, SkipForward } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
+import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { placeLabel } from '@/features/warehouse/warehouse-3d'
@@ -14,10 +15,9 @@ import { cn } from '@/lib/utils'
 import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem, type PackOrder, type Place } from '@/services/warehouse'
 
 /**
- * Packing mode (16 Dec 2026, the owner: "the product image and name, quantity, it will show on the phone"): the orders
- * waiting to be packed, then one order at a time with each product as a big picture, its name, size or colour,
- * how many and where it sits in the warehouse. Tick each item; when all are ticked the order is Ready to ship and the
- * next one opens.
+ * Packing mode (16 Dec 2026, the owner): the orders waiting to be packed, then one order at a time with each product's
+ * picture, name, size or colour, how many and where it sits in the warehouse. Tick each item; when all are ticked
+ * the order is Ready to ship and the next one opens. Styled like the dashboard (one figures strip, compact rows).
  */
 export default function PackingPage() {
   const qc = useQueryClient()
@@ -66,24 +66,26 @@ export default function PackingPage() {
     )
   }
 
-  const freeCount = orders.filter((o) => !o.packing || o.packing.mine).length
+  const free = orders.filter((o) => !o.packing || o.packing.mine).length
+  const units = orders.reduce((a, o) => a + o.items.reduce((b, i) => b + i.quantity, 0), 0)
+  const printed = orders.filter((o) => o.label_printed).length
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4">
-      <PageHeader title="Packing" description="Approved orders waiting to be packed, oldest first. Tick each item as it goes in the parcel." />
+    <div className="mx-auto w-full max-w-4xl space-y-4">
+      <PageHeader title="Packing" description="Approved orders waiting to be packed, oldest first."
+        actions={orders.length > 0 && <Button size="sm" disabled={!free} onClick={() => void startNext()}><Package /> Start packing</Button>} />
       {queue.isLoading ? <div className="flex justify-center py-16"><Spinner /></div> : !orders.length ? (
-        <EmptyState icon={<PackageCheck />} title="Nothing to pack" description="Approved orders show here until they are packed and ready to ship." />
+        <div className="rounded-xl border bg-card">
+          <EmptyState icon={<PackageCheck />} title="Nothing to pack" description="Approved orders show here until they are packed and ready to ship." />
+        </div>
       ) : (
         <>
-          <div className="flex flex-col gap-3 rounded-md border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-mono text-2xl font-medium tabular-nums">{queue.data?.waiting ?? orders.length}</p>
-              <p className="text-sm text-muted-foreground">orders to pack{freeCount < orders.length ? ` · ${orders.length - freeCount} being packed by others` : ''}</p>
-            </div>
-            <Button size="lg" className="h-11 w-full sm:w-auto" disabled={!freeCount} onClick={() => void startNext()}>
-              <Package /> Start packing
-            </Button>
-          </div>
-          <ul className="divide-y rounded-md border bg-card">
+          <StatGroup>
+            <StatCard label="Orders to pack" value={queue.data?.waiting ?? orders.length} />
+            <StatCard label="Items" value={units} />
+            <StatCard label="Labels printed" value={`${printed} of ${orders.length}`} />
+            <StatCard label="Being packed" value={orders.length - free} hint={orders.length - free ? 'by others now' : undefined} />
+          </StatGroup>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             {orders.map((o) => <QueueRow key={o.id} o={o} onOpen={() => void open(o)} />)}
           </ul>
         </>
@@ -97,21 +99,22 @@ function QueueRow({ o, onOpen }: { o: PackOrder; onOpen: () => void }) {
   const taken = o.packing && !o.packing.mine
   return (
     <li>
-      <button type="button" onClick={onOpen} className={cn('flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50', taken && 'opacity-60')}>
-        <div className="flex shrink-0 -space-x-3">
-          {o.items.slice(0, 3).map((i) => <Thumb key={i.id} src={i.image} size={44} className="ring-2 ring-card" />)}
+      <button type="button" onClick={onOpen} className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/50', taken && 'opacity-60')}>
+        <div className="flex shrink-0 -space-x-2">
+          {o.items.slice(0, 3).map((i) => <Thumb key={i.id} src={i.image} className="size-9 ring-2 ring-card" />)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-baseline gap-2">
+          <p className="flex items-baseline gap-2 text-sm">
             <span className="font-mono font-medium">{o.order_number}</span>
             <span className="text-xs text-muted-foreground">{o.confirmed_at ? timeAgo(o.confirmed_at) : ''}</span>
           </p>
-          <p className="truncate text-sm text-muted-foreground">{o.customer_name}{o.district ? ` · ${o.district}` : ''}</p>
+          <p className="truncate text-xs text-muted-foreground">{o.customer_name}{o.district ? ` · ${o.district}` : ''}</p>
         </div>
-        <div className="shrink-0 text-right text-xs">
-          <p className="font-mono text-sm tabular-nums">{units} item{units === 1 ? '' : 's'}</p>
+        <div className="hidden shrink-0 text-right text-xs sm:block">
+          <p className="font-mono tabular-nums">{units} item{units === 1 ? '' : 's'}</p>
           <p className="text-muted-foreground">{taken ? `${o.packing!.name ?? 'Someone'} is packing` : o.label_printed ? 'Label printed' : 'No label yet'}</p>
         </div>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
       </button>
     </li>
   )
@@ -147,46 +150,50 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
   })
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-28">
+    <div className="mx-auto w-full max-w-3xl">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" className="-ml-2" onClick={onExit}><ArrowLeft /> All orders</Button>
+        <Button variant="ghost" size="sm" className="-ml-2 h-7 text-xs" onClick={onExit}><ArrowLeft /> All orders</Button>
         <span className="text-xs text-muted-foreground tabular-nums">{position} of {total}</span>
       </div>
-      <div className="mb-4 space-y-1">
-        <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-mono text-2xl font-medium">{order.order_number}</span>
-          {order.courier && <span className="text-sm text-muted-foreground">{order.courier}</span>}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {order.customer_name}{order.district ? ` · ${order.district}` : ''} · COD <Money value={order.cod} className="font-mono tabular-nums" />
-        </p>
-        {labelFirst && !order.label_printed && (
-          <p className="flex items-center gap-1.5 text-sm text-amber-700 dark:text-amber-400"><Printer className="size-4" /> Print the label first: this store needs it before Ready to ship.</p>
-        )}
-      </div>
-      {order.note && (
-        <div className="mb-4 rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm dark:border-amber-400/30 dark:bg-amber-400/10">
-          <span className="font-medium">Customer's note: </span>{order.note}
+
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <h1 className="font-mono text-lg font-medium">{order.order_number}</h1>
+          <p className="text-xs text-muted-foreground">
+            {order.customer_name}{order.district ? ` · ${order.district}` : ''}{order.courier ? ` · ${order.courier}` : ''}
+          </p>
         </div>
+        <p className="text-xs text-muted-foreground">{order.cod > 0 ? <>COD <Money value={order.cod} className="font-mono text-foreground tabular-nums" /></> : 'Paid'}</p>
+      </div>
+
+      {labelFirst && !order.label_printed && (
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400"><Printer className="size-3.5" /> Print the label first: this store needs it before Ready to ship.</p>
       )}
-      <ul className="space-y-2.5">
+      {order.note && (
+        <p className="mb-3 rounded-md border border-amber-300/50 bg-amber-50 px-3 py-2 text-xs dark:border-amber-400/25 dark:bg-amber-400/5">
+          <span className="font-medium">Customer's note: </span>{order.note}
+        </p>
+      )}
+
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
         {order.items.map((i) => (
-          <ItemCard key={i.id} item={i} ticked={ticked.has(i.id)} onToggle={() => toggle(i.id)}
+          <ItemRow key={i.id} item={i} ticked={ticked.has(i.id)} onToggle={() => toggle(i.id)}
             onWhere={i.location ? () => setWhere({ place: i.location!, name: i.name }) : undefined} />
         ))}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
+      {/* Inside the page, under the items: the progress and the two actions. */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-3 border-t bg-background/95 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-3">
+        <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm"><span className="font-mono font-medium tabular-nums">{packedUnits}</span> of <span className="font-mono tabular-nums">{units}</span> packed</p>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
+            <p className="text-xs text-muted-foreground"><span className="font-mono font-medium text-foreground tabular-nums">{packedUnits}</span> of <span className="font-mono tabular-nums">{units}</span> packed</p>
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
               <div className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out" style={{ width: `${units ? (packedUnits / units) * 100 : 0}%` }} />
             </div>
           </div>
-          <Button variant="outline" size="icon" className="size-11 shrink-0" onClick={onNext} aria-label="Skip to the next order" title="Next order"><SkipForward /></Button>
-          <Button className="h-11 shrink-0 px-4" disabled={!all || done.isPending} onClick={() => done.mutate()}>
-            {done.isPending ? <Spinner className="size-4" /> : <PackageCheck />} Ready to ship
+          <Button variant="outline" size="sm" className="shrink-0" onClick={onNext} aria-label="Skip to the next order"><SkipForward /> <span className="hidden sm:inline">Next</span></Button>
+          <Button size="sm" className="shrink-0" disabled={!all || done.isPending} onClick={() => done.mutate()}>
+            {done.isPending ? <Spinner /> : <PackageCheck />} Ready to ship
           </Button>
         </div>
       </div>
@@ -195,45 +202,40 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
   )
 }
 
-function ItemCard({ item, ticked, onToggle, onWhere }: { item: PackItem; ticked: boolean; onToggle: () => void; onWhere?: () => void }) {
+function ItemRow({ item, ticked, onToggle, onWhere }: { item: PackItem; ticked: boolean; onToggle: () => void; onWhere?: () => void }) {
   return (
-    <li>
-      <div role="checkbox" aria-checked={ticked} tabIndex={0} onClick={onToggle}
-        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle() } }}
-        className={cn('relative flex cursor-pointer gap-3 rounded-md border bg-card p-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4 sm:p-3',
-          ticked && 'border-emerald-500/50 bg-emerald-50/60 dark:bg-emerald-400/5')}>
-        <Thumb src={item.image} size={0} className={cn('size-28 shrink-0 sm:size-36', ticked && 'opacity-60')} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className={cn('pr-7 text-base leading-snug font-medium', ticked && 'text-muted-foreground')}>{item.name}</p>
-          {(item.variant || item.sku) && (
-            <p className="mt-0.5 text-sm text-muted-foreground">{[item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ')}</p>
-          )}
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
-            {onWhere && item.location ? (
-              <button type="button" onClick={(e) => { e.stopPropagation(); onWhere() }}
-                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted">
-                <MapPin className="size-3.5 text-brand" /> {placeLabel(item.location)}
-              </button>
-            ) : <span />}
-            <span className={cn('font-mono text-3xl leading-none font-medium tabular-nums', item.quantity > 1 && !ticked && 'text-brand')}>
-              <span className="mr-0.5 text-lg text-muted-foreground">×</span>{item.quantity}
-            </span>
-          </div>
-        </div>
-        <span aria-hidden className={cn('absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border transition-colors',
-          ticked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border bg-background')}>
-          {ticked && <Check className="size-3.5" strokeWidth={3} />}
-        </span>
+    <li role="checkbox" aria-checked={ticked} tabIndex={0} onClick={onToggle}
+      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle() } }}
+      className={cn('flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/40 focus-visible:bg-muted/60 sm:px-4',
+        ticked && 'bg-muted/40')}>
+      <span aria-hidden className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
+        ticked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border bg-background')}>
+        {ticked && <Check className="size-3" strokeWidth={3} />}
+      </span>
+      <Thumb src={item.image} className={cn('size-16 sm:size-[72px]', ticked && 'opacity-50')} />
+      <div className="min-w-0 flex-1">
+        <p className={cn('text-sm leading-snug font-medium', ticked && 'text-muted-foreground line-through decoration-muted-foreground/50')}>{item.name}</p>
+        {(item.variant || item.sku) && (
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{[item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ')}</p>
+        )}
+        {onWhere && item.location && (
+          <button type="button" onClick={(e) => { e.stopPropagation(); onWhere() }}
+            className="mt-1.5 inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors hover:bg-muted">
+            <MapPin className="size-3 text-brand" /> {placeLabel(item.location)}
+          </button>
+        )}
       </div>
+      <span className={cn('shrink-0 font-mono text-base font-medium tabular-nums', item.quantity > 1 && !ticked ? 'text-brand' : ticked && 'text-muted-foreground')}>
+        <span className="mr-0.5 text-xs text-muted-foreground">×</span>{item.quantity}
+      </span>
     </li>
   )
 }
 
-function Thumb({ src, size, className }: { src: string | null; size: number; className?: string }) {
+function Thumb({ src, className }: { src: string | null; className?: string }) {
   const [broken, setBroken] = useState(false)
-  const style = size ? { width: size, height: size } : undefined
   return (
-    <span className={cn('flex items-center justify-center overflow-hidden rounded-md border bg-muted', className)} style={style}>
+    <span className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted', className)}>
       {src && !broken
         ? <img src={src} alt="" loading="lazy" className="size-full object-cover" onError={() => setBroken(true)} />
         : <Package className="size-1/3 text-muted-foreground/60" strokeWidth={1.5} />}
