@@ -28,7 +28,13 @@ export function FormDialog({ open, onOpenChange, title, description, children, s
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <form className="grid min-w-0 gap-4 [&>*]:min-w-0" onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
+        <form className="grid min-w-0 gap-4 [&>*]:min-w-0" onSubmit={(e) => {
+          e.preventDefault()
+          // A form dialog opened from inside another one (Add product inside Edit rack) is rendered in a portal, and React
+          // passes its submit on to the outer form too: stop it here so only this dialog's Save runs.
+          e.stopPropagation()
+          onSubmit()
+        }}>
           {children}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>

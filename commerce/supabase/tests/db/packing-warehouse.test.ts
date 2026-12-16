@@ -85,6 +85,33 @@ describe('warehouse map', () => {
       expect(view.racks[0]).toMatchObject({ name: 'A', products: 2 })
     }))
 
+  // SQL 35: left, middle or right on the shelf.
+  it('keeps the side on the shelf, shows it wherever the place is shown, and drops it with the shelf', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 4 })
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      const a = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: '2', shelves: 4 })])
+      const save = (items: unknown[]) => db.query(`select public.warehouse_locations_save($1::jsonb)`, [JSON.stringify(items)])
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 3, side: 'left' }])
+      const found = await value<Array<{ location: { shelf: number; side: string | null } }>>(db, `select public.warehouse_search('moon')`)
+      expect(found[0].location).toMatchObject({ shelf: 3, side: 'LEFT' })
+      const detail = await value<{ items: Array<{ side: string | null }> }>(db, `select public.warehouse_rack_detail($1)`, [a.id])
+      expect(detail.items[0].side).toBe('LEFT')
+      // Moved to the middle; an unknown side, or no shelf, keeps none.
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 3, side: 'MIDDLE' }])
+      expect((await value<Array<{ location: { side: string } }>>(db, `select public.warehouse_search('moon')`))[0].location.side).toBe('MIDDLE')
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 3, side: 'TOP' }])
+      expect((await value<Array<{ location: { side: string | null } }>>(db, `select public.warehouse_search('moon')`))[0].location.side).toBeNull()
+      await save([{ product_id: ring.productId, rack_id: a.id, side: 'RIGHT' }])
+      expect((await value<Array<{ location: { side: string | null } }>>(db, `select public.warehouse_search('moon')`))[0].location.side).toBeNull()
+      // A rack made shorter drops the shelf and its side.
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 4, side: 'RIGHT' }])
+      await db.query(`select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ id: a.id, shelves: 2 })])
+      expect((await value<Array<{ location: { shelf: number | null; side: string | null } }>>(db, `select public.warehouse_search('moon')`))[0].location)
+        .toMatchObject({ shelf: null, side: null })
+    }))
+
   it('only staff with stock rights change racks; another store sees none of it', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'OWNER'))

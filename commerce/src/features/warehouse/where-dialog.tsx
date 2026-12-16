@@ -25,7 +25,7 @@ export function WhereDialog({ place, product, open, onOpenChange }: {
         </DialogHeader>
         <div className="relative rounded-md border bg-card p-2">
           {view.data
-            ? <Warehouse3D racks={view.data.racks} selected={place.rack_id} shelf={place.shelf} view={mode} />
+            ? <Warehouse3D racks={view.data.racks} selected={place.rack_id} shelf={place.shelf} side={place.side} view={mode} />
             : <div className="aspect-[16/10] animate-pulse rounded bg-muted" />}
           <ViewSwitch mode={mode} onChange={setMode} />
         </div>

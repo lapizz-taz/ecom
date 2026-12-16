@@ -237,7 +237,7 @@ function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => v
                 <p className="flex items-center gap-1.5 text-sm font-medium"><MapPin className="size-4 text-brand" /> {placeLabel(place)}</p>
                 <div className="relative rounded-md border bg-card p-2">
                   {view.data
-                    ? <Warehouse3D racks={view.data.racks} selected={place.rack_id} shelf={place.shelf} view={mode} />
+                    ? <Warehouse3D racks={view.data.racks} selected={place.rack_id} shelf={place.shelf} side={place.side} view={mode} />
                     : <div className="aspect-[16/10] animate-pulse rounded bg-muted" />}
                   <ViewSwitch mode={mode} onChange={setMode} />
                 </div>

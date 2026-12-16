@@ -1,26 +1,38 @@
-import { useMemo, useState } from 'react'
+import { Minus, Plus, Scan } from 'lucide-react'
+import { type PointerEvent as RPointerEvent, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import type { Side } from '@/services/warehouse'
 
 export interface MapRack { id: string; name: string; x: number; y: number; w: number; d: number; shelves: number }
 
 /** "Rack 3" for a rack named 3, "Rack B" for B; a name that already says rack stays as it is. */
 export const rackTitle = (name: string) => (/^rack\b/i.test(name.trim()) ? name.trim() : `Rack ${name.trim()}`)
 
-/** "Rack 3 · Shelf 2" (or "Rack 3" when the shelf is not known). */
-export function placeLabel(p: { rack: string; shelf: number | null }): string {
-  return `${rackTitle(p.rack)}${p.shelf ? ` · Shelf ${p.shelf}` : ''}`
+export const SIDES: Side[] = ['LEFT', 'MIDDLE', 'RIGHT']
+export const SIDE_LABEL: Record<Side, string> = { LEFT: 'Left', MIDDLE: 'Middle', RIGHT: 'Right' }
+
+/** "Rack 3 · Shelf 2 · Left" (the shelf and side when they are known). */
+export function placeLabel(p: { rack: string; shelf: number | null; side?: Side | null }): string {
+  return `${rackTitle(p.rack)}${p.shelf ? ` · Shelf ${p.shelf}` : ''}${p.shelf && p.side ? ` · ${SIDE_LABEL[p.side]}` : ''}`
 }
+
+/** A part of a shelf: which shelf (1 = the bottom) and which side. */
+export interface Slot { shelf: number; side: Side | null }
 
 /**
  * The warehouse in 3D, drawn in code (plain SVG, nothing to download, light on a phone): each rack as open shelving
  * with metal posts, shelf boards and cartons on them, and its number on a sign. "Find the product" moves the view to
  * its rack, colours the rack in the logo's blue and marks the shelf. "top" is the floor seen from above.
  */
-export function Warehouse3D({ racks, selected, shelf, onSelect, onFloor, footprint, zoom = true, view = '3d', className }: {
+export function Warehouse3D({ racks, selected, shelf, side, onSlot, onSelect, onFloor, footprint, zoom = true, view = '3d', className }: {
   racks: MapRack[]
   selected?: string | null
   /** The shelf to mark on the selected rack (1 = the bottom one). */
   shelf?: number | null
+  /** The part of that shelf to mark (left, middle, right). */
+  side?: Side | null
+  /** Tapping a part of a shelf of the selected rack (to put a product there). */
+  onSlot?: (slot: { shelf: number; side: Side }) => void
   onSelect?: (id: string) => void
   /** Tapping a floor square (its column and row); the squares light up under the pointer. */
   onFloor?: (x: number, y: number) => void
@@ -38,9 +50,126 @@ export function Warehouse3D({ racks, selected, shelf, onSelect, onFloor, footpri
     rows: Math.min(60, Math.max(8, ...racks.map((r) => r.y + r.d + spare))),
   }), [racks, spare])
   const floor = onFloor ? { onFloor, footprint: footprint ?? { w: 1, d: 1 } } : undefined
-  return view === 'top'
-    ? <TopView racks={racks} cols={size.cols} rows={size.rows} selected={selected} onSelect={onSelect} floor={floor} className={className} />
-    : <IsoView racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} onSelect={onSelect} floor={floor} zoom={zoom} className={className} />
+  const svg = useRef<SVGSVGElement>(null)
+  const pz = usePanZoom(svg, `${view}|${selected ?? ''}`)
+  return (
+    <div className="relative">
+      {view === 'top'
+        ? <TopView svgRef={svg} pz={pz} racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} side={side} onSlot={onSlot}
+            onSelect={onSelect} floor={floor} className={className} />
+        : <IsoView svgRef={svg} pz={pz} racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} side={side} onSlot={onSlot}
+            onSelect={onSelect} floor={floor} zoom={zoom} className={className} />}
+      <div className="absolute bottom-1.5 left-1.5 flex overflow-hidden rounded-md border bg-background/90 backdrop-blur [&_button]:flex [&_button]:size-7 [&_button]:items-center [&_button]:justify-center [&_button]:text-muted-foreground [&_button:hover]:bg-muted [&_button:hover]:text-foreground [&_svg]:size-3.5">
+        <button type="button" onClick={() => pz.zoomBy(1.4)} aria-label="Zoom in" title="Zoom in (or scroll, or pinch)"><Plus /></button>
+        <button type="button" onClick={() => pz.zoomBy(1 / 1.4)} aria-label="Zoom out" title="Zoom out" className="border-l"><Minus /></button>
+        <button type="button" onClick={pz.reset} aria-label="Show the whole floor" title="Show the whole floor" className="border-l"><Scan /></button>
+      </div>
+    </div>
+  )
+}
+
+type PanZoom = ReturnType<typeof usePanZoom>
+
+/**
+ * Zoom and move the map (the owner, 16 Dec 2026): the mouse wheel or a pinch zooms where the pointer is, dragging moves
+ * it, and the buttons zoom in, out and back to the whole floor. A drag never counts as a tap on a rack or the floor.
+ * On a phone one finger scrolls the page until the map is zoomed in; then it moves the map.
+ */
+function usePanZoom(svg: RefObject<SVGSVGElement | null>, resetKey: string) {
+  const [t, setT] = useState({ k: 1, x: 0, y: 0 })
+  const tRef = useRef(t)
+  tRef.current = t
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean; pinch?: { d: number; k: number } } | null>(null)
+  const dragged = useRef(false)
+  useEffect(() => setT({ k: 1, x: 0, y: 0 }), [resetKey])
+
+  // A point on the screen → the drawing's own units.
+  const toSvg = (cx: number, cy: number) => {
+    const el = svg.current
+    const m = el?.getScreenCTM()
+    if (!el || !m) return { x: 0, y: 0 }
+    const p = new DOMPoint(cx, cy).matrixTransform(m.inverse())
+    return { x: p.x, y: p.y }
+  }
+  const zoomAt = (factor: number, at?: { x: number; y: number }) => setT((o) => {
+    const k = Math.min(6, Math.max(1, o.k * factor))
+    if (k === 1) return { k: 1, x: 0, y: 0 }
+    const el = svg.current
+    const vb = el?.viewBox.baseVal
+    const p = at ?? (vb ? { x: vb.x + vb.width / 2, y: vb.y + vb.height / 2 } : { x: 0, y: 0 })
+    // Keep the point under the pointer where it is.
+    return { k, x: p.x - (k / o.k) * (p.x - o.x), y: p.y - (k / o.k) * (p.y - o.y) }
+  })
+
+  useEffect(() => {
+    const el = svg.current
+    if (!el) return
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault()
+      zoomAt(Math.exp(-e.deltaY * 0.0018), toSvg(e.clientX, e.clientY))
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  })
+
+  const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    dragged.current = false
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()]
+      drag.current = { x: 0, y: 0, tx: tRef.current.x, ty: tRef.current.y, moved: true, pinch: { d: Math.hypot(a.x - b.x, a.y - b.y), k: tRef.current.k } }
+    } else if (e.pointerType === 'mouse' || tRef.current.k > 1) {
+      drag.current = { x: e.clientX, y: e.clientY, tx: tRef.current.x, ty: tRef.current.y, moved: false }
+    }
+  }
+  const onPointerMove = (e: RPointerEvent<SVGSVGElement>) => {
+    if (!pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const d = drag.current
+    if (!d) return
+    if (d.pinch && pointers.current.size >= 2) {
+      const [a, b] = [...pointers.current.values()]
+      const dist = Math.hypot(a.x - b.x, a.y - b.y)
+      const mid = toSvg((a.x + b.x) / 2, (a.y + b.y) / 2)
+      const target = Math.min(6, Math.max(1, d.pinch.k * (dist / Math.max(1, d.pinch.d))))
+      zoomAt(target / tRef.current.k, mid)
+      dragged.current = true
+      return
+    }
+    const el = svg.current
+    const vb = el?.viewBox.baseVal
+    const rect = el?.getBoundingClientRect()
+    if (!vb || !rect || !rect.width) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (!d.moved && Math.hypot(dx, dy) < 4) return
+    if (!d.moved) {
+      d.moved = true
+      try { el!.setPointerCapture(e.pointerId) } catch { /* the pointer may be gone */ }
+    }
+    dragged.current = true
+    const u = vb.width / rect.width
+    setT((o) => ({ ...o, x: d.tx + dx * u, y: d.ty + dy * u }))
+  }
+  const onPointerUp = (e: RPointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size < 2 && drag.current?.pinch) drag.current = null
+    if (pointers.current.size === 0) drag.current = null
+  }
+  return {
+    k: t.k,
+    transform: `translate(${t.x.toFixed(2)} ${t.y.toFixed(2)}) scale(${t.k.toFixed(4)})`,
+    handlers: {
+      onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp,
+      // After a drag, the release is not a tap on a rack or the floor.
+      onClickCapture: (e: React.MouseEvent) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false } },
+    },
+    style: { touchAction: t.k > 1 ? 'none' : 'pan-y', cursor: undefined } as React.CSSProperties,
+    zoomBy: (f: number) => zoomAt(f),
+    reset: () => setT({ k: 1, x: 0, y: 0 }),
+  }
 }
 
 interface FloorPick { onFloor: (x: number, y: number) => void; footprint: { w: number; d: number } }
@@ -132,8 +261,10 @@ function Cuboid({ x, y, z, w, d, h, top, front, side, stroke }: { x: number; y: 
   )
 }
 
-function IsoView({ racks, cols, rows, selected, shelf, onSelect, floor, zoom, className }: {
-  racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; onSelect?: (id: string) => void
+function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot, onSelect, floor, zoom, className }: {
+  svgRef: RefObject<SVGSVGElement | null>; pz: PanZoom
+  racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; side?: Side | null
+  onSlot?: (slot: { shelf: number; side: Side }) => void; onSelect?: (id: string) => void
   floor?: FloorPick; zoom: boolean; className?: string
 }) {
   const { setHover, ghost } = useFloorHover(cols, rows, floor)
@@ -161,8 +292,10 @@ function IsoView({ racks, cols, rows, selected, shelf, onSelect, floor, zoom, cl
   }
 
   return (
-    <svg viewBox={`${minX} ${minY} ${vw} ${vh}`} className={cn('h-auto w-full overflow-hidden select-none', className)} role="img"
-      aria-label={`Warehouse with ${racks.length} rack${racks.length === 1 ? '' : 's'}${target ? `, ${rackTitle(target.name)} marked` : ''}`}>
+    <svg ref={svgRef} viewBox={`${minX} ${minY} ${vw} ${vh}`} className={cn('h-auto w-full overflow-hidden select-none', pz.k > 1 && 'cursor-grab active:cursor-grabbing', className)} role="img"
+      aria-label={`Warehouse with ${racks.length} rack${racks.length === 1 ? '' : 's'}${target ? `, ${rackTitle(target.name)} marked` : ''}`}
+      style={pz.style} {...pz.handlers}>
+      <g transform={pz.transform}>
       <g style={{ transform, transformOrigin: '0 0' }} className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
         <polygon points={pts([iso(0, 0), iso(cols, 0), iso(cols, rows), iso(0, rows)])} fill={C.floor} />
         {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={iso(i + 1, 0)[0]} y1={iso(i + 1, 0)[1]} x2={iso(i + 1, rows)[0]} y2={iso(i + 1, rows)[1]} stroke={C.grid} strokeWidth={0.6} />)}
@@ -183,9 +316,14 @@ function IsoView({ racks, cols, rows, selected, shelf, onSelect, floor, zoom, cl
           <Rack3D key={r.id} rack={r} boxes={boxes.get(r.id)!} lit={r.id === selected} dim={!!selected && r.id !== selected}
             shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
         ))}
+        {target && (onSlot || (shelf && side)) && (
+          <SlotLayer rack={target} mark={shelf ? { shelf, side: side ?? null } : null} onSlot={onSlot} />
+        )}
         {[...order.filter((r) => r.id !== selected), ...order.filter((r) => r.id === selected)].map((r) => (
-          <Sign key={`s${r.id}`} rack={r} lit={r.id === selected} dim={!!selected && r.id !== selected} shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
+          <Sign key={`s${r.id}`} rack={r} lit={r.id === selected} dim={!!selected && r.id !== selected} shelf={r.id === selected ? shelf ?? null : null}
+            side={r.id === selected ? side ?? null : null} onSelect={onSelect} />
         ))}
+      </g>
       </g>
     </svg>
   )
@@ -246,10 +384,54 @@ function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect }: {
   )
 }
 
+/**
+ * The parts of each shelf of one rack, on its front: left, middle and right (as the rack is seen here). Tapping one
+ * puts a product there; the marked one is filled in the logo's blue.
+ */
+function SlotLayer({ rack: r, mark, onSlot }: { rack: MapRack; mark: Slot | null; onSlot?: (slot: { shelf: number; side: Side }) => void }) {
+  const [hover, setHover] = useState<string | null>(null)
+  const alongX = r.w >= r.d
+  const x2 = r.x + r.w
+  const y2 = r.y + r.d
+  const parts: ReactNode[] = []
+  for (let s = 1; s <= r.shelves; s++) {
+    const z0 = (s - 1) * LEVEL + BOARD
+    const z1 = s * LEVEL
+    SIDES.forEach((side, i) => {
+      let poly: P[]
+      if (alongX) {
+        // Seen from the front (y2): left is the low x end.
+        const a = r.x + (r.w * i) / 3
+        const b = r.x + (r.w * (i + 1)) / 3
+        poly = [iso(a, y2, z0), iso(b, y2, z0), iso(b, y2, z1), iso(a, y2, z1)]
+      } else {
+        // Seen from the right-hand front (x2): left is the high y end.
+        const a = y2 - (r.d * i) / 3
+        const b = y2 - (r.d * (i + 1)) / 3
+        poly = [iso(x2, a, z0), iso(x2, b, z0), iso(x2, b, z1), iso(x2, a, z1)]
+      }
+      const key = `${s}${side}`
+      const on = mark?.shelf === s && (mark.side === side || mark.side == null)
+      const hot = hover === key && !!onSlot
+      parts.push(
+        <polygon key={key} points={pts(poly)}
+          fill={on ? 'color-mix(in oklab, var(--brand) 45%, transparent)' : hot ? 'color-mix(in oklab, var(--brand) 25%, transparent)' : 'transparent'}
+          stroke={on || hot ? C.brand : 'none'} strokeWidth={1}
+          className={cn(onSlot && 'cursor-pointer')}
+          onMouseEnter={() => setHover(key)} onMouseLeave={() => setHover(null)}
+          onClick={onSlot ? (e) => { e.stopPropagation(); onSlot({ shelf: s, side }) } : undefined}>
+          <title>{`Shelf ${s} · ${SIDE_LABEL[side]}`}</title>
+        </polygon>,
+      )
+    })
+  }
+  return <g>{parts}</g>
+}
+
 /** The rack's number on a sign above it; the found rack's sign also names the shelf and is drawn over the others. */
-function Sign({ rack: r, lit, shelf, dim, onSelect }: { rack: MapRack; lit: boolean; shelf: number | null; dim: boolean; onSelect?: (id: string) => void }) {
+function Sign({ rack: r, lit, shelf, side, dim, onSelect }: { rack: MapRack; lit: boolean; shelf: number | null; side?: Side | null; dim: boolean; onSelect?: (id: string) => void }) {
   const [sx, sy] = iso(r.x + r.w / 2, r.y + r.d, r.shelves * LEVEL + BOARD + 0.08)
-  const text = lit && shelf && shelf >= 1 && shelf <= r.shelves ? `${rackTitle(r.name)} · Shelf ${shelf}` : rackTitle(r.name)
+  const text = lit && shelf && shelf >= 1 && shelf <= r.shelves ? placeLabel({ rack: r.name, shelf, side }) : rackTitle(r.name)
   const w = Math.max(40, text.length * 6.3 + 16)
   return (
     <g transform={`translate(${sx.toFixed(1)} ${(sy - 14).toFixed(1)})`} opacity={dim ? 0.55 : 1}
@@ -261,13 +443,17 @@ function Sign({ rack: r, lit, shelf, dim, onSelect }: { rack: MapRack; lit: bool
   )
 }
 
-function TopView({ racks, cols, rows, selected, onSelect, floor, className }: {
-  racks: MapRack[]; cols: number; rows: number; selected?: string | null; onSelect?: (id: string) => void; floor?: FloorPick; className?: string
+function TopView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot, onSelect, floor, className }: {
+  svgRef: RefObject<SVGSVGElement | null>; pz: PanZoom
+  racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; side?: Side | null
+  onSlot?: (slot: { shelf: number; side: Side }) => void; onSelect?: (id: string) => void; floor?: FloorPick; className?: string
 }) {
   const G = 20
   const { setHover, ghost } = useFloorHover(cols, rows, floor)
   return (
-    <svg viewBox={`-2 -2 ${cols * G + 4} ${rows * G + 4}`} className={cn('h-auto w-full select-none', className)} role="img" aria-label="Warehouse floor from above">
+    <svg ref={svgRef} viewBox={`-2 -2 ${cols * G + 4} ${rows * G + 4}`} className={cn('h-auto w-full select-none', pz.k > 1 && 'cursor-grab active:cursor-grabbing', className)}
+      role="img" aria-label="Warehouse floor from above" style={pz.style} {...pz.handlers}>
+      <g transform={pz.transform}>
       <rect x={0} y={0} width={cols * G} height={rows * G} fill={C.floor} rx={3} />
       {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={(i + 1) * G} y1={0} x2={(i + 1) * G} y2={rows * G} stroke={C.grid} strokeWidth={0.6} />)}
       {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={0} y1={(i + 1) * G} x2={cols * G} y2={(i + 1) * G} stroke={C.grid} strokeWidth={0.6} />)}
@@ -293,6 +479,26 @@ function TopView({ racks, cols, rows, selected, onSelect, floor, className }: {
           </g>
         )
       })}
+      {(() => {
+        // From above the side is a third of the rack's length (left = the low end), tappable like in 3D.
+        const r = racks.find((x) => x.id === selected)
+        if (!r || !(onSlot || (shelf && side))) return null
+        const alongX = r.w >= r.d
+        return SIDES.map((sd, i) => {
+          const on = !!shelf && (side === sd || side == null)
+          const [x, y, w, h] = alongX
+            ? [(r.x + (r.w * i) / 3) * G + 1, r.y * G + 1, (r.w / 3) * G - 2, r.d * G - 2]
+            : [r.x * G + 1, (r.y + r.d - (r.d * (i + 1)) / 3) * G + 1, r.w * G - 2, (r.d / 3) * G - 2]
+          return (
+            <rect key={sd} x={x} y={y} width={w} height={h} rx={2} fill={on ? 'color-mix(in oklab, var(--brand) 40%, transparent)' : 'transparent'}
+              stroke={on ? C.brand : 'none'} className={cn(onSlot && 'cursor-pointer hover:fill-[color-mix(in_oklab,var(--brand)_22%,transparent)]')}
+              onClick={onSlot ? (e) => { e.stopPropagation(); onSlot({ shelf: shelf ?? 1, side: sd }) } : undefined}>
+              <title>{SIDE_LABEL[sd]}</title>
+            </rect>
+          )
+        })
+      })()}
+      </g>
     </svg>
   )
 }

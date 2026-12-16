@@ -8,11 +8,15 @@ const rpc = async <T>(fn: string, args: Record<string, unknown> = {}): Promise<T
   return fromJson<T>(data)
 }
 
+/** Where on the shelf (SQL 35); null: anywhere on it. Left and right as the rack is seen on the map. */
+export type Side = 'LEFT' | 'MIDDLE' | 'RIGHT'
+
 export interface Place {
   id: string
   rack_id: string
   rack: string
   shelf: number | null
+  side?: Side | null
   shelves?: number
   note?: string | null
 }
@@ -60,6 +64,7 @@ export interface RackItem {
   sku: string | null
   image: string | null
   shelf: number | null
+  side?: Side | null
   note: string | null
   updated_by_name: string | null
   updated_at: string
@@ -76,7 +81,7 @@ export interface SearchHit {
   location: Place | null
   variants: Array<{ id: string; title: string; sku: string | null; location: Place | null }>
 }
-export interface PlaceInput { product_id: string; variant_id?: string | null; rack_id: string; shelf?: number | null; note?: string | null }
+export interface PlaceInput { product_id: string; variant_id?: string | null; rack_id: string; shelf?: number | null; side?: Side | null; note?: string | null }
 
 export const warehouseView = () => rpc<WarehouseView>('warehouse_view')
 export const saveRack = (r: Partial<Rack> & { name?: string }) => rpc<Rack>('warehouse_rack_save', { p: r })
