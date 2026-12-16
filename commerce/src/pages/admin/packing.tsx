@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Money } from '@/components/common/money'
+import { ProductThumb } from '@/components/common/product-thumb'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
@@ -72,7 +73,7 @@ export default function PackingPage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4">
       <PageHeader title="Packing" description="Approved orders waiting to be packed, oldest first."
-        actions={orders.length > 0 && <Button size="sm" disabled={!free} onClick={() => void startNext()}><Package /> Start packing</Button>} />
+        actions={orders.length > 0 && <Button size="sm" className="h-7 px-2.5 text-xs [&_svg]:size-3.5" disabled={!free} onClick={() => void startNext()}><Package /> Start packing</Button>} />
       {queue.isLoading ? <div className="flex justify-center py-16"><Spinner /></div> : !orders.length ? (
         <div className="rounded-xl border bg-card">
           <EmptyState icon={<PackageCheck />} title="Nothing to pack" description="Approved orders show here until they are packed and ready to ship." />
@@ -158,7 +159,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
 
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h1 className="font-mono text-lg font-medium">{order.order_number}</h1>
+          <h1 className="font-mono text-base font-medium">{order.order_number}</h1>
           <p className="text-xs text-muted-foreground">
             {order.customer_name}{order.district ? ` · ${order.district}` : ''}{order.courier ? ` · ${order.courier}` : ''}
           </p>
@@ -183,7 +184,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
       </ul>
 
       {/* Inside the page, under the items: the progress and the two actions. */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-3 border-t bg-background/95 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-3">
+      <div className="sticky bottom-0 z-10 mt-2 rounded-xl border bg-card/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground"><span className="font-mono font-medium text-foreground tabular-nums">{packedUnits}</span> of <span className="font-mono tabular-nums">{units}</span> packed</p>
@@ -191,8 +192,8 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
               <div className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out" style={{ width: `${units ? (packedUnits / units) * 100 : 0}%` }} />
             </div>
           </div>
-          <Button variant="outline" size="sm" className="shrink-0" onClick={onNext} aria-label="Skip to the next order"><SkipForward /> <span className="hidden sm:inline">Next</span></Button>
-          <Button size="sm" className="shrink-0" disabled={!all || done.isPending} onClick={() => done.mutate()}>
+          <Button variant="outline" size="sm" className="h-7 shrink-0 px-2.5 text-xs [&_svg]:size-3.5" onClick={onNext} aria-label="Skip to the next order"><SkipForward /> <span className="hidden sm:inline">Next</span></Button>
+          <Button size="sm" className="h-7 shrink-0 px-2.5 text-xs [&_svg]:size-3.5" disabled={!all || done.isPending} onClick={() => done.mutate()}>
             {done.isPending ? <Spinner /> : <PackageCheck />} Ready to ship
           </Button>
         </div>
@@ -206,27 +207,30 @@ function ItemRow({ item, ticked, onToggle, onWhere }: { item: PackItem; ticked: 
   return (
     <li role="checkbox" aria-checked={ticked} tabIndex={0} onClick={onToggle}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle() } }}
-      className={cn('flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/40 focus-visible:bg-muted/60 sm:px-4',
+      className={cn('flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors outline-none hover:bg-muted/40 focus-visible:bg-muted/60',
         ticked && 'bg-muted/40')}>
-      <span aria-hidden className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
+      <span aria-hidden className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors',
         ticked ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border bg-background')}>
-        {ticked && <Check className="size-3" strokeWidth={3} />}
+        {ticked && <Check className="size-2.5" strokeWidth={3} />}
       </span>
-      <Thumb src={item.image} className={cn('size-16 sm:size-[72px]', ticked && 'opacity-50')} />
+      {/* Tap the picture to see it large (when the packer cannot find the product); tap the row to tick it. */}
+      <span className={cn('shrink-0 transition-opacity', ticked && 'opacity-50')}>
+        <ProductThumb src={item.image} size={52} zoom name={[item.name, item.variant].filter(Boolean).join(' · ')} />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className={cn('text-sm leading-snug font-medium', ticked && 'text-muted-foreground line-through decoration-muted-foreground/50')}>{item.name}</p>
+        <p className={cn('text-[13px] leading-snug font-medium', ticked && 'text-muted-foreground line-through decoration-muted-foreground/50')}>{item.name}</p>
         {(item.variant || item.sku) && (
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{[item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ')}</p>
+          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{[item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ')}</p>
         )}
         {onWhere && item.location && (
           <button type="button" onClick={(e) => { e.stopPropagation(); onWhere() }}
-            className="mt-1.5 inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors hover:bg-muted">
+            className="mt-1 inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10.5px] font-medium transition-colors hover:bg-muted">
             <MapPin className="size-3 text-brand" /> {placeLabel(item.location)}
           </button>
         )}
       </div>
-      <span className={cn('shrink-0 font-mono text-base font-medium tabular-nums', item.quantity > 1 && !ticked ? 'text-brand' : ticked && 'text-muted-foreground')}>
-        <span className="mr-0.5 text-xs text-muted-foreground">×</span>{item.quantity}
+      <span className={cn('shrink-0 font-mono text-sm font-medium tabular-nums', item.quantity > 1 && !ticked ? 'text-brand' : ticked && 'text-muted-foreground')}>
+        <span className="mr-0.5 text-[11px] text-muted-foreground">×</span>{item.quantity}
       </span>
     </li>
   )
