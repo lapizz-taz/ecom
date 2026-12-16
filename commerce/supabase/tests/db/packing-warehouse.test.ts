@@ -5,10 +5,8 @@ import { createMerchant } from '../support/sweep'
 
 afterAll(closePool)
 
-// SQL 34 (16 Dec 2026, the owner): packing mode on the phone, the warehouse map with product places, and AI rack
-// photos that a manager turns on (Super Admin's feature can switch them off).
+// SQL 34 (16 Dec 2026, the owner): packing mode on the phone and the warehouse map with product places (set by hand).
 
-const PHOTO = `data:image/jpeg;base64,${'A'.repeat(400)}`
 type Queue = { orders: Array<{ id: string; order_number: string; items: Array<{ name: string; quantity: number; location: { rack: string; shelf: number } | null }>; packing: { name: string; mine: boolean } | null }>; waiting: number }
 
 describe('packing mode', () => {
@@ -54,16 +52,15 @@ describe('packing mode', () => {
 })
 
 describe('warehouse map', () => {
-  it('racks, places (one per product or size), photos with a mark, Where is it, and a smaller rack frees shelves', () =>
+  it('racks, places (one per product or size), Where is it, and a smaller rack frees shelves', () =>
     inTx(async (db) => {
       const ring = await createProduct(db, { name: 'Leaf Bracelet', price: 690, variants: [{ sku: 'LB-G', title: 'Gold', stock: 3 }, { sku: 'LB-S', title: 'Silver', stock: 3 }] })
       const owner = await createStaff(db, 'OWNER')
       const raw = async <T,>(sql: string, params: unknown[]) => { await asSystem(db); const v = await value<T>(db, sql, params); await asUser(db, owner); return v }
       await asUser(db, owner)
       const a = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: 'A', x: 2, y: 1, shelves: 4 })])
-      const photo = await value<{ id: string }>(db, `select public.warehouse_photo_add($1, $2, 1200, 900)`, [a.id, PHOTO])
       const save = (items: unknown[]) => db.query(`select public.warehouse_locations_save($1::jsonb)`, [JSON.stringify(items)])
-      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 4, photo_id: photo.id, box: { x: 0.1, y: 0.2, w: 0.3, h: 0.2 }, source: 'AI', confidence: 0.9 }])
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 4 }])
       // Saving again moves it (one place per product); a size can have its own.
       await save([{ product_id: ring.productId, rack_id: a.id, shelf: 2 }])
       const silver = ring.variantIds[1]
@@ -75,19 +72,17 @@ describe('warehouse map', () => {
       expect(found[0].location).toMatchObject({ rack: 'A', shelf: 2 })
       expect(found[0].variants.find((v) => v.title === 'Silver')!.location).toMatchObject({ shelf: 1 })
 
-      const detail = await value<{ photo: { id: string }; items: unknown[] }>(db, `select public.warehouse_rack_detail($1)`, [a.id])
-      expect(detail.photo.id).toBe(photo.id)
+      const detail = await value<{ items: unknown[] }>(db, `select public.warehouse_rack_detail($1)`, [a.id])
       expect(detail.items).toHaveLength(2)
-
-      // A box outside the photo is not kept.
-      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 2, photo_id: photo.id, box: { x: 2, y: 0, w: 0.1, h: 0.1 } }])
-      expect(await raw(`select box from public.product_locations where product_id = $1 and variant_id is null`, [ring.productId])).toBeNull()
+      // A shelf the rack does not have is not kept.
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 9 }])
+      expect(await raw(`select shelf from public.product_locations where product_id = $1 and variant_id is null`, [ring.productId])).toBeNull()
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 2 }])
 
       await db.query(`select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ id: a.id, shelves: 1 })])
       expect(await raw(`select shelf from public.product_locations where product_id = $1 and variant_id is null`, [ring.productId])).toBeNull()
-      const view = await value<{ racks: Array<{ name: string; products: number }>; ai: { on: boolean } }>(db, `select public.warehouse_view()`)
+      const view = await value<{ racks: Array<{ name: string; products: number }> }>(db, `select public.warehouse_view()`)
       expect(view.racks[0]).toMatchObject({ name: 'A', products: 2 })
-      expect(view.ai.on).toBe(false)
     }))
 
   it('only staff with stock rights change racks; another store sees none of it', () =>
@@ -102,28 +97,3 @@ describe('warehouse map', () => {
     }))
 })
 
-describe('AI rack photos', () => {
-  it('are off until a manager turns them on, count this month, stop at 200, and Super Admin can switch the feature off', () =>
-    inTx(async (db) => {
-      const owner = await createStaff(db, 'OWNER')
-      await asUser(db, owner)
-      const rack = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: 'E' })])
-      await expectError(db, `select public.warehouse_ai_begin($1)`, [rack.id], /are off/)
-      await db.query(`select public.warehouse_ai_save(true)`)
-      const scan = await value<string>(db, `select public.warehouse_ai_begin($1)`, [rack.id])
-      await db.query(`select public.warehouse_ai_finish($1, 4)`, [scan])
-      expect((await value<{ ai: { on: boolean; used: number } }>(db, `select public.warehouse_view()`)).ai).toMatchObject({ on: true, used: 1 })
-
-      await asSystem(db)
-      await db.query(`insert into public.warehouse_ai_scans (rack_id, found) select $1, 1 from generate_series(1, 199)`, [rack.id])
-      await asUser(db, owner)
-      await expectError(db, `select public.warehouse_ai_begin($1)`, [rack.id], /200 AI scans/)
-
-      await asSystem(db)
-      await db.query(`delete from public.warehouse_ai_scans`)
-      await db.query(`update public.features set globally_enabled = false where code = 'warehouse_ai'`)
-      await asUser(db, owner)
-      await expectError(db, `select public.warehouse_ai_begin($1)`, [rack.id], /not in your plan/)
-      await expectError(db, `select public.warehouse_ai_save(true)`, [], /warehouse_ai|feature|plan/i)
-    }))
-})

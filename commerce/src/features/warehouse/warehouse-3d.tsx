@@ -3,118 +3,226 @@ import { cn } from '@/lib/utils'
 
 export interface MapRack { id: string; name: string; x: number; y: number; w: number; d: number; shelves: number }
 
+/** "Rack 3" for a rack named 3, "Rack B" for B; a name that already says rack stays as it is. */
+export const rackTitle = (name: string) => (/^rack\b/i.test(name.trim()) ? name.trim() : `Rack ${name.trim()}`)
+
+/** "Rack 3 · Shelf 2" (or "Rack 3" when the shelf is not known). */
+export function placeLabel(p: { rack: string; shelf: number | null }): string {
+  return `${rackTitle(p.rack)}${p.shelf ? ` · Shelf ${p.shelf}` : ''}`
+}
+
 /**
- * The warehouse in 3D, drawn in code (SVG, no model to download): the floor grid and each rack as a block with its
- * shelves. "Where is it" lights one rack in the logo's blue and its shelf brighter, with a pin above it. "top" is the
- * same floor seen from above, for laying racks out.
+ * The warehouse in 3D, drawn in code (plain SVG, nothing to download, light on a phone): each rack as open shelving
+ * with metal posts, shelf boards and cartons on them, and its number on a sign. "Find the product" moves the view to
+ * its rack, colours the rack in the logo's blue and marks the shelf. "top" is the floor seen from above.
  */
 export function Warehouse3D({ racks, selected, shelf, onSelect, view = '3d', className }: {
   racks: MapRack[]
   selected?: string | null
-  /** The shelf to light on the selected rack (1 = the bottom one). */
+  /** The shelf to mark on the selected rack (1 = the bottom one). */
   shelf?: number | null
   onSelect?: (id: string) => void
   view?: '3d' | 'top'
   className?: string
 }) {
-  const size = useMemo(() => {
-    const cols = Math.max(10, ...racks.map((r) => r.x + r.w + 1))
-    const rows = Math.max(8, ...racks.map((r) => r.y + r.d + 1))
-    return { cols, rows }
-  }, [racks])
+  const size = useMemo(() => ({
+    cols: Math.max(10, ...racks.map((r) => r.x + r.w + 1)),
+    rows: Math.max(8, ...racks.map((r) => r.y + r.d + 1)),
+  }), [racks])
   return view === 'top'
     ? <TopView racks={racks} cols={size.cols} rows={size.rows} selected={selected} onSelect={onSelect} className={className} />
     : <IsoView racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} onSelect={onSelect} className={className} />
 }
 
-const S = 22 // one floor cell, in px
-const LEVEL = 0.62 // one shelf's height, in cells
+const S = 24 // one floor cell, in px
+const LEVEL = 0.55 // the height of one shelf, in cells
+const BOARD = 0.05 // a shelf board's thickness
 const COS = Math.cos(Math.PI / 6)
+type P = readonly [number, number]
 
 /** A point on the floor grid (x, y) at height z (cells) → the drawing. */
-const iso = (x: number, y: number, z = 0) => [(x - y) * S * COS, (x + y) * S * 0.5 - z * S] as const
-const pts = (list: ReadonlyArray<readonly [number, number]>) => list.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')
+const iso = (x: number, y: number, z = 0): P => [(x - y) * S * COS, (x + y) * S * 0.5 - z * S]
+const pts = (list: readonly P[]) => list.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')
 
-// Faces take the page's own colours, so the map reads in light and dark.
-const FACE = {
-  top: 'color-mix(in oklab, var(--foreground) 7%, var(--card))',
-  left: 'color-mix(in oklab, var(--foreground) 16%, var(--card))',
-  right: 'color-mix(in oklab, var(--foreground) 11%, var(--card))',
-  line: 'color-mix(in oklab, var(--foreground) 28%, transparent)',
+// The page's own colours, so the map reads in light and dark.
+const C = {
+  floor: 'color-mix(in oklab, var(--foreground) 4%, var(--card))',
+  grid: 'color-mix(in oklab, var(--foreground) 9%, transparent)',
+  shadow: 'color-mix(in oklab, var(--foreground) 9%, transparent)',
+  post: 'color-mix(in oklab, var(--foreground) 58%, var(--card))',
+  boardTop: 'color-mix(in oklab, var(--foreground) 12%, var(--card))',
+  boardEdge: 'color-mix(in oklab, var(--foreground) 34%, var(--card))',
+  boardSide: 'color-mix(in oklab, var(--foreground) 26%, var(--card))',
+  line: 'color-mix(in oklab, var(--foreground) 30%, transparent)',
+  // Cartons: kraft board, a little darker in the dark theme.
+  boxTop: 'color-mix(in oklab, #d8b98c 88%, var(--card))',
+  boxFront: 'color-mix(in oklab, #c19a64 88%, var(--card))',
+  boxSide: 'color-mix(in oklab, #a98450 88%, var(--card))',
+  brand: 'var(--brand)',
+  brandSoft: 'color-mix(in oklab, var(--brand) 22%, var(--card))',
 }
-const LIT = {
-  top: 'color-mix(in oklab, var(--brand) 30%, var(--card))',
-  left: 'color-mix(in oklab, var(--brand) 55%, var(--card))',
-  right: 'color-mix(in oklab, var(--brand) 42%, var(--card))',
-  shelf: 'var(--brand)',
+
+/** The same rack always gets the same cartons. */
+function rng(seed: string) {
+  let h = 2166136261
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    return ((h ^= h >>> 16) >>> 0) / 4294967296
+  }
+}
+
+interface Carton { x: number; y: number; z: number; w: number; d: number; h: number }
+
+/** Cartons on each shelf (shelf 1 = the bottom), along the rack's long side. */
+function cartons(r: MapRack): Carton[][] {
+  const rand = rng(r.id + r.name)
+  const alongX = r.w >= r.d
+  const len = alongX ? r.w : r.d
+  const deep = alongX ? r.d : r.w
+  const slots = Math.max(1, Math.floor(len / 0.62))
+  const slot = len / slots
+  return Array.from({ length: r.shelves }, (_, s) => {
+    const z = s * LEVEL + BOARD
+    const out: Carton[] = []
+    for (let i = 0; i < slots; i++) {
+      if (rand() < 0.28) continue
+      const bw = slot * (0.62 + rand() * 0.25)
+      const bd = Math.min(deep * 0.72, 0.42 + rand() * 0.3)
+      const bh = LEVEL * (0.42 + rand() * 0.34)
+      const a = i * slot + (slot - bw) / 2
+      const b = (deep - bd) / 2
+      out.push(alongX ? { x: r.x + a, y: r.y + b, z, w: bw, d: bd, h: bh } : { x: r.x + b, y: r.y + a, z, w: bd, d: bw, h: bh })
+    }
+    return out
+  })
+}
+
+/** A box seen from the front-right: its top, the face towards the viewer on y and the face on x. */
+function Cuboid({ x, y, z, w, d, h, top, front, side, stroke }: { x: number; y: number; z: number; w: number; d: number; h: number; top: string; front: string; side: string; stroke?: string }) {
+  const x2 = x + w
+  const y2 = y + d
+  return (
+    <g stroke={stroke} strokeWidth={stroke ? 0.5 : 0}>
+      <polygon points={pts([iso(x, y2, z), iso(x2, y2, z), iso(x2, y2, z + h), iso(x, y2, z + h)])} fill={front} />
+      <polygon points={pts([iso(x2, y, z), iso(x2, y2, z), iso(x2, y2, z + h), iso(x2, y, z + h)])} fill={side} />
+      <polygon points={pts([iso(x, y, z + h), iso(x2, y, z + h), iso(x2, y2, z + h), iso(x, y2, z + h)])} fill={top} />
+    </g>
+  )
 }
 
 function IsoView({ racks, cols, rows, selected, shelf, onSelect, className }: {
   racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; onSelect?: (id: string) => void; className?: string
 }) {
-  const tallest = Math.max(3, ...racks.map((r) => r.shelves)) * LEVEL
-  const minX = iso(0, rows)[0] - 8
-  const maxX = iso(cols, 0)[0] + 8
-  const minY = iso(0, 0, tallest)[1] - 34
-  const maxY = iso(cols, rows)[1] + 8
+  const tallest = Math.max(3, ...racks.map((r) => r.shelves)) * LEVEL + 0.4
+  const minX = iso(0, rows)[0] - 10
+  const maxX = iso(cols, 0)[0] + 10
+  const minY = iso(0, 0, tallest)[1] - 30
+  const maxY = iso(cols, rows)[1] + 10
+  const vw = maxX - minX
+  const vh = maxY - minY
   // Far racks first, so nearer ones are drawn over them.
-  const order = [...racks].sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.x - b.x)
+  const order = useMemo(() => [...racks].sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.x - b.x), [racks])
+  const boxes = useMemo(() => new Map(racks.map((r) => [r.id, cartons(r)])), [racks])
+
+  // "Find the product": the view moves in to the rack (it stays where it is with reduced motion, only lit).
+  const target = racks.find((r) => r.id === selected)
+  let transform = 'translate(0px, 0px) scale(1)'
+  if (target) {
+    const [cx, cy] = iso(target.x + target.w / 2, target.y + target.d / 2, (target.shelves * LEVEL) / 2)
+    const span = (target.w + target.d) * S * COS + 80
+    const z = Math.max(1, Math.min(2.2, vw / (span * 1.9)))
+    const vcx = minX + vw / 2
+    const vcy = minY + vh / 2
+    transform = `translate(${(vcx - cx * z).toFixed(1)}px, ${(vcy - cy * z).toFixed(1)}px) scale(${z.toFixed(3)})`
+  }
+
   return (
-    <svg viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} className={cn('h-auto w-full select-none', className)} role="img"
-      aria-label={`Warehouse map with ${racks.length} rack${racks.length === 1 ? '' : 's'}`}>
-      <polygon points={pts([iso(0, 0), iso(cols, 0), iso(cols, rows), iso(0, rows)])} fill="color-mix(in oklab, var(--foreground) 3%, var(--card))" stroke={FACE.line} strokeWidth={0.6} />
-      {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={iso(i + 1, 0)[0]} y1={iso(i + 1, 0)[1]} x2={iso(i + 1, rows)[0]} y2={iso(i + 1, rows)[1]} stroke={FACE.line} strokeOpacity={0.35} strokeWidth={0.5} />)}
-      {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={iso(0, i + 1)[0]} y1={iso(0, i + 1)[1]} x2={iso(cols, i + 1)[0]} y2={iso(cols, i + 1)[1]} stroke={FACE.line} strokeOpacity={0.35} strokeWidth={0.5} />)}
-      {order.map((r) => <RackBlock key={r.id} rack={r} lit={r.id === selected} shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />)}
+    <svg viewBox={`${minX} ${minY} ${vw} ${vh}`} className={cn('h-auto w-full overflow-hidden select-none', className)} role="img"
+      aria-label={`Warehouse with ${racks.length} rack${racks.length === 1 ? '' : 's'}${target ? `, ${rackTitle(target.name)} marked` : ''}`}>
+      <g style={{ transform, transformOrigin: '0 0' }} className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <polygon points={pts([iso(0, 0), iso(cols, 0), iso(cols, rows), iso(0, rows)])} fill={C.floor} />
+        {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={iso(i + 1, 0)[0]} y1={iso(i + 1, 0)[1]} x2={iso(i + 1, rows)[0]} y2={iso(i + 1, rows)[1]} stroke={C.grid} strokeWidth={0.6} />)}
+        {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={iso(0, i + 1)[0]} y1={iso(0, i + 1)[1]} x2={iso(cols, i + 1)[0]} y2={iso(cols, i + 1)[1]} stroke={C.grid} strokeWidth={0.6} />)}
+        {order.map((r) => (
+          <Rack3D key={r.id} rack={r} boxes={boxes.get(r.id)!} lit={r.id === selected} dim={!!selected && r.id !== selected}
+            shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
+        ))}
+        {[...order.filter((r) => r.id !== selected), ...order.filter((r) => r.id === selected)].map((r) => (
+          <Sign key={`s${r.id}`} rack={r} lit={r.id === selected} dim={!!selected && r.id !== selected} shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
+        ))}
+      </g>
     </svg>
   )
 }
 
-function RackBlock({ rack: r, lit, shelf, onSelect }: { rack: MapRack; lit: boolean; shelf: number | null; onSelect?: (id: string) => void }) {
-  const h = r.shelves * LEVEL
-  const c = lit ? LIT : FACE
+function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect }: {
+  rack: MapRack; boxes: Carton[][]; lit: boolean; dim: boolean; shelf: number | null; onSelect?: (id: string) => void
+}) {
   const x2 = r.x + r.w
   const y2 = r.y + r.d
-  const top = [iso(r.x, r.y, h), iso(x2, r.y, h), iso(x2, y2, h), iso(r.x, y2, h)] as const
-  // The two sides that face the viewer: along x at the near edge (y2), and along y at the near edge (x2).
-  const front = [iso(r.x, y2, 0), iso(x2, y2, 0), iso(x2, y2, h), iso(r.x, y2, h)] as const
-  const side = [iso(x2, r.y, 0), iso(x2, y2, 0), iso(x2, y2, h), iso(x2, r.y, h)] as const
-  const [cx, cy] = iso(r.x + r.w / 2, r.y + r.d / 2, h)
-  const band = (k: number, on: 'front' | 'side') => {
-    const z1 = (k - 1) * LEVEL
-    const z2 = k * LEVEL
-    return on === 'front'
-      ? [iso(r.x, y2, z1), iso(x2, y2, z1), iso(x2, y2, z2), iso(r.x, y2, z2)] as const
-      : [iso(x2, r.y, z1), iso(x2, y2, z1), iso(x2, y2, z2), iso(x2, r.y, z2)] as const
+  const H = r.shelves * LEVEL + BOARD
+  const post = lit ? C.brand : C.post
+  const postW = lit ? 2.6 : 2.2
+  // Posts at the corners and every two cells along the long sides.
+  const along = (a: number, b: number) => {
+    const n = Math.max(1, Math.round((b - a) / 2))
+    return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
   }
+  const postsBack: P[] = along(r.x, x2).map((x) => [x, r.y] as P).concat(along(r.y, y2).slice(1).map((y) => [r.x, y] as P))
+  const postsFront: P[] = along(r.x, x2).slice(1).map((x) => [x, y2] as P).concat(along(r.y, y2).slice(0, -1).map((y) => [x2, y] as P))
+  const vertical = ([px, py]: P, k: string) => {
+    const [a, b] = iso(px, py, 0)
+    const [, c] = iso(px, py, H + 0.08)
+    return <line key={k} x1={a} y1={b} x2={a} y2={c} stroke={post} strokeWidth={postW} strokeLinecap="square" />
+  }
+  // A board at the bottom of each shelf, and the top one.
+  const board = (k: number) => {
+    const z = k * LEVEL
+    const marked = shelf != null && (k === shelf - 1 || k === shelf)
+    const top = marked ? C.brandSoft : C.boardTop
+    const edge = marked ? C.brand : lit ? 'color-mix(in oklab, var(--brand) 55%, var(--card))' : C.boardEdge
+    return (
+      <g key={`b${k}`}>
+        <polygon points={pts([iso(r.x, r.y, z + BOARD), iso(x2, r.y, z + BOARD), iso(x2, y2, z + BOARD), iso(r.x, y2, z + BOARD)])} fill={top} />
+        <polygon points={pts([iso(r.x, y2, z), iso(x2, y2, z), iso(x2, y2, z + BOARD), iso(r.x, y2, z + BOARD)])} fill={edge} />
+        <polygon points={pts([iso(x2, r.y, z), iso(x2, y2, z), iso(x2, y2, z + BOARD), iso(x2, r.y, z + BOARD)])} fill={marked ? edge : C.boardSide} />
+      </g>
+    )
+  }
+  const title = rackTitle(r.name)
+
   return (
-    <g className={cn(onSelect && 'cursor-pointer', 'transition-opacity')} onClick={() => onSelect?.(r.id)}>
-      <title>{`Rack ${r.name} · ${r.shelves} shelves`}</title>
-      <polygon points={pts(front)} fill={c.left} stroke={FACE.line} strokeWidth={0.6} />
-      <polygon points={pts(side)} fill={c.right} stroke={FACE.line} strokeWidth={0.6} />
-      {shelf && shelf >= 1 && shelf <= r.shelves && (
-        <>
-          <polygon points={pts(band(shelf, 'front'))} fill={LIT.shelf} opacity={0.85} />
-          <polygon points={pts(band(shelf, 'side'))} fill={LIT.shelf} opacity={0.7} />
-        </>
-      )}
-      {Array.from({ length: r.shelves - 1 }, (_, i) => {
-        const z = (i + 1) * LEVEL
-        const a = iso(r.x, y2, z)
-        const b = iso(x2, y2, z)
-        const e = iso(x2, r.y, z)
-        return <polyline key={i} points={pts([a, b, e])} fill="none" stroke={FACE.line} strokeWidth={0.7} />
-      })}
-      <polygon points={pts(top)} fill={c.top} stroke={FACE.line} strokeWidth={0.6} />
-      <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontWeight={500} fill={lit ? 'var(--brand)' : 'var(--foreground)'}
-        style={{ fontFamily: 'var(--font-mono, ui-monospace, monospace)' }}>{r.name}</text>
-      {lit && (
-        <g className="motion-safe:animate-[pin-drop_420ms_cubic-bezier(0.22,1,0.36,1)]">
-          <line x1={cx} y1={cy - 6} x2={cx} y2={cy - 22} stroke="var(--brand)" strokeWidth={1.5} />
-          <circle cx={cx} cy={cy - 26} r={6} fill="var(--brand)" />
-          <circle cx={cx} cy={cy - 26} r={2.2} fill="var(--card)" />
+    <g className={cn(onSelect && 'cursor-pointer')} opacity={dim ? 0.55 : 1} onClick={() => onSelect?.(r.id)}>
+      <title>{`${title} · ${r.shelves} shelves`}</title>
+      {/* Its footprint on the floor. */}
+      <polygon points={pts([iso(r.x - 0.08, r.y - 0.08), iso(x2 + 0.12, r.y - 0.08), iso(x2 + 0.12, y2 + 0.12), iso(r.x - 0.08, y2 + 0.12)])} fill={C.shadow} />
+      {postsBack.map((p, i) => vertical(p, `pb${i}`))}
+      {Array.from({ length: r.shelves + 1 }, (_, k) => (
+        <g key={k}>
+          {board(k)}
+          {k < r.shelves && [...boxes[k]].sort((a, b) => (a.x + a.y) - (b.x + b.y)).map((b, i) => (
+            <Cuboid key={i} {...b} top={C.boxTop} front={C.boxFront} side={C.boxSide} stroke={C.line} />
+          ))}
         </g>
-      )}
+      ))}
+      {postsFront.map((p, i) => vertical(p, `pf${i}`))}
+    </g>
+  )
+}
+
+/** The rack's number on a sign above it; the found rack's sign also names the shelf and is drawn over the others. */
+function Sign({ rack: r, lit, shelf, dim, onSelect }: { rack: MapRack; lit: boolean; shelf: number | null; dim: boolean; onSelect?: (id: string) => void }) {
+  const [sx, sy] = iso(r.x + r.w / 2, r.y + r.d, r.shelves * LEVEL + BOARD + 0.08)
+  const text = lit && shelf && shelf >= 1 && shelf <= r.shelves ? `${rackTitle(r.name)} · Shelf ${shelf}` : rackTitle(r.name)
+  const w = Math.max(40, text.length * 6.3 + 16)
+  return (
+    <g transform={`translate(${sx.toFixed(1)} ${(sy - 14).toFixed(1)})`} opacity={dim ? 0.55 : 1}
+      className={cn(onSelect && 'cursor-pointer', lit && 'motion-safe:animate-[pin-drop_420ms_cubic-bezier(0.22,1,0.36,1)]')} onClick={() => onSelect?.(r.id)}>
+      {lit && <line x1={0} y1={9} x2={0} y2={14} stroke={C.brand} strokeWidth={1.4} />}
+      <rect x={-w / 2} y={-9} width={w} height={18} rx={4} fill={lit ? C.brand : 'var(--card)'} stroke={lit ? C.brand : C.line} strokeWidth={0.8} />
+      <text y={4} textAnchor="middle" fontSize={10.5} fontWeight={500} fill={lit ? 'var(--brand-foreground, #fff)' : 'var(--foreground)'}>{text}</text>
     </g>
   )
 }
@@ -122,27 +230,23 @@ function RackBlock({ rack: r, lit, shelf, onSelect }: { rack: MapRack; lit: bool
 function TopView({ racks, cols, rows, selected, onSelect, className }: {
   racks: MapRack[]; cols: number; rows: number; selected?: string | null; onSelect?: (id: string) => void; className?: string
 }) {
-  const C = 20
+  const G = 20
   return (
-    <svg viewBox={`-2 -2 ${cols * C + 4} ${rows * C + 4}`} className={cn('h-auto w-full select-none', className)} role="img" aria-label="Warehouse floor from above">
-      <rect x={0} y={0} width={cols * C} height={rows * C} fill="color-mix(in oklab, var(--foreground) 3%, var(--card))" stroke={FACE.line} strokeWidth={0.6} rx={3} />
-      {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={(i + 1) * C} y1={0} x2={(i + 1) * C} y2={rows * C} stroke={FACE.line} strokeOpacity={0.3} strokeWidth={0.5} />)}
-      {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={0} y1={(i + 1) * C} x2={cols * C} y2={(i + 1) * C} stroke={FACE.line} strokeOpacity={0.3} strokeWidth={0.5} />)}
+    <svg viewBox={`-2 -2 ${cols * G + 4} ${rows * G + 4}`} className={cn('h-auto w-full select-none', className)} role="img" aria-label="Warehouse floor from above">
+      <rect x={0} y={0} width={cols * G} height={rows * G} fill={C.floor} rx={3} />
+      {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={(i + 1) * G} y1={0} x2={(i + 1) * G} y2={rows * G} stroke={C.grid} strokeWidth={0.6} />)}
+      {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={0} y1={(i + 1) * G} x2={cols * G} y2={(i + 1) * G} stroke={C.grid} strokeWidth={0.6} />)}
       {racks.map((r) => {
         const lit = r.id === selected
         return (
           <g key={r.id} className={cn(onSelect && 'cursor-pointer')} onClick={() => onSelect?.(r.id)}>
-            <rect x={r.x * C + 1} y={r.y * C + 1} width={r.w * C - 2} height={r.d * C - 2} rx={3} fill={lit ? LIT.left : FACE.left} stroke={lit ? 'var(--brand)' : FACE.line} strokeWidth={lit ? 1.5 : 0.6} />
-            <text x={(r.x + r.w / 2) * C} y={(r.y + r.d / 2) * C + 4} textAnchor="middle" fontSize={11} fontWeight={500}
-              fill={lit ? 'var(--brand)' : 'var(--foreground)'} style={{ fontFamily: 'var(--font-mono, ui-monospace, monospace)' }}>{r.name}</text>
+            <rect x={r.x * G + 1} y={r.y * G + 1} width={r.w * G - 2} height={r.d * G - 2} rx={3} fill={lit ? C.brandSoft : C.boardTop}
+              stroke={lit ? C.brand : C.post} strokeWidth={lit ? 1.6 : 1} />
+            <text x={(r.x + r.w / 2) * G} y={(r.y + r.d / 2) * G + 4} textAnchor="middle" fontSize={10.5} fontWeight={500}
+              fill={lit ? C.brand : 'var(--foreground)'}>{rackTitle(r.name)}</text>
           </g>
         )
       })}
     </svg>
   )
-}
-
-/** "Rack B · Shelf 3" (or "Rack B" when the shelf is not known). */
-export function placeLabel(p: { rack: string; shelf: number | null }): string {
-  return `Rack ${p.rack}${p.shelf ? ` · Shelf ${p.shelf}` : ''}`
 }
