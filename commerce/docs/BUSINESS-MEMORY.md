@@ -1513,8 +1513,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   row has only two small icon buttons, Call (phone) and WhatsApp (a plain chat bubble, not the brand logo, at the owner's word), 28 px,
   no words; Status and Approve are not in the phone row (the order page has them). The phone number's menu shows WhatsApp with the same
   plain icon. On a computer the row keeps Call, Status and Approve (WebRowActions `wide` is the phone).
-- Packing mode and the warehouse map (16 Dec 2026, the owner's ask; built, not published; SQL 34
-  `20261231002200_packing_warehouse.sql`, safe to run again, run after SQL 33, not run on the live database yet).
+- Packing mode and the warehouse map (16 Dec 2026, the owner's ask; published 16 Dec 2026, live 833328c, its build passed; SQL 34
+  `20261231002200_packing_warehouse.sql`, safe to run again, run after SQL 33; handed to the owner to run, the pages work once it is).
   - Packing (Approved Orders → Packing, `/admin/packing`, orders.fulfill): approved orders not packed yet (Confirmed, Processing, Packing),
     oldest approval first (`packing_queue`); Start packing takes the oldest one nobody else has (`packing_claim`: others see "Rima is
     packing" for 15 minutes). One order at a time on the phone: each product as a big picture (the line's, else the size or colour's, else
