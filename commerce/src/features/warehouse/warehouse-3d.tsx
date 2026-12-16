@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 export interface MapRack { id: string; name: string; x: number; y: number; w: number; d: number; shelves: number }
@@ -16,22 +16,42 @@ export function placeLabel(p: { rack: string; shelf: number | null }): string {
  * with metal posts, shelf boards and cartons on them, and its number on a sign. "Find the product" moves the view to
  * its rack, colours the rack in the logo's blue and marks the shelf. "top" is the floor seen from above.
  */
-export function Warehouse3D({ racks, selected, shelf, onSelect, view = '3d', className }: {
+export function Warehouse3D({ racks, selected, shelf, onSelect, onFloor, footprint, zoom = true, view = '3d', className }: {
   racks: MapRack[]
   selected?: string | null
   /** The shelf to mark on the selected rack (1 = the bottom one). */
   shelf?: number | null
   onSelect?: (id: string) => void
+  /** Tapping a floor square (its column and row); the squares light up under the pointer. */
+  onFloor?: (x: number, y: number) => void
+  /** The size of what a floor tap places, shown under the pointer (a rack's length and depth). */
+  footprint?: { w: number; d: number }
+  /** Move the view in to the selected rack (off while a rack is being placed). */
+  zoom?: boolean
   view?: '3d' | 'top'
   className?: string
 }) {
+  // While placing, the floor keeps room past the last rack to move it further.
+  const spare = onFloor ? 3 : 1
   const size = useMemo(() => ({
-    cols: Math.max(10, ...racks.map((r) => r.x + r.w + 1)),
-    rows: Math.max(8, ...racks.map((r) => r.y + r.d + 1)),
-  }), [racks])
+    cols: Math.min(60, Math.max(10, ...racks.map((r) => r.x + r.w + spare))),
+    rows: Math.min(60, Math.max(8, ...racks.map((r) => r.y + r.d + spare))),
+  }), [racks, spare])
+  const floor = onFloor ? { onFloor, footprint: footprint ?? { w: 1, d: 1 } } : undefined
   return view === 'top'
-    ? <TopView racks={racks} cols={size.cols} rows={size.rows} selected={selected} onSelect={onSelect} className={className} />
-    : <IsoView racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} onSelect={onSelect} className={className} />
+    ? <TopView racks={racks} cols={size.cols} rows={size.rows} selected={selected} onSelect={onSelect} floor={floor} className={className} />
+    : <IsoView racks={racks} cols={size.cols} rows={size.rows} selected={selected} shelf={shelf} onSelect={onSelect} floor={floor} zoom={zoom} className={className} />
+}
+
+interface FloorPick { onFloor: (x: number, y: number) => void; footprint: { w: number; d: number } }
+
+/** Every floor square, for tapping; the squares a rack would take light up under the pointer. */
+function useFloorHover(cols: number, rows: number, floor?: FloorPick) {
+  const [hover, setHover] = useState<[number, number] | null>(null)
+  const ghost = floor && hover
+    ? { x: Math.min(hover[0], cols - 1), y: Math.min(hover[1], rows - 1), w: floor.footprint.w, d: floor.footprint.d }
+    : null
+  return { hover, setHover, ghost }
 }
 
 const S = 24 // one floor cell, in px
@@ -112,9 +132,11 @@ function Cuboid({ x, y, z, w, d, h, top, front, side, stroke }: { x: number; y: 
   )
 }
 
-function IsoView({ racks, cols, rows, selected, shelf, onSelect, className }: {
-  racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; onSelect?: (id: string) => void; className?: string
+function IsoView({ racks, cols, rows, selected, shelf, onSelect, floor, zoom, className }: {
+  racks: MapRack[]; cols: number; rows: number; selected?: string | null; shelf?: number | null; onSelect?: (id: string) => void
+  floor?: FloorPick; zoom: boolean; className?: string
 }) {
+  const { setHover, ghost } = useFloorHover(cols, rows, floor)
   const tallest = Math.max(3, ...racks.map((r) => r.shelves)) * LEVEL + 0.4
   const minX = iso(0, rows)[0] - 10
   const maxX = iso(cols, 0)[0] + 10
@@ -129,7 +151,7 @@ function IsoView({ racks, cols, rows, selected, shelf, onSelect, className }: {
   // "Find the product": the view moves in to the rack (it stays where it is with reduced motion, only lit).
   const target = racks.find((r) => r.id === selected)
   let transform = 'translate(0px, 0px) scale(1)'
-  if (target) {
+  if (target && zoom) {
     const [cx, cy] = iso(target.x + target.w / 2, target.y + target.d / 2, (target.shelves * LEVEL) / 2)
     const span = (target.w + target.d) * S * COS + 80
     const z = Math.max(1, Math.min(2.2, vw / (span * 1.9)))
@@ -145,6 +167,18 @@ function IsoView({ racks, cols, rows, selected, shelf, onSelect, className }: {
         <polygon points={pts([iso(0, 0), iso(cols, 0), iso(cols, rows), iso(0, rows)])} fill={C.floor} />
         {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={iso(i + 1, 0)[0]} y1={iso(i + 1, 0)[1]} x2={iso(i + 1, rows)[0]} y2={iso(i + 1, rows)[1]} stroke={C.grid} strokeWidth={0.6} />)}
         {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={iso(0, i + 1)[0]} y1={iso(0, i + 1)[1]} x2={iso(cols, i + 1)[0]} y2={iso(cols, i + 1)[1]} stroke={C.grid} strokeWidth={0.6} />)}
+        {floor && (
+          <g className="cursor-pointer" onMouseLeave={() => setHover(null)}>
+            {Array.from({ length: cols * rows }, (_, i) => {
+              const x = i % cols
+              const y = Math.floor(i / cols)
+              return <polygon key={i} points={pts([iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)])} fill="transparent"
+                onMouseEnter={() => setHover([x, y])} onClick={() => floor.onFloor(x, y)} />
+            })}
+            {ghost && <polygon pointerEvents="none" points={pts([iso(ghost.x, ghost.y), iso(ghost.x + ghost.w, ghost.y), iso(ghost.x + ghost.w, ghost.y + ghost.d), iso(ghost.x, ghost.y + ghost.d)])}
+              fill={C.brandSoft} stroke={C.brand} strokeWidth={1} strokeDasharray="3 2" />}
+          </g>
+        )}
         {order.map((r) => (
           <Rack3D key={r.id} rack={r} boxes={boxes.get(r.id)!} lit={r.id === selected} dim={!!selected && r.id !== selected}
             shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
@@ -227,15 +261,27 @@ function Sign({ rack: r, lit, shelf, dim, onSelect }: { rack: MapRack; lit: bool
   )
 }
 
-function TopView({ racks, cols, rows, selected, onSelect, className }: {
-  racks: MapRack[]; cols: number; rows: number; selected?: string | null; onSelect?: (id: string) => void; className?: string
+function TopView({ racks, cols, rows, selected, onSelect, floor, className }: {
+  racks: MapRack[]; cols: number; rows: number; selected?: string | null; onSelect?: (id: string) => void; floor?: FloorPick; className?: string
 }) {
   const G = 20
+  const { setHover, ghost } = useFloorHover(cols, rows, floor)
   return (
     <svg viewBox={`-2 -2 ${cols * G + 4} ${rows * G + 4}`} className={cn('h-auto w-full select-none', className)} role="img" aria-label="Warehouse floor from above">
       <rect x={0} y={0} width={cols * G} height={rows * G} fill={C.floor} rx={3} />
       {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={(i + 1) * G} y1={0} x2={(i + 1) * G} y2={rows * G} stroke={C.grid} strokeWidth={0.6} />)}
       {Array.from({ length: rows - 1 }, (_, i) => <line key={`r${i}`} x1={0} y1={(i + 1) * G} x2={cols * G} y2={(i + 1) * G} stroke={C.grid} strokeWidth={0.6} />)}
+      {floor && (
+        <g className="cursor-pointer" onMouseLeave={() => setHover(null)}>
+          {Array.from({ length: cols * rows }, (_, i) => {
+            const x = i % cols
+            const y = Math.floor(i / cols)
+            return <rect key={i} x={x * G} y={y * G} width={G} height={G} fill="transparent" onMouseEnter={() => setHover([x, y])} onClick={() => floor.onFloor(x, y)} />
+          })}
+          {ghost && <rect pointerEvents="none" x={ghost.x * G + 1} y={ghost.y * G + 1} width={ghost.w * G - 2} height={ghost.d * G - 2} rx={3}
+            fill={C.brandSoft} stroke={C.brand} strokeWidth={1} strokeDasharray="3 2" />}
+        </g>
+      )}
       {racks.map((r) => {
         const lit = r.id === selected
         return (

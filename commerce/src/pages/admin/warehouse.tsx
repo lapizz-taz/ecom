@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MapPin, Package, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, MapPin, Minus, Package, Pencil, Plus, RotateCw, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { FormDialog } from '@/components/common/form-dialog'
@@ -67,11 +67,13 @@ export default function WarehousePage() {
             )}
             <div className="relative overflow-hidden rounded-md border bg-card p-2 sm:p-3">
               <Warehouse3D racks={racks} selected={selected} shelf={litShelf} view={mode}
-                onSelect={(id) => { setFound(null); select(id === selected ? null : id) }} />
+                onSelect={(id) => { setFound(null); select(id === selected ? null : id) }}
+                onFloor={view.data?.can_edit && !selected ? (x, y) => setEditing({ ...newRack(racks), x, y }) : undefined}
+                footprint={{ w: 4, d: 1 }} />
               <ViewSwitch mode={mode} onChange={setMode} />
             </div>
             <p className="text-xs text-muted-foreground">
-              <span className="font-mono tabular-nums">{view.data?.placed ?? 0}</span> of <span className="font-mono tabular-nums">{view.data?.products ?? 0}</span> products have a place. Tap a rack to see what is on it.
+              <span className="font-mono tabular-nums">{view.data?.placed ?? 0}</span> of <span className="font-mono tabular-nums">{view.data?.products ?? 0}</span> products have a place. Tap a rack to see what is on it{view.data?.can_edit ? ', or empty floor to add a rack there' : ''}.
             </p>
           </div>
           <div className="min-w-0">
@@ -84,7 +86,8 @@ export default function WarehousePage() {
           </div>
         </div>
       )}
-      {editing && <RackDialog rack={editing} onClose={() => setEditing(null)} onSaved={(r) => { setEditing(null); void refresh(); select(r.id) }} />}
+      {editing && <RackDialog rack={editing} others={racks.filter((r) => r.id !== editing.id)} onClose={() => setEditing(null)}
+        onSaved={(r) => { setEditing(null); void refresh(); select(r.id) }} />}
     </div>
   )
 }
@@ -237,38 +240,92 @@ function ItemList({ items, canEdit, onRemove }: { items: Array<{ id: string; nam
 }
 
 // ---------------------------------------------------------------- dialogs
-function RackDialog({ rack, onClose, onSaved }: { rack: Partial<Rack>; onClose: () => void; onSaved: (r: Rack) => void }) {
+/**
+ * Add or change a rack by tapping (the owner, 16 Dec 2026): + and − for shelves, length and depth, tap the floor to put
+ * it there, arrows to move it a square, Turn to swap length and depth. The other racks stay on the floor for reference.
+ */
+function RackDialog({ rack, others, onClose, onSaved }: { rack: Partial<Rack>; others: Rack[]; onClose: () => void; onSaved: (r: Rack) => void }) {
   const [f, setF] = useState({ name: rack.name ?? '', shelves: rack.shelves ?? 4, x: rack.x ?? 0, y: rack.y ?? 0, w: rack.w ?? 4, d: rack.d ?? 1, note: rack.note ?? '' })
+  const [mode, setMode] = useState<'3d' | 'top'>('3d')
   const save = useMutation({ mutationFn: () => saveRack({ ...f, id: rack.id }), onSuccess: onSaved, onError: (e) => toast.error(toUserMessage(e)) })
-  const num = (k: 'shelves' | 'x' | 'y' | 'w' | 'd', min: number, max: number, label: string) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={`rack-${k}`}>{label}</Label>
-      <Input id={`rack-${k}`} type="number" inputMode="numeric" min={min} max={max} value={f[k]}
-        onChange={(e) => setF({ ...f, [k]: Math.min(max, Math.max(min, Number(e.target.value) || min)) })} />
-    </div>
-  )
-  const preview = useMemo(() => [{ id: 'p', name: f.name || '?', x: 1, y: 1, w: f.w, d: f.d, shelves: f.shelves }], [f.name, f.w, f.d, f.shelves])
+  const set = (patch: Partial<typeof f>) => setF((o) => {
+    const n = { ...o, ...patch }
+    n.w = clamp(n.w, 1, 20)
+    n.d = clamp(n.d, 1, 20)
+    n.shelves = clamp(n.shelves, 1, 12)
+    n.x = clamp(n.x, 0, 60 - n.w)
+    n.y = clamp(n.y, 0, 60 - n.d)
+    return n
+  })
+  const preview = useMemo(() => [...others, { id: 'editing', name: f.name || '?', x: f.x, y: f.y, w: f.w, d: f.d, shelves: f.shelves }], [others, f])
+  const overlap = others.find((r) => f.x < r.x + r.w && r.x < f.x + f.w && f.y < r.y + r.d && r.y < f.y + f.d)
+
   return (
     <FormDialog open onOpenChange={(o) => !o && onClose()} title={rack.id ? `Edit ${rackTitle(rack.name ?? '')}` : 'Add a rack'} submitLabel={rack.id ? 'Save' : 'Add rack'}
-      description="Its number as written on the rack, how many shelves, and where it stands. One square is about one metre." busy={save.isPending}
+      description="Tap the floor to put the rack there. One square is about one metre." busy={save.isPending}
       disabled={!f.name.trim()} onSubmit={() => save.mutate()}>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="rack-name">Rack number</Label>
-          <Input id="rack-name" value={f.name} maxLength={30} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="3" />
+          <Input id="rack-name" value={f.name} maxLength={30} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="3" className="h-8" />
         </div>
-        {num('shelves', 1, 12, 'Shelves')}
-        {num('w', 1, 20, 'Length')}
-        {num('d', 1, 20, 'Depth')}
-        {num('x', 0, 59, 'From the left')}
-        {num('y', 0, 59, 'From the back')}
+        <Stepper label="Shelves" value={f.shelves} min={1} max={12} onChange={(v) => set({ shelves: v })} />
       </div>
+
+      <div className="relative rounded-md border bg-card p-2">
+        <Warehouse3D racks={preview} selected="editing" zoom={false} view={mode}
+          onFloor={(x, y) => set({ x, y })} footprint={{ w: f.w, d: f.d }} />
+        <ViewSwitch mode={mode} onChange={setMode} />
+      </div>
+      {overlap && <p className="-mt-1 text-xs text-amber-700 dark:text-amber-400">It stands on {rackTitle(overlap.name)}. Tap another spot or move it.</p>}
+
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid gap-1.5">
+          <span className="text-xs font-medium">Move</span>
+          <div className="flex gap-1">
+            <Nudge label="Move left" onClick={() => set({ x: f.x - 1 })}><ArrowLeft /></Nudge>
+            <Nudge label="Move back" onClick={() => set({ y: f.y - 1 })}><ArrowUp /></Nudge>
+            <Nudge label="Move forward" onClick={() => set({ y: f.y + 1 })}><ArrowDown /></Nudge>
+            <Nudge label="Move right" onClick={() => set({ x: f.x + 1 })}><ArrowRight /></Nudge>
+            <Nudge label="Turn" onClick={() => set({ w: f.d, d: f.w })}><RotateCw /></Nudge>
+          </div>
+        </div>
+        <Stepper label="Length" value={f.w} min={1} max={20} unit="m" onChange={(v) => set({ w: v })} />
+        <Stepper label="Depth" value={f.d} min={1} max={20} unit="m" onChange={(v) => set({ d: v })} />
+      </div>
+
       <div className="grid gap-1.5">
         <Label htmlFor="rack-note">Note (optional)</Label>
-        <Input id="rack-note" value={f.note} maxLength={200} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Near the door" />
+        <Input id="rack-note" value={f.note} maxLength={200} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Near the door" className="h-8" />
       </div>
-      <div className="rounded-md border p-2"><Warehouse3D racks={preview} /></div>
     </FormDialog>
+  )
+}
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+
+/** − value + : changed by tapping, no typing. */
+function Stepper({ label, value, min, max, unit, onChange }: { label: string; value: number; min: number; max: number; unit?: string; onChange: (v: number) => void }) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-xs font-medium">{label}</span>
+      <div className="flex h-8 items-center rounded-md border">
+        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`Less ${label.toLowerCase()}`}
+          className="flex h-full w-8 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 [&_svg]:size-3.5"><Minus /></button>
+        <span className="min-w-10 border-x px-1.5 text-center font-mono text-sm tabular-nums">{value}{unit ? <span className="text-[11px] text-muted-foreground"> {unit}</span> : ''}</span>
+        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}
+          className="flex h-full w-8 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 [&_svg]:size-3.5"><Plus /></button>
+      </div>
+    </div>
+  )
+}
+
+function Nudge({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label}
+      className="flex size-8 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5">
+      {children}
+    </button>
   )
 }
 
