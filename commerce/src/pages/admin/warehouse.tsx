@@ -247,6 +247,7 @@ function ItemList({ items, canEdit, onRemove }: { items: Array<{ id: string; nam
 function RackDialog({ rack, others, onClose, onSaved }: { rack: Partial<Rack>; others: Rack[]; onClose: () => void; onSaved: (r: Rack) => void }) {
   const [f, setF] = useState({ name: rack.name ?? '', shelves: rack.shelves ?? 4, x: rack.x ?? 0, y: rack.y ?? 0, w: rack.w ?? 4, d: rack.d ?? 1, note: rack.note ?? '' })
   const [mode, setMode] = useState<'3d' | 'top'>('3d')
+  const [markShelf, setMarkShelf] = useState<number | null>(null)
   const save = useMutation({ mutationFn: () => saveRack({ ...f, id: rack.id }), onSuccess: onSaved, onError: (e) => toast.error(toUserMessage(e)) })
   const set = (patch: Partial<typeof f>) => setF((o) => {
     const n = { ...o, ...patch }
@@ -273,7 +274,7 @@ function RackDialog({ rack, others, onClose, onSaved }: { rack: Partial<Rack>; o
       </div>
 
       <div className="relative rounded-md border bg-card p-2">
-        <Warehouse3D racks={preview} selected="editing" zoom={false} view={mode}
+        <Warehouse3D racks={preview} selected="editing" shelf={markShelf} zoom={false} view={mode}
           onFloor={(x, y) => set({ x, y })} footprint={{ w: f.w, d: f.d }} />
         <ViewSwitch mode={mode} onChange={setMode} />
       </div>
@@ -298,7 +299,60 @@ function RackDialog({ rack, others, onClose, onSaved }: { rack: Partial<Rack>; o
         <Label htmlFor="rack-note">Note (optional)</Label>
         <Input id="rack-note" value={f.note} maxLength={200} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Near the door" className="h-8" />
       </div>
+
+      {rack.id
+        ? <ShelfProducts rack={rack as Rack} unsavedShelves={f.shelves} marked={markShelf} onMark={setMarkShelf} />
+        : <p className="text-xs text-muted-foreground">Once the rack is added, open it to put products on each shelf.</p>}
     </FormDialog>
+  )
+}
+
+/** Edit rack → the products on each shelf, top shelf first, with + Add product per shelf; tapping a shelf marks it on the picture. */
+function ShelfProducts({ rack, unsavedShelves, marked, onMark }: { rack: Rack; unsavedShelves: number; marked: number | null; onMark: (s: number | null) => void }) {
+  const qc = useQueryClient()
+  const detail = useQuery({ queryKey: ['rack', rack.id], queryFn: () => rackDetail(rack.id) })
+  const [adding, setAdding] = useState<number | null>(null)
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['rack', rack.id] })
+    void qc.invalidateQueries({ queryKey: ['warehouse'] })
+  }
+  const remove = useMutation({ mutationFn: (id: string) => deletePlace(id), onSuccess: refresh, onError: (e) => toast.error(toUserMessage(e)) })
+  const items = detail.data?.items ?? []
+  const shelves = Array.from({ length: rack.shelves }, (_, i) => rack.shelves - i)
+  const loose = items.filter((i) => !i.shelf)
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-medium">Products on each shelf</span>
+        <span className="text-[11px] text-muted-foreground">{items.length} product{items.length === 1 ? '' : 's'}</span>
+      </div>
+      {unsavedShelves !== rack.shelves && <p className="text-[11px] text-muted-foreground">Save to use the new number of shelves here.</p>}
+      <div className="divide-y rounded-md border">
+        {shelves.map((s) => {
+          const on = items.filter((i) => i.shelf === s)
+          return (
+            <div key={s} className={cn('px-3 py-2 transition-colors', marked === s && 'bg-brand-soft')}>
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" onClick={() => onMark(marked === s ? null : s)}
+                  className={cn('text-xs font-medium', marked === s ? 'text-brand' : 'text-muted-foreground hover:text-foreground')}>
+                  Shelf {s}{s === 1 ? ' (bottom)' : s === rack.shelves ? ' (top)' : ''}
+                </button>
+                <button type="button" onClick={() => { onMark(s); setAdding(s) }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"><Plus className="size-3" /> Add product</button>
+              </div>
+              {on.length > 0 && <div className="mt-1.5"><ItemList items={on} canEdit onRemove={(id) => remove.mutate(id)} /></div>}
+            </div>
+          )
+        })}
+        {loose.length > 0 && (
+          <div className="px-3 py-2">
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">Any shelf</p>
+            <ItemList items={loose} canEdit onRemove={(id) => remove.mutate(id)} />
+          </div>
+        )}
+      </div>
+      {adding !== null && <AddProductDialog rack={rack} shelf={adding} onClose={() => setAdding(null)} onSaved={() => { setAdding(null); refresh() }} />}
+    </div>
   )
 }
 
