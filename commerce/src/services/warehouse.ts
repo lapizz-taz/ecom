@@ -17,6 +17,9 @@ export interface Place {
   rack: string
   shelf: number | null
   side?: Side | null
+  /** Exactly where on the shelf (SQL 37): 0 = left end, 1 = right end; 0 = back, 1 = front. Null: not set. */
+  pos_x?: number | null
+  pos_y?: number | null
   shelves?: number
   note?: string | null
 }
@@ -65,6 +68,8 @@ export interface RackItem {
   image: string | null
   shelf: number | null
   side?: Side | null
+  pos_x?: number | null
+  pos_y?: number | null
   note: string | null
   updated_by_name: string | null
   updated_at: string
@@ -88,6 +93,9 @@ export const saveRack = (r: Partial<Rack> & { name?: string }) => rpc<Rack>('war
 export const deleteRack = (id: string) => rpc<null>('warehouse_rack_delete', { p_id: id })
 export const rackDetail = (id: string) => rpc<RackDetail>('warehouse_rack_detail', { p_id: id })
 export const savePlaces = (items: PlaceInput[]) => rpc<{ saved: number }>('warehouse_locations_save', { p_items: items })
+/** "Shelf from above": a product dragged to its spot on the shelf; the side follows the spot (SQL 37). */
+export const placeItem = (id: string, x: number, y: number) =>
+  rpc<{ id: string; shelf: number | null; side: Side | null; pos_x: number; pos_y: number }>('warehouse_location_place', { p_id: id, p_x: x, p_y: y })
 export const deletePlace = (id: string) => rpc<null>('warehouse_location_delete', { p_id: id })
 export const searchWarehouse = (q: string) => rpc<SearchHit[]>('warehouse_search', { p_query: q, p_limit: 20 })
 

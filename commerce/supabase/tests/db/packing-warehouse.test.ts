@@ -112,6 +112,47 @@ describe('warehouse map', () => {
         .toMatchObject({ shelf: null, side: null })
     }))
 
+  // SQL 37: several products on one shelf, each dragged to its own spot (shelf seen from above).
+  it('saves several products to one shelf at once and keeps each one at its own spot', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 4 })
+      const chain = await createProduct(db, { name: 'Box Chain', price: 690, stock: 2 })
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      const a = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: '2', shelves: 4 })])
+      const b = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: '3', shelves: 4 })])
+      const save = (items: unknown[]) => db.query(`select public.warehouse_locations_save($1::jsonb)`, [JSON.stringify(items)])
+      await save([ring, chain].map((p) => ({ product_id: p.productId, rack_id: a.id, shelf: 2, side: 'LEFT' })))
+      type Item = { id: string; name: string; side: string | null; pos_x: number | null; pos_y: number | null }
+      const items = async (rack: string) => (await value<{ items: Item[] }>(db, `select public.warehouse_rack_detail($1)`, [rack])).items
+      expect((await items(a.id)).map((i) => i.name).sort()).toEqual(['Box Chain', 'Moon Ring'])
+      // Dragged to the right end, near the front: the side follows the spot.
+      const ringId = (await items(a.id)).find((i) => i.name === 'Moon Ring')!.id
+      expect(await value(db, `select public.warehouse_location_place($1, 0.9, 0.8)`, [ringId]))
+        .toMatchObject({ side: 'RIGHT', pos_x: 0.9, pos_y: 0.8 })
+      // Out of range is kept on the shelf.
+      expect(await value(db, `select public.warehouse_location_place($1, -2, 5)`, [ringId])).toMatchObject({ side: 'LEFT', pos_x: 0, pos_y: 1 })
+      await db.query(`select public.warehouse_location_place($1, 0.5, 0.25)`, [ringId])
+      const found = await value<Array<{ location: { side: string; pos_x: number; pos_y: number } }>>(db, `select public.warehouse_search('moon')`)
+      expect(found[0].location).toMatchObject({ side: 'MIDDLE', pos_x: 0.5, pos_y: 0.25 })
+      // Saved again on the same shelf and side: the spot stays. Moved to another rack: it starts from its side again.
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 2, side: 'MIDDLE' }])
+      expect((await items(a.id)).find((i) => i.name === 'Moon Ring')).toMatchObject({ pos_x: 0.5, pos_y: 0.25 })
+      await save([{ product_id: ring.productId, rack_id: b.id, shelf: 2, side: 'MIDDLE' }])
+      expect((await items(b.id))[0]).toMatchObject({ pos_x: null, pos_y: null, side: 'MIDDLE' })
+      // A rack made shorter drops the spot with the shelf.
+      const chainId = (await items(a.id))[0].id
+      await db.query(`select public.warehouse_location_place($1, 0.1, 0.1)`, [chainId])
+      await db.query(`select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ id: a.id, shelves: 1 })])
+      expect((await items(a.id))[0]).toMatchObject({ side: null, pos_x: null, pos_y: null })
+      // Only stock rights move things; another store cannot.
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.warehouse_location_place($1, 0.5, 0.5)`, [chainId], /inventory.adjust|permission/i)
+      const other = await createMerchant(db)
+      await asUser(db, await createStaff(db, 'OWNER', undefined, other))
+      await expectError(db, `select public.warehouse_location_place($1, 0.5, 0.5)`, [chainId], /not found/i)
+    }))
+
   // SQL 36: Settings → Packing turns Packing mode and the Warehouse map on or off.
   it('saves the Packing switches for this store only, keeps what was not sent, and needs settings rights', () =>
     inTx(async (db) => {

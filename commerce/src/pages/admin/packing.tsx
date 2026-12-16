@@ -10,6 +10,7 @@ import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { placeLabel, Warehouse3D } from '@/features/warehouse/warehouse-3d'
+import { ShelfTop } from '@/features/warehouse/shelf-top'
 import { ViewSwitch } from '@/features/warehouse/where-dialog'
 import { FeatureOff } from '@/features/warehouse/feature-off'
 import { usePackingFeatures } from '@/features/warehouse/packing-features'
@@ -223,6 +224,7 @@ function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => v
   const place = item?.location ?? null
   const view = useQuery({ queryKey: ['warehouse'], queryFn: warehouseView, enabled: open && !!place, staleTime: 60_000 })
   const [mode, setMode] = useState<'3d' | 'top'>('3d')
+  const rack = view.data?.racks.find((r) => r.id === place?.rack_id)
   const [broken, setBroken] = useState(false)
   useEffect(() => setBroken(false), [item?.id])
   const meta = item ? [item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ') : ''
@@ -252,6 +254,13 @@ function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => v
                   <ViewSwitch mode={mode} onChange={setMode} />
                 </div>
                 <p className="text-xs text-muted-foreground">{place.note ? `${place.note} · ` : ''}Shelves count from the bottom.</p>
+                {place.shelf && place.pos_x != null && place.pos_y != null && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium">Shelf {place.shelf} from above</p>
+                    <ShelfTop items={[{ id: item.id, name: item.name, image: item.image, side: place.side, pos_x: place.pos_x, pos_y: place.pos_y }]}
+                      highlight={item.id} length={rack?.w} depth={rack?.d} />
+                  </div>
+                )}
               </div>
             ) : (
               <p className="rounded-md border px-3 py-2 text-xs text-muted-foreground">
