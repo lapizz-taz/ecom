@@ -1540,7 +1540,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     passed; no SQL): Add / Edit a rack has − and + for shelves, length and depth, the whole floor with the other racks where a tap on a
     square puts the rack there (a dashed outline under the pointer shows where; 3D or From above), arrows to move it a square, Turn
     to swap length and depth, and a warning when it stands on another rack. On the main map a tap on empty floor opens Add a rack
-    at that spot (managers with inventory.adjust, while no rack is selected).
+    at that spot (managers with inventory.adjust, while no rack is selected). Since live ac6bcd8 (16 Dec 2026, build passed; no SQL):
+    Edit rack also lists the products on each shelf, top shelf first, with "+ Add product" per shelf and × to take one off; tapping a
+    shelf marks it on the rack in the picture. A new rack gets its products once it is added.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
