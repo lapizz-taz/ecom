@@ -273,7 +273,7 @@ export interface OrderListItem {
     courier: string; provider: string; tracking_number: string | null; consignment_id: string | null; status: string
     booked_at: string; uploaded: boolean; tracking_url: string | null
     /** The parcel's stage (SQL 39): PENDING, PICKUP_FAILED, PICKED, …, PAID; missing before SQL 39. */
-    stage?: string | null
+    stage?: string | null; courier_status?: string | null
   } | null
   attribution: { source: string; channel: string; is_paid: boolean | null; campaign: string | null } | null
   courier_history: {

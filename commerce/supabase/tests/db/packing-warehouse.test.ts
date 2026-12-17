@@ -120,6 +120,43 @@ describe('packing mode', () => {
       expect((await ids({ parcel_age_min: 'x' })).length).toBeGreaterThanOrEqual(5)
     }))
 
+  // SQL 40: the courier's own status in short on the status button (Pathao's words), matched to the parcel's status.
+  it("gives each parcel the courier's own latest status", () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [booked, delivered, scanned, silent] = [await make(), await make(), await make(), await make()]
+      await asSystem(db)
+      const courier = await value<string>(db, `select id from public.couriers limit 1`)
+      const ship = async (orderId: string, status: string) =>
+        value<string>(db, `insert into public.shipments(order_id, courier_id, consignment_id, status)
+          values ($1, $2, $3, $4::public.shipment_status) returning id`, [orderId, courier, `C-${orderId.slice(0, 8)}`, status])
+      const hook = (shipment: string, said: string, status: string | null, minutesAgo: number) =>
+        db.query(`insert into public.courier_webhook_events(courier_id, provider, event_key, event_type, provider_status, new_status, shipment_id, occurred_at, merchant_id)
+          select courier_id, 'pathao', gen_random_uuid()::text, 'order.' || $2, $2, $3::public.shipment_status, id, now() - make_interval(mins => $4), merchant_id
+          from public.shipments where id = $1`, [shipment, said, status, minutesAgo])
+      const b = await ship(booked.id, 'BOOKED')
+      await hook(b, 'pickup_requested', 'BOOKED', 30)
+      await hook(b, 'assigned-for-pickup', 'BOOKED', 10)
+      const d = await ship(delivered.id, 'DELIVERED')
+      await hook(d, 'delivered', 'DELIVERED', 60)
+      await hook(d, 'paid', null, 5) // the payout says nothing about where the parcel is
+      const s = await ship(scanned.id, 'RETURNED')
+      await hook(s, 'return', 'RETURNING', 60) // received back by a scan since: no courier word for it
+      const q = await ship(silent.id, 'BOOKED')
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'BOOKED', 'Courier status: Pickup Requested')`, [q])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      type L = { items: Array<{ id: string; shipment: { courier_status: string | null } | null }> }
+      const all = await value<L>(db, `select public.admin_search_orders('{}'::jsonb, 'created_at', 'desc', 50, 0)`)
+      const said = (id: string) => all.items.find((o) => o.id === id)!.shipment!.courier_status
+      expect([said(booked.id), said(delivered.id), said(scanned.id), said(silent.id)])
+        .toEqual(['assigned-for-pickup', 'delivered', null, 'Pickup Requested'])
+    }))
+
   it('needs the fulfil permission', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'VIEWER'))

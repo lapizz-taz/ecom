@@ -956,7 +956,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
           <span className="tabular-nums text-muted-foreground">Success <span className={cn('font-medium', tone.text)}>{Math.round(rate)}%</span> · {h.delivered}/{counted}</span>
         ) : view === 'web' && <span className="text-muted-foreground">{awaitingCheck(o) ? 'Checking…' : h ? 'New customer' : 'Not checked'}</span>}
         {code && <span className="truncate font-mono text-muted-foreground">{o.shipment?.courier} {code}</span>}
-        {code && o.shipment && <span onClick={(e) => e.stopPropagation()}><CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={o.shipment.courier} status={o.shipment.stage ?? o.shipment.status} /></span>}
+        {code && o.shipment && <span onClick={(e) => e.stopPropagation()}><CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={o.shipment.courier} status={o.shipment.status} courierStatus={o.shipment.courier_status} /></span>}
         {web && o.follow_up_at && <span className={cn('text-muted-foreground', new Date(o.follow_up_at).getTime() <= Date.now() && 'font-medium text-red-600')}>Call {formatDateTime(o.follow_up_at)}</span>}
         {flag && <span className="font-medium text-amber-600 dark:text-amber-400">{flag.trim()}</span>}
         {/* Approved Orders: the ⋯ menu at the end of the status line, not on a line of its own. */}
@@ -1527,7 +1527,7 @@ function UploadCell({ o }: { o: OrderListItem }) {
       </p>
       <div className="mt-0.5 flex items-center gap-1.5">
         <span className="truncate text-muted-foreground">{s.courier}</span>
-        {code && <CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={s.courier} status={s.stage ?? s.status} />}
+        {code && <CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={s.courier} status={s.status} courierStatus={s.courier_status} />}
       </div>
     </div>
   )

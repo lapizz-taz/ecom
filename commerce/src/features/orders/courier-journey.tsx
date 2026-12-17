@@ -168,7 +168,7 @@ export function CourierJourneySheet({ orderId, orderNumber, courier, open, onOpe
 
 /** The parcel's status from the courier, in a word or two (Pathao's "Pickup pending" → "Pending"). */
 const SHORT: Record<string, { label: string; tone: string }> = {
-  PENDING: { label: 'Not booked', tone: 'bg-muted-foreground/50' },
+  PENDING: { label: 'Pending', tone: 'bg-amber-500' },
   BOOKED: { label: 'Pending', tone: 'bg-amber-500' },
   PICKED_UP: { label: 'Picked', tone: 'bg-sky-500' },
   IN_TRANSIT: { label: 'In transit', tone: 'bg-sky-500' },
@@ -180,21 +180,59 @@ const SHORT: Record<string, { label: string; tone: string }> = {
   RETURNING: { label: 'Returning', tone: 'bg-red-500' },
   RETURNED: { label: 'Returned', tone: 'bg-red-500' },
   CANCELLED: { label: 'Cancelled', tone: 'bg-red-500' },
-  // The order list's stage (SQL 39) where it says more than the status.
-  PICKUP_FAILED: { label: 'Pickup failed', tone: 'bg-red-500' },
-  PICKED: { label: 'Picked', tone: 'bg-sky-500' },
-  PARTIAL: { label: 'Partial', tone: 'bg-emerald-500' },
-  PAID: { label: 'Paid', tone: 'bg-emerald-600' },
-  DELIVERY_FAILED: { label: 'Failed', tone: 'bg-red-500' },
 }
-export const courierStatusShort = (status?: string | null) => (status ? SHORT[status] ?? null : null)
+
+/** The courier's own status words, said short (Pathao, Steadfast, RedX); anything else is written out as it came. */
+const COURIER_WORDS: Record<string, string> = {
+  created: 'Pending',
+  pending: 'Pending',
+  pickup_requested: 'Pickup requested',
+  assigned_for_pickup: 'Assigned for pickup',
+  picked: 'Picked',
+  picked_up: 'Picked',
+  pickup_failed: 'Pickup failed',
+  pickup_cancelled: 'Pickup cancelled',
+  at_the_sorting_hub: 'At sorting hub',
+  in_transit: 'In transit',
+  received_at_last_mile_hub: 'At last mile hub',
+  assigned_for_delivery: 'Out for delivery',
+  out_for_delivery: 'Out for delivery',
+  delivered: 'Delivered',
+  partial_delivery: 'Partial delivery',
+  partial_delivered: 'Partial delivery',
+  delivered_approval_pending: 'Delivered, approval pending',
+  partial_delivered_approval_pending: 'Partial, approval pending',
+  cancelled_approval_pending: 'Cancelled, approval pending',
+  delivery_failed: 'Delivery failed',
+  on_hold: 'On hold',
+  hold: 'On hold',
+  in_review: 'In review',
+  return: 'Return',
+  return_in_transit: 'Return in transit',
+  paid_return: 'Paid return',
+  returned: 'Returned',
+  exchange: 'Exchange',
+  exchanged: 'Exchange',
+  cancelled: 'Cancelled',
+}
+
+/** Our status says the tone (the dot); the courier's own words, when it gave any, say the label. */
+export function courierStatusShort(status?: string | null, courierStatus?: string | null) {
+  const ours = status ? SHORT[status] ?? null : null
+  const said = String(courierStatus ?? '').trim()
+  if (!said || !ours) return ours
+  const key = said.toLowerCase().replace(/^order\./, '').replace(/[\s.-]+/g, '_')
+  const words = COURIER_WORDS[key] ?? said.replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').toLowerCase()
+  const label = words.charAt(0).toUpperCase() + words.slice(1)
+  return { label: label.length > 26 ? ours.label : label, tone: ours.tone }
+}
 
 /** A small button with the parcel's status now (Pending, Picked, In transit …) that opens its journey. */
-export function CourierJourneyButton({ orderId, orderNumber, courier, status, className }: {
-  orderId: string; orderNumber: string; courier: string; status?: string | null; className?: string
+export function CourierJourneyButton({ orderId, orderNumber, courier, status, courierStatus, className }: {
+  orderId: string; orderNumber: string; courier: string; status?: string | null; courierStatus?: string | null; className?: string
 }) {
   const [open, setOpen] = useState(false)
-  const short = courierStatusShort(status)
+  const short = courierStatusShort(status, courierStatus)
   return (
     <>
       <Button variant="outline" size="sm" className={cn('h-6 gap-1.5 rounded-[6px] px-1.5 text-[11px] font-medium', className)}
