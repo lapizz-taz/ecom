@@ -76,6 +76,50 @@ describe('packing mode', () => {
       await expectError(db, `select public.packing_find($1)`, [mine[0].order_number], /orders.fulfill|permission/i)
     }))
 
+  // SQL 39: the order list's parcel stage, and the Parcel and Parcel age filters.
+  it('gives each parcel its stage and filters orders by stage and by days since booking', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [pending, picked, held, failed, fresh] = [await make(), await make(), await make(), await make(), await make()]
+      await asSystem(db)
+      const courier = await value<string>(db, `select id from public.couriers limit 1`)
+      const ship = async (orderId: string, status: string, daysAgo: number) =>
+        value<string>(db, `insert into public.shipments(order_id, courier_id, consignment_id, status, created_at)
+          values ($1, $2, $3, $4::public.shipment_status, now() - make_interval(days => $5)) returning id`,
+          [orderId, courier, `C-${orderId.slice(0, 8)}`, status, daysAgo])
+      await ship(pending.id, 'BOOKED', 1)
+      const pk = await ship(picked.id, 'PICKED_UP', 3)
+      await ship(held.id, 'ON_HOLD', 5)
+      await ship(fresh.id, 'BOOKED', 0)
+      const fl = await ship(failed.id, 'BOOKED', 6)
+      // Picked, then held: on hold (not a failed pickup). Pickup failed in the courier's words: pickup failed.
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'PICKED_UP', 'Picked')`, [pk])
+      await db.query(`update public.shipments set status = 'ON_HOLD' where id = $1`, [pk])
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'BOOKED', 'Pickup Failed')`, [fl])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      type L = { items: Array<{ id: string; shipment: { stage: string } | null }> }
+      const list = (f: Record<string, unknown>) => value<L>(db, `select public.admin_search_orders($1::jsonb, 'created_at', 'desc', 50, 0)`, [JSON.stringify(f)])
+      const ids = async (f: Record<string, unknown>) => (await list(f)).items.map((o) => o.id).sort()
+      const all = await list({})
+      const stage = (id: string) => all.items.find((o) => o.id === id)!.shipment!.stage
+      expect([stage(pending.id), stage(picked.id), stage(held.id), stage(failed.id), stage(fresh.id)])
+        .toEqual(['PENDING', 'ON_HOLD', 'PICKUP_FAILED', 'PICKUP_FAILED', 'PENDING'])
+      expect(await ids({ parcel: ['PENDING'] })).toEqual([pending.id, fresh.id].sort())
+      expect(await ids({ parcel: ['PICKUP_FAILED', 'ON_HOLD'] })).toEqual([picked.id, held.id, failed.id].sort())
+      // Days since booking: 2 to 5 days old; 5 or more; today only.
+      expect(await ids({ parcel_age_min: '2', parcel_age_max: '5' })).toEqual([picked.id, held.id].sort())
+      expect(await ids({ parcel_age_min: '5' })).toEqual([held.id, failed.id].sort())
+      expect(await ids({ parcel_age_max: '0' })).toEqual([fresh.id])
+      expect(await ids({ parcel: ['PENDING'], parcel_age_min: '1' })).toEqual([pending.id])
+      // A bad number is ignored, not an error.
+      expect((await ids({ parcel_age_min: 'x' })).length).toBeGreaterThanOrEqual(5)
+    }))
+
   it('needs the fulfil permission', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'VIEWER'))

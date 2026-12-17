@@ -180,6 +180,12 @@ const SHORT: Record<string, { label: string; tone: string }> = {
   RETURNING: { label: 'Returning', tone: 'bg-red-500' },
   RETURNED: { label: 'Returned', tone: 'bg-red-500' },
   CANCELLED: { label: 'Cancelled', tone: 'bg-red-500' },
+  // The order list's stage (SQL 39) where it says more than the status.
+  PICKUP_FAILED: { label: 'Pickup failed', tone: 'bg-red-500' },
+  PICKED: { label: 'Picked', tone: 'bg-sky-500' },
+  PARTIAL: { label: 'Partial', tone: 'bg-emerald-500' },
+  PAID: { label: 'Paid', tone: 'bg-emerald-600' },
+  DELIVERY_FAILED: { label: 'Failed', tone: 'bg-red-500' },
 }
 export const courierStatusShort = (status?: string | null) => (status ? SHORT[status] ?? null : null)
 

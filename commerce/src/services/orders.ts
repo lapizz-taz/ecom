@@ -46,6 +46,11 @@ export interface OrderFilters {
   uploaded?: 'yes' | 'no'
   /** Only these orders (the Search page reads the orders it found through the list). */
   ids?: string[]
+  /** The active parcel's stage (SQL 39): PENDING, PICKUP_FAILED, PICKED, IN_TRANSIT, OUT_FOR_DELIVERY, ON_HOLD, DELIVERED, PARTIAL, PAID, DELIVERY_FAILED, RETURNING, RETURNED, CANCELLED. */
+  parcel?: string[]
+  /** Days since the parcel was booked with the courier. */
+  parcel_age_min?: number
+  parcel_age_max?: number
 }
 
 export interface OrderFilterOptions {
