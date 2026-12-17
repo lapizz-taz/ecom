@@ -1,5 +1,5 @@
 import {
-  Boxes, ClipboardCheck, Code2, CreditCard, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageSquareText, PhoneCall, Plug, Search, Send, Settings,
+  Boxes, ClipboardCheck, PackageCheck, Code2, CreditCard, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageSquareText, PhoneCall, Plug, Search, Send, Settings,
   Settings2, ShieldCheck, Sparkles, Store, Truck, UserCog, Users, Wallet,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/brand-logo'
@@ -133,6 +133,19 @@ export const NAV: NavSection[] = [
           { label: 'Exchanges', to: '/admin/orders/exchanges' },
           { label: 'Courier Invoice Upload', to: '/admin/courier-invoices', permission: 'couriers.view' },
           { label: 'Courier Management', to: '/admin/courier-management', permission: 'couriers.view' },
+        ],
+      },
+      // The Packer (17 Dec 2026): packs and finds products on the warehouse map, without the order lists or the stock pages.
+      // Staff who see the order lists find Packing under Approved Orders and the map under Inventory instead.
+      {
+        label: 'Packing', to: '/admin/packing', icon: <PackageCheck />, toPermission: 'orders.fulfill',
+        permission: (can) => !can('orders.view') && (can('orders.fulfill') || (!can('inventory.view') && can('warehouse.view'))),
+        children: [
+          { label: 'Packing List', to: '/admin/packing', permission: 'orders.fulfill', when: (c) => c.packing?.packing !== false },
+          {
+            label: 'Warehouse Map', to: '/admin/warehouse', when: (c) => c.packing?.warehouse !== false,
+            permission: (can) => can('warehouse.view') || can('inventory.view'),
+          },
         ],
       },
       // The business's own riders (docs/OWN-DELIVERY.md): only while the platform feature and the business's switch are on.

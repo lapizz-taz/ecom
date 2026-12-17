@@ -168,6 +168,21 @@ describe('packing mode', () => {
       await asUser(db, await createStaff(db, 'VIEWER'))
       await expectError(db, `select public.packing_queue()`, [], /orders.fulfill|permission/i)
     }))
+
+  // SQL 42: the Packer role packs and sees the warehouse map, and nothing else.
+  it('gives the Packer the packing list and the warehouse map only', () =>
+    inTx(async (db) => {
+      await asUser(db, await createStaff(db, 'PACKER'))
+      await value(db, `select public.packing_queue()`)
+      expect(await value(db, `select public.warehouse_view() is not null`)).toBe(true)
+      await value(db, `select public.warehouse_search('ring', 10)`)
+      // Never the order lists, nor changing the map.
+      await expectError(db, `select public.admin_search_orders('{}'::jsonb, 'created_at', 'desc', 10, 0)`, [], /orders.view|permission/i)
+      await expectError(db, `select public.warehouse_rack_save('{"name":"R"}'::jsonb)`, [], /inventory.adjust|permission/i)
+      const perms = await value<string[]>(db, `select array_agg(p.code order by p.code) from public.role_permissions rp
+        join public.roles r on r.id = rp.role_id join public.permissions p on p.id = rp.permission_id where r.code = 'PACKER'`)
+      expect(perms).toEqual(['orders.fulfill', 'warehouse.view'])
+    }))
 })
 
 describe('warehouse map', () => {

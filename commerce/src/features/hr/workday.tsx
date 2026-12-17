@@ -238,7 +238,7 @@ export function WorkdayLayer() {
  * database enforces it on every change there, _hr_gate). Settings, the team, HR (checking in), reports,
  * help and the dashboard stay open.
  */
-const WORK_SECTIONS = ['orders', 'search', 'scan', 'inventory', 'products', 'customers', 'couriers', 'courier-management', 'courier-invoices',
+const WORK_SECTIONS = ['orders', 'search', 'scan', 'packing', 'inventory', 'products', 'customers', 'couriers', 'courier-management', 'courier-invoices',
   'labels', 'label-builder', 'purchases', 'production', 'inbox', 'sms', 'email', 'whatsapp', 'coupons', 'marketing', 'ads', 'finance']
 
 export function isWorkSection(pathname: string) {
