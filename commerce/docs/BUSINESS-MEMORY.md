@@ -1582,6 +1582,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Delivery failed, On hold, Return, Paid return, Exchange; Steadfast and RedX likewise), from `_parcel_courier_status(shipment)` (the
   latest webhook or status check whose status matches the parcel's; admin_search_orders gives it as courier_status), else our own
   status. A booked parcel had read "Not booked" and a paid one "Paid"; now Pending and Delivered (Paid stays a filter only).
+  Lost (live 0671f41, 17 Dec 2026, build passed; SQL 41 `20261231002900_parcel_lost.sql`, run on the live database by the owner, 17 Dec 2026):
+  an order marked Lost reads Lost on the button (red, whatever the courier last said) and Filters → Parcel has Lost (`_parcel_stage`
+  gives LOST for a Lost order).
+- The Packer role (17 Dec 2026, the owner's ask; published 17 Dec 2026, live 0671f41, its build passed; SQL 42 `20261231003000_packer_role.sql`,
+  safe to run again, run after SQL 41; handed to the owner to run): a standard Packer role in every store and every new store (code PACKER,
+  rank 22): orders.fulfill and the new warehouse.view (the warehouse map without the stock pages; warehouse_view, warehouse_rack_detail and
+  warehouse_search take it as well as inventory.view; changing the map still needs inventory.adjust). Their menu: Dashboard (their day:
+  check in, breaks, check out), Packing (Packing List, Warehouse Map; an item of its own only for staff without orders.view), HRM
+  (Attendance, Leave & Requests) and Support & Logs. No order lists, customers, prices, costs, sales, stock figures, reports or settings.
+  /admin/packing is a work page for "Require check-in to work" (WORK_SECTIONS). Added in HRM → User & Role. Tested in
+  `packing-warehouse.test.ts`, `tenancy.test.ts` (12 roles per store) and `nav-config.test.ts`; not tried with a real Packer login yet.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
