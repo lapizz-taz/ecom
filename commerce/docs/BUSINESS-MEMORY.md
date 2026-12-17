@@ -1565,6 +1565,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     (orders.label_batch_at/pos/size/sort) and packing_queue lists printed orders in that serial (oldest run first, "#3/40", "Label 3 of 40 ·
     By SKU"), then the rest by approval; packing's scan box (scanner or camera) opens the order of a scanned label or parcel barcode
     (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Before SQL 38 printing recorded as before (fallback kept).
+- Parcel status at a glance and the parcel filters (17 Dec 2026, the owner's pictures; published 17 Dec 2026, live b4a3e58, its build passed;
+  SQL 39 `20261231002700_parcel_filters.sql`, safe to run again, run after SQL 38; run on the live database by the owner, 17 Dec 2026).
+  Approved Orders' Journey button (Upload column, phone rows) has 6px corners and shows the parcel's stage in a word with a dot (Pending,
+  Pickup failed, Picked, In transit, Out for delivery, On hold, Delivered, Partial, Paid, Failed, Returning, Returned, Cancelled); tapping it
+  opens the journey as before. `_parcel_stage(shipment)` gives the stage: Paid = delivered and the courier's payout for it settled
+  (courier_invoice_lines.settled_at); Pickup failed = the courier said pickup failed, or the parcel was held before it was ever picked up
+  (Pathao's pickup_failed maps to ON_HOLD). admin_search_orders (patched in place) gives each shipment its stage and takes two filters:
+  parcel (stages) and parcel_age_min / parcel_age_max (days since the parcel was booked). Filters panel (Approved and All orders): Parcel
+  (Pickup pending, Pickup failed, Picked, In transit, Out for delivery, On hold, Delivered, Partly delivered, Paid, Delivery failed, Return
+  marked, Returned, Cancelled; several at once) and Parcel age (Today, 1–2, 3–5, 6–10, Over 10 days, or any range). Tested:
+  `packing-warehouse.test.ts` (Postgres) and the panel in a browser on sample data.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
