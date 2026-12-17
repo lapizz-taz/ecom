@@ -14,9 +14,9 @@ describe('the merged menu', () => {
     // One entry per page: the tabs of a page are found on the page itself. The AI sales agent's six pages left
     // Messaging for the AI Messaging workspace on 9 Dec 2026 (67 before).
     // 62 since Messages and Unified Inbox (two views of the one inbox page) are two rows under Messaging, at the owner's word; 63 since Live selling (15 Dec 2026).
-    // 65 since Packing (Approved Orders) and Warehouse Map (Inventory), 16 Dec 2026; 67 with the Packer's own Packing item
-    // (the same two pages, listed for staff who see neither Approved Orders nor Inventory), 17 Dec 2026.
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(67)
+    // 65 since Packing (Approved Orders) and Warehouse Map (Inventory), 16 Dec 2026. The Packer's two items (17 Dec 2026)
+    // are items of their own with no pages under them.
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(65)
   })
 
   it('keeps Messaging for chats and comments, and puts SMS, Email and WhatsApp in Marketing Messages, each behind the permission it had', () => {
@@ -67,11 +67,14 @@ describe('the merged menu', () => {
 
   it('gives the Packer the packing list, the warehouse map and their day only', () => {
     const packer = ['orders.fulfill', 'warehouse.view']
-    expect(menu(...packer).map((i) => i.label)).toEqual(['Dashboard', 'Packing', 'HRM', 'Support & Logs'])
-    expect(pages('Packing', ...packer)).toEqual(['Packing List', 'Warehouse Map'])
-    expect(item('Packing', ...packer)).toMatchObject({ to: '/admin/packing' })
+    // Two items of their own, no submenu.
+    expect(menu(...packer).map((i) => i.label)).toEqual(['Dashboard', 'Packing List', 'Warehouse Map', 'HRM', 'Support & Logs'])
+    expect(item('Packing List', ...packer)).toMatchObject({ to: '/admin/packing' })
+    expect(item('Packing List', ...packer)?.children).toBeUndefined()
+    expect(item('Warehouse Map', ...packer)).toMatchObject({ to: '/admin/warehouse' })
     // Staff who see the order lists keep Packing under Approved Orders and the map under Inventory; no second item.
-    expect(item('Packing', 'orders.view', 'orders.fulfill', 'inventory.view')).toBeUndefined()
+    expect(item('Packing List', 'orders.view', 'orders.fulfill', 'inventory.view')).toBeUndefined()
+    expect(item('Warehouse Map', 'orders.view', 'orders.fulfill', 'inventory.view')).toBeUndefined()
     expect(pages('Approved Orders', 'orders.view', 'orders.fulfill')).toContain('Packing')
   })
 
