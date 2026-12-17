@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 16 Dec 2026.
+Last updated: 17 Dec 2026.
 
 ## What Fullfilio is
 
@@ -1553,7 +1553,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     with the mouse wheel or a pinch, moves by dragging (one finger on a phone only once zoomed in) and has + / − / whole-floor buttons;
     each shelf in the rack panel and Edit rack opens into Left, Middle and Right with + and ×.
     Tested: `packing-warehouse.test.ts` (5, Postgres) and a browser run on sample data.
-  - Published 16 Dec 2026, live 5d5d829 (its build passed), needing SQL 36, 37 and 38 (handed to the owner; each safe to run again, in order):
+  - Published 16 Dec 2026, live 5d5d829 (its build passed), with SQL 36, 37 and 38 (each safe to run again, in order; run on the live database
+    by the owner, 17 Dec 2026):
     Settings → Packing (SQL 36 `20261231002400_packing_settings.sql`, packing_settings_save): switches for Packing mode and the Warehouse
     map; off hides the menu item and the page says where to turn it on; plus Settings fixes (the inactivity row, white section lines,
     payment method rows). Several products to one shelf at once (Add product ticks many) and each shelf's Top view (SQL 37
@@ -1563,7 +1564,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     page) As listed, By SKU or By product (remembered per computer, invoices too); mark_labels_printed keeps each label's place in its run
     (orders.label_batch_at/pos/size/sort) and packing_queue lists printed orders in that serial (oldest run first, "#3/40", "Label 3 of 40 ·
     By SKU"), then the rest by approval; packing's scan box (scanner or camera) opens the order of a scanned label or parcel barcode
-    (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Until SQL 38 runs, printing records as before.
+    (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Before SQL 38 printing recorded as before (fallback kept).
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
