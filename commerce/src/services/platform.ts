@@ -246,3 +246,56 @@ export const signupRequests = (status?: SignupRequest['status'] | null) =>
   platformRpc<SignupRequest[]>('platform_signup_requests', { p_status: status ?? null, p_limit: 200 })
 export const updateSignupRequest = (id: string, status: SignupRequest['status'], merchant?: string | null, note?: string | null) =>
   platformRpc<SignupRequest>('platform_signup_request_update', { p_id: id, p_status: status, p_merchant: merchant ?? null, p_note: note ?? null })
+
+// ---------------------------------------------------------------- store health (SQL 43)
+export type StoreHealthLevel = 'AT_RISK' | 'WATCH' | 'HEALTHY'
+export type StoreHealthOutcome = 'REACHED' | 'NO_ANSWER' | 'WILL_UPGRADE' | 'LEAVING' | 'OTHER'
+export interface StoreHealthSignal {
+  code: 'CANCELLING' | 'PAST_DUE' | 'NO_ORDERS' | 'NO_SIGN_IN' | 'ORDERS_DROP' | 'NO_BOOKINGS' | 'STORE_ERROR' | 'SETUP' | 'TRIAL_ENDING'
+    | 'ORDER_LIMIT' | 'PRODUCT_LIMIT' | 'STAFF_LIMIT' | 'GROWING'
+  kind: 'RISK' | 'WATCH' | 'UPGRADE' | 'GOOD'
+  days?: number | null
+  count?: number
+  before?: number
+  pct?: number
+  used?: number
+  limit?: number
+  pace?: number
+  at?: string | null
+  no_orders?: boolean
+  no_courier?: boolean
+}
+export interface StoreHealthRow {
+  id: string
+  number: number
+  name: string
+  status: MerchantStatus
+  owner_email: string | null
+  phone: string | null
+  created_at: string
+  age_days: number
+  account_manager: string | null
+  plan: { code: string; name: string; status: string; price: number; trial_ends_at: string | null; period_end: string | null } | null
+  level: StoreHealthLevel
+  upgrade: boolean
+  signals: StoreHealthSignal[]
+  last_active_at: string | null
+  orders_30d: number
+  orders_prev_30d: number
+  orders_total: number
+  last_order_at: string | null
+  orders_month: number
+  orders_month_pace: number
+  order_limit: number | null
+  products: number
+  product_limit: number | null
+  staff: number
+  staff_limit: number | null
+  last_booking_at: string | null
+  contact: { at: string; by: string | null; outcome: StoreHealthOutcome; snooze_until: string | null } | null
+  snoozed: boolean
+}
+export const storeHealth = () => platformRpc<{ at: string; stores: StoreHealthRow[] }>('platform_store_health')
+export const logStoreHealthCall = (merchant: string, outcome: StoreHealthOutcome, note: string, snoozeDays: number) =>
+  platformRpc<{ ok: true; outcome: StoreHealthOutcome; snooze_until: string | null }>('platform_store_health_contact',
+    { p_merchant: merchant, p_outcome: outcome, p_note: note || null, p_snooze_days: snoozeDays })

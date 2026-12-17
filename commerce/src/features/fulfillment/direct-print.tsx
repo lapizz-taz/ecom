@@ -9,6 +9,7 @@ import { labelOrders, markLabelsPrinted, type LabelOrder } from '@/services/orde
 import { getSettings } from '@/services/settings'
 import { type LabelTemplate, measuredHeight, normalizeTemplate, pageCss, PAPERS, type PaperId, paperOf } from './label-template'
 import { printInFrame } from './print-frame'
+import { type PrintSort, sortForPrint, storedSort } from './print-order'
 import { LabelPages, type LabelStore } from './shipping-label'
 
 export type PrintKind = 'label' | 'invoice'
@@ -71,7 +72,7 @@ export function useDirectPrint() {
   const setBusy = (v: boolean) => { busyRef.current = v; setBusyState(v) }
   const [reprint, setReprint] = useState<{ already: number; total: number; go: () => Promise<void> } | null>(null)
 
-  const run = async (allIds: string[], kind: PrintKind, confirmed = false): Promise<void> => {
+  const run = async (allIds: string[], kind: PrintKind, confirmed = false, sort: PrintSort = storedSort()): Promise<void> => {
     const ids = allIds.slice(0, PRINT_LIMIT)
     if (!ids.length || busyRef.current) return
     if (allIds.length > PRINT_LIMIT && !confirmed) toast.info(`Only the first ${PRINT_LIMIT} orders are printed at once`)
@@ -84,7 +85,7 @@ export function useDirectPrint() {
         queryClient.fetchQuery({ queryKey: ['label-orders', ids], queryFn: () => labelOrders(ids), staleTime: 0 }),
         queryClient.fetchQuery({ queryKey: ['settings'], queryFn: getSettings, staleTime: 60_000 }),
       ])
-      const printable = orders.filter((o) => !['CANCELLED', 'REJECTED_FRAUD'].includes(o.status))
+      const printable = sortForPrint(orders.filter((o) => !['CANCELLED', 'REJECTED_FRAUD'].includes(o.status)), sort)
       if (!printable.length) {
         toast.warning('Nothing to print: cancelled orders are skipped', { id: tid })
         return
@@ -92,7 +93,7 @@ export function useDirectPrint() {
       const already = printable.filter((o) => o.label_printed_at).length
       if (kind === 'label' && already && !confirmed) {
         toast.dismiss(tid)
-        setReprint({ already, total: printable.length, go: () => run(allIds, kind, true) })
+        setReprint({ already, total: printable.length, go: () => run(allIds, kind, true, sort) })
         return
       }
       const template = printTemplate((settings?.fulfillment ?? {}) as Record<string, unknown>, kind, storedPaper())
@@ -101,7 +102,7 @@ export function useDirectPrint() {
         logoUrl: config?.store.logo_url, siteUrl: config?.store.website_url || window.location.origin,
       }
       const pages = await renderPages(printable, template, store)
-      const recorded = kind === 'label' ? await markLabelsPrinted(printable.map((o) => o.id), template.paper) : null
+      const recorded = kind === 'label' ? await markLabelsPrinted(printable.map((o) => o.id), template.paper, sort) : null
       toast.dismiss(tid)
       await printInFrame(pages.html, pages.css, `${kind === 'invoice' ? 'Invoices' : 'Labels'} ${printable[0]?.order_number ?? ''}`)
       if (recorded) {
@@ -128,5 +129,5 @@ export function useDirectPrint() {
     />
   )
 
-  return { print: (ids: string[], kind: PrintKind = 'label') => run(ids, kind), busy, dialog }
+  return { print: (ids: string[], kind: PrintKind = 'label', sort?: PrintSort) => run(ids, kind, false, sort), busy, dialog }
 }

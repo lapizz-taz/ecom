@@ -44,10 +44,144 @@ describe('packing mode', () => {
       await expectError(db, `select public.packing_done($1)`, [notYet.id], /not approved yet/)
     }))
 
+  // SQL 38: packing follows the print order; a scanned label finds its order.
+  it('lists printed orders in the serial their labels came out in, and finds an order by its scanned label', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [a, b, c, d] = [await make(), await make(), await make(), await make()]
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      // Printed c, a, b (by SKU); d has no label yet.
+      expect(await value(db, `select public.mark_labels_printed($1, '100x150', 'sku')`, [[c.id, a.id, b.id]])).toMatchObject({ printed: 3 })
+      type Q = { orders: Array<{ id: string; order_number: string; serial: { pos: number; of: number; sort: string } | null }> }
+      const q = await value<Q>(db, `select public.packing_queue()`)
+      const mine = q.orders.filter((o) => [a.id, b.id, c.id, d.id].includes(o.id))
+      expect(mine.map((o) => o.id)).toEqual([c.id, a.id, b.id, d.id])
+      expect(mine[0].serial).toMatchObject({ pos: 1, of: 3, sort: 'SKU' })
+      expect(mine[3].serial).toBeNull()
+      // Calls with two arguments still work (listed order).
+      await db.query(`select public.mark_labels_printed($1, '100x150')`, [[d.id]])
+      expect((await value<Q>(db, `select public.packing_queue()`)).orders.find((o) => o.id === d.id)!.serial).toMatchObject({ pos: 1, of: 1, sort: 'LISTED' })
+      // A scanned label finds its order; a packed or unknown one says so.
+      expect(await value(db, `select public.packing_find($1)`, [` ${mine[1].order_number.toLowerCase()} `])).toMatchObject({ result: 'PACK', order_id: a.id })
+      await db.query(`select public.packing_done($1)`, [a.id])
+      expect(await value(db, `select public.packing_find($1)`, [mine[1].order_number])).toMatchObject({ result: 'NOT_PACKABLE', status: 'READY_TO_SHIP' })
+      expect(await value(db, `select public.packing_find('NOPE-404')`)).toMatchObject({ result: 'NOT_FOUND' })
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.packing_find($1)`, [mine[0].order_number], /orders.fulfill|permission/i)
+    }))
+
+  // SQL 39: the order list's parcel stage, and the Parcel and Parcel age filters.
+  it('gives each parcel its stage and filters orders by stage and by days since booking', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [pending, picked, held, failed, fresh] = [await make(), await make(), await make(), await make(), await make()]
+      await asSystem(db)
+      const courier = await value<string>(db, `select id from public.couriers limit 1`)
+      const ship = async (orderId: string, status: string, daysAgo: number) =>
+        value<string>(db, `insert into public.shipments(order_id, courier_id, consignment_id, status, created_at)
+          values ($1, $2, $3, $4::public.shipment_status, now() - make_interval(days => $5)) returning id`,
+          [orderId, courier, `C-${orderId.slice(0, 8)}`, status, daysAgo])
+      await ship(pending.id, 'BOOKED', 1)
+      const pk = await ship(picked.id, 'PICKED_UP', 3)
+      await ship(held.id, 'ON_HOLD', 5)
+      await ship(fresh.id, 'BOOKED', 0)
+      const fl = await ship(failed.id, 'BOOKED', 6)
+      // Picked, then held: on hold (not a failed pickup). Pickup failed in the courier's words: pickup failed.
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'PICKED_UP', 'Picked')`, [pk])
+      await db.query(`update public.shipments set status = 'ON_HOLD' where id = $1`, [pk])
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'BOOKED', 'Pickup Failed')`, [fl])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      type L = { items: Array<{ id: string; shipment: { stage: string } | null }> }
+      const list = (f: Record<string, unknown>) => value<L>(db, `select public.admin_search_orders($1::jsonb, 'created_at', 'desc', 50, 0)`, [JSON.stringify(f)])
+      const ids = async (f: Record<string, unknown>) => (await list(f)).items.map((o) => o.id).sort()
+      const all = await list({})
+      const stage = (id: string) => all.items.find((o) => o.id === id)!.shipment!.stage
+      expect([stage(pending.id), stage(picked.id), stage(held.id), stage(failed.id), stage(fresh.id)])
+        .toEqual(['PENDING', 'ON_HOLD', 'PICKUP_FAILED', 'PICKUP_FAILED', 'PENDING'])
+      expect(await ids({ parcel: ['PENDING'] })).toEqual([pending.id, fresh.id].sort())
+      expect(await ids({ parcel: ['PICKUP_FAILED', 'ON_HOLD'] })).toEqual([picked.id, held.id, failed.id].sort())
+      // Days since booking: 2 to 5 days old; 5 or more; today only.
+      expect(await ids({ parcel_age_min: '2', parcel_age_max: '5' })).toEqual([picked.id, held.id].sort())
+      expect(await ids({ parcel_age_min: '5' })).toEqual([held.id, failed.id].sort())
+      expect(await ids({ parcel_age_max: '0' })).toEqual([fresh.id])
+      expect(await ids({ parcel: ['PENDING'], parcel_age_min: '1' })).toEqual([pending.id])
+      // A bad number is ignored, not an error.
+      expect((await ids({ parcel_age_min: 'x' })).length).toBeGreaterThanOrEqual(5)
+      // SQL 41: an order marked Lost is Lost, whatever its parcel last said.
+      await asSystem(db)
+      await db.query(`update public.orders set status = 'LOST' where id = $1`, [picked.id])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      expect(await ids({ parcel: ['LOST'] })).toEqual([picked.id])
+      expect((await list({})).items.find((o) => o.id === picked.id)!.shipment!.stage).toBe('LOST')
+    }))
+
+  // SQL 40: the courier's own status in short on the status button (Pathao's words), matched to the parcel's status.
+  it("gives each parcel the courier's own latest status", () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async () => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, ['CONFIRMED'])
+        return o
+      }
+      const [booked, delivered, scanned, silent] = [await make(), await make(), await make(), await make()]
+      await asSystem(db)
+      const courier = await value<string>(db, `select id from public.couriers limit 1`)
+      const ship = async (orderId: string, status: string) =>
+        value<string>(db, `insert into public.shipments(order_id, courier_id, consignment_id, status)
+          values ($1, $2, $3, $4::public.shipment_status) returning id`, [orderId, courier, `C-${orderId.slice(0, 8)}`, status])
+      const hook = (shipment: string, said: string, status: string | null, minutesAgo: number) =>
+        db.query(`insert into public.courier_webhook_events(courier_id, provider, event_key, event_type, provider_status, new_status, shipment_id, occurred_at, merchant_id)
+          select courier_id, 'pathao', gen_random_uuid()::text, 'order.' || $2, $2, $3::public.shipment_status, id, now() - make_interval(mins => $4), merchant_id
+          from public.shipments where id = $1`, [shipment, said, status, minutesAgo])
+      const b = await ship(booked.id, 'BOOKED')
+      await hook(b, 'pickup_requested', 'BOOKED', 30)
+      await hook(b, 'assigned-for-pickup', 'BOOKED', 10)
+      const d = await ship(delivered.id, 'DELIVERED')
+      await hook(d, 'delivered', 'DELIVERED', 60)
+      await hook(d, 'paid', null, 5) // the payout says nothing about where the parcel is
+      const s = await ship(scanned.id, 'RETURNED')
+      await hook(s, 'return', 'RETURNING', 60) // received back by a scan since: no courier word for it
+      const q = await ship(silent.id, 'BOOKED')
+      await db.query(`insert into public.shipment_events(shipment_id, status, description) values ($1, 'BOOKED', 'Courier status: Pickup Requested')`, [q])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      type L = { items: Array<{ id: string; shipment: { courier_status: string | null } | null }> }
+      const all = await value<L>(db, `select public.admin_search_orders('{}'::jsonb, 'created_at', 'desc', 50, 0)`)
+      const said = (id: string) => all.items.find((o) => o.id === id)!.shipment!.courier_status
+      expect([said(booked.id), said(delivered.id), said(scanned.id), said(silent.id)])
+        .toEqual(['assigned-for-pickup', 'delivered', null, 'Pickup Requested'])
+    }))
+
   it('needs the fulfil permission', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'VIEWER'))
       await expectError(db, `select public.packing_queue()`, [], /orders.fulfill|permission/i)
+    }))
+
+  // SQL 42: the Packer role packs and sees the warehouse map, and nothing else.
+  it('gives the Packer the packing list and the warehouse map only', () =>
+    inTx(async (db) => {
+      await asUser(db, await createStaff(db, 'PACKER'))
+      await value(db, `select public.packing_queue()`)
+      expect(await value(db, `select public.warehouse_view() is not null`)).toBe(true)
+      await value(db, `select public.warehouse_search('ring', 10)`)
+      // Never the order lists, nor changing the map.
+      await expectError(db, `select public.admin_search_orders('{}'::jsonb, 'created_at', 'desc', 10, 0)`, [], /orders.view|permission/i)
+      await expectError(db, `select public.warehouse_rack_save('{"name":"R"}'::jsonb)`, [], /inventory.adjust|permission/i)
+      const perms = await value<string[]>(db, `select array_agg(p.code order by p.code) from public.role_permissions rp
+        join public.roles r on r.id = rp.role_id join public.permissions p on p.id = rp.permission_id where r.code = 'PACKER'`)
+      expect(perms).toEqual(['orders.fulfill', 'warehouse.view'])
     }))
 })
 
@@ -110,6 +244,66 @@ describe('warehouse map', () => {
       await db.query(`select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ id: a.id, shelves: 2 })])
       expect((await value<Array<{ location: { shelf: number | null; side: string | null } }>>(db, `select public.warehouse_search('moon')`))[0].location)
         .toMatchObject({ shelf: null, side: null })
+    }))
+
+  // SQL 37: several products on one shelf, each dragged to its own spot (shelf seen from above).
+  it('saves several products to one shelf at once and keeps each one at its own spot', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 4 })
+      const chain = await createProduct(db, { name: 'Box Chain', price: 690, stock: 2 })
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      const a = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: '2', shelves: 4 })])
+      const b = await value<{ id: string }>(db, `select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ name: '3', shelves: 4 })])
+      const save = (items: unknown[]) => db.query(`select public.warehouse_locations_save($1::jsonb)`, [JSON.stringify(items)])
+      await save([ring, chain].map((p) => ({ product_id: p.productId, rack_id: a.id, shelf: 2, side: 'LEFT' })))
+      type Item = { id: string; name: string; side: string | null; pos_x: number | null; pos_y: number | null }
+      const items = async (rack: string) => (await value<{ items: Item[] }>(db, `select public.warehouse_rack_detail($1)`, [rack])).items
+      expect((await items(a.id)).map((i) => i.name).sort()).toEqual(['Box Chain', 'Moon Ring'])
+      // Dragged to the right end, near the front: the side follows the spot.
+      const ringId = (await items(a.id)).find((i) => i.name === 'Moon Ring')!.id
+      expect(await value(db, `select public.warehouse_location_place($1, 0.9, 0.8)`, [ringId]))
+        .toMatchObject({ side: 'RIGHT', pos_x: 0.9, pos_y: 0.8 })
+      // Out of range is kept on the shelf.
+      expect(await value(db, `select public.warehouse_location_place($1, -2, 5)`, [ringId])).toMatchObject({ side: 'LEFT', pos_x: 0, pos_y: 1 })
+      await db.query(`select public.warehouse_location_place($1, 0.5, 0.25)`, [ringId])
+      const found = await value<Array<{ location: { side: string; pos_x: number; pos_y: number } }>>(db, `select public.warehouse_search('moon')`)
+      expect(found[0].location).toMatchObject({ side: 'MIDDLE', pos_x: 0.5, pos_y: 0.25 })
+      // Saved again on the same shelf and side: the spot stays. Moved to another rack: it starts from its side again.
+      await save([{ product_id: ring.productId, rack_id: a.id, shelf: 2, side: 'MIDDLE' }])
+      expect((await items(a.id)).find((i) => i.name === 'Moon Ring')).toMatchObject({ pos_x: 0.5, pos_y: 0.25 })
+      await save([{ product_id: ring.productId, rack_id: b.id, shelf: 2, side: 'MIDDLE' }])
+      expect((await items(b.id))[0]).toMatchObject({ pos_x: null, pos_y: null, side: 'MIDDLE' })
+      // A rack made shorter drops the spot with the shelf.
+      const chainId = (await items(a.id))[0].id
+      await db.query(`select public.warehouse_location_place($1, 0.1, 0.1)`, [chainId])
+      await db.query(`select public.warehouse_rack_save($1::jsonb)`, [JSON.stringify({ id: a.id, shelves: 1 })])
+      expect((await items(a.id))[0]).toMatchObject({ side: null, pos_x: null, pos_y: null })
+      // Only stock rights move things; another store cannot.
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.warehouse_location_place($1, 0.5, 0.5)`, [chainId], /inventory.adjust|permission/i)
+      const other = await createMerchant(db)
+      await asUser(db, await createStaff(db, 'OWNER', undefined, other))
+      await expectError(db, `select public.warehouse_location_place($1, 0.5, 0.5)`, [chainId], /not found/i)
+    }))
+
+  // SQL 36: Settings → Packing turns Packing mode and the Warehouse map on or off.
+  it('saves the Packing switches for this store only, keeps what was not sent, and needs settings rights', () =>
+    inTx(async (db) => {
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      expect(await value(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ packing_mode: false })]))
+        .toEqual({ packing_mode: false, warehouse_map: true })
+      // Only the switch sent changes; the other keeps its value.
+      expect(await value(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ warehouse_map: false })]))
+        .toEqual({ packing_mode: false, warehouse_map: false })
+      expect(await value(db, `select value from public.settings where key = 'packing'`)).toEqual({ packing_mode: false, warehouse_map: false })
+      await asUser(db, await createStaff(db, 'VIEWER'))
+      await expectError(db, `select public.packing_settings_save($1::jsonb)`, [JSON.stringify({ packing_mode: true })], /settings.manage|permission/i)
+      // Another store has no row: both stay on there.
+      const other = await createMerchant(db)
+      await asUser(db, await createStaff(db, 'OWNER', undefined, other))
+      expect(await value(db, `select count(*)::int from public.settings where key = 'packing'`)).toBe(0)
     }))
 
   it('only staff with stock rights change racks; another store sees none of it', () =>

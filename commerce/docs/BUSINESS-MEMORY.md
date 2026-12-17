@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 16 Dec 2026.
+Last updated: 17 Dec 2026.
 
 ## What Fullfilio is
 
@@ -1555,6 +1555,61 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     at that spot (managers with inventory.adjust, while no rack is selected). Since live ac6bcd8 (16 Dec 2026, build passed; no SQL):
     Edit rack also lists the products on each shelf, top shelf first, with "+ Add product" per shelf and × to take one off; tapping a
     shelf marks it on the rack in the picture. A new rack gets its products once it is added.
+  - Sides, zoom and the Add product fix (16 Dec 2026, the owner's list; published 16 Dec 2026, live 996cd7e, its build passed; SQL 35
+    `20261231002300_warehouse_sides.sql`, safe to run again, run after SQL 34; run on the live database by the owner, 16 Dec 2026). The bug: Save in Add product
+    opened from Edit rack also submitted Edit rack (React passes a portal's submit to the outer form), so both closed and the rack was
+    saved; FormDialog now stops the submit at its own form (every nested form dialog in the app). New: a place can be Left, Middle or
+    Right on its shelf, or anywhere (product_locations.side; left and right as the rack is seen on the map), shown as "Rack 2 · Shelf 3 ·
+    Left" everywhere, packing included; tapping a shelf's left, middle or right on the selected rack (main map, Edit rack) opens Add
+    product for that spot; Add product has the rack in 3D to pick it, shelf + / − and Left / Middle / Right / Anywhere; the map zooms
+    with the mouse wheel or a pinch, moves by dragging (one finger on a phone only once zoomed in) and has + / − / whole-floor buttons;
+    each shelf in the rack panel and Edit rack opens into Left, Middle and Right with + and ×.
+    Tested: `packing-warehouse.test.ts` (5, Postgres) and a browser run on sample data.
+  - Published 16 Dec 2026, live 5d5d829 (its build passed), with SQL 36, 37 and 38 (each safe to run again, in order; run on the live database
+    by the owner, 17 Dec 2026):
+    Settings → Packing (SQL 36 `20261231002400_packing_settings.sql`, packing_settings_save): switches for Packing mode and the Warehouse
+    map; off hides the menu item and the page says where to turn it on; plus Settings fixes (the inactivity row, white section lines,
+    payment method rows). Several products to one shelf at once (Add product ticks many) and each shelf's Top view (SQL 37
+    `20261231002500_warehouse_shelf_spots.sql`, product_locations.pos_x/pos_y, warehouse_location_place): the shelf seen from above, back at
+    the top, front at the bottom, each product's picture dragged to its exact spot (its side follows); packing's Can't find it? shows the
+    spot. Print order and scan to pack (SQL 38 `20261231002600_packing_print_order.sql`): Print labels (Approved Orders, Shipping labels
+    page) As listed, By SKU or By product (remembered per computer, invoices too); mark_labels_printed keeps each label's place in its run
+    (orders.label_batch_at/pos/size/sort) and packing_queue lists printed orders in that serial (oldest run first, "#3/40", "Label 3 of 40 ·
+    By SKU"), then the rest by approval; packing's scan box (scanner or camera) opens the order of a scanned label or parcel barcode
+    (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Before SQL 38 printing recorded as before (fallback kept).
+- Parcel status at a glance and the parcel filters (17 Dec 2026, the owner's pictures; published 17 Dec 2026, live b4a3e58, its build passed;
+  SQL 39 `20261231002700_parcel_filters.sql`, safe to run again, run after SQL 38; run on the live database by the owner, 17 Dec 2026).
+  Approved Orders' Journey button (Upload column, phone rows) has 6px corners and shows the parcel's stage in a word with a dot (Pending,
+  Pickup failed, Picked, In transit, Out for delivery, On hold, Delivered, Partial, Paid, Failed, Returning, Returned, Cancelled); tapping it
+  opens the journey as before. `_parcel_stage(shipment)` gives the stage: Paid = delivered and the courier's payout for it settled
+  (courier_invoice_lines.settled_at); Pickup failed = the courier said pickup failed, or the parcel was held before it was ever picked up
+  (Pathao's pickup_failed maps to ON_HOLD). admin_search_orders (patched in place) gives each shipment its stage and takes two filters:
+  parcel (stages) and parcel_age_min / parcel_age_max (days since the parcel was booked). Filters panel (Approved and All orders): Parcel
+  (Pickup pending, Pickup failed, Picked, In transit, Out for delivery, On hold, Delivered, Partly delivered, Paid, Delivery failed, Return
+  marked, Returned, Cancelled; several at once) and Parcel age (Today, 1–2, 3–5, 6–10, Over 10 days, or any range). Tested:
+  `packing-warehouse.test.ts` (Postgres) and the panel in a browser on sample data.
+  Since live 946675f (17 Dec 2026, build passed; SQL 40 `20261231002800_parcel_courier_status.sql`, safe to run again, run after SQL 39;
+  run on the live database by the owner, 17 Dec 2026): the button shows the courier's own last status in short (Pathao: Pending, Pickup requested, Assigned
+  for pickup, Picked, Pickup failed, At sorting hub, In transit, At last mile hub, Out for delivery, Delivered, Partial delivery,
+  Delivery failed, On hold, Return, Paid return, Exchange; Steadfast and RedX likewise), from `_parcel_courier_status(shipment)` (the
+  latest webhook or status check whose status matches the parcel's; admin_search_orders gives it as courier_status), else our own
+  status. A booked parcel had read "Not booked" and a paid one "Paid"; now Pending and Delivered (Paid stays a filter only).
+  Lost (live 0671f41, 17 Dec 2026, build passed; SQL 41 `20261231002900_parcel_lost.sql`, run on the live database by the owner, 17 Dec 2026):
+  an order marked Lost reads Lost on the button (red, whatever the courier last said) and Filters → Parcel has Lost (`_parcel_stage`
+  gives LOST for a Lost order).
+- The Packer role (17 Dec 2026, the owner's ask; published 17 Dec 2026, live 0671f41, its build passed; SQL 42 `20261231003000_packer_role.sql`,
+  safe to run again, run after SQL 41; run on the live database by the owner, 17 Dec 2026): a standard Packer role in every store and every new store (code PACKER,
+  rank 22): orders.fulfill and the new warehouse.view (the warehouse map without the stock pages; warehouse_view, warehouse_rack_detail and
+  warehouse_search take it as well as inventory.view; changing the map still needs inventory.adjust). Their menu: Dashboard (their day:
+  check in, breaks, check out), Packing List and Warehouse Map (two items of their own with no submenu since live 77d1602, the owner's
+  word; shown only to staff without orders.view), HRM
+  (Attendance, Leave & Requests) and Support & Logs. No order lists, customers, prices, costs, sales, stock figures, reports or settings.
+  /admin/packing is a work page for "Require check-in to work" (WORK_SECTIONS). Added in HRM → User & Role. Tested in
+  `packing-warehouse.test.ts`, `tenancy.test.ts` (12 roles per store) and `nav-config.test.ts`; not tried with a real Packer login yet.
+- Messages from the platform team for the owner only (17 Dec 2026, the owner's screenshot: a Packer was shown "Finish setting up your
+  store"; published 17 Dec 2026, live 6584cb8, its build passed; no SQL): the megaphone in the top bar, the banner for important
+  messages and /admin/announcements are the business owner's (access.role OWNER, `useIsOwner` in `platform-announcements.tsx`); staff
+  see none of them, and the page tells them it is for the owner.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
@@ -1615,6 +1670,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
 **Platform (Super Admin)**
+- Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
+  again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
+  real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
+  At risk = no order in 14 days though it had orders, nobody signed in for 14 days (from the admin's heartbeat, user_presence), plan payment
+  past due, or cancelling; Watch = orders down by half against the 30 days before (20 or more before), stopped booking couriers with 10+
+  orders since, a Shopify/WooCommerce connection in error, setup not finished after 7 days (no order or no courier), trial ending in 3 days;
+  Upgrade chance = 80% of the plan's orders this month or on pace past it, 90% of its products, staff at the limit; Growing = orders up half.
+  No score, no estimate. Tabs Needs a call, Upgrade chances, All stores; Call, WhatsApp, Log call (outcome, note, look again in 0/3/7/14/30
+  days: the store leaves the two working tabs until then). The call is kept on the merchant (health_contacted_at/by, outcome, snooze_until),
+  as a merchant note ("Store health call: Reached. …") and in the audit log. Tested: `store-health.test.ts` (Postgres and the Cloudflare
+  copy), `store-health.test.ts` unit, a browser run with sample stores. The local Cloudflare server (staging only) answered the list with
+  "out of memory"; the live database is Supabase, where the tests pass.
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
 - AI models for the AI assistant (Other Integrations → AI models; Gemini since 6 Dec 2026, OpenAI as well since 7 Dec 2026, and several at once

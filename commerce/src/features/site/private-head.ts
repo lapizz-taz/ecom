@@ -31,6 +31,7 @@ export const SUPER_ADMIN_PAGES: ReadonlyArray<readonly [path: string, name: stri
   ['/super-admin/merchants', 'Merchants', 'Every business on the platform: plan, status, owner and usage, and who is affected before a status changes.'],
   ['/super-admin/merchants/new', 'New merchant', 'Open a new business on Fullfilio with its owner, plan and the standard roles, statuses and settings.'],
   ['/super-admin/merchants/:id', 'Merchant', 'One business on Fullfilio: its plan and billing, stores, team, usage and history.'],
+  ['/super-admin/store-health', 'Store Health', 'Stores that may leave and stores that may upgrade, with why, so the team can call them in time.'],
   ['/super-admin/live', 'Live & Capacity', 'People using Fullfilio right now, store visitors, today\'s order traffic and what the system sustained under load.'],
   ['/super-admin/domains', 'Domains', 'Every store\'s custom domain: where it stands, the last check and its issues.'],
   ['/super-admin/employees', 'Employees & Roles', 'The platform team, what each role may do, and which merchants each person works on.'],

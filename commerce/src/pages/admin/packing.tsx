@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, Search, SkipForward } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Camera, Check, ChevronRight, MapPin, Package, PackageCheck, Printer, ScanLine, Search, SkipForward } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Money } from '@/components/common/money'
 import { ProductThumb } from '@/components/common/product-thumb'
@@ -9,13 +9,19 @@ import { StatCard, StatGroup } from '@/components/common/stat-card'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { CameraScanner } from '@/features/fulfillment/camera-scanner'
+import { printSortLabel } from '@/features/fulfillment/print-order'
 import { placeLabel, Warehouse3D } from '@/features/warehouse/warehouse-3d'
+import { ShelfTop } from '@/features/warehouse/shelf-top'
 import { ViewSwitch } from '@/features/warehouse/where-dialog'
+import { FeatureOff } from '@/features/warehouse/feature-off'
+import { usePackingFeatures } from '@/features/warehouse/packing-features'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem, type PackOrder, warehouseView } from '@/services/warehouse'
+import { packingClaim, packingDone, packingFind, packingQueue, packingRelease, type PackItem, type PackOrder, warehouseView } from '@/services/warehouse'
 
 /**
  * Packing mode (16 Dec 2026, the owner): the orders waiting to be packed, then one order at a time with each product's
@@ -23,6 +29,14 @@ import { packingClaim, packingDone, packingQueue, packingRelease, type PackItem,
  * the order is Ready to ship and the next one opens. Styled like the dashboard (one figures strip, compact rows).
  */
 export default function PackingPage() {
+  const features = usePackingFeatures()
+  if (!features.loading && !features.packing) {
+    return <FeatureOff title="Packing" what="Packers take approved orders one at a time here, with each product's picture and its place in the warehouse." />
+  }
+  return <PackingScreen />
+}
+
+function PackingScreen() {
   const qc = useQueryClient()
   const queue = useQuery({ queryKey: ['packing-queue'], queryFn: packingQueue, refetchInterval: 20_000 })
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -57,9 +71,30 @@ export default function PackingPage() {
     if (after) toast.success('Every order is packed or taken')
   }
 
+  /**
+   * Scan then pack: a label (order number) or a parcel barcode (tracking number, consignment id) opens that order to
+   * pack, wherever it is in the list; the order open now, if any, is let go first.
+   */
+  const scan = async (code: string) => {
+    try {
+      const r = await packingFind(code)
+      if (r.result === 'NOT_FOUND') { toast.error(`No order matches ${r.code}`); return }
+      if (r.result === 'NOT_PACKABLE') { toast.info(`${r.order_number} is ${(r.status ?? '').toLowerCase().replace(/_/g, ' ')}: nothing to pack`); return }
+      if (r.order_id === activeId) { toast.info(`You are packing ${r.order_number}`); return }
+      let o = orders.find((x) => x.id === r.order_id)
+      if (!o) o = (await qc.fetchQuery({ queryKey: ['packing-queue'], queryFn: packingQueue, staleTime: 0 })).orders.find((x) => x.id === r.order_id)
+      if (!o) { toast.info(`${r.order_number} is not in the first 150 orders to pack yet`); return }
+      if (activeId) await packingRelease(activeId).catch(() => null)
+      await open(o)
+    } catch (e) {
+      toast.error(toUserMessage(e))
+    }
+  }
+
   if (active) {
     return (
       <PackOrderView key={active.id} order={active} position={orders.indexOf(active) + 1} total={orders.length} labelFirst={!!queue.data?.label_first}
+        onScanOrder={(code) => void scan(code)}
         onExit={() => { void packingRelease(active.id).catch(() => null); setActiveId(null) }}
         onNext={() => { void packingRelease(active.id).catch(() => null); void startNext(active.id) }}
         onDone={async () => {
@@ -74,7 +109,7 @@ export default function PackingPage() {
   const printed = orders.filter((o) => o.label_printed).length
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4">
-      <PageHeader title="Packing" description="Approved orders waiting to be packed, oldest first."
+      <PageHeader title="Packing" description="Approved orders to pack, in the order their labels were printed, then the rest oldest first."
         actions={orders.length > 0 && <Button size="sm" className="h-7 px-2.5 text-xs [&_svg]:size-3.5" disabled={!free} onClick={() => void startNext()}><Package /> Start packing</Button>} />
       {queue.isLoading ? <div className="flex justify-center py-16"><Spinner /></div> : !orders.length ? (
         <div className="rounded-xl border bg-card">
@@ -88,6 +123,7 @@ export default function PackingPage() {
             <StatCard label="Labels printed" value={`${printed} of ${orders.length}`} />
             <StatCard label="Being packed" value={orders.length - free} hint={orders.length - free ? 'by others now' : undefined} />
           </StatGroup>
+          <ScanBar onCode={(c) => void scan(c)} placeholder="Scan a label to pack that order" autoFocus />
           <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             {orders.map((o) => <QueueRow key={o.id} o={o} onOpen={() => void open(o)} />)}
           </ul>
@@ -109,6 +145,7 @@ function QueueRow({ o, onOpen }: { o: PackOrder; onOpen: () => void }) {
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-2 text-sm">
             <span className="font-mono font-medium">{o.order_number}</span>
+            {o.serial && <span className="rounded border px-1 font-mono text-[10px] text-muted-foreground tabular-nums" title={`Label ${o.serial.pos} of ${o.serial.of}, printed ${timeAgo(o.serial.at)}, ${printSortLabel(o.serial.sort).toLowerCase()}`}>#{o.serial.pos}/{o.serial.of}</span>}
             <span className="text-xs text-muted-foreground">{o.confirmed_at ? timeAgo(o.confirmed_at) : ''}</span>
           </p>
           <p className="truncate text-xs text-muted-foreground">{o.customer_name}{o.district ? ` · ${o.district}` : ''}</p>
@@ -123,11 +160,13 @@ function QueueRow({ o, onOpen }: { o: PackOrder; onOpen: () => void }) {
   )
 }
 
-function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onDone }: {
+function PackOrderView({ order, position, total, labelFirst, onScanOrder, onExit, onNext, onDone }: {
   order: PackOrder
   position: number
   total: number
   labelFirst: boolean
+  /** A scanned code that is not one of this order's products: another order's label. */
+  onScanOrder: (code: string) => void
   onExit: () => void
   onNext: () => void
   onDone: () => Promise<void>
@@ -145,6 +184,17 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
     },
     onError: (e) => toast.error(toUserMessage(e)),
   })
+  /** A product's SKU or barcode ticks the next item of it not ticked yet; anything else is taken as another order's label. */
+  const scanned = (code: string) => {
+    const c = code.trim().toUpperCase()
+    if (c === order.order_number.toUpperCase()) { toast.info(`You are packing ${order.order_number}`); return }
+    const same = order.items.filter((i) => [i.sku, i.barcode].some((v) => v && v.trim().toUpperCase() === c))
+    if (!same.length) { onScanOrder(code); return }
+    const next = same.find((i) => !ticked.has(i.id))
+    if (!next) { toast.info(`${same[0].name} is ticked already`); return }
+    setTicked((s) => new Set(s).add(next.id))
+    toast.success(`${next.name}${next.variant ? ` · ${next.variant}` : ''} ×${next.quantity} ticked`)
+  }
   const toggle = (id: string) => setTicked((s) => {
     const n = new Set(s)
     if (n.has(id)) n.delete(id)
@@ -156,7 +206,9 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
     <div className="mx-auto w-full max-w-3xl">
       <div className="mb-3 flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" className="-ml-2 h-7 text-xs" onClick={onExit}><ArrowLeft /> All orders</Button>
-        <span className="text-xs text-muted-foreground tabular-nums">{position} of {total}</span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {order.serial ? `Label ${order.serial.pos} of ${order.serial.of} · ${printSortLabel(order.serial.sort)}` : `${position} of ${total}`}
+        </span>
       </div>
 
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -178,6 +230,7 @@ function PackOrderView({ order, position, total, labelFirst, onExit, onNext, onD
         </p>
       )}
 
+      <ScanBar onCode={scanned} placeholder="Scan a product, or another label" className="mb-2" />
       <ul className="divide-y overflow-hidden rounded-xl border bg-card">
         {order.items.map((i) => (
           <ItemRow key={i.id} item={i} ticked={ticked.has(i.id)} onToggle={() => toggle(i.id)} onFind={() => setFind(i)} />
@@ -213,6 +266,7 @@ function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => v
   const place = item?.location ?? null
   const view = useQuery({ queryKey: ['warehouse'], queryFn: warehouseView, enabled: open && !!place, staleTime: 60_000 })
   const [mode, setMode] = useState<'3d' | 'top'>('3d')
+  const rack = view.data?.racks.find((r) => r.id === place?.rack_id)
   const [broken, setBroken] = useState(false)
   useEffect(() => setBroken(false), [item?.id])
   const meta = item ? [item.variant, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ') : ''
@@ -242,6 +296,13 @@ function FindDialog({ item, onClose }: { item: PackItem | null; onClose: () => v
                   <ViewSwitch mode={mode} onChange={setMode} />
                 </div>
                 <p className="text-xs text-muted-foreground">{place.note ? `${place.note} · ` : ''}Shelves count from the bottom.</p>
+                {place.shelf && place.pos_x != null && place.pos_y != null && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium">Shelf {place.shelf} from above</p>
+                    <ShelfTop items={[{ id: item.id, name: item.name, image: item.image, side: place.side, pos_x: place.pos_x, pos_y: place.pos_y }]}
+                      highlight={item.id} length={rack?.w} depth={rack?.d} />
+                  </div>
+                )}
               </div>
             ) : (
               <p className="rounded-md border px-3 py-2 text-xs text-muted-foreground">
@@ -305,5 +366,42 @@ function Thumb({ src, className }: { src: string | null; className?: string }) {
         ? <img src={src} alt="" loading="lazy" className="size-full object-cover" onError={() => setBroken(true)} />
         : <Package className="size-1/3 text-muted-foreground/60" strokeWidth={1.5} />}
     </span>
+  )
+}
+
+/**
+ * A barcode box: a USB or Bluetooth scanner types the code and Enter; the camera reads it on a phone. The same code
+ * twice within 2 seconds counts once (the camera sees a label many times).
+ */
+function ScanBar({ onCode, placeholder, autoFocus, className }: { onCode: (code: string) => void; placeholder: string; autoFocus?: boolean; className?: string }) {
+  const [value, setValue] = useState('')
+  const [camera, setCamera] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const last = useRef<{ code: string; at: number } | null>(null)
+  // Ready for a scanner on a computer; on a phone the keyboard stays down until the box is tapped.
+  useEffect(() => {
+    if (autoFocus && window.matchMedia?.('(pointer: fine)').matches) input.current?.focus()
+  }, [autoFocus])
+  const take = (raw: string) => {
+    const code = raw.trim()
+    if (code.length < 3) return
+    const now = Date.now()
+    if (last.current && last.current.code === code && now - last.current.at < 2000) return
+    last.current = { code, at: now }
+    onCode(code)
+  }
+  return (
+    <div className={cn('space-y-2', className)}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); take(value); setValue('') }}>
+        <div className="relative min-w-0 flex-1">
+          <ScanLine className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input ref={input} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+            autoComplete="off" autoCapitalize="characters" spellCheck={false} className="h-8 pl-8 font-mono text-xs placeholder:font-sans" />
+        </div>
+        <Button type="button" variant={camera ? 'secondary' : 'outline'} size="sm" className="h-8 shrink-0 px-2.5 text-xs [&_svg]:size-3.5"
+          onClick={() => setCamera((c) => !c)} aria-pressed={camera}><Camera /> <span className="hidden sm:inline">Camera</span></Button>
+      </form>
+      {camera && <CameraScanner onScan={take} onClose={() => { setCamera(false); input.current?.focus() }} />}
+    </div>
   )
 }

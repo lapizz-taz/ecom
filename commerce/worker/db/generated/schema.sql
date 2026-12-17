@@ -3061,7 +3061,12 @@ CREATE TABLE merchants (
   deleted_at TEXT CHECK (deleted_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', deleted_at) = deleted_at),
   view_only INTEGER DEFAULT 0 NOT NULL CHECK (view_only IN (0, 1)),
   ai_unlimited INTEGER DEFAULT 0 NOT NULL CHECK (ai_unlimited IN (0, 1)),
+  health_contacted_at TEXT CHECK (health_contacted_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', health_contacted_at) = health_contacted_at),
+  health_contacted_by TEXT CHECK (health_contacted_by IS NULL OR length(health_contacted_by) = 36),
+  health_contact_outcome TEXT,
+  health_snooze_until TEXT CHECK (health_snooze_until IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', health_snooze_until) = health_snooze_until),
   PRIMARY KEY (id),
+  CONSTRAINT merchants_health_contact_outcome_check CHECK ((health_contact_outcome is null) or (health_contact_outcome IN ('REACHED', 'NO_ANSWER', 'WILL_UPGRADE', 'LEAVING', 'OTHER'))),
   CONSTRAINT merchants_name_check CHECK (length(trim( name )) >= 1 AND length(trim( name )) <= 120),
   CONSTRAINT merchants_status_check CHECK (status IN ('ONBOARDING', 'ACTIVE', 'SUSPENDED', 'CLOSED')),
   CONSTRAINT merchants_account_manager_id_fkey FOREIGN KEY (account_manager_id) REFERENCES platform_staff (user_id),
@@ -3519,6 +3524,17 @@ CREATE TABLE order_notes (
   CONSTRAINT order_notes_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 ) STRICT;
 
+CREATE TABLE order_packing (
+  order_id TEXT NOT NULL CHECK (length(order_id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  user_id TEXT CHECK (user_id IS NULL OR length(user_id) = 36),
+  user_name TEXT,
+  started_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
+  PRIMARY KEY (order_id),
+  CONSTRAINT order_packing_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT order_packing_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) STRICT;
+
 CREATE TABLE order_payments (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   order_id TEXT NOT NULL CHECK (length(order_id) = 36),
@@ -3735,6 +3751,10 @@ CREATE TABLE orders (
   branch_id TEXT CHECK (branch_id IS NULL OR length(branch_id) = 36),
   web_number TEXT,
   exchange_of TEXT CHECK (exchange_of IS NULL OR length(exchange_of) = 36),
+  label_batch_at TEXT CHECK (label_batch_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', label_batch_at) = label_batch_at),
+  label_batch_pos INTEGER,
+  label_batch_size INTEGER,
+  label_batch_sort TEXT,
   PRIMARY KEY (id),
   CONSTRAINT orders_advance_required_check CHECK (advance_required >= 0),
   CONSTRAINT orders_amount_refunded_check CHECK (amount_refunded >= 0),
@@ -4984,6 +5004,31 @@ CREATE TABLE product_images (
 
 CREATE TRIGGER product_images_updated_at AFTER UPDATE ON product_images FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
 BEGIN UPDATE product_images SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
+CREATE TABLE product_locations (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  product_id TEXT NOT NULL CHECK (length(product_id) = 36),
+  variant_id TEXT CHECK (variant_id IS NULL OR length(variant_id) = 36),
+  rack_id TEXT NOT NULL CHECK (length(rack_id) = 36),
+  shelf INTEGER,
+  note TEXT,
+  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
+  updated_by_name TEXT,
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  side TEXT,
+  pos_x REAL,
+  pos_y REAL,
+  PRIMARY KEY (id),
+  CONSTRAINT product_locations_note_check CHECK (length(note) <= 120),
+  CONSTRAINT product_locations_pos_check CHECK ((pos_x is null) or ((pos_x >= 0) and (pos_x <= 1)) AND (pos_y is null) or ((pos_y >= 0) and (pos_y <= 1))),
+  CONSTRAINT product_locations_shelf_check CHECK (shelf >= 1 AND shelf <= 12),
+  CONSTRAINT product_locations_side_check CHECK (side IN ('LEFT', 'MIDDLE', 'RIGHT')),
+  CONSTRAINT product_locations_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT product_locations_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+  CONSTRAINT product_locations_rack_id_fkey FOREIGN KEY (rack_id) REFERENCES warehouse_racks (id) ON DELETE CASCADE,
+  CONSTRAINT product_locations_variant_id_fkey FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE CASCADE
+) STRICT;
 
 CREATE TABLE product_variants (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
@@ -6240,6 +6285,32 @@ CREATE TABLE user_presence (
   CONSTRAINT user_presence_user_id_fkey FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) STRICT;
 
+CREATE TABLE warehouse_racks (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  name TEXT NOT NULL,
+  x INTEGER DEFAULT 0 NOT NULL,
+  y INTEGER DEFAULT 0 NOT NULL,
+  w INTEGER DEFAULT 3 NOT NULL,
+  d INTEGER DEFAULT 1 NOT NULL,
+  shelves INTEGER DEFAULT 4 NOT NULL,
+  note TEXT,
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  PRIMARY KEY (id),
+  CONSTRAINT warehouse_racks_d_check CHECK (d >= 1 AND d <= 20),
+  CONSTRAINT warehouse_racks_name_check CHECK (length(trim( name )) >= 1 AND length(trim( name )) <= 30),
+  CONSTRAINT warehouse_racks_note_check CHECK (length(note) <= 200),
+  CONSTRAINT warehouse_racks_shelves_check CHECK (shelves >= 1 AND shelves <= 12),
+  CONSTRAINT warehouse_racks_w_check CHECK (w >= 1 AND w <= 20),
+  CONSTRAINT warehouse_racks_x_check CHECK (x >= 0 AND x <= 59),
+  CONSTRAINT warehouse_racks_y_check CHECK (y >= 0 AND y <= 59),
+  CONSTRAINT warehouse_racks_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
+) STRICT;
+
+CREATE TRIGGER warehouse_racks_updated_at AFTER UPDATE ON warehouse_racks FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN UPDATE warehouse_racks SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE rowid = NEW.rowid; END;
+
 CREATE INDEX account_removals_pending ON account_removals (created_at) WHERE (status = 'PENDING');
 
 CREATE INDEX ad_accounts_merchant_idx ON ad_accounts (merchant_id);
@@ -7002,6 +7073,10 @@ CREATE UNIQUE INDEX product_images_one_primary ON product_images (product_id) WH
 
 CREATE INDEX product_images_product_idx ON product_images (product_id, position);
 
+CREATE UNIQUE INDEX product_locations_one ON product_locations (merchant_id, product_id, coalesce(variant_id, '00000000-0000-0000-0000-000000000000'));
+
+CREATE INDEX product_locations_rack_idx ON product_locations (rack_id);
+
 CREATE INDEX product_variants_merchant_idx ON product_variants (merchant_id);
 
 CREATE INDEX product_variants_product_idx ON product_variants (product_id);
@@ -7233,3 +7308,5 @@ CREATE INDEX system_logs_open_idx ON system_logs (level, last_seen_at desc) WHER
 CREATE INDEX system_logs_status_idx ON system_logs (status, last_seen_at desc);
 
 CREATE INDEX user_presence_seen_idx ON user_presence (last_seen_at desc);
+
+CREATE INDEX warehouse_racks_merchant_idx ON warehouse_racks (merchant_id, name);

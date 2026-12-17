@@ -166,14 +166,84 @@ export function CourierJourneySheet({ orderId, orderNumber, courier, open, onOpe
   )
 }
 
-/** A small "Journey" button that opens the panel. */
-export function CourierJourneyButton({ orderId, orderNumber, courier, className }: { orderId: string; orderNumber: string; courier: string; className?: string }) {
+/** The parcel's status from the courier, in a word or two (Pathao's "Pickup pending" → "Pending"). */
+const SHORT: Record<string, { label: string; tone: string }> = {
+  PENDING: { label: 'Pending', tone: 'bg-amber-500' },
+  BOOKED: { label: 'Pending', tone: 'bg-amber-500' },
+  PICKED_UP: { label: 'Picked', tone: 'bg-sky-500' },
+  IN_TRANSIT: { label: 'In transit', tone: 'bg-sky-500' },
+  OUT_FOR_DELIVERY: { label: 'Out for delivery', tone: 'bg-brand' },
+  DELIVERED: { label: 'Delivered', tone: 'bg-emerald-500' },
+  PARTIALLY_DELIVERED: { label: 'Partial', tone: 'bg-emerald-500' },
+  ON_HOLD: { label: 'On hold', tone: 'bg-amber-500' },
+  FAILED: { label: 'Failed', tone: 'bg-red-500' },
+  RETURNING: { label: 'Returning', tone: 'bg-red-500' },
+  RETURNED: { label: 'Returned', tone: 'bg-red-500' },
+  CANCELLED: { label: 'Cancelled', tone: 'bg-red-500' },
+  // The order was marked Lost: that wins over whatever the courier last said.
+  LOST: { label: 'Lost', tone: 'bg-red-600' },
+}
+
+/** The courier's own status words, said short (Pathao, Steadfast, RedX); anything else is written out as it came. */
+const COURIER_WORDS: Record<string, string> = {
+  created: 'Pending',
+  pending: 'Pending',
+  pickup_requested: 'Pickup requested',
+  assigned_for_pickup: 'Assigned for pickup',
+  picked: 'Picked',
+  picked_up: 'Picked',
+  pickup_failed: 'Pickup failed',
+  pickup_cancelled: 'Pickup cancelled',
+  at_the_sorting_hub: 'At sorting hub',
+  in_transit: 'In transit',
+  received_at_last_mile_hub: 'At last mile hub',
+  assigned_for_delivery: 'Out for delivery',
+  out_for_delivery: 'Out for delivery',
+  delivered: 'Delivered',
+  partial_delivery: 'Partial delivery',
+  partial_delivered: 'Partial delivery',
+  delivered_approval_pending: 'Delivered, approval pending',
+  partial_delivered_approval_pending: 'Partial, approval pending',
+  cancelled_approval_pending: 'Cancelled, approval pending',
+  delivery_failed: 'Delivery failed',
+  on_hold: 'On hold',
+  hold: 'On hold',
+  in_review: 'In review',
+  return: 'Return',
+  return_in_transit: 'Return in transit',
+  paid_return: 'Paid return',
+  returned: 'Returned',
+  exchange: 'Exchange',
+  exchanged: 'Exchange',
+  cancelled: 'Cancelled',
+  lost: 'Lost',
+}
+
+/** Our status says the tone (the dot); the courier's own words, when it gave any, say the label. */
+export function courierStatusShort(status?: string | null, courierStatus?: string | null) {
+  const ours = status ? SHORT[status] ?? null : null
+  const said = String(courierStatus ?? '').trim()
+  if (!said || !ours || status === 'LOST') return ours
+  const key = said.toLowerCase().replace(/^order\./, '').replace(/[\s.-]+/g, '_')
+  const words = COURIER_WORDS[key] ?? said.replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').toLowerCase()
+  const label = words.charAt(0).toUpperCase() + words.slice(1)
+  return { label: label.length > 26 ? ours.label : label, tone: ours.tone }
+}
+
+/** A small button with the parcel's status now (Pending, Picked, In transit …) that opens its journey. */
+export function CourierJourneyButton({ orderId, orderNumber, courier, status, courierStatus, className }: {
+  orderId: string; orderNumber: string; courier: string; status?: string | null; courierStatus?: string | null; className?: string
+}) {
   const [open, setOpen] = useState(false)
+  const short = courierStatusShort(status, courierStatus)
   return (
     <>
-      <Button variant="outline" size="sm" className={cn('h-6 gap-1 px-1.5 text-[11px]', className)} title={`Where the parcel is now, step by step, from ${courier}`}
+      <Button variant="outline" size="sm" className={cn('h-6 gap-1.5 rounded-[6px] px-1.5 text-[11px] font-medium', className)}
+        title={`${short ? `${courier}: ${short.label}. ` : ''}Tap to see where the parcel is, step by step`}
+        aria-label={`${short ? `${short.label}. ` : ''}Open the parcel's journey from ${courier}`}
         onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
-        <Route className="size-3" /> Journey
+        {short ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', short.tone)} /> : <Route className="size-3" />}
+        {short ? short.label : 'Journey'}
       </Button>
       <CourierJourneySheet orderId={orderId} orderNumber={orderNumber} courier={courier} open={open} onOpenChange={setOpen} />
     </>

@@ -12,10 +12,19 @@ import { ANNOUNCEMENT_KINDS, markAnnouncementRead, type MyAnnouncement, myAnnoun
 export const KIND_LABEL = Object.fromEntries(ANNOUNCEMENT_KINDS.map((k) => [k.value, k.label])) as Record<string, string>
 export const SEVERITY_VARIANT: Record<MyAnnouncement['severity'], BadgeVariant> = { INFO: 'neutral', WARN: 'warning', CRITICAL: 'danger' }
 
-/** Announcements the platform team sent this business (refreshed every few minutes). */
-export function useMyAnnouncements() {
+/**
+ * Messages from the platform team (store setup, billing, plan changes) are for the business's owner only (17 Dec 2026, the
+ * owner: a Packer was shown "Finish setting up your store"). Staff never see the button, the banner or the page.
+ */
+export function useIsOwner() {
   const { access } = useAuth()
-  return useQuery({ queryKey: ['my-announcements'], queryFn: myAnnouncements, enabled: !!access, refetchInterval: 5 * 60_000, staleTime: 60_000 })
+  return access?.role === 'OWNER'
+}
+
+/** Announcements the platform team sent this business (refreshed every few minutes), for the owner. */
+export function useMyAnnouncements() {
+  const owner = useIsOwner()
+  return useQuery({ queryKey: ['my-announcements'], queryFn: myAnnouncements, enabled: owner, refetchInterval: 5 * 60_000, staleTime: 60_000 })
 }
 
 export function useMarkRead() {
@@ -36,6 +45,12 @@ export function AnnouncementLink({ link, className }: { link: string | null; cla
 
 /** Header button: unread messages from the platform team. */
 export function AnnouncementsButton() {
+  const owner = useIsOwner()
+  if (!owner) return null
+  return <OwnerAnnouncementsButton />
+}
+
+function OwnerAnnouncementsButton() {
   const q = useMyAnnouncements()
   const read = useMarkRead()
   const items = q.data?.items ?? []

@@ -16,7 +16,7 @@ import { type OrderFilters, orderFilterOptions } from '@/services/orders'
 const FILTER_KEYS = [
   'date_from', 'date_to', 'reference', 'web_source', 'channel', 'tags', 'employee', 'product_code', 'product_name', 'only_product',
   'qty_min', 'qty_max', 'orders_min', 'orders_max', 'rate_min', 'rate_max', 'printed', 'uploaded', 'fraud_status',
-  'payment_status', 'risk_level', 'source', 'district',
+  'payment_status', 'risk_level', 'source', 'district', 'parcel', 'age_min', 'age_max',
 ] as const
 export type FilterKey = (typeof FILTER_KEYS)[number]
 export type FilterValues = Record<FilterKey, string>
@@ -47,16 +47,31 @@ export function filtersFromValues(v: FilterValues): OrderFilters {
     risk_level: v.risk_level || undefined,
     source: v.source || undefined,
     district: v.district || undefined,
+    parcel: v.parcel ? v.parcel.split(',').filter(Boolean) : undefined,
+    parcel_age_min: num(v.age_min), parcel_age_max: num(v.age_max),
   }
 }
 
 function activeFilterCount(v: FilterValues) {
-  const pairs: FilterKey[][] = [['date_from', 'date_to'], ['qty_min', 'qty_max'], ['orders_min', 'orders_max'], ['rate_min', 'rate_max']]
+  const pairs: FilterKey[][] = [['date_from', 'date_to'], ['qty_min', 'qty_max'], ['orders_min', 'orders_max'], ['rate_min', 'rate_max'], ['age_min', 'age_max']]
   const paired = new Set(pairs.flat())
   return FILTER_KEYS.filter((k) => !paired.has(k) && k !== 'only_product' && v[k]).length + pairs.filter((p) => p.some((k) => v[k])).length
 }
 
 type View = 'web' | 'approved' | 'all'
+
+/** The parcel's stage, as the courier reports it (SQL 39's _parcel_stage). */
+export const PARCEL_STAGES: Array<{ key: string; label: string }> = [
+  { key: 'PENDING', label: 'Pickup pending' }, { key: 'PICKUP_FAILED', label: 'Pickup failed' }, { key: 'PICKED', label: 'Picked' },
+  { key: 'IN_TRANSIT', label: 'In transit' }, { key: 'OUT_FOR_DELIVERY', label: 'Out for delivery' }, { key: 'ON_HOLD', label: 'On hold' },
+  { key: 'DELIVERED', label: 'Delivered' }, { key: 'PARTIAL', label: 'Partly delivered' }, { key: 'PAID', label: 'Paid' },
+  { key: 'DELIVERY_FAILED', label: 'Delivery failed' }, { key: 'RETURNING', label: 'Return marked' }, { key: 'RETURNED', label: 'Returned' },
+  { key: 'CANCELLED', label: 'Cancelled' }, { key: 'LOST', label: 'Lost' },
+]
+const AGE_PRESETS = [
+  { label: 'Today', min: '', max: '0' }, { label: '1–2 days', min: '1', max: '2' }, { label: '3–5 days', min: '3', max: '5' },
+  { label: '6–10 days', min: '6', max: '10' }, { label: 'Over 10 days', min: '11', max: '' },
+]
 
 const label = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
@@ -107,6 +122,13 @@ function OrderFilterPanel({ view, initial, onApply, onClose, incomplete, onIncom
   const options = useQuery({ queryKey: ['order-filter-options'], queryFn: orderFilterOptions, staleTime: 60_000 })
   const count = useQuery({ queryKey: ['orders', 'filter-count', view, debounced], queryFn: () => countFor(debounced), placeholderData: keepPreviousData })
   const tags = useMemo(() => new Set(draft.tags.split(',').filter(Boolean)), [draft.tags])
+  const parcels = useMemo(() => new Set(draft.parcel.split(',').filter(Boolean)), [draft.parcel])
+  const toggleParcel = (k: string) => {
+    const next = new Set(parcels)
+    if (next.has(k)) next.delete(k)
+    else next.add(k)
+    set({ parcel: [...next].join(',') })
+  }
   const toggleTag = (t: string) => {
     const next = new Set(tags)
     if (next.has(t)) next.delete(t)
@@ -152,6 +174,25 @@ function OrderFilterPanel({ view, initial, onApply, onClose, incomplete, onIncom
                   options={[{ key: 'any', label: 'Any' }, { key: 'yes', label: 'Uploaded' }, { key: 'no', label: 'Not uploaded' }]} />
               </Section>
             </div>
+          )}
+
+          {view !== 'web' && (
+            <>
+              <Section title="Parcel" hint="Where the courier says it is now">
+                <div className="flex flex-wrap gap-1.5">
+                  {PARCEL_STAGES.map((s) => <Pill key={s.key} on={parcels.has(s.key)} onClick={() => toggleParcel(s.key)}>{s.label}</Pill>)}
+                </div>
+              </Section>
+              <Section title="Parcel age" hint="Days since it was booked with the courier">
+                <div className="flex flex-wrap gap-1.5">
+                  {AGE_PRESETS.map((a) => (
+                    <Pill key={a.label} on={draft.age_min === a.min && draft.age_max === a.max}
+                      onClick={() => set(draft.age_min === a.min && draft.age_max === a.max ? { age_min: '', age_max: '' } : { age_min: a.min, age_max: a.max })}>{a.label}</Pill>
+                  ))}
+                </div>
+                <RangeField min={0} max={15} suffix=" d" value={[draft.age_min, draft.age_max]} onChange={([a, b]) => set({ age_min: a, age_max: b })} />
+              </Section>
+            </>
           )}
 
           {view === 'web' && (

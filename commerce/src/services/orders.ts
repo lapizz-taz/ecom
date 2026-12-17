@@ -46,6 +46,11 @@ export interface OrderFilters {
   uploaded?: 'yes' | 'no'
   /** Only these orders (the Search page reads the orders it found through the list). */
   ids?: string[]
+  /** The active parcel's stage (SQL 39): PENDING, PICKUP_FAILED, PICKED, IN_TRANSIT, OUT_FOR_DELIVERY, ON_HOLD, DELIVERED, PARTIAL, PAID, DELIVERY_FAILED, RETURNING, RETURNED, CANCELLED. */
+  parcel?: string[]
+  /** Days since the parcel was booked with the courier. */
+  parcel_age_min?: number
+  parcel_age_max?: number
 }
 
 export interface OrderFilterOptions {
@@ -374,8 +379,15 @@ export async function dismissDuplicate(orderId: string) {
   if (error) throw error
 }
 
-export async function markLabelsPrinted(orderIds: string[], format: string) {
-  const { data, error } = await supabase.rpc('mark_labels_printed', { p_order_ids: orderIds, p_format: format })
+/** Records a label print; the ids in the order the labels came out (sort: how they were ordered, SQL 38). */
+export async function markLabelsPrinted(orderIds: string[], format: string, sort?: string) {
+  const args: Record<string, unknown> = { p_order_ids: orderIds, p_format: format }
+  if (sort && sort !== 'LISTED') args.p_sort = sort
+  let { data, error } = await supabase.rpc('mark_labels_printed', args as never)
+  // Before SQL 38 the database has no print order yet: record the print the old way.
+  if (error && args.p_sort && (error.code === 'PGRST202' || /p_sort|function .*does not exist/i.test(error.message ?? ''))) {
+    ({ data, error } = await supabase.rpc('mark_labels_printed', { p_order_ids: orderIds, p_format: format }))
+  }
   if (error) throw error
   return fromJson<{ printed: number; reprinted: number; skipped: Array<{ order_number: string; reason: string }> }>(data)
 }

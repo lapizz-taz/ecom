@@ -48,10 +48,8 @@ export function PaymentSettings() {
         </div>
 
         <div className="rounded-lg border p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <BrandName brand="bkash" className="font-medium">bKash / Nagad / Rocket (manual)</BrandName>
-            <SwitchSetting s={s} path={['providers', 'manual', 'enabled']} label="Enabled" />
-          </div>
+          <SwitchSetting s={s} path={['providers', 'manual', 'enabled']} label={<BrandName brand="bkash" className="font-medium">bKash / Nagad / Rocket (manual)</BrandName>}
+            hint="Customers send money to your account and your team checks it" />
           <div className="grid gap-4">
             <TextSetting s={s} path={['providers', 'manual', 'label']} label="Label at checkout" />
             <TextareaSetting s={s} path={['providers', 'manual', 'instructions']} label="Instructions" rows={2} />
@@ -76,17 +74,14 @@ export function PaymentSettings() {
         </div>
 
         <div className="rounded-lg border p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <BrandName brand="sslcommerz" className="font-medium">SSLCommerz (cards & mobile banking)</BrandName>
-            <SwitchSetting s={s} path={['providers', 'sslcommerz', 'enabled']} label="Enabled" />
-          </div>
+          <SwitchSetting s={s} path={['providers', 'sslcommerz', 'enabled']} label={<BrandName brand="sslcommerz" className="font-medium">SSLCommerz (cards & mobile banking)</BrandName>}
+            hint="Customers pay by card or mobile banking" />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextSetting s={s} path={['providers', 'sslcommerz', 'label']} label="Label at checkout" />
             <SwitchSetting s={s} path={['providers', 'sslcommerz', 'sandbox']} label="Sandbox mode" hint="Use the test environment" />
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Store ID and password are never stored here. Set <code>SSLCOMMERZ_STORE_ID</code> and <code>SSLCOMMERZ_STORE_PASSWORD</code> as
-            Supabase Edge Function secrets.
+            The SSLCommerz store ID and password are kept safely by Fullfilio, never on this screen. Please contact Fullfilio support to add them.
           </p>
         </div>
       </SettingCard>

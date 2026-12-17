@@ -1,6 +1,6 @@
 import {
-  Boxes, ClipboardCheck, Code2, CreditCard, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageSquareText, PhoneCall, Plug, Search, Send, Settings,
-  Settings2, ShieldCheck, Sparkles, Store, Truck, UserCog, Users, Wallet,
+  Boxes, ClipboardCheck, PackageCheck, Code2, CreditCard, Globe, HelpCircle, Inbox, LayoutDashboard, Mail, Megaphone, MessageSquareText, PhoneCall, Plug, Search, Send, Settings,
+  Settings2, ShieldCheck, Sparkles, Store, Truck, UserCog, Users, Wallet, Warehouse,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/brand-logo'
 import type { ReactNode } from 'react'
@@ -18,6 +18,8 @@ export interface NavCounts {
   ai?: AiInboxCounts | null
   /** Own Delivery: on for this business (the feature and its switch), and the riders' requests waiting. */
   ownDelivery?: { active: boolean; approvals: number } | null
+  /** Settings → Packing: Packing mode and the Warehouse map on or off (on until switched off). */
+  packing?: { packing: boolean; warehouse: boolean }
 }
 
 const some = (n: number | null | undefined) => n || undefined
@@ -126,12 +128,23 @@ export const NAV: NavSection[] = [
           { label: 'Order List', to: '/admin/orders/approved' },
           { label: 'Orders Dashboard', to: '/admin/orders/dashboard' },
           { label: 'Super Edit', to: '/admin/orders/super-edit', permission: 'orders.override' },
-          { label: 'Packing', to: '/admin/packing', permission: 'orders.fulfill' },
+          { label: 'Packing', to: '/admin/packing', permission: 'orders.fulfill', when: (c) => c.packing?.packing !== false },
           { label: 'Scan To Update', to: '/admin/scan', permission: 'orders.fulfill' },
           { label: 'Exchanges', to: '/admin/orders/exchanges' },
           { label: 'Courier Invoice Upload', to: '/admin/courier-invoices', permission: 'couriers.view' },
           { label: 'Courier Management', to: '/admin/courier-management', permission: 'couriers.view' },
         ],
+      },
+      // The Packer (17 Dec 2026): packs and finds products on the warehouse map, without the order lists or the stock pages.
+      // Two items of their own, no submenu (the owner's word). Staff who see the order lists find Packing under Approved
+      // Orders and the map under Inventory instead.
+      {
+        label: 'Packing List', to: '/admin/packing', icon: <PackageCheck />, when: (c) => c.packing?.packing !== false,
+        permission: (can) => !can('orders.view') && can('orders.fulfill'),
+      },
+      {
+        label: 'Warehouse Map', to: '/admin/warehouse', icon: <Warehouse />, when: (c) => c.packing?.warehouse !== false,
+        permission: (can) => !can('orders.view') && !can('inventory.view') && can('warehouse.view'),
       },
       // The business's own riders (docs/OWN-DELIVERY.md): only while the platform feature and the business's switch are on.
       {
@@ -146,7 +159,7 @@ export const NAV: NavSection[] = [
             { label: 'Inventory Dashboard', to: '/admin/inventory' },
             { label: 'Products', to: '/admin/products', permission: 'products.view' },
             { label: 'Adjustments', to: '/admin/inventory/adjustments' },
-            { label: 'Warehouse Map', to: '/admin/warehouse' },
+            { label: 'Warehouse Map', to: '/admin/warehouse', when: (c) => c.packing?.warehouse !== false },
             { label: 'Branches', to: '/admin/inventory/branches' },
             { label: 'Production', to: '/admin/production', permission: 'production.view' },
           ]),

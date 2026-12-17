@@ -1,21 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, MapPin, Minus, Package, Pencil, Plus, RotateCw, Search, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, ChevronRight, MapPin, Minus, Move, Package, Pencil, Plus, RotateCw, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { EmptyState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Expand } from '@/components/ui/expand'
 import { placeLabel, rackTitle, SIDE_LABEL, SIDES, type Slot, Warehouse3D } from '@/features/warehouse/warehouse-3d'
 import { ViewSwitch } from '@/features/warehouse/where-dialog'
+import { ShelfTop } from '@/features/warehouse/shelf-top'
+import { FeatureOff } from '@/features/warehouse/feature-off'
+import { usePackingFeatures } from '@/features/warehouse/packing-features'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { deletePlace, deleteRack, type Place, type Rack, type RackItem, rackDetail, saveRack, savePlaces, type SearchHit, searchWarehouse, type Side, warehouseView } from '@/services/warehouse'
+import { deletePlace, deleteRack, type Place, placeItem, type Rack, type RackItem, rackDetail, saveRack, savePlaces, type SearchHit, searchWarehouse, type Side, warehouseView } from '@/services/warehouse'
 
 /**
  * The warehouse map (16 Dec 2026, the owner): racks on the floor in 3D, numbered, with the products the team put on
@@ -23,6 +27,14 @@ import { deletePlace, deleteRack, type Place, type Rack, type RackItem, rackDeta
  * costs anything to use.
  */
 export default function WarehousePage() {
+  const features = usePackingFeatures()
+  if (!features.loading && !features.warehouse) {
+    return <FeatureOff title="Warehouse map" what="The racks and shelves in 3D, and which rack and shelf each product is on." />
+  }
+  return <WarehouseScreen />
+}
+
+function WarehouseScreen() {
   const qc = useQueryClient()
   const view = useQuery({ queryKey: ['warehouse'], queryFn: warehouseView })
   const [selected, setSelected] = useState<string | null>(null)
@@ -222,6 +234,7 @@ function ShelfProducts({ rack, canEdit, mark, onMark, onAdd, flush }: {
   const qc = useQueryClient()
   const detail = useQuery({ queryKey: ['rack', rack.id], queryFn: () => rackDetail(rack.id) })
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
+  const [above, setAbove] = useState<number | null>(null)
   const remove = useMutation({
     mutationFn: (id: string) => deletePlace(id),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['rack', rack.id] }); void qc.invalidateQueries({ queryKey: ['warehouse'] }) },
@@ -250,6 +263,13 @@ function ShelfProducts({ rack, canEdit, mark, onMark, onAdd, flush }: {
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{on.length || ''}</span>
               </button>
+              {on.length > 0 && (
+                <button type="button" onClick={() => { setAbove(s); onMark(s) }} title="See this shelf from above and move each product to where it sits"
+                  aria-label={`Shelf ${s} from above`}
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                  <Move className="size-3" /> Top view
+                </button>
+              )}
               {canEdit && (
                 <button type="button" onClick={() => onAdd(s, null)} className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand hover:underline">
                   <Plus className="size-3" /> Add
@@ -277,7 +297,55 @@ function ShelfProducts({ rack, canEdit, mark, onMark, onAdd, flush }: {
           <ItemList items={loose} canEdit={canEdit} onRemove={(id) => remove.mutate(id)} />
         </div>
       )}
+      {above !== null && (
+        <ShelfAboveDialog rack={rack} shelf={above} items={items.filter((i) => i.shelf === above)} canEdit={canEdit}
+          onAdd={() => onAdd(above, null)} onClose={() => setAbove(null)} />
+      )}
     </div>
+  )
+}
+
+/**
+ * One shelf seen from above (the owner, 16 Dec 2026): every product on it at its spot; drag one to exactly where it sits
+ * (its side follows). Packers see the same spot when they cannot find a product.
+ */
+function ShelfAboveDialog({ rack, shelf, items, canEdit, onAdd, onClose }: {
+  rack: Rack; shelf: number; items: RackItem[]; canEdit: boolean; onAdd: () => void; onClose: () => void
+}) {
+  const qc = useQueryClient()
+  const move = useMutation({
+    mutationFn: ({ id, x, y }: { id: string; x: number; y: number }) => placeItem(id, x, y),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['rack', rack.id] }); void qc.invalidateQueries({ queryKey: ['warehouse'] }) },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="text-base">{placeLabel({ rack: rack.name, shelf })} from above</DialogTitle>
+          <DialogDescription className="text-xs">
+            {canEdit ? 'Drag each product to where it sits on the shelf. It is saved when you let go.' : 'Where each product sits on the shelf.'}
+          </DialogDescription>
+        </DialogHeader>
+        {items.length
+          ? <ShelfTop items={items} length={rack.w} depth={rack.d} onMove={canEdit ? (id, x, y) => move.mutate({ id, x, y }) : undefined} />
+          : <p className="rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">Nothing on this shelf yet.</p>}
+        <ul className="grid gap-1 sm:grid-cols-2">
+          {items.map((i) => (
+            <li key={i.id} className="flex min-w-0 items-center gap-2 text-xs">
+              <Thumb src={i.image} className="size-6" />
+              <span className="min-w-0 flex-1 truncate">{i.name}{i.variant ? <span className="text-muted-foreground"> · {i.variant}</span> : ''}</span>
+              <span className="shrink-0 text-[11px] text-muted-foreground">{i.side ? SIDE_LABEL[i.side] : 'Anywhere'}</span>
+            </li>
+          ))}
+        </ul>
+        {canEdit && (
+          <div className="flex justify-end">
+            <Button type="button" variant="outline" size="sm" onClick={onAdd}><Plus /> Add products</Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -434,79 +502,106 @@ function Nudge({ label, onClick, children }: { label: string; onClick: () => voi
 }
 
 /**
- * Put a product on a rack: pick the product (and size or colour), then where: tap the shelf's left, middle or right on
- * the rack, or choose them below. Opened from a shelf, the map or Edit rack with that place already chosen.
+ * Put products on a rack: tick one or several (each with all its sizes and colours, or one size or colour when only
+ * one is ticked), then where: tap the shelf's left, middle or right on the rack, or choose them below. Opened from a
+ * shelf, the map or Edit rack with that place already chosen.
  */
 function AddProductDialog({ rack, shelf: startShelf, side: startSide, onClose, onSaved }: {
   rack: Rack; shelf: number; side: Side | null; onClose: () => void; onSaved: (slot: Slot) => void
 }) {
   const [q, setQ] = useState('')
   const [term, setTerm] = useState('')
-  const [pick, setPick] = useState<SearchHit | null>(null)
+  const [picks, setPicks] = useState<SearchHit[]>([])
   const [variant, setVariant] = useState('all')
   const [slot, setSlot] = useState<Slot>({ shelf: Math.min(Math.max(1, startShelf), rack.shelves), side: startSide })
   useEffect(() => {
     const t = setTimeout(() => setTerm(q.trim()), 200)
     return () => clearTimeout(t)
   }, [q])
-  const hits = useQuery({ queryKey: ['warehouse-search', term], queryFn: () => searchWarehouse(term), enabled: !pick })
+  const hits = useQuery({ queryKey: ['warehouse-search', term], queryFn: () => searchWarehouse(term) })
   const where = placeLabel({ rack: rack.name, shelf: slot.shelf, side: slot.side })
+  const picked = new Set(picks.map((p) => p.product_id))
+  const one = picks.length === 1 ? picks[0] : null
+  const toggle = (h: SearchHit) => {
+    setVariant('all')
+    setPicks((o) => (o.some((p) => p.product_id === h.product_id) ? o.filter((p) => p.product_id !== h.product_id) : [...o, h].slice(0, 200)))
+  }
   const save = useMutation({
-    mutationFn: () => savePlaces([{ product_id: pick!.product_id, variant_id: variant === 'all' ? null : variant, rack_id: rack.id, shelf: slot.shelf, side: slot.side }]),
-    onSuccess: () => { toast.success(`${pick!.name}: ${where}`); onSaved(slot) },
+    mutationFn: () => savePlaces(picks.map((p) => ({
+      product_id: p.product_id, variant_id: one && variant !== 'all' ? variant : null, rack_id: rack.id, shelf: slot.shelf, side: slot.side,
+    }))),
+    onSuccess: () => {
+      toast.success(one ? `${one.name}: ${where}` : `${picks.length} products on ${where}`)
+      onSaved(slot)
+    },
     onError: (e) => toast.error(toUserMessage(e)),
   })
-  const one = useMemo(() => [{ id: rack.id, name: rack.name, x: 0, y: 0, w: rack.w, d: rack.d, shelves: rack.shelves }], [rack])
+  const rackOnly = useMemo(() => [{ id: rack.id, name: rack.name, x: 0, y: 0, w: rack.w, d: rack.d, shelves: rack.shelves }], [rack])
 
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={`Put a product on ${where}`} submitLabel="Save"
-      busy={save.isPending} disabled={!pick} onSubmit={() => save.mutate()}>
-      {!pick ? (
-        <div className="grid gap-2">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a product or SKU" autoFocus className="h-8" />
-          <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
-            {hits.isLoading && <li className="px-3 py-3 text-xs text-muted-foreground">Searching…</li>}
-            {hits.data?.map((h) => (
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title={`Put products on ${where}`}
+      submitLabel={picks.length > 1 ? `Save ${picks.length} products` : 'Save'}
+      busy={save.isPending} disabled={!picks.length} onSubmit={() => save.mutate()}>
+      <div className="grid gap-2">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a product or SKU" autoFocus className="h-8" aria-label="Search a product" />
+        <ul className="max-h-56 divide-y overflow-y-auto rounded-md border" aria-label="Products">
+          {hits.isLoading && <li className="px-3 py-3 text-xs text-muted-foreground">Searching…</li>}
+          {hits.data?.map((h) => {
+            const on = picked.has(h.product_id)
+            return (
               <li key={h.product_id}>
-                <button type="button" onClick={() => setPick(h)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted/60">
+                <button type="button" onClick={() => toggle(h)} role="checkbox" aria-checked={on}
+                  className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors', on ? 'bg-brand-soft/60' : 'hover:bg-muted/60')}>
+                  <span aria-hidden className={cn('flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+                    on ? 'border-brand bg-brand text-white' : 'border-border bg-background')}>
+                    {on && <Check className="size-3" strokeWidth={3} />}
+                  </span>
                   <Thumb src={h.image} className="size-8" />
                   <span className="min-w-0 flex-1 truncate text-sm">{h.name}</span>
                   {h.location && <span className="shrink-0 text-[11px] text-muted-foreground">{placeLabel(h.location)}</span>}
                 </button>
               </li>
+            )
+          })}
+          {hits.data?.length === 0 && <li className="px-3 py-3 text-xs text-muted-foreground">No product matches.</li>}
+        </ul>
+        {picks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-medium">{picks.length} chosen</span>
+            {picks.map((p) => (
+              <span key={p.product_id} className="inline-flex max-w-full items-center gap-1 rounded-md border bg-card py-0.5 pr-0.5 pl-1 text-xs">
+                <Thumb src={p.image} className="size-4 rounded-sm border-0" />
+                <span className="max-w-36 truncate">{p.name}</span>
+                <button type="button" onClick={() => toggle(p)} aria-label={`Take ${p.name} out`}
+                  className="flex size-4 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-3" /></button>
+              </span>
             ))}
-            {hits.data?.length === 0 && <li className="px-3 py-3 text-xs text-muted-foreground">No product matches.</li>}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center gap-3 rounded-md border p-2">
-            <Thumb src={pick.image} className="size-10" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{pick.name}</p>
-              {pick.location && <p className="text-[11px] text-muted-foreground">Now on {placeLabel(pick.location)}. Saving moves it.</p>}
-            </div>
-            <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setPick(null)}>Change</Button>
+            {picks.length > 1 && <button type="button" onClick={() => setPicks([])} className="text-xs text-muted-foreground hover:text-foreground hover:underline">Clear</button>}
           </div>
-          {pick.variants.length > 1 && (
-            <div className="grid gap-1.5">
-              <Label>Size or colour</Label>
-              <Select value={variant} onValueChange={setVariant}>
-                <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All of them</SelectItem>
-                  {pick.variants.map((v) => <SelectItem key={v.id} value={v.id}>{v.title}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </>
-      )}
+        )}
+        {picks.some((p) => p.location) && (
+          <p className="text-[11px] text-muted-foreground">
+            {one ? `Now on ${placeLabel(one.location!)}. Saving moves it.` : 'Products that already have a place are moved here.'}
+          </p>
+        )}
+        {one && one.variants.length > 1 && (
+          <div className="grid gap-1.5">
+            <Label>Size or colour</Label>
+            <Select value={variant} onValueChange={setVariant}>
+              <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All of them</SelectItem>
+                {one.variants.map((v) => <SelectItem key={v.id} value={v.id}>{v.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
 
       <div className="grid gap-1.5">
         <span className="text-xs font-medium">Where on the rack <span className="font-normal text-muted-foreground">· tap the shelf’s left, middle or right</span></span>
         <div className="rounded-md border bg-card p-1.5">
-          <Warehouse3D racks={one} selected={rack.id} shelf={slot.shelf} side={slot.side} onSlot={(sl) => setSlot(sl)} />
+          <Warehouse3D racks={rackOnly} selected={rack.id} shelf={slot.shelf} side={slot.side} onSlot={(sl) => setSlot(sl)} />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <Stepper label="Shelf" value={slot.shelf} min={1} max={rack.shelves} onChange={(v) => setSlot((o) => ({ ...o, shelf: v }))} />
@@ -522,6 +617,7 @@ function AddProductDialog({ rack, shelf: startShelf, side: startSide, onClose, o
             </div>
           </div>
         </div>
+        <p className="text-[11px] text-muted-foreground">To set exactly where each one sits, use the shelf’s “Top view” after saving.</p>
       </div>
     </FormDialog>
   )

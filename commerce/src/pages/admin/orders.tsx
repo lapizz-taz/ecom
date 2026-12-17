@@ -58,6 +58,7 @@ import { syncAllShipments } from '@/services/couriers'
 import type { DuplicateGroup } from '@/services/orders'
 import type { CheckoutLead, OrderListItem, OrderStatus, ReviewStatus } from '@/types/domain'
 import { isoDate } from '@/lib/dates'
+import { PRINT_SORTS, rememberSort, storedSort } from '@/features/fulfillment/print-order'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
@@ -573,7 +574,21 @@ export function OrdersPage({ view }: { view: View }) {
             <>
               {can('orders.fulfill') && (
                 <>
-                  <Button size="sm" variant="outline" disabled={directPrint.busy} onClick={() => void directPrint.print([...selected], 'label')}><Printer /> Print labels</Button>
+                  {/* Labels come out as listed, by SKU or by product (remembered on this computer); packing follows that order. */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline" disabled={directPrint.busy}><Printer /> Print labels <ChevronDown className="size-3.5 opacity-60" /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-60">
+                      {PRINT_SORTS.map((p) => (
+                        <DropdownMenuItem key={p.id} onSelect={() => { rememberSort(p.id); void directPrint.print([...selected], 'label', p.id) }}
+                          className="flex-col items-start gap-0">
+                          <span className="flex w-full items-center justify-between font-medium">{p.label}{p.id === storedSort() && <Check className="size-3.5 text-brand" />}</span>
+                          <span className="text-xs text-muted-foreground">{p.hint}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" disabled={directPrint.busy} onClick={() => void directPrint.print([...selected], 'invoice')}><Printer /> Print invoices</Button>
                 </>
               )}
@@ -941,7 +956,7 @@ function OrderMobileRow({ o, view, meta, actions }: { o: OrderListItem; view: Vi
           <span className="tabular-nums text-muted-foreground">Success <span className={cn('font-medium', tone.text)}>{Math.round(rate)}%</span> · {h.delivered}/{counted}</span>
         ) : view === 'web' && <span className="text-muted-foreground">{awaitingCheck(o) ? 'Checking…' : h ? 'New customer' : 'Not checked'}</span>}
         {code && <span className="truncate font-mono text-muted-foreground">{o.shipment?.courier} {code}</span>}
-        {code && o.shipment && <span onClick={(e) => e.stopPropagation()}><CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={o.shipment.courier} /></span>}
+        {code && o.shipment && <span onClick={(e) => e.stopPropagation()}><CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={o.shipment.courier} status={o.status === 'LOST' ? 'LOST' : o.shipment.status} courierStatus={o.shipment.courier_status} /></span>}
         {web && o.follow_up_at && <span className={cn('text-muted-foreground', new Date(o.follow_up_at).getTime() <= Date.now() && 'font-medium text-red-600')}>Call {formatDateTime(o.follow_up_at)}</span>}
         {flag && <span className="font-medium text-amber-600 dark:text-amber-400">{flag.trim()}</span>}
         {/* Approved Orders: the ⋯ menu at the end of the status line, not on a line of its own. */}
@@ -1512,7 +1527,7 @@ function UploadCell({ o }: { o: OrderListItem }) {
       </p>
       <div className="mt-0.5 flex items-center gap-1.5">
         <span className="truncate text-muted-foreground">{s.courier}</span>
-        {code && <CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={s.courier} />}
+        {code && <CourierJourneyButton orderId={o.id} orderNumber={o.order_number} courier={s.courier} status={o.status === 'LOST' ? 'LOST' : s.status} courierStatus={s.courier_status} />}
       </div>
     </div>
   )
