@@ -1658,8 +1658,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
 **Platform (Super Admin)**
-- Store health (17 Dec 2026, the owner's pick from my feature list; built, not published yet; SQL 43 `20261231003100_store_health.sql`, safe to run
-  again, run after SQL 42): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
+- Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
+  again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
   At risk = no order in 14 days though it had orders, nobody signed in for 14 days (from the admin's heartbeat, user_presence), plan payment
   past due, or cancelling; Watch = orders down by half against the 30 days before (20 or more before), stopped booking couriers with 10+
