@@ -1585,6 +1585,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Lost (live 0671f41, 17 Dec 2026, build passed; SQL 41 `20261231002900_parcel_lost.sql`, run on the live database by the owner, 17 Dec 2026):
   an order marked Lost reads Lost on the button (red, whatever the courier last said) and Filters → Parcel has Lost (`_parcel_stage`
   gives LOST for a Lost order).
+- The found rack and its shelf glow (17 Dec 2026, the owner's picture of "Can't find it?": "the rack with the product glows more", then
+  "in which specific shelf it will glow"; published 17 Dec 2026, live c4ca7dd, its build passed; no SQL): in the 3D map (packing's
+  Can't find it?, Warehouse Map) the shelf the product is on glows brightest in the logo's blue across its two visible faces, the
+  rack has a softer halo and a lit patch on the floor under it, and the other racks fade more (0.38); from above the rack glows
+  (shelves are not seen there). SVG filters in `warehouse-3d.tsx` (GlowDefs, ShelfGlow), the colour from the theme.
 - The Packer role (17 Dec 2026, the owner's ask; published 17 Dec 2026, live 0671f41, its build passed; SQL 42 `20261231003000_packer_role.sql`,
   safe to run again, run after SQL 41; run on the live database by the owner, 17 Dec 2026): a standard Packer role in every store and every new store (code PACKER,
   rank 22): orders.fulfill and the new warehouse.view (the warehouse map without the stock pages; warehouse_view, warehouse_rack_detail and
