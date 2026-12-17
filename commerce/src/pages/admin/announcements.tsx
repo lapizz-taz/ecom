@@ -36,7 +36,8 @@ export default function AnnouncementsPage() {
         actions={unread.length > 0 && !access?.support_session && (
           <Button variant="outline" size="sm" disabled={read.isPending} onClick={async () => { for (const a of unread) await read.mutateAsync(a.id) }}>Mark all read</Button>
         )} />
-      {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <LoadingState /> : (
+      {access?.role !== 'OWNER' ? <EmptyState icon={<Megaphone />} title="For the business owner" description="Messages from the Fullfilio team go to the owner of the business." />
+        : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !d ? <LoadingState /> : (
         <>
           {d.items.length === 0 ? <EmptyState icon={<Megaphone />} title="No messages" description="Messages from the platform team appear here." /> : (
             <div className="space-y-2">
