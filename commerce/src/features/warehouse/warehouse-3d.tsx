@@ -1,5 +1,5 @@
 import { Minus, Plus, Scan } from 'lucide-react'
-import { type PointerEvent as RPointerEvent, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { type PointerEvent as RPointerEvent, type ReactNode, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { Side } from '@/services/warehouse'
 
@@ -211,6 +211,28 @@ const C = {
   brandSoft: 'color-mix(in oklab, var(--brand) 22%, var(--card))',
 }
 
+/**
+ * The light around the rack the product is on (the owner, 17 Dec 2026: "the rack with the product glows more"): a soft halo
+ * in the logo's blue around its outline, and a blurred patch of the same blue on the floor under it. SVG filters, so Safari
+ * draws them too; the colour comes from the theme (flood-color as a style).
+ */
+function GlowDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <filter id={`${id}-glow`} x="-40%" y="-40%" width="180%" height="180%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blur" />
+        <feFlood style={{ floodColor: 'var(--brand)', floodOpacity: 0.95 }} result="colour" />
+        <feComposite in="colour" in2="blur" operator="in" result="halo" />
+        <feMerge><feMergeNode in="halo" /><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id={`${id}-floor`} x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+    </defs>
+  )
+}
+const DIMMED = 0.38
+
 /** The same rack always gets the same cartons. */
 function rng(seed: string) {
   let h = 2166136261
@@ -268,6 +290,7 @@ function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
   floor?: FloorPick; zoom: boolean; className?: string
 }) {
   const { setHover, ghost } = useFloorHover(cols, rows, floor)
+  const glow = useId().replace(/:/g, '')
   const tallest = Math.max(3, ...racks.map((r) => r.shelves)) * LEVEL + 0.4
   const minX = iso(0, rows)[0] - 10
   const maxX = iso(cols, 0)[0] + 10
@@ -296,6 +319,7 @@ function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
       aria-label={`Warehouse with ${racks.length} rack${racks.length === 1 ? '' : 's'}${target ? `, ${rackTitle(target.name)} marked` : ''}`}
       style={pz.style} {...pz.handlers}>
       <g transform={pz.transform}>
+      <GlowDefs id={glow} />
       <g style={{ transform, transformOrigin: '0 0' }} className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
         <polygon points={pts([iso(0, 0), iso(cols, 0), iso(cols, rows), iso(0, rows)])} fill={C.floor} />
         {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={iso(i + 1, 0)[0]} y1={iso(i + 1, 0)[1]} x2={iso(i + 1, rows)[0]} y2={iso(i + 1, rows)[1]} stroke={C.grid} strokeWidth={0.6} />)}
@@ -312,9 +336,14 @@ function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
               fill={C.brandSoft} stroke={C.brand} strokeWidth={1} strokeDasharray="3 2" />}
           </g>
         )}
+        {target && (
+          <polygon pointerEvents="none" filter={`url(#${glow}-floor)`} fill="var(--brand)" opacity={0.55}
+            points={pts([iso(target.x - 0.45, target.y - 0.45), iso(target.x + target.w + 0.45, target.y - 0.45),
+              iso(target.x + target.w + 0.45, target.y + target.d + 0.45), iso(target.x - 0.45, target.y + target.d + 0.45)])} />
+        )}
         {order.map((r) => (
           <Rack3D key={r.id} rack={r} boxes={boxes.get(r.id)!} lit={r.id === selected} dim={!!selected && r.id !== selected}
-            shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} />
+            shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} glow={glow} />
         ))}
         {target && (onSlot || (shelf && side)) && (
           <SlotLayer rack={target} mark={shelf ? { shelf, side: side ?? null } : null} onSlot={onSlot} />
@@ -329,14 +358,14 @@ function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
   )
 }
 
-function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect }: {
-  rack: MapRack; boxes: Carton[][]; lit: boolean; dim: boolean; shelf: number | null; onSelect?: (id: string) => void
+function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect, glow }: {
+  rack: MapRack; boxes: Carton[][]; lit: boolean; dim: boolean; shelf: number | null; onSelect?: (id: string) => void; glow: string
 }) {
   const x2 = r.x + r.w
   const y2 = r.y + r.d
   const H = r.shelves * LEVEL + BOARD
   const post = lit ? C.brand : C.post
-  const postW = lit ? 2.6 : 2.2
+  const postW = lit ? 3 : 2.2
   // Posts at the corners and every two cells along the long sides.
   const along = (a: number, b: number) => {
     const n = Math.max(1, Math.round((b - a) / 2))
@@ -354,7 +383,7 @@ function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect }: {
     const z = k * LEVEL
     const marked = shelf != null && (k === shelf - 1 || k === shelf)
     const top = marked ? C.brandSoft : C.boardTop
-    const edge = marked ? C.brand : lit ? 'color-mix(in oklab, var(--brand) 55%, var(--card))' : C.boardEdge
+    const edge = marked ? C.brand : lit ? 'color-mix(in oklab, var(--brand) 80%, var(--card))' : C.boardEdge
     return (
       <g key={`b${k}`}>
         <polygon points={pts([iso(r.x, r.y, z + BOARD), iso(x2, r.y, z + BOARD), iso(x2, y2, z + BOARD), iso(r.x, y2, z + BOARD)])} fill={top} />
@@ -366,7 +395,7 @@ function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect }: {
   const title = rackTitle(r.name)
 
   return (
-    <g className={cn(onSelect && 'cursor-pointer')} opacity={dim ? 0.55 : 1} onClick={() => onSelect?.(r.id)}>
+    <g className={cn(onSelect && 'cursor-pointer')} opacity={dim ? DIMMED : 1} filter={lit ? `url(#${glow}-glow)` : undefined} onClick={() => onSelect?.(r.id)}>
       <title>{`${title} · ${r.shelves} shelves`}</title>
       {/* Its footprint on the floor. */}
       <polygon points={pts([iso(r.x - 0.08, r.y - 0.08), iso(x2 + 0.12, r.y - 0.08), iso(x2 + 0.12, y2 + 0.12), iso(r.x - 0.08, y2 + 0.12)])} fill={C.shadow} />
@@ -434,7 +463,7 @@ function Sign({ rack: r, lit, shelf, side, dim, onSelect }: { rack: MapRack; lit
   const text = lit && shelf && shelf >= 1 && shelf <= r.shelves ? placeLabel({ rack: r.name, shelf, side }) : rackTitle(r.name)
   const w = Math.max(40, text.length * 6.3 + 16)
   return (
-    <g transform={`translate(${sx.toFixed(1)} ${(sy - 14).toFixed(1)})`} opacity={dim ? 0.55 : 1}
+    <g transform={`translate(${sx.toFixed(1)} ${(sy - 14).toFixed(1)})`} opacity={dim ? DIMMED : 1}
       className={cn(onSelect && 'cursor-pointer', lit && 'motion-safe:animate-[pin-drop_420ms_cubic-bezier(0.22,1,0.36,1)]')} onClick={() => onSelect?.(r.id)}>
       {lit && <line x1={0} y1={9} x2={0} y2={14} stroke={C.brand} strokeWidth={1.4} />}
       <rect x={-w / 2} y={-9} width={w} height={18} rx={4} fill={lit ? C.brand : 'var(--card)'} stroke={lit ? C.brand : C.line} strokeWidth={0.8} />
@@ -450,9 +479,11 @@ function TopView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
 }) {
   const G = 20
   const { setHover, ghost } = useFloorHover(cols, rows, floor)
+  const glow = useId().replace(/:/g, '')
   return (
     <svg ref={svgRef} viewBox={`-2 -2 ${cols * G + 4} ${rows * G + 4}`} className={cn('h-auto w-full select-none', pz.k > 1 && 'cursor-grab active:cursor-grabbing', className)}
       role="img" aria-label="Warehouse floor from above" style={pz.style} {...pz.handlers}>
+      <GlowDefs id={glow} />
       <g transform={pz.transform}>
       <rect x={0} y={0} width={cols * G} height={rows * G} fill={C.floor} rx={3} />
       {Array.from({ length: cols - 1 }, (_, i) => <line key={`c${i}`} x1={(i + 1) * G} y1={0} x2={(i + 1) * G} y2={rows * G} stroke={C.grid} strokeWidth={0.6} />)}
@@ -471,9 +502,10 @@ function TopView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
       {racks.map((r) => {
         const lit = r.id === selected
         return (
-          <g key={r.id} className={cn(onSelect && 'cursor-pointer')} onClick={() => onSelect?.(r.id)}>
+          <g key={r.id} className={cn(onSelect && 'cursor-pointer')} onClick={() => onSelect?.(r.id)}
+            opacity={selected && !lit ? DIMMED : 1} filter={lit ? `url(#${glow}-glow)` : undefined}>
             <rect x={r.x * G + 1} y={r.y * G + 1} width={r.w * G - 2} height={r.d * G - 2} rx={3} fill={lit ? C.brandSoft : C.boardTop}
-              stroke={lit ? C.brand : C.post} strokeWidth={lit ? 1.6 : 1} />
+              stroke={lit ? C.brand : C.post} strokeWidth={lit ? 2 : 1} />
             <text x={(r.x + r.w / 2) * G} y={(r.y + r.d / 2) * G + 4} textAnchor="middle" fontSize={10.5} fontWeight={500}
               fill={lit ? C.brand : 'var(--foreground)'}>{rackTitle(r.name)}</text>
           </g>
