@@ -17,7 +17,7 @@ own, or with the seller's Shopify or WooCommerce store.
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
   (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
-- SEO (16 Dec 2026, the owner's "/seo fullfilio.com" and "fix all, write blogs"; on the work branch, not published yet; no SQL):
+- SEO (16 Dec 2026, the owner's "/seo fullfilio.com" and "fix all, write blogs"; published 17 Dec 2026, live af0400b, its build passed; no SQL; checked live: the home page HTML has Starter ৳1,600, Growth ৳3,100 and Pro ৳5,990 and the structured data lowPrice 1600, highPrice 5990, the sitemap 20 pages, the new guides and their pictures answer 200):
   the crawled home page showed "Plans are being updated." where the prices are (the plans load in the browser; the build's HTML had
   none). Now the build reads the plans once (public_signup_options, `scripts/prerender-site.mjs`) and puts them in the HTML, and in
   dist/_site/offers.json, which the Worker turns into the home page's structured data (SoftwareApplication offers in BDT; the app
