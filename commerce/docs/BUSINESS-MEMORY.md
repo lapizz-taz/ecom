@@ -1593,6 +1593,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (Attendance, Leave & Requests) and Support & Logs. No order lists, customers, prices, costs, sales, stock figures, reports or settings.
   /admin/packing is a work page for "Require check-in to work" (WORK_SECTIONS). Added in HRM → User & Role. Tested in
   `packing-warehouse.test.ts`, `tenancy.test.ts` (12 roles per store) and `nav-config.test.ts`; not tried with a real Packer login yet.
+- Messages from the platform team for the owner only (17 Dec 2026, the owner's screenshot: a Packer was shown "Finish setting up your
+  store"; published 17 Dec 2026, live 6584cb8, its build passed; no SQL): the megaphone in the top bar, the banner for important
+  messages and /admin/announcements are the business owner's (access.role OWNER, `useIsOwner` in `platform-announcements.tsx`); staff
+  see none of them, and the page tells them it is for the owner.
 
 **Operations**
 - Inventory: low-stock alerts, dead stock, ABC analysis, a forecast, purchases.
