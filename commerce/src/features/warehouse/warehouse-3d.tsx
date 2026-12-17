@@ -213,17 +213,24 @@ const C = {
 
 /**
  * The light around the rack the product is on (the owner, 17 Dec 2026: "the rack with the product glows more"): a soft halo
- * in the logo's blue around its outline, and a blurred patch of the same blue on the floor under it. SVG filters, so Safari
+ * in the logo's blue around its outline, and a blurred patch of the same blue on the floor under it; the shelf itself glows
+ * brightest ("in which specific shelf it will glow"). SVG filters, so Safari
  * draws them too; the colour comes from the theme (flood-color as a style).
  */
 function GlowDefs({ id }: { id: string }) {
   return (
     <defs>
       <filter id={`${id}-glow`} x="-40%" y="-40%" width="180%" height="180%" colorInterpolationFilters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blur" />
-        <feFlood style={{ floodColor: 'var(--brand)', floodOpacity: 0.95 }} result="colour" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur" />
+        <feFlood style={{ floodColor: 'var(--brand)', floodOpacity: 0.7 }} result="colour" />
         <feComposite in="colour" in2="blur" operator="in" result="halo" />
-        <feMerge><feMergeNode in="halo" /><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
+        <feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id={`${id}-shelf`} x="-60%" y="-120%" width="220%" height="340%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="blur" />
+        <feFlood style={{ floodColor: 'var(--brand)', floodOpacity: 1 }} result="colour" />
+        <feComposite in="colour" in2="blur" operator="in" result="halo" />
+        <feMerge><feMergeNode in="halo" /><feMergeNode in="halo" /><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
       <filter id={`${id}-floor`} x="-60%" y="-60%" width="220%" height="220%">
         <feGaussianBlur stdDeviation="7" />
@@ -345,6 +352,7 @@ function IsoView({ svgRef, pz, racks, cols, rows, selected, shelf, side, onSlot,
           <Rack3D key={r.id} rack={r} boxes={boxes.get(r.id)!} lit={r.id === selected} dim={!!selected && r.id !== selected}
             shelf={r.id === selected ? shelf ?? null : null} onSelect={onSelect} glow={glow} />
         ))}
+        {target && shelf && shelf >= 1 && shelf <= target.shelves && <ShelfGlow rack={target} shelf={shelf} glow={glow} />}
         {target && (onSlot || (shelf && side)) && (
           <SlotLayer rack={target} mark={shelf ? { shelf, side: side ?? null } : null} onSlot={onSlot} />
         )}
@@ -409,6 +417,21 @@ function Rack3D({ rack: r, boxes, lit, dim, shelf, onSelect, glow }: {
         </g>
       ))}
       {postsFront.map((p, i) => vertical(p, `pf${i}`))}
+    </g>
+  )
+}
+
+/** The shelf the product is on, lit across its two visible faces with a strong glow (1 = the bottom shelf). */
+function ShelfGlow({ rack: r, shelf, glow }: { rack: MapRack; shelf: number; glow: string }) {
+  const x2 = r.x + r.w
+  const y2 = r.y + r.d
+  const z0 = (shelf - 1) * LEVEL + BOARD
+  const z1 = shelf * LEVEL
+  const fill = 'color-mix(in oklab, var(--brand) 42%, transparent)'
+  return (
+    <g pointerEvents="none" filter={`url(#${glow}-shelf)`}>
+      <polygon points={pts([iso(r.x, y2, z0), iso(x2, y2, z0), iso(x2, y2, z1), iso(r.x, y2, z1)])} fill={fill} stroke={C.brand} strokeWidth={1.4} />
+      <polygon points={pts([iso(x2, r.y, z0), iso(x2, y2, z0), iso(x2, y2, z1), iso(x2, r.y, z1)])} fill={fill} stroke={C.brand} strokeWidth={1.4} />
     </g>
   )
 }
