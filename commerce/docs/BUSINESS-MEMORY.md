@@ -1658,6 +1658,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
 **Platform (Super Admin)**
+- Store health (17 Dec 2026, the owner's pick from my feature list; built, not published yet; SQL 43 `20261231003100_store_health.sql`, safe to run
+  again, run after SQL 42): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
+  real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
+  At risk = no order in 14 days though it had orders, nobody signed in for 14 days (from the admin's heartbeat, user_presence), plan payment
+  past due, or cancelling; Watch = orders down by half against the 30 days before (20 or more before), stopped booking couriers with 10+
+  orders since, a Shopify/WooCommerce connection in error, setup not finished after 7 days (no order or no courier), trial ending in 3 days;
+  Upgrade chance = 80% of the plan's orders this month or on pace past it, 90% of its products, staff at the limit; Growing = orders up half.
+  No score, no estimate. Tabs Needs a call, Upgrade chances, All stores; Call, WhatsApp, Log call (outcome, note, look again in 0/3/7/14/30
+  days: the store leaves the two working tabs until then). The call is kept on the merchant (health_contacted_at/by, outcome, snooze_until),
+  as a merchant note ("Store health call: Reached. …") and in the audit log. Tested: `store-health.test.ts` (Postgres and the Cloudflare
+  copy), `store-health.test.ts` unit, a browser run with sample stores. The local Cloudflare server (staging only) answered the list with
+  "out of memory"; the live database is Supabase, where the tests pass.
 - Merchants, plans and billing, credits, Fullfilio Payments, domains, support, health, incidents, finance.
 - Two-person approval to delete a merchant.
 - AI models for the AI assistant (Other Integrations → AI models; Gemini since 6 Dec 2026, OpenAI as well since 7 Dec 2026, and several at once

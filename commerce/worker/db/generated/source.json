@@ -1,5 +1,5 @@
 {
-  "migrations": 267,
-  "last": "20261231002100_live_selling_ad_warnings.sql",
-  "sha256": "5c0fde5814f63b010364bb65ea9c1ccab5c025798902f0298e9ac518c12d29a4"
+  "migrations": 277,
+  "last": "20261231003100_store_health.sql",
+  "sha256": "0a71a42b51486adc0404db45461f5e8b6c5eceea47a34a1e4a84850300f06658"
 }

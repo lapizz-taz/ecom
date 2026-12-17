@@ -1,5 +1,5 @@
 import {
-  Activity, Banknote, BarChart3, Bug, CreditCard, Database, Globe2, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, Plug, ScrollText,
+  Activity, Banknote, BarChart3, Bug, CreditCard, Database, Globe2, HeartPulse, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, Plug, ScrollText,
   Radio, Receipt, Settings2, ShieldCheck, Siren, Store, ToggleRight, UsersRound, Wallet, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -17,6 +17,7 @@ export interface PlatformNavItem {
 export const PLATFORM_NAV: PlatformNavItem[] = [
   { module: 'overview', label: 'Overview', to: '/super-admin', icon: LayoutDashboard },
   { module: 'merchants', label: 'Merchants', to: '/super-admin/merchants', icon: Store },
+  { module: 'merchants', label: 'Store Health', to: '/super-admin/store-health', icon: HeartPulse },
   { module: 'merchants', label: 'Live & Capacity', to: '/super-admin/live', icon: Radio },
   { module: 'merchants', label: 'Domains', to: '/super-admin/domains', icon: Globe2 },
   { module: 'employees', label: 'Employees & Roles', to: '/super-admin/employees', icon: UsersRound },
