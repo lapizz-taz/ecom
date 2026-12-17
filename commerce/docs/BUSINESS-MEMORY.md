@@ -1577,7 +1577,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   marked, Returned, Cancelled; several at once) and Parcel age (Today, 1–2, 3–5, 6–10, Over 10 days, or any range). Tested:
   `packing-warehouse.test.ts` (Postgres) and the panel in a browser on sample data.
   Since live 946675f (17 Dec 2026, build passed; SQL 40 `20261231002800_parcel_courier_status.sql`, safe to run again, run after SQL 39;
-  handed to the owner to run): the button shows the courier's own last status in short (Pathao: Pending, Pickup requested, Assigned
+  run on the live database by the owner, 17 Dec 2026): the button shows the courier's own last status in short (Pathao: Pending, Pickup requested, Assigned
   for pickup, Picked, Pickup failed, At sorting hub, In transit, At last mile hub, Out for delivery, Delivered, Partial delivery,
   Delivery failed, On hold, Return, Paid return, Exchange; Steadfast and RedX likewise), from `_parcel_courier_status(shipment)` (the
   latest webhook or status check whose status matches the parcel's; admin_search_orders gives it as courier_status), else our own
