@@ -1589,7 +1589,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   safe to run again, run after SQL 41; run on the live database by the owner, 17 Dec 2026): a standard Packer role in every store and every new store (code PACKER,
   rank 22): orders.fulfill and the new warehouse.view (the warehouse map without the stock pages; warehouse_view, warehouse_rack_detail and
   warehouse_search take it as well as inventory.view; changing the map still needs inventory.adjust). Their menu: Dashboard (their day:
-  check in, breaks, check out), Packing (Packing List, Warehouse Map; an item of its own only for staff without orders.view), HRM
+  check in, breaks, check out), Packing List and Warehouse Map (two items of their own with no submenu since live 77d1602, the owner's
+  word; shown only to staff without orders.view), HRM
   (Attendance, Leave & Requests) and Support & Logs. No order lists, customers, prices, costs, sales, stock figures, reports or settings.
   /admin/packing is a work page for "Require check-in to work" (WORK_SECTIONS). Added in HRM → User & Role. Tested in
   `packing-warehouse.test.ts`, `tenancy.test.ts` (12 roles per store) and `nav-config.test.ts`; not tried with a real Packer login yet.
