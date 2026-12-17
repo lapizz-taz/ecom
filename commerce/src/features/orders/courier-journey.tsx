@@ -166,14 +166,37 @@ export function CourierJourneySheet({ orderId, orderNumber, courier, open, onOpe
   )
 }
 
-/** A small "Journey" button that opens the panel. */
-export function CourierJourneyButton({ orderId, orderNumber, courier, className }: { orderId: string; orderNumber: string; courier: string; className?: string }) {
+/** The parcel's status from the courier, in a word or two (Pathao's "Pickup pending" → "Pending"). */
+const SHORT: Record<string, { label: string; tone: string }> = {
+  PENDING: { label: 'Not booked', tone: 'bg-muted-foreground/50' },
+  BOOKED: { label: 'Pending', tone: 'bg-amber-500' },
+  PICKED_UP: { label: 'Picked', tone: 'bg-sky-500' },
+  IN_TRANSIT: { label: 'In transit', tone: 'bg-sky-500' },
+  OUT_FOR_DELIVERY: { label: 'Out for delivery', tone: 'bg-brand' },
+  DELIVERED: { label: 'Delivered', tone: 'bg-emerald-500' },
+  PARTIALLY_DELIVERED: { label: 'Partial', tone: 'bg-emerald-500' },
+  ON_HOLD: { label: 'On hold', tone: 'bg-amber-500' },
+  FAILED: { label: 'Failed', tone: 'bg-red-500' },
+  RETURNING: { label: 'Returning', tone: 'bg-red-500' },
+  RETURNED: { label: 'Returned', tone: 'bg-red-500' },
+  CANCELLED: { label: 'Cancelled', tone: 'bg-red-500' },
+}
+export const courierStatusShort = (status?: string | null) => (status ? SHORT[status] ?? null : null)
+
+/** A small button with the parcel's status now (Pending, Picked, In transit …) that opens its journey. */
+export function CourierJourneyButton({ orderId, orderNumber, courier, status, className }: {
+  orderId: string; orderNumber: string; courier: string; status?: string | null; className?: string
+}) {
   const [open, setOpen] = useState(false)
+  const short = courierStatusShort(status)
   return (
     <>
-      <Button variant="outline" size="sm" className={cn('h-6 gap-1 px-1.5 text-[11px]', className)} title={`Where the parcel is now, step by step, from ${courier}`}
+      <Button variant="outline" size="sm" className={cn('h-6 gap-1.5 rounded-[6px] px-1.5 text-[11px] font-medium', className)}
+        title={`${short ? `${courier}: ${short.label}. ` : ''}Tap to see where the parcel is, step by step`}
+        aria-label={`${short ? `${short.label}. ` : ''}Open the parcel's journey from ${courier}`}
         onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
-        <Route className="size-3" /> Journey
+        {short ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', short.tone)} /> : <Route className="size-3" />}
+        {short ? short.label : 'Journey'}
       </Button>
       <CourierJourneySheet orderId={orderId} orderNumber={orderNumber} courier={courier} open={open} onOpenChange={setOpen} />
     </>
