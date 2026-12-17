@@ -118,6 +118,12 @@ describe('packing mode', () => {
       expect(await ids({ parcel: ['PENDING'], parcel_age_min: '1' })).toEqual([pending.id])
       // A bad number is ignored, not an error.
       expect((await ids({ parcel_age_min: 'x' })).length).toBeGreaterThanOrEqual(5)
+      // SQL 41: an order marked Lost is Lost, whatever its parcel last said.
+      await asSystem(db)
+      await db.query(`update public.orders set status = 'LOST' where id = $1`, [picked.id])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      expect(await ids({ parcel: ['LOST'] })).toEqual([picked.id])
+      expect((await list({})).items.find((o) => o.id === picked.id)!.shipment!.stage).toBe('LOST')
     }))
 
   // SQL 40: the courier's own status in short on the status button (Pathao's words), matched to the parcel's status.

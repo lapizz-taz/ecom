@@ -17,5 +17,7 @@ describe('courierStatusShort', () => {
     expect(courierStatusShort('PENDING')?.label).toBe('Pending')
     expect(courierStatusShort('DELIVERED', null)).toMatchObject({ label: 'Delivered', tone: 'bg-emerald-500' })
     expect(courierStatusShort(null, 'delivered')).toBeNull()
+    // An order marked Lost reads Lost, whatever the courier last said.
+    expect(courierStatusShort('LOST', 'in_transit')).toMatchObject({ label: 'Lost', tone: 'bg-red-600' })
   })
 })

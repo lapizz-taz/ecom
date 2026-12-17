@@ -66,7 +66,7 @@ export const PARCEL_STAGES: Array<{ key: string; label: string }> = [
   { key: 'IN_TRANSIT', label: 'In transit' }, { key: 'OUT_FOR_DELIVERY', label: 'Out for delivery' }, { key: 'ON_HOLD', label: 'On hold' },
   { key: 'DELIVERED', label: 'Delivered' }, { key: 'PARTIAL', label: 'Partly delivered' }, { key: 'PAID', label: 'Paid' },
   { key: 'DELIVERY_FAILED', label: 'Delivery failed' }, { key: 'RETURNING', label: 'Return marked' }, { key: 'RETURNED', label: 'Returned' },
-  { key: 'CANCELLED', label: 'Cancelled' },
+  { key: 'CANCELLED', label: 'Cancelled' }, { key: 'LOST', label: 'Lost' },
 ]
 const AGE_PRESETS = [
   { label: 'Today', min: '', max: '0' }, { label: '1–2 days', min: '1', max: '2' }, { label: '3–5 days', min: '3', max: '5' },

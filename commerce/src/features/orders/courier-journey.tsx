@@ -180,6 +180,8 @@ const SHORT: Record<string, { label: string; tone: string }> = {
   RETURNING: { label: 'Returning', tone: 'bg-red-500' },
   RETURNED: { label: 'Returned', tone: 'bg-red-500' },
   CANCELLED: { label: 'Cancelled', tone: 'bg-red-500' },
+  // The order was marked Lost: that wins over whatever the courier last said.
+  LOST: { label: 'Lost', tone: 'bg-red-600' },
 }
 
 /** The courier's own status words, said short (Pathao, Steadfast, RedX); anything else is written out as it came. */
@@ -214,13 +216,14 @@ const COURIER_WORDS: Record<string, string> = {
   exchange: 'Exchange',
   exchanged: 'Exchange',
   cancelled: 'Cancelled',
+  lost: 'Lost',
 }
 
 /** Our status says the tone (the dot); the courier's own words, when it gave any, say the label. */
 export function courierStatusShort(status?: string | null, courierStatus?: string | null) {
   const ours = status ? SHORT[status] ?? null : null
   const said = String(courierStatus ?? '').trim()
-  if (!said || !ours) return ours
+  if (!said || !ours || status === 'LOST') return ours
   const key = said.toLowerCase().replace(/^order\./, '').replace(/[\s.-]+/g, '_')
   const words = COURIER_WORDS[key] ?? said.replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').toLowerCase()
   const label = words.charAt(0).toUpperCase() + words.slice(1)
