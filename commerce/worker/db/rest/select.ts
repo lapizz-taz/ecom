@@ -97,11 +97,24 @@ function decodeRow(row: Row, outs: Out[]): Record<string, unknown> {
   return obj
 }
 
-/** Runs one level and its embeds; `parentKeys` limits it to rows of the given parents. */
 /** Limits a level to rows whose `columns` match one of `keys` (a parent's keys, or primary keys). */
 interface Scope { columns: string[]; keys: SqlValue[][] }
 
-function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean): Array<{ obj: Record<string, unknown>; parentKey?: string }> {
+/** Rows one request may return at its top level, as Supabase's max_rows (config.toml). */
+export const MAX_ROWS = 1000
+/** Rows one read may load across all its levels, embeds included (security audit run 7, #6). */
+export const MAX_READ_ROWS = 10_000
+interface Budget { rows: number }
+
+function spend(budget: Budget, n: number) {
+  budget.rows += n
+  if (budget.rows > MAX_READ_ROWS) {
+    throw new DbError('54000', `the response is too large (over ${MAX_READ_ROWS} rows with its embedded resources); ask for fewer rows`)
+  }
+}
+
+/** Runs one level and its embeds; `scope` limits it to rows of the given parents. */
+function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean, budget: Budget): Array<{ obj: Record<string, unknown>; parentKey?: string }> {
   requireGrant(p.source.name, env.ctx, 'select')
   const params: SqlValue[] = []
   const cols = p.outs.map((o, i) => `${o.sql} AS c${i}`)
@@ -134,10 +147,17 @@ function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean): Ar
     sql = `SELECT * FROM (SELECT ${cols.join(', ')}, row_number() OVER (PARTITION BY ${part}${order}) AS rn FROM ${quoteId(p.source.name)} AS ${p.source.alias} WHERE ${where.join(' AND ')}) WHERE rn > ${offset ?? 0}${limit !== undefined ? ` AND rn <= ${(offset ?? 0) + limit}` : ''} ORDER BY rn`
   } else {
     sql += order
-    if (page && limit !== undefined) sql += ` LIMIT ${limit}`
-    if (page && offset !== undefined) sql += `${limit === undefined ? ' LIMIT -1' : ''} OFFSET ${offset}`
+    if (!scope) {
+      // The top level never returns more than MAX_ROWS, whatever limit was asked (as PostgREST's max-rows).
+      if (page) sql += ` LIMIT ${Math.min(limit ?? MAX_ROWS, MAX_ROWS)}`
+      if (page && offset !== undefined) sql += ` OFFSET ${offset}`
+    } else {
+      // Embedded rows: one more than the budget left is enough to know it ran over.
+      sql += ` LIMIT ${MAX_READ_ROWS - budget.rows + 1}`
+    }
   }
   const rows = env.sql.all(secure(sql, env.ctx), params)
+  spend(budget, rows.length)
   const result = rows.map((row) => ({
     row,
     obj: decodeRow(row, p.outs),
@@ -153,7 +173,7 @@ function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean): Ar
       if (k.some((v) => v === null || v === undefined)) continue
       keys.set(JSON.stringify(k), k)
     }
-    const children = keys.size ? runLevel(env, e.plan, { columns: e.rel.targetColumns, keys: [...keys.values()] }, true) : []
+    const children = keys.size ? runLevel(env, e.plan, { columns: e.rel.targetColumns, keys: [...keys.values()] }, true, budget) : []
     const byParent = new Map<string, Array<Record<string, unknown>>>()
     for (const c of children) {
       const list = byParent.get(c.parentKey!) ?? []
@@ -177,7 +197,7 @@ function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean): Ar
 export function read(env: ReadEnv, name: string, q: ParsedQuery, opts: { count?: boolean; rows?: boolean } = {}): { rows: Array<Record<string, unknown>>; total: number | null } {
   if (!table(name) && !view(name)) throw new DbError('42P01', `relation "public.${name}" does not exist`)
   const p = plan(name, q.select, q.levels, '', env.ctx)
-  const rows = opts.rows === false ? [] : runLevel(env, p, null, true).map((r) => r.obj)
+  const rows = opts.rows === false ? [] : runLevel(env, p, null, true, { rows: 0 }).map((r) => r.obj)
   let total: number | null = null
   if (opts.count) {
     requireGrant(name, env.ctx, 'select')
@@ -196,7 +216,7 @@ export function readByKeys(env: ReadEnv, name: string, q: ParsedQuery, keys: Sql
   if (!keys.length) return []
   const pk = table(name)!.pk
   const p = plan(name, q.select, q.levels, '', env.ctx)
-  const rows = runLevel(env, { ...p, level: emptyLevel }, { columns: pk, keys }, false)
+  const rows = runLevel(env, { ...p, level: emptyLevel }, { columns: pk, keys }, false, { rows: 0 })
   if (rows.length < new Set(keys.map((k) => JSON.stringify(k))).size) {
     throw new DbError('42501', `new row violates row-level security policy for table "${name}"`)
   }

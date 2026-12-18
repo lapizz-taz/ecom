@@ -99,6 +99,21 @@ async function useToken(state: SocketState, token: unknown, verify: VerifyToken)
   return true
 }
 
+/**
+ * A subscription filter is one plain condition, `column=op.value` (Supabase realtime's own form). Anything
+ * else (a second term, a select, an embed, and()/or()) is refused: the filter is re-run as a read for every
+ * matching write, so it must never be able to ask for more than one row (security audit run 7, #51).
+ */
+const FILTER = /^[A-Za-z_][A-Za-z0-9_]{0,62}=(eq|neq|lt|lte|gt|gte|in)\.[^&=]{0,500}$/
+export function validFilter(filter: unknown): string | null | false {
+  if (filter === undefined || filter === null || filter === '') return null
+  if (typeof filter !== 'string' || !FILTER.test(filter)) return false
+  const value = filter.slice(filter.indexOf('.') + 1)
+  // in.(a,b,c) is a plain list; nothing that opens an embed or a logic tree.
+  if (/^in\./.test(filter.slice(filter.indexOf('=') + 1)) ? !/^\([^()]*\)$/.test(value) : /[()]/.test(value)) return false
+  return filter
+}
+
 /** Handles one client message; returns the replies to send. */
 export async function handle(state: SocketState, m: Message, verify: VerifyToken): Promise<Message[]> {
   if (m.topic === 'phoenix' && m.event === 'heartbeat') return [reply(m, 'ok')]
@@ -109,8 +124,9 @@ export async function handle(state: SocketState, m: Message, verify: VerifyToken
     state.subs = state.subs.filter((s) => s[0] !== m.topic)
     const bindings = (config.postgres_changes ?? []).map((b) => {
       const id = ++state.next
-      if (b.schema === 'public' && b.table && LIVE_TABLES.has(b.table) && state.subs.length < 24) {
-        state.subs.push([m.topic, id, String(b.event ?? '*'), b.table, b.filter || null])
+      const filter = validFilter(b.filter)
+      if (b.schema === 'public' && b.table && LIVE_TABLES.has(b.table) && filter !== false && state.subs.length < 24) {
+        state.subs.push([m.topic, id, String(b.event ?? '*'), b.table, filter])
       }
       return { id, event: b.event, schema: b.schema, table: b.table, ...(b.filter !== undefined ? { filter: b.filter } : {}) }
     })

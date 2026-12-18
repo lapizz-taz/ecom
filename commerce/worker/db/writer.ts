@@ -229,6 +229,15 @@ function audit(env: WriteEnv, name: string, t: TableMeta, op: 'INSERT' | 'UPDATE
 
 // ---------------------------------------------------------------- insert
 
+const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((c) => b.includes(c))
+
+/** Is this column list the table's primary key or one of its unique rules? */
+export function conflictTarget(t: TableMeta, columns: string[]): boolean {
+  if (!columns.length) return false
+  return sameSet(columns, t.pk) || t.unique.some((u) => sameSet(columns, u))
+    || (t.partialUnique ?? []).some((u) => sameSet(columns, u.columns))
+}
+
 export function insert(env: WriteEnv, name: string, rows: Values[], opts: InsertOptions = {}): Key[] {
   const t = mustTable(name)
   if (isApi(env.role)) {
@@ -245,6 +254,12 @@ export function insert(env: WriteEnv, name: string, rows: Values[], opts: Insert
     // Upsert: an existing row with the same conflict key is updated or left alone.
     if (opts.resolution) {
       const conflict = opts.onConflict ?? t.pk
+      // As Postgres: the conflict columns must be the primary key or a unique rule. Any other column list
+      // would let a caller test whether a value (a phone, an e-mail, a coupon code) exists in another store's
+      // rows without reading them (security audit run 7, #29).
+      if (opts.onConflict && !conflictTarget(t, conflict)) {
+        throw new DbError('42P10', 'there is no unique or exclusion constraint matching the ON CONFLICT specification')
+      }
       const present = conflict.every((c) => Object.hasOwn(input, c) || t.columns[c]?.fill)
       if (present) {
         const probe = conflict.map((c) => encode(Object.hasOwn(input, c) ? input[c] : fillValue(env, t.columns[c]), t.columns[c]))

@@ -80,12 +80,14 @@ export function parseField(text: string): { name: string; json: JsonStep[] } {
 
 // Reject absurdly nested select embeds / and()·or() trees before recursing, so a
 // crafted query string can't blow the stack or burn CPU in the single-threaded
-// database. Real queries never nest anywhere near this deep.
-const MAX_PARSE_DEPTH = 40
+// database. Real queries never nest anywhere near this deep: the app embeds at most
+// three levels, and a fan-out of m per level makes m^depth rows (security audit run 7, #6).
+const MAX_SELECT_DEPTH = 6
+const MAX_LOGIC_DEPTH = 10
 
 export function parseSelect(text: string | null, depth = 0): SelectItem[] {
   if (text === null || text.trim() === '') return [{ kind: 'star' }]
-  if (depth > MAX_PARSE_DEPTH) bad('"failed to parse select parameter" nested too deeply', text ?? '')
+  if (depth > MAX_SELECT_DEPTH) bad('"failed to parse select parameter" nested too deeply', text ?? '')
   return splitTop(text).map((raw) => raw.trim()).filter(Boolean).map((item): SelectItem => {
     if (item === '*') return { kind: 'star' }
     const spread = item.startsWith('...')
@@ -143,7 +145,7 @@ function parseOperation(text: string): { negate: boolean; op: Operator; quantifi
 
 /** One item of an and()/or() list: "col.op.value" or a nested "and(...)". */
 function parseLogicItem(text: string, depth = 0): Filter {
-  if (depth > MAX_PARSE_DEPTH) bad('"failed to parse logic tree" nested too deeply', text)
+  if (depth > MAX_LOGIC_DEPTH) bad('"failed to parse logic tree" nested too deeply', text)
   const t = text.trim()
   const logic = /^(not\.)?(and|or)\(([\s\S]*)\)$/.exec(t)
   if (logic) return { kind: 'logic', negate: Boolean(logic[1]), op: logic[2] as 'and' | 'or', items: splitTop(logic[3]).map((x) => parseLogicItem(x, depth + 1)) }
