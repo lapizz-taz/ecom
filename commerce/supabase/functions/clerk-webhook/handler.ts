@@ -58,7 +58,9 @@ export default (
       // A new password ends the sessions made before it (the one made right after the change stays).
       const passwordAt = clerkUser.password_last_updated_at
       if (typeof passwordAt === 'number' && passwordAt > 0) {
-        await rpc<number>(admin, 'clerk_password_changed', { p_user: user.id, p_at: new Date(passwordAt).toISOString() })
+        // Never holds up the name and ban sync above (before SQL 48 the function is missing).
+        const { error } = await admin.rpc('clerk_password_changed', { p_user: user.id, p_at: new Date(passwordAt).toISOString() })
+        if (error) console.warn('clerk-webhook: older sessions not ended', error.code ?? '', error.message)
       }
       if (clerkUser.banned === true) await blockLogin(admin, user.id)
       else if (clerkUser.banned === false && user.banned_until) await unblockLogin(admin, user.id)
