@@ -15,12 +15,18 @@ function isPrivateV4(host: string): boolean {
   if (!m) return false
   const [a, b] = [Number(m[1]), Number(m[2])]
   if (a > 255 || b > 255 || Number(m[3]) > 255 || Number(m[4]) > 255) return true // malformed → treat as unsafe
+  const c = Number(m[3])
   return (
     a === 0 || a === 10 || a === 127 ||
     (a === 169 && b === 254) ||          // link-local (cloud metadata 169.254.169.254)
     (a === 172 && b >= 16 && b <= 31) || // RFC1918
     (a === 192 && b === 168) ||          // RFC1918
-    (a === 100 && b >= 64 && b <= 127)   // CGNAT (RFC6598)
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT (RFC6598)
+    (a === 192 && b === 0 && (c === 0 || c === 2)) || // IETF protocol assignments, TEST-NET-1
+    (a === 198 && (b === 18 || b === 19)) ||  // benchmarking
+    (a === 198 && b === 51 && c === 100) ||   // TEST-NET-2
+    (a === 203 && b === 0 && c === 113) ||    // TEST-NET-3
+    a >= 224                                  // multicast and reserved
   )
 }
 
@@ -33,6 +39,8 @@ export function isPrivateIp(ip: string): boolean {
   if (v === '::1' || v === '::') return true
   if (v.startsWith('fe8') || v.startsWith('fe9') || v.startsWith('fea') || v.startsWith('feb')) return true // fe80::/10
   if (v.startsWith('fc') || v.startsWith('fd')) return true // fc00::/7 (ULA)
+  if (v.startsWith('ff')) return true // multicast
+  if (v.startsWith('64:ff9b:') || v.startsWith('2001:db8:') || v.startsWith('2002:')) return true // NAT64, documentation, 6to4
   const mapped = /^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(v) // IPv4-mapped
   if (mapped) return isPrivateV4(mapped[1])
   return false
@@ -97,9 +105,21 @@ export async function safeFetch(
     if (res.status < 300 || res.status >= 400) return res
     const loc = res.headers.get('location')
     if (!loc) return res
+    await res.body?.cancel().catch(() => undefined)
     const next = new URL(loc, url).toString()
     if (!isPublicHttpUrl(next, { allowHttp: options.allowHttp })) {
       throw new Error('The server redirected to a non-public address')
+    }
+    // Never from https down to http: keys and bodies would travel in clear text.
+    if (new URL(url).protocol === 'https:' && new URL(next).protocol !== 'https:') {
+      throw new Error('The server redirected from https to http')
+    }
+    // Another site gets no credentials, and no body (a signing secret or keys may be in it).
+    if (new URL(next).origin !== new URL(url).origin) {
+      if (step.body != null && res.status !== 303 && !((res.status === 301 || res.status === 302) && (step.method ?? 'GET').toUpperCase() === 'POST')) {
+        throw new Error('The server redirected a request with a body to another site')
+      }
+      step = { ...step, headers: withoutCredentials(step.headers) }
     }
     url = next
     // 303 (and, per the Fetch standard, the common 301/302-on-POST case) switches
@@ -109,6 +129,57 @@ export async function safeFetch(
     }
   }
   throw new Error('Too many redirects')
+}
+
+const CREDENTIAL_HEADER = /^(authorization|proxy-authorization|cookie|x-api-key|api-key|apikey|x-auth-token|x-access-token|token|secret|x-.*(key|token|secret|signature).*)$/i
+
+/** The same headers without anything that could carry a credential (used when a redirect leaves the site). */
+function withoutCredentials(headers: HeadersInit | undefined): Headers {
+  const out = new Headers(headers)
+  for (const name of [...out.keys()]) if (CREDENTIAL_HEADER.test(name)) out.delete(name)
+  return out
+}
+
+export class BodyTooLargeError extends Error {
+  constructor(readonly limit: number) {
+    super(`The answer is larger than ${limit} bytes`)
+    this.name = 'BodyTooLargeError'
+  }
+}
+
+/**
+ * A response body read as a stream that stops once it passes maxBytes: a server that
+ * sends without end (or lies about its size) cannot fill the memory shared by every store.
+ */
+export async function readCapped(res: Response, maxBytes: number): Promise<Uint8Array> {
+  const declared = Number(res.headers.get('content-length') ?? '')
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await res.body?.cancel().catch(() => undefined)
+    throw new BodyTooLargeError(maxBytes)
+  }
+  if (!res.body) return new Uint8Array(0)
+  const reader = res.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined)
+      throw new BodyTooLargeError(maxBytes)
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) { out.set(c, at); at += c.byteLength }
+  return out
+}
+
+/** The same, as text. */
+export async function readCappedText(res: Response, maxBytes: number): Promise<string> {
+  return new TextDecoder().decode(await readCapped(res, maxBytes))
 }
 
 /**

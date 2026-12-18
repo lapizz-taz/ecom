@@ -10,8 +10,8 @@ import { fromRootProxy } from '../../../worker/router'
 
 // --- fixtures ---------------------------------------------------------------------------
 
-const IP = '203.0.113.10'
-const IP6 = '2001:db8::10'
+const IP = '93.184.216.10'
+const IP6 = '2a01:4f8::10'
 const TARGET = 'stores.fullfilio.com'
 const PROXY_RECORDS: DnsRecord[] = [
   { type: 'A', name: '@', value: IP, why: 'Points your domain at the store' },

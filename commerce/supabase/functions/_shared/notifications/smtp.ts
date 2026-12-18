@@ -130,7 +130,9 @@ const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
 export function smtpHostProblem(host: string, port: number): string | null {
   const h = host.trim().toLowerCase()
   if (!/^[a-z0-9.-]{3,253}$/.test(h) || !h.includes('.') || h.startsWith('.') || h.endsWith('.')) return 'Enter the mail server name, like smtp.gmail.com.'
-  if (PRIVATE_HOST.test(h) || IPV4.test(h)) return 'Enter the mail server by its name (like smtp.gmail.com), not an internal address.'
+  // A name made only of numbers (or hex numbers) is an address in disguise, like 2130706433 or 0x7f.1 (#158).
+  const numeric = h.split('.').every((label) => /^(\d+|0x[0-9a-f]*)$/.test(label))
+  if (PRIVATE_HOST.test(h) || IPV4.test(h) || numeric) return 'Enter the mail server by its name (like smtp.gmail.com), not an internal address.'
   if (!SMTP_PORTS.includes(port as (typeof SMTP_PORTS)[number])) return `Use one of the email ports: ${SMTP_PORTS.join(', ')}.`
   return null
 }

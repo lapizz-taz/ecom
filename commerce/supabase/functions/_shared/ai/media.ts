@@ -2,6 +2,7 @@
 // token; Messenger and Instagram files from Meta's CDN address) and the shop's product photos, made small first.
 import type { InboxGraph } from '../inbox/meta.ts'
 import type { AiMessage, InlineMedia } from './types.ts'
+import { isPublicHttpUrl, readCapped, safeFetch } from '../net.ts'
 
 /** Gemini takes inline files up to 20 MB per request; a photo or a voice note is kept under this. */
 export const MAX_MEDIA_BYTES = 8 * 1024 * 1024
@@ -46,13 +47,24 @@ export function sniffAudio(bytes: Uint8Array): string | null {
 }
 
 async function fetchCapped(url: string, f: typeof fetch, headers: Record<string, string> = {}): Promise<{ bytes: Uint8Array; mime: string } | null> {
-  const r = await f(url, { headers, signal: AbortSignal.timeout(20_000) })
-  if (!r.ok) return null
-  const size = Number(r.headers.get('content-length') ?? 0)
-  if (size > MAX_MEDIA_BYTES) return null
-  const bytes = new Uint8Array(await r.arrayBuffer())
-  if (bytes.length > MAX_MEDIA_BYTES) return null
-  return { bytes, mime: r.headers.get('content-type') ?? 'application/octet-stream' }
+  // Public web addresses only, each redirect checked again, and the body read only up to the limit (#38).
+  if (!isPublicHttpUrl(url, { allowHttp: true })) return null
+  let r: Response
+  try {
+    r = await safeFetch(url, { headers, signal: AbortSignal.timeout(20_000) }, { allowHttp: true, fetchImpl: f })
+  } catch {
+    return null
+  }
+  if (!r.ok) {
+    await r.body?.cancel().catch(() => undefined)
+    return null
+  }
+  try {
+    const bytes = await readCapped(r, MAX_MEDIA_BYTES)
+    return { bytes, mime: r.headers.get('content-type') ?? 'application/octet-stream' }
+  } catch {
+    return null
+  }
 }
 
 /** The first photo or voice note of a customer message, as Gemini takes it; null when there is none or it is too large. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assertPublicHttpUrl, checkedBaseUrl, isPublicHttpUrl } from './net.ts'
+import { assertPublicHttpUrl, BodyTooLargeError, checkedBaseUrl, isPrivateIp, isPublicHttpUrl, readCapped, safeFetch } from './net.ts'
 
 describe('isPublicHttpUrl', () => {
   it('accepts public https hosts', () => {
@@ -61,5 +61,42 @@ describe('assertPublicHttpUrl', () => {
   it('returns the url when public and throws otherwise', () => {
     expect(assertPublicHttpUrl('https://ok.example.com', 'address')).toBe('https://ok.example.com')
     expect(() => assertPublicHttpUrl('https://127.0.0.1', 'address')).toThrow()
+  })
+})
+
+describe('safeFetch and readCapped (security group G)', () => {
+  const redirect = (to: string, status = 302) => new Response(null, { status, headers: { location: to } })
+
+  it('drops credentials when a redirect leaves the site, and refuses https to http', async () => {
+    const seen: Array<{ url: string; auth: string | null; key: string | null }> = []
+    const hops = [redirect('https://other.example.net/next'), new Response('ok')]
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      const h = new Headers(init?.headers)
+      seen.push({ url, auth: h.get('authorization'), key: h.get('x-api-key') })
+      return hops.shift()!
+    }) as typeof fetch
+    await safeFetch('https://shop.example.com/a', { headers: { Authorization: 'Basic abc', 'X-Api-Key': 'k', Accept: 'application/json' } }, { fetchImpl })
+    expect(seen[0]).toEqual({ url: 'https://shop.example.com/a', auth: 'Basic abc', key: 'k' })
+    expect(seen[1]).toEqual({ url: 'https://other.example.net/next', auth: null, key: null })
+
+    const down = (async () => redirect('http://shop.example.com/a')) as unknown as typeof fetch
+    await expect(safeFetch('https://shop.example.com/a', {}, { allowHttp: true, fetchImpl: down })).rejects.toThrow(/https to http/)
+    const posted = (async () => redirect('https://other.example.net/x', 307)) as unknown as typeof fetch
+    await expect(safeFetch('https://shop.example.com/a', { method: 'POST', body: '{"secret":"s"}' }, { fetchImpl: posted })).rejects.toThrow(/body to another site/)
+  })
+
+  it('stops reading a body once it passes the limit, whatever the server says its size is', async () => {
+    const big = new Response(new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(1024)) } }))
+    await expect(readCapped(big, 10_000)).rejects.toBeInstanceOf(BodyTooLargeError)
+    const declared = new Response('x', { headers: { 'content-length': '99999999' } })
+    await expect(readCapped(declared, 10_000)).rejects.toBeInstanceOf(BodyTooLargeError)
+    expect(await readCapped(new Response('hello'), 10)).toEqual(new TextEncoder().encode('hello'))
+  })
+
+  it('counts documentation, multicast and NAT64 addresses as not public', () => {
+    for (const ip of ['192.0.2.1', '198.51.100.7', '203.0.113.9', '198.18.0.1', '224.0.0.1', '255.255.255.255', 'ff02::1', '64:ff9b::a00:1', '2001:db8::1']) {
+      expect(isPrivateIp(ip)).toBe(true)
+    }
+    expect(isPrivateIp('93.184.216.34')).toBe(false)
   })
 })

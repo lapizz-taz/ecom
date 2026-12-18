@@ -124,6 +124,8 @@ describe('SMTP', () => {
   it('refuses internal hosts and odd ports before connecting', () => {
     expect(smtpHostProblem('smtp.gmail.com', 465)).toBeNull()
     expect(smtpHostProblem('localhost', 465)).not.toBeNull()
+    expect(smtpHostProblem('2130706433.1', 465)).not.toBeNull()
+    expect(smtpHostProblem('0x7f.0x1', 465)).not.toBeNull()
     expect(smtpHostProblem('10.0.0.5', 465)).toMatch(/internal/)
     expect(smtpHostProblem('mail.internal', 465)).toMatch(/internal/)
     expect(smtpHostProblem('smtp.gmail.com', 22)).toMatch(/ports/)

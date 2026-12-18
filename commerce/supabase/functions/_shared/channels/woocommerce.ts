@@ -8,7 +8,7 @@ import { type Check, ChannelError, clean, hmacBase64, ipAddress, money, type Nor
 import type { CatalogItem } from './shopify.ts'
 import { pluginAttribution, PLUGIN_SLUG } from './woo-plugin.ts'
 import { env } from '../env.ts'
-import { isPublicHttpUrl, safeFetch } from '../net.ts'
+import { isPublicHttpUrl, readCappedText, safeFetch } from '../net.ts'
 import { pickPhone } from '../phone.ts'
 
 type FetchFn = typeof fetch
@@ -107,7 +107,7 @@ export class WooClient {
       try {
         // safeFetch re-validates every redirect hop: the store URL is merchant-
         // controlled, so a 3xx to an internal address must not be followed (SSRF).
-        return await safeFetch(url.toString(), { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30_000) }, { allowHttp: true, fetchImpl: this.fetchFn })
+        return await safeFetch(url.toString(), { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30_000) }, { allowHttp: this.site.startsWith('http:'), fetchImpl: this.fetchFn })
       } catch (error) {
         throw new ChannelError((error as Error).name === 'TimeoutError' ? `${new URL(this.site).hostname} did not answer in time` : `Could not reach ${new URL(this.site).hostname}`)
       }
@@ -117,7 +117,13 @@ export class WooClient {
       const retry = await send(true)
       if (retry.status !== 401) { this.useQueryAuth = true; res = retry }
     }
-    const text = await res.text()
+    // A store's answer is read only up to 20 MB (#39).
+    let text: string
+    try {
+      text = await readCappedText(res, 20_000_000)
+    } catch {
+      throw new ChannelError(`${new URL(this.site).hostname} sent an answer larger than 20 MB`, res.status, 'TOO_LARGE')
+    }
     let json: unknown = null
     try { json = text ? JSON.parse(text) : null } catch { json = null }
     if (!res.ok) {

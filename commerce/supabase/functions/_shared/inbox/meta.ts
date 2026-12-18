@@ -6,6 +6,7 @@
 import { env } from '../env.ts'
 import { MetaApiError } from '../meta/graph.ts'
 import type { InboxAttachment } from './parse.ts'
+import { BodyTooLargeError, isPublicHttpUrl, readCapped, safeFetch } from '../net.ts'
 
 type FetchFn = typeof fetch
 
@@ -82,10 +83,13 @@ export class InboxGraph {
   /** The same, with why it could not be had (kept in the answer's record, never the token or a customer's words). */
   async photo(url: string): Promise<{ file?: OutgoingFile; why?: string }> {
     if (!/^https?:\/\//i.test(url)) return { why: 'not a web link' }
+    // Public web addresses only, each redirect checked again (#43).
+    if (!isPublicHttpUrl(url, { allowHttp: true })) return { why: 'not a public web address' }
     const started = Date.now()
     try {
       // 8 seconds at most: a slow photo must not use up the call (the owner's live chat, 14 Dec 2026).
-      const response = await this.fetchFn(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(8_000) })
+      const response = await safeFetch(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9,image/gif;q=0.5' }, signal: AbortSignal.timeout(8_000) },
+        { allowHttp: true, fetchImpl: this.fetchFn })
       const mime = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase().replace('image/jpg', 'image/jpeg')
       // A body that is not read keeps its connection open, and a Worker has only six at a time: always let it go.
       if (!response.ok) {
@@ -96,8 +100,15 @@ export class InboxGraph {
         await response.body?.cancel().catch(() => undefined)
         return { why: `the photo server sent ${mime || 'no type'}` }
       }
-      const bytes = new Uint8Array(await response.arrayBuffer())
-      if (!bytes.length || bytes.length > 8_000_000) return { why: `the photo is ${bytes.length} bytes` }
+      // Read only up to the limit (#68).
+      let bytes: Uint8Array
+      try {
+        bytes = await readCapped(response, 8_000_000)
+      } catch (e) {
+        if (e instanceof BodyTooLargeError) return { why: 'the photo is over 8,000,000 bytes' }
+        throw e
+      }
+      if (!bytes.length) return { why: 'the photo is 0 bytes' }
       return { file: { name: `photo.${mime === 'image/jpeg' ? 'jpg' : mime.slice(6)}`, mime, data: '', bytes } }
     } catch (e) {
       return { why: `the photo could not be fetched in ${Math.round((Date.now() - started) / 100) / 10} s (${e instanceof Error ? e.name : 'error'})` }
@@ -108,7 +119,7 @@ export class InboxGraph {
   async download(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
     const response = await this.fetchFn(url, { headers: { Authorization: `Bearer ${this.token}` }, signal: AbortSignal.timeout(30_000) })
     if (!response.ok) throw new MetaApiError(`Could not download the file (HTTP ${response.status})`, undefined, undefined, response.status)
-    return { bytes: new Uint8Array(await response.arrayBuffer()), mime: response.headers.get('content-type') ?? 'application/octet-stream' }
+    return { bytes: await readCapped(response, 25_000_000), mime: response.headers.get('content-type') ?? 'application/octet-stream' }
   }
 }
 

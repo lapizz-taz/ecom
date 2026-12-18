@@ -94,6 +94,8 @@ const decodeJson = <T>(s: string): T => JSON.parse(new TextDecoder().decode(b64u
 
 type Jwk = JsonWebKey & { kid?: string }
 let jwksCache: { at: number; keys: Jwk[] } | null = null
+/** When Clerk was last asked for its keys: an unknown key id asks again at most once a minute (#65). */
+let jwksFetchedAt = 0
 
 /** Name of the shared cache entry for this Clerk instance's public keys (from a hash of its secret key). */
 async function jwksCacheKey(): Promise<string> {
@@ -109,6 +111,9 @@ async function signingKey(kid: string, f: Fetch): Promise<JsonWebKey | null> {
     const cached = await cacheGet(cacheKey)
     let keys = cached ? (JSON.parse(cached) as Jwk[]) : null
     if (!keys?.some((k) => k.kid === kid)) {
+      // A token naming a key nobody has: Clerk is asked at most once a minute, so forged tokens cannot use up its quota.
+      if (keys && Date.now() - jwksFetchedAt < 60_000) return null
+      jwksFetchedAt = Date.now()
       keys = (await api<{ keys: Jwk[] }>('/jwks', {}, f)).keys
       await cachePut(cacheKey, JSON.stringify(keys), 3600)
     }
@@ -118,7 +123,7 @@ async function signingKey(kid: string, f: Fetch): Promise<JsonWebKey | null> {
 }
 
 /** Clears the cached signing keys (tests). */
-export function resetClerkKeys() { jwksCache = null; vaultCache = null }
+export function resetClerkKeys() { jwksCache = null; vaultCache = null; jwksFetchedAt = 0 }
 
 /**
  * Checks a Clerk session token: RS256 signature by this Clerk instance's key,
@@ -271,10 +276,16 @@ export const CLERK_FAPI = 'https://frontend-api.clerk.dev'
 const DROP_REQUEST = new Set(['host', 'connection', 'content-length', 'accept-encoding', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-real-ip', 'x-forwarded-for', 'x-vercel-forwarded-for', 'cf-connecting-ip', 'clerk-secret-key', 'clerk-proxy-url'])
 const DROP_RESPONSE = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection'])
 
-/** The visitor's address as the edge saw it (Vercel's header first when Vercel sits in front of us; the Cloudflare Worker removes it and sets X-Forwarded-For). */
+/**
+ * The visitor's address as the edge saw it: Cloudflare's own header first (a visitor cannot set it), then
+ * X-Forwarded-For (the Worker sets it from Cloudflare's). Vercel's header counts only when Vercel is in front
+ * of us (VERCEL=1); anywhere else a visitor could send it to slip past Clerk's limits (#153).
+ */
 export function visitorIp(req: Request): string | null {
   const first = (v: string | null) => v?.split(',')[0]?.trim() || null
-  return first(req.headers.get('x-vercel-forwarded-for')) ?? first(req.headers.get('x-forwarded-for')) ?? req.headers.get('x-real-ip')
+  return first(req.headers.get('cf-connecting-ip'))
+    ?? (env('VERCEL') === '1' ? first(req.headers.get('x-vercel-forwarded-for')) : null)
+    ?? first(req.headers.get('x-forwarded-for'))
 }
 
 /**

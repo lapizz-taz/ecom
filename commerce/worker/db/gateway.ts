@@ -183,8 +183,9 @@ export async function database(req: Request, env: DbEnv): Promise<Response> {
   }
   const length = Number(req.headers.get('content-length') ?? 0)
   if (length > MAX_BODY) return reply(413, JSON.stringify({ code: 'PGRST413', message: 'Request body too large' }), { 'Content-Type': 'application/json' })
-  const body = req.method === 'GET' || req.method === 'HEAD' ? null : await req.text()
-  if (body && body.length > MAX_BODY) return reply(413, JSON.stringify({ code: 'PGRST413', message: 'Request body too large' }), { 'Content-Type': 'application/json' })
+  // Read as a stream that stops at the limit: a body with no length (or a wrong one) cannot fill the isolate's memory (#178).
+  const body = req.method === 'GET' || req.method === 'HEAD' ? null : await boundedText(req, MAX_BODY)
+  if (body === TOO_LARGE) return reply(413, JSON.stringify({ code: 'PGRST413', message: 'Request body too large' }), { 'Content-Type': 'application/json' })
 
   if (url.pathname.startsWith('/rest/v1/')) {
     const res = await stub(env).rest({
@@ -205,4 +206,28 @@ export async function database(req: Request, env: DbEnv): Promise<Response> {
     return sessionRoute(req.method, path, url, body, caller, env)
   }
   return reply(404, JSON.stringify({ code: 'NOT_FOUND', message: 'Not found' }), { 'Content-Type': 'application/json' })
+}
+
+const TOO_LARGE = Symbol('too large')
+
+/** The request body as text, or TOO_LARGE once more than maxBytes have arrived (the stream is cancelled there). */
+async function boundedText(req: Request, maxBytes: number): Promise<string | null | typeof TOO_LARGE> {
+  if (!req.body) return null
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => undefined)
+      return TOO_LARGE
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(size)
+  let at = 0
+  for (const c of chunks) { out.set(c, at); at += c.byteLength }
+  return new TextDecoder().decode(out)
 }

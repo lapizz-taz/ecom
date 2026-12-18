@@ -24,7 +24,7 @@ const acceptedKeys = new Map<string, number>()
  * (the older JWT key or a newer sb_secret_ key). Supabase is asked rather than
  * a copy compared, so a caller holding the key in another format (or after a
  * rotation) still gets in. cron_secret_matches runs for service_role only, so
- * any other key is refused there. A key that passed is remembered for 10 minutes.
+ * any other key is refused there. A key that passed is remembered for a minute.
  */
 export async function carriesServiceKey(req: Request, fetchFn: typeof fetch = fetch): Promise<boolean> {
   const key = /^Bearer\s+(\S{20,2048})$/i.exec(req.headers.get('authorization') ?? '')?.[1]
@@ -39,7 +39,8 @@ export async function carriesServiceKey(req: Request, fetchFn: typeof fetch = fe
   }).catch(() => null)
   await res?.body?.cancel().catch(() => undefined)
   if (!res?.ok) return false
-  acceptedKeys.set(id, Date.now() + 10 * 60_000)
+  // One minute only: a rotated or revoked key stops working within a minute on every warm server (#66).
+  acceptedKeys.set(id, Date.now() + 60_000)
   return true
 }
 

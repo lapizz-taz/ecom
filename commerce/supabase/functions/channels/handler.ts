@@ -482,8 +482,8 @@ async function wooCallback(req: Request): Promise<Response> {
 // --- webhooks --------------------------------------------------------------------------
 
 async function webhook(req: Request, id: string): Promise<Response> {
-  const raw = await req.text()
-  if (raw.length > 2_000_000) throw new HttpError(413, 'Too large', 'PAYLOAD_TOO_LARGE')
+  // Refused while it is being read, before anything else (#159).
+  const raw = await readText(req, 2_000_000)
   // The store's webhook address names the channel, and the channel its merchant.
   const merchantId = await merchantFor('channel', id)
   if (!merchantId) return json(req, { ok: true, ignored: 'not connected' })

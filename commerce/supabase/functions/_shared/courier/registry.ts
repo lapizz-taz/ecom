@@ -146,8 +146,13 @@ export async function courierProviderFor(admin: SupabaseClient, courier: Courier
     return new ManualCourierProvider(courier.tracking_url_template)
   }
   const { data, error } = await admin.rpc('courier_credentials_get', { p_courier_id: courier.id })
-  if (error) console.error('Could not load courier credentials', error)
-  const creds = (data as CourierCredentials | null) ?? envCredentials(courier.provider)
+  if (error) {
+    console.error('Could not load courier credentials', error)
+    throw new HttpError(503, `${courier.name} could not be reached right now. Try again in a minute.`, 'PROVIDER_NOT_CONFIGURED')
+  }
+  // The keys in the function secrets are for a local copy only (COURIER_ENV_FALLBACK=on): a store never
+  // books, reads or pays through the platform's own courier account (#42).
+  const creds = (data as CourierCredentials | null) ?? (env('COURIER_ENV_FALLBACK') === 'on' ? envCredentials(courier.provider) : null)
   if (!creds || missingCredentialFields(courier.provider, creds).length) {
     throw new HttpError(503, `${courier.name} is not connected. Connect it under Couriers.`, 'PROVIDER_NOT_CONFIGURED')
   }

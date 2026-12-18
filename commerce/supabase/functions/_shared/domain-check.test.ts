@@ -247,7 +247,7 @@ describe('root domain needs Cloudflare DNS', () => {
 })
 
 describe('root domain through our proxy (any DNS company)', () => {
-  const target = proxyTarget('198.51.100.20', 'stores.fullfilio.example')
+  const target = proxyTarget('93.184.216.20', 'stores.fullfilio.example')
   const ours = (zone: Zone) => {
     const dns = fakeFetch(zone)
     return (async (input: string | URL, init?: RequestInit) => new URL(String(input)).pathname === '/'
@@ -255,7 +255,7 @@ describe('root domain through our proxy (any DNS company)', () => {
   }
 
   it('an A record to the proxy on Hostinger is live, with no "use www"', async () => {
-    const d = await diagnose('shop.com', { target, fetcher: ours({ 'shop.com': { A: ['198.51.100.20'], NS: ['ns1.dns-parking.com', 'ns2.dns-parking.com'] } }) })
+    const d = await diagnose('shop.com', { target, fetcher: ours({ 'shop.com': { A: ['93.184.216.20'], NS: ['ns1.dns-parking.com', 'ns2.dns-parking.com'] } }) })
     expect(d.pointed).toBe(true)
     expect(d.live_everywhere).toBe(true)
     expect(d.tls.served_by_store).toBe(true)
@@ -266,21 +266,21 @@ describe('root domain through our proxy (any DNS company)', () => {
     // Cloudflare answers the old ALIAS with a 403 page, not the store.
     const d = await diagnose('shop.com', { target, fetcher: fakeFetch({ 'shop.com': { A: ['104.21.50.1'] } }, { ok: true, vercel: false }) })
     expect(d.pointed).toBe(false)
-    expect(d.records[0]).toMatchObject({ ok: false, note: 'Should be 198.51.100.20' })
-    expect(d.issues.find((i) => i.code === 'WRONG_TARGET')?.detail).toContain('198.51.100.20')
+    expect(d.records[0]).toMatchObject({ ok: false, note: 'Should be 93.184.216.20' })
+    expect(d.issues.find((i) => i.code === 'WRONG_TARGET')?.detail).toContain('93.184.216.20')
   })
 })
 
 describe('www next to a root domain on the proxy', () => {
-  const target = proxyTarget('203.0.113.7', 'stores.fullfilio.example')
+  const target = proxyTarget('93.184.216.7', 'stores.fullfilio.example')
 
   it('is fine with an A record (or a CNAME to the root) leading to the proxy, and lists it', async () => {
-    const a = await inspectWww('shop.com', target, fakeFetch({ 'www.shop.com': { A: ['203.0.113.7'] } }))
-    expect(a).toEqual({ issue: null, records: [{ type: 'A', name: 'www', value: '203.0.113.7', ok: true }] })
+    const a = await inspectWww('shop.com', target, fakeFetch({ 'www.shop.com': { A: ['93.184.216.7'] } }))
+    expect(a).toEqual({ issue: null, records: [{ type: 'A', name: 'www', value: '93.184.216.7', ok: true }] })
     // A CNAME to the root answers with the root's address.
     const viaRoot = (async (input: string | URL) => {
       const name = new URL(String(input)).searchParams.get('name')
-      const answer = name === 'www.shop.com' ? [{ name, type: 5, data: 'shop.com.' }, { name: 'shop.com', type: 1, data: '203.0.113.7' }] : []
+      const answer = name === 'www.shop.com' ? [{ name, type: 5, data: 'shop.com.' }, { name: 'shop.com', type: 1, data: '93.184.216.7' }] : []
       return new Response(JSON.stringify({ Status: 0, Answer: answer }))
     }) as typeof fetch
     expect(await inspectWww('shop.com', target, viaRoot)).toMatchObject({ issue: null, records: [{ type: 'CNAME', name: 'www', value: 'shop.com', ok: true }] })
@@ -289,11 +289,11 @@ describe('www next to a root domain on the proxy', () => {
   it('asks for the www record when it is missing or leads elsewhere, as a warning only, and lists what is there', async () => {
     const none = await inspectWww('shop.com', target, fakeFetch({}))
     expect(none!.issue).toMatchObject({ code: 'WWW_SETUP', severity: 'warning' })
-    expect(none!.issue!.detail).toContain('A record for www pointing to 203.0.113.7')
+    expect(none!.issue!.detail).toContain('A record for www pointing to 93.184.216.7')
     expect(none!.records).toEqual([expect.objectContaining({ type: 'A', name: 'www', value: '—', ok: false })])
     const old = await inspectWww('shop.com', target, fakeFetch({ 'www.shop.com': { CNAME: ['stores.fullfilio.example'] } }))
     expect(old!.issue!.detail).toContain('a CNAME to stores.fullfilio.example')
-    expect(old!.records).toEqual([expect.objectContaining({ type: 'CNAME', name: 'www', value: 'stores.fullfilio.example', ok: false, note: expect.stringContaining('Should be A 203.0.113.7') })])
+    expect(old!.records).toEqual([expect.objectContaining({ type: 'CNAME', name: 'www', value: 'stores.fullfilio.example', ok: false, note: expect.stringContaining('Should be A 93.184.216.7') })])
   })
 
   it('says nothing for subdomains, other hosting, or when DNS does not answer', async () => {
@@ -346,11 +346,11 @@ describe('root domain on Cloudflare DNS', () => {
 })
 
 describe('right after moving the DNS to another company', () => {
-  const target = proxyTarget('198.51.100.20', 'stores.fullfilio.example')
+  const target = proxyTarget('93.184.216.20', 'stores.fullfilio.example')
   const hostinger = ['cosmos.dns-parking.com', 'nova.dns-parking.com']
   const cloudflareNs = ['adrian.ns.cloudflare.com', 'hassan.ns.cloudflare.com']
   // The old Cloudflare zone had the right record; Hostinger still has its parking page.
-  const oldZone: Zone = { 'shop.com': { A: ['198.51.100.20'], NS: cloudflareNs }, 'www.shop.com': { CNAME: ['stores.fullfilio.example'] } }
+  const oldZone: Zone = { 'shop.com': { A: ['93.184.216.20'], NS: cloudflareNs }, 'www.shop.com': { CNAME: ['stores.fullfilio.example'] } }
   const newZone: Zone = { 'shop.com': { A: ['2.57.91.91'], NS: hostinger }, 'www.shop.com': { CNAME: ['shop.com'] } }
   /** The registry (RDAP) has `registry`; Google's and Cloudflare's resolvers answer from the zones given. */
   function moving(google: Zone, cloudflare: Zone, registry: string[] | null = hostinger) {
@@ -374,7 +374,7 @@ describe('right after moving the DNS to another company', () => {
     expect(d.issues.map((i) => [i.code, i.severity])).toEqual([['NS_SWITCHING', 'error']])
     expect(d.issues[0].title).toBe('Your DNS moved to Hostinger — add the records there')
     expect(d.issues[0].detail).toContain('Add the records below at Hostinger')
-    expect(d.records).toEqual([{ type: 'A', name: '@', value: '198.51.100.20', ok: false, note: 'From your old DNS (Cloudflare), which no longer counts' }])
+    expect(d.records).toEqual([{ type: 'A', name: '@', value: '93.184.216.20', ok: false, note: 'From your old DNS (Cloudflare), which no longer counts' }])
 
     const view = await dnsView('shop.com', fetcher)
     expect(view).toMatchObject({ stale: true, old: cloudflareNs })
@@ -387,14 +387,14 @@ describe('right after moving the DNS to another company', () => {
     const fetcher = moving(oldZone, newZone)
     const d = await diagnose('shop.com', { target, fetcher })
     expect(d.pointed).toBe(false)
-    expect(d.records).toEqual([{ type: 'A', name: '@', value: '2.57.91.91', ok: false, note: 'Still points to Hostinger (website or parking page) — change it to 198.51.100.20' }])
+    expect(d.records).toEqual([{ type: 'A', name: '@', value: '2.57.91.91', ok: false, note: 'Still points to Hostinger (website or parking page) — change it to 93.184.216.20' }])
     expect(d.issues.map((i) => [i.code, i.severity])).toEqual([['NS_SWITCHING', 'warning'], ['OLD_HOST', 'error'], ['WRONG_TARGET', 'error']])
-    expect(d.issues[1].detail).toBe('Your DNS still has an A record for @ pointing to Hostinger (website or parking page). Change it to 198.51.100.20 at Hostinger.')
+    expect(d.issues[1].detail).toBe('Your DNS still has an A record for @ pointing to Hostinger (website or parking page). Change it to 93.184.216.20 at Hostinger.')
     const www = await inspectWww('shop.com', target, fetcher, await dnsView('shop.com', fetcher))
     expect(www!.records[0]).toMatchObject({ type: 'CNAME', value: 'shop.com' })
 
     // Fixed at Hostinger: live, with only a note that some visitors still get the old DNS for a while.
-    const fixed = await diagnose('shop.com', { target, fetcher: moving(oldZone, { 'shop.com': { A: ['198.51.100.20'], NS: hostinger } }) })
+    const fixed = await diagnose('shop.com', { target, fetcher: moving(oldZone, { 'shop.com': { A: ['93.184.216.20'], NS: hostinger } }) })
     expect(fixed.pointed).toBe(true)
     expect(fixed.issues.map((i) => [i.code, i.severity])).toEqual([['NS_SWITCHING', 'warning']])
   })
@@ -429,9 +429,9 @@ describe('right after moving the DNS to another company', () => {
         if (name === 'www.shop.com' && type === 'A') {
           return google
             ? json([{ name, type: 5, data: 'stores.fullfilio.example.' }, { name: 'stores.fullfilio.example', type: 1, data: '104.21.50.1' }], '172.64.35.149, 108.162.192.1')
-            : json([{ name, type: 5, data: 'shop.com.' }, { name: 'shop.com', type: 1, data: '198.51.100.20' }], '')
+            : json([{ name, type: 5, data: 'shop.com.' }, { name: 'shop.com', type: 1, data: '93.184.216.20' }], '')
         }
-        if (name === 'shop.com' && type === 'A') return json([{ name, type: 1, data: google ? '203.0.113.99' : '198.51.100.20' }], '172.64.35.149')
+        if (name === 'shop.com' && type === 'A') return json([{ name, type: 1, data: google ? '203.0.113.99' : '93.184.216.20' }], '172.64.35.149')
         return json([], hostingerIps[1])
       }) as typeof fetch
     }
@@ -440,7 +440,7 @@ describe('right after moving the DNS to another company', () => {
     const view = await dnsView('shop.com', fetcher, now)
     expect(view).toMatchObject({ old: [], stale: false, servers: hostingerIps })
     const d = await diagnose('shop.com', { target, fetcher, view })
-    expect(d.records).toEqual([{ type: 'A', name: '@', value: '198.51.100.20', ok: true, note: undefined }])
+    expect(d.records).toEqual([{ type: 'A', name: '@', value: '93.184.216.20', ok: true, note: undefined }])
     expect(d.pointed).toBe(true)
     expect(d.issues.map((i) => i.code)).toEqual(['PROPAGATING'])
     expect(await inspectWww('shop.com', target, fetcher, view)).toMatchObject({ issue: null, records: [{ type: 'CNAME', value: 'shop.com', ok: true }] })

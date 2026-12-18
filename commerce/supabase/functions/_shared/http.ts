@@ -188,11 +188,15 @@ export function handle(handler: (req: Request) => Promise<Response>): (req: Requ
   }
 }
 
+/**
+ * The visitor's address: Cloudflare's own header (a visitor cannot set it), else X-Forwarded-For (the Worker
+ * sets it from Cloudflare's; Supabase's gateway sets it on direct calls). X-Real-IP is never read: anyone can
+ * send it, and it would let a visitor change address at will to slip past the per-address limits (#155).
+ */
 export function clientIp(req: Request): string {
   return (
-    req.headers.get('cf-connecting-ip') ??
-    req.headers.get('x-real-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    req.headers.get('cf-connecting-ip')?.trim() ||
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     'unknown'
   )
 }

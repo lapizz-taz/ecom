@@ -58,28 +58,33 @@ export function gatewayFromCredentials(
   creds: Record<string, string | undefined> | null,
   admin?: SupabaseClient,
 ): PaymentProvider {
+  // The store's own keys, or (only when it saved none at all) the platform's fallback keys: never a mix,
+  // and the platform's keys only ever go to the platform's own address (#9).
+  const own = !!creds && Object.values(creds).some((v) => typeof v === 'string' && v.trim() !== '')
+  const fallback = (name: string) => (own ? undefined : env(name))
   if (code === 'bkash') {
-    const c = (creds ?? {}) as BkashCredentials
-    const appKey = c.app_key ?? env('BKASH_APP_KEY')
-    const appSecret = c.app_secret ?? env('BKASH_APP_SECRET')
-    const username = c.username ?? env('BKASH_USERNAME')
-    const password = c.password ?? env('BKASH_PASSWORD')
+    const c = (own ? creds : {}) as BkashCredentials
+    const appKey = c.app_key ?? fallback('BKASH_APP_KEY')
+    const appSecret = c.app_secret ?? fallback('BKASH_APP_SECRET')
+    const username = c.username ?? fallback('BKASH_USERNAME')
+    const password = c.password ?? fallback('BKASH_PASSWORD')
     if (!appKey || !appSecret || !username || !password) {
       throw new HttpError(503, 'bKash payment is temporarily unavailable', 'PROVIDER_NOT_CONFIGURED')
     }
     return new BkashProvider(
-      { appKey, appSecret, username, password, sandbox: gatewaySandbox('bkash', config.sandbox), baseUrl: checkedBaseUrl(c.base_url, 'bKash API URL') ?? env('BKASH_BASE_URL') },
+      { appKey, appSecret, username, password, sandbox: gatewaySandbox('bkash', config.sandbox), baseUrl: own ? checkedBaseUrl(c.base_url, 'bKash API URL') : env('BKASH_BASE_URL') },
       guardedFetch, Date.now, admin ? bkashTokenStore(admin) : undefined,
     )
   }
-  const c = (creds ?? {}) as PaystationCredentials
-  const merchantId = c.merchant_id ?? env('PAYSTATION_MERCHANT_ID')
-  const password = c.password ?? env('PAYSTATION_PASSWORD')
+  const c = (own ? creds : {}) as PaystationCredentials
+  const merchantId = c.merchant_id ?? fallback('PAYSTATION_MERCHANT_ID')
+  const password = c.password ?? fallback('PAYSTATION_PASSWORD')
   if (!merchantId || !password) {
     throw new HttpError(503, 'Online payment is temporarily unavailable', 'PROVIDER_NOT_CONFIGURED')
   }
   return new PaystationProvider({
-    merchantId, password, token: c.token ?? env('PAYSTATION_TOKEN'), sandbox: gatewaySandbox('paystation', config.sandbox), baseUrl: checkedBaseUrl(c.base_url, 'PayStation API URL') ?? env('PAYSTATION_BASE_URL'),
+    merchantId, password, token: c.token ?? fallback('PAYSTATION_TOKEN'), sandbox: gatewaySandbox('paystation', config.sandbox),
+    baseUrl: own ? checkedBaseUrl(c.base_url, 'PayStation API URL') : env('PAYSTATION_BASE_URL'),
     payWithCharge: config.pay_with_charge === true,
   }, guardedFetch)
 }

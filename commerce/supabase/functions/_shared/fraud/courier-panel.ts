@@ -354,7 +354,7 @@ async function steadfast(login: PanelLogin, phone: string, d: Required<PanelDeps
 }
 
 // -------------------------------- Pathao -------------------------------------
-async function pathao(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
+async function pathao(login: PanelLogin, phone: string, d: Required<PanelDeps>, retried = false): Promise<PanelStat> {
   const username = text(login.email), password = text(login.password)
   if (!username || !password) return { ok: false, success: 0, cancel: 0, total: 0, error: 'No Pathao login saved' }
   const key = await sessionKey('pathao', login)
@@ -365,6 +365,7 @@ async function pathao(login: PanelLogin, phone: string, d: Required<PanelDeps>):
     }, d.timeoutMs)
 
   let token = d.store.get(key)?.value
+  const fromCache = !!token
   if (!token) {
     const res = await timedFetch(d.fetchFn, 'https://merchant.pathao.com/api/v1/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA }, body: JSON.stringify({ username, password }),
@@ -375,7 +376,12 @@ async function pathao(login: PanelLogin, phone: string, d: Required<PanelDeps>):
     d.store.set(key, token, 50 * 60_000)
   }
   let res = await read(token)
-  if (res.status === 401) { d.store.drop(key); return pathao(login, phone, d) }
+  // A saved session that expired signs in once more; a second refusal stops (the shared account is never hammered, #67).
+  if (res.status === 401) {
+    d.store.drop(key)
+    if (retried || !fromCache) return { ok: false, success: 0, cancel: 0, total: 0, error: 'Pathao refused the session' }
+    return pathao(login, phone, d, true)
+  }
   if (!res.ok) {
     const why = await explainAnswer(res)
     return { ok: false, success: 0, cancel: 0, total: 0, error: `Pathao answered HTTP ${res.status}: ${why}` }
@@ -386,7 +392,7 @@ async function pathao(login: PanelLogin, phone: string, d: Required<PanelDeps>):
 }
 
 // --------------------------------- RedX --------------------------------------
-async function redx(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
+async function redx(login: PanelLogin, phone: string, d: Required<PanelDeps>, retried = false): Promise<PanelStat> {
   const loginPhone = bdMobile(login.phone ?? ''), password = text(login.password)
   if (!loginPhone || !password) return { ok: false, success: 0, cancel: 0, total: 0, error: 'No RedX login saved' }
   const key = await sessionKey('redx', login)
@@ -398,6 +404,7 @@ async function redx(login: PanelLogin, phone: string, d: Required<PanelDeps>): P
     }, d.timeoutMs)
 
   let token = d.store.get(key)?.value
+  const fromCache = !!token
   if (!token) {
     const res = await timedFetch(d.fetchFn, 'https://api.redx.com.bd/v4/auth/login', {
       method: 'POST', headers: { ...site, 'Content-Type': 'application/json', Accept: 'application/json, text/plain, */*' },
@@ -409,7 +416,12 @@ async function redx(login: PanelLogin, phone: string, d: Required<PanelDeps>): P
     d.store.set(key, token, 50 * 60_000)
   }
   let res = await read(token)
-  if (res.status === 401) { d.store.drop(key); return redx(login, phone, d) }
+  // A saved session that expired signs in once more; a second refusal stops (the shared account is never hammered, #67).
+  if (res.status === 401) {
+    d.store.drop(key)
+    if (retried || !fromCache) return { ok: false, success: 0, cancel: 0, total: 0, error: 'RedX refused the session' }
+    return redx(login, phone, d, true)
+  }
   type Body = { isError?: unknown; data?: Record<string, unknown> | null }
   const take = async (r: Response) => {
     const raw = await r.text().catch(() => '')

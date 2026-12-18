@@ -163,10 +163,11 @@ describe('clerk frontend api proxy', () => {
     expect(h.get('host')).toBeNull()
   })
 
-  it('prefers the address Vercel saw', () => {
-    const req = new Request('https://x/clerk-proxy/v1/environment', { headers: { 'x-vercel-forwarded-for': '198.51.100.7', 'x-forwarded-for': '10.0.0.1' } })
-    const [, init] = proxyRequest(req, '/v1/environment', 'https://s/__clerk', 'sk', null)
-    expect((init.headers as Headers).get('x-forwarded-for')).toBe('198.51.100.7')
+  it("takes Cloudflare's visitor address, and never a Vercel header a visitor sent", () => {
+    const cf = new Request('https://x/clerk-proxy/v1/environment', { headers: { 'cf-connecting-ip': '93.184.216.7', 'x-vercel-forwarded-for': '1.2.3.4', 'x-forwarded-for': '10.0.0.1' } })
+    expect((proxyRequest(cf, '/v1/environment', 'https://s/__clerk', 'sk', null)[1].headers as Headers).get('x-forwarded-for')).toBe('93.184.216.7')
+    const forged = new Request('https://x/clerk-proxy/v1/environment', { headers: { 'x-vercel-forwarded-for': '1.2.3.4', 'x-forwarded-for': '93.184.216.9' } })
+    expect((proxyRequest(forged, '/v1/environment', 'https://s/__clerk', 'sk', null)[1].headers as Headers).get('x-forwarded-for')).toBe('93.184.216.9')
   })
 
   it('passes every cookie and redirect back, without transport headers', async () => {

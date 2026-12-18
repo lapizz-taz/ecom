@@ -288,6 +288,12 @@ const PATHAO_PANEL = 'https://merchant.pathao.com'
 const PANEL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
 const panelTokens = new Map<string, { token: string; expiresAt: number }>()
 
+/** A cache key from every sign-in field (secrets included, hashed): another store with the same username never reuses a session (#41). */
+async function credentialKey(parts: Array<string | undefined>): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.map((p) => p ?? '').join('\u0000')))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 /** The exchange parcel's own consignment id in Pathao's answer, if it gives one (not the original's). */
 export function exchangeConsignment(body: unknown, original: string): string | null {
   const seen = new Set<unknown>()
@@ -350,7 +356,7 @@ export class PathaoProvider implements CourierProvider {
   }
 
   private async token(): Promise<string> {
-    const key = `${this.base}|${this.config.clientId}|${this.config.username}`
+    const key = await credentialKey([this.base, this.config.clientId, this.config.clientSecret, this.config.username, this.config.password])
     const cached = pathaoTokens.get(key)
     if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token
     const response = await this.fetchFn(`${this.base}/aladdin/api/v1/issue-token`, {
@@ -447,7 +453,7 @@ export class PathaoProvider implements CourierProvider {
 
   /** Signs in to the merchant panel with the account's email and password (kept for 50 minutes). */
   private async panelToken(fresh = false): Promise<string> {
-    const key = this.config.username.trim().toLowerCase()
+    const key = await credentialKey([this.config.username.trim().toLowerCase(), this.config.password])
     const cached = panelTokens.get(key)
     if (!fresh && cached && cached.expiresAt > Date.now()) return cached.token
     const response = await this.fetchFn(`${PATHAO_PANEL}/api/v1/login`, {
