@@ -121,7 +121,7 @@ CREATE TABLE ad_accounts (
   CONSTRAINT ad_accounts_usd_rate_check CHECK (usd_rate > 0 AND usd_rate <= 100000),
   CONSTRAINT ad_accounts_connection_id_fkey FOREIGN KEY (connection_id) REFERENCES ad_connections (id),
   CONSTRAINT ad_accounts_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ad_accounts_platform_external_id_key UNIQUE (platform, external_id)
+  CONSTRAINT ad_accounts_merchant_platform_external_id_key UNIQUE (merchant_id, platform, external_id)
 ) STRICT;
 
 CREATE TRIGGER ad_accounts_updated_at AFTER UPDATE ON ad_accounts FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at

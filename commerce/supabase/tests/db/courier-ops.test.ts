@@ -66,7 +66,7 @@ describe('courier webhooks', () => {
       expect(await financeByCategory(db, order.id)).toMatchObject({ COURIER: 80, COD_FEES: 7 })
       const log = await one<Record<string, unknown>>(db,
         `select result, previous_status::text as previous, new_status::text as next, duplicates, shipment_id
-         from public.courier_webhook_events where event_key = $1`, [delivered.event_key])
+         from public.courier_webhook_events where event_key = $1 || ':' || $2`, [courier, delivered.event_key])
       // Shipping the order already moved the parcel on to In transit.
       expect(log).toEqual({ result: 'PROCESSED', previous: 'IN_TRANSIT', next: 'DELIVERED', duplicates: 1, shipment_id: ship })
     }))

@@ -56,9 +56,10 @@ export default (
       throw new HttpError(400, 'Say which courier sends this webhook (&provider=pathao or steadfast)', 'UNKNOWN_PROVIDER')
     }
 
+    // A courier's own address takes only that courier's own secret (set under Couriers); the platform's secret
+    // is for the shared address alone, so no store can learn one secret that reaches another store (#46).
     const expected = courier
-      ? (await rpc<string | null>(adminClient(merchantId), 'courier_webhook_secret_get', { p_courier_id: courier.id }))
-        ?? env(provider === 'pathao' ? 'PATHAO_WEBHOOK_SECRET' : 'STEADFAST_WEBHOOK_TOKEN')
+      ? await rpc<string | null>(adminClient(merchantId), 'courier_webhook_secret_get', { p_courier_id: courier.id })
       : env(provider === 'pathao' ? 'PATHAO_WEBHOOK_SECRET' : 'STEADFAST_WEBHOOK_TOKEN')
     const given = provider === 'pathao'
       ? req.headers.get('x-pathao-signature')
@@ -96,6 +97,16 @@ export default (
       return reply(req, provider, { received: true, result: 'unmatched' })
     }
     const admin = adminClient(merchantId)
+    // The shared address reaches only a store whose couriers of this kind have no secret of their own: a store that
+    // set one gets its events at its own address, never through the shared one (#46).
+    if (!courier && await hasOwnWebhookSecret(admin, provider)) {
+      void logEvent({
+        level: 'WARN', category: 'WEBHOOK', source: 'courier-webhook', merchantId,
+        message: `Refused a ${provider} event on the shared address for a store that uses its own webhook address`,
+        context: { consignment_id: event.consignment_id },
+      })
+      return reply(req, provider, { received: true, result: 'refused' })
+    }
     // A database error propagates (HTTP 500) so the courier sends the event again.
     const result = await rpc<{ status: string; event_id: string; error?: string }>(admin, 'record_courier_webhook', {
       p_courier_id: courier?.id ?? null, p_provider: provider, p_event: event,
@@ -112,3 +123,13 @@ export default (
     return reply(req, provider, { received: true, result: result.status })
   })
 )
+
+/** Whether any of this store's couriers of the kind has a webhook secret of its own. */
+async function hasOwnWebhookSecret(admin: ReturnType<typeof adminClient>, provider: Provider): Promise<boolean> {
+  const { data } = await admin.from('couriers').select('id').eq('provider', provider)
+  for (const c of (data ?? []) as Array<{ id: string }>) {
+    const secret = await rpc<string | null>(admin, 'courier_webhook_secret_get', { p_courier_id: c.id }).catch(() => null)
+    if (secret) return true
+  }
+  return false
+}

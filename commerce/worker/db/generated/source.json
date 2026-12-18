@@ -1,5 +1,5 @@
 {
-  "migrations": 286,
-  "last": "20261231004000_security_links_merges.sql",
-  "sha256": "dc87de30fb2a3cd1b2830606117102721c8047d23b6a8c18f8dc3dc0f3ec628b"
+  "migrations": 287,
+  "last": "20261231004100_security_couriers_ads.sql",
+  "sha256": "1c6d0655c113151ab90019704ee2cd51055fdf5e78e296c6b0a6da8e7a7995ff"
 }
