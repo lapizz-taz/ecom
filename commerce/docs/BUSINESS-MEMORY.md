@@ -1743,8 +1743,24 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     or a short ARI password and keeps ARI on 127.0.0.1, with an nginx proxy on 8089 passing only /ws; business trunks are matched only
     by IP (identify_by = ip); the local call test passed 34 of 34. File permission checks go to the Cloudflare database once it is in
     use (`worker/files.ts`); the Worker answers only on the fullfilio.com routes (workers_dev and preview_urls off; staging keeps
-    its workers.dev address). Still to do in group H: row limits on the Cloudflare database's reads and realtime filters, and the
-    upsert probe; then groups C, D, E, F, G, K, J, I, N, L, O.
+    its workers.dev address).
+  - Group H rest and group C (published 18 Dec 2026, live 83c186a, its build passed; SQL 48
+    `20261231003600_security_sessions_staff.sql`, safe to run again, run after SQL 47, handed to the owner as a copy page, not
+    run yet when published; the code works without it): H: the Cloudflare database caps reads (1,000 rows a page, 10,000 a
+    request, embeds 6 deep), takes only plain realtime filters, and refuses an upsert on a column that is not a unique key. C:
+    Clerk's session.revoked / removed / ended end the Fullfilio sessions made from that Clerk session (clerk-auth records each
+    exchange, clerk_session_exchanges; the Clerk webhook endpoint must have those three events ticked, the owner's step), a new
+    password or reset ends every older session (Clerk's password_last_updated_at), and a password change in the app signs out
+    the other sessions; support sessions and the staff session check follow sign-out (platform_staff.signed_out_at) and
+    removal; billing checks device approval; a switched-off, removed or demoted (no settings.manage) person's API keys are
+    revoked and stop working, their Cloud Calling extension and phone notifications stop (trigger profiles_access_lost);
+    notifications follow device approval (push_subscriptions.device_id); pending Super Admin approvals of someone who lost
+    access are cancelled; own HR and support rows need staff access; _device_ok answers only for the caller. Add staff member
+    refuses an e-mail that already has its own sign-in outside the business, and a password is set only on a login made just
+    then (Super Admin too); a Clerk account is linked only by a verified e-mail. Idle sign-out counts the time a tab was
+    closed. Supabase "Secure password change" is the owner's dashboard step (config.toml has it locally). Not done: #90 (a
+    device key held in the browser; needs a server signature check) and the idle limit on the server (Cloudflare database
+    only). Next: groups D, E, F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
