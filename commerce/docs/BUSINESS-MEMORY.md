@@ -1791,8 +1791,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     only to the order just made from them (or with orders.update), audited; a signed-in customer no longer reads staff
     fields on their own customer row (customers_self_read dropped); finance entries name only this store's orders,
     customers and suppliers; the packing label-run columns are readable like the other order columns.
-  - Group F, limits on public forms, chat and tracking (built 18 Dec 2026; SQL 51
-    `20261231003900_security_public_limits.sql`, safe to run again, run after SQL 50; the code works without it): one
+  - Group F, limits on public forms, chat and tracking (published 18 Dec 2026, live 82945f1, its build passed; SQL 51
+    `20261231003900_security_public_limits.sql`, safe to run again, run after SQL 50, handed to the owner as a copy page;
+    the code works without it): one
     counter table (rate_limits, _rate_hit, counted atomically) gives limits per visitor address (IPv6 by its /64,
     _request_net), per phone and per store. Website chat: 40 messages per address in 10 minutes, 3 new chats per address
     an hour, 60 new chats per store in 10 minutes. Order tracking: 30 tries per address in 10 minutes, 30 per phone an
