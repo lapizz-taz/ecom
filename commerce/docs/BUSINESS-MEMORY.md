@@ -1745,8 +1745,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     use (`worker/files.ts`); the Worker answers only on the fullfilio.com routes (workers_dev and preview_urls off; staging keeps
     its workers.dev address).
   - Group H rest and group C (published 18 Dec 2026, live 83c186a, its build passed; SQL 48
-    `20261231003600_security_sessions_staff.sql`, safe to run again, run after SQL 47, handed to the owner as a copy page, not
-    run yet when published; the code works without it): H: the Cloudflare database caps reads (1,000 rows a page, 10,000 a
+    `20261231003600_security_sessions_staff.sql`, safe to run again, run after SQL 47, handed to the owner as a copy page; run on
+    the live database by the owner, 18 Dec 2026; the code works without it): H: the Cloudflare database caps reads (1,000 rows a page, 10,000 a
     request, embeds 6 deep), takes only plain realtime filters, and refuses an upsert on a column that is not a unique key. C:
     Clerk's session.revoked / removed / ended end the Fullfilio sessions made from that Clerk session (clerk-auth records each
     exchange, clerk_session_exchanges; the Clerk webhook endpoint must have those three events ticked, the owner's step), a new
@@ -1762,8 +1762,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     device key held in the browser; needs a server signature check) and the idle limit on the server (Cloudflare database
     only).
   - Group D, Super Admin permissions (published 18 Dec 2026, live 99fe493, its build passed; SQL 49
-    `20261231003700_security_platform_scope.sql`, safe to run again, run after SQL 48, handed to the owner as a copy page, not
-    run yet when published): platform-wide settings and secrets (Meta app, AI, e-mail, SMS, courier history, payment
+    `20261231003700_security_platform_scope.sql`, safe to run again, run after SQL 48, handed to the owner as a copy page; run
+    on the live database by the owner, 18 Dec 2026, updated version): platform-wide settings and secrets (Meta app, AI, e-mail, SMS, courier history, payment
     gateways, Cloud Calling's gateway, TURN secret and settings, billing rules) need a Super Admin or an employee covering
     every store (platform-admin requireGlobal, _platform_require_all_stores); platform_setting_save takes only billing,
     access_rules, credits, security, retention, ai_assistant and email_service (the rest have their own pages); store access
@@ -1777,7 +1777,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     1ede440): notices for everyone stay visible to scoped staff (_platform_announcement_visible), and it runs whether or not
     the first SQL 49 was run.
   - Group E, store staff permissions (published 18 Dec 2026, live 1ede440, its build passed; SQL 50
-    `20261231003800_security_staff_permissions.sql`, safe to run again, run after SQL 49, handed to the owner as a copy page):
+    `20261231003800_security_staff_permissions.sql`, safe to run again, run after SQL 49, run on the live database by the owner, 18 Dec 2026):
     a discount or typed delivery charge on a new order needs orders.price_override (a duplicate keeps its original's prices);
     leaving Advance needed or Fraud review for anything but cancel needs fraud.review; the Packer has the new orders.pack
     (Packing list, tick, Ready to ship) instead of orders.fulfill, so no scanner, no Shipped or Returned, no order lists
