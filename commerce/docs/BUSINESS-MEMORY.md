@@ -29,6 +29,15 @@ own, or with the seller's Shopify or WooCommerce store.
   choosing a courier), each with its own sharing picture (`scripts/make-blog-images.mjs` → public/media/blog/), FAQ structured
   data, tables, links between posts, "Read next" by topic; the footer has a Guides column on every page. "eCom Drive", the owner's
   second competitor, was not found under that name. Prices in the posts are the plans as of December 2026 (Starter ৳1,600 …).
+- Open sky (18 Dec 2026, the owner's ask and reference pictures; published 18 Dec 2026, live e2a6541, its build passed; no SQL): the
+  home page's hero is the owner's photo of clouds from above (`public/media/site/sky-1800.webp`, `sky-900.webp`), a soft blue
+  gradient at the top fading to white into the page, white headline (52 px, phone 32 px) and line (14 px, phone 13 px), small
+  buttons (32 px, 7 px corners), small logo chips, and the dashboard demo in a frosted frame on the clouds. The header floats over
+  the sky in white and turns solid on scroll (SiteHeader overSky). Below: centred section headings with a small label, white
+  cards, pale blue-grey bands between sections, round chips for each feature's list, and one band in the logo's blue at the end.
+  The white version is the default now (a cool white #fbfcfe, navy ink, blue buttons); the black version stays on the toggle.
+  Every section, word, demo, price, link and pixel event is as before; other website pages take the new colours. Taken from the
+  reference: only the light, airy feel, not its layout or text.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
@@ -1700,6 +1709,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     riders' cash and a parcel's cash lines need the Cash permission (Riders hides the column without it); proof photos are read only
     by staff with Own Delivery access (riders upload, never read); the rider app's offline queue keeps each entry to the sign-in that
     made it (another rider on the same phone never sees or sends it). Tests: `own-delivery-security.test.ts` (6), `offline-queue.test.ts`.
+  - Groups M and H, part (published 18 Dec 2026, live e2a6541, its build passed; no SQL): Cloud Calling's gateway refuses the example
+    or a short ARI password and keeps ARI on 127.0.0.1, with an nginx proxy on 8089 passing only /ws; business trunks are matched only
+    by IP (identify_by = ip); the local call test passed 34 of 34. File permission checks go to the Cloudflare database once it is in
+    use (`worker/files.ts`); the Worker answers only on the fullfilio.com routes (workers_dev and preview_urls off; staging keeps
+    its workers.dev address). Still to do in group H: row limits on the Cloudflare database's reads and realtime filters, and the
+    upsert probe; then groups C, D, E, F, G, K, J, I, N, L, O.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
