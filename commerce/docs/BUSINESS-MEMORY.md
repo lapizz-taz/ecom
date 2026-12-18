@@ -1760,7 +1760,21 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     then (Super Admin too); a Clerk account is linked only by a verified e-mail. Idle sign-out counts the time a tab was
     closed. Supabase "Secure password change" is the owner's dashboard step (config.toml has it locally). Not done: #90 (a
     device key held in the browser; needs a server signature check) and the idle limit on the server (Cloudflare database
-    only). Next: groups D, E, F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+    only).
+  - Group D, Super Admin permissions (published 18 Dec 2026, live 99fe493, its build passed; SQL 49
+    `20261231003700_security_platform_scope.sql`, safe to run again, run after SQL 48, handed to the owner as a copy page, not
+    run yet when published): platform-wide settings and secrets (Meta app, AI, e-mail, SMS, courier history, payment
+    gateways, Cloud Calling's gateway, TURN secret and settings, billing rules) need a Super Admin or an employee covering
+    every store (platform-admin requireGlobal, _platform_require_all_stores); platform_setting_save takes only billing,
+    access_rules, credits, security, retention, ai_assistant and email_service (the rest have their own pages); store access
+    is changed only by a Super Admin and never for oneself, a Super Admin's record and a new Super Admin's approval only by a
+    Super Admin; negative prices refused (and not-valid checks on subscriptions and plans), billing_run skips a subscription
+    that fails and goes on; one person's manual credit grants to a store and type add up over 24 hours for the approval
+    threshold; a new Custom AI address needs its key again; staff limited to some stores see only those stores in the status
+    preview, automations (test, run log; notifying stores needs announcement rights and every store), incidents,
+    announcements, the security log and order fees; store health hides billing signals without subscriptions view.
+    Next: groups E, F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner. The owner said on
+    18 Dec 2026: push each group when done, no need to ask.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
