@@ -61,22 +61,19 @@ export default function MarketingHome() {
         <section className="relative -mt-[65px] overflow-hidden" id="product">
           <div className="site-sky absolute inset-x-0 top-0 h-[78%] sm:h-[82%]" aria-hidden="true">
             {/* A soft blue over the top keeps the white words readable over bright clouds. */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(16_44_130/0.38)_0%,rgb(16_44_130/0.16)_45%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(18_52_170/0.55)_0%,rgb(26_70_200/0.32)_40%,rgb(33_66_231/0.12)_62%,transparent_80%)]" />
             <div className="site-sky-fade absolute inset-x-0 bottom-0 h-48" />
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-32 text-center sm:pt-40 lg:pt-44">
-            <p className="inline-flex h-7 items-center gap-2 rounded-full bg-white/15 px-3 text-[12px] font-medium text-white ring-1 ring-white/35 backdrop-blur-md">
-              <span className="size-1.5 rounded-full bg-white" />For cash on delivery sellers in Bangladesh
-            </p>
-            <h1 className="mx-auto mt-6 max-w-[860px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-white [text-shadow:0_1px_24px_rgb(10_30_90/0.25)] sm:text-[64px] sm:leading-[1.03]">
+            <h1 className="mx-auto max-w-[760px] text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-white [text-shadow:0_1px_24px_rgb(10_30_90/0.25)] sm:text-[52px] sm:leading-[1.05]">
               Order management for COD sellers in Bangladesh
             </h1>
-            <p className="mx-auto mt-6 max-w-[36rem] text-[17px] leading-relaxed text-white/90 sm:text-[19px]">
+            <p className="mx-auto mt-5 max-w-[34rem] text-[15px] leading-relaxed text-white/90 sm:text-[17px]">
               Orders, calls, couriers, fraud checks and stock for online sellers on Facebook, Shopify and WooCommerce, from the first message to a delivered parcel
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/start" className="inline-flex h-11 items-center rounded-full bg-white px-6 text-sm font-medium text-[#0e1525] shadow-[0_8px_24px_-10px_rgb(10_30_90/0.5)] transition-colors hover:bg-white/90">Start for free</Link>
-              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"><PlayCircle className="size-4" />Watch the tour · 0:38</a>
+              <Link to="/start" className="inline-flex h-11 items-center rounded-[7px] bg-white px-6 text-sm font-medium text-[#0e1525] shadow-[0_8px_24px_-10px_rgb(10_30_90/0.5)] transition-colors hover:bg-white/90">Start for free</Link>
+              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[7px] bg-white/15 px-5 text-sm font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"><PlayCircle className="size-4" />Watch the tour · 0:38</a>
             </div>
             <div className="mt-7 flex flex-wrap justify-center gap-2 text-[13px] text-(--s-fg2)">
               <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/90 pr-3 pl-2 text-[#3d4657] shadow-sm">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={18} />)}Steadfast, Pathao, RedX and Carrybee</span>
@@ -188,8 +185,8 @@ export default function MarketingHome() {
           <Reveal className="mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#2142e7] px-6 py-16 text-center text-white sm:py-24">
             <h2 className="mx-auto max-w-3xl text-[34px] leading-[1.06] font-medium tracking-[-0.03em] text-balance sm:text-[52px]">From the first order to a delivered parcel</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/start" className="inline-flex h-11 items-center rounded-full bg-white px-6 text-sm font-medium text-[#1a2b8f] transition-colors hover:bg-white/90">Start for free</Link>
-              <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-medium text-white ring-1 ring-white/35 transition-colors hover:bg-white/20"><MessageCircle className="size-4" />Contact us</Link>
+              <Link to="/start" className="inline-flex h-11 items-center rounded-[7px] bg-white px-6 text-sm font-medium text-[#1a2b8f] transition-colors hover:bg-white/90">Start for free</Link>
+              <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-[7px] bg-white/10 px-5 text-sm font-medium text-white ring-1 ring-white/35 transition-colors hover:bg-white/20"><MessageCircle className="size-4" />Contact us</Link>
             </div>
           </Reveal>
         </section>
@@ -278,7 +275,7 @@ function Pricing() {
                   {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-accent)" strokeWidth={1.75} />{f}</li>)}
                 </ul>
                 <Link to={`/start?plan=${encodeURIComponent(p.code)}`}
-                  className={cn('mt-6 rounded-full px-4 py-2.5 text-center text-sm font-medium btn-3d', highlight ? 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d-site' : 'border border-(--s-line-strong) text-(--s-fg2) hover:bg-(--s-tint) btn-3d-site-ghost')}>Choose {p.name}</Link>
+                  className={cn('mt-6 rounded-[7px] px-4 py-2.5 text-center text-sm font-medium btn-3d', highlight ? 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d-site' : 'border border-(--s-line-strong) text-(--s-fg2) hover:bg-(--s-tint) btn-3d-site-ghost')}>Choose {p.name}</Link>
               </div>
             )
           })}

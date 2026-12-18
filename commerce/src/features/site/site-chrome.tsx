@@ -128,7 +128,7 @@ export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
         <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap lg:ml-4">
           <ThemeToggle onSky={sky} />
           <Link to="/admin/login" className={cn('hidden px-2 text-[14px] transition-colors sm:inline', sky ? 'text-white/85 hover:text-white' : 'text-(--s-muted) hover:text-(--s-fg)')}>Log in</Link>
-          <Link to="/start" className={cn('inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors',
+          <Link to="/start" className={cn('inline-flex h-9 items-center rounded-[7px] px-4 text-[13px] font-medium transition-colors',
             sky ? 'bg-white text-[#0e1525] hover:bg-white/90' : 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site')}>Sign up</Link>
           <button type="button" className={cn('grid size-8 place-items-center lg:hidden', sky && 'text-white')} aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X className="size-4" /> : <Menu className="size-4" />}</button>
         </div>
