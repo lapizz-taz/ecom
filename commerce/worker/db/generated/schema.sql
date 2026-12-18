@@ -5325,6 +5325,14 @@ CREATE TABLE push_subscriptions (
   CONSTRAINT push_subscriptions_merchant_id_endpoint_key UNIQUE (merchant_id, endpoint)
 ) STRICT;
 
+CREATE TABLE rate_limits (
+  "key" TEXT NOT NULL,
+  window_start TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', window_start) = window_start),
+  hits INTEGER DEFAULT 0 NOT NULL,
+  PRIMARY KEY ("key"),
+  CONSTRAINT rate_limits_key_check CHECK (length("key") >= 1 AND length("key") <= 200)
+) STRICT;
+
 CREATE TABLE rider_cash_ledger (
   id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -7147,6 +7155,8 @@ CREATE INDEX push_alerts_pending_idx ON push_alerts (merchant_id, id) WHERE (sen
 CREATE INDEX push_outbox_pending_idx ON push_outbox (merchant_id, id) WHERE (sent_at is null);
 
 CREATE INDEX push_subscriptions_user_idx ON push_subscriptions (merchant_id, user_id);
+
+CREATE INDEX rate_limits_window_idx ON rate_limits (window_start);
 
 CREATE INDEX rider_cash_ledger_merchant_idx ON rider_cash_ledger (merchant_id);
 

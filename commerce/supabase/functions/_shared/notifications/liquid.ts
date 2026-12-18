@@ -404,9 +404,19 @@ function compare(op: string, a: unknown, b: unknown): boolean {
   }
 }
 
+/** What a comparison costs: the strings it reads (a long string compared in a loop is real work, #44). */
+const cost = (v: unknown): number => (v instanceof SafeHtml ? v.html.length : typeof v === 'string' ? v.length : 1)
+
 function test(scopes: Scope[], c: Cond, ctx: Ctx): boolean {
+  if (++ctx.steps > MAX_STEPS) throw new LiquidError('the template does too much work (loops are too long)')
   switch (c.t) {
-    case 'cmp': return compare(c.op, lookup(scopes, c.a, ctx), lookup(scopes, c.b, ctx))
+    case 'cmp': {
+      const a = lookup(scopes, c.a, ctx)
+      const b = lookup(scopes, c.b, ctx)
+      ctx.work += cost(a) + cost(b)
+      if (ctx.work > MAX_WORK) throw new LiquidError('the template does too much work (its values are too long)')
+      return compare(c.op, a, b)
+    }
     case 'truthy': return truthy(lookup(scopes, c.a, ctx))
     case 'and': return test(scopes, c.a, ctx) && test(scopes, c.b, ctx)
     default: return test(scopes, c.a, ctx) || test(scopes, c.b, ctx)

@@ -60,7 +60,7 @@ describe('tenancy: structure', () => {
       // the assistant's call back for product photos still to send (ai_kick) reads the cron secret, after checking
       // the conversation is the calling store's; the public parcel tracking page (track_parcel) finds an Own Delivery
       // parcel by its code alone and returns only what the page shows.
-      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(132)
+      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(134)
     }))
 
   it('turns existing data into Merchant #1', () =>

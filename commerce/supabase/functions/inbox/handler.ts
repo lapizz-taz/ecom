@@ -41,7 +41,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { isCronRequest } from '../_shared/cron.ts'
-import { handle, HttpError, json, readJson, readText } from '../_shared/http.ts'
+import { clientIp, handle, HttpError, json, rateLimit, readJson, readText } from '../_shared/http.ts'
 import { attachmentType, commentAction, type CommentOp, failureText, fetchPost, fetchRecentPosts, hint, InboxGraph, inboxChannelKey, type OutgoingFile, type PostDetails, sendFailure, sendMessage } from '../_shared/inbox/meta.ts'
 import {
   type CommentAiInput, commentAiInput, type CommentDecision, type CommentFacts, type CommentRules, commentWriter, decideComment, type Removal, SAMPLE_COMMENTS,
@@ -881,11 +881,15 @@ async function webchat(req: Request): Promise<Response> {
   const input = parse(webchatSchema, await readJson(req, 8 * 1024))
   const admin = adminClient(merchantId)
   const thread = await webchatThreadKey(input.secret)
+  const ip = clientIp(req)
   if (input.action === 'poll') {
+    rateLimit(`webchat-poll:${ip}`, 120)
     return json(req, await rpc(admin, 'webchat_thread', { p_thread_key: thread, p_after: input.after ?? null }))
   }
+  // One visitor cannot flood a store's inbox (and its assistant): the database counts new chats per address and per store too.
+  rateLimit(`webchat:${ip}`, 20)
   const r = await rpc<{ conversation_id: string; message_id: string }>(admin, 'webchat_ingest', {
-    p: { thread_key: thread, text: input.text, name: input.name ?? null, phone: input.phone ?? null, page: input.page ?? null },
+    p: { thread_key: thread, text: input.text, name: input.name ?? null, phone: input.phone ?? null, page: input.page ?? null, ip },
   })
   const app0 = await metaApp()
   // The store's automations first, then the assistant (as for Messenger), else the keyword auto replies.
@@ -1151,6 +1155,10 @@ export default (
       }
 
       case 'ai_preview': {
+        // The test chat runs the platform's AI model: a daily allowance per store (#152).
+        await rpc(admin, 'ai_preview_quota', {}).catch((e: Error) => {
+          if (/RATE_LIMITED/.test(e.message)) throw new HttpError(429, 'The test chat has been used a lot today. Try again tomorrow.', 'RATE_LIMITED')
+        })
         try {
           return json(req, await previewTurn(staff.client, admin, {
             platform: input.platform, phone: input.phone ?? null, messages: input.messages,

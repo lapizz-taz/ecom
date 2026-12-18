@@ -1791,7 +1791,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     only to the order just made from them (or with orders.update), audited; a signed-in customer no longer reads staff
     fields on their own customer row (customers_self_read dropped); finance entries name only this store's orders,
     customers and suppliers; the packing label-run columns are readable like the other order columns.
-    Next: groups F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group F, limits on public forms, chat and tracking (built 18 Dec 2026; SQL 51
+    `20261231003900_security_public_limits.sql`, safe to run again, run after SQL 50; the code works without it): one
+    counter table (rate_limits, _rate_hit, counted atomically) gives limits per visitor address (IPv6 by its /64,
+    _request_net), per phone and per store. Website chat: 40 messages per address in 10 minutes, 3 new chats per address
+    an hour, 60 new chats per store in 10 minutes. Order tracking: 30 tries per address in 10 minutes, 30 per phone an
+    hour ("too many tries"). The store's contact form: 5 per address an hour, 3 per reply address, 60 per store in 10
+    minutes. Visits: 300 per visit, 600 per address an hour, only the store's own products. New carts: 20 per address,
+    2,000 per store an hour. New checkout leads: 20 per address, 5 per phone an hour (the checkout passes the address).
+    The platform contact form: 5 per network an hour before the overall cap (now 300 in 10 minutes). Sign-up requests:
+    a phone counts per network, so nobody blocks another person's number. The test chat: 300 answers a store a day.
+    Ticket replies 30 an hour per person; one data erasure request a day; the error log 30 a minute and 500 a day per
+    person; Cloud Calling telemetry 30 a minute and 3,000 a day per agent. Plan limits, credit purchases, test e-mails
+    (and Fullfilio's daily e-mail limit), knowledge files, automations, trained photos and approved answers are counted
+    under a lock. The orders dashboard takes at most 370 days, reports three years. Up to 300 saved training versions,
+    and saving with no change adds no copy. A live commenter holds at most 10 of a code and 30 open claims; a chat or
+    phone at most 3 upcoming bookings; one payment-failed message per order a day. The old storefront event function is
+    closed to visitors (nothing in the app used it). Liquid conditions count against the template's work budget.
+    Already in place, not changed: cart reminders go once per recipient a day; the best-selling sort reads 90 days on an
+    index. Tests: `security-public-limits.test.ts` (5).
+    Next: groups G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):

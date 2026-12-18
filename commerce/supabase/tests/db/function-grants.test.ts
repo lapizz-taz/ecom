@@ -16,7 +16,7 @@ const VISITOR_FUNCTIONS = [
   'storefront_list_products', 'storefront_mode', 'storefront_quote', 'storefront_resolve', 'storefront_resolve_slug',
   // The store's public SEO: a page's head, sitemap.xml and robots.txt (public data of the store asked for).
   'storefront_page', 'storefront_robots', 'storefront_seo', 'storefront_sitemap',
-  'submit_contact_message', 'track_order', 'track_parcel', 'track_storefront_event', 'track_visit_event',
+  'submit_contact_message', 'track_order', 'track_parcel', 'track_visit_event',
 ].sort()
 
 /** Internal helpers that take a merchant id: reached through SECURITY DEFINER functions and the service role only. */

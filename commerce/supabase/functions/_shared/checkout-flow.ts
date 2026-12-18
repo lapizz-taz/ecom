@@ -142,6 +142,8 @@ export async function quoteCart(admin: SupabaseClient, input: QuoteInput, ctx: Q
         subtotal: quote.subtotal,
         total: quote.total,
         attribution: input.attribution,
+        // The database limits new leads per visitor address (#111).
+        ip: ctx.ip,
       },
     }).catch((error) => logEvent({ level: 'WARN', category: 'FUNCTION', source: 'checkout', message: 'Could not save the incomplete checkout', error }))
   }
