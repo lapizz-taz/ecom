@@ -1,5 +1,5 @@
 {
-  "migrations": 287,
-  "last": "20261231004100_security_couriers_ads.sql",
-  "sha256": "1c6d0655c113151ab90019704ee2cd51055fdf5e78e296c6b0a6da8e7a7995ff"
+  "migrations": 288,
+  "last": "20261231004200_security_orders_stock.sql",
+  "sha256": "518e83a358c7b538cb4a9a08a7ee52c0237434d797d52ccd61cd453c717d8ed4"
 }
