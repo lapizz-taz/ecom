@@ -42,7 +42,7 @@ import { FraudDetectionService, type FraudSettings, loadFraudProviders } from '.
 import { handle, HttpError, json, readJson, readText } from '../_shared/http.ts'
 import { logEvent } from '../_shared/monitoring.ts'
 import { parse } from '../_shared/schemas.ts'
-import { appBase, storefrontBase } from '../_shared/storefront.ts'
+import { appBase, safeReturnTo, storefrontBase } from '../_shared/storefront.ts'
 import { adminClient, forEachMerchant, getSettings, merchantFor, merchantOf, requireStaff, rpc } from '../_shared/supabase.ts'
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
@@ -423,7 +423,7 @@ const page = (title: string, body: string, status = 400) => new Response(
   { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
 
 function back(to: string, params: Record<string, string>): Response {
-  const url = new URL(to)
+  const url = new URL(safeReturnTo(to))
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
   return new Response(null, { status: 302, headers: { Location: url.toString(), 'Cache-Control': 'no-store' } })
 }

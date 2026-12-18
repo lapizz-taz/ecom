@@ -18,6 +18,7 @@ import { handle, HttpError, json, readJson } from '../_shared/http.ts'
 import { logEvent } from '../_shared/monitoring.ts'
 import { parse } from '../_shared/schemas.ts'
 import { adminClient, forEachMerchant, merchantFor, requireStaff, rpc } from '../_shared/supabase.ts'
+import { safeReturnTo } from '../_shared/storefront.ts'
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
 
@@ -86,7 +87,7 @@ const page = (title: string, body: string, status = 400) => new Response(
   { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
 
 function back(returnTo: string, params: Record<string, string>): Response {
-  const url = new URL(returnTo)
+  const url = new URL(safeReturnTo(returnTo))
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
   return new Response(null, { status: 302, headers: { Location: url.toString(), 'Cache-Control': 'no-store' } })
 }

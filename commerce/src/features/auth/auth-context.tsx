@@ -10,6 +10,7 @@ import { getMyAccess } from '@/services/users'
 import { disablePush } from '@/services/push'
 import { supabase } from '@/lib/supabase'
 import { clearLeaving, isLeaving, isSignInPath, leavingLeft, markLeaving, signOutMark } from './sign-out-mark'
+import { forgetDeviceData } from '@/lib/device-data'
 import type { MyAccess } from '@/types/domain'
 
 interface AuthState {
@@ -130,6 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         leavingHere.current = true
         markLeaving()
+        // Customers' phones in recent searches and the AI test chats stay with the person, not the device (#62, #149).
+        forgetDeviceData()
         setSigningOut(true)
         try {
           // New-order notifications belong to the person signed in on this device (not waited on for more than 1.5 s).

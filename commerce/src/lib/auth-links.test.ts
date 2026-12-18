@@ -13,10 +13,12 @@ describe('auth link errors', () => {
     expect(e?.message).toMatch(/expired or was already used/)
   })
 
-  it('reads errors from the query too and keeps other descriptions', () => {
+  it('reads errors from the query too, and never shows text from the address', () => {
     expect(readAuthLinkError(at('', '?error=server_error&error_description=Unable+to+send+email'))).toMatchObject({
-      code: 'server_error', expired: false, message: 'Unable to send email',
+      code: 'server_error', expired: false, message: 'This link could not be used. Ask for a new one below.',
     })
+    const phishing = readAuthLinkError(at('', '?error=server_error&error_description=Account+suspended,+WhatsApp+01700000000'))
+    expect(phishing?.message).not.toMatch(/suspended|0170/)
   })
 
   it('returns nothing for a normal sign-in link', () => {

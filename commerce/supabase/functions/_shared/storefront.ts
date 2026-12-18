@@ -97,6 +97,23 @@ export function appBase(req?: Request): string {
   return isLocalBackend() ? LOCAL_APP : missing('The app address')
 }
 
+/**
+ * Where a sign-in with another service (Shopify, WooCommerce, Google, TikTok) sends the person back: only an
+ * /admin page on Fullfilio's own address (APP_URL / PLATFORM_URL or an allow-listed origin). Anything else goes to
+ * the admin's home, so the platform's callback can never send someone to another site (#69, #86, #87).
+ */
+export function safeReturnTo(raw: string | null | undefined): string {
+  const base = appBase()
+  try {
+    const u = new URL(raw ?? '')
+    const own = u.origin === new URL(base).origin || ((u.protocol === 'https:' || isLocalBackend()) && originAllowed(u.origin))
+    if (own && !u.username && !u.password && (u.pathname === '/admin' || u.pathname.startsWith('/admin/'))) return u.toString()
+  } catch {
+    // not a web address
+  }
+  return `${base.replace(/\/+$/, '')}/admin`
+}
+
 /** True only when the origin is named in ALLOWED_ORIGINS (an exact list, never "*"). */
 function originAllowed(origin: string): boolean {
   if (isLocalBackend()) return true

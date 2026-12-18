@@ -30,9 +30,10 @@ export function readAuthLinkError(loc: Pick<Location, 'hash' | 'search'> = windo
   return {
     code,
     expired,
+    // Fixed words only: text from the address is never shown, so a link cannot put someone's message on our page (#60).
     message: expired
       ? 'This link has expired or was already used. Ask for a new one below.'
-      : description || 'This link could not be used. Ask for a new one below.',
+      : 'This link could not be used. Ask for a new one below.',
   }
 }
 

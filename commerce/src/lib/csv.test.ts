@@ -7,7 +7,12 @@ describe('CSV exports', () => {
     const csv = toCsv([{ v: '=HYPERLINK("http://x.test","Open")' }, { v: '+8801711' }, { v: '@SUM(A1)' }, { v: '-12.5' }, { v: '\t=1' }, { v: 'Karim' }],
       [{ header: 'Value', value: (r: { v: string }) => r.v }])
     const lines = csv.replace(/^﻿/, '').split('\r\n')
-    expect(lines).toEqual(['Value', `"'=HYPERLINK(""http://x.test"",""Open"")"`, "'+8801711", "'@SUM(A1)", '-12.5', "'\t=1", 'Karim'])
+    expect(lines).toEqual(['Value', `"'=HYPERLINK(""http://x.test"",""Open"")"`, "'+8801711", "'@SUM(A1)", '-12.5', `"'\t=1"`, 'Karim'])
+  })
+
+  it('quotes a cell with ";" so a spreadsheet that splits on it never runs the part after it', () => {
+    const csv = toCsv([{ v: 'Karim;=HYPERLINK("http://x.test")' }], [{ header: 'Value', value: (r: { v: string }) => r.v }])
+    expect(csv.replace(/^\uFEFF/, '').split('\r\n')[1]).toBe(`"Karim;=HYPERLINK(""http://x.test"")"`)
   })
 
   it('writes abandoned checkouts through the same guard: what the shopper typed stays text', () => {

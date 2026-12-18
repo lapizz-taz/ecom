@@ -11,7 +11,9 @@ function cell(value: unknown): string {
   const text = value instanceof Date ? value.toISOString() : typeof value === 'object' ? JSON.stringify(value) : String(value)
   // Guard against formula injection when the file is opened in a spreadsheet.
   const safe = /^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text) ? `'${text}` : text
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  // Quoted when it holds a comma, ";" or a tab too: a spreadsheet set to split on those would otherwise cut the
+  // cell and a formula after the cut would run (#148).
+  return /[",;\t\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
 export function toCsv<T>(rows: T[], columns: CsvColumn<T>[]): string {

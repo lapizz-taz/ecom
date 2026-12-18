@@ -65,15 +65,18 @@ export function AdPlatformPage({ platform }: { platform: AdPlatform }) {
   const overview = useQuery({ queryKey: ['ads', platform, 'overview'], queryFn: () => adPlatformOverview(platform) })
 
   // Back from the platform's consent screen.
+  // Only a connection this browser started shows a message, and only in the app's own words: text in the
+  // address is never shown, so a link cannot put someone's words in the admin (#61).
   useEffect(() => {
-    if (state.connected) {
+    if (!state.connected && !state.error) return
+    const started = takeAdConnectMark(platform)
+    if (started && state.connected) {
       toast.success(`${info.name} connected. Choose the accounts to sync; the last 30 days are on their way.`)
       void queryClient.invalidateQueries({ queryKey: ['ads', platform] })
-      update({ connected: '', tab: 'connection' })
-    } else if (state.error) {
-      toast.error(state.error)
-      update({ error: '', tab: 'connection' })
+    } else if (started) {
+      toast.error(`${info.name} was not connected. Try again and allow access on ${info.name}'s screen.`)
     }
+    update({ connected: '', error: '', tab: 'connection' })
   }, [state.connected, state.error, info.name, platform, queryClient, update])
 
   return (
@@ -207,7 +210,7 @@ function Connection({ platform, overview, loading, error }: {
   const connect = useMutation({
     meta: { silent: true },
     mutationFn: () => adAuthUrl(platform, `${window.location.origin}/admin/marketing/${platform}?tab=connection`),
-    onSuccess: (r) => { window.location.href = r.url },
+    onSuccess: (r) => { markAdConnect(platform); window.location.href = r.url },
     onError: (e) => toast.error((e as Error).message),
   })
   const disconnect = useMutation({
@@ -480,4 +483,22 @@ function ExpensesTable({ rows, loading, error }: { rows: AdDayRow[]; loading: bo
         empty={<EmptyState title="No spend in this period" />} />
     </div>
   )
+}
+
+const AD_CONNECT_MARK = 'fullfilio-ad-connect:'
+
+/** This browser is on its way to the platform's consent screen (20 minutes at most). */
+function markAdConnect(platform: string) {
+  try { sessionStorage.setItem(AD_CONNECT_MARK + platform, String(Date.now())) } catch { /* private mode: no message on return */ }
+}
+
+/** True once, when this browser started the connection that just came back. */
+function takeAdConnectMark(platform: string): boolean {
+  try {
+    const at = Number(sessionStorage.getItem(AD_CONNECT_MARK + platform) ?? 0)
+    sessionStorage.removeItem(AD_CONNECT_MARK + platform)
+    return at > 0 && Date.now() - at < 20 * 60_000
+  } catch {
+    return false
+  }
 }
