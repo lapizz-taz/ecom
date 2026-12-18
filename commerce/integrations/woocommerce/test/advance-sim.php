@@ -49,6 +49,23 @@ class SimSession {
 class SimWC { public $session; public $cart = null; public function __construct() { $this->session = new SimSession(); } }
 $GLOBALS['WC'] = new SimWC();
 function WC() { return $GLOBALS['WC']; }
+// 1.7.0: the order is being placed while one of these hooks runs; counters live in the database.
+$GLOBALS['DOING'] = '';
+function doing_action( $h ) { return $GLOBALS['DOING'] === $h; }
+function wp_unslash( $v ) { return $v; }
+function apply_filters( $n, $v ) { return $v; }
+function wp_rand( $a, $b ) { return 1; }
+class SimDB {
+	public $options = 'wp_options';
+	public $rows    = array();
+	public function prepare( $sql, ...$a ) { foreach ( $a as $x ) { $sql = preg_replace( '/%s/', "'" . $x . "'", $sql, 1 ); } return $sql; }
+	public function query( $sql ) { if ( preg_match( "/VALUES \('([^']+)'/", $sql, $m ) ) { $this->rows[ $m[1] ] = ( $this->rows[ $m[1] ] ?? 0 ) + 1; } return 1; }
+	public function get_var( $sql ) { return preg_match( "/option_name = '([^']+)'/", $sql, $m ) ? ( $this->rows[ $m[1] ] ?? null ) : null; }
+	public function get_col( $sql ) { return array(); }
+}
+$GLOBALS['wpdb'] = new SimDB();
+$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+require __DIR__ . '/../fullfilio-connect/includes/class-ffc-net.php';
 
 require __DIR__ . '/../fullfilio-connect/includes/class-ffc-settings.php';
 require __DIR__ . '/../fullfilio-connect/includes/class-ffc-checkout.php';
@@ -165,6 +182,31 @@ check( 'a pending answer is kept for 30 seconds only', 30 === $GLOBALS['TTL'][ $
 answer( array( 'decision' => 'allow', 'reason' => 'ALLOW', 'level' => array( 'tier' => 'GOOD' ) ) );
 FFC_Checkout::decision( '01866666666', 1370, 'cod', '' );
 check( 'a real answer is kept for 10 minutes', 600 === $GLOBALS['TTL'][ array_keys( $GLOBALS['TRANSIENTS'] )[0] ] );
+
+echo "Placing the order asks again (1.7.0)\n";
+$GLOBALS['TRANSIENTS'] = array();
+$GLOBALS['CALLS']      = array();
+answer( array( 'decision' => 'allow', 'reason' => 'ALLOW', 'level' => array( 'tier' => 'GOOD' ) ) );
+FFC_Checkout::decision( '01877777777', 1370, '', '' ); // while typing: remembered
+answer( array( 'decision' => 'block', 'reason' => 'BLOCK_LIST', 'message' => 'Blocked.' ) ); // blocked since
+$typing = FFC_Checkout::decision( '01877777777', 1370, '', '' );
+check( 'while typing, the remembered answer is used', 'allow' === $typing['decision'] && 1 === count( $GLOBALS['CALLS'] ) );
+$r = new ReflectionProperty( 'FFC_Checkout', 'answers' );
+$r->setAccessible( true );
+$r->setValue( null, array() ); // a new request
+$GLOBALS['DOING'] = 'woocommerce_after_checkout_validation';
+$placed = FFC_Checkout::decision( '01877777777', 1370, 'cod', 'Mirpur' );
+check( 'placing the order asks Fullfilio again and is refused', 'block' === $placed['decision'] && 2 === count( $GLOBALS['CALLS'] ) );
+FFC_Checkout::decision( '01877777777', 1370, 'cod', 'Mirpur' );
+check( 'the shield and the advance rules in one placement ask once', 2 === count( $GLOBALS['CALLS'] ) );
+check( 'the address sent is the visitor\'s', '203.0.113.9' === $GLOBALS['CALLS'][1][1]['ip'] );
+$pl = new ReflectionProperty( 'FFC_Checkout', 'placed' );
+$pl->setAccessible( true );
+check( 'the placed answer is kept for the order', 'block' === $pl->getValue()['decision'] );
+$GLOBALS['DOING'] = '';
+$ck = new ReflectionMethod( 'FFC_Checkout', 'cache_key' );
+$ck->setAccessible( true );
+check( 'the remembered answer depends on the delivery charge', $ck->invoke( null, '01877777777', 1370, 60 ) !== $ck->invoke( null, '01877777777', 1370, 120 ) );
 
 echo "\n$ok passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

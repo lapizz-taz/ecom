@@ -294,20 +294,14 @@ class FFC_Tracking {
 		if ( ! self::any_on() || ! self::server_on( $s ) || ! in_array( $ev, self::FUNNEL, true ) || ! preg_match( '/^[A-Za-z0-9_.-]{8,64}$/', $id ) ) {
 			self::beacon_reply( false );
 		}
-		$ip = class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' );
-		// Limits: a site-wide cap per minute (one reused row, so spoofed IPs cannot fill the
-		// database) and, with a persistent object cache, 60 events per visitor IP per 5 minutes.
+		$ip     = FFC_Net::client_ip();
 		$minute = gmdate( 'YmdHi' );
-		$stats  = self::stats();
-		if ( $stats['m'] === $minute && $stats['n'] >= (int) apply_filters( 'ffc_server_events_per_minute', 600 ) ) {
+		// Limits, counted before anything is sent and in one SQL statement each (requests arriving
+		// together cannot all slip under them): 60 events per visitor address in 5 minutes, and a
+		// site-wide cap per minute.
+		if ( ! FFC_Net::hit( 'beacon:' . FFC_Net::bucket( $ip ), 60, 5 * MINUTE_IN_SECONDS )
+			|| ! FFC_Net::hit( 'beacon:site', (int) apply_filters( 'ffc_server_events_per_minute', 600 ), MINUTE_IN_SECONDS ) ) {
 			self::beacon_reply( false );
-		}
-		if ( wp_using_ext_object_cache() ) {
-			$ik = 'ip_' . md5( (string) $ip );
-			wp_cache_add( $ik, 0, 'ffc_px', 5 * MINUTE_IN_SECONDS );
-			if ( (int) wp_cache_incr( $ik, 1, 'ffc_px' ) > 60 ) {
-				self::beacon_reply( false );
-			}
 		}
 		// Each event id once. The browser never sends an id twice; this also stops a replayed
 		// request. Meta and TikTok drop a repeated event id themselves as well.

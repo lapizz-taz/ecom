@@ -64,6 +64,10 @@ class FFC_Settings {
 		if ( 0 !== stripos( $endpoint, 'https://' ) && ! ( defined( 'FFC_ALLOW_HTTP' ) && FFC_ALLOW_HTTP ) ) {
 			return new WP_Error( 'ffc_https', __( 'Fullfilio must be reached over HTTPS.', 'fullfilio-connect' ) );
 		}
+		// A public address only: not this server, its private network or an odd port.
+		if ( ! ( defined( 'FFC_ALLOW_HTTP' ) && FFC_ALLOW_HTTP ) && ! wp_http_validate_url( $endpoint ) ) {
+			return new WP_Error( 'ffc_endpoint', __( 'The Fullfilio address must be a public https address.', 'fullfilio-connect' ) );
+		}
 		if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $channel_id ) ) {
 			return new WP_Error( 'ffc_channel', __( 'The store id is not valid.', 'fullfilio-connect' ) );
 		}

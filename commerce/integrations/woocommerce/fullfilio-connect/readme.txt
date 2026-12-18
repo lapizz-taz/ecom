@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 WC requires at least: 7.8
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 
 Connects your WooCommerce store to Fullfilio.
@@ -35,6 +35,14 @@ Works with the classic and the block checkout, and with WooCommerce's order stor
 The plugin sends Fullfilio the order and checkout details your staff need to process orders (customer name, phone, address, cart) and the visit information listed above. When you turn on ad tracking, your own server also sends the ad platforms you chose (Meta, TikTok, Google) the shop events, with customer details hashed. It sends nothing to any other service.
 
 == Changelog ==
+
+= 1.7.0 =
+* Security update. The visitor's address is read the safe way: a forwarded address is believed only when the request came through Cloudflare or a proxy on your own server or network (add others with the ffc_trusted_proxies filter), so a visitor can no longer pretend to be someone else to get around the limits.
+* The order shield asks Fullfilio again when the order is placed, so a number, address or visitor blocked while the customer was on the checkout is refused. The answer remembered while typing now also depends on the delivery charge.
+* Cloudflare Turnstile now protects the block checkout too, not only the classic one, and orders placed with the block checkout count towards the hourly limit per visitor.
+* Limits that hold when many requests arrive at once: unfinished checkouts (per visitor and for the whole site), courier record lookups for the advance (per visitor, and at most 250 an hour for the site) and the ad tracking route (per visitor and per minute) are counted in one step in the database.
+* The plugin only talks to Fullfilio at a public https address, and only a site administrator can paste a connection code.
+* Click ids from ad links are checked before they go into a cookie, and the attribution cookie stays small.
 
 = 1.6.1 =
 * The checkout accepts the phone numbers customers really type: without the first 0 (1712345678), with an extra 0 after +880 (+880 01712345678), with +88 in front, in Bangla digits (০১৭১২৩৪৫৬৭৮), or two numbers in one field (the first is kept). The order keeps the clean 01XXXXXXXXX form, the same as in Fullfilio.

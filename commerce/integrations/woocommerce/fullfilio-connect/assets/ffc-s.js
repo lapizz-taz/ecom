@@ -63,7 +63,8 @@
     // Meta's own cookie formats; the pixel keeps them when they already exist.
     if (!/^fb\.\d\.\d+\.\d+$/.test(cookie('_fbp'))) setCookie('_fbp', 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9), 90)
     var fbclid = param('fbclid')
-    if (fbclid && cookie('_fbc').split('.').slice(3).join('.') !== fbclid) setCookie('_fbc', 'fb.1.' + Date.now() + '.' + fbclid, 90)
+    // Only a click id in Meta's own shape goes into the cookie (it is sent on to Meta).
+    if (fbclid && /^[A-Za-z0-9_-]{8,500}$/.test(fbclid) && cookie('_fbc').split('.').slice(3).join('.') !== fbclid) setCookie('_fbc', 'fb.1.' + Date.now() + '.' + fbclid, 90)
   }
 
   var started = false

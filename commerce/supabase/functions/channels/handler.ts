@@ -29,7 +29,7 @@ import {
   visitExtras,
 } from '../_shared/channels/shopify.ts'
 import { touchFrom } from '../_shared/channels/common.ts'
-import { connectionCode, leadToAbandoned, PLUGIN_SLUG, pluginEventSchema, verifyPluginRequest } from '../_shared/channels/woo-plugin.ts'
+import { connectionCode, leadToAbandoned, PLUGIN_SLUG, pluginEventSchema, verifyPluginRequest, visitorBucket } from '../_shared/channels/woo-plugin.ts'
 import { fulfillJob, inventoryJob, type Job, type Outcome, priceJob, wooFulfillJob } from '../_shared/channels/sync.ts'
 import {
   normalizeWooOrder, siteUrl, verifyWooWebhook, WOO_CANCEL_STATUSES, WOO_IMPORT_STATUSES, WOO_LOCATION, WooClient, wooAuthUrl, type WooOrder, wooStockFromWebhook,
@@ -117,6 +117,20 @@ const webhookUrl = (id: string) => `${fnBase()}/webhook/${id}`
 const secretKey = (id: string) => `channels.${id.replace(/-/g, '')}`
 const hint = (v: string) => `••••${v.slice(-4)}`
 const randomHex = (n = 32) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('')
+
+/**
+ * New WooCommerce keys: a store that changes its API keys (someone who had the old ones left)
+ * also gets a new webhook secret (the webhooks are updated with it during setup). The plugin's
+ * secret changes during pairing, and only once the plugin took the new one.
+ */
+function wooKeySecret(old: Secret, consumerKey: string, consumerSecret: string): { secret: Secret; rekey: boolean } {
+  const rekey = !!old.consumer_key && old.consumer_key !== consumerKey
+  return {
+    rekey,
+    secret: { mode: 'KEYS', consumer_key: consumerKey, consumer_secret: consumerSecret, webhook_secret: rekey || !old.webhook_secret ? randomHex() : old.webhook_secret, plugin_secret: old.plugin_secret ?? randomHex() },
+  }
+}
+
 const appName = () => env('CHANNEL_APP_NAME') ?? 'Fullfilio'
 
 async function secretOf(admin: SupabaseClient, id: string): Promise<Secret> {
@@ -159,7 +173,7 @@ function wooClient(c: Channel, s: Secret) {
 }
 
 /** Webhooks + the connection test; the channel ends CONNECTED only when nothing failed. */
-async function finishSetup(admin: SupabaseClient, c: Channel, actor: string | null, registerHooks = true) {
+async function finishSetup(admin: SupabaseClient, c: Channel, actor: string | null, registerHooks = true, rotatePlugin = false) {
   let s: Secret
   try {
     s = await credsOf(admin, c)
@@ -200,7 +214,7 @@ async function finishSetup(admin: SupabaseClient, c: Channel, actor: string | nu
     checks.push({ key: 'webhooks', label: 'Instant order updates', status: 'fail', detail: hookError })
   }
   // The plugin is optional: without it orders still arrive; the check is a warning, never a failure.
-  if (c.platform === 'WOOCOMMERCE' && checks.some((x) => x.key === 'api' && x.status === 'ok')) checks.push(await pairPlugin(admin, c, s))
+  if (c.platform === 'WOOCOMMERCE' && checks.some((x) => x.key === 'api' && x.status === 'ok')) checks.push(await pairPlugin(admin, c, s, rotatePlugin))
   const failed = checks.find((x) => x.status === 'fail')
   const channel = await rpc<Channel>(admin, 'channel_update', {
     p_id: c.id, p_actor: actor,
@@ -470,8 +484,9 @@ async function wooCallback(req: Request): Promise<Response> {
   if (!body.consumer_key || !body.consumer_secret) throw new HttpError(400, 'Keys missing', 'VALIDATION')
   const c = await channelOf(admin, taken.channel_id)
   const old = await secretOf(admin, c.id)
-  await storeSecret(admin, c.id, { mode: 'KEYS', consumer_key: body.consumer_key, consumer_secret: body.consumer_secret, webhook_secret: old.webhook_secret ?? randomHex(), plugin_secret: old.plugin_secret ?? randomHex() }, taken.created_by, `Woo ${hint(body.consumer_key)}`)
-  const done = await finishSetup(admin, c, taken.created_by)
+  const next = wooKeySecret(old, body.consumer_key, body.consumer_secret)
+  await storeSecret(admin, c.id, next.secret, taken.created_by, `Woo ${hint(body.consumer_key)}`)
+  const done = await finishSetup(admin, c, taken.created_by, true, next.rekey)
   if (body.key_permissions && body.key_permissions !== 'read_write') {
     await rpc(admin, 'channel_update', { p_id: c.id, p: { status: 'ERROR', last_error: `The keys are ${body.key_permissions}; Read/Write is needed for webhooks` } })
   }
@@ -618,11 +633,13 @@ async function pluginSecret(admin: SupabaseClient, c: Channel, s: Secret): Promi
 }
 
 /** Gives the store's plugin our address, its secret and its switches (with the store's API keys). */
-async function pairPlugin(admin: SupabaseClient, c: Channel, s0: Secret): Promise<Check> {
+async function pairPlugin(admin: SupabaseClient, c: Channel, s0: Secret, rotate = false): Promise<Check> {
   const label = 'Fullfilio Connect plugin'
   try {
-    const { s, secret } = await pluginSecret(admin, c, s0)
+    // Rotating: the plugin gets a new secret, kept here only once the plugin has it.
+    const { s, secret } = rotate && s0.plugin_secret ? { s: s0, secret: randomHex() } : await pluginSecret(admin, c, s0)
     const r = await wooClient(c, s).pluginPair({ endpoint: fnBase(), channel_id: c.id, secret, app_name: appName(), app_url: await appUrl(admin, c), app_logo: await appLogo(admin), config: pluginConfigOf(c) })
+    if (secret !== s.plugin_secret) await storeSecret(admin, c.id, { ...s, plugin_secret: secret }, null, s.consumer_key ? `Woo ${hint(s.consumer_key)}` : 'Woo plugin')
     await rpc(admin, 'channel_plugin_paired', { p_channel_id: c.id, p_ok: true, p_detail: `v${r.version}`, p_report: r.report ?? null })
     return { key: 'plugin', label, status: 'ok', detail: `Version ${r.version} connected: unfinished checkouts, attribution and instant orders` }
   } catch (error) {
@@ -652,13 +669,15 @@ interface CheckoutAnswer {
  * "unavailable": the store's policy for that decides, never a silent cash on delivery.
  */
 async function checkoutDecision(admin: SupabaseClient, c: Channel, d: { phone: string; total: number; address: string; ip: string; shipping?: number }, budgetMs: number) {
-  const args = { p_channel_id: c.id, p_phone: d.phone, p_ip: d.ip || null, p_address: d.address || null, p_total: d.total || null, p_shipping: d.shipping ?? null }
+  // The block list matches the address itself; the lookup cap counts its bucket (IPv6 by /64).
+  const ip = visitorBucket(d.ip)
+  const args = { p_channel_id: c.id, p_phone: d.phone, p_ip: ip === 'unknown' ? null : d.ip.trim(), p_address: d.address || null, p_total: d.total || null, p_shipping: d.shipping ?? null }
   const first = await rpc<CheckoutAnswer>(admin, 'channel_checkout_decision', { ...args, p_check_id: null })
   if (first.decision === 'block' || first.reason === 'OFF') return first
   // A new courier lookup spends the store's lookups and the checkout is public: the same
   // per-visitor and per-store hourly limits as the hosted checkout (a saved check is free).
   const cached = await rpc<{ id: string | null } | null>(admin, 'recent_fraud_check', { p_phone: d.phone })
-  if (!cached?.id && !(await rpc<boolean>(admin, 'checkout_lookup_allowed', { p_ip: d.ip || '' }))) {
+  if (!cached?.id && !(await rpc<boolean>(admin, 'checkout_lookup_allowed', { p_ip: ip }))) {
     return rpc<CheckoutAnswer>(admin, 'channel_checkout_decision', { ...args, p_check_id: null, p_unavailable: true })
   }
   const check = fraudCheckFor(admin, d.phone, d.total, d.shipping).catch((error) => {
@@ -899,8 +918,9 @@ export default (
           if (!site) throw new HttpError(422, 'Enter the store address starting with https:// (WooCommerce needs a secure site)', 'VALIDATION')
           const c = await rpc<Channel>(admin, 'channel_upsert', { p: { platform: 'WOOCOMMERCE', shop_domain: site, auth_mode: 'KEYS' }, p_actor: actor })
           const old = await secretOf(admin, c.id)
-          await storeSecret(admin, c.id, { mode: 'KEYS', consumer_key: input.consumer_key, consumer_secret: input.consumer_secret, webhook_secret: old.webhook_secret ?? randomHex(), plugin_secret: old.plugin_secret ?? randomHex() }, actor, `Woo ${hint(input.consumer_key)}`)
-          const done = await finishSetup(admin, c, actor)
+          const next = wooKeySecret(old, input.consumer_key, input.consumer_secret)
+          await storeSecret(admin, c.id, next.secret, actor, `Woo ${hint(input.consumer_key)}`)
+          const done = await finishSetup(admin, c, actor, true, next.rekey)
           if (done.ok) background(syncChannel(admin, done.channel, 7))
           return json(req, done)
         }

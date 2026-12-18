@@ -12,8 +12,12 @@
     return m ? decodeURIComponent(m[1]) : null
   }
   function writeCookie(name, value) {
+    // Plain text only and a sane size: a long or odd link cannot fill the cookie header
+    // (a too-large cookie can stop every page of the store from loading for this visitor).
+    var encoded = encodeURIComponent(value)
+    if (encoded.length > 3000) return
     var secure = location.protocol === 'https:' ? '; Secure' : ''
-    document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=' + DAYS * 86400 + '; Path=/; SameSite=Lax' + secure
+    document.cookie = name + '=' + encoded + '; Max-Age=' + DAYS * 86400 + '; Path=/; SameSite=Lax' + secure
   }
 
   // --- attribution: first visit is kept; the latest visit with a campaign or click id replaces "last" ---
@@ -21,7 +25,11 @@
     try {
       var q = new URLSearchParams(location.search)
       var params = {}
-      PARAMS.forEach(function (k) { var v = q.get(k); if (v) params[k] = v.slice(0, 200) })
+      PARAMS.forEach(function (k) {
+        var v = (q.get(k) || '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, 200)
+        while (v && encodeURIComponent(v).length > 200) v = v.slice(0, -1) // Bangla text is 9 bytes a letter in a cookie
+        if (v) params[k] = v
+      })
       var ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer.slice(0, 300) : null
       var stored = null
       try { stored = JSON.parse(readCookie(cfg.cookie) || 'null') } catch (e) { stored = null }

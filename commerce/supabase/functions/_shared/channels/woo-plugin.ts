@@ -152,3 +152,21 @@ export function leadToAbandoned(l: PluginLead) {
     completed_at: null,
   }
 }
+
+/** One bucket per visitor address: an IPv6 address by its /64; anything that is not an address shares one bucket. */
+export function visitorBucket(ip: string): string {
+  const v = ip.trim().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '')
+  if (/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(v)) return v
+  if (v.includes(':') && /^[0-9a-f:.]{2,45}$/i.test(v)) {
+    const head = v.toLowerCase().split('::')
+    if (head.length > 2) return 'unknown'
+    const left = head[0] ? head[0].split(':') : []
+    const right = head.length === 2 && head[1] ? head[1].split(':') : []
+    if (right.some((g) => g.includes('.'))) right.splice(right.length - 1, 1, '0', '0')
+    const fill = head.length === 2 ? 8 - left.length - right.length : 0
+    const groups = [...left, ...Array(Math.max(0, fill)).fill('0'), ...right]
+    if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return 'unknown'
+    return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':') + '::/64'
+  }
+  return 'unknown'
+}

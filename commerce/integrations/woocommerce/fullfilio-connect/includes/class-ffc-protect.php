@@ -81,6 +81,8 @@ class FFC_Protect {
 		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'check_classic' ), 10, 2 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'check_blocks' ), 10, 2 );
 		add_action( 'woocommerce_checkout_order_created', array( __CLASS__, 'order_created' ), 5 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_processed' ), 5 );
+		add_action( 'woocommerce_blocks_loaded', array( __CLASS__, 'register_store_api' ) );
 	}
 
 	// --- phone ---------------------------------------------------------------------------------
@@ -164,12 +166,16 @@ class FFC_Protect {
 		if ( ( 'off' === $s['bot_mode'] && 'off' === $s['phone_mode'] ) || is_admin() || ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
 			return;
 		}
-		wp_enqueue_script( 'ffc-protect', FFC_URL . 'assets/ffc-protect.js', array(), FFC_VERSION, true );
+		// The block checkout's widget needs the checkout's data store (wp.data) loaded first.
+		$blocks = self::turnstile_on() && function_exists( 'has_block' ) && function_exists( 'wc_get_page_id' ) && has_block( 'woocommerce/checkout', wc_get_page_id( 'checkout' ) );
+		wp_enqueue_script( 'ffc-protect', FFC_URL . 'assets/ffc-protect.js', $blocks ? array( 'wp-data' ) : array(), FFC_VERSION, true );
 		wp_localize_script(
 			'ffc-protect',
 			'ffcProtect',
 			array(
 				'humanUrl'     => 'off' !== $s['bot_mode'] && class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'ffc_human' ) : '',
+				// The block checkout has no PHP hook by the button: the script draws the widget there.
+				'turnstile'    => $blocks ? $s['turnstile_site'] : '',
 				'phoneCheck'   => 'off' !== $s['phone_mode'],
 				'phoneMessage' => __( 'Please enter a valid Bangladeshi mobile number, for example 01712345678.', 'fullfilio-connect' ),
 			)
@@ -242,7 +248,7 @@ class FFC_Protect {
 		$reasons = array();
 		$session = function_exists( 'WC' ) && WC()->session ? WC()->session : null;
 		$ua      = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-		$ip      = class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : '';
+		$ip      = FFC_Net::client_ip();
 
 		if ( ! empty( $input['honeypot'] ) ) {
 			$score    += 100;
@@ -262,14 +268,15 @@ class FFC_Protect {
 			$reasons[] = $opened ? sprintf( 'sent %d s after opening the checkout', time() - $opened ) : 'checkout page never opened';
 		}
 		if ( $ip ) {
-			$key   = 'ffc_ip_' . md5( $ip );
-			$count = (int) get_transient( $key );
+			$count = FFC_Net::peek( 'orders:' . FFC_Net::bucket( $ip ), HOUR_IN_SECONDS );
 			if ( $count >= $s['ip_hourly'] ) {
 				$score    += 30;
 				$reasons[] = sprintf( '%d orders from this IP in the last hour', $count );
 			}
 		}
-		if ( self::turnstile_on() && ! empty( $input['classic'] ) ) {
+		// Both checkouts: the classic form posts the widget's token, the block checkout sends it as
+		// this plugin's extension data (assets/ffc-protect.js).
+		if ( self::turnstile_on() ) {
 			$ok = self::turnstile_ok( (string) ( $input['turnstile'] ?? '' ), $ip );
 			if ( false === $ok ) {
 				$score    += 100;
@@ -279,13 +286,51 @@ class FFC_Protect {
 		return array( 'score' => min( 100, $score ), 'reasons' => $reasons );
 	}
 
-	/** Counts a placed order against its IP (for the hourly limit). */
+	/** Counts a placed order against its address (for the hourly limit); counted at once, so orders sent together all count. */
 	private static function count_ip() {
-		$ip = class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : '';
+		$ip = FFC_Net::client_ip();
 		if ( $ip ) {
-			$key = 'ffc_ip_' . md5( $ip );
-			set_transient( $key, (int) get_transient( $key ) + 1, HOUR_IN_SECONDS );
+			FFC_Net::hit( 'orders:' . FFC_Net::bucket( $ip ), PHP_INT_MAX, HOUR_IN_SECONDS );
 		}
+	}
+
+	/** Block checkout: the order was placed. */
+	public static function order_processed( $order ) {
+		if ( $order instanceof WC_Order ) {
+			self::count_ip();
+		}
+	}
+
+	/** The block checkout may send the Turnstile token with the order (namespace ffc-protect). */
+	public static function register_store_api() {
+		if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) || ! class_exists( '\Automattic\WooCommerce\StoreApi\Schemas\V1\CheckoutSchema' ) ) {
+			return;
+		}
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\CheckoutSchema::IDENTIFIER,
+				'namespace'       => 'ffc-protect',
+				'schema_callback' => static function () {
+					return array(
+						'turnstile' => array(
+							'description' => 'Cloudflare Turnstile token',
+							'type'        => array( 'string', 'null' ),
+							'context'     => array(),
+						),
+					);
+				},
+			)
+		);
+	}
+
+	/** The Turnstile token the block checkout sent, or ''. */
+	private static function blocks_token( $request ) {
+		if ( ! is_object( $request ) || ! method_exists( $request, 'get_param' ) ) {
+			return '';
+		}
+		$ext = $request->get_param( 'extensions' );
+		$t   = is_array( $ext ) && isset( $ext['ffc-protect']['turnstile'] ) ? $ext['ffc-protect']['turnstile'] : '';
+		return is_string( $t ) ? substr( sanitize_text_field( $t ), 0, 2048 ) : '';
 	}
 
 	// --- checkout ------------------------------------------------------------------------------------
@@ -343,7 +388,7 @@ class FFC_Protect {
 			return;
 		}
 		$phone = $order->get_billing_phone() ? $order->get_billing_phone() : $order->get_shipping_phone();
-		$r     = self::check( $phone, array( 'classic' => false ) );
+		$r     = self::check( $phone, array( 'classic' => false, 'turnstile' => self::blocks_token( $request ) ) );
 		if ( $r['refuse'] ) {
 			if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
 				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'ffc_protect', $r['refuse'], 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped

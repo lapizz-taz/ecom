@@ -32,7 +32,8 @@ class FFC_Advance {
 	const RULES           = array( 'cod', 'delivery', 'fixed', 'percent_order', 'percent_delivery' );
 	const OFFLINE         = array( 'cod', 'bacs', 'cheque' );
 	const QUOTE_PHONES    = 5;  // different numbers one checkout session may ask about
-	const QUOTE_IP_HOURLY = 30; // lookups per IP address per hour
+	const QUOTE_IP_HOURLY   = 30;  // lookups per visitor address per hour
+	const QUOTE_SITE_HOURLY = 250; // lookups for the whole site per hour
 
 	/** What the last check at checkout found, saved on the order when it is created. */
 	private static $pending = null;
@@ -324,13 +325,12 @@ class FFC_Advance {
 			if ( count( $seen ) >= self::QUOTE_PHONES ) {
 				return null;
 			}
-			$ip  = class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : '';
-			$key = 'ffc_adv_ip_' . md5( (string) $ip );
-			$n   = (int) get_transient( $key );
-			if ( $n >= self::QUOTE_IP_HOURLY ) {
+			// Counted at once per visitor address and for the whole site (below Fullfilio's own
+			// 300 lookups an hour), so many requests together cannot use up the store's lookups.
+			if ( ! FFC_Net::hit( 'advance:' . FFC_Net::bucket( FFC_Net::client_ip() ), self::QUOTE_IP_HOURLY, HOUR_IN_SECONDS )
+				|| ! FFC_Net::hit( 'advance:site', self::QUOTE_SITE_HOURLY, HOUR_IN_SECONDS ) ) {
 				return null;
 			}
-			set_transient( $key, $n + 1, HOUR_IN_SECONDS );
 			$seen[] = $hash;
 			WC()->session->set( 'ffc_advance_phones', $seen );
 		}

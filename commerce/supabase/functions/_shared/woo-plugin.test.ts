@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeWooOrder, type WooOrder } from './channels/woocommerce'
-import { connectionCode, leadSchema, leadToAbandoned, pluginAttribution, pluginEventSchema, signPluginRequest, verifyPluginRequest } from './channels/woo-plugin'
+import { connectionCode, leadSchema, leadToAbandoned, pluginAttribution, pluginEventSchema, signPluginRequest, verifyPluginRequest, visitorBucket } from './channels/woo-plugin'
 
 const SECRET = 'a'.repeat(64)
 const NOW = 1_800_000_000
@@ -85,5 +85,19 @@ describe('unfinished checkouts', () => {
     expect(pluginEventSchema.safeParse({ type: 'lead', data: { ...lead, id: 'x' } }).success).toBe(false)
     expect(pluginEventSchema.safeParse({ type: 'delete_everything', data: {} }).success).toBe(false)
     expect(pluginEventSchema.safeParse({ type: 'order', data: { order_id: 5, event: 'created', status: 'processing' } }).success).toBe(true)
+  })
+})
+
+describe('visitorBucket', () => {
+  it('keeps an IPv4 address and folds IPv6 to its /64', () => {
+    expect(visitorBucket('203.0.113.9')).toBe('203.0.113.9')
+    expect(visitorBucket(' 2001:db8:abcd:12::1 ')).toBe('2001:db8:abcd:12::/64')
+    expect(visitorBucket('2001:0db8:abcd:0012:ffff:ffff:ffff:ffff')).toBe('2001:db8:abcd:12::/64')
+    expect(visitorBucket('::ffff:203.0.113.9')).toBe('203.0.113.9')
+  })
+  it('puts anything that is not an address in one shared bucket', () => {
+    for (const v of ['', 'unknown', 'not-an-ip', '999.1.1.1', '1.2.3', 'abc::def::1', 'x'.repeat(60), '1.2.3.4, 5.6.7.8']) {
+      expect(visitorBucket(v)).toBe('unknown')
+    }
   })
 })

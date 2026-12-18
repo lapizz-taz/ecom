@@ -29,7 +29,11 @@ class FFC_Api {
 		);
 		$ts       = (string) time();
 		$event_id = $event_id ? $event_id : FFC_Signer::uuid();
-		$response = wp_remote_post(
+		// Only a public address on the usual ports (wp_safe_remote_post), so a connection address
+		// can never point this server at itself or its private network. Local testing with
+		// FFC_ALLOW_HTTP may use any address.
+		$post     = defined( 'FFC_ALLOW_HTTP' ) && FFC_ALLOW_HTTP ? 'wp_remote_post' : 'wp_safe_remote_post';
+		$response = $post(
 			$c['endpoint'] . '/plugin/' . rawurlencode( $c['channel_id'] ),
 			array(
 				'timeout'     => $timeout,

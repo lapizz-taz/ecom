@@ -74,6 +74,11 @@ class FFC_Admin {
 
 	public static function handle_code() {
 		self::guard( 'code' );
+		// Pasting a code decides where this site sends its orders and checkouts: site admins only
+		// (Fullfilio's own pairing uses the store's WooCommerce keys instead).
+		if ( ! current_user_can( 'manage_options' ) ) {
+			self::back( __( 'Only a site administrator can paste a connection code.', 'fullfilio-connect' ), 'error', 'connect' );
+		}
 		$code   = isset( $_POST['code'] ) ? sanitize_text_field( wp_unslash( $_POST['code'] ) ) : '';
 		$parsed = FFC_Settings::parse_code( $code );
 		$saved  = is_wp_error( $parsed ) ? $parsed : FFC_Settings::save_connection( $parsed );

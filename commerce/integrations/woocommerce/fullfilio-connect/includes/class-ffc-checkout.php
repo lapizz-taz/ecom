@@ -20,6 +20,8 @@ class FFC_Checkout {
 	const COOKIE     = 'ffc_attr';
 	const LEAD_KEY   = 'ffc_lead_id';
 	const RATE_LIMIT = 30;
+	const IP_LIMIT   = 60;   // lead updates per visitor address an hour
+	const SITE_LIMIT = 2000; // lead updates for the whole site an hour
 
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -100,6 +102,12 @@ class FFC_Checkout {
 		if ( WC()->session->get( 'ffc_lead_sig' ) === $signature ) {
 			wp_send_json( array( 'ok' => true, 'unchanged' => true ), 200 );
 		}
+		// A new session per request gets around the per-checkout limit, so the visitor's address and
+		// the whole site have limits too (counted only for what would be sent).
+		if ( ! FFC_Net::hit( 'lead:' . FFC_Net::bucket( FFC_Net::client_ip() ), self::IP_LIMIT, HOUR_IN_SECONDS )
+			|| ! FFC_Net::hit( 'lead:site', (int) apply_filters( 'ffc_leads_per_hour', self::SITE_LIMIT ), HOUR_IN_SECONDS ) ) {
+			wp_send_json( array( 'ok' => false, 'reason' => 'limit' ), 429 );
+		}
 		WC()->session->set( 'ffc_lead_sig', $signature );
 		WC()->session->set( 'ffc_lead_sends', $count + 1 );
 		FFC_Outbox::push( 'lead', $payload );
@@ -174,7 +182,7 @@ class FFC_Checkout {
 			'vid'         => preg_match( '/^[A-Za-z0-9]{12,40}$/', (string) $cookie( 'ffc_vid' ) ) ? $cookie( 'ffc_vid' ) : null,
 			// The checkout page the order was placed on (same store only).
 			'checkout_url' => self::same_site_referer(),
-			'ip'          => class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null ),
+			'ip'          => FFC_Net::client_ip() ? FFC_Net::client_ip() : null,
 			'user_agent'  => isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ), 0, 300 ) : null,
 		);
 	}
@@ -198,7 +206,7 @@ class FFC_Checkout {
 		if ( FFC_Settings::enabled( 'shield' ) && ! $order->get_meta( '_ffc_shield' ) ) {
 			$digits = preg_replace( '/\D/', '', (string) $order->get_billing_phone() );
 			if ( strlen( $digits ) >= 10 ) {
-				$cached = get_transient( self::cache_key( $digits, FFC_Advance::order_value( $order ) ) );
+				$cached = is_array( self::$placed ) ? self::$placed : get_transient( self::cache_key( $digits, FFC_Advance::order_value( $order ), (float) $order->get_shipping_total() + (float) $order->get_shipping_tax() ) );
 				if ( is_array( $cached ) && ! empty( $cached['decision'] ) ) {
 					$order->update_meta_data( '_ffc_shield', (string) $cached['decision'] );
 				}
@@ -220,9 +228,25 @@ class FFC_Checkout {
 	/** Answers already given in this request (the shield and the advance rules both ask). */
 	private static $answers = array();
 
-	/** One cached answer per phone and order value (the payment method does not change it). */
-	private static function cache_key( $digits, $total ) {
-		return 'ffc_dec_' . md5( $digits . '|' . round( (float) $total ) );
+	/** The answer given while this request placed an order (saved on the order). */
+	private static $placed = null;
+
+	/**
+	 * One cached answer per phone, order value and delivery charge (the payment method does not
+	 * change it). The delivery charge is part of it: an advance of "the delivery charge" differs.
+	 */
+	private static function cache_key( $digits, $total, $shipping = null ) {
+		if ( null === $shipping ) {
+			$shipping = function_exists( 'WC' ) && WC()->cart && method_exists( WC()->cart, 'get_shipping_total' )
+				? (float) WC()->cart->get_shipping_total() + (float) WC()->cart->get_shipping_tax()
+				: 0.0;
+		}
+		return 'ffc_dec_' . md5( $digits . '|' . round( (float) $total ) . '|' . round( (float) $shipping ) );
+	}
+
+	/** True while WooCommerce is placing an order (classic or block checkout). */
+	private static function placing() {
+		return doing_action( 'woocommerce_after_checkout_validation' ) || doing_action( 'woocommerce_store_api_checkout_update_order_from_request' );
 	}
 
 	/**
@@ -242,15 +266,21 @@ class FFC_Checkout {
 			return $allow;
 		}
 		$cache_key = self::cache_key( $digits, $total );
+		$placing   = self::placing();
 		if ( isset( self::$answers[ $cache_key ] ) ) {
+			if ( $placing ) {
+				self::$placed = self::$answers[ $cache_key ];
+			}
 			return self::$answers[ $cache_key ];
 		}
-		$cached = get_transient( $cache_key );
+		// Placing the order always asks Fullfilio again: a number, address or visitor blocked since
+		// the checkout was opened is refused (the answer kept while typing only speeds the page up).
+		$cached = $placing ? false : get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
 		$config = FFC_Settings::config();
-		$ip     = class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : '';
+		$ip     = FFC_Net::client_ip();
 		$data   = array( 'phone' => $phone, 'total' => (float) $total, 'payment_method' => $payment_method, 'address' => $address, 'ip' => $ip );
 		// The cart's shipping, so an advance of "the delivery charge" has its real amount.
 		if ( function_exists( 'WC' ) && WC()->cart && method_exists( WC()->cart, 'get_shipping_total' ) ) {
@@ -289,6 +319,9 @@ class FFC_Checkout {
 		// asked again shortly, it is the real one. Other answers hold for 10 minutes.
 		$pending = isset( $body['reason'] ) && 'CHECK_PENDING' === $body['reason'];
 		self::$answers[ $cache_key ] = $out;
+		if ( $placing ) {
+			self::$placed = $out;
+		}
 		set_transient( $cache_key, $out, $pending ? 30 : 10 * MINUTE_IN_SECONDS );
 		if ( 'allow' !== $out['decision'] ) {
 			FFC_Log::info( 'Order shield: ' . $out['decision'], array( 'phone_end' => substr( $digits, -3 ) ) );
