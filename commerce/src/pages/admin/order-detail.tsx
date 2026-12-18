@@ -34,7 +34,7 @@ import {
 } from '@/features/orders/order-dialogs'
 import { CourierJourney } from '@/features/orders/courier-journey'
 import { ExchangeDialog } from '@/features/orders/exchange-dialog'
-import { CancelOwnDeliveryDialog, ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
+import { CancelOwnDeliveryDialog, ChangeDeliveryDialog, deliveryChange, ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
 import { orderExchangeInfo } from '@/services/cod-wallet'
 import { CourierRecordCards } from '@/features/orders/courier-record-cards'
 import { PhoneMenu } from '@/features/orders/phone-menu'
@@ -103,6 +103,7 @@ export default function OrderDetailPage() {
   const [fraudAction, setFraudAction] = useState<FraudAction | null>(null)
   const [confirmMerge, setConfirmMerge] = useState(false)
   const [dropOwn, setDropOwn] = useState(false)
+  const [changing, setChanging] = useState(false)
   const duplicateOf = order.data?.duplicate_status === 'SUSPECTED' ? order.data.duplicate_of : order.data?.merged_into
   const related = useQuery({ queryKey: ['order-brief', duplicateOf], enabled: !!duplicateOf, queryFn: () => getOrderBrief(duplicateOf!) })
   // Exchanges made from this order, or the order this one replaces (only delivered orders and exchange orders have any).
@@ -202,6 +203,10 @@ export default function OrderDetailPage() {
   // Booked with Fullfilio Delivery by mistake and still at the shop: cancel it here, then book another courier.
   const ownCancellable = (can('orders.update') || can('own_delivery.dispatch'))
     && ownBookingCancellable(shipment ? { provider: shipment.couriers?.provider, status: shipment.status } : null)
+  const change = can('orders.fulfill')
+    ? deliveryChange(status, shipment ? { provider: shipment.couriers?.provider, status: shipment.status, tracking_number: shipment.tracking_number } : null)
+    : null
+  const canChange = !!change && (change === 'none' || ownCancellable)
   const history = [...o.order_status_history].reverse().sort((a, b) => b.created_at.localeCompare(a.created_at))
   const notes = [...o.order_notes].sort((a, b) => b.created_at.localeCompare(a.created_at))
   const fc = o.fraud_check
@@ -289,12 +294,9 @@ export default function OrderDetailPage() {
               {can('orders.status') && LOSABLE.includes(status) && (
                 <DropdownMenuItem onClick={() => setTransitionTo('LOST')}><PackageX /> Lost by courier…</DropdownMenuItem>
               )}
-              {ownCancellable && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setDropOwn(true)}><PackageX /> Cancel Fullfilio Delivery…</DropdownMenuItem>
-                </>
-              )}
+              {(ownCancellable || canChange) && <DropdownMenuSeparator />}
+              {canChange && <DropdownMenuItem onClick={() => setChanging(true)}><Truck /> Change delivery method…</DropdownMenuItem>}
+              {ownCancellable && <DropdownMenuItem onClick={() => setDropOwn(true)}><PackageX /> Cancel Fullfilio Delivery…</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -738,6 +740,7 @@ export default function OrderDetailPage() {
       {dialog === 'return' && <ReturnDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
       {dialog === 'partial' && <PartialDeliveryDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
       {dialog === 'exchange' && <ExchangeDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh} />}
+      {canChange && change && <ChangeDeliveryDialog orderId={o.id} orderNumber={o.order_number} mode={change} open={changing} onOpenChange={setChanging} onDone={refresh} />}
       {ownCancellable && <CancelOwnDeliveryDialog orderId={o.id} orderNumber={o.order_number} open={dropOwn} onOpenChange={setDropOwn} onDone={refresh} />}
       {dialog === 'exchange_return' && pendingExchange && (
         <ReturnDialog order={o} open onOpenChange={() => setDialog(null)} onDone={refresh}
