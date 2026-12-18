@@ -1849,7 +1849,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     kind. SQL 53: a courier event key is kept per courier (one store can no longer use up another's keys and block its
     parcel updates); an ad account is unique per store (two stores can connect the same Google or TikTok account; a
     disconnected one no longer blocks others). Tests: `security-couriers-ads.test.ts` (2).
-    Next: group N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group N, orders and stock (published 18 Dec 2026, live 0a8a99b, its build passed; SQL 54
+    `20261231004200_security_orders_stock.sql`, safe to run again, run after SQL 53, handed to the owner as a copy page;
+    the code works without it): an order from the website fills the customer's address, area, city and district only
+    when none is saved (an order made in the admin still updates them), so ordering with someone's number cannot change
+    their address; receiving a partly delivered parcel never puts back more of an item than went out and has not come
+    back yet, however many times it is received (receiving in parts still works); an exchange's returned items take no
+    zero or negative quantity and count each item once. Tests: `security-orders-stock.test.ts` (2).
+    Groups H to N are done. Waiting on the owner: L (a new version of the WooCommerce plugin) and O (the old root app).
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
