@@ -43,6 +43,12 @@ own, or with the seller's Shopify or WooCommerce store.
   with the sky); Start for free and Watch the tour back in the old 3D button style (36 px, 10 px corners); the courier and store
   logos as one plain line. The installed app (start_url "/") opens the home page when signed out and the business dashboard when
   signed in (`openPlatformAsApp`, `signedInHint` in `src/lib/app-install.ts`).
+- Website header menu (18 Dec 2026, the owner: "the fullfilio.com homepage menu, change the design of that"; published 18 Dec
+  2026, live 81fee78, its build passed; no SQL; `SiteHeader` in `src/features/site/site-chrome.tsx`): on a computer the six links sit
+  in one frosted capsule in the middle of the bar (white glass over the sky, a quiet grey capsule once scrolled), a soft pill under
+  the link the pointer is on, Log in and Sign up on the right. On a phone the menu opens as a full panel under the bar: big links with
+  hairlines and an arrow, then Sign up and Log in as two full-width buttons; the page behind does not scroll, Escape, a link or a new
+  page closes it. Same links as before.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
@@ -63,7 +69,13 @@ own, or with the seller's Shopify or WooCommerce store.
   (the owner's marked area of the Apple-skill redesign; published 11 Dec 2026, live a2b12c3, its build passed; no SQL): "Orders now" is the widest card
   with 28 px counts, the stage most active orders wait at (of the first four) is drawn in green with a line "Most active orders are at …" linking to it
   (the owner: "keep that green"), and "Needs your attention" sits above a compact help link card in the column beside it. Since live f7bdd0a (11 Dec 2026): Orders now's text is smaller (title 15 px, counts 22 px) and it comes in on an ease-out curve (the bar grows stage by stage, the counts count up, labels fade in; none with reduced motion); the help card keeps its small whole picture beside the text (the owner tried the picture over the whole card and chose this). The rest of that redesign
-  (grouped Business overview, View all links, Sales as the main chart) and the audit fixes (44 px touch targets, AA status colours) are not published. No row of quick-action
+  (grouped Business overview, View all links, Sales as the main chart) and the audit fixes (44 px touch targets, AA status colours) are not published.
+  Since live 81fee78 (18 Dec 2026, the owner's picture: "make number smaller … it looks like more rectangle", like the website's demo;
+  build passed; no SQL): Sales, Orders, Average order and Profit are four separate cards with gaps instead of one strip, every dashboard
+  card has 16 px corners, a lighter border and one quiet shadow, and the figures are smaller (headline 20 px, phone 18 px; Orders now's
+  counts 18 px; Business overview 17 px). A redesigned admin menu (a blue tint for the open page, a phone tab bar) and sign-in, sign-up
+  and onboarding pages on the sky were built the same day and not published, at the owner's word (the menu meant was the website's;
+  "don't change login, sign up pages and onboard"); they are on the work branch in commit d771c5d. No row of quick-action
   buttons under the figures (since 6 Dec 2026): New order is in the top bar, the rest in the menu.
 - The admin menu (since 6 Dec 2026, `src/features/shell/nav-config.tsx`; 15 items since 9 Dec 2026: AI Messaging, built and
   published that day (see "AI Messaging" under Messaging below), and Marketing Messages (SMS, Email and WhatsApp, taken out
