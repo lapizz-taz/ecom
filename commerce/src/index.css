@@ -724,17 +724,17 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
   --d-shadow-soft: 0 30px 80px -20px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
-/* The white version: a cool paper white, ink text, and the demos as light app windows with soft
-   blue-grey shadows (not the black version's drop shadows). */
+/* The white version (the default since 18 Dec 2026): open sky. A cool white page, navy ink, the
+   logo's blue for actions, and the demos as light app windows with soft blue-grey shadows. */
 .site[data-site-theme="light"] {
-  --s-bg: #f7f4ee; --s-panel: #efe9df; --s-fg: #1f1b16; --s-fg2: #4f473d; --s-muted: #6f675b;
-  --s-subtle: #958c7f; --s-art: #c9bfb0; --s-accent: #2142e7;
-  --s-line: rgb(31 27 22 / 0.09); --s-line-strong: rgb(31 27 22 / 0.15);
-  --s-tint: rgb(31 27 22 / 0.03); --s-tint-strong: rgb(31 27 22 / 0.055);
-  --s-raised: #efe9df;
+  --s-bg: #fbfcfe; --s-panel: #f2f5fa; --s-fg: #0e1525; --s-fg2: #3d4657; --s-muted: #5f6b7e;
+  --s-subtle: #8c97a8; --s-art: #cdd5e1; --s-accent: #2142e7;
+  --s-line: rgb(14 21 37 / 0.08); --s-line-strong: rgb(14 21 37 / 0.14);
+  --s-tint: rgb(14 21 37 / 0.03); --s-tint-strong: rgb(14 21 37 / 0.055);
+  --s-raised: #eef2f8;
   --s-ok: #16a34a; --s-bad: #dc2626;
-  --s-card: #fdfbf7; --s-surface: #fdfbf7;
-  --s-card-shadow: 0 1px 2px rgb(31 27 22 / 0.05), 0 8px 24px -12px rgb(31 27 22 / 0.12);
+  --s-card: #ffffff; --s-surface: #ffffff;
+  --s-card-shadow: 0 1px 2px rgb(14 21 37 / 0.04), 0 12px 32px -16px rgb(30 58 138 / 0.18);
   --s-hero-bg: none;
   --s-cta-band: none;
   --d-panel: #ffffff; --d-canvas: #f2f4f7; --d-pop: #ffffff;
@@ -743,19 +743,27 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
   --d-line-strong: rgb(15 23 42 / 0.11); --d-line-x: rgb(15 23 42 / 0.16);
   --d-tint-1: rgb(15 23 42 / 0.02); --d-tint-2: rgb(15 23 42 / 0.035); --d-tint-3: rgb(15 23 42 / 0.05); --d-tint-4: rgb(15 23 42 / 0.07);
   --d-ok: #16925a; --d-bad: #d23f3b; --d-warn: #b7791f; --d-info: #2142e7; --d-sky: #0b86b5; --d-bar-hi: #2142e7;
-  --d-bar: #cdc6bb; --d-bar-on: #2142e7;
-  --d-shadow: 0 0 0 1px rgb(31 27 22 / 0.03), 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);
-  --d-shadow-soft: 0 1px 2px rgb(31 27 22 / 0.05), 0 28px 70px -30px rgb(31 27 22 / 0.28);
-  --s-cta: #0b0c0e; --s-cta-fg: #ffffff; --s-cta-hover: #25262a;
-  --b3d-site: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 18px -8px rgb(0 0 0 / 0.55);
-  --b3d-site-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2.5px 0 rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.16), 0 12px 24px -10px rgb(0 0 0 / 0.6);
-  --b3d-site-press: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.18);
-  --b3d-site-ghost: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(28 27 25 / 0.08), 0 1px 2px rgb(28 27 25 / 0.07), 0 6px 14px -8px rgb(28 27 25 / 0.22);
-  --b3d-site-ghost-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(28 27 25 / 0.06), 0 1px 1px rgb(28 27 25 / 0.06);
+  --d-bar: #cfd7e3; --d-bar-on: #2142e7;
+  --d-shadow: 0 0 0 1px rgb(14 21 37 / 0.04), 0 1px 2px rgb(14 21 37 / 0.05), 0 32px 80px -32px rgb(30 58 138 / 0.35);
+  --d-shadow-soft: 0 1px 2px rgb(14 21 37 / 0.05), 0 32px 80px -32px rgb(30 58 138 / 0.35);
+  --s-cta: #2142e7; --s-cta-fg: #ffffff; --s-cta-hover: #1a36c4;
+  --b3d-site: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(10 20 80 / 0.35), 0 1px 2px rgb(20 40 160 / 0.2), 0 8px 20px -8px rgb(33 66 231 / 0.55);
+  --b3d-site-hover: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -2px 0 rgb(10 20 80 / 0.35), 0 2px 4px rgb(20 40 160 / 0.2), 0 12px 26px -10px rgb(33 66 231 / 0.6);
+  --b3d-site-press: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(10 20 80 / 0.35), 0 1px 1px rgb(20 40 160 / 0.2);
+  --b3d-site-ghost: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 rgb(14 21 37 / 0.06), 0 1px 2px rgb(14 21 37 / 0.06), 0 6px 14px -8px rgb(30 58 138 / 0.2);
+  --b3d-site-ghost-press: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(14 21 37 / 0.05), 0 1px 1px rgb(14 21 37 / 0.06);
   color-scheme: light;
 }
 
 .site { font-family: var(--s-sans); }
+/* The home page's sky: the owner's photo of clouds from above, fading into the page. */
+.site-sky {
+  background-image: url("/media/site/sky-900.webp");
+  background-size: cover;
+  background-position: center 38%;
+}
+@media (min-width: 900px) { .site-sky { background-image: url("/media/site/sky-1800.webp"); } }
+.site-sky-fade { background: linear-gradient(to bottom, transparent 0%, var(--s-bg) 100%); }
 .site .font-mono { font-family: var(--s-mono); }
 
 /* Sign-in, sign-up and the password pages (AuthShell) wear the website: the app's own components
