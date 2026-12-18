@@ -284,9 +284,23 @@ select pg_temp.patch_fn('public.storefront_cart_sync(text, text, jsonb, jsonb)',
   v_source := case when jsonb_typeof(v_attr -> 'last_touch') = 'object'$t$);
 
 -- ---------------------------------------------------------------- #111 checkout leads
-select pg_temp.patch_fn('public.capture_checkout_lead(jsonb)',
-  $f$  -- Abuse cap: only a brand-new row counts against the limit.$f$,
-  $t$  -- A new lead: at most 20 an hour from one visitor address and 5 per phone number, before the store's cap (#111).
+-- Anchored on the line every version of the function has (some databases never got the store's cap of 1,000 new
+-- leads an hour from 20261109003000; it is added here when it is missing).
+do $do$
+declare
+  v_old text := replace(pg_get_functiondef('public.capture_checkout_lead(jsonb)'::regprocedure), E'\r', '');
+  v_anchor text := $a$  v_source := case when jsonb_typeof(p_input -> 'attribution' -> 'last_touch') = 'object'$a$;
+  v_new text;
+  v_hits int;
+begin
+  if position('(#111)' in v_old) > 0 then
+    return; -- already patched
+  end if;
+  v_hits := (length(v_old) - length(replace(v_old, v_anchor, ''))) / length(v_anchor);
+  if v_hits <> 1 then
+    raise exception 'SQL 51: public.capture_checkout_lead(jsonb) has changed (% matches for "%")', v_hits, left(v_anchor, 60);
+  end if;
+  v_new := $b$  -- A new lead: at most 20 an hour from one visitor address and 5 per phone number, before the store's cap (#111).
   if not exists (select 1 from public.checkout_leads
                  where merchant_id = public.current_merchant_id() and visitor_id = v_visitor and status in ('OPEN', 'CONTACTED'))
      and ((nullif(p_input ->> 'ip', '') is not null and p_input ->> 'ip' <> 'unknown'
@@ -294,7 +308,23 @@ select pg_temp.patch_fn('public.capture_checkout_lead(jsonb)',
           or not public._rate_hit('lead-phone:' || coalesce(public.current_merchant_id()::text, '') || ':' || v_phone, 5, interval '1 hour')) then
     return null;
   end if;
-  -- Abuse cap: only a brand-new row counts against the limit.$t$);
+$b$;
+  if position('Abuse cap' in v_old) = 0 then
+    v_new := v_new || $b$  -- Abuse cap: only a brand-new row counts against the limit; an existing open lead always updates.
+  if not exists (
+       select 1 from public.checkout_leads
+       where merchant_id = public.current_merchant_id()
+         and visitor_id = v_visitor and status in ('OPEN', 'CONTACTED'))
+     and (select count(*) from public.checkout_leads
+          where merchant_id = public.current_merchant_id()
+            and status in ('OPEN', 'CONTACTED')
+            and updated_at > now() - interval '1 hour') >= 1000 then
+    return null;
+  end if;
+$b$;
+  end if;
+  execute replace(v_old, v_anchor, v_new || v_anchor);
+end $do$;
 
 -- ---------------------------------------------------------------- #92 Cloud Calling telemetry
 create or replace function public._vd_telemetry(p_kind text, p_call_id uuid, p_event text, p_detail jsonb)
