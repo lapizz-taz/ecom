@@ -62,22 +62,22 @@ export default function MarketingHome() {
           <div className="site-sky absolute inset-x-0 top-0 h-[78%] sm:h-[82%]" aria-hidden="true">
             {/* A soft blue over the top keeps the white words readable over bright clouds. */}
             <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(18_52_170/0.55)_0%,rgb(26_70_200/0.32)_40%,rgb(33_66_231/0.12)_62%,transparent_80%)]" />
-            <div className="site-sky-fade absolute inset-x-0 bottom-0 h-48" />
+            <div className="site-sky-fade absolute inset-x-0 bottom-0 h-[62%]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-32 text-center sm:pt-40 lg:pt-44">
             <h1 className="mx-auto max-w-[760px] text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-white [text-shadow:0_1px_24px_rgb(10_30_90/0.25)] sm:text-[52px] sm:leading-[1.05]">
               Order management for COD sellers in Bangladesh
             </h1>
-            <p className="mx-auto mt-5 max-w-[34rem] text-[15px] leading-relaxed text-white/90 sm:text-[17px]">
+            <p className="mx-auto mt-5 max-w-[34rem] text-[14px] leading-relaxed text-white/90 sm:text-[15px]">
               Orders, calls, couriers, fraud checks and stock for online sellers on Facebook, Shopify and WooCommerce, from the first message to a delivered parcel
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/start" className="inline-flex h-11 items-center rounded-[7px] bg-white px-6 text-sm font-medium text-[#0e1525] shadow-[0_8px_24px_-10px_rgb(10_30_90/0.5)] transition-colors hover:bg-white/90">Start for free</Link>
-              <a href="#tour" className="inline-flex h-11 items-center gap-2 rounded-[7px] bg-white/15 px-5 text-sm font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"><PlayCircle className="size-4" />Watch the tour · 0:38</a>
+            <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+              <Link to="/start" className="inline-flex h-9 items-center rounded-[7px] bg-white px-4 text-[13px] font-medium text-[#0e1525] shadow-[0_8px_24px_-10px_rgb(10_30_90/0.5)] transition-colors hover:bg-white/90">Start for free</Link>
+              <a href="#tour" className="inline-flex h-9 items-center gap-1.5 rounded-[7px] bg-white/15 px-3.5 text-[13px] font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"><PlayCircle className="size-3.5" />Watch the tour · 0:38</a>
             </div>
-            <div className="mt-7 flex flex-wrap justify-center gap-2 text-[13px] text-(--s-fg2)">
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/90 pr-3 pl-2 text-[#3d4657] shadow-sm">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={18} />)}Steadfast, Pathao, RedX and Carrybee</span>
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/90 pr-3 pl-2 text-[#3d4657] shadow-sm"><BrandLogo brand="shopify" size={18} /><BrandLogo brand="woocommerce" size={18} />Shopify and WooCommerce</span>
+            <div className="mt-6 flex flex-wrap justify-center gap-1.5 text-[12px] text-(--s-fg2)">
+              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-white/90 pr-2.5 pl-1.5 text-[#3d4657] shadow-sm">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={15} />)}Steadfast, Pathao, RedX and Carrybee</span>
+              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-white/90 pr-2.5 pl-1.5 text-[#3d4657] shadow-sm"><BrandLogo brand="shopify" size={15} /><BrandLogo brand="woocommerce" size={15} />Shopify and WooCommerce</span>
             </div>
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-20 lg:pt-16">

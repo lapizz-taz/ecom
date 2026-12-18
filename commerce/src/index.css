@@ -763,7 +763,8 @@ html.admin details[open] > :not(summary) { animation: expand-in 380ms var(--ease
   background-position: center 38%;
 }
 @media (min-width: 900px) { .site-sky { background-image: url("/media/site/sky-1800.webp"); } }
-.site-sky-fade { background: linear-gradient(to bottom, transparent 0%, var(--s-bg) 100%); }
+/* Blue at the top turning to white: the clouds whiten gradually into the page. */
+.site-sky-fade { background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--s-bg) 45%, transparent) 45%, color-mix(in srgb, var(--s-bg) 85%, transparent) 75%, var(--s-bg) 100%); }
 .site .font-mono { font-family: var(--s-mono); }
 
 /* Sign-in, sign-up and the password pages (AuthShell) wear the website: the app's own components
