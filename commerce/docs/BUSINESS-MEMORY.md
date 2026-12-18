@@ -1379,6 +1379,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   the rider and run, cancels a waiting approval, writes COURIER_CANCELLED in the order's history and order.own_delivery_cancel in the
   audit log; the order keeps its stage and can be booked with Pathao or any courier. Out for delivery or later: refused. Tested in
   `own-delivery-security.test.ts`.
+- Change delivery method and bulk Cancel delivery (18 Dec 2026, the owner: "in actions there will be option to change delivery
+  method" and "bulk action to cancel the Fullfilio Delivery or any types of delivery, Pathao all"; published 18 Dec 2026, live
+  0a014a9, its build passed; SQL 47 `20261231003500_cancel_delivery_any.sql`, safe to run again, run after SQL 46, handed to the
+  owner, not confirmed run yet):
+  - The order's ⋯ menu (Approved Orders on computer and phone, Search, the order page) has "Change delivery method…" (orders.fulfill)
+    while the order can still be booked (Confirmed, Processing, Packing, RTS): no courier has a tracking code yet → the usual
+    booking window for that order; Fullfilio Delivery still at the shop → one question ("Keep Fullfilio Delivery" / "Choose another
+    courier"), the own booking cancelled (SQL 46), then the booking window. Not offered once another courier has a tracking code
+    (`deliveryChange` in `src/features/own-delivery/cancel-delivery.tsx`, tested in `cancel-delivery.test.ts`). No SQL of its own.
+  - Approved Orders → select → "Cancel delivery" (orders.update or own_delivery.dispatch; `BulkCancelDeliveryDialog`): the selected
+    orders with their courier, a reason, and each order's result. `order_cancel_delivery(order, reason, cancelled_with_courier)`:
+    Fullfilio Delivery at the shop is cancelled in full (as SQL 46); Pathao, Steadfast, RedX, Carrybee and couriers added by hand
+    (their connections have no cancel: `cancelShipment` refuses for every one) are cancelled in the courier's own merchant panel
+    first, then the person ticks "I already cancelled these … in their own panel" and the booking is removed here (CANCELLED,
+    inactive); without the tick a booking with a tracking code is refused (CONFIRM_REQUIRED). Picked up or later, or the order
+    shipped: refused ("use Ask courier to cancel"). The order keeps its stage; COURIER_CANCELLED in its history, order.delivery_cancel
+    in the audit log. Tested in `own-delivery-security.test.ts` (8). Until SQL 47 is run, the bulk button shows an error.
 - One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; published 13 Dec 2026, live c79c27c, the Cloudflare build passed; no SQL):
   every part of the admin and Super Admin that folds open does it like "How Fullfilio Delivery works": the height grows on an
   ease-out curve and what is inside rises in (lists one item after another), the arrow turns, nothing moves with reduced motion
