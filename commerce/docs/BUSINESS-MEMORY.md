@@ -1792,8 +1792,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     fields on their own customer row (customers_self_read dropped); finance entries name only this store's orders,
     customers and suppliers; the packing label-run columns are readable like the other order columns.
   - Group F, limits on public forms, chat and tracking (published 18 Dec 2026, live 82945f1, its build passed; SQL 51
-    `20261231003900_security_public_limits.sql`, safe to run again, run after SQL 50, handed to the owner as a copy page;
-    the code works without it): one
+    `20261231003900_security_public_limits.sql`, safe to run again, run after SQL 50, run on the live database by the owner, 18 Dec 2026; the store's cap of 1,000 new checkout
+    leads an hour, missing on the live database, came with it): one
     counter table (rate_limits, _rate_hit, counted atomically) gives limits per visitor address (IPv6 by its /64,
     _request_net), per phone and per store. Website chat: 40 messages per address in 10 minutes, 3 new chats per address
     an hour, 60 new chats per store in 10 minutes. Order tracking: 30 tries per address in 10 minutes, 30 per phone an
@@ -1834,8 +1834,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     thread goes to the model as data from several people, and abuse and spam are judged on the comment alone. A
     provider's error text never carries the key sent (any format) or a long token.
   - Group J, links, on-screen messages and data left in the browser (published 18 Dec 2026, live 58cce2c, its build
-    passed; SQL 52 `20261231004000_security_links_merges.sql`, safe to run again, run after SQL 51, handed to the owner
-    as a copy page; the code works without it): a sign-in link's error shows only the app's own words (never the
+    passed; SQL 52 `20261231004000_security_links_merges.sql`, safe to run again, run after SQL 51, run on the live
+    database by the owner, 18 Dec 2026): a sign-in link's error shows only the app's own words (never the
     address's error_description); an ad connection's result shows only when this browser started it, in the app's
     words; the return from Shopify, WooCommerce, Google and TikTok sign-ins goes only to an /admin page on Fullfilio's
     own address (`safeReturnTo` in `_shared/storefront.ts`); recent order searches and the AI test chats are cleared
@@ -1843,15 +1843,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     or cancel link follows a merged order only when it is the same customer's phone; a domain another store added and
     never proved is released after 24 hours (was 7 days). Tests: `security-links-merges.test.ts` (2).
   - Group I, couriers, webhooks and ad accounts (published 18 Dec 2026, live 7b2f516, its build passed; SQL 53
-    `20261231004100_security_couriers_ads.sql`, safe to run again, run after SQL 52, handed to the owner as a copy page;
-    the code works without it): a courier's own webhook address takes only that courier's own secret (never the
+    `20261231004100_security_couriers_ads.sql`, safe to run again, run after SQL 52, run on the live database by the owner, 18 Dec 2026): a courier's own webhook address takes only that courier's own secret (never the
     platform's), and the shared address (platform secret) refuses a store that set its own secret for that courier
     kind. SQL 53: a courier event key is kept per courier (one store can no longer use up another's keys and block its
     parcel updates); an ad account is unique per store (two stores can connect the same Google or TikTok account; a
     disconnected one no longer blocks others). Tests: `security-couriers-ads.test.ts` (2).
   - Group N, orders and stock (published 18 Dec 2026, live 0a8a99b, its build passed; SQL 54
-    `20261231004200_security_orders_stock.sql`, safe to run again, run after SQL 53, handed to the owner as a copy page;
-    the code works without it): an order from the website fills the customer's address, area, city and district only
+    `20261231004200_security_orders_stock.sql`, safe to run again, run after SQL 53, run on the live database by the owner, 18 Dec 2026): an order from the website fills the customer's address, area, city and district only
     when none is saved (an order made in the admin still updates them), so ordering with someone's number cannot change
     their address; receiving a partly delivered parcel never puts back more of an item than went out and has not come
     back yet, however many times it is received (receiving in parts still works); an exchange's returned items take no
