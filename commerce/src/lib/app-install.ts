@@ -32,14 +32,36 @@ function setMeta(name: string, content: string) {
 }
 
 /**
- * On fullfilio.com the app is the dashboard: its manifest starts at /admin, so an app installed
- * from any page opens the admin. An app installed before (it starts at the website's home page)
- * goes on to the dashboard too. Returns true when the page is leaving for /admin.
+ * Whether someone looks signed in on this device, before any code that checks it for real has loaded: Clerk's own
+ * "__client_uat" cookie (not "0"), or a Supabase session kept by the built-in sign-in. Only a hint for where the app opens.
+ */
+export function signedInHint(cookies: string, keys: string[]): boolean {
+  const clerk = cookies.split(';').map((c) => c.trim()).filter((c) => /^__client_uat(_[^=]*)?=/.test(c)).map((c) => c.slice(c.indexOf('=') + 1))
+  if (clerk.some((v) => v !== '' && v !== '0')) return true
+  return keys.some((k) => /^sb-.+-auth-token$/.test(k))
+}
+
+function storageKeys(): string[] {
+  try { return Object.keys(window.localStorage) } catch { return [] }
+}
+
+/**
+ * Where the installed app opens on fullfilio.com (18 Dec 2026, the owner's word): signed out, the website's home page
+ * (with Log in on it); signed in, the business's dashboard. The manifest starts at "/"; an app installed before, which
+ * starts at /admin, goes to the home page while nobody is signed in instead of the sign-in page. Returns true when the
+ * page is leaving.
  */
 export function openPlatformAsApp(): boolean {
-  if (isStandalone() && location.pathname === '/') {
-    location.replace(`/admin${location.search}`)
-    return true
+  if (isStandalone()) {
+    const signedIn = signedInHint(document.cookie, storageKeys())
+    if (location.pathname === '/' && signedIn) {
+      location.replace(`/admin${location.search}`)
+      return true
+    }
+    if (location.pathname === '/admin' && !signedIn) {
+      location.replace('/')
+      return true
+    }
   }
   const link = document.head.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   if (link) link.href = '/admin.webmanifest'

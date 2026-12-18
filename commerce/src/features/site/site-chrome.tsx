@@ -1,5 +1,5 @@
-import { Mail, Menu, Moon, Sun, X } from 'lucide-react'
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
+import { Mail, Menu, X } from 'lucide-react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 import { Wordmark } from '@/components/brand/logo'
@@ -14,33 +14,10 @@ import { SUPPORT_EMAIL } from './site-meta'
 // the page background. Section links point at the home page ("/#…") so they
 // work from any page.
 
-// --- white (default since 18 Dec 2026) or black version, remembered in this browser ---------
-type SiteTheme = 'dark' | 'light'
-const THEME_KEY = 'fullfilio.site-theme'
-const listeners = new Set<() => void>()
-function readTheme(): SiteTheme {
-  try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' }
-}
-let current: SiteTheme = typeof window === 'undefined' ? 'light' : readTheme()
-function setSiteTheme(next: SiteTheme) {
-  current = next
-  try { localStorage.setItem(THEME_KEY, next) } catch { /* private mode: this visit only */ }
-  for (const l of listeners) l()
-}
+// --- one version: the white sky (18 Dec 2026, the owner: no black version, it does not go with the sky blue) ---------
+type SiteTheme = 'light'
 export function useSiteTheme(): SiteTheme {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => current, () => 'light')
-}
-
-function ThemeToggle({ onSky }: { onSky?: boolean }) {
-  const theme = useSiteTheme()
-  const light = theme === 'light'
-  return (
-    <button type="button" onClick={() => setSiteTheme(light ? 'dark' : 'light')} aria-label={light ? 'Switch to the black version' : 'Switch to the white version'}
-      title={light ? 'Black version' : 'White version'} aria-pressed={light}
-      className={cn('grid size-8 place-items-center rounded-full transition-colors', onSky ? 'text-white/85 hover:bg-white/15 hover:text-white' : 'text-(--s-muted) hover:bg-(--s-tint-strong) hover:text-(--s-fg)')}>
-      {light ? <Moon className="size-4" /> : <Sun className="size-4" />}
-    </button>
-  )
+  return 'light'
 }
 
 /** The page root: website colours for the chosen version. */
@@ -63,7 +40,7 @@ export function SiteRoot({ children }: { children: ReactNode }) {
   useEffect(() => {
     // The browser chrome (overscroll, mobile address bar) follows the page.
     const prev = document.body.style.backgroundColor
-    document.body.style.backgroundColor = theme === 'light' ? '#fbfcfe' : '#12110f'
+    document.body.style.backgroundColor = '#fbfcfe'
     return () => { document.body.style.backgroundColor = prev }
   }, [theme])
   return (
@@ -126,10 +103,8 @@ export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
           {NAV.map(([l, h]) => <SiteLink key={l} to={h} className={cn('transition-colors', sky ? 'hover:text-white' : 'hover:text-(--s-fg)')}>{l}</SiteLink>)}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap lg:ml-4">
-          <ThemeToggle onSky={sky} />
           <Link to="/admin/login" className={cn('hidden px-2 text-[14px] transition-colors sm:inline', sky ? 'text-white/85 hover:text-white' : 'text-(--s-muted) hover:text-(--s-fg)')}>Log in</Link>
-          <Link to="/start" className={cn('inline-flex h-9 items-center rounded-[7px] px-4 text-[13px] font-medium transition-colors',
-            sky ? 'bg-white text-[#0e1525] hover:bg-white/90' : 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site')}>Sign up</Link>
+          <Link to="/start" className="inline-flex h-8 items-center rounded-[9px] bg-(--s-cta) px-3.5 text-[13px] font-medium text-(--s-cta-fg) transition-colors hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Sign up</Link>
           <button type="button" className={cn('grid size-8 place-items-center lg:hidden', sky && 'text-white')} aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X className="size-4" /> : <Menu className="size-4" />}</button>
         </div>
       </div>

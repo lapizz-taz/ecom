@@ -72,13 +72,13 @@ export default function MarketingHome() {
               Orders, calls, couriers, fraud checks and stock for online sellers on Facebook, Shopify and WooCommerce, from the first message to a delivered parcel
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Link to="/start" className="inline-flex h-8 items-center rounded-[7px] bg-white px-3.5 text-[12px] font-medium text-[#0e1525] shadow-[0_8px_24px_-10px_rgb(10_30_90/0.5)] transition-colors hover:bg-white/90">Start for free</Link>
-              <a href="#tour" className="inline-flex h-8 items-center gap-1.5 rounded-[7px] bg-white/15 px-3 text-[12px] font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/25"><PlayCircle className="size-3.5" />Watch the tour · 0:38</a>
+              <Link to="/start" className="inline-flex h-9 items-center rounded-[10px] bg-(--s-cta) px-4 text-[13px] font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
+              <a href="#tour" className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-(--s-line-strong) bg-(--s-card) px-3.5 text-[13px] font-medium text-(--s-fg) hover:bg-(--s-raised) btn-3d btn-3d-site-ghost"><PlayCircle className="size-3.5 text-(--s-muted)" />Watch the tour · 0:38</a>
             </div>
-            <div className="mt-6 flex flex-wrap justify-center gap-1.5 text-[12px] text-(--s-fg2)">
-              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-white/90 pr-2.5 pl-1.5 text-[#3d4657] shadow-sm">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={15} />)}Steadfast, Pathao, RedX and Carrybee</span>
-              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-white/90 pr-2.5 pl-1.5 text-[#3d4657] shadow-sm"><BrandLogo brand="shopify" size={15} /><BrandLogo brand="woocommerce" size={15} />Shopify and WooCommerce</span>
-            </div>
+            <p className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12px] text-white/90">
+              <span className="inline-flex items-center gap-1.5">{(['steadfast', 'pathao', 'redx', 'carrybee'] as const).map((b) => <BrandLogo key={b} brand={b} size={16} />)}Steadfast, Pathao, RedX and Carrybee</span>
+              <span className="inline-flex items-center gap-1.5"><BrandLogo brand="shopify" size={16} /><BrandLogo brand="woocommerce" size={16} />Shopify and WooCommerce</span>
+            </p>
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-20 lg:pt-16">
             <Reveal>
