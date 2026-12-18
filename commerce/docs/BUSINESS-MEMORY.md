@@ -1842,7 +1842,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     at sign-out (`src/lib/device-data.ts`); a CSV cell with ";" or a tab is quoted. SQL 52: a customer's e-mail confirm
     or cancel link follows a merged order only when it is the same customer's phone; a domain another store added and
     never proved is released after 24 hours (was 7 days). Tests: `security-links-merges.test.ts` (2).
-    Next: groups I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group I, couriers, webhooks and ad accounts (published 18 Dec 2026, live 7b2f516, its build passed; SQL 53
+    `20261231004100_security_couriers_ads.sql`, safe to run again, run after SQL 52, handed to the owner as a copy page;
+    the code works without it): a courier's own webhook address takes only that courier's own secret (never the
+    platform's), and the shared address (platform secret) refuses a store that set its own secret for that courier
+    kind. SQL 53: a courier event key is kept per courier (one store can no longer use up another's keys and block its
+    parcel updates); an ad account is unique per store (two stores can connect the same Google or TikTok account; a
+    disconnected one no longer blocks others). Tests: `security-couriers-ads.test.ts` (2).
+    Next: group N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
