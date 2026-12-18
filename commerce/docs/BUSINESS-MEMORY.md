@@ -1686,7 +1686,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 **Platform (Super Admin)**
 - The AI provider is never shown to stores; Super Admin orders the models and reads the chats (18 Dec 2026, the owner's screenshot:
   a store's Unified Inbox said "AI generation failed · Anthropic did not accept t…"; published 18 Dec 2026, live a3bf6d1, its build
-  passed; SQL 44 `20261231003200_ai_store_privacy_chats.sql`, safe to run again, run after SQL 43, handed to the owner, not run yet):
+  passed; SQL 44 `20261231003200_ai_store_privacy_chats.sql`, safe to run again, run after SQL 43, run on the live database by the owner, 18 Dec 2026):
   - Stores see "AI generation failed: the AI could not answer this time. It tries again by itself; after three tries the chat is yours."
     and, in Activity and the test chat, no model or provider name (`_shared/ai/store-safe.ts`, `_ai_store_steps`, `ai_runs_recent`
     gives model null). The real error stays on the run for Super Admin. SQL 44 rewrites the old lines stores could see once.
@@ -1696,13 +1696,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     then the practice chat; one that fails it is added switched off). Provider keys are set once per provider below.
   - Super Admin → AI Chats (`/super-admin/ai-chats`, support view, only the stores the employee may see): a store's chats with the AI,
     each AI reply labelled with the model that wrote it, team and automation replies, and the tries that failed with the real error.
-    Opening a chat is written to the audit log (ai.chat_view). Before SQL 44 is run this page errors and stores still see the old lines.
+    Opening a chat is written to the audit log (ai.chat_view).
 - Security audit run 7 (18 Dec 2026, the Cloudflare security-audit skill, whole repository, read-only, nothing live probed): 182
   findings, 0 critical, 6 high, 48 medium, 128 low; the report and the fix plan were given to the owner as files (not in the
   repository). OSV could not be reached (npm audit used instead). Fixing them in groups at the owner's word, except group A (the AI
   chat order proof), which the owner declined.
   - Group B, Own Delivery (published 18 Dec 2026, live 499eebd, its build passed; SQL 45 `20261231003300_od_security.sql`, safe to
-    run again, run after SQL 44, handed to the owner with SQL 44 on one copy page, not run yet): a rider's outcome is read one way
+    run again, run after SQL 44, run on the live database by the owner, 18 Dec 2026): a rider's outcome is read one way
     (trimmed, upper case), so "delivered" in lower case no longer skips the office's approval of a lower amount; an approval request
     is the kind its outcome calls for, and Approve checks it again; a request still waiting when the parcel goes to another rider or
     a newer attempt is recorded is cancelled (trigger own_parcels_moved); "I have it · Start delivery" keeps to the rider cash limit;
