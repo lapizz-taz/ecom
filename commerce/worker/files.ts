@@ -10,15 +10,15 @@
 // the store's own folder (<merchant id>/…). Nothing a browser sends picks the
 // folder or the file name.
 import { corsHeaders, fromDbError, handle, HttpError, json, readJson } from '../supabase/functions/_shared/http.ts'
+import { database, type DbEnv, INTERNAL_ORIGIN, usesCloudflareDb } from './db/gateway.ts'
 
-export interface FilesEnv {
+export interface FilesEnv extends DbEnv {
   FILES?: R2Bucket
   SUPABASE_URL?: string
   SUPABASE_ANON_KEY?: string
   SUPABASE_PUBLISHABLE_KEY?: string
   /** Secret for private-file links (any long random string); derived from the service key when unset. */
   FILES_SIGNING_KEY?: string
-  SUPABASE_SERVICE_ROLE_KEY?: string
   /** Public address of the bucket's custom domain (e.g. https://files.example.com); else /files on this site. */
   FILES_PUBLIC_URL?: string
 }
@@ -66,13 +66,20 @@ function store(env: FilesEnv): R2Bucket {
 async function allowed(req: Request, env: FilesEnv, bucket: Bucket, action: 'read' | 'write' | 'delete'): Promise<string> {
   const auth = req.headers.get('Authorization') ?? ''
   if (!/^Bearer\s+\S+/i.test(auth)) throw new HttpError(401, 'Please sign in', 'UNAUTHENTICATED')
+  const cloudflare = usesCloudflareDb(env)
   const base = env.SUPABASE_URL?.replace(/\/+$/, '')
   const key = env.SUPABASE_ANON_KEY ?? env.SUPABASE_PUBLISHABLE_KEY
-  if (!base || !key) throw new HttpError(503, 'The database address is not set', 'NOT_CONFIGURED')
-  const headers: Record<string, string> = { apikey: key, Authorization: auth, 'Content-Type': 'application/json' }
+  if (!cloudflare && (!base || !key)) throw new HttpError(503, 'The database address is not set', 'NOT_CONFIGURED')
+  const headers: Record<string, string> = { Authorization: auth, 'Content-Type': 'application/json' }
+  if (key) headers.apikey = key
   const merchant = req.headers.get('x-merchant-id')
   if (merchant) headers['x-merchant-id'] = merchant
-  const res = await fetch(`${base}/rest/v1/rpc/file_access`, { method: 'POST', headers, body: JSON.stringify({ p_bucket: bucket, p_action: action }) })
+  const init: RequestInit = { method: 'POST', headers, body: JSON.stringify({ p_bucket: bucket, p_action: action }) }
+  // The database that holds the store now decides (security audit run 7, finding 52): after the switch to the
+  // Cloudflare database, the old Supabase copy no longer knows who was removed or demoted.
+  const res = cloudflare
+    ? await database(new Request(`${INTERNAL_ORIGIN}/rest/v1/rpc/file_access`, init), env)
+    : await fetch(`${base}/rest/v1/rpc/file_access`, init)
   const body = await res.json().catch(() => null) as unknown
   if (!res.ok) {
     if (res.status === 401) throw new HttpError(401, 'Please sign in', 'UNAUTHENTICATED')

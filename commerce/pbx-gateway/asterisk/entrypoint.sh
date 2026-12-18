@@ -4,6 +4,9 @@ set -eu
 
 need() { eval "v=\${$1:-}"; [ -n "$v" ] || { echo "VoiceDrive gateway: $1 is required" >&2; exit 1; }; }
 need ARI_PASSWORD
+# ARI controls every business's calls. Refuse the example password or a short one (security audit run 7, finding 5).
+case "$ARI_PASSWORD" in change-me*) echo "VoiceDrive gateway: ARI_PASSWORD is still the example value; set a long random one" >&2; exit 1;; esac
+[ "${#ARI_PASSWORD}" -ge 24 ] || { echo "VoiceDrive gateway: ARI_PASSWORD must be at least 24 characters" >&2; exit 1; }
 need DB_HOST
 need DB_NAME
 need DB_USER
@@ -21,14 +24,14 @@ export HTTP_BIND="${HTTP_BIND:-127.0.0.1}"
 export HTTPS_PORT="${HTTPS_PORT:-8089}"
 export STUN_ADDR="${STUN_ADDR:-}"
 
-# WebRTC needs WSS in production. Without a certificate (local tests only) the
-# same transport name serves plain WS.
-if [ -n "${TLS_CERT:-}" ] && [ -n "${TLS_KEY:-}" ]; then
-  export WS_PROTOCOL=wss TLS_ENABLE=yes
-else
-  echo "VoiceDrive gateway: no TLS_CERT/TLS_KEY — WebSocket without TLS (local testing only)" >&2
-  export WS_PROTOCOL=ws TLS_ENABLE=no TLS_CERT=/dev/null TLS_KEY=/dev/null
-fi
+# Asterisk's web server carries ARI on every port it listens on, so it listens only on 127.0.0.1 and never
+# speaks TLS itself. Browsers reach the SIP WebSocket through the "proxy" container (TLS on HTTPS_PORT), which
+# forwards /ws only. WS_PROTOCOL is wss behind that proxy (docker-compose.yml), ws for local tests.
+case "$HTTP_BIND" in
+  127.0.0.1|::1|localhost) ;;
+  *) echo "VoiceDrive gateway: HTTP_BIND must stay on 127.0.0.1 (ARI would be reachable from outside)" >&2; exit 1;;
+esac
+export WS_PROTOCOL="${WS_PROTOCOL:-ws}" TLS_ENABLE=no TLS_CERT=/dev/null TLS_KEY=/dev/null
 
 # libpq (res_config_pgsql) reads the TLS mode from the environment.
 export PGSSLMODE="$DB_SSLMODE"

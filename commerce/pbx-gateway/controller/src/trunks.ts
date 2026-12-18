@@ -24,6 +24,8 @@ export function renderTrunks(trunks: Trunk[]): string {
       'type = endpoint',
       `transport = ${transport}`,
       'context = vd-trunk-in',
+      // A trunk is matched only by the IPTSP's address (its identify block), never by a SIP user name a caller sends.
+      'identify_by = ip',
       'disallow = all',
       'allow = alaw,ulaw',
       `outbound_auth = ${name}-auth`,

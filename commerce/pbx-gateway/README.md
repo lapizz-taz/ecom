@@ -5,12 +5,13 @@ trunk. It is three containers on one Linux server:
 
 | Container | What it does |
 |---|---|
-| `asterisk` | Asterisk 23. Softphones connect with `wss://<host>:8089/ws`. Trunks register to the IPTSP over UDP/TCP 5060. |
+| `asterisk` | Asterisk 23. Its web server (ARI and the SIP WebSocket) listens on 127.0.0.1:8088 only. Trunks register to the IPTSP over UDP/TCP 5060. |
+| `proxy` | nginx with the TLS certificate on 8089. Softphones connect with `wss://<host>:8089/ws`; it forwards `/ws` to Asterisk and answers 404 to anything else, so ARI is never public. |
 | `controller` | Node.js app that runs every call. It asks the Fullfilio app whether a call may start, rings agents, bridges calls, times them, and reports how each one ended. Billing uses that report. It also keeps the trunk config in step with the app. |
 | `coturn` | TURN relay so softphones on strict office or mobile networks still get audio. Its credentials are time-limited. |
 
 ```
-Browser (SIP.js) ──wss──▶ Asterisk ◀──SIP/RTP──▶ IPTSP trunk (09xxx DID)
+Browser (SIP.js) ──wss──▶ proxy (/ws only) ──ws──▶ Asterisk ◀──SIP/RTP──▶ IPTSP trunk (09xxx DID)
                              │ ARI (127.0.0.1)
                          controller ──HTTPS + gateway token──▶ Supabase edge function "voicedrive" ──▶ Postgres
 Asterisk ──Postgres (read-only pbx_gw views)──▶ softphone logins
@@ -20,6 +21,8 @@ Asterisk ──Postgres (read-only pbx_gw views)──▶ softphone logins
 
 - **Softphone passwords.** The app creates a random password each time a phone starts. The browser receives it once, and the database stores only its digest (`MD5(user:voicedrive:password)`) for 15 minutes. Asterisk reads that digest through the `pbx_gw` views, using a role that can read nothing else.
 - **Trunk passwords.** These live in Supabase Vault. The controller receives them with the gateway token and writes them to a file that only the Asterisk user can read. They never reach a browser.
+- **ARI.** ARI can place and hang up any business's calls. It is reachable only on 127.0.0.1; the gateway refuses to start with the example `ARI_PASSWORD` or one shorter than 24 characters, or with `HTTP_BIND` off 127.0.0.1.
+- **Trunks.** A business trunk is matched only by the IPTSP's IP address (`identify_by = ip`), never by a SIP user name, so a softphone connection cannot pose as a trunk.
 - **Call authorization.** Every outgoing call must be requested in the app first. The request is sent with the call as the `X-VD-Call-Id` header. At dial time the gateway checks the number, the balance, the channel limit, the paid seats and maintenance. Calls nobody requested are refused.
 - **Billing.** Billing uses the gateway's own timing: whole seconds from the customer answering to hang-up, × 0.40 tk/60 + 15% VAT. Each call is charged once. A call is cut at the longest time the balance and the business's limit allow.
 
@@ -34,7 +37,7 @@ Asterisk ──Postgres (read-only pbx_gw views)──▶ softphone logins
 
   | Port | Open to |
   |---|---|
-  | 8089/tcp | everyone (WSS for softphones) |
+  | 8089/tcp | everyone (WSS for softphones, through the proxy) |
   | 10000–20000/udp | everyone (RTP audio) |
   | 3478/udp+tcp, 5349/tcp, 49160–49200/udp | everyone (TURN) |
   | 5060/udp+tcp | **only the IPTSP's IP addresses** |

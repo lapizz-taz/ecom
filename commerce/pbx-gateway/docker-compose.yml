@@ -9,10 +9,21 @@ services:
     volumes:
       - vd-trunks:/etc/asterisk/vd
       - asterisk-data:/var/lib/asterisk
-      - ${TLS_DIR:-./certs}:/certs:ro
     environment:
-      TLS_CERT: /certs/fullchain.pem
-      TLS_KEY: /certs/privkey.pem
+      WS_PROTOCOL: wss            # browsers connect with wss through the proxy below
+
+  # TLS for the softphones' WebSocket. Forwards wss://<host>:8089/ws to Asterisk on 127.0.0.1:8088/ws and
+  # answers 404 to everything else, so ARI (also on 8088) never reaches the internet.
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      HTTPS_PORT: ${HTTPS_PORT:-8089}
+    volumes:
+      - ./proxy/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_DIR:-./certs}:/certs:ro
+    depends_on: [asterisk]
 
   controller:
     build: ./controller

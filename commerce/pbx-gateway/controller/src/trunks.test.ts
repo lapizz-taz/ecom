@@ -10,7 +10,7 @@ const trunk = (over: Partial<Trunk> = {}): Trunk => ({
 describe('renderTrunks', () => {
   it('writes endpoint, auth, aor, identify and registration for each enabled trunk', () => {
     const conf = renderTrunks([trunk()])
-    for (const line of ['[vdtrunk-7]', 'context = vd-trunk-in', 'set_var = VD_BUSINESS=7', '[vdtrunk-7-auth]',
+    for (const line of ['[vdtrunk-7]', 'context = vd-trunk-in', 'identify_by = ip', 'set_var = VD_BUSINESS=7', '[vdtrunk-7-auth]',
       'username = acct1', 'password = p\;a$$', 'contact = sip:sip.iptsp.example:5060', 'match = sip.iptsp.example', '[vdtrunk-7-reg]',
       'client_uri = sip:acct1@sip.iptsp.example', 'contact_user = 09639123456']) expect(conf).toContain(line)
   })

@@ -11,8 +11,10 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-25",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  "preview_urls": true,
+  // Only the fullfilio.com routes answer for production: no workers.dev address and no preview URLs, which would
+  // skip the zone's WAF, rate and body-size rules and use the live database (security audit run 7, finding 179).
+  "workers_dev": false,
+  "preview_urls": false,
   // Variables set in the dashboard (FUNCTIONS_URL, PLATFORM_URL, …) survive deploys.
   "keep_vars": true,
   "upload_source_maps": true,
@@ -75,6 +77,9 @@
     // Point SUPABASE_URL at a separate (free) Supabase project, never the live one.
     "staging": {
       "name": "fullfilio-staging",
+      // Staging has no route of its own: it answers on its workers.dev address only (its own test database).
+      "workers_dev": true,
+      "preview_urls": false,
       // SUPABASE_URL is set in the dashboard (it is kept across deploys).
       "vars": { "SUPABASE_FUNCTIONS": "", "DATABASE_BACKEND": "cloudflare" },
       "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }] },
