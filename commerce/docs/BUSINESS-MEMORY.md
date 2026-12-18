@@ -1811,7 +1811,21 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     closed to visitors (nothing in the app used it). Liquid conditions count against the template's work budget.
     Already in place, not changed: cart reminders go once per recipient a day; the best-selling sort reads 90 days on an
     index. Tests: `security-public-limits.test.ts` (5).
-    Next: groups G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group G, requests the server makes to other sites (published 18 Dec 2026, live f1018bc, its build passed; no SQL):
+    a redirect never carries keys, cookies or a body to another site and never drops from https to http
+    (`safeFetch` in `_shared/net.ts`); answers from other servers are read only up to a limit (`readCapped`: photos
+    8 MB, Meta files 25 MB, AI media, WooCommerce 20 MB); the AI's and the inbox's photo fetches go to public addresses
+    only, each redirect checked; documentation, multicast and NAT64 addresses count as private; a WooCommerce store on
+    https is never followed to http. Pathao sign-in caches are keyed on every sign-in field, so two stores never share
+    a session. A store never falls back to the platform's courier keys (local copy only, COURIER_ENV_FALLBACK=on) or
+    mixes its payment keys with the platform's (the platform's PayStation and bKash keys go only to their own
+    address, and only when the store saved none). A courier history login retries once. Clerk's keys are asked for at
+    most once a minute for an unknown key; a cached service key lasts a minute; the visitor's address comes from
+    Cloudflare's header or X-Forwarded-For only (X-Real-IP and a forged Vercel header are ignored). A mail server name
+    made of numbers is refused. The store webhook and the Cloudflare database gateway refuse large bodies while
+    reading them. Not changed: the domain check still trusts its DNS-over-HTTPS answer (a Worker cannot pin the address
+    it connects to); the WooCommerce plugin's own check (#55) waits for the plugin release (group L).
+    Next: groups K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
