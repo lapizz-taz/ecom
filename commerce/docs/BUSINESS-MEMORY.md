@@ -38,6 +38,11 @@ own, or with the seller's Shopify or WooCommerce store.
   The white version is the default now (a cool white #fbfcfe, navy ink, blue buttons); the black version stays on the toggle.
   Every section, word, demo, price, link and pixel event is as before; other website pages take the new colours. Taken from the
   reference: only the light, airy feel, not its layout or text.
+  Since live 438441c (18 Dec 2026, build passed; no SQL for these): the headline smaller (phone 28 px, computer 44 px) and the line
+  under it 12 / 13 px; no black version at all (the toggle is gone, "there is no black theme for now", the owner: it does not go
+  with the sky); Start for free and Watch the tour back in the old 3D button style (36 px, 10 px corners); the courier and store
+  logos as one plain line. The installed app (start_url "/") opens the home page when signed out and the business dashboard when
+  signed in (`openPlatformAsApp`, `signedInHint` in `src/lib/app-install.ts`).
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
@@ -1366,6 +1371,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   A rider cash limit of ৳0 means no limit (live, a store's ৳0 limit had held back a rider holding ৳0). Dispatch shows, for the chosen
   rider, the cash with them, their unpaid earnings, what they hand over and their parcels. Own Delivery → Overview has "How Fullfilio
   Delivery works" (seven steps; closed to start with, opens with an animation when tapped: published 13 Dec 2026, live 81f2f6b, the Cloudflare build passed).
+- Cancel Fullfilio Delivery (18 Dec 2026, the owner: Soñar booked an order on Fullfilio Delivery by mistake and could not book Pathao;
+  published 18 Dec 2026, live 438441c, its build passed; SQL 46 `20261231003400_od_cancel_delivery.sql`, safe to run again, run after
+  SQL 45, handed to the owner, not confirmed run yet): the order's ⋯ menu (Approved Orders on computer and phone, Search, the order
+  page) has "Cancel Fullfilio Delivery…" while the own parcel is still at the shop (Pending, Booked, Picked up), for orders.update or
+  own_delivery.dispatch. A reason is required; `order_cancel_own_delivery` cancels the shipment and makes it inactive, takes it off
+  the rider and run, cancels a waiting approval, writes COURIER_CANCELLED in the order's history and order.own_delivery_cancel in the
+  audit log; the order keeps its stage and can be booked with Pathao or any courier. Out for delivery or later: refused. Tested in
+  `own-delivery-security.test.ts`. Until SQL 46 is run, the menu item shows an error.
 - One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; published 13 Dec 2026, live c79c27c, the Cloudflare build passed; no SQL):
   every part of the admin and Super Admin that folds open does it like "How Fullfilio Delivery works": the height grows on an
   ease-out curve and what is inside rises in (lists one item after another), the arrow turns, nothing moves with reduced motion
