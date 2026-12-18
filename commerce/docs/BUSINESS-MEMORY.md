@@ -1866,7 +1866,24 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     their address; receiving a partly delivered parcel never puts back more of an item than went out and has not come
     back yet, however many times it is received (receiving in parts still works); an exchange's returned items take no
     zero or negative quantity and count each item once. Tests: `security-orders-stock.test.ts` (2).
-    Groups H to N are done. Waiting on the owner: L (a new version of the WooCommerce plugin) and O (the old root app).
+  - Group L, the WooCommerce plugin (published 18 Dec 2026, live c3fdc52, its build passed; no SQL): Fullfilio Connect
+    1.7.0 (public/downloads/fullfilio-connect.zip and .json; stores see "a new version is available" in WordPress and
+    update there; nothing changes in a store until it does). The visitor's address (`includes/class-ffc-net.php`,
+    FFC_Net) believes X-Forwarded-For, X-Real-IP or CF-Connecting-IP only when the request came through Cloudflare (its
+    published ranges), a proxy on the server or private network, or one the site lists with the ffc_trusted_proxies
+    filter; counters are one SQL statement each, IPv6 counted by /64. The order shield asks Fullfilio again when the
+    order is placed (a number, address or visitor blocked meanwhile is refused); its remembered answer includes the
+    delivery charge, and the order keeps the answer from its own placement. Cloudflare Turnstile on the block checkout
+    too (the widget above Place order, its token as Store API extension data "ffc-protect"); block orders count towards
+    the hourly limit per address. Limits: unfinished checkouts 60 sends per address and 2,000 per site an hour; advance
+    lookups 30 per address and 250 per site an hour (Fullfilio's own cap is 300); the ad tracking route 60 per address
+    in 5 minutes and 600 a minute per site. Fullfilio is called only at a public https address (wp_safe_remote_post);
+    only a site administrator pastes a connection code. fbclid is checked before it goes into _fbc; the attribution
+    cookie stays under 3,000 bytes. Server (channels function): new WooCommerce keys give the webhooks a new secret,
+    and the plugin a new one during pairing, kept only once the plugin took it; the shield's lookup cap counts an
+    address by bucket, anything that is not an address in one shared bucket. Tests: `test/net-sim.php` (25),
+    `test/advance-sim.php` (47), `woo-plugin.test.ts`; not tried on a real WordPress store (Docker was not running).
+    Groups H to N are done. Waiting on the owner: O (the old root app).
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
