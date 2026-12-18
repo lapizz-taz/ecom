@@ -77,7 +77,8 @@ export interface Rider {
   note: string | null
   profile_id: string | null
   login: string | null
-  cash_with_rider: number
+  /** Null for staff without the Cash permission. */
+  cash_with_rider: number | null
   parcels_out: number
 }
 export const riders = () => rpc<Rider[]>('riders_list')

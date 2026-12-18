@@ -6,7 +6,7 @@ import { BrandLoader } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { useRiderText } from '@/features/rider/i18n'
-import { flush, startQueue, useRiderQueue } from '@/features/rider/offline-queue'
+import { flush, ownerKey, startQueue, useRiderQueue } from '@/features/rider/offline-queue'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
 import { errorCode, toUserMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
@@ -38,10 +38,10 @@ function useRiderApp() {
 }
 
 /** Sends what waits on the phone whenever the signal comes back, and says whether there is a signal now. */
-function useOnline() {
+function useOnline(who: string | null) {
   const queryClient = useQueryClient()
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
-  useEffect(() => startQueue(() => void queryClient.invalidateQueries({ queryKey: ['rider'] })), [queryClient])
+  useEffect(() => (who ? startQueue(who, () => void queryClient.invalidateQueries({ queryKey: ['rider'] })) : undefined), [queryClient, who])
   useEffect(() => {
     const up = () => setOnline(true)
     const down = () => setOnline(false)
@@ -64,7 +64,7 @@ export default function RiderLayout() {
   const queue = useRiderQueue()
   useAdminTheme()
   useRiderApp()
-  const online = useOnline()
+  const online = useOnline(ownerKey(session?.user?.id, access?.merchant_id))
   const day = useRiderDay()
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])

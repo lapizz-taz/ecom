@@ -42,7 +42,8 @@ export default function OwnRidersPage() {
       : <span className="text-muted-foreground">Not set</span> },
     { key: 'vehicle', header: 'Vehicle', hideOnMobile: true, cell: (r) => VEHICLES[r.vehicle] },
     { key: 'out', header: 'Out now', align: 'right', cell: (r) => <span className="tabular-nums">{r.parcels_out}</span> },
-    { key: 'cash', header: 'Cash with them', align: 'right', cell: (r) => <Money value={r.cash_with_rider} /> },
+    // Riders' cash needs the Cash permission (the server leaves it out otherwise).
+    ...(can('own_delivery.cash') ? [{ key: 'cash', header: 'Cash with them', align: 'right' as const, cell: (r: Rider) => <Money value={r.cash_with_rider ?? 0} /> }] : []),
   ]
   return (
     <OdPage title="Riders" actions={manage && <Button size="sm" onClick={() => setEditing({ ...blank })}><Plus /> Add rider</Button>}>

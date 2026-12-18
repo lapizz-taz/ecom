@@ -1,5 +1,5 @@
 {
-  "migrations": 278,
-  "last": "20261231003200_ai_store_privacy_chats.sql",
-  "sha256": "cc5d94a0d27fcc2f952655877eaa273c47241e294c3c0e07684606b5273f69b0"
+  "migrations": 279,
+  "last": "20261231003300_od_security.sql",
+  "sha256": "24d1f7ed0b79fd5e70e0fb90c6fb347767c0ddbdcc53b129fbd68547885a29de"
 }

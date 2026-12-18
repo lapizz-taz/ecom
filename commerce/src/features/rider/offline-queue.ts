@@ -4,9 +4,13 @@ import { type OutcomeInput, type RiderResult, riderLogCall, riderRecordOutcome, 
 
 // What a rider records without a signal waits on the phone (IndexedDB) and goes when the signal is back. Each entry has
 // its own event key, made on the phone, so sending it twice records it once (the server answers DUPLICATE).
+// Each entry belongs to the sign-in that made it (owner: user and business). Another rider signed in on the same phone
+// never sees, sends or uploads it; it waits until its own rider signs in again (security audit run 7, finding 147).
 
 export interface QueuedOutcome {
   event_key: string
+  /** The sign-in that recorded it: "<user id>:<business id>". Set by enqueue. */
+  owner?: string
   kind: 'outcome'
   shipment_id: string
   order_number: string
@@ -19,6 +23,7 @@ export interface QueuedOutcome {
 }
 export interface QueuedCall {
   event_key: string
+  owner?: string
   kind: 'call'
   shipment_id: string
   order_number: string
@@ -60,9 +65,19 @@ async function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
   })
 }
 
-async function all(): Promise<QueuedItem[]> {
+// ---------------------------------------------------------------- whose entries these are
+let owner: string | null = null
+/** "<user id>:<business id>" for the rider signed in now, or null while nobody is. */
+export const ownerKey = (userId?: string | null, merchantId?: string | null) => (userId && merchantId ? `${userId}:${merchantId}` : null)
+/** Entries recorded by another sign-in (or by an older app without an owner) are never shown or sent. */
+export const belongsTo = (item: Pick<QueuedItem, 'owner'>, who: string | null) => who !== null && item.owner === who
+
+async function stored(): Promise<QueuedItem[]> {
   const rows = (await tx('readonly', (s) => s.getAll() as IDBRequest<QueuedItem[]>).catch(() => undefined)) ?? [...memory.values()]
   return rows.sort((a, b) => a.created_at - b.created_at)
+}
+async function all(): Promise<QueuedItem[]> {
+  return (await stored()).filter((i) => belongsTo(i, owner))
 }
 async function put(item: QueuedItem) {
   memory.set(item.event_key, item)
@@ -93,7 +108,8 @@ export function isTransient(error: unknown): boolean {
 
 /** Keeps an outcome on the phone and tries to send it at once (resolves once that try is over). */
 export async function enqueue(item: QueuedItem): Promise<void> {
-  await put(item)
+  if (!owner) throw new Error('PERMISSION_DENIED: sign in again before recording a delivery')
+  await put({ ...item, owner })
   await refresh()
   await flush()
 }
@@ -115,8 +131,11 @@ export async function flush(): Promise<number> {
   set({ sending: true })
   let sent = 0
   try {
+    const who = owner
     for (const item of await all()) {
       if (item.error) continue
+      // The sign-in changed while this run was sending: stop, the next run sends for the new rider.
+      if (owner !== who || !belongsTo(item, owner)) break
       try {
         if (item.kind === 'call') {
           await riderLogCall(item.shipment_id)
@@ -144,14 +163,21 @@ export async function flush(): Promise<number> {
   return sent
 }
 
-let started = false
-/** Loads what waits and sends it whenever the signal comes back (and every 30 seconds while the app is open). */
-export function startQueue(onSent?: () => void): () => void {
+/**
+ * Loads what the signed-in rider left waiting and sends it whenever the signal comes back (and every 30 seconds while
+ * the app is open). `who` is ownerKey(user, business); entries of any other sign-in stay on the phone, unseen.
+ */
+export function startQueue(who: string, onSent?: () => void): () => void {
+  owner = who
   const run = () => { void flush().then((n) => { if (n > 0) onSent?.() }) }
-  if (!started) { started = true; void refresh().then(run) } else run()
+  void refresh().then(run)
   window.addEventListener('online', run)
   const timer = window.setInterval(run, 30_000)
-  return () => { window.removeEventListener('online', run); window.clearInterval(timer) }
+  return () => {
+    window.removeEventListener('online', run)
+    window.clearInterval(timer)
+    if (owner === who) { owner = null; set({ items: [] }) }
+  }
 }
 
 /** A photo made smaller on the phone (at most 1280 px, JPEG) before it is kept or sent. */
