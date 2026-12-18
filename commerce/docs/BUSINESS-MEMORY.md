@@ -1572,6 +1572,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   is connected): 1 make a Meta app (App ID, App Secret, optional), 2 add a system user in Business settings, 3 assign it the ad account
   (View performance) and the app, 4 generate a token (expiry Never, ads_read), 5 the ad account ID from Ads Manager without act_,
   6 paste, Test Connection, Create; then what to do for the three common errors.
+- Meta Ads accounts card (18 Dec 2026, the owner's phone picture: "improve design of this page"; published 18 Dec 2026, live 3e9f292,
+  its build passed; no SQL; `MetaAccounts` in `src/features/marketing/meta-ads.tsx`): a shorter description and "Add" on a phone;
+  each account as a card: status dot, name, "Synced 3h ago", icon buttons (sync, edit, disconnect), the last 30 days' spend as the
+  figure (beside the name on a computer), then a small table (Ad account, Rate, Paid from or "Not linked (expense only)", Token);
+  "Sync spend now" after the accounts as small chips (Today, Yesterday, Last 7 days, Last 30 days, Custom with a calendar icon), one
+  row that swipes on a phone, the custom dates in a soft panel; VAT on ad spend on one line (label and hint left, a small % box and
+  Save right). Same functions as before.
 - Web Orders row actions (16 Dec 2026, the owner's pictures; no SQL; published 16 Dec 2026, live 70b8c08, its build passed): on a phone each
   row has only two small icon buttons, Call (phone) and WhatsApp (a plain chat bubble, not the brand logo, at the owner's word), 28 px,
   no words; Status and Approve are not in the phone row (the order page has them). The phone number's menu shows WhatsApp with the same
