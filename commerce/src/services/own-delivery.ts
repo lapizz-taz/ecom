@@ -353,3 +353,10 @@ export interface PublicParcel {
   rider: { name: string; phone: string | null } | null
 }
 export const trackParcel = (code: string) => rpc<PublicParcel | null>('track_parcel', { p_code: code })
+
+/** A Fullfilio Delivery booking made by mistake, still at the shop: cancelled so the order can go with another courier. */
+export const cancelOwnDelivery = (orderId: string, reason: string) =>
+  rpc<{ cancelled: boolean; shipment_id: string }>('order_cancel_own_delivery', { p_order: orderId, p_reason: reason })
+
+/** Fullfilio Delivery parcels the shop can still take back: not yet out with a rider. */
+export const OWN_CANCELLABLE = ['PENDING', 'BOOKED', 'PICKED_UP']

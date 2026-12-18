@@ -62,6 +62,7 @@ import { PRINT_SORTS, rememberSort, storedSort } from '@/features/fulfillment/pr
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
+import { ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
 import { BrandLogo, BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
@@ -382,7 +383,7 @@ export function OrdersPage({ view }: { view: View }) {
           <Button size="sm" variant="outline" className="mr-1 h-7 gap-1 px-2 text-xs" asChild title="Open order: details and activity log">
             <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
           </Button>
-          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} onChanged={refresh} />
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} ownBooking={ownBookingCancellable(o.shipment)} onChanged={refresh} />
         </div>
       ),
     },
@@ -639,7 +640,7 @@ export function OrdersPage({ view }: { view: View }) {
                   onStatus={(code) => chooseStatus([o.id], code)} onApprove={() => approve.mutate({ ids: [o.id] })} />
               ) : (
                 <div onClick={(e) => e.stopPropagation()}>
-                  <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} onChanged={refresh} />
+                  <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} ownBooking={ownBookingCancellable(o.shipment)} onChanged={refresh} />
                 </div>
               )} />
           )}

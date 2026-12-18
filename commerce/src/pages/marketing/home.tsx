@@ -65,10 +65,10 @@ export default function MarketingHome() {
             <div className="site-sky-fade absolute inset-x-0 bottom-0 h-[62%]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-5 pt-32 text-center sm:pt-40 lg:pt-44">
-            <h1 className="mx-auto max-w-[760px] text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-white [text-shadow:0_1px_24px_rgb(10_30_90/0.25)] sm:text-[52px] sm:leading-[1.05]">
+            <h1 className="mx-auto max-w-[680px] text-[28px] leading-[1.1] font-medium tracking-[-0.02em] text-balance text-white [text-shadow:0_1px_24px_rgb(10_30_90/0.25)] sm:text-[44px] sm:leading-[1.06]">
               Order management for COD sellers in Bangladesh
             </h1>
-            <p className="mx-auto mt-4 max-w-[30rem] text-[13px] leading-relaxed text-white/90 sm:text-[14px]">
+            <p className="mx-auto mt-3.5 max-w-[28rem] text-[12px] leading-relaxed text-white/90 sm:text-[13px]">
               Orders, calls, couriers, fraud checks and stock for online sellers on Facebook, Shopify and WooCommerce, from the first message to a delivered parcel
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">

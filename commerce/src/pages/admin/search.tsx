@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { CameraScanner } from '@/features/fulfillment/camera-scanner'
 import { SearchCustomerPanel } from '@/features/orders/search-customer'
 import { OrderRowActions } from '@/features/orders/row-actions'
+import { ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
 import { MoreItems } from '@/features/orders/more-items'
 import { itemOutcome, OutcomeTags, partialRecorded } from '@/features/orders/item-outcome'
 import { copyText, PhoneMenu } from '@/features/orders/phone-menu'
@@ -367,7 +368,7 @@ function OrderRow({ o, d, web, onChanged }: { o: OrderHit; d: OrderListItem | un
       <td className="w-20 px-4 py-2.5">
         <div className="flex items-center justify-end gap-0.5">
           {!web && <PrintButton o={o} />}
-          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} onChanged={onChanged} />
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} ownBooking={ownBookingCancellable(d?.shipment)} onChanged={onChanged} />
         </div>
       </td>
     </tr>
@@ -394,7 +395,7 @@ function OrderCard({ o, d, web, onChanged }: { o: OrderHit; d: OrderListItem | u
         <div className="flex shrink-0 items-center gap-0.5">
           <p className="mr-1.5 font-medium tabular-nums"><Money value={o.total_amount} /></p>
           {!web && <PrintButton o={o} />}
-          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} onChanged={onChanged} />
+          <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={web} message={customerMessage(o, d)} ownBooking={ownBookingCancellable(d?.shipment)} onChanged={onChanged} />
         </div>
       </div>
       <CustomerCell o={o} />

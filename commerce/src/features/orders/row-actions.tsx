@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Ban, Check, CircleCheck, Copy, ExternalLink, FileText, MoreVertical, NotebookPen, PackageMinus, Pencil, Printer, ShieldAlert, Undo2 } from 'lucide-react'
+import { Ban, Check, CircleCheck, Copy, ExternalLink, FileText, MoreVertical, NotebookPen, PackageMinus, PackageX, Pencil, Printer, ShieldAlert, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { EditOrderPopup } from '@/features/orders/edit-order-popup'
 import { copyText } from '@/features/orders/phone-menu'
+import { CancelOwnDeliveryDialog } from '@/features/own-delivery/cancel-delivery'
 import { CANCEL_VIA_COURIER, CANCELLABLE, NEEDS_REASON, NEXT_ACTIONS, ORDER_STATUS, RECEIVABLE } from '@/lib/status'
 import { toast } from '@/lib/toast'
 import { addOrderNote, approveOrders, transitionOrder } from '@/services/orders'
@@ -21,7 +22,7 @@ import type { OrderStatus } from '@/types/domain'
 // One order's ⋯ menu in a list: open it, print, copy the tracking message, move it on (the same next steps
 // as the order page), receive a return or record a partial delivery there, cancel, add a note.
 
-export function OrderRowActions({ orderId, orderNumber, status, web, message, onChanged }: {
+export function OrderRowActions({ orderId, orderNumber, status, web, message, ownBooking, onChanged }: {
   orderId: string
   orderNumber: string
   status: OrderStatus
@@ -29,6 +30,8 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
   web: boolean
   /** The tracking message for the customer, when the parcel has a tracking link or ID. */
   message?: string | null
+  /** Booked with Fullfilio Delivery and still at the shop: offers Cancel Fullfilio Delivery (to book another courier). */
+  ownBooking?: boolean
   onChanged?: () => void
 }) {
   const { can } = useAuth()
@@ -36,6 +39,7 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
   const [asking, setAsking] = useState<OrderStatus | null>(null)
   const [noting, setNoting] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [dropOwn, setDropOwn] = useState(false)
   const [note, setNote] = useState('')
   const move = useMutation({
     mutationFn: ({ to, reason }: { to: OrderStatus; reason: string }) => transitionOrder(orderId, to, reason),
@@ -56,7 +60,8 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
   const partial = !web && can('orders.status') && ['SHIPPED', 'FAILED_DELIVERY'].includes(status)
   const cancel: OrderStatus | null = !can('orders.cancel') ? null : CANCEL_VIA_COURIER.includes(status) ? 'PENDING_CANCEL' : CANCELLABLE.includes(status) ? 'CANCELLED' : null
   const go = (to: OrderStatus) => (NEEDS_REASON.includes(to) ? setAsking(to) : move.mutate({ to, reason: '' }))
-  const working = canApprove || moves.length > 0 || receive || partial
+  const cancelOwn = !web && !!ownBooking && (can('orders.update') || can('own_delivery.dispatch'))
+  const working = canApprove || moves.length > 0 || receive || partial || cancelOwn
 
   return (
     <>
@@ -87,6 +92,7 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
               <Link to={`/admin/orders/${orderId}?action=return`}><Undo2 /> {status === 'PARTIALLY_DELIVERED' ? 'Receive items sent back…' : 'Receive return…'}</Link>
             </DropdownMenuItem>
           )}
+          {cancelOwn && <DropdownMenuItem onSelect={() => setDropOwn(true)}><PackageX /> Cancel Fullfilio Delivery…</DropdownMenuItem>}
           {cancel && (
             <DropdownMenuItem variant="destructive" onSelect={() => setAsking(cancel)}>
               <Ban /> {cancel === 'PENDING_CANCEL' ? 'Ask courier to cancel…' : 'Cancel order…'}
@@ -106,6 +112,7 @@ export function OrderRowActions({ orderId, orderNumber, status, web, message, on
       </DropdownMenu>
 
       <EditOrderPopup orderId={orderId} open={editing} onOpenChange={setEditing} onDone={onChanged} />
+      {cancelOwn && <CancelOwnDeliveryDialog orderId={orderId} orderNumber={orderNumber} open={dropOwn} onOpenChange={setDropOwn} onDone={onChanged} />}
 
       <ConfirmDialog
         open={asking !== null}

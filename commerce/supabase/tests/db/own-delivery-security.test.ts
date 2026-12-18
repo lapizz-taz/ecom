@@ -144,6 +144,35 @@ describe('Own Delivery security (SQL 45)', () => {
       expect((await value<{ steps: Array<{ kind: string }> }>(db, `select public.own_parcel_timeline($1)`, [a.ship])).steps.some((s) => s.kind === 'CASH')).toBe(true)
     }))
 
+  it('a Fullfilio Delivery booking made by mistake is cancelled from the order and the order can be booked again (SQL 46)', () =>
+    inTx(async (db) => {
+      const st = await store(db, { approvals_enabled: false })
+      const a = await booked(db, st)
+      await asSystem(db)
+      const before = await value<string>(db, `select status::text from public.orders where id = $1`, [a.order.id])
+      await asUser(db, st.owner, 'owner@example.com')
+      await expectError(db, `select public.order_cancel_own_delivery($1, '')`, [a.order.id], /say why/)
+      const r = await value<{ cancelled: boolean }>(db, `select public.order_cancel_own_delivery($1, 'Booked by mistake, sending with Pathao')`, [a.order.id])
+      expect(r.cancelled).toBe(true)
+      await asSystem(db)
+      expect(await value(db, `select count(*)::int from public.shipments where order_id = $1 and is_active`, [a.order.id])).toBe(0)
+      expect(await value(db, `select status::text from public.shipments where id = $1`, [a.ship])).toBe('CANCELLED')
+      expect(await value(db, `select status::text from public.orders where id = $1`, [a.order.id])).toBe(before)
+      expect(await value(db, `select count(*)::int from public.audit_logs where action = 'order.own_delivery_cancel'`)).toBe(1)
+      // Nothing left to cancel; a second press says so.
+      await asUser(db, st.owner, 'owner@example.com')
+      await expectError(db, `select public.order_cancel_own_delivery($1, 'again please')`, [a.order.id], /no Fullfilio Delivery booking/)
+
+      // Out with the rider: no longer cancelled from the order.
+      const b = await booked(db, st)
+      await out(db, st, b.ship)
+      await asUser(db, st.owner, 'owner@example.com')
+      await expectError(db, `select public.order_cancel_own_delivery($1, 'Booked by mistake')`, [b.order.id], /out for delivery and can no longer/)
+      // A rider cannot do it.
+      await asRider(db, st)
+      await expectError(db, `select public.order_cancel_own_delivery($1, 'Booked by mistake')`, [b.order.id], /PERMISSION|permission/)
+    }))
+
   it('riders upload proof photos but cannot read them; staff with Own Delivery access can (finding 131)', () =>
     inTx(async (db) => {
       const st = await store(db)
