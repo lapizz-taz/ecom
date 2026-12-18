@@ -2,7 +2,7 @@
 // sharing tags and structured data (schema.org JSON-LD), from site-meta.ts. The Worker puts it
 // in the page it sends (worker/site.ts); the app applies the same head after a click
 // (site-chrome.tsx). Plain data only: the Worker imports it too.
-import { POSTS } from './blog-posts'
+import { POSTS, postFaq } from './blog-posts'
 import { SITE_IMAGE, SITE_NAME, SITE_ORIGIN, SITE_SOCIAL, SITE_TAGLINE, siteMeta, type SitePageMeta, SUPPORT_EMAIL } from './site-meta'
 
 /** Same shape as a store page's head (PageSeo in services/seo.ts and worker/storefront.ts). */
@@ -22,12 +22,47 @@ export interface SiteHead {
 
 const ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 
+/** A public plan with its price (public_signup_options), for the home page's structured data. */
+export interface SiteOffer {
+  name: string
+  price: number
+  /** "MONTH" or "YEAR". */
+  interval: string
+}
+
+/** The plans as offers (schema.org), or nothing when no plan has a price. */
+function offersOf(offers: SiteOffer[] | undefined, origin: string): Record<string, unknown> | null {
+  const list = (offers ?? []).filter((o) => o.name && Number.isFinite(Number(o.price)) && Number(o.price) > 0)
+  if (!list.length) return null
+  const prices = list.map((o) => Number(o.price))
+  return {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'BDT',
+    lowPrice: Math.min(...prices),
+    highPrice: Math.max(...prices),
+    offerCount: list.length,
+    offers: list.map((o) => ({
+      '@type': 'Offer',
+      name: o.name,
+      price: Number(o.price),
+      priceCurrency: 'BDT',
+      url: `${origin}/#pricing`,
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: Number(o.price),
+        priceCurrency: 'BDT',
+        unitCode: String(o.interval).toUpperCase() === 'YEAR' ? 'ANN' : 'MON',
+      },
+    })),
+  }
+}
+
 /** The JSON-LD graph: who runs the site, the site, this page, its breadcrumb trail, and the post or product it is about. */
-function graph(meta: SitePageMeta, origin: string): unknown {
+function graph(meta: SitePageMeta, origin: string, offers?: SiteOffer[]): unknown {
   const url = `${origin}${meta.path === '/' ? '/' : meta.path}`
   const org = `${origin}/#organization`
   const site = `${origin}/#website`
-  const image = `${origin}${SITE_IMAGE}`
+  const image = `${origin}${meta.image ?? SITE_IMAGE}`
   const nodes: Array<Record<string, unknown>> = [
     {
       '@type': 'Organization',
@@ -66,6 +101,7 @@ function graph(meta: SitePageMeta, origin: string): unknown {
     page.breadcrumb = { '@id': `${url}#breadcrumb` }
   }
   if (meta.kind === 'home') {
+    const offer = offersOf(offers, origin)
     page.about = { '@id': `${origin}/#software` }
     nodes.push({
       '@type': 'SoftwareApplication',
@@ -87,6 +123,7 @@ function graph(meta: SitePageMeta, origin: string): unknown {
         'Online store with your own domain',
         'Profit and loss reports',
       ],
+      ...(offer ? { offers: offer } : {}),
     })
   }
   if (meta.kind === 'blog') {
@@ -115,17 +152,26 @@ function graph(meta: SitePageMeta, origin: string): unknown {
       inLanguage: 'en',
       ...(post ? { articleSection: post.tag, timeRequired: `PT${post.minutes}M` } : {}),
     })
+    // The post's own questions and answers, as shown on the page.
+    const faq = post ? postFaq(post) : []
+    if (faq.length) {
+      nodes.push({
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      })
+    }
   }
   nodes.push(page)
   return { '@context': 'https://schema.org', '@graph': nodes }
 }
 
-/** The head of the website page at path, or null when the website has no such page. */
-export function siteHead(path: string, origin: string = SITE_ORIGIN): SiteHead | null {
+/** The head of the website page at path, or null when the website has no such page. The home page lists the plans' prices when given. */
+export function siteHead(path: string, origin: string = SITE_ORIGIN, offers?: SiteOffer[]): SiteHead | null {
   const meta = siteMeta(path)
   if (!meta) return null
   const url = `${origin}${meta.path === '/' ? '/' : meta.path}`
-  const image = `${origin}${SITE_IMAGE}`
+  const image = `${origin}${meta.image ?? SITE_IMAGE}`
   const og: Record<string, string> = {
     type: meta.kind === 'post' ? 'article' : 'website',
     site_name: SITE_NAME,
@@ -135,7 +181,7 @@ export function siteHead(path: string, origin: string = SITE_ORIGIN): SiteHead |
     image,
     'image:width': '1200',
     'image:height': '630',
-    'image:alt': `${SITE_NAME}: ${SITE_TAGLINE}`,
+    'image:alt': meta.kind === 'post' ? meta.name : `${SITE_NAME}: ${SITE_TAGLINE}`,
     locale: 'en_US',
   }
   return {
@@ -149,6 +195,6 @@ export function siteHead(path: string, origin: string = SITE_ORIGIN): SiteHead |
     robots: ROBOTS,
     og,
     twitter: { card: 'summary_large_image', title: meta.title, description: meta.description, image },
-    jsonld: [graph(meta, origin)],
+    jsonld: [graph(meta, origin, offers)],
   }
 }

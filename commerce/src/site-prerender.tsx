@@ -13,6 +13,7 @@ import BlogPage from '@/pages/marketing/blog'
 import ContactPage from '@/pages/marketing/contact'
 import MarketingHome from '@/pages/marketing/home'
 import LegalPage from '@/pages/marketing/legal'
+import type { SignupOptions } from '@/services/onboarding'
 
 const PAGES: Array<[string, ComponentType]> = [
   ['/', MarketingHome],
@@ -24,9 +25,13 @@ const PAGES: Array<[string, ComponentType]> = [
   ['/data-deletion', LegalPage],
 ]
 
-/** The page at path, as HTML (no data from the network: plans and other live parts show as loading). */
-export function render(path: string): string {
+/**
+ * The page at path, as HTML. Nothing is fetched while rendering: the plans read from the database at build time
+ * (scripts/prerender-site.mjs) are shown as they are; without them the pricing shows its empty cards, never a note.
+ */
+export function render(path: string, signup?: SignupOptions | null): string {
   const client = new QueryClient({ defaultOptions: { queries: { enabled: false, retry: false } } })
+  if (signup?.plans?.length) client.setQueryData(['signup-options'], signup)
   return renderToString(
     <QueryClientProvider client={client}>
       <StaticRouter location={path}>

@@ -17,6 +17,18 @@ own, or with the seller's Shopify or WooCommerce store.
   posts, privacy, terms, data deletion, 404, the store-missing and unreachable pages, and sign-in, sign-up and the password pages
   (light or dark with the admin's theme, the dark panel on the right with the headline and six features); the theme editor demo's products are
   jewellery drawn in code (`src/features/site/product-art.tsx`). Every section, demo, form, price, link and pixel event stayed.
+- SEO (16 Dec 2026, the owner's "/seo fullfilio.com" and "fix all, write blogs"; published 17 Dec 2026, live af0400b, its build passed; no SQL; checked live: the home page HTML has Starter ৳1,600, Growth ৳3,100 and Pro ৳5,990 and the structured data lowPrice 1600, highPrice 5990, the sitemap 20 pages, the new guides and their pictures answer 200):
+  the crawled home page showed "Plans are being updated." where the prices are (the plans load in the browser; the build's HTML had
+  none). Now the build reads the plans once (public_signup_options, `scripts/prerender-site.mjs`) and puts them in the HTML, and in
+  dist/_site/offers.json, which the Worker turns into the home page's structured data (SoftwareApplication offers in BDT; the app
+  adds them too once the plans load). Without them (no database address) the pricing is left as empty cards, never the note.
+  Home h1 "Order management for COD sellers in Bangladesh" (was "The order system for online sellers in Bangladesh"); descriptions
+  within 155 characters; sitemap dates for home and contact. Blog: 10 new guides (`src/features/site/blog/`, about 800 to 1,400
+  words each, from a look at Nuport's and other Bangladeshi tools' pages: best order management software Bangladesh, Shopify,
+  WooCommerce, stock management, courier fraud check, reduce RTS, COD profit, Facebook page orders, AI sales agent for Messenger,
+  choosing a courier), each with its own sharing picture (`scripts/make-blog-images.mjs` → public/media/blog/), FAQ structured
+  data, tables, links between posts, "Read next" by topic; the footer has a Guides column on every page. "eCom Drive", the owner's
+  second competitor, was not found under that name. Prices in the posts are the plans as of December 2026 (Starter ৳1,600 …).
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner

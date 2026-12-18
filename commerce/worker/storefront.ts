@@ -11,7 +11,7 @@
 // answer in time, the plain page is served and the app loads the store itself, with its own
 // loading and error states: never a stand-in store.
 import { database, type DbEnv, INTERNAL_ORIGIN, usesCloudflareDb } from './db/gateway.ts'
-import { isCanonicalHost, pageHead, prerendered, siteLlms, siteOrigin, siteRedirect, siteRobots, siteSitemap, withPage } from './site.ts'
+import { isCanonicalHost, pageHead, prerendered, siteLlms, siteOffers, siteOrigin, siteRedirect, siteRobots, siteSitemap, withPage } from './site.ts'
 import { PRIVATE_PATH, PRIVATE_ROBOTS, privateHead, type PrivateHead } from '../src/features/site/private-head.ts'
 
 export interface StorefrontEnv extends DbEnv {
@@ -295,7 +295,7 @@ export async function storefrontPage(req: Request, url: URL, env: StorefrontEnv)
     }
     const res = await shell()
     if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return res
-    const head = pageHead(url, env)
+    const head = pageHead(url, env, url.pathname === '/' ? await siteOffers(env, url) : null)
     // An address the website does not have: the app's "not found" page, with a real 404.
     if (!head) return withHeaders(res, req.method === 'HEAD' ? null : await res.text(), 404, { ...security, 'X-Robots-Tag': 'noindex' })
     const html = withPage(injectHead(await res.text(), { host, origin: url.origin, site: { kind: 'platform' }, seo: head }), await prerendered(env, url, head.path))

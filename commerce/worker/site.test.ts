@@ -52,6 +52,21 @@ describe('the Fullfilio website pages', () => {
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'SoftwareApplication', 'WebPage']))
   })
 
+  it('the home page lists the plans the build read, in taka; other pages and a missing file leave them out', async () => {
+    const offers = JSON.stringify([{ name: 'Starter', price: 1600, interval: 'MONTH' }, { name: 'Pro', price: 5990, interval: 'MONTH' }])
+    const withOffers = (a: Record<string, string>) => {
+      const base = assets(a)
+      return { fetch: vi.fn(async (req: Request) => new URL(req.url).pathname === '/_site/offers.json'
+        ? new Response(offers, { headers: { 'Content-Type': 'application/json' } })
+        : base.fetch(req)) }
+    }
+    const app = async (url: string, e: StorefrontEnv) =>
+      (ldOf(await (await get(url, e)).text())[0]['@graph'] as Array<Record<string, unknown>>).find((n) => n['@type'] === 'SoftwareApplication')
+    expect((await app('https://fullfilio.com/', env(withOffers({}))))?.offers).toMatchObject({ priceCurrency: 'BDT', lowPrice: 1600, highPrice: 5990 })
+    // Without the file the app page comes back (text/html): no offers, the page still works.
+    expect((await app('https://fullfilio.com/', env()))?.offers).toBeUndefined()
+  })
+
   it('a blog post is an article with a breadcrumb trail', async () => {
     const post = SITE_PAGES.find((p) => p.kind === 'post')!
     const html = await (await get(`https://fullfilio.com${post.path}`)).text()

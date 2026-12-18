@@ -43,7 +43,8 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
 }
 
 export default function MarketingHome() {
-  useSiteHead('Fullfilio')
+  const plans = useQuery({ queryKey: ['signup-options'], queryFn: signupOptions, staleTime: 5 * 60_000 }).data?.plans
+  useSiteHead('Fullfilio', plans?.map((p) => ({ name: p.name, price: Number(p.price), interval: p.billing_interval })))
   useEffect(() => {
     // Arriving from another page at /#section: scroll once the section exists.
     const id = window.location.hash.slice(1)
@@ -58,10 +59,10 @@ export default function MarketingHome() {
         <section className="relative overflow-hidden" id="product">
           <div className="relative mx-auto max-w-6xl px-5 pt-14 sm:pt-24 lg:pt-28">
             <h1 className="max-w-[720px] text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[1.04]">
-              The order system for online sellers in Bangladesh
+              Order management for COD sellers in Bangladesh
             </h1>
             <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-(--s-fg2) sm:text-[19px]">
-              Orders, calls, couriers, fraud checks and stock for cash-on-delivery sellers, from the first message to a delivered parcel
+              Orders, calls, couriers, fraud checks and stock for online sellers on Facebook, Shopify and WooCommerce, from the first message to a delivered parcel
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/start" className="inline-flex h-11 items-center rounded-[10px] bg-(--s-cta) px-5 text-sm font-medium text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Start for free</Link>
@@ -233,7 +234,7 @@ function Pricing() {
           <p className="text-[16px] leading-relaxed text-(--s-fg2)">Start on a plan that fits today and change it any time from Plan &amp; Billing. Prices are in Bangladeshi taka.</p>
         </div>
         <div className={cn('mt-14 grid gap-3', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
-          {q.isLoading && [0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
+          {q.isPending && [0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
           {plans.map((p) => {
             const highlight = p.code === q.data?.default_plan
             return (
@@ -260,7 +261,7 @@ function Pricing() {
               </div>
             )
           })}
-          {!q.isLoading && !plans.length && <p className="text-[13px] text-(--s-muted)">Plans are being updated. <Link to="/start" className="text-(--s-fg) underline">Contact us</Link> to get started.</p>}
+          {(q.isError || (q.isSuccess && !plans.length)) && <p className="text-[13px] text-(--s-muted)">Plans are being updated. <Link to="/start" className="text-(--s-fg) underline">Contact us</Link> to get started.</p>}
         </div>
         {q.data?.order_fee && <p className="mt-6 text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
       </div>
