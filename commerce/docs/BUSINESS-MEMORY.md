@@ -1373,12 +1373,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Delivery works" (seven steps; closed to start with, opens with an animation when tapped: published 13 Dec 2026, live 81f2f6b, the Cloudflare build passed).
 - Cancel Fullfilio Delivery (18 Dec 2026, the owner: Soñar booked an order on Fullfilio Delivery by mistake and could not book Pathao;
   published 18 Dec 2026, live 438441c, its build passed; SQL 46 `20261231003400_od_cancel_delivery.sql`, safe to run again, run after
-  SQL 45, handed to the owner, not confirmed run yet): the order's ⋯ menu (Approved Orders on computer and phone, Search, the order
+  SQL 45, run on the live database by the owner, 18 Dec 2026): the order's ⋯ menu (Approved Orders on computer and phone, Search, the order
   page) has "Cancel Fullfilio Delivery…" while the own parcel is still at the shop (Pending, Booked, Picked up), for orders.update or
   own_delivery.dispatch. A reason is required; `order_cancel_own_delivery` cancels the shipment and makes it inactive, takes it off
   the rider and run, cancels a waiting approval, writes COURIER_CANCELLED in the order's history and order.own_delivery_cancel in the
   audit log; the order keeps its stage and can be booked with Pathao or any courier. Out for delivery or later: refused. Tested in
-  `own-delivery-security.test.ts`. Until SQL 46 is run, the menu item shows an error.
+  `own-delivery-security.test.ts`.
 - One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; published 13 Dec 2026, live c79c27c, the Cloudflare build passed; no SQL):
   every part of the admin and Super Admin that folds open does it like "How Fullfilio Delivery works": the height grows on an
   ease-out curve and what is inside rises in (lists one item after another), the arrow turns, nothing moves with reduced motion
