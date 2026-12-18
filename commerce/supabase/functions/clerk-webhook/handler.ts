@@ -4,6 +4,11 @@
 //                   banned account blocks the login, an unbanned one frees it
 //                   again (unless the business deactivated that person).
 //   user.deleted  – the login is blocked; its history stays.
+//   session.revoked / session.removed / session.ended – the Fullfilio sessions made from that
+//                   Clerk session end too (a device signed out by name, "sign out of other
+//                   devices" after a password change).
+//   A password change or reset (user.updated with a newer password time) ends every
+//   Fullfilio session made before it.
 //
 // Every call is signed by Clerk (Svix); the signing secret is the
 // CLERK_WEBHOOK_SECRET edge secret or "webhook_secret" in the auth.clerk
@@ -14,7 +19,9 @@ import { clerkUserNow } from '../_shared/login-sync.ts'
 import { handle, HttpError, json, readText } from '../_shared/http.ts'
 import { adminClient, rpc } from '../_shared/supabase.ts'
 
-interface ClerkEvent { type: string; data: Partial<ClerkUser> & { id?: string; deleted?: boolean } }
+interface ClerkEvent { type: string; data: Partial<ClerkUser> & { id?: string; deleted?: boolean; user_id?: string } }
+
+const SESSION_ENDED = new Set(['session.revoked', 'session.removed', 'session.ended'])
 
 export default (
   handle(async (req) => {
@@ -28,6 +35,11 @@ export default (
     const admin = adminClient()
     const clerkId = event.data?.id
     if (!clerkId) return json(req, { ignored: true })
+
+    if (SESSION_ENDED.has(event.type)) {
+      const ended = await rpc<number>(admin, 'clerk_session_ended', { p_sid: clerkId })
+      return json(req, { sessions_ended: ended })
+    }
 
     if (event.type === 'user.deleted') {
       const userId = await rpc<string | null>(admin, 'find_auth_user_by_clerk', { p_clerk_id: clerkId })
@@ -43,6 +55,11 @@ export default (
       const user = await findLogin(admin, clerkUser)
       if (!user) return json(req, { ignored: true })
       const changed = await syncLoginFromClerk(admin, user, clerkUser)
+      // A new password ends the sessions made before it (the one made right after the change stays).
+      const passwordAt = clerkUser.password_last_updated_at
+      if (typeof passwordAt === 'number' && passwordAt > 0) {
+        await rpc<number>(admin, 'clerk_password_changed', { p_user: user.id, p_at: new Date(passwordAt).toISOString() })
+      }
       if (clerkUser.banned === true) await blockLogin(admin, user.id)
       else if (clerkUser.banned === false && user.banned_until) await unblockLogin(admin, user.id)
       return json(req, { updated: changed })

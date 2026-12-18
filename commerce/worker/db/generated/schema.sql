@@ -45,6 +45,7 @@ INSERT INTO _sequences (name, value) VALUES
   ('billing_payment_checks_id_seq', 0),
   ('channel_plugin_events_id_seq', 0),
   ('checkout_lookup_slots_id_seq', 0),
+  ('clerk_session_exchanges_id_seq', 0),
   ('config_versions_id_seq', 0),
   ('credit_ledger_id_seq', 0),
   ('credit_lots_id_seq', 0),
@@ -1200,6 +1201,15 @@ CREATE TABLE checkout_lookup_slots (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   CONSTRAINT checkout_lookup_slots_ip_hash_check CHECK (length(ip_hash) = 64),
   CONSTRAINT checkout_lookup_slots_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE clerk_session_exchanges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sid TEXT NOT NULL,
+  user_id TEXT NOT NULL CHECK (length(user_id) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  CONSTRAINT clerk_session_exchanges_sid_check CHECK (length(sid) >= 1 AND length(sid) <= 200),
+  CONSTRAINT clerk_session_exchanges_user_id_fkey FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) STRICT;
 
 CREATE TABLE config_versions (
@@ -4965,6 +4975,7 @@ CREATE TABLE platform_staff (
   phone TEXT,
   last_seen_at TEXT CHECK (last_seen_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_seen_at) = last_seen_at),
   removed_at TEXT CHECK (removed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', removed_at) = removed_at),
+  signed_out_at TEXT CHECK (signed_out_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', signed_out_at) = signed_out_at),
   PRIMARY KEY (user_id),
   CONSTRAINT platform_staff_merchant_scope_check CHECK (merchant_scope IN ('ALL', 'ASSIGNED')),
   CONSTRAINT platform_staff_role_id_fkey FOREIGN KEY (role_id) REFERENCES platform_roles (id),
@@ -5303,9 +5314,11 @@ CREATE TABLE push_subscriptions (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   last_sent_at TEXT CHECK (last_sent_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_sent_at) = last_sent_at),
   failures INTEGER DEFAULT 0 NOT NULL,
+  device_id TEXT CHECK (device_id IS NULL OR length(device_id) = 36),
   PRIMARY KEY (id),
   CONSTRAINT push_subscriptions_device_check CHECK (length(device) <= 120),
   CONSTRAINT push_subscriptions_endpoint_check CHECK (length(endpoint) <= 1000),
+  CONSTRAINT push_subscriptions_device_id_fkey FOREIGN KEY (device_id) REFERENCES staff_devices (id) ON DELETE CASCADE,
   CONSTRAINT push_subscriptions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT push_subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES profiles (id) ON DELETE CASCADE,
   CONSTRAINT push_subscriptions_merchant_id_endpoint_key UNIQUE (merchant_id, endpoint)
@@ -6492,6 +6505,10 @@ CREATE INDEX checkout_leads_status_idx ON checkout_leads (status, updated_at des
 CREATE INDEX checkout_lookup_slots_ip_idx ON checkout_lookup_slots (merchant_id, ip_hash, created_at desc);
 
 CREATE INDEX checkout_lookup_slots_recent_idx ON checkout_lookup_slots (merchant_id, created_at desc);
+
+CREATE INDEX clerk_session_exchanges_created_idx ON clerk_session_exchanges (created_at);
+
+CREATE INDEX clerk_session_exchanges_sid_idx ON clerk_session_exchanges (sid);
 
 CREATE INDEX config_versions_ref_idx ON config_versions (kind, ref, id desc);
 

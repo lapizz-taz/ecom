@@ -56,6 +56,17 @@ export default (
         let userId = existingId
         let created = false
         const clerk = await clerkEnabled()
+        if (existingId) {
+          // Only someone who already works (or worked) for this business is added by e-mail alone. A Fullfilio
+          // team login, or a sign-in that belongs to no business here (a customer, someone who signed up on
+          // their own), is never taken over: the password typed here is not set on it either.
+          const { data: platform } = await admin.from('platform_staff').select('user_id').eq('user_id', existingId)
+            .is('removed_at', null).maybeSingle()
+          const home = await rpc<string | null>(admin, '_staff_merchant', { p_user_id: existingId })
+          if (platform || home !== staff.merchantId) {
+            throw new HttpError(409, 'This e-mail already has its own Fullfilio sign-in, so it cannot be added here. Use another e-mail, or ask Fullfilio support.', 'ACCOUNT_EXISTS')
+          }
+        }
         if (!userId) {
           const redirectTo = `${appBase(req)}/admin/reset-password`
           // With Clerk, Clerk does the e-mailing: no Supabase invite.
@@ -73,7 +84,8 @@ export default (
         try {
           const profile = await rpc(staff.client, 'admin_set_user_role', { p_user_id: userId, p_role_code: input.role, p_is_active: true })
           // Their Clerk account: they sign in with the password given, an e-mail code, or "Forgot password".
-          await ensureClerkAccount(admin, { userId: userId!, email: input.email, password: input.password, fullName: input.full_name })
+          // The password is set only on a login made just now; an existing one keeps its own.
+          await ensureClerkAccount(admin, { userId: userId!, email: input.email, password: created ? input.password : undefined, fullName: input.full_name })
           // Someone given access again (deactivated or deleted before) can sign in straight away: an old ban is lifted.
           await syncLogin(admin, userId!, true)
           return json(req, { profile, invited: created && !input.password && !clerk, clerk }, 201)

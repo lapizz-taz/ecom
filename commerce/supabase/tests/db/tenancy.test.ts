@@ -47,7 +47,7 @@ describe('tenancy: structure', () => {
       expect(exempt).toBe(await value(db, `select count(*)::int from public.tenancy_exempt_functions`))
       // Outside the Super Admin functions (which check platform permissions themselves) the list stays short:
       // credits, order fees, erasure and store reset post to one named merchant's ledger and records;
-      // the sign-in bridge looks a login up by its Clerk account; subscription onboarding, activation, renewal
+      // the sign-in bridge looks a login up by its Clerk account and ends the sessions made from a Clerk session Clerk ended; subscription onboarding, activation, renewal
       // and expiry reminders read the platform's onboarding settings for the merchant's own plan; the public
       // sign-up-by-WhatsApp request keeps the visitor's details before any merchant exists; choosing a plan
       // reads the platform's public plans and applies the paid plan from the gateway callback; the root-domain
@@ -60,7 +60,7 @@ describe('tenancy: structure', () => {
       // the assistant's call back for product photos still to send (ai_kick) reads the cron secret, after checking
       // the conversation is the calling store's; the public parcel tracking page (track_parcel) finds an Own Delivery
       // parcel by its code alone and returns only what the page shows.
-      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(129)
+      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(132)
     }))
 
   it('turns existing data into Merchant #1', () =>

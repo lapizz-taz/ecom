@@ -146,9 +146,13 @@ describe('privilege escalation', () => {
     inTx(async (db) => {
       const owner = await createStaff(db, 'OWNER')
       await asUser(db, owner)
-      await expectError(db, `select public.admin_update_setting('fraud', '{"thresholds":{"medium":70,"high":60,"critical":80}}')`, [], /thresholds must satisfy/)
+      // The fraud engine's score bands are Fullfilio's own since 13 Dec 2026 (_settings_locked): a save keeps them.
+      await db.query(`select public.admin_update_setting('fraud', '{"thresholds":{"medium":70,"high":45,"critical":80}}')`)
+      await asSystem(db)
+      expect(await value(db, `select public.get_setting('fraud') -> 'thresholds' ->> 'high'`)).not.toBe('45')
+      await asUser(db, owner)
       await db.query(`select public.admin_update_setting('inventory', '{"low_stock_threshold": 3, "allow_overselling": false}')`)
       await asSystem(db)
-      expect(await value(db, `select count(*)::int from public.audit_logs where action = 'settings.update' and actor_id = $1`, [owner])).toBe(1)
+      expect(await value(db, `select count(*)::int from public.audit_logs where action = 'settings.update' and actor_id = $1`, [owner])).toBe(2)
     }))
 })

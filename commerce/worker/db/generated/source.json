@@ -1,5 +1,5 @@
 {
-  "migrations": 281,
-  "last": "20261231003500_cancel_delivery_any.sql",
-  "sha256": "8dc6a0653034cff6effc6a51ce3aa43dd75978a89f33fbc0b25e144d24bdbf78"
+  "migrations": 282,
+  "last": "20261231003600_security_sessions_staff.sql",
+  "sha256": "ec956d41f0ad975a7e721117727527d193bf2ee8cfa3692ec442bfd5668547e2"
 }

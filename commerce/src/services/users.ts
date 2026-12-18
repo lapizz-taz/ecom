@@ -82,6 +82,8 @@ export async function changeMyPassword(email: string, current: string, next: str
   if (check.error) throw new Error('VALIDATION: your current password is incorrect')
   const { error } = await supabase.auth.updateUser({ password: next })
   if (error) throw error
+  // A new password ends every other session of this person.
+  await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
 }
 
 /** The signed-in person's business, role and permissions (null: not staff anywhere). */

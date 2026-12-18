@@ -23,6 +23,8 @@ export interface ClerkUser {
   last_name: string | null
   primary_email_address_id: string | null
   banned?: boolean
+  /** When the password was last set or reset (ms since 1970), if Clerk reports it. */
+  password_last_updated_at?: number | null
   email_addresses: Array<{ id: string; email_address: string; verification: { status: string } | null }>
 }
 
@@ -246,6 +248,12 @@ export async function ensureClerkAccount(
 ): Promise<'created' | 'existed' | false> {
   if (!(await clerkEnabled())) return false
   const existing = await findClerkUserByEmail(who.email)
+  // An existing Clerk account is linked only when it has verified this very e-mail; otherwise whoever
+  // added the address there unverified would sign in as this login.
+  const email = who.email.trim().toLowerCase()
+  if (existing && !existing.email_addresses.some((e) => e.email_address.trim().toLowerCase() === email && e.verification?.status === 'verified')) {
+    throw new HttpError(409, 'This e-mail is on another sign-in that has not confirmed it. Ask Fullfilio support.', 'ACCOUNT_CONFLICT')
+  }
   const clerkId = existing?.id ??
     (await createClerkUser({ email: who.email, password: who.password, passwordDigest: who.passwordDigest, fullName: who.fullName, externalId: who.userId })).id
   const { data } = await admin.auth.admin.getUserById(who.userId)

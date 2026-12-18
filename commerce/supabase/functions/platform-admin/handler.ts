@@ -351,7 +351,8 @@ async function ensureLogin(admin: SupabaseClient, who: { email: string; full_nam
     if (result.error || !result.data.user) throw new HttpError(422, result.error?.message ?? 'Could not create the login', 'AUTH_ERROR')
     id = result.data.user.id
   }
-  await ensureClerkAccount(admin, { userId: id, email: who.email, password: who.password, fullName: who.full_name })
+  // A password is set only on a login made just now; an existing login keeps its own.
+  await ensureClerkAccount(admin, { userId: id, email: who.email, password: existing ? undefined : who.password, fullName: who.full_name })
   // invited: Supabase e-mailed an invitation (without Clerk, and no password given).
   return { id, created: !existing, invited: !existing && !clerk && !who.password }
 }

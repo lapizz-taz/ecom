@@ -137,6 +137,12 @@ export default (
       const link = await admin.auth.admin.generateLink({ type: 'magiclink', email: address })
       const hash = link.data?.properties?.hashed_token
       if (link.error || !hash) throw new HttpError(500, 'Could not open the session', 'INTERNAL')
+      // Remembered so the session made from this link ends when Clerk ends this Clerk session (clerk-webhook).
+      if (claims.sid) {
+        const { error: linkError } = await admin.rpc('clerk_session_exchanged', { p_user: user.id, p_sid: claims.sid })
+        // Sign-in still goes ahead (before SQL 48 the function is missing); the session then ends only by itself.
+        if (linkError) console.warn('clerk-auth: session exchange not recorded', linkError.code ?? '', linkError.message)
+      }
       return json(req, { token_hash: hash, email: address, user_id: user.id })
     }
 

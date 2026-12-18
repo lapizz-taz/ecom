@@ -223,13 +223,22 @@ function useOrderSound(enabled: boolean) {
 }
 
 /** Signs staff out after the inactivity time set in Settings → Advanced (0 = never). */
-function useIdleSignOut(minutes: number, signOut: () => Promise<void>) {
+function useIdleSignOut(minutes: number, signOut: () => Promise<void>, signedInAt: string | null | undefined) {
   const navigate = useNavigate()
   useEffect(() => {
     if (!minutes || minutes <= 0) return
     const KEY = 'admin-last-activity'
     const mark = () => { try { localStorage.setItem(KEY, String(Date.now())) } catch { /* private mode */ } }
     const last = () => { try { return Number(localStorage.getItem(KEY)) || Date.now() } catch { return Date.now() } }
+    const expire = () => void signOut().then(() => {
+      toast.info('Signed out after inactivity', { description: 'Sign in again to continue.' })
+      navigate('/admin/login')
+    })
+    // A tab closed and opened again later is still idle: the last activity on this device counts, unless
+    // it came before this sign-in (a new sign-in starts the clock).
+    const started = signedInAt ? Date.parse(signedInAt) : NaN
+    const before = last()
+    if ((Number.isNaN(started) || before > started) && Date.now() - before > minutes * 60_000) { expire(); return }
     mark()
     let lastMark = Date.now()
     // Activity in any tab counts; marks are throttled to once every 15 s.
@@ -237,15 +246,10 @@ function useIdleSignOut(minutes: number, signOut: () => Promise<void>) {
     const events = ['pointerdown', 'keydown', 'scroll', 'visibilitychange'] as const
     for (const e of events) window.addEventListener(e, onActivity, { passive: true })
     const timer = window.setInterval(() => {
-      if (Date.now() - last() > minutes * 60_000) {
-        void signOut().then(() => {
-          toast.info('Signed out after inactivity', { description: 'Sign in again to continue.' })
-          navigate('/admin/login')
-        })
-      }
+      if (Date.now() - last() > minutes * 60_000) expire()
     }, 30_000)
     return () => { for (const e of events) window.removeEventListener(e, onActivity); window.clearInterval(timer) }
-  }, [minutes, signOut, navigate])
+  }, [minutes, signOut, navigate, signedInAt])
 }
 
 /** Shown instead of the admin while this browser waits for an admin to approve it. */
@@ -310,7 +314,7 @@ export default function AdminLayout() {
     Boolean(access && can('own_delivery.view')), Boolean(access && can('own_delivery.dispatch')))
   const theme = useAdminThemePreference()
   useAdminTheme()
-  useIdleSignOut(access?.idle_logout_minutes ?? 0, signOut)
+  useIdleSignOut(access?.idle_logout_minutes ?? 0, signOut, session?.user?.last_sign_in_at)
   usePresence('admin', Boolean(session && access))
 
   const toggleCollapsed = useCallback(() => setCollapsed((c) => {

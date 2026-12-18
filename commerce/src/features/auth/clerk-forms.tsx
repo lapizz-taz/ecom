@@ -1,5 +1,6 @@
 import { useClerk, useUser } from '@clerk/clerk-react'
 import { clerkErrorCode, clerkErrorMessage } from '@/features/auth/clerk'
+import { supabase } from '@/lib/supabase'
 
 // Sign-in and sign-up use Clerk's own boxes (<SignIn>, <SignUp>); this file
 // holds what the existing screens still call Clerk for directly.
@@ -14,6 +15,9 @@ export function useClerkPasswordChange(): ((current: string, next: string) => Pr
     } catch (error) {
       throw new Error(clerkErrorCode(error) === 'form_password_incorrect' ? 'Your current password is incorrect' : clerkErrorMessage(error))
     }
+    // Clerk ended the other devices' sign-ins; their Fullfilio sessions end too (the server does the same
+    // from Clerk's webhook, this covers the time until it arrives).
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
   }
 }
 
