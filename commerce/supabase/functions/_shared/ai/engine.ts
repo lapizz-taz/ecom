@@ -366,7 +366,8 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
       const by = (out as { provider?: string; model?: string }).provider
       if (by && !answeredBy) {
         answeredBy = `${by} ${(out as { model?: string }).model ?? ''}`.trim()
-        state.steps.push({ tool: 'model', note: `The first AI model did not answer: ${answeredBy} answered instead, with the same chat history and instructions` })
+        // The model's name is in args only: Super Admin reads it, stores never do (storeSteps).
+        state.steps.push({ tool: 'model', args: { model: answeredBy }, note: 'The first AI model did not answer: the next one in the list answered instead, with the same chat history and instructions' })
       }
       if (!out.calls.length) {
         // It wrote that photos were sent and sent none: told so once, it calls send_product_photos (or takes the words back).

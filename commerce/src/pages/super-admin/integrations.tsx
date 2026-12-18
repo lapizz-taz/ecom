@@ -22,7 +22,8 @@ import {
   retryIntegration, saveEmailService, saveMetaApp,
 } from '@/services/integrations-hub'
 import type { MerchantRef } from '@/services/platform'
-import { aiProviderSave, aiServiceClear, aiServiceSave, aiServiceStatus, type AiProviderName, type AiProviderRow } from '@/services/ai-assistant'
+import { aiModelAdd, aiModelsList, aiProviderSave, aiServiceClear, aiServiceSave, aiServiceStatus, type AiProviderName, type AiProviderRow } from '@/services/ai-assistant'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { brandIn, BrandLogo, BrandName } from '@/components/brand/brand-logo'
 
 const ok = (s: string | null | undefined) => /^(CONNECTED|ACTIVE|OK|online)$/i.test(s ?? '')
@@ -339,23 +340,27 @@ const AI_PROVIDER_INFO: Record<AiProviderName, { name: string; model: string; pl
   OPENROUTER: { name: 'OpenRouter', model: 'openrouter/auto', placeholder: 'sk-or-…', where: 'A key that starts with sk-or-: openrouter.ai → Keys. One key for many companies\' models, like openai/gpt-4.1-mini.' },
   CUSTOM: { name: 'Custom (OpenAI-style)', model: '', placeholder: 'The key your address takes', where: 'Any API that speaks OpenAI\'s Chat Completions, like an OmniRoute or LiteLLM router: its https address (ending in /v1), a key and a model name.' },
 }
-/** The providers that answer, in their order. */
+/** The models that answer, in their order. */
 const answering = (rows: AiProviderRow[] | undefined) => (rows ?? []).filter((p) => p.position != null).sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-const ORDINAL = ['', 'Answers first', 'Steps in 2nd', 'Steps in 3rd', 'Steps in 4th', 'Steps in 5th', 'Steps in 6th']
+const ORDINAL = (n: number) => (n === 1 ? 'Answers first' : `Steps in ${n}${n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`)
+const TIER: Record<1 | 2 | 3, string> = { 1: 'Lower cost', 2: 'Mid cost', 3: 'Higher cost' }
 
 /**
- * The AI assistant's models in Messaging: Gemini, OpenAI, Claude, Groq, OpenRouter and any OpenAI-style address, as
- * many as wanted, one platform key each. The first in the list answers; the next ones step in when it fails. Each
- * store turns the assistant on for its own channels.
+ * The AI assistant's models in Messaging: one platform key per provider (Gemini, OpenAI, Claude, Groq, OpenRouter, any
+ * OpenAI-style address), and as many of each provider's models as wanted, in the order they answer: the first answers,
+ * the next one steps in when it fails (18 Dec 2026, the owner: "Gemini's models from low cost to high cost, Claude too,
+ * and which model first, which second"). Stores never see which model answers.
  */
 function AiModelCard() {
   const qc = useQueryClient()
   const status = useQuery({ queryKey: ['platform-ai-service'], queryFn: aiServiceStatus })
   const [editing, setEditing] = useState<{ id: AiProviderName; api_key: string; model: string; base_url: string } | null>(null)
   const [clearing, setClearing] = useState<AiProviderName | null>(null)
+  const [adding, setAdding] = useState<{ provider: AiProviderName; model: string } | null>(null)
+  const catalog = useQuery({ queryKey: ['platform-ai-models', adding?.provider], queryFn: () => aiModelsList(adding!.provider), enabled: !!adding, staleTime: 5 * 60_000 })
   const done = () => void qc.invalidateQueries({ queryKey: ['platform-ai-service'] })
   const order = useMutation({
-    mutationFn: (v: { enabled: boolean; providers: Array<{ id: AiProviderName; on: boolean }> }) => aiServiceSave(v),
+    mutationFn: (v: { enabled: boolean; providers: Array<{ id: AiProviderName; model: string | null; on: boolean }> }) => aiServiceSave(v),
     onSuccess: () => { toast.success('Saved'); done() },
     onError: (e) => toast.error(toUserMessage(e)),
   })
@@ -372,22 +377,38 @@ function AiModelCard() {
     },
     onError: (e) => toast.error(toUserMessage(e)),
   })
+  const addModel = useMutation({
+    mutationFn: (v: { provider: AiProviderName; model: string }) => aiModelAdd(v.provider, v.model),
+    onSuccess: (r) => {
+      if (r.held) toast.error(r.held, { duration: 20_000 })
+      else toast.success(r.corrected_from ? `Added as ${r.model} (the provider's name for "${r.corrected_from}")` : `${r.model} answered a practice chat. Added.`)
+      setAdding(null)
+      done()
+    },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
   const s = status.data
   if (status.error) return <ErrorState error={status.error} onRetry={() => status.refetch()} />
   if (!s) return null
   // An older server sends one provider: shown as a list of one.
   const rows: AiProviderRow[] = s.providers ?? [{ id: s.provider ?? 'GEMINI', name: AI_PROVIDER_INFO[s.provider ?? 'GEMINI'].name, model: s.model, default_model: s.model, base_url: null, on: true, has_key: s.has_key, key_hint: s.key_hint, voice: true, position: s.has_key ? 1 : null }]
+  const models = rows.filter((p) => p.listed ?? true)
+  // One row per provider for its key (the first row of each).
+  const providers = rows.filter((p, i) => rows.findIndex((x) => x.id === p.id) === i)
   const live = answering(rows)
   const ready = s.enabled && live.length > 0
-  const list = (next: AiProviderRow[]) => next.map((p) => ({ id: p.id, on: p.on }))
+  const list = (next: AiProviderRow[]) => next.map((p) => ({ id: p.id, model: p.model || null, on: p.on }))
   const move = (i: number, by: -1 | 1) => {
-    const next = [...rows]
+    const next = [...models]
     const [it] = next.splice(i, 1)
     next.splice(i + by, 0, it)
     order.mutate({ enabled: s.enabled, providers: list(next) })
   }
-  const toggle = (id: AiProviderName) => order.mutate({ enabled: s.enabled, providers: list(rows.map((p) => (p.id === id ? { ...p, on: !p.on } : p))) })
-  const busy = order.isPending || saveProvider.isPending
+  const toggle = (i: number) => order.mutate({ enabled: s.enabled, providers: list(models.map((p, j) => (j === i ? { ...p, on: !p.on } : p))) })
+  const remove = (i: number) => order.mutate({ enabled: s.enabled, providers: list(models.filter((_, j) => j !== i)) })
+  const busy = order.isPending || saveProvider.isPending || addModel.isPending
+  const withKey = providers.filter((p) => p.has_key)
+  const inList = new Set(models.map((p) => `${p.id}:${p.model}`))
 
   return (
     <Card>
@@ -395,85 +416,145 @@ function AiModelCard() {
         <div>
           <CardTitle className="text-sm">AI models (AI assistant)</CardTitle>
           <CardDescription>
-            Answers customers in Messenger, Instagram, WhatsApp and the website chat for stores that turn on Messaging → AI assistant. Add as many
-            providers as you like: the first one answers, and when it fails (a refused key, a closed model, a limit, an outage) the next one answers
-            instead. Each key is checked with its provider before it is saved, kept encrypted and never shown again.
+            Answers customers in Messenger, Instagram, WhatsApp and the website chat for stores that turn on the AI assistant. Put the models in the
+            order you want: the first answers, and when it fails (a refused key, a closed model, a limit, an outage) the next one answers instead.
+            Stores never see which model answers. Each key is checked with its provider before it is saved and never shown again.
           </CardDescription>
         </div>
         <Badge variant={ready ? 'success' : 'neutral'}>{ready ? 'On' : live.length ? 'Off' : 'Not set up'}</Badge>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <span>{live.length ? <>Answering: <span className="font-medium">{live.map((p) => p.name).join(', then ')}</span></> : 'No provider has a key yet'}</span>
+          <span>{live.length ? <>Answering: <span className="font-medium">{live.map((p) => p.model).join(', then ')}</span></> : 'No model can answer yet: save a provider key first'}</span>
           {s.can_manage && live.length > 0 && (
-            <Button size="sm" variant="outline" className="ml-auto" disabled={busy} onClick={() => order.mutate({ enabled: !s.enabled, providers: list(rows) })}>
+            <Button size="sm" variant="outline" className="ml-auto" disabled={busy} onClick={() => order.mutate({ enabled: !s.enabled, providers: list(models) })}>
               {s.enabled ? 'Switch off for every store' : 'Switch on: stores may use it'}
             </Button>
           )}
         </div>
-        <ul className="divide-y rounded-md border">
-          {rows.map((p, i) => {
-            const info = AI_PROVIDER_INFO[p.id]
-            const open = editing?.id === p.id
-            return (
-              <li key={p.id} className="space-y-3 px-3 py-3">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+
+        <section className="space-y-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-medium">Models, in the order they answer</h3>
+            {s.can_manage && withKey.length > 0 && !adding && (
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setAdding({ provider: withKey[0].id, model: '' })}>Add a model</Button>
+            )}
+          </div>
+          {adding && (
+            <form className="grid gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); if (adding.model) addModel.mutate(adding) }}>
+              <div className="space-y-1.5">
+                <Label htmlFor="ai-add-provider">Provider</Label>
+                <Select value={adding.provider} onValueChange={(v) => setAdding({ provider: v as AiProviderName, model: '' })}>
+                  <SelectTrigger id="ai-add-provider"><SelectValue /></SelectTrigger>
+                  <SelectContent>{withKey.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="ai-add-model">Model, lower cost first</Label>
+                <Select value={adding.model} onValueChange={(v) => setAdding({ ...adding, model: v })} disabled={catalog.isLoading}>
+                  <SelectTrigger id="ai-add-model" className="font-mono">{catalog.isLoading ? <span className="text-muted-foreground">Reading the models…</span> : <SelectValue placeholder="Choose a model" />}</SelectTrigger>
+                  <SelectContent className="max-h-80">
+                    {(catalog.data?.models ?? []).map((m) => (
+                      <SelectItem key={m.id} value={m.id} disabled={inList.has(`${adding.provider}:${m.id}`)}>
+                        <span className="font-mono">{m.id}</span><span className="ml-2 text-xs text-muted-foreground">{TIER[m.tier]}{inList.has(`${adding.provider}:${m.id}`) ? ' · in the list' : ''}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {catalog.data?.from === 'KNOWN' ? `${AI_PROVIDER_INFO[adding.provider].name} did not send its list, so these are the models we know. ` : catalog.data ? `The models your ${AI_PROVIDER_INFO[adding.provider].name} key may use. ` : ''}
+                  Cost is by model family (lite, mini and haiku cost least; pro and opus most), not a price.
+                </p>
+              </div>
+              <div className="flex items-end gap-2">
+                <Button type="submit" disabled={busy || !adding.model}>{addModel.isPending && <Spinner />} Check & add</Button>
+                <Button type="button" variant="ghost" onClick={() => setAdding(null)}>Cancel</Button>
+              </div>
+            </form>
+          )}
+          {models.length ? (
+            <ol className="divide-y rounded-md border">
+              {models.map((p, i) => (
+                <li key={p.key ?? `${p.id}:${p.model}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5">
                   {s.can_manage && (
                     <span className="flex flex-col">
-                      <button type="button" aria-label={`Move ${p.name} up`} className="text-muted-foreground hover:text-foreground disabled:opacity-30" disabled={busy || i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-3.5" /></button>
-                      <button type="button" aria-label={`Move ${p.name} down`} className="text-muted-foreground hover:text-foreground disabled:opacity-30" disabled={busy || i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-3.5" /></button>
+                      <button type="button" aria-label={`Move ${p.model} up`} className="text-muted-foreground hover:text-foreground disabled:opacity-30" disabled={busy || i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-3.5" /></button>
+                      <button type="button" aria-label={`Move ${p.model} down`} className="text-muted-foreground hover:text-foreground disabled:opacity-30" disabled={busy || i === models.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-3.5" /></button>
                     </span>
                   )}
-                  <span className="min-w-36 font-medium">{p.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{p.model || 'no model yet'}</span>
-                  {p.id === 'CUSTOM' && p.base_url && <span className="font-mono text-xs text-muted-foreground">{p.base_url}</span>}
-                  <span className="font-mono text-xs text-muted-foreground">{p.has_key ? `key ${p.key_hint}` : 'no key'}</span>
-                  <span className="text-xs">{p.position ? <Badge variant={p.position === 1 ? 'success' : 'neutral'}>{ORDINAL[p.position]}</Badge> : <span className="text-muted-foreground">{p.has_key && !p.on ? 'Not used' : ''}</span>}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-mono text-sm">{p.model || 'no model yet'}</span>
+                    <span className="text-xs text-muted-foreground">{p.name}{p.tier ? ` · ${TIER[p.tier]}` : ''}{!p.has_key ? ' · no key' : ''}</span>
+                  </span>
+                  <span className="text-xs">{p.position ? <Badge variant={p.position === 1 ? 'success' : 'neutral'}>{ORDINAL(p.position)}</Badge> : <span className="text-muted-foreground">Not used</span>}</span>
                   {s.can_manage && (
-                    <span className="ml-auto flex flex-wrap gap-2">
-                      {p.has_key && <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggle(p.id)}>{p.on ? 'Don\'t use' : 'Use'}</Button>}
-                      <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(open ? null : { id: p.id, api_key: '', model: p.model === p.default_model && p.id !== 'CUSTOM' ? '' : p.model, base_url: p.base_url ?? '' })}>{p.has_key ? 'Change' : 'Set up'}</Button>
-                      {p.has_key && <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => setClearing(p.id)}>Remove key</Button>}
+                    <span className="flex gap-1">
+                      {p.has_key && <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggle(i)}>{p.on ? 'Don\'t use' : 'Use'}</Button>}
+                      {models.filter((x) => x.id === p.id).length > 1 && <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => remove(i)}>Remove</Button>}
                     </span>
                   )}
-                </div>
-                {open && editing && (
-                  <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
-                    e.preventDefault()
-                    saveProvider.mutate({ provider: p.id, api_key: editing.api_key || undefined, model: editing.model, ...(p.id === 'CUSTOM' ? { base_url: editing.base_url } : {}) })
-                  }}>
-                    <p className="text-xs text-muted-foreground sm:col-span-2">{info.where}</p>
-                    {p.id === 'CUSTOM' && (
-                      <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="ai-base">Address</Label><Input id="ai-base" className="font-mono" value={editing.base_url} onChange={(e) => setEditing({ ...editing, base_url: e.target.value.trim() })} placeholder="https://your-router.example.com/v1" /></div>
+                </li>
+              ))}
+            </ol>
+          ) : <p className="text-sm text-muted-foreground">No model yet. Save a provider key below, then add its models here.</p>}
+        </section>
+
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">Provider keys</h3>
+          <ul className="divide-y rounded-md border">
+            {providers.map((p) => {
+              const info = AI_PROVIDER_INFO[p.id]
+              const open = editing?.id === p.id
+              return (
+                <li key={p.id} className="space-y-3 px-3 py-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className="min-w-36 font-medium">{p.name}</span>
+                    {p.id === 'CUSTOM' && p.base_url && <span className="font-mono text-xs text-muted-foreground">{p.base_url}</span>}
+                    <span className="font-mono text-xs text-muted-foreground">{p.has_key ? `key ${p.key_hint}` : 'no key'}</span>
+                    {s.can_manage && (
+                      <span className="ml-auto flex flex-wrap gap-2">
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(open ? null : { id: p.id, api_key: '', model: p.model === p.default_model && p.id !== 'CUSTOM' ? '' : p.model, base_url: p.base_url ?? '' })}>{p.has_key ? 'Change' : 'Set up'}</Button>
+                        {p.has_key && <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => setClearing(p.id)}>Remove key</Button>}
+                      </span>
                     )}
-                    <div className="space-y-1.5"><Label htmlFor="ai-key">{info.name} API key</Label><Input id="ai-key" type="password" autoComplete="off" value={editing.api_key} onChange={(e) => setEditing({ ...editing, api_key: e.target.value.trim() })} placeholder={p.has_key ? `Saved (${p.key_hint}), paste only to change` : info.placeholder} /></div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="ai-model">Model</Label>
-                      <Input id="ai-model" className="font-mono" value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value.trim() })} placeholder={info.model || 'The model name your address uses'}
-                        autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-describedby="ai-model-help" />
-                      {p.id !== 'CUSTOM' && (
-                        <p id="ai-model-help" className="text-xs text-muted-foreground">
-                          Leave it empty to use <button type="button" className="font-mono text-foreground underline underline-offset-2" onClick={() => setEditing({ ...editing, model: '' })}>{info.model}</button>.
-                          {' '}A name typed with a small slip is put right from the key's own list of models.
-                        </p>
+                  </div>
+                  {open && editing && (
+                    <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
+                      e.preventDefault()
+                      saveProvider.mutate({ provider: p.id, api_key: editing.api_key || undefined, model: editing.model, ...(p.id === 'CUSTOM' ? { base_url: editing.base_url } : {}) })
+                    }}>
+                      <p className="text-xs text-muted-foreground sm:col-span-2">{info.where}</p>
+                      {p.id === 'CUSTOM' && (
+                        <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="ai-base">Address</Label><Input id="ai-base" className="font-mono" value={editing.base_url} onChange={(e) => setEditing({ ...editing, base_url: e.target.value.trim() })} placeholder="https://your-router.example.com/v1" /></div>
                       )}
-                      {p.id === 'GEMINI' && <p className="text-xs text-muted-foreground">Google's choice for new keys: <span className="font-mono">gemini-3.5-flash-lite</span>. New keys can no longer use gemini-2.5-flash.</p>}
-                      {!p.voice && <p className="text-xs text-muted-foreground">It does not hear voice notes: Gemini, OpenAI or Groq in the list writes them down.</p>}
-                    </div>
-                    <div className="flex gap-2 sm:col-span-2">
-                      <Button type="submit" disabled={busy || (!editing.api_key && !p.has_key) || (p.id === 'CUSTOM' && (!editing.base_url || !editing.model))}>{saveProvider.isPending && <Spinner />} Check with {info.name} & save</Button>
-                      <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-                    </div>
-                  </form>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+                      <div className="space-y-1.5"><Label htmlFor="ai-key">{info.name} API key</Label><Input id="ai-key" type="password" autoComplete="off" value={editing.api_key} onChange={(e) => setEditing({ ...editing, api_key: e.target.value.trim() })} placeholder={p.has_key ? `Saved (${p.key_hint}), paste only to change` : info.placeholder} /></div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="ai-model">First model</Label>
+                        <Input id="ai-model" className="font-mono" value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value.trim() })} placeholder={info.model || 'The model name your address uses'}
+                          autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-describedby="ai-model-help" />
+                        {p.id !== 'CUSTOM' && (
+                          <p id="ai-model-help" className="text-xs text-muted-foreground">
+                            Leave it empty to use <button type="button" className="font-mono text-foreground underline underline-offset-2" onClick={() => setEditing({ ...editing, model: '' })}>{info.model}</button>.
+                            {' '}More models of {info.name}: Add a model above, once the key is saved.
+                          </p>
+                        )}
+                        {!p.voice && <p className="text-xs text-muted-foreground">It does not hear voice notes: Gemini, OpenAI or Groq in the list writes them down.</p>}
+                      </div>
+                      <div className="flex gap-2 sm:col-span-2">
+                        <Button type="submit" disabled={busy || (!editing.api_key && !p.has_key) || (p.id === 'CUSTOM' && (!editing.base_url || !editing.model))}>{saveProvider.isPending && <Spinner />} Check with {info.name} & save</Button>
+                        <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+                      </div>
+                    </form>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       </CardContent>
       <ConfirmDialog open={!!clearing} onOpenChange={(o) => !o && setClearing(null)} destructive title={`Remove the ${clearing ? AI_PROVIDER_INFO[clearing].name : ''} key?`}
         description={live.filter((p) => p.id !== clearing).length
-          ? `The next provider in the list answers instead (${live.filter((p) => p.id !== clearing).map((p) => p.name).join(', then ')}).`
+          ? `Its models stop answering; the next in the list answers instead (${live.filter((p) => p.id !== clearing).map((p) => p.model).join(', then ')}).`
           : 'No other provider has a key: the AI assistant stops answering in every store until a key is saved again; customers\' messages wait in the inbox for the team. Stores keep their settings and examples.'}
         confirmLabel="Remove" onConfirm={async () => { if (clearing) await aiServiceClear(clearing); toast.success('Removed'); setClearing(null); done() }} />
     </Card>

@@ -98,6 +98,7 @@ const shared: RouteObject[] = [
       platform('merchants', 'merchants', () => import('@/pages/super-admin/merchants')),
       platform('live', 'merchants', () => import('@/pages/super-admin/live')),
       platform('store-health', 'merchants', () => import('@/pages/super-admin/store-health')),
+      platform('ai-chats', 'support', () => import('@/pages/super-admin/ai-chats')),
       platform('domains', 'merchants', () => import('@/pages/super-admin/domains')),
       platform('merchants/new', 'merchants', () => import('@/pages/super-admin/merchant-new')),
       platform('merchants/:id', 'merchants', () => import('@/pages/super-admin/merchant-detail')),

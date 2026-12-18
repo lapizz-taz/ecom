@@ -18,6 +18,7 @@ import { providerChain, PROVIDERS, savedProviders } from './providers.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { AiContext, AiMessage, BriefItem, ProductSend, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
+import { storeSteps } from './store-safe.ts'
 
 export interface LiveDeps {
   admin: SupabaseClient
@@ -211,6 +212,9 @@ const asSendError = (e: unknown) => (e instanceof SendError ? e : new SendError(
 
 /** What a failed try was: the AI model, sending through Meta, or a send Meta did not confirm (ai_finish's `kind`). */
 const KIND_LABEL = { AI_FAILED: 'AI generation failed', SEND_FAILED: 'Meta send failed', UNCONFIRMED: 'Delivery unconfirmed' } as const
+/** What a store reads when the AI model could not answer: never the provider, the model or its error (the owner, 18 Dec
+ *  2026: "don't show that Anthropic failed"). Super Admin reads the real error on the run (ai_runs.error). */
+export const AI_FAILED_FOR_STORE = 'AI generation failed: the AI could not answer this time. It tries again by itself; after three tries the chat is yours.'
 
 /*
  * Error #17765 (12 Dec 2026): Meta put Sonar's Page on hold (code 10, subcode 1893063) about an hour after each of two
@@ -597,6 +601,9 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
     const context = claim.context!
     const started = Date.now()
     let turn: TurnResult | null = null
+    // The model that made this answer, as Super Admin reads it (provider and model; a fallback when one stepped in).
+    // Stores never see it.
+    let served = context.platform.model
     // AI reply credits (only once Super Admin has turned charging on, and never for a store marked unlimited): with
     // none left the assistant does not answer. The chat waits for the team with the reason, so no customer is lost.
     // Before the SQL for credits is installed there is nothing to check.
@@ -653,6 +660,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         context.state.memory = notShown(context.state.memory ?? {}, waiting.cards.map((c) => c.product_id ?? '').filter(Boolean))
       }
       if (!gemini) throw new GeminiError(NO_KEY, 0, false)
+      served = `${gemini.provider ?? 'GEMINI'} ${gemini.model}`
       // The website chat has no token: its messages stay here.
       const token = tokenRead
       if (!token) throw new Error('The channel is disconnected')
@@ -661,6 +669,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       const ready = sendTarget(deps, conversationId)
       ready.catch(() => undefined)
       turn = await runTurn(context, { env: liveEnv(deps.admin, conversationId, graph), gemini, deadline: opts.deadline - 8_000 })
+      if (turn.model) served = turn.model
       const answeredMs = Date.now() - started
       for (const t of turn.transcripts) await rpc(deps.admin, 'ai_save_transcript', { p_message: t.message_id, p_text: t.text }).catch(() => undefined)
       const maySend = maySendFor(deps, conversationId, claim.lease, claim.last_customer_at)
@@ -672,7 +681,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         const now = checked = await maySend()
         if (now.ok && now.newer) {
           const finish = await rpc<{ again?: boolean }>(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
-            p: { status: 'SKIPPED', model: context.platform.model, ms: Date.now() - started, input_tokens: turn.usage.input, output_tokens: turn.usage.output,
+            p: { status: 'SKIPPED', model: served, ms: Date.now() - started, input_tokens: turn.usage.input, output_tokens: turn.usage.output,
               steps: [...turn.state.steps, { tool: 'delivery', note: 'The customer wrote again before this answer went: nothing was sent, and the next answer replies to all their messages together' }].slice(0, 30) } })
           if (finish.again && Date.now() + 20_000 < opts.deadline) continue
           return { status: 'SKIPPED', replies, again: !!finish.again }
@@ -713,7 +722,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
         p_conversation: conversationId, p_lease: claim.lease,
         p: {
           answered_until: claim.last_customer_at, status: sent ? 'REPLIED' : 'SKIPPED', reply: turn.text.slice(0, 4000),
-          memory: turn.state.memory, pending, language: turn.lang, steps: [...turn.state.steps, traceStep(context, turn, sent, out.rest?.cards.length ?? 0)].slice(0, 30), model: context.platform.model,
+          memory: turn.state.memory, pending, language: turn.lang, steps: [...turn.state.steps, traceStep(context, turn, sent, out.rest?.cards.length ?? 0)].slice(0, 30), model: served,
           input_tokens: turn.usage.input, output_tokens: turn.usage.output, ms: Date.now() - started, order_id: turn.state.orderId,
           // A pre-order or a payment proof waits for the team like a hand-over (the assistant pauses in that chat).
           handover_reason: turn.state.handover ?? (turn.state.preorder ? `Pre-order: ${turn.state.preorder.item}` : turn.state.payment ? `Advance payment: ${turn.state.payment.note.slice(0, 200)}` : null),
@@ -751,7 +760,7 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
       if (send?.kind === 'RESTRICTED') {
         await noteChannel(deps, { id: context.channel.id, status: context.channel.status ?? 'OK' }, send)
         const waited = await waitOutHold(deps, conversationId, claim.lease, { until: Date.now() + HOLD_PAUSE_MS, error: message, ms: Date.now() - started,
-          model: context.platform.model, steps: [...(turn?.state.steps ?? []), { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL.SEND_FAILED}: ${message.slice(0, 200)}` }] })
+          model: served, steps: [...(turn?.state.steps ?? []), { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL.SEND_FAILED}: ${message.slice(0, 200)}` }] })
         if (waited === 'WAITING') return { status: 'WAITING', replies }
         if (waited === 'ENDED') {
           await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `${KIND_LABEL.SEND_FAILED}: ${message.slice(0, 240)}` }).catch(() => undefined)
@@ -765,15 +774,19 @@ export async function answerConversation(deps: LiveDeps, conversationId: string,
           context: { conversation_id: conversationId, kind, ...(send ? { meta_status: send.status ?? null, meta_code: send.code ?? null, meta_subcode: send.subcode ?? null, meta_trace: send.trace ?? null } : {}) } })
       }
       await rpc(deps.admin, 'ai_finish', { p_conversation: conversationId, p_lease: claim.lease,
-        p: { status: 'FAILED', kind, final, error: message.slice(0, 500), ms: Date.now() - started, model: context.platform.model,
+        p: { status: 'FAILED', kind, final, error: message.slice(0, 500), ms: Date.now() - started, model: served,
+          // The store reads plain words; the real error stays on the run for Super Admin (SQL 44).
+          ...(kind === 'AI_FAILED' ? { store_error: AI_FAILED_FOR_STORE } : {}),
           ...(final ? { answered_until: claim.last_customer_at } : {}),
-          steps: [...(turn?.state.steps ?? []), { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL[kind]}: ${message.slice(0, 200)}` }].slice(0, 30) } }).catch(() => undefined)
+          steps: [...(turn?.state.steps ?? []), kind === 'AI_FAILED'
+            ? { tool: 'delivery', note: AI_FAILED_FOR_STORE }
+            : { tool: 'delivery', error: message.slice(0, 300), note: `${KIND_LABEL[kind]}: ${message.slice(0, 200)}` }].slice(0, 30) } }).catch(() => undefined)
       // A refusal about the Page or its connection shows beside the channel, with what to do.
       if (send) await noteChannel(deps, { id: context.channel.id, status: context.channel.status ?? 'OK' }, send)
       const { data: state } = await deps.admin.from('ai_conversations').select('attempts').eq('conversation_id', conversationId).maybeSingle()
       const permanent = final || (e instanceof GeminiError ? !e.retryable : /disconnected/i.test(message))
       if (permanent || (state?.attempts ?? 0) >= 3) {
-        await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: `${KIND_LABEL[kind]}: ${message.slice(0, 240)}` }).catch(() => undefined)
+        await rpc(deps.admin, 'ai_handover', { p_conversation: conversationId, p_reason: kind === 'AI_FAILED' ? AI_FAILED_FOR_STORE : `${KIND_LABEL[kind]}: ${message.slice(0, 240)}` }).catch(() => undefined)
       }
       return { status: 'FAILED', replies }
     }
@@ -803,7 +816,7 @@ function traceStep(context: AiContext, turn: TurnResult, sent: number, left: num
     tool: 'trace',
     args: { incoming, model: turn.model ?? context.platform.model, products, variant: focus?.variant ?? null, delivered: sent, waiting: left,
       training: context.training?.number ?? null, ...(turn.timing ? { timing: turn.timing } : {}) },
-    note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'} with ${turn.model ?? context.platform.model}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}${timingText(turn.timing)}`,
+    note: `Answered ${incoming.length} customer message${incoming.length === 1 ? '' : 's'}: ${sent} message${sent === 1 ? '' : 's'} delivered${left ? `, ${left} product${left === 1 ? '' : 's'} still to send` : ''}${focus?.variant ? `; ${focus.name}, ${focus.variant}` : ''}${timingText(turn.timing)}`,
   }
 }
 
@@ -1022,7 +1035,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
     replies: turn.outgoing.map((o) => (o.kind === 'text' ? { kind: 'text' as const, text: o.text, ...(turn.handoff ? { handoff: true } : {}) }
       : o.kind === 'cards' ? { kind: 'cards' as const, cards: o.cards }
       : { kind: 'image' as const, url: o.url, caption: o.caption })),
-    steps: turn.state.steps,
+    steps: storeSteps(turn.state.steps),
     state: { memory: turn.state.memory, pending, language: turn.lang, verified_order_ids: [...verified], handed_over: turn.state.handover },
     route: { ...turn.route, handoff: turn.handoff, ticket: turn.state.ticket?.number ?? null },
     transcripts: turn.transcripts.map((t) => ({ index: Number(t.message_id.slice(1)) - 1, text: t.text })),

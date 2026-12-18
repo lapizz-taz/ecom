@@ -1,5 +1,5 @@
 import {
-  Activity, Banknote, BarChart3, Bug, CreditCard, Database, Globe2, HeartPulse, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, Plug, ScrollText,
+  Activity, Banknote, BarChart3, Bot, Bug, CreditCard, Database, Globe2, HeartPulse, Landmark, LayoutDashboard, LifeBuoy, type LucideIcon, Megaphone, Plug, ScrollText,
   Radio, Receipt, Settings2, ShieldCheck, Siren, Store, ToggleRight, UsersRound, Wallet, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -31,6 +31,7 @@ export const PLATFORM_NAV: PlatformNavItem[] = [
   { module: 'integrations', label: 'Other Integrations', to: '/super-admin/integrations', icon: Plug },
   { module: 'features', label: 'Features & Access', to: '/super-admin/features', icon: ToggleRight },
   { module: 'support', label: 'Support & Issues', to: '/super-admin/support', icon: LifeBuoy },
+  { module: 'support', label: 'AI Chats', to: '/super-admin/ai-chats', icon: Bot },
   { module: 'pbx', label: 'Cloud Calling', to: '/super-admin/pbx', icon: brandIcon('cloud-calling') },
   { module: 'usage', label: 'Usage & Analytics', to: '/super-admin/usage', icon: BarChart3 },
   { module: 'automation', label: 'Automation Rules', to: '/super-admin/automation', icon: Workflow },

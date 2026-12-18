@@ -61,6 +61,7 @@ import { parse } from '../_shared/schemas.ts'
 import { appBase } from '../_shared/storefront.ts'
 import { adminClient, forEachMerchant, merchantFor, optionalUser, requireStaff, rpc, storefrontMerchant } from '../_shared/supabase.ts'
 import { DEFAULT_MODEL, GeminiError } from '../_shared/ai/gemini.ts'
+import { AI_UNAVAILABLE_FOR_STORE } from '../_shared/ai/store-safe.ts'
 import { MAX_PDF_BASE64, readPdf } from '../_shared/ai/knowledge.ts'
 import { customerMedia } from '../_shared/ai/media.ts'
 import { aiCronForStore, answerConversation, continueConversation, geminiFor, previewTurn } from '../_shared/ai/runner.ts'
@@ -1144,7 +1145,7 @@ export default (
           if (!text) throw new HttpError(422, 'No text could be read from this PDF. Paste the text instead.', 'NO_TEXT')
           return json(req, { text, name: input.file.name })
         } catch (e) {
-          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
+          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, AI_UNAVAILABLE_FOR_STORE, 'AI_UNAVAILABLE')
           throw e
         }
       }
@@ -1157,7 +1158,7 @@ export default (
             training: input.training ?? 'draft',
           }))
         } catch (e) {
-          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, e.message, 'AI_UNAVAILABLE')
+          if (e instanceof GeminiError) throw new HttpError(e.retryable ? 503 : 422, AI_UNAVAILABLE_FOR_STORE, 'AI_UNAVAILABLE')
           throw e
         }
       }

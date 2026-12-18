@@ -303,7 +303,15 @@ export interface AiProviderRow {
   voice: boolean
   /** 1 answers first, 2 steps in when it fails…; null: not used (off, no key, or no address). */
   position: number | null
+  /** The row's name in the list (provider and model; a provider can be in the list once per model). */
+  key?: string
+  /** 1 lower cost, 2 mid, 3 higher cost (by model family). */
+  tier?: 1 | 2 | 3
+  /** A model row (false: only the provider's place for its key). */
+  listed?: boolean
 }
+/** A model a provider's key may use, from lower to higher cost. */
+export interface AiCatalogModel { id: string; tier: 1 | 2 | 3 }
 export interface AiService {
   enabled: boolean
   /** The provider that answers first (the first in the list before any key is saved). */
@@ -318,13 +326,19 @@ export interface AiService {
 }
 export const aiServiceStatus = () => invokeFunction<AiService>('platform-admin', { action: 'ai_service_status' })
 /** Stores may use the assistant, and the providers' order and switches. */
-export const aiServiceSave = (input: { enabled: boolean; providers?: Array<{ id: AiProviderName; on: boolean }> }) =>
+export const aiServiceSave = (input: { enabled: boolean; providers?: Array<{ id: AiProviderName; model?: string | null; on: boolean }> }) =>
   invokeFunction<{ ok: boolean; tested: boolean }>('platform-admin', { action: 'ai_service_save', ...input })
 /** One provider's key, model and (custom) address, checked with the provider before it is saved. */
 export const aiProviderSave = (input: { provider: AiProviderName; api_key?: string; model?: string; base_url?: string; on?: boolean }) =>
   // `corrected_from`: the model name typed with a slip; `model` is the provider's own name, saved instead.
   // `held`: the model failed the practice chat, so it is saved but not switched on (why, in words).
   invokeFunction<{ ok: boolean; tested: boolean; model?: string; corrected_from?: string; held?: string }>('platform-admin', { action: 'ai_provider_save', ...input })
+/** The models a provider's saved key may use, lower cost first ('KNOWN': the provider could not be asked). */
+export const aiModelsList = (provider: AiProviderName) =>
+  invokeFunction<{ models: AiCatalogModel[]; from: 'PROVIDER' | 'KNOWN' }>('platform-admin', { action: 'ai_models_list', provider })
+/** One more model in the list: checked with the provider and a practice chat (`held`: added, not switched on). */
+export const aiModelAdd = (provider: AiProviderName, model: string) =>
+  invokeFunction<{ ok: boolean; model: string; corrected_from?: string; held?: string }>('platform-admin', { action: 'ai_model_add', provider, model })
 export const aiServiceClear = (provider?: AiProviderName) =>
   invokeFunction<{ ok: boolean }>('platform-admin', { action: 'ai_service_clear', ...(provider ? { provider } : {}) })
 

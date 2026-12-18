@@ -299,3 +299,30 @@ export const storeHealth = () => platformRpc<{ at: string; stores: StoreHealthRo
 export const logStoreHealthCall = (merchant: string, outcome: StoreHealthOutcome, note: string, snoozeDays: number) =>
   platformRpc<{ ok: true; outcome: StoreHealthOutcome; snooze_until: string | null }>('platform_store_health_contact',
     { p_merchant: merchant, p_outcome: outcome, p_note: note || null, p_snooze_days: snoozeDays })
+
+// ------------------------------------------------------------------ AI Chats (SQL 44)
+/** A store whose customers chatted with the AI assistant. */
+export interface AiChatStore { merchant_id: string; name: string; chats: number; replies_7d: number; failed_7d: number; last_at: string | null }
+/** One AI chat in a store's list. `models`: the providers and models that answered in it ("GEMINI gemini-3.5-flash-lite"). */
+export interface AiChatRow {
+  id: string; customer_name: string | null; platform: string | null; channel: string | null
+  last_at: string | null; preview: string | null; direction: 'IN' | 'OUT' | null
+  queue: string | null; mode: string | null; models: string[]; failed: number
+}
+export interface AiChatMessage {
+  id: string; direction: 'IN' | 'OUT'; body: string | null
+  attachments: Array<{ type: string | null; url: string | null; name: string | null }>
+  auto_kind: string | null; status: string; error: string | null; created_at: string
+  by: 'CUSTOMER' | 'AI' | 'AUTOMATION' | 'TEAM'; staff: string | null
+  /** The provider and model that wrote this AI reply. */
+  model: string | null
+}
+export interface AiChatRun { id: string; status: string; model: string | null; error: string | null; ms: number | null; input_tokens: number | null; output_tokens: number | null; created_at: string }
+export interface AiChatThread {
+  id: string; merchant_id: string; store: string; customer_name: string | null; platform: string | null; channel: string | null; queue: string | null
+  messages: AiChatMessage[]; runs: AiChatRun[]
+}
+export const aiChatStores = () => platformRpc<AiChatStore[]>('platform_ai_chat_stores')
+export const aiChats = (merchant: string, search?: string) => platformRpc<AiChatRow[]>('platform_ai_chats', { p_merchant: merchant, p_search: search || null, p_limit: 100 })
+/** Opening a chat is written to the audit log. */
+export const aiChat = (conversation: string) => platformRpc<AiChatThread>('platform_ai_chat', { p_conversation: conversation })

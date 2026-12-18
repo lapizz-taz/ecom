@@ -39,7 +39,8 @@ import { META_INBOX_APP_KEY, type MetaInboxApp } from '../_shared/inbox/oauth.ts
 import { checkAnthropicKey } from '../_shared/ai/anthropic.ts'
 import { AI_PROVIDERS as AI_PROVIDER_IDS, type AiProvider, checkGeminiKey } from '../_shared/ai/gemini.ts'
 import { checkBaseUrl, checkChatKey, checkOpenAiKey, type KeyCheck } from '../_shared/ai/openai.ts'
-import { PROVIDERS as AI_PROVIDERS, type SavedProvider, savedProviders } from '../_shared/ai/providers.ts'
+import { byCost, costTier, KNOWN_MODELS, listModels } from '../_shared/ai/model-catalog.ts'
+import { PROVIDERS as AI_PROVIDERS, rowKey, type SavedProvider, savedProviders } from '../_shared/ai/providers.ts'
 import { practiceChat } from '../_shared/ai/provider-check.ts'
 import { EMAIL_SERVICE_SECRET, sendEmailService } from '../_shared/notifications/senders.ts'
 import { isEmail } from '../_shared/notifications/smtp.ts'
@@ -221,7 +222,8 @@ const schema = z.discriminatedUnion('action', [
     enabled: z.boolean(),
     // The providers in the order they answer, each switched on or off (7 Dec 2026; keys are saved one by one with
     // ai_provider_save). An older screen sends one provider, its model and its key instead.
-    providers: z.array(z.object({ id: aiProviderId, on: z.boolean() })).max(6).optional(),
+    // Since 18 Dec 2026 one row per model (a provider can be in the list more than once); an older screen sends no model.
+    providers: z.array(z.object({ id: aiProviderId, model: z.union([aiModelName, z.null()]).optional(), on: z.boolean() })).max(24).optional(),
     provider: z.enum(['GEMINI', 'OPENAI']).optional(),
     model: aiModelName.optional(),
     // Instagram needs no approval switch (7 Dec 2026): an older screen's instagram_approved is accepted and ignored.
@@ -229,6 +231,10 @@ const schema = z.discriminatedUnion('action', [
     // Empty: keep the saved key (each provider keeps its own).
     api_key: z.string().trim().regex(/^[A-Za-z0-9._-]{20,300}$/, 'Paste the API key as the provider shows it').optional(),
   }),
+  // The models a provider's key may use, from lower to higher cost (Super Admin picks from them).
+  z.object({ action: z.literal('ai_models_list'), provider: aiProviderId }),
+  // One more model in the list (checked with the provider and a practice chat first).
+  z.object({ action: z.literal('ai_model_add'), provider: aiProviderId, model: aiModelName }),
   z.object({
     action: z.literal('ai_provider_save'),
     provider: aiProviderId,
@@ -630,6 +636,9 @@ export default (
             id: p.id, name: AI_PROVIDERS[p.id].name, model: p.model ?? AI_PROVIDERS[p.id].model, default_model: AI_PROVIDERS[p.id].model,
             base_url: p.base_url, on: p.on, has_key: keys[p.id].has_key, key_hint: keys[p.id].hint, voice: AI_PROVIDERS[p.id].voice,
             position: answers ? ++position : null,
+            // One row per model: its name in the list, where it sits in cost, and whether it is a model row (not only the
+            // provider's place for its key).
+            key: rowKey(p.id, p.model), tier: costTier(p.model ?? AI_PROVIDERS[p.id].model), listed: p.on || !!p.model || keys[p.id].has_key,
           }
         })
         const head = providers.find((p) => p.position === 1)
@@ -647,12 +656,20 @@ export default (
         const saved = allProviders(savedProviders(before))
         if (input.providers) {
           // The order and the switches; each provider keeps its model and address.
+          // Each row is a model already in the list (a new one comes in through ai_model_add, which checks it); a model
+          // left out is taken out of the list. Each provider keeps one place for its key.
           const list: SavedProvider[] = []
           for (const p of input.providers) {
-            const was = saved.find((x) => x.id === p.id)!
-            if (!list.some((x) => x.id === p.id)) list.push({ ...was, on: p.on })
+            const was = p.model === undefined ? saved.find((x) => x.id === p.id) : saved.find((x) => x.id === p.id && rowKey(x.id, x.model) === rowKey(p.id, p.model ?? null))
+            if (!was) throw new HttpError(422, `${p.model ?? AI_PROVIDERS[p.id].name} is not in the list: add it with "Add a model" first`, 'VALIDATION')
+            if (!list.includes(was)) list.push(was)
+            list[list.indexOf(was)] = { ...was, on: p.on }
           }
-          for (const p of saved) if (!list.some((x) => x.id === p.id)) list.push({ ...p, on: false })
+          // An older screen sends one row per provider: the rows it did not send stay, switched off.
+          if (input.providers.every((p) => p.model === undefined)) for (const p of saved) if (!list.some((x) => x.id === p.id && x.model === p.model)) list.push({ ...p, on: false })
+          for (const id of AI_PROVIDER_IDS) {
+            if (!list.some((x) => x.id === id)) list.push({ id, model: null, base_url: saved.find((x) => x.id === id && x.base_url)?.base_url ?? null, on: false })
+          }
           const keys = await aiKeys(admin)
           if (input.enabled && !list.some((p) => p.on && keys[p.id].has_key)) {
             throw new HttpError(422, 'Save the key of at least one provider you use first', 'VALIDATION')
@@ -742,14 +759,57 @@ export default (
         }
         // A new key switches the provider on; one switched on for the first time joins the list after those in use.
         const updated: SavedProvider = { ...was, model: savedModel, base_url: id === 'CUSTOM' ? baseUrl : null, on: held ? false : input.on ?? (was.on || !!input.api_key) }
-        const rest = saved.filter((x) => x.id !== id)
-        const list = was.on ? saved.map((x) => (x.id === id ? updated : x)) : [...rest.filter((x) => x.on), updated, ...rest.filter((x) => !x.on)]
+        // Only this provider's first row changes (its other models stay as they are); a custom address is the provider's.
+        const same = (x: SavedProvider) => (id === 'CUSTOM' && x.id === 'CUSTOM' ? { ...x, base_url: baseUrl } : x)
+        const rest = saved.filter((x) => x !== was).map(same)
+        const list = was.on ? saved.map((x) => (x === was ? updated : same(x))) : [...rest.filter((x) => x.on), updated, ...rest.filter((x) => !x.on)]
         await rpc(client, 'platform_setting_save', {
           p_key: 'ai_assistant', p_reason: `AI assistant: ${info.name}`,
           p_value: { ...before, providers: list, provider: undefined, model: undefined },
         })
         return json(req, { ok: true, tested: test, model: savedModel ?? info.model, ...(correctedFrom ? { corrected_from: correctedFrom } : {}),
           ...(held ? { held: `${held} It is saved but not switched on; the models answering now stay as they are. Try another model name, or press Use to switch it on anyway.` } : {}) })
+      }
+      case 'ai_models_list': {
+        await require(client, 'integrations', 'view')
+        const id = input.provider
+        const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+        const baseUrl = savedProviders(row?.value).find((x) => x.id === id && x.base_url)?.base_url ?? null
+        const apiKey = (await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: AI_PROVIDERS[id].secret }))?.api_key
+        const ids = apiKey && (id !== 'CUSTOM' || baseUrl) ? await listModels(id, apiKey, baseUrl) : null
+        return json(req, { models: byCost(ids && ids.length ? ids : KNOWN_MODELS[id]), from: ids && ids.length ? 'PROVIDER' : 'KNOWN' })
+      }
+      case 'ai_model_add': {
+        // Another model in the list: the provider's saved key, the model checked with the provider (a slip in its name is
+        // put right), then the practice chat. One that fails the practice chat is added but not switched on.
+        await require(client, 'integrations', 'manage')
+        const id = input.provider
+        const info = AI_PROVIDERS[id]
+        const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
+        const before = (row?.value ?? {}) as Record<string, unknown>
+        const saved = allProviders(savedProviders(before))
+        const apiKey = (await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: info.secret }))?.api_key
+        if (!apiKey) throw new HttpError(422, `Save the ${info.name} key first`, 'VALIDATION')
+        const baseUrl = saved.find((x) => x.id === id && x.base_url)?.base_url ?? null
+        if (id === 'CUSTOM' && !baseUrl) throw new HttpError(422, 'Save the address of the API first', 'VALIDATION')
+        const check = await checkAiProvider(id, apiKey, input.model, baseUrl)
+        if (!check.ok) throw new HttpError(422, check.error, 'CONNECTION_FAILED')
+        const model = check.corrected ?? input.model
+        if (saved.some((x) => x.id === id && rowKey(x.id, x.model) === rowKey(id, model) && (x.model || x.on))) {
+          throw new HttpError(422, `${model} is already in the list`, 'VALIDATION')
+        }
+        const practice = await practiceChat({ provider: id, apiKey, model, baseUrl: baseUrl ?? undefined })
+        const added: SavedProvider = { id, model, base_url: id === 'CUSTOM' ? baseUrl : null, on: practice.ok }
+        // The provider's empty place (no model, not used) gives way to the model; the new model answers after those in use.
+        const kept = saved.filter((x) => !(x.id === id && !x.model && !x.on))
+        const lastOn = kept.map((x) => x.on).lastIndexOf(true)
+        const list = [...kept.slice(0, lastOn + 1), added, ...kept.slice(lastOn + 1)]
+        await rpc(client, 'platform_setting_save', {
+          p_key: 'ai_assistant', p_reason: `AI assistant: ${info.name} ${model} added`,
+          p_value: { ...before, providers: list, provider: undefined, model: undefined },
+        })
+        return json(req, { ok: true, model, ...(check.corrected && check.corrected !== input.model ? { corrected_from: input.model } : {}),
+          ...(practice.ok ? {} : { held: `${practice.error} It is in the list but not switched on; press Use to switch it on anyway.` }) })
       }
       case 'ai_service_clear': {
         await require(client, 'integrations', 'manage')

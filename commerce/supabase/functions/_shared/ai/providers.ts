@@ -33,6 +33,9 @@ export const PROVIDERS: Record<AiProvider, ProviderInfo> = {
 
 export const isProvider = (v: unknown): v is AiProvider => typeof v === 'string' && (AI_PROVIDERS as string[]).includes(v)
 
+/** A row's name in the list: its provider and model (no model: the provider's own default). */
+export const rowKey = (id: AiProvider, model: string | null) => `${id}:${model ?? PROVIDERS[id].model}`
+
 /** One row of Super Admin's list as saved. */
 export interface SavedProvider { id: AiProvider; model: string | null; base_url: string | null; on: boolean }
 
@@ -42,14 +45,19 @@ export function savedProviders(value: unknown): SavedProvider[] {
   const v = (value && typeof value === 'object' ? value : {}) as { providers?: unknown; provider?: unknown; model?: unknown }
   const text = (x: unknown) => (typeof x === 'string' && x.trim() ? x.trim() : null)
   if (Array.isArray(v.providers) && v.providers.length) {
-    const seen = new Set<AiProvider>()
+    // One row per model: a provider may be in the list more than once, each time with another model (the owner, 18 Dec
+    // 2026: Gemini's cheap model first, Claude next, Gemini's stronger one after). A repeat of the same model is left out.
+    const seen = new Set<string>()
     const out: SavedProvider[] = []
     for (const row of v.providers) {
       const r = (row && typeof row === 'object' ? row : {}) as { id?: unknown; model?: unknown; base_url?: unknown; on?: unknown }
       const id = typeof r.id === 'string' ? r.id.toUpperCase() : ''
-      if (!isProvider(id) || seen.has(id)) continue
-      seen.add(id)
-      out.push({ id, model: text(r.model), base_url: text(r.base_url), on: r.on !== false })
+      if (!isProvider(id)) continue
+      const model = text(r.model)
+      const key = rowKey(id, model)
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push({ id, model, base_url: text(r.base_url), on: r.on !== false })
     }
     return out
   }

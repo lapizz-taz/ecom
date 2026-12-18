@@ -209,7 +209,9 @@ describe('one reply per customer message', () => {
     expect(w.asked.at(-1)).toBe('OPENAI')
     // Traced: which model answered, which customer message, what was delivered.
     const steps = finished(w)[0].steps as Array<{ tool: string; note?: string; args?: Record<string, unknown> }>
-    expect(steps.find((s) => s.tool === 'model')?.note).toContain('OPENAI')
+    // The model is named in args (Super Admin reads it), never in a note (the store's Activity shows notes).
+    expect(steps.find((s) => s.tool === 'model')?.args).toMatchObject({ model: expect.stringContaining('OPENAI') })
+    expect(steps.map((s) => s.note ?? '').join(' ')).not.toMatch(/OPENAI|GEMINI|gpt-|gemini-/)
     expect(steps.find((s) => s.tool === 'trace')).toMatchObject({ args: { incoming: ['m1'], delivered: 1, waiting: 0, model: expect.stringContaining('OPENAI') } })
   })
 

@@ -26,8 +26,25 @@ describe('Super Admin\'s list of providers', () => {
     ] })).toEqual([
       { id: 'ANTHROPIC', model: null, base_url: null, on: true },
       { id: 'GROQ', model: null, base_url: null, on: false },
+      // A provider can be in the list once per model (18 Dec 2026): Claude's default model and Haiku both stay.
+      { id: 'ANTHROPIC', model: 'claude-haiku-5-5', base_url: null, on: true },
       { id: 'CUSTOM', model: 'm1', base_url: 'https://router.example.com/v1', on: true },
     ])
+    // The same model twice is one row; no model and the provider's default model are the same model.
+    expect(savedProviders({ providers: [
+      { id: 'GEMINI', model: 'gemini-3.5-flash' }, { id: 'GEMINI', model: 'gemini-3.5-flash', on: false }, { id: 'GEMINI' }, { id: 'GEMINI', model: 'gemini-3.5-flash-lite' },
+    ] })).toEqual([
+      { id: 'GEMINI', model: 'gemini-3.5-flash', base_url: null, on: true },
+      { id: 'GEMINI', model: null, base_url: null, on: true },
+    ])
+  })
+
+  it('a chain of several models of one provider answers in Super Admin\'s order, with the one key', () => {
+    const saved = savedProviders({ providers: [
+      { id: 'GEMINI', model: 'gemini-3.5-flash-lite' }, { id: 'ANTHROPIC', model: 'claude-haiku-5-5' }, { id: 'GEMINI', model: 'gemini-3.5-pro' },
+    ] })
+    expect(providerChain(saved, { GEMINI: 'AIza-k', ANTHROPIC: 'sk-ant-k' }).map((c) => `${c.provider} ${c.model}`))
+      .toEqual(['GEMINI gemini-3.5-flash-lite', 'ANTHROPIC claude-haiku-5-5', 'GEMINI gemini-3.5-pro'])
   })
 
   it('the calls to try: switched on, with a key, a model (its default when none is typed) and, for a custom address, the address', () => {
