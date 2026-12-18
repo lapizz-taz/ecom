@@ -100,8 +100,8 @@ export const pageSignInAppearance = {
     lastAuthenticationStrategyBadge: 'max-lg:border-0! max-lg:bg-(--s-raised)! max-lg:text-(--s-muted)! max-lg:shadow-none! max-lg:text-[11px]! max-lg:font-normal!',
     dividerLine: 'max-lg:bg-(--s-line)!',
     dividerText: 'max-lg:text-[11px]! max-lg:text-(--s-muted)!',
-    // Phones: the page has its own line for new businesses (NewBusiness in login.tsx).
-    footerAction: 'max-lg:hidden!',
+    // The page has its own line for new businesses (NewBusiness in login.tsx).
+    footerAction: 'hidden!',
     formButtonPrimary: 'btn-glow text-[13px]! font-medium! max-lg:h-9! max-lg:rounded-[8px]! max-lg:border-0! max-lg:bg-none! max-lg:bg-(--brand)! max-lg:text-[13px]! max-lg:text-white! max-lg:shadow-none!',
     footer: 'border-0! bg-transparent! bg-none!',
     // Clerk keeps a password field on its first screen but hides it (it only shows when the
@@ -113,20 +113,20 @@ export const pageSignInAppearance = {
 }
 
 /**
- * Clerk's sign-in box on the sign-in pages in the website's warm colours (AuthShell, .site-auth): the
- * same text, field and border tones as the page around it, in the light or the dark version.
+ * Clerk's sign-in box on the sign-in pages in the website's colours (AuthShell, .site-auth): the same text, field and
+ * border tones as the white card around it (the pages are always the light sky since 18 Dec 2026; dark is kept for reuse).
  */
 export function authPageAppearance(dark: boolean) {
-  const ink = dark ? '#efe9de' : '#1f1b16'
+  const ink = dark ? '#efe9de' : '#0e1525'
   return {
     ...pageSignInAppearance,
     variables: {
       colorPrimary: dark ? '#8ea0ff' : '#2142e7',
       colorText: ink,
-      colorTextSecondary: dark ? '#8f887d' : '#6f675b',
+      colorTextSecondary: dark ? '#8f887d' : '#5f6b7e',
       colorNeutral: ink,
-      colorBackground: dark ? '#12110f' : '#f7f4ee',
-      colorInputBackground: dark ? '#1d1b19' : '#fdfbf7',
+      colorBackground: dark ? '#12110f' : '#ffffff',
+      colorInputBackground: dark ? '#1d1b19' : '#ffffff',
       colorInputText: ink,
       borderRadius: '0.625rem',
       fontFamily: 'inherit',

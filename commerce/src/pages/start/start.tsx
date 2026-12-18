@@ -133,7 +133,7 @@ export default function StartPage() {
   }
 
   return (
-    <AuthShell panel="signup" wide footer={<>Already have an account? <Link to="/admin/login" className="font-medium text-foreground hover:underline">Sign in</Link></>}>
+    <AuthShell panel="signup" wide footer={<>Already have an account? <Link to="/admin/login" className="font-medium text-white underline-offset-4 hover:underline">Sign in</Link></>}>
       {options.error ? <ErrorState error={options.error} onRetry={() => options.refetch()} /> : !options.data ? (
         <div className="flex justify-center"><Spinner className="size-5" /></div>
       ) : !normalOpen && !whatsappOpen ? (

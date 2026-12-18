@@ -125,7 +125,7 @@ export function PhoneWidget() {
 
   if (settings.minimized && !live) {
     return (
-      <div ref={bar} style={{ right: at.right, bottom: at.bottom }} className="no-print fixed z-40">
+      <div ref={bar} style={{ right: at.right, bottom: `calc(${at.bottom}px + var(--tabbar, 0px))` }} className="no-print fixed z-40">
         <button type="button" onClick={() => setPhoneSettings({ minimized: false })} aria-label="Open the phone"
           className="relative flex size-11 items-center justify-center rounded-full border bg-popover text-popover-foreground shadow-lg transition-colors hover:bg-accent">
           <Phone className="size-[18px]" />
@@ -137,7 +137,7 @@ export function PhoneWidget() {
   }
 
   return (
-    <div ref={bar} style={{ right: at.right, bottom: at.bottom }} className="no-print fixed z-40 flex w-[min(380px,calc(100vw-1rem))] flex-col items-end gap-2">
+    <div ref={bar} style={{ right: at.right, bottom: `calc(${at.bottom}px + var(--tabbar, 0px))` }} className="no-print fixed z-40 flex w-[min(380px,calc(100vw-1rem))] flex-col items-end gap-2">
       {showPanel && (
         <div className="max-h-[min(70dvh,560px)] w-full overflow-y-auto rounded-2xl border bg-popover p-3 text-popover-foreground shadow-xl duration-200 animate-in fade-in-0 slide-in-from-bottom-1" role="dialog" aria-label="Cloud Calling phone">
           {call ? <CallView key={call.callId ?? call.startedAt} state={state} autoShow={settings.autoShowCustomer} />

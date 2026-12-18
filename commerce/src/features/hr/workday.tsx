@@ -90,7 +90,7 @@ function BreakOverlay({ day }: { day: MyDay }) {
   if (small) {
     return (
       <button type="button" onClick={() => setSmall(false)} aria-label="Show break timer"
-        className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full border bg-card/95 py-1.5 pr-4 pl-1.5 text-sm shadow-lg backdrop-blur">
+        className="fixed bottom-[calc(5rem+var(--tabbar,0px))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full border bg-card/95 py-1.5 pr-4 pl-1.5 text-sm shadow-lg backdrop-blur">
         <span className="flex size-7 items-center justify-center rounded-full" style={{ background: `${tone}22`, color: tone }}><Coffee className="size-3.5" /></span>
         <span className="font-medium">{idle ? 'Away' : 'On break'}</span>
         <span className="font-mono tabular-nums" style={{ color: tone }}>{short(secs)}</span>

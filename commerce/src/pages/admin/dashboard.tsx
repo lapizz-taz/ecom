@@ -88,7 +88,7 @@ const WIDGETS: Widget[] = [
         ].map(([label, v, warn]) => (
           <div key={String(label)}>
             <dt className="text-xs text-muted-foreground">{String(label)}</dt>
-            <dd className={cn('text-lg font-medium tabular-nums', warn ? 'text-amber-700 dark:text-amber-400' : undefined)}>{formatPercent(Number(v))}</dd>
+            <dd className={cn('text-base font-medium tabular-nums', warn ? 'text-amber-700 dark:text-amber-400' : undefined)}>{formatPercent(Number(v))}</dd>
           </div>
         ))}
       </dl>
@@ -138,6 +138,10 @@ const WIDGETS: Widget[] = [
 ]
 const DEFAULT_ORDER = WIDGETS.map((w) => w.id)
 const SPAN = { full: 'lg:col-span-6', half: 'lg:col-span-3', third: 'lg:col-span-2' }
+
+/** Every card on the dashboard (18 Dec 2026, the owner: like the website's demo): soft 16px corners, a light border,
+ *  one quiet shadow, and a gap between cards instead of one big box. */
+const PANEL = 'rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04)]'
 
 /** The period in words for the page's subtitle: "today", "the last 7 days", "1 Dec – 6 Dec 2026". */
 function rangeLabel(range: DateRange) {
@@ -247,9 +251,9 @@ function BusinessDashboard() {
         <div className="flex min-w-0 flex-col gap-4">
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
           <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className="group hidden shrink-0 items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex">
+            className={cn(PANEL, 'group hidden shrink-0 items-center gap-3 p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex')}>
             {/* The whole picture, small (it is square, so nothing is cut off). */}
-            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-16 shrink-0 rounded-lg object-cover" />
+            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-14 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">Our team, on your side</span>
               <span className="block text-xs text-muted-foreground">Real people help you set up, connect couriers and fix any issue</span>
@@ -275,7 +279,7 @@ function BusinessDashboard() {
               return (
                 <Card
                   key={w.id}
-                  className={cn('min-w-0', SPAN[w.span], editing && 'border-dashed', hidden && 'opacity-50', dragging === w.id && 'ring-2 ring-ring')}
+                  className={cn('min-w-0 rounded-2xl border-border/80 shadow-[0_1px_2px_rgb(16_24_40/0.04)]', SPAN[w.span], editing && 'border-dashed', hidden && 'opacity-50', dragging === w.id && 'ring-2 ring-ring')}
                   draggable={editing}
                   onDragStart={(e) => { setDragging(w.id); e.dataTransfer.effectAllowed = 'move' }}
                   onDragEnd={() => setDragging(null)}
@@ -352,7 +356,7 @@ function OrdersNow() {
   }, [loaded])
   if (!can('orders.view')) return null
   return (
-    <section aria-label="Orders by status" className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-6">
+    <section aria-label="Orders by status" className={cn(PANEL, 'flex min-w-0 flex-col p-4 sm:p-5')}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-medium">Orders now</h2>
         <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
@@ -381,7 +385,7 @@ function OrdersNow() {
             <span className="flex items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-foreground">
               <span className={cn('size-2 shrink-0 rounded-[2px]', fill(w))} /><span className="truncate">{w.label}</span>
             </span>
-            <span className="mt-1.5 block text-[22px] leading-none font-medium tracking-[-0.02em] tabular-nums">{loaded ? <CountUp value={w.n} run={shown} delay={120 + i * 60} /> : '—'}</span>
+            <span className="mt-1.5 block text-[18px] leading-none font-medium tracking-[-0.01em] tabular-nums">{loaded ? <CountUp value={w.n} run={shown} delay={120 + i * 60} /> : '—'}</span>
           </Link>
         ))}
       </div>
@@ -430,7 +434,7 @@ function NeedsAttention({ actions, loading }: { actions: DashboardOverview['acti
   ].filter((x) => x.n > 0) : []
   if (!actions && !loading) return null
   return (
-    <section aria-label="Needs your attention" className="min-w-0 flex-1 rounded-xl border bg-card p-4">
+    <section aria-label="Needs your attention" className={cn(PANEL, 'min-w-0 flex-1 p-4')}>
       <h2 className="text-[15px] font-medium">Needs your attention</h2>
       {!actions ? <CardsSkeleton count={2} /> : items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is waiting.</p> : (
         <ul className="-mx-2 mt-2">
@@ -454,7 +458,7 @@ function Tile({ label, value, hint, tone, to, onClick }: { label: string; value:
   const body = (
     <>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 text-xl font-medium tracking-[-0.01em] tabular-nums', tone === 'positive' && 'text-emerald-700 dark:text-emerald-400', tone === 'negative' && 'text-red-700 dark:text-red-400')}>{value}</p>
+      <p className={cn('mt-1 text-[17px] font-medium tracking-[-0.01em] tabular-nums', tone === 'positive' && 'text-emerald-700 dark:text-emerald-400', tone === 'negative' && 'text-red-700 dark:text-red-400')}>{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
     </>
   )
@@ -614,15 +618,15 @@ function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined
       : { label: 'COD with couriers', value: formatMoney(c.cod_in_transit), delta: null, fallback: 'shipped, not yet delivered', to: '/admin/couriers?tab=cod' },
   ]
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card xl:grid-cols-4">
-      {cards.map((k, i) => {
+    <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {cards.map((k) => {
         const shown = k.delta != null && Number.isFinite(k.delta)
         const up = (k.delta ?? 0) >= 0
         const body = (
           <>
-            <span className="block text-[13px] text-muted-foreground">{k.label}</span>
-            <span className="mt-2 block truncate text-[24px] leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[28px]">{k.value}</span>
-            <span className="mt-2.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="block text-[12.5px] text-muted-foreground">{k.label}</span>
+            <span className="mt-1.5 block truncate text-[18px] leading-tight font-medium tracking-[-0.01em] tabular-nums sm:text-[20px]">{k.value}</span>
+            <span className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
               {shown && (
                 <span className={cn('inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums', up ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
                   {up ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
@@ -633,8 +637,8 @@ function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined
             </span>
           </>
         )
-        const cls = cn('block min-w-0 p-4 text-left transition-colors sm:p-5', i % 2 === 1 && 'border-l', i >= 2 && 'border-t xl:border-t-0', i === 2 && 'xl:border-l',
-          (k.to || k.onClick) && 'hover:bg-muted/40')
+        const cls = cn(PANEL, 'block min-w-0 px-4 py-3.5 text-left transition-[border-color,box-shadow] sm:px-5 sm:py-4',
+          (k.to || k.onClick) && 'hover:border-foreground/15 hover:shadow-sm')
         if (k.to) return <Link key={k.label} to={k.to} className={cls}>{body}</Link>
         if (k.onClick) return <button key={k.label} type="button" onClick={k.onClick} className={cls}>{body}</button>
         return <div key={k.label} className={cls}>{body}</div>
