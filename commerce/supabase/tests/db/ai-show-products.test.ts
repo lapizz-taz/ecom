@@ -82,7 +82,7 @@ describe('how a shop shows its products', () => {
       expect(oneByOne.settings.products).toMatchObject({ send: 'ONE_BY_ONE' })
       const carousel = await value<{ settings: { products: Show } }>(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'CAROUSEL' })])
       expect(carousel.settings.products).toMatchObject({ send: 'CAROUSEL' })
-      await expectError(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'EVERY_PHOTO' })], /carousel .* or one by one/)
+      await expectError(db, `select public.ai_products_save($1::jsonb)`, [JSON.stringify({ show: 0, send: 'EVERY_PHOTO' })], /Smart, a carousel or one by one/)
 
       const moderator = await createStaff(db, 'MODERATOR')
       await asUser(db, moderator)

@@ -33,6 +33,25 @@ begin
   execute replace(v_old, p_from, p_to);
 end $$;
 
+create or replace function pg_temp.patch_any(p_fn text, p_froms text[], p_to text)
+returns void
+language plpgsql as $$
+declare
+  v_old text := replace(pg_get_functiondef(p_fn::regprocedure), E'\r', '');
+  f text;
+begin
+  if position(p_to in v_old) > 0 then
+    return; -- already patched
+  end if;
+  foreach f in array p_froms loop
+    if position(f in v_old) > 0 then
+      execute replace(v_old, f, p_to);
+      return;
+    end if;
+  end loop;
+  raise exception 'SQL: % has changed', p_fn;
+end $$;
+
 -- ---------------------------------------------------------------- 1. Platform-wide settings
 create or replace function public._platform_require_all_stores()
 returns void
@@ -280,13 +299,29 @@ select pg_temp.patch_fn('public._platform_incident_json(platform_incidents)',
   $t$where im.incident_id = i.id
                     and (public.is_system_context() or im.merchant_id in (select public._platform_merchant_ids()))) end,$t$);
 
--- Announcements (#102, #103).
-select pg_temp.patch_fn('public.platform_announcements_list(integer)',
-  $f$      from (select * from public.platform_announcements order by created_at desc$f$,
-  $t$      from (select * from public.platform_announcements x where public._platform_announcement_in_scope(x.id) order by created_at desc$t$);
-select pg_temp.patch_fn('public.platform_announcement_get(uuid)',
-  $f$    from public.platform_announcements a where a.id = p_id);$f$,
-  $t$    from public.platform_announcements a where a.id = p_id and public._platform_announcement_in_scope(a.id));$t$);
+-- Announcements (#102, #103): an employee limited to some stores sees notices for everyone and those addressed to at
+-- least one of their stores (with only their stores' deliveries); notices addressed only to other stores stay hidden.
+create or replace function public._platform_announcement_visible(p_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select public._platform_scope_all() or exists (
+    select 1 from public.platform_announcements a
+    where a.id = p_id and (coalesce(a.audience ->> 'type', 'ALL') <> 'MERCHANTS'
+      or exists (select 1 from jsonb_array_elements_text(coalesce(a.audience -> 'merchants', '[]'::jsonb)) e(id)
+                 where e.id::uuid in (select public._platform_merchant_ids()))))
+$$;
+revoke all on function public._platform_announcement_visible(uuid) from public, anon;
+grant execute on function public._platform_announcement_visible(uuid) to authenticated;
+select pg_temp.patch_any('public.platform_announcements_list(integer)', array[$f$      from (select * from public.platform_announcements order by created_at desc$f$,
+         $f$      from (select * from public.platform_announcements x where public._platform_announcement_in_scope(x.id) order by created_at desc$f$],
+  $t$      from (select * from public.platform_announcements x where public._platform_announcement_visible(x.id) order by created_at desc$t$);
+select pg_temp.patch_any('public.platform_announcement_get(uuid)', array[$f$    from public.platform_announcements a where a.id = p_id);$f$,
+         $f$    from public.platform_announcements a where a.id = p_id and public._platform_announcement_in_scope(a.id));$f$],
+  $t$    from public.platform_announcements a where a.id = p_id and public._platform_announcement_visible(a.id));$t$);
 
 -- Security log and order fees (#167, #168).
 select pg_temp.patch_fn('public.platform_security_overview()',
@@ -298,5 +333,10 @@ select pg_temp.patch_fn('public.platform_security_overview()',
 select pg_temp.patch_fn('public.platform_order_fee_overview(text, integer)',
   $f$      from public.order_fee_charges),$f$,
   $t$      from public.order_fee_charges where merchant_id in (select public._platform_merchant_ids())),$t$);
+
+insert into public.tenancy_exempt_functions (name, reason)
+select f, 'Platform checks: whether the employee covers every store; the store health view without billing'
+from unnest(array['_platform_require_all_stores', '_platform_health_view', '_platform_announcement_visible']) f
+on conflict (name) do nothing;
 
 select public._tenancy_own_functions();

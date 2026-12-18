@@ -178,7 +178,7 @@ const shared: RouteObject[] = [
       admin('labels', () => import('@/pages/admin/labels'), 'orders.fulfill'),
       admin('orders/sheets', () => import('@/pages/admin/order-sheets'), 'orders.fulfill'),
       admin('scan', () => import('@/pages/admin/scan'), 'orders.fulfill'),
-      admin('packing', () => import('@/pages/admin/packing'), 'orders.fulfill'),
+      admin('packing', () => import('@/pages/admin/packing'), (can) => can('orders.pack') || can('orders.fulfill')),
       admin('warehouse', () => import('@/pages/admin/warehouse'), (can) => can('inventory.view') || can('warehouse.view')),
       admin('products', () => import('@/pages/admin/products'), 'products.view'),
       admin('products/new', () => import('@/pages/admin/product-edit'), 'products.manage'),

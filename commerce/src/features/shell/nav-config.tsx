@@ -140,7 +140,7 @@ export const NAV: NavSection[] = [
       // Orders and the map under Inventory instead.
       {
         label: 'Packing List', to: '/admin/packing', icon: <PackageCheck />, when: (c) => c.packing?.packing !== false,
-        permission: (can) => !can('orders.view') && can('orders.fulfill'),
+        permission: (can) => !can('orders.view') && (can('orders.pack') || can('orders.fulfill')),
       },
       {
         label: 'Warehouse Map', to: '/admin/warehouse', icon: <Warehouse />, when: (c) => c.packing?.warehouse !== false,

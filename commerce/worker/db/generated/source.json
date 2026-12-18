@@ -1,5 +1,5 @@
 {
-  "migrations": 283,
-  "last": "20261231003700_security_platform_scope.sql",
-  "sha256": "d00e61629296381cb4554ddd5c08140ca2e041a293898d2ece11da08ce875195"
+  "migrations": 284,
+  "last": "20261231003800_security_staff_permissions.sql",
+  "sha256": "8a8367394676e246cead2ee869667fe6dacb270b9995148d6eb69d0255bdc113"
 }

@@ -73,7 +73,7 @@ describe('packing mode', () => {
       expect(await value(db, `select public.packing_find($1)`, [mine[1].order_number])).toMatchObject({ result: 'NOT_PACKABLE', status: 'READY_TO_SHIP' })
       expect(await value(db, `select public.packing_find('NOPE-404')`)).toMatchObject({ result: 'NOT_FOUND' })
       await asUser(db, await createStaff(db, 'VIEWER'))
-      await expectError(db, `select public.packing_find($1)`, [mine[0].order_number], /orders.fulfill|permission/i)
+      await expectError(db, `select public.packing_find($1)`, [mine[0].order_number], /orders.pack|orders.fulfill|permission/i)
     }))
 
   // SQL 39: the order list's parcel stage, and the Parcel and Parcel age filters.
@@ -166,7 +166,7 @@ describe('packing mode', () => {
   it('needs the fulfil permission', () =>
     inTx(async (db) => {
       await asUser(db, await createStaff(db, 'VIEWER'))
-      await expectError(db, `select public.packing_queue()`, [], /orders.fulfill|permission/i)
+      await expectError(db, `select public.packing_queue()`, [], /orders.pack|orders.fulfill|permission/i)
     }))
 
   // SQL 42: the Packer role packs and sees the warehouse map, and nothing else.
@@ -181,7 +181,7 @@ describe('packing mode', () => {
       await expectError(db, `select public.warehouse_rack_save('{"name":"R"}'::jsonb)`, [], /inventory.adjust|permission/i)
       const perms = await value<string[]>(db, `select array_agg(p.code order by p.code) from public.role_permissions rp
         join public.roles r on r.id = rp.role_id join public.permissions p on p.id = rp.permission_id where r.code = 'PACKER'`)
-      expect(perms).toEqual(['orders.fulfill', 'warehouse.view'])
+      expect(perms).toEqual(['orders.pack', 'warehouse.view'])
     }))
 })
 

@@ -66,7 +66,7 @@ describe('the merged menu', () => {
   })
 
   it('gives the Packer the packing list, the warehouse map and their day only', () => {
-    const packer = ['orders.fulfill', 'warehouse.view']
+    const packer = ['orders.pack', 'warehouse.view']
     // Two items of their own, no submenu.
     expect(menu(...packer).map((i) => i.label)).toEqual(['Dashboard', 'Packing List', 'Warehouse Map', 'HRM', 'Support & Logs'])
     expect(item('Packing List', ...packer)).toMatchObject({ to: '/admin/packing' })
