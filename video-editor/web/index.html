@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutline · AI video editor</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"></span>Cutline</div>
+  <div class="health" id="health"></div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Raw footage in. A finished edit out.</h1>
+    <p>Upload your clip, pick a style or show a video you like, and download a video ready to post. Then ask for changes in plain words.</p>
+  </section>
+
+  <!-- 1. Footage -->
+  <section class="card" id="step-footage">
+    <div class="step-head"><span class="num">1</span><h2>Your footage</h2></div>
+    <label class="drop" id="drop">
+      <input type="file" id="files" accept="video/*" multiple hidden>
+      <strong>Drop your clip here</strong> or click to choose
+      <small>The first clip is the one where you talk. Add more clips and they become cutaways (b-roll).</small>
+    </label>
+    <div class="row">
+      <label class="field">Speech language
+        <select id="language"><option value="auto">Detect it</option><option value="en">English</option><option value="bn">বাংলা (Bangla)</option></select>
+      </label>
+      <button class="btn" id="upload" disabled>Upload</button>
+    </div>
+    <div class="status" id="footage-status"></div>
+  </section>
+
+  <!-- 2. Style -->
+  <section class="card" id="step-style">
+    <div class="step-head"><span class="num">2</span><h2>The style</h2></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="library">Style library</button>
+      <button class="tab" data-tab="reference">From a video file</button>
+      <button class="tab" data-tab="youtube">From a YouTube link</button>
+    </div>
+    <div class="pane on" id="pane-library"><div class="grid" id="styles"></div></div>
+    <div class="pane" id="pane-reference">
+      <p class="hint">Upload a video edited the way you like. Cutline measures its pacing, zooms, captions, colour and music timing, and keeps only those numbers. The video itself is deleted right after, and none of its footage, sound or words ever goes into your edit.</p>
+      <label class="drop small"><input type="file" id="ref-file" accept="video/*" hidden><strong>Choose a reference video</strong></label>
+      <div class="status" id="ref-status"></div>
+      <div id="ref-result"></div>
+    </div>
+    <div class="pane" id="pane-youtube">
+      <p class="hint">YouTube videos are never downloaded. Cutline reads the video's public details, and you watch it here in YouTube's own player: tap <kbd>Space</kbd> (or the button) at every cut so Cutline learns the rhythm, then answer a few questions about the look.</p>
+      <div class="row"><input class="text" id="yt-url" placeholder="https://www.youtube.com/shorts/…"><button class="btn ghost" id="yt-load">Load</button></div>
+      <div id="yt-box" hidden>
+        <div class="yt-layout">
+          <div class="yt-player"><div id="yt-player"></div></div>
+          <div class="yt-side">
+            <button class="btn tap" id="yt-tap">Tap at each cut <span id="yt-count">0</span></button>
+            <button class="link" id="yt-reset">Start the taps again</button>
+            <div class="q" data-q="captions">Captions <span><b data-v="one">one word</b><b data-v="few">a few words</b><b data-v="sentence">sentences</b><b data-v="none">none</b></span></div>
+            <div class="q" data-q="case">Letters <span><b data-v="upper">UPPER</b><b data-v="normal">normal</b></span></div>
+            <div class="q" data-q="position">Captions sit <span><b data-v="top">top</b><b data-v="middle">middle</b><b data-v="bottom">bottom</b></span></div>
+            <div class="q" data-q="look">Look <span><b data-v="natural">natural</b><b data-v="vivid">vivid</b><b data-v="muted">muted</b><b data-v="warm">warm</b><b data-v="cool">cool</b><b data-v="bw">black &amp; white</b></span></div>
+            <div class="q" data-q="zoom">Zooms <span><b data-v="none">none</b><b data-v="some">some</b><b data-v="lots">lots</b></span></div>
+            <div class="q" data-q="music">Music <span><b data-v="none">none</b><b data-v="calm">calm</b><b data-v="upbeat">upbeat</b><b data-v="hype">hype</b></span></div>
+            <div class="q" data-q="transitions">Between shots <span><b data-v="cuts">plain cuts</b><b data-v="flash">flashes</b><b data-v="whip">whips</b><b data-v="fade">fades</b></span></div>
+            <button class="btn" id="yt-make">Make this style</button>
+          </div>
+        </div>
+      </div>
+      <div class="status" id="yt-status"></div>
+      <div id="yt-result"></div>
+    </div>
+    <div class="chosen" id="chosen">No style picked yet.</div>
+  </section>
+
+  <!-- 3. Edit -->
+  <section class="card" id="step-edit">
+    <div class="step-head"><span class="num">3</span><h2>Edit</h2></div>
+    <div class="row">
+      <div class="seg" id="aspect">
+        <button data-a="9:16" class="on">9:16 <small>Reels, TikTok, Shorts</small></button>
+        <button data-a="1:1">1:1 <small>Feed</small></button>
+        <button data-a="4:5">4:5 <small>Instagram</small></button>
+        <button data-a="16:9">16:9 <small>YouTube</small></button>
+      </div>
+      <button class="btn big" id="go" disabled>Edit my video</button>
+    </div>
+    <div class="status" id="edit-status"></div>
+  </section>
+
+  <!-- Result -->
+  <section class="card result" id="result" hidden>
+    <div class="result-grid">
+      <div class="player-col">
+        <video id="video" controls playsinline></video>
+        <div class="row actions">
+          <a class="btn" id="download" download>Download</a>
+          <button class="btn ghost" id="save-style">Save this style</button>
+        </div>
+        <div class="versions" id="versions"></div>
+      </div>
+      <div class="side-col">
+        <h3>Ask for changes</h3>
+        <div class="chat" id="chat"></div>
+        <form id="ask" class="ask">
+          <input class="text" id="ask-text" placeholder="e.g. faster, bigger captions, remove this part" autocomplete="off">
+          <button class="btn">Send</button>
+        </form>
+        <div class="chips" id="chips">
+          <b>faster</b><b>bigger captions</b><b>remove this part</b><b>warmer</b><b>more zoom</b><b>one word at a time</b><b>music quieter</b><b>add flashes</b><b>black and white</b><b>square</b>
+        </div>
+        <p class="hint small">“Remove this part” removes the sentence at the player's position. Times like “remove 0:12 to 0:15” are times in the edited video.</p>
+        <h3>Words <small>click a word to cut it, double-click to fix its spelling</small></h3>
+        <div class="words" id="words"></div>
+        <button class="btn ghost" id="apply-words" disabled>Apply word changes</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
