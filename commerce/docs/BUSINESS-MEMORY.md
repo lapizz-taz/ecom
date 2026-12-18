@@ -1833,7 +1833,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     an advert (wa.me, t.me, WhatsApp groups) or a bad word is not posted (the usual line goes instead). The comment
     thread goes to the model as data from several people, and abuse and spam are judged on the comment alone. A
     provider's error text never carries the key sent (any format) or a long token.
-    Next: groups J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group J, links, on-screen messages and data left in the browser (published 18 Dec 2026, live 58cce2c, its build
+    passed; SQL 52 `20261231004000_security_links_merges.sql`, safe to run again, run after SQL 51, handed to the owner
+    as a copy page; the code works without it): a sign-in link's error shows only the app's own words (never the
+    address's error_description); an ad connection's result shows only when this browser started it, in the app's
+    words; the return from Shopify, WooCommerce, Google and TikTok sign-ins goes only to an /admin page on Fullfilio's
+    own address (`safeReturnTo` in `_shared/storefront.ts`); recent order searches and the AI test chats are cleared
+    at sign-out (`src/lib/device-data.ts`); a CSV cell with ";" or a tab is quoted. SQL 52: a customer's e-mail confirm
+    or cancel link follows a merged order only when it is the same customer's phone; a domain another store added and
+    never proved is released after 24 hours (was 7 days). Tests: `security-links-merges.test.ts` (2).
+    Next: groups I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
