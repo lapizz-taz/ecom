@@ -1,8 +1,10 @@
 import { SignIn } from '@clerk/clerk-react'
 import { useEffect } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { BrandLoader } from '@/components/brand/logo'
 import { Spinner } from '@/components/common/states'
-import { AuthHeading, AuthLoader, AuthShell, useDarkPage } from '@/features/auth/auth-shell'
+import { AuthHeading, AuthShell, useDarkPage } from '@/features/auth/auth-shell'
 import { authPageAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
@@ -15,13 +17,13 @@ import { SignInForm } from '@/pages/storefront/login'
 
 const CANONICAL_ORIGIN = 'https://fullfilio.com'
 
-/** The centred heading above the form and a line for new businesses below it (the card on the sky). */
+/** Phones (the owner's reference): the centred heading above the form and a line for new businesses below it. */
 const PHONE_TITLE = 'Welcome to Fullfilio'
 const PHONE_SUBTITLE = 'Sign in with your e-mail or Google account'
 
 function NewBusiness() {
   return (
-    <p className="mt-5 text-center text-[12.5px] text-(--s-fg2)">
+    <p className="mt-5 text-center text-[12.5px] text-(--s-fg2) lg:hidden">
       New to Fullfilio? <Link to="/start" className="font-medium text-(--s-fg) underline-offset-4 hover:underline">Open your business</Link>
     </p>
   )
@@ -48,12 +50,12 @@ export default function AdminLoginPage() {
   const signingIn = !signingOut && !noBusiness && !clerkError && (Boolean(session) || (usesClerk && (clerkSignedIn || ssoReturn)))
   useEffect(() => { if (signingIn) markArriving() }, [signingIn])
 
-  if (signingOut) return <AuthLoader label="Signing out…" />
+  if (signingOut) return <BrandLoader label="Signing out…" />
   if (session && access) return <Navigate to={next} replace />
   if (signingIn) {
     return (
       <>
-        <AuthLoader label="Signing in…" />
+        <BrandLoader label="Signing in…" />
         {usesClerk && <MarkSignInOnLeave />}
         {/* Back from Google: Clerk's box finishes the sign-in, out of sight. */}
         {ssoReturn && !clerkSignedIn && <div hidden><SignIn routing="hash" signUpUrl="/start" fallbackRedirectUrl={next} appearance={authPageAppearance(dark)} /></div>}
@@ -100,10 +102,17 @@ export default function AdminLoginPage() {
   return (
     <AuthShell>
       <AuthHeading title={PHONE_TITLE} text={PHONE_SUBTITLE} />
-      <div>
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em] max-lg:hidden">Sign in to Fullfilio</h1>
+      <p className="mt-2 text-sm text-muted-foreground max-lg:hidden">Sign in to manage your orders, stock and couriers.</p>
+      <div className="mt-8 max-lg:mt-0">
         {noBusiness || <SignInForm onDone={() => navigate(next)} forgotPath="/admin/forgot-password" />}
       </div>
       <NewBusiness />
+      <div className="mt-8 rounded-2xl border bg-muted/40 p-4 text-sm max-lg:hidden">
+        <p className="font-medium">New to Fullfilio?</p>
+        <p className="mt-0.5 text-muted-foreground">Open your business in two minutes and start with a free trial.</p>
+        <Link to="/start" className="mt-2 inline-flex items-center gap-1 font-medium text-brand hover:underline">Create your business <ArrowRight className="size-3.5" /></Link>
+      </div>
     </AuthShell>
   )
 }

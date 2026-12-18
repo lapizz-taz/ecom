@@ -3,7 +3,6 @@ import { ArrowLeftRight, Eye, LogOut, Menu, Monitor, Moon, Search, ShieldAlert, 
 import type * as React from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
-import { AuthLoader } from '@/features/auth/auth-shell'
 import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
 import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/common/states'
@@ -261,8 +260,8 @@ export default function SuperAdminLayout() {
   const location = useLocation()
   // Not entered through the secret address on this device: look like any missing page.
   if (!superAdminUnlocked()) return <MarketingNotFound />
-  if (signingOut) return <AuthLoader label="Signing out…" />
-  if (loading) return isArriving() ? <AuthLoader label="Signing in…" /> : <BrandLoader label="Loading the Super Admin…" />
+  if (signingOut) return <BrandLoader label="Signing out…" />
+  if (loading) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading the Super Admin…'} />
   if (!session) return <Navigate to={`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return (
     <PlatformProvider>

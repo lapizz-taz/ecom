@@ -7,7 +7,6 @@ import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate } from 're
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
 import { AccountMenu, ClerkAccountMenu } from '@/layouts/account-menu'
-import { AuthLoader } from '@/features/auth/auth-shell'
 import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,7 +25,6 @@ import { SupportViewBanner } from '@/features/support/support-view-banner'
 import { CommandPalette } from '@/features/shell/command-palette'
 import { GO_SHORTCUTS, type NavCounts } from '@/features/shell/nav-config'
 import { MenuPagesPanel, type ShellAction, SidebarNav } from '@/features/shell/sidebar'
-import { PhoneTabs } from '@/features/shell/phone-tabs'
 import { ContactDialog, HelpDialog, ReportIssueDialog } from '@/features/shell/support-dialogs'
 import { AnnouncementBanner, AnnouncementsButton } from '@/features/shell/platform-announcements'
 import { MajorUpdateNotice } from '@/features/shell/major-update-notice'
@@ -335,8 +333,8 @@ export default function AdminLayout() {
   const shown = !signingOut && Boolean(session && access) && !loading && !accessLoading
   useEffect(() => { if (shown) clearArriving() }, [shown])
 
-  if (signingOut) return <AuthLoader label="Signing out…" />
-  if (loading || accessLoading || (!access && platformMember.isLoading)) return isArriving() ? <AuthLoader label="Signing in…" /> : <BrandLoader label="Loading your workspace…" />
+  if (signingOut) return <BrandLoader label="Signing out…" />
+  if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading your workspace…'} />
   if (!session) return <Navigate to={`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   // Platform team members without a business of their own work in the Super Admin panel.
   // Platform staff without a business: confirmed by the database, so their device may open the panel.
@@ -386,8 +384,8 @@ export default function AdminLayout() {
       </div>
       {!rail && (
         <div className="px-3 pb-1">
-          <div className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand text-[11px] font-medium text-white">{initials(config?.store.name ?? 'S')}</span>
+          <div className="flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-active px-2.5 py-2 shadow-xs">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-medium text-foreground">{initials(config?.store.name ?? 'S')}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[13px] font-medium">{config?.store.name ?? 'Store'}</span>
               <span className="block truncate text-[11px] text-sidebar-muted">{access.role_name}</span>
@@ -411,7 +409,7 @@ export default function AdminLayout() {
       </aside>
       <MenuPagesPanel counts={counts} />
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-[300px] max-w-[86vw] gap-0 border-0 bg-sidebar p-0 pb-[env(safe-area-inset-bottom)]" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <SheetContent side="left" className="w-72 max-w-[85vw] gap-0 border-0 bg-sidebar p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           {sidebar(false)}
         </SheetContent>
@@ -472,7 +470,7 @@ export default function AdminLayout() {
         <AnnouncementBanner />
         {/* The inbox fills the screen to its bottom edge (unless the phone floats there); other pages keep room for the floating bars. */}
         <main className={cn('print-area w-full min-w-0 flex-1 p-3 sm:px-6 sm:py-6',
-          fullHeight ? 'pb-3 sm:pb-6 in-data-[phone-bar]:pb-24 sm:in-data-[phone-bar]:pb-24' : 'pb-[calc(6rem+var(--tabbar,0px))] lg:pb-24')}>
+          fullHeight ? 'pb-3 sm:pb-6 in-data-[phone-bar]:pb-24 sm:in-data-[phone-bar]:pb-24' : 'pb-24 sm:pb-24')}>
           {/* Each page fades in when you move between menu items. */}
           <div key={location.pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
             {access.access_mode === 'READ_ONLY' && <ReadOnlyBanner demo={access.view_only} />}
@@ -491,7 +489,6 @@ export default function AdminLayout() {
       {!access.support_session && !access.view_only && <AppOnboarding canSeeOrders={can('orders.view')} />}
       {can('pbx.call') && <PhoneWidget />}
       <WorkdayLayer />
-      <PhoneTabs counts={counts} onMenu={() => setMobileOpen(true)} />
     </div>
     </PhoneProvider>
   )

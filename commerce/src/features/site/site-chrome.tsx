@@ -1,4 +1,4 @@
-import { Mail, Menu, X } from 'lucide-react'
+import { ChevronRight, Mail, Menu, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
@@ -79,12 +79,16 @@ function SiteLink({ to, className, onClick, children }: { to: string; className?
 }
 
 /**
- * The site's header. With `overSky` (the home page) it floats over the hero's sky in white and
- * becomes the usual bar once the page is scrolled or the menu opens.
+ * The site's header (18 Dec 2026, the owner: "change the design of that homepage menu"). On a computer the six links
+ * sit in one frosted capsule in the middle, a soft pill under the one the pointer is on; Log in and Sign up on the
+ * right. With `overSky` (the home page) it floats over the hero's sky in white glass and becomes the usual bar once the
+ * page is scrolled or the menu opens. On a phone the menu opens as a full panel under the bar: big links with hairlines,
+ * then Log in and Sign up as two full-width buttons; the page behind does not scroll, and Escape or a link closes it.
  */
 export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
   const [menu, setMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { pathname } = useLocation()
   useEffect(() => {
     if (!overSky) return
     const on = () => setScrolled(window.scrollY > 24)
@@ -92,27 +96,61 @@ export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [overSky])
+  // Moving to another page closes the menu.
+  useEffect(() => { setMenu(false) }, [pathname])
+  useEffect(() => {
+    if (!menu) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [menu])
   const sky = overSky && !scrolled && !menu
   return (
     <header className={cn('sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300',
-      sky ? 'border-transparent bg-transparent' : 'border-(--s-line) bg-(--s-bg)/85 backdrop-blur-xl')}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-        <Link to="/" aria-label="Fullfilio home" className={sky ? 'text-white' : 'text-(--s-fg)'}><Wordmark className="h-[18px]" /></Link>
+      // Open, the menu is a fixed panel: no blur on the bar then (a backdrop filter would hold the panel inside the bar).
+      sky ? 'border-transparent bg-transparent' : menu ? 'border-(--s-line) bg-(--s-bg)' : 'border-(--s-line) bg-(--s-bg)/85 backdrop-blur-xl')}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
+        <Link to="/" aria-label="Fullfilio home" className={cn('shrink-0', sky ? 'text-white' : 'text-(--s-fg)')}><Wordmark className="h-[18px]" /></Link>
         {/* The six links need the width of a laptop; below that they live in the menu, so nothing wraps. */}
-        <nav className={cn('ml-auto hidden items-center gap-6 text-[14px] whitespace-nowrap lg:flex', sky ? 'text-white/85' : 'text-(--s-muted)')} aria-label="Main">
-          {NAV.map(([l, h]) => <SiteLink key={l} to={h} className={cn('transition-colors', sky ? 'hover:text-white' : 'hover:text-(--s-fg)')}>{l}</SiteLink>)}
+        <nav aria-label="Main"
+          className={cn('absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full border p-1 text-[13.5px] whitespace-nowrap transition-[background-color,border-color] duration-300 lg:flex',
+            sky ? 'border-white/25 bg-white/12 text-white/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] backdrop-blur-md' : 'border-(--s-line) bg-(--s-panel)/70 text-(--s-fg2)')}>
+          {NAV.map(([l, h]) => (
+            <SiteLink key={l} to={h}
+              className={cn('rounded-full px-3.5 py-1.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none',
+                sky ? 'hover:bg-white/18 hover:text-white focus-visible:ring-white/60' : 'hover:bg-(--s-card) hover:text-(--s-fg) hover:shadow-[0_1px_2px_rgb(14_21_37/0.06)] focus-visible:ring-[#2142e7]/40')}>
+              {l}
+            </SiteLink>
+          ))}
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap lg:ml-4">
-          <Link to="/admin/login" className={cn('hidden px-2 text-[14px] transition-colors sm:inline', sky ? 'text-white/85 hover:text-white' : 'text-(--s-muted) hover:text-(--s-fg)')}>Log in</Link>
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <Link to="/admin/login" className={cn('hidden rounded-full px-3 py-1.5 text-[13.5px] transition-colors sm:inline',
+            sky ? 'text-white/90 hover:bg-white/12 hover:text-white' : 'text-(--s-fg2) hover:bg-(--s-panel) hover:text-(--s-fg)')}>Log in</Link>
           <Link to="/start" className="inline-flex h-8 items-center rounded-[9px] bg-(--s-cta) px-3.5 text-[13px] font-medium text-(--s-cta-fg) transition-colors hover:bg-(--s-cta-hover) btn-3d btn-3d-site">Sign up</Link>
-          <button type="button" className={cn('grid size-8 place-items-center lg:hidden', sky && 'text-white')} aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X className="size-4" /> : <Menu className="size-4" />}</button>
+          <button type="button" aria-label={menu ? 'Close the menu' : 'Open the menu'} aria-expanded={menu} aria-controls="site-menu" onClick={() => setMenu(!menu)}
+            className={cn('grid size-9 place-items-center rounded-full transition-colors lg:hidden', sky ? 'text-white hover:bg-white/12' : 'text-(--s-fg) hover:bg-(--s-panel)')}>
+            {menu ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
+          </button>
         </div>
       </div>
       {menu && (
-        <nav className="grid gap-1 border-t border-(--s-line) px-5 py-3 text-sm lg:hidden">
-          {NAV.map(([l, h]) => <SiteLink key={l} to={h} onClick={() => setMenu(false)} className="py-2 text-(--s-fg2)">{l}</SiteLink>)}
-          <Link to="/admin/login" className="py-2 text-(--s-fg2)">Log in</Link>
-        </nav>
+        <div id="site-menu" className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto border-t border-(--s-line) bg-(--s-bg) px-5 pt-2 pb-[max(20px,env(safe-area-inset-bottom))] duration-200 animate-in fade-in-0 slide-in-from-top-1 lg:hidden">
+          <nav aria-label="Main" className="flex flex-col">
+            {NAV.map(([l, h]) => (
+              <SiteLink key={l} to={h} onClick={() => setMenu(false)}
+                className="flex items-center justify-between border-b border-(--s-line) py-4 text-[17px] font-medium tracking-[-0.01em] text-(--s-fg)">
+                {l}
+                <ChevronRight className="size-4 text-(--s-muted)" aria-hidden />
+              </SiteLink>
+            ))}
+          </nav>
+          <div className="mt-auto grid gap-2.5 pt-8">
+            <Link to="/start" onClick={() => setMenu(false)} className="inline-flex h-11 items-center justify-center rounded-[12px] bg-(--s-cta) text-[15px] font-medium text-(--s-cta-fg) btn-3d btn-3d-site">Sign up</Link>
+            <Link to="/admin/login" onClick={() => setMenu(false)} className="inline-flex h-11 items-center justify-center rounded-[12px] border border-(--s-line-strong) bg-(--s-card) text-[15px] font-medium text-(--s-fg)">Log in</Link>
+          </div>
+        </div>
       )}
     </header>
   )

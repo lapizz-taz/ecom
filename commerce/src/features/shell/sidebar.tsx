@@ -40,7 +40,7 @@ function useCurrentLink(): string | null {
 function Badge({ value, className }: { value?: number; className?: string }) {
   if (!value) return null
   return (
-    <span className={cn('ml-auto min-w-5 rounded-full bg-brand-soft px-1.5 text-center font-mono text-[11px] leading-[18px] font-medium text-brand tabular-nums', className)}>
+    <span className={cn('ml-auto min-w-5 rounded-[5px] bg-brand-soft px-1.5 text-center font-mono text-[11px] leading-[18px] font-medium text-brand tabular-nums', className)}>
       {value > 999 ? '999+' : value}
     </span>
   )
@@ -61,7 +61,7 @@ const PLAIN_ROW = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] t
 
 /** A page under an item, and the page that is open. */
 const PAGE_ROW = 'flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
-const PAGE_HERE = 'bg-brand-soft font-medium text-sidebar-foreground hover:bg-brand-soft'
+const PAGE_HERE = 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border hover:bg-sidebar-active'
 
 /** Pages under an item slide in one after another when it opens (headings too). */
 const reveal = (expanded: boolean, index: number) => ({
@@ -92,7 +92,7 @@ function AiWorkspaceNav({ counts, collapsed, onToggleCollapsed, onNavigate, page
     collapsed && 'justify-center px-0 py-2',
   )
   const surface = (active: boolean) => cn('group/row relative flex items-center rounded-lg transition-[background-color,box-shadow] duration-150',
-    active ? 'bg-brand-soft' : 'hover:bg-sidebar-accent')
+    active ? 'bg-sidebar-active ring-1 ring-sidebar-border' : 'hover:bg-sidebar-accent')
   return (
     <nav className={cn('grid gap-4 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="AI Messaging" data-testid="ai-workspace-nav">
       {collapsed ? (
@@ -255,7 +255,7 @@ export function MenuPagesPanel({ counts }: { counts: NavCounts }) {
           return (
             <Link key={page.to} to={page.to} aria-current={here ? 'page' : undefined}
               className={cn('flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4 [&_svg]:shrink-0',
-                here ? 'bg-brand-soft font-medium text-sidebar-foreground [&_svg]:text-brand'
+                here ? 'bg-sidebar-active font-medium text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border [&_svg]:text-brand'
                   : 'text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-foreground [&_svg]:text-sidebar-muted')}>
               {page.icon}
               <span className="min-w-0 flex-1 truncate">{page.label}</span>
@@ -299,7 +299,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
     : []
 
   return (
-    <nav className={cn('grid gap-4 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="Admin">
+    <nav className={cn('grid gap-5 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="Admin">
       {!collapsed && (
         <div className="relative px-0.5">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-sidebar-muted" />
@@ -309,7 +309,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
             onKeyDown={(e) => { if (e.key === 'Escape') setFilter('') }}
             placeholder="Find in menu"
             aria-label="Find a page in the menu"
-            className="h-8 w-full rounded-lg border border-transparent bg-sidebar-accent pr-7 pl-8 text-[13px] text-sidebar-foreground placeholder:text-sidebar-muted transition-colors focus:border-ring/60 focus:bg-sidebar-active focus:outline-none"
+            className="h-8 w-full rounded-lg border border-sidebar-border bg-sidebar-active/60 pr-7 pl-8 text-[13px] text-sidebar-foreground placeholder:text-sidebar-muted focus:border-ring focus:bg-sidebar-active focus:outline-none"
           />
           {filter && (
             <button type="button" className="absolute top-1/2 right-2 -translate-y-1/2 text-sidebar-muted hover:text-sidebar-foreground" onClick={() => setFilter('')} aria-label="Clear">
@@ -371,7 +371,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
               <div key={item.label}>
                 {/* One surface per row: hover and the selected step take in the arrow that opens the item's pages. */}
                 <div className={cn('group/row relative flex items-center rounded-lg transition-[background-color,box-shadow] duration-150',
-                  active ? 'bg-brand-soft' : 'hover:bg-sidebar-accent')}>
+                  active ? 'bg-sidebar-active ring-1 ring-sidebar-border' : 'hover:bg-sidebar-accent')}>
                   {collapsed ? (
                     <Tooltip>
                       <TooltipTrigger asChild>{control}</TooltipTrigger>
