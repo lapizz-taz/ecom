@@ -1773,8 +1773,25 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     threshold; a new Custom AI address needs its key again; staff limited to some stores see only those stores in the status
     preview, automations (test, run log; notifying stores needs announcement rights and every store), incidents,
     announcements, the security log and order fees; store health hides billing signals without subscriptions view.
-    Next: groups E, F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner. The owner said on
-    18 Dec 2026: push each group when done, no need to ask.
+    The owner said on 18 Dec 2026: push each group when done, no need to ask. SQL 49 was updated with group E (live
+    1ede440): notices for everyone stay visible to scoped staff (_platform_announcement_visible), and it runs whether or not
+    the first SQL 49 was run.
+  - Group E, store staff permissions (published 18 Dec 2026, live 1ede440, its build passed; SQL 50
+    `20261231003800_security_staff_permissions.sql`, safe to run again, run after SQL 49, handed to the owner as a copy page):
+    a discount or typed delivery charge on a new order needs orders.price_override (a duplicate keeps its original's prices);
+    leaving Advance needed or Fraud review for anything but cancel needs fraud.review; the Packer has the new orders.pack
+    (Packing list, tick, Ready to ship) instead of orders.fulfill, so no scanner, no Shipped or Returned, no order lists
+    (packing pages accept either; the Packing List menu item and route too); opening stock needs inventory.adjust; a
+    purchase order is saved only as a draft or ordered and never totals below what was paid; each report needs its own
+    permission (reports.view no longer stands in); the dashboard's recent orders need orders.view; finance account notes
+    need finance.view; parcel call logs need shipments.manage; API key scopes stay within the maker's permissions, keys stop
+    while the store is blocked or read-only and their approvals keep the order fee's "refuse when empty"; an HR manager
+    does not change their own attendance or HR record (settings.manage can); branch stock, transfers and assignments need
+    inventory.view; ad spend, impressions, clicks and campaign names in AI Messaging need marketing.view; live claims link
+    only to the order just made from them (or with orders.update), audited; a signed-in customer no longer reads staff
+    fields on their own customer row (customers_self_read dropped); finance entries name only this store's orders,
+    customers and suppliers; the packing label-run columns are readable like the other order columns.
+    Next: groups F, G, K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
