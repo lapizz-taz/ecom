@@ -1692,6 +1692,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   findings, 0 critical, 6 high, 48 medium, 128 low; the report and the fix plan were given to the owner as files (not in the
   repository). OSV could not be reached (npm audit used instead). Fixing them in groups at the owner's word, except group A (the AI
   chat order proof), which the owner declined.
+  - Group B, Own Delivery (published 18 Dec 2026, live 499eebd, its build passed; SQL 45 `20261231003300_od_security.sql`, safe to
+    run again, run after SQL 44, handed to the owner with SQL 44 on one copy page, not run yet): a rider's outcome is read one way
+    (trimmed, upper case), so "delivered" in lower case no longer skips the office's approval of a lower amount; an approval request
+    is the kind its outcome calls for, and Approve checks it again; a request still waiting when the parcel goes to another rider or
+    a newer attempt is recorded is cancelled (trigger own_parcels_moved); "I have it · Start delivery" keeps to the rider cash limit;
+    riders' cash and a parcel's cash lines need the Cash permission (Riders hides the column without it); proof photos are read only
+    by staff with Own Delivery access (riders upload, never read); the rider app's offline queue keeps each entry to the sign-in that
+    made it (another rider on the same phone never sees or sends it). Tests: `own-delivery-security.test.ts` (6), `offline-queue.test.ts`.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
