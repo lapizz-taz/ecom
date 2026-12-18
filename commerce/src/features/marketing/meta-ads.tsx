@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, CircleCheck, ImageOff, Megaphone, Pencil, PlugZap, Plus, RefreshCw, Unplug } from 'lucide-react'
+import { CalendarRange, ChevronRight, CircleCheck, ImageOff, Megaphone, Pencil, PlugZap, Plus, RefreshCw, Unplug } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from '@/lib/toast'
@@ -53,6 +53,7 @@ const statusDot = (a: MetaAdAccount) => !a.is_active || a.connection_status === 
 const dayAgo = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' })
   .format(new Date(Date.now() - n * 86_400_000))
 const MAX_SYNC_DAYS = 31
+const CHIP = 'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50'
 const spanDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000) + 1
 
 /** Sync a chosen period (today, yesterday, last 7 days or up to 31 custom days); spend goes to Expenses. */
@@ -64,18 +65,28 @@ function SyncBar({ busy, onSync, last }: { busy: boolean; onSync: (range: { sinc
   const span = since && until ? spanDays(since, until) : 0
   const invalid = !since || !until || since > until || until > today || span > MAX_SYNC_DAYS
   return (
-    <div className="grid gap-2 rounded-xl border p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm font-medium">Sync</span>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => onSync({ since: today, until: today })}>Today</Button>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => onSync({ since: dayAgo(1), until: dayAgo(1) })}>Yesterday</Button>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => onSync({ since: dayAgo(6), until: today })}>Last 7 days</Button>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => onSync({ since: dayAgo(29), until: today })}>Last 30 days</Button>
-        <Button size="sm" variant={custom ? 'secondary' : 'outline'} disabled={busy} onClick={() => setCustom(!custom)}><RefreshCw /> Custom range</Button>
+    <div className="grid gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium">Sync spend now</p>
         {busy && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Spinner /> Syncing…</span>}
       </div>
+      {/* One row of quiet chips; on a phone it swipes sideways. */}
+      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        {[
+          { label: 'Today', range: { since: today, until: today } },
+          { label: 'Yesterday', range: { since: dayAgo(1), until: dayAgo(1) } },
+          { label: 'Last 7 days', range: { since: dayAgo(6), until: today } },
+          { label: 'Last 30 days', range: { since: dayAgo(29), until: today } },
+        ].map((c) => (
+          <button key={c.label} type="button" disabled={busy} onClick={() => onSync(c.range)} className={CHIP}>{c.label}</button>
+        ))}
+        <button type="button" disabled={busy} onClick={() => setCustom(!custom)} aria-expanded={custom}
+          className={cn(CHIP, custom && 'border-foreground/20 bg-muted text-foreground')}>
+          <CalendarRange className="size-3.5" /> Custom
+        </button>
+      </div>
       {custom && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="expand-in flex flex-wrap items-end gap-2 rounded-lg bg-muted/50 p-3">
           <label className="grid gap-1 text-xs text-muted-foreground">From<Input type="date" value={since} max={until || today} onChange={(e) => setSince(e.target.value)} className="h-8 w-40" /></label>
           <label className="grid gap-1 text-xs text-muted-foreground">To<Input type="date" value={until} min={since} max={today} onChange={(e) => setUntil(e.target.value)} className="h-8 w-40" /></label>
           <Button size="sm" disabled={busy || invalid} onClick={() => onSync({ since, until })}>Sync {span > 0 ? `${span} day${span === 1 ? '' : 's'}` : ''}</Button>
@@ -145,20 +156,16 @@ export function MetaAccounts() {
       <CardHeader>
         <CardTitle className="text-base"><BrandName brand="meta" size={20}>Meta Ads accounts</BrandName></CardTitle>
         <CardDescription>
-          Spend, impressions, clicks and conversions for every campaign, ad set and ad, synced every 3 hours and posted to Advertising
-          expenses in Finance. Tokens and app secrets stay on the server.
+          Spend and results for every campaign, ad set and ad. Synced every 3 hours and posted to Finance as advertising expenses.
         </CardDescription>
         {manage && (
-          <CardAction className="flex gap-2">
-            <Button size="sm" onClick={() => setEditing('new')}><Plus /> Add account</Button>
+          <CardAction>
+            <Button size="sm" onClick={() => setEditing('new')} aria-label="Add account"><Plus /><span className="hidden sm:inline">Add account</span><span className="sm:hidden">Add</span></Button>
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid gap-4">
         {manage && !list.isLoading && <MetaConnectGuide key={accounts.length ? 'has' : 'none'} defaultOpen={accounts.length === 0} />}
-        {manage && accounts.some((a) => a.is_active) && (
-          <SyncBar busy={sync.isPending} onSync={(range) => sync.mutate(range)} last={lastRun} />
-        )}
         {list.isLoading ? <LoadingState /> : list.error ? (
           <p className="text-sm text-red-700">{(list.error as Error).message}</p>
         ) : accounts.length === 0 ? (
@@ -168,50 +175,79 @@ export function MetaAccounts() {
         ) : (
           <ul className="grid gap-2">
             {accounts.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-start gap-3 rounded-xl border px-4 py-3">
-                <span className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', statusDot(a))} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                    {a.name}
-                    {!a.is_active && <Badge variant="neutral">{a.connection_status === 'DISCONNECTED' ? 'disconnected' : 'paused'}</Badge>}
-                  </p>
-                  <p className="text-xs break-words text-muted-foreground">
-                    act_{a.ad_account_id}{a.meta_name && a.meta_name !== a.name ? ` · ${a.meta_name}` : ''}{a.currency ? ` · ${a.currency}` : ''}
-                    {' · '}1 USD = {formatNumber(a.usd_rate, 2)} {data?.store_currency}
-                    {a.token_hint ? ` · token ${a.token_hint}` : ''}{a.has_app_secret ? ' · signed' : ''}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {a.payment_account_name ? <>Paid from <span className="text-foreground">{a.payment_account_name}</span>{a.payments_from ? ` since ${a.payments_from}` : ''}</> : 'Expense only — no payment account'}
-                    {' · '}Last 30 days <Money value={a.cost_30d} />
-                    {' · '}{a.last_sync_at ? <span title={formatDateTime(a.last_sync_at)}>synced {timeAgo(a.last_sync_at)}</span> : 'not synced yet'}
-                  </p>
-                  {a.is_active && a.connection_status === 'FAILED' && <p className="mt-1 text-xs text-amber-700">{a.connection_error ?? 'Connection failed.'}</p>}
-                  {a.is_active && a.last_sync_status && a.last_sync_status !== 'OK' && (
-                    <p className="mt-1 text-xs text-amber-700">{SYNC_PROBLEM[a.last_sync_status] ?? SYNC_PROBLEM.FAILED}{a.last_sync_error ? ` ${a.last_sync_error}` : ''}</p>
+              <li key={a.id} className="rounded-xl border bg-card">
+                <div className="flex items-center gap-3 px-4 pt-3 sm:pb-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className={cn('size-2 shrink-0 rounded-full', statusDot(a))} />
+                      <span className="truncate">{a.name}</span>
+                      {!a.is_active && <Badge variant="neutral">{a.connection_status === 'DISCONNECTED' ? 'Disconnected' : 'Paused'}</Badge>}
+                    </p>
+                    <p className="mt-0.5 truncate pl-4 text-xs text-muted-foreground">
+                      {a.meta_name && a.meta_name !== a.name ? `${a.meta_name} · ` : ''}
+                      {a.last_sync_at ? <span title={formatDateTime(a.last_sync_at)}>Synced {timeAgo(a.last_sync_at)}</span> : 'Not synced yet'}
+                    </p>
+                  </div>
+                  <div className="hidden text-right sm:block">
+                    <p className="text-xs text-muted-foreground">Spend, last 30 days</p>
+                    <p className="text-lg font-medium tabular-nums"><Money value={a.cost_30d} /></p>
+                  </div>
+                  {manage && (
+                    <div className="flex shrink-0 items-center gap-0.5 sm:ml-2 sm:border-l sm:pl-2">
+                      {a.is_active && (
+                        <Button size="icon-sm" variant="ghost" onClick={() => sync.mutate(a.id)} disabled={sync.isPending} aria-label={`Sync ${a.name}`} title="Sync now">
+                          <RefreshCw className={cn(sync.isPending && sync.variables === a.id && 'animate-spin')} />
+                        </Button>
+                      )}
+                      <Button size="icon-sm" variant="ghost" onClick={() => setEditing(a)} aria-label={`Edit ${a.name}`} title="Edit"><Pencil /></Button>
+                      {a.connection_status !== 'DISCONNECTED' && (
+                        <Button size="icon-sm" variant="ghost" className="text-muted-foreground" onClick={() => setRemoving(a)} aria-label={`Disconnect ${a.name}`} title="Disconnect"><Unplug /></Button>
+                      )}
+                    </div>
                   )}
                 </div>
-                {manage && (
-                  <div className="flex shrink-0 gap-1">
-                    {a.is_active && (
-                      <Button size="sm" variant="ghost" onClick={() => sync.mutate(a.id)} disabled={sync.isPending} aria-label={`Sync ${a.name}`}><RefreshCw /></Button>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => setEditing(a)}><Pencil /> Edit</Button>
-                    {a.connection_status !== 'DISCONNECTED' && (
-                      <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setRemoving(a)} aria-label={`Disconnect ${a.name}`}><Unplug /></Button>
-                    )}
-                  </div>
+                <div className="px-4 pt-3 pb-1 sm:hidden">
+                  <p className="text-xs text-muted-foreground">Spend, last 30 days</p>
+                  <p className="text-lg font-medium tabular-nums"><Money value={a.cost_30d} /></p>
+                </div>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t px-4 py-3 text-xs sm:grid-cols-[auto_minmax(0,16rem)_auto_1fr] sm:gap-x-6">
+                  <dt className="text-muted-foreground">Ad account</dt>
+                  <dd className="min-w-0 truncate font-mono">act_{a.ad_account_id}</dd>
+                  <dt className="text-muted-foreground">Rate</dt>
+                  <dd className="tabular-nums">1 USD = {formatNumber(a.usd_rate, 2)} {data?.store_currency}{a.currency && a.currency !== 'USD' ? <span className="text-muted-foreground"> · billed in {a.currency}</span> : ''}</dd>
+                  <dt className="text-muted-foreground">Paid from</dt>
+                  <dd className="min-w-0">
+                    {a.payment_account_name
+                      ? <>{a.payment_account_name}{a.payments_from ? <span className="text-muted-foreground"> since {a.payments_from}</span> : ''}</>
+                      : <span className="text-muted-foreground">Not linked (expense only)</span>}
+                  </dd>
+                  <dt className="text-muted-foreground">Token</dt>
+                  <dd><span className="font-mono tracking-normal">{a.token_hint ?? 'None'}</span>{a.has_app_secret ? <span className="text-muted-foreground"> · signed</span> : ''}</dd>
+                </dl>
+                {a.is_active && a.connection_status === 'FAILED' && <p className="border-t px-4 py-2 text-xs text-amber-700">{a.connection_error ?? 'Connection failed.'}</p>}
+                {a.is_active && a.last_sync_status && a.last_sync_status !== 'OK' && (
+                  <p className="border-t px-4 py-2 text-xs text-amber-700">{SYNC_PROBLEM[a.last_sync_status] ?? SYNC_PROBLEM.FAILED}{a.last_sync_error ? ` ${a.last_sync_error}` : ''}</p>
                 )}
               </li>
             ))}
           </ul>
         )}
 
+        {manage && accounts.some((a) => a.is_active) && (
+          <SyncBar busy={sync.isPending} onSync={(range) => sync.mutate(range)} last={lastRun} />
+        )}
         {accounts.length > 0 && (
-          <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); if (taxValid) saveTax.mutate() }}>
-            <Field label="VAT / tax on ad spend (%)" htmlFor="meta-tax" hint="Added on top of what Meta reports for every account, e.g. 15 for VAT." className="w-64 max-w-full">
-              <Input id="meta-tax" type="number" step="0.01" min="0" max="100" value={tax} onChange={(e) => setTax(e.target.value)} disabled={!manage} />
-            </Field>
-            {manage && <Button type="submit" variant="outline" disabled={!taxValid || Number(tax) === Number(data?.tax_percent) || saveTax.isPending}>{saveTax.isPending && <Spinner />} Save</Button>}
+          <form className="flex items-center gap-3 border-t pt-4" onSubmit={(e) => { e.preventDefault(); if (taxValid) saveTax.mutate() }}>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="meta-tax" className="text-[13px] font-medium">VAT on ad spend</label>
+              <p className="text-xs text-muted-foreground">Added on top of what Meta reports, e.g. 15</p>
+            </div>
+            <div className="relative w-20 shrink-0">
+              <Input id="meta-tax" type="number" inputMode="decimal" step="0.01" min="0" max="100" value={tax} onChange={(e) => setTax(e.target.value)} disabled={!manage}
+                className="h-8 pr-6 text-right tabular-nums" />
+              <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+            </div>
+            {manage && <Button type="submit" size="sm" variant="outline" className="shrink-0" disabled={!taxValid || Number(tax) === Number(data?.tax_percent) || saveTax.isPending}>{saveTax.isPending && <Spinner />} Save</Button>}
           </form>
         )}
       </CardContent>
