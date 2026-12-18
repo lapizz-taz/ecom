@@ -185,7 +185,7 @@ export const aiResumeSave = (minutes: number | null) => rpc<AiSettingsView>('ai_
 /** The choices for the hand-over timer. 23 hours 30 minutes: just before Meta closes the chat to the Page (24 hours). */
 export const RESUME_CHOICES: Array<[number, string]> = [[0, 'Never'], [60, 'After 1 hour'], [180, 'After 3 hours'], [360, 'After 6 hours'], [720, 'After 12 hours'], [1410, 'After 23 hours 30 minutes']]
 /** May this business use AI Messaging (Fullfilio switches it per plan or per business)? True before SQL 18. */
-export const aiAccess = () => rpc<{ allowed: boolean }>('ai_access').catch(() => ({ allowed: true }))
+export const aiAccess = () => rpc<{ allowed: boolean }>('ai_access').catch(() => ({ allowed: false }))
 export const aiPhotosRequest = () => rpc<AiSettingsView>('ai_photos_request')
 export const aiExamples = () => rpc<AiExample[]>('ai_examples_list')
 

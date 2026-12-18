@@ -107,6 +107,9 @@ describe('OpenAI: one call', () => {
     const busy = vi.fn().mockResolvedValueOnce(fail(429, 'Rate limit reached')).mockResolvedValueOnce(ok({ content: 'after a wait' }))
     expect((await openaiGenerate({ apiKey: KEY, model: 'gpt-4.1-mini', contents: [] }, busy, noSleep)).text).toBe('after a wait')
     expect(friendlyOpenAiError(400, `bad request for ${KEY}`)).not.toContain(KEY.slice(8))
+    // A gateway's own key, in any format, is never shown (#151).
+    expect(friendlyOpenAiError(403, 'key gw_live_Ab12Cd34Ef56 is not allowed', '', 'Custom', 'gw_live_Ab12Cd34Ef56')).not.toContain('Ab12Cd34')
+    expect(friendlyOpenAiError(403, `token ${'x'.repeat(40)} refused`)).not.toContain('x'.repeat(32))
     const err = await openaiGenerate({ apiKey: KEY, model: 'gpt-4.1-mini', contents: [] }, wrong, noSleep).catch((e) => e)
     expect(err).toBeInstanceOf(GeminiError)
   })

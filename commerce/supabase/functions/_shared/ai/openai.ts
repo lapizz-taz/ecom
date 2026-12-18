@@ -152,8 +152,11 @@ export const toChatTools = (tools: FunctionDeclaration[]) => tools.map((t) => ({
 }))
 
 /** The provider's errors in words the team can act on (never the key). */
-export function friendlyOpenAiError(status: number, message: string, code = '', name = 'OpenAI'): string {
-  const m = message.replace(/\b(sk-or-v1|sk-or|sk|gsk)[-_][A-Za-z0-9_-]{4,}/g, '$1-…')
+export function friendlyOpenAiError(status: number, message: string, code = '', name = 'OpenAI', key = ''): string {
+  // Never the key: not the one sent (a gateway may echo it in any format, #151), not a known key shape,
+  // and not any long token-like run of characters.
+  let m = key && key.length >= 8 ? message.split(key).join('…') : message
+  m = m.replace(/\b(sk-or-v1|sk-or|sk|gsk)[-_][A-Za-z0-9_-]{4,}/g, '$1-…').replace(/[A-Za-z0-9_-]{32,}/g, '…')
   if (status === 401) return `${name} did not accept the API key`
   if (status === 402) return `The ${name} account has no credit left`
   if (status === 403) return `${name} refused the key (${m.slice(0, 160)})`
@@ -237,7 +240,7 @@ export async function openaiGenerate(input: GenerateInput, f: GeminiFetch = fetc
         continue
       }
       const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
-      last = new GeminiError(friendlyOpenAiError(status, message, `${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`, name), status, !quota && (status === 429 || status >= 500))
+      last = new GeminiError(friendlyOpenAiError(status, message, `${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`, name, input.apiKey), status, !quota && (status === 429 || status >= 500))
       if (!last.retryable || attempt) throw last
       await sleep(1200)
       continue
@@ -288,7 +291,7 @@ export async function openaiTranscribe(apiKey: string, audio: { mime: string; da
   if (response.ok) return (raw.text ?? '').trim()
   if (response.status === 400) return ''
   const quota = /insufficient_quota/.test(`${raw.error?.code ?? ''} ${raw.error?.type ?? ''}`)
-  throw new GeminiError(friendlyOpenAiError(response.status, raw.error?.message ?? `HTTP ${response.status}`, raw.error?.code, name), response.status, !quota && (response.status === 429 || response.status >= 500))
+  throw new GeminiError(friendlyOpenAiError(response.status, raw.error?.message ?? `HTTP ${response.status}`, raw.error?.code, name, apiKey), response.status, !quota && (response.status === 429 || response.status >= 500))
 }
 
 /** Super Admin's "Check and save": the key can use the model. */
@@ -297,7 +300,7 @@ export async function checkOpenAiKey(apiKey: string, model: string, f: GeminiFet
     const r = await f(`${openaiBase()}/models/${encodeURIComponent(model)}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15_000) })
     const body = await r.json().catch(() => ({})) as { id?: string; error?: { message?: string; code?: string } }
     if (!r.ok) {
-      const error = friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code)
+      const error = friendlyOpenAiError(r.status, body.error?.message ?? `HTTP ${r.status}`, body.error?.code, 'OpenAI', apiKey)
       if (r.status !== 404) return { ok: false, error }
       // A name OpenAI does not know: the key's own list has the one meant, or the nearest names.
       const ids = await listModels(openaiBase(), apiKey, f)
@@ -397,7 +400,7 @@ export async function checkChatKey(provider: Exclude<OpenAiStyle, 'OPENAI'>, api
       const body = await r.json().catch(() => ({})) as ChatResponse & { model?: string }
       if (!r.ok || body.error) {
         const message = body.error?.message ?? `HTTP ${r.status}`
-        return { ok: false, error: friendlyOpenAiError(r.status, message, body.error?.code, name), refused: modelRefused(r.status, message, body.error?.code) }
+        return { ok: false, error: friendlyOpenAiError(r.status, message, body.error?.code, name, apiKey), refused: modelRefused(r.status, message, body.error?.code) }
       }
       if (!body.choices?.length) return { ok: false, error: `${name} answered, but not like OpenAI's API does: check the address`, refused: false }
       return { ok: true, name: body.model || m }

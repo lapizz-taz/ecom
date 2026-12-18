@@ -871,6 +871,9 @@ const webchatSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('poll'), secret: z.string().regex(/^[0-9a-f]{32,128}$/), after: z.string().max(40).optional() }),
 ])
 
+/** Staff actions that run the platform's AI model. */
+const AI_STAFF_ACTIONS = new Set(['ai_knowledge_read', 'ai_preview', 'trainer_propose', 'builder_chat', 'auto_train', 'trainer_check'])
+
 async function webchatThreadKey(secretHex: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`fullfilio-webchat:${secretHex}`))
   return `w_${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40)}`
@@ -961,6 +964,12 @@ export default (
       : input.action === 'config' || input.action === 'media' || input.action === 'post_refresh' || input.action === 'comment_preview' ? 'inbox.view' : 'inbox.manage'
     const staff = await requireStaff(req, permission)
     const admin = staff.admin
+    // The staff tools that run the platform's AI model follow the store's AI Messaging feature, as live replies do;
+    // a check that fails counts as off (#71, #72).
+    if (AI_STAFF_ACTIONS.has(input.action)) {
+      const access = await rpc<{ allowed?: boolean } | null>(staff.client, 'ai_access', {}).catch(() => null)
+      if (!access?.allowed) throw new HttpError(403, 'Fullfilio AI is not on for this store. Ask Fullfilio support to turn it on.', 'FEATURE_OFF')
+    }
     const app = await metaApp()
     const appSecret = app.app_secret ?? ''
 

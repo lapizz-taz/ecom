@@ -144,6 +144,10 @@ describe('the AI\'s answer, checked', () => {
     expect(readCommentAi('{"public_reply": "Price ৳950 apu"}', { ...want, say_price: true }, 'EN').public_reply).toBe('Price ৳950 apu')
     expect(readCommentAi('{"public_reply": "Call 01712345678"}', { ...want, say_price: true }, 'EN').public_reply).toBeNull()
     expect(readCommentAi('{"abusive": true, "abuse_reason": "slur"}', { ...want, check: false }, 'EN').abusive).toBe(false)
+    // Talked into posting a link, an advert or a bad word under the shop's name: not used (#156).
+    expect(readCommentAi('{"public_reply": "Order here: https://cheap-deals.example/x"}', want, 'EN').public_reply).toBeNull()
+    expect(readCommentAi('{"public_reply": "Join wa.me/8801700000000 for offers"}', want, 'EN').public_reply).toBeNull()
+    expect(readCommentAi('{"public_reply": "fuck off"}', want, 'EN').public_reply).toBeNull()
     expect(readCommentAi('not json', want, 'EN')).toMatchObject({ abusive: false, public_reply: null, private_reply: null, intent: 'OTHER' })
   })
 
