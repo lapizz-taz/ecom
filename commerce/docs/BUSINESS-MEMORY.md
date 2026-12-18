@@ -1825,7 +1825,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     made of numbers is refused. The store webhook and the Cloudflare database gateway refuse large bodies while
     reading them. Not changed: the domain check still trusts its DNS-over-HTTPS answer (a Worker cannot pin the address
     it connects to); the WooCommerce plugin's own check (#55) waits for the plugin release (group L).
-    Next: groups K, J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
+  - Group K, AI comment replies and prompts (published 18 Dec 2026, live 4a25733, its build passed; no SQL): the AI staff
+    tools that run the platform's model (test chat, AI Agent Builder, trainer, Full check, Auto-Train, reading a PDF)
+    follow the store's AI Messaging feature like live replies (403 FEATURE_OFF; a failed check counts as off, in the
+    server and the admin's `aiAccess`). Auto-Train gives the model the chats as JSON, so a customer's words cannot pose
+    as the shop's reply, and drops an answer with a phone or payment number. An AI reply under a comment with a link,
+    an advert (wa.me, t.me, WhatsApp groups) or a bad word is not posted (the usual line goes instead). The comment
+    thread goes to the model as data from several people, and abuse and spam are judged on the comment alone. A
+    provider's error text never carries the key sent (any format) or a long token.
+    Next: groups J, I, N; L (WooCommerce plugin) and O (old root app) wait on the owner.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):
