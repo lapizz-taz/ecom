@@ -360,3 +360,11 @@ export const cancelOwnDelivery = (orderId: string, reason: string) =>
 
 /** Fullfilio Delivery parcels the shop can still take back: not yet out with a rider. */
 export const OWN_CANCELLABLE = ['PENDING', 'BOOKED', 'PICKED_UP']
+
+/**
+ * Cancel the order's courier booking, any courier (SQL 47). Fullfilio Delivery is cancelled in full; Pathao, Steadfast,
+ * RedX and the rest are cancelled in their own panel first (their connections have no cancel), then removed here.
+ */
+export const cancelDelivery = (orderId: string, reason: string, cancelledWithCourier: boolean) =>
+  rpc<{ cancelled: boolean; kind: 'OWN' | 'COURIER'; courier?: string }>('order_cancel_delivery',
+    { p_order: orderId, p_reason: reason, p_cancelled_with_courier: cancelledWithCourier })

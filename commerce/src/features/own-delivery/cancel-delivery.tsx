@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/lib/toast'
-import { cancelOwnDelivery, OWN_CANCELLABLE } from '@/services/own-delivery'
+import { cancelDelivery, cancelOwnDelivery, OWN_CANCELLABLE } from '@/services/own-delivery'
 
 /** Is this the order's Fullfilio Delivery booking, still at the shop (so it can be cancelled from the order)? */
 export function ownBookingCancellable(shipment: { provider?: string | null; status?: string | null } | null | undefined) {
@@ -104,6 +104,98 @@ export function CancelOwnDeliveryDialog({ orderId, orderNumber, open, onOpenChan
           <Button variant="destructive" disabled={reason.trim().length < 3 || cancel.isPending} onClick={() => cancel.mutate()}>
             Cancel delivery
           </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+type BulkRow = { id: string; number: string; courier: string | null; own: boolean; result?: { ok: boolean; text: string } }
+
+/**
+ * Approved Orders → selection → Cancel delivery: every selected order's courier booking is cancelled so it can be booked
+ * again. Fullfilio Delivery is cancelled in full; for Pathao, Steadfast, RedX and the rest the person first cancels them
+ * in that courier's own panel and ticks that here (their connections have no cancel). Each order says what happened.
+ */
+export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  orders: Array<{ id: string; number: string; courier: string | null; provider: string | null }>
+  onDone?: () => void
+}) {
+  const [reason, setReason] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
+  const [rows, setRows] = useState<BulkRow[] | null>(null)
+  const [running, setRunning] = useState(false)
+  const list: BulkRow[] = rows ?? orders.map((o) => ({ id: o.id, number: o.number, courier: o.courier, own: o.provider === 'own' }))
+  const others = [...new Set(list.filter((r) => r.courier && !r.own).map((r) => r.courier as string))]
+  const done = rows?.every((r) => r.result) ?? false
+
+  const close = (o: boolean) => {
+    if (running) return
+    onOpenChange(o)
+    if (!o) { setRows(null); setReason(''); setConfirmed(false) }
+  }
+  async function run() {
+    setRunning(true)
+    const work = list.map((r) => ({ ...r, result: undefined }))
+    setRows(work)
+    for (const r of work) {
+      let result: BulkRow['result']
+      try {
+        const res = await cancelDelivery(r.id, reason.trim(), confirmed)
+        result = { ok: true, text: res.kind === 'OWN' ? 'Fullfilio Delivery cancelled' : `${res.courier ?? 'Courier'} booking removed` }
+      } catch (e) {
+        result = { ok: false, text: (e as Error).message.replace(/^[A-Z_]+: /, '') }
+      }
+      setRows((rs) => rs?.map((x) => (x.id === r.id ? { ...x, result } : x)) ?? null)
+    }
+    setRunning(false)
+    onDone?.()
+  }
+  const ok = rows?.filter((r) => r.result?.ok).length ?? 0
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Cancel delivery for {list.length} order{list.length === 1 ? '' : 's'}</DialogTitle>
+          <DialogDescription>
+            Takes each order's courier booking off so it can be booked again with any courier. The orders keep their stage.
+            Parcels a courier already picked up are left as they are.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border p-2 text-sm">
+          {list.map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-3">
+              <span className="font-mono tabular-nums">{r.number}</span>
+              <span className={r.result ? (r.result.ok ? 'text-foreground' : 'text-destructive') : 'text-muted-foreground'}>
+                {r.result?.text ?? (r.own ? 'Fullfilio Delivery' : r.courier ?? 'No courier yet')}
+              </span>
+            </div>
+          ))}
+        </div>
+        {!rows && (
+          <>
+            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={300}
+              placeholder="e.g. Sending these with Pathao instead" aria-label="Why (kept in each order's history)" />
+            {others.length > 0 && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+                <span>
+                  I already cancelled the {others.join(', ')} parcels in {others.length === 1 ? 'its' : 'their'} own merchant panel.
+                  <span className="block text-xs text-muted-foreground">Their connections cannot cancel a parcel, so Fullfilio only removes the booking here.</span>
+                </span>
+              </label>
+            )}
+          </>
+        )}
+        {done && <p className="text-sm text-muted-foreground">{ok} of {list.length} cancelled. Book them again with Book courier.</p>}
+        <DialogFooter>
+          <Button variant="ghost" disabled={running} onClick={() => close(false)}>{done ? 'Close' : 'Keep them'}</Button>
+          {!rows && (
+            <Button variant="destructive" disabled={reason.trim().length < 3 || running} onClick={() => void run()}>Cancel delivery</Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

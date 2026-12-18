@@ -173,6 +173,50 @@ describe('Own Delivery security (SQL 45)', () => {
       await expectError(db, `select public.order_cancel_own_delivery($1, 'Booked by mistake')`, [b.order.id], /PERMISSION|permission/)
     }))
 
+  it('cancel delivery for any courier (SQL 47): Pathao-style booking needs the courier panel confirmed, picked up is refused', () =>
+    inTx(async (db) => {
+      const st = await store(db, { approvals_enabled: false })
+      // Fullfilio Delivery through the same call.
+      const own = await booked(db, st)
+      await asUser(db, st.owner, 'owner@example.com')
+      const r1 = await value<{ kind: string }>(db, `select public.order_cancel_delivery($1, 'Moving to another courier', false)`, [own.order.id])
+      expect(r1.kind).toBe('OWN')
+      expect(await shipStatus(db, own.ship)).toBe('CANCELLED')
+
+      // Another courier with a tracking code: refused until cancelled with the courier.
+      await asSystem(db, MERCHANT_1)
+      const courier = await value<string>(db, `insert into public.couriers (name, provider) values ('Pathao', 'pathao') returning id`)
+      const p = await createProduct(db, { price: 500, cost: 200, stock: 10 })
+      const order = await createOrder(db, { items: [{ variantId: p.variantIds[0], quantity: 1 }] })
+      await advanceOrder(db, order.id, ['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
+      await asSystem(db, MERCHANT_1)
+      const ship = await value<string>(db, `select id from public.assign_courier($1, $2, 'DT1812ABC', 70, null, null)`, [order.id, courier])
+      const before = await value<string>(db, `select status::text from public.orders where id = $1`, [order.id])
+      await asUser(db, st.owner, 'owner@example.com')
+      await expectError(db, `select public.order_cancel_delivery($1, 'Wrong courier', false)`, [order.id], /cancel it in Pathao's panel first/)
+      const r2 = await value<{ kind: string; courier: string }>(db, `select public.order_cancel_delivery($1, 'Wrong courier', true)`, [order.id])
+      expect(r2).toMatchObject({ kind: 'COURIER', courier: 'Pathao' })
+      await asSystem(db)
+      expect(await value(db, `select is_active from public.shipments where id = $1`, [ship])).toBe(false)
+      expect(await value(db, `select status::text from public.orders where id = $1`, [order.id])).toBe(before)
+      expect(await value(db, `select count(*)::int from public.audit_logs where action = 'order.delivery_cancel'`)).toBe(1)
+
+      // Picked up by the courier: refused.
+      await asSystem(db, MERCHANT_1)
+      const ship2 = await value<string>(db, `select id from public.assign_courier($1, $2, 'DT1812ABD', 70, null, null)`, [order.id, courier])
+      await db.query(`select public._apply_shipment_status($1, 'PICKED_UP', 'Picked up', null, null, 'MANUAL', null, null)`, [ship2])
+      await asUser(db, st.owner, 'owner@example.com')
+      await expectError(db, `select public.order_cancel_delivery($1, 'Wrong courier', true)`, [order.id], /already picked it up/)
+      // A rider cannot cancel another courier's booking.
+      await asSystem(db, MERCHANT_1)
+      const o3 = await createOrder(db, { items: [{ variantId: p.variantIds[0], quantity: 1 }] })
+      await advanceOrder(db, o3.id, ['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
+      await asSystem(db, MERCHANT_1)
+      await db.query(`select public.assign_courier($1, $2, 'DT1812ABE', 70, null, null)`, [o3.id, courier])
+      await asRider(db, st)
+      await expectError(db, `select public.order_cancel_delivery($1, 'Wrong courier', true)`, [o3.id], /PERMISSION|permission/)
+    }))
+
   it('riders upload proof photos but cannot read them; staff with Own Delivery access can (finding 131)', () =>
     inTx(async (db) => {
       const st = await store(db)

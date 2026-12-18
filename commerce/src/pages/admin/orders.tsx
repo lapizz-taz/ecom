@@ -1,8 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, Phone, Plus, Printer,
-  ShieldCheck, ShoppingBag, Tag, Truck, Wallet,
-} from 'lucide-react'
+import { AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, PackageX, Phone, Plus, Printer, ShieldCheck, ShoppingBag, Tag, Truck, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
@@ -62,7 +59,7 @@ import { PRINT_SORTS, rememberSort, storedSort } from '@/features/fulfillment/pr
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
-import { deliveryChange, ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
+import { BulkCancelDeliveryDialog, deliveryChange, ownBookingCancellable } from '@/features/own-delivery/cancel-delivery'
 import { useWebsiteMode } from '@/features/storefront/website-off'
 import { abandonedCounts, bulkShopifyAbandoned, type ShopifyAbandoned, shopifyAbandoned } from '@/services/abandoned'
 import { BrandLogo, BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
@@ -149,6 +146,7 @@ export function OrdersPage({ view }: { view: View }) {
   }
   const [callDialog, setCallDialog] = useState<{ ids: string[]; code: string } | null>(null)
   const [bookOpen, setBookOpen] = useState(false)
+  const [cancelDeliveryOpen, setCancelDeliveryOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [tagOpen, setTagOpen] = useState(false)
   const [dupOpen, setDupOpen] = useState(false)
@@ -596,6 +594,9 @@ export function OrdersPage({ view }: { view: View }) {
               {can('shipments.manage') && (
                 <Button size="sm" variant="outline" onClick={() => setBookOpen(true)}><Truck /> Book courier</Button>
               )}
+              {(can('orders.update') || can('own_delivery.dispatch')) && (
+                <Button size="sm" variant="outline" onClick={() => setCancelDeliveryOpen(true)}><PackageX /> Cancel delivery</Button>
+              )}
               {can('orders.status') && stageMoves.length > 0 && (
                 <Select value="" onValueChange={(v) => setBulkTarget(v as OrderStatus)}>
                   <SelectTrigger size="sm" className="w-40" aria-label="Move to stage"><SelectValue placeholder="Move to…" /></SelectTrigger>
@@ -687,6 +688,11 @@ export function OrdersPage({ view }: { view: View }) {
             onAdd={(tag) => tagOrders.mutate({ ids: [...selected], add: [tag] }, { onSuccess: () => toast.success(`Tagged ${selected.size} order(s) "${tag}"`) })} />
         </>
       )}
+      <BulkCancelDeliveryDialog open={cancelDeliveryOpen} onOpenChange={setCancelDeliveryOpen} onDone={refresh}
+        orders={[...selected].map((id) => {
+          const o = (orders.data?.items ?? []).find((x) => x.id === id)
+          return { id, number: o?.order_number ?? id.slice(0, 8), courier: o?.shipment?.courier ?? null, provider: o?.shipment?.provider ?? null }
+        })} />
       <BookCourierDialog open={bookOpen} onOpenChange={setBookOpen} orderIds={[...selected]}
         orderNumber={(id) => orders.data?.items.find((o) => o.id === id)?.order_number ?? id.slice(0, 8)}
         onDone={refresh} />
