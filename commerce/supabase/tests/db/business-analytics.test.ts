@@ -170,9 +170,18 @@ describe('analytics: usage and merchant health', () => {
       await db.query(`insert into public.sales_channels (merchant_id, platform, name, shop_domain, status) values ($1, 'SHOPIFY', 'Shop', $2, 'ERROR')`,
         [a, `h-${randomUUID().slice(0, 6)}.myshopify.com`])
       await db.query(`update public.subscriptions set status = 'PAST_DUE', grace_until = now() + interval '3 days' where merchant_id = $1 and ended_at is null`, [a])
+      // Billing signals are for those who may see billing (SQL 49): support sees the store's other signals only.
+      type Health = { rows: Array<{ id: string; score: number; band: string; needs: string[]; signals: Array<{ key: string; points: number }>; facts: Record<string, unknown> }>; method: string }
       await as(db, support)
-      const h = await value<{ rows: Array<{ id: string; score: number; band: string; needs: string[]; signals: Array<{ key: string; points: number }> }>; method: string }>(db,
-        `select public.platform_merchant_health('{"need":"billing"}')`)
+      const hs = await value<Health>(db, `select public.platform_merchant_health('{}')`)
+      const ms = hs.rows.find((r) => r.id === a)!
+      expect(ms.signals.map((s) => s.key)).toContain('store_error')
+      expect(ms.signals.map((s) => s.key)).not.toContain('past_due')
+      expect(ms.needs).not.toContain('billing')
+      expect(ms.facts).not.toHaveProperty('subscription')
+      expect((await value<Health>(db, `select public.platform_merchant_health('{"need":"billing"}')`)).rows.map((r) => r.id)).not.toContain(a)
+      await as(db, superId)
+      const h = await value<Health>(db, `select public.platform_merchant_health('{"need":"billing"}')`)
       const mh = h.rows.find((r) => r.id === a)!
       expect(mh.signals.map((s) => s.key)).toEqual(expect.arrayContaining(['store_error', 'past_due']))
       expect(mh.score).toBe(100 - mh.signals.reduce((s, x) => s + x.points, 0))
@@ -182,6 +191,7 @@ describe('analytics: usage and merchant health', () => {
       expect(technical.rows.map((r) => r.id)).not.toContain(a)
 
       // The overview shows billing only to those allowed to see billing.
+      await as(db, support)
       const o = await value<{ billing: unknown; metered: { bd_lookups: number } }>(db, `select public.platform_overview_business($1, $2)`, [daysAgo(7), today()])
       expect(o.billing).toBeNull()
       expect(o.metered.bd_lookups).toBeGreaterThanOrEqual(1)

@@ -435,6 +435,21 @@ async function require(client: SupabaseClient, module: string, action: string, m
   }
 }
 
+/**
+ * Platform-wide settings and secrets (Meta app, AI, e-mail, SMS, courier history, payment gateways, Cloud Calling's
+ * gateway): only a Super Admin or an employee whose access covers every store may change them (#11, #47).
+ */
+async function requireGlobal(client: SupabaseClient, admin: SupabaseClient, userId: string, module: string, action: string) {
+  await require(client, module, action)
+  const { data } = await admin.from('platform_staff').select('merchant_scope, is_active, platform_roles(is_super)')
+    .eq('user_id', userId).maybeSingle()
+  const role = (data as { platform_roles?: { is_super?: boolean } | null } | null)?.platform_roles
+  if (!data?.is_active || !(role?.is_super || data.merchant_scope === 'ALL')) {
+    await client.rpc('platform_report_denied', { p_action: `${module}.${action}.global`, p_detail: {} })
+    throw new HttpError(403, 'Only a Super Admin or an employee with access to every store can change this platform-wide setting', 'PERMISSION_DENIED')
+  }
+}
+
 export default (
   handle(async (req) => {
     if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed', 'METHOD_NOT_ALLOWED')
@@ -501,7 +516,7 @@ export default (
 
       // ------------------------------------------------- BD Courier (platform account)
       case 'bd_courier_connect': {
-        await require(client, 'bd_courier', 'manage')
+        await requireGlobal(client, admin, user.id, 'bd_courier', 'manage')
         const secret = { service: input.service, api_key: input.api_key, ...(input.base_url ? { base_url: input.base_url } : {}) }
         const config = courierHistoryConfig(secret, 15_000)!
         let result
@@ -533,7 +548,7 @@ export default (
         }
       }
       case 'bd_courier_disconnect': {
-        await require(client, 'bd_courier', 'manage')
+        await requireGlobal(client, admin, user.id, 'bd_courier', 'manage')
         await rpc(admin, 'platform_secret_clear', { p_key: PLATFORM_BD_COURIER_SECRET, p_actor: user.id })
         const settings = await rpc(admin, 'platform_bd_courier_set_connection', { p_service: null, p_hint: null, p_actor: user.id, p_test_ok: null, p_error: null })
         return json(req, { ok: true, settings })
@@ -553,7 +568,7 @@ export default (
         })
       }
       case 'meta_app_save': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const prev = await rpc<MetaInboxApp | null>(admin, 'platform_secret_get', { p_key: META_INBOX_APP_KEY }) ?? {}
         const next: MetaInboxApp = {
           app_id: input.app_id, app_secret: input.app_secret ?? (prev.app_id === input.app_id ? prev.app_secret : undefined),
@@ -573,7 +588,7 @@ export default (
         return json(req, { ok: true, name: check.name ?? null, verify_token: next.verify_token })
       }
       case 'meta_app_clear': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         await rpc(admin, 'platform_secret_clear', { p_key: META_INBOX_APP_KEY, p_actor: user.id })
         return json(req, { ok: true })
       }
@@ -591,7 +606,7 @@ export default (
         })
       }
       case 'email_service_save': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const prev = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: EMAIL_SERVICE_SECRET })
         const apiKey = input.api_key || prev?.api_key
         if (!apiKey) throw new HttpError(422, 'Paste the Resend API key', 'VALIDATION')
@@ -614,7 +629,7 @@ export default (
         return json(req, { ok: true, tested: !!(input.send_test || input.api_key) })
       }
       case 'email_service_clear': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         await rpc(admin, 'platform_secret_clear', { p_key: EMAIL_SERVICE_SECRET, p_actor: user.id })
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'email_service').maybeSingle()
         await rpc(client, 'platform_setting_save', { p_key: 'email_service', p_reason: 'Email service key removed', p_value: { ...(row?.value ?? {}), enabled: false } })
@@ -651,7 +666,7 @@ export default (
         })
       }
       case 'ai_service_save': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
         const before = (row?.value ?? {}) as Record<string, unknown>
         const saved = allProviders(savedProviders(before))
@@ -709,7 +724,7 @@ export default (
       }
       case 'ai_provider_save': {
         // One provider's key, model and (custom) address: checked with the provider before anything is saved.
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const id = input.provider
         const info = AI_PROVIDERS[id]
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
@@ -728,6 +743,10 @@ export default (
         }
         if (id === 'CUSTOM' && !baseUrl) throw new HttpError(422, 'Type the address of the API, like https://api.example.com/v1', 'VALIDATION')
         if (id === 'CUSTOM' && !model) throw new HttpError(422, 'Type the model name your address uses', 'VALIDATION')
+        // A new Custom address never gets the saved key: it could be a server that collects it (#73).
+        if (id === 'CUSTOM' && baseUrl !== was.base_url && !input.api_key) {
+          throw new HttpError(422, 'Paste the API key again for the new address', 'VALIDATION')
+        }
         const prev = await rpc<{ api_key?: string } | null>(admin, 'platform_secret_get', { p_key: info.secret })
         const apiKey = input.api_key || prev?.api_key
         if (!apiKey) throw new HttpError(422, `Paste the ${info.name} API key first`, 'VALIDATION')
@@ -783,7 +802,7 @@ export default (
       case 'ai_model_add': {
         // Another model in the list: the provider's saved key, the model checked with the provider (a slip in its name is
         // put right), then the practice chat. One that fails the practice chat is added but not switched on.
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const id = input.provider
         const info = AI_PROVIDERS[id]
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
@@ -813,7 +832,7 @@ export default (
           ...(practice.ok ? {} : { held: `${practice.error} It is in the list but not switched on; press Use to switch it on anyway.` }) })
       }
       case 'ai_service_clear': {
-        await require(client, 'integrations', 'manage')
+        await requireGlobal(client, admin, user.id, 'integrations', 'manage')
         const { data: row } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
         const v = (row?.value ?? {}) as Record<string, unknown>
         const saved = savedProviders(v)
@@ -833,7 +852,7 @@ export default (
         return json(req, { providers: await courierPanelStatus(admin) })
       }
       case 'courier_panel_connect': {
-        await require(client, 'bd_courier', 'manage')
+        await requireGlobal(client, admin, user.id, 'bd_courier', 'manage')
         const logins = await panelLogins(admin)
         const list = logins[input.provider]
         const index = input.account_id ? list.findIndex((l) => l.id === input.account_id) : -1
@@ -865,7 +884,7 @@ export default (
         return json(req, { ok: true, message: tested.message, providers: await courierPanelStatus(admin) })
       }
       case 'courier_panel_disconnect': {
-        await require(client, 'bd_courier', 'manage')
+        await requireGlobal(client, admin, user.id, 'bd_courier', 'manage')
         const logins = await panelLogins(admin)
         logins[input.provider] = logins[input.provider].filter((l) => l.id !== input.account_id)
         await storePanelLogins(admin, logins, user.id)
@@ -877,7 +896,7 @@ export default (
 
       // ------------------------------------------------- SMS (platform account)
       case 'sms_connect': {
-        await require(client, 'sms', 'manage')
+        await requireGlobal(client, admin, user.id, 'sms', 'manage')
         const creds = cleanSmsCredentials(input.provider, input.credentials)
         let balance: number | null = null
         try {
@@ -903,7 +922,7 @@ export default (
         })
       }
       case 'sms_disconnect': {
-        await require(client, 'sms', 'manage')
+        await requireGlobal(client, admin, user.id, 'sms', 'manage')
         const { data: before } = await admin.rpc('sms_dispatch_config')
         const previous = (before as { provider?: string | null } | null)?.provider
         if (previous && (SMS_PROVIDER_CODES as readonly string[]).includes(previous)) {
@@ -946,7 +965,7 @@ export default (
       // ------------------------------------------------- gateways for payments to the platform
       case 'gateway_connect': {
         await require(client, 'subscriptions', 'manage')
-        await require(client, 'settings', 'manage')
+        await requireGlobal(client, admin, user.id, 'settings', 'manage')
         const missing = GATEWAY_FIELDS[input.provider].filter((k) => !input.credentials[k as keyof typeof input.credentials])
         if (missing.length) throw new HttpError(422, `Fill in: ${missing.join(', ')}`, 'VALIDATION')
         const creds = Object.fromEntries(Object.entries(input.credentials).filter(([, v]) => v)) as Record<string, string>
@@ -965,7 +984,7 @@ export default (
       }
       case 'gateway_disconnect': {
         await require(client, 'subscriptions', 'manage')
-        await require(client, 'settings', 'manage')
+        await requireGlobal(client, admin, user.id, 'settings', 'manage')
         await rpc(admin, 'platform_secret_clear', { p_key: platformGatewaySecret(input.provider), p_actor: user.id })
         const gateways = await rpc(admin, 'platform_billing_gateway_set', { p_provider: input.provider, p_connected: false, p_hint: null, p_sandbox: null, p_actor: user.id })
         return json(req, { ok: true, gateways })
@@ -1073,14 +1092,14 @@ export default (
         return json(req, { ok: true, business })
       }
       case 'pbx_turn_secret': {
-        await require(client, 'pbx', 'manage')
+        await requireGlobal(client, admin, user.id, 'pbx', 'manage')
         const hint = `••••${input.secret.slice(-3)}`
         await rpc(admin, 'platform_secret_store', { p_key: PBX_TURN_KEY, p_value: { secret: input.secret }, p_hint: hint, p_actor: user.id })
         await rpc(admin, 'platform_record_action', { p_actor: user.id, p_action: 'pbx.turn_secret_saved', p_entity_type: 'platform_credential', p_entity_id: PBX_TURN_KEY, p_result: 'SUCCESS', p_metadata: { hint } })
         return json(req, { ok: true, hint })
       }
       case 'pbx_gateway_token': {
-        await require(client, 'pbx', 'manage')
+        await requireGlobal(client, admin, user.id, 'pbx', 'manage')
         // Shown once; only its SHA-256 is kept. The running gateway keeps working until it is given the new token.
         const token = randomPassword(32)
         const hint = `vdgw_••••${token.slice(-4)}`

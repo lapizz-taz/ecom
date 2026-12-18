@@ -4390,6 +4390,7 @@ CREATE TABLE plans (
   CONSTRAINT plans_billing_interval_check CHECK (billing_interval IN ('MONTH', 'YEAR')),
   CONSTRAINT plans_name_check CHECK (length(trim( name )) >= 2 AND length(trim( name )) <= 60),
   CONSTRAINT plans_price_check CHECK (price >= 0),
+  CONSTRAINT plans_price_not_negative CHECK (price >= 0),
   CONSTRAINT plans_status_check CHECK (status IN ('ACTIVE', 'ARCHIVED')),
   CONSTRAINT plans_trial_days_check CHECK (trial_days >= 0 AND trial_days <= 365),
   CONSTRAINT plans_code_key UNIQUE (code)
@@ -6070,6 +6071,7 @@ CREATE TABLE subscriptions (
   setup_fee REAL,
   intro_trial INTEGER DEFAULT 0 NOT NULL CHECK (intro_trial IN (0, 1)),
   PRIMARY KEY (id),
+  CONSTRAINT subscriptions_price_not_negative CHECK (price >= 0),
   CONSTRAINT subscriptions_status_check CHECK (status IN ('TRIALING', 'ACTIVE', 'PAST_DUE', 'PAUSED', 'CANCELLED', 'EXPIRED')),
   CONSTRAINT subscriptions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT subscriptions_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES plans (id)
