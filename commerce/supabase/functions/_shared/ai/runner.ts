@@ -8,13 +8,13 @@ import type { BookingJson, BookResult, BusinessInfo, DaySlots } from './services
 import { type CardInput, failureText, InboxGraph, inboxChannelKey, PAGE_ON_HOLD, sendCardsBatch, sendCarousel, type SendFailure, sendFailure, sendMessage, type SentCard } from '../inbox/meta.ts'
 import { insideReplyWindow } from '../inbox/parse.ts'
 import { logEvent } from '../monitoring.ts'
-import { rpc } from '../supabase.ts'
+import { merchantOf, rpc } from '../supabase.ts'
 import { leftText, notShown } from './availability.ts'
 import { runTurn, type TurnResult } from './engine.ts'
 import { DEFAULT_MODEL, GeminiError, type GeminiFetch, type AiProvider } from './gemini.ts'
 import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
-import { providerChain, PROVIDERS, savedProviders } from './providers.ts'
+import { providerChain, PROVIDERS, savedProviders, storeRows } from './providers.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
 import type { AiContext, AiMessage, BriefItem, ProductSend, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
@@ -55,26 +55,50 @@ function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
 /** Forgets the kept keys and tokens (tests; a store that changed its keys gets them within the minute anyway). */
 export function clearAnswerCaches(): void { cache.clear() }
 
-export function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
-  return remember(`ai:${model}`, () => loadGemini(admin, model)).then((g) => (g ? { ...g, fetch: f } : null))
+export async function geminiFor(admin: SupabaseClient, model: string, f?: GeminiFetch): Promise<GeminiCtx | null> {
+  const allowed = await storeModels(admin)
+  const g = await remember(`ai:${model}:${allowed ? allowed.join('|') : '*'}`, () => loadGemini(admin, model, allowed))
+  return g ? { ...g, fetch: f } : null
 }
 
-async function loadGemini(admin: SupabaseClient, model: string): Promise<GeminiCtx | null> {
+/**
+ * The models this store may use (Super Admin → Credits → AI replies → AI models): null = all of them. Read once a minute
+ * per store. Before SQL 55, or for a call that answers no one store, every model.
+ */
+async function storeModels(admin: SupabaseClient): Promise<string[] | null> {
+  let merchant: string | null = null
+  try { merchant = merchantOf(admin) } catch { merchant = null }
+  if (!merchant) return null
+  const kept = await remember(`models:${merchant}`, async () => {
+    const { data, error } = await admin.rpc('ai_store_models')
+    if (error) {
+      // Not installed yet: every model, as before.
+      if (/ai_store_models|PGRST202|42883|does not exist|Could not find the function/i.test(error.message)) return { models: null }
+      throw new Error(`The store's AI models could not be read: ${error.message}`)
+    }
+    return { models: Array.isArray(data) && data.length ? (data as string[]) : null }
+  })
+  return kept.models
+}
+
+async function loadGemini(admin: SupabaseClient, model: string, allowed: string[] | null = null): Promise<GeminiCtx | null> {
   // A read that failed is an error, not "no key" (11 Dec 2026: while the database was stalled, every comment said "No AI
   // model key is saved", though the key was there).
   const { data: row, error: settingsError } = await admin.from('platform_settings').select('value').eq('key', 'ai_assistant').maybeSingle()
   if (settingsError) throw new Error(`The AI model's settings could not be read: ${settingsError.message}`)
   const saved = savedProviders(row?.value)
   const keys: Partial<Record<AiProvider, string>> = {}
-  await Promise.all(saved.filter((p) => p.on).map(async (p) => {
-    const { data, error } = await admin.rpc('platform_secret_get', { p_key: PROVIDERS[p.id].secret })
+  // The keys of the rows this store may use (its own models may be switched off for the other stores).
+  const usable = [...new Set(storeRows(saved, allowed).filter((p) => p.on).map((p) => p.id))]
+  await Promise.all(usable.map(async (id) => {
+    const { data, error } = await admin.rpc('platform_secret_get', { p_key: PROVIDERS[id].secret })
     if (error) throw new Error(`The AI model's key could not be read: ${error.message}`)
     const key = (data as { api_key?: string } | null)?.api_key
-    if (key) keys[p.id] = key
+    if (key) keys[id] = key
   }))
   // Before the list: the one provider's model as the settings show it.
   if (saved.length === 1 && !saved[0].model && model) saved[0] = { ...saved[0], model }
-  const chain = providerChain(saved, keys)
+  const chain = providerChain(saved, keys, allowed)
   if (!chain.length) return null
   const [head, ...fallbacks] = chain
   return { ...head, fallbacks }

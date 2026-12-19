@@ -235,7 +235,7 @@ export async function payInvoice(invoiceId: string, provider: PlatformGateway) {
 }
 
 // ---------------------------------------------------------------- AI reply credits (Super Admin)
-export interface PlatformAiStore { id: string; number: number; name: string; unlimited: boolean; enabled: boolean; available: number; replies_d30: number; failed_d30: number; used_d30: number; paid_all: number }
+export interface PlatformAiStore { id: string; number: number; name: string; unlimited: boolean; enabled: boolean; /** The AI models the store uses ("PROVIDER:model"); null or missing: all models. */ models?: string[] | null; available: number; replies_d30: number; failed_d30: number; used_d30: number; paid_all: number }
 export interface PlatformAiBilling {
   /** Whether stores are charged for AI replies at all. */
   enforce: boolean
@@ -248,6 +248,9 @@ export interface PlatformAiBilling {
 }
 export const platformAiBilling = () => platformRpc<PlatformAiBilling>('platform_ai_billing')
 export const platformAiBillingSave = (enforce: boolean) => platformRpc<PlatformAiBilling>('platform_ai_billing_save', { p_enforce: enforce })
+/** Super Admin: the AI models one store uses (null or empty: all models, in the platform's order). */
+export const platformAiModels = (merchant: string, models: string[] | null, note = '') =>
+  platformRpc<PlatformAiBilling>('platform_ai_models', { p_merchant: merchant, p_models: models && models.length ? models : null, p_note: note || null })
 export const platformAiUnlimited = (merchant: string, on: boolean, note = '') => platformRpc<PlatformAiBilling>('platform_ai_unlimited', { p_merchant: merchant, p_on: on, p_note: note || null })
 
 /** Super Admin: the AI answers that failed across stores (the error only, never a customer's words), and which stores may use AI Messaging. */

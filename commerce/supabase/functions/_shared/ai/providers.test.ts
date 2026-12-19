@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { anthropicGenerate, checkAnthropicKey, toClaudeMessages } from './anthropic.ts'
 import { type Content, generate } from './gemini.ts'
 import { chatBase, checkBaseUrl, checkChatKey, checkOpenAiKey, closestModel, friendlyOpenAiError, nearestModels } from './openai.ts'
-import { providerChain, savedProviders } from './providers.ts'
+import { providerChain, type SavedProvider, savedProviders } from './providers.ts'
 
 // Several AI providers at once (Super Admin's list): the order they answer in, each one's address, key and model, the
 // next one stepping in when one fails, and Claude behind the same input and output as the others.
@@ -331,5 +331,27 @@ describe('a thinking setting Gemini refuses without saying so', () => {
     const { f } = refuses(() => true)
     await expect(generate({ apiKey: 'k', model: 'gemini-3.5-flash-lite-t3', thinking: 512, contents: [{ role: 'user', parts: [{ text: 'x' }] }] }, f as unknown as typeof fetch))
       .rejects.toThrow(/invalid argument/)
+  })
+})
+
+describe('a store\'s own models (Super Admin → AI replies → AI models)', () => {
+  const saved: SavedProvider[] = [
+    { id: 'GEMINI', model: 'gemini-3.5-flash-lite', base_url: null, on: true },
+    { id: 'ANTHROPIC', model: 'claude-haiku-5-5', base_url: null, on: true },
+    { id: 'ANTHROPIC', model: 'claude-opus-5-5', base_url: null, on: false },
+  ]
+  const keys = { GEMINI: 'AIza-test', ANTHROPIC: 'sk-ant-test' }
+  it('all models: the switched-on rows, in the platform order', () => {
+    expect(providerChain(saved, keys, null).map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'claude-haiku-5-5'])
+    expect(providerChain(saved, keys, []).map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'claude-haiku-5-5'])
+  })
+  it('only the chosen ones, even one switched off for the other stores', () => {
+    expect(providerChain(saved, keys, ['ANTHROPIC:claude-opus-5-5']).map((c) => c.model)).toEqual(['claude-opus-5-5'])
+    expect(providerChain(saved, keys, ['ANTHROPIC:claude-haiku-5-5']).map((c) => c.model)).toEqual(['claude-haiku-5-5'])
+  })
+  it('chosen ones keep the platform order; a choice no longer in the list or with no key answers nothing', () => {
+    expect(providerChain(saved, keys, ['ANTHROPIC:claude-opus-5-5', 'GEMINI:gemini-3.5-flash-lite']).map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'claude-opus-5-5'])
+    expect(providerChain(saved, keys, ['OPENAI:gpt-4.1-mini'])).toEqual([])
+    expect(providerChain(saved, { GEMINI: 'AIza-test' }, ['ANTHROPIC:claude-haiku-5-5'])).toEqual([])
   })
 })

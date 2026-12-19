@@ -9,6 +9,7 @@ import { usePlatform } from '@/features/platform/platform-context'
 import { toUserMessage } from '@/lib/errors'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { toast } from '@/lib/toast'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AdjustCreditsDialog } from '@/features/platform/services/adjust-credits-dialog'
 import { formatDateTime, timeAgo } from '@/lib/format'
@@ -17,13 +18,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { platformAiBilling, platformAiBillingSave, platformAiHealth, platformAiHolds, type PlatformAiHoldPage, platformAiUnlimited, platformAiUsage, type PlatformAiStore } from '@/services/credits'
 import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { PLATFORM } from '@/features/inbox/ui'
+import { aiServiceStatus } from '@/services/ai-assistant'
+import { modelRows, StoreModelsDialog, storeModelsLabel } from '@/features/platform/store-models-dialog'
 
 /**
  * Super Admin → Credits & Wallets → AI replies: whether stores are charged for AI replies, what was used and paid,
  * and which stores have unlimited replies (only set here).
  */
 export function AiBillingPanel() {
-  const { can } = usePlatform()
+  const { can, me } = usePlatform()
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['platform-ai-billing'], queryFn: platformAiBilling })
   const [switching, setSwitching] = useState<boolean | null>(null)
@@ -33,6 +36,11 @@ export function AiBillingPanel() {
   const [featuring, setFeaturing] = useState<{ store: PlatformAiStore; on: boolean } | null>(null)
   const [crediting, setCrediting] = useState<PlatformAiStore | null>(null)
   const [usageOf, setUsageOf] = useState<PlatformAiStore | null>(null)
+  // Which AI models a store uses (all, or only some); chosen by a Super Admin.
+  const [choosing, setChoosing] = useState<PlatformAiStore | null>(null)
+  const isSuper = Boolean(me?.role.is_super)
+  const service = useQuery({ queryKey: ['platform-ai-service'], queryFn: aiServiceStatus, enabled: isSuper })
+  const rows = modelRows(service.data?.providers)
   const manage = can('credits', 'manage')
   const done = (next: Awaited<ReturnType<typeof platformAiBilling>>) => { qc.setQueryData(['platform-ai-billing'], next); void qc.invalidateQueries({ queryKey: ['platform-credits'] }) }
   const charge = useMutation({ mutationFn: (on: boolean) => platformAiBillingSave(on), onSuccess: (v) => { done(v); toast.success(v.enforce ? 'AI replies are charged now' : 'AI replies are free again') }, onError: (e) => toast.error(toUserMessage(e)) })
@@ -88,12 +96,13 @@ export function AiBillingPanel() {
         <h2 className="border-b px-4 py-2.5 text-sm font-medium">Stores</h2>
         {v.stores.length === 0 ? <p className="px-4 py-4 text-sm text-muted-foreground">No store uses the AI assistant yet.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[860px] text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   <th className="px-4 py-2 font-medium">Store</th><th className="px-3 py-2 text-right font-medium">Replies, 30 days</th><th className="px-3 py-2 text-right font-medium">Failed</th>
                   <th className="px-3 py-2 text-right font-medium">Credits used</th><th className="px-3 py-2 text-right font-medium">Credits left</th><th className="px-3 py-2 text-right font-medium">Paid in all</th>
                   {h && <th className="px-3 py-2 text-right font-medium">AI Messaging</th>}
+                  <th className="px-3 py-2 font-medium">AI models</th>
                   <th className="px-3 py-2 text-right font-medium">Owner plan</th><th className="px-4 py-2 text-right font-medium">Credits</th>
                 </tr>
               </thead>
@@ -107,6 +116,10 @@ export function AiBillingPanel() {
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{s.unlimited ? 'Unlimited' : formatNumber(s.available)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatMoney(s.paid_all)}</td>
                     {h && <td className="px-3 py-2 text-right"><Switch checked={allowed(s.id)} disabled={!can('features', 'edit') || feature.isPending} onCheckedChange={(on) => setFeaturing({ store: s, on })} aria-label={`AI Messaging for ${s.name}`} /></td>}
+                    <td className="max-w-[220px] px-3 py-2">
+                      <span className={cn('block truncate text-xs', s.models?.length ? 'font-medium' : 'text-muted-foreground')} title={storeModelsLabel(s.models, rows)}>{storeModelsLabel(s.models, rows)}</span>
+                      {isSuper && <button type="button" className="text-xs text-primary hover:underline" onClick={() => setChoosing(s)} aria-label={`Choose the AI models for ${s.name}`}>Change</button>}
+                    </td>
                     <td className="px-3 py-2 text-right"><Switch checked={s.unlimited} disabled={!manage || unlimited.isPending} onCheckedChange={() => setMarking(s)} aria-label={`Owner plan (free, unlimited AI replies) for ${s.name}`} /></td>
                     <td className="px-4 py-2 text-right">{(can('credits', 'create') || manage) && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setCrediting(s)}>Add or remove</Button>}{' '}
                       <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setUsageOf(s)}>History</Button></td>
@@ -116,7 +129,7 @@ export function AiBillingPanel() {
             </table>
           </div>
         )}
-        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Owner plan: free and unlimited, for your own in-house brands. Such a store is never charged and never stopped. Only people who manage credits here can set it; a store cannot. History shows a store's answers per day and every credit added or taken away.{h ? ' AI Messaging off: the AI answers no chat in that store, and its team\'s inbox works as before. It can also be switched per plan under Features.' : ''}</p>
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">Owner plan: free and unlimited, for your own in-house brands. Such a store is never charged and never stopped. Only people who manage credits here can set it; a store cannot. History shows a store's answers per day and every credit added or taken away. AI models: all models, or only the ones a Super Admin chose for that store (for example only a lower cost model, or only the strongest one).{h ? ' AI Messaging off: the AI answers no chat in that store, and its team\'s inbox works as before. It can also be switched per plan under Features.' : ''}</p>
       </section>
 
       {h && (
@@ -219,6 +232,7 @@ export function AiBillingPanel() {
       {crediting && <AdjustCreditsDialog open onOpenChange={(o) => { if (!o) { setCrediting(null); void qc.invalidateQueries({ queryKey: ['platform-ai-billing'] }) } }}
         merchant={{ id: crediting.id, number: crediting.number, name: crediting.name }} type="AI" />}
       {usageOf && <UsageDialog store={usageOf} onClose={() => setUsageOf(null)} />}
+      {choosing && <StoreModelsDialog store={choosing} onClose={() => setChoosing(null)} onSaved={done} />}
       <ConfirmDialog open={!!marking} onOpenChange={(o) => !o && setMarking(null)}
         title={marking?.unlimited ? `Take the Owner plan away from ${marking?.name}?` : `Put ${marking?.name} on the Owner plan?`}
         description={marking?.unlimited ? 'It will need credits like every other store while charging is on.' : 'The Owner plan is free and unlimited, for your own in-house brands: the store is never charged for AI replies and never stopped for lack of credits. The change is written to the audit log.'}

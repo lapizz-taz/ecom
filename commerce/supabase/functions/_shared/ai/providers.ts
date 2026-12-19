@@ -65,10 +65,21 @@ export function savedProviders(value: unknown): SavedProvider[] {
   return [{ id, model: text(v.model), base_url: null, on: true }]
 }
 
+/**
+ * The rows one store may use: all of them (null, the platform's choice), or only the models Super Admin chose for it
+ * (Super Admin → Credits → AI replies → AI models), in the platform's order. A chosen model answers that store even when
+ * it is switched off for the other stores; a model the store was not given never answers it.
+ */
+export function storeRows(saved: SavedProvider[], allowed: readonly string[] | null | undefined): SavedProvider[] {
+  if (!allowed || allowed.length === 0) return saved
+  const only = new Set(allowed)
+  return saved.filter((p) => only.has(rowKey(p.id, p.model))).map((p) => ({ ...p, on: true }))
+}
+
 /** The calls to try, in order: the switched-on providers that have a key (and a model and an address where needed). */
-export function providerChain(saved: SavedProvider[], keys: Partial<Record<AiProvider, string>>): ProviderCall[] {
+export function providerChain(saved: SavedProvider[], keys: Partial<Record<AiProvider, string>>, allowed?: readonly string[] | null): ProviderCall[] {
   const out: ProviderCall[] = []
-  for (const p of saved) {
+  for (const p of storeRows(saved, allowed)) {
     const apiKey = keys[p.id]
     if (!p.on || !apiKey) continue
     const model = p.model ?? PROVIDERS[p.id].model
