@@ -170,7 +170,7 @@ export function DayStrip() {
   const busy = actions.checkIn.isPending || actions.checkOut.isPending || actions.startBreak.isPending || actions.endBreak.isPending
   const pending = (m: { isPending: boolean }, icon: ReactNode) => (m.isPending ? <Spinner /> : icon)
   return (
-    <div role="region" aria-label="Your day" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[7px] border bg-card px-4 py-2.5">
+    <div role="region" aria-label="Your day" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-2.5">
       <p className="flex min-w-0 flex-1 basis-60 items-center gap-2 text-sm">
         <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT[state])} />
         <span className="min-w-0">

@@ -137,12 +137,11 @@ const WIDGETS: Widget[] = [
   },
 ]
 const DEFAULT_ORDER = WIDGETS.map((w) => w.id)
-const GAP = 'gap-4'
 const SPAN = { full: 'lg:col-span-6', half: 'lg:col-span-3', third: 'lg:col-span-2' }
 
-/** Every card on the dashboard: 7px corners (19 Dec 2026, the owner), a light border, one quiet shadow, 16px inside, and the
- *  same 16px gap between every two cards (GAP). */
-const PANEL = 'rounded-[7px] border border-border/80 bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04)]'
+/** Every card on the dashboard (18 Dec 2026, the owner: like the website's demo): soft 16px corners, a light border,
+ *  one quiet shadow, and a gap between cards instead of one big box. */
+const PANEL = 'rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04)]'
 
 /** The period in words for the page's subtitle: "today", "the last 7 days", "1 Dec – 6 Dec 2026". */
 function rangeLabel(range: DateRange) {
@@ -220,7 +219,7 @@ function BusinessDashboard() {
     .filter((w) => w && (!w.permission || can(w.permission)))
 
   return (
-    <div className={cn('flex flex-col', GAP)}>
+    <div className="space-y-6">
       <PageHeader title={config?.store.name ?? 'Dashboard'} description={`Figures for ${rangeLabel(range)}`}
         actions={(
           // One row on phones too: the dates take the room the two buttons leave.
@@ -245,16 +244,16 @@ function BusinessDashboard() {
       <EstimatedProfitDialog open={profitOpen} onOpenChange={setProfitOpen} estimate={center.data?.finance?.estimate} />
 
       {/* The parcel's way leads (the widest card); what is waiting and the team's help share the column beside it. */}
-      <div className={cn('grid xl:grid-cols-[minmax(0,1fr)_320px]', GAP)}>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         {can('orders.view') && <OrdersNow />}
         {/* The column is as tall as Orders now: Needs your attention takes the room the help card leaves, so both
             cards end level with Orders now and no gap is left under them. */}
-        <div className={cn('flex min-w-0 flex-col', GAP)}>
+        <div className="flex min-w-0 flex-col gap-4">
           {!editing && <NeedsAttention actions={d?.action_items} loading={!d && !overview.error} />}
           <Link to="/admin/help" aria-label="Get help from the Fullfilio team"
-            className={cn(PANEL, 'group hidden shrink-0 items-center gap-3 p-4 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex')}>
+            className={cn(PANEL, 'group hidden shrink-0 items-center gap-3 p-3 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm xl:flex')}>
             {/* The whole picture, small (it is square, so nothing is cut off). */}
-            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-14 shrink-0 rounded-[4px] object-cover" />
+            <img src="/media/support-team.webp" alt="" width={640} height={640} className="size-14 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">Our team, on your side</span>
               <span className="block text-xs text-muted-foreground">Real people help you set up, connect couriers and fix any issue</span>
@@ -267,20 +266,20 @@ function BusinessDashboard() {
       {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
         <>
           {editing && (
-            <div className="flex flex-wrap items-center gap-2 rounded-[7px] border border-dashed px-4 py-2.5 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-4 py-2.5 text-sm text-muted-foreground">
               Drag cards to reorder (or use the arrows), hide what you don't need. Saved for you on this device.
               <Button size="sm" variant="ghost" className="ml-auto" onClick={reset}><RotateCcw /> Reset</Button>
             </div>
           )}
 
-          <div className={cn('grid lg:grid-cols-6', GAP)}>
+          <div className="grid gap-4 lg:grid-cols-6">
             {widgets.map((w, index) => {
               const hidden = layout.hidden.includes(w.id)
               if (hidden && !editing) return null
               return (
                 <Card
                   key={w.id}
-                  className={cn('min-w-0 gap-3 rounded-[7px] border-border/80 shadow-[0_1px_2px_rgb(16_24_40/0.04)]', SPAN[w.span], editing && 'border-dashed', hidden && 'opacity-50', dragging === w.id && 'ring-2 ring-ring')}
+                  className={cn('min-w-0 rounded-2xl border-border/80 shadow-[0_1px_2px_rgb(16_24_40/0.04)]', SPAN[w.span], editing && 'border-dashed', hidden && 'opacity-50', dragging === w.id && 'ring-2 ring-ring')}
                   draggable={editing}
                   onDragStart={(e) => { setDragging(w.id); e.dataTransfer.effectAllowed = 'move' }}
                   onDragEnd={() => setDragging(null)}
@@ -357,7 +356,7 @@ function OrdersNow() {
   }, [loaded])
   if (!can('orders.view')) return null
   return (
-    <section aria-label="Orders by status" className={cn(PANEL, 'flex min-w-0 flex-col p-4')}>
+    <section aria-label="Orders by status" className={cn(PANEL, 'flex min-w-0 flex-col p-4 sm:p-5')}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-medium">Orders now</h2>
         <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
@@ -381,7 +380,7 @@ function OrdersNow() {
       <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
         {way.map((w, i) => (
           <Link key={w.label} to={w.to} style={{ transitionDelay: `${120 + i * 60}ms` }}
-            className={cn('group min-w-0 rounded-[4px] py-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            className={cn('group min-w-0 rounded-lg py-1 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
               shown ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0')}>
             <span className="flex items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-foreground">
               <span className={cn('size-2 shrink-0 rounded-[2px]', fill(w))} /><span className="truncate">{w.label}</span>
@@ -441,7 +440,7 @@ function NeedsAttention({ actions, loading }: { actions: DashboardOverview['acti
         <ul className="-mx-2 mt-2">
           {items.map((x) => (
             <li key={x.label}>
-              <Link to={x.to} className="group flex items-center gap-3 rounded-[4px] px-2 py-2 text-sm transition-colors hover:bg-muted/60">
+              <Link to={x.to} className="group flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-muted/60">
                 <span className={cn('size-1.5 shrink-0 rounded-full', x.dot)} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{x.label}</span>
                 <span className="font-mono text-[13px] tabular-nums">{formatNumber(x.n)}</span>
@@ -463,9 +462,9 @@ function Tile({ label, value, hint, tone, to, onClick }: { label: string; value:
       {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
     </>
   )
-  if (to) return <Link to={to} className="rounded-[4px] p-2.5 transition-colors hover:bg-muted/60">{body}</Link>
+  if (to) return <Link to={to} className="rounded-xl p-2.5 transition-colors hover:bg-muted/60">{body}</Link>
   return onClick
-    ? <button type="button" onClick={onClick} className="min-w-0 rounded-[4px] p-2.5 text-left transition-colors hover:bg-muted/60">{body}</button>
+    ? <button type="button" onClick={onClick} className="min-w-0 rounded-xl p-2.5 text-left transition-colors hover:bg-muted/60">{body}</button>
     : <div className="p-2.5">{body}</div>
 }
 
@@ -619,7 +618,7 @@ function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined
       : { label: 'COD with couriers', value: formatMoney(c.cod_in_transit), delta: null, fallback: 'shipped, not yet delivered', to: '/admin/couriers?tab=cod' },
   ]
   return (
-    <section aria-label="Key numbers" className={cn('grid grid-cols-2 xl:grid-cols-4', GAP)}>
+    <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {cards.map((k) => {
         const shown = k.delta != null && Number.isFinite(k.delta)
         const up = (k.delta ?? 0) >= 0
@@ -638,7 +637,7 @@ function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined
             </span>
           </>
         )
-        const cls = cn(PANEL, 'block min-w-0 p-4 text-left transition-[border-color,box-shadow]',
+        const cls = cn(PANEL, 'block min-w-0 px-4 py-3.5 text-left transition-[border-color,box-shadow] sm:px-5 sm:py-4',
           (k.to || k.onClick) && 'hover:border-foreground/15 hover:shadow-sm')
         if (k.to) return <Link key={k.label} to={k.to} className={cls}>{body}</Link>
         if (k.onClick) return <button key={k.label} type="button" onClick={k.onClick} className={cls}>{body}</button>
@@ -658,14 +657,14 @@ function WelcomeChecklist({ onClose }: { onClose: () => void }) {
     { icon: <UserPlus />, title: 'Invite your team', text: 'Give each person only what they need.', to: '/admin/users', permission: 'users.manage' },
   ].filter((x) => can(x.permission))
   return (
-    <section aria-label="Get started" className="relative overflow-hidden rounded-[7px] border bg-card p-4 shadow-xs">
-      <button type="button" onClick={onClose} className="absolute top-3 right-3 rounded-[4px] p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide"><X className="size-4" /></button>
+    <section aria-label="Get started" className="relative overflow-hidden rounded-xl border bg-card p-5 shadow-xs">
+      <button type="button" onClick={onClose} className="absolute top-3 right-3 rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide"><X className="size-4" /></button>
       <p className="text-[15px] font-medium tracking-[-0.01em]">Your business is open</p>
       <p className="mt-1 text-sm text-muted-foreground">Four short steps and your first orders can flow in.</p>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map((x, i) => (
           <li key={x.title}>
-            <Link to={x.to} className="group flex h-full gap-3 rounded-[5px] border bg-background p-3 transition-colors hover:border-foreground/20">
+            <Link to={x.to} className="group flex h-full gap-3 rounded-xl border bg-background p-3 transition-colors hover:border-foreground/20">
               <span className="flex shrink-0 items-start pt-0.5 text-muted-foreground [&_svg]:size-4">{x.icon}</span>
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{i + 1}. {x.title}</span>
