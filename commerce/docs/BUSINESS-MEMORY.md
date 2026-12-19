@@ -43,6 +43,9 @@ own, or with the seller's Shopify or WooCommerce store.
   with the sky); Start for free and Watch the tour back in the old 3D button style (36 px, 10 px corners); the courier and store
   logos as one plain line. The installed app (start_url "/") opens the home page when signed out and the business dashboard when
   signed in (`openPlatformAsApp`, `signedInHint` in `src/lib/app-install.ts`).
+  Since live b62cfdc (19 Dec 2026, the owner: the demo looked flat, "perfect rectangle like PC screen", then "small, but
+  perfect"; no SQL): the hero's dashboard demo is 820 px wide in a 16:10 frame like a computer screen, with a window bar
+  (three dots, fullfilio.com/admin); the Orders chart fills the height; phones unchanged.
 - Website header menu (18 Dec 2026, the owner: "the fullfilio.com homepage menu, change the design of that"; published 18 Dec
   2026, live 81fee78, its build passed; no SQL; `SiteHeader` in `src/features/site/site-chrome.tsx`): on a computer the six links sit
   in one frosted capsule in the middle of the bar (white glass over the sky, a quiet grey capsule once scrolled), a soft pill under
@@ -1925,7 +1928,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     pass (16 inventory agents, 36 groups), the dependency check (OSV not reachable here: npm's own advisories, 48, 16
     on live code, one reachable) and a second round on run 7's 39 open questions. 10 new confirmed findings, the
     report given to the owner as a file. Fixed (groups P, Q, R, S; SQL 56 `20261231004400_security_audit_gaps.sql`,
-    safe to run again, run after SQL 55, handed to the owner as a copy page):
+    safe to run again, run after SQL 55, run on the live database by the owner, 19 Dec 2026; the first run stopped at the Cloud Calling part,
+    whose live function is worded differently, so that part now anchors on a shorter line and only gives a notice if it
+    cannot apply; published 19 Dec 2026, live b62cfdc, its build passed):
     - P: the settings with pages of their own (SMS and courier-check billing, sign-up, the new-business offer,
       support, cost assumptions) only by staff covering every store (`_platform_require_all_stores` in the five save
       functions); staff without cost access no longer read item costs in an order's merge history (order_merge_info
