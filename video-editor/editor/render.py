@@ -174,7 +174,8 @@ def final_filters(edit, style, W, H, ass_path):
     if cs["grain"] > 0.01:
         f.append(f"noise=alls={int(4 + 16 * cs['grain'])}:allf=t")
     esc = ass_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
-    f.append(f"ass='{esc}':fontsdir='{FONTS}'")
+    fdir = FONTS.replace("\\", "/").replace(":", "\\:")
+    f.append(f"ass='{esc}':fontsdir='{fdir}'")
     f.append("format=yuv420p")
     return ",".join(f)
 

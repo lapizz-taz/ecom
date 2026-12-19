@@ -163,7 +163,8 @@ def watermark_ass(W, H, word="PREVIEW"):
 
 
 def _fesc(p):
-    return p.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    # forward slashes work on Windows too, and need no escaping inside a filter graph
+    return p.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
 
 # ---------------- pictures ----------------
