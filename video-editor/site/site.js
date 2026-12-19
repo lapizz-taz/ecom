@@ -141,4 +141,36 @@ function drawReels(reels) {
 
 // pause the showcase videos that are off screen
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()));
-document.querySelectorAll(".phones video").forEach(v => io.observe(v));
+document.querySelectorAll(".phones video, .q-media video").forEach(v => io.observe(v));
+
+// ---------------- nav turns solid when the sky is scrolled past ----------------
+const nav = $("#nav");
+const onScroll = () => nav.classList.toggle("solid", scrollY > 60);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+// ---------------- How it works tabs ----------------
+const TABS = [
+  { label: "Read", title: "Reads your product page by itself", text: "Paste the link of one product. We find its name, price, old price, sizes, photos and selling points, and the kind of customer your shop sells to.",
+    list: ["Shopify, WooCommerce or any website", "Nothing to install, no login to share", "Uses the photos you already have"],
+    rows: [["1. Open the link", ["Shopify"]], ["2. Find price and sizes", ["৳1,890", "M · L · XL"]], ["3. Save the photos", ["6 photos"]]] },
+  { label: "Write", title: "Writes 50 different scripts", text: "Ten selling angles, five hooks for each, in eight looks. Every reel says something new, written for the people who buy from you.",
+    list: ["The problem, the offer, the gift, the detail, a POV…", "Price drops and sizes on screen", "A caption and hashtags for each"],
+    rows: [["1. Pick the angle", ["Offer"]], ["2. Write the hook", ["5 hooks"]], ["3. Write the caption", ["#hashtags"]]] },
+  { label: "Make", title: "Makes every video for you", text: "Your photos with camera moves, or AI clips of your product, with styled words, transitions and original music, in the size each app wants.",
+    list: ["9:16, 4:5, 1:1 and 16:9", "Music made for each reel", "AI video clips when switched on"],
+    rows: [["1. Build the scenes", ["8 looks"]], ["2. Add music", ["Original"]], ["3. Export", ["9:16", "1:1"]]] },
+  { label: "Post", title: "Download and post", text: "Watch every reel, download one or all of them in a zip, copy the caption, and post. Change the words of any reel and it is made again.",
+    list: ["Download one or all", "Copy caption and hashtags", "Edit and make it again in a minute"],
+    rows: [["1. Pick your favourites", ["50 reels"]], ["2. Download all", [".zip"]], ["3. Post on Reels and TikTok", ["Ready"]]] },
+];
+function showTab(i) {
+  const t = TABS[i];
+  document.querySelectorAll("#tabs .tab-list button").forEach((b, k) => b.classList.toggle("on", k === i));
+  const txt = $(".tab-text"), vis = $("#t-visual");
+  $("#t-label").textContent = t.label; $("#t-title").textContent = t.title; $("#t-text").textContent = t.text;
+  $("#t-list").innerHTML = t.list.map(l => `<li>${esc(l)}</li>`).join("");
+  vis.innerHTML = t.rows.map(([n, tags], k) => `<div class="tv-row"><span class="ok">✓</span>${esc(n)}<span class="tv-end">${tags.map(x => `<span>${esc(x)}</span>`).join("")}</span></div>`).join("");
+  [txt, vis].forEach(el => { el.style.animation = "none"; el.offsetWidth; el.style.animation = ""; });
+}
+document.querySelectorAll("#tabs .tab-list button").forEach(b => b.addEventListener("click", () => showTab(+b.dataset.t)));
+showTab(0);
