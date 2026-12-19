@@ -362,7 +362,7 @@ export function OrdersPage({ view }: { view: View }) {
     { key: 'customer', header: 'Customer', cell: (o) => <CustomerCell o={o} /> },
     { key: 'note', header: 'Note', hideOnMobile: true, cell: (o) => <NoteCell o={o} /> },
     { key: 'products', header: 'Products', cell: (o) => <ProductsCell o={o} showStage={state.tab === 'all' || state.tab === EXCHANGE_TAB} /> },
-    { key: 'tags', header: 'Tags', hideOnMobile: true, cell: tagCell },
+    // No Tags column (19 Dec 2026, the owner: "remove tags"); tags are added from Actions → Add tag and found with Filters → Order tags.
     {
       key: 'print', header: 'Print', align: 'center',
       cell: (o) => o.label_printed_at
