@@ -19,26 +19,30 @@ VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts", ".3gp"}
 
 app = FastAPI(title="AI Video Editor")
 
-# When the app runs on a public server, APP_PASSWORD keeps it to you: the browser asks for it once
-# (any user name). /api/health stays open for the host's health check.
-PASSWORD = os.environ.get("APP_PASSWORD", "")
+# The reels studio (the main product) lives at /, the video editor at /editor. Both sign in through the
+# studio; the editor and its /api/ routes are for the Super Admin only.
+from reels import api as reels_api, db as reels_db, pipeline as reels_pipeline
+
+app.include_router(reels_api.router)
+reels_db.init()
+
+
+@app.on_event("startup")
+def _start_reels():
+    reels_pipeline.start()
 
 
 @app.middleware("http")
-async def _password(request, call_next):
-    if PASSWORD and request.url.path != "/api/health":
-        import base64
-        import hmac
-        ok = False
-        h = request.headers.get("authorization", "")
-        if h.lower().startswith("basic "):
-            try:
-                ok = hmac.compare_digest(base64.b64decode(h[6:]).decode().split(":", 1)[1], PASSWORD)
-            except Exception:
-                ok = False
-        if not ok:
-            return JSONResponse({"detail": "Password needed"}, status_code=401,
-                                headers={"WWW-Authenticate": 'Basic realm="Cutline", charset="UTF-8"'})
+async def _editor_is_admin_only(request, call_next):
+    path = request.url.path
+    if (path.startswith("/editor") or path.startswith("/api/")) and not path.startswith("/api/r/") \
+            and path != "/api/health":
+        u = reels_db.session_user(request.cookies.get(reels_api.COOKIE))
+        if not u or u["role"] != "admin":
+            if path.startswith("/editor") and request.method == "GET":
+                from fastapi.responses import RedirectResponse
+                return RedirectResponse("/#login")
+            return JSONResponse({"detail": "Sign in as the Super Admin."}, status_code=401)
     return await call_next(request)
 os.makedirs(P.TMP, exist_ok=True)
 
@@ -225,4 +229,12 @@ def health():
             "ffmpeg": bool(shutil.which("ffmpeg"))}
 
 
-app.mount("/", StaticFiles(directory=os.path.join(ROOT, "web"), html=True), name="web")
+@app.get("/editor", include_in_schema=False)
+def _editor_slash():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/editor/")
+
+
+app.mount("/fonts", StaticFiles(directory=os.path.join(ROOT, "fonts")), name="fonts")
+app.mount("/editor", StaticFiles(directory=os.path.join(ROOT, "web"), html=True), name="editor")
+app.mount("/", StaticFiles(directory=os.path.join(ROOT, "studio"), html=True), name="studio")

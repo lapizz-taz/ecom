@@ -1,4 +1,24 @@
-# Cutline: AI video editing in a style you choose
+# Reel Studio: 50 reels from one product link
+
+Paste a product page (Shopify, WooCommerce or any shop). Reel Studio reads the product (name, price,
+old price, sizes, photos, selling points), the shop (what it sells, who it sells to), writes 50
+different reel scripts (10 selling angles × 5 hooks, 8 looks) and makes the videos: the product's
+photos with camera moves, or AI clips from Meta's Muse video model (MetaMuse) when it is connected,
+with styled words, transitions and original music. Captions and hashtags come with each reel.
+
+- **Super Admin** (`/`, the first account made): clients, products, plans, payments, settings
+  (MetaMuse key and how much to use it, Claude key for the scripts), and the video editor below.
+- **Clients** sign in to see their reels. Without a subscription they watch watermarked previews;
+  once the admin marks a payment (bKash, bank…), they download each reel or all of them as a zip.
+
+Code: `reels/` (scrape, writer, compose, muse, pipeline, db, api), `studio/` (the web app). Data in
+`$VE_DATA` (default `data/`): `app.db` and the reels. `VE_REEL_WORKERS` sets how many reels render
+at once.
+
+MetaMuse: its API details could not be checked when this was built, so the address, model and
+request are settings (Super Admin → Settings → Test connection makes one clip to prove it works).
+
+# Cutline: AI video editing in a style you choose (the side tool, at /editor)
 
 Upload raw footage, pick a style (built in, saved, copied from a reference video, or approximated
 from a YouTube link) and download a finished edit in 9:16, 1:1, 4:5 or 16:9. Then ask for changes
@@ -13,7 +33,7 @@ Everything runs on your own machine. No cloud service is needed; Claude is optio
 ```
 
 ```bash
-./run.sh        # then open http://127.0.0.1:8765
+./run.sh        # then open http://127.0.0.1:8765 (Reel Studio; the editor is at /editor)
 ```
 
 Needs Python 3.11+, ffmpeg with libass, and tesseract with English and Bangla
@@ -28,8 +48,8 @@ ant auth login   # or set ANTHROPIC_API_KEY
 ## On Render
 
 The `Dockerfile` bakes in ffmpeg, tesseract, the models and the fonts. Create a Web Service with
-runtime Docker and root directory `video-editor`, and set `APP_PASSWORD`: the browser then asks for
-it (any user name).
+runtime Docker and root directory `video-editor`. The first visit creates the Super Admin; the
+editor at /editor is for the Super Admin only.
 
 - English only (the default image, about 1 GB): needs 2 GB of memory (the Standard plan). Measured
   at 2 GB and 1 CPU: 1.4 GB at peak, a one-minute edit in about 6.5 minutes.

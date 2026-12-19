@@ -1,14 +1,15 @@
 """Deploy Cutline to a Hugging Face Space (Docker, free CPU: 2 vCPU, 16 GB).
 
     pip install huggingface_hub
-    HF_TOKEN=hf_... APP_PASSWORD=... python deploy_hf.py [space-name]
+    HF_TOKEN=hf_... python deploy_hf.py [space-name]
 
 Or, with no token: `python deploy_hf.py --folder out/` writes the Space's files to out/, to upload
-in the browser (Space → Files → Add file → Upload files), with APP_PASSWORD set in the Space's
-Settings → Variables and secrets.
+in the browser (Space → Files → Add file → Upload files).
 
 The Space gets English and Bangla captions (Whisper turbo; 16 GB is plenty) and keeps the speech
-models loaded. APP_PASSWORD is stored as a Space secret: the browser asks for it (any user name).
+models loaded. The first visit sets up the Super Admin account; do it right after deploying.
+A free Space has no lasting disk: accounts and reels are lost when it restarts, unless persistent
+storage is added in the Space's settings (mounted at /data).
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-FILES = ["server.py", "requirements.txt", "setup.sh", ".dockerignore", "editor", "web"]
+FILES = ["server.py", "requirements.txt", "setup.sh", ".dockerignore", "editor", "web", "reels", "studio"]
 
 FRONT = """---
 title: Cutline
@@ -65,8 +66,6 @@ def main():
     user = api.whoami()["name"]
     repo = f"{user}/{name}"
     api.create_repo(repo, repo_type="space", space_sdk="docker", exist_ok=True)
-    if os.environ.get("APP_PASSWORD"):
-        api.add_space_secret(repo, "APP_PASSWORD", os.environ["APP_PASSWORD"])
     with tempfile.TemporaryDirectory() as tmp:
         build(tmp)
         api.upload_folder(repo_id=repo, repo_type="space", folder_path=tmp,
