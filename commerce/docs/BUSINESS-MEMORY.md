@@ -1408,6 +1408,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     inactive); without the tick a booking with a tracking code is refused (CONFIRM_REQUIRED). Picked up or later, or the order
     shipped: refused ("use Ask courier to cancel"). The order keeps its stage; COURIER_CANCELLED in its history, order.delivery_cancel
     in the audit log. Tested in `own-delivery-security.test.ts` (8).
+- Preferred courier, bulk Change delivery method and the product pages (19 Dec 2026, the owner's list; published 19 Dec 2026,
+  live 50ac5e0, its build passed; no SQL):
+  - Settings → Delivery → Preferred courier (settings.couriers.default_courier_id, which existed unused): Book courier opens on it
+    ("· preferred" in the list; `preferredCourier` in `book-courier-dialog.tsx`); "Ask each time" clears it; a courier no longer
+    connected falls back to the first connected one.
+  - Approved Orders → select (filter by courier first, e.g. Fullfilio Delivery) → Change delivery method (orders.update or
+    own_delivery.dispatch, with shipments.manage): `BulkCancelDeliveryDialog` mode "change" cancels each booking as Cancel delivery
+    does (Fullfilio Delivery in full; Pathao and the rest after the "already cancelled in their panel" tick), orders with no
+    courier go straight through, then "Book N with another courier" opens the booking window for those orders on the preferred
+    courier. Not clicked through in a browser: the local Cloudflare copy cannot load Approved Orders (also without this change).
+  - Products list on a phone: one row per product (picture, name, price, stock in words, the on-sale switch), no table; stock
+    reads "Low · 3 left" or "Out of stock" on computers too (`StockLabel` in `products.tsx`).
+  - A product's page (`product-edit.tsx`): two columns on a computer (left: name, code, descriptions, Pictures, Price with the
+    profit, Stock and variants; right: Status with Featured, Organise, Stock rules, Shipping, More details), its picture, variant
+    count and stock in the header with View on store, and the save bar says Unsaved changes / All changes saved. Same fields.
+  - The dashboard with 7px corners and one 16px gap between every box was built the same day and not published, at the owner's
+    word ("don't push the dashboard"); it is on the work branch in commit a87419c.
 - One open-and-close animation everywhere (13 Dec 2026, the owner: "make this kind of animation everywhere"; published 13 Dec 2026, live c79c27c, the Cloudflare build passed; no SQL):
   every part of the admin and Super Admin that folds open does it like "How Fullfilio Delivery works": the height grows on an
   ease-out curve and what is inside rises in (lists one item after another), the arrow turns, nothing moves with reduced motion
