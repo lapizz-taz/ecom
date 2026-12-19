@@ -353,8 +353,8 @@ export function OrdersPage({ view }: { view: View }) {
       key: 'date', header: 'Date',
       cell: (o) => (
         <div className="whitespace-nowrap text-xs leading-5">
-          <p className="text-foreground" title={formatDateTime(o.created_at)}>{formatDateTime(o.created_at)}</p>
-          {o.updated_at && <p className="text-muted-foreground">Updated {timeAgo(o.updated_at)}</p>}
+          <p className="text-foreground" title={formatDateTime(o.created_at)}>{rowDate(o.created_at)}</p>
+          {o.updated_at && <p className="text-muted-foreground" title={`Updated ${formatDateTime(o.updated_at)}`}>{timeAgo(o.updated_at)}</p>}
         </div>
       ),
     },
@@ -1404,6 +1404,10 @@ function StoreBadge({ o }: { o: OrderListItem }) {
   )
 }
 
+const rowDateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+/** "20 Dec, 3:41"; the year only when it is not this year (the full date is in the tooltip). */
+const rowDate = (v: string) => (new Date(v).getFullYear() === new Date().getFullYear() ? rowDateFmt.format(new Date(v)) : formatDateTime(v))
+
 /** An exchange parcel (1046-E1): the order it replaces, read from its number (only exchanges are numbered so). */
 const exchangeFor = (o: Pick<OrderListItem, 'order_number'>) => /^(.+)-E\d+$/.exec(o.order_number)?.[1] ?? null
 
@@ -1417,15 +1421,26 @@ function ExchangeBadge({ o, className }: { o: OrderListItem; className?: string 
   )
 }
 
+/**
+ * The order number with the store it came from (19 Dec 2026, the owner: "Shopify logo beside the order number"): the
+ * Shopify or WooCommerce logo next to our number, the store's own number in quiet text under it when it differs.
+ */
 function InvoiceCell({ o }: { o: OrderListItem }) {
+  const ch = o.sales_channel
+  const storeNo = ch?.number?.replace(/^#+\s*/, '')
+  const sameNo = !storeNo || storeNo.toUpperCase() === o.order_number
+  const storeName = ch ? (ch.platform === 'SHOPIFY' ? 'Shopify' : 'WooCommerce') : ''
   return (
     <div className="flex max-w-40 flex-wrap items-center gap-1">
-      {/* Opens the order (details and activity log); the row's own click would open it a second time. */}
-      <Link to={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} title="Open order"
-        className="w-full font-mono font-medium underline-offset-2 hover:text-brand hover:underline">{o.order_number}</Link>
+      <p className="flex w-full items-center gap-1.5">
+        {/* Opens the order (details and activity log); the row's own click would open it a second time. */}
+        <Link to={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} title="Open order"
+          className="font-mono font-medium underline-offset-2 hover:text-brand hover:underline">{o.order_number}</Link>
+        {ch && <span className="inline-flex" title={`${storeName}${sameNo ? '' : ` #${storeNo}`} · ${ch.name}`}><BrandLogoFor value={ch.platform} size={14} /></span>}
+      </p>
+      {ch && !sameNo && <p className="w-full text-xs text-muted-foreground">{storeName} #{storeNo}</p>}
       <ExchangeBadge o={o} />
-      {o.source === 'ADMIN' && !exchangeFor(o) && <Badge variant="outline" className="text-[10px]">Manual</Badge>}
-      <StoreBadge o={o} />
+      {o.source === 'ADMIN' && !exchangeFor(o) && <span className="w-full text-xs text-muted-foreground">Manual</span>}
       <DuplicateBadge o={o} />
       {o.status === 'PENDING_CANCEL' && <Badge variant="warning" className="text-[10px]" title="Cancel asked for, waiting on the courier to confirm">Cancelling</Badge>}
       {o.merged_count > 0 && <Badge variant="info" className="gap-0.5 text-[10px]" title={`${o.merged_count} order(s) merged into this one`}><Layers className="size-3" /> Merged +{o.merged_count}</Badge>}
@@ -1433,25 +1448,23 @@ function InvoiceCell({ o }: { o: OrderListItem }) {
   )
 }
 
-/** Name, phone with the delivery success rate, quick call / WhatsApp and the address. */
+/** Name, phone with the delivery success rate, a quick call and the address. WhatsApp and Copy number are in the number's menu. */
 function CustomerCell({ o }: { o: OrderListItem }) {
   const h = o.courier_history
   const rate = h ? h.rate ?? h.score ?? (h.completed > 0 ? (100 * h.delivered) / h.completed : null) : null
   const tone = rate !== null && h && (h.total ?? h.completed) > 0 ? rateTone(rate, h.tier) : null
-  const wa = waNumber(o.customer_phone)
   return (
     <div className="max-w-60 space-y-0.5 text-xs" onClick={(e) => e.stopPropagation()}>
       <p className="flex items-center gap-1 text-sm font-medium">
         <span className="truncate">{o.customer_name}</span>
-        <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Copy name"
+        <button type="button" className="text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 hover:text-foreground focus-visible:opacity-100" aria-label="Copy name"
           onClick={() => void copyText(o.customer_name, 'Name')}><Copy className="size-3" /></button>
       </p>
       <p className="flex items-center gap-1.5">
         {/* Plain text; tapping it also offers Copy number. */}
         <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="font-normal" />
         {tone && rate !== null && <SuccessRateButton orderId={o.id} phone={o.customer_phone} rate={rate} />}
-        <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="text-sky-600 hover:opacity-80" />
-        {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:opacity-80" aria-label={`WhatsApp ${o.customer_name}`}><BrandLogo brand="whatsapp" size={14} decorative /></a>}
+        <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="text-muted-foreground hover:text-foreground" />
       </p>
       <OrderCallBadge orderId={o.id} />
       <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !o.shipping_address.includes(o.shipping_district) ? `, ${o.shipping_district}` : ''}</p>
@@ -1515,8 +1528,8 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
           <div key={i} className="flex items-center gap-2">
             <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
             <div className="min-w-0 text-xs leading-tight">
-              <p className="truncate font-medium" title={l.name}>{l.name}{l.variant ? ` · ${l.variant}` : ''}</p>
-              <p className="truncate text-muted-foreground">{l.sku ? <><span className="font-mono">{l.sku}</span> · </> : ''}Qty: {l.quantity}</p>
+              <p className="truncate font-medium" title={`${l.name}${l.variant ? ` · ${l.variant}` : ''}${l.sku ? ` · SKU ${l.sku}` : ''}`}>{l.name}</p>
+              <p className="truncate text-muted-foreground">{[l.variant, `Qty ${l.quantity}`].filter(Boolean).join(' · ')}</p>
               {outcome && <OutcomeTags outcome={outcome} quantity={l.quantity} className="mt-0.5" />}
             </div>
           </div>
@@ -1525,7 +1538,7 @@ function ProductsCell({ o, showStage }: { o: OrderListItem; showStage: boolean }
       {partial && !recorded && lines.length > 0 && (
         <p className="text-[11px] text-amber-700">Not recorded yet which item came back: use Partial delivery… on the order, or scan the parcel.</p>
       )}
-      <MoreItems orderId={o.id} more={o.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} buttonClassName="pl-10" />
+      <MoreItems orderId={o.id} more={o.item_count - lines.reduce((a, l) => a + l.quantity, 0)} shown={lines.length} skus={false} buttonClassName="pl-10" />
     </div>
   )
 }
@@ -1540,7 +1553,7 @@ function UploadCell({ o }: { o: OrderListItem }) {
       <p className="flex items-center gap-1">
         {s.uploaded && <CheckCheck className="size-4 shrink-0 text-emerald-600" aria-label="Uploaded to courier" />}
         {code && s.tracking_url
-          ? <a href={s.tracking_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 truncate font-mono text-sky-600 underline-offset-2 hover:underline" title={`Track on ${s.courier}`}>{code}<ExternalLink className="size-3 shrink-0" /></a>
+          ? <a href={s.tracking_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 truncate font-mono text-foreground underline-offset-2 hover:text-brand hover:underline" title={`Track on ${s.courier}`}>{code}<ExternalLink className="size-3 shrink-0" /></a>
           : <span className="truncate font-mono">{code ?? 'Not booked'}</span>}
       </p>
       <div className="mt-0.5 flex items-center gap-1.5">
@@ -1571,7 +1584,7 @@ function TagsCell({ tags, known, canEdit, onChange }: { tags: string[]; known: s
       {canEdit && (
         <Popover>
           <PopoverTrigger asChild>
-            <Button size="icon" variant="ghost" className="size-6 rounded-full border border-dashed text-muted-foreground" aria-label="Edit tags"><Plus className="size-3" /></Button>
+            <Button size="icon" variant="ghost" className="size-6 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100" aria-label="Edit tags"><Plus className="size-3.5" /></Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="grid w-60 gap-2 p-3">
             <form onSubmit={(e) => { e.preventDefault(); add(text) }} className="flex gap-1.5">

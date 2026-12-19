@@ -93,7 +93,7 @@ export function DataTable<T>({
                 const id = rowKey(row)
                 return (
                   <TableRow key={id} data-state={selected?.has(id) ? 'selected' : undefined}
-                    className={cn(clickable && 'cursor-pointer')} onClick={() => clickable && activate(row)}>
+                    className={cn('group/row', clickable && 'cursor-pointer')} onClick={() => clickable && activate(row)}>
                     {selectable && (
                       <TableCell onClick={(e) => e.stopPropagation()} className={cn(alignTop && 'pt-3.5 align-top')}>
                         <Checkbox checked={selected?.has(id)} onCheckedChange={() => toggle(id)} aria-label="Select row" />
