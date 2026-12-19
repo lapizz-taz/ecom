@@ -80,7 +80,7 @@ export default function MarketingHome() {
               <span className="inline-flex items-center gap-1.5"><BrandLogo brand="shopify" size={16} /><BrandLogo brand="woocommerce" size={16} />Shopify and WooCommerce</span>
             </p>
           </div>
-          <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-20 lg:pt-16">
+          <div className="relative mx-auto max-w-[860px] px-5 pt-12 pb-20 lg:pt-16">
             <Reveal>
               {/* The app, in a frosted frame on the clouds. */}
               <div className="rounded-[22px] bg-white/30 p-1.5 ring-1 ring-white/60 backdrop-blur-md sm:p-2.5">

@@ -185,7 +185,7 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
         <div className="grid grid-cols-3 lg:grid-cols-7">
           {[...WEB, ...PIPELINE].map((k) => (
             <button key={k} type="button" onClick={() => dispatch({ type: 'view', view: WEB.includes(k) ? 'web' : 'approved', tab: k })}
-              className="px-3 py-2 text-left transition-colors hover:bg-(--d-tint-2)">
+              className="px-3 py-2 text-left transition-colors hover:bg-(--d-tint-2) lg:px-2">
               <p className={cn('truncate', muted)}>{LABEL[k]}</p>
               <p className="text-[14px] font-medium tabular-nums" style={{ color: k === 'DELIVERED' && counts[k] ? COLOR[k] : 'var(--d-fg)' }}>{counts[k]}</p>
             </button>
