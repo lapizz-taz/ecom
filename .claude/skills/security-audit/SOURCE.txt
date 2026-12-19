@@ -1,0 +1,3 @@
+Source: https://github.com/cloudflare/security-audit-skill (skills/security-audit)
+Commit: ff8913c (17 Dec 2026)
+License: MIT, see LICENSE in this folder.
