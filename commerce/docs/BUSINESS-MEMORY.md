@@ -52,6 +52,10 @@ own, or with the seller's Shopify or WooCommerce store.
   the link the pointer is on, Log in and Sign up on the right. On a phone the menu opens as a full panel under the bar: big links with
   hairlines and an arrow, then Sign up and Log in as two full-width buttons; the page behind does not scroll, Escape, a link or a new
   page closes it. Same links as before.
+  Taken back on 19 Dec 2026 (the owner: "make the menu like before … when scrolling the menu should not be seen … plain text, no
+  round circle"; live f71e40d, its build passed; no SQL): the links are plain text on the right again, Log in plain text, Sign up the
+  blue button, and on a phone a plain list under the bar. The header is no longer sticky: it sits at the top of the page (over the
+  sky on the home page) and scrolls away with it.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
