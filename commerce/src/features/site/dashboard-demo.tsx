@@ -100,7 +100,14 @@ export function DashboardDemo() {
   ]
 
   return (
-    <div className="relative grid grid-cols-1 overflow-hidden rounded-xl border border-(--d-line) bg-(--d-panel) text-left text-[11px] text-(--d-fg2) shadow-(--d-shadow) sm:grid-cols-[170px_minmax(0,1fr)]">
+    // A computer screen: a window bar, then the app in a 16:10 frame (taller on phones, where it stacks).
+    <div className="relative flex flex-col overflow-hidden rounded-xl border border-(--d-line) bg-(--d-panel) text-left text-[11px] text-(--d-fg2) shadow-(--d-shadow) sm:aspect-[16/10]">
+      <div className="hidden shrink-0 items-center gap-3 border-b border-(--d-line-2) bg-(--d-tint-2) px-3 py-2 sm:flex" aria-hidden="true">
+        <span className="flex gap-1.5"><i className="size-2.5 rounded-full bg-(--d-line-strong)" /><i className="size-2.5 rounded-full bg-(--d-line-strong)" /><i className="size-2.5 rounded-full bg-(--d-line-strong)" /></span>
+        <span className="mx-auto rounded-md border border-(--d-line-2) bg-(--d-panel) px-6 py-0.5 text-[10px] text-(--d-muted)">fullfilio.com/admin</span>
+        <span className="w-12" />
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)]">
       <aside className="hidden border-r border-(--d-line-2) p-3 sm:block">
         <div className="mb-4 flex items-center gap-2 font-medium text-(--d-strong)"><span className="grid size-5 place-items-center rounded bg-[#2142e7] text-[9px] text-white">I</span>Isolation</div>
         {nav.map(([v, Icon, l, c]) => (
@@ -123,10 +130,11 @@ export function DashboardDemo() {
         ))}
       </div>
 
-      <div className="min-h-[360px] min-w-0">
+      <div className="min-h-[360px] min-w-0 sm:min-h-0 sm:overflow-y-auto">
         {s.view === 'dashboard' && <Overview s={s} counts={counts} dispatch={dispatch} />}
         {(s.view === 'web' || s.view === 'approved') && <Orders s={s} counts={counts} dispatch={dispatch} act={act} />}
         {s.view === 'couriers' && <Couriers counts={counts} onOpen={() => dispatch({ type: 'view', view: 'approved', tab: 'RTS' })} />}
+      </div>
       </div>
 
       <div aria-live="polite" className={cn('pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-(--d-line-strong) bg-[#1c1a18] px-3 py-1.5 text-[#efe9de] shadow-xl transition-[opacity,transform] duration-300',
@@ -141,7 +149,7 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
   const r = DEMO_RANGES[s.range]
   const max = Math.max(...r.bars)
   return (
-    <div className="p-4">
+    <div className="flex h-full flex-col p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-[13px] font-medium text-(--d-strong)">{r.title}</p>
         <div className="ml-auto flex rounded-md border border-(--d-line-strong) p-0.5" role="radiogroup" aria-label="Date range">
@@ -160,12 +168,13 @@ function Overview({ s, counts, dispatch }: { s: State; counts: Record<DemoStatus
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-lg border border-(--d-line-2) p-3">
+      {/* The chart takes the height the screen has left. */}
+      <div className="mt-3 flex min-h-[120px] flex-1 flex-col rounded-lg border border-(--d-line-2) p-3">
         <p className="mb-2 text-(--d-strong)">Orders</p>
-        <div className="flex h-20 items-end gap-1">
+        <div className="flex min-h-20 flex-1 items-end gap-1 pt-5">
           {r.bars.map((b, i) => (
-            <div key={`${s.range}-${i}`} className="group relative flex-1">
-              <div className={cn('rounded-t-sm transition-[height,background-color] duration-500 group-hover:bg-(--d-fg2)', i === r.bars.length - 1 ? 'bg-(--d-bar-on)' : 'bg-(--d-bar)')} style={{ height: `${(b / max) * 76}px` }} />
+            <div key={`${s.range}-${i}`} className="group relative flex h-full flex-1 items-end">
+              <div className={cn('w-full rounded-t-sm transition-[height,background-color] duration-500 group-hover:bg-(--d-fg2)', i === r.bars.length - 1 ? 'bg-(--d-bar-on)' : 'bg-(--d-bar)')} style={{ height: `${(b / max) * 100}%` }} />
               <span className="pointer-events-none absolute -top-5 left-1/2 hidden -translate-x-1/2 rounded bg-(--d-strong) px-1 text-[9px] text-(--d-panel) group-hover:block">{b}</span>
             </div>
           ))}
