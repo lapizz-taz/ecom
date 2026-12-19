@@ -1,5 +1,12 @@
 # The softphones' WebSocket over TLS. Only /ws goes to Asterisk; ARI and everything else answer 404.
 # nginx fills in ${HTTPS_PORT} from the environment when the container starts.
+
+# Before anyone signs in, each new connection and its SIP messages make Asterisk look the user up in the
+# platform database. So one address may hold at most 50 softphone connections (an office of agents behind one
+# router) and open at most 60 a minute (X-2736d1f6d0).
+limit_conn_zone $binary_remote_addr zone=pbx_ws_conn:10m;
+limit_req_zone $binary_remote_addr zone=pbx_ws_new:10m rate=60r/m;
+
 server {
   listen ${HTTPS_PORT} ssl;
   server_tokens off;
@@ -9,6 +16,10 @@ server {
   client_max_body_size 64k;
 
   location = /ws {
+    limit_conn pbx_ws_conn 50;
+    limit_req zone=pbx_ws_new burst=30 nodelay;
+    limit_conn_status 429;
+    limit_req_status 429;
     proxy_pass http://127.0.0.1:8088/ws;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;

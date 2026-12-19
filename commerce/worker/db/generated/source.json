@@ -1,5 +1,5 @@
 {
-  "migrations": 289,
-  "last": "20261231004300_ai_store_models.sql",
-  "sha256": "fb51f6bc04b38ce3ad016ffa0f8ffd2b85d2d93a073cf5c585e28520a2f0aef5"
+  "migrations": 290,
+  "last": "20261231004400_security_audit_gaps.sql",
+  "sha256": "bb866da7da048a7621948391031815f0b79d25aaad25fb7adbbef4e1a30a2fd1"
 }

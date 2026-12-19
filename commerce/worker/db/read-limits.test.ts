@@ -18,6 +18,20 @@ describe('read limits on the Cloudflare database', () => {
     expect(() => parseSelect(deep)).toThrow(/nested too deeply/)
   })
 
+  it('refuses !inner embeds nested deeper than the app uses, or too many of them (X-e4e0d13d6e)', () => {
+    const sql = freshDatabase()
+    const owner = asUser(sql, createStaff(sql, 'OWNER'))
+    const get = (select: string) => handleRest(sql, owner, { method: 'GET', path: 'orders', search: `select=${select}`, headers: {}, body: null })
+    expect(get('id,order_items!inner(id)').status).toBe(200)
+    expect(get('id,order_items!inner(id,orders!inner(id))').status).toBe(200)
+    const deep = get('id,order_items!inner(id,orders!inner(id,order_items!inner(id)))')
+    expect(deep.status).toBe(400)
+    expect(deep.body).toMatch(/nested too deeply/)
+    const many = get('id,a:order_items!inner(id),b:order_items!inner(id),c:order_items!inner(id),d:order_items!inner(id),e:order_items!inner(id)')
+    expect(many.status).toBe(400)
+    expect(many.body).toMatch(/too many !inner/)
+  })
+
   it('returns at most MAX_ROWS rows at the top level, whatever limit is asked', () => {
     const sql = freshDatabase()
     for (let i = 0; i < MAX_ROWS + 5; i++) {

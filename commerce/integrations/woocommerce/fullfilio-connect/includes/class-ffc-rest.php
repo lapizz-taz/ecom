@@ -29,10 +29,18 @@ class FFC_Rest {
 		if ( $is ) {
 			return true;
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		return false !== strpos( $uri, trailingslashit( rest_get_url_prefix() ) . self::NS . '/' )
-			|| false !== strpos( $uri, 'rest_route=/' . self::NS . '/' )
-			|| false !== strpos( $uri, 'rest_route=%2F' . str_replace( '/', '%2F', self::NS ) );
+		// Only the route itself counts: the path right after the REST prefix, or the rest_route parameter. Text
+		// anywhere else in the address (another route's query string) must not widen the API keys to other routes.
+		$uri    = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$path   = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		$marker = '/' . trim( rest_get_url_prefix(), '/' ) . '/';
+		$at     = strpos( $path, $marker );
+		if ( false !== $at && 0 === strpos( substr( $path, $at + strlen( $marker ) ), self::NS . '/' ) ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, nothing is changed here.
+		$route = isset( $_GET['rest_route'] ) && is_string( $_GET['rest_route'] ) ? wp_unslash( $_GET['rest_route'] ) : '';
+		return 0 === strpos( '/' . ltrim( $route, '/' ), '/' . self::NS . '/' );
 	}
 
 	public static function routes() {

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { LinkErrorNotice, ResendConfirmation, useAuthLinkError } from '@/features/auth/link-problem'
 import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
+import { safeNext } from '@/lib/safe-next'
 import { supabase } from '@/lib/supabase'
 
 /** The built-in e-mail and password sign-in (store customers; staff when Clerk is off). */
@@ -45,7 +46,9 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const linkError = useAuthLinkError()
-  if (user) return <Navigate to={params.get('next') ?? '/account'} replace />
+  // Only a page of this store (safe-next.ts).
+  const next = safeNext(params.get('next'), '/account')
+  if (user) return <Navigate to={next} replace />
   return (
     <div className="mx-auto max-w-sm px-4 py-16">
       <Card>
@@ -55,7 +58,7 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {linkError && <><LinkErrorNotice error={linkError} /><ResendConfirmation returnPath="/account" /></>}
-          <SignInForm onDone={() => navigate(params.get('next') ?? '/account')} forgotPath="/forgot-password" />
+          <SignInForm onDone={() => navigate(next)} forgotPath="/forgot-password" />
           <p className="text-center text-sm">New here? <Link to="/register" className="underline">Create an account</Link></p>
         </CardContent>
       </Card>

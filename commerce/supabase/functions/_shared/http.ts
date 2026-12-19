@@ -194,11 +194,32 @@ export function handle(handler: (req: Request) => Promise<Response>): (req: Requ
  * send it, and it would let a visitor change address at will to slip past the per-address limits (#155).
  */
 export function clientIp(req: Request): string {
+  // On Supabase (Deno), once FORWARD_SECRET is set there and on the Worker: the Worker vouches for the address
+  // with the secret. A call made straight to the Supabase address, without it, gets the address Supabase's own
+  // gateway added last, never one the caller wrote first (X-8fb3231297).
+  const onSupabase = !!(globalThis as { Deno?: unknown }).Deno
+  const secret = env('FORWARD_SECRET')
+  if (onSupabase && secret && secret.length >= 16) {
+    if (sameText(req.headers.get('x-fullfilio-forward') ?? '', secret)) {
+      const ip = req.headers.get('x-fullfilio-client-ip')?.trim() ?? ''
+      if (/^[0-9a-f:.]{3,45}$/i.test(ip)) return ip
+    }
+    const chain = (req.headers.get('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+    return chain[chain.length - 1] || 'unknown'
+  }
   return (
     req.headers.get('cf-connecting-ip')?.trim() ||
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     'unknown'
   )
+}
+
+/** Compares two secrets in time that does not depend on where they differ. */
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
 }
 
 // Best-effort, per-instance rate limiting for public endpoints. Edge instances

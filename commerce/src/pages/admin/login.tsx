@@ -13,6 +13,7 @@ import { MarkSignInOnLeave, useSsoReturn } from '@/features/auth/signing-in'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
 import { env } from '@/lib/env'
+import { safeNext } from '@/lib/safe-next'
 import { SignInForm } from '@/pages/storefront/login'
 
 const CANONICAL_ORIGIN = 'https://fullfilio.com'
@@ -36,7 +37,8 @@ export default function AdminLoginPage() {
   const linkPending = useClerkLinkPending()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const next = params.get('next') ?? '/admin'
+  // Only a page of this site, before Clerk or the router sees it (safe-next.ts).
+  const next = safeNext(params.get('next'), '/admin')
   // After Sign out: one "Signing out…" screen until the sign-in form can show (no account open, nothing loading).
   const formReady = !loading && !session
   useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])

@@ -1920,6 +1920,33 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     address by bucket, anything that is not an address in one shared bucket. Tests: `test/net-sim.php` (25),
     `test/advance-sim.php` (47), `woo-plugin.test.ts`; not tried on a real WordPress store (Docker was not running).
     Groups H to N are done. Waiting on the owner: O (the old root app).
+  - The steps run 7 skipped (19 Dec 2026, the owner: "give that section audit", then "Fix everything"; Cloudflare's
+    security-audit skill added to the repository, `.claude/skills/security-audit`, commit b821487): the entry-point
+    pass (16 inventory agents, 36 groups), the dependency check (OSV not reachable here: npm's own advisories, 48, 16
+    on live code, one reachable) and a second round on run 7's 39 open questions. 10 new confirmed findings, the
+    report given to the owner as a file. Fixed (groups P, Q, R, S; SQL 56 `20261231004400_security_audit_gaps.sql`,
+    safe to run again, run after SQL 55, handed to the owner as a copy page):
+    - P: the settings with pages of their own (SMS and courier-check billing, sign-up, the new-business offer,
+      support, cost assumptions) only by staff covering every store (`_platform_require_all_stores` in the five save
+      functions); staff without cost access no longer read item costs in an order's merge history (order_merge_info
+      strips unit_cost, the order_merges table is no longer readable directly); Cloud Calling rings only the business
+      whose line delivered the call, or one on the same line host (pbx_gw_inbound_start). Fullfilio Connect 1.7.1:
+      the store's Fullfilio API keys are accepted only on /fullfilio/v1/ routes (the path after the REST prefix or
+      rest_route, never text in a query string; `test/route-sim.php`).
+    - Q: zod 4.6.6 (4.6.5 read every item of a list before its length check, so one large inbox request could run
+      the shared server out of memory), in the app and the server functions' lock.
+    - R: the visitor address on Supabase is believed only when the Worker vouches for it with FORWARD_SECRET (set the
+      same value as a Worker secret and a Supabase function secret; until then it works as before), else the address
+      Supabase's gateway added last (`clientIp`); a session in the address is taken only from our e-mailed links
+      (confirm, reset, invite) on their own pages and never replaces a browser's own sign-in (`src/lib/auth-url.ts`);
+      the address a sign-in page sends people to afterwards is a page of this site only (`src/lib/safe-next.ts`,
+      admin and store sign-in).
+    - S: the Cloudflare database refuses !inner embeds nested more than 2 deep or more than 4 in one request; the
+      Cloud Calling gateway caps softphone connections per address (50 at once, 60 new a minute) and caches
+      softphone look-ups for up to a minute (credentials 30 s). Checked with nginx -t; Asterisk not run here.
+    Not fixed, the owner's: the old root app (Next.js 15.5.27 with a critical image-optimisation advisory, its login
+    redirect and its alert address), whether it is deployed; deleting copies of Worker-run functions (checkout,
+    site-api, clerk-auth) from Supabase if any were deployed there.
 - Store health (17 Dec 2026, the owner's pick from my feature list; published 17 Dec 2026, live 1952473; SQL 43 `20261231003100_store_health.sql`, safe to run
   again, run after SQL 42; run on the live database by the owner, 17 Dec 2026): Super Admin → Store Health (`/super-admin/store-health`, merchants view; logging a call needs merchants edit). Every
   real store (not demo, not deleted, Active or Onboarding) with why it may leave or upgrade, counted from its own rows (`platform_store_health`):

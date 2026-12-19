@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 WC requires at least: 7.8
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 
 Connects your WooCommerce store to Fullfilio.
@@ -35,6 +35,9 @@ Works with the classic and the block checkout, and with WooCommerce's order stor
 The plugin sends Fullfilio the order and checkout details your staff need to process orders (customer name, phone, address, cart) and the visit information listed above. When you turn on ad tracking, your own server also sends the ad platforms you chose (Meta, TikTok, Google) the shop events, with customer details hashed. It sends nothing to any other service.
 
 == Changelog ==
+
+= 1.7.1 =
+* Security update. The WooCommerce API keys approved for Fullfilio are accepted only on Fullfilio's own routes on this site. Before, a request to another WordPress route that had Fullfilio's address in its query string was treated as one of them.
 
 = 1.7.0 =
 * Security update. The visitor's address is read the safe way: a forwarded address is believed only when the request came through Cloudflare or a proxy on your own server or network (add others with the ffc_trusted_proxies filter), so a visitor can no longer pretend to be someone else to get around the limits.

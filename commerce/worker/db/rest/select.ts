@@ -61,6 +61,26 @@ function plan(name: string, items: SelectItem[], levels: Map<string, Level>, pat
   return { source, outs, embeds, level: levels.get(path) ?? emptyLevel }
 }
 
+// Each !inner level adds a correlated EXISTS to the WHERE, and the work grows with every level whatever rows come
+// back, so the row caps do not bound it. The app uses one level; more than these is refused (X-e4e0d13d6e).
+const MAX_INNER_DEPTH = 2
+const MAX_INNER_EMBEDS = 4
+
+function innerCount(p: Plan, depth = 0): number {
+  let n = 0
+  for (const e of p.embeds) {
+    if (!e.item.inner) continue
+    if (depth + 1 > MAX_INNER_DEPTH) throw new DbError('PGRST100', '"failed to parse select parameter" !inner embeds nested too deeply')
+    n += 1 + innerCount(e.plan, depth + 1)
+  }
+  return n
+}
+
+/** Refuses a select whose !inner embeds would cost more than the app ever needs. */
+function checkInner(p: Plan): void {
+  if (innerCount(p) > MAX_INNER_EMBEDS) throw new DbError('PGRST100', '"failed to parse select parameter" too many !inner embeds')
+}
+
 /** EXISTS (…) for !inner embeds, including their own inner embeds. */
 function innerExists(parentAlias: string, e: Plan['embeds'][number], params: SqlValue[], depth: number): string {
   const alias = `__i${depth}`
@@ -197,6 +217,7 @@ function runLevel(env: ReadEnv, p: Plan, scope: Scope | null, page: boolean, bud
 export function read(env: ReadEnv, name: string, q: ParsedQuery, opts: { count?: boolean; rows?: boolean } = {}): { rows: Array<Record<string, unknown>>; total: number | null } {
   if (!table(name) && !view(name)) throw new DbError('42P01', `relation "public.${name}" does not exist`)
   const p = plan(name, q.select, q.levels, '', env.ctx)
+  checkInner(p)
   const rows = opts.rows === false ? [] : runLevel(env, p, null, true, { rows: 0 }).map((r) => r.obj)
   let total: number | null = null
   if (opts.count) {
@@ -216,6 +237,7 @@ export function readByKeys(env: ReadEnv, name: string, q: ParsedQuery, keys: Sql
   if (!keys.length) return []
   const pk = table(name)!.pk
   const p = plan(name, q.select, q.levels, '', env.ctx)
+  checkInner(p)
   const rows = runLevel(env, { ...p, level: emptyLevel }, { columns: pk, keys }, false, { rows: 0 })
   if (rows.length < new Set(keys.map((k) => JSON.stringify(k))).size) {
     throw new DbError('42501', `new row violates row-level security policy for table "${name}"`)

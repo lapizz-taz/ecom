@@ -36,6 +36,8 @@ export interface Env extends FilesEnv, DbEnv, SiteEventsEnv, Omit<CopyEnv, 'DATA
   SUPABASE_FUNCTIONS?: string
   /** Shared with the root-domain proxy (deploy/root-proxy): only then are its headers believed. */
   ROOT_PROXY_SECRET?: string
+  /** Shared with the Supabase functions: with it they believe the visitor address the Worker passes on. */
+  FORWARD_SECRET?: string
 }
 
 const PROXY_HEADERS = ['x-fullfilio-proxy', 'x-fullfilio-host', 'x-fullfilio-client-ip']
@@ -107,6 +109,13 @@ async function forward(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url)
   const headers = new Headers(req.headers)
   for (const h of ['host', 'cf-connecting-ip', 'cf-ipcountry', 'cf-ray', 'cf-visitor', 'cf-worker', 'x-forwarded-proto']) headers.delete(h)
+  // Only the Worker vouches for the visitor's address, with the secret it shares with Supabase.
+  for (const h of ['x-fullfilio-forward', 'x-fullfilio-client-ip']) headers.delete(h)
+  const ip = req.headers.get('cf-connecting-ip')
+  if (env.FORWARD_SECRET && env.FORWARD_SECRET.length >= 16 && ip) {
+    headers.set('x-fullfilio-forward', env.FORWARD_SECRET)
+    headers.set('x-fullfilio-client-ip', ip)
+  }
   const init = { method: req.method, headers, body: req.body, redirect: 'manual', duplex: 'half' } as RequestInit
   try {
     return await fetch(`${base}${url.pathname}${url.search}`, init)
