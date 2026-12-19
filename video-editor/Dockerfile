@@ -24,7 +24,8 @@ RUN SKIP_VENV=1 WHISPER=$WHISPER bash setup.sh \
     && rm -rf models/*/test_wavs
 
 COPY . .
-ENV VE_DATA=/data PYTHONUNBUFFERED=1 VE_KEEP_MODELS=0
-RUN mkdir -p /data
+ENV VE_DATA=/data PYTHONUNBUFFERED=1 VE_KEEP_MODELS=0 NUMBA_CACHE_DIR=/tmp/numba
+# some hosts (Hugging Face Spaces) run the container as an ordinary user
+RUN mkdir -p /data && chmod 777 /data
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-10000} --timeout-keep-alive 75"]
