@@ -1,5 +1,5 @@
 {
   "migrations": 290,
   "last": "20261231004400_security_audit_gaps.sql",
-  "sha256": "bb866da7da048a7621948391031815f0b79d25aaad25fb7adbbef4e1a30a2fd1"
+  "sha256": "20cc27255f175ee95e30ea89d667df45decda8d983f3606b668948d95f7e5339"
 }

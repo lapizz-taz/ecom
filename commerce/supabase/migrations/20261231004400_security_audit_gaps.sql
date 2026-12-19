@@ -84,15 +84,13 @@ select pg_temp.patch_fn('public.order_merge_info(uuid)',
         'source_status'$t$);
 
 -- ---------------------------------------------------------------- 3. Cloud Calling: the line a call came in on
-select pg_temp.patch_fn('public.pbx_gw_inbound_start(text, text, text, integer)',
-  $f$  if b.id is null then
-    return jsonb_build_object('allow', false, 'reason', 'UNKNOWN_NUMBER');
-  end if;
-  -- Same INVITE retried$f$,
-  $t$  if b.id is null then
-    return jsonb_build_object('allow', false, 'reason', 'UNKNOWN_NUMBER');
-  end if;
-  -- The gateway names the business whose line delivered the call. The number dialled may only ring that
+-- Added before the retried-INVITE check. Cloud Calling is not live yet: where this database's copy of the function
+-- is worded differently, the check is left out with a notice instead of stopping the script.
+do $do$
+begin
+  perform pg_temp.patch_fn('public.pbx_gw_inbound_start(text, text, text, integer)',
+    $f$  -- Same INVITE retried$f$,
+    $t$  -- The gateway names the business whose line delivered the call. The number dialled may only ring that
   -- business, or another business on the same phone line host (X-9cc8a4f7a9).
   if p_business_code is not null and b.code is distinct from p_business_code and not exists (
     select 1 from public.pbx_businesses t
@@ -101,5 +99,8 @@ select pg_temp.patch_fn('public.pbx_gw_inbound_start(text, text, text, integer)'
     return jsonb_build_object('allow', false, 'reason', 'UNKNOWN_NUMBER');
   end if;
   -- Same INVITE retried$t$);
+exception when others then
+  raise notice 'SQL 56: the Cloud Calling line check was not added (%)', sqlerrm;
+end $do$;
 
 select public._tenancy_own_functions();

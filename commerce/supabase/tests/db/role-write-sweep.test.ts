@@ -38,9 +38,12 @@ const PUBLIC_WRITERS = ['submit_contact_message', 'platform_contact_submit', 'pu
 /** Super Admin roles; each writes only within its platform permissions (module.action, more than "view"). */
 const PLATFORM_ROLES = ['VIEWER', 'SUPPORT_AGENT', 'BILLING_MANAGER', 'TECHNICAL_SUPPORT', 'PBX_ADMIN', 'OPERATIONS_MANAGER']
 
-/** Rows inserted, updated or deleted so far in this transaction, per table. */
+/**
+ * Rows inserted, updated or deleted so far in this transaction, per table. rate_limits is left out: it only counts
+ * tries (SQL 51), so the error log and order tracking add to it for anyone who calls them, and it grants nothing.
+ */
 const WRITES = `select coalesce(jsonb_object_agg(relname, n_tup_ins + n_tup_upd + n_tup_del), '{}')
-  from pg_catalog.pg_stat_xact_user_tables where schemaname = 'public'`
+  from pg_catalog.pg_stat_xact_user_tables where schemaname = 'public' and relname <> 'rate_limits'`
 
 describe('role write sweep', () => {
   it.skipIf(onEngine)('lets each role write only what its permissions allow, through any function', { timeout: 900_000 }, () =>
