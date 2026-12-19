@@ -3,7 +3,7 @@
 @font-face { font-family: "Poppins"; src: url("/poppins/Poppins-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
 :root {
   --ink: #141414; --ink2: #3d3d3d; --mute: #7a7a7a; --dim: #b3b3b3; --line: #ececec; --soft: #f6f6f6;
-  --orange: #ff5a1f; --orange2: #ff7a45; --orange-bg: #fff1ea; --green: #17a66a; --sky: #2f7fd6;
+  --orange: #1d6fe8; --orange2: #4b93f5; --orange-bg: #e8f1fe; --green: #17a66a; --sky: #2f7fd6;
   --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
 }
 * { box-sizing: border-box; }
@@ -24,7 +24,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .btn.sm { padding: 7px 14px; font-size: 12.5px; border-radius: 9px; }
 .btn.dark { background: var(--ink); color: #fff; } .btn.dark:hover { background: #2b2b2b; }
 .btn.white { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); } .btn.white:hover { background: #f4f4f4; }
-.btn.orange { background: var(--orange); color: #fff; box-shadow: 0 6px 16px rgba(255, 90, 31, .28); } .btn.orange:hover { background: #f04d12; }
+.btn.orange { background: var(--orange); color: #fff; box-shadow: 0 6px 16px rgba(29, 111, 232, .28); } .btn.orange:hover { background: #145fd0; }
 .btn.line { background: #fff; box-shadow: 0 0 0 1px var(--line) inset; } .btn.line:hover { background: var(--soft); }
 .btn.full { width: 100%; }
 
@@ -34,7 +34,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .logo { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; color: #fff; letter-spacing: -0.01em; }
 .nav.solid .logo { color: var(--ink); }
-.logo-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--orange); position: relative; flex: none; box-shadow: 0 3px 8px rgba(255, 90, 31, .35); }
+.logo-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--orange); position: relative; flex: none; box-shadow: 0 3px 8px rgba(29, 111, 232, .35); }
 .logo-mark::after { content: ""; position: absolute; left: 10px; top: 7.5px; border: 5.5px solid transparent; border-left: 8px solid #fff; border-right: 0; }
 .links { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, .14); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset; backdrop-filter: blur(10px); }
 .links a { color: #fff; font-size: 13px; padding: 6px 14px; border-radius: 99px; transition: background .15s; }
@@ -49,7 +49,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 240px; background: linear-gradient(transparent, #fff); pointer-events: none; }
 .hero-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 99px; background: rgba(255, 255, 255, .9); color: var(--ink2); font-size: 12px; box-shadow: 0 2px 10px rgba(0, 40, 90, .12); }
-.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 3px rgba(255, 90, 31, .18); }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 3px rgba(29, 111, 232, .18); }
 .hero h1 { color: #fff; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.15; margin: 20px 0 14px; text-shadow: 0 2px 24px rgba(0, 50, 110, .25); }
 .lead { color: rgba(255, 255, 255, .92); max-width: 520px; font-size: 14.5px; text-shadow: 0 1px 12px rgba(0, 50, 110, .3); }
 .gen { margin-top: 28px; width: min(560px, 100%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 99px; background: #fff; box-shadow: 0 10px 34px rgba(0, 45, 100, .22); }
@@ -132,7 +132,7 @@ h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.22; }
 .tabs { display: grid; grid-template-columns: 54px 1fr; gap: 26px; align-items: start; }
 .tab-list { display: grid; gap: 8px; position: sticky; top: 90px; }
 .tab-list button { width: 40px; height: 40px; border-radius: 11px; border: 0; background: var(--soft); color: var(--mute); display: grid; place-items: center; cursor: pointer; transition: all .15s; }
-.tab-list button.on { background: var(--orange); color: #fff; box-shadow: 0 6px 14px rgba(255, 90, 31, .3); }
+.tab-list button.on { background: var(--orange); color: #fff; box-shadow: 0 6px 14px rgba(29, 111, 232, .3); }
 .tab-body { display: grid; grid-template-columns: 1fr 1.25fr; gap: 34px; align-items: center; }
 .tab-text { animation: rise .35s; }
 .tab-label { color: var(--orange); font-size: 12px; font-weight: 500; }
@@ -178,7 +178,7 @@ h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.22; }
 .per { color: var(--mute); font-size: 12px; margin-top: 2px; }
 .price ul { list-style: none; padding: 0; margin: 18px 0 20px; display: grid; gap: 7px; font-size: 12.5px; color: var(--ink2); flex: 1; }
 .price li::before { content: "✓"; color: var(--orange); margin-right: 8px; font-size: 11px; }
-.price.pro { box-shadow: 0 0 0 1.5px var(--orange) inset, 0 18px 40px rgba(255, 90, 31, .12); }
+.price.pro { box-shadow: 0 0 0 1.5px var(--orange) inset, 0 18px 40px rgba(29, 111, 232, .12); }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; gap: 16px; }
 .faq summary::-webkit-details-marker { display: none; }
@@ -187,7 +187,7 @@ h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.22; }
 .faq details p { color: var(--mute); font-size: 13px; padding: 0 30px 16px 0; }
 
 /* call to action, footer */
-.cta { border-radius: 24px; padding: 54px 24px; text-align: center; color: #fff; background: radial-gradient(120% 140% at 50% 0%, var(--orange2), var(--orange) 60%, #ee4a10); box-shadow: 0 24px 60px rgba(255, 90, 31, .25); }
+.cta { border-radius: 24px; padding: 54px 24px; text-align: center; color: #fff; background: radial-gradient(120% 140% at 50% 0%, var(--orange2), var(--orange) 60%, #1257c4); box-shadow: 0 24px 60px rgba(29, 111, 232, .25); }
 .cta h2 { font-size: clamp(22px, 3vw, 30px); }
 .cta p { margin: 8px auto 22px; opacity: .9; font-size: 13.5px; }
 .foot { margin-top: 90px; border-top: 1px solid var(--line); padding: 44px 0 26px; }
