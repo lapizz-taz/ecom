@@ -27,7 +27,8 @@ def reel_paths(pid, n):
     d = project_dir(pid)
     return {"full": os.path.join(d, "full", f"reel-{n:02d}.mp4"),
             "preview": os.path.join(d, "preview", f"reel-{n:02d}.mp4"),
-            "poster": os.path.join(d, "poster", f"reel-{n:02d}.jpg")}
+            "poster": os.path.join(d, "poster", f"reel-{n:02d}.jpg"),
+            "poster_blur": os.path.join(d, "poster", f"reel-{n:02d}-blur.jpg")}
 
 
 def _status(pid, status, message=""):
@@ -99,14 +100,25 @@ def prepare(pid):
 
     _status(pid, "writing", f"Writing {p['count']} reel scripts…")
     scripts, who = writer.write_scripts(data, p["count"], p["lang"])
-    db.run("delete from reels where project_id=?", (pid,))
+    # reels already made from the same script (a free try that became the full set) are kept
+    keep = {r["n"]: r for r in db.q("select id, n, script from reels where project_id=? and status='done'", (pid,))}
     now = time.time()
+    kept = set()
     for s in scripts:
+        old = keep.get(s["n"])
+        if old and db.jload(old["script"], {}).get("scenes") == s.get("scenes"):
+            kept.add(old["id"])
+            continue
+        if old:
+            db.run("delete from reels where id=?", (old["id"],))
+        db.run("delete from reels where project_id=? and n=? and status!='done'", (pid, s["n"]))
         db.run("insert into reels(project_id,n,script,status,created) values(?,?,?,?,?)",
                (pid, s["n"], db.jdump(s), "waiting", now))
+    db.run(f"delete from reels where project_id=? and n>?", (pid, len(scripts)))
     db.run("update projects set writer=? where id=?", (who, pid))
 
-    if muse.enabled():
+    trial = db.one("select trial from projects where id=?", (pid,))["trial"]
+    if muse.enabled() and (not trial or db.get_setting("muse_for_trials") == "1"):
         try:
             make_clips(pid, data, scripts)
         except muse.MuseError as e:
@@ -193,7 +205,7 @@ def render_reel(r):
     work = os.path.join(project_dir(r["project_id"]), "work")
     total = compose.render(script, imgs, paths["full"], r["aspect"], brand, clips, work, threads=2)
     compose.preview(paths["full"], paths["preview"], r["aspect"], db.get_setting("watermark") or "PREVIEW")
-    compose.poster(paths["full"], paths["poster"], min(1.0, total / 3))
+    compose.poster(paths["full"], paths["poster"], min(1.0, total / 3), paths["poster_blur"])
     db.run("update reels set status='done', error='', duration=?, provider=?, done=? where id=?",
            (round(total, 2), "metamuse" if clips else "photos", time.time(), r["id"]))
 

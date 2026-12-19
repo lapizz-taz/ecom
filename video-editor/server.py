@@ -19,8 +19,8 @@ VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts", ".3gp"}
 
 app = FastAPI(title="AI Video Editor")
 
-# The reels studio (the main product) lives at /, the video editor at /editor. Both sign in through the
-# studio; the editor and its /api/ routes are for the Super Admin only.
+# The home page is at /, the client dashboard at /app, the Super Admin at /admin, and the video editor
+# (a side tool, Super Admin only, with its own /api/ routes) at /editor.
 from reels import api as reels_api, db as reels_db, pipeline as reels_pipeline
 
 app.include_router(reels_api.router)
@@ -41,7 +41,7 @@ async def _editor_is_admin_only(request, call_next):
         if not u or u["role"] != "admin":
             if path.startswith("/editor") and request.method == "GET":
                 from fastapi.responses import RedirectResponse
-                return RedirectResponse("/#login")
+                return RedirectResponse("/admin/#login")
             return JSONResponse({"detail": "Sign in as the Super Admin."}, status_code=401)
     return await call_next(request)
 os.makedirs(P.TMP, exist_ok=True)
@@ -229,6 +229,18 @@ def health():
             "ffmpeg": bool(shutil.which("ffmpeg"))}
 
 
+@app.get("/app", include_in_schema=False)
+def _app_slash():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/app/")
+
+
+@app.get("/admin", include_in_schema=False)
+def _admin_slash():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/admin/")
+
+
 @app.get("/editor", include_in_schema=False)
 def _editor_slash():
     from fastapi.responses import RedirectResponse
@@ -237,4 +249,6 @@ def _editor_slash():
 
 app.mount("/fonts", StaticFiles(directory=os.path.join(ROOT, "fonts")), name="fonts")
 app.mount("/editor", StaticFiles(directory=os.path.join(ROOT, "web"), html=True), name="editor")
-app.mount("/", StaticFiles(directory=os.path.join(ROOT, "studio"), html=True), name="studio")
+app.mount("/app", StaticFiles(directory=os.path.join(ROOT, "studio"), html=True), name="app")
+app.mount("/admin", StaticFiles(directory=os.path.join(ROOT, "studio"), html=True), name="admin")
+app.mount("/", StaticFiles(directory=os.path.join(ROOT, "site"), html=True), name="site")

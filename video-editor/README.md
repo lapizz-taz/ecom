@@ -6,12 +6,29 @@ different reel scripts (10 selling angles × 5 hooks, 8 looks) and makes the vid
 photos with camera moves, or AI clips from Meta's Muse video model (MetaMuse) when it is connected,
 with styled words, transitions and original music. Captions and hashtags come with each reel.
 
-- **Super Admin** (`/`, the first account made): clients, products, plans, payments, settings
-  (MetaMuse key and how much to use it, Claude key for the scripts), and the video editor below.
-- **Clients** sign in to see their reels. Without a subscription they watch watermarked previews;
-  once the admin marks a payment (bKash, bank…), they download each reel or all of them as a zip.
+Three parts, one server:
 
-Code: `reels/` (scrape, writer, compose, muse, pipeline, db, api), `studio/` (the web app). Data in
+- **Home page** (`/`, `site/`): who we are, how it works, features, pricing, about, FAQ. Its round box
+  takes a product link: the visitor watches the steps (checking the link, reading the product, finding
+  who buys it, writing scripts, making videos) and gets a few reels (Settings: 6), **blurred** and
+  marked PREVIEW. "Unlock with Pro" opens an account and keeps those reels.
+- **Client dashboard** (`/app`, `studio/`): open an account, paste links, see every product's reels.
+  Without Pro the reels are blurred and cannot be downloaded. With **Pro ($25 a month, 100 reels)**:
+  sharp videos, 50 from one link, download one or all as a zip, captions and hashtags, edit the words
+  and make a reel again. A free try becomes the full 50 with "Make all 50" (the reels made stay).
+- **Super Admin** (`/admin`, the first account made there): overview (clients, paying, income, reels,
+  new clients per day), clients (add, switch Pro on by hand for a bKash or bank payment, switch off,
+  new password, delete, their videos and payments), every video (free tries too), payments, plans,
+  settings (MetaMuse, Claude and Stripe keys; free tries, sign-up; brand) and the video editor.
+
+Payment: Stripe Checkout when its keys are saved (webhook `/api/r/billing/webhook`, events
+checkout.session.completed and invoice.paid); until then the admin switches Pro on by hand.
+
+APIs to connect (Super Admin → Settings): MetaMuse (AI video clips; optional, photos are used without
+it), Anthropic Claude (better scripts; optional, a built-in writer is used without it), Stripe (card
+payments; optional, manual activation without it).
+
+Code: `reels/` (scrape, writer, compose, muse, pipeline, db, api, billing), `site/` (home page), `studio/` (dashboard and Super Admin). Data in
 `$VE_DATA` (default `data/`): `app.db` and the reels. `VE_REEL_WORKERS` sets how many reels render
 at once.
 

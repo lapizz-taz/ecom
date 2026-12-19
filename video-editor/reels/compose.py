@@ -282,7 +282,7 @@ def preview(full, out, aspect="9:16", word="PREVIEW", threads=2):
     with open(ass, "w", encoding="utf-8") as f:
         f.write(watermark_ass(w, h, word))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", full, "-vf",
-           f"scale={w}:{h},subtitles='{_fesc(ass)}':fontsdir='{_fesc(FONTS)}'", "-c:v", "libx264", "-preset",
+           f"scale={w}:{h},boxblur=10:2,subtitles='{_fesc(ass)}':fontsdir='{_fesc(FONTS)}'", "-c:v", "libx264", "-preset",
            "veryfast", "-crf", "30", "-threads", str(threads), "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", out]
     p = subprocess.run(cmd, capture_output=True, text=True)
     os.remove(ass)
@@ -290,6 +290,10 @@ def preview(full, out, aspect="9:16", word="PREVIEW", threads=2):
         raise RuntimeError("ffmpeg preview: " + (p.stderr or "")[-400:])
 
 
-def poster(video, out, t=None):
+def poster(video, out, t=None, blurred=None):
+    """A still for the gallery, and a blurred one for people who have not paid."""
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t or 0.9:.2f}", "-i", video,
                     "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "4", out], capture_output=True)
+    if blurred:
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", out, "-vf", "boxblur=12:2",
+                        "-q:v", "5", blurred], capture_output=True)

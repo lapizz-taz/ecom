@@ -62,10 +62,31 @@ def init():
     with _lock:
         conn().executescript(SCHEMA)
         conn().commit()
+        for table, col, decl in MIGRATIONS:
+            cols = {r[1] for r in conn().execute(f"pragma table_info({table})")}
+            if col not in cols:
+                conn().execute(f"alter table {table} add column {col} {decl}")
+        conn().execute("create unique index if not exists subscriptions_ref on subscriptions(ref) where ref is not null")
+        conn().execute("create index if not exists projects_guest on projects(guest)")
+        # the first version's three taka plans, never used: replaced by Pro at $25
+        old = [r[0] for r in conn().execute("select name from plans order by id")]
+        if old == ["Starter", "Growth", "Pro"] and not conn().execute("select 1 from subscriptions").fetchone():
+            conn().execute("delete from plans")
         if not conn().execute("select 1 from plans limit 1").fetchone():
-            for name, price, days, reels in (("Starter", 2500, 30, 50), ("Growth", 6000, 30, 200), ("Pro", 12000, 30, 600)):
-                conn().execute("insert into plans(name,price,days,reels) values(?,?,?,?)", (name, price, days, reels))
-            conn().commit()
+            conn().execute("insert into plans(name,price,days,reels,currency) values('Pro',25,30,100,'USD')")
+        conn().commit()
+
+
+MIGRATIONS = [
+    ("users", "disabled", "integer not null default 0"),
+    ("users", "last_seen", "real"),
+    ("plans", "currency", "text not null default 'USD'"),
+    ("subscriptions", "ref", "text"),
+    ("subscriptions", "currency", "text not null default 'USD'"),
+    ("projects", "guest", "text"),
+    ("projects", "trial", "integer not null default 0"),
+    ("projects", "ip", "text"),
+]
 
 
 def q(sql, args=()):
@@ -112,7 +133,7 @@ def new_session(user_id):
 def session_user(token):
     if not token:
         return None
-    u = one("select u.* from sessions s join users u on u.id=s.user_id where s.token=? and s.expires>?",
+    u = one("select u.* from sessions s join users u on u.id=s.user_id where s.token=? and s.expires>? and u.disabled=0",
             (token, time.time()))
     if u:
         u.pop("pw", None)
@@ -124,7 +145,7 @@ def end_session(token):
 
 
 # ---------- settings (API keys and the like) ----------
-SECRET_KEYS = {"anthropic_api_key", "muse_api_key"}
+SECRET_KEYS = {"anthropic_api_key", "muse_api_key", "stripe_secret_key", "stripe_webhook_secret"}
 DEFAULTS = {
     "brand": "Reel Studio",
     "muse_base_url": "https://api.meta.ai/v1",
@@ -132,9 +153,12 @@ DEFAULTS = {
     "muse_mode": "off",            # off | hook (one AI clip opens each reel) | all
     "muse_clips": "10",            # AI clips made per product, shared across its reels (cost control)
     "muse_seconds": "5",
-    "pay_note": "Pay by bKash or bank transfer, then send us the transaction ID on WhatsApp. "
-                "We switch your downloads on within the hour.",
+    "pay_note": "Pay by card. If card payment is not open yet, message us and we switch Pro on for you.",
     "watermark": "PREVIEW",
+    "signup_open": "1",            # clients may open accounts themselves
+    "try_count": "6",              # reels made for a pasted link before paying (shown blurred)
+    "try_per_day": "3",            # free tries per visitor (IP) per day
+    "muse_for_trials": "0",        # MetaMuse costs money: off for free tries by default
 }
 
 

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Studio · 50 product reels from one link</title>
+<meta name="description" content="Paste your product link. Reel Studio reads your store and makes 50 ready-to-post reels with captions, music and hashtags. $25 a month.">
+<meta property="og:title" content="Reel Studio · 50 product reels from one link">
+<meta property="og:description" content="Paste your product link and get 50 ready-to-post reels. $25 a month.">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="/" class="logo"><span class="logo-mark"></span><span class="brand-name">Reel Studio</span></a>
+    <nav class="links">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="/app/#login" class="btn ghost" id="nav-signin">Sign in</a>
+      <a href="/app/#signup" class="btn dark" id="nav-start">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- hero -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <span class="pill-note"><i class="dot"></i>For Shopify, WooCommerce and every online store</span>
+      <h1>Paste a link.<br><span class="fade">Get 50 reels.</span></h1>
+      <p class="lead">Reel Studio reads your product page and makes 50 ready-to-post videos with captions, music and hashtags. No filming, no editing.</p>
+
+      <form class="gen" id="gen">
+        <span class="gen-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+        <input name="url" id="gen-url" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com/products/your-product" aria-label="Your product link" required>
+        <button class="btn dark round" type="submit"><span>Generate videos</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div class="gen-err" id="gen-err"></div>
+      <div class="hero-meta"><span>✓ Free to try</span><span>✓ No card needed</span><span>✓ Ready in minutes</span></div>
+
+      <!-- live run -->
+      <div class="run" id="run" hidden>
+        <div class="run-card">
+          <div class="run-product" id="run-product">
+            <div class="rp-img skel"></div>
+            <div class="rp-text"><div class="skel line w60"></div><div class="skel line w40"></div></div>
+          </div>
+          <ol class="steps" id="steps">
+            <li data-s="verify"><i></i><span>Checking your link</span></li>
+            <li data-s="read"><i></i><span>Reading the product and its photos</span></li>
+            <li data-s="audience"><i></i><span>Finding who buys it</span></li>
+            <li data-s="write"><i></i><span>Writing reel scripts</span></li>
+            <li data-s="render"><i></i><span>Making your videos</span><b class="mono" id="run-count"></b></li>
+          </ol>
+        </div>
+        <div class="run-reels" id="run-reels"></div>
+        <div class="unlock" id="unlock" hidden>
+          <div>
+            <h3>Your reels are ready. <span class="fade">Unlock all 50.</span></h3>
+            <p>Watch them sharp, download without a watermark and copy each caption. <b class="plan-price">$25</b> a month, cancel any time.</p>
+          </div>
+          <a class="btn dark lg" id="unlock-btn" href="/app/#signup">Unlock with Pro · <span class="plan-price">$25</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- works with -->
+  <section class="works">
+    <div class="wrap works-in">
+      <span>Works with</span><b>Shopify</b><b>WooCommerce</b><b>Wix</b><b>Squarespace</b><b>Facebook shops</b><b>Any product page</b>
+    </div>
+  </section>
+
+  <!-- how -->
+  <section id="how" class="sec">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">How it works</span><h2>From a link to a month of posts. <span class="fade">In three steps.</span></h2></div>
+      <div class="steps3">
+        <div class="card step"><span class="num">01</span><h3>Paste your product link</h3><p>Any product page: Shopify, WooCommerce or your own website. Nothing to install.</p>
+          <div class="mini mini-link"><span>isolation.shop/products/hoodie</span><i>↵</i></div></div>
+        <div class="card step"><span class="num">02</span><h3>We read your store</h3><p>The name, price, sizes, photos and selling points, and who your shop sells to.</p>
+          <div class="mini mini-read"><span><b>Heavyweight Hoodie</b>৳1,890 · was ৳2,500</span><span class="chip">Men 18–40</span></div></div>
+        <div class="card step"><span class="num">03</span><h3>Get 50 reels</h3><p>Fifty different hooks, angles and styles, each with a caption and hashtags, ready to post.</p>
+          <div class="mini mini-grid"><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- features -->
+  <section id="features" class="sec">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What you get</span><h2>Everything a product reel needs. <span class="fade">Nothing you don't.</span></h2></div>
+      <div class="bento">
+        <div class="card b-big">
+          <h3>50 different reels, not 50 copies</h3>
+          <p>Ten selling angles (the problem, the offer, the gift, the detail, a POV…) with five hooks each, in eight looks. Post one a day for seven weeks.</p>
+          <div class="angle-cloud"><span>Problem</span><span>Offer</span><span>Gift</span><span>Proof</span><span>POV</span><span>Detail</span><span>Style</span><span>Urgency</span><span>Value</span><span>Feature</span></div>
+        </div>
+        <div class="card"><div class="f-ico">✦</div><h3>AI video clips</h3><p>Moving shots of your product made by Meta's Muse video model, mixed with your own photos.</p></div>
+        <div class="card"><div class="f-ico">Aa</div><h3>Captions and hashtags</h3><p>Every reel comes with its post text. Copy, paste, publish.</p></div>
+        <div class="card"><div class="f-ico">♪</div><h3>Original music</h3><p>Made for each reel, so it is never muted for copyright.</p></div>
+        <div class="card"><div class="f-ico">⤢</div><h3>Every size</h3><p>9:16 for Reels and TikTok, 4:5 and 1:1 for the feed, 16:9 for YouTube.</p></div>
+        <div class="card"><div class="f-ico">অ</div><h3>English, Banglish, Bangla</h3><p>Words on screen in the language your customers read.</p></div>
+        <div class="card"><div class="f-ico">✎</div><h3>Change anything</h3><p>Edit the words or switch the style of any reel and make it again.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- showcase -->
+  <section class="sec showcase">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Made with Reel Studio</span><h2>One hoodie. <span class="fade">Fifty ways to sell it.</span></h2></div>
+      <div class="phones" id="phones">
+        <video src="/media/reel-01.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <video src="/media/reel-02.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <video src="/media/reel-03.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <video src="/media/reel-04.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <video src="/media/reel-05.mp4" muted loop playsinline autoplay preload="metadata"></video>
+      </div>
+    </div>
+  </section>
+
+  <!-- pricing -->
+  <section id="pricing" class="sec">
+    <div class="wrap">
+      <div class="sec-head center"><span class="eyebrow">Pricing</span><h2>One plan. <span class="fade">One honest price.</span></h2>
+        <p class="sub">Less than one hour of a video editor's time, every month.</p></div>
+      <div class="prices">
+        <div class="card price">
+          <h3>Try it</h3><div class="amount">$0</div><p class="per">No card, no account</p>
+          <ul><li>Paste any product link</li><li><span class="try-count">6</span> reels made for you</li><li>Watch them as blurred previews</li><li>See what your store's reels look like</li></ul>
+          <a href="#top" class="btn ghost full" data-focus-gen>Try with your link</a>
+        </div>
+        <div class="card price pro">
+          <div class="row-between"><h3><span class="plan-name">Pro</span></h3><span class="badge">⚡ Most sellers</span></div>
+          <div class="amount"><span class="plan-price">$25</span><small>/month</small></div><p class="per">Cancel any time</p>
+          <ul><li><b class="plan-reels">100</b> reels a month</li><li>Sharp videos, no watermark</li><li>All 8 styles and 4 sizes</li><li>Captions and hashtags for each reel</li><li>AI video clips of your product</li><li>Edit any reel and make it again</li></ul>
+          <a href="/app/#signup" class="btn dark full">Get Pro</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- about -->
+  <section id="about" class="sec">
+    <div class="wrap about">
+      <div>
+        <span class="eyebrow">About us</span>
+        <h2>Built for sellers <span class="fade">who need videos every week.</span></h2>
+      </div>
+      <div class="about-text">
+        <p>Short videos sell. But filming and editing a new reel every day takes hours most shop owners do not have, and an editor or an agency costs more than many small stores make from a product.</p>
+        <p>We built Reel Studio so that one link is enough. It reads what you sell and who you sell to, then does the work of an editor: hooks, words on screen, music, the right size for each app. You pick the ones you like and post them.</p>
+        <p>We keep it simple on purpose: one plan, no credits to count, no tools to learn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section id="faq" class="sec">
+    <div class="wrap faq-wrap">
+      <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Questions, <span class="fade">answered.</span></h2></div>
+      <div class="faq">
+        <details><summary>Which stores does it work with?</summary><p>Shopify and WooCommerce stores, and any website with a product page that shows the name, price and photos. Paste the link of one product, not the home page.</p></details>
+        <details><summary>Do I need my own photos or videos?</summary><p>No. Reel Studio uses the photos on your product page, and AI clips of your product when they are switched on.</p></details>
+        <details><summary>What do I get for $25?</summary><p>Up to <span class="plan-reels">100</span> reels a month, sharp and without a watermark, with a caption and hashtags for each. Every style and size is included.</p></details>
+        <details><summary>Why are the free reels blurred?</summary><p>So you can see what we make from your store before you pay. Pro unlocks the same reels at full quality, plus the rest of the 50.</p></details>
+        <details><summary>Can I change a reel?</summary><p>Yes. Change the words or the style of any reel and it is made again in about a minute.</p></details>
+        <details><summary>Can I cancel?</summary><p>Any time. You keep your plan until the end of the month you paid for, and you can download everything before then.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- final cta -->
+  <section class="sec final">
+    <div class="wrap">
+      <div class="final-card">
+        <h2>Your next 50 posts <span class="fade">are one link away.</span></h2>
+        <a href="#top" class="btn dark lg" data-focus-gen>Paste your link</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a href="/" class="logo"><span class="logo-mark"></span><span class="brand-name">Reel Studio</span></a><p>Product reels from one link.</p></div>
+    <div class="foot-links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#about">About us</a><a href="#faq">FAQ</a><a href="/app/#login">Sign in</a></div>
+    <p class="copy">© <span id="year"></span> <span class="brand-name">Reel Studio</span></p>
+  </div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>
