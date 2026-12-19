@@ -3,9 +3,11 @@
 # Needs: python3 (3.10+), ffmpeg with libass, tesseract (with the "ben" language for Bangla captions in references).
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 -m venv .venv
-.venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install -q -r requirements.txt
+if [ -z "${SKIP_VENV:-}" ]; then   # the Docker image installs the packages itself
+  python3 -m venv .venv
+  .venv/bin/pip install -q --upgrade pip
+  .venv/bin/pip install -q -r requirements.txt
+fi
 mkdir -p models fonts
 B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
 [ -f models/silero_vad.onnx ] || curl -fL -o models/silero_vad.onnx $B/silero_vad.onnx

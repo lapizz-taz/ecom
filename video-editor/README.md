@@ -25,6 +25,14 @@ Optional, for changes the built-in rules do not understand (any wording, any lan
 ant auth login   # or set ANTHROPIC_API_KEY
 ```
 
+## On Render
+
+The `Dockerfile` bakes in ffmpeg, tesseract, the models and the fonts (an image of about 1.6 GB).
+Create a Web Service with runtime Docker and root directory `video-editor`, and set `APP_PASSWORD`:
+the browser then asks for it (any user name). It needs 4 GB of memory (the Pro plan, 2 CPUs: about
+2.5 GB at peak, a one-minute edit in about 3.5 minutes). Projects live in `/data`; without a
+persistent disk mounted there they are lost when the service restarts or redeploys.
+
 ## How it works
 
 ```

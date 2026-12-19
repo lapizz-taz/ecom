@@ -9,7 +9,7 @@ import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import captions, music, plan
+from . import captions, music, plan, transcribe
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, "fonts")
@@ -219,7 +219,7 @@ def render(project, style, aspect, workdir, out_path, progress=lambda p, m="": N
         done[0] += 1
         progress(0.08 + 0.6 * done[0] / len(cmds), f"Cut {done[0]} of {len(cmds)} shots")
 
-    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2))) as ex:
+    with ThreadPoolExecutor(max_workers=transcribe.cpus()) as ex:
         list(ex.map(go, cmds))
     lst = os.path.join(workdir, "shots.txt")
     with open(lst, "w") as fh:

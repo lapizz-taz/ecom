@@ -17,7 +17,25 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.environ.get("VE_MODELS", os.path.join(ROOT, "models"))
 SR = 16000
-THREADS = max(1, (os.cpu_count() or 2))
+
+
+def cpus() -> int:
+    """CPUs this process may really use: a container's quota, not the host's count."""
+    n = os.cpu_count() or 2
+    try:
+        n = min(n, len(os.sched_getaffinity(0)))
+    except Exception:
+        pass
+    try:
+        q, per = open("/sys/fs/cgroup/cpu.max").read().split()
+        if q != "max":
+            n = min(n, max(1, round(int(q) / int(per))))
+    except Exception:
+        pass
+    return max(1, n)
+
+
+THREADS = cpus()
 
 
 def load_audio(path: str) -> np.ndarray:
@@ -79,6 +97,22 @@ def _parakeet():
         decoder=_find(d, "decoder"), joiner=_find(d, "joiner"), tokens=os.path.join(d, "tokens.txt"),
         num_threads=THREADS, model_type="nemo_transducer",
     )
+
+
+def release():
+    """Unload the speech models (VE_KEEP_MODELS=0, for small servers): the next project loads them
+    again in a few seconds, and renders get the memory meanwhile."""
+    if os.environ.get("VE_KEEP_MODELS", "1") != "0":
+        return
+    import ctypes
+    import gc
+    for f in (_whisper, _parakeet, _lid):
+        f.cache_clear()
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
 
 
 def _find(d, part):

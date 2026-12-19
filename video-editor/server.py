@@ -18,6 +18,28 @@ MAX_UPLOAD = int(os.environ.get("VE_MAX_UPLOAD_MB", "4000")) * 1024 * 1024
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts", ".3gp"}
 
 app = FastAPI(title="AI Video Editor")
+
+# When the app runs on a public server, APP_PASSWORD keeps it to you: the browser asks for it once
+# (any user name). /api/health stays open for the host's health check.
+PASSWORD = os.environ.get("APP_PASSWORD", "")
+
+
+@app.middleware("http")
+async def _password(request, call_next):
+    if PASSWORD and request.url.path != "/api/health":
+        import base64
+        import hmac
+        ok = False
+        h = request.headers.get("authorization", "")
+        if h.lower().startswith("basic "):
+            try:
+                ok = hmac.compare_digest(base64.b64decode(h[6:]).decode().split(":", 1)[1], PASSWORD)
+            except Exception:
+                ok = False
+        if not ok:
+            return JSONResponse({"detail": "Password needed"}, status_code=401,
+                                headers={"WWW-Authenticate": 'Basic realm="Cutline", charset="UTF-8"'})
+    return await call_next(request)
 os.makedirs(P.TMP, exist_ok=True)
 
 

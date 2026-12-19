@@ -1,0 +1,6 @@
+.venv
+models
+data
+fonts/*.ttf
+__pycache__
+*.pyc

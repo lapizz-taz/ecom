@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from . import styles
+from . import styles, transcribe
 from .render import probe
 
 AW = 192  # analysis width
@@ -148,7 +148,7 @@ def captions_ocr(path, info, fps=2.0, progress=None):
                 uniq[k] = o
         return list(uniq.values())
 
-    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
+    with ThreadPoolExecutor(max_workers=transcribe.cpus()) as ex:
         per_frame = list(ex.map(one, rgb))
     # Static text (logos, titles that stay) is not a caption: drop boxes seen at the same place for > 3 s.
     seen = {}

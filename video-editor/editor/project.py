@@ -110,8 +110,11 @@ def _transcribe(pid, progress):
         c["face"] = render.face_center(c["path"], c["info"])
     if main["info"]["has_audio"]:
         progress(0.08, "Listening to the speech")
-        tr = transcribe.transcribe(main["path"], p.get("language", "auto"),
-                                   progress=lambda f: progress(0.08 + 0.9 * f, "Writing down every word"))
+        try:
+            tr = transcribe.transcribe(main["path"], p.get("language", "auto"),
+                                       progress=lambda f: progress(0.08 + 0.9 * f, "Writing down every word"))
+        finally:
+            transcribe.release()
     else:
         tr = {"language": "en", "words": [], "duration": main["info"]["duration"], "segments": []}
     tr["duration"] = main["info"]["duration"]
