@@ -1744,8 +1744,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     pick the provider, pick a model from the provider's own list (lower cost first, `model-catalog.ts`), Check & add (a real request,
     then the practice chat; one that fails it is added switched off). Provider keys are set once per provider below.
   - A store's own AI models (19 Dec 2026, the owner: "this store will only use Opus 5.5 or Haiku 5.5"; published 19 Dec 2026, live
-    0e34283, its build passed; SQL 55 `20261231004300_ai_store_models.sql`, safe to run again, run after SQL 54, handed to the owner as
-    a copy page): Super Admin → Credits & Wallets → AI replies → Stores → "AI models" column → Change: All models (the list above, in
+    0e34283, its build passed; SQL 55 `20261231004300_ai_store_models.sql`, safe to run again, run after SQL 54, run on the live
+    database by the owner, 19 Dec 2026): Super Admin → Credits & Wallets → AI replies → Stores → "AI models" column → Change: All models (the list above, in
     its order; the default) or Only these models (tick one or more). A store on Only these is answered by its ticked models alone, in
     the platform's order, even one switched off for the other stores ("off for the other stores"); no other model ever answers it, and
     with none usable (no key, removed from the list) it gets no AI answer (the store-safe failure, chat to Unreplied). Super Admin
