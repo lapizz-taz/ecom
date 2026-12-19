@@ -219,7 +219,7 @@ function accountMenu(anchor) {
   setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", off); } }), 0);
 }
 const page = () => $(".page");
-const head = (title, fade, sub, right = "") => `<div class="page-head"><div><h1>${esc(title)}${fade ? ` <span class="fade">${esc(fade)}</span>` : ""}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="row">${right}</div></div>`;
+const head = (title, fade, sub, right = "") => `<div class="band"><div class="page-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="row">${right}</div></div></div>`;
 const stats = list => `<div class="stats">${list.map(s => `<div class="stat"><div class="lbl">${s[0]}</div><div class="val">${s[1]}</div>${s[2] ? `<div class="sub">${s[2]}</div>` : ""}</div>`).join("")}</div>`;
 
 // ---------- shared: projects ----------
@@ -233,15 +233,15 @@ function projectCard(p) {
       <div class="meta">${done} of ${total} reels · ${ADMIN && p.client_email ? esc(p.client_company || p.client_name || p.client_email) + " · " : ""}${ago(p.created)}</div>
       <div class="bar"><i style="width:${total ? done / total * 100 : 0}%"></i></div></div></a>`;
 }
-function createBox(note = "") {
-  return `<div class="create"><h2>Make reels from a product link</h2><p>Paste a product page from Shopify or any website. We read it and make the reels.</p>
+function createBox(note = "", title = "Make reels from a product link") {
+  return `<div class="create"><h2>${title}</h2><p>Paste a product page from Shopify or any website. We read it and make the reels.</p>
     <form class="paste" id="newp"><span class="mute">${ic("link")}</span><input name="url" placeholder="https://yourstore.com/products/…" required><button class="btn dark">${ic("spark")}Generate videos</button></form>
     <div class="opts">
       <div><label>How many</label><select name="count" form="newp">${[50, 30, 20, 10, 5].map(n => `<option>${n}</option>`).join("")}</select></div>
       <div><label>Size</label><select name="aspect" form="newp"><option value="9:16">9:16 Reels & TikTok</option><option value="1:1">1:1 Feed</option><option value="4:5">4:5 Feed</option><option value="16:9">16:9 YouTube</option></select></div>
       <div><label>Words</label><select name="lang" form="newp"><option value="en">English</option></select></div>
-    </div>${ADMIN ? `<div style="margin-top:10px"><label>For client</label><select name="client_id" form="newp" id="cl-pick"><option value="">Our own (no client)</option></select></div>` : ""}
-    ${note ? `<div class="hint" style="margin-top:10px">${note}</div>` : ""}<div class="err" id="newp-err" style="margin-top:8px"></div></div>`;
+    </div>${ADMIN ? `<div class="pick"><label>For client</label><select name="client_id" form="newp" id="cl-pick"><option value="">Our own (no client)</option></select></div>` : ""}
+    ${note ? `<div class="hint">${note}</div>` : ""}<div><span class="err" id="newp-err"></span></div></div>`;
 }
 function wireCreate() {
   const f = $("#newp"); if (!f) return;
@@ -267,7 +267,7 @@ routes.project = async (id) => {
   let banner = "";
   if (!paid) banner = `<div class="banner"><div><b>${ic("lock")} These reels are blurred</b><p>Get ${esc(CFG.plan?.name || "Pro")} to watch them sharp, download them and make all ${p.trial ? 50 : p.count}.</p></div><a class="btn dark" href="#billing">Get ${esc(CFG.plan?.name || "Pro")} · ${money(CFG.plan?.price ?? 25, CFG.plan?.currency)}</a></div>`;
   else if (p.trial && !ADMIN) banner = `<div class="banner neutral"><div><b>This was a free try with ${p.count} reels</b><p>You have Pro now. Make the rest from this product: the ones you have stay.</p></div><button class="btn dark" id="make50">${ic("spark")}Make all 50</button></div>`;
-  page().innerHTML = `<a class="back" href="#${ADMIN ? "videos" : "videos"}">${ic("back")}All videos</a>
+  page().innerHTML = `<div class="band thin"><a class="back" href="#videos">${ic("back")}All videos</a></div>
     <div class="phead"><div class="img" style="background-image:url('${esc((prod.images || [])[0] || "")}')"></div>
       <div><div class="row">${statusTag(p)}${p.trial ? '<span class="tag">Free try</span>' : ""}<span class="mute" style="font-size:13px">${esc(domain(p.url))}</span></div>
         <h1 style="font-size:26px;margin-top:8px">${esc(prod.title || p.title || "Reading the page…")}</h1>
@@ -320,8 +320,8 @@ function editReel(r, pid) {
 }
 async function videoList(all) {
   const ps = await api("/projects");
-  const draw = (f = "all", s = "") => {
-    let list = ps.filter(p => f === "all" || (f === "trial" ? p.trial : f === "working" ? !["done", "error"].includes(p.status) : !p.trial));
+  const draw = (f = "all", s = "", store = "") => {
+    let list = ps.filter(p => (f === "all" || (f === "trial" ? p.trial : f === "working" ? !["done", "error"].includes(p.status) : !p.trial)) && (!store || domain(p.url) === store));
     if (s) list = list.filter(p => (p.product?.title + p.url + (p.client_email || "") + (p.client_company || "")).toLowerCase().includes(s.toLowerCase()));
     $("#plist").innerHTML = list.length ? list.map(projectCard).join("") : `<div class="empty" style="grid-column:1/-1"><div class="ic">${ic("video")}</div>No videos here yet.</div>`;
   };
@@ -332,10 +332,9 @@ async function videoList(all) {
 routes.home = async () => {
   const [ps, b] = await Promise.all([api("/projects"), api("/billing")]);
   const s = b.subscription, done = ps.reduce((a, p) => a + (p.counts?.done || 0), 0);
-  page().innerHTML = head("Hello" + (ME.name ? ", " + ME.name.split(" ")[0] : ""), "let's make reels", "Paste a product link and we make the videos.",
-    s ? `<span class="tag pro">PRO</span>` : `<a class="btn dark" href="#billing">${ic("crown")}Get ${esc(b.plan?.name || "Pro")}</a>`)
-    + `<div class="stack">${createBox(s ? "" : `Free account: you get ${CFG.try_count || 6} blurred reels a link. <a class="link" href="#billing">Get ${esc(b.plan?.name || "Pro")}</a> to make 50 and download them.`)}`
-    + stats([["Products", ps.length, ps.filter(p => !["done", "error"].includes(p.status)).length + " working now"],
+  page().innerHTML = `<div class="band home-band">${createBox(s ? "" : `Free account: ${CFG.try_count || 6} blurred reels a link. <a class="link" href="#billing">Get ${esc(b.plan?.name || "Pro")}</a> to make 50 and download them.`,
+      "Hello" + (ME.name ? ", " + esc(ME.name.split(" ")[0]) : "") + ". Paste a product link")}</div>`
+    + `<div class="stack">` + stats([["Products", ps.length, ps.filter(p => !["done", "error"].includes(p.status)).length + " working now"],
     ["Reels made", done, "all time"],
     ["This month", s ? s.used : 0, s && s.reels ? `of ${s.reels} in your plan` : s ? "no limit" : "free tries only"],
     ["Plan", s ? esc(s.plan) : "Free", s ? "renews " + date(s.ends) : `<a class="link" href="#billing">Upgrade</a>`]])
@@ -346,14 +345,17 @@ routes.home = async () => {
 };
 routes.videos = async () => {
   const { ps, draw } = await videoList();
+  const stores = [...new Set(ps.map(p => domain(p.url)))].sort();
   page().innerHTML = head(ADMIN ? "Videos" : "My videos", ADMIN ? "all clients" : "", ADMIN ? `${ps.length} products, free tries included.` : "Every product you made reels for.",
     ADMIN ? `<a class="btn dark" href="#new">${ic("plus")}New</a>` : `<a class="btn dark" href="#home">${ic("plus")}New</a>`)
-    + `<div class="toolbar"><div class="seg" id="seg">${[["all", "All"], ["paid", ADMIN ? "Clients" : "Full"], ["trial", "Free tries"], ["working", "Working"]].map(([k, t], i) => `<button data-f="${k}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div><input id="q" placeholder="Search"></div>
+    + `<div class="toolbar"><div class="seg" id="seg">${[["all", "All"], ["paid", ADMIN ? "Clients" : "Full"], ["trial", "Free tries"], ["working", "Working"]].map(([k, t], i) => `<button data-f="${k}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
+      ${stores.length > 1 ? `<select id="store" aria-label="Store"><option value="">All stores (${stores.length})</option>${stores.map(d => `<option>${esc(d)}</option>`).join("")}</select>` : ""}<input id="q" placeholder="Search products"></div>
     <div class="products" id="plist"></div>`;
   let f = "all";
   draw();
-  $$("#seg button").forEach(b => b.onclick = () => { $$("#seg button").forEach(x => x.classList.remove("on")); b.classList.add("on"); f = b.dataset.f; draw(f, $("#q").value); });
-  $("#q").oninput = e => draw(f, e.target.value);
+  const redraw = () => draw(f, $("#q").value, $("#store")?.value || "");
+  $$("#seg button").forEach(b => b.onclick = () => { $$("#seg button").forEach(x => x.classList.remove("on")); b.classList.add("on"); f = b.dataset.f; redraw(); });
+  $("#q").oninput = redraw; $("#store") && ($("#store").onchange = redraw);
 };
 routes.new = async () => { page().innerHTML = head("New", "reels", "Make reels for one of your clients or for us.") + createBox(); wireCreate(); };
 routes.billing = async (_, q) => {
@@ -445,9 +447,9 @@ if (ADMIN) {
   routes.client = async (id) => {
     const [c, plans] = await Promise.all([api("/admin/clients/" + id), api("/admin/plans")]);
     const s = c.subscription;
-    page().innerHTML = `<a class="back" href="#clients">${ic("back")}Clients</a>`
-      + `<div class="page-head"><div class="who"><span class="avatar" style="width:52px;height:52px;font-size:18px">${esc(initials(c))}</span><div><h1 style="font-size:26px">${esc(c.company || c.name || c.email)}</h1><span>${esc(c.email)}${c.phone ? " · " + esc(c.phone) : ""} · joined ${date(c.created)}</span></div></div>
-        <div class="row"><button class="btn dark" id="pro">${ic("crown")}${s ? "Add a month" : "Switch Pro on"}</button><button class="btn ghost" id="more">More</button></div></div>`
+    page().innerHTML = `<div class="band"><a class="back" href="#clients">${ic("back")}Clients</a>`
+      + `<div class="page-head" style="margin-top:12px"><div class="who"><span class="avatar" style="font-size:15px">${esc(initials(c))}</span><div><h1>${esc(c.company || c.name || c.email)}</h1><span>${esc(c.email)}${c.phone ? " · " + esc(c.phone) : ""} · joined ${date(c.created)}</span></div></div>
+        <div class="row"><button class="btn dark" id="pro">${ic("crown")}${s ? "Add a month" : "Switch Pro on"}</button><button class="btn ghost" id="more">More</button></div></div></div>`
       + `<div class="stack">${stats([["Plan", s ? `<span class="tag pro">${esc(s.plan)}</span>` : c.disabled ? '<span class="tag r">Switched off</span>' : '<span class="tag">Free</span>', s ? "until " + date(s.ends) : ""], ["Reels this month", s ? s.used : 0, s && s.reels ? "of " + s.reels : ""], ["Reels made", c.reels, c.projects + " products"], ["Paid in total", money(c.paid)]])}
       <div><div class="card-head"><h2>Videos</h2></div><div class="products">${c.projects_list.map(p => projectCard({ ...p, client_email: null })).join("") || `<div class="empty" style="grid-column:1/-1">No videos yet.</div>`}</div></div>
       <div><div class="card-head"><h2>Payments</h2></div>${c.payments.length ? `<div class="table"><table><tr><th>Period</th><th>Plan</th><th>Amount</th><th class="hide-sm">How</th><th></th></tr>${c.payments.map(p => `<tr><td>${date(p.starts)} – ${date(p.ends)}</td><td>${esc(p.plan_name || "")}</td><td class="num">${money(p.amount, p.currency)}</td><td class="hide-sm">${esc(p.method)}${p.note ? ` <span class="mute">· ${esc(p.note)}</span>` : ""}</td><td><button class="btn ghost sm" data-delsub="${p.id}">${ic("trash")}</button></td></tr>`).join("")}</table></div>` : `<div class="empty" style="padding:24px">No payments.</div>`}</div></div>`;
