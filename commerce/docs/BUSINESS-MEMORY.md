@@ -179,7 +179,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Approved Orders list on a phone (since 10 Nov 2026): the phone number in full as plain text; tapping it gives Call (Cloud
   Calling or the phone, recorded for call tracking), WhatsApp and Copy number; a compact page top (title and buttons on one
   line; Filters, sort and Actions in one row). On a computer the list keeps its columns (Date, Invoice, Customer, Note,
-  Products, Tags, Print, Total, Upload, User); the number there also offers Copy number.
+  Products, Print, Total, Upload, User); the number there also offers Copy number.
+  Quieter rows on a computer (19 Dec 2026, the owner's picture: "looks very cluttered … minimal but keeps all the info"; live
+  c7d50ca, its build passed; no SQL): the Shopify or WooCommerce logo beside the order number, the store's own number in grey
+  under it ("Shopify #1014") when it differs, "Manual" as grey text; no WhatsApp icon in the row (the number's menu has WhatsApp
+  and Copy number), a grey line phone icon; no SKU under a product (in its hover text and on the order), "Size 7 · Qty 2"; the
+  date without the year and "19m ago"; copy name shows on the row's hover; the tracking code in the text colour. No Tags column
+  (the owner: "remove tags"): tags are added with Actions → Add tag and found with Filters → Order tags; Web Orders keeps its
+  Tags column. Phone rows unchanged.
 - The order page on a phone (since 10 Nov 2026): the main action full width, the number next to the name (Call / WhatsApp /
   Copy), the Delivery record as one line per courier (no-parcel couriers on one line), then products, address and customer,
   and the activity log last. The computer layout is unchanged.
