@@ -183,7 +183,7 @@ function ProductList({ statuses }: { statuses: Array<Tables<'products'>['status'
       </div>
 
       {sel.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/40 px-3 py-2 text-sm animate-in fade-in-0 slide-in-from-top-1 duration-200">
+        <div className="flex flex-wrap items-center gap-2 rounded-[7px] border bg-muted/40 px-3 py-2 text-sm animate-in fade-in-0 slide-in-from-top-1 duration-200">
           <span className="font-medium">{sel.size} selected</span>
           {adjust && <Button size="sm" onClick={() => setBulk('stock')}><PackagePlus /> Add stock</Button>}
           {manage && <>
@@ -201,7 +201,34 @@ function ProductList({ statuses }: { statuses: Array<Tables<'products'>['status'
             : !rows?.length ? <EmptyState title={statuses.includes('ACTIVE') ? 'No products yet' : 'No inactive products'}
               action={statuses.includes('ACTIVE') && manage ? <Button asChild size="sm"><Link to="/admin/products/new">Add your first product</Link></Button> : undefined} />
               : (
-                <div className="overflow-x-auto">
+                <>
+                {/* Phones: one row per product (picture, name, price, stock, on sale), no sideways scrolling. */}
+                <ul className="divide-y md:hidden">
+                  {rows.map((p) => {
+                    const img = [...p.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.position - b.position)[0]
+                    const active = p.product_variants.filter((v) => v.is_active)
+                    return (
+                      <li key={p.id} className={cn('flex items-center gap-3 px-3 py-2.5', sel.has(p.id) && 'bg-muted/40')}>
+                        {canBulk && <Checkbox checked={sel.has(p.id)} onCheckedChange={() => toggle(p.id)} aria-label={`Select ${p.name}`} />}
+                        <Link to={`/admin/products/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                          {img ? <img src={imageUrl(img.url, 96)} alt="" className="size-12 shrink-0 rounded-[7px] bg-muted object-cover" />
+                            : <span className="grid size-12 shrink-0 place-items-center rounded-[7px] bg-muted text-muted-foreground"><Package className="size-4" /></span>}
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium">{p.name}</span>
+                            <span className="mt-0.5 flex items-center gap-2 text-xs">
+                              <span className="font-medium tabular-nums">{formatMoney(p.price)}</span>
+                              <StockLabel product={p} />
+                            </span>
+                            <span className="block truncate font-mono text-[11px] text-muted-foreground">{p.sku ?? active[0]?.sku ?? ''}{active.length > 1 ? ` · ${active.length} variants` : ''}</span>
+                          </span>
+                        </Link>
+                        <Switch checked={p.status === 'ACTIVE'} disabled={!manage} aria-label={`${p.name} on sale`}
+                          onCheckedChange={(v) => quick.mutate({ id: p.id, changes: { active: v }, label: v ? `${p.name} is live` : `${p.name} is hidden from the store` })} />
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[860px] text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40 text-left text-xs font-medium text-muted-foreground">
@@ -256,6 +283,7 @@ function ProductList({ statuses }: { statuses: Array<Tables<'products'>['status'
                             {show('stock') && (
                               <td className="px-3 py-2.5">
                                 <StockCell product={p} canAdjust={adjust} onDone={refresh} />
+                                <p className="mt-0.5 text-center"><StockLabel product={p} quiet /></p>
                               </td>
                             )}
                             {show('price') && (
@@ -286,6 +314,7 @@ function ProductList({ statuses }: { statuses: Array<Tables<'products'>['status'
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
         {!!rows?.length && (
           <div className="border-t px-3 py-2">
@@ -461,6 +490,17 @@ function InlineMoney({ value, onSave, disabled, label, strong }: { value: number
       {formatMoney(value)}
     </button>
   )
+}
+
+/** In stock / Low stock / Out of stock in words, from what is available across the active variants. */
+function StockLabel({ product, quiet }: { product: AdminProductRow; quiet?: boolean }) {
+  if (!product.track_inventory) return quiet ? null : <span className="text-muted-foreground">Stock not counted</span>
+  const active = product.product_variants.filter((v) => v.is_active)
+  const available = active.reduce((s, v) => s + (v.inventory?.available ?? 0), 0)
+  const low = available <= (product.low_stock_threshold ?? 5)
+  if (available <= 0) return <span className="text-[11px] font-medium text-red-700 dark:text-red-400">Out of stock</span>
+  if (low) return <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">Low · {formatNumber(available)} left</span>
+  return quiet ? null : <span className="text-muted-foreground tabular-nums">{formatNumber(available)} in stock</span>
 }
 
 /** − / + for single-variant products (each tap is a recorded stock adjustment). */

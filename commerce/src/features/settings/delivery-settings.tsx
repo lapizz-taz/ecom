@@ -13,6 +13,9 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
+import { BrandLogoFor } from '@/components/brand/brand-logo'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { listCouriers } from '@/services/couriers'
 import { deleteDeliveryZone, type DeliveryZone, listDeliveryZones, saveDeliveryZone } from '@/services/settings'
 import { NumberSetting, SettingCard, SettingRow, useSettingDraft } from './setting-form'
 
@@ -30,6 +33,7 @@ export function daysText(value: string) {
 export function DeliverySettings() {
   return (
     <div className="grid gap-4">
+      <PreferredCourier />
       <DeliveryZones />
       <DeliveryOptions />
     </div>
@@ -173,6 +177,36 @@ function DeliveryOptions() {
         </SettingRow>
       )}
       <NumberSetting s={s} path={['free_delivery_threshold']} label="Free delivery over" min={0} hint="Order subtotal that unlocks free delivery. 0 turns it off." />
+    </SettingCard>
+  )
+}
+
+/**
+ * The courier the booking window starts on (19 Dec 2026, the owner: "if we select Pathao, the default option will come
+ * Pathao"): settings.couriers.default_courier_id. Any connected courier, Fullfilio Delivery too; "Ask each time" clears it.
+ */
+function PreferredCourier() {
+  const s = useSettingDraft('couriers')
+  const couriers = useQuery({ queryKey: ['couriers', 'active'], queryFn: () => listCouriers(true) })
+  const bookable = (couriers.data ?? []).filter((c) => c.api_enabled)
+  const value = (s.get(['default_courier_id']) as string | null | undefined) ?? ''
+  const gone = value !== '' && couriers.data && !bookable.some((c) => c.id === value)
+  return (
+    <SettingCard setting={s} title="Preferred courier"
+      description="Book courier opens on this courier. You can still pick another one each time you book.">
+      <SettingRow label="Book with" htmlFor="set-preferred-courier"
+        hint={gone ? 'This courier is no longer connected, so the booking window starts on the first connected courier.' : 'Steadfast, Pathao, RedX, Carrybee or Fullfilio Delivery, once connected'}>
+        <Select value={value || 'none'} onValueChange={(v) => s.set(['default_courier_id'], v === 'none' ? null : v)} disabled={!s.canEdit}>
+          <SelectTrigger id="set-preferred-courier" className="w-full border-transparent bg-muted shadow-none"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Ask each time</SelectItem>
+            {bookable.map((c) => (
+              <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><BrandLogoFor value={c.provider} size={16} />{c.name}</span></SelectItem>
+            ))}
+            {gone && <SelectItem value={value}>A courier no longer connected</SelectItem>}
+          </SelectContent>
+        </Select>
+      </SettingRow>
     </SettingCard>
   )
 }

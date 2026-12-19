@@ -110,20 +110,30 @@ export function CancelOwnDeliveryDialog({ orderId, orderNumber, open, onOpenChan
   )
 }
 
+/** Written in each order's history when the delivery method is changed in bulk. */
+const CHANGE_REASON = 'Delivery method changed to another courier'
+
 type BulkRow = { id: string; number: string; courier: string | null; own: boolean; result?: { ok: boolean; text: string } }
 
 /**
  * Approved Orders → selection → Cancel delivery: every selected order's courier booking is cancelled so it can be booked
  * again. Fullfilio Delivery is cancelled in full; for Pathao, Steadfast, RedX and the rest the person first cancels them
  * in that courier's own panel and ticks that here (their connections have no cancel). Each order says what happened.
+ * Change delivery method (mode 'change', 19 Dec 2026, the owner): the same, then "Book with another courier" opens the
+ * booking window for the orders that are free now (it starts on the preferred courier, e.g. Pathao). Orders with no
+ * courier yet need nothing cancelled and go straight to booking.
  */
-export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }: {
+export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone, mode = 'cancel', onRebook }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   orders: Array<{ id: string; number: string; courier: string | null; provider: string | null }>
   onDone?: () => void
+  mode?: 'cancel' | 'change'
+  /** Change mode: the orders ready to book again. */
+  onRebook?: (ids: string[]) => void
 }) {
-  const [reason, setReason] = useState('')
+  const change = mode === 'change'
+  const [reason, setReason] = useState(change ? CHANGE_REASON : '')
   const [confirmed, setConfirmed] = useState(false)
   const [rows, setRows] = useState<BulkRow[] | null>(null)
   const [running, setRunning] = useState(false)
@@ -134,7 +144,7 @@ export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }:
   const close = (o: boolean) => {
     if (running) return
     onOpenChange(o)
-    if (!o) { setRows(null); setReason(''); setConfirmed(false) }
+    if (!o) { setRows(null); setReason(change ? CHANGE_REASON : ''); setConfirmed(false) }
   }
   async function run() {
     setRunning(true)
@@ -142,6 +152,11 @@ export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }:
     setRows(work)
     for (const r of work) {
       let result: BulkRow['result']
+      if (change && !r.courier && !r.own) {
+        result = { ok: true, text: 'Ready to book' }
+        setRows((rs) => rs?.map((x) => (x.id === r.id ? { ...x, result } : x)) ?? null)
+        continue
+      }
       try {
         const res = await cancelDelivery(r.id, reason.trim(), confirmed)
         result = { ok: true, text: res.kind === 'OWN' ? 'Fullfilio Delivery cancelled' : `${res.courier ?? 'Courier'} booking removed` }
@@ -159,10 +174,11 @@ export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }:
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Cancel delivery for {list.length} order{list.length === 1 ? '' : 's'}</DialogTitle>
+          <DialogTitle>{change ? 'Change delivery method for' : 'Cancel delivery for'} {list.length} order{list.length === 1 ? '' : 's'}</DialogTitle>
           <DialogDescription>
-            Takes each order's courier booking off so it can be booked again with any courier. The orders keep their stage.
-            Parcels a courier already picked up are left as they are.
+            {change
+              ? 'Each order\'s courier booking is cancelled first, then you book them with the courier you want (Pathao, Steadfast or another). The orders keep their stage. Parcels a courier already picked up are left as they are.'
+              : 'Takes each order\'s courier booking off so it can be booked again with any courier. The orders keep their stage. Parcels a courier already picked up are left as they are.'}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border p-2 text-sm">
@@ -190,11 +206,18 @@ export function BulkCancelDeliveryDialog({ open, onOpenChange, orders, onDone }:
             )}
           </>
         )}
-        {done && <p className="text-sm text-muted-foreground">{ok} of {list.length} cancelled. Book them again with Book courier.</p>}
+        {done && <p className="text-sm text-muted-foreground">{ok} of {list.length} {change ? 'ready to book' : 'cancelled'}.{change ? '' : ' Book them again with Book courier.'}</p>}
         <DialogFooter>
           <Button variant="ghost" disabled={running} onClick={() => close(false)}>{done ? 'Close' : 'Keep them'}</Button>
           {!rows && (
-            <Button variant="destructive" disabled={reason.trim().length < 3 || running} onClick={() => void run()}>Cancel delivery</Button>
+            <Button variant={change ? 'default' : 'destructive'} disabled={reason.trim().length < 3 || running} onClick={() => void run()}>
+              {change ? 'Cancel and choose courier' : 'Cancel delivery'}
+            </Button>
+          )}
+          {done && change && ok > 0 && onRebook && (
+            <Button onClick={() => { const ids = (rows ?? []).filter((r) => r.result?.ok).map((r) => r.id); close(false); onRebook(ids) }}>
+              Book {ok} with another courier
+            </Button>
           )}
         </DialogFooter>
       </DialogContent>

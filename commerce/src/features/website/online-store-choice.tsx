@@ -59,7 +59,7 @@ export function OnlineStoreChoice() {
   if (!show) return null
   const option = (on: boolean, icon: React.ReactNode, title: string, text: string) => (
     <button type="button" role="radio" aria-checked={open === on} onClick={() => setOpen(on)}
-      className={cn('flex items-start gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:border-foreground/20',
+      className={cn('flex items-start gap-3 rounded-[5px] border bg-card p-3 text-left transition-colors hover:border-foreground/20',
         open === on && 'border-brand ring-1 ring-brand hover:border-brand')}>
       <span className="flex h-7 shrink-0 items-center gap-1">{icon}</span>
       <span><span className="block text-[13px] font-medium">{title}</span><span className="block text-xs text-muted-foreground">{text}</span></span>
@@ -68,7 +68,7 @@ export function OnlineStoreChoice() {
   const ready = open === false || (open === true && SLUG.test(slug) && !problem && !check.isFetching)
 
   return (
-    <section aria-label="Online store" className="rounded-xl border bg-card p-4">
+    <section aria-label="Online store" className="rounded-[7px] border bg-card p-4">
       <h2 className="text-[13px] font-medium">Do you want a Fullfilio online store?</h2>
       <p className="mt-0.5 text-xs text-muted-foreground">Choose once; you can change it later under Sales channels.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup">
@@ -76,7 +76,7 @@ export function OnlineStoreChoice() {
         {option(false, <><BrandLogo brand="shopify" size={24} /><BrandLogo brand="woocommerce" size={24} /></>, 'No, I sell elsewhere', 'Facebook, Shopify or WooCommerce only. No store address is created.')}
       </div>
       {open === true && (
-        <div className="mt-2 grid gap-1.5 rounded-lg border bg-muted/30 p-3">
+        <div className="mt-2 grid gap-1.5 rounded-[5px] border bg-muted/30 p-3">
           <span className="text-[11px] font-medium text-muted-foreground">Your store address</span>
           <div className={cn('flex h-9 items-center overflow-hidden rounded-lg border bg-card text-[13px] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15', problem && 'border-destructive')}>
             {!root && <span className="shrink-0 pl-3 text-muted-foreground">{window.location.host}/s/</span>}

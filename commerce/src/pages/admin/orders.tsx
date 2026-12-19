@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, PackageX, Phone, Plus, Printer, ShieldCheck, ShoppingBag, Tag, Truck, Wallet } from 'lucide-react'
+import { AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, PackageX, Phone, Plus, Printer, Repeat, ShieldCheck, ShoppingBag, Tag, Truck, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
@@ -147,6 +147,8 @@ export function OrdersPage({ view }: { view: View }) {
   const [callDialog, setCallDialog] = useState<{ ids: string[]; code: string } | null>(null)
   const [bookOpen, setBookOpen] = useState(false)
   const [cancelDeliveryOpen, setCancelDeliveryOpen] = useState(false)
+  const [changeDeliveryOpen, setChangeDeliveryOpen] = useState(false)
+  const [rebookIds, setRebookIds] = useState<string[] | null>(null)
   const [exporting, setExporting] = useState(false)
   const [tagOpen, setTagOpen] = useState(false)
   const [dupOpen, setDupOpen] = useState(false)
@@ -243,6 +245,11 @@ export function OrdersPage({ view }: { view: View }) {
   useRealtimeInvalidate('orders', [['orders', 'list'], ['orders', 'queue-counts'], ['orders', 'exchange-count']], !showLeads)
   useEffect(() => { if (orders.data) noteApproved(orders.data.items) }, [orders.data]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Each selected order with its courier now, for Cancel delivery and Change delivery method.
+  const deliveryRows = [...selected].map((id) => {
+    const o = (orders.data?.items ?? []).find((x) => x.id === id)
+    return { id, number: o?.order_number ?? id.slice(0, 8), courier: o?.shipment?.courier ?? null, provider: o?.shipment?.provider ?? null }
+  })
   const refresh = () => {
     setSelected(new Set())
     void queryClient.invalidateQueries({ queryKey: ['orders'] })
@@ -597,6 +604,9 @@ export function OrdersPage({ view }: { view: View }) {
               {(can('orders.update') || can('own_delivery.dispatch')) && (
                 <Button size="sm" variant="outline" onClick={() => setCancelDeliveryOpen(true)}><PackageX /> Cancel delivery</Button>
               )}
+              {(can('orders.update') || can('own_delivery.dispatch')) && can('shipments.manage') && (
+                <Button size="sm" variant="outline" onClick={() => setChangeDeliveryOpen(true)}><Repeat /> Change delivery method</Button>
+              )}
               {can('orders.status') && stageMoves.length > 0 && (
                 <Select value="" onValueChange={(v) => setBulkTarget(v as OrderStatus)}>
                   <SelectTrigger size="sm" className="w-40" aria-label="Move to stage"><SelectValue placeholder="Move to…" /></SelectTrigger>
@@ -688,11 +698,12 @@ export function OrdersPage({ view }: { view: View }) {
             onAdd={(tag) => tagOrders.mutate({ ids: [...selected], add: [tag] }, { onSuccess: () => toast.success(`Tagged ${selected.size} order(s) "${tag}"`) })} />
         </>
       )}
-      <BulkCancelDeliveryDialog open={cancelDeliveryOpen} onOpenChange={setCancelDeliveryOpen} onDone={refresh}
-        orders={[...selected].map((id) => {
-          const o = (orders.data?.items ?? []).find((x) => x.id === id)
-          return { id, number: o?.order_number ?? id.slice(0, 8), courier: o?.shipment?.courier ?? null, provider: o?.shipment?.provider ?? null }
-        })} />
+      <BulkCancelDeliveryDialog open={cancelDeliveryOpen} onOpenChange={setCancelDeliveryOpen} onDone={refresh} orders={deliveryRows} />
+      <BulkCancelDeliveryDialog mode="change" open={changeDeliveryOpen} onOpenChange={setChangeDeliveryOpen} onDone={refresh} orders={deliveryRows}
+        onRebook={(ids) => { setSelected(new Set(ids)); setRebookIds(ids) }} />
+      <BookCourierDialog open={rebookIds !== null} onOpenChange={(o) => { if (!o) setRebookIds(null) }} orderIds={rebookIds ?? []}
+        orderNumber={(id) => orders.data?.items.find((o) => o.id === id)?.order_number ?? id.slice(0, 8)}
+        onDone={refresh} />
       <BookCourierDialog open={bookOpen} onOpenChange={setBookOpen} orderIds={[...selected]}
         orderNumber={(id) => orders.data?.items.find((o) => o.id === id)?.order_number ?? id.slice(0, 8)}
         onDone={refresh} />

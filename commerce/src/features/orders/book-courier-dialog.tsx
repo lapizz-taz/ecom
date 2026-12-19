@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { bookedParcels, bookShipments, courierConfig, listCouriers, type ParcelCourier } from '@/services/couriers'
+import { getSettings } from '@/services/settings'
 
 type RowStatus = 'QUEUED' | 'UPLOADING' | 'SUCCESS' | 'FAILED' | 'SKIPPED' | 'STOPPED'
 interface Row { id: string; status: RowStatus; tracking: string | null; message: string; courier?: Pick<ParcelCourier, 'provider' | 'tracking_url_template'> | null }
@@ -21,6 +22,12 @@ const STATUS: Record<RowStatus, { label: string; className: string }> = {
   FAILED: { label: 'Failed', className: 'bg-transparent text-foreground ring-1 ring-foreground/60 ring-inset' },
   SKIPPED: { label: 'Skipped', className: 'bg-foreground/10 text-foreground' },
   STOPPED: { label: 'Stopped', className: 'bg-muted text-muted-foreground' },
+}
+
+/** The preferred courier's id from Settings → Delivery (settings.couriers.default_courier_id), when it can book now. */
+export function preferredCourier(settings: Record<string, Record<string, unknown>> | undefined, connected: Array<{ id: string }>) {
+  const id = settings?.couriers?.default_courier_id
+  return typeof id === 'string' && connected.some((c) => c.id === id) ? id : undefined
 }
 
 /** Parcels sent at the same time: quick, and still gentle on the courier's API. */
@@ -49,9 +56,12 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
 }) {
   const couriers = useQuery({ queryKey: ['couriers', 'active'], queryFn: () => listCouriers(true), enabled: open })
   const connected = (couriers.data ?? []).filter((c) => c.api_enabled)
+  // The business's preferred courier (Settings → Delivery) is chosen first, unless this window was opened for a courier.
+  const settings = useQuery({ queryKey: ['settings'], queryFn: getSettings, enabled: open, staleTime: 60_000 })
+  const preferred = preferredCourier(settings.data, connected)
   const [courierId, setCourierId] = useState(preset ?? '')
-  useEffect(() => { if (open && preset) setCourierId(preset) }, [open, preset])
-  const chosen = connected.find((c) => c.id === courierId) ?? connected[0]
+  useEffect(() => { if (open) setCourierId(preset ?? '') }, [open, preset])
+  const chosen = connected.find((c) => c.id === courierId) ?? connected.find((c) => c.id === preferred) ?? connected[0]
   // Pathao: pick the pickup store for this batch (the default store unless changed).
   const cfg = courierConfig(chosen)
   const stores = (chosen?.provider === 'pathao' || chosen?.provider === 'redx') ? (cfg.stores ?? []).filter((s) => s.active || s.id === cfg.store_id) : []
@@ -155,7 +165,7 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
               <div className="grid gap-2 sm:grid-cols-2">
                 <Select value={chosen?.id} onValueChange={(v) => { setCourierId(v); setStoreId('') }}>
                   <SelectTrigger aria-label="Courier" className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>{connected.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><BrandLogoFor value={c.provider} size={18} />{c.name}</span></SelectItem>)}</SelectContent>
+                  <SelectContent>{connected.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><BrandLogoFor value={c.provider} size={18} />{c.name}{c.id === preferred && <span className="text-muted-foreground">· preferred</span>}</span></SelectItem>)}</SelectContent>
                 </Select>
                 {stores.length > 1 && (
                   <Select value={store} onValueChange={(v) => { if (v) setStoreId(v) }}>

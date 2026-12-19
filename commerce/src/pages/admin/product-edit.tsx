@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft, Boxes, ClipboardList, Image as ImageIcon, ImagePlus, Link2, Package, Plus, Search as SearchIcon, Tag, Trash2, Truck, Wallet, Wand2, X,
+  ArrowLeft, Boxes, ClipboardList, ExternalLink, Eye, Image as ImageIcon, ImagePlus, Link2, Package, Plus, Search as SearchIcon, Tag, Trash2, Truck, Wallet, Wand2, X,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
@@ -18,7 +18,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
-import { formatMoney, slugify, toNumber } from '@/lib/format'
+import { formatMoney, formatNumber, slugify, toNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { SeoFields, type SeoEditorState, useSeoEditor } from '@/features/seo/seo-editor'
 import { useWebsiteMode } from '@/features/storefront/website-off'
@@ -169,111 +169,146 @@ export default function ProductEditPage() {
   const e = form.formState.errors
   const inventoryByVariant = new Map((product.data?.product_variants ?? []).map((v) => [v.id, v.inventory]))
 
+  const name = form.watch('name')
+  const status = form.watch('status')
+  const mainImage = product.data ? [...product.data.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.position - b.position)[0] : undefined
+  const saved = product.data
+  const activeVariants = (saved?.product_variants ?? []).filter((v) => v.is_active)
+  const onHand = activeVariants.reduce((n, v) => n + (v.inventory?.on_hand ?? 0), 0)
+  const dirty = form.formState.isDirty || pending.length > 0 || seo.dirty
+
   return (
     <form onSubmit={form.handleSubmit((v) => save.mutate(v))} className="space-y-4 pb-24" noValidate>
+      {/* The product at a glance: its picture, name, code, stock and where it shows, with the status beside it. */}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="icon-sm" variant="ghost" asChild><Link to="/admin/products" aria-label="Back to products"><ArrowLeft /></Link></Button>
+        {mainImage
+          ? <img src={imageUrl(mainImage.url, 96) ?? mainImage.url} alt="" className="size-11 shrink-0 rounded-[7px] border bg-muted object-cover" />
+          : <span className="grid size-11 shrink-0 place-items-center rounded-[7px] border bg-muted text-muted-foreground"><Package className="size-5" /></span>}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-medium">{isNew ? 'New product' : 'Edit product'}</h1>
-          {!isNew && <p className="truncate text-xs text-muted-foreground">{product.data?.name}</p>}
+          <h1 className="truncate text-lg font-medium">{isNew ? (name.trim() || 'New product') : (name.trim() || saved?.name)}</h1>
+          <p className="truncate text-xs text-muted-foreground">
+            {isNew ? 'Fill in the name and price, then Create product'
+              : [saved?.sku, `${activeVariants.length} variant${activeVariants.length === 1 ? '' : 's'}`,
+                  saved?.track_inventory ? `${formatNumber(onHand)} in stock` : 'Stock not counted'].filter(Boolean).join(' · ')}
+          </p>
         </div>
-        <Controller control={form.control} name="status" render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange} disabled={!canEdit}>
-            <SelectTrigger size="sm" className="w-36"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="ARCHIVED">Archived</SelectItem></SelectContent>
-          </Select>
-        )} />
+        <span className={cn('inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-1 text-xs', status === 'ACTIVE' ? 'text-foreground' : 'text-muted-foreground')}>
+          <span className={cn('size-1.5 rounded-full', status === 'ACTIVE' ? 'bg-emerald-600' : status === 'DRAFT' ? 'bg-amber-500' : 'bg-muted-foreground/50')} />
+          {STATUS_LABEL[status]}
+        </span>
+        {!isNew && own && saved?.status === 'ACTIVE' && (
+          <Button type="button" size="sm" variant="outline" asChild><a href={`/product/${saved.slug}`} target="_blank" rel="noreferrer"><ExternalLink /> View on store</a></Button>
+        )}
       </div>
       {save.error && <p className="rounded-md border border-foreground/30 p-3 text-sm">{toUserMessage(save.error)}</p>}
 
-      <fieldset disabled={!canEdit} className="space-y-4">
-        <Section icon={<Package />} title="Product">
-          <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-            <Field label="Product name" htmlFor="p-name" error={e.name?.message} required><Input id="p-name" {...form.register('name')} placeholder="e.g. Premium Cotton Panjabi" /></Field>
-            <Field label="Product code (SKU)" htmlFor="p-sku"><Input id="p-sku" {...form.register('sku')} placeholder="PJ-101" /></Field>
-          </div>
-        </Section>
+      <fieldset disabled={!canEdit} className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* What the customer sees and what it costs. */}
+        <div className="grid min-w-0 gap-4">
+          <Section icon={<Package />} title="Product">
+            <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+              <Field label="Product name" htmlFor="p-name" error={e.name?.message} required><Input id="p-name" {...form.register('name')} placeholder="e.g. Premium Cotton Panjabi" /></Field>
+              <Field label="Product code (SKU)" htmlFor="p-sku"><Input id="p-sku" {...form.register('sku')} placeholder="PJ-101" /></Field>
+            </div>
+            <Field label="Short description" htmlFor="p-short" error={e.short_description?.message} hint="One or two lines under the price on the product page">
+              <Textarea id="p-short" rows={2} {...form.register('short_description')} />
+            </Field>
+            <Field label="Long description" htmlFor="p-desc"><Textarea id="p-desc" rows={6} {...form.register('description')} /></Field>
+          </Section>
 
-        <Section icon={<Wallet />} title="Pricing">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Cost price" htmlFor="p-cost" error={e.cost_price?.message}><MoneyInput id="p-cost" {...form.register('cost_price')} /></Field>
-            <Field label="Sell price" htmlFor="p-price" error={e.price?.message} required><MoneyInput id="p-price" {...form.register('price')} /></Field>
-            <Field label="Website regular price" htmlFor="p-compare" hint="Shown crossed out when higher"><MoneyInput id="p-compare" {...form.register('compare_at_price')} /></Field>
-          </div>
-          <ProfitBar control={form.control} />
-        </Section>
+          <Section icon={<ImageIcon />} title="Pictures" description="The first picture is the main one, shown in lists and orders">
+            {isNew || !product.data
+              ? <PendingImages pending={pending} setPending={setPending} canEdit={canEdit} />
+              : <SavedImages product={product.data} canEdit={canEdit} />}
+          </Section>
 
-        <Section icon={<Boxes />} title="Inventory">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Alert quantity" htmlFor="p-low" hint="Warn when stock falls to this"><Input id="p-low" type="number" min="0" {...form.register('low_stock_threshold')} placeholder="5" /></Field>
-            <Toggle control={form.control} name="track_inventory" label="Manage stock" detail="Count stock and stop overselling" />
+          <Section icon={<Wallet />} title="Price">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Sell price" htmlFor="p-price" error={e.price?.message} required><MoneyInput id="p-price" {...form.register('price')} /></Field>
+              <Field label="Cost price" htmlFor="p-cost" error={e.cost_price?.message} hint="What it costs you"><MoneyInput id="p-cost" {...form.register('cost_price')} /></Field>
+              <Field label="Regular price" htmlFor="p-compare" hint="Shown crossed out when higher"><MoneyInput id="p-compare" {...form.register('compare_at_price')} /></Field>
+            </div>
+            <ProfitBar control={form.control} />
+          </Section>
+
+          <Section icon={<Boxes />} title="Stock and variants" description="Sizes and colours, each with its own code, price and stock">
+            <VariantsEditor form={form} variants={variants} isNew={isNew} canEdit={canEdit} inventoryByVariant={inventoryByVariant} />
+          </Section>
+
+          {isNew && own && (
+            <Section icon={<SearchIcon />} title="Search engine listing">
+              <Field label="URL handle" htmlFor="p-slug" hint={`/product/${form.watch('slug') || slugify(form.watch('name') || '')}`}><Input id="p-slug" {...form.register('slug')} /></Field>
+              <p className="text-xs text-muted-foreground">The SEO title and description follow your SEO settings. After the product is created you can preview and change them here.</p>
+            </Section>
+          )}
+        </div>
+
+        {/* How it is sold: status, where it is listed, stock rules and shipping. */}
+        <div className="grid min-w-0 gap-4">
+          <Section icon={<Eye />} title="Status">
+            <Controller control={form.control} name="status" render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger aria-label="Status" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Active: on sale</SelectItem>
+                  <SelectItem value="DRAFT">Draft: not on sale yet</SelectItem>
+                  <SelectItem value="ARCHIVED">Archived: hidden</SelectItem>
+                </SelectContent>
+              </Select>
+            )} />
             <Toggle control={form.control} name="is_featured" label="Featured product" detail="Shown on the home page" />
-          </div>
-          <Toggle control={form.control} name="requires_production" label="Made to order" detail="Goes to production after it is ordered" />
-          <VariantsEditor form={form} variants={variants} isNew={isNew} canEdit={canEdit} inventoryByVariant={inventoryByVariant} />
-        </Section>
+          </Section>
 
-        <Section icon={<ImageIcon />} title="Media & images">
-          {isNew || !product.data
-            ? <PendingImages pending={pending} setPending={setPending} canEdit={canEdit} />
-            : <SavedImages product={product.data} canEdit={canEdit} />}
-        </Section>
-
-        <Section icon={<Tag />} title="Catalog info">
-          <Field label="Short description" htmlFor="p-short" error={e.short_description?.message} hint="One or two lines under the price on the product page">
-            <Textarea id="p-short" rows={2} {...form.register('short_description')} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <Section icon={<Tag />} title="Organise">
             <Controller control={form.control} name="category_id" render={({ field }) => (
-              <Field label="Main category">
-                <CategorySelect value={field.value} onChange={field.onChange} />
+              <Field label="Main category"><CategorySelect value={field.value} onChange={field.onChange} /></Field>
+            )} />
+            <Controller control={form.control} name="extra_category_ids" render={({ field }) => (
+              <Field label="More categories" hint="The product also shows in these">
+                <MultiCategory value={field.value} onChange={field.onChange} exclude={form.getValues('category_id')} canEdit={canEdit} />
               </Field>
             )} />
             <Field label="Brand" htmlFor="p-brand"><Input id="p-brand" {...form.register('brand')} /></Field>
-          </div>
-          <Controller control={form.control} name="extra_category_ids" render={({ field }) => (
-            <Field label="Additional categories" hint="The product also shows in these">
-              <MultiCategory value={field.value} onChange={field.onChange} exclude={form.getValues('category_id')} canEdit={canEdit} />
-            </Field>
-          )} />
-          <Field label="Long description" htmlFor="p-desc"><Textarea id="p-desc" rows={6} {...form.register('description')} /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Tags" htmlFor="p-tags" hint="Comma separated"><Input id="p-tags" {...form.register('tags')} /></Field>
             <Field label="Option names" htmlFor="p-options" hint="e.g. Size, Color"><Input id="p-options" {...form.register('option_names')} /></Field>
-          </div>
-        </Section>
-
-        <Section icon={<Truck />} title="Shipping specs">
-          <Controller control={form.control} name="weight_grams" render={({ field }) => (
-            <Field label="Product weight" hint="Used for courier charges by weight"><WeightInput value={field.value} onChange={field.onChange} /></Field>
-          )} />
-        </Section>
-
-        <Section icon={<ClipboardList />} title="Extra details">
-          <Field label="Default shipping note" htmlFor="p-ship" hint="Shown to customers, e.g. “Ships in 2–3 days”"><Textarea id="p-ship" rows={2} {...form.register('shipping_note')} /></Field>
-          <Field label="Warranty policy" htmlFor="p-warranty" hint="Shown on the product page"><Textarea id="p-warranty" rows={2} {...form.register('warranty')} /></Field>
-          <Field label="Internal admin note" htmlFor="p-admin" hint="Staff only — never shown to customers"><Textarea id="p-admin" rows={2} {...form.register('admin_note')} /></Field>
-        </Section>
-
-        {isNew && own && (
-          <Section icon={<SearchIcon />} title="Search engine listing">
-            <Field label="URL handle" htmlFor="p-slug" hint={`/product/${form.watch('slug') || slugify(form.watch('name') || '')}`}><Input id="p-slug" {...form.register('slug')} /></Field>
-            <p className="text-xs text-muted-foreground">The SEO title and description follow your SEO settings. After the product is created you can preview and change them here.</p>
           </Section>
-        )}
+
+          <Section icon={<Boxes />} title="Stock rules">
+            <Toggle control={form.control} name="track_inventory" label="Manage stock" detail="Count stock and stop overselling" />
+            <Toggle control={form.control} name="requires_production" label="Made to order" detail="Goes to production after it is ordered" />
+            <Field label="Low stock alert at" htmlFor="p-low" hint="Warn when stock falls to this"><Input id="p-low" type="number" min="0" {...form.register('low_stock_threshold')} placeholder="5" /></Field>
+          </Section>
+
+          <Section icon={<Truck />} title="Shipping">
+            <Controller control={form.control} name="weight_grams" render={({ field }) => (
+              <Field label="Weight" hint="Used for courier charges by weight"><WeightInput value={field.value} onChange={field.onChange} /></Field>
+            )} />
+            <Field label="Shipping note" htmlFor="p-ship" hint="Shown to customers, e.g. “Ships in 2–3 days”"><Textarea id="p-ship" rows={2} {...form.register('shipping_note')} /></Field>
+          </Section>
+
+          <Section icon={<ClipboardList />} title="More details">
+            <Field label="Warranty" htmlFor="p-warranty" hint="Shown on the product page"><Textarea id="p-warranty" rows={2} {...form.register('warranty')} /></Field>
+            <Field label="Note for your team" htmlFor="p-admin" hint="Never shown to customers"><Textarea id="p-admin" rows={2} {...form.register('admin_note')} /></Field>
+          </Section>
+        </div>
       </fieldset>
       {!isNew && own && <SeoSection seo={seo} />}
 
       {canEdit && (
         <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
-          <Button type="button" variant="ghost" asChild><Link to="/admin/products">Cancel</Link></Button>
-          {seo.dirty && <span className="mr-auto text-xs text-muted-foreground">SEO changes are saved with the product</span>}
+          <span className={cn('mr-auto text-xs', dirty ? 'text-foreground' : 'text-muted-foreground')}>
+            {dirty ? (seo.dirty ? 'Unsaved changes (SEO is saved with the product)' : 'Unsaved changes') : isNew ? '' : 'All changes saved'}
+          </span>
+          <Button type="button" variant="ghost" asChild><Link to="/admin/products">{dirty ? 'Discard' : 'Back'}</Link></Button>
           <Button type="submit" disabled={save.isPending}>{save.isPending && <Spinner />} {isNew ? 'Create product' : 'Save changes'}</Button>
         </div>
       )}
     </form>
   )
 }
+
+const STATUS_LABEL = { ACTIVE: 'Active', DRAFT: 'Draft', ARCHIVED: 'Archived' } as const
 
 function SeoSection({ seo }: { seo: SeoEditorState }) {
   return (
@@ -287,11 +322,14 @@ function SeoSection({ seo }: { seo: SeoEditorState }) {
   )
 }
 
-function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+function Section({ icon, title, description, children }: { icon: ReactNode; title: string; description?: string; children: ReactNode }) {
   return (
-    <Card className="gap-0 py-0">
-      <div className="flex items-center gap-2 border-b px-5 py-3 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">{icon}{title}</div>
-      <CardContent className="space-y-4 py-5">{children}</CardContent>
+    <Card className="min-w-0 gap-0 py-0">
+      <div className="border-b px-4 py-3">
+        <p className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">{icon}{title}</p>
+        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+      </div>
+      <CardContent className="space-y-4 py-4">{children}</CardContent>
     </Card>
   )
 }
