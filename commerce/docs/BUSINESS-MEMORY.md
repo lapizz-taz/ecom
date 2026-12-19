@@ -1418,6 +1418,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     does (Fullfilio Delivery in full; Pathao and the rest after the "already cancelled in their panel" tick), orders with no
     courier go straight through, then "Book N with another courier" opens the booking window for those orders on the preferred
     courier. Not clicked through in a browser: the local Cloudflare copy cannot load Approved Orders (also without this change).
+    Both bulk delivery actions (this and 18 Dec's Cancel delivery) had been put in the bar only All orders shows; since live f9d520f
+    (19 Dec 2026, the owner's screenshot "in this action there is no change delivery method and cancel delivery"; build passed)
+    they are in Approved Orders → Actions → Courier, under Book courier (`ApprovedActionsMenu` in `approved-actions.tsx`).
   - Products list on a phone: one row per product (picture, name, price, stock in words, the on-sale switch), no table; stock
     reads "Low · 3 left" or "Out of stock" on computers too (`StockLabel` in `products.tsx`).
   - A product's page (`product-edit.tsx`): two columns on a computer (left: name, code, descriptions, Pictures, Price with the
