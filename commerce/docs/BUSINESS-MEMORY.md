@@ -1743,6 +1743,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     the order they answer (arrows, 1st, 2nd …; the next answers when one fails), each marked Lower, Mid or Higher cost. Add a model:
     pick the provider, pick a model from the provider's own list (lower cost first, `model-catalog.ts`), Check & add (a real request,
     then the practice chat; one that fails it is added switched off). Provider keys are set once per provider below.
+  - A store's own AI models (19 Dec 2026, the owner: "this store will only use Opus 5.5 or Haiku 5.5"; published 19 Dec 2026, live
+    0e34283, its build passed; SQL 55 `20261231004300_ai_store_models.sql`, safe to run again, run after SQL 54, handed to the owner as
+    a copy page): Super Admin → Credits & Wallets → AI replies → Stores → "AI models" column → Change: All models (the list above, in
+    its order; the default) or Only these models (tick one or more). A store on Only these is answered by its ticked models alone, in
+    the platform's order, even one switched off for the other stores ("off for the other stores"); no other model ever answers it, and
+    with none usable (no key, removed from the list) it gets no AI answer (the store-safe failure, chat to Unreplied). Super Admin
+    only (like Owner plan), written to the audit log (ai.store_models, with a note). merchants.ai_models (1 to 20 "PROVIDER:model"
+    keys, null = all), platform_ai_models, ai_store_models (the server, per store; `storeModels` in `runner.ts`, `storeRows` in
+    `providers.ts`). Before SQL 55 is run every store uses all models. Tests: `ai-store-models.test.ts` (2), `providers.test.ts`.
   - Super Admin → AI Chats (`/super-admin/ai-chats`, support view, only the stores the employee may see): a store's chats with the AI,
     each AI reply labelled with the model that wrote it, team and automation replies, and the tries that failed with the real error.
     Opening a chat is written to the audit log (ai.chat_view).
