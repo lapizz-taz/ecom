@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import {
-  CheckCheck, ClipboardList, Copy, Download, FileText, ListChecks, MoreVertical, Printer, RefreshCw, Sheet, Tag, Truck, X,
+  CheckCheck, ClipboardList, Copy, Download, FileText, ListChecks, MoreVertical, PackageX, Printer, RefreshCw, Repeat, Sheet, Tag, Truck, X,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -33,6 +33,10 @@ export type ActionsMenuProps = {
   onMove: (to: OrderStatus) => void
   onPrint: (kind: 'invoice' | 'label' | 'picking' | 'sheet') => void
   onBook: () => void
+  /** Cancel the selected orders' courier bookings (Fullfilio Delivery, Pathao and the rest). */
+  onCancelDelivery?: () => void
+  /** Cancel them, then book them with another courier (the preferred one first). */
+  onChangeDelivery?: () => void
   onRefreshCourier: () => void
   refreshing: boolean
   onTag: () => void
@@ -105,6 +109,12 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
             <DropdownMenuSeparator />
             <Section>Courier</Section>
             {p.can('shipments.manage') && <Tile icon={Truck} label="Book courier" disabled={none} onSelect={p.onBook} />}
+            {p.onChangeDelivery && (p.can('orders.update') || p.can('own_delivery.dispatch')) && p.can('shipments.manage') && (
+              <Tile icon={Repeat} label="Change delivery method" disabled={none} onSelect={p.onChangeDelivery} />
+            )}
+            {p.onCancelDelivery && (p.can('orders.update') || p.can('own_delivery.dispatch')) && (
+              <Tile icon={PackageX} label="Cancel delivery" disabled={none} onSelect={p.onCancelDelivery} />
+            )}
             <DropdownMenuItem onSelect={(e) => { e.preventDefault(); p.onRefreshCourier() }} disabled={p.refreshing} className="gap-2">
               {p.refreshing ? <Spinner className="size-4" /> : <RefreshCw className="size-4 text-muted-foreground" />} Refresh courier status
             </DropdownMenuItem>

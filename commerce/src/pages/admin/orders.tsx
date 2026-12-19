@@ -550,7 +550,7 @@ export function OrdersPage({ view }: { view: View }) {
               <ApprovedActionsMenu
                 selected={selected.size} total={orders.data?.total ?? 0} selectingAll={selectingAll} onSelectAll={() => void selectAll()}
                 onClear={() => setSelected(new Set())} can={can} moves={stageMoves} onMove={setBulkTarget} onPrint={printSelected}
-                onBook={() => setBookOpen(true)} onRefreshCourier={() => refreshCourier.mutate()} refreshing={refreshCourier.isPending}
+                onBook={() => setBookOpen(true)} onCancelDelivery={() => setCancelDeliveryOpen(true)} onChangeDelivery={() => setChangeDeliveryOpen(true)} onRefreshCourier={() => refreshCourier.mutate()} refreshing={refreshCourier.isPending}
                 onTag={() => setTagOpen(true)} onExport={() => void exportCsv()} exporting={exporting} onDuplicates={() => setDupOpen(true)} />
             )}
           </div>
