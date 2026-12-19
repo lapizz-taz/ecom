@@ -400,7 +400,7 @@ if (ADMIN) {
     const o = await api("/admin/overview");
     const inc = o.income.map(i => money(i.s, i.currency)).join(" + ") || money(0);
     const max = Math.max(1, ...o.signups);
-    const svc = [["MetaMuse video", o.muse], ["Claude scripts", o.claude], ["Card payments (Stripe)", o.card]];
+    const svc = [["MetaMuse video", o.muse], ["Card payments (Stripe)", o.card]];
     page().innerHTML = head("Overview", "of your business", "Clients, money and videos at a glance.", `<a class="btn dark" href="#clients">${ic("plus")}Add client</a>`)
       + `<div class="stack">` + stats([["Clients", o.clients, `+${o.new_7d} in 7 days`], ["Paying now", o.paying, o.clients ? Math.round(o.paying / o.clients * 100) + "% of clients" : ""], ["Income, 30 days", inc], ["Reels made", o.reels, `${o.reels_30d} in 30 days`]])
       + `<div class="two"><div class="card"><div class="card-head"><h2>New clients <span class="fade">14 days</span></h2></div>
@@ -517,7 +517,6 @@ if (ADMIN) {
         <div class="grid2">${text("muse_base_url", "API address")}${text("muse_model", "Model")}
         <div class="field"><label>Use AI clips</label><select name="muse_mode">${[["off", "Off: photos only"], ["hook", "First scene of each reel"], ["all", "Every scene"]].map(([k, t]) => `<option value="${k}" ${v.muse_mode === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
         ${text("muse_clips", "Clips per product", "Shared between its reels, to keep the cost down.", "number")}${text("muse_seconds", "Seconds per clip", "", "number")}</div></div>
-      <div class="card"><div class="card-head"><h2>Claude <span class="fade">scripts</span></h2>${v._claude ? '<span class="tag g">Connected</span>' : '<span class="tag">Built-in writer</span>'}</div>${secret("anthropic_api_key", "Anthropic API key", "Optional. Better, more varied scripts. Without it the built-in writer is used.")}</div>
       <div class="card"><div class="card-head"><h2>Stripe <span class="fade">card payments</span></h2>${v._card ? '<span class="tag g">Connected</span>' : '<span class="tag o">Off: Pro is switched on by hand</span>'}</div>
         ${secret("stripe_secret_key", "Secret key", "sk_live_… from the Stripe dashboard → Developers → API keys.")}
         ${secret("stripe_webhook_secret", "Webhook signing secret", `Add the endpoint <code>${location.origin}/api/r/billing/webhook</code> (events checkout.session.completed and invoice.paid), then paste its whsec_… here.`)}</div>`;
