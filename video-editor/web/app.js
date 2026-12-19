@@ -30,7 +30,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 // ---------- health ----------
 api("/api/health").then(h => {
-  $("#health").textContent = `Speech: ${h.parakeet ? "Parakeet (English) + " : ""}Whisper ${h.whisper || "missing"} · ` +
+  if (!h.whisper) {   // English-only install: no Bangla speech model
+    const sel = $("#language"); sel.innerHTML = '<option value="en">English</option>'; sel.disabled = true;
+  }
+  $("#health").textContent = `Speech: ${h.parakeet ? "Parakeet (English) + " : ""}${h.whisper ? "Whisper " + h.whisper + " (Bangla)" : "English only"} · ` +
     (h.claude ? "Claude reads unusual change requests" : "Change requests: built-in rules");
 }).catch(() => {});
 

@@ -27,11 +27,17 @@ ant auth login   # or set ANTHROPIC_API_KEY
 
 ## On Render
 
-The `Dockerfile` bakes in ffmpeg, tesseract, the models and the fonts (an image of about 1.6 GB).
-Create a Web Service with runtime Docker and root directory `video-editor`, and set `APP_PASSWORD`:
-the browser then asks for it (any user name). It needs 4 GB of memory (the Pro plan, 2 CPUs: about
-2.5 GB at peak, a one-minute edit in about 3.5 minutes). Projects live in `/data`; without a
-persistent disk mounted there they are lost when the service restarts or redeploys.
+The `Dockerfile` bakes in ffmpeg, tesseract, the models and the fonts. Create a Web Service with
+runtime Docker and root directory `video-editor`, and set `APP_PASSWORD`: the browser then asks for
+it (any user name).
+
+- English only (the default image, about 1 GB): needs 2 GB of memory (the Standard plan). Measured
+  at 2 GB and 1 CPU: 1.4 GB at peak, a one-minute edit in about 6.5 minutes.
+- English and Bangla: set the environment variable `WHISPER=turbo` before the build. Needs 4 GB
+  (the Pro plan, 2 CPUs: 2.5 GB at peak, a one-minute edit in about 3.5 minutes).
+
+Projects live in `/data`; without a persistent disk mounted there they are lost when the service
+restarts or redeploys. `VE_CPUS` overrides the CPU count the app detects.
 
 ## How it works
 

@@ -15,8 +15,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # models and fonts (the download half of setup.sh), in their own layer so code changes rebuild fast
+# English only by default (fits a 2 GB server). For Bangla captions too, build with WHISPER=turbo
+# (needs about 4 GB of memory).
+ARG WHISPER=none
 COPY setup.sh .
-RUN SKIP_VENV=1 bash setup.sh \
+RUN SKIP_VENV=1 WHISPER=$WHISPER bash setup.sh \
     && find models -name "*.onnx" ! -name "*int8*" -path "*whisper*" -delete \
     && rm -rf models/*/test_wavs
 

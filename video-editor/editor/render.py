@@ -150,6 +150,7 @@ def shot_cmd(sh, src, info, frame, style, W, H, nframes, out):
     vf.append(f"fps={FPS},format=yuv420p")
     return ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}", "-i", src, "-an", "-vf", ",".join(vf),
             "-frames:v", str(nframes), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15",
+            "-threads", str(min(4, transcribe.cpus())), "-filter_threads", "1",
             "-r", str(FPS), out]
 
 
@@ -219,7 +220,7 @@ def render(project, style, aspect, workdir, out_path, progress=lambda p, m="": N
         done[0] += 1
         progress(0.08 + 0.6 * done[0] / len(cmds), f"Cut {done[0]} of {len(cmds)} shots")
 
-    with ThreadPoolExecutor(max_workers=transcribe.cpus()) as ex:
+    with ThreadPoolExecutor(max_workers=transcribe.render_jobs()) as ex:
         list(ex.map(go, cmds))
     lst = os.path.join(workdir, "shots.txt")
     with open(lst, "w") as fh:
@@ -252,7 +253,7 @@ def render(project, style, aspect, workdir, out_path, progress=lambda p, m="": N
     else:
         af = "[1:a]alimiter=limit=0.95[aout]"
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", f"[0:v]{vf}[vout];{af}",
-         "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+         "-map", "[vout]", "-map", "[aout]", "-threads", str(min(4, transcribe.cpus())), "-c:v", "libx264", "-preset", "medium", "-crf", "19",
          # film grain is noise to the encoder; cap the rate at what social apps accept anyway
          "-maxrate", "14M", "-bufsize", "28M",
          "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",

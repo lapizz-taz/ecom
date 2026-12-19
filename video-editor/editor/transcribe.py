@@ -19,20 +19,50 @@ MODELS = os.environ.get("VE_MODELS", os.path.join(ROOT, "models"))
 SR = 16000
 
 
+def _read(path):
+    try:
+        with open(path) as f:
+            return f.read().split()
+    except Exception:
+        return None
+
+
 def cpus() -> int:
-    """CPUs this process may really use: a container's quota, not the host's count."""
+    """CPUs this process may really use: VE_CPUS if set, else the container's quota (cgroup v2 or
+    v1), not the host's count."""
+    if os.environ.get("VE_CPUS", "").isdigit():
+        return max(1, int(os.environ["VE_CPUS"]))
     n = os.cpu_count() or 2
     try:
         n = min(n, len(os.sched_getaffinity(0)))
     except Exception:
         pass
-    try:
-        q, per = open("/sys/fs/cgroup/cpu.max").read().split()
-        if q != "max":
-            n = min(n, max(1, round(int(q) / int(per))))
-    except Exception:
-        pass
+    v2 = _read("/sys/fs/cgroup/cpu.max")
+    if v2 and v2[0] != "max":
+        n = min(n, max(1, round(int(v2[0]) / int(v2[1]))))
+    q, per = _read("/sys/fs/cgroup/cpu/cpu.cfs_quota_us"), _read("/sys/fs/cgroup/cpu/cpu.cfs_period_us")
+    if q and per and int(q[0]) > 0:
+        n = min(n, max(1, round(int(q[0]) / int(per[0]))))
     return max(1, n)
+
+
+def memory_gb() -> float:
+    """Memory this process may use, in GB (the container's limit, else the machine's)."""
+    for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        v = _read(path)
+        if v and v[0].isdigit() and int(v[0]) < 1 << 50:
+            return int(v[0]) / 2**30
+    try:
+        with open("/proc/meminfo") as f:
+            return int(f.readline().split()[1]) / 2**20
+    except Exception:
+        return 4.0
+
+
+def render_jobs() -> int:
+    """Shots rendered at the same time: one per CPU, and about one per 0.7 GB of memory (a 1080p
+    shot's ffmpeg uses up to about 0.5 GB), leaving room for the app itself."""
+    return max(1, min(cpus(), int((memory_gb() - 0.6) / 0.7)))
 
 
 THREADS = cpus()
@@ -310,7 +340,10 @@ def transcribe(path: str, language: str = "auto", progress=None) -> dict:
     audio = load_audio(path)
     dur = len(audio) / SR
     segs = voice_segments(audio)
-    lang = language if language in ("en", "bn") else detect_language(audio, segs)
+    if not _whisper_dir()[0]:
+        lang = "en"   # English-only install (no Whisper): Parakeet does everything
+    else:
+        lang = language if language in ("en", "bn") else detect_language(audio, segs)
     if lang not in ("en", "bn"):
         lang = "en"
     words = []

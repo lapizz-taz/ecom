@@ -14,9 +14,12 @@ B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
 # Whisper turbo (large-v3-turbo): Bangla (and English when Parakeet is missing).
 # Set WHISPER=large-v3 for the most accurate (and slowest) Bangla, or WHISPER=medium for a smaller download.
 W=${WHISPER:-turbo}
-[ -d models/sherpa-onnx-whisper-$W ] || curl -fL $B/sherpa-onnx-whisper-$W.tar.bz2 | tar xj -C models
-# a small Whisper for spoken-language ID (turbo and large-v3 cannot do it in sherpa-onnx)
-[ -d models/sherpa-onnx-whisper-base ] || curl -fL $B/sherpa-onnx-whisper-base.tar.bz2 | tar xj -C models
+# WHISPER=none: English only (no Bangla captions), about 1.1 GB less to download and much less memory
+if [ "$W" != "none" ]; then
+  [ -d models/sherpa-onnx-whisper-$W ] || curl -fL $B/sherpa-onnx-whisper-$W.tar.bz2 | tar xj -C models
+  # a small Whisper for spoken-language ID (turbo and large-v3 cannot do it in sherpa-onnx)
+  [ -d models/sherpa-onnx-whisper-base ] || curl -fL $B/sherpa-onnx-whisper-base.tar.bz2 | tar xj -C models
+fi
 # NVIDIA Parakeet TDT 0.6B v2: English with word timings
 [ -d models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 ] || curl -fL $B/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2 | tar xj -C models
 [ -f models/face_detection_yunet_2023mar.onnx ] || curl -fL -o models/face_detection_yunet_2023mar.onnx \
