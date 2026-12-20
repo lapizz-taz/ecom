@@ -107,6 +107,17 @@ export function siteRobots(origin: string): string {
     `Sitemap: ${origin}/sitemap.xml`, ''].join('\n')
 }
 
+/**
+ * /.well-known/security.txt (RFC 9116): where to report a security problem. Expires is always 180 days
+ * ahead of the request, so the file never lapses (the RFC asks for less than a year).
+ */
+export function siteSecurityTxt(origin: string, now = Date.now()): string {
+  const expires = new Date(now + 180 * 86_400_000)
+  expires.setUTCHours(0, 0, 0, 0)
+  return [`Contact: ${origin}/contact`, `Expires: ${expires.toISOString()}`, 'Preferred-Languages: en, bn',
+    `Canonical: ${origin}/.well-known/security.txt`, ''].join('\n')
+}
+
 /** llms.txt (llmstxt.org): what Fullfilio is and where its pages are, for AI assistants. */
 export function siteLlms(origin: string): string {
   const line = (path: string) => {

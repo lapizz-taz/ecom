@@ -171,6 +171,21 @@ describe('the Fullfilio website pages', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ kind: 'store', merchant_id: '6ef2d31d-737c-4017-b71e-5013b7a4ecce', name: 'Isolation' })))
     expect((await file('https://atheron.shop/llms.txt')).status).toBe(404)
   })
+
+  it('security.txt says where to report a problem, on the website only, and never lapses', async () => {
+    vi.unstubAllGlobals()
+    const res = await file('https://fullfilio.com/.well-known/security.txt')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toContain('text/plain')
+    const body = await res.text()
+    expect(body).toContain('Contact: https://fullfilio.com/contact')
+    expect(body).toContain('Canonical: https://fullfilio.com/.well-known/security.txt')
+    const expires = Date.parse(/Expires: (\S+)/.exec(body)?.[1] ?? '')
+    expect(expires - Date.now()).toBeGreaterThan(150 * 86_400_000)
+    expect(expires - Date.now()).toBeLessThan(365 * 86_400_000)
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ kind: 'store', merchant_id: '6ef2d31d-737c-4017-b71e-5013b7a4ecce', name: 'Isolation' })))
+    expect((await file('https://atheron.shop/.well-known/security.txt')).status).toBe(404)
+  })
 })
 
 describe('what each page says about itself', () => {

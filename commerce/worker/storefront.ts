@@ -11,7 +11,7 @@
 // answer in time, the plain page is served and the app loads the store itself, with its own
 // loading and error states: never a stand-in store.
 import { database, type DbEnv, INTERNAL_ORIGIN, usesCloudflareDb } from './db/gateway.ts'
-import { isCanonicalHost, pageHead, prerendered, siteLlms, siteOffers, siteOrigin, siteRedirect, siteRobots, siteSitemap, withPage } from './site.ts'
+import { isCanonicalHost, pageHead, prerendered, siteLlms, siteOffers, siteOrigin, siteRedirect, siteRobots, siteSecurityTxt, siteSitemap, withPage } from './site.ts'
 import { PRIVATE_PATH, PRIVATE_ROBOTS, privateHead, type PrivateHead } from '../src/features/site/private-head.ts'
 
 export interface StorefrontEnv extends DbEnv {
@@ -343,7 +343,10 @@ const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const text = (body: string, status = 200, type = 'text/plain; charset=utf-8', maxAge = 300) =>
   new Response(body, { status, headers: { 'Content-Type': type, 'Cache-Control': `public, max-age=${maxAge}` } })
 
-/** robots.txt, sitemap.xml and llms.txt, per address. */
+/** Where to report a security problem (RFC 9116), on the website only. */
+export const SECURITY_TXT = '/.well-known/security.txt'
+
+/** robots.txt, sitemap.xml, llms.txt and security.txt, per address. */
 export async function storefrontFile(req: Request, url: URL, env: StorefrontEnv): Promise<Response> {
   const host = url.host.toLowerCase()
   const isRobots = url.pathname === '/robots.txt'
@@ -352,11 +355,12 @@ export async function storefrontFile(req: Request, url: URL, env: StorefrontEnv)
     if (moved) return moved
     const origin = siteOrigin(env, url)
     if (isRobots) return text(siteRobots(origin))
+    if (url.pathname === SECURITY_TXT) return text(siteSecurityTxt(origin), 200, 'text/plain; charset=utf-8', 3600)
     if (url.pathname === '/llms.txt') return text(siteLlms(origin), 200, 'text/markdown; charset=utf-8', 3600)
     return text(siteSitemap(origin), 200, 'application/xml; charset=utf-8', 3600)
   }
-  // llms.txt is the website's; a store has none.
-  if (url.pathname === '/llms.txt') return text('Not found', 404)
+  // llms.txt and security.txt are the website's; a store has none.
+  if (url.pathname === '/llms.txt' || url.pathname === SECURITY_TXT) return text('Not found', 404)
   let site: Site
   try {
     site = await siteFor(env, host)

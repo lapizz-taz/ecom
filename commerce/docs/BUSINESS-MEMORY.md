@@ -2122,3 +2122,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   `supabase/demo-sample-data.sql`: a fashion shop with 12 products and 60 orders (prefix DEMO) over 30 days.
 - Security: six audits so far (the last one is `docs/SECURITY-AUDIT-RUN-6.md`). Nothing critical or high was found; run 6's
   four medium and nine low findings are fixed and live (database and functions 28 Oct, website and Worker 29 Oct 2026).
+- Security review on pull requests (20 Dec 2026, the owner's ask; commit d9e12ef): Anthropic's claude-code-security-review is
+  installed as the /security-review command (`.claude/commands/security-review.md`, MIT, licence beside it) and as a GitHub
+  workflow (`.github/workflows/security.yml`, the action and checkout pinned to commits, only pull requests from this
+  repository). It runs once the owner adds the CLAUDE_API_KEY repository secret. SECURITY.md says how to report privately
+  (the repository's Security tab). A code review of b62cfdc..HEAD the same day fixed three things (live 4a47558): the
+  district shown twice or ", null" in Approved Orders' address, the unpinned checkout, the template SECURITY.md.
+- Cloudflare Security Center (20 Dec 2026, the owner's screenshot of four insights for fullfilio.com): security.txt is
+  answered by the Worker at /.well-known/security.txt on the website only (`siteSecurityTxt` in `worker/site.ts`: Contact
+  the contact page, Expires always 180 days ahead, Preferred-Languages en, bn, Canonical; stores get 404). The other three
+  are the owner's in the Cloudflare dashboard: AI Labyrinth (safe to turn on); DMARC (p=none to quarantine, then reject,
+  once every sender of fullfilio.com mail passes SPF or DKIM); Bot Fight Mode left off on purpose: on the Free plan it cannot
+  be skipped for paths, and it would challenge the webhooks and API calls that reach fullfilio.com (Meta, Shopify,
+  WooCommerce, couriers, /functions/v1); archive that insight, or on a paid plan use Super Bot Fight Mode with a skip rule.
