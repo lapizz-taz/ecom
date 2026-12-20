@@ -1688,7 +1688,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     By SKU"), then the rest by approval; packing's scan box (scanner or camera) opens the order of a scanned label or parcel barcode
     (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Before SQL 38 printing recorded as before (fallback kept).
     Since live 39f48e9 (20 Dec 2026, the owner: "two options: print sticker by invoice, print sticker grouped by SKU"; build passed;
-    SQL 58 `20261231004600_print_by_invoice.sql`, safe to run again, run after SQL 57, handed to the owner as a copy page): stickers
+    SQL 58 `20261231004600_print_by_invoice.sql`, safe to run again, run after SQL 57, run on the live database by the owner, 20 Dec 2026): stickers
     print By invoice number (1000, 1001, 1002 …, a prefix or an exchange number by its number) or Grouped by SKU (orders holding the same
     products one after another, single-product orders before mixed ones, each group by invoice number); As listed and By product are
     no longer offered (an old choice saved on a computer becomes the nearer one). Approved Orders → Actions → Print has "Sticker by
