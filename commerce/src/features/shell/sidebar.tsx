@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
-import { type CSSProperties, Fragment, type ReactNode, useMemo, useState } from 'react'
+import { Fragment, type ReactNode, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/features/auth/auth-context'
@@ -298,8 +298,6 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
         .map((i) => ({ label: i.label, to: i.to, action: undefined, parent: 'AI Messaging' })))
     : []
 
-  // Each row's place in the menu, for the phone menu's opening (rows come in one after another, .mobile-menu in index.css).
-  let row = 0
   return (
     <nav className={cn('grid gap-5 py-2 text-sm', collapsed ? 'px-2.5' : 'px-3')} aria-label="Admin">
       {!collapsed && (
@@ -337,7 +335,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
         <div key={section.label ?? i} className="grid gap-0.5">
           {/* A heading names the section; the last one (Settings, Support) sits under a hairline instead, and the folded rail shows hairlines only. */}
           {i > 0 && (collapsed || section.divider) && <div className={cn('border-t border-sidebar-border', collapsed ? 'mx-2 mb-1' : 'mx-2.5 -mt-1.5 mb-2')} />}
-          {section.label && !section.divider && !collapsed && <p data-menu-row style={{ '--menu-i': row++ } as CSSProperties} className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{section.label}</p>}
+          {section.label && !section.divider && !collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium text-sidebar-muted">{section.label}</p>}
           {section.items.map((item) => {
             const all = (item.children ?? []).filter((c) => !c.when || c.when(counts))
             // On a computer an item marked `panel` lists its pages in the panel beside the menu (MenuPagesPanel), not under its row.
@@ -370,7 +368,7 @@ function MainNav({ counts, collapsed, onToggleCollapsed, onNavigate, onAction, p
               <button type="button" onClick={() => onAction(item.action!)} className={linkClass}>{inner}</button>
             )
             return (
-              <div key={item.label} data-menu-row style={{ '--menu-i': row++ } as CSSProperties}>
+              <div key={item.label}>
                 {/* One surface per row: hover and the selected step take in the arrow that opens the item's pages. */}
                 <div className={cn('group/row relative flex items-center rounded-lg transition-[background-color,box-shadow] duration-150',
                   active ? 'bg-sidebar-active ring-1 ring-sidebar-border' : 'hover:bg-sidebar-accent')}>

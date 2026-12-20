@@ -659,20 +659,15 @@ html.admin svg.lucide {
   .record-shimmer { animation: none; opacity: 0.4; transform: none; }
 }
 
-/* The admin menu on a phone (20 Dec 2026, the owner: "a nice animation when the menu opens"): the panel glides in on a
-   soft, slowing curve like a phone's own drawer with a soft shadow, and the menu's rows slide in one
-   after another (each row's --menu-i from sidebar.tsx). Closing is quicker. Nothing moves with reduced motion. */
-@keyframes menu-panel-in { from { transform: translateX(-100%); } }
-@keyframes menu-panel-out { to { transform: translateX(-100%); } }
-@keyframes menu-row-in { from { opacity: 0; transform: translateX(-10px); } }
-.mobile-menu[data-state=open] { animation: menu-panel-in 460ms cubic-bezier(0.32, 0.72, 0, 1) both; box-shadow: 12px 0 40px -12px rgb(0 0 0 / 0.35); }
-.mobile-menu[data-state=closed] { animation: menu-panel-out 240ms cubic-bezier(0.4, 0, 1, 1) both; }
-.mobile-menu[data-state=open] [data-menu-row] {
-  animation: menu-row-in 420ms var(--ease-out) both;
-  animation-delay: calc(120ms + min(var(--menu-i, 0), 16) * 24ms);
-}
+/* The website's menu on a phone (20 Dec 2026, the owner: "a nice animation when the home page menu opens"; SiteHeader in
+   features/site/site-chrome.tsx): the plain list unfolds from under the bar on a soft, slowing curve and its links slide in
+   one after another (each link's --menu-i). Nothing moves with reduced motion. */
+@keyframes site-menu-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes site-menu-row-in { from { opacity: 0; transform: translateY(-6px); } }
+.site-menu { animation: site-menu-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.site-menu > * { animation: site-menu-row-in 380ms var(--ease-out) both; animation-delay: calc(80ms + var(--menu-i, 0) * 40ms); }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-menu[data-state=open], .mobile-menu[data-state=closed], .mobile-menu[data-state=open] [data-menu-row] { animation: none; }
+  .site-menu, .site-menu > * { animation: none; }
 }
 
 /* Anything that folds open (Expand in components/ui/expand.tsx, and every <details> in the admin): the height grows on

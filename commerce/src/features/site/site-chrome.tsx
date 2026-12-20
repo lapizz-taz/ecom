@@ -1,5 +1,5 @@
 import { Mail, Menu, X } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 import { Wordmark } from '@/components/brand/logo'
@@ -70,12 +70,12 @@ const FOOTER: Array<[string, Array<[string, string]>]> = [
 ]
 
 /** A site link: in-page anchors scroll on the home page, everything else routes. */
-function SiteLink({ to, className, onClick, children }: { to: string; className?: string; onClick?: () => void; children: ReactNode }) {
+function SiteLink({ to, className, style, onClick, children }: { to: string; className?: string; style?: CSSProperties; onClick?: () => void; children: ReactNode }) {
   const { pathname } = useLocation()
   if (to.startsWith('/#')) {
-    return <a href={pathname === '/' ? to.slice(1) : to} className={className} onClick={onClick}>{children}</a>
+    return <a href={pathname === '/' ? to.slice(1) : to} className={className} style={style} onClick={onClick}>{children}</a>
   }
-  return <Link to={to} className={className} onClick={onClick}>{children}</Link>
+  return <Link to={to} className={className} style={style} onClick={onClick}>{children}</Link>
 }
 
 /**
@@ -114,9 +114,9 @@ export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
         </div>
       </div>
       {menu && (
-        <nav id="site-menu" aria-label="Main" className="grid gap-1 border-t border-(--s-line) bg-(--s-bg) px-5 py-3 text-sm lg:hidden">
-          {NAV.map(([l, h]) => <SiteLink key={l} to={h} onClick={() => setMenu(false)} className="py-2 text-(--s-fg2)">{l}</SiteLink>)}
-          <Link to="/admin/login" onClick={() => setMenu(false)} className="py-2 text-(--s-fg2)">Log in</Link>
+        <nav id="site-menu" aria-label="Main" className="site-menu grid gap-1 border-t border-(--s-line) bg-(--s-bg) px-5 py-3 text-sm lg:hidden">
+          {NAV.map(([l, h], i) => <SiteLink key={l} to={h} onClick={() => setMenu(false)} className="block py-2 text-(--s-fg2)" style={{ '--menu-i': i } as CSSProperties}>{l}</SiteLink>)}
+          <Link to="/admin/login" onClick={() => setMenu(false)} className="py-2 text-(--s-fg2)" style={{ '--menu-i': NAV.length } as CSSProperties}>Log in</Link>
         </nav>
       )}
     </header>

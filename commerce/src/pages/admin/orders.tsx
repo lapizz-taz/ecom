@@ -384,10 +384,8 @@ export function OrdersPage({ view }: { view: View }) {
     {
       key: 'actions', header: '', align: 'right',
       cell: (o) => (
-        <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-          <Button size="sm" variant="outline" className="mr-1 h-7 gap-1 px-2 text-xs" asChild title="Open order: details and activity log">
-            <Link to={`/admin/orders/${o.id}`} aria-label={`Open ${o.order_number}`}><Eye className="size-3.5" /> Open</Link>
-          </Button>
+        <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
+          {/* One menu (19 Dec 2026, the owner): its first item opens the order; the row itself opens it too. */}
           <OrderRowActions orderId={o.id} orderNumber={o.order_number} status={o.status} web={false} message={trackingMessage(o)} ownBooking={ownBookingCancellable(o.shipment)} change={deliveryChange(o.status, o.shipment)} onChanged={refresh} />
         </div>
       ),
@@ -395,14 +393,13 @@ export function OrdersPage({ view }: { view: View }) {
   ] : [
     {
       key: 'order', header: 'Order', primary: true,
-      cell: (o) => (
-        <div className={cn('flex flex-wrap items-center gap-1.5', view === 'web' && 'max-w-56')}>
-          <span className={cn('font-medium', view === 'web' && 'w-full')}>{o.order_number}</span>
-          {view === 'web' && <span className="text-xs font-normal text-muted-foreground" title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>}
+      cell: (o) => view === 'web' ? <WebOrderCell o={o} /> : (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-medium">{o.order_number}</span>
           <ExchangeBadge o={o} />
           {o.source === 'ADMIN' && !exchangeFor(o) && <Badge variant="outline" className="text-[10px]">Manual</Badge>}
-      <StoreBadge o={o} />
-          {view !== 'web' && o.label_printed_at && (
+          <StoreBadge o={o} />
+          {o.label_printed_at && (
             <Badge variant="success" className="gap-0.5 text-[10px]" title={`Label printed ${formatDateTime(o.label_printed_at)}`}><Check className="size-3" /> Printed</Badge>
           )}
           <DuplicateBadge o={o} />
@@ -415,7 +412,7 @@ export function OrdersPage({ view }: { view: View }) {
     ...(view === 'web' ? [] : [{ key: 'date', header: 'Date', cell: (o: OrderListItem) => <span title={formatDateTime(o.created_at)} className="text-muted-foreground">{timeAgo(o.created_at)}</span> }]),
     {
       key: 'customer', header: 'Customer',
-      cell: (o) => <div className="max-w-48"><p className="truncate">{o.customer_name}</p><p className="text-xs text-muted-foreground">{o.customer_phone}<AddressDistrict district={o.shipping_district} address={o.shipping_address} prefix=" · " /></p></div>,
+      cell: (o) => view === 'web' ? <CustomerCell o={o} kind="WEB_ORDER" rate={false} /> : <div className="max-w-48"><p className="truncate">{o.customer_name}</p><p className="text-xs text-muted-foreground">{o.customer_phone}<AddressDistrict district={o.shipping_district} address={o.shipping_address} prefix=" · " /></p></div>,
     },
   ]
   if (view === 'web') {
@@ -764,15 +761,14 @@ function SuccessRateCell({ h, orderId, phone, checking }: { h: OrderListItem['co
   const length = 2 * Math.PI * r
   return (
     <div className="flex items-center gap-2" title={h.checked_at ? `Checked ${formatDateTime(h.checked_at)}` : undefined}>
-      <svg viewBox="0 0 24 24" className="size-7 shrink-0 -rotate-90" aria-hidden>
+      <svg viewBox="0 0 24 24" className="size-6 shrink-0 -rotate-90" aria-hidden>
         <circle cx="12" cy="12" r={r} fill="none" strokeWidth="3" className="stroke-muted" />
         <circle cx="12" cy="12" r={r} fill="none" strokeWidth="3" strokeLinecap="round" className={tone.ring}
           strokeDasharray={`${(length * Math.min(Math.max(rate, 0), 100)) / 100} ${length}`} />
       </svg>
       <div className="text-xs leading-tight tabular-nums">
-        <p>Success: <SuccessRateButton orderId={orderId} phone={phone} rate={rate} className="font-medium" /></p>
-        <p>Order: <span className={cn('font-medium', tone.text)}>{h.delivered}/{counted}</span>
-</p>
+        <p><SuccessRateButton orderId={orderId} phone={phone} rate={rate} className="font-medium" /></p>
+        <p className="text-muted-foreground">{h.delivered}/{counted} delivered</p>
         {!!h.ranges?.length && <p className="text-muted-foreground" title="Couriers that report only a range, not exact parcels">{h.ranges.join(', ')}</p>}
         {h.verdict && <p className="text-muted-foreground">{h.verdict}</p>}
       </div>
@@ -1448,8 +1444,37 @@ function InvoiceCell({ o }: { o: OrderListItem }) {
   )
 }
 
+/**
+ * A web order's number with the store it came from (19 Dec 2026, like Approved Orders): the Shopify or WooCommerce logo
+ * beside it, the store's own number in grey when it differs, how long ago it came, and only the signs that need a look.
+ */
+function WebOrderCell({ o }: { o: OrderListItem }) {
+  const ch = o.sales_channel
+  const storeNo = ch?.number?.replace(/^#+\s*/, '')
+  const sameNo = !storeNo || storeNo.toUpperCase() === o.order_number
+  const storeName = ch ? (ch.platform === 'SHOPIFY' ? 'Shopify' : 'WooCommerce') : ''
+  return (
+    <div className="flex max-w-48 flex-wrap items-center gap-1 text-xs">
+      <p className="flex w-full items-center gap-1.5 text-sm">
+        <span className="font-mono font-medium">{o.order_number}</span>
+        {ch && <span className="inline-flex" title={`${storeName}${sameNo ? '' : ` #${storeNo}`} · ${ch.name}`}><BrandLogoFor value={ch.platform} size={14} /></span>}
+      </p>
+      <p className="w-full text-muted-foreground">
+        <span title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
+        {ch && !sameNo && <> · {storeName} #{storeNo}</>}
+        {o.source === 'ADMIN' && !exchangeFor(o) && <> · Manual</>}
+      </p>
+      <ExchangeBadge o={o} />
+      <DuplicateBadge o={o} />
+      {o.merged_count > 0 && <Badge variant="info" className="gap-0.5 text-[10px]" title={`${o.merged_count} order(s) merged into this one`}><Layers className="size-3" /> Merged +{o.merged_count}</Badge>}
+      {o.status === 'ADVANCE_REQUIRED' && <Badge variant="warning" className="text-[10px]">Advance due</Badge>}
+      {o.status === 'FRAUD_REVIEW' && <Badge variant="danger" className="text-[10px]">Fraud review</Badge>}
+    </div>
+  )
+}
+
 /** Name, phone with the delivery success rate, a quick call and the address. WhatsApp and Copy number are in the number's menu. */
-function CustomerCell({ o }: { o: OrderListItem }) {
+function CustomerCell({ o, kind = 'APPROVED_ORDER', rate: showRate = true }: { o: OrderListItem; kind?: 'APPROVED_ORDER' | 'WEB_ORDER'; rate?: boolean }) {
   const h = o.courier_history
   const rate = h ? h.rate ?? h.score ?? (h.completed > 0 ? (100 * h.delivered) / h.completed : null) : null
   const tone = rate !== null && h && (h.total ?? h.completed) > 0 ? rateTone(rate, h.tier) : null
@@ -1462,9 +1487,9 @@ function CustomerCell({ o }: { o: OrderListItem }) {
       </p>
       <p className="flex items-center gap-1.5">
         {/* Plain text; tapping it also offers Copy number. */}
-        <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="font-normal" />
-        {tone && rate !== null && <SuccessRateButton orderId={o.id} phone={o.customer_phone} rate={rate} />}
-        <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind="APPROVED_ORDER" className="text-muted-foreground hover:text-foreground" />
+        <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={kind} className="font-normal" />
+        {showRate && tone && rate !== null && <SuccessRateButton orderId={o.id} phone={o.customer_phone} rate={rate} />}
+        {showRate && <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={kind} className="text-muted-foreground hover:text-foreground" />}
       </p>
       <OrderCallBadge orderId={o.id} />
       <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !o.shipping_address.includes(o.shipping_district) ? `, ${o.shipping_district}` : ''}</p>
@@ -1495,8 +1520,8 @@ function WebItemsCell({ o }: { o: OrderListItem }) {
         <div key={i} className="flex items-center gap-2">
           <ProductThumb src={l.image_url} size={32} zoom name={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`} />
           <div className="min-w-0 text-xs leading-tight">
-            <p className="line-clamp-2 font-medium break-words whitespace-normal" title={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`}>{l.name}{l.variant ? ` · ${l.variant}` : ''}</p>
-            <p className="text-muted-foreground">Qty: {l.quantity}</p>
+            <p className="line-clamp-2 font-medium break-words whitespace-normal" title={`${l.name}${l.variant ? ` · ${l.variant}` : ''}`}>{l.name}</p>
+            <p className="text-muted-foreground">{[l.variant, `Qty ${l.quantity}`].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
       ))}
