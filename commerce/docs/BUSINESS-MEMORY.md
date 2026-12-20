@@ -380,6 +380,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   back. Each in one sentence ("40% of its finished orders came back; you lost ৳3,200 on it in the last 7 days."), with its orders,
   how many came back and its profit, for the chosen dates (`report_ads_losing`, marketing.view; Meta ads by ad, other ads by
   campaign; at least 3 finished orders). Hidden when no ad is losing. Pausing stays in Meta Ads Manager.
+- The owner's "all-in-one AI marketing & growth operating system" prompt (20 Dec 2026) is a NEW, separate software in its
+  own repository, not part of Fullfilio (the owner, 20 Dec 2026: "I have told you to create a new software"; the
+  prompt's stack: Next.js, NestJS, Prisma, PostgreSQL, Redis, BullMQ). A first phase had been built inside Fullfilio on
+  the work branch (commit a81ee32, SQL 59 `20261231004700_ai_marketing_foundation.sql`); it was reverted the same day,
+  never published, its SQL never run on the live database. Fullfilio has no AI Marketing.
 
 **Messaging**
 - The names under Messaging (9 Dec 2026, at the owner's word; published 9 Dec 2026, live e3469e0, its build passed; no SQL): the row "Unified Inbox" that sat over

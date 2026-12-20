@@ -38,7 +38,6 @@ CREATE TABLE _sequences (name TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT;
 INSERT INTO _sequences (name, value) VALUES
   ('account_removals_id_seq', 0),
   ('ai_booking_events_id_seq', 0),
-  ('ai_cost_events_id_seq', 0),
   ('ai_photo_link_events_id_seq', 0),
   ('ai_training_audit_id_seq', 0),
   ('api_request_logs_id_seq', 0),
@@ -256,29 +255,6 @@ CREATE TABLE ai_bookings (
   CONSTRAINT ai_bookings_merchant_id_number_key UNIQUE (merchant_id, number)
 ) STRICT;
 
-CREATE TABLE ai_budgets (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  scope TEXT NOT NULL,
-  scope_key TEXT,
-  period TEXT NOT NULL,
-  limit_usd REAL NOT NULL,
-  "action" TEXT DEFAULT 'BLOCK' NOT NULL,
-  warn_pct INTEGER DEFAULT 80 NOT NULL,
-  active INTEGER DEFAULT 1 NOT NULL CHECK (active IN (0, 1)),
-  note TEXT,
-  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (id),
-  CONSTRAINT ai_budgets_action_check CHECK ("action" IN ('BLOCK', 'WARN')),
-  CONSTRAINT ai_budgets_check CHECK ((scope = 'GLOBAL') = (scope_key is null)),
-  CONSTRAINT ai_budgets_limit_usd_check CHECK (limit_usd >= 0),
-  CONSTRAINT ai_budgets_note_check CHECK (length(note) <= 300),
-  CONSTRAINT ai_budgets_period_check CHECK (period IN ('DAY', 'MONTH')),
-  CONSTRAINT ai_budgets_scope_check CHECK (scope IN ('GLOBAL', 'PLAN', 'STORE', 'PROVIDER', 'OPERATION')),
-  CONSTRAINT ai_budgets_scope_key_check CHECK (length(scope_key) <= 80),
-  CONSTRAINT ai_budgets_warn_pct_check CHECK (warn_pct >= 1 AND warn_pct <= 100)
-) STRICT;
-
 CREATE TABLE ai_conversations (
   conversation_id TEXT NOT NULL CHECK (length(conversation_id) = 36),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
@@ -338,104 +314,6 @@ CREATE TABLE ai_conversations (
   CONSTRAINT ai_conversations_paused_by_fkey FOREIGN KEY (paused_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_conversations_resolved_by_fkey FOREIGN KEY (resolved_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT ai_conversations_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES inbox_tickets (id) ON DELETE SET NULL
-) STRICT;
-
-CREATE TABLE ai_cost_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  operation TEXT NOT NULL,
-  provider TEXT,
-  model TEXT,
-  input_tokens INTEGER DEFAULT 0 NOT NULL,
-  output_tokens INTEGER DEFAULT 0 NOT NULL,
-  units REAL DEFAULT 0 NOT NULL,
-  unit TEXT,
-  est_usd REAL,
-  actual_usd REAL,
-  retry INTEGER DEFAULT 0 NOT NULL CHECK (retry IN (0, 1)),
-  status TEXT DEFAULT 'SUCCEEDED' NOT NULL,
-  source TEXT DEFAULT 'JOB' NOT NULL,
-  job_id TEXT CHECK (job_id IS NULL OR length(job_id) = 36),
-  user_id TEXT CHECK (user_id IS NULL OR length(user_id) = 36),
-  reference TEXT,
-  idempotency_key TEXT NOT NULL,
-  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
-  CONSTRAINT ai_cost_events_idempotency_key_check CHECK (length(idempotency_key) >= 1 AND length(idempotency_key) <= 200),
-  CONSTRAINT ai_cost_events_input_tokens_check CHECK (input_tokens >= 0),
-  CONSTRAINT ai_cost_events_model_check CHECK (length(model) <= 120),
-  CONSTRAINT ai_cost_events_operation_check CHECK (length(operation) <= 60),
-  CONSTRAINT ai_cost_events_output_tokens_check CHECK (output_tokens >= 0),
-  CONSTRAINT ai_cost_events_provider_check CHECK (length(provider) <= 40),
-  CONSTRAINT ai_cost_events_reference_check CHECK (length(reference) <= 200),
-  CONSTRAINT ai_cost_events_source_check CHECK (source IN ('AI_RUN', 'JOB', 'SYSTEM')),
-  CONSTRAINT ai_cost_events_status_check CHECK (status IN ('SUCCEEDED', 'FAILED')),
-  CONSTRAINT ai_cost_events_unit_check CHECK (unit IN ('SECOND', 'IMAGE', 'RESULT', 'RUN', 'REQUEST', 'CHAR_1K', 'MINUTE')),
-  CONSTRAINT ai_cost_events_units_check CHECK (units >= 0),
-  CONSTRAINT ai_cost_events_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ai_cost_events_merchant_id_idempotency_key_key UNIQUE (merchant_id, idempotency_key)
-) STRICT;
-
-CREATE TABLE ai_credit_holds (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  operation TEXT NOT NULL,
-  job_id TEXT CHECK (job_id IS NULL OR length(job_id) = 36),
-  status TEXT DEFAULT 'HELD' NOT NULL,
-  charge TEXT NOT NULL,
-  held INTEGER DEFAULT 0 NOT NULL,
-  settled INTEGER,
-  quoted INTEGER DEFAULT 0 NOT NULL,
-  est_usd REAL,
-  actual_usd REAL,
-  ledger_entry_id INTEGER,
-  idempotency_key TEXT NOT NULL,
-  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
-  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
-  settled_at TEXT CHECK (settled_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', settled_at) = settled_at),
-  PRIMARY KEY (id),
-  CONSTRAINT ai_credit_holds_charge_check CHECK (charge IN ('CREDITS', 'FREE', 'OFF', 'UNLIMITED')),
-  CONSTRAINT ai_credit_holds_held_check CHECK (held >= 0),
-  CONSTRAINT ai_credit_holds_idempotency_key_check CHECK (length(idempotency_key) >= 1 AND length(idempotency_key) <= 200),
-  CONSTRAINT ai_credit_holds_quoted_check CHECK (quoted >= 0),
-  CONSTRAINT ai_credit_holds_settled_check CHECK (settled >= 0),
-  CONSTRAINT ai_credit_holds_status_check CHECK (status IN ('HELD', 'SETTLED', 'RELEASED')),
-  CONSTRAINT ai_credit_holds_ledger_entry_id_fkey FOREIGN KEY (ledger_entry_id) REFERENCES credit_ledger (id),
-  CONSTRAINT ai_credit_holds_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT ai_credit_holds_operation_fkey FOREIGN KEY (operation) REFERENCES ai_credit_rules (operation),
-  CONSTRAINT ai_credit_holds_merchant_id_idempotency_key_key UNIQUE (merchant_id, idempotency_key)
-) STRICT;
-
-CREATE TABLE ai_credit_rules (
-  operation TEXT NOT NULL,
-  name TEXT NOT NULL,
-  mode TEXT DEFAULT 'COST_PLUS' NOT NULL,
-  credits INTEGER DEFAULT 0 NOT NULL,
-  per_unit REAL DEFAULT 0 NOT NULL,
-  unit TEXT,
-  markup REAL DEFAULT 3 NOT NULL,
-  est_usd REAL DEFAULT 0 NOT NULL,
-  min_credits INTEGER DEFAULT 0 NOT NULL,
-  max_credits INTEGER,
-  free_monthly INTEGER DEFAULT 0 NOT NULL,
-  charge_retries INTEGER DEFAULT 0 NOT NULL CHECK (charge_retries IN (0, 1)),
-  refund_on_failure INTEGER DEFAULT 1 NOT NULL CHECK (refund_on_failure IN (0, 1)),
-  active INTEGER DEFAULT 1 NOT NULL CHECK (active IN (0, 1)),
-  note TEXT,
-  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (operation),
-  CONSTRAINT ai_credit_rules_check CHECK ((max_credits is null) or (max_credits >= min_credits)),
-  CONSTRAINT ai_credit_rules_credits_check CHECK (credits >= 0 AND credits <= 100000),
-  CONSTRAINT ai_credit_rules_est_usd_check CHECK (est_usd >= 0),
-  CONSTRAINT ai_credit_rules_free_monthly_check CHECK (free_monthly >= 0),
-  CONSTRAINT ai_credit_rules_markup_check CHECK (markup >= 0 AND markup <= 100),
-  CONSTRAINT ai_credit_rules_min_credits_check CHECK (min_credits >= 0),
-  CONSTRAINT ai_credit_rules_mode_check CHECK (mode IN ('FIXED', 'PER_UNIT', 'COST_PLUS')),
-  CONSTRAINT ai_credit_rules_name_check CHECK (length(name) >= 2 AND length(name) <= 80),
-  CONSTRAINT ai_credit_rules_note_check CHECK (length(note) <= 500),
-  CONSTRAINT ai_credit_rules_operation_check CHECK (length(operation) <= 60),
-  CONSTRAINT ai_credit_rules_per_unit_check CHECK (per_unit >= 0),
-  CONSTRAINT ai_credit_rules_unit_check CHECK (unit IN ('SECOND', 'IMAGE', 'RESULT', 'RUN', 'REQUEST', 'CHAR_1K', 'MINUTE'))
 ) STRICT;
 
 CREATE TABLE ai_examples (
@@ -541,23 +419,6 @@ CREATE TABLE ai_photo_links (
   CONSTRAINT ai_photo_links_message_id_fkey FOREIGN KEY (message_id) REFERENCES inbox_messages (id) ON DELETE SET NULL,
   CONSTRAINT ai_photo_links_product_id_fkey FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
   CONSTRAINT ai_photo_links_variant_id_fkey FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE SET NULL
-) STRICT;
-
-CREATE TABLE ai_price_list (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  provider TEXT NOT NULL,
-  model TEXT NOT NULL,
-  unit TEXT NOT NULL,
-  usd REAL NOT NULL,
-  effective_from TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', effective_from) = effective_from),
-  source TEXT,
-  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (id),
-  CONSTRAINT ai_price_list_source_check CHECK (length(source) <= 300),
-  CONSTRAINT ai_price_list_unit_check CHECK (unit IN ('TOKEN_IN_1M', 'TOKEN_OUT_1M', 'SECOND', 'IMAGE', 'RESULT', 'RUN', 'REQUEST', 'CHAR_1K', 'MINUTE')),
-  CONSTRAINT ai_price_list_usd_check CHECK (usd >= 0),
-  CONSTRAINT ai_price_list_provider_model_unit_effective_from_key UNIQUE (provider, model, unit, effective_from)
 ) STRICT;
 
 CREATE TABLE ai_product_map (
@@ -3344,97 +3205,6 @@ CREATE TABLE meta_campaigns (
   PRIMARY KEY (id),
   CONSTRAINT meta_campaigns_marketing_campaign_id_fkey FOREIGN KEY (marketing_campaign_id) REFERENCES marketing_campaigns (id),
   CONSTRAINT meta_campaigns_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
-) STRICT;
-
-CREATE TABLE mkt_jobs (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  kind TEXT NOT NULL,
-  queue TEXT NOT NULL,
-  operation TEXT NOT NULL,
-  status TEXT DEFAULT 'QUEUED' NOT NULL,
-  priority INTEGER DEFAULT 100 NOT NULL,
-  payload TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(payload)),
-  result TEXT CHECK (result IS NULL OR json_valid(result)),
-  error TEXT,
-  attempts INTEGER DEFAULT 0 NOT NULL,
-  max_attempts INTEGER DEFAULT 3 NOT NULL,
-  run_after TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', run_after) = run_after),
-  lease_id TEXT CHECK (lease_id IS NULL OR length(lease_id) = 36),
-  lease_until TEXT CHECK (lease_until IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', lease_until) = lease_until),
-  hold_id TEXT CHECK (hold_id IS NULL OR length(hold_id) = 36),
-  cost_usd REAL DEFAULT 0 NOT NULL,
-  idempotency_key TEXT NOT NULL,
-  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
-  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
-  started_at TEXT CHECK (started_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', started_at) = started_at),
-  finished_at TEXT CHECK (finished_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', finished_at) = finished_at),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (id),
-  CONSTRAINT mkt_jobs_attempts_check CHECK (attempts >= 0),
-  CONSTRAINT mkt_jobs_error_check CHECK (length(error) <= 1000),
-  CONSTRAINT mkt_jobs_idempotency_key_check CHECK (length(idempotency_key) >= 1 AND length(idempotency_key) <= 200),
-  CONSTRAINT mkt_jobs_max_attempts_check CHECK (max_attempts >= 1 AND max_attempts <= 10),
-  CONSTRAINT mkt_jobs_priority_check CHECK (priority >= 0 AND priority <= 1000),
-  CONSTRAINT mkt_jobs_queue_check CHECK (queue IN ('ai', 'scrape', 'video', 'render', 'publish', 'sync', 'report', 'notify')),
-  CONSTRAINT mkt_jobs_status_check CHECK (status IN ('QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'DEAD', 'CANCELLED')),
-  CONSTRAINT mkt_jobs_hold_id_fkey FOREIGN KEY (hold_id) REFERENCES ai_credit_holds (id),
-  CONSTRAINT mkt_jobs_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT mkt_jobs_operation_fkey FOREIGN KEY (operation) REFERENCES ai_credit_rules (operation),
-  CONSTRAINT mkt_jobs_merchant_id_idempotency_key_key UNIQUE (merchant_id, idempotency_key)
-) STRICT;
-
-CREATE TABLE mkt_knowledge (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  kind TEXT NOT NULL,
-  title TEXT NOT NULL,
-  body TEXT NOT NULL,
-  source_url TEXT,
-  status TEXT DEFAULT 'ACTIVE' NOT NULL,
-  created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
-  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (id),
-  CONSTRAINT mkt_knowledge_body_check CHECK (length(trim(body)) >= 1 AND length(trim(body)) <= 20000),
-  CONSTRAINT mkt_knowledge_kind_check CHECK (kind IN ('NOTE', 'WEBSITE_PAGE', 'DOCUMENT', 'PRODUCT', 'CORRECTION', 'PREFERENCE', 'COMPETITOR')),
-  CONSTRAINT mkt_knowledge_source_url_check CHECK (length(source_url) <= 500),
-  CONSTRAINT mkt_knowledge_status_check CHECK (status IN ('ACTIVE', 'ARCHIVED')),
-  CONSTRAINT mkt_knowledge_title_check CHECK (length(trim(title)) >= 1 AND length(trim(title)) <= 200),
-  CONSTRAINT mkt_knowledge_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
-) STRICT;
-
-CREATE TABLE mkt_profile_versions (
-  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  version INTEGER NOT NULL,
-  inputs TEXT NOT NULL CHECK (json_valid(inputs)),
-  profile TEXT NOT NULL CHECK (json_valid(profile)),
-  approved_by TEXT CHECK (approved_by IS NULL OR length(approved_by) = 36),
-  approved_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', approved_at) = approved_at),
-  PRIMARY KEY (id),
-  CONSTRAINT mkt_profile_versions_version_check CHECK (version >= 1),
-  CONSTRAINT mkt_profile_versions_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
-  CONSTRAINT mkt_profile_versions_merchant_id_version_key UNIQUE (merchant_id, version)
-) STRICT;
-
-CREATE TABLE mkt_profiles (
-  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
-  inputs TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(inputs)),
-  website TEXT CHECK (website IS NULL OR json_valid(website)),
-  profile TEXT CHECK (profile IS NULL OR json_valid(profile)),
-  status TEXT DEFAULT 'DRAFT' NOT NULL,
-  version INTEGER DEFAULT 0 NOT NULL,
-  edited INTEGER DEFAULT 0 NOT NULL CHECK (edited IN (0, 1)),
-  generated_at TEXT CHECK (generated_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', generated_at) = generated_at),
-  approved_by TEXT CHECK (approved_by IS NULL OR length(approved_by) = 36),
-  approved_at TEXT CHECK (approved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', approved_at) = approved_at),
-  updated_by TEXT CHECK (updated_by IS NULL OR length(updated_by) = 36),
-  updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
-  PRIMARY KEY (merchant_id),
-  CONSTRAINT mkt_profiles_status_check CHECK (status IN ('DRAFT', 'GENERATING', 'REVIEW', 'APPROVED')),
-  CONSTRAINT mkt_profiles_version_check CHECK (version >= 0),
-  CONSTRAINT mkt_profiles_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) STRICT;
 
 CREATE TABLE notification_defaults (
@@ -6592,8 +6362,6 @@ CREATE UNIQUE INDEX ai_bookings_key_idx ON ai_bookings (merchant_id, idempotency
 
 CREATE INDEX ai_bookings_when_idx ON ai_bookings (merchant_id, starts_at);
 
-CREATE UNIQUE INDEX ai_budgets_scope_uq ON ai_budgets (scope, coalesce(scope_key, ''), period);
-
 CREATE INDEX ai_conversations_due_idx ON ai_conversations (due_at) WHERE (due_at is not null);
 
 CREATE INDEX ai_conversations_lease_idx ON ai_conversations (lease_until) WHERE (lease_id is not null);
@@ -6603,14 +6371,6 @@ CREATE INDEX ai_conversations_order_request_idx ON ai_conversations (order_reque
 CREATE INDEX ai_conversations_queue_idx ON ai_conversations (merchant_id, queue, queue_at desc) WHERE (queue is not null);
 
 CREATE INDEX ai_conversations_unsent_idx ON ai_conversations (unsent_at) WHERE (unsent is not null);
-
-CREATE INDEX ai_cost_events_created_idx ON ai_cost_events (created_at desc);
-
-CREATE INDEX ai_cost_events_job_idx ON ai_cost_events (job_id) WHERE (job_id is not null);
-
-CREATE INDEX ai_cost_events_store_idx ON ai_cost_events (merchant_id, created_at desc);
-
-CREATE INDEX ai_credit_holds_store_idx ON ai_credit_holds (merchant_id, created_at desc);
 
 CREATE INDEX ai_examples_question_idx ON ai_examples (question_message_id) WHERE (question_message_id is not null);
 
@@ -7063,12 +6823,6 @@ CREATE INDEX meta_adsets_campaign_idx ON meta_adsets (campaign_id);
 CREATE INDEX meta_adsets_merchant_idx ON meta_adsets (merchant_id);
 
 CREATE INDEX meta_campaigns_merchant_idx ON meta_campaigns (merchant_id);
-
-CREATE INDEX mkt_jobs_due_idx ON mkt_jobs (status, run_after) WHERE (status IN ('QUEUED', 'RUNNING'));
-
-CREATE INDEX mkt_jobs_store_idx ON mkt_jobs (merchant_id, created_at desc);
-
-CREATE INDEX mkt_knowledge_store_idx ON mkt_knowledge (merchant_id, status, updated_at desc);
 
 CREATE INDEX notification_logs_channel_created_idx ON notification_logs (channel, created_at desc);
 

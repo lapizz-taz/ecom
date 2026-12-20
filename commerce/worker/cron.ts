@@ -83,11 +83,6 @@ export const JOBS: CronJob[] = [
     run: async (r) => (await r.rpc('ai_due')) === true && r.call('inbox', { action: 'ai_cron' }),
   },
   {
-    // AI Marketing's job queue (website imports, business profiles …), only while a job is due and the kill switch is off.
-    name: 'marketing-jobs', schedule: '* * * * *',
-    run: async (r) => (await r.rpc('platform_mkt_jobs_due')) === true && r.call('marketing', { action: 'process_jobs' }),
-  },
-  {
     // Abandoned cart reminders, review requests and the owner's daily summary (Settings → Customer messages).
     name: 'messaging-scheduled', schedule: '*/5 * * * *',
     run: async (r) => (await r.rpc('messaging_scheduled_due')) === true && r.call('messaging', { action: 'scheduled' }),

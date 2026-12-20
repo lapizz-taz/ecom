@@ -1,5 +1,5 @@
 {
-  "migrations": 293,
-  "last": "20261231004700_ai_marketing_foundation.sql",
-  "sha256": "5b603bc7e3b269ae48bdaa447c40c22734b5c33d0db950699a1844878aafcb50"
+  "migrations": 292,
+  "last": "20261231004600_print_by_invoice.sql",
+  "sha256": "65ce5e5b9d290979431016e2cab379550f0772e9cff1ed0958d927b93ba8e4cf"
 }
