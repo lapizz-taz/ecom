@@ -55,7 +55,7 @@ import { syncAllShipments } from '@/services/couriers'
 import type { DuplicateGroup } from '@/services/orders'
 import type { CheckoutLead, OrderListItem, OrderStatus, ReviewStatus } from '@/types/domain'
 import { isoDate } from '@/lib/dates'
-import { PRINT_SORTS, rememberSort, storedSort } from '@/features/fulfillment/print-order'
+import { PRINT_SORTS, type PrintSort, rememberSort, storedSort } from '@/features/fulfillment/print-order'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { OrderRowActions } from '@/features/orders/row-actions'
@@ -298,9 +298,10 @@ export function OrdersPage({ view }: { view: View }) {
       setSelectingAll(false)
     }
   }
-  const printSelected = (kind: 'invoice' | 'label' | 'picking' | 'sheet') => {
+  const printSelected = (kind: 'invoice' | 'label' | 'picking' | 'sheet', sort?: PrintSort) => {
     const ids = [...selected]
-    if (kind === 'label' || kind === 'invoice') { void directPrint.print(ids, kind); return }
+    if (sort) rememberSort(sort)
+    if (kind === 'label' || kind === 'invoice') { void directPrint.print(ids, kind, sort); return }
     if (ids.length > 200) toast.info('Only the first 200 orders are printed at once')
     navigate(`/admin/orders/sheets?kind=${kind}&ids=${ids.slice(0, 200).join(',')}`)
   }
@@ -577,7 +578,7 @@ export function OrdersPage({ view }: { view: View }) {
             <>
               {can('orders.fulfill') && (
                 <>
-                  {/* Labels come out as listed, by SKU or by product (remembered on this computer); packing follows that order. */}
+                  {/* Labels come out by invoice number or grouped by SKU (remembered on this computer); packing follows that order. */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="sm" variant="outline" disabled={directPrint.busy}><Printer /> Print labels <ChevronDown className="size-3.5 opacity-60" /></Button>

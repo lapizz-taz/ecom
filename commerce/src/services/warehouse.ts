@@ -27,7 +27,7 @@ export interface Place {
 // ---------------------------------------------------------------- packing mode
 export interface PackItem { id: string; name: string; variant: string | null; sku: string | null; barcode?: string | null; quantity: number; image: string | null; location: Place | null }
 /** Where the order's label came in its print run (SQL 38): label 3 of 40, printed then, as listed / by SKU / by product. */
-export interface PackSerial { pos: number; of: number; at: string; sort: 'LISTED' | 'SKU' | 'PRODUCT' }
+export interface PackSerial { pos: number; of: number; at: string; sort: 'LISTED' | 'INVOICE' | 'SKU' | 'PRODUCT' }
 export interface PackOrder {
   id: string
   order_number: string

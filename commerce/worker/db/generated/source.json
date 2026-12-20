@@ -1,5 +1,5 @@
 {
-  "migrations": 291,
-  "last": "20261231004500_incomplete_phone_only.sql",
-  "sha256": "ae79415eaec57068732d9c954dc4b435a265292e9499c68c49f4d179ce3ba77c"
+  "migrations": 292,
+  "last": "20261231004600_print_by_invoice.sql",
+  "sha256": "65ce5e5b9d290979431016e2cab379550f0772e9cff1ed0958d927b93ba8e4cf"
 }

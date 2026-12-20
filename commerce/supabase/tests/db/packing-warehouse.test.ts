@@ -67,6 +67,9 @@ describe('packing mode', () => {
       // Calls with two arguments still work (listed order).
       await db.query(`select public.mark_labels_printed($1, '100x150')`, [[d.id]])
       expect((await value<Q>(db, `select public.packing_queue()`)).orders.find((o) => o.id === d.id)!.serial).toMatchObject({ pos: 1, of: 1, sort: 'LISTED' })
+      // SQL 58: stickers by invoice number are recorded as such.
+      await db.query(`select public.mark_labels_printed($1, '100x150', 'invoice')`, [[d.id]])
+      expect((await value<Q>(db, `select public.packing_queue()`)).orders.find((o) => o.id === d.id)!.serial).toMatchObject({ pos: 1, of: 1, sort: 'INVOICE' })
       // A scanned label finds its order; a packed or unknown one says so.
       expect(await value(db, `select public.packing_find($1)`, [` ${mine[1].order_number.toLowerCase()} `])).toMatchObject({ result: 'PACK', order_id: a.id })
       await db.query(`select public.packing_done($1)`, [a.id])

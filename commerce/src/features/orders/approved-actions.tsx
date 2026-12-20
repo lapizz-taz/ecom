@@ -14,6 +14,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { PRINT_SORTS, type PrintSort } from '@/features/fulfillment/print-order'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { STAGE, type OrderStage } from '@/lib/status'
 import { cn } from '@/lib/utils'
@@ -31,7 +32,7 @@ export type ActionsMenuProps = {
   can: (p: string) => boolean
   moves: Array<{ to: OrderStatus; label: string }>
   onMove: (to: OrderStatus) => void
-  onPrint: (kind: 'invoice' | 'label' | 'picking' | 'sheet') => void
+  onPrint: (kind: 'invoice' | 'label' | 'picking' | 'sheet', sort?: PrintSort) => void
   onBook: () => void
   /** Cancel the selected orders' courier bookings (Fullfilio Delivery, Pathao and the rest). */
   onCancelDelivery?: () => void
@@ -82,9 +83,18 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
         {p.can('orders.fulfill') && (
           <>
             <Section>Print</Section>
-            <div className="grid grid-cols-2">
+            {/* Stickers by invoice number or grouped by SKU; packing follows the printed order. */}
+            {PRINT_SORTS.map((s) => (
+              <DropdownMenuItem key={s.id} disabled={none} onSelect={() => p.onPrint('label', s.id)} className="items-start gap-2 rounded-md">
+                <Printer className="mt-0.5 size-4 text-muted-foreground" />
+                <span className="min-w-0">
+                  <span className="block">Sticker {s.short}</span>
+                  <span className="block text-xs text-muted-foreground">{s.hint}</span>
+                </span>
+              </DropdownMenuItem>
+            ))}
+            <div className="grid grid-cols-3">
               <Tile icon={FileText} label="Invoice" disabled={none} onSelect={() => p.onPrint('invoice')} />
-              <Tile icon={Printer} label="Sticker" disabled={none} onSelect={() => p.onPrint('label')} />
               <Tile icon={ClipboardList} label="Picking" disabled={none} onSelect={() => p.onPrint('picking')} />
               <Tile icon={Sheet} label="Sheet" disabled={none} onSelect={() => p.onPrint('sheet')} />
             </div>
