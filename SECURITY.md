@@ -1,21 +1,21 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## What is supported
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| What | Supported |
+| --- | --- |
+| fullfilio.com: the website, the admin, Super Admin and stores' websites, as they run now | Yes |
+| Fullfilio Connect, the WordPress plugin: the latest version (1.7.1) | Yes |
+| Fullfilio Connect older than 1.7.1 | No: update in WordPress |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+The live service is updated continuously; fixes go to fullfilio.com, not to old versions.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please report privately and do not open a public issue.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+- Use GitHub's private reporting: this repository's **Security** tab → **Report a vulnerability**.
+- Include what you found, the address or file it is in, and the steps to show it. Use your own test account and
+  data only; do not access other people's stores, orders or customers, and do not run tests that slow the service.
+
+We reply within 3 working days, keep you told how the fix is going, and say when it is live.

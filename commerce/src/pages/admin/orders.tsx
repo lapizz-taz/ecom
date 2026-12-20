@@ -1493,7 +1493,7 @@ function CustomerCell({ o, kind = 'APPROVED_ORDER', rate: showRate = true }: { o
         {showRate && <OrderCallLink orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={kind} className="text-muted-foreground hover:text-foreground" />}
       </p>
       <OrderCallBadge orderId={o.id} />
-      <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !o.shipping_address.includes(o.shipping_district) ? `, ${o.shipping_district}` : ''}</p>
+      <p className="line-clamp-2 text-muted-foreground" title={o.shipping_address}>{o.shipping_address ?? o.shipping_district}{o.shipping_address && !(o.shipping_district && o.shipping_address.includes(o.shipping_district)) && <AddressDistrict district={o.shipping_district} address={o.shipping_address} prefix=", " />}</p>
     </div>
   )
 }
