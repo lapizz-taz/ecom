@@ -156,3 +156,8 @@ import_map = "./functions/import_map.json"
 [functions.inbox]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+# AI Marketing's job queue (pg_cron with the cron secret) and "run now" for staff (checked in the function).
+[functions.marketing]
+verify_jwt = false
+import_map = "./functions/import_map.json"

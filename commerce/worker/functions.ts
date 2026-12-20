@@ -16,6 +16,7 @@ import courierWebhook from '../supabase/functions/courier-webhook/handler.ts'
 import domains from '../supabase/functions/domains/handler.ts'
 import fraudCheck from '../supabase/functions/fraud-check/handler.ts'
 import inbox from '../supabase/functions/inbox/handler.ts'
+import marketing from '../supabase/functions/marketing/handler.ts'
 import messaging from '../supabase/functions/messaging/handler.ts'
 import metaAds from '../supabase/functions/meta-ads/handler.ts'
 import notificationsDispatch from '../supabase/functions/notifications-dispatch/handler.ts'
@@ -47,6 +48,7 @@ export const FUNCTIONS: Record<string, Handler> = {
   'domains': domains,
   'fraud-check': fraudCheck,
   'inbox': inbox,
+  'marketing': marketing,
   // Listed in SUPABASE_FUNCTIONS: sends mail where notifications-dispatch does (same ports).
   'messaging': messaging,
   'meta-ads': metaAds,
