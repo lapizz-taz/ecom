@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 18 Dec 2026.
+Last updated: 20 Dec 2026.
 
 ## What Fullfilio is
 
@@ -43,6 +43,10 @@ own, or with the seller's Shopify or WooCommerce store.
   with the sky); Start for free and Watch the tour back in the old 3D button style (36 px, 10 px corners); the courier and store
   logos as one plain line. The installed app (start_url "/") opens the home page when signed out and the business dashboard when
   signed in (`openPlatformAsApp`, `signedInHint` in `src/lib/app-install.ts`).
+  Since live f200e59 (20 Dec 2026, the owner: the installed app showed the home page before the dashboard): a small inline
+  script at the top of index.html's body leaves "/" for /admin before the home page is drawn when the app runs installed, the
+  page is the website's own (#ff-boot says platform for this host) and someone is signed in; its hash is in the CSP lists
+  (`public/_headers`, `vercel.json`), tested in `boot-screen.test.ts`. Not tried on a real installed phone app.
   Since live b62cfdc (19 Dec 2026, the owner: the demo looked flat, "perfect rectangle like PC screen", then "small, but
   perfect"; no SQL): the hero's dashboard demo is 820 px wide in a 16:10 frame like a computer screen, with a window bar
   (three dots, fullfilio.com/admin); the Orders chart fills the height; phones unchanged.
@@ -56,6 +60,9 @@ own, or with the seller's Shopify or WooCommerce store.
   round circle"; live f71e40d, its build passed; no SQL): the links are plain text on the right again, Log in plain text, Sign up the
   blue button, and on a phone a plain list under the bar. The header is no longer sticky: it sits at the top of the page (over the
   sky on the home page) and scrolls away with it.
+  Since live f200e59 (20 Dec 2026, the owner: "a nice animation when the home page menu opens"; build passed; no SQL): on a phone
+  the list unfolds under the bar on a soft, slowing curve and its links slide in one after another (.site-menu in index.css;
+  nothing with reduced motion). The same animation was first put on the admin's phone menu by mistake and taken off it.
 - A light website redesign (14 and 15 Dec 2026, from the owner's reference pictures) was built on the work branch and dropped
   at the owner's word ("leave the design, no need"); nothing of it was published. The website is as above.
 - The new-order notification ask (14 Dec 2026, the owner's video; published 15 Dec 2026, live b01521b, its build passed): a dark card whose top glows in the logo's blue (the owner
@@ -187,6 +194,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   date without the year and "19m ago"; copy name shows on the row's hover; the tracking code in the text colour. No Tags column
   (the owner: "remove tags"): tags are added with Actions → Add tag and found with Filters → Order tags; Web Orders keeps its
   Tags column. Phone rows unchanged.
+  Since live f200e59 (20 Dec 2026, the owner: "make both in one"; no SQL): no Open button in a row; its ⋯ menu's first item,
+  Order details, opens the order, and the row itself does too. Web Orders on a computer got the same quiet rows: the order
+  number with the Shopify or WooCommerce logo, the time and the store's own number in grey under it, "Manual" in grey; the
+  customer like Approved Orders (the number's menu: Call, WhatsApp, Copy; the address); items "Silver / 7 · Qty 2" with no
+  SKU; a smaller success ring with "13/14 delivered". Duplicate, Advance due and Fraud review labels, Source, Tags, the call
+  status, Total, Call, Status and Approve all stay.
 - The order page on a phone (since 10 Nov 2026): the main action full width, the number next to the name (Call / WhatsApp /
   Copy), the Delivery record as one line per courier (no-parcel couriers on one line), then products, address and customer,
   and the activity log last. The computer layout is unchanged.
@@ -243,6 +256,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   NONE, status UNCALLED, calls kept) or Cancelled, each asked once more with a Move button. A checkout never becomes a web order before it
   is approved: only Approve, one at a time on its page, makes a real order (no bulk approve there). The no-response page also has Move to
   Incomplete. In Web Orders, bulk Approve shows only in the Processing tab (since 4 Dec 2026).
+  Since SQL 57 (`20261231004500_incomplete_phone_only.sql`, 20 Dec 2026, the owner: "only who have listed their phone number";
+  safe to run again, run after SQL 56, run on the live database by the owner, 20 Dec 2026): Incomplete and Incomplete no response,
+  and their counts, leave out checkouts with no phone number (admin_shopify_abandoned uncalled / no_response, abandoned_counts);
+  Abandoned Carts still lists every one, and a checkout that gets a phone on a later sync shows up by itself. Nothing deleted.
+  Tested in `incomplete-phone-only.test.ts`.
 - Abandoned Carts layout (3 Dec 2026): one strip of four figures (to recover, waiting in carts, recovered and recovery rate in 30 days;
   our store: abandoned, value, recovered, carts that ordered) instead of big tiles. Shopify/WooCommerce list in one card: the store's
   sync line with Fetch latest and Import full history, status tabs (Not recovered first, then Recovered, Dismissed, All) and search;
