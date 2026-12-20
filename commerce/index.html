@@ -12,6 +12,29 @@
     <title>Store</title>
   </head>
   <body>
+    <script>
+      /* The installed app on fullfilio.com opens the dashboard when someone is signed in (20 Dec 2026, the owner: it showed
+         the home page first). The app starts at "/"; this leaves for /admin before the home page is drawn. The same check
+         as lib/app-install.ts openPlatformAsApp. Only on the website's own address (#ff-boot says platform). Its hash is
+         in public/_headers. */
+      (function () {
+        try {
+          if (location.pathname !== '/') return
+          var mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches) }
+          if (!(mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || navigator.standalone === true)) return
+          var b = document.getElementById('ff-boot'), boot = b ? JSON.parse(b.textContent || 'null') : null
+          if (!boot || boot.host !== location.host || !boot.site || boot.site.kind !== 'platform') return
+          var signed = document.cookie.split(';').some(function (c) {
+            var m = /^__client_uat(?:_[^=]*)?=(.*)$/.exec(c.trim()); return !!m && m[1] !== '' && m[1] !== '0'
+          })
+          if (!signed) { try { signed = Object.keys(window.localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k) }) } catch (e) {} }
+          if (!signed) return
+          document.documentElement.style.background = '#f7f4ee'
+          var st = document.createElement('style'); st.textContent = '#root{display:none!important}'; document.head.appendChild(st)
+          location.replace('/admin' + location.search)
+        } catch (e) { /* the app's own check still runs */ }
+      })()
+    </script>
     <div id="root"></div>
     <script>
       /* The admin's first screen (12 Dec 2026): until the app's code runs, the page shows the same loading screen the app

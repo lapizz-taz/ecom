@@ -409,7 +409,7 @@ export default function AdminLayout() {
       </aside>
       <MenuPagesPanel counts={counts} />
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 max-w-[85vw] gap-0 border-0 bg-sidebar p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <SheetContent side="left" className="mobile-menu w-72 max-w-[85vw] gap-0 border-0 bg-sidebar p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           {sidebar(false)}
         </SheetContent>

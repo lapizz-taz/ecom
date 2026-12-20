@@ -659,6 +659,22 @@ html.admin svg.lucide {
   .record-shimmer { animation: none; opacity: 0.4; transform: none; }
 }
 
+/* The admin menu on a phone (20 Dec 2026, the owner: "a nice animation when the menu opens"): the panel glides in on a
+   soft, slowing curve like a phone's own drawer with a soft shadow, and the menu's rows slide in one
+   after another (each row's --menu-i from sidebar.tsx). Closing is quicker. Nothing moves with reduced motion. */
+@keyframes menu-panel-in { from { transform: translateX(-100%); } }
+@keyframes menu-panel-out { to { transform: translateX(-100%); } }
+@keyframes menu-row-in { from { opacity: 0; transform: translateX(-10px); } }
+.mobile-menu[data-state=open] { animation: menu-panel-in 460ms cubic-bezier(0.32, 0.72, 0, 1) both; box-shadow: 12px 0 40px -12px rgb(0 0 0 / 0.35); }
+.mobile-menu[data-state=closed] { animation: menu-panel-out 240ms cubic-bezier(0.4, 0, 1, 1) both; }
+.mobile-menu[data-state=open] [data-menu-row] {
+  animation: menu-row-in 420ms var(--ease-out) both;
+  animation-delay: calc(120ms + min(var(--menu-i, 0), 16) * 24ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu[data-state=open], .mobile-menu[data-state=closed], .mobile-menu[data-state=open] [data-menu-row] { animation: none; }
+}
+
 /* Anything that folds open (Expand in components/ui/expand.tsx, and every <details> in the admin): the height grows on
    an ease-out curve while what is inside rises in, one child after another for lists. Like "How Fullfilio Delivery works". */
 @keyframes expand-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
