@@ -1687,6 +1687,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     (orders.label_batch_at/pos/size/sort) and packing_queue lists printed orders in that serial (oldest run first, "#3/40", "Label 3 of 40 ·
     By SKU"), then the rest by approval; packing's scan box (scanner or camera) opens the order of a scanned label or parcel barcode
     (packing_find) and, inside an order, a product's SKU or barcode ticks its item. Before SQL 38 printing recorded as before (fallback kept).
+    Since live 39f48e9 (20 Dec 2026, the owner: "two options: print sticker by invoice, print sticker grouped by SKU"; build passed;
+    SQL 58 `20261231004600_print_by_invoice.sql`, safe to run again, run after SQL 57, handed to the owner as a copy page): stickers
+    print By invoice number (1000, 1001, 1002 …, a prefix or an exchange number by its number) or Grouped by SKU (orders holding the same
+    products one after another, single-product orders before mixed ones, each group by invoice number); As listed and By product are
+    no longer offered (an old choice saved on a computer becomes the nearer one). Approved Orders → Actions → Print has "Sticker by
+    invoice" and "Sticker by SKU" (Invoice, Picking and Sheet below them); All orders' Print labels and the Shipping labels page offer
+    the same two (`print-order.ts`). SQL 58 lets mark_labels_printed record INVOICE so packing names the run; before it, such a run
+    is recorded as LISTED ("As listed") and packing still follows the printed order. Tested in `print-order.test.ts` and
+    `packing-warehouse.test.ts`.
 - Parcel status at a glance and the parcel filters (17 Dec 2026, the owner's pictures; published 17 Dec 2026, live b4a3e58, its build passed;
   SQL 39 `20261231002700_parcel_filters.sql`, safe to run again, run after SQL 38; run on the live database by the owner, 17 Dec 2026).
   Approved Orders' Journey button (Upload column, phone rows) has 6px corners and shows the parcel's stage in a word with a dot (Pending,
