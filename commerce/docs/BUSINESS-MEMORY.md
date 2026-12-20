@@ -1696,6 +1696,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     the same two (`print-order.ts`). SQL 58 lets mark_labels_printed record INVOICE so packing names the run; before it, such a run
     is recorded as LISTED ("As listed") and packing still follows the printed order. Tested in `print-order.test.ts` and
     `packing-warehouse.test.ts`.
+    Grouped by SKU, the owner's order (20 Dec 2026: "most quantity to 1 pcs and same product order will follow, even the colour, so
+    packing becomes easy"; no SQL): the product with the most pieces in the run first; inside it the same colour or size together
+    (product_id / variant_id, else name and SKU), the one with the most pieces first; inside that, orders of only that item from the
+    most pieces down to 1 pc, then orders that also hold other items (the same mix together); ties by invoice number. A mixed order
+    sits with its biggest item. Packing follows the printed serial as before.
 - Parcel status at a glance and the parcel filters (17 Dec 2026, the owner's pictures; published 17 Dec 2026, live b4a3e58, its build passed;
   SQL 39 `20261231002700_parcel_filters.sql`, safe to run again, run after SQL 38; run on the live database by the owner, 17 Dec 2026).
   Approved Orders' Journey button (Upload column, phone rows) has 6px corners and shows the parcel's stage in a word with a dot (Pending,
