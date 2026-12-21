@@ -324,6 +324,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   16 days before) got "Something went wrong! Please try again." from Pathao, with the × note and again without it. A refusal now
   reaches the person in Pathao's words (502 COURIER_REFUSED, "Pathao: … (HTTP n)"), and Pathao's raw answer is in the courier
   function's log ("Pathao exchange refused").
+  Atheron's demo exchange orders were deleted for good on 21 Dec 2026 at the owner's word (an SQL page run by the owner, not a
+  migration): stock put back with correcting lines, what they brought back taken off again, their money and parcel records
+  removed, the originals kept; recorded in store_resets with the order numbers. Tested first on the local copy.
 - Pathao in the COD wallet reads Pathao's merchant panel (since 2 Dec 2026), signed in with the Pathao connection's email and
   password, every 30 minutes with Steadfast's payments: its invoices (GET /api/v1/monetary/invoices/receivable) with each parcel's
   figures (/invoices/{id}/breakdown: collected, delivery fee, COD fee, additional charge, discount, compensation, payout; a return's
