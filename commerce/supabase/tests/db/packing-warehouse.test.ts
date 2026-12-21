@@ -127,6 +127,16 @@ describe('packing mode', () => {
       await asUser(db, await createStaff(db, 'OWNER'))
       expect(await ids({ parcel: ['LOST'] })).toEqual([picked.id])
       expect((await list({})).items.find((o) => o.id === picked.id)!.shipment!.stage).toBe('LOST')
+      // SQL 59: received back at the shop while the courier last said Pending: Returned; delivered likewise.
+      await asSystem(db)
+      await db.query(`update public.orders set status = 'RETURNED' where id = $1`, [pending.id])
+      await db.query(`update public.orders set status = 'DELIVERED' where id = $1`, [held.id])
+      await asUser(db, await createStaff(db, 'OWNER'))
+      const after = await list({})
+      expect(after.items.find((o) => o.id === pending.id)!.shipment!.stage).toBe('RETURNED')
+      expect(after.items.find((o) => o.id === held.id)!.shipment!.stage).toBe('DELIVERED')
+      expect(await ids({ parcel: ['RETURNED'] })).toEqual([pending.id])
+      expect(await ids({ parcel: ['PENDING'] })).toEqual([fresh.id])
     }))
 
   // SQL 40: the courier's own status in short on the status button (Pathao's words), matched to the parcel's status.

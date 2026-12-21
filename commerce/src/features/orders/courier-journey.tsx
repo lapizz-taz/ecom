@@ -219,6 +219,25 @@ const COURIER_WORDS: Record<string, string> = {
   lost: 'Lost',
 }
 
+const BEFORE_DELIVERY = new Set(['PENDING', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'ON_HOLD', 'FAILED'])
+
+/**
+ * What the parcel button shows: the parcel's own status and the courier's words, unless the order is further on
+ * than the parcel record. A parcel received back at the shop (Scan parcels → Returned, Receive return) makes the
+ * order Returned while the parcel keeps the courier's last message ("Pending" when the courier sent nothing
+ * after booking): then the order's outcome is shown. Lost always wins.
+ */
+export function parcelShown(orderStatus?: string | null, shipmentStatus?: string | null, courierStatus?: string | null) {
+  const ship = shipmentStatus ?? null
+  if (orderStatus === 'LOST') return { status: 'LOST', courierStatus: null }
+  if (orderStatus === 'RETURNED' && ship !== 'RETURNED' && ship !== 'CANCELLED') return { status: 'RETURNED', courierStatus: null }
+  if (orderStatus === 'RETURNING' && ship && BEFORE_DELIVERY.has(ship)) return { status: 'RETURNING', courierStatus: null }
+  if ((orderStatus === 'DELIVERED' || orderStatus === 'PARTIALLY_DELIVERED') && ship && BEFORE_DELIVERY.has(ship)) {
+    return { status: orderStatus, courierStatus: null }
+  }
+  return { status: ship, courierStatus: courierStatus ?? null }
+}
+
 /** Our status says the tone (the dot); the courier's own words, when it gave any, say the label. */
 export function courierStatusShort(status?: string | null, courierStatus?: string | null) {
   const ours = status ? SHORT[status] ?? null : null
