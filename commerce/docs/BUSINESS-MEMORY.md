@@ -1729,7 +1729,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   courier's last status ("Pending" when Pathao sent nothing after booking). Now the button shows the order's outcome when the
   order is Returned, Returning, Delivered or Partly delivered and the parcel is still before delivery (`parcelShown` in
   `courier-journey.tsx`, Approved Orders computer and phone), and SQL 59 `20261231004700_parcel_stage_follows_order.sql` makes
-  Filters → Parcel do the same (`_parcel_stage`). The parcel's own status is not changed (that would send the customer a status
+  Filters → Parcel do the same (`_parcel_stage`; run on the live database by the owner, 21 Dec 2026; live 3db80bf, build passed). The parcel's own status is not changed (that would send the customer a status
   SMS). Lost still wins. Tests: `courier-status-short.test.ts`, `packing-warehouse.test.ts`.
 - The found rack and its shelf glow (17 Dec 2026, the owner's picture of "Can't find it?": "the rack with the product glows more", then
   "in which specific shelf it will glow"; published 17 Dec 2026, live c4ca7dd, its build passed; no SQL): in the 3D map (packing's
