@@ -151,8 +151,8 @@ describe('discount calculation', () => {
       expect(num(order.total_amount)).toBe(1880)
       expect(num(order.cod_amount)).toBe(1880)
       expect(num(order.cost_total)).toBe(600)
-      // A web order waits under a web reference; our number comes when it is approved.
-      expect(order.order_number).toMatch(/^W\d+$/)
+      // A web order gets the business's number as it comes in (SQL 60, the default).
+      expect(order.order_number).toMatch(/^\d+$/)
     }))
 
   it('honours a staff manual discount and delivery override, capped at the subtotal', () =>

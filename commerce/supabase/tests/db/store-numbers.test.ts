@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { asService, asSystem, asUser, closePool, inTx, value, type Db } from '../support/db'
-import { createProduct, createStaff, sellOn } from '../support/fixtures'
+import { createProduct, createStaff, sellOn, setSetting } from '../support/fixtures'
 
 afterAll(closePool)
 
@@ -30,6 +30,8 @@ async function ingest(db: Db, channel: string, sku: string, number: string | nul
 describe('Store order numbers (Shopify #10768 → order 10768)', () => {
   it('uses the store number; falls back to a web reference when the number is taken or the option is off', () =>
     inTx(async (db) => {
+      // Store numbers are used only while orders are numbered when approved (SQL 60's other choice).
+      await setSetting(db, 'store', { number_orders: 'APPROVAL' })
       const sku = `NUM-${Math.floor(Math.random() * 1e6)}`
       await createProduct(db, { price: 990, stock: 20, variants: [{ sku, title: 'Default', stock: 20 }] })
       const n = String(10000 + Math.floor(Math.random() * 1e8))

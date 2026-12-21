@@ -336,7 +336,7 @@ describe('AI assistant: placing and changing orders', () => {
       })])
       const first = await value<{ order_id: string; order_number: string; total: number; new: boolean; status: string }>(db, `select public.ai_place_order($1, $2)`, [m.conversation_id, pendingId])
       expect(first.new).toBe(true)
-      expect(first.order_number).toMatch(/^W\d+$/)
+      expect(first.order_number).toMatch(/^\d+$/) // the business's number as it comes in (SQL 60)
       expect(Number(first.total)).toBe(Number(quote.total))
       expect(first.status).toBe('PENDING')
 
