@@ -173,6 +173,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Order numbers: a web order has none of ours yet. It shows its Shopify or WooCommerce number, or a
   web reference (W10501) for an order made in Fullfilio. On approval it gets the business's own
   number: 1000, 1001, … (since 30 Oct 2026). A prefix is optional ("ATH" gives ATH-1000); none by default.
+  Since SQL 60 (`20261231004800_order_numbers_on_arrival.sql`, 21 Dec 2026, the owner: "the order number will start from
+  1000 … the approved order and web order list can be the same … can be set in the setting"; safe to run again, run after
+  SQL 59, run on the live database by the owner, 21 Dec 2026): by default every new order (made in Fullfilio, Shopify, WooCommerce) gets the business's next
+  number as it comes in and keeps it when approved, so Web Orders and Approved Orders show the same number; no new W numbers.
+  A cancelled or fake web order keeps its number, so approved numbers can skip. Settings → Advanced → Order numbers: "Give
+  the order number" When the order comes in (store.number_orders ARRIVAL, the default) or When it is approved (APPROVAL, the
+  old way), First order number (store.first_order_number, 1000 when empty; the count never goes back, a used number is
+  skipped) and the prefix. A store order's own number stays (external_order_number, and web_number so a search finds it).
+  Orders made before keep their numbers (a waiting W number still gets its number on approval); an exchange stays 1046-E1
+  and takes no number of the count (app.order_exchange). Trigger orders_zz_number_on_arrival. Tests:
+  `approval-numbers.test.ts`, `order-numbers.test.ts`.
 - The Orders Dashboard lists every order with its status now (approved stages, and web orders by call status such as
   "No response"), with counts per status and a filter panel: date (approved, order, shipped or delivered) and time of day,
   product or SKU, source, courier, taken by, courier payment, order or courier invoice number, status, order tags, district
