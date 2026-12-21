@@ -148,11 +148,11 @@ export function TextareaSetting({ s, path, label, hint, className, rows = 3 }: B
   )
 }
 
-export function NumberSetting({ s, path, label, hint, className, min, max, step = 1, nullable }: BoundProps & { min?: number; max?: number; step?: number; nullable?: boolean }) {
+export function NumberSetting({ s, path, label, hint, className, min, max, step = 1, nullable, placeholder }: BoundProps & { min?: number; max?: number; step?: number; nullable?: boolean; placeholder?: string }) {
   const value = s.get(path)
   return (
     <SettingRow label={label} hint={hint} htmlFor={fieldId(path)} className={className}>
-      <Input id={fieldId(path)} type="number" min={min} max={max} step={step} value={value === null || value === undefined ? '' : String(value)}
+      <Input id={fieldId(path)} type="number" min={min} max={max} step={step} placeholder={placeholder} value={value === null || value === undefined ? '' : String(value)}
         onChange={(e) => s.set(path, e.target.value === '' ? (nullable ? null : 0) : Number(e.target.value))} />
     </SettingRow>
   )

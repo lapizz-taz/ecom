@@ -97,6 +97,10 @@ export interface StoreConfig {
     locale?: string
     timezone: string
     order_prefix: string
+    /** When an order gets the business's number: as it comes in (web orders too; the default) or when approved. */
+    number_orders?: 'ARRIVAL' | 'APPROVAL'
+    /** The first order number (1000 when not set). */
+    first_order_number?: number | null
     social?: Record<string, string>
   }
   storefront: {
