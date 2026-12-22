@@ -214,6 +214,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - The order page on a phone (since 10 Nov 2026): the main action full width, the number next to the name (Call / WhatsApp /
   Copy), the Delivery record as one line per courier (no-parcel couriers on one line), then products, address and customer,
   and the activity log last. The computer layout is unchanged.
+  Since live c2dfc38 (22 Dec 2026, the owner: "just keep the print label and cancel … I don't want this many capsules";
+  build passed; no SQL): beside the order number only Print label, Cancel and ⋯; no capsules (stage, status, payment,
+  fraud check, label printed, manual, merged). The stage is one plain word in the grey line under the number ("Pending ·
+  22 Dec 2026, 18:11 · …"). The next steps (Start processing, Pre-order, Mark shipped …) and Receive return are at the
+  top of the ⋯ menu.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
