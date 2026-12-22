@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft, ArrowLeftRight, ArrowRight, Ban, Check, Copy, CreditCard, ExternalLink, Factory, FileText, Layers, MoreHorizontal, Package, PackageMinus,
-  PackageX, Pencil, Phone, PhoneCall, Printer, RefreshCw, Route, ShieldAlert, ShieldCheck, Tag, Truck, Undo2, Wallet, X,
+  PackageX, Pencil, Phone, PhoneCall, Printer, RefreshCw, Route, ShieldAlert, ShieldCheck, Truck, Undo2, Wallet, X,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -46,9 +46,9 @@ import { OrderSourceCard } from '@/features/orders/order-source-card'
 import { eventLabel } from '@/features/sms/sms-text'
 import { formatDateTime, formatMoney, formatNumber, formatPercent, titleCase, toNumber } from '@/lib/format'
 import {
-  ADVANCE_TYPE, CANCEL_VIA_COURIER, CANCELLABLE, CHARGE_KIND, CHARGE_SOURCE, EDITABLE, FRAUD_DECISION, FRAUD_STATUS, LOSABLE, MESSAGE_STATUS, NEEDS_REASON,
+  ADVANCE_TYPE, CANCEL_VIA_COURIER, CANCELLABLE, CHARGE_KIND, CHARGE_SOURCE, EDITABLE, FRAUD_DECISION, LOSABLE, MESSAGE_STATUS, NEEDS_REASON,
   NEXT_ACTIONS, ORDER_STATUS,
-  PAYMENT_CHANNEL, PAYMENT_METHOD, PAYMENT_STATUS, PRODUCTION_STATUS, RECEIVABLE, RISK_LEVEL, SEGMENT, SHIPMENT_STATUS, STAGE, stageOf, statusBeyondStage,
+  PAYMENT_CHANNEL, PAYMENT_METHOD, PRODUCTION_STATUS, RECEIVABLE, RISK_LEVEL, SEGMENT, SHIPMENT_STATUS, STAGE, stageOf, statusBeyondStage,
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { imageUrl } from '@/services/catalog'
@@ -229,21 +229,10 @@ export default function OrderDetailPage() {
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-medium">{o.order_number}</h1>
-            {isWeb ? <Badge variant="outline">Web order</Badge> : <StatusBadge value={stage} map={STAGE} />}
-            {/* The status only when it says more than the stage ("RTS" already means Ready to ship). */}
-            {statusBeyondStage(stage, status) && <StatusBadge value={status} map={ORDER_STATUS} />}
-            <StatusBadge value={o.payment_status} map={PAYMENT_STATUS} />
-            <StatusBadge value={o.fraud_status} map={FRAUD_STATUS} />
-            {o.source === 'ADMIN' && <Badge variant="outline">Manual order</Badge>}
-            {o.label_printed_at
-              ? <Badge variant="success" className="gap-1" title={formatDateTime(o.label_printed_at)}><Tag className="size-3" /> Label printed{o.label_print_count > 1 ? ` ${o.label_print_count}×` : ''}</Badge>
-              : <Badge variant="neutral" className="gap-1"><Tag className="size-3" /> Label not printed</Badge>}
-            {o.merged_count > 0 && <Badge variant="info" className="gap-1"><Layers className="size-3" /> {o.merged_count} checkout{o.merged_count === 1 ? '' : 's'} merged in</Badge>}
-          </div>
+          {/* No status labels beside the number (the owner, 22 Dec 2026): the stage is one plain word below. */}
+          <h1 className="text-2xl font-medium">{o.order_number}</h1>
           <p className="text-sm text-muted-foreground">
-            {formatDateTime(o.created_at)} · {o.customer_name} · <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={isWeb ? 'WEB_ORDER' : 'APPROVED_ORDER'} /> · <BrandName value={o.payment_method} size={14}>{PAYMENT_METHOD[o.payment_method]}</BrandName>
+            <span className="font-medium text-foreground">{isWeb ? 'Web order' : statusBeyondStage(stage, status) ? ORDER_STATUS[status].label : STAGE[stage].label}</span> · {formatDateTime(o.created_at)} · {o.customer_name} · <PhoneMenu orderId={o.id} phone={o.customer_phone} name={o.customer_name} kind={isWeb ? 'WEB_ORDER' : 'APPROVED_ORDER'} /> · <BrandName value={o.payment_method} size={14}>{PAYMENT_METHOD[o.payment_method]}</BrandName>
             {o.attribution && o.attribution.channel !== 'unknown' && <> · from <span className="font-medium text-foreground">{o.attribution.source}</span>{o.attribution.campaign && <> · {o.attribution.campaign}</>}</>}
           </p>
         </div>
@@ -251,16 +240,6 @@ export default function OrderDetailPage() {
         <div className="no-print flex flex-wrap items-center gap-2 max-sm:[&>button:not([aria-label='More actions'])]:flex-1">
           {can('orders.fulfill') && !['CANCELLED', 'REJECTED_FRAUD'].includes(status) && (
             <Button size="sm" variant="outline" disabled={directPrint.busy} onClick={() => void directPrint.print([o.id], 'label')}><Printer /> {o.label_printed_at ? 'Reprint label' : 'Print label'}</Button>
-          )}
-          {can('orders.status') && next.map((a) => (
-            <Button key={a.to} size="sm" variant={a === next[0] ? 'default' : 'outline'} disabled={transition.isPending}
-              className={a === next[0] ? 'max-sm:order-first max-sm:basis-full' : undefined}
-              onClick={() => (NEEDS_REASON.includes(a.to) ? setTransitionTo(a.to) : transition.mutate({ to: a.to, note: '' }))}>
-              {transition.isPending && transition.variables?.to === a.to ? <Spinner /> : <Check />} {a.label}
-            </Button>
-          ))}
-          {can('orders.status') && canReceive && (
-            <Button size="sm" className="max-sm:order-first max-sm:basis-full" onClick={() => setDialog('return')}><Undo2 /> {status === 'PARTIALLY_DELIVERED' ? 'Receive items sent back' : 'Receive return'}</Button>
           )}
           {can('orders.cancel') && courierHasIt ? (
             <Button size="sm" variant="outline" onClick={() => setTransitionTo('PENDING_CANCEL')} aria-label="Ask courier to cancel"><Ban /> <span className="sm:hidden">Cancel</span><span className="hidden sm:inline">Ask courier to cancel</span></Button>
@@ -270,6 +249,17 @@ export default function OrderDetailPage() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon-sm" variant="outline" aria-label="More actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
+              {/* The next steps live here, so only Print label and Cancel sit beside the number. */}
+              {can('orders.status') && next.map((a) => (
+                <DropdownMenuItem key={a.to} disabled={transition.isPending}
+                  onClick={() => (NEEDS_REASON.includes(a.to) ? setTransitionTo(a.to) : transition.mutate({ to: a.to, note: '' }))}>
+                  <Check /> {a.label}
+                </DropdownMenuItem>
+              ))}
+              {can('orders.status') && canReceive && (
+                <DropdownMenuItem onClick={() => setDialog('return')}><Undo2 /> {status === 'PARTIALLY_DELIVERED' ? 'Receive items sent back' : 'Receive return'}</DropdownMenuItem>
+              )}
+              {can('orders.status') && (next.length > 0 || canReceive) && <DropdownMenuSeparator />}
               {can('orders.update') && EDITABLE.includes(status) && (
                 <>
                   <DropdownMenuItem asChild><Link to={`/admin/orders/${o.id}/edit`}><Pencil /> Edit order</Link></DropdownMenuItem>
