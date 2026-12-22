@@ -3,6 +3,7 @@ import { BrandLogo } from '@/components/brand/brand-logo'
 import { initials } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { InboxPlatform } from '@/services/inbox'
+import { useFreshPicture } from './fresh-picture'
 
 export const PLATFORM: Record<InboxPlatform, { label: string; short: string; color: string }> = {
   FACEBOOK: { label: 'Messenger', short: 'Facebook', color: '#0866FF' },
@@ -34,14 +35,17 @@ export function PlatformIcon({ platform, className, as = 'chat', size = 16 }: { 
 }
 
 /** Customer picture, or their initials, with the platform in the corner. */
-export function ChatAvatar({ name, src, platform, size = 'md', className }: {
+export function ChatAvatar({ name, src: saved, platform, size = 'md', className, conversationId }: {
   name: string | null; src?: string | null; platform?: InboxPlatform; size?: 'sm' | 'md' | 'lg'; className?: string
+  /** The chat whose customer this is: a picture that no longer loads (Meta's links expire) is asked for again. */
+  conversationId?: string | null
 }) {
   const box = size === 'lg' ? 'size-16 text-lg' : size === 'sm' ? 'size-7 text-[10px]' : 'size-9 text-xs'
+  const { src, onError } = useFreshPicture(saved, conversationId ? { kind: 'conversation', id: conversationId } : null)
   return (
     <span className={cn('relative inline-flex shrink-0', className)}>
       {src
-        ? <img src={src} alt="" className={cn(box, 'rounded-full bg-muted object-cover')} referrerPolicy="no-referrer" />
+        ? <img src={src} alt="" onError={onError} className={cn(box, 'rounded-full bg-muted object-cover')} referrerPolicy="no-referrer" />
         : <span className={cn(box, 'inline-flex items-center justify-center rounded-full bg-muted font-medium text-muted-foreground')}>
           {name ? initials(name) : <MessageSquareText className="size-1/2" />}
         </span>}

@@ -13,6 +13,7 @@
 //                  can be answered in public, in private or both at once         inbox.reply
 //   comment_action like, hide or delete a comment                                 inbox.reply
 //   post_refresh   read a post's caption, picture and counts again                inbox.view
+//   pictures_refresh  fresh profile pictures for channels and chats (Meta's links expire)  inbox.view
 //   media          a WhatsApp photo / voice note / file for the inbox              inbox.view
 //   comment_preview  Test a comment: removal and the replies for a typed comment on a post (nothing posted)  inbox.view
 //   comment_check    the same for practice comments and the Page's recent ones (Check it with the AI Trainer) inbox.manage
@@ -163,6 +164,10 @@ const schema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('comment_action'), message_id: z.string().uuid(), op: z.enum(['like', 'unlike', 'hide', 'unhide', 'delete']) }),
   z.object({ action: z.literal('post_refresh'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200) }),
+  // Meta's picture links (scontent…fbcdn.net, signed with an "oe" expiry) stop working after some days; the app asks for
+  // fresh ones when a picture fails to load. Few at a time: each is a call to Meta.
+  z.object({ action: z.literal('pictures_refresh'), channel_ids: z.array(z.string().uuid()).max(10).default([]),
+    conversation_ids: z.array(z.string().uuid()).max(12).default([]) }),
   // Comment replies: try a comment on a post (nothing is posted), practice comments, the Page's latest posts.
   z.object({ action: z.literal('comment_preview'), channel_id: z.string().uuid(), post_id: z.string().trim().min(1).max(200),
     text: z.string().trim().min(1).max(2000), name: z.string().trim().max(80).optional() }),
@@ -961,7 +966,8 @@ export default (
     }
     const input = parse(schema, body)
     const permission = input.action === 'send' || input.action === 'comment_action' ? 'inbox.reply'
-      : input.action === 'config' || input.action === 'media' || input.action === 'post_refresh' || input.action === 'comment_preview' ? 'inbox.view' : 'inbox.manage'
+      : input.action === 'config' || input.action === 'media' || input.action === 'post_refresh' || input.action === 'pictures_refresh'
+        || input.action === 'comment_preview' ? 'inbox.view' : 'inbox.manage'
     const staff = await requireStaff(req, permission)
     const admin = staff.admin
     // The staff tools that run the platform's AI model follow the store's AI Messaging feature, as live replies do;
@@ -1257,6 +1263,55 @@ export default (
         }
         await rpc(admin, 'inbox_post_save', { p: { channel_id: c.id, external_id: input.post_id, ...details } })
         return json(req, { ok: true, post: details })
+      }
+
+      case 'pictures_refresh': {
+        // The store's own channels and chats only: the ids are checked against this store first (the lookups below do
+        // not filter by store themselves).
+        const ownedChannels = input.channel_ids.length
+          ? new Set(((await admin.from('inbox_channels').select('id').in('id', input.channel_ids).eq('merchant_id', staff.merchantId)).data ?? []).map((r) => r.id as string))
+          : new Set<string>()
+        const ownedChats = input.conversation_ids.length
+          ? new Set(((await admin.from('inbox_conversations').select('id').in('id', input.conversation_ids).eq('merchant_id', staff.merchantId)).data ?? []).map((r) => r.id as string))
+          : new Set<string>()
+        const tokens = new Map<string, string | null>()
+        const tokenFor = async (channelId: string) => {
+          if (!tokens.has(channelId)) {
+            tokens.set(channelId, (await secret<{ access_token?: string }>(admin, channelKey(channelId)).catch(() => ({} as { access_token?: string }))).access_token ?? null)
+          }
+          return tokens.get(channelId) ?? null
+        }
+        const channels: Record<string, string | null> = {}
+        for (const id of input.channel_ids) {
+          channels[id] = null
+          if (!ownedChannels.has(id)) continue
+          const [c] = await rpc<Channel[]>(admin, 'inbox_channels_for', { p_id: id }).catch(() => [] as Channel[])
+          if (!c || (c.platform !== 'FACEBOOK' && c.platform !== 'INSTAGRAM') || c.status === 'DISCONNECTED') continue
+          const t = await tokenFor(c.id)
+          if (!t) continue
+          const g = new InboxGraph(t, appSecret)
+          const url = c.platform === 'FACEBOOK'
+            ? (await g.get<{ picture?: { data?: { url?: string } } }>(c.external_id, { fields: 'picture{url}' }).catch(() => null))?.picture?.data?.url
+            : (await g.get<{ profile_picture_url?: string }>(c.external_id, { fields: 'profile_picture_url' }).catch(() => null))?.profile_picture_url
+          if (!url) continue
+          await admin.from('inbox_channels').update({ avatar_url: url.slice(0, 1000) }).eq('id', c.id).eq('merchant_id', staff.merchantId)
+          channels[id] = url
+        }
+        const conversations: Record<string, string | null> = {}
+        for (const id of input.conversation_ids) {
+          conversations[id] = null
+          if (!ownedChats.has(id)) continue
+          const ctx = await rpc<SendContext>(admin, 'inbox_send_context', { p_conversation: id }).catch(() => null)
+          const who = ctx?.customer_external_id
+          if (!ctx || !who || (ctx.channel.platform !== 'FACEBOOK' && ctx.channel.platform !== 'INSTAGRAM') || ctx.channel.status === 'DISCONNECTED') continue
+          const t = await tokenFor(ctx.channel.id)
+          if (!t) continue
+          const p = await new InboxGraph(t, appSecret).get<{ profile_pic?: string }>(who, { fields: 'profile_pic' }).catch(() => null)
+          if (!p?.profile_pic) continue
+          await rpc(admin, 'inbox_set_profile', { p_conversation: id, p_name: null, p_avatar: p.profile_pic })
+          conversations[id] = p.profile_pic
+        }
+        return json(req, { channels, conversations })
       }
 
       case 'comment_preview': {

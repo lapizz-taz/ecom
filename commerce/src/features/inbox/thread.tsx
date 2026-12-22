@@ -110,7 +110,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       <header className="flex min-w-0 items-center gap-1.5 border-b px-2 py-2 sm:gap-2 sm:px-3">
         <Button size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack} aria-label="Back to conversations"><ArrowLeft /></Button>
-        <ChatAvatar name={c.customer_name} src={c.customer_avatar} platform={c.platform} />
+        <ChatAvatar name={c.customer_name} src={c.customer_avatar} conversationId={c.id} platform={c.platform} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{c.customer_name ?? c.customer_phone ?? 'Customer'}</p>
           <p className="truncate text-xs text-muted-foreground">

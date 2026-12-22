@@ -22,6 +22,7 @@ import { listenForMetaAnswer, openMetaWindow } from '@/features/inbox/meta-popup
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { WebchatCard } from '@/features/inbox/webchat-card'
 import { BrandLogo } from '@/components/brand/brand-logo'
+import { useFreshPicture } from '@/features/inbox/fresh-picture'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
@@ -130,7 +131,7 @@ export default function InboxChannelsPage() {
           <Card key={c.id} className="flex flex-col">
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
-                {c.avatar_url ? <img src={c.avatar_url} alt="" className="size-9 rounded-full object-cover" /> : <PlatformIcon as="page" platform={c.platform} size={36} />}
+                <ChannelPicture channel={c} />
                 <Badge variant={c.status === 'OK' ? 'success' : c.status === 'FAILED' ? 'danger' : 'neutral'}>{c.status === 'OK' ? 'Connected' : c.status === 'FAILED' ? 'Needs attention' : 'Disconnected'}</Badge>
               </div>
               <div>
@@ -524,4 +525,12 @@ function OldChatsDialog({ channel, onClose, onDone }: { channel: InboxChannel; o
       </DialogContent>
     </Dialog>
   )
+}
+
+/** The Page's or account's picture; Meta's saved link expires, so a picture that fails is asked for again, else the platform mark. */
+function ChannelPicture({ channel: c }: { channel: { id: string; platform: InboxPlatform; avatar_url: string | null } }) {
+  const { src, onError } = useFreshPicture(c.avatar_url, { kind: 'channel', id: c.id })
+  return src
+    ? <img src={src} alt="" onError={onError} referrerPolicy="no-referrer" className="size-9 rounded-full object-cover" />
+    : <PlatformIcon as="page" platform={c.platform} size={36} />
 }

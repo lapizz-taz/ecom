@@ -403,6 +403,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   same two names, the lists' headings too ("Messages"; "Unified Inbox · Unreplied"), and the sentences in the admin that named
   AI Management say Unified Inbox. Find in menu and Ctrl K still find it by "AI Management". Wherever the notes below say "AI
   Management", it is this Unified Inbox; where they say chats "come to Unified Inbox", that is Messages now.
+- Profile pictures that broke (22 Dec 2026, the owner's screenshot of Messaging → Channels with two broken pictures; no SQL): Meta's
+  picture links (scontent…fbcdn.net …&oe=…) are signed and expire after some days, and Fullfilio kept the link from the moment a
+  Page or Instagram account was connected, or a customer first wrote, so after a while the browser showed a broken image. Now a
+  picture that fails to load asks the server for a fresh link (inbox action pictures_refresh, inbox.view, only the store's own
+  channels and chats, at most 10 channels and 12 chats a call; the Page's picture{url}, the Instagram account's
+  profile_picture_url, the customer's profile_pic, saved over the old one) and shows it; with none, the platform mark or the
+  initials show instead of a broken image (`src/features/inbox/fresh-picture.ts`, ChatAvatar, Channels' ChannelPicture). Each
+  picture is asked for once per page load. Tested in `fresh-picture.test.ts`.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.

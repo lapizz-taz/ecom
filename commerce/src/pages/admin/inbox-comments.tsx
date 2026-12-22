@@ -419,7 +419,7 @@ function CommentRow({ i, on, selecting, picked, onPick, onOpen, replying, onRepl
     <li className={cn('cursor-pointer px-3 py-3 transition-colors hover:bg-muted/30', on && 'bg-muted/50', i.unread_count > 0 && 'border-l-2 border-l-primary')} onClick={onOpen}>
       <div className="flex gap-2.5">
         {selecting && <Checkbox checked={picked} onCheckedChange={(v) => onPick(!!v)} onClick={(e) => e.stopPropagation()} className="mt-2" aria-label={`Select ${name}`} />}
-        <ChatAvatar name={name} src={i.customer_avatar} platform={i.platform} size="sm" />
+        <ChatAvatar name={name} src={i.customer_avatar} conversationId={i.id} platform={i.platform} size="sm" />
         <div className="min-w-0 flex-1">
           <div className={cn('inline-block max-w-full rounded-2xl bg-muted px-3 py-2 transition-opacity', busy && 'opacity-60')} aria-busy={!!busy}>
             <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">{name} <StatusChip i={i} /></p>
@@ -491,7 +491,7 @@ function CommentDetail({ item, onClose, onNext, onChanged, onAction, busy, onRep
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-2 border-b px-3 py-2.5">
-        <ChatAvatar name={name} src={item.customer_avatar} platform={item.platform} size="sm" />
+        <ChatAvatar name={name} src={item.customer_avatar} conversationId={item.id} platform={item.platform} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{name}</p>
           <p className="truncate text-[11px] text-muted-foreground">{item.comment.created_at && new Date(item.comment.created_at).toLocaleString()} · {item.channel_name}</p>
