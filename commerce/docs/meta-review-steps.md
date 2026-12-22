@@ -139,3 +139,17 @@ pages_read_user_content, pages_manage_engagement, instagram_basic, instagram_man
 ads_read, Business Asset User Profile Access, Human Agent, whatsapp_business_messaging, whatsapp_business_management.
 While it is in review: keep the reviewer's login and the test Page, Instagram account and WhatsApp number connected, and
 change nothing in Facebook Login for Business → Configurations or the app's permissions.
+
+## Third request (December 2026)
+
+Submission 1775444816851292 (instagram_manage_messages, Human Agent; submitted 4 Dec, answered 22 Dec 2026) was refused for
+both. Meta's answer gives only a reason code; on both items the review's screencast step showed as not completed.
+Approved and live: every other permission above, including pages_messaging, instagram_manage_comments and both WhatsApp
+permissions. Without instagram_manage_messages, Instagram DMs work only for people with a role on the app; without Human
+Agent, a staff reply more than 24 hours after the customer's last message is refused by Meta.
+
+A new draft, 1798433944552379, holds instagram_manage_messages and Human Agent (22 Dec 2026, not submitted). ads_read
+(refused 27 Nov) cannot join it until the app makes one test call with it (Graph API Explorer, Fullfilio, a user token with
+ads_read, GET me/adaccounts); Meta counts it within 24 hours. The form text, reviewer notes and the three recording scripts
+were given to the owner as a page. The app sends the HUMAN_AGENT tag only on a person's own reply after 24 hours; it does
+not stop such a reply after Meta's 7 days (Meta refuses it then).
