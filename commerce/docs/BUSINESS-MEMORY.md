@@ -241,6 +241,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Actions is a narrow menu of 13 px rows: Print (Sticker, which still asks by invoice or by SKU; Invoice, Picking list,
   Sheet), Move to (Shipped, Pending, Cancel), Courier (Book courier, Change delivery, Cancel delivery, Refresh status),
   More (Add tag, Excel, Duplicates); every action kept.
+  Since live 362065a (23 Dec 2026, the owner: "i want this in line"; build passed; no SQL): on a computer Approved Orders'
+  status tabs stay on one line (all 12, Exchange included, a little tighter); a narrow window swipes them instead of
+  wrapping. Web Orders' tabs still wrap.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
