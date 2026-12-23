@@ -1444,8 +1444,8 @@ function ExchangeBadge({ o, className }: { o: OrderListItem; className?: string 
 }
 
 /**
- * The order number with the store it came from (19 Dec 2026, the owner: "Shopify logo beside the order number"): the
- * Shopify or WooCommerce logo next to our number, the store's own number in quiet text under it when it differs.
+ * The order number with the store it came from (19 Dec 2026, the owner: "Shopify logo beside the order number", 24 Dec: moved down): our
+ * number alone on top, the Shopify or WooCommerce logo with the store's own number in quiet text under it.
  */
 function InvoiceCell({ o }: { o: OrderListItem }) {
   const ch = o.sales_channel
@@ -1458,9 +1458,13 @@ function InvoiceCell({ o }: { o: OrderListItem }) {
         {/* Opens the order (details and activity log); the row's own click would open it a second time. */}
         <Link to={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} title="Open order"
           className="font-mono font-medium underline-offset-2 hover:text-brand hover:underline">{o.order_number}</Link>
-        {ch && <span className="inline-flex" title={`${storeName}${sameNo ? '' : ` #${storeNo}`} · ${ch.name}`}><BrandLogoFor value={ch.platform} size={14} /></span>}
       </p>
-      {ch && !sameNo && <p className="w-full text-xs text-muted-foreground">{storeName} #{storeNo}</p>}
+      {/* The number alone on top; the store's logo goes down beside its own number (the owner, 24 Dec 2026). */}
+      {ch && (
+        <p className="flex w-full items-center gap-1 text-xs text-muted-foreground" title={ch.name}>
+          <BrandLogoFor value={ch.platform} size={12} />{storeName}{sameNo ? '' : ` #${storeNo}`}
+        </p>
+      )}
       <ExchangeBadge o={o} />
       {o.source === 'ADMIN' && !exchangeFor(o) && <span className="w-full text-xs text-muted-foreground">Manual</span>}
       <DuplicateBadge o={o} />
@@ -1483,11 +1487,10 @@ function WebOrderCell({ o }: { o: OrderListItem }) {
     <div className="flex max-w-48 flex-wrap items-center gap-1 text-xs">
       <p className="flex w-full items-center gap-1.5 text-sm">
         <span className="font-mono font-medium">{o.order_number}</span>
-        {ch && <span className="inline-flex" title={`${storeName}${sameNo ? '' : ` #${storeNo}`} · ${ch.name}`}><BrandLogoFor value={ch.platform} size={14} /></span>}
       </p>
-      <p className="w-full text-muted-foreground">
+      <p className="flex w-full flex-wrap items-center gap-x-1 text-muted-foreground">
         <span title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
-        {ch && !sameNo && <> · {storeName} #{storeNo}</>}
+        {ch && <> · <span className="inline-flex items-center gap-1" title={ch.name}><BrandLogoFor value={ch.platform} size={12} />{storeName}{sameNo ? '' : ` #${storeNo}`}</span></>}
         {o.source === 'ADMIN' && !exchangeFor(o) && <> · Manual</>}
       </p>
       <ExchangeBadge o={o} />
