@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import {
-  CheckCheck, ClipboardList, Copy, Download, FileText, ListChecks, MoreVertical, PackageX, Printer, RefreshCw, Repeat, Sheet, Tag, Truck, X,
+  ClipboardList, Copy, Download, FileText, ListChecks, MoreVertical, PackageX, Printer, RefreshCw, Repeat, Sheet, Tag, Truck, X,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -46,12 +46,13 @@ export type ActionsMenuProps = {
   onDuplicates: () => void
 }
 
+// Small and quiet (the owner, 23 Dec 2026: "make the text smaller, the functions minimal"): 13px rows, 14px icons.
 const Section = ({ children }: { children: string }) => (
-  <DropdownMenuLabel className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted-foreground">{children}</DropdownMenuLabel>
+  <DropdownMenuLabel className="px-2 pt-1.5 pb-0.5 text-[11px] font-normal text-muted-foreground">{children}</DropdownMenuLabel>
 )
-const Tile = ({ icon: Icon, label, onSelect, disabled }: { icon: typeof Printer; label: string; onSelect: () => void; disabled?: boolean }) => (
-  <DropdownMenuItem onSelect={onSelect} disabled={disabled} className="gap-2 rounded-md">
-    <Icon className="size-4 text-muted-foreground" /> {label}
+const Tile = ({ icon: Icon, label, onSelect, disabled, danger }: { icon: typeof Printer; label: string; onSelect: () => void; disabled?: boolean; danger?: boolean }) => (
+  <DropdownMenuItem onSelect={onSelect} disabled={disabled} variant={danger ? 'destructive' : 'default'} className="gap-2 rounded-md px-2 py-1 text-[13px]">
+    <Icon className={cn('size-3.5', !danger && 'text-muted-foreground')} /> {label}
   </DropdownMenuItem>
 )
 
@@ -68,45 +69,31 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5">
           <MoreVertical /> Actions
-          {p.selected > 0 && <span className="rounded-full bg-foreground px-1.5 text-[11px] text-background tabular-nums">{p.selected}</span>}
+          {p.selected > 0 && <span className="rounded-[5px] bg-brand px-1.5 font-mono text-[11px] text-white tabular-nums">{p.selected}</span>}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72 p-1.5">
-        <div className="flex items-center justify-between rounded-md bg-muted/60 px-2 py-1.5 text-sm">
-          <span className="font-medium tabular-nums">{p.selected} selected</span>
-          {p.selected > 0 && p.selected >= p.total ? (
-            <button type="button" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={p.onClear}><X className="size-3.5" /> Clear</button>
-          ) : (
-            <button type="button" disabled={p.selectingAll || p.total === 0} onClick={p.onSelectAll}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
-              {p.selectingAll ? <Spinner className="size-3.5" /> : <CheckCheck className="size-3.5" />} Select all {p.total > 0 && `(${p.total})`}
-            </button>
-          )}
-        </div>
+      <DropdownMenuContent align="start" className="w-56 p-1">
+        {none && <p className="px-2 py-1 text-[11px] text-muted-foreground">Select orders first</p>}
 
         {p.can('orders.fulfill') && (
           <>
             <Section>Print</Section>
             {/* One Sticker item; the order (by invoice number or grouped by SKU) is asked in a small window after it
                 (the owner, 23 Dec 2026: not both in the menu). Packing follows the printed order. */}
-            <Tile icon={Printer} label="Print sticker" disabled={none} onSelect={() => setAskSort(true)} />
-            <div className="grid grid-cols-3">
-              <Tile icon={FileText} label="Invoice" disabled={none} onSelect={() => p.onPrint('invoice')} />
-              <Tile icon={ClipboardList} label="Picking" disabled={none} onSelect={() => p.onPrint('picking')} />
-              <Tile icon={Sheet} label="Sheet" disabled={none} onSelect={() => p.onPrint('sheet')} />
-            </div>
+            <Tile icon={Printer} label="Sticker" disabled={none} onSelect={() => setAskSort(true)} />
+            <Tile icon={FileText} label="Invoice" disabled={none} onSelect={() => p.onPrint('invoice')} />
+            <Tile icon={ClipboardList} label="Picking list" disabled={none} onSelect={() => p.onPrint('picking')} />
+            <Tile icon={Sheet} label="Sheet" disabled={none} onSelect={() => p.onPrint('sheet')} />
           </>
         )}
 
         {p.can('orders.status') && moves.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            <Section>Update status</Section>
+            <Section>Move to</Section>
             {moves.map((m) => (
-              <DropdownMenuItem key={m.to} disabled={none} onSelect={() => p.onMove(m.to)}
-                variant={m.to === 'CANCELLED' || m.to === 'PENDING_CANCEL' ? 'destructive' : 'default'} className="gap-2">
-                <ListChecks className="size-4 opacity-70" /> {m.label}
-              </DropdownMenuItem>
+              <Tile key={m.to} icon={ListChecks} label={m.label.replace(/^Move to /, '')} disabled={none} onSelect={() => p.onMove(m.to)}
+                danger={m.to === 'CANCELLED' || m.to === 'PENDING_CANCEL'} />
             ))}
           </>
         )}
@@ -117,24 +104,22 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
             <Section>Courier</Section>
             {p.can('shipments.manage') && <Tile icon={Truck} label="Book courier" disabled={none} onSelect={p.onBook} />}
             {p.onChangeDelivery && (p.can('orders.update') || p.can('own_delivery.dispatch')) && p.can('shipments.manage') && (
-              <Tile icon={Repeat} label="Change delivery method" disabled={none} onSelect={p.onChangeDelivery} />
+              <Tile icon={Repeat} label="Change delivery" disabled={none} onSelect={p.onChangeDelivery} />
             )}
             {p.onCancelDelivery && (p.can('orders.update') || p.can('own_delivery.dispatch')) && (
               <Tile icon={PackageX} label="Cancel delivery" disabled={none} onSelect={p.onCancelDelivery} />
             )}
-            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); p.onRefreshCourier() }} disabled={p.refreshing} className="gap-2">
-              {p.refreshing ? <Spinner className="size-4" /> : <RefreshCw className="size-4 text-muted-foreground" />} Refresh courier status
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); p.onRefreshCourier() }} disabled={p.refreshing} className="gap-2 rounded-md px-2 py-1 text-[13px]">
+              {p.refreshing ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5 text-muted-foreground" />} Refresh status
             </DropdownMenuItem>
           </>
         )}
 
         <DropdownMenuSeparator />
-        <Section>Tools & export</Section>
-        <div className="grid grid-cols-2">
-          {p.can('orders.update') && <Tile icon={Tag} label="Add tag" disabled={none} onSelect={p.onTag} />}
-          {p.can('orders.export') && <Tile icon={Download} label={p.exporting ? 'Exporting…' : p.selected ? `Excel (${p.selected})` : 'Excel'} disabled={p.exporting} onSelect={p.onExport} />}
-          <Tile icon={Copy} label="Duplicates" onSelect={p.onDuplicates} />
-        </div>
+        <Section>More</Section>
+        {p.can('orders.update') && <Tile icon={Tag} label="Add tag" disabled={none} onSelect={p.onTag} />}
+        {p.can('orders.export') && <Tile icon={Download} label={p.exporting ? 'Exporting…' : p.selected ? `Excel (${p.selected})` : 'Excel'} disabled={p.exporting} onSelect={p.onExport} />}
+        <Tile icon={Copy} label="Duplicates" onSelect={p.onDuplicates} />
       </DropdownMenuContent>
     </DropdownMenu>
     </>

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageCheck, PackageX, Phone, Plus, Printer, Repeat, ShieldCheck, ShoppingBag, Tag, Truck, Wallet } from 'lucide-react'
+import { AlarmClock, ArrowLeftRight, Check, CheckCheck, ChevronDown, Copy, Download, ExternalLink, Eye, Layers, LoaderCircle, MessageCircle, PackageX, Phone, Plus, Printer, Repeat, ShieldCheck, ShoppingBag, Tag, Truck, Wallet } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from '@/lib/toast'
@@ -46,7 +46,7 @@ import {
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import {
-  approveOrders, bulkTransition, exportOrders, fulfillmentSummary, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
+  approveOrders, bulkTransition, exportOrders, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
   phoneCourierSummaries, phoneCustomerRecord, queueCounts, searchOrders, setOrderTags, setWebOrderStatus, updateCheckoutLead,
 } from '@/services/orders'
 import { normalizePhone } from '@/lib/phone'
@@ -161,7 +161,6 @@ export function OrdersPage({ view }: { view: View }) {
   const { mode: storeMode } = useWebsiteMode()
   const channelIncomplete = storeMode === 'SHOPIFY' || storeMode === 'WOOCOMMERCE'
   const channelCounts = useQuery({ queryKey: ['abandoned-counts'], queryFn: abandonedCounts, staleTime: 60_000, enabled: view === 'web' && channelIncomplete })
-  const summary = useQuery({ queryKey: ['fulfillment-summary'], queryFn: fulfillmentSummary, staleTime: 15_000, refetchInterval: 60_000, enabled: view === 'approved' })
   const statusMeta = useMemo(() => new Map((reviewStatuses.data ?? []).map((s) => [s.code, s])), [reviewStatuses.data])
   // Approved Orders → Exchange: the exchange parcels (1046-E1) at every stage.
   const exchangeCount = useQuery({ queryKey: ['orders', 'exchange-count'], staleTime: 15_000, enabled: view === 'approved',
@@ -459,12 +458,7 @@ export function OrdersPage({ view }: { view: View }) {
         onClick: () => selectTab(state.tab === ADVANCE_TAB ? 'PROCESSING' : ADVANCE_TAB) },
       { key: 'dupes', label: 'Possible duplicates', icon: Copy, value: undefined, active: state.dupes === '1',
         onClick: () => update({ tab: 'all', dupes: state.dupes === '1' ? '' : '1', due: '', advance: '', print: '' }) },
-    ] : view === 'approved' ? [
-      { key: 'print', label: 'Labels to print', icon: Printer, value: summary.data?.to_print, active: state.print === '1',
-        onClick: () => update({ tab: 'all', print: state.print === '1' ? '' : '1' }) },
-      { key: 'rts', label: 'Ready to ship', icon: PackageCheck, value: summary.data?.ready_to_ship, active: state.tab === 'RTS', onClick: () => selectTab('RTS') },
-      { key: 'shipped', label: 'Shipped today', icon: Truck, value: summary.data?.shipped_today, active: false, onClick: () => selectTab('SHIPPED') },
-    ] : []
+    ] : [] // Approved Orders has no chips (the owner, 23 Dec 2026: only the download icon at the top).
 
   return (
     <div className="space-y-3 sm:space-y-4">
@@ -477,13 +471,15 @@ export function OrdersPage({ view }: { view: View }) {
         actions={
           <>
             <Can permission="orders.export">
-              <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting || showLeads} aria-label={selected.size ? `Export ${selected.size}` : 'Export'}>
-                <Download /> <span className="hidden sm:inline">{selected.size ? `Export ${selected.size}` : 'Export'}</span>
+              <Button variant="outline" size={view === 'approved' ? 'icon-sm' : 'sm'} onClick={exportCsv} disabled={exporting || showLeads}
+                aria-label={selected.size ? `Export ${selected.size}` : 'Export'} title={selected.size ? `Export ${selected.size}` : 'Export'}>
+                <Download /> {view !== 'approved' && <span className="hidden sm:inline">{selected.size ? `Export ${selected.size}` : 'Export'}</span>}
               </Button>
             </Can>
-            <Can permission="orders.create">
+            {/* Approved Orders: only the download icon (New order is in the top bar). */}
+            {view !== 'approved' && <Can permission="orders.create">
               <Button size="sm" asChild><Link to="/admin/orders/new"><Plus /> <span className="sm:hidden">New</span><span className="hidden sm:inline">New order</span></Link></Button>
-            </Can>
+            </Can>}
           </>
         }
       />
@@ -524,10 +520,23 @@ export function OrdersPage({ view }: { view: View }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96" />
+        {/* The hint is small (the owner, 23 Dec 2026); what is typed keeps 16px on a phone so iPhone does not zoom. */}
+        <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96"
+          inputClassName={view === 'approved' ? 'placeholder:text-xs' : undefined} />
         {!showLeads && (
           // On a phone: Filters, sort and Actions share one row under the search.
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+            {view === 'approved' && (
+              // One tap selects every order the list shows (all pages, as Actions → Select all did); a second tap clears.
+              <Button variant="outline" size="icon-sm" className="relative shrink-0" disabled={selectingAll || (!selected.size && !(orders.data?.total))}
+                onClick={() => (selected.size ? setSelected(new Set()) : void selectAll())}
+                aria-label={selected.size ? `Clear ${selected.size} selected` : 'Select all'} title={selected.size ? 'Clear selection' : 'Select all'}>
+                {selectingAll ? <LoaderCircle className="animate-spin" />
+                  : <span className={cn('grid size-4 place-items-center rounded-[4px] border border-foreground/40', selected.size > 0 && 'border-brand bg-brand text-white')}>
+                      {selected.size > 0 && <Check className="size-3" strokeWidth={3} />}
+                    </span>}
+              </Button>
+            )}
             <OrderFilterButton view={view} values={filterValues}
               onApply={(v) => update(v)}
               incomplete={showLeads}
@@ -562,12 +571,6 @@ export function OrdersPage({ view }: { view: View }) {
                 onTag={() => setTagOpen(true)} onExport={() => void exportCsv()} exporting={exporting} onDuplicates={() => setDupOpen(true)} />
             )}
           </div>
-        )}
-        {selected.size > 0 && view === 'approved' && (
-          <span className="enter flex items-center gap-1 rounded-[10px] border bg-card py-1 pr-1 pl-3 text-sm">
-            <span className="font-medium tabular-nums">{selected.size} selected</span>
-            <Button variant="ghost" size="sm" className="h-7" onClick={() => setSelected(new Set())}>Clear</Button>
-          </span>
         )}
       </div>
 
