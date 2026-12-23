@@ -106,6 +106,14 @@ export function DataTable<T>({
             </TableBody>
           </Table>
         </div>
+        {/* Every selectable list on a phone gets one Select all line, ticking the rows on screen at once (the owner,
+            23 Dec 2026: the orders pages' select box, for the whole software). */}
+        {selectable && rows.length > 0 && (
+          <label className="flex items-center gap-3 border-b px-3 py-2 text-xs text-muted-foreground md:hidden">
+            <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={() => toggleAll()} aria-label="Select all" />
+            {someSelected ? `${rows.filter((r) => selected?.has(rowKey(r))).length} selected` : 'Select all'}
+          </label>
+        )}
         <ul className={cn('divide-y md:hidden', loading && 'opacity-60')}>
           {rows.map((row) => {
             const id = rowKey(row)

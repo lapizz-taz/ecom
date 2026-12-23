@@ -517,13 +517,13 @@ export function OrdersPage({ view }: { view: View }) {
           On a computer the tabs wrap so every one shows (Cancelled and All used to sit out of sight past
           Advance due, with no scrollbar to tell); on a phone the row still swipes sideways. */}
       {tabs.length > 0 && (
-        // Approved and Web Orders keep their tabs on one line on a computer too (the owner, 23 Dec 2026), a little tighter;
+        // Every order list keeps its tabs on one line on a computer too (the owner, 23 Dec 2026), a little tighter;
         // a narrow window swipes sideways instead of wrapping.
-        <div className={cn('no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1', view === 'all' && 'sm:flex-wrap sm:overflow-x-visible')} role="tablist">
+        <div className={'no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1'} role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
               className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
-                view !== 'all' && 'lg:gap-1 lg:px-2.5',
+                'lg:gap-1 lg:px-2.5',
                 state.tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {t.label}
               {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key ? 'text-muted-foreground' : 'opacity-80')}>{t.count}</span>}
@@ -534,8 +534,7 @@ export function OrdersPage({ view }: { view: View }) {
 
       <div className="flex flex-wrap items-center gap-2">
         {/* The hint is small (the owner, 23 Dec 2026); what is typed keeps 16px on a phone so iPhone does not zoom. */}
-        <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96"
-          inputClassName={view !== 'all' ? 'placeholder:text-xs' : undefined} />
+        <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96" />
         {!showLeads && (
           // On a phone: Filters, sort and Actions share one row under the search.
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
