@@ -221,7 +221,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   top of the ⋯ menu.
 - Back to Pending, one Print sticker and faster filters (23 Dec 2026, the owner: Sonar sent some orders to RTS by mistake;
   "print … a pop-up will come, print by invoice, print by SKU"; "the filter section took long … make it work instantly"):
-  - Published 23 Dec 2026, live e3943e4, its build passed (SQL 61 handed to the owner as a copy page).
+  - Published 23 Dec 2026, live e3943e4, its build passed; SQL 61 run on the live database by the owner, 23 Dec 2026.
   - Approved Orders → RTS → select → Actions → Update status → Move to Pending (and the order's ⋯ menu): the order goes
     back to Packing, which the Pending tab lists; the database already allowed RTS → Packing, so no SQL. The parcel and its
     courier booking are left as they are (cancel them with Cancel delivery if needed); no customer message.
