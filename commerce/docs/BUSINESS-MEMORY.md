@@ -250,6 +250,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   orders on the screen at once, with no spinner; when the filter has more than one page the rest join as they arrive, the
   pages read four at a time instead of one after another (`exportOrders`, also used by Excel), and a second tap during that
   clears for good.
+  Since live ea356a2 (24 Dec 2026, the owner's picture: "the logo goes down … no hashtag and no Shopify name"; two versions shown,
+  the owner chose A; build passed; no SQL): our order number stands alone on top, and the Shopify or WooCommerce logo with the
+  store's own number (no "#", no name; the logo alone when the numbers match) is on the grey line under it, in Approved
+  Orders and Web Orders (`InvoiceCell`, `WebOrderCell`). The whole-app pass of the same day (small search hints everywhere,
+  one-line tab rows, a Select all line on phone lists; commit 86404f5) is on the work branch, not published, at the owner's word.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
