@@ -233,6 +233,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     SQL 60) moves the same rules into `_parcel_stage_for`, which the database folds into the search: 0.34 s on the same
     orders (`_parcel_stage` gives the same answers through it; tested in `packing-warehouse.test.ts`). The panel's count
     now loads the first page the list will show, so Apply shows the result at once.
+- Approved Orders' top, quieter (23 Dec 2026, the owner's phone picture: "the download icon stays, nothing else";
+  published 23 Dec 2026, live 90b5a07, its build passed; no SQL): no Labels to print, Ready to ship or Shipped today chips
+  and no New button (New order is in the top bar; Web Orders keeps its New and chips); only the download icon. The search
+  hint is small (12 px; what is typed stays 16 px). A select box before Filters selects every order the list shows (all
+  pages) in one tap and clears on the next; the "N selected · Clear" pill is gone, the count shows in blue on Actions.
+  Actions is a narrow menu of 13 px rows: Print (Sticker, which still asks by invoice or by SKU; Invoice, Picking list,
+  Sheet), Move to (Shipped, Pending, Cancel), Courier (Book courier, Change delivery, Cancel delivery, Refresh status),
+  More (Add tag, Excel, Duplicates); every action kept.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
