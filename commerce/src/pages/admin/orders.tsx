@@ -507,10 +507,13 @@ export function OrdersPage({ view }: { view: View }) {
           On a computer the tabs wrap so every one shows (Cancelled and All used to sit out of sight past
           Advance due, with no scrollbar to tell); on a phone the row still swipes sideways. */}
       {tabs.length > 0 && (
-        <div className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1 sm:flex-wrap sm:overflow-x-visible" role="tablist">
+        // Approved Orders keeps its tabs on one line on a computer too (the owner, 23 Dec 2026), a little tighter so all 13 fit;
+        // a narrow window swipes sideways instead of wrapping.
+        <div className={cn('no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1', view !== 'approved' && 'sm:flex-wrap sm:overflow-x-visible')} role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
               className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
+                view === 'approved' && 'lg:gap-1 lg:px-2.5',
                 state.tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {t.label}
               {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key ? 'text-muted-foreground' : 'opacity-80')}>{t.count}</span>}
