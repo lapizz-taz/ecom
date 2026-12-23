@@ -284,19 +284,29 @@ export function OrdersPage({ view }: { view: View }) {
     onSuccess: (r) => { toast.success(`Courier status checked for ${r.synced} parcel${r.synced === 1 ? '' : 's'}`); refresh() },
     onError: (e) => toast.error((e as Error).message),
   })
+  // Select all is instant (the owner, 23 Dec 2026: "I don't want that loading"): the orders on the screen are ticked at once,
+  // and only when the filter has more than one page are the rest fetched, all pages side by side, without a spinner.
+  const selectRun = useRef(0)
   const selectAll = async () => {
+    const run = ++selectRun.current
+    const shown = orders.data?.items ?? []
+    const total = orders.data?.total ?? 0
+    setSelected(new Set(shown.map((o) => o.id)))
+    if (total <= shown.length) return
     setSelectingAll(true)
     try {
       const rows = await exportOrders(filters)
+      if (run !== selectRun.current) return // cleared or started again meanwhile
       noteApproved(rows)
       setSelected(new Set(rows.map((o) => o.id)))
-      if (rows.length < (orders.data?.total ?? 0)) toast.info(`Selected the first ${rows.length} orders`)
+      if (rows.length < total) toast.info(`Selected the first ${rows.length} orders`)
     } catch (e) {
-      toast.error((e as Error).message)
+      if (run === selectRun.current) toast.error((e as Error).message)
     } finally {
-      setSelectingAll(false)
+      if (run === selectRun.current) setSelectingAll(false)
     }
   }
+  const clearSelection = () => { selectRun.current++; setSelectingAll(false); setSelected(new Set()) }
   const printSelected = (kind: 'invoice' | 'label' | 'picking' | 'sheet', sort?: PrintSort) => {
     const ids = [...selected]
     if (sort) rememberSort(sort)
@@ -492,7 +502,7 @@ export function OrdersPage({ view }: { view: View }) {
             const highlight = c.alert && (c.value ?? 0) > 0
             return (
               <button key={c.key} type="button" onClick={c.onClick} aria-pressed={c.active}
-                className={cn('press flex shrink-0 items-center gap-1.5 rounded-[10px] border bg-card px-2.5 py-1 text-[13px] transition-colors hover:border-foreground/25 sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm',
+                className={cn('press flex shrink-0 items-center gap-1.5 rounded-[10px] border bg-card px-2.5 py-1 text-[13px] transition-colors hover:border-foreground/25',
                   c.active && 'border-foreground/40', highlight && 'border-amber-300 text-amber-800')}>
                 <c.icon className={cn('size-3.5 text-muted-foreground', highlight && 'text-amber-700')} />
                 <span className="text-muted-foreground">{c.label}</span>
@@ -507,13 +517,13 @@ export function OrdersPage({ view }: { view: View }) {
           On a computer the tabs wrap so every one shows (Cancelled and All used to sit out of sight past
           Advance due, with no scrollbar to tell); on a phone the row still swipes sideways. */}
       {tabs.length > 0 && (
-        // Approved Orders keeps its tabs on one line on a computer too (the owner, 23 Dec 2026), a little tighter so all 13 fit;
+        // Approved and Web Orders keep their tabs on one line on a computer too (the owner, 23 Dec 2026), a little tighter;
         // a narrow window swipes sideways instead of wrapping.
-        <div className={cn('no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1', view !== 'approved' && 'sm:flex-wrap sm:overflow-x-visible')} role="tablist">
+        <div className={cn('no-scrollbar flex gap-0.5 overflow-x-auto rounded-xl bg-muted p-1', view === 'all' && 'sm:flex-wrap sm:overflow-x-visible')} role="tablist">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={state.tab === t.key} onClick={() => selectTab(t.key)} title={t.hint ?? undefined}
               className={cn('flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] transition-[color,background-color,box-shadow]',
-                view === 'approved' && 'lg:gap-1 lg:px-2.5',
+                view !== 'all' && 'lg:gap-1 lg:px-2.5',
                 state.tab === t.key ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border dark:bg-accent' : 'text-muted-foreground hover:text-foreground')}>
               {t.label}
               {counts.data && <span className={cn('font-mono text-[11px] tabular-nums', state.tab === t.key ? 'text-muted-foreground' : 'opacity-80')}>{t.count}</span>}
@@ -525,19 +535,19 @@ export function OrdersPage({ view }: { view: View }) {
       <div className="flex flex-wrap items-center gap-2">
         {/* The hint is small (the owner, 23 Dec 2026); what is typed keeps 16px on a phone so iPhone does not zoom. */}
         <SearchInput value={state.q} onChange={(q) => update({ q })} placeholder={showLeads ? 'Phone or name' : 'Order #, phone, name, tracking, SKU, address'} className="w-full sm:w-96"
-          inputClassName={view === 'approved' ? 'placeholder:text-xs' : undefined} />
+          inputClassName={view !== 'all' ? 'placeholder:text-xs' : undefined} />
         {!showLeads && (
           // On a phone: Filters, sort and Actions share one row under the search.
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-            {view === 'approved' && (
-              // One tap selects every order the list shows (all pages, as Actions → Select all did); a second tap clears.
-              <Button variant="outline" size="icon-sm" className="relative shrink-0" disabled={selectingAll || (!selected.size && !(orders.data?.total))}
-                onClick={() => (selected.size ? setSelected(new Set()) : void selectAll())}
+            {view !== 'all' && (
+              // One tap selects every order the list shows (all pages); a second tap clears. No spinner: the screen's
+              // orders are ticked at once and the rest join as they arrive.
+              <Button variant="outline" size="icon-sm" className="relative shrink-0" disabled={!selected.size && !(orders.data?.total)}
+                onClick={() => (selected.size ? clearSelection() : void selectAll())}
                 aria-label={selected.size ? `Clear ${selected.size} selected` : 'Select all'} title={selected.size ? 'Clear selection' : 'Select all'}>
-                {selectingAll ? <LoaderCircle className="animate-spin" />
-                  : <span className={cn('grid size-4 place-items-center rounded-[4px] border border-foreground/40', selected.size > 0 && 'border-brand bg-brand text-white')}>
-                      {selected.size > 0 && <Check className="size-3" strokeWidth={3} />}
-                    </span>}
+                <span className={cn('grid size-4 place-items-center rounded-[4px] border border-foreground/40', selected.size > 0 && 'border-brand bg-brand text-white')}>
+                  {selected.size > 0 && <Check className="size-3" strokeWidth={3} />}
+                </span>
               </Button>
             )}
             <OrderFilterButton view={view} values={filterValues}
@@ -569,7 +579,7 @@ export function OrdersPage({ view }: { view: View }) {
             {view === 'approved' && (
               <ApprovedActionsMenu
                 selected={selected.size} total={orders.data?.total ?? 0} selectingAll={selectingAll} onSelectAll={() => void selectAll()}
-                onClear={() => setSelected(new Set())} can={can} moves={stageMoves} onMove={setBulkTarget} onPrint={printSelected}
+                onClear={clearSelection} can={can} moves={stageMoves} onMove={setBulkTarget} onPrint={printSelected}
                 onBook={() => setBookOpen(true)} onCancelDelivery={() => setCancelDeliveryOpen(true)} onChangeDelivery={() => setChangeDeliveryOpen(true)} onRefreshCourier={() => refreshCourier.mutate()} refreshing={refreshCourier.isPending}
                 onTag={() => setTagOpen(true)} onExport={() => void exportCsv()} exporting={exporting} onDuplicates={() => setDupOpen(true)} />
             )}
@@ -578,7 +588,7 @@ export function OrdersPage({ view }: { view: View }) {
       </div>
 
       {view !== 'approved' && (
-        <BulkBar count={selected.size} onClear={() => setSelected(new Set())}>
+        <BulkBar count={selected.size} onClear={clearSelection}>
           {view === 'web' ? (
             <>
               {/* Approving in bulk only from Processing; the other call statuses are moved on one by one or to another status. */}

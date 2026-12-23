@@ -157,13 +157,23 @@ export async function searchOrders(filters: OrderFilters, sort = 'created_at', d
 
 /** Fetches up to `max` matching orders page by page (for CSV export). */
 export async function exportOrders(filters: OrderFilters, max = 5000): Promise<OrderListItem[]> {
-  const rows: OrderListItem[] = []
-  for (let offset = 0; offset < max; offset += 200) {
-    const page = await searchOrders(filters, 'created_at', 'desc', 200, offset)
-    rows.push(...page.items)
-    if (rows.length >= page.total || page.items.length === 0) break
+  // The first page says how many there are; the rest are read side by side (four at a time), not one after another.
+  const size = 200
+  const first = await searchOrders(filters, 'created_at', 'desc', size, 0)
+  const want = Math.min(first.total, max)
+  const offsets: number[] = []
+  for (let o = size; o < want; o += size) offsets.push(o)
+  const pages: OrderListItem[][] = new Array(offsets.length)
+  let next = 0
+  const worker = async () => {
+    while (next < offsets.length) {
+      const i = next++
+      pages[i] = (await searchOrders(filters, 'created_at', 'desc', size, offsets[i])).items
+    }
   }
-  return rows
+  await Promise.all(Array.from({ length: Math.min(4, offsets.length) }, worker))
+  const seen = new Set<string>()
+  return [first.items, ...pages].flat().filter((o) => (seen.has(o.id) ? false : (seen.add(o.id), true))).slice(0, max)
 }
 
 export async function statusCounts(): Promise<Record<string, number>> {
