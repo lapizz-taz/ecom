@@ -101,6 +101,21 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
     else send.mutate({ text: caption })
   }
 
+  // The switches beside Send: inline on a computer, on their own line above the tools on a phone (never cut off).
+  const options = (kind === 'COMMENT' || (unreplied && kind === 'MESSAGE')) ? <>
+    {kind === 'COMMENT' && (
+      <label className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+        <Switch checked={privateReply} onCheckedChange={setPrivateReply} className="scale-75" /> Reply in inbox
+      </label>
+    )}
+    {unreplied && kind === 'MESSAGE' && (
+      <label className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground"
+        title="For a reply like “let me check”: the customer’s question stays in Unreplied until you send the answer">
+        <Switch checked={holding} onCheckedChange={setHolding} className="scale-75" aria-label="Still checking: keep in Unreplied" /> Still checking
+      </label>
+    )}
+  </> : null
+
   return (
     <div className="border-t bg-background p-3">
       {disabled && <p className="mb-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-700">{disabled}</p>}
@@ -127,7 +142,10 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
           placeholder={kind === 'COMMENT' && !privateReply ? 'Reply under the comment…' : 'Type a message…'}
           className="max-h-48 min-h-[56px] resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }} />
-        <div className="flex flex-wrap items-center gap-0.5 px-2 pb-2">
+        {options && <div className="flex items-center px-2 sm:hidden">{options}</div>}
+        {/* One row: the tools swipe when they do not fit, Send always stays on the right (no wrapped Send on a phone). */}
+        <div className="flex items-center gap-2 px-2 pb-2">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
           <Popover>
             <PopoverTrigger asChild><Button size="icon-sm" variant="ghost" aria-label="Emoji" disabled={!!disabled}><Smile /></Button></PopoverTrigger>
             <PopoverContent className="w-64 p-2" align="start">
@@ -144,19 +162,12 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
             <ProductPicker disabled={!!disabled || send.isPending} onPick={sendProduct} />
           </>}
           <SavedReplies onPick={(body) => insert(body)} disabled={!!disabled} />
-          {kind === 'COMMENT' && (
-            <label className="ml-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Switch checked={privateReply} onCheckedChange={setPrivateReply} className="scale-75" /> Reply in inbox
-            </label>
-          )}
-          {unreplied && kind === 'MESSAGE' && (
-            <label className="ml-1 flex items-center gap-1.5 text-xs text-muted-foreground"
-              title="For a reply like “let me check”: the customer’s question stays in Unreplied until you send the answer">
-              <Switch checked={holding} onCheckedChange={setHolding} className="scale-75" aria-label="Still checking: keep in Unreplied" /> Still checking
-            </label>
-          )}
-          <Button size="sm" className="ml-auto gap-1.5" onClick={submit} disabled={!canSend}>
-            {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} {unreplied && holding ? 'Send, keep in Unreplied' : 'Send'}
+          {options && <div className="hidden shrink-0 items-center sm:flex">{options}</div>}
+          </div>
+          <Button size="sm" className="shrink-0 gap-1.5" onClick={submit} disabled={!canSend}
+            aria-label={unreplied && holding ? 'Send, keep in Unreplied' : 'Send'}>
+            {send.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+            {unreplied && holding ? <><span className="sm:hidden">Send</span><span className="hidden sm:inline">Send, keep in Unreplied</span></> : 'Send'}
           </Button>
         </div>
       </div>
@@ -209,7 +220,7 @@ function VoiceButton({ disabled, onDone }: { disabled: boolean; onDone: (file: F
 
   if (state === 'recording') {
     return (
-      <span className="flex items-center gap-1 rounded-[6px] bg-red-500/10 px-2 py-0.5 text-xs text-red-600">
+      <span className="flex shrink-0 items-center gap-1 rounded-[6px] bg-red-500/10 px-2 py-0.5 text-xs text-red-600">
         <span className="size-2 animate-pulse rounded-full bg-red-500" /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         <button type="button" onClick={() => stop(true)} aria-label="Discard recording" className="ml-1"><Trash2 className="size-3.5" /></button>
         <button type="button" onClick={() => stop(false)} aria-label="Send voice message"><Square className="size-3.5 fill-current" /></button>
@@ -226,7 +237,7 @@ function ProductPicker({ disabled, onPick }: { disabled: boolean; onPick: (p: Ch
   const products = useQuery({ queryKey: ['chat-products', term], queryFn: () => chatProducts(term), enabled: open })
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" disabled={disabled}><Package className="size-3.5" /> Send a product</Button></PopoverTrigger>
+      <PopoverTrigger asChild><Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Send a product" title="Send a product"><Package className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Send a product</span></Button></PopoverTrigger>
       <PopoverContent className="w-80 p-2" align="start">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a product" className="mb-2 h-8" autoFocus />
         <div className="max-h-72 space-y-0.5 overflow-y-auto">
@@ -254,7 +265,7 @@ export function SavedReplies({ onPick, disabled }: { onPick: (body: string) => v
   const shown = (replies.data ?? []).filter((r) => !q || `${r.title} ${r.body}`.toLowerCase().includes(q.toLowerCase()))
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" disabled={disabled}><Bookmark className="size-3.5" /> Replies</Button></PopoverTrigger>
+      <PopoverTrigger asChild><Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Saved replies" title="Saved replies"><Bookmark className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Replies</span></Button></PopoverTrigger>
       <PopoverContent className="w-80 p-2" align="start">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search saved replies" className="mb-2 h-8" autoFocus />
         <div className="max-h-72 space-y-0.5 overflow-y-auto">
