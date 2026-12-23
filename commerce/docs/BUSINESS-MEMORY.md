@@ -452,6 +452,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   profile_picture_url, the customer's profile_pic, saved over the old one) and shows it; with none, the platform mark or the
   initials show instead of a broken image (`src/features/inbox/fresh-picture.ts`, ChatAvatar, Channels' ChannelPicture). Each
   picture is asked for once per page load. Tested in `fresh-picture.test.ts`.
+- The message box on a phone (24 Dec 2026, the owner's screenshot: an empty band beside Send; no SQL): the tools (emoji,
+  attach, voice, Send a product and Replies as icons) and Send are one line, Send always on the right; the tools swipe if
+  they still do not fit; Still checking (Unreplied) and Reply in inbox (comments) sit on their own line above them on a
+  phone (`composer.tsx`). The action row above the box and the computer layout are unchanged.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
