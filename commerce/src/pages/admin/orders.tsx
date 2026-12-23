@@ -1446,7 +1446,7 @@ function ExchangeBadge({ o, className }: { o: OrderListItem; className?: string 
 
 /**
  * The order number with the store it came from (19 Dec 2026, the owner: "Shopify logo beside the order number", 24 Dec: moved down): our
- * number alone on top, the Shopify or WooCommerce logo with the store's own number in quiet text under it.
+ * number alone on top, the Shopify or WooCommerce logo with the store's own number under it (no #, no name).
  */
 function InvoiceCell({ o }: { o: OrderListItem }) {
   const ch = o.sales_channel
@@ -1462,8 +1462,8 @@ function InvoiceCell({ o }: { o: OrderListItem }) {
       </p>
       {/* The number alone on top; the store's logo goes down beside its own number (the owner, 24 Dec 2026). */}
       {ch && (
-        <p className="flex w-full items-center gap-1 text-xs text-muted-foreground" title={ch.name}>
-          <BrandLogoFor value={ch.platform} size={12} />{storeName}{sameNo ? '' : ` #${storeNo}`}
+        <p className="flex w-full items-center gap-1 text-xs text-muted-foreground" title={`${storeName} · ${ch.name}`}>
+          <BrandLogoFor value={ch.platform} size={12} />{sameNo ? '' : storeNo}
         </p>
       )}
       <ExchangeBadge o={o} />
@@ -1491,7 +1491,7 @@ function WebOrderCell({ o }: { o: OrderListItem }) {
       </p>
       <p className="flex w-full flex-wrap items-center gap-x-1 text-muted-foreground">
         <span title={formatDateTime(o.created_at)}>{timeAgo(o.created_at)}</span>
-        {ch && <> · <span className="inline-flex items-center gap-1" title={ch.name}><BrandLogoFor value={ch.platform} size={12} />{storeName}{sameNo ? '' : ` #${storeNo}`}</span></>}
+        {ch && <> · <span className="inline-flex items-center gap-1" title={`${storeName} · ${ch.name}`}><BrandLogoFor value={ch.platform} size={12} />{sameNo ? '' : storeNo}</span></>}
         {o.source === 'ADMIN' && !exchangeFor(o) && <> · Manual</>}
       </p>
       <ExchangeBadge o={o} />
