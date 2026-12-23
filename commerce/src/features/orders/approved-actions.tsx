@@ -59,7 +59,11 @@ const Tile = ({ icon: Icon, label, onSelect, disabled }: { icon: typeof Printer;
 export function ApprovedActionsMenu(p: ActionsMenuProps) {
   const none = p.selected === 0
   const moves = p.moves.filter((m) => !['CANCELLED', 'PENDING_CANCEL'].includes(m.to) || p.can('orders.cancel'))
+  const [askSort, setAskSort] = useState(false)
   return (
+    <>
+    <PrintSortDialog open={askSort} onOpenChange={setAskSort} count={p.selected}
+      onPick={(sort) => { setAskSort(false); p.onPrint('label', sort) }} />
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5">
@@ -83,16 +87,9 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
         {p.can('orders.fulfill') && (
           <>
             <Section>Print</Section>
-            {/* Stickers by invoice number or grouped by SKU; packing follows the printed order. */}
-            {PRINT_SORTS.map((s) => (
-              <DropdownMenuItem key={s.id} disabled={none} onSelect={() => p.onPrint('label', s.id)} className="items-start gap-2 rounded-md">
-                <Printer className="mt-0.5 size-4 text-muted-foreground" />
-                <span className="min-w-0">
-                  <span className="block">Sticker {s.short}</span>
-                  <span className="block text-xs text-muted-foreground">{s.hint}</span>
-                </span>
-              </DropdownMenuItem>
-            ))}
+            {/* One Sticker item; the order (by invoice number or grouped by SKU) is asked in a small window after it
+                (the owner, 23 Dec 2026: not both in the menu). Packing follows the printed order. */}
+            <Tile icon={Printer} label="Print sticker" disabled={none} onSelect={() => setAskSort(true)} />
             <div className="grid grid-cols-3">
               <Tile icon={FileText} label="Invoice" disabled={none} onSelect={() => p.onPrint('invoice')} />
               <Tile icon={ClipboardList} label="Picking" disabled={none} onSelect={() => p.onPrint('picking')} />
@@ -140,6 +137,35 @@ export function ApprovedActionsMenu(p: ActionsMenuProps) {
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
+    </>
+  )
+}
+
+/** After Print sticker: how to order the stickers, by invoice number or grouped by SKU. */
+export function PrintSortDialog({ open, onOpenChange, count, onPick }: {
+  open: boolean; onOpenChange: (o: boolean) => void; count: number; onPick: (sort: PrintSort) => void
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Print {count} sticker{count === 1 ? '' : 's'}</DialogTitle>
+          <DialogDescription>In which order? Packing follows the same order.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          {PRINT_SORTS.map((s) => (
+            <button key={s.id} type="button" onClick={() => onPick(s.id)}
+              className="press flex items-start gap-3 rounded-lg border px-3 py-2.5 text-left hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring">
+              <Printer className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">Print {s.short}</span>
+                <span className="block text-xs text-muted-foreground">{s.hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

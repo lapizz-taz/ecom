@@ -219,6 +219,19 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   fraud check, label printed, manual, merged). The stage is one plain word in the grey line under the number ("Pending ·
   22 Dec 2026, 18:11 · …"). The next steps (Start processing, Pre-order, Mark shipped …) and Receive return are at the
   top of the ⋯ menu.
+- Back to Pending, one Print sticker and faster filters (23 Dec 2026, the owner: Sonar sent some orders to RTS by mistake;
+  "print … a pop-up will come, print by invoice, print by SKU"; "the filter section took long … make it work instantly"):
+  - Approved Orders → RTS → select → Actions → Update status → Move to Pending (and the order's ⋯ menu): the order goes
+    back to Packing, which the Pending tab lists; the database already allowed RTS → Packing, so no SQL. The parcel and its
+    courier booking are left as they are (cancel them with Cancel delivery if needed); no customer message.
+  - Actions → Print has one "Print sticker"; it asks in a small window: Print by invoice or Print by SKU (`PrintSortDialog`
+    in `approved-actions.tsx`). Invoice, Picking and Sheet stay. All orders' Print labels and the Shipping labels page are
+    unchanged.
+  - Filters: timed on a copy with 8,000 orders, every filter took 10 to 80 ms except Parcel (2.8 s): its stage was worked
+    out by a function run once per parcel. SQL 61 `20261231004900_parcel_filter_fast.sql` (safe to run again, run after
+    SQL 60) moves the same rules into `_parcel_stage_for`, which the database folds into the search: 0.34 s on the same
+    orders (`_parcel_stage` gives the same answers through it; tested in `packing-warehouse.test.ts`). The panel's count
+    now loads the first page the list will show, so Apply shows the result at once.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):

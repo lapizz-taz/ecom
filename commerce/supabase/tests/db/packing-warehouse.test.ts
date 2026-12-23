@@ -331,3 +331,38 @@ describe('warehouse map', () => {
     }))
 })
 
+
+// SQL 61 (23 Dec 2026): the Parcel filter uses _parcel_stage_for, folded into the search; the same answers as
+// _parcel_stage. And RTS orders can go back to Pending (Packing), which the database already allowed.
+describe('fast parcel filter and back to Pending', () => {
+  it('gives the same stage both ways, and moves RTS orders back to Pending without touching the parcel', () =>
+    inTx(async (db) => {
+      const ring = await createProduct(db, { name: 'Moon Ring', price: 1250, stock: 20 })
+      const make = async (path: string[]) => {
+        const o = await createOrder(db, { items: [{ variantId: ring.variantIds[0], quantity: 1 }] })
+        await advanceOrder(db, o.id, path)
+        return o
+      }
+      const rts = await make(['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'])
+      const other = await make(['CONFIRMED'])
+      await asSystem(db)
+      const courier = await value<string>(db, `select id from public.couriers limit 1`)
+      const shipment = await value<string>(db, `insert into public.shipments(order_id, courier_id, consignment_id, status)
+        values ($1, $2, 'C-RTS-1', 'BOOKED') returning id`, [rts.id, courier])
+      await db.query(`insert into public.shipments(order_id, courier_id, consignment_id, status) values ($1, $2, 'C-OTH-1', 'IN_TRANSIT')`, [other.id, courier])
+      // Every parcel in the store: the old and the new rules agree.
+      const differ = await value<number>(db, `select count(*)::int from public.shipments s join public.orders o on o.id = s.order_id
+        where public._parcel_stage(s.id) is distinct from public._parcel_stage_for(o.status, s.status, s.id, s.order_id)`)
+      expect(differ).toBe(0)
+      const owner = await createStaff(db, 'OWNER')
+      await asUser(db, owner)
+      const done = await value<{ updated: number; failed: unknown[] }>(db,
+        `select public.bulk_transition_orders(array[$1]::uuid[], 'PACKING', 'Sent to RTS by mistake')`, [rts.id])
+      expect(done).toMatchObject({ updated: 1, failed: [] })
+      expect(await value(db, `select public.order_stage(status, confirmed_at) from public.orders where id = $1`, [rts.id])).toBe('PENDING')
+      expect(await value(db, `select status::text from public.shipments where id = $1`, [shipment])).toBe('BOOKED')
+      // And from Pending it can go to RTS again.
+      const again = await value<{ updated: number }>(db, `select public.bulk_transition_orders(array[$1]::uuid[], 'READY_TO_SHIP', null)`, [rts.id])
+      expect(again.updated).toBe(1)
+    }))
+})

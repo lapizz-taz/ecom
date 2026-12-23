@@ -161,7 +161,7 @@ export const NEXT_ACTIONS: Partial<Record<OrderStatus, Array<{ to: OrderStatus; 
   PRODUCTION: [{ to: 'QUALITY_CHECK', label: 'Send to quality check' }],
   QUALITY_CHECK: [{ to: 'PACKING', label: 'Approve → packing' }, { to: 'PRODUCTION', label: 'Back to production' }],
   PACKING: [{ to: 'READY_TO_SHIP', label: 'Mark ready to ship' }],
-  READY_TO_SHIP: [{ to: 'SHIPPED', label: 'Mark shipped' }],
+  READY_TO_SHIP: [{ to: 'SHIPPED', label: 'Mark shipped' }, { to: 'PACKING', label: 'Move to Pending' }],
   SHIPPED: [{ to: 'DELIVERED', label: 'Mark delivered' }, { to: 'FAILED_DELIVERY', label: 'Delivery failed' }],
   FAILED_DELIVERY: [{ to: 'SHIPPED', label: 'Re-attempt delivery' }, { to: 'RETURNING', label: 'Coming back' }],
   RETURN_REQUESTED: [{ to: 'RETURNING', label: 'Coming back' }, { to: 'DELIVERED', label: 'Cancel return' }],
@@ -191,7 +191,8 @@ export const ORDER_STAGES: Array<{ key: OrderStage; label: string; variant: Badg
   { key: 'PENDING', label: 'Pending', variant: 'info', hint: 'Approved and being prepared',
     moves: [{ to: 'READY_TO_SHIP', label: 'RTS' }, { to: 'PRE_ORDER', label: 'Pre-order' }, { to: 'CANCELLED', label: 'Cancelled' }] },
   { key: 'RTS', label: 'RTS', variant: 'info', hint: 'Packed and ready for the courier',
-    moves: [{ to: 'SHIPPED', label: 'Shipped' }, { to: 'PENDING_CANCEL', label: 'Cancel (ask courier)' }] },
+    // Back to Pending (Packing) when orders went to RTS by mistake (the owner, 23 Dec 2026); the database allows RTS → Packing.
+    moves: [{ to: 'SHIPPED', label: 'Shipped' }, { to: 'PACKING', label: 'Move to Pending' }, { to: 'PENDING_CANCEL', label: 'Cancel (ask courier)' }] },
   { key: 'SHIPPED', label: 'Shipped', variant: 'info', hint: 'With the courier',
     moves: [{ to: 'DELIVERED', label: 'Delivered' }, { to: 'RETURNING', label: 'Return pending' },
       { to: 'PENDING_CANCEL', label: 'Cancel (ask courier)' }, { to: 'LOST', label: 'Lost' }] },

@@ -80,7 +80,7 @@ function savedRows(view: View): string {
 }
 const CLOSED: OrderStatus[] = ['CANCELLED', 'REJECTED_FRAUD']
 const ALL_MOVES: Array<{ to: OrderStatus; label: string }> = [
-  { to: 'READY_TO_SHIP', label: 'RTS' }, { to: 'SHIPPED', label: 'Shipped' }, { to: 'DELIVERED', label: 'Delivered' },
+  { to: 'PACKING', label: 'Pending' }, { to: 'READY_TO_SHIP', label: 'RTS' }, { to: 'SHIPPED', label: 'Shipped' }, { to: 'DELIVERED', label: 'Delivered' },
   { to: 'RETURNING', label: 'Return pending' }, { to: 'RETURNED', label: 'Returned' }, { to: 'LOST', label: 'Lost' },
   { to: 'PENDING_CANCEL', label: 'Cancel (ask courier)' }, { to: 'CANCELLED', label: 'Cancelled' },
 ]
@@ -532,7 +532,17 @@ export function OrdersPage({ view }: { view: View }) {
               onApply={(v) => update(v)}
               incomplete={showLeads}
               onIncomplete={view === 'web' ? (on) => selectTab(on ? 'incomplete' : 'PROCESSING') : undefined}
-              countFor={async (v) => (await searchOrders(withValues(v), 'created_at', 'desc', 1, 0)).total} />
+              countFor={async (v) => {
+                // The panel's count loads the first page the list will show, so Apply shows it at once (the owner,
+                // 23 Dec 2026: "instantly I can get a result"); filters already loaded answer from memory.
+                const f = withValues(v)
+                const key = ['orders', 'list', view, f, sort, dir, 1, perPage]
+                const known = queryClient.getQueryData<Awaited<ReturnType<typeof searchOrders>>>(key)
+                if (known) return known.total
+                const first = await searchOrders(f, sort, dir as 'asc' | 'desc', perPage, 0)
+                queryClient.setQueryData(key, first)
+                return first.total
+              }} />
             <Select value={`${state.sort}:${state.dir}`} onValueChange={(v) => { const [s, d] = v.split(':'); update({ sort: s, dir: d }) }}>
               <SelectTrigger size="sm" className="min-w-0 flex-1 sm:w-44 sm:flex-none" aria-label="Sort"><SelectValue /></SelectTrigger>
               <SelectContent>
