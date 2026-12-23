@@ -243,7 +243,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   More (Add tag, Excel, Duplicates); every action kept.
   Since live 362065a (23 Dec 2026, the owner: "i want this in line"; build passed; no SQL): on a computer Approved Orders'
   status tabs stay on one line (all 12, Exchange included, a little tighter); a narrow window swipes them instead of
-  wrapping. Web Orders' tabs still wrap.
+  wrapping.
+  Since live 3dfa5ac (23 Dec 2026, the owner: "do same for the web order list … don't remove anything … select all … I want it
+  faster, instant"; build passed; no SQL): Web Orders keeps its New and download buttons and its chips (made smaller) and gets
+  the small search hint, the select box before Filters and the one-line tabs (All orders unchanged). Select all ticks the
+  orders on the screen at once, with no spinner; when the filter has more than one page the rest join as they arrive, the
+  pages read four at a time instead of one after another (`exportOrders`, also used by Excel), and a second tap during that
+  clears for good.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
