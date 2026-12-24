@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, Navigate, type RouteObject, useLocation } from 'react-router'
+import { createBrowserRouter, matchRoutes, Navigate, type RouteObject, useLocation } from 'react-router'
 import { type Access, MESSAGING_SETUP } from '@/lib/access'
 import { currentSite, storeBasename } from '@/lib/merchant'
 import { SUPER_ADMIN_ENTRY, unlockSuperAdmin } from '@/lib/super-admin-gate'
@@ -347,10 +347,31 @@ export function routerReady(router: AppRouter, waitMs = 4000): Promise<void> {
   })
 }
 
+let current: AppRouter | null = null
+const fetched = new Set<string>()
+
+/**
+ * Loads a page's code before it is clicked (the pointer over its link, a finger on it, or a quiet moment), so the click
+ * shows the page at once instead of a wait (the owner, 24 Dec 2026: "smooth the full software"). Only the code; no
+ * data is read and nothing runs. Each address once; a failure is left for the real click to report.
+ */
+export function prefetchPage(href: string) {
+  const router = current
+  if (!router) return
+  const path = href.split(/[?#]/)[0]
+  if (!path || fetched.has(path)) return
+  fetched.add(path)
+  for (const m of matchRoutes(router.routes, path, storeBasename() || undefined) ?? []) {
+    const lazy = (m.route as { lazy?: unknown }).lazy
+    if (typeof lazy === 'function') void Promise.resolve((lazy as () => unknown)()).catch(() => fetched.delete(path))
+  }
+}
+
 /** The routes for what this address shows (see currentSite()). */
 export function createAppRouter(): AppRouter {
   const site = currentSite()
   const own = site.kind === 'store' ? [storefront] : site.kind === 'missing' ? missing : site.kind === 'unreachable' ? unreachable : marketing
-  return createBrowserRouter([...shared, ...own], { basename: storeBasename() || undefined })
+  current = createBrowserRouter([...shared, ...own], { basename: storeBasename() || undefined })
+  return current
 }
 

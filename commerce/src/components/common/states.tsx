@@ -9,10 +9,49 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn('size-4 animate-spin', className)} aria-hidden />
 }
 
+/**
+ * What a page or a part of one shows while its data loads: grey lines in the shape of the content (a skeleton), not a
+ * spinner (the owner, 24 Dec 2026: "skeleton loading … smooth"). The label stays for screen readers.
+ */
 export function LoadingState({ label = 'Loading…', className }: { label?: string; className?: string }) {
   return (
-    <div className={cn('flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground', className)} role="status">
-      <Spinner /> {label}
+    <div className={cn('space-y-3 py-4', className)} role="status" aria-label={label}>
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-4 w-2/5" />
+      {[92, 78, 86, 64].map((w, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="size-8 shrink-0 rounded-md" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3.5" style={{ width: `${w}%` }} />
+            <Skeleton className="h-3" style={{ width: `${w - 30}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * A whole page while its code arrives after a menu click: the title, a row of controls and a list, in the page's own
+ * place, so the click answers at once instead of the old page waiting and then jumping.
+ */
+export function PageSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="Loading…">
+      <span className="sr-only">Loading…</span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-44" />
+          <Skeleton className="h-3.5 w-64 max-w-[60vw]" />
+        </div>
+        <Skeleton className="h-8 w-24 rounded-md" />
+      </div>
+      <div className="flex gap-2">
+        {[64, 80, 72, 88].map((w, i) => <Skeleton key={i} className="h-8 rounded-md" style={{ width: w }} />)}
+      </div>
+      <div className="rounded-xl border bg-card">
+        <TableSkeleton rows={8} cols={5} />
+      </div>
     </div>
   )
 }

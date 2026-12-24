@@ -448,8 +448,17 @@
   to { opacity: 1; transform: none; }
 }
 
+/* List rows come in one after another when they first show (the owner, 24 Dec 2026: "one entry, then one entry").
+   --i is the row's place on screen, capped by the code, so a long list still settles in well under half a second. */
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.row-in { animation: row-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--i, 0) * 32ms); }
+
 @media (prefers-reduced-motion: reduce) {
   .enter { animation: none; }
+  .row-in { animation: none; }
   .press:active:not(:disabled) { transform: none; }
 }
 
