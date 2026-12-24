@@ -264,6 +264,16 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (Pathao, Steadfast, RedX, Fullfilio Delivery): each parcel's line appears as its turn comes, newest on top, the rest in
   one "N more waiting to upload" line (`book-courier-dialog.tsx`). First open: the workspace loader, then the skeleton,
   then the page.
+- Faster app (24 Dec 2026, the owner: "find where Rust can be used and make our software fast"; no SQL needed to publish):
+  measured first, nowhere did Rust pay (the waits are the network, the AI model and the database, and the slow spots
+  were how the code was written). First page load 391 KB → 275 KB gzipped (the chart library no longer loads with every
+  first page; chunks by package path in `vite.config.ts`). Bad-word check 5 to 12 ms → about 0.03 ms a comment (the list
+  prepared once and looked up; same result on 35,995 test comments; `badwords.ts`). AI knowledge files: the documents
+  prepared once per server, keyed by their full text, 83 ms → 7 ms an answer at 30 files; approved answers compare the
+  question once (5.3 → 3 ms at 500). Select all in Web Orders and Approved Orders asks for ids only (`selectAllOrders`;
+  SQL 63 `20261231005100_select_all_ids.sql`, admin_search_orders with ids_only gives id and stage, up to 5,000 in one
+  call; 241 orders: 43 → 5 ms in the database, about 236 KB → 14 KB); before SQL 63 is run it reads page by page as
+  before. Courier booking (three at a time), the courier check and loading a page wait on the couriers and the database.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
