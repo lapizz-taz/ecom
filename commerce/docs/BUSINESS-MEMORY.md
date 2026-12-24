@@ -255,6 +255,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   store's own number (no "#", no name; the logo alone when the numbers match) is on the grey line under it, in Approved
   Orders and Web Orders (`InvoiceCell`, `WebOrderCell`). The whole-app pass of the same day (small search hints everywhere,
   one-line tab rows, a Select all line on phone lists; commit 86404f5) is on the work branch, not published, at the owner's word.
+- Smoother admin (24 Dec 2026, the owner: "a little laggy when I click … skeleton loading … entries one by one";
+  no SQL): a menu click whose page code is still loading shows a page skeleton after 120 ms (`PageSkeleton`, useNavigation
+  in admin-layout) instead of the old page waiting then jumping; admin pages' code is fetched before the click (a link
+  under the pointer or a finger, and the menu's pages one at a time when idle, not on data saver; `prefetchPage` in
+  `router.tsx`); every LoadingState is grey skeleton lines instead of a spinner; DataTable rows (computer and phone) slide
+  in one after another (`.row-in`, nothing with reduced motion; rows already on screen stay still). Courier bulk upload
+  (Pathao, Steadfast, RedX, Fullfilio Delivery): each parcel's line appears as its turn comes, newest on top, the rest in
+  one "N more waiting to upload" line (`book-courier-dialog.tsx`). First open: the workspace loader, then the skeleton,
+  then the page.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
