@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare, PlugZap } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { type RefObject, useCallback, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -58,6 +58,20 @@ export default function InboxPage() {
     tagged: f.tagged ? '1' : '', sort: f.sort ?? '',
   }, { resetPage: false })
   const open = (id: string) => update({ c: id }, { resetPage: false })
+  // On a phone the chat slides in over the list and slides back out (24 Dec 2026, the owner: "smooth to get out");
+  // the list stays underneath, so it keeps its place. While it slides out the chat it showed stays drawn.
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const chatPane = useRef<HTMLElement>(null)
+  const shownId = state.c || leaving
+  const back = (instant = false) => {
+    const wide = window.matchMedia('(min-width: 1024px)').matches
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (instant || wide || reduce || !state.c) { update({ c: '' }, { resetPage: false }); return }
+    setLeaving(state.c)
+    update({ c: '' }, { resetPage: false })
+    window.setTimeout(() => setLeaving(null), 220)
+  }
+  const swipe = useSwipeBack(chatPane, () => back(true))
   const sendDraft = (text: string) => { setDraft(text); setMobilePanel(false) }
 
   if (overview.isLoading) return <LoadingState />
@@ -97,15 +111,18 @@ export default function InboxPage() {
           {showAi && (
             <AiQueueTabs counts={aiCounts.data} queue={queue} onQueue={(q) => update({ queue: q }, { resetPage: false })} className={cn(state.c && 'hidden lg:flex')} />
           )}
-          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_auto]">
-            <aside className={cn('min-h-0 border-r', state.c && 'hidden lg:block')}>
+          <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_auto]">
+            <aside className="min-h-0 border-r" aria-hidden={state.c ? true : undefined}>
               {showAi
                 ? <AiManagementList queue={queue} selected={state.c || null} onSelect={open} platforms={platforms} />
                 : <ConversationList overview={overview.data} selected={state.c || null} onSelect={open} filters={filters} onFilters={setFilters} />}
             </aside>
-            <section className={cn('min-w-0 min-h-0', !state.c && 'hidden lg:block')}>
-              {state.c ? (
-                <Thread id={state.c} onBack={() => update({ c: '' }, { resetPage: false })} draft={draft} onDraft={clearDraft}
+            <section ref={chatPane} {...swipe}
+              className={cn('min-w-0 min-h-0',
+                shownId ? 'absolute inset-0 z-10 bg-card lg:static lg:z-auto' : 'hidden lg:block',
+                state.c && !leaving && 'chat-in', leaving && !state.c && 'chat-out')}>
+              {shownId ? (
+                <Thread id={shownId} onBack={() => back()} draft={draft} onDraft={clearDraft}
                   onInsert={sendDraft} onOrderDraft={() => setOrderDraft(true)}
                   onTogglePanel={() => (window.matchMedia('(min-width: 1280px)').matches ? setPanel((p) => !p) : setMobilePanel(true))} />
               ) : (
@@ -133,4 +150,47 @@ export default function InboxPage() {
       {state.c && <OrderDraftDialog conversationId={state.c} open={orderDraft} onOpenChange={setOrderDraft} />}
     </div>
   )
+}
+
+/**
+ * Swipe from the left edge to go back to the list on a phone, as in the phone's own apps: the chat follows the finger
+ * and slides away past a third of the screen, or springs back.
+ */
+function useSwipeBack(pane: RefObject<HTMLElement | null>, onBack: () => void) {
+  const start = useRef<{ x: number; y: number; dx: number; on: boolean } | null>(null)
+  const reset = (el: HTMLElement) => { el.style.transition = 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1)'; el.style.transform = '' }
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      const t = e.touches[0]
+      if (window.matchMedia('(min-width: 1024px)').matches || t.clientX > 28) { start.current = null; return }
+      start.current = { x: t.clientX, y: t.clientY, dx: 0, on: false }
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      const s = start.current
+      const el = pane.current
+      if (!s || !el) return
+      const t = e.touches[0]
+      const dx = t.clientX - s.x
+      if (!s.on) {
+        // Only a sideways move to the right takes it; scrolling the messages up and down is left alone.
+        if (Math.abs(t.clientY - s.y) > Math.abs(dx) || dx < 8) { if (Math.abs(t.clientY - s.y) > 10) start.current = null; return }
+        s.on = true
+      }
+      s.dx = Math.max(0, dx)
+      el.style.transition = 'none'
+      el.style.transform = `translateX(${s.dx}px)`
+    },
+    onTouchEnd: () => {
+      const s = start.current
+      const el = pane.current
+      start.current = null
+      if (!s?.on || !el) return
+      if (s.dx > el.clientWidth / 3) {
+        el.style.transition = 'transform 200ms cubic-bezier(0.4, 0, 1, 1)'
+        el.style.transform = 'translateX(100%)'
+        // Already off screen: the list is shown at once, and the pane's own position is cleared after.
+        window.setTimeout(() => { onBack(); requestAnimationFrame(() => { el.style.transition = ''; el.style.transform = '' }) }, 200)
+      } else reset(el)
+    },
+  }
 }

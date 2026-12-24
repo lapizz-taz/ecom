@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, BellRing, Clock, FileText, Loader2, PackageCheck, ShoppingBag, Tag, UserRound, X } from 'lucide-react'
+import { AlarmClock, BellRing, Clock, FileText, Loader2, ShoppingBag, Tag, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,6 +10,7 @@ import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { inboxUpdate, type InboxThread, orderMessage, setFollowUp, setReminder } from '@/services/inbox'
+import { OrderStatusFinder } from './order-status-finder'
 import { windowLeft } from './ui'
 
 const QUICK_LABELS = ['Order', 'Price ask', 'Complaint', 'Return-exchange', 'VIP', 'Wholesale']
@@ -51,9 +52,7 @@ export function ChatActions({ data, onInsert, onOrderDraft, onTogglePanel }: {
             {/* An order's status and invoice are for staff who may see orders. */}
             {can('orders.view') && (
               <>
-                <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('STATUS')} title={order ? `Send the status of order ${order.order_number}` : 'No order yet'}>
-                  {write.isPending && write.variables === 'STATUS' ? <Loader2 className="animate-spin" /> : <PackageCheck />}<span className={name}>Status</span>
-                </button>
+                <OrderStatusFinder chatOrders={data.orders} phone={c.customer_phone} onInsert={onInsert} className={chip} labelClass={name} />
                 <button type="button" className={chip} disabled={!order || write.isPending} onClick={() => write.mutate('INVOICE')} title={order ? `Send the invoice of order ${order.order_number}` : 'No order yet'}>
                   {write.isPending && write.variables === 'INVOICE' ? <Loader2 className="animate-spin" /> : <FileText />}<span className={name}>Invoice</span>
                 </button>
