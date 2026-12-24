@@ -483,6 +483,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Send a product, Saved replies and the order draft slide up as bottom sheets (`phone-panel.tsx`, the order form 92% of
   the screen) instead of full screen; a chat slides in over the list and out again, swipe from the left edge to go
   back, and the list keeps its place (`inbox.tsx`, .chat-in / .chat-out in index.css). Computers keep their popovers.
+  Since live (24 Dec 2026, the owner: back from a chat left the Unified Inbox altogether; no SQL): opening a chat from the
+  list is a step in the browser history, so the phone's own back (Android's back gesture, Safari's edge swipe), the ← in
+  the chat and the swipe all close the chat and return to the same list and tab; moving from one chat to another does
+  not add steps (`open` / `back` in `inbox.tsx`, `push` in `use-url-state.ts`). Not tried on a real phone yet.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
