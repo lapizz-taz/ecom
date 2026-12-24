@@ -426,6 +426,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   WooCommerce (regular price, or on sale with regular = compare-at and sale = the price). A PRICE job per linked variant, only
   when it differs from the store's last known price, so a price that came from the store is not sent back; while ours is on its
   way or could not be sent, the store's old price does not overwrite it. Switch per store ("Send price changes to …"), on by default.
+- Don't import (24 Dec 2026, the owner's screenshot of Sales channels → Orders received: "option for no need to import"; no
+  change until SQL 64 `20261231005200_channel_import_dismiss.sql` is run, safe to run again, run after SQL 63, handed to the
+  owner): an order under Need fixing (a wrong phone number …) has "Don't import" beside Fix & import. It moves to Skipped
+  ("Not imported by …") and stays there when Shopify or WooCommerce sends it again (channel_order_imports.dismissed_at,
+  checked in channel_ingest_order); "Import it after all" puts it back under Need fixing, and Fix & import still works and
+  clears the mark. orders.create, audit log channel.import_dismiss; nothing deleted. The button shows only once SQL 64 is
+  run. Tested in `channel-import-dismiss.test.ts`.
 - WooCommerce, through our WordPress plugin "Fullfilio Connect": order sync, stock, a risk-based
   advance at checkout, first-party ad tracking.
 - Only one channel can be active at a time.
