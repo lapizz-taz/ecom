@@ -475,6 +475,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   attach, voice, Send a product and Replies as icons) and Send are one line, Send always on the right; the tools swipe if
   they still do not fit; Still checking (Unreplied) and Reply in inbox (comments) sit on their own line above them on a
   phone (`composer.tsx`). The action row above the box and the computer layout are unchanged.
+- The inbox on a phone (24 Dec 2026, the owner: "the messaging module is a bit tough on a phone … make it easy"; no SQL):
+  a team reply moves the chat to Done ("Moved to Done" with Undo; a customer message already reopens it; on by default,
+  per device, the chat's ⋯ menu "Move to Done when I reply"; not after "Still checking"). Status opens Send order
+  status (`order-status-finder.tsx`): this chat's orders first, or any order by invoice number or a pasted phone number
+  (+880, spaces and dashes read as 01…); Status or Invoice goes into the message box to check and send. On a phone,
+  Send a product, Saved replies and the order draft slide up as bottom sheets (`phone-panel.tsx`, the order form 92% of
+  the screen) instead of full screen; a chat slides in over the list and out again, swipe from the left edge to go
+  back, and the list keeps its place (`inbox.tsx`, .chat-in / .chat-out in index.css). Computers keep their popovers.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
