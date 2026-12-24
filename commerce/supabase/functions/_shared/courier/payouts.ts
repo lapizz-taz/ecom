@@ -189,7 +189,11 @@ export function panelShape(body: unknown): string {
 const num = (o: Obj, k: string) => money(o[k]) ?? 0
 const round2 = (n: number) => Math.round(n * 100) / 100
 
-/** Pathao's fee on one parcel: delivery fee + COD fee + additional charge − discounts − compensation. */
+/**
+ * What Pathao keeps from one parcel: delivery fee + COD fee + additional charge − discounts − compensation (the
+ * payout when its row gives none). Compensation is money Pathao pays for a lost or damaged parcel, not a cut in
+ * its charges, so it is left out of the fees below (SQL 62, 24 Dec 2026).
+ */
 function pathaoFee(o: Obj): number {
   return round2(num(o, 'delivery_fee') + num(o, 'cash_on_delivery_fee') + num(o, 'additional_charge')
     - num(o, 'discount') - num(o, 'promo_discount') - num(o, 'compensation_cost'))
@@ -216,7 +220,8 @@ export function pathaoInvoiceParcels(body: unknown): PayoutParcel[] {
       delivery_fee: returned ? 0 : num(o, 'delivery_fee'),
       return_fee: returned ? num(o, 'delivery_fee') : 0,
       cod_fee: num(o, 'cash_on_delivery_fee'),
-      other_fee: round2(num(o, 'additional_charge') - num(o, 'discount') - num(o, 'promo_discount') - num(o, 'compensation_cost')),
+      // The fee's own parts: a discount comes off (the database takes it off the delivery fee); compensation does not.
+      other_fee: round2(num(o, 'additional_charge') - num(o, 'discount') - num(o, 'promo_discount')),
       payout: money(o.payout) ?? round2(num(o, 'collected_amount') - fee),
     })
   }

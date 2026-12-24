@@ -37,6 +37,15 @@ import {
 } from '@/services/couriers'
 import type { CodReceivableItem } from '@/types/domain'
 import { BrandLogoFor, brandOf } from '@/components/brand/brand-logo'
+import { cleanCard, type RateCard } from '@/features/couriers/rate-card'
+import { ApplyRatesButton, RateCardForm } from '@/features/couriers/rate-card-form'
+
+/** The courier's config as saved: the rate card without empty rows (SQL 62's check refuses odd values). */
+function cleanConfig(config: CourierRow['config'] | undefined): CourierRow['config'] {
+  const c = { ...((config as Record<string, unknown> | null) ?? {}) }
+  if (c.rates) c.rates = cleanCard(c.rates as RateCard)
+  return c as CourierRow['config']
+}
 
 const PROVIDERS = [
   { value: 'manual', label: 'Manual (no API)' },
@@ -206,7 +215,7 @@ function CourierList() {
       id: editing?.id, name: editing?.name ?? '', provider: editing?.provider ?? 'manual', api_enabled: editing?.api_enabled ?? false,
       tracking_url_template: editing?.tracking_url_template || null, phone: editing?.phone || null, notes: editing?.notes || null,
       default_shipping_cost: editing?.default_shipping_cost ?? null, is_active: editing?.is_active ?? true,
-      config: editing?.config ?? {},
+      config: cleanConfig(editing?.config),
     }),
     onSuccess: () => { toast.success('Courier saved'); setEditing(null); void queryClient.invalidateQueries({ queryKey: ['couriers'] }) },
   })
@@ -318,17 +327,20 @@ function CourierList() {
               <Input id="cr-url" value={editing?.tracking_url_template ?? ''} onChange={(e) => setEditing((c) => ({ ...c, tracking_url_template: e.target.value }))} placeholder="https://courier.example/track/{tracking}" />
             </Field>
             <Field label="Phone" htmlFor="cr-phone"><Input id="cr-phone" value={editing?.phone ?? ''} onChange={(e) => setEditing((c) => ({ ...c, phone: e.target.value }))} /></Field>
-            <Field label="Default charge" htmlFor="cr-cost"><Input id="cr-cost" type="number" min={0} value={editing?.default_shipping_cost ?? ''} onChange={(e) => setEditing((c) => ({ ...c, default_shipping_cost: e.target.value === '' ? null : Number(e.target.value) }))} /></Field>
-            <Field label="COD fee (%)" htmlFor="cr-codfee" hint="Of the cash collected, e.g. 1 for Pathao. Used until a statement shows the real fee.">
-              <Input id="cr-codfee" type="number" min={0} max={10} step="0.1"
-                value={(editing?.config as { cod_fee_percent?: number } | null)?.cod_fee_percent ?? ''}
-                onChange={(e) => setEditing((c) => {
+            <Field label="Default charge" htmlFor="cr-cost" hint="Used when your charges below are off and the courier gives none."><Input id="cr-cost" type="number" min={0} value={editing?.default_shipping_cost ?? ''} onChange={(e) => setEditing((c) => ({ ...c, default_shipping_cost: e.target.value === '' ? null : Number(e.target.value) }))} /></Field>
+            <div className="space-y-2 sm:col-span-2">
+              <RateCardForm
+                card={((editing?.config as { rates?: RateCard } | null)?.rates) ?? {}}
+                onChange={(rates) => setEditing((c) => ({ ...c, config: { ...((c?.config as Record<string, unknown> | null) ?? {}), rates } as unknown as CourierRow['config'] }))}
+                codPercent={(editing?.config as { cod_fee_percent?: number } | null)?.cod_fee_percent ?? null}
+                onCodPercent={(v) => setEditing((c) => {
                   const config = { ...((c?.config as Record<string, unknown> | null) ?? {}) }
-                  if (e.target.value === '') delete config.cod_fee_percent
-                  else config.cod_fee_percent = Number(e.target.value)
+                  if (v == null) delete config.cod_fee_percent
+                  else config.cod_fee_percent = v
                   return { ...c, config: config as CourierRow['config'] }
                 })} />
-            </Field>
+              {editing?.id && (editing.config as { rates?: RateCard } | null)?.rates?.on && <ApplyRatesButton courierId={editing.id} />}
+            </div>
             <Field label="Notes" htmlFor="cr-notes" className="sm:col-span-2"><Textarea id="cr-notes" rows={2} value={editing?.notes ?? ''} onChange={(e) => setEditing((c) => ({ ...c, notes: e.target.value }))} /></Field>
             {editing?.provider !== 'manual' && <label className="flex items-center gap-2 text-sm"><Switch checked={editing?.api_enabled ?? false} onCheckedChange={(v) => setEditing((c) => ({ ...c, api_enabled: v }))} /> Use API</label>}
             <label className="flex items-center gap-2 text-sm"><Switch checked={editing?.is_active ?? true} onCheckedChange={(v) => setEditing((c) => ({ ...c, is_active: v }))} /> Active</label>
