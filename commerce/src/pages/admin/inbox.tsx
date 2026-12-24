@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare, PlugZap } from 'lucide-react'
-import { type RefObject, useCallback, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ErrorState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -43,7 +43,8 @@ export default function InboxPage() {
   const aiOn = !!aiCounts.data?.enabled
   // AI Messaging → Unified Inbox: the assistant's lists fill the page (the workspace's own menu is the way around, so
   // no Messaging tab row and no channel chips over it).
-  const inAi = inAiWorkspace(useLocation().pathname)
+  const location = useLocation()
+  const inAi = inAiWorkspace(location.pathname)
   const showAi = aiOn && (state.view === 'ai' || inAi)
   const queue = (QUEUES.includes(state.queue as AiTab) ? state.queue : 'ALL') as AiTab
 
@@ -57,19 +58,35 @@ export default function InboxPage() {
     unread: f.unread ? '1' : '', starred: f.starred ? '1' : '', awaiting: f.awaiting ? '1' : '', orders: f.has_order ? '1' : '',
     tagged: f.tagged ? '1' : '', sort: f.sort ?? '',
   }, { resetPage: false })
-  const open = (id: string) => update({ c: id }, { resetPage: false })
+  // Opening a chat from the list is a step in the browser's history, so the phone's own back (the Android back
+  // gesture, Safari's edge swipe) closes the chat and stays on this list, Unified Inbox included (24 Dec 2026, the
+  // owner: back left the Unified Inbox altogether). Moving from one chat to another replaces that step.
+  const navigate = useNavigate()
+  const pushedChat = !!(location.state as { inboxChat?: boolean } | null)?.inboxChat
+  const open = (id: string) => update({ c: id }, state.c ? { resetPage: false } : { resetPage: false, push: true, state: { inboxChat: true } })
   // On a phone the chat slides in over the list and slides back out (24 Dec 2026, the owner: "smooth to get out");
-  // the list stays underneath, so it keeps its place. While it slides out the chat it showed stays drawn.
+  // the list stays underneath, so it keeps its place. While it slides out the chat it showed stays drawn. The slide
+  // follows the address, so the in-app back, the swipe and the phone's back all get it.
   const [leaving, setLeaving] = useState<string | null>(null)
   const chatPane = useRef<HTMLElement>(null)
   const shownId = state.c || leaving
+  const lastChat = useRef(state.c)
+  const noSlide = useRef(false)
+  useEffect(() => {
+    const prev = lastChat.current
+    lastChat.current = state.c
+    if (state.c) { setLeaving(null); return }
+    const skip = noSlide.current
+    noSlide.current = false
+    if (!prev || skip || window.matchMedia('(min-width: 1024px)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setLeaving(prev)
+    window.setTimeout(() => setLeaving((l) => (l === prev ? null : l)), 220)
+  }, [state.c])
   const back = (instant = false) => {
-    const wide = window.matchMedia('(min-width: 1024px)').matches
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (instant || wide || reduce || !state.c) { update({ c: '' }, { resetPage: false }); return }
-    setLeaving(state.c)
-    update({ c: '' }, { resetPage: false })
-    window.setTimeout(() => setLeaving(null), 220)
+    if (!state.c) return
+    noSlide.current = instant
+    if (pushedChat) navigate(-1)
+    else update({ c: '' }, { resetPage: false })
   }
   const swipe = useSwipeBack(chatPane, () => back(true))
   const sendDraft = (text: string) => { setDraft(text); setMobilePanel(false) }

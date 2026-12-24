@@ -1,15 +1,17 @@
 import { useCallback } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 
 /** Keeps list filters / pagination in the URL so views are shareable. */
 export function useUrlState<T extends Record<string, string>>(defaults: T) {
   const [params, setParams] = useSearchParams()
+  const pageState = useLocation().state as unknown
   const state = Object.fromEntries(
     Object.entries(defaults).map(([key, fallback]) => [key, params.get(key) ?? fallback]),
   ) as T
 
   const update = useCallback(
-    (patch: Partial<T>, opts: { resetPage?: boolean } = { resetPage: true }) => {
+    // push: a new history entry (the phone's back then undoes this change) instead of replacing the current one.
+    (patch: Partial<T>, opts: { resetPage?: boolean; push?: boolean; state?: unknown } = { resetPage: true }) => {
       setParams((prev) => {
         const next = new URLSearchParams(prev)
         for (const [key, value] of Object.entries(patch)) {
@@ -18,9 +20,10 @@ export function useUrlState<T extends Record<string, string>>(defaults: T) {
         }
         if (opts.resetPage && !('page' in patch)) next.delete('page')
         return next
-      }, { replace: true })
+        // A replace keeps the entry's own state unless a new one is given.
+      }, { replace: !opts.push, state: opts.state !== undefined || opts.push ? opts.state : pageState })
     },
-    [setParams, defaults],
+    [setParams, defaults, pageState],
   )
 
   return [state, update] as const
