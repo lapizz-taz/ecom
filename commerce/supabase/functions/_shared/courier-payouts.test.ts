@@ -219,7 +219,8 @@ describe("COD wallet: Pathao's invoices from its merchant panel", () => {
     expect(parcels[1]).toMatchObject({ courier_status: 'Return', cod_collected: 70, delivery_fee: 0, return_fee: 60, payout: 10 })
     // Pathao's own payout figure when it gives one; additional charge less discount is the other fee.
     expect(parcels[2]).toMatchObject({ courier_status: 'Partial Delivery', delivery_fee: 60, return_fee: 0, other_fee: 5, payout: 1905.1 })
-    expect(parcels[3]).toMatchObject({ courier_status: 'Exchange', other_fee: -20, payout: 79.4 })
+    // Compensation is money Pathao pays, not a cut in its charges: no fee is lowered by it; the payout still counts it.
+    expect(parcels[3]).toMatchObject({ courier_status: 'Exchange', delivery_fee: 60, other_fee: 0, payout: 79.4 })
   })
 
   it('what Pathao has not paid: unpaid invoices, payments in review and finished parcels on no invoice; once each', () => {
