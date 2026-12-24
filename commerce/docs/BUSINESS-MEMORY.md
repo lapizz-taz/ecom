@@ -2158,7 +2158,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   busy, missed, callback, billing, the balance running out). Going live needs a Linux server with a public IP, a subdomain
   with a TLS certificate, and an IPTSP SIP trunk (09xxx number) per business; steps in `pbx-gateway/README.md`.
 - Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two", then "Publish recording"; published 24 Dec
-  2026; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, handed to the owner; the tab says "not
+  2026, live 8cea3ef, its build passed; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, handed to the owner; the tab says "not
   ready, contact support" until it is run): Cloud Calling → Recording & Tune
   (owners and admins, pbx.manage): Record calls (off by default), Keep recordings for 7 to 365 days (90 to start; a nightly job deletes
   older ones, voicedrive purge_recordings), a Recording notice (up to 30 s, plays to both sides when a recorded call is joined and is in
