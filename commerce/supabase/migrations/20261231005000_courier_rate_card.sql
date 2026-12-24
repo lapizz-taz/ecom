@@ -18,7 +18,8 @@
 --   * Invoices: a courier's invoice with its parcels' figures (Pathao's, Steadfast's) now sets each parcel's
 --     charges as soon as it is read, not only once it is paid (the figures do not change when it is paid).
 --
--- New: _courier_rates_ok(), _courier_rate_quote(), _shipments_rate_card() + trigger, courier_rates_apply().
+-- New: _courier_rates_ok(), _courier_rate_quote(), _shipments_rate_card() + trigger, courier_rates_apply(),
+--   courier_rates_learned() (the card read from the courier's own invoices).
 -- Replaced: _apply_stated_charges(). Changed in place: cod_wallet_record_payout(). Safe to run again.
 -- Run after SQL 61.
 -- =============================================================================
@@ -323,5 +324,97 @@ begin
   end loop;
   perform set_config('app.merchant_id', '', true);
 end $$;
+
+-- 4. The card read from the courier's own invoices ----------------------------------------------------------------
+
+-- What this courier really charged this store on its invoices of the last 180 days, so nobody has to type it in:
+-- the usual delivery charge per delivery zone (the median, after the courier's discount), the COD % (its COD fees
+-- over the cash it collected) and the return charge (its return fees against the delivery charge: the same, a
+-- share of it, or nothing). The screen fills the card from it; nothing is saved until the person saves.
+create or replace function public.courier_rates_learned(p_courier_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_zones jsonb;
+  v_other jsonb;
+  v_cod numeric;
+  v_ret jsonb;
+  v_n int;
+  v_since timestamptz;
+begin
+  perform public.require_permission('couriers.manage');
+  if not exists (select 1 from public.couriers where id = p_courier_id and merchant_id = public.current_merchant_id()) then
+    raise exception 'NOT_FOUND' using errcode = 'P0002';
+  end if;
+
+  create temp table if not exists pg_temp.learned_parcels (
+    zone_id uuid, delivery numeric, ret numeric, returned boolean, cod_fee numeric, collected numeric, booked numeric, at timestamptz
+  ) on commit drop;
+  truncate pg_temp.learned_parcels;
+  insert into pg_temp.learned_parcels
+  select o.delivery_zone_id,
+         -- The delivery fee after the courier's own discount (other_fee below 0); extra charges are not the rate.
+         greatest(coalesce(pp.delivery_fee, 0) + least(coalesce(pp.other_fee, 0), 0), 0),
+         coalesce(pp.return_fee, 0),
+         coalesce(pp.return_fee, 0) > 0 or coalesce(pp.courier_status, '') ~* 'return' and coalesce(pp.courier_status, '') !~* 'partial',
+         pp.cod_fee, pp.cod_collected, nullif(s.shipping_cost, 0), pp.created_at
+  from public.courier_payout_parcels pp
+  join public.courier_payouts p on p.id = pp.payout_id
+  join public.shipments s on s.id = pp.shipment_id
+  join public.orders o on o.id = s.order_id
+  where p.courier_id = p_courier_id and p.merchant_id = public.current_merchant_id()
+    and pp.created_at > now() - interval '180 days'
+    and coalesce(pp.delivery_fee, pp.return_fee, pp.cod_fee) is not null;
+
+  select count(*), min(at) into v_n, v_since from pg_temp.learned_parcels;
+  if v_n = 0 then
+    return jsonb_build_object('parcels', 0);
+  end if;
+
+  -- Each of the store's delivery zones, and every other place (orders with no zone or a zone no longer active).
+  select coalesce(jsonb_object_agg(zone_id, jsonb_build_object('charge', charge, 'parcels', n)), '{}'::jsonb)
+  into v_zones
+  from (select l.zone_id, round(percentile_cont(0.5) within group (order by l.delivery)::numeric) as charge, count(*) as n
+        from pg_temp.learned_parcels l join public.delivery_zones z on z.id = l.zone_id and z.is_active
+        where not l.returned and l.delivery > 0 group by l.zone_id) t;
+  select case when count(*) > 0 then jsonb_build_object('charge', round(percentile_cont(0.5) within group (order by l.delivery)::numeric), 'parcels', count(*)) end
+  into v_other
+  from pg_temp.learned_parcels l left join public.delivery_zones z on z.id = l.zone_id and z.is_active
+  where not l.returned and l.delivery > 0 and z.id is null;
+
+  select round(100 * sum(cod_fee) / nullif(sum(collected), 0), 2) into v_cod
+  from pg_temp.learned_parcels where cod_fee is not null and coalesce(collected, 0) > 0;
+
+  -- Returns: the fee against what the parcel's delivery cost (its zone's usual charge, else its booked cost).
+  with r as (
+    select l.ret, coalesce(d.charge, l.booked) as base
+    from pg_temp.learned_parcels l
+    left join (select zone_id, percentile_cont(0.5) within group (order by delivery) as charge
+               from pg_temp.learned_parcels where not returned and delivery > 0 group by zone_id) d
+      on d.zone_id is not distinct from l.zone_id
+    where l.returned
+  ), m as (
+    select count(*) as n, count(*) filter (where ret > 0) as charged,
+           percentile_cont(0.5) within group (order by ret / base) filter (where base > 0) as ratio,
+           percentile_cont(0.5) within group (order by ret) as fee
+    from r
+  )
+  select case
+           when n = 0 then null
+           when charged = 0 then jsonb_build_object('type', 'NONE', 'parcels', n)
+           when ratio between 0.95 and 1.05 then jsonb_build_object('type', 'SAME', 'parcels', n)
+           when ratio is not null then jsonb_build_object('type', 'PERCENT', 'value', round(ratio::numeric * 100), 'parcels', n)
+           else jsonb_build_object('type', 'FLAT', 'value', round(fee::numeric), 'parcels', n)
+         end
+  into v_ret from m;
+
+  return jsonb_build_object('parcels', v_n, 'since', v_since, 'zones', v_zones, 'other', v_other,
+                            'cod_percent', v_cod, 'return', v_ret);
+end $$;
+revoke all on function public.courier_rates_learned(uuid) from public, anon;
+grant execute on function public.courier_rates_learned(uuid) to authenticated;
 
 select public._tenancy_own_functions();

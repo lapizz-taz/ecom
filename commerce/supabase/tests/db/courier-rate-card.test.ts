@@ -161,3 +161,44 @@ describe('a courier invoice sets the parcel charges when it is read', () => {
       expect(ch['DELIVERY:INVOICE']).toBe(-5)
     }))
 })
+
+describe('the card read from the courier invoices', () => {
+  it('gives each zone its usual charge after the discount, the COD % and the return rule', () =>
+    inTx(async (db) => {
+      const dhaka = await zone(db, 'Inside Dhaka')
+      const outside = await zone(db, 'Outside Dhaka')
+      const c = await courier(db, null)
+      const parcels = []
+      const line = (cid: string, f: Record<string, number | string>) => ({
+        consignment_id: cid, order_ref: null, courier_status: 'Delivered', cod_collected: 1000, delivery_fee: 0, return_fee: 0,
+        cod_fee: 10, other_fee: 0, payout: 0, ...f,
+      })
+      for (const [z, fee, other] of [[dhaka, 60, 0], [dhaka, 60, 0], [dhaka, 60, -5], [outside, 110, 0]] as const) {
+        const b = await book(db, await order(db, z), c)
+        parcels.push(line(b.cid, { delivery_fee: fee, other_fee: other }))
+      }
+      const r = await book(db, await order(db, dhaka), c)
+      parcels.push(line(r.cid, { courier_status: 'Return', cod_collected: 0, cod_fee: 0, return_fee: 30 }))
+      await asService(db)
+      await value(db, `select public.cod_wallet_record_payout($1, $2)`, [c, JSON.stringify({
+        external_id: 'INV-LEARN-1', status: 'READY', amount: null, ready_at: '2026-12-23T06:00:00Z', paid_at: null, payload: {}, parcels })])
+
+      await asUser(db, await createStaff(db, 'OWNER'))
+      const learned = await value<Record<string, any>>(db, `select public.courier_rates_learned($1)`, [c])
+      expect(learned.parcels).toBe(5)
+      expect(learned.zones[dhaka]).toMatchObject({ charge: 60, parcels: 3 })
+      expect(learned.zones[outside]).toMatchObject({ charge: 110, parcels: 1 })
+      expect(learned.other).toBeNull()
+      expect(Number(learned.cod_percent)).toBe(1)
+      expect(learned.return).toMatchObject({ type: 'PERCENT', value: 50, parcels: 1 })
+    }))
+
+  it('says nothing was found for a courier with no invoices, and needs the couriers permission', () =>
+    inTx(async (db) => {
+      const c = await courier(db, null)
+      await asUser(db, await createStaff(db, 'OWNER'))
+      expect(await value(db, `select public.courier_rates_learned($1)`, [c])).toEqual({ parcels: 0 })
+      await asUser(db, await createStaff(db, 'PACKER'))
+      await expectError(db, `select public.courier_rates_learned($1)`, [c], /permission|FORBIDDEN|42501/i)
+    }))
+})

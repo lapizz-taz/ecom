@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { mapPathaoStatus, mapRedxStatus, matchByName, PathaoProvider, RedxProvider, SteadfastProvider } from './courier/providers.ts'
+import { mapPathaoStatus, mapRedxStatus, matchByName, PathaoProvider, pathaoCodPercent, pathaoFinalPrice, RedxProvider, SteadfastProvider } from './courier/providers.ts'
 import { buildCourierProvider, courierOptions, credentialHint, invalidCredentialFields, itemDescription, missingCredentialFields } from './courier/registry.ts'
 import { parse, placeOrderSchema } from './schemas.ts'
 
@@ -251,5 +251,57 @@ describe('checkout advance payment payload', () => {
     expect(ok.advance_payment?.channel).toBe('NAGAD')
     expect(() => parse(placeOrderSchema, { ...base, advance_payment: { channel: 'CARD', sender_phone: '01811000000', transaction_id: '8N7A6B5C' } })).toThrow()
     expect(() => parse(placeOrderSchema, { ...base, advance_payment: { channel: 'BKASH', sender_phone: '01811000000', transaction_id: '12' } })).toThrow()
+  })
+})
+
+describe('Pathao price list (the store’s own plan, to fill its charges)', () => {
+  // Routed by address and weight, as the two weights are asked for side by side.
+  const fake = (prices: Record<string, Record<number, Record<string, unknown>>>) => vi.fn(async (url: string, init?: { body?: string }) => {
+    if (url.endsWith('/issue-token')) return jsonResponse({ access_token: 'tok', expires_in: 3600 })
+    if (url.endsWith('/city-list')) return jsonResponse({ data: { data: [{ city_id: 1, city_name: 'Dhaka' }, { city_id: 2, city_name: 'Rajshahi' }] } })
+    if (url.endsWith('/cities/1/zone-list')) return jsonResponse({ data: { data: [{ zone_id: 10, zone_name: 'Dhanmondi' }, { zone_id: 11, zone_name: 'Mirpur' }] } })
+    if (url.endsWith('/cities/2/zone-list')) return jsonResponse({ data: { data: [{ zone_id: 20, zone_name: 'Boalia' }] } })
+    if (url.endsWith('/merchant/price-plan')) {
+      const b = JSON.parse(init?.body ?? '{}')
+      const plan = prices[`${b.recipient_city}:${b.recipient_zone}`]?.[b.item_weight]
+      return plan ? jsonResponse({ message: 'price', type: 'success', code: 200, data: plan }) : jsonResponse({ message: 'No price plan' }, 422)
+    }
+    return jsonResponse({ message: 'not found' }, 404)
+  })
+
+  it('gives each place its price after the discount, the extra per kg and the COD %', async () => {
+    const fetchFn = fake({
+      '1:11': { 1: { price: 70, discount: 10, promo_discount: 0, cod_enabled: 1, cod_percentage: 0.01, additional_charge: 0, final_price: 60 },
+                2: { price: 85, discount: 10, promo_discount: 0, cod_enabled: 1, cod_percentage: 0.01, additional_charge: 0, final_price: 75 } },
+      '2:20': { 1: { price: 120, discount: 0, promo_discount: 5, cod_enabled: 1, cod_percentage: 0.01, additional_charge: 0 },
+                2: { price: 140, discount: 0, promo_discount: 5, cod_enabled: 1, cod_percentage: 0.01, additional_charge: 0 } },
+    })
+    const pathao = new PathaoProvider({ clientId: 'price-1', clientSecret: 's', username: 'u', password: 'p', storeId: '7' }, fetchFn)
+    const list = await pathao.priceList([
+      { key: 'inside', district: 'Dhaka', area: 'Mirpur' },
+      { key: 'outside', district: 'Rajshahi' },
+      { key: 'nowhere', district: 'Atlantis' },
+    ], 1)
+    expect(list.cod_percent).toBe(1)
+    expect(list.zones.inside).toMatchObject({ charge: 60, per_kg: 15, price: 70, discount: 10 })
+    // No final price in the answer: the price less both discounts; no zone named Rajshahi: the city's first zone.
+    expect(list.zones.outside).toMatchObject({ charge: 115, per_kg: 20, discount: 5 })
+    expect(list.zones.nowhere).toMatchObject({ error: expect.stringMatching(/Atlantis/) })
+    const sent = fetchFn.mock.calls.filter(([u]) => String(u).endsWith('/merchant/price-plan')).map(([, i]) => JSON.parse(i!.body!))
+    expect(sent[0]).toMatchObject({ store_id: 7, item_type: 2, delivery_type: 48 })
+  })
+
+  it('needs a pickup store, and reports a refused price per place', async () => {
+    await expect(new PathaoProvider({ clientId: 'price-2', clientSecret: 's', username: 'u', password: 'p', storeId: '' }, fake({})).priceList([])).rejects.toThrow(/pickup store/)
+    const list = await new PathaoProvider({ clientId: 'price-3', clientSecret: 's', username: 'u', password: 'p', storeId: '7' }, fake({}))
+      .priceList([{ key: 'inside', district: 'Dhaka', area: 'Dhanmondi' }])
+    expect(list.zones.inside).toMatchObject({ error: expect.stringMatching(/No price plan/) })
+    expect(list.cod_percent).toBeNull()
+  })
+
+  it('reads the COD % either as a share or as a %', () => {
+    expect(pathaoCodPercent(0.01)).toBe(1)
+    expect(pathaoCodPercent('1.5')).toBe(1.5)
+    expect(pathaoFinalPrice({ price: 60, discount: 5, promo_discount: 5, additional_charge: 10 })).toBe(60)
   })
 })

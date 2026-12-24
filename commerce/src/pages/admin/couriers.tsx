@@ -330,6 +330,8 @@ function CourierList() {
             <Field label="Default charge" htmlFor="cr-cost" hint="Used when your charges below are off and the courier gives none."><Input id="cr-cost" type="number" min={0} value={editing?.default_shipping_cost ?? ''} onChange={(e) => setEditing((c) => ({ ...c, default_shipping_cost: e.target.value === '' ? null : Number(e.target.value) }))} /></Field>
             <div className="space-y-2 sm:col-span-2">
               <RateCardForm
+                courierId={editing?.id ?? null}
+                provider={editing?.provider ?? null}
                 card={((editing?.config as { rates?: RateCard } | null)?.rates) ?? {}}
                 onChange={(rates) => setEditing((c) => ({ ...c, config: { ...((c?.config as Record<string, unknown> | null) ?? {}), rates } as unknown as CourierRow['config'] }))}
                 codPercent={(editing?.config as { cod_fee_percent?: number } | null)?.cod_fee_percent ?? null}

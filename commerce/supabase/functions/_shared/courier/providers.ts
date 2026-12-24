@@ -347,6 +347,40 @@ export function pathaoExchangeNote(note: string | null | undefined): string {
     .trim()
 }
 
+/** Pathao's price-plan answer (POST /aladdin/api/v1/merchant/price-plan): the store's own plan for one place and weight. */
+export interface PathaoPricePlan {
+  price?: number | string
+  discount?: number | string
+  promo_discount?: number | string
+  plan_id?: number
+  cod_enabled?: number | string | boolean
+  cod_percentage?: number | string
+  additional_charge?: number | string
+  final_price?: number | string
+}
+
+export interface PathaoPriceList {
+  base_kg: number
+  /** The COD fee as a % of the cash collected; null when Pathao gave none. */
+  cod_percent: number | null
+  zones: Record<string, { charge: number; per_kg: number; price: number; discount: number; place: string } | { error: string }>
+}
+
+const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0)
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** What Pathao charges for the parcel: its final price, else the price less both discounts plus extra charges. */
+export function pathaoFinalPrice(p: PathaoPricePlan): number {
+  if (p.final_price != null && Number.isFinite(Number(p.final_price))) return round2(Number(p.final_price))
+  return round2(Math.max(num(p.price) - num(p.discount) - num(p.promo_discount) + num(p.additional_charge), 0))
+}
+
+/** Pathao gives the COD charge as a share (0.01 = 1%); a figure above 1 is already a %. */
+export function pathaoCodPercent(v: unknown): number {
+  const n = num(v)
+  return round2(n > 1 ? n : n * 100)
+}
+
 export class PathaoProvider implements CourierProvider {
   readonly code = 'pathao'
   constructor(private readonly config: PathaoConfig, private readonly fetchFn: FetchFn = fetch) {}
@@ -402,6 +436,56 @@ export class PathaoProvider implements CourierProvider {
       ?? matchByName(zones.data.data, (z) => z.zone_name, place) ?? matchByName(zones.data.data, (z) => z.zone_name, district)
     if (!zone) throw new PathaoLocationError(`Pathao: no zone in ${city.city_name} matches "${area ?? district}" — add the area (thana) to the order`)
     return { cityId: city.city_id, zoneId: zone.zone_id }
+  }
+
+  /**
+   * This store's own Pathao price for each place (its price plan: Pathao's price-plan call gives the price after the
+   * store's discount and promo, and the COD %), at the base weight and one kilo more, so the extra per kg is the
+   * difference. A place Pathao cannot find, or a price it refuses, is reported per place, not thrown.
+   */
+  async priceList(places: Array<{ key: string; district: string; area?: string | null }>, baseKg = 1): Promise<PathaoPriceList> {
+    const storeId = this.config.storeId
+    if (!storeId) throw new Error('Pathao: choose a pickup store under Couriers → Pathao')
+    const kg = Math.min(Math.max(baseKg, 0.5), 9)
+    const price = async (cityId: number, zoneId: number, weight: number) => {
+      const body = await this.call<{ data?: PathaoPricePlan }>('/merchant/price-plan', {
+        method: 'POST',
+        body: JSON.stringify({ store_id: Number(storeId), item_type: 2, delivery_type: 48, item_weight: weight, recipient_city: cityId, recipient_zone: zoneId }),
+      })
+      if (!body.data) throw new Error('Pathao: no price in the answer')
+      return body.data
+    }
+    const zones: PathaoPriceList['zones'] = {}
+    let cod: number | null = null
+    let codOn: boolean | null = null
+    for (const place of places) {
+      try {
+        const { cityId, zoneId } = await this.resolveLocation(place.district, place.area ?? null, null, null)
+          .catch(async (e) => {
+            // No zone named like the district (Dhaka): any zone of the city gives the city's price.
+            if (!(e instanceof PathaoLocationError)) throw e
+            const cities = await this.call<{ data: { data: Array<{ city_id: number; city_name: string }> } }>('/city-list')
+            const city = districtAliases(place.district).map((n) => matchByName(cities.data.data, (c) => c.city_name, n)).find(Boolean)
+            if (!city) throw e
+            const zones = await this.call<{ data: { data: Array<{ zone_id: number }> } }>(`/cities/${city.city_id}/zone-list`)
+            if (!zones.data.data[0]) throw e
+            return { cityId: city.city_id, zoneId: zones.data.data[0].zone_id }
+          })
+        const [base, more] = await Promise.all([price(cityId, zoneId, kg), price(cityId, zoneId, kg + 1)])
+        const charge = pathaoFinalPrice(base)
+        zones[place.key] = {
+          charge, per_kg: Math.max(round2(pathaoFinalPrice(more) - charge), 0),
+          price: num(base.price), discount: round2(num(base.discount) + num(base.promo_discount)), place: place.area ? `${place.area}, ${place.district}` : place.district,
+        }
+        if (cod === null && base.cod_percentage != null) {
+          codOn = base.cod_enabled === undefined ? true : !!Number(base.cod_enabled)
+          cod = codOn ? pathaoCodPercent(base.cod_percentage) : 0
+        }
+      } catch (error) {
+        zones[place.key] = { error: (error as Error).message.slice(0, 200) }
+      }
+    }
+    return { base_kg: kg, cod_percent: cod, zones }
   }
 
   async createShipment(request: ShipmentRequest): Promise<ShipmentCreated> {

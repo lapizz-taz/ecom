@@ -9,7 +9,8 @@ import { toast } from '@/lib/toast'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { listDeliveryZones } from '@/services/settings'
-import { type DiscountType, quote, type RateCard, type ReturnType, type ZoneRate } from './rate-card'
+import { invokeFunction } from '@/lib/functions'
+import { type CourierPriceList, type DiscountType, fillFromCourier, type LearnedRates, quote, type RateCard, type ReturnType, type ZoneRate } from './rate-card'
 
 const num = (v: string) => (v === '' ? null : Math.max(Number(v), 0))
 
@@ -18,11 +19,14 @@ const num = (v: string) => (v === '' ? null : Math.max(Number(v), 0))
  * extra per kg, a discount, the return charge and the COD %. Each parcel's courier charge is worked out from them
  * until the courier's invoice gives the exact figure (24 Dec 2026, the owner: "every shop has its own deal").
  */
-export function RateCardForm({ card, onChange, codPercent, onCodPercent }: {
+export function RateCardForm({ card, onChange, codPercent, onCodPercent, courierId, provider }: {
   card: RateCard
   onChange: (card: RateCard) => void
   codPercent: number | null
   onCodPercent: (v: number | null) => void
+  /** A saved courier: its charges can be filled from what the courier itself says. */
+  courierId?: string | null
+  provider?: string | null
 }) {
   const zones = useQuery({ queryKey: ['delivery-zones'], queryFn: listDeliveryZones, staleTime: 60_000 })
   const active = (zones.data ?? []).filter((z) => z.is_active)
@@ -39,6 +43,9 @@ export function RateCardForm({ card, onChange, codPercent, onCodPercent }: {
         </span>
         <Switch checked={!!card.on} onCheckedChange={(v) => onChange({ ...card, on: v })} aria-label="Use your charges" />
       </label>
+
+      {courierId && <FillFromCourier courierId={courierId} provider={provider ?? null} card={card} codPercent={codPercent}
+        onFilled={(next, cod) => { onChange(next); onCodPercent(cod) }} />}
 
       {card.on && <>
         <div className="overflow-x-auto">
@@ -124,6 +131,54 @@ export function RateCardForm({ card, onChange, codPercent, onCodPercent }: {
           </p>
         )}
       </>}
+    </div>
+  )
+}
+
+/**
+ * Fills the charges from the courier itself instead of typing them: Pathao's price list for this store (its plan,
+ * after its discount, and the COD %) and what the courier charged on its invoices (the return charge, and everything
+ * for a courier with no price list). The person checks the figures and saves.
+ */
+function FillFromCourier({ courierId, provider, card, codPercent, onFilled }: {
+  courierId: string
+  provider: string | null
+  card: RateCard
+  codPercent: number | null
+  onFilled: (card: RateCard, cod: number | null) => void
+}) {
+  const pathao = provider === 'pathao'
+  const fill = useMutation({
+    mutationFn: async () => {
+      const [list, learned] = await Promise.all([
+        pathao
+          ? invokeFunction<CourierPriceList>('courier', { action: 'courier_rates', courier_id: courierId, base_kg: card.base_kg ?? 1 }).catch(() => null)
+          : Promise.resolve(null),
+        supabase.rpc('courier_rates_learned' as never, { p_courier_id: courierId } as never)
+          .then(({ data, error }) => (error ? null : (data as unknown as LearnedRates))),
+      ])
+      return { list, learned, ...fillFromCourier(card, codPercent, list, learned) }
+    },
+    onSuccess: (r) => {
+      if (!r.from.length) {
+        toast.error(r.list?.error ?? r.missing[0] ?? (pathao
+          ? 'Pathao gave no prices and there are no Pathao invoices yet. Check the connection and the pickup store.'
+          : 'No invoices from this courier yet to read its charges from.'))
+        return
+      }
+      onFilled(r.card, r.cod)
+      toast.success(`Filled from ${r.from.join(' and ')}. Check the figures and save.${r.missing.length ? ` ${r.missing.length} place${r.missing.length === 1 ? '' : 's'} could not be priced.` : ''}`)
+    },
+    onError: (e) => toast.error(toUserMessage(e)),
+  })
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/60 px-3 py-2">
+      <span className="min-w-0 text-xs text-muted-foreground">
+        {pathao ? 'Read your price, discount and COD % from Pathao, and the return charge from its invoices.' : 'Read your charges from this courier\'s invoices.'}
+      </span>
+      <Button type="button" size="sm" variant="outline" onClick={() => fill.mutate()} disabled={fill.isPending}>
+        {fill.isPending && <Spinner />} {pathao ? 'Fill from Pathao' : 'Fill from invoices'}
+      </Button>
     </div>
   )
 }
