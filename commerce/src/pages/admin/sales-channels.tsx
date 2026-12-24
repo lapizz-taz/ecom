@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils'
 import type { StoreMode } from '@/types/domain'
 import { useStoreAddress } from '@/hooks/use-store-address'
 import {
-  type ChannelCheck, type ChannelImport, type ChannelPlatform, disconnectChannel, fixWebhooks, listChannelImports, listChannels,
+  type ChannelCheck, type ChannelImport, type ChannelPlatform, disconnectChannel, dismissImport, fixWebhooks, listChannelImports, listChannels,
   reconnectChannel, retryImport, type SalesChannel, saveChannelSettings, setStoreMode, type SetupResult, shopifyAppUrl, shopifyClientConnect, shopifyConnect, shopifyRedirectUri, shopifyToken, saveSyncSettings, syncChannel,
   testChannel, WOO_PLUGIN_DOWNLOAD, wooConnect, wooKeys,
 } from '@/services/channels'
@@ -664,8 +664,24 @@ function ImportsCard({ channels }: { channels: SalesChannel[] }) {
   const [page, setPage] = useState(0)
   const [fixing, setFixing] = useState<ChannelImport | null>(null)
   const imports = useQuery({ queryKey: ['channel-imports', status, page], queryFn: () => listChannelImports({ status: status || undefined, limit: 20, offset: page * 20 }) })
+  // "Don't import": the order moves to Skipped and stays there when the store sends it again (24 Dec 2026, the owner).
+  const queryClient = useQueryClient()
+  const leaveOut = useMutation({
+    mutationFn: ({ id, undo }: { id: string; undo: boolean }) => dismissImport(id, undo),
+    onSuccess: (_r, v) => {
+      void queryClient.invalidateQueries({ queryKey: ['channel-imports'] })
+      void queryClient.invalidateQueries({ queryKey: ['sales-channels'] })
+      if (v.undo) toast.success('Back under Need fixing')
+      else toast.success('Not imported', {
+        description: 'It stays under Skipped, also when the store sends it again.',
+        action: { label: 'Undo', onClick: () => leaveOut.mutate({ id: v.id, undo: true }) },
+      })
+    },
+  })
   if (!channels.length) return null
   const items = imports.data?.items ?? []
+  // The list names who left an order out only once SQL 64 is run; until then there is no "Don't import".
+  const canLeaveOut = items.some((i) => 'dismissed_at' in i)
   return (
     <Card>
       <CardContent className="space-y-3">
@@ -691,18 +707,26 @@ function ImportsCard({ channels }: { channels: SalesChannel[] }) {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{i.customer.name ?? '—'} · {i.customer.phone ?? 'no phone'}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {i.status === 'FAILED' ? i.error : i.status === 'SKIPPED' ? i.error : [i.shipping.city, `${i.items} item${i.items === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
+                        {i.dismissed_at ? `Not imported${i.dismissed_by ? ` by ${i.dismissed_by}` : ''}${i.error ? ` · ${i.error}` : ''}`
+                          : i.status === 'FAILED' ? i.error : i.status === 'SKIPPED' ? i.error : [i.shipping.city, `${i.items} item${i.items === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
                         {i.warnings.length > 0 && ` · ${i.warnings[0]}`}
                       </span>
                     </span>
                     <span className="w-24 text-right tabular-nums">{i.total ? formatMoney(Number(i.total)) : '—'}</span>
                     <span className="w-28 text-right text-xs text-muted-foreground">{timeAgo(i.updated_at)}</span>
-                    <span className="flex w-32 justify-end">
+                    <span className="flex w-52 items-center justify-end gap-1.5">
                       {i.status === 'IMPORTED' && i.order_id
                         ? <Link to={`/admin/orders/${i.order_id}`} className="text-sm font-medium underline underline-offset-2">{i.order_number}</Link>
                         : i.status === 'FAILED'
-                          ? <Button size="sm" variant="outline" className="h-7" onClick={() => setFixing(i)}>Fix &amp; import</Button>
-                          : <span className="text-xs text-muted-foreground">Skipped</span>}
+                          ? <>
+                              {canLeaveOut && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" disabled={leaveOut.isPending}
+                                onClick={() => leaveOut.mutate({ id: i.id, undo: false })}>Don&apos;t import</Button>}
+                              <Button size="sm" variant="outline" className="h-7" onClick={() => setFixing(i)}>Fix &amp; import</Button>
+                            </>
+                          : i.dismissed_at
+                            ? <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={leaveOut.isPending}
+                                onClick={() => leaveOut.mutate({ id: i.id, undo: true })}>Import it after all</Button>
+                            : <span className="text-xs text-muted-foreground">Skipped</span>}
                     </span>
                   </li>
                 ))}
