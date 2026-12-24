@@ -155,6 +155,17 @@ export async function searchOrders(filters: OrderFilters, sort = 'created_at', d
   return fromJson<Paged<OrderListItem>>(data)
 }
 
+/**
+ * Every matching order's id and stage, for Select all: one light call (SQL 63, filter key ids_only) instead of every
+ * order in full, 200 at a time. Before SQL 63 is run the search ignores the key and gives one page of full rows, so
+ * then the orders are read page by page as before.
+ */
+export async function selectAllOrders(filters: OrderFilters, max = 5000): Promise<Array<Pick<OrderListItem, 'id' | 'stage'>>> {
+  const light = await searchOrders({ ...filters, ids_only: true } as OrderFilters, 'created_at', 'desc', max, 0)
+  if (light.items.length >= Math.min(light.total, max)) return light.items.slice(0, max)
+  return exportOrders(filters, max)
+}
+
 /** Fetches up to `max` matching orders page by page (for CSV export). */
 export async function exportOrders(filters: OrderFilters, max = 5000): Promise<OrderListItem[]> {
   // The first page says how many there are; the rest are read side by side (four at a time), not one after another.
