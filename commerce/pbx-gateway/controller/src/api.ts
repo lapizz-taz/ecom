@@ -1,11 +1,14 @@
 // Calls the VoiceDrive edge function as the gateway (Bearer token).
 import { log } from './log.ts'
+import type { CallMedia, MediaKind, MediaLink } from './media.ts'
 
-export interface OutboundStart { allow: boolean; reason?: string; callId?: string; trunk?: string; dial?: string; callerId?: string; maxSeconds?: number }
+export interface OutboundStart {
+  allow: boolean; reason?: string; callId?: string; trunk?: string; dial?: string; callerId?: string; maxSeconds?: number; media?: CallMedia
+}
 export interface InboundTarget { agentId: string; sipUsername: string; extension: string }
 export interface InboundStart {
   allow: boolean; reason?: string; callId?: string; targets?: InboundTarget[]
-  strategy?: 'RING_ALL' | 'LONGEST_IDLE'; ringSeconds?: number; maxSeconds?: number
+  strategy?: 'RING_ALL' | 'LONGEST_IDLE'; ringSeconds?: number; maxSeconds?: number; media?: CallMedia
 }
 export interface Trunk {
   businessId: string; code: number; did: string; callerId: string; host: string; port: number
@@ -20,6 +23,9 @@ export interface VoiceDriveApi {
   inboundStart(did: string, from: string, gatewayCallId: string, businessCode: number | null): Promise<InboundStart>
   answered(callId: string, sipUsername?: string | null): Promise<unknown>
   ended(e: Ended): Promise<unknown>
+  media(callId: string, kind: MediaKind): Promise<MediaLink>
+  recordingTarget(callId: string): Promise<{ upload: { path: string; url: string } | null }>
+  recordingDone(callId: string, path: string, bytes: number, seconds: number): Promise<unknown>
 }
 
 export class HttpApi implements VoiceDriveApi {
@@ -54,6 +60,11 @@ export class HttpApi implements VoiceDriveApi {
     return this.post<InboundStart>({ action: 'gw_inbound_start', did, from, gatewayCallId, businessCode })
   }
   answered(callId: string, sipUsername?: string | null) { return this.post({ action: 'gw_answered', callId, sipUsername: sipUsername ?? null }) }
+  media(callId: string, kind: MediaKind) { return this.post<MediaLink>({ action: 'gw_media', callId, kind }) }
+  recordingTarget(callId: string) { return this.post<{ upload: { path: string; url: string } | null }>({ action: 'gw_recording_target', callId }) }
+  recordingDone(callId: string, path: string, bytes: number, seconds: number) {
+    return this.post({ action: 'gw_recording_done', callId, path, bytes, seconds })
+  }
 
   /** The end of a call is what billing uses: retried until the API takes it. */
   async ended(e: Ended): Promise<unknown> {

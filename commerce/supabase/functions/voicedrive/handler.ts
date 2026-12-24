@@ -12,9 +12,15 @@
 //
 //   Gateway (POST {action: 'gw_*'}, Authorization: Bearer <gateway token>)
 //     gw_ping, gw_trunks, gw_outbound_start, gw_inbound_start, gw_answered, gw_ended
+//     gw_media            a 10-minute download link for the line's caller tune or recording notice
+//     gw_recording_target a signed upload link for a finished call's MP3 (only lines that record)
+//     gw_recording_done   the upload finished
+//   A call that is allowed also carries its media: record or not, and the tune and notice versions.
 //
 //   Cron (POST {action: 'reconcile'}, x-cron-secret) finishes bKash payments
 //     whose browser never came back.
+//   Cron (POST {action: 'purge_recordings'}, x-cron-secret, daily) deletes recordings past
+//     each line's "keep for" days.
 import { z } from 'zod'
 import { isCronRequest } from '../_shared/cron.ts'
 import { functionsBase } from '../_shared/env.ts'
@@ -30,6 +36,7 @@ import { adminClient, forEachMerchant, merchantFor, merchantOf, requireStaff, rp
 import { constantTimeEqual, iceServers, randomPassword, sha256Hex, type VoiceDriveSettings } from '../_shared/voicedrive.ts'
 
 const GATEWAY_KEY = 'voicedrive.gateway'
+const AUDIO_BUCKET = 'pbx-audio'
 const TURN_KEY = 'voicedrive.turn'
 const trunkKey = (businessId: string) => `voicedrive.trunk.${businessId.replace(/-/g, '')}`
 
@@ -58,7 +65,35 @@ const gatewaySchema = z.discriminatedUnion('action', [
     action: z.literal('gw_ended'), callId: uuid, status: z.string().max(20), billsec: z.number().min(0).max(86400).default(0),
     hangupCause: z.string().max(60).nullable().optional(), answered: z.boolean().nullable().optional(),
   }),
+  z.object({ action: z.literal('gw_media'), callId: uuid, kind: z.enum(['tune', 'notice']) }),
+  z.object({ action: z.literal('gw_recording_target'), callId: uuid }),
+  z.object({
+    action: z.literal('gw_recording_done'), callId: uuid, path: z.string().max(200),
+    bytes: z.number().int().min(0).max(100_000_000), seconds: z.number().min(0).max(86400),
+  }),
 ])
+
+interface CallMedia {
+  businessId: string
+  code: number
+  record: boolean
+  tune: { path: string; version: number } | null
+  notice: { path: string; version: number } | null
+}
+
+/** Adds the call's media (record or not, tune and notice versions) to an allowed start. */
+export async function withMedia(admin: SupabaseClient, res: Record<string, unknown> | null) {
+  if (!res?.allow || typeof res.callId !== 'string') return res
+  try {
+    const media = await rpc<CallMedia | null>(admin, 'pbx_gw_call_media', { p_call_id: res.callId })
+    if (!media) return res
+    return { ...res, media: { code: media.code, record: media.record, tune: media.tune?.version ?? null, notice: media.notice?.version ?? null } }
+  } catch (error) {
+    // The call still goes through without a tune or a recording (before SQL 65, or the database is slow).
+    void logEvent({ level: 'WARN', category: 'FUNCTION', source: 'voicedrive', message: 'Could not read call media', error, merchantId: merchantOf(admin) })
+    return res
+  }
+}
 
 const PERMISSION: Record<string, string> = {
   getMyWebRtcCredentials: 'pbx.call',
@@ -164,23 +199,69 @@ async function gateway(req: Request, body: Record<string, unknown>): Promise<Res
       }
       return json(req, { trunks: out })
     }
-    case 'gw_outbound_start':
-      return json(req, await rpc(await inMerchant('pbx_sip_username', input.sipUsername), 'pbx_gw_outbound_start', {
-        p_sip_username: input.sipUsername, p_dialed: input.dialed, p_call_id: input.callId, p_gateway_call_id: input.gatewayCallId }))
+    case 'gw_outbound_start': {
+      const admin = await inMerchant('pbx_sip_username', input.sipUsername)
+      return json(req, await withMedia(admin, await rpc(admin, 'pbx_gw_outbound_start', {
+        p_sip_username: input.sipUsername, p_dialed: input.dialed, p_call_id: input.callId, p_gateway_call_id: input.gatewayCallId })))
+    }
     case 'gw_inbound_start': {
       const merchantId = await merchantFor('pbx_did', input.did)
         ?? (input.businessCode != null ? await merchantFor('pbx_business_code', String(input.businessCode)) : null)
       // A number no merchant owns is refused the same way the database refuses it.
       if (!merchantId) return json(req, { allow: false, reason: 'UNKNOWN_NUMBER' })
-      return json(req, await rpc(adminClient(merchantId), 'pbx_gw_inbound_start', {
-        p_did: input.did, p_from: input.from, p_gateway_call_id: input.gatewayCallId, p_business_code: input.businessCode ?? null }))
+      const admin = adminClient(merchantId)
+      return json(req, await withMedia(admin, await rpc(admin, 'pbx_gw_inbound_start', {
+        p_did: input.did, p_from: input.from, p_gateway_call_id: input.gatewayCallId, p_business_code: input.businessCode ?? null })))
     }
     case 'gw_answered':
       return json(req, await rpc(await inMerchant('pbx_call', input.callId), 'pbx_gw_call_answered', { p_call_id: input.callId, p_sip_username: input.sipUsername ?? null }))
     case 'gw_ended':
       return json(req, await rpc(await inMerchant('pbx_call', input.callId), 'pbx_gw_call_ended', {
         p_call_id: input.callId, p_status: input.status, p_billsec: input.billsec, p_hangup_cause: input.hangupCause ?? null, p_answered: input.answered ?? null }))
+    case 'gw_media': {
+      const admin = await inMerchant('pbx_call', input.callId)
+      const media = await rpc<CallMedia | null>(admin, 'pbx_gw_call_media', { p_call_id: input.callId })
+      const file = media?.[input.kind]
+      if (!file) return json(req, { url: null })
+      const { data, error } = await admin.storage.from(AUDIO_BUCKET).createSignedUrl(file.path, 600)
+      if (error || !data?.signedUrl) throw new HttpError(502, `Could not sign the ${input.kind}: ${error?.message ?? 'no link'}`, 'STORAGE_ERROR')
+      return json(req, { url: data.signedUrl, version: file.version, code: media!.code })
+    }
+    case 'gw_recording_target': {
+      const admin = await inMerchant('pbx_call', input.callId)
+      const path = await rpc<string | null>(admin, 'pbx_gw_recording_target', { p_call_id: input.callId })
+      if (!path) return json(req, { upload: null })
+      const { data, error } = await admin.storage.from(AUDIO_BUCKET).createSignedUploadUrl(path, { upsert: true })
+      if (error || !data?.signedUrl) throw new HttpError(502, `Could not make an upload link: ${error?.message ?? 'no link'}`, 'STORAGE_ERROR')
+      return json(req, { upload: { path, url: data.signedUrl } })
+    }
+    case 'gw_recording_done':
+      return json(req, await rpc(await inMerchant('pbx_call', input.callId), 'pbx_gw_recording_done', {
+        p_call_id: input.callId, p_path: input.path, p_bytes: input.bytes, p_seconds: input.seconds }))
   }
+}
+
+/** Daily: recordings past each line's "keep for" days are deleted from Storage, then marked. */
+async function purgeRecordings(req: Request): Promise<Response> {
+  if (!(await isCronRequest(req, adminClient()))) throw new HttpError(401, 'Unauthorized', 'UNAUTHORIZED')
+  return json(req, await forEachMerchant('voicedrive-recordings', purgeStoreRecordings))
+}
+
+/** One store: delete the files first (only in its own folder), then mark the rows. */
+export async function purgeStoreRecordings(admin: SupabaseClient, merchantId: string): Promise<{ deleted: number }> {
+  let deleted = 0
+  for (let round = 0; round < 10; round++) {
+    const expired = await rpc<Array<{ id: string; path: string }>>(admin, 'pbx_recordings_expired', { p_limit: 100 })
+    if (!expired?.length) break
+    const own = expired.filter((r) => r.path.startsWith(`${merchantId}/recordings/`))
+    if (own.length) {
+      const { error } = await admin.storage.from(AUDIO_BUCKET).remove(own.map((r) => r.path))
+      if (error) throw new Error(`Storage refused the delete: ${error.message}`)
+    }
+    deleted += await rpc<number>(admin, 'pbx_recordings_mark_deleted', { p_ids: own.map((r) => r.id) })
+    if (expired.length < 100 || own.length === 0) break
+  }
+  return { deleted }
 }
 
 async function reconcile(req: Request): Promise<Response> {
@@ -217,6 +298,7 @@ export default (
     const action = String(body.action ?? '')
     if (action.startsWith('gw_')) return gateway(req, body)
     if (action === 'reconcile') return reconcile(req)
+    if (action === 'purge_recordings') return purgeRecordings(req)
 
     const input = parse(staffSchema, body)
     const staff = await requireStaff(req, PERMISSION[input.action])

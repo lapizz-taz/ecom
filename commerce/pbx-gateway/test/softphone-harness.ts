@@ -33,8 +33,9 @@ w.vdStart = async (c: Creds) => {
       onInvite: (inv) => {
         events.push(`invite:${inv.request.getHeader('X-VD-Call-Id') ?? ''}`)
         attach(inv, 'in')
-        // vdAutoAnswer = false: let it ring (an agent who does not pick up).
-        if (w.vdAutoAnswer !== false) void inv.accept({ sessionDescriptionHandlerOptions: media })
+        // vdAutoAnswer = false: let it ring (an agent who does not pick up). vdAnswerAfterMs: pick up after a while.
+        const after = Number(w.vdAnswerAfterMs ?? 0)
+        if (w.vdAutoAnswer !== false) setTimeout(() => void inv.accept({ sessionDescriptionHandlerOptions: media }), after)
       },
     },
   })

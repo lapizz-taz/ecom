@@ -46,6 +46,10 @@ done
 # Without a STUN server Asterisk must not try one (each try delays a call by seconds).
 [ -n "$STUN_ADDR" ] || sed -i '/^stunaddr/d' /etc/asterisk/rtp.conf
 chown -R asterisk:asterisk /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk 2>/dev/null || true
+# Shared with the controller (same uid): tunes it saves, recordings it uploads and deletes.
+mkdir -p /var/lib/voicedrive/sounds /var/spool/asterisk/recording
+chown asterisk:asterisk /var/lib/voicedrive/sounds /var/spool/asterisk/recording 2>/dev/null || true
+chmod 2775 /var/lib/voicedrive/sounds /var/spool/asterisk/recording 2>/dev/null || true
 chmod 640 /etc/asterisk/res_pgsql.conf /etc/asterisk/ari.conf
 
 exec "$@"

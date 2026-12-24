@@ -9,6 +9,8 @@ services:
     volumes:
       - vd-trunks:/etc/asterisk/vd
       - asterisk-data:/var/lib/asterisk
+      - vd-sounds:/var/lib/voicedrive/sounds         # caller tunes and recording notices (the controller writes them)
+      - vd-recordings:/var/spool/asterisk/recording  # call recordings, until the controller uploads them
     environment:
       WS_PROTOCOL: wss            # browsers connect with wss through the proxy below
 
@@ -33,9 +35,14 @@ services:
     user: "1000:999"              # same uid as Asterisk, so it can write the trunks file Asterisk reads
     volumes:
       - vd-trunks:/vd
+      - vd-sounds:/sounds
+      - vd-recordings:/recordings
     environment:
       ARI_URL: http://127.0.0.1:8088/ari
       TRUNKS_FILE: /vd/trunks.conf
+      SOUNDS_DIR: /sounds
+      ASTERISK_SOUNDS_DIR: /var/lib/voicedrive/sounds
+      RECORDINGS_DIR: /recordings
     depends_on: [asterisk]
 
   coturn:
@@ -58,3 +65,5 @@ services:
 volumes:
   vd-trunks:
   asterisk-data:
+  vd-sounds:
+  vd-recordings:
