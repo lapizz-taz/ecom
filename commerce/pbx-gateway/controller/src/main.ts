@@ -5,12 +5,17 @@ import { AriClient } from './ari.ts'
 import { CallManager } from './calls.ts'
 import { loadConfig } from './config.ts'
 import { log } from './log.ts'
+import { MediaStore } from './media.ts'
+import { Recordings } from './recordings.ts'
 import { renderTrunks } from './trunks.ts'
 
 const cfg = loadConfig()
 const ari = new AriClient(cfg.ariUrl, cfg.ariUser, cfg.ariPassword)
 const api = new HttpApi(cfg.apiUrl, cfg.gatewayToken)
-const calls = new CallManager(ari, api)
+const media = new MediaStore(cfg.soundsDir, cfg.asteriskSoundsDir, (callId, kind) => api.media(callId, kind))
+const recordings = new Recordings(cfg.recordingsDir, api)
+const calls = new CallManager(ari, api, undefined, { media, recorder: recordings })
+recordings.start()
 let asteriskVersion = 'unknown'
 let lastTrunkSync: { at: string; trunks: number; error?: string } | null = null
 

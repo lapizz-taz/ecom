@@ -199,3 +199,99 @@ describe('incoming calls', () => {
     expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/channels/c1', query: { reason: 'congestion' } })
   })
 })
+
+describe('caller tune and recording', () => {
+  const media = { code: 7, record: true, tune: 1700, notice: 1701 }
+  function withExtras(api: Partial<VoiceDriveApi>, prepared: Record<string, string | null> = { tune: 'sound:/s/tune-7-1700', notice: 'sound:/s/notice-7-1701' }) {
+    const done: string[] = []
+    const asked: string[] = []
+    const base = setup(api)
+    const m = new CallManager(
+      { request: async (method, path, query, body) => { base.calls.push({ method, path, query, body }); return null as never } },
+      { ping: async () => ({}), trunks: async () => [], outboundStart: async () => ({ allow: false }), inboundStart: async () => ({ allow: false }),
+        answered: async () => undefined, ended: async (e) => { base.ended.push(e) },
+        media: async () => ({ url: null }), recordingTarget: async () => ({ upload: null }), recordingDone: async () => undefined, ...api },
+      () => 0,
+      { media: { prepare: async (_c, _m, kind) => { asked.push(kind); return prepared[kind] ?? null } }, recorder: { done: (id) => done.push(id) } },
+    )
+    return { ...base, m, done, asked }
+  }
+  const flush = () => new Promise((r) => setTimeout(r, 0))
+
+  it('an incoming caller is answered and hears the tune while agents ring; it loops and stops when an agent answers', async () => {
+    const { m, calls, asked } = withExtras({ inboundStart: async () => ({ allow: true, callId: 'in7', ringSeconds: 20, maxSeconds: 600, media: { ...media, record: false },
+      targets: [{ agentId: 'a', sipUsername: 'vd1x101', extension: '101' }] }) })
+    await m.onEvent({ type: 'StasisStart', args: ['inbound', '09639123456', '7'], channel: chan('c1', 'PJSIP/vdtrunk-7-1', 'Ring', '019') })
+    await flush(); await flush()
+    expect(asked).toEqual(['tune'])   // no notice without recording
+    expect(calls.some((c) => c.path === '/channels/c1/answer')).toBe(true)
+    const play = calls.find((c) => c.path === '/channels/c1/play')!
+    expect(play.query).toMatchObject({ media: 'sound:/s/tune-7-1700', playbackId: 'vdp-in7-1' })
+    await m.onEvent({ type: 'PlaybackFinished', playback: { id: 'vdp-in7-1' } })
+    expect(calls.filter((c) => c.path === '/channels/c1/play').map((c) => c.query!.playbackId)).toEqual(['vdp-in7-1', 'vdp-in7-2'])
+
+    const leg = calls.find((c) => c.path === '/channels/create')!.query!.channelId as string
+    await m.onEvent({ type: 'ChannelStateChange', channel: chan(leg, 'PJSIP/vd1x101-2', 'Up') })
+    expect(calls.some((c) => c.method === 'DELETE' && c.path === '/playbacks/vdp-in7-2')).toBe(true)
+    expect(calls.some((c) => c.path === '/bridges/vdb-in7/addChannel')).toBe(true)
+    // Not recorded: no record request.
+    expect(calls.some((c) => c.path.endsWith('/record'))).toBe(false)
+    // A late finished event does not start it again.
+    const plays = calls.filter((c) => c.path === '/channels/c1/play').length
+    await m.onEvent({ type: 'PlaybackFinished', playback: { id: 'vdp-in7-2' } })
+    expect(calls.filter((c) => c.path === '/channels/c1/play').length).toBe(plays)
+  })
+
+  it('no tune on the line: the caller hears ringing, unanswered, as before', async () => {
+    const { m, calls, asked } = withExtras({ inboundStart: async () => ({ allow: true, callId: 'in8', ringSeconds: 20, maxSeconds: 600,
+      media: { code: 7, record: false, tune: null, notice: null }, targets: [{ agentId: 'a', sipUsername: 'vd1x101', extension: '101' }] }) })
+    await m.onEvent({ type: 'StasisStart', args: ['inbound', '09639123456', '7'], channel: chan('c1', 'x', 'Ring', '019') })
+    await flush()
+    expect(asked).toEqual([])
+    expect(calls.some((c) => c.path === '/channels/c1/ring')).toBe(true)
+    expect(calls.some((c) => c.path === '/channels/c1/answer' || c.path === '/channels/c1/play')).toBe(false)
+  })
+
+  it('a recorded outgoing call records the bridge, plays the notice into it, and hands the file to the uploader at the end', async () => {
+    const { m, calls, ended, done } = withExtras({ outboundStart: async () => ({ allow: true, callId: 'o7', trunk: 'vdtrunk-7', dial: '017', maxSeconds: 900, media }) })
+    await m.onEvent({ type: 'StasisStart', args: ['outbound', '017'], channel: chan('a1', 'PJSIP/vd1x101-00000001') })
+    await flush()
+    const dialedId = calls.find((c) => c.path === '/channels/create')!.query!.channelId as string
+    await m.onEvent({ type: 'ChannelStateChange', channel: chan(dialedId, 'x', 'Up') })
+    const rec = calls.find((c) => c.path === '/bridges/vdb-o7/record')!
+    expect(rec.query).toMatchObject({ name: 'vdrec-o7', format: 'wav', terminateOn: 'none', maxDurationSeconds: 960 })
+    const notice = calls.find((c) => c.path === '/bridges/vdb-o7/play')!
+    expect(notice.query).toMatchObject({ media: 'sound:/s/notice-7-1701' })
+    expect(calls.indexOf(rec)).toBeLessThan(calls.indexOf(notice))   // the notice is in the recording
+    await m.onEvent({ type: 'ChannelDestroyed', channel: chan('a1', 'x'), cause: 16 })
+    expect(ended[0]).toMatchObject({ callId: 'o7', status: 'COMPLETED' })
+    expect(done).toEqual(['o7'])
+  })
+
+  it('an unanswered call is never handed to the uploader; a failed record request still connects the call', async () => {
+    const one = withExtras({ outboundStart: async () => ({ allow: true, callId: 'o8', trunk: 'vdtrunk-7', dial: '017', maxSeconds: 60, media }) })
+    await one.m.onEvent({ type: 'StasisStart', args: ['outbound', '017'], channel: chan('a1', 'PJSIP/vd1x101-00000001') })
+    const d1 = one.calls.find((c) => c.path === '/channels/create')!.query!.channelId as string
+    await one.m.onEvent({ type: 'Dial', peer: chan(d1, 'x'), dialstatus: 'BUSY' })
+    await one.m.onEvent({ type: 'ChannelDestroyed', channel: chan('a1', 'x'), cause: 17 })
+    expect(one.done).toEqual([])
+
+    const calls: Array<{ path: string }> = []
+    const ended: Ended[] = []
+    const m = new CallManager(
+      { request: async (_m, path) => { calls.push({ path }); if (path.endsWith('/record')) throw new Error('ARI 500'); return null as never } },
+      { ping: async () => ({}), trunks: async () => [], inboundStart: async () => ({ allow: false }), answered: async () => undefined,
+        outboundStart: async () => ({ allow: true, callId: 'o9', trunk: 'vdtrunk-7', dial: '017', maxSeconds: 60, media }),
+        ended: async (e) => { ended.push(e) }, media: async () => ({ url: null }), recordingTarget: async () => ({ upload: null }), recordingDone: async () => undefined },
+      () => 0, { recorder: { done: () => { throw new Error('must not be called') } } },
+    )
+    await m.onEvent({ type: 'StasisStart', args: ['outbound', '017'], channel: chan('a1', 'PJSIP/vd1x101-00000001') })
+    const create = calls.find((c) => c.path === '/channels/create')
+    expect(create).toBeTruthy()
+    const dialed = calls.find((c) => /^\/channels\/vd-.*\/dial$/.test(c.path))!.path.split('/')[2]
+    await m.onEvent({ type: 'ChannelStateChange', channel: chan(dialed, 'x', 'Up') })
+    expect(calls.some((c) => c.path === '/bridges/vdb-o9/addChannel')).toBe(true)
+    await m.onEvent({ type: 'ChannelDestroyed', channel: chan('a1', 'x'), cause: 16 })
+    expect(ended[0]).toMatchObject({ callId: 'o9', status: 'COMPLETED' })
+  })
+})

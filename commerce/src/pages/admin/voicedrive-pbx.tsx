@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  BarChart3, CheckCircle2, CircleAlert, Headset, PackageCheck, PhoneCall, PhoneMissed, Plus, Power, Settings2, ShieldCheck, Trash2, Users, Wallet,
+  BarChart3, CheckCircle2, CircleAlert, Headset, Mic, PackageCheck, PhoneCall, PhoneMissed, Plus, Power, Settings2, ShieldCheck, Trash2, Users, Wallet,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -30,9 +30,10 @@ import {
 import { useMerchantFeatures } from '@/features/billing/use-features'
 import { ComingSoon } from '@/components/common/coming-soon'
 import { BrandLogo } from '@/components/brand/brand-logo'
+import { RecordingPlay, RecordingSettings } from '@/features/voicedrive/recording-settings'
 
 const tk = (n: number | null | undefined, d = 2) => `${formatNumber(Number(n ?? 0), d)} tk`
-const TABS = ['package', 'agents', 'groups', 'setup', 'missed', 'reports', 'admin'] as const
+const TABS = ['package', 'agents', 'groups', 'audio', 'setup', 'missed', 'reports', 'admin'] as const
 type Tab = (typeof TABS)[number]
 
 function VoiceDrivePbxPageContent() {
@@ -87,6 +88,7 @@ function VoiceDrivePbxPageContent() {
           <TabsTrigger value="package"><Wallet /> Package &amp; Recharge</TabsTrigger>
           {ov.canManage && <TabsTrigger value="agents"><Users /> Call Agents</TabsTrigger>}
           {ov.canManage && <TabsTrigger value="groups"><Settings2 /> Call Groups</TabsTrigger>}
+          {ov.canManage && <TabsTrigger value="audio"><Mic /> Recording &amp; Tune</TabsTrigger>}
           <TabsTrigger value="setup"><Headset /> My Setup</TabsTrigger>
           <TabsTrigger value="missed"><PhoneMissed /> Missed &amp; Callback</TabsTrigger>
           {ov.canManage && <TabsTrigger value="reports"><BarChart3 /> Reports</TabsTrigger>}
@@ -94,6 +96,7 @@ function VoiceDrivePbxPageContent() {
         <TabsContent value="package" className="mt-4">{packages && <PackageTab ov={ov} list={packages} />}</TabsContent>
         {ov.canManage && <TabsContent value="agents" className="mt-4"><AgentsTab ov={ov} /></TabsContent>}
         {ov.canManage && <TabsContent value="groups" className="mt-4"><GroupsTab ov={ov} /></TabsContent>}
+        {ov.canManage && <TabsContent value="audio" className="mt-4"><RecordingSettings /></TabsContent>}
         <TabsContent value="setup" className="mt-4"><SetupTab ov={ov} /></TabsContent>
         <TabsContent value="missed" className="mt-4"><MissedTab /></TabsContent>
         {ov.canManage && <TabsContent value="reports" className="mt-4"><ReportsTab /></TabsContent>}
@@ -619,7 +622,7 @@ function ReportsTab() {
             <CardContent className="overflow-x-auto">
               {!q.data!.recent.length ? <EmptyState icon={<PackageCheck />} title="No calls in this period" /> : (
                 <Table>
-                  <TableHeader><TableRow><TableHead>When</TableHead><TableHead>Direction</TableHead><TableHead>Customer</TableHead><TableHead>Agent</TableHead><TableHead>Status</TableHead><TableHead>Outcome</TableHead><TableHead className="text-right">Billed</TableHead><TableHead className="text-right">Charged</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>When</TableHead><TableHead>Direction</TableHead><TableHead>Customer</TableHead><TableHead>Agent</TableHead><TableHead>Status</TableHead><TableHead>Outcome</TableHead><TableHead className="text-right">Billed</TableHead><TableHead className="text-right">Charged</TableHead>{q.data!.recent.some((c) => c.hasRecording) && <TableHead>Recording</TableHead>}</TableRow></TableHeader>
                   <TableBody>
                     {q.data!.recent.map((c) => (
                       <TableRow key={c.id}>
@@ -631,6 +634,9 @@ function ReportsTab() {
                         <TableCell className="text-xs">{c.outcome ? outcome[c.outcome] : '—'}</TableCell>
                         <TableCell className="text-right tabular-nums">{durationLabel(c.billedSeconds)}</TableCell>
                         <TableCell className="text-right tabular-nums">{c.chargedTk ? formatNumber(c.chargedTk, 4) : '—'}</TableCell>
+                        {q.data!.recent.some((x) => x.hasRecording) && (
+                          <TableCell>{c.hasRecording ? <RecordingPlay callId={c.id} seconds={c.recordingSeconds} /> : <span className="text-xs text-muted-foreground">{c.recordingDeleted ? 'Deleted' : '—'}</span>}</TableCell>
+                        )}
                       </TableRow>
                     ))}
                   </TableBody>

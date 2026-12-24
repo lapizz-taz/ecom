@@ -10,6 +10,9 @@ export interface Config {
   pingSeconds: number
   wsTransport: string
   trunksOwner: { uid: number; gid: number } | null
+  soundsDir: string
+  asteriskSoundsDir: string
+  recordingsDir: string
 }
 
 function need(name: string): string {
@@ -32,5 +35,10 @@ export function loadConfig(): Config {
     // uid:gid of the asterisk user, when the controller runs as another user.
     trunksOwner: /^\d+:\d+$/.test(process.env.TRUNKS_OWNER ?? '')
       ? { uid: Number(process.env.TRUNKS_OWNER!.split(':')[0]), gid: Number(process.env.TRUNKS_OWNER!.split(':')[1]) } : null,
+    // Caller tunes and recording notices: written here, played by Asterisk from its own path to the same folder.
+    soundsDir: process.env.SOUNDS_DIR ?? '/sounds',
+    asteriskSoundsDir: process.env.ASTERISK_SOUNDS_DIR ?? '/var/lib/voicedrive/sounds',
+    // Asterisk writes call recordings here (its /var/spool/asterisk/recording).
+    recordingsDir: process.env.RECORDINGS_DIR ?? '/recordings',
   }
 }

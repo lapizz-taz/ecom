@@ -8,7 +8,8 @@
 //      HARNESS_JS (the bundled softphone-harness.ts), PGURL (the local database), FAKE_CONTAINER (default vd-fake).
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 
@@ -206,6 +207,77 @@ try {
     check('no balance: the app refuses to start the call', /balance|top.?up|recharge/i.test(refusedInApp ?? ''), refusedInApp?.slice(0, 160))
   }
   adminSql(`select public.platform_pbx_adjust_balance('${MERCHANT}', 50, 'End-to-end test: top the balance back up')`)
+
+  // ---------------------------------------------------------------- caller tune and recording (SQL 65)
+  const WORK = process.env.VD_WORK
+  const ariAuth = 'Basic ' + Buffer.from(`voicedrive:${process.env.ARI_PASSWORD}`).toString('base64')
+  const playback = async (id) => {
+    const r = await fetch(`http://127.0.0.1:8088/ari/playbacks/${id}`, { headers: { authorization: ariAuth } })
+    return r.ok ? r.json() : null
+  }
+  const media = await rpc('pbx_media_settings', {})
+  for (const [kind, freq, secs] of [['tune', 440, 3], ['notice', 660, 1.5]]) {
+    const file = `${WORK}/storage/pbx-audio/${media[`${kind}UploadPath`]}`
+    mkdirSync(dirname(file), { recursive: true })
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `sine=frequency=${freq}:duration=${secs}`, '-ar', '8000', '-ac', '1', '-acodec', 'pcm_s16le', file])
+  }
+  const saved = await rpc('pbx_set_business_settings', { p: { record_calls: true, tune_path: media.tuneUploadPath, notice_path: media.noticeUploadPath } })
+  check('recording, tune and notice saved for the line', saved?.recordCalls === true && !!saved?.tune && !!saved?.notice)
+  const mp3 = (path) => {
+    const f = `${WORK}/storage/pbx-audio/${path}`
+    if (!existsSync(f)) return null
+    const b = readFileSync(f)
+    return { bytes: b.length, mp3: (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) }
+  }
+  const leftOver = (id) => readdirSync(`${WORK}/recordings`).filter((f) => f.includes(id))
+
+  // Incoming: the agent picks up after 3 s; meanwhile the caller should hear the tune.
+  await presence('AVAILABLE')
+  await page.evaluate(() => { window.vdAnswerAfterMs = 3000 })
+  await sleep(1000)
+  n = (await events()).length
+  const before10 = sql(`select coalesce(max(requested_at)::text, '') from public.pbx_call_records where direction = 'INBOUND'`)
+  execFileSync('docker', ['exec', FAKE, 'asterisk', '-rx', 'channel originate Local/call@out extension s@hold'])
+  check('tune line: incoming call rings the agent', await waitEvent(/^invite:/, n, 15000))
+  const c10 = await waitRow(CALL(`direction = 'INBOUND' and requested_at::text > '${before10}'`), (r) => !!r.id)
+  let tune = null
+  for (let i = 0; i < 20 && !tune; i++) { tune = await playback(`vdp-${c10.id}-1`); if (!tune) await sleep(150) }
+  check('the caller hears the tune while the agent rings', !!tune && /tune-\d+-\d+$/.test(tune.media_uri ?? '') && ['playing', 'queued'].includes(tune.state), JSON.stringify(tune))
+  check('the agent picks up', await waitEvent('in:Established', n, 10000))
+  let notice = null
+  for (let i = 0; i < 10 && !notice; i++) { notice = await playback(`vdn-${c10.id}`); if (!notice) await sleep(100) }
+  check('the recording notice plays into the joined call', !!notice && /notice-\d+-\d+$/.test(notice.media_uri ?? ''), JSON.stringify(notice))
+  check('the tune stopped when the agent picked up', !(await playback(`vdp-${c10.id}-1`)))
+  check('tune call ends', await waitEvent('in:Terminated', n, 20000))
+  const rec10 = await waitRow(`select recording_path, recording_seconds::float s, recording_bytes from public.pbx_call_records where id = '${c10.id}'`, (r) => !!r.recording_path, 45000)
+  const f10 = rec10?.recording_path ? mp3(rec10.recording_path) : null
+  check('incoming recording uploaded as an MP3 and saved on the call', !!f10?.mp3 && f10.bytes === Number(rec10.recording_bytes) && rec10.s > 1 && rec10.s < 8,
+    `${JSON.stringify(rec10)} ${JSON.stringify(f10)}`)
+  check('the gateway kept no copy', leftOver(c10.id).length === 0, leftOver(c10.id).join(','))
+  await page.evaluate(() => { window.vdAnswerAfterMs = 0 })
+
+  // Outgoing, recorded.
+  await sleep(1000)
+  n = (await events()).length
+  const req11 = await rpc('pbx_start_manual_call', { p_phone: '01711000111', p_callback_of: null })
+  await page.evaluate(([d, dom, id]) => window.vdCall(d, dom, id), [req11.dial, domain, req11.id])
+  check('recorded outgoing call answered', await waitEvent('out:Established', n, 15000))
+  check('recorded outgoing call ends', await waitEvent('out:Terminated', n, 15000))
+  const rec11 = await waitRow(`select recording_path, recording_seconds::float s from public.pbx_call_records where id = '${req11.id}'`, (r) => !!r.recording_path, 45000)
+  const f11 = rec11?.recording_path ? mp3(rec11.recording_path) : null
+  check('outgoing recording uploaded (about 4 s)', !!f11?.mp3 && rec11.s >= 2.5 && rec11.s <= 7, `${JSON.stringify(rec11)} ${JSON.stringify(f11)}`)
+  check('only lines that record: the path is the store\'s own folder', String(rec11?.recording_path ?? '').startsWith(`${MERCHANT}/recordings/`))
+
+  // Off again: the next calls ring plainly and are not recorded.
+  await rpc('pbx_set_business_settings', { p: { record_calls: false, tune_path: null, notice_path: null } })
+  await sleep(1000)
+  n = (await events()).length
+  const req12 = await rpc('pbx_start_manual_call', { p_phone: '01711000111', p_callback_of: null })
+  await page.evaluate(([d, dom, id]) => window.vdCall(d, dom, id), [req12.dial, domain, req12.id])
+  await waitEvent('out:Terminated', n, 20000)
+  await sleep(4000)
+  const rec12 = sqlJson(`select recording_wanted, recording_path from public.pbx_call_records where id = '${req12.id}'`)
+  check('recording off: the call is not recorded', rec12?.recording_wanted === false && rec12?.recording_path === null && leftOver(req12.id).length === 0, JSON.stringify(rec12))
 
   // ---------------------------------------------------------------- the agent does not pick up
   await presence('AVAILABLE')

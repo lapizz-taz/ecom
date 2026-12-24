@@ -21,9 +21,9 @@ DB=vdlocal
 DB_URL="${ADMIN_URL%/*}/$DB"
 ASTERISK_IMAGE='andrius/asterisk@sha256:40c285e0332899ff5b6f77e4545aac754efe52bfb7eccfb76cd23f43d7d5e7a6'
 GATEWAY_TOKEN='vdgw-local-test-token-0123456789abcdef'
-mkdir -p "$WORK/trunks"
+mkdir -p "$WORK/trunks" "$WORK/sounds" "$WORK/recordings" "$WORK/storage"
 chmod 700 "$WORK"
-chmod 777 "$WORK/trunks"   # the gateway's Asterisk user reads the trunk file the controller writes here
+chmod 777 "$WORK/trunks" "$WORK/sounds" "$WORK/recordings"   # shared with the gateway's Asterisk user
 
 stop_pid() { [ -f "$WORK/$1.pid" ] && kill "$(cat "$WORK/$1.pid")" 2>/dev/null || true; : > "$WORK/$1.pid"; }
 
@@ -84,11 +84,12 @@ JS
   (cd "$APP" && npx esbuild pbx-gateway/test/softphone-harness.ts --bundle --format=iife --outfile="$WORK/harness.js" --log-level=warning)
   # Only the node command goes to the background (no "a && b &"), so nothing keeps this script's output open.
   (set -a; . "$WORK/local.env"; . "$WORK/keys.env"; set +a; cd "$WORK" || exit 1
-   nohup node local-api.mjs > api.log 2>&1 < /dev/null & echo $! > "$WORK/api.pid")
+   STORAGE_DIR="$WORK/storage" nohup node local-api.mjs > api.log 2>&1 < /dev/null & echo $! > "$WORK/api.pid")
 
   echo "== gateway Asterisk and the fake IPTSP"
   docker build -q -t vd-asterisk "$APP/pbx-gateway/asterisk" > /dev/null
   docker run -d --name vd-asterisk --network host -v "$WORK/trunks:/etc/asterisk/vd" -e ARI_PASSWORD="$ARI_PASSWORD" \
+    -v "$WORK/sounds:/var/lib/voicedrive/sounds" -v "$WORK/recordings:/var/spool/asterisk/recording" \
     -e DB_HOST=127.0.0.1 -e DB_PORT=5432 -e DB_NAME=$DB -e DB_USER=pbx_gateway -e DB_PASSWORD="$GW_DB_PASS" -e DB_SSLMODE=disable \
     -e EXTERNAL_IP=127.0.0.1 -e LOCAL_NET=127.0.0.0/8 -e RTP_START=10000 -e RTP_END=10400 vd-asterisk > /dev/null
   printf '[general]\nenabled = no\n' > "$WORK/off.conf"
@@ -106,6 +107,7 @@ JS
   (cd "$APP/pbx-gateway/controller" || exit 1
    VD_API_URL=http://127.0.0.1:54321/functions/v1/voicedrive VD_GATEWAY_TOKEN="$GATEWAY_TOKEN" ARI_PASSWORD="$ARI_PASSWORD" \
      TRUNKS_FILE="$WORK/trunks/trunks.conf" TRUNKS_OWNER="$owner_ids" PING_SECONDS=10 TRUNK_SYNC_SECONDS=20 \
+     SOUNDS_DIR="$WORK/sounds" ASTERISK_SOUNDS_DIR=/var/lib/voicedrive/sounds RECORDINGS_DIR="$WORK/recordings" \
      nohup node src/main.ts > "$WORK/controller.log" 2>&1 < /dev/null & echo $! > "$WORK/controller.pid")
   for _ in $(seq 1 30); do docker exec vd-asterisk asterisk -rx "pjsip show registrations" | grep -q Registered && break; sleep 1; done
   docker exec vd-asterisk asterisk -rx "pjsip show registrations" | grep -E "vdtrunk|Objects"
@@ -114,7 +116,8 @@ JS
 
 e2e() {
   set -a; . "$WORK/keys.env"; set +a
-  (cd "$APP" && PGURL="$DB_URL" HARNESS_JS="$WORK/harness.js" node pbx-gateway/test/e2e-local.mjs)
+  set -a; . "$WORK/local.env"; set +a
+  (cd "$APP" && PGURL="$DB_URL" HARNESS_JS="$WORK/harness.js" VD_WORK="$WORK" ARI_PASSWORD="$ARI_PASSWORD" node pbx-gateway/test/e2e-local.mjs)
 }
 
 case "${1:-all}" in

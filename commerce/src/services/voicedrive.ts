@@ -86,8 +86,26 @@ export interface CallRecord {
   hangupCause: string | null
   callbackOf: string | null
   calledBack: boolean
+  /** SQL 65: a recording can be played (the file path is never in the list). */
+  hasRecording?: boolean
+  recordingSeconds?: number | null
+  recordingDeleted?: boolean
 }
 export type CallRequest = CallRecord & { dial: string; expiresInSeconds: number }
+
+export interface AudioFile { path: string; updatedAt: string }
+export interface MediaSettings {
+  businessId: string
+  recordCalls: boolean
+  recordKeepDays: number
+  tune: AudioFile | null
+  notice: AudioFile | null
+  tuneUploadPath: string
+  noticeUploadPath: string
+  recordings30d: number
+}
+export type AudioKind = 'tune' | 'notice'
+export const AUDIO_BUCKET = 'pbx-audio'
 
 export interface WebRtcCredentials {
   sipUri: string
@@ -264,7 +282,32 @@ export const pbx = {
   listRingGroups: (businessId?: string) => rpc<RingGroup[]>('pbx_list_ring_groups', { p_business_id: businessId ?? null }),
   saveRingGroup: (p: { id?: string; name?: string; strategy?: RingGroup['strategy']; ring_seconds?: number; active?: boolean; business_id?: string }) =>
     rpc<unknown>('pbx_save_ring_group', { p }),
-  setBusinessSettings: (p: { max_call_minutes: number; business_id?: string }) => rpc<{ maxCallMinutes: number }>('pbx_set_business_settings', { p }),
+  setBusinessSettings: (p: { max_call_minutes?: number; record_calls?: boolean; record_keep_days?: number; tune_path?: string | null; notice_path?: string | null; business_id?: string }) =>
+    rpc<{ maxCallMinutes: number } & Partial<MediaSettings>>('pbx_set_business_settings', { p }),
+  /** Recording and caller tune settings (SQL 65; managers). */
+  mediaSettings: (businessId?: string) => rpc<MediaSettings>('pbx_media_settings', { p_business_id: businessId ?? null }),
+  /** Uploads a phone-ready WAV to the line's own place, then points the line at it. */
+  async saveAudio(kind: AudioKind, uploadPath: string, wav: Blob) {
+    const { error } = await supabase.storage.from(AUDIO_BUCKET).upload(uploadPath, wav, { upsert: true, contentType: 'audio/wav', cacheControl: '60' })
+    if (error) throw error
+    return pbx.setBusinessSettings(kind === 'tune' ? { tune_path: uploadPath } : { notice_path: uploadPath })
+  },
+  async removeAudio(kind: AudioKind, path: string) {
+    const saved = await pbx.setBusinessSettings(kind === 'tune' ? { tune_path: null } : { notice_path: null })
+    await supabase.storage.from(AUDIO_BUCKET).remove([path])   // the line no longer points at it either way
+    return saved
+  },
+  /** A 5-minute link to a saved tune or notice. */
+  async audioLink(path: string) {
+    const { data, error } = await supabase.storage.from(AUDIO_BUCKET).createSignedUrl(path, 300)
+    if (error || !data?.signedUrl) throw error ?? new Error('No link for this file')
+    return data.signedUrl
+  },
+  /** A 5-minute link to a call's recording (owners, admins, call tracking); each play is in the audit log. */
+  async recordingLink(callId: string) {
+    const path = await rpc<string>('pbx_recording_path', { p_call_id: callId })
+    return pbx.audioLink(path)
+  },
   billingHistory: (businessId?: string) => rpc<BillingHistory>('pbx_billing_history', { p_business_id: businessId ?? null, p_limit: 100 }),
   reports: (from: string, to: string, businessId?: string) => rpc<Reports>('pbx_reports', { p_from: from, p_to: to, p_business_id: businessId ?? null }),
   bkashStart: (p: { type: 'PACKAGE' | 'TOPUP'; package_id?: string; extra_agents?: number; extra_channels?: number; months?: number; amount_tk?: number; business_id?: string }) =>

@@ -102,6 +102,14 @@ docker compose exec asterisk asterisk -rx "pjsip show endpoint vdtrunk-1"
 3. The controller rings their softphones with `X-VD-Call-Id`. The browser uses that ID to show the caller's orders. The first agent to answer gets the call.
 4. If nobody answers, the call is logged as a missed call (`NO_ANSWER`) and appears in **Missed & Callback**.
 
+## Caller tune and call recording
+
+Both are set per phone line in **Settings → Phone → Recording and caller tune** (owners and admins, `pbx.manage`).
+
+- **Caller tune.** The manager picks an audio file; the browser makes it an 8 kHz mono WAV (at most 5 minutes) and uploads it to the private bucket `pbx-audio`. Each allowed incoming call tells the controller the tune's version; a version it does not have is fetched once (`gw_media`, a 10-minute link), checked and kept in `vd-sounds`. The caller is answered and hears the tune, on repeat, while agents ring; it stops when an agent answers. Without a tune the caller hears ringing, unanswered, as before. Answering early means the caller's own call time starts when the tune starts.
+- **Recording** (off until turned on). The joined call (both sides) is recorded from the moment it is joined. With a recording notice uploaded, it plays to both sides first and is in the recording. After the call the controller makes a 16 kbit/s mono MP3 (about 120 KB a minute) with `lame`, uploads it through a signed link the app gives only for lines that record (`gw_recording_target`), reports it (`gw_recording_done`) and deletes its copies. Failed uploads are retried every 5 minutes from `vd-recordings`, so a restart loses nothing; after 7 days a file is removed. Recordings are kept for the line's "keep for" days (7 to 365, 90 to start) and then deleted by a daily job (`purge_recordings`). Owners, admins and anyone with call tracking (`calls.view`) play them from Call history; each play is in the audit log.
+- Tell callers that calls are recorded (the notice does this) and decide how long you keep them before turning recording on.
+
 ## Tests
 
 - Unit tests (controller): `npx vitest run pbx-gateway`
@@ -110,9 +118,9 @@ docker compose exec asterisk asterisk -rx "pjsip show endpoint vdtrunk-1"
   - receives a call; a call when nobody is available, and one nobody picks up, become missed calls; so does a call to an agent whose phone was closed without telling the app;
   - calls back a missed caller;
   - checks every charge, the ledger and the balance; the balance running out mid-call (the call is cut on time and never overdraws); and a call refused for an empty balance.
-  Last run 4 Dec 2026: 34 passed. It found and fixed: the time limit started late and billing rounded up past the money held (now timed from the answer, and the database bills at most the allowed seconds), and a new gateway with no trunk yet never showed as online.
+  Since 24 Dec 2026 it also checks the caller tune (heard while the agent rings, stopped on answer), the recording notice played into the joined call, incoming and outgoing recordings uploaded as MP3s with no copy left on the gateway, and no recording once it is turned off (local-api.ts stands in for Supabase Storage). Last run 24 Dec 2026: 48 passed; it found that Asterisk did not load PJSIP since the 19 Dec look-up cache (res_sorcery_memory_cache was not loaded) and that recording and the notice need chan_bridge_media; both are loaded now.
+  Earlier, 4 Dec 2026: 34 passed. It found and fixed: the time limit started late and billing rounded up past the money held (now timed from the answer, and the database bills at most the allowed seconds), and a new gateway with no trunk yet never showed as online.
 
 ## Not covered by this gateway
 
-- **Call recording.** Not enabled. Recording needs consent wording and a retention policy decided first.
 - **Several gateways for one business.** Run one gateway per region.
