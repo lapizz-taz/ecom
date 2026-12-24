@@ -157,25 +157,38 @@ export function maskWord(w: string): string {
 
 const hit = (e: Entry): BadWordMatch => ({ word: e.w, label: maskWord(e.w), lang: e.lang })
 
-/** Whether a word is this entry with one of its endings (exact letters, or with repeated letters squeezed). */
-function wordIs(word: string, e: Entry): boolean {
+// The Latin list prepared once, so a comment word is looked up instead of compared with every word and ending
+// (24 Dec 2026: comparing ran the repeat-squeezing regexes about 2,000 times a word, 5 to 12 ms a comment).
+// Each key keeps the first entry in list order, so a word matches the same entry as before.
+const LATIN_IDX: Array<[Entry, number]> = WORD_ENTRIES.map((e, i) => [e, i] as [Entry, number]).filter(([e]) => isLatin(e))
+const firstIn = (map: Map<string, number>, key: string, i: number) => { if (!map.has(key)) map.set(key, i) }
+/** A whole word with one of its endings, as written or with 3+ repeats squeezed to 2 (word === full, squeeze2 === full). */
+const LATIN_FULL = new Map<string, number>()
+/** fuuuck, khaaanki: every repeat squeezed, for forms of 4 letters or more (as → ass would collide). */
+const LATIN_SQUEEZED = new Map<string, number>()
+/** Entries that also match inside a longer word, with their squeezed form. */
+const LATIN_INSIDE: Array<{ i: number; w: string; sq: string }> = []
+for (const [e, i] of LATIN_IDX) {
   for (const end of e.endings ?? ['']) {
     const full = e.w + end
-    if (word === full || squeeze(word, 2) === full) return true
-    // fuuuck, khaaanki: compare with every repeat squeezed, for words long enough not to collide (as → ass).
-    if (full.length >= 4 && squeeze(word, 1) === squeeze(full, 1)) return true
+    firstIn(LATIN_FULL, full, i)
+    if (full.length >= 4) firstIn(LATIN_SQUEEZED, squeeze(full, 1), i)
   }
-  return false
+  if (e.mode === 'inside') LATIN_INSIDE.push({ i, w: e.w, sq: squeeze(e.w, 1) })
 }
 
 function latinWord(word: string, strict: boolean): Entry | null {
   if (!word || ALLOW.has(word)) return null
-  for (const e of WORD_ENTRIES) {
-    if (!isLatin(e)) continue
-    if (wordIs(word, e)) return e
-    // Inside a longer word (motherfucker, fucking), unless the longer word is innocent; not for joined halves.
-    if (!strict && e.mode === 'inside' && (word.includes(e.w) || squeeze(word, 1).includes(squeeze(e.w, 1)))) return e
+  const sq1 = squeeze(word, 1)
+  let best = Math.min(LATIN_FULL.get(word) ?? Infinity, LATIN_FULL.get(squeeze(word, 2)) ?? Infinity, LATIN_SQUEEZED.get(sq1) ?? Infinity)
+  // Inside a longer word (motherfucker, fucking), unless the longer word is innocent; not for joined halves.
+  if (!strict) {
+    for (const x of LATIN_INSIDE) {
+      if (x.i >= best) break
+      if (word.includes(x.w) || sq1.includes(x.sq)) { best = x.i; break }
+    }
   }
+  if (best !== Infinity) return WORD_ENTRIES[best]
   // Masked letters: f**k, sh*t, f#ck (each mark one letter; at least two real letters, at most half masked).
   if (/[*#]/.test(word)) {
     const real = word.replace(/[*#]/g, '').length
