@@ -25,6 +25,8 @@ export interface ChannelImport {
   customer: { name: string | null; phone: string | null }
   shipping: { address: string | null; city: string | null; state: string | null; district: string | null }
   total: string | null; currency: string | null; items: number; created_at: string; updated_at: string
+  /** Set when someone chose "Don't import" (SQL 64); absent before it is run. */
+  dismissed_at?: string | null; dismissed_by?: string | null; dismiss_note?: string | null
 }
 
 export interface SetupResult { channel: SalesChannel; checks: ChannelCheck[]; ok: boolean }
@@ -77,6 +79,12 @@ export async function listChannelImports(p: { channel_id?: string; status?: stri
   const { data, error } = await supabase.rpc('channel_imports_list', { p: asJson(p) })
   if (error) throw error
   return fromJson<{ total: number; items: ChannelImport[] }>(data)
+}
+
+/** "Don't import" an order that needs fixing, or put it back under Need fixing (undo). */
+export async function dismissImport(importId: string, undo = false) {
+  const { error } = await supabase.rpc('channel_import_dismiss' as never, { p_import_id: importId, p_undo: undo } as never)
+  if (error) throw error
 }
 
 export async function saveChannelSettings(id: string, p: { name?: string; import_orders?: boolean }) {
