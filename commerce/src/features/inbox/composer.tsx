@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useIsPhone } from '@/hooks/use-is-phone'
+import { PhonePanel } from './phone-panel'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -22,7 +24,7 @@ function recorderType(): string | undefined {
   return ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t))
 }
 
-export function Composer({ conversationId, kind, disabled, replyTo, onClearReply, onSent, draft, onDraft, unreplied }: {
+export function Composer({ conversationId, kind, disabled, replyTo, onClearReply, onSent, onReplied, draft, onDraft, unreplied }: {
   conversationId: string
   kind: 'MESSAGE' | 'COMMENT'
   /** The chat waits in AI Management → Unreplied: a reply can be sent as "still checking", which leaves it there. */
@@ -31,6 +33,8 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
   replyTo: InboxMessage | null
   onClearReply: () => void
   onSent: () => void
+  /** A reply from the team reached the chat (not one kept in Unreplied with Still checking). */
+  onReplied?: () => void
   /** Text put into the box from outside (an order summary from the customer panel). */
   draft: string | null
   onDraft: () => void
@@ -70,6 +74,7 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
     },
     onSuccess: (_r, extra) => {
       if (extra?.text === undefined) setText('')
+      if (kind === 'MESSAGE' && !(unreplied && holding)) onReplied?.()
       setHolding(false)
       setFile(null)
       onClearReply()
@@ -232,18 +237,19 @@ function VoiceButton({ disabled, onDone }: { disabled: boolean; onDone: (file: F
 
 function ProductPicker({ disabled, onPick }: { disabled: boolean; onPick: (p: ChatProduct) => void }) {
   const [open, setOpen] = useState(false)
+  const phone = useIsPhone()
   const [q, setQ] = useState('')
   const term = useDebounce(q, 250)
   const products = useQuery({ queryKey: ['chat-products', term], queryFn: () => chatProducts(term), enabled: open })
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Send a product" title="Send a product"><Package className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Send a product</span></Button></PopoverTrigger>
-      <PopoverContent className="w-80 p-2" align="start">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a product" className="mb-2 h-8" autoFocus />
-        <div className="max-h-72 space-y-0.5 overflow-y-auto">
+    <PhonePanel open={open} onOpenChange={setOpen} title="Send a product"
+      trigger={<Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Send a product" title="Send a product"><Package className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Send a product</span></Button>}>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a product" className="mb-2 h-10 text-base sm:h-8 sm:text-sm" autoFocus={!phone} />
+        <div className="max-h-[55dvh] space-y-0.5 overflow-y-auto sm:max-h-72">
+          {products.isLoading && <p className="p-3 text-center text-xs text-muted-foreground">Loading products…</p>}
           {products.data?.map((p) => (
-            <button key={p.id} type="button" onClick={() => { onPick(p); setOpen(false) }} className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left hover:bg-muted">
-              {p.image ? <img src={imageUrl(p.image, 80)} alt="" className="size-10 rounded object-cover" /> : <span className="size-10 rounded bg-muted" />}
+            <button key={p.id} type="button" onClick={() => { onPick(p); setOpen(false) }} className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-muted active:bg-muted">
+              {p.image ? <img src={imageUrl(p.image, 80)} alt="" className="size-12 rounded object-cover sm:size-10" loading="lazy" /> : <span className="size-12 rounded bg-muted sm:size-10" />}
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 text-sm">{p.name}</span>
                 <span className="text-xs text-muted-foreground">{p.price != null ? formatMoney(p.price) : 'No price'}</span>
@@ -253,8 +259,7 @@ function ProductPicker({ disabled, onPick }: { disabled: boolean; onPick: (p: Ch
           {products.data?.length === 0 && <p className="p-3 text-center text-xs text-muted-foreground">No active products match.</p>}
         </div>
         <p className="mt-2 border-t px-1 pt-2 text-[11px] text-muted-foreground">Sends the photo, name, price and the store link.</p>
-      </PopoverContent>
-    </Popover>
+    </PhonePanel>
   )
 }
 
@@ -263,14 +268,14 @@ export function SavedReplies({ onPick, disabled }: { onPick: (body: string) => v
   const [q, setQ] = useState('')
   const replies = useQuery({ queryKey: ['inbox-saved-replies'], queryFn: savedReplies, enabled: open, staleTime: 60_000 })
   const shown = (replies.data ?? []).filter((r) => !q || `${r.title} ${r.body}`.toLowerCase().includes(q.toLowerCase()))
+  const phone = useIsPhone()
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Saved replies" title="Saved replies"><Bookmark className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Replies</span></Button></PopoverTrigger>
-      <PopoverContent className="w-80 p-2" align="start">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search saved replies" className="mb-2 h-8" autoFocus />
-        <div className="max-h-72 space-y-0.5 overflow-y-auto">
+    <PhonePanel open={open} onOpenChange={setOpen} title="Saved replies"
+      trigger={<Button size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-1.5 text-xs sm:px-2" disabled={disabled} aria-label="Saved replies" title="Saved replies"><Bookmark className="size-4 sm:size-3.5" /><span className="hidden sm:inline">Replies</span></Button>}>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search saved replies" className="mb-2 h-10 text-base sm:h-8 sm:text-sm" autoFocus={!phone} />
+        <div className="max-h-[55dvh] space-y-0.5 overflow-y-auto sm:max-h-72">
           {shown.map((r) => (
-            <button key={r.id} type="button" onClick={() => { onPick(r.body); setOpen(false) }} className="block w-full rounded-md p-2 text-left hover:bg-muted">
+            <button key={r.id} type="button" onClick={() => { onPick(r.body); setOpen(false) }} className="block w-full rounded-md p-2 text-left transition-colors hover:bg-muted active:bg-muted">
               <span className="block text-sm font-medium">{r.title}</span>
               <span className="line-clamp-2 text-xs text-muted-foreground">{r.body}</span>
             </button>
@@ -279,7 +284,6 @@ export function SavedReplies({ onPick, disabled }: { onPick: (body: string) => v
             <p className={cn('p-3 text-center text-xs text-muted-foreground')}>No saved replies yet. Add them under Messaging → Channels → Saved replies.</p>
           )}
         </div>
-      </PopoverContent>
-    </Popover>
+    </PhonePanel>
   )
 }

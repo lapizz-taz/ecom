@@ -7,7 +7,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { friendlySendError } from './send-error'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/features/auth/auth-context'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
@@ -27,6 +27,17 @@ import { ChatAvatar, dayLabel, PLATFORM } from './ui'
 import { Expand } from '@/components/ui/expand'
 
 const STATUS_LABEL: Record<ConversationStatus, string> = { OPEN: 'Open', FOLLOW_UP: 'Follow-up', DONE: 'Done' }
+
+// Move to Done when I reply (24 Dec 2026, the owner: "when I reply it goes to Done by itself, and when the customer
+// writes again it comes back to the inbox"). A customer message already reopens a Done chat (the database does it);
+// this is the other half. On by default, one choice per device, in the chat's ⋯ menu.
+const DONE_AFTER_REPLY = 'inbox-done-after-reply'
+export function doneAfterReply(): boolean {
+  try { return localStorage.getItem(DONE_AFTER_REPLY) !== '0' } catch { return true }
+}
+function setDoneAfterReply(on: boolean) {
+  try { localStorage.setItem(DONE_AFTER_REPLY, on ? '1' : '0') } catch { /* the choice is only for this device */ }
+}
 
 export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, onOrderDraft }: {
   id: string
@@ -59,6 +70,18 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
     onSuccess: refresh,
     onError: (e) => toast.error(toUserMessage(e)),
   })
+
+  const [autoDone, setAutoDone] = useState(doneAfterReply)
+  const onReplied = () => {
+    const before = thread.data?.conversation.status
+    if (!autoDone || !before || before === 'DONE') return
+    update.mutate({ status: 'DONE' }, {
+      onSuccess: () => toast.success('Moved to Done', {
+        description: 'It comes back to Open when the customer writes again.',
+        action: { label: 'Undo', onClick: () => update.mutate({ status: before }) },
+      }),
+    })
+  }
 
   useEffect(() => {
     setOlder([])
@@ -147,6 +170,12 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => update.mutate({ unread: true })}>Mark as unread</DropdownMenuItem>
+            {c.kind === 'MESSAGE' && (
+              <DropdownMenuCheckboxItem checked={autoDone} onSelect={(e) => e.preventDefault()}
+                onCheckedChange={(v) => { setAutoDone(!!v); setDoneAfterReply(!!v) }}>
+                Move to Done when I reply
+              </DropdownMenuCheckboxItem>
+            )}
             <DropdownMenuItem className="sm:hidden" onClick={() => update.mutate({ starred: !c.starred })}>{c.starred ? 'Unstar' : 'Star'}</DropdownMenuItem>
             {c.post?.url && <DropdownMenuItem asChild><a href={c.post.url} target="_blank" rel="noreferrer">Open the post <ExternalLink className="ml-auto" /></a></DropdownMenuItem>}
           </DropdownMenuContent>
@@ -200,7 +229,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
       </div>
 
       <ChatActions data={thread.data!} onInsert={onInsert} onOrderDraft={onOrderDraft} onTogglePanel={onTogglePanel} />
-      <Composer conversationId={id} kind={c.kind} unreplied={unreplied} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onSent={refresh} draft={draft} onDraft={onDraft}
+      <Composer conversationId={id} kind={c.kind} unreplied={unreplied} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onSent={refresh} onReplied={onReplied} draft={draft} onDraft={onDraft}
         disabled={disabled ?? (outsideWindow && c.platform === 'WHATSAPP' ? 'More than 24 hours since the customer last wrote: WhatsApp only allows approved templates now. Ask them to message again.' : null)} />
       {outsideWindow && c.platform !== 'WHATSAPP' && !disabled && (
         <p className="border-t bg-muted/40 px-4 py-1.5 text-[11px] text-muted-foreground">
