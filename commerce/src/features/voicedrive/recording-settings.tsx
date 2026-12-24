@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
-import { pbx, type AudioKind, type MediaSettings } from '@/services/voicedrive'
+import { durationLabel, pbx, type AudioKind, type MediaSettings } from '@/services/voicedrive'
 import { toPhoneWav, type PhoneAudio } from './phone-audio'
 
 const KEEP_DAYS = [7, 30, 60, 90, 180, 365]
@@ -177,7 +177,7 @@ export function RecordingPlay({ callId, seconds }: { callId: string; seconds?: n
   if (url) return <audio controls autoPlay src={url} className="h-8 w-52 max-w-full" />
   return (
     <Button size="sm" variant="ghost" className="h-7 px-2" disabled={open.isPending} onClick={() => open.mutate()} aria-label="Play the recording">
-      {open.isPending ? <Spinner /> : <Play />}{seconds ? <span className="tabular-nums">{Math.round(seconds)}s</span> : null}
+      {open.isPending ? <Spinner /> : <Play />}{seconds ? <span className="tabular-nums">{durationLabel(Math.round(seconds))}</span> : null}
     </Button>
   )
 }

@@ -2157,6 +2157,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   the same day with a fake IPTSP and a real browser phone (`pbx-gateway/test/run-local.sh`, 34 checks pass: calls in and out,
   busy, missed, callback, billing, the balance running out). Going live needs a Linux server with a public IP, a subdomain
   with a TLS certificate, and an IPTSP SIP trunk (09xxx number) per business; steps in `pbx-gateway/README.md`.
+- Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two"; built, not published; SQL 65
+  `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, not yet handed over): Cloud Calling → Recording & Tune
+  (owners and admins, pbx.manage): Record calls (off by default), Keep recordings for 7 to 365 days (90 to start; a nightly job deletes
+  older ones, voicedrive purge_recordings), a Recording notice (up to 30 s, plays to both sides when a recorded call is joined and is in
+  the recording; a warning while recording is on without one) and a Caller tune (up to 5 min, incoming callers hear it on repeat while
+  agents ring; the call is answered when it starts). Files are made 8 kHz mono WAV in the browser (`phone-audio.ts`) and kept in the private
+  bucket pbx-audio. The gateway records the joined call, makes a 16 kbit/s MP3 (lame) and uploads it through a signed link given only for
+  lines that record; Reports → Call log has a play button (owners, admins, calls.view; each play in the audit log). Local end-to-end with a
+  real Asterisk: 48 of 48 (tune heard and stopped, notice in the call, MP3s with sound, nothing recorded once off). It also found that the
+  gateway's Asterisk had not loaded PJSIP since the 19 Dec look-up cache (res_sorcery_memory_cache) and that recording needs
+  chan_bridge_media; both load now (no gateway is live, so nobody was affected). Not tried on a real line.
 - The move from Supabase to a Cloudflare-only database runs on staging only.
 
 ## Ideal customer
