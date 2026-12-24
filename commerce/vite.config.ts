@@ -37,11 +37,15 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router'],
-          supabase: ['@supabase/supabase-js'],
-          charts: ['recharts'],
-          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+        // By package path, not by entry name: the object form pulled small shared helpers (react-is, clsx…)
+        // into the charts chunk, so every first page load downloaded the whole chart library.
+        manualChunks(id) {
+          if (!id.includes('/node_modules/')) return undefined
+          if (/\/node_modules\/(react|react-dom|react-router|scheduler|react-is|use-sync-external-store|clsx|tiny-invariant)\//.test(id)) return 'react'
+          if (id.includes('/node_modules/@supabase/')) return 'supabase'
+          if (/\/node_modules\/(recharts|victory-vendor|decimal\.js-light)\//.test(id)) return 'charts'
+          if (/\/node_modules\/(react-hook-form|@hookform\/resolvers|zod)\//.test(id)) return 'forms'
+          return undefined
         },
       },
     },

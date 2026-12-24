@@ -82,8 +82,12 @@ const dice = (a: Set<string>, b: Set<string>) => {
 
 /** How close an approved answer's question is to what the customer wrote (0–1): shared words, then shared letters. */
 export function similarity(question: string, asked: string): number {
-  const w = overlap(words(question), words(asked))
-  const g = dice(grams(question), grams(asked))
+  return similarityTo(question, words(asked), grams(asked))
+}
+/** similarity() with the asked text's words and letters worked out once, for comparing it with many questions. */
+function similarityTo(question: string, askedWords: Set<string>, askedGrams: Set<string>): number {
+  const w = overlap(words(question), askedWords)
+  const g = dice(grams(question), askedGrams)
   return Math.round((0.6 * w + 0.4 * g) * 1000) / 1000
 }
 
@@ -95,7 +99,9 @@ export interface Example { id?: string; customer: string; reply: string; note?: 
  */
 export function rankExamples<T extends Example>(examples: T[], asked: string[], max = 15): { picked: T[]; relevant: Array<T & { score: number }> } {
   const text = asked.join(' ').slice(-600)
-  const scored = examples.map((e, i) => ({ e, i, score: text ? similarity(e.customer, text) : 0 }))
+  const aw = words(text)
+  const ag = grams(text)
+  const scored = examples.map((e, i) => ({ e, i, score: text ? similarityTo(e.customer, aw, ag) : 0 }))
   const relevant = scored.filter((x) => x.score >= 0.34).sort((a, b) => b.score - a.score).slice(0, max)
   const taken = new Set(relevant.map((x) => x.i))
   const picked = relevant.map((x) => x.e)

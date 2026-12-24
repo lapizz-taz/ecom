@@ -78,6 +78,30 @@ function gramContainment(asked: Set<string>, passage: Set<string>): number {
   return g / asked.size
 }
 
+interface PreparedDocs { passages: Passage[]; sets: Array<{ p: Passage; w: Set<string>; g: Set<string> }> }
+/**
+ * The documents cut into passages with their words and letters, kept while the server runs: they change only when the
+ * shop edits them, and preparing 30 documents took about 80 ms of every answer (24 Dec 2026). The key is the documents'
+ * full text, so a cached copy is only ever used for exactly the same documents.
+ */
+const PREPARED = new Map<string, PreparedDocs>()
+const PREPARED_MAX = 16
+function preparedDocs(docs: KnowledgeDoc[]): PreparedDocs {
+  const key = docs.map((d) => `${d.title}\u0000${d.body}`).join('\u0001')
+  const hit = PREPARED.get(key)
+  if (hit) {
+    PREPARED.delete(key)
+    PREPARED.set(key, hit)
+    return hit
+  }
+  const passages = docs.flatMap((d) => chunkDocument(d))
+  const sets = passages.map((p) => ({ p, w: words(`${p.heading ?? ''} ${p.text} ${p.doc}`), g: grams(`${p.heading ?? ''} ${p.text}`) }))
+  const out = { passages, sets }
+  PREPARED.set(key, out)
+  if (PREPARED.size > PREPARED_MAX) PREPARED.delete(PREPARED.keys().next().value as string)
+  return out
+}
+
 /**
  * The passages closest to the customer's latest messages, best first (at most `max`, only real matches). Only the
  * asked words the documents use count ("return" in "return korte chai, koto din?"), rarer words more: a Banglish
@@ -86,9 +110,8 @@ function gramContainment(asked: Set<string>, passage: Set<string>): number {
 export function rankPassages(docs: KnowledgeDoc[], asked: string[], max = 5, min = 0.35): Array<Passage & { score: number }> {
   const text = asked.join(' ').slice(-600)
   if (!text.trim() || !docs.length) return []
-  const passages = docs.flatMap((d) => chunkDocument(d))
+  const { passages, sets } = preparedDocs(docs)
   if (!passages.length) return []
-  const sets = passages.map((p) => ({ p, w: words(`${p.heading ?? ''} ${p.text} ${p.doc}`), g: grams(`${p.heading ?? ''} ${p.text}`) }))
   const a = words(text)
   const ga = grams(text)
   const df = new Map<string, number>()
