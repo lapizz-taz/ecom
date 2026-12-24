@@ -299,15 +299,28 @@ end;
 $$;
 revoke all on function public._apply_stated_charges(uuid) from public, anon, authenticated;
 
-select pg_temp.patch_fn('public.cod_wallet_record_payout(uuid,jsonb)',
-  $a$  perform public._courier_payout_totals(v_id);
-  return jsonb_build_object('payout_id', v_id,$a$,
-  $b$  -- An invoice not paid yet already has its parcels' final figures (SQL 62).
-  if v_status <> 'PAID' and v_figures then
-    perform public._apply_stated_charges(v_id);
+-- Matched on the function's last line, not its exact wording (the live copy differs a little from the files).
+-- Only v_id is used, so it fits every version of the function.
+do $$
+declare
+  v_old text := replace(pg_get_functiondef('public.cod_wallet_record_payout(uuid,jsonb)'::regprocedure), E'\r', '');
+  v_hits int;
+begin
+  if position('final figures (SQL 62)' in v_old) > 0 then
+    return; -- already patched
   end if;
-  perform public._courier_payout_totals(v_id);
-  return jsonb_build_object('payout_id', v_id,$b$);
+  select count(*) into v_hits from regexp_matches(v_old, 'return\s+jsonb_build_object\(\s*''payout_id''', 'g');
+  if v_hits <> 1 then
+    raise exception 'courier rate card: cod_wallet_record_payout has % matching return lines; nothing was changed', v_hits;
+  end if;
+  execute regexp_replace(v_old,
+    '\n([ \t]*)(return\s+jsonb_build_object\(\s*''payout_id'')',
+    E'\n\\1-- An invoice not paid yet already has its parcels'' final figures (SQL 62).\n'
+    || E'\\1if (select p.status from public.courier_payouts p where p.id = v_id) <> ''PAID'' then\n'
+    || E'\\1  perform public._apply_stated_charges(v_id);\n'
+    || E'\\1  perform public._courier_payout_totals(v_id);\n'
+    || E'\\1end if;\n\\1\\2');
+end $$;
 
 -- Invoices read before this SQL whose parcels have figures and are not paid yet: their charges now.
 do $$
