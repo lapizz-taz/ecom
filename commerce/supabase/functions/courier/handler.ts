@@ -73,6 +73,8 @@ const schema = z.discriminatedUnion('action', [
     cod_amount: z.number().nonnegative().optional(),
   }),
   z.object({ action: z.literal('test_connection'), courier_id: z.uuid() }),
+  // This store's own price for each of its delivery zones, from the courier's price list (Pathao), to fill its charges.
+  z.object({ action: z.literal('courier_rates'), courier_id: z.uuid(), base_kg: z.number().positive().max(9).optional() }),
   z.object({ action: z.literal('set_webhook_secret'), courier_id: z.uuid(), secret: z.string().trim().min(16).max(200) }),
   z.object({ action: z.literal('wallet_sync') }),
   z.object({ action: z.literal('exchange_on_courier'), order_id: z.uuid() }),
@@ -84,7 +86,7 @@ const SYNCABLE = ['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'ON_H
 const BOOKABLE = ['CONFIRMED', 'PROCESSING', 'PACKING', 'READY_TO_SHIP']
 const PERMISSION: Record<string, string> = {
   connect: 'couriers.manage', disconnect: 'couriers.manage', test_connection: 'couriers.manage', set_webhook_secret: 'couriers.manage',
-  save_options: 'couriers.manage', courier_stores: 'couriers.manage',
+  save_options: 'couriers.manage', courier_stores: 'couriers.manage', courier_rates: 'couriers.manage',
   // Anyone who can see the order can follow its parcel (the journey shows no costs).
   tracking: 'orders.view',
   // The COD wallet is money: Finance.
@@ -706,6 +708,25 @@ export default (
         case 'wallet_sync':
           // Read as the service role for this merchant: recording payouts is the system's job.
           return json(req, await walletSync(admin))
+        case 'courier_rates': {
+          const courier = await loadCourier(client, input.courier_id)
+          if (courier.provider !== 'pathao') return json(req, { supported: false })
+          const provider = await courierProviderFor(admin, { ...courier, api_enabled: true })
+          if (!(provider instanceof PathaoProvider)) return json(req, { supported: false })
+          const { data: zones, error } = await client.from('delivery_zones').select('id, districts, areas').eq('is_active', true)
+          if (error) throw new HttpError(500, 'Could not read your delivery zones', 'INTERNAL')
+          const rows = (zones ?? []) as Array<{ id: string; districts: string[] | null; areas: string[] | null }>
+          const places = [...rows.map((z) => ({ key: z.id, district: z.districts?.[0] ?? '', area: z.areas?.[0] ?? null })), { key: 'other', district: '', area: null }]
+          // A zone with no district (the rest of the country), and any other place: a district no zone names.
+          const named = new Set(rows.flatMap((z) => z.districts ?? []).map((d) => d.toLowerCase()))
+          const elsewhere = ['Rajshahi', 'Khulna', 'Sylhet', 'Rangpur', 'Barishal', 'Mymensingh', 'Chattogram'].find((d) => !named.has(d.toLowerCase())) ?? 'Rajshahi'
+          for (const p of places) if (!p.district) { p.district = elsewhere; p.area = null }
+          try {
+            return json(req, { supported: true, ...(await provider.priceList(places, input.base_kg ?? 1)) })
+          } catch (e) {
+            return json(req, { supported: true, error: (e as Error).message.slice(0, 200) })
+          }
+        }
         case 'test_connection': {
           const courier = await loadCourier(client, input.courier_id)
           let result: { ok: boolean; message: string }

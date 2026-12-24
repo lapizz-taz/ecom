@@ -48,3 +48,61 @@ export function cleanCard(card: RateCard): RateCard {
     return: card.return?.type ? card.return : { type: 'NONE' },
   }
 }
+
+/** Pathao's own price for each delivery zone (courier function, courier_rates): its price plan for this store. */
+export interface CourierPriceList {
+  supported: boolean
+  error?: string
+  base_kg?: number
+  cod_percent?: number | null
+  zones?: Record<string, { charge: number; per_kg: number; price?: number; discount?: number; place?: string } | { error: string }>
+}
+/** What this courier charged on its invoices of the last 180 days (courier_rates_learned, SQL 62). */
+export interface LearnedRates {
+  parcels: number
+  since?: string
+  zones?: Record<string, { charge: number; parcels: number }>
+  other?: { charge: number; parcels: number } | null
+  cod_percent?: number | string | null
+  return?: { type: ReturnType; value?: number; parcels: number } | null
+}
+
+/**
+ * The card filled from what the courier itself says: Pathao's price list first (today's plan, after the store's
+ * discount, so no discount is left to add), then the invoices for anything it does not give (the return charge, and
+ * every figure for a courier with no price list). What neither gives stays as it was; nothing is saved here.
+ */
+export function fillFromCourier(card: RateCard, codPercent: number | null, list: CourierPriceList | null, learned: LearnedRates | null) {
+  const next: RateCard = { ...card, on: true, zones: { ...(card.zones ?? {}) } }
+  let cod = codPercent
+  const from: string[] = []
+  const missing: string[] = []
+  let priced = 0
+  if (list?.supported && list.zones) {
+    for (const [key, z] of Object.entries(list.zones)) {
+      if ('error' in z) { missing.push(z.error); continue }
+      const rate = { charge: z.charge, per_kg: z.per_kg }
+      if (key === 'other') next.other = rate
+      else next.zones![key] = rate
+      priced++
+    }
+    if (priced) {
+      next.base_kg = list.base_kg ?? next.base_kg
+      next.discount = { type: 'NONE' }
+      from.push(`Pathao's price list (${priced} place${priced === 1 ? '' : 's'})`)
+    }
+    if (list.cod_percent != null) cod = list.cod_percent
+  }
+  if (learned && learned.parcels > 0) {
+    let used = false
+    if (!priced) {
+      for (const [key, z] of Object.entries(learned.zones ?? {})) { next.zones![key] = { ...next.zones![key], charge: z.charge }; used = true }
+      if (learned.other) { next.other = { ...next.other, charge: learned.other.charge }; used = true }
+      if (used) next.discount = { type: 'NONE' }
+    }
+    if (list?.cod_percent == null && learned.cod_percent != null) { cod = Number(learned.cod_percent); used = true }
+    if (learned.return) { next.return = { type: learned.return.type, value: learned.return.value ?? null }; used = true }
+    if (used) from.push(`${learned.parcels} parcel${learned.parcels === 1 ? '' : 's'} on its invoices`)
+  }
+  return { card: next, cod, from, missing }
+}
