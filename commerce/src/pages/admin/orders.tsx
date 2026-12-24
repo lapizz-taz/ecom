@@ -46,7 +46,7 @@ import {
 } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import {
-  approveOrders, bulkTransition, exportOrders, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
+  approveOrders, bulkTransition, exportOrders, selectAllOrders, listCheckoutLeads, listReviewStatuses, type OrderFilters, orderFilterOptions,
   phoneCourierSummaries, phoneCustomerRecord, queueCounts, searchOrders, setOrderTags, setWebOrderStatus, updateCheckoutLead,
 } from '@/services/orders'
 import { normalizePhone } from '@/lib/phone'
@@ -295,7 +295,7 @@ export function OrdersPage({ view }: { view: View }) {
     if (total <= shown.length) return
     setSelectingAll(true)
     try {
-      const rows = await exportOrders(filters)
+      const rows = await selectAllOrders(filters)
       if (run !== selectRun.current) return // cleared or started again meanwhile
       noteApproved(rows)
       setSelected(new Set(rows.map((o) => o.id)))
