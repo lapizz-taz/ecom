@@ -272,8 +272,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   prepared once per server, keyed by their full text, 83 ms → 7 ms an answer at 30 files; approved answers compare the
   question once (5.3 → 3 ms at 500). Select all in Web Orders and Approved Orders asks for ids only (`selectAllOrders`;
   SQL 63 `20261231005100_select_all_ids.sql`, admin_search_orders with ids_only gives id and stage, up to 5,000 in one
-  call; 241 orders: 43 → 5 ms in the database, about 236 KB → 14 KB); before SQL 63 is run it reads page by page as
-  before. Courier booking (three at a time), the courier check and loading a page wait on the couriers and the database.
+  call; 241 orders: 43 → 5 ms in the database, about 236 KB → 14 KB; SQL 63 run on the live database by the owner,
+  24 Dec 2026; published live 1a5d6fb, its build passed). Courier booking (three at a time), the courier check and loading a page wait on the couriers and the database.
 - Search: Approved orders first, Web orders under them; web orders only for a customer's full mobile number (isFullPhone), any
   other search finds approved orders only (since 3 Dec 2026).
 - Search (since 3 Dec 2026) lists each order found like the order list (read through admin_search_orders with the `ids` filter):
