@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, RotateCcw, Square, Truck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { BrandLogoFor } from '@/components/brand/brand-logo'
 import { Spinner } from '@/components/common/states'
@@ -13,7 +13,9 @@ import { bookedParcels, bookShipments, courierConfig, listCouriers, type ParcelC
 import { getSettings } from '@/services/settings'
 
 type RowStatus = 'QUEUED' | 'UPLOADING' | 'SUCCESS' | 'FAILED' | 'SKIPPED' | 'STOPPED'
-interface Row { id: string; status: RowStatus; tracking: string | null; message: string; courier?: Pick<ParcelCourier, 'provider' | 'tracking_url_template'> | null }
+interface Row { id: string; status: RowStatus; tracking: string | null; message: string; courier?: Pick<ParcelCourier, 'provider' | 'tracking_url_template'> | null
+  /** When this parcel's turn came (its line shows from then on, newest at the top). */
+  seq?: number }
 
 const STATUS: Record<RowStatus, { label: string; className: string }> = {
   QUEUED: { label: 'Queued', className: 'bg-muted text-muted-foreground' },
@@ -83,7 +85,11 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
     names.current = new Map(orderIds.map((id) => [id, orderNumber(id)]))
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const patch = (id: string, next: Partial<Row>) => setRows((rs) => rs?.map((r) => (r.id === id ? { ...r, ...next } : r)) ?? null)
+  // A parcel's line shows from the moment its turn comes, one after another (the owner, 24 Dec 2026: "show each upload,
+  // one entry then one entry"), instead of every order listed at once and the statuses jumping.
+  const turn = useRef(0)
+  const patch = (id: string, next: Partial<Row>) => setRows((rs) => rs?.map((r) => (r.id !== id ? r
+    : { ...r, ...next, seq: next.status && next.status !== 'QUEUED' && r.status === 'QUEUED' ? ++turn.current : next.status === 'QUEUED' ? undefined : r.seq })) ?? null)
 
   async function run(ids: string[]) {
     if (!chosen) return
@@ -94,7 +100,7 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
     setChecking(true)
     setRows((rs) => {
       const base = rs ?? orderIds.map((id) => ({ id, status: 'QUEUED' as RowStatus, tracking: null, message: 'Waiting…' }))
-      return base.map((r) => (ids.includes(r.id) ? { ...r, status: 'QUEUED', tracking: null, courier: null, message: 'Waiting…' } : r))
+      return base.map((r) => (ids.includes(r.id) ? { ...r, status: 'QUEUED', tracking: null, courier: null, message: 'Waiting…', seq: undefined } : r))
     })
 
     // Checked in one go before uploading: a parcel a courier already has is skipped, never sent twice.
@@ -149,6 +155,9 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
   const failed = rows?.filter((r) => r.status === 'FAILED').length ?? 0
   const pct = checking ? 0 : total ? (done / total) * 100 : 100
   const finished = rows !== null && !running
+  // Lines whose turn has come, newest first; the rest wait in one line under them.
+  const shown = (rows ?? []).filter((r) => r.status !== 'QUEUED').sort((a, b) => (b.seq ?? 0) - (a.seq ?? 0))
+  const waiting = (rows ?? []).filter((r) => r.status === 'QUEUED').length
 
   return (
     <Dialog open={open} onOpenChange={(o) => !running && onOpenChange(o)}>
@@ -217,10 +226,11 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => {
+                  {shown.map((r, i) => {
                     const url = r.tracking ? trackingUrl(r.courier ?? chosen, r.tracking) : null
                     return (
-                      <tr key={r.id} className={cn('border-b last:border-0 transition-colors', r.status === 'UPLOADING' && 'bg-muted/60')}>
+                      <tr key={r.id} style={{ '--i': Math.min(i, 8) } as CSSProperties}
+                        className={cn('row-in border-b last:border-0 transition-colors', r.status === 'UPLOADING' && 'bg-muted/60')}>
                         <td className="px-3 py-2 font-medium whitespace-nowrap">{names.current.get(r.id) ?? r.id.slice(0, 8)}</td>
                         <td className="px-3 py-2">
                           <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium', STATUS[r.status].className)}>
@@ -236,6 +246,16 @@ export function BookCourierDialog({ open, onOpenChange, orderIds, orderNumber, o
                       </tr>
                     )
                   })}
+                  {waiting > 0 && (
+                    <tr>
+                      <td colSpan={4} className="px-3 py-2.5 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="flex gap-1">{[0, 1, 2].map((d) => <span key={d} className="size-1 animate-pulse rounded-full bg-current" style={{ animationDelay: `${d * 150}ms` }} />)}</span>
+                          {waiting} more waiting to upload
+                        </span>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
