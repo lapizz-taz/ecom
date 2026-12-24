@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -43,6 +43,12 @@ interface DataTableProps<T> {
  * Compact table on desktop; stacked cards on phones so nothing important is
  * hidden behind horizontal scrolling.
  */
+/**
+ * A row's place for the one-after-another entrance (.row-in). Rows keep their key, so only rows that are new on screen
+ * animate: a refetch of the same orders stays still, a new order or the next page comes in.
+ */
+const rowIn = (i: number) => ({ '--i': Math.min(i, 14) }) as CSSProperties
+
 export function DataTable<T>({
   columns, rows, rowKey, loading, error, onRetry, empty, rowHref, onRowClick, selected, onSelectedChange, footer, className, mobileRow, alignTop,
 }: DataTableProps<T>) {
@@ -89,11 +95,11 @@ export function DataTable<T>({
               </TableRow>
             </TableHeader>
             <TableBody className={cn(loading && 'opacity-60')}>
-              {rows.map((row) => {
+              {rows.map((row, i) => {
                 const id = rowKey(row)
                 return (
-                  <TableRow key={id} data-state={selected?.has(id) ? 'selected' : undefined}
-                    className={cn('group/row', clickable && 'cursor-pointer')} onClick={() => clickable && activate(row)}>
+                  <TableRow key={id} data-state={selected?.has(id) ? 'selected' : undefined} style={rowIn(i)}
+                    className={cn('group/row row-in', clickable && 'cursor-pointer')} onClick={() => clickable && activate(row)}>
                     {selectable && (
                       <TableCell onClick={(e) => e.stopPropagation()} className={cn(alignTop && 'pt-3.5 align-top')}>
                         <Checkbox checked={selected?.has(id)} onCheckedChange={() => toggle(id)} aria-label="Select row" />
@@ -107,11 +113,11 @@ export function DataTable<T>({
           </Table>
         </div>
         <ul className={cn('divide-y md:hidden', loading && 'opacity-60')}>
-          {rows.map((row) => {
+          {rows.map((row, i) => {
             const id = rowKey(row)
             const primary = columns.find((c) => c.primary) ?? columns[0]
             return (
-              <li key={id} className={cn('flex gap-3 px-3 py-3', clickable && 'active:bg-muted/60')} onClick={() => clickable && activate(row)}>
+              <li key={id} style={rowIn(i)} className={cn('row-in flex gap-3 px-3 py-3', clickable && 'active:bg-muted/60')} onClick={() => clickable && activate(row)}>
                 {selectable && (
                   <div onClick={(e) => e.stopPropagation()} className="pt-0.5">
                     <Checkbox checked={selected?.has(id)} onCheckedChange={() => toggle(id)} aria-label="Select row" />

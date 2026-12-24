@@ -3,7 +3,9 @@ import {
   Bell, ClipboardCheck, Globe, LogOut, Menu, Monitor, MonitorSmartphone, Moon, Plus, RefreshCw, ScanBarcode, Search, ShieldAlert, Sun,
 } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
+import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router'
+import { PageSkeleton } from '@/components/common/states'
+import { prefetchPage } from '@/routes/router'
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
 import { AccountMenu, ClerkAccountMenu } from '@/layouts/account-menu'
@@ -291,11 +293,64 @@ function PermissionDenied() {
   )
 }
 
+/** True once `on` has held for `ms`; false at once when it stops. */
+function useDelayed(on: boolean, ms: number) {
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    if (!on) { setLate(false); return }
+    const t = setTimeout(() => setLate(true), ms)
+    return () => clearTimeout(t)
+  }, [on, ms])
+  return on && late
+}
+
+/**
+ * Loads the code of admin pages before they are clicked: a link under the pointer or a finger (pointerover,
+ * touchstart), and, once the app has been quiet for a moment, the menu's own pages one at a time. Code only; no data.
+ */
+function usePagePrefetch() {
+  useEffect(() => {
+    const hrefOf = (t: EventTarget | null) => {
+      const a = (t as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!a || a.origin !== window.location.origin || !a.pathname.startsWith('/admin')) return null
+      return a.pathname
+    }
+    const onHover = (e: Event) => { const h = hrefOf(e.target); if (h) prefetchPage(h) }
+    document.addEventListener('pointerover', onHover, { passive: true })
+    document.addEventListener('touchstart', onHover, { passive: true })
+    // The menu's pages, slowly, when nothing else is happening (not on a data saver connection).
+    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    let stop = false
+    const timer = saver ? undefined : setTimeout(() => {
+      const hrefs = [...new Set([...document.querySelectorAll<HTMLAnchorElement>('nav a[href^="/admin"]')].map((a) => a.pathname))]
+      const next = () => {
+        if (stop || !hrefs.length) return
+        prefetchPage(hrefs.shift()!)
+        const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
+        if (idle) idle(() => setTimeout(next, 250)); else setTimeout(next, 400)
+      }
+      next()
+    }, 3000)
+    return () => {
+      stop = true
+      clearTimeout(timer)
+      document.removeEventListener('pointerover', onHover)
+      document.removeEventListener('touchstart', onHover)
+    }
+  }, [])
+}
+
 export default function AdminLayout() {
   const { session, loading, access, accessLoading, accessError, can, signOut, usesClerk, signingOut } = useAuth()
   const { data: config } = useStoreConfig()
   const location = useLocation()
   const navigate = useNavigate()
+  // A menu click while the next page's code is still on its way shows that page's skeleton at once (after 120 ms, so a
+  // page already loaded never flashes it), instead of the old page sitting there and then jumping (24 Dec 2026).
+  const navigation = useNavigation()
+  const pageLoading = useDelayed(navigation.state === 'loading' && !!navigation.location
+    && navigation.location.pathname !== location.pathname, 120)
+  usePagePrefetch()
   const matches = useMatches()
   const fullHeight = location.pathname.replace(/\/+$/, '') === '/admin/inbox'
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -472,10 +527,10 @@ export default function AdminLayout() {
         <main className={cn('print-area w-full min-w-0 flex-1 p-3 sm:px-6 sm:py-6',
           fullHeight ? 'pb-3 sm:pb-6 in-data-[phone-bar]:pb-24 sm:in-data-[phone-bar]:pb-24' : 'pb-24 sm:pb-24')}>
           {/* Each page fades in when you move between menu items. */}
-          <div key={location.pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
+          <div key={pageLoading ? 'loading' : location.pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
             {access.access_mode === 'READ_ONLY' && <ReadOnlyBanner demo={access.view_only} />}
             {location.pathname.replace(/\/+$/, '') === '/admin' && !access.view_only && <RenewalBanner />}
-            {allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
+            {pageLoading ? <PageSkeleton /> : allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
           </div>
         </main>
         </div>
