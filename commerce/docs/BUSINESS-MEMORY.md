@@ -2196,6 +2196,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Asterisk's folder, PGSSLCERTMODE=disable; commit 4b94827), updated on the server: "Connected to postgres@aws-0…".
   Checked from outside the same day: 8089 (wss), 3478 and 5349 (TURN) open, 8088 (ARI), 5060 (SIP) and 5432 closed; the
   browser-phone WebSocket handshake answers 101; the certificate runs to 25 Mar 2027 and a renewal dry run passed.
+  Disk (26 Dec 2026, the owner: "6.9 GB already filled"): 6.1 GB of 24 GB was the system (about 2 GB), the 2 GB swap file,
+  the Docker images and build cache and my test tools; after removing the test leftovers 5.3 GB (23%).
+- Live server health in Super Admin (26 Dec 2026, the owner: "a live update that the server is running perfectly, server
+  usage, some issue came or not … and add some feature by yourself"; commit 288c31d on the work branch, not published; SQL 66
+  `20261231005400_pbx_server_health.sql`, safe to run again, run after SQL 65, handed to the owner): the gateway's 30-second
+  check-in also sends the server's CPU (with steal and I/O wait), load, memory, swap, disk, network and uptime, its services
+  (Asterisk, the web proxy on 8089 and its certificate's days left, TURN, Asterisk's database link), each phone line's
+  registration, recordings waiting and its last warnings (`pbx-gateway/controller/src/health.ts`; Asterisk writes the database
+  link and registrations to the shared vd-health folder every 30 s, `asterisk/entrypoint.sh`; only their meaning is sent,
+  never the database address, a password or a phone number). SQL 66 keeps 24 hours of figures (one point every 5 minutes)
+  and an issue log on the gateway's status row: a problem opens when a check-in shows it and closes after two that do not
+  (disk 80/90%, memory 85/93%, swap 50%, load per core 1.5/3, steal 25%, Asterisk, proxy, certificate under 14/3 days, TURN,
+  database link down or not checked, a line not registered, line fetch failed, 20 recordings waiting, 5 errors in 10 min);
+  restarts, updates and missed check-ins go on the timeline. Super Admin → Cloud Calling → Server (`pbx-server.tsx`,
+  refreshes every 15 s): Running well / Needs attention / Offline with the open problems, CPU, memory, disk, 24-hour uptime,
+  calls now, network, services, phone lines with the store's name, 24-hour charts, today's calls by hour (staff limited to
+  some stores see only theirs), recent gateway errors, history and Copy report; a status pill beside the title on every tab.
+  The live gateway runs this code (updated 26 Dec 2026, the version stamped as GATEWAY_COMMIT by `setup-server.sh update`);
+  read on the server: CPU 2%, memory 33%, disk 22.6% of 24.9 GB, proxy and TURN up, certificate 89 days, database connected.
+  The Server tab works once SQL 66 is run and the app is published.
 - Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two", then "Publish recording"; published 24 Dec
   2026, live 8cea3ef, its build passed; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, run on the live database by the owner, 24 Dec 2026; the tab said "not
   ready, contact support" until it is run): Cloud Calling → Recording & Tune
