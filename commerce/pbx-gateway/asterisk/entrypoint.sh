@@ -35,6 +35,10 @@ export WS_PROTOCOL="${WS_PROTOCOL:-ws}" TLS_ENABLE=no TLS_CERT=/dev/null TLS_KEY
 
 # libpq (res_config_pgsql) reads the TLS mode from the environment.
 export PGSSLMODE="$DB_SSLMODE"
+# Asterisk drops to the asterisk user but keeps root's HOME, and with TLS on libpq looks for a client certificate
+# in $HOME/.postgresql: "Permission denied" on /root ends the connection before the handshake (found on the live
+# gateway, 26 Dec 2026; the local test used no TLS). The gateway signs in with a password, so no client certificate.
+export HOME=/var/lib/asterisk PGSSLCERTMODE=disable
 
 # Only our variables are substituted; dialplan ${EXTEN} etc. stay as written.
 VARS='$HTTP_BIND $ARI_PASSWORD $DB_HOST $DB_PORT $DB_NAME $DB_USER $DB_PASSWORD $EXTERNAL_IP $LOCAL_NET $RTP_START $RTP_END $SIP_PORT $HTTP_PORT $HTTPS_PORT $STUN_ADDR $WS_PROTOCOL $TLS_ENABLE $TLS_CERT $TLS_KEY'
