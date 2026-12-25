@@ -56,4 +56,27 @@ chown asterisk:asterisk /var/lib/voicedrive/sounds /var/spool/asterisk/recording
 chmod 2775 /var/lib/voicedrive/sounds /var/spool/asterisk/recording 2>/dev/null || true
 chmod 640 /etc/asterisk/res_pgsql.conf /etc/asterisk/ari.conf
 
+# Server health (Super Admin → Cloud Calling → Server): ARI cannot tell whether Asterisk reaches the database or
+# whether each phone line is registered, so every 30 seconds the CLI's answers go to two files the controller reads
+# (same uid). The controller sends only their meaning: connected or not, Registered or not; never the database
+# address or user name. A file older than 3 minutes tells Super Admin this loop stopped.
+HEALTH_DIR=/var/lib/voicedrive/health
+mkdir -p "$HEALTH_DIR"
+chown asterisk:asterisk "$HEALTH_DIR" 2>/dev/null || true
+chmod 750 "$HEALTH_DIR"
+(
+  umask 027
+  sleep 20
+  while :; do
+    for item in "pgsql:realtime show pgsql status" "registrations:pjsip show registrations"; do
+      name="${item%%:*}"
+      if timeout 10 asterisk -rx "${item#*:}" > "$HEALTH_DIR/$name.tmp" 2>/dev/null; then
+        chown asterisk:asterisk "$HEALTH_DIR/$name.tmp" 2>/dev/null || true
+        mv -f "$HEALTH_DIR/$name.tmp" "$HEALTH_DIR/$name.txt"
+      fi
+    done
+    sleep 30
+  done
+) &
+
 exec "$@"

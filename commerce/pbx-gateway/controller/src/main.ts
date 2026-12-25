@@ -4,6 +4,7 @@ import { HttpApi } from './api.ts'
 import { AriClient } from './ari.ts'
 import { CallManager } from './calls.ts'
 import { loadConfig } from './config.ts'
+import { collectHealth } from './health.ts'
 import { log } from './log.ts'
 import { MediaStore } from './media.ts'
 import { Recordings } from './recordings.ts'
@@ -42,16 +43,30 @@ async function syncTrunks(): Promise<void> {
 }
 
 async function ping(): Promise<void> {
+  let trunks: Array<{ name: string; state: string }> = []
+  let softphonesOnline = 0
+  let asterisk: Record<string, unknown>
   try {
-    const info = await ari.request<{ system?: { version?: string } }>('GET', '/asterisk/info')
+    const info = await ari.request<{ system?: { version?: string }; status?: { startup_time?: string; last_reload_time?: string } }>('GET', '/asterisk/info')
     asteriskVersion = info?.system?.version ?? asteriskVersion
     // Asterisk answers 404 while it has no PJSIP endpoint at all (a new gateway before its first trunk):
     // that is an empty list, not a failed check, or the gateway would never show as online.
     const endpoints = await ari.request<Array<{ resource: string; state: string }>>('GET', '/endpoints/PJSIP')
       .catch((error: Error) => { if (/ → 404 /.test(error.message)) return []; throw error })
-    const trunks = endpoints.filter((e) => e.resource.startsWith('vdtrunk-')).map((e) => ({ name: e.resource, state: e.state }))
-    const softphonesOnline = endpoints.filter((e) => /^vd\d+x\d+$/.test(e.resource) && e.state === 'online').length
-    await api.ping(`Asterisk ${asteriskVersion}`, { trunks, softphonesOnline, activeCalls: calls.activeCalls, trunkSync: lastTrunkSync })
+    trunks = endpoints.filter((e) => e.resource.startsWith('vdtrunk-')).map((e) => ({ name: e.resource, state: e.state }))
+    softphonesOnline = endpoints.filter((e) => /^vd\d+x\d+$/.test(e.resource) && e.state === 'online').length
+    asterisk = { ok: true, startedAt: info?.status?.startup_time ?? null, reloadedAt: info?.status?.last_reload_time ?? null }
+  } catch (error) {
+    // Still check in, so Super Admin sees "Asterisk is not answering" instead of the whole gateway offline.
+    asterisk = { ok: false, error: (error as Error).message.slice(0, 160) }
+    log('error', 'Asterisk check failed', { error: (error as Error).message })
+  }
+  const health = await collectHealth({
+    recordingsDir: cfg.recordingsDir, healthDir: cfg.healthDir, publicHost: cfg.publicHost, httpsPort: cfg.httpsPort, turnPort: cfg.turnPort,
+  }).catch((error: Error) => ({ error: error.message.slice(0, 160) }))
+  if ('services' in health) (health.services as Record<string, unknown>).asterisk = asterisk
+  try {
+    await api.ping(`Asterisk ${asteriskVersion}`, { trunks, softphonesOnline, activeCalls: calls.activeCalls, trunkSync: lastTrunkSync, health })
   } catch (error) {
     log('error', 'health ping failed', { error: (error as Error).message })
   }

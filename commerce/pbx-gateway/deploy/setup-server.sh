@@ -57,12 +57,21 @@ status() {
   say "Firewall"; ufw status numbered
 }
 
+# The code's commit goes into the settings file, so Super Admin's server health shows which version runs.
+stamp_commit() {
+  local c; c="$(git -C "$REPO_DIR" rev-parse --short=12 HEAD 2>/dev/null || true)"
+  [ -n "$c" ] && [ -f "$ENV_FILE" ] || return 0
+  sed -i '/^GATEWAY_COMMIT=/d' "$ENV_FILE"
+  echo "GATEWAY_COMMIT=$c" >> "$ENV_FILE"
+}
+
 update() {
   say "Fetching the latest gateway code"
   local branch; branch="$(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD)"
   git -C "$REPO_DIR" fetch --depth 1 origin "$branch"
   git -C "$REPO_DIR" reset --hard FETCH_HEAD
   ok "Code at $(git -C "$REPO_DIR" rev-parse --short HEAD)"
+  stamp_commit
   ln -sf "$ENV_FILE" "$GW_DIR/.env"
   compose up -d --build
   ok "Restarted"
@@ -208,6 +217,7 @@ ok "Settings saved in $ENV_FILE (only root can read it)"
 
 # ---------------------------------------------------------------- 7. Start
 say "7/7 Starting the gateway (the first build takes a few minutes)"
+stamp_commit
 compose up -d --build
 sleep 15
 compose ps
