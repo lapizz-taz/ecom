@@ -509,6 +509,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   connecting live. If it still says Ineligible: a new Facebook Login for Business configuration for WhatsApp Embedded
   Signup, its ID saved in Super Admin; the dashboard's WhatsApp → Embedded Signup Builder → Check a launch config shows
   the version a launch runs as.
+- WhatsApp Business app numbers, the rest (25 Dec 2026, the owner: still Ineligible; no SQL): a check of Meta Business
+  Suite (read only, through the Chrome extension) found Fullfilio is a Tech Provider and our link turns the app flow on;
+  the blocks are Meta's own: +880 1351-531188 (Isolation.pvt, account 1470363557475165) "has the maximum number of
+  assigned partners" with 0 listed (LazyChat's leftover; LazyChat or Meta support must release it), and +880
+  1305-645457 (Empty Pocket) is used in Meta Business Suite Inbox. Fullfilio now reads the four webhooks such a
+  number sends (`parse.ts` fromWhatsAppApp, parseAccountUpdates): replies typed on the phone app
+  (smb_message_echoes) show in the chat as ours ("WhatsApp Business app"); the app's shared history (6 months) is
+  stored, never answered and not left unread, and a photo that comes later with the same id fills in its
+  placeholder; contact names (smb_app_state_sync) fill chats with none; account_update (PARTNER_REMOVED) goes to the
+  log. The owner turns on account_update, history, smb_app_state_sync and smb_message_echoes in the Meta app's
+  WhatsApp webhooks. Phone-app replies do not pause the AI assistant yet. Tests: `coexistence.test.ts`.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
