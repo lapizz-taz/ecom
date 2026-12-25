@@ -2183,6 +2183,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   the same day with a fake IPTSP and a real browser phone (`pbx-gateway/test/run-local.sh`, 34 checks pass: calls in and out,
   busy, missed, callback, billing, the balance running out). Going live needs a Linux server with a public IP, a subdomain
   with a TLS certificate, and an IPTSP SIP trunk (09xxx number) per business; steps in `pbx-gateway/README.md`.
+  The gateway server is live since 26 Dec 2026 (the owner's choice: our own server, not a hosted PBX such as ePBX): a Limda
+  BDIX VPS Lite in Dhaka (1 core, 2 GB, Ubuntu 24.04, ৳950/month, bought for one month to try), public IP 103.163.247.107,
+  `pbx.fullfilio.com` (A record, DNS only), set up with `pbx-gateway/deploy/setup-server.sh` (Docker, swap, firewall with
+  SIP closed until the line company's IP is added, Let's Encrypt with renewal, `/opt/fullfilio-pbx/gateway.env` mode 600).
+  Super Admin → Cloud Calling shows it Online (Asterisk 23.5.0). The database login uses the session pooler
+  `aws-0-ap-southeast-1.pooler.supabase.com` (not aws-1). The line will come from iHelpBD (৳0.40/min quoted; pbx.bd's
+  ৳0.50 order asked for a price match or a refund). No line, no calls yet.
 - Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two", then "Publish recording"; published 24 Dec
   2026, live 8cea3ef, its build passed; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, run on the live database by the owner, 24 Dec 2026; the tab said "not
   ready, contact support" until it is run): Cloud Calling → Recording & Tune
