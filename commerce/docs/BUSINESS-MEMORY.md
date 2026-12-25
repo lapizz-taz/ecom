@@ -494,6 +494,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   list is a step in the browser history, so the phone's own back (Android's back gesture, Safari's edge swipe), the ← in
   the chat and the swipe all close the chat and return to the same list and tab; moving from one chat to another does
   not add steps (`open` / `back` in `inbox.tsx`, `push` in `use-url-state.ts`). Not tried on a real phone yet.
+- Instant send (25 Dec 2026, the owner: "send like WhatsApp", the reply took a long time with a spinner before it showed;
+  no SQL): a team reply shows in the chat the moment Send is pressed (a clock while it goes, a tick once Meta takes it),
+  the box is free for the next one at once, and a conversation's messages go out one after another in the order written
+  (`src/features/inbox/outbox.ts`, PendingBubble in `thread.tsx`). A network failure stays in the chat as "Not sent" with
+  Retry and Delete; a Meta refusal is shown by the server's own copy with its reason, with Retry in the notice. Closing
+  the tab while one is still going asks first. The wait itself (our server, then Meta) is unchanged. Tested in a browser
+  with a slowed answer; not yet on a live chat. Tests: `outbox.test.ts`.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
