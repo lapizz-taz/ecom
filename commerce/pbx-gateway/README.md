@@ -26,6 +26,32 @@ Asterisk ──Postgres (read-only pbx_gw views)──▶ softphone logins
 - **Call authorization.** Every outgoing call must be requested in the app first. The request is sent with the call as the `X-VD-Call-Id` header. At dial time the gateway checks the number, the balance, the channel limit, the paid seats and maintenance. Calls nobody requested are refused.
 - **Billing.** Billing uses the gateway's own timing: whole seconds from the customer answering to hang-up, × 0.40 tk/60 + 15% VAT. Each call is charged once. A call is cut at the longest time the balance and the business's limit allow.
 
+## Quick setup on a fresh Ubuntu 24.04 server
+
+`deploy/setup-server.sh` does sections 1 and 4 below by itself: Docker, swap, firewall, the Let's Encrypt
+certificate (copied where the containers can read it, renewed by itself), `.env` with generated ARI and TURN
+secrets, and `docker compose up`. You still do section 2 (database password) and section 3 (Super Admin).
+
+1. DNS: `A pbx → <server IP>`, **DNS only** (a proxied record breaks SIP and TURN).
+2. On the server, as root, make a read-only deploy key and add it to the GitHub repository (Settings → Deploy keys):
+   ```sh
+   mkdir -p /root/.ssh && chmod 700 /root/.ssh
+   [ -f /root/.ssh/fullfilio_pbx ] || ssh-keygen -t ed25519 -N "" -q -f /root/.ssh/fullfilio_pbx -C pbx-gateway
+   printf 'Host github.com\n  IdentityFile /root/.ssh/fullfilio_pbx\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' > /root/.ssh/config
+   cat /root/.ssh/fullfilio_pbx.pub
+   ```
+3. Clone only the gateway and run the setup (it asks for the pbx_gateway password and the gateway token, hidden):
+   ```sh
+   apt-get update -q && apt-get install -y -q git
+   git clone --depth 1 --filter=blob:none --sparse -b <branch> git@github.com:<owner>/<repo>.git /opt/fullfilio-pbx/repo
+   git -C /opt/fullfilio-pbx/repo sparse-checkout set commerce/pbx-gateway
+   bash /opt/fullfilio-pbx/repo/commerce/pbx-gateway/deploy/setup-server.sh
+   ```
+4. Later: `setup-server.sh add-iptsp <IP>` (SIP open only to the line company), `status`, `update`.
+
+Secrets stay in `/opt/fullfilio-pbx/gateway.env` (mode 600), linked as `.env`. The deploy key can read the
+repository, so treat the server's root login like any other production credential.
+
 ## 1. Server
 
 - Linux VPS with a public IPv4 address. Docker and the Compose plugin installed.

@@ -48,7 +48,51 @@ export interface PbxMerchant {
 }
 export interface PbxCheck { ok: boolean; at: string; checks: Array<{ key: string; ok: boolean; detail: string }> }
 
+/** Super Admin → Cloud Calling → Server (SQL 66): what the gateway reports every 30 seconds, 24 hours of figures and the issue log. */
+export interface PbxServiceCheck { ok: boolean; ms?: number; error?: string }
+export interface PbxGatewayHealth {
+  commit?: string | null
+  error?: string
+  host?: {
+    cores: number; cpuPct: number | null; stealPct: number | null; iowaitPct: number | null; load: [number, number, number] | null
+    memTotalMb: number; memAvailableMb: number; memUsedPct: number | null; swapTotalMb: number; swapUsedMb: number; swapUsedPct: number
+    disk: { totalGb: number; usedGb: number; usedPct: number } | null; uptimeSeconds: number | null; net: { rxBps: number; txBps: number } | null
+  }
+  services?: {
+    asterisk?: { ok: boolean; startedAt?: string | null; error?: string }
+    proxy?: PbxServiceCheck & { trusted?: boolean; certValidTo?: string; certDaysLeft?: number }
+    turn?: PbxServiceCheck
+    database?: { state: 'connected' | 'down' | 'stale' | 'unknown'; forSeconds?: number | null; checkedSecondsAgo?: number }
+  }
+  lines?: Array<{ name: string; status: string }> | null
+  recordings?: { waiting: number; bytes: number }
+  errors?: { last10m: number; warnings10m: number; recent: Array<{ t: string; level: 'warn' | 'error'; msg: string; error?: string }> }
+  controller?: { uptimeSeconds: number; memMb: number }
+}
+export interface PbxHealthPoint { t: string; cpu?: number; load?: number; mem?: number; swap?: number; disk?: number; rx?: number; tx?: number; calls?: number; phones?: number }
+export interface PbxIssue {
+  key: string; severity: 'critical' | 'warning' | 'info'; title: string; detail: string
+  opened_at: string; last_seen_at: string; resolved_at: string | null
+}
+export interface PbxServerHealth {
+  server_time: string
+  online: boolean
+  last_seen_at: string | null
+  version: string | null
+  softphones_online: number | null
+  active_calls: number | null
+  trunk_sync: { at: string; trunks: number; error?: string } | null
+  health: PbxGatewayHealth | null
+  history: PbxHealthPoint[]
+  issues: PbxIssue[]
+  uptime: { since: string; pct: number | null }
+  lines: Array<{ name: string; state: string | null; registration: string | null; merchant: MerchantRef | null }>
+  calls_today: { total: number; answered: number; missed: number; not_reached: number; failed: number; minutes: number; live: number; stores: number; by_hour: number[] }
+  scope_all: boolean
+}
+
 export const pbxOverview = () => platformRpc<PbxOverview>('platform_pbx_overview')
+export const pbxServerHealth = () => platformRpc<PbxServerHealth>('platform_pbx_health')
 export const pbxMerchant = (merchant: string) => platformRpc<PbxMerchant>('platform_pbx_merchant', { p_merchant: merchant })
 export const pbxSetup = (merchant: string, p: Record<string, unknown>, reason?: string) => platformRpc<PbxLine>('platform_pbx_setup', { p_merchant: merchant, p, p_reason: reason ?? null })
 export const pbxSetEnabled = (merchant: string, enabled: boolean, reason: string) => platformRpc<PbxLine>('platform_pbx_set_enabled', { p_merchant: merchant, p_enabled: enabled, p_reason: reason })

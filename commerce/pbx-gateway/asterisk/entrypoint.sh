@@ -35,6 +35,10 @@ export WS_PROTOCOL="${WS_PROTOCOL:-ws}" TLS_ENABLE=no TLS_CERT=/dev/null TLS_KEY
 
 # libpq (res_config_pgsql) reads the TLS mode from the environment.
 export PGSSLMODE="$DB_SSLMODE"
+# Asterisk drops to the asterisk user but keeps root's HOME, and with TLS on libpq looks for a client certificate
+# in $HOME/.postgresql: "Permission denied" on /root ends the connection before the handshake (found on the live
+# gateway, 26 Dec 2026; the local test used no TLS). The gateway signs in with a password, so no client certificate.
+export HOME=/var/lib/asterisk PGSSLCERTMODE=disable
 
 # Only our variables are substituted; dialplan ${EXTEN} etc. stay as written.
 VARS='$HTTP_BIND $ARI_PASSWORD $DB_HOST $DB_PORT $DB_NAME $DB_USER $DB_PASSWORD $EXTERNAL_IP $LOCAL_NET $RTP_START $RTP_END $SIP_PORT $HTTP_PORT $HTTPS_PORT $STUN_ADDR $WS_PROTOCOL $TLS_ENABLE $TLS_CERT $TLS_KEY'
@@ -51,5 +55,28 @@ mkdir -p /var/lib/voicedrive/sounds /var/spool/asterisk/recording
 chown asterisk:asterisk /var/lib/voicedrive/sounds /var/spool/asterisk/recording 2>/dev/null || true
 chmod 2775 /var/lib/voicedrive/sounds /var/spool/asterisk/recording 2>/dev/null || true
 chmod 640 /etc/asterisk/res_pgsql.conf /etc/asterisk/ari.conf
+
+# Server health (Super Admin → Cloud Calling → Server): ARI cannot tell whether Asterisk reaches the database or
+# whether each phone line is registered, so every 30 seconds the CLI's answers go to two files the controller reads
+# (same uid). The controller sends only their meaning: connected or not, Registered or not; never the database
+# address or user name. A file older than 3 minutes tells Super Admin this loop stopped.
+HEALTH_DIR=/var/lib/voicedrive/health
+mkdir -p "$HEALTH_DIR"
+chown asterisk:asterisk "$HEALTH_DIR" 2>/dev/null || true
+chmod 750 "$HEALTH_DIR"
+(
+  umask 027
+  sleep 20
+  while :; do
+    for item in "pgsql:realtime show pgsql status" "registrations:pjsip show registrations"; do
+      name="${item%%:*}"
+      if timeout 10 asterisk -rx "${item#*:}" > "$HEALTH_DIR/$name.tmp" 2>/dev/null; then
+        chown asterisk:asterisk "$HEALTH_DIR/$name.tmp" 2>/dev/null || true
+        mv -f "$HEALTH_DIR/$name.tmp" "$HEALTH_DIR/$name.txt"
+      fi
+    done
+    sleep 30
+  done
+) &
 
 exec "$@"

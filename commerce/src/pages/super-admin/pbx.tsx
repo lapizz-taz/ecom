@@ -27,6 +27,7 @@ import {
   type PbxOverview, pbxSaveAgent, pbxSaveRingGroup, pbxSaveSettings, pbxSetEnabled, pbxSetup, pbxTrunkSecret, pbxTurnSecret, type VoiceDriveConfig,
 } from '@/services/pbx-setup'
 import { LINE_PROBLEM } from '@/services/voicedrive'
+import { ServerHealth, ServerPill } from './pbx-server'
 
 const copy = (text: string) => navigator.clipboard.writeText(text).then(() => toast.success('Copied'), () => toast.error('Could not copy — select it and copy by hand'))
 
@@ -490,10 +491,12 @@ export default function PbxSetupPage() {
   const rows = (q.data?.merchants ?? []).filter((r) => !state.q || r.merchant.name.toLowerCase().includes(state.q.toLowerCase()) || String(r.merchant.number) === state.q.replace('#', ''))
   return (
     <div className="space-y-4">
-      <PageHeader title="Cloud Calling" description="Cloud Calling lines for each merchant — number, SIP trunk, extensions, routing, package — and the shared gateway. Only setup: calls happen in each merchant's own app." />
+      <PageHeader title="Cloud Calling" description="Cloud Calling lines for each merchant — number, SIP trunk, extensions, routing, package — and the shared gateway. Only setup: calls happen in each merchant's own app."
+        actions={<ServerPill onOpen={() => update({ tab: 'server' })} />} />
       <Tabs value={state.tab} onValueChange={(tab) => update({ tab })}>
         <TabsList>
           <TabsTrigger value="lines">Merchant lines</TabsTrigger>
+          <TabsTrigger value="server">Server</TabsTrigger>
           <TabsTrigger value="gateway">Gateway & settings</TabsTrigger>
         </TabsList>
         <TabsContent value="lines" className="space-y-3">
@@ -523,6 +526,7 @@ export default function PbxSetupPage() {
             )}
           </Card>
         </TabsContent>
+        <TabsContent value="server">{state.tab === 'server' && <ServerHealth />}</TabsContent>
         <TabsContent value="gateway">{q.data ? <GatewaySettings key={JSON.stringify(q.data.settings)} data={q.data} /> : <LoadingState />}</TabsContent>
       </Tabs>
       <MerchantSheet id={state.merchant || null} packages={q.data?.packages ?? []} onClose={() => update({ merchant: '' })} />

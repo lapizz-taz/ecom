@@ -11,6 +11,7 @@ services:
       - asterisk-data:/var/lib/asterisk
       - vd-sounds:/var/lib/voicedrive/sounds         # caller tunes and recording notices (the controller writes them)
       - vd-recordings:/var/spool/asterisk/recording  # call recordings, until the controller uploads them
+      - vd-health:/var/lib/voicedrive/health         # database link and line registrations for Super Admin's server health
     environment:
       WS_PROTOCOL: wss            # browsers connect with wss through the proxy below
 
@@ -37,12 +38,14 @@ services:
       - vd-trunks:/vd
       - vd-sounds:/sounds
       - vd-recordings:/recordings
+      - vd-health:/health:ro
     environment:
       ARI_URL: http://127.0.0.1:8088/ari
       TRUNKS_FILE: /vd/trunks.conf
       SOUNDS_DIR: /sounds
       ASTERISK_SOUNDS_DIR: /var/lib/voicedrive/sounds
       RECORDINGS_DIR: /recordings
+      HEALTH_DIR: /health
     depends_on: [asterisk]
 
   coturn:
@@ -67,3 +70,4 @@ volumes:
   asterisk-data:
   vd-sounds:
   vd-recordings:
+  vd-health:

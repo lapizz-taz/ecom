@@ -13,6 +13,10 @@ export interface Config {
   soundsDir: string
   asteriskSoundsDir: string
   recordingsDir: string
+  healthDir: string
+  publicHost: string | undefined
+  httpsPort: number
+  turnPort: number
 }
 
 function need(name: string): string {
@@ -40,5 +44,11 @@ export function loadConfig(): Config {
     asteriskSoundsDir: process.env.ASTERISK_SOUNDS_DIR ?? '/var/lib/voicedrive/sounds',
     // Asterisk writes call recordings here (its /var/spool/asterisk/recording).
     recordingsDir: process.env.RECORDINGS_DIR ?? '/recordings',
+    // Server health: files Asterisk writes every 30 seconds (database link, line registrations), and the ports of
+    // the web proxy and TURN on this server.
+    healthDir: process.env.HEALTH_DIR ?? '/health',
+    publicHost: process.env.PUBLIC_HOST || process.env.TURN_REALM || undefined,
+    httpsPort: Number(process.env.HTTPS_PORT ?? 8089),
+    turnPort: Number(process.env.TURN_PORT ?? 3478),
   }
 }
