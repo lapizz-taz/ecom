@@ -85,13 +85,15 @@ export function loginUrl(app: MetaInboxApp, kind: OAuthKind, redirectUri: string
   u.searchParams.set('config_id', configId ?? '')
   u.searchParams.set('response_type', 'code')
   u.searchParams.set('override_default_response_type', 'true')
-  // Embedded Signup v5 (Meta retired v2 and v3 on 15 Oct 2026, and an old-style request for the
-  // WhatsApp Business app flow falls back to the plain flow, which marks app numbers "Ineligible").
-  // On v5 connecting a WhatsApp Business app number (coexistence: it keeps working in the app) is on
-  // by default; an API-only connection turns it off.
+  // Embedded Signup v5 (Meta retired v2 and v3 on 15 Oct 2026). On v5 connecting a WhatsApp Business
+  // app number (coexistence: it keeps working in the app) is on by default; an API-only connection
+  // turns it off. Meta serves a session as v4 when the version is not taken (an older Login for
+  // Business configuration, v5 not open to the app), and on v4 the app flow is off unless featureType
+  // asks for it, so app numbers show "Ineligible" (seen live, 25 Dec 2026). featureType is sent too:
+  // v4 turns the flow on with it, v5 accepts it alongside (its opt-out still wins).
   if (kind === 'WHATSAPP') {
     u.searchParams.set('extras', JSON.stringify(coexist
-      ? { version: 'v5', setup: {} }
+      ? { version: 'v5', setup: {}, featureType: 'whatsapp_business_app_onboarding' }
       : { version: 'v5', setup: {}, features: [{ name: 'whatsapp_business_app_onboarding', enabled: false }] }))
   }
   return u.toString()

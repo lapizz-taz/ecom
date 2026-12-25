@@ -48,7 +48,7 @@ describe('Continue with Facebook: Meta calls', () => {
     // Keeping the number on the WhatsApp Business app asks Meta for the coexistence sign-up.
     const coexist = new URL(loginUrl(app, 'WHATSAPP', 'https://x/cb', 'st', true))
     // v5 offers the WhatsApp Business app number by default (no old featureType, which Meta now ignores).
-    expect(JSON.parse(coexist.searchParams.get('extras')!)).toEqual({ version: 'v5', setup: {} })
+    expect(JSON.parse(coexist.searchParams.get('extras')!)).toEqual({ version: 'v5', setup: {}, featureType: 'whatsapp_business_app_onboarding' })
   })
 
   it('swaps the code for a token, then for a long-lived one (Pages only)', async () => {
