@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { Bookmark, FileText, Loader2, Mic, Package, Paperclip, Send, Smile, Square, Trash2, X } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bookmark, FileText, Mic, Package, Paperclip, Send, Smile, Square, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,7 +15,8 @@ import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { imageUrl } from '@/services/catalog'
-import { type ChatProduct, chatProducts, fileForSending, type InboxMessage, savedReplies, sendInboxMessage } from '@/services/inbox'
+import { type ChatProduct, chatProducts, type InboxMessage, savedReplies } from '@/services/inbox'
+import { discard, type PendingMessage, sendLater } from './outbox'
 import { EMOJI } from './ui'
 
 /** Best recording format each platform accepts, in the order browsers support them. */
@@ -46,6 +47,7 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
   const box = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const store = useStoreAddress()
+  const qc = useQueryClient()
 
   useEffect(() => {
     if (draft) {
@@ -62,31 +64,57 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
     setHolding(false)
   }, [conversationId])
 
-  const send = useMutation({
-    mutationFn: async (extra: { image_url?: string; text?: string; file?: File; product?: { id: string; name: string } } = {}) => {
+  // The latest callbacks, read when a background send finishes (the chat may have changed by then).
+  const live = useRef({ conversationId, onSent, onReplied })
+  live.current = { conversationId, onSent, onReplied }
+
+  /**
+   * Like WhatsApp: the message shows in the chat at once and the box is free for the next one; it goes out in the
+   * background (outbox.ts), in order, and a refusal stays in the chat as "Not sent" with Retry.
+   */
+  const resend = (m: PendingMessage) => sendLater(m.payload, m.replyTo, { onSent: () => { void qc.invalidateQueries({ queryKey: ['inbox-thread', m.conversationId] }) } })
+  const send = {
+    mutate: (extra: { image_url?: string; text?: string; file?: File; product?: { id: string; name: string } } = {}) => {
       const f = extra.file ?? file
-      return sendInboxMessage({
-        conversation_id: conversationId, text: (extra.text ?? text).trim() || undefined,
-        file: f ? await fileForSending(f, f.name) : undefined, image_url: extra.image_url, product: extra.product,
-        reply_to_id: replyTo?.id, private_reply: kind === 'COMMENT' ? privateReply : undefined,
-        holding: unreplied && holding && kind === 'MESSAGE' ? true : undefined,
+      const body = extra.text ?? text
+      const keep = unreplied && holding && kind === 'MESSAGE'
+      const replied = kind === 'MESSAGE' && !keep
+      const forChat = conversationId
+      sendLater({
+        conversation_id: forChat, text: body, file: f ?? undefined, image_url: extra.image_url, product: extra.product,
+        reply_to_id: replyTo?.id, private_reply: kind === 'COMMENT' ? privateReply : undefined, holding: keep || undefined,
+      }, replyTo ? { id: replyTo.id, body: replyTo.body, direction: replyTo.direction } : null, {
+        onSent: (m) => {
+          const still = live.current.conversationId === forChat
+          if (still) {
+            if (replied) live.current.onReplied?.()
+            live.current.onSent()
+          }
+          void qc.invalidateQueries({ queryKey: ['inbox-thread', forChat] }).then(() => { if (!m.serverId) discard(m.localId) })
+          void qc.invalidateQueries({ queryKey: ['inbox-list'] })
+          void qc.invalidateQueries({ queryKey: ['inbox-overview'] })
+        },
+        onFailed: (m, e) => {
+          // Meta refused it: the server keeps the refusal in the chat with its reason, so that copy takes this one's
+          // place, and Retry sends the same message again. Any other failure (network) stays here with Retry.
+          if (m.recorded) {
+            void qc.invalidateQueries({ queryKey: ['inbox-thread', forChat] }).then(() => discard(m.localId))
+            toast.error('Message not sent', { description: toUserMessage(e), action: { label: 'Retry', onClick: () => resend(m) } })
+          } else if (live.current.conversationId !== forChat) {
+            toast.error('A message was not sent', { description: toUserMessage(e) })
+          }
+        },
       })
-    },
-    onSuccess: (_r, extra) => {
-      if (extra?.text === undefined) setText('')
-      if (kind === 'MESSAGE' && !(unreplied && holding)) onReplied?.()
+      // The box empties at once, ready for the next message.
+      if (extra.text === undefined) setText('')
       setHolding(false)
       setFile(null)
       onClearReply()
-      onSent()
+      requestAnimationFrame(() => box.current?.focus())
     },
-    onError: (e) => {
-      toast.error(toUserMessage(e))
-      onSent()
-    },
-  })
+  }
 
-  const canSend = !disabled && !send.isPending && (!!text.trim() || !!file)
+  const canSend = !disabled && (!!text.trim() || !!file)
   const submit = () => canSend && send.mutate({})
   const insert = (s: string) => {
     const el = box.current
@@ -163,15 +191,15 @@ export function Composer({ conversationId, kind, disabled, replyTo, onClearReply
             <Button size="icon-sm" variant="ghost" aria-label="Attach a file" disabled={!!disabled} onClick={() => fileInput.current?.click()}><Paperclip /></Button>
             <input ref={fileInput} type="file" hidden accept="image/*,video/mp4,audio/*,application/pdf"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); e.target.value = '' }} />
-            <VoiceButton disabled={!!disabled || send.isPending} onDone={(f) => send.mutate({ file: f, text: '' })} />
-            <ProductPicker disabled={!!disabled || send.isPending} onPick={sendProduct} />
+            <VoiceButton disabled={!!disabled} onDone={(f) => send.mutate({ file: f, text: '' })} />
+            <ProductPicker disabled={!!disabled} onPick={sendProduct} />
           </>}
           <SavedReplies onPick={(body) => insert(body)} disabled={!!disabled} />
           {options && <div className="hidden shrink-0 items-center sm:flex">{options}</div>}
           </div>
           <Button size="sm" className="shrink-0 gap-1.5" onClick={submit} disabled={!canSend}
             aria-label={unreplied && holding ? 'Send, keep in Unreplied' : 'Send'}>
-            {send.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+            <Send />
             {unreplied && holding ? <><span className="sm:hidden">Send</span><span className="hidden sm:inline">Send, keep in Unreplied</span></> : 'Send'}
           </Button>
         </div>

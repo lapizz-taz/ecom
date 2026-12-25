@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CornerUpLeft,  AlertCircle, ArrowLeft, Check, CheckCheck, CircleCheck, Clock, Copy, ExternalLink, FileText, GraduationCap, ImagePlus, MapPin, MoreVertical, PanelRight, Pin, PinOff, Reply,
-  Star, UserRound,
+  Mic, RotateCcw, Star, Trash2, UserRound,
 } from 'lucide-react'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { friendlySendError } from './send-error'
 import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,7 @@ import { AI_NAME } from '@/features/ai-messaging/ai-controls'
 import { AdCard } from './ad-card'
 import { AiBar } from './ai-bar'
 import { ChatActions } from './chat-actions'
+import { discard, type PendingMessage, pendingFor, retry, settle, useOutbox } from './outbox'
 import { Composer } from './composer'
 import { type Replied, repliedTo } from './replied'
 import { TeachDialog } from './teach-dialog'
@@ -99,13 +100,21 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
     })
   }, [c, id, qc])
 
-  const messages = [...older, ...(thread.data?.messages ?? [])]
+  const messages = useMemo(() => [...older, ...(thread.data?.messages ?? [])], [older, thread.data])
+  // Messages the team sent that are still going (or were not sent): shown after the chat's own, until its copy arrives.
+  const outbox = useOutbox()
+  const serverIds = useMemo(() => new Set(messages.map((m) => m.id)), [messages])
+  const pending = useMemo(() => (outbox.length ? pendingFor(id, serverIds) : []), [outbox, id, serverIds])
+  useEffect(() => { settle(id, serverIds) }, [id, serverIds])
   // A chat that waits in AI Management → Unreplied: the customer messages still without an answer are marked, and a
   // reply can be sent as "still checking" (it stays in Unreplied). The same data as the bar above the chat.
   const ai = useQuery({ queryKey: ['ai-conversation', id], queryFn: () => aiConversation(id), refetchInterval: 10_000 })
   const unreplied = ai.data?.queue === 'UNREPLIED'
   const waiting = unreplied ? waitingMessages(messages) : new Set<string>()
-  const last = messages.at(-1)?.id
+  const last = pending.at(-1)?.localId ?? messages.at(-1)?.id
+  // Sending scrolls to the new message, as in any chat app.
+  const sentCount = pending.length
+  useLayoutEffect(() => { if (sentCount) pinnedToBottom.current = true }, [sentCount])
   useLayoutEffect(() => {
     const el = scroller.current
     if (el && pinnedToBottom.current) el.scrollTop = el.scrollHeight
@@ -225,6 +234,7 @@ export function Thread({ id, onBack, onTogglePanel, draft, onDraft, onInsert, on
               </Fragment>
             )
           })}
+          {pending.map((p) => <PendingBubble key={p.localId} p={p} platform={c.platform} />)}
         </div>
       </div>
 
@@ -302,6 +312,52 @@ function Actions({ onReply, onPin, pinned, body, onTeach, onTrainImage }: { onRe
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Reply" onClick={onReply}><Reply className="size-3.5" /></Button>
       <Button size="icon-sm" variant="ghost" className="size-6" aria-label={pinned ? 'Unpin' : 'Pin'} onClick={onPin}>{pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}</Button>
       {body && <Button size="icon-sm" variant="ghost" className="size-6" aria-label="Copy" onClick={() => { void navigator.clipboard.writeText(body).then(() => toast.success('Copied')).catch(() => undefined) }}><Copy className="size-3.5" /></Button>}
+    </div>
+  )
+}
+
+/** A message the team just sent: in the chat at once, a clock while it goes, "Not sent" with Retry if Meta refused it. */
+export function PendingBubble({ p, platform }: { p: PendingMessage; platform?: string }) {
+  const failed = p.status === 'FAILED'
+  const time = new Date(p.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const v = p.preview
+  return (
+    <div className="group flex items-end justify-end gap-2" data-testid="pending-message" data-status={p.status}>
+      <div className="max-w-[78%] space-y-1 sm:max-w-[65%]">
+        {p.replyTo && (
+          <div className="ml-auto max-w-full rounded-lg border-l-2 border-primary/50 bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground">
+            <span className="line-clamp-1">{p.replyTo.body || 'Attachment'}</span>
+          </div>
+        )}
+        <div className={cn('rounded-2xl rounded-br-md px-3.5 py-2 text-sm', failed ? 'bg-destructive/10 text-foreground ring-1 ring-destructive/40' : 'bg-primary text-primary-foreground')}>
+          {v && (
+            <div className={cn(p.body && 'mb-1.5')}>
+              {v.type === 'image' && v.url ? <img src={v.url} alt="" className="max-h-64 rounded-lg object-cover" />
+                : v.type === 'video' && v.url ? <video src={v.url} className="max-h-64 rounded-lg" muted />
+                : <span className="inline-flex items-center gap-1.5 text-xs opacity-90">{v.type === 'audio' ? <><Mic className="size-3.5" /> Voice message</> : <><FileText className="size-3.5" /> {v.name ?? 'File'}</>}</span>}
+            </div>
+          )}
+          {p.body && <p className="break-words whitespace-pre-wrap">{p.body}</p>}
+        </div>
+        <div className="flex items-center justify-end gap-1 px-1 text-[10px] text-muted-foreground">
+          {p.holding && <span>Still checking ·</span>}
+          <span>{time}</span>
+          {failed ? <AlertCircle className="size-3 text-destructive" aria-label="Not sent" />
+            : p.status === 'SENT' ? <Check className="size-3.5" aria-label="Sent" />
+            : <Clock className="size-3" aria-label="Sending" />}
+        </div>
+        {failed && (
+          <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 px-1 text-[11px]">
+            <span className="text-destructive">{p.error ? friendlySendError(p.error, platform, false).text : 'Not sent.'}</span>
+            <button type="button" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline" onClick={() => retry(p.localId)}>
+              <RotateCcw className="size-3" /> Retry
+            </button>
+            <button type="button" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-2 hover:underline" onClick={() => discard(p.localId)}>
+              <Trash2 className="size-3" /> Delete
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
