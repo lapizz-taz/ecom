@@ -51,7 +51,7 @@ import {
   alreadyConnectedElsewhere, exchangeCode, type GrantedNumber, type GrantedPage, grantedNumbers, grantedPages, loginUrl, META_INBOX_APP_KEY,
   type MetaInboxApp, type OAuthKind, pageFields, readState, signState,
 } from '../_shared/inbox/oauth.ts'
-import { type InboxEvent, insideReplyWindow, parseWebhook, validSignature } from '../_shared/inbox/parse.ts'
+import { type InboxEvent, insideReplyWindow, parseAccountUpdates, parseWebhook, validSignature } from '../_shared/inbox/parse.ts'
 import { HISTORY_CHATS_PER_CALL, historyFields, parseHistory } from '../_shared/inbox/history.ts'
 import { webhookProblem } from '../_shared/inbox/webhook-log.ts'
 import { liveChatTitle, type LiveCode, liveDm, livePublic, parseLiveComment, type SavedClaim } from '../_shared/live/claims.ts'
@@ -661,6 +661,8 @@ async function webhook(req: Request): Promise<Response> {
   const skipped = { no_store: 0, no_channel: 0 }
   /** Conversations the assistant answers after this delivery (one run each, however many messages came). */
   const assistantRuns = new Set<string>()
+  /** Chats that got messages from the WhatsApp Business app's history in this delivery (marked read after it). */
+  const historyChats = new Map<string, SupabaseClient>()
   for (const e of events) {
     let merchantId: string | null = null
     try {
@@ -701,6 +703,14 @@ async function webhook(req: Request): Promise<Response> {
         }
         continue
       }
+      // A contact in the WhatsApp Business app: its name fills a chat with this number that has none yet.
+      if (e.type === 'contact' && e.thread_key && e.customer?.name) {
+        const { data: conv } = await admin.from('inbox_conversations').select('id')
+          .eq('channel_id', channel.id).eq('kind', 'MESSAGE').eq('thread_key', e.thread_key).maybeSingle()
+        const id = (conv as { id?: string } | null)?.id
+        if (id) await rpc(admin, 'inbox_set_profile', { p_conversation: id, p_name: e.customer.name, p_avatar: null })
+        continue
+      }
       if (e.type !== 'message' || !e.thread_key || !e.message) continue
       if (e.kind === 'COMMENT' && !channel.receive_comments) continue
       const r = await rpc<{ conversation_id: string; message_id: string; needs_profile: boolean; needs_post: boolean; duplicate: boolean; direction: 'IN' | 'OUT' }>(admin, 'inbox_ingest', {
@@ -716,6 +726,11 @@ async function webhook(req: Request): Promise<Response> {
           message_id: r.message_id, at: e.message.created_at ?? null } })
           .catch((err) => void logEvent({ level: 'WARN', category: 'WEBHOOK', source: 'inbox', merchantId, message: `Ad details not stored: ${(err as Error).message}` }))
         if (e.message.referral.post_id) await refreshPost(store.ctx, channel, e.message.referral.post_id).catch(() => undefined)
+      }
+      // A message from the WhatsApp Business app's history is stored only: never answered, and its chat is not left unread.
+      if (e.history) {
+        if (!r.duplicate) historyChats.set(r.conversation_id, admin)
+        continue
       }
       const fresh = !e.message.created_at || Date.now() - Date.parse(e.message.created_at) < AUTOMATION_MAX_AGE_MS
       if (!r.duplicate && r.direction === 'IN' && channel.platform === 'WHATSAPP' && (e.message.button_payload || e.message.reply_to_external_id)) {
@@ -772,6 +787,13 @@ async function webhook(req: Request): Promise<Response> {
       void logEvent({ level: 'ERROR', category: 'WEBHOOK', source: 'inbox', merchantId, message: `Inbox event not stored: ${(error as Error).message}`,
         context: { platform: e.platform, account: e.account_id, type: e.type } })
     }
+  }
+  // History shared from the WhatsApp Business app is old news: those chats are not left unread.
+  for (const [id, admin] of historyChats) await rpc(admin, 'inbox_mark_read', { p_id: id }).catch(() => undefined)
+  // A WhatsApp Business app number disconnected from Fullfilio (or another account change): told to the team's log.
+  for (const u of parseAccountUpdates(body)) {
+    void logEvent({ level: u.event === 'PARTNER_REMOVED' ? 'WARN' : 'INFO', category: 'WEBHOOK', source: 'inbox', merchantId: null,
+      message: `WhatsApp account ${u.waba_id}: ${u.event}${u.detail ? ` (${u.detail})` : ''}` })
   }
   // One line per delivery, so "messages are not arriving" can be told apart from "Meta sends nothing".
   const root = body && typeof body === 'object' ? body as { object?: unknown; entry?: Array<{ id?: unknown }> } : {}
