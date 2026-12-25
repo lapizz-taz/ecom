@@ -501,6 +501,14 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Retry and Delete; a Meta refusal is shown by the server's own copy with its reason, with Retry in the notice. Closing
   the tab while one is still going asks first. The wait itself (our server, then Meta) is unchanged. Tested in a browser
   with a slowed answer; not yet on a live chat. Tests: `outbox.test.ts`.
+- Connect WhatsApp with a WhatsApp Business app number (25 Dec 2026, the owner: the BD Business app number showed
+  "Ineligible" in Fullfilio while LazyChat connected it; no SQL): Meta serves Embedded Signup as v4 when v5 is not taken
+  (an older Login for Business configuration, or v5 not open to the app), and v4 runs the Business app flow
+  (coexistence) only when `featureType: whatsapp_business_app_onboarding` asks for it. `loginUrl` in
+  `_shared/inbox/oauth.ts` now sends it with v5's extras (v5 accepts it; the API-only opt-out still wins). Not yet seen
+  connecting live. If it still says Ineligible: a new Facebook Login for Business configuration for WhatsApp Embedded
+  Signup, its ID saved in Super Admin; the dashboard's WhatsApp → Embedded Signup Builder → Check a launch config shows
+  the version a launch runs as.
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.
