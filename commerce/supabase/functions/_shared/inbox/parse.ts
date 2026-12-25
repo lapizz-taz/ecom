@@ -48,7 +48,12 @@ export interface InboxEvent {
    * referral: the customer opened the chat from an ad or link and has not written yet (Messenger, Instagram).
    * edit: a customer changed their comment (Facebook); `message` holds its new words, so removal checks them again.
    */
-  type: 'message' | 'status' | 'read' | 'referral' | 'edit'
+  type: 'message' | 'status' | 'read' | 'referral' | 'edit' | 'contact'
+  /**
+   * WhatsApp Business app number (coexistence): a message shared from the app's chat history. Stored, never answered,
+   * and the chat is not left unread.
+   */
+  history?: boolean
   kind?: 'MESSAGE' | 'COMMENT'
   thread_key?: string
   customer?: { external_id?: string; name?: string; phone?: string; avatar?: string }
@@ -305,6 +310,97 @@ function fromWhatsApp(value: Json): InboxEvent[] {
   return out
 }
 
+const digits = (v: unknown) => (str(v) ?? '').replace(/\D/g, '')
+
+/** A message the business sent or received on the WhatsApp Business app, as Meta mirrors it to the API. */
+function appMessage(phoneId: string, business: string, raw: unknown, history: boolean): InboxEvent | null {
+  const m = obj(raw)
+  const from = str(m.from)
+  const to = str(m.to) ?? str(m.to_user_id)
+  // The business's own number sent it. Without that number (Meta always gives it), an echo is the business's.
+  const out = business ? !!from && digits(from) === business : !history
+  const customer = out ? to : from
+  if (!customer) return null
+  const placeholder = str(m.type) === 'media_placeholder'
+  const { body, attachments } = placeholder ? { body: undefined, attachments: [] as InboxAttachment[] } : whatsappMessage(m)
+  return {
+    platform: 'WHATSAPP', account_id: phoneId, type: 'message', kind: 'MESSAGE', thread_key: customer,
+    customer: { external_id: customer, ...(/^\d+$/.test(customer) ? { phone: customer } : {}) },
+    ...(history ? { history: true } : {}),
+    message: {
+      external_id: str(m.id), direction: out ? 'OUT' : 'IN',
+      // A photo or file in the app's history comes later as its own message with the same id (then it fills this in).
+      body: placeholder ? 'Photo or file sent on the WhatsApp Business app' : body, attachments,
+      reply_to_external_id: str(obj(m.context).id), created_at: toIso(m.timestamp),
+      ...(out ? { sender_name: 'WhatsApp Business app' } : {}),
+    },
+  }
+}
+
+/**
+ * WhatsApp Business app numbers kept on the app (coexistence):
+ * - smb_message_echoes: what the team sent from the phone app, so the chat in Fullfilio is complete;
+ * - history: the app's chats from the last six months, shared once when the number connects;
+ * - smb_app_state_sync: the app's contacts (their names fill in chats that have none).
+ */
+function fromWhatsAppApp(field: string, value: Json): InboxEvent[] {
+  const meta = obj(value.metadata)
+  const phoneId = str(meta.phone_number_id)
+  if (!phoneId) return []
+  const business = digits(meta.display_phone_number)
+  const out: InboxEvent[] = []
+  const history = field === 'history'
+  for (const e of arr(value.message_echoes)) {
+    const ev = appMessage(phoneId, business, e, history)
+    if (ev) out.push(ev)
+  }
+  if (history) {
+    for (const h of arr(value.history)) {
+      for (const t of arr(obj(h).threads)) {
+        const thread = obj(t)
+        for (const m of arr(thread.messages)) {
+          // Meta leaves `to` out of history: the thread is the customer.
+          const ev = appMessage(phoneId, business, { ...obj(m), to: obj(m).to ?? thread.id }, true)
+          if (ev) out.push(ev)
+        }
+      }
+    }
+  }
+  if (field === 'smb_app_state_sync') {
+    for (const s of arr(value.state_sync)) {
+      const item = obj(s)
+      const c = obj(item.contact)
+      const phone = str(c.phone_number)
+      const name = str(c.full_name) ?? str(c.first_name)
+      if (str(item.type) !== 'contact' || str(item.action) === 'remove' || !phone || !name) continue
+      out.push({ platform: 'WHATSAPP', account_id: phoneId, type: 'contact', thread_key: phone, customer: { external_id: phone, phone, name } })
+    }
+  }
+  return out
+}
+
+/** WhatsApp account changes worth telling the team about (the number was disconnected from Fullfilio, …). */
+export interface WhatsAppAccountUpdate { waba_id: string; event: string; detail?: string }
+
+export function parseAccountUpdates(body: unknown): WhatsAppAccountUpdate[] {
+  const root = obj(body)
+  if (str(root.object) !== 'whatsapp_business_account') return []
+  const out: WhatsAppAccountUpdate[] = []
+  for (const rawEntry of arr(root.entry)) {
+    const entry = obj(rawEntry)
+    for (const c of arr(entry.changes)) {
+      const change = obj(c)
+      if (change.field !== 'account_update') continue
+      const v = obj(change.value)
+      const event = str(v.event)
+      if (!event) continue
+      const info = obj(v.disconnection_info)
+      out.push({ waba_id: str(entry.id) ?? '', event, detail: str(info.reason) ?? str(info.initiated_by) })
+    }
+  }
+  return out
+}
+
 /** Every inbox event in one webhook delivery. */
 export function parseWebhook(body: unknown): InboxEvent[] {
   const root = obj(body)
@@ -325,6 +421,9 @@ export function parseWebhook(body: unknown): InboxEvent[] {
       for (const c of arr(entry.changes)) {
         const change = obj(c)
         if (change.field === 'messages') out.push(...fromWhatsApp(obj(change.value)))
+        if (change.field === 'smb_message_echoes' || change.field === 'history' || change.field === 'smb_app_state_sync') {
+          out.push(...fromWhatsAppApp(String(change.field), obj(change.value)))
+        }
       }
     }
   }
