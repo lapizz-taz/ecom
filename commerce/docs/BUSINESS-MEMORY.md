@@ -2190,6 +2190,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Super Admin → Cloud Calling shows it Online (Asterisk 23.5.0). The database login uses the session pooler
   `aws-0-ap-southeast-1.pooler.supabase.com` (not aws-1). The line will come from iHelpBD (৳0.40/min quoted; pbx.bd's
   ৳0.50 order asked for a price match or a refund). No line, no calls yet.
+  The first backend check found Asterisk could not reach the database (softphones could not have signed in): it kept
+  root's HOME after dropping to its own user, and libpq's client certificate lookup in /root/.postgresql failed with
+  Permission denied on every TLS connection (the local test used no TLS). Fixed in `asterisk/entrypoint.sh` (HOME set to
+  Asterisk's folder, PGSSLCERTMODE=disable; commit 4b94827), updated on the server: "Connected to postgres@aws-0…".
+  Checked from outside the same day: 8089 (wss), 3478 and 5349 (TURN) open, 8088 (ARI), 5060 (SIP) and 5432 closed; the
+  browser-phone WebSocket handshake answers 101; the certificate runs to 25 Mar 2027 and a renewal dry run passed.
 - Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two", then "Publish recording"; published 24 Dec
   2026, live 8cea3ef, its build passed; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, run on the live database by the owner, 24 Dec 2026; the tab said "not
   ready, contact support" until it is run): Cloud Calling → Recording & Tune
