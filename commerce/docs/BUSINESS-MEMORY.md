@@ -2216,8 +2216,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   The live gateway runs this code (updated 26 Dec 2026, the version stamped as GATEWAY_COMMIT by `setup-server.sh update`);
   read on the server: CPU 2%, memory 33%, disk 22.6% of 24.9 GB, proxy and TURN up, certificate 89 days, database connected.
 - Readiness check before the line (26 Dec 2026, the owner: "recheck complete, is everything set so we just fill in the SIP
-  trunk details"; commit 5024baf on the work branch; the gateway part live on the server the same day; SQL 67
-  `20261231005500_pbx_trunk_ip_auth.sql`, safe to run again, run after SQL 66, handed to the owner; the app part not published):
+  trunk details"; published 26 Dec 2026, live 5024baf's change; the gateway part live on the server the same day; SQL 67
+  `20261231005500_pbx_trunk_ip_auth.sql`, safe to run again, run after SQL 66, run on the live database by the owner, 26 Dec 2026):
   - Found live: Asterisk listed no "voicedrive" app, so no call could have reached the controller. Asterisk and the
     controller start together; the controller's first event-socket handshake reached Asterisk while it was still starting,
     got no answer and, with no time limit, waited for ever (no "ARI events connected", no reconnect). Fixed in `ari.ts`: no
