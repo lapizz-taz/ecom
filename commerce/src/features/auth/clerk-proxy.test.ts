@@ -25,3 +25,28 @@ describe('clerkSignedInHere (Clerk\'s cross-tab cookie)', () => {
     expect(clerkSignedInHere('')).toBeNull()
   })
 })
+
+describe('clerkInAppPath (26 Dec 2026: after a sign-in the admin and the Super Admin open in place)', () => {
+  const here = { href: 'https://fullfilio.com/super-admin/login#/sso-callback', origin: 'https://fullfilio.com' }
+  it('the admin and the Super Admin open in place, with their query and hash', async () => {
+    const { clerkInAppPath } = await import('@/features/auth/clerk')
+    expect(clerkInAppPath('/super-admin', here, '')).toBe('/super-admin')
+    expect(clerkInAppPath('/admin/orders?tab=rts', here, '')).toBe('/admin/orders?tab=rts')
+    expect(clerkInAppPath('https://fullfilio.com/admin', here, '')).toBe('/admin')
+  })
+  it('sign-in pages (where Sign out goes) load afresh, so nothing of the account stays in memory', async () => {
+    const { clerkInAppPath } = await import('@/features/auth/clerk')
+    expect(clerkInAppPath('/admin/login', here, '')).toBeNull()
+    expect(clerkInAppPath('/super-admin/login?next=%2Fsuper-admin', here, '')).toBeNull()
+    expect(clerkInAppPath('/admin/login#/factor-one', here, '')).toBeNull()
+  })
+  it('other pages, other sites and store addresses load as before', async () => {
+    const { clerkInAppPath } = await import('@/features/auth/clerk')
+    expect(clerkInAppPath('/start/finish', here, '')).toBeNull()
+    expect(clerkInAppPath('/', here, '')).toBeNull()
+    expect(clerkInAppPath('/administrator', here, '')).toBeNull()
+    expect(clerkInAppPath('https://accounts.google.com/o/oauth2', here, '')).toBeNull()
+    expect(clerkInAppPath('https://evil.example/admin', here, '')).toBeNull()
+    expect(clerkInAppPath('/admin', here, '/s/my-shop')).toBeNull()
+  })
+})

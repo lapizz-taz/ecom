@@ -1960,6 +1960,24 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     is_platform_staff() says yes, and SQL 68 made it say no until the code is entered. The admin now asks platform_me (it
     answers for every employee, with mfa_required before the code; `isPlatformStaff` in `src/services/users.ts`), so they go
     to the Super Admin and its code step as before. No SQL; published 26 Dec 2026, live acd4bc3, its build passed.
+  - One screen each way (26 Dec 2026, the owner: after Google "Loading your workspace", then "Loading your Super Admin",
+    then the authenticator, then maybe "Loading your workspace" again; "Continue with Google, then the authenticator, then
+    Loading your Super Admin, then it loads"; and two screens with a shift when signing out; no SQL; on the work branch,
+    not published yet):
+    - Sign-in: Clerk loaded the whole site again after a sign-in while the sign-in page had already moved on. Clerk now
+      opens /admin and /super-admin pages in place (routerPush, `clerkInAppPath` in `clerk.tsx`); sign-in pages and any
+      other page still load afresh. The admin and the Super Admin share the platform_me answer (same query key), so
+      platform staff sent from /admin to the Super Admin get no second loading screen; the words carry on
+      (`useLoaderLabel`, `loaderHandoff` in `signing-in.tsx`); the authenticator gets ready behind that screen (no
+      "Getting things ready…" card). So: "Signing in…" (or "Loading your workspace…" when already signed in) → the
+      authenticator → "Loading the Super Admin…" → the panel.
+    - Sign-out: the Super Admin's sign-out ends on the Super Admin's own sign-in page (Clerk's redirectUrl; it went to the
+      businesses' sign-in before), and that page's "Signing in…" / "Signing out…" screens take the admin's light or dark
+      colours (`ThemedLoader`; a dark panel flashed a light screen before). Sign-out still loads the sign-in page afresh,
+      so nothing of the account stays in memory.
+    - Checked on the local copy with a stand-in backend (frame by frame, light and dark): one loading screen each way, the
+      first page's screen (index.html) and the app's identical in colour and place. Not tried with Google on the live
+      site yet.
   - Tested: `super-admin-authenticator.test.ts` (5), the security database tests, `authenticator.test.ts`, the screens in a
     browser with Supabase's answers faked. Not tried with a real authenticator app on the live site; the Cloudflare
     database (staging) gives no aal2, so its Super Admin stays closed. If the screen says authenticator apps are switched

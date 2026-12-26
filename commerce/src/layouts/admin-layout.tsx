@@ -9,7 +9,8 @@ import { prefetchPage } from '@/routes/router'
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
 import { AccountMenu, ClerkAccountMenu } from '@/layouts/account-menu'
-import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
+import { clearArriving } from '@/features/auth/sign-out-mark'
+import { loaderHandoff, useLoaderLabel } from '@/features/auth/signing-in'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
@@ -45,7 +46,7 @@ import { cn } from '@/lib/utils'
 import { ordersNow, queueCounts, statusCounts } from '@/services/orders'
 import { aiInboxCounts } from '@/services/ai-assistant'
 import { inboxUnread } from '@/services/inbox'
-import { isPlatformStaff } from '@/services/users'
+import { platformMe } from '@/services/platform'
 import { useNoAutoKeyboard } from '@/hooks/use-no-auto-keyboard'
 import { unlockSuperAdmin } from '@/lib/super-admin-gate'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
@@ -356,12 +357,17 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [dialog, setDialog] = useState<ShellAction | null>(null)
+  // Is this person on the platform team? platform_me answers for every employee, also before the authenticator code
+  // (it then says mfa_required; is_platform_staff() says no until the code, SQL 68). The Super Admin reads the same
+  // answer (same key), so it opens on it at once instead of a second loading screen (26 Dec 2026).
   const platformMember = useQuery({
-    queryKey: ['is-platform-staff', session?.user.id],
+    queryKey: ['platform-me', session?.user.id],
     enabled: Boolean(session),
-    staleTime: 5 * 60_000,
-    queryFn: isPlatformStaff,
+    staleTime: 60_000,
+    queryFn: platformMe,
+    select: (me) => me != null,
   })
+  const loaderLabel = useLoaderLabel('Loading your workspace…')
   const hearsOrders = Boolean(access && can('orders.view') && !access.support_session)
   const alerts = useNewOrderAlerts(Boolean(access && can('orders.view')), session?.user.id, hearsOrders)
   useOrderSound(hearsOrders)
@@ -389,11 +395,12 @@ export default function AdminLayout() {
   useEffect(() => { if (shown) clearArriving() }, [shown])
 
   if (signingOut) return <BrandLoader label="Signing out…" />
-  if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading your workspace…'} />
+  if (loading || accessLoading || (!access && platformMember.isLoading)) return <BrandLoader label={loaderLabel} />
   if (!session) return <Navigate to={`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   // Platform team members without a business of their own work in the Super Admin panel.
   // Platform staff without a business: confirmed by the database, so their device may open the panel.
-  if (!access && platformMember.data) { unlockSuperAdmin(); return <Navigate to="/super-admin" replace /> }
+  // The same loading screen carries on there, up to the authenticator (never a second one with other words).
+  if (!access && platformMember.data) { unlockSuperAdmin(); return <><BrandLoader label={loaderLabel} /><Navigate to="/super-admin" replace state={loaderHandoff(loaderLabel)} /></> }
   // Signed in but not on a team (not added yet, or switched off), or the check itself failed: never a dead end.
   // The access is checked again by itself (auth-context), so someone just given access goes on without reloading.
   if (!access) {
