@@ -1938,9 +1938,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 
 **Platform (Super Admin)**
 - An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an
-  authenticator … must be required to log in … just for the Super Admin"; not published yet; SQL 68
-  `20261231005600_super_admin_authenticator.sql`, safe to run again, run after SQL 67, handed to the owner, to be run only
-  after the screen is published):
+  authenticator … must be required to log in … just for the Super Admin"; the screen published 26 Dec 2026, live 4cbd7a4;
+  SQL 68 `20261231005600_super_admin_authenticator.sql`, safe to run again, run after SQL 67, handed to the owner, to be run
+  now that the screen is published; until it is run the Super Admin asks for no code):
   - Everyone who opens the Super Admin (every platform employee, not only the Super Admin role) enters the 6-digit code from
     an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password) after each sign-in. Store admins are not
     affected. It is Supabase Auth's own TOTP factor: once the code is entered the sign-in's token says aal2.
