@@ -32,4 +32,24 @@ describe('renderTrunks', () => {
     expect(conf).toContain('contact = sip:sip.iptsp.example:5060;transport=tcp')
     expect(conf).not.toContain('type = registration')
   })
+  // SQL 67: a line company that checks our server's IP address gives no password and no registration.
+  it('carries an IP-checked line with no password, auth or registration', () => {
+    const conf = renderTrunks([trunk({ auth: 'IP', password: null, register: true, user: null })])
+    expect(conf).toContain('[vdtrunk-7]')
+    expect(conf).toContain('identify_by = ip')
+    expect(conf).not.toContain('outbound_auth')
+    expect(conf).not.toContain('type = auth')
+    expect(conf).not.toContain('type = registration')
+    expect(conf).toContain('match = sip.iptsp.example')
+  })
+
+  it('still skips a password line with no password', () => {
+    expect(renderTrunks([trunk({ password: null })])).not.toContain('[vdtrunk-7]')
+  })
+
+  it('takes calls from the other addresses the line company named, and drops unsafe ones', () => {
+    const conf = renderTrunks([trunk({ match: ['203.0.113.10', '198.51.100.0/24', 'sip.iptsp.example', 'bad value;x'] })])
+    expect(conf).toContain('match = sip.iptsp.example,203.0.113.10,198.51.100.0/24')
+    expect(conf).not.toContain('bad value')
+  })
 })

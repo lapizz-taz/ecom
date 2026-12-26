@@ -194,6 +194,8 @@ async function gateway(req: Request, body: Record<string, unknown>): Promise<Res
       const trunks = await rpc<Array<Record<string, unknown> & { businessId: string }>>(platform, 'pbx_gw_trunks')
       const out = []
       for (const t of trunks ?? []) {
+        // A line company that checks our server's IP address asks no password (SQL 67).
+        if (t.auth === 'IP') { out.push({ ...t, password: null }); continue }
         const s = await secret<{ password?: string }>(trunkKey(t.businessId))
         if (s?.password) out.push({ ...t, password: s.password })
       }

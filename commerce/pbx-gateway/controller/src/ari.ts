@@ -41,23 +41,48 @@ export class AriClient implements Ari {
     return (text ? JSON.parse(text) : null) as T
   }
 
-  /** Connects the event socket and reconnects on loss. */
-  listen(app: string, onEvent: (e: AriEvent) => void, onOpen?: () => void): void {
+  private socket: WebSocket | null = null
+  private retryNow: ((why: string) => void) | null = null
+
+  /** Connects the event socket and reconnects on loss. A handshake that gets no answer within `handshakeMs`
+   *  (Asterisk was still starting: it accepted the connection and never replied) is dropped and tried again;
+   *  before, it waited for ever and no call could reach the controller. */
+  listen(app: string, onEvent: (e: AriEvent) => void, onOpen?: () => void, handshakeMs = 10_000): void {
     const wsUrl = this.base.replace(/^http/, 'ws') + `/events?app=${encodeURIComponent(app)}&subscribeAll=false&api_key=${encodeURIComponent(`${this.user}:${this.password}`)}`
     let delay = 1_000
     const connect = () => {
       const ws = new WebSocket(wsUrl)
-      ws.onopen = () => { delay = 1_000; log('info', 'ARI events connected'); onOpen?.() }
-      ws.onmessage = (m) => {
-        try { onEvent(JSON.parse(String(m.data)) as AriEvent) } catch (error) { log('error', 'bad ARI event', { error: (error as Error).message }) }
-      }
-      ws.onclose = () => {
-        log('warn', 'ARI events disconnected, reconnecting', { inMs: delay })
+      this.socket = ws
+      let settled = false
+      const retry = (why: string) => {
+        if (settled) return
+        settled = true
+        clearTimeout(guard)
+        if (this.socket === ws) this.socket = null
+        try { ws.close() } catch { /* already closing */ }
+        log('warn', 'ARI events disconnected, reconnecting', { inMs: delay, why })
         setTimeout(connect, delay)
         delay = Math.min(delay * 2, 30_000)
       }
+      const guard = setTimeout(() => { if (ws.readyState !== WebSocket.OPEN) retry(`no answer in ${handshakeMs / 1000} s`) }, handshakeMs)
+      ws.onopen = () => { clearTimeout(guard); delay = 1_000; log('info', 'ARI events connected'); onOpen?.() }
+      ws.onmessage = (m) => {
+        try { onEvent(JSON.parse(String(m.data)) as AriEvent) } catch (error) { log('error', 'bad ARI event', { error: (error as Error).message }) }
+      }
+      ws.onclose = () => retry('closed')
       ws.onerror = () => { /* onclose follows */ }
+      this.retryNow = retry
     }
     connect()
+  }
+
+  /** True while the event socket is open. */
+  get listening(): boolean {
+    return this.socket?.readyState === WebSocket.OPEN
+  }
+
+  /** Drops the event socket and connects again (Asterisk no longer lists our app). */
+  reconnect(why: string): void {
+    this.retryNow?.(why)
   }
 }

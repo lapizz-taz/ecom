@@ -44,7 +44,9 @@ function LineForm({ merchant, line, onSaved }: { merchant: string; line: PbxLine
     did: line?.did ?? '', caller_id: line?.caller_id ?? '', trunk_host: line?.trunk_host ?? '', trunk_port: String(line?.trunk_port ?? 5060),
     trunk_transport: line?.trunk_transport ?? 'udp', trunk_user: line?.trunk_user ?? '', trunk_register: line?.trunk_register ?? true,
     dial_format: line?.dial_format ?? 'LOCAL', max_call_minutes: String(line?.max_call_minutes ?? 15),
+    trunk_auth: line?.trunk_auth ?? 'PASSWORD', trunk_match: (line?.trunk_match ?? []).join(', '),
   })
+  const ip = form.trunk_auth === 'IP'
   const [reason, setReason] = useState('')
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const missing = !form.did.trim() || !form.trunk_host.trim()
@@ -52,8 +54,11 @@ function LineForm({ merchant, line, onSaved }: { merchant: string; line: PbxLine
     meta: { silent: true },
     mutationFn: () => pbxSetup(merchant, {
       did: form.did.trim(), caller_id: form.caller_id.trim() || undefined, trunk_host: form.trunk_host.trim(), trunk_port: Number(form.trunk_port) || 5060,
-      trunk_transport: form.trunk_transport, trunk_user: form.trunk_user.trim() || undefined, trunk_register: form.trunk_register, dial_format: form.dial_format,
-      max_call_minutes: Number(form.max_call_minutes) || 15,
+      trunk_transport: form.trunk_transport, trunk_user: form.trunk_user.trim() || (ip ? '' : undefined), trunk_register: ip ? false : form.trunk_register,
+      dial_format: form.dial_format, max_call_minutes: Number(form.max_call_minutes) || 15,
+      // Sent only once SQL 67 added them (the line says which way it checks us).
+      ...(line?.trunk_auth !== undefined || ip ? { trunk_auth: form.trunk_auth } : {}),
+      ...(line?.trunk_auth !== undefined || form.trunk_match.trim() ? { trunk_match: form.trunk_match } : {}),
     }, reason.trim() || undefined),
     onSuccess: () => { toast.success(line ? 'Line saved' : 'Line created'); setReason(''); onSaved() },
   })
@@ -68,11 +73,20 @@ function LineForm({ merchant, line, onSaved }: { merchant: string; line: PbxLine
           <Field label="Transport">
             <Select value={form.trunk_transport} onValueChange={(v) => setForm((f) => ({ ...f, trunk_transport: v as 'udp' }))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="udp">UDP</SelectItem><SelectItem value="tcp">TCP</SelectItem><SelectItem value="tls">TLS</SelectItem></SelectContent>
+              <SelectContent><SelectItem value="udp">UDP</SelectItem><SelectItem value="tcp">TCP</SelectItem></SelectContent>
             </Select>
           </Field>
         </div>
-        <Field label="Trunk user name"><Input value={form.trunk_user} onChange={set('trunk_user')} autoComplete="off" /></Field>
+        <Field label="How the line company checks us" hint={ip ? "No password: give them this gateway server's IP address" : 'A user name and password from them'}>
+          <Select value={form.trunk_auth} onValueChange={(v) => setForm((f) => ({ ...f, trunk_auth: v as 'PASSWORD' | 'IP' }))}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="PASSWORD">User name and password</SelectItem><SelectItem value="IP">Our server's IP address</SelectItem></SelectContent>
+          </Select>
+        </Field>
+        <Field label={ip ? 'Trunk user name (if they gave one)' : 'Trunk user name'}><Input value={form.trunk_user} onChange={set('trunk_user')} autoComplete="off" /></Field>
+        <Field label="Other addresses they call from" hint="Optional. IPs or ranges, comma between, e.g. 203.0.113.10, 198.51.100.0/24">
+          <Input value={form.trunk_match} onChange={set('trunk_match')} className="font-mono text-xs" />
+        </Field>
         <Field label="Dialled number format">
           <Select value={form.dial_format} onValueChange={(v) => setForm((f) => ({ ...f, dial_format: v as 'LOCAL' }))}>
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -80,7 +94,7 @@ function LineForm({ merchant, line, onSaved }: { merchant: string; line: PbxLine
           </Select>
         </Field>
         <Field label="Longest call (minutes)"><Input type="number" min={1} max={120} value={form.max_call_minutes} onChange={set('max_call_minutes')} /></Field>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm"><Switch checked={form.trunk_register} onCheckedChange={(v) => setForm((f) => ({ ...f, trunk_register: v }))} /> Register with the IPTSP</label>
+        {!ip && <label className="flex items-center gap-2 self-end pb-2 text-sm"><Switch checked={form.trunk_register} onCheckedChange={(v) => setForm((f) => ({ ...f, trunk_register: v }))} /> Register with the IPTSP</label>}
       </div>
       <Field label="Reason (kept in the audit log)"><Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. New DID from the IPTSP" /></Field>
       {save.error && <p className="rounded-md bg-red-500/10 p-2 text-sm text-red-500" role="alert">{save.error.message}</p>}
@@ -97,6 +111,9 @@ function TrunkSecret({ merchant, line, onSaved }: { merchant: string; line: PbxL
     mutationFn: (value: string) => pbxTrunkSecret(merchant, value),
     onSuccess: (_r, value) => { toast.success(value ? 'Trunk password saved' : 'Trunk password removed'); setPassword(''); onSaved() },
   })
+  if (line.trunk_auth === 'IP') {
+    return <p className="text-sm text-muted-foreground">No trunk password: the line company checks this gateway server's IP address. Give them the IP, then add theirs to the server's firewall.</p>
+  }
   return (
     <div className="space-y-2 text-sm">
       <p>Trunk password: {line.trunk_secret_set ? <span className="font-mono">{line.trunk_secret_hint ?? '••••'}</span> : <span className="text-amber-500">not saved</span>}</p>
@@ -514,7 +531,7 @@ export default function PbxSetupPage() {
                         <TableCell className="text-xs">{r.feature?.enabled ? <span className="text-emerald-500">yes</span> : <span className="text-muted-foreground">{(r.feature?.state ?? 'unknown').toLowerCase().replace(/_/g, ' ')}</span>}</TableCell>
                         <TableCell><LineBadge line={r.business} /></TableCell>
                         <TableCell className="font-mono text-xs">{r.business?.did ?? '—'}</TableCell>
-                        <TableCell className="text-xs">{r.business?.trunk_host ? <>{r.business.trunk_host} <span className={r.business.trunk.reported === 'online' ? 'text-emerald-500' : 'text-muted-foreground'}>{r.business.trunk.reported ?? (r.business.trunk_secret_set ? 'not reported' : 'no password')}</span></> : '—'}</TableCell>
+                        <TableCell className="text-xs">{r.business?.trunk_host ? <>{r.business.trunk_host} <span className={r.business.trunk.reported === 'online' ? 'text-emerald-500' : 'text-muted-foreground'}>{r.business.trunk.reported ?? (r.business.trunk_secret_set || r.business.trunk_auth === 'IP' ? 'not reported' : 'no password')}</span></> : '—'}</TableCell>
                         <TableCell className="text-xs">{r.business?.limits.active ? `${r.business.limits.packageName} · ${r.business.limits.agents} agents` : '—'}</TableCell>
                         <TableCell className="text-right text-xs tabular-nums">{r.business ? formatMoney(r.business.balance_tk) : '—'}</TableCell>
                         <TableCell className="text-right text-xs tabular-nums">{formatNumber(r.calls_7d)}</TableCell>

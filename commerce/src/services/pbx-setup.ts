@@ -8,7 +8,9 @@ import type { LineProblem } from '@/services/voicedrive'
 export interface PbxLine {
   id: string; code: number; name: string; did: string | null; caller_id: string | null
   trunk_host: string | null; trunk_port: number; trunk_transport: 'udp' | 'tcp' | 'tls'; trunk_user: string | null; trunk_register: boolean
-  trunk_secret_set: boolean; trunk_secret_hint: string | null; dial_format: 'LOCAL' | 'E164' | 'E164_NO_PLUS'; max_call_minutes: number
+  trunk_secret_set: boolean; trunk_secret_hint: string | null
+  /** PASSWORD or IP (SQL 67; missing before it is run). */
+  trunk_auth?: 'PASSWORD' | 'IP'; trunk_match?: string[] | null; dial_format: 'LOCAL' | 'E164' | 'E164_NO_PLUS'; max_call_minutes: number
   pbx_enabled: boolean; bridge_ready: boolean; bridge_ready_at: string | null; provisioned_at: string | null
   limits: { active: boolean; agents: number; channels: number; expiresAt: string | null; packageCode: string | null; packageName: string | null }
   balance_tk: number; problems: LineProblem[]; agents: number

@@ -12,7 +12,11 @@ export interface InboundStart {
 }
 export interface Trunk {
   businessId: string; code: number; did: string; callerId: string; host: string; port: number
-  transport: 'udp' | 'tcp' | 'tls'; user: string | null; password: string; register: boolean; dialFormat: string; enabled: boolean
+  transport: 'udp' | 'tcp' | 'tls'; user: string | null; password: string | null; register: boolean; dialFormat: string; enabled: boolean
+  /** PASSWORD (user name and password) or IP (the line company checks our server's address; no password). */
+  auth?: 'PASSWORD' | 'IP'
+  /** Other addresses the line company sends calls from (IP, range or name). */
+  match?: string[]
 }
 export interface Ended { callId: string; status: string; billsec: number; hangupCause?: string | null; answered: boolean }
 
