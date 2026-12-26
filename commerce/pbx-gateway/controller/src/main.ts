@@ -55,7 +55,17 @@ async function ping(): Promise<void> {
       .catch((error: Error) => { if (/ → 404 /.test(error.message)) return []; throw error })
     trunks = endpoints.filter((e) => e.resource.startsWith('vdtrunk-')).map((e) => ({ name: e.resource, state: e.state }))
     softphonesOnline = endpoints.filter((e) => /^vd\d+x\d+$/.test(e.resource) && e.state === 'online').length
-    asterisk = { ok: true, startedAt: info?.status?.startup_time ?? null, reloadedAt: info?.status?.last_reload_time ?? null }
+    // Every call reaches the controller through the "voicedrive" app's event socket. Asterisk answering REST is not
+    // enough: if it no longer lists the app, calls would fail, so say so and connect again.
+    const registered = await ari.request('GET', '/applications/voicedrive')
+      .then(() => true, (error: Error) => (/ → 404 /.test(error.message) ? false : null))
+    if (registered === false) {
+      log('warn', 'voicedrive app missing in Asterisk', { listening: ari.listening })
+      ari.reconnect('the app was not registered in Asterisk')
+    }
+    asterisk = registered === false
+      ? { ok: false, startedAt: info?.status?.startup_time ?? null, error: 'Asterisk answers, but calls cannot reach the controller (its event connection is down); reconnecting by itself' }
+      : { ok: true, startedAt: info?.status?.startup_time ?? null, reloadedAt: info?.status?.last_reload_time ?? null, events: registered }
   } catch (error) {
     // Still check in, so Super Admin sees "Asterisk is not answering" instead of the whole gateway offline.
     asterisk = { ok: false, error: (error as Error).message.slice(0, 160) }

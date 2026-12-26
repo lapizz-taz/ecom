@@ -46,7 +46,10 @@ services:
       ASTERISK_SOUNDS_DIR: /var/lib/voicedrive/sounds
       RECORDINGS_DIR: /recordings
       HEALTH_DIR: /health
-    depends_on: [asterisk]
+    # Only once Asterisk answers: a controller started with Asterisk could dial it before its web server was ready.
+    depends_on:
+      asterisk:
+        condition: service_healthy
 
   coturn:
     image: coturn/coturn:4.6.3
