@@ -6,12 +6,12 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { env } from '@/lib/env'
 import { AppError } from '@/lib/errors'
 import { setSessionRenewer } from '@/lib/functions'
-import { currentSite } from '@/lib/merchant'
+import { currentSite, storeBasename } from '@/lib/merchant'
 import { reportError } from '@/lib/monitoring'
 import { supabase } from '@/lib/supabase'
 import { currentClerkLink, endSupabaseSession, exchangeClerkSession } from '@/services/clerk-auth'
 import { disablePush, dropLocalPush } from '@/services/push'
-import { clearSignOutMark, markSignedOut, mayOpenAccount, signOutMark } from './sign-out-mark'
+import { clearSignOutMark, isSignInPath, markArriving, markSignedOut, mayOpenAccount, signOutMark } from './sign-out-mark'
 
 // Clerk handles sign-up, e-mail codes, sign-in (password, e-mail code, Google)
 // and password resets on the Fullfilio site and the staff pages, with Clerk's
@@ -47,12 +47,45 @@ export const clerkProxyUrl = (key: string | null | undefined, configured: string
   return key?.startsWith('pk_live_') ? '/__clerk' : undefined
 }
 
-function ClerkProviderWithTheme({ children }: { children: ReactNode }) {
+/** Opens a page of this app in place (the router's own navigation). */
+export type InAppNavigate = (path: string, replace: boolean) => Promise<unknown>
+
+/**
+ * Where Clerk sends the browser after a sign-in (26 Dec 2026, the owner: after Google, "Loading your workspace", then
+ * "Loading the Super Admin", then the authenticator). Clerk loaded the whole site again at the address it was given,
+ * while the sign-in page had already moved there itself, so the page loaded twice with a new loading screen each time.
+ * A page of the admin or the Super Admin now opens in place and the one "Signing in…" screen carries on. Sign-in pages
+ * (where Sign out goes) still load afresh, so nothing of the account just signed out stays in memory (a phone line, a
+ * queued message); any other page, another site or a store's own address loads as before. Null: load it as before.
+ */
+export function clerkInAppPath(to: string, here: Pick<Location, 'href' | 'origin'>, basename = storeBasename()): string | null {
+  let url: URL
+  try { url = new URL(to, here.href) } catch { return null }
+  if (basename || url.origin !== here.origin || isSignInPath(url.pathname)) return null
+  if (!/^\/(admin|super-admin)(\/|$)/.test(url.pathname)) return null
+  return url.pathname + url.search + url.hash
+}
+
+function clerkRouter(navigate: InAppNavigate | undefined, replace: boolean) {
+  return (to: string, metadata?: { windowNavigate: (to: URL | string) => void }) => {
+    const path = navigate ? clerkInAppPath(to, window.location) : null
+    // Clerk is between "signed in" and telling the page so: the sign-in page keeps its "Signing in…" screen meanwhile.
+    if (path) { markArriving(); return navigate!(path, replace) }
+    if (metadata?.windowNavigate) return metadata.windowNavigate(to)
+    window.location.assign(to)
+  }
+}
+
+function ClerkProviderWithTheme({ children, navigate }: { children: ReactNode; navigate?: InAppNavigate }) {
   const isDark = useDarkPage()
+  const [routerPush] = useState(() => clerkRouter(navigate, false))
+  const [routerReplace] = useState(() => clerkRouter(navigate, true))
   return (
     <ClerkProvider
       publishableKey={env.clerkPublishableKey!}
       proxyUrl={clerkProxyUrl(env.clerkPublishableKey)}
+      routerPush={routerPush}
+      routerReplace={routerReplace}
       signInUrl="/admin/login"
       signUpUrl="/start"
       signInFallbackRedirectUrl="/admin"
@@ -134,9 +167,9 @@ export function authPageAppearance(dark: boolean) {
   }
 }
 
-export function ClerkRoot({ children }: { children: ReactNode }) {
+export function ClerkRoot({ children, navigate }: { children: ReactNode; navigate?: InAppNavigate }) {
   if (!clerkEnabled()) return <>{children}</>
-  return <ClerkProviderWithTheme>{children}</ClerkProviderWithTheme>
+  return <ClerkProviderWithTheme navigate={navigate}>{children}</ClerkProviderWithTheme>
 }
 
 /** Opening the account by itself at most this many times per window; then the page asks. */
@@ -206,7 +239,8 @@ export interface ClerkLink {
   sync: () => Promise<void>
   /** Tries again after an error (once, when the person asks). */
   retry: () => void
-  signOut: () => Promise<void>
+  /** Signs out here, then of Clerk, which loads `to` (a sign-in page; Clerk's own default when none is given). */
+  signOut: (to?: string) => Promise<void>
 }
 
 /**
@@ -326,13 +360,14 @@ export function ClerkSessionSync({ session, onChange }: { session: Session | nul
     setError(null)
     sync().catch((e: Error) => { setError(e); reportLinkError(e) })
   }, [sync])
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (to?: string) => {
     leaving.current = true
     // Every tab of the site: do not open the account again for this Clerk session (sign-out-mark.ts).
     markSignedOut(clerk.session?.id ?? null)
     await signOutInOrder(
       () => endSupabaseSession().catch((e) => { reportError(e, { where: 'sign-out' }); return endSupabaseSession('local') }),
-      () => clerk.signOut().catch((e) => reportError(e, { where: 'clerk-sign-out' })),
+      // The Super Admin's sign-out ends on the Super Admin's own sign-in page, not the businesses' (26 Dec 2026).
+      () => clerk.signOut(to ? { redirectUrl: to } : undefined).catch((e) => reportError(e, { where: 'clerk-sign-out' })),
     )
     setError(null)
   }, [clerk])

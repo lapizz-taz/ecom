@@ -22,7 +22,8 @@ interface AuthState {
   accessLoading: boolean
   isStaff: boolean
   can: (permission: string) => boolean
-  signOut: () => Promise<void>
+  /** Signs out; with Clerk, the sign-in page `to` (default the businesses' one) loads afterwards. */
+  signOut: (to?: string) => Promise<void>
   /** Sign out was pressed: pages show "Signing out…", never the dashboard, until the sign-in form is ready. */
   signingOut: boolean
   /** The sign-in page is ready to show its form: the one "Signing out…" screen ends. */
@@ -128,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can: (permission) => Boolean(access && !access.device_blocked && access.access_mode !== 'BLOCKED'
         && (access.access_mode !== 'READ_ONLY' || /\.(view|export)$/.test(permission))
         && (access.role === 'OWNER' || access.permissions.includes(permission))),
-      signOut: async () => {
+      signOut: async (to?: string) => {
         leavingHere.current = true
         markLeaving()
         // Customers' phones in recent searches and the AI test chats stay with the person, not the device (#62, #149).
@@ -138,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // New-order notifications belong to the person signed in on this device (not waited on for more than 1.5 s).
           await Promise.race([disablePush().catch(() => undefined), new Promise((r) => setTimeout(r, 1500))])
           if (clerk) {
-            await clerk.signOut()
+            await clerk.signOut(to)
             // Clerk reloads the page on the sign-in page now: this page keeps "Signing out…" until then (4 s at most).
             reloadDueAt.current = Date.now() + 4000
           } else await supabase.auth.signOut()

@@ -3,12 +3,12 @@ import { useEffect } from 'react'
 import { dark } from '@clerk/themes'
 import { Lock, ShieldCheck } from 'lucide-react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { BrandLoader, LogoMark, Wordmark } from '@/components/brand/logo'
+import { LogoMark, Wordmark } from '@/components/brand/logo'
 import { Spinner } from '@/components/common/states'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
-import { markArriving } from '@/features/auth/sign-out-mark'
-import { MarkSignInOnLeave, useSsoReturn } from '@/features/auth/signing-in'
+import { isArriving, markArriving } from '@/features/auth/sign-out-mark'
+import { MarkSignInOnLeave, ThemedLoader, useSsoReturn } from '@/features/auth/signing-in'
 import { superAdminUnlocked } from '@/lib/super-admin-gate'
 import MarketingNotFound from '@/pages/marketing/not-found'
 import { SignInForm } from '@/pages/storefront/login'
@@ -30,15 +30,18 @@ export default function SuperAdminLoginPage() {
   const formReady = !loading && !session
   useEffect(() => { if (signingOut && formReady) finishSigningOut() }, [signingOut, formReady, finishSigningOut])
   const ssoReturn = useSsoReturn(usesClerk && !signingOut)
-  const signingIn = !signingOut && !clerkError && usesClerk && (clerkSignedIn || ssoReturn)
+  // Also while Clerk opens the panel in place (clerkInAppPath): it says "not loaded" for that moment.
+  const signingIn = !signingOut && !clerkError && usesClerk && (clerkSignedIn || ssoReturn || (loading && isArriving()))
   useEffect(() => { if (signingIn) markArriving() }, [signingIn])
   if (!superAdminUnlocked()) return <MarketingNotFound />
-  if (signingOut) return <BrandLoader label="Signing out…" />
-  if (session) return <Navigate to={next} replace />
+  // The loading screens in the panel's own light or dark colours (this page itself is always dark): one screen from the
+  // panel to this page when signing out, and from Google to the panel when signing in.
+  if (signingOut) return <ThemedLoader label="Signing out…" />
+  if (session) return <><ThemedLoader label="Signing in…" /><Navigate to={next} replace /></>
   if (signingIn) {
     return (
       <>
-        <BrandLoader label="Signing in…" />
+        <ThemedLoader label="Signing in…" />
         <MarkSignInOnLeave />
         {ssoReturn && !clerkSignedIn && <div hidden><SignIn routing="hash" fallbackRedirectUrl={next} forceRedirectUrl={next} /></div>}
       </>

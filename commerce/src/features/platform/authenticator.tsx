@@ -2,11 +2,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, LogOut, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Logo } from '@/components/brand/logo'
+import { BrandLoader, Logo } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth/auth-context'
+import { clearArriving } from '@/features/auth/sign-out-mark'
 import { supabase } from '@/lib/supabase'
+import type { PlatformMe } from '@/services/platform'
 
 /**
  * The Super Admin's second step (SQL 68): after signing in, platform staff enter the 6-digit code from an
@@ -40,7 +42,12 @@ export function codeError(error: { code?: string; message?: string } | null | un
 /** Only the digits, at most six: pasting "123 456" works too. */
 export const onlyCode = (v: string) => v.replace(/\D/g, '').slice(0, 6)
 
-export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; enrolled: boolean; onDone: () => void }) {
+/**
+ * 26 Dec 2026, the owner: "Continue with Google, then the authenticator, then Loading the Super Admin, then it loads".
+ * The step gets ready (the app already set up, or a new key made) behind the loading screen it is given, so the card
+ * shows once, complete; after a good code one "Loading the Super Admin…" screen stays until the panel opens.
+ */
+export function AuthenticatorStep({ email, enrolled, loadingLabel = 'Loading the Super Admin…' }: { email: string; enrolled: boolean; loadingLabel?: string }) {
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -51,6 +58,8 @@ export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  // The code was right: the panel is opening.
+  const [opening, setOpening] = useState(false)
   const started = useRef(false)
   const input = useRef<HTMLInputElement>(null)
 
@@ -91,9 +100,18 @@ export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; 
       input.current?.focus()
       return
     }
-    // The session now says aal2: the database opens the panel.
-    await queryClient.invalidateQueries({ queryKey: ['platform-me'] })
-    onDone()
+    // The session now says aal2: the database opens the panel, behind one "Loading the Super Admin…" screen.
+    setOpening(true)
+    clearArriving()
+    await queryClient.refetchQueries({ queryKey: ['platform-me'] }).catch(() => undefined)
+    const opened = queryClient.getQueriesData<PlatformMe | null>({ queryKey: ['platform-me'] })
+      .some(([, me]) => Boolean(me && !me.mfa_required && !me.session_expired))
+    // The panel replaces this step by itself; only when it did not open is the step shown again, saying so.
+    if (!opened) {
+      setOpening(false)
+      setBusy(false)
+      setError('The code was right, but the Super Admin did not open. Check your connection and press Continue with the newest code.')
+    }
   }
 
   async function copyKey() {
@@ -120,6 +138,10 @@ export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; 
     </form>
   )
 
+  if (opening) return <BrandLoader label="Loading the Super Admin…" />
+  // Getting ready (is the app set up? a new key for the first time): the loading screen before this carries on.
+  if (mode === 'loading') return <BrandLoader label={loadingLabel} />
+
   return (
     <div className="flex min-h-dvh items-start justify-center bg-shell px-4 py-10 sm:items-center">
       <div className="w-full max-w-md space-y-5">
@@ -134,8 +156,6 @@ export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; 
                 : `Open the authenticator app on your phone and enter the code for Fullfilio (${email}).`}
             </p>
           </div>
-
-          {mode === 'loading' && <p className="text-sm text-muted-foreground">Getting things ready…</p>}
 
           {mode === 'setup' && (
             <ol className="space-y-5 text-sm">
@@ -176,7 +196,7 @@ export function AuthenticatorStep({ email, enrolled, onDone }: { email: string; 
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
           <span>Lost your phone? Another Super Admin can reset it under Security Center.</span>
-          <Button variant="ghost" size="sm" onClick={() => signOut().then(() => navigate('/super-admin/login'))}><LogOut /> Sign out</Button>
+          <Button variant="ghost" size="sm" onClick={() => signOut('/super-admin/login').then(() => navigate('/super-admin/login'))}><LogOut /> Sign out</Button>
         </div>
       </div>
     </div>

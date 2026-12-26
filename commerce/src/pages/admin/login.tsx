@@ -8,7 +8,7 @@ import { AuthHeading, AuthShell, useDarkPage } from '@/features/auth/auth-shell'
 import { authPageAppearance } from '@/features/auth/clerk'
 import { useAuth } from '@/features/auth/auth-context'
 import { ClerkLinkNotice, useClerkLinkPending } from '@/features/auth/clerk-link-notice'
-import { markArriving } from '@/features/auth/sign-out-mark'
+import { isArriving, markArriving } from '@/features/auth/sign-out-mark'
 import { MarkSignInOnLeave, useSsoReturn } from '@/features/auth/signing-in'
 import { AccessCheckFailed, NoAccessYet } from '@/features/auth/no-access'
 import { useAdminTheme } from '@/hooks/use-admin-theme'
@@ -49,11 +49,13 @@ export default function AdminLoginPage() {
   const noBusiness = session && !access && !accessLoading && (accessError ? <AccessCheckFailed error={accessError} compact /> : <NoAccessYet compact />)
   // One "Signing in…" screen from the moment the sign-in is made (or Google sends the browser back) to the dashboard,
   // instead of a spinner in the form, a blank page and "Loading your workspace…" (12 Dec 2026, the owner).
-  const signingIn = !signingOut && !noBusiness && !clerkError && (Boolean(session) || (usesClerk && (clerkSignedIn || ssoReturn)))
+  // Also while Clerk opens the next page in place (clerkInAppPath): it says "not loaded" for that moment.
+  const signingIn = !signingOut && !noBusiness && !clerkError && (Boolean(session) || (usesClerk && (clerkSignedIn || ssoReturn || (loading && isArriving()))))
   useEffect(() => { if (signingIn) markArriving() }, [signingIn])
 
   if (signingOut) return <BrandLoader label="Signing out…" />
-  if (session && access) return <Navigate to={next} replace />
+  // The dashboard opens in place: the loading screen stays while its code arrives (never a blank page in between).
+  if (session && access) return <><BrandLoader label="Signing in…" /><Navigate to={next} replace /></>
   if (signingIn) {
     return (
       <>

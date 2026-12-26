@@ -25,7 +25,7 @@ export default function App({ router }: { router: AppRouter | null }) {
   if (!env.isConfigured || !router) return <MissingConfig />
   return (
     <QueryClientProvider client={queryClient}>
-      <ClerkRoot>
+      <ClerkRoot navigate={(path, replace) => router.navigate(path, { replace })}>
         <AuthProvider>
           <TooltipProvider>
             <RouterProvider router={router} />

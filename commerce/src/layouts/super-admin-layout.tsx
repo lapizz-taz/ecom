@@ -3,7 +3,8 @@ import { ArrowLeftRight, Eye, LogOut, Menu, Monitor, Moon, Search, ShieldAlert, 
 import type * as React from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
-import { clearArriving, isArriving } from '@/features/auth/sign-out-mark'
+import { clearArriving } from '@/features/auth/sign-out-mark'
+import { useLoaderLabel } from '@/features/auth/signing-in'
 import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -141,6 +142,9 @@ function Panel() {
   const theme = useAdminThemePreference()
   const ThemeIcon = THEMES.find((t) => t.value === theme)?.icon ?? Moon
   usePresence('super-admin', Boolean(me))
+  // One loading screen from the sign-in (or the admin that sent this person here) to the authenticator.
+  const loaderLabel = useLoaderLabel('Loading the Super Admin…')
+  const leaveTo = (to: string) => signOut(to).then(() => navigate(to))
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -153,24 +157,31 @@ function Panel() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  useEffect(() => { if (!loading && me) clearArriving() }, [loading, me])
-  if (loading) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading the Super Admin…'} />
+  // The panel itself is on screen (past the authenticator): the sign-in that brought this tab here is over, and the
+  // loading screen handed on by the admin is not shown again if this address is reloaded.
+  const panelShown = !loading && Boolean(me) && !me?.mfa_required && !me?.session_expired
+  useEffect(() => {
+    if (!panelShown) return
+    clearArriving()
+    if ((location.state as { loader?: unknown } | null)?.loader) navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [panelShown, location, navigate])
+  if (loading) return <BrandLoader label={loaderLabel} />
   if (error) return <EmptyState className="h-screen" title="Could not load your access" description={(error as Error).message} />
   if (me?.session_expired) {
     return (
       <EmptyState className="h-screen" icon={<ShieldAlert />} title="Your Super Admin session has ended"
         description="For security, platform staff sign in again after a set time, or after being signed out by a security manager."
-        action={<Button onClick={() => signOut().then(() => navigate(`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`))}>Sign in again</Button>} />
+        action={<Button onClick={() => leaveTo(`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`)}>Sign in again</Button>} />
     )
   }
   // The second step: the authenticator code, before anything of the panel (SQL 68).
-  if (me?.mfa_required) return <AuthenticatorStep email={me.email} enrolled={Boolean(me.mfa_enrolled)} onDone={refresh} />
+  if (me?.mfa_required) return <AuthenticatorStep email={me.email} enrolled={Boolean(me.mfa_enrolled)} loadingLabel={loaderLabel} />
   if (!me) {
     return (
       <EmptyState className="h-screen" icon={<ShieldAlert />} title="This account is not on the platform team"
         description="The Super Admin panel is for the people who run the platform."
         action={<div className="flex gap-2">{isStaff && <Button asChild variant="outline"><Link to="/admin">Open your business</Link></Button>}
-          <Button onClick={() => signOut().then(() => navigate('/super-admin/login'))}>Sign out</Button></div>} />
+          <Button onClick={() => leaveTo('/super-admin/login')}>Sign out</Button></div>} />
     )
   }
 
@@ -234,7 +245,7 @@ function Panel() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {me.merchant_staff && <DropdownMenuItem onClick={() => navigate('/admin')}><ArrowLeftRight /> Open my business</DropdownMenuItem>}
-                <DropdownMenuItem onClick={() => signOut().then(() => navigate('/super-admin/login'))}><LogOut /> Sign out</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void leaveTo('/super-admin/login')}><LogOut /> Sign out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -261,10 +272,11 @@ export default function SuperAdminLayout() {
   usePanelTheme()
   const { session, loading, signingOut } = useAuth()
   const location = useLocation()
+  const loaderLabel = useLoaderLabel('Loading the Super Admin…')
   // Not entered through the secret address on this device: look like any missing page.
   if (!superAdminUnlocked()) return <MarketingNotFound />
   if (signingOut) return <BrandLoader label="Signing out…" />
-  if (loading) return <BrandLoader label={isArriving() ? 'Signing in…' : 'Loading the Super Admin…'} />
+  if (loading) return <BrandLoader label={loaderLabel} />
   if (!session) return <Navigate to={`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return (
     <PlatformProvider>
