@@ -10,7 +10,7 @@ const asPlatform = (db: Db, id: string) => asUser(db, id, 'staff@platform.exampl
 /** Signed in with a real session row (as Supabase does): the token carries its session id. */
 async function asPlatformSession(db: Db, id: string, sessionId: string) {
   await asPlatform(db, id)
-  await db.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: id, role: 'authenticated', email: 'staff@platform.example', session_id: sessionId })])
+  await db.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: id, role: 'authenticated', email: 'staff@platform.example', session_id: sessionId, aal: 'aal2' })])
 }
 
 async function session(db: Db, user: string, hoursAgo = 0): Promise<string> {

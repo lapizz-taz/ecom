@@ -25,6 +25,10 @@ export interface PlatformMe {
   session?: { started_at: string | null; expires_at: string | null }
   /** The sign-in is older than the platform's session limit (or was signed out elsewhere). */
   session_expired?: boolean
+  /** This sign-in has not entered its authenticator code yet (SQL 68): the panel shows only the code step. */
+  mfa_required?: boolean
+  /** An authenticator app is already set up: the code box; otherwise the set-up. */
+  mfa_enrolled?: boolean
 }
 
 export interface MerchantRef { id: string; number: number; name: string }

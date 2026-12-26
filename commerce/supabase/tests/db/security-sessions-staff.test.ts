@@ -109,7 +109,7 @@ describe('security: sessions and removed staff (SQL 48)', () => {
                       values ('grant_super_admin', 'employees', 'Make a colleague Super Admin', '{}'::jsonb, $1, 'Adding a colleague')`, [superB])
 
       await asUser(db, superA, 'staff@platform.example', null)
-      await db.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: superA, role: 'authenticated', email: 'staff@platform.example' })])
+      await db.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: superA, role: 'authenticated', email: 'staff@platform.example', aal: 'aal2' })])
       await db.query(`select public.platform_staff_sign_out($1, 'Lost laptop reported')`, [superB])
       await asSystem(db, null)
       expect(await value(db, `select count(*)::int from public.support_sessions where staff_user_id = $1 and ended_at is null`, [superB])).toBe(0)

@@ -22,6 +22,9 @@ export interface SecurityOverview {
 }
 export const securityOverview = () => platformRpc<SecurityOverview>('platform_security_overview')
 export const signOutStaff = (user: string, reason: string) => platformRpc<{ sessions_ended: number }>('platform_staff_sign_out', { p_user: user, p_reason: reason })
+/** A lost phone: removes the person's authenticator and ends their sign-ins; they set it up again at the next sign-in (SQL 68). */
+export const resetStaffAuthenticator = (user: string, reason: string) =>
+  platformRpc<{ factors_removed: number; sessions_ended: number }>('platform_staff_mfa_reset', { p_user: user, p_reason: reason })
 
 // -------------------------------------------------------------------- data
 

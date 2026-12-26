@@ -105,7 +105,8 @@ export async function asService(db: Db, merchantId: string | null = MERCHANT_1):
 export async function asUser(db: Db, userId: string, email = 'user@example.com', merchantId: string | null = MERCHANT_1): Promise<void> {
   await db.query('set local role authenticated')
   await db.query(`select set_config('request.jwt.claims', $1, true)`, [
-    JSON.stringify({ sub: userId, role: 'authenticated', email }),
+    // aal2: a sign-in that passed its authenticator code, as the Super Admin needs since SQL 68 (store admins never check it).
+    JSON.stringify({ sub: userId, role: 'authenticated', email, aal: 'aal2' }),
   ])
   await db.query(`select set_config('app.merchant_id', '', true)`)
   await setHeaders(db, merchantId)

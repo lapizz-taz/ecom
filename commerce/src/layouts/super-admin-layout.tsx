@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/features/auth/auth-context'
+import { AuthenticatorStep } from '@/features/platform/authenticator'
 import { PLATFORM_NAV } from '@/features/platform/nav'
 import { usePresence } from '@/lib/presence'
 import { NotificationsBell } from '@/features/platform/notifications-bell'
@@ -162,6 +163,8 @@ function Panel() {
         action={<Button onClick={() => signOut().then(() => navigate(`/super-admin/login?next=${encodeURIComponent(location.pathname + location.search)}`))}>Sign in again</Button>} />
     )
   }
+  // The second step: the authenticator code, before anything of the panel (SQL 68).
+  if (me?.mfa_required) return <AuthenticatorStep email={me.email} enrolled={Boolean(me.mfa_enrolled)} onDone={refresh} />
   if (!me) {
     return (
       <EmptyState className="h-screen" icon={<ShieldAlert />} title="This account is not on the platform team"

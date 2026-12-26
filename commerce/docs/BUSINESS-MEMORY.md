@@ -1937,6 +1937,28 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
 **Platform (Super Admin)**
+- An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an
+  authenticator … must be required to log in … just for the Super Admin"; not published yet; SQL 68
+  `20261231005600_super_admin_authenticator.sql`, safe to run again, run after SQL 67, handed to the owner, to be run only
+  after the screen is published):
+  - Everyone who opens the Super Admin (every platform employee, not only the Super Admin role) enters the 6-digit code from
+    an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password) after each sign-in. Store admins are not
+    affected. It is Supabase Auth's own TOTP factor: once the code is entered the sign-in's token says aal2.
+  - First sign-in after SQL 68: the panel shows only "Set up your authenticator app" (a QR code, the key in groups of four
+    to type in, Copy, then the code); later sign-ins show the code box (`src/features/platform/authenticator.tsx`, shown by
+    `super-admin-layout.tsx` when platform_me says mfa_required). The key is shown only on that screen, never sent anywhere
+    else; keeping it lets the app be added to a new phone.
+  - The database decides: `_platform_session_ok()` (every Super Admin permission check, the Super Admin role check, support
+    sessions) needs aal2 (`_platform_mfa_ok`; its old checks are `_platform_session_alive`), `is_platform_staff()` follows,
+    `platform_me()` returns only mfa_required and mfa_enrolled until the code is entered, and a refused call says
+    MFA_REQUIRED.
+  - Lost phone: Security Center → Access review → Reset authenticator (`platform_staff_mfa_reset`, security manage; only a
+    Super Admin resets a Super Admin; the person's factors and sign-ins end, audit log security.staff_mfa_reset). The only
+    Super Admin: the delete on the SQL 68 copy page (auth.mfa_factors for their e-mail), then set it up again.
+  - Tested: `super-admin-authenticator.test.ts` (5), the security database tests, `authenticator.test.ts`, the screens in a
+    browser with Supabase's answers faked. Not tried with a real authenticator app on the live site; the Cloudflare
+    database (staging) gives no aal2, so its Super Admin stays closed. If the screen says authenticator apps are switched
+    off: Supabase → Authentication → Multi-Factor → TOTP on.
 - The AI provider is never shown to stores; Super Admin orders the models and reads the chats (18 Dec 2026, the owner's screenshot:
   a store's Unified Inbox said "AI generation failed · Anthropic did not accept t…"; published 18 Dec 2026, live a3bf6d1, its build
   passed; SQL 44 `20261231003200_ai_store_privacy_chats.sql`, safe to run again, run after SQL 43, run on the live database by the owner, 18 Dec 2026):

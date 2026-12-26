@@ -17,7 +17,7 @@ import { useUrlState } from '@/hooks/use-url-state'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { type Approval, decideApproval, listApprovals, listPlatformAudit } from '@/services/platform'
-import { type SecurityOverview, securityOverview, signOutStaff, type StaffAccess } from '@/services/platform-data'
+import { resetStaffAuthenticator, type SecurityOverview, securityOverview, signOutStaff, type StaffAccess } from '@/services/platform-data'
 
 const STATUS = { PENDING: 'warning', EXECUTED: 'success', REJECTED: 'neutral', FAILED: 'danger', CANCELLED: 'neutral', EXPIRED: 'neutral' } as const
 
@@ -114,13 +114,16 @@ function credentialLabel(key: string): { label: string; to?: string } {
 
 function AccessReview({ d }: { d: SecurityOverview }) {
   const queryClient = useQueryClient()
+  const { me } = usePlatform()
   const [target, setTarget] = useState<StaffAccess | null>(null)
+  const [resetting, setResetting] = useState<StaffAccess | null>(null)
   const hours = d.settings.staff_session_hours
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
         {hours ? `Staff sign in again after ${hours} hours` : 'No session limit is set'} — change it under <Link className="underline" to="/super-admin/settings">Global Settings</Link>.
-        Second factors (authenticator apps) are counted where staff have set them up; the app does not offer setting one up yet.
+        Everyone using the Super Admin enters a code from an authenticator app after each sign-in, and sets the app up at their first sign-in.
+        Someone who lost their phone gets Reset authenticator here and sets it up again.
       </p>
       <Card className="gap-0 overflow-hidden py-0">
         <div className="overflow-x-auto"><Table>
@@ -133,10 +136,16 @@ function AccessReview({ d }: { d: SecurityOverview }) {
                 <p className="text-muted-foreground">{s.scope === 'ALL' ? 'all merchants' : 'assigned merchants'}</p></TableCell>
               <TableCell className="text-xs">{s.last_sign_in_at ? timeAgo(s.last_sign_in_at) : 'never'}</TableCell>
               <TableCell className="text-right text-xs tabular-nums">{s.sessions}{s.oldest_session_at && <p className="text-muted-foreground">oldest {timeAgo(s.oldest_session_at)}</p>}</TableCell>
-              <TableCell>{s.second_factors > 0 ? <Badge variant="success">set up</Badge> : <Badge variant={s.privileged ? 'warning' : 'neutral'}>none</Badge>}</TableCell>
+              <TableCell>{s.second_factors > 0 ? <Badge variant="success">set up</Badge> : <Badge variant="warning">at next sign-in</Badge>}</TableCell>
               <TableCell className="text-xs">{s.last_action_at ? timeAgo(s.last_action_at) : '—'}{s.denied_7d > 0 && <p className="text-red-500">{s.denied_7d} refused in 7 days</p>}</TableCell>
-              <TableCell className="text-right">{d.can.manage && s.sessions > 0 && (
-                <Button size="sm" variant="outline" onClick={() => setTarget(s)}><LogOut /> Sign out everywhere</Button>)}</TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
+                  {d.can.manage && s.second_factors > 0 && (!s.role.is_super || me?.role.is_super) && (
+                    <Button size="sm" variant="ghost" onClick={() => setResetting(s)}><KeyRound /> Reset authenticator</Button>)}
+                  {d.can.manage && s.sessions > 0 && (
+                    <Button size="sm" variant="outline" onClick={() => setTarget(s)}><LogOut /> Sign out everywhere</Button>)}
+                </div>
+              </TableCell>
             </TableRow>))}</TableBody>
         </Table></div>
       </Card>
@@ -147,6 +156,19 @@ function AccessReview({ d }: { d: SecurityOverview }) {
           onConfirm={async (reason) => {
             const r = await signOutStaff(target.user_id, reason)
             toast.success(`${r.sessions_ended} session(s) ended`)
+            void queryClient.invalidateQueries({ queryKey: ['platform-security'] })
+          }} />
+      )}
+      {resetting && (
+        <ConfirmDialog open onOpenChange={(o) => !o && setResetting(null)} confirmLabel="Reset authenticator" destructive
+          title={resetting.user_id === me?.user_id ? 'Reset your own authenticator?' : `Reset ${resetting.name}'s authenticator?`}
+          description={resetting.user_id === me?.user_id
+            ? 'Your app stops working for Fullfilio and you are signed out now. At your next sign-in you set up the app again, on your new phone.'
+            : 'Their app stops working for Fullfilio and their sign-ins end now. At their next sign-in they set up the app again, on their new phone.'}
+          reason reasonRequired reasonLabel="Why (kept in the audit log)"
+          onConfirm={async (reason) => {
+            const r = await resetStaffAuthenticator(resetting.user_id, reason)
+            toast.success(`Authenticator reset · ${r.sessions_ended} sign-in(s) ended`)
             void queryClient.invalidateQueries({ queryKey: ['platform-security'] })
           }} />
       )}
