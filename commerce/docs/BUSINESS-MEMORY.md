@@ -1955,6 +1955,11 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   - Lost phone: Security Center → Access review → Reset authenticator (`platform_staff_mfa_reset`, security manage; only a
     Super Admin resets a Super Admin; the person's factors and sign-ins end, audit log security.staff_mfa_reset). The only
     Super Admin: the delete on the SQL 68 copy page (auth.mfa_factors for their e-mail), then set it up again.
+  - Found live right after SQL 68 (the owner's screenshot, 26 Dec 2026): a platform employee with no business of their own
+    signing in at /admin got "No access to a business yet": the admin sends such a person to the Super Admin when
+    is_platform_staff() says yes, and SQL 68 made it say no until the code is entered. The admin now asks platform_me (it
+    answers for every employee, with mfa_required before the code; `isPlatformStaff` in `src/services/users.ts`), so they go
+    to the Super Admin and its code step as before. No SQL; published 26 Dec 2026.
   - Tested: `super-admin-authenticator.test.ts` (5), the security database tests, `authenticator.test.ts`, the screens in a
     browser with Supabase's answers faked. Not tried with a real authenticator app on the live site; the Cloudflare
     database (staging) gives no aal2, so its Super Admin stays closed. If the screen says authenticator apps are switched

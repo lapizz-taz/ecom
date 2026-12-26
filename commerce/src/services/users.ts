@@ -68,11 +68,15 @@ export async function getMyProfile(userId: string) {
   return data
 }
 
-/** Is the signed-in person on the platform (Super Admin) team? */
+/**
+ * Is the signed-in person on the platform (Super Admin) team? platform_me answers for every employee, also before they
+ * have entered their authenticator code (it then says mfa_required); is_platform_staff() says no until the code is
+ * entered (SQL 68), which left platform staff with no business of their own on "No access to a business yet".
+ */
 export async function isPlatformStaff(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_platform_staff')
+  const { data, error } = await supabase.rpc('platform_me' as never)
   if (error) throw error
-  return data === true
+  return data != null
 }
 
 /** Change the signed-in person's password, after checking the current one again. */
