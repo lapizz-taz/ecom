@@ -2215,6 +2215,26 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   some stores see only theirs), recent gateway errors, history and Copy report; a status pill beside the title on every tab.
   The live gateway runs this code (updated 26 Dec 2026, the version stamped as GATEWAY_COMMIT by `setup-server.sh update`);
   read on the server: CPU 2%, memory 33%, disk 22.6% of 24.9 GB, proxy and TURN up, certificate 89 days, database connected.
+- Readiness check before the line (26 Dec 2026, the owner: "recheck complete, is everything set so we just fill in the SIP
+  trunk details"; commit 5024baf on the work branch; the gateway part live on the server the same day; SQL 67
+  `20261231005500_pbx_trunk_ip_auth.sql`, safe to run again, run after SQL 66, handed to the owner; the app part not published):
+  - Found live: Asterisk listed no "voicedrive" app, so no call could have reached the controller. Asterisk and the
+    controller start together; the controller's first event-socket handshake reached Asterisk while it was still starting,
+    got no answer and, with no time limit, waited for ever (no "ARI events connected", no reconnect). Fixed in `ari.ts`: no
+    answer in 10 s → drop and try again; every check-in asks Asterisk for /applications/voicedrive and reconnects if it is
+    missing (Super Admin shows Asterisk red meanwhile); docker-compose starts the controller only once Asterisk is healthy.
+    Checked live after the update: voicedrive listed, and a restart of the controller alone reconnects in about a second.
+  - IP-checked lines and more addresses (SQL 67, handler, `trunks.ts`, the Super Admin line form): a line company may check
+    our server's IP instead of a password (trunk_auth IP: no auth section, no registration, loaded without a password; the
+    password box hides) and may send calls from up to 10 more addresses (trunk_match, added to the trunk's identify; the
+    firewall needs them too: `setup-server.sh add-iptsp <IP or range…>`). TLS is no longer offered (the gateway has none;
+    it would have gone as UDP).
+  - Checked and fine: SIP on 5060 with the public address 103.163.247.107 for signalling and media, RTP 10000–20000 open,
+    5060 closed until the line company's IP is added, every module a call needs loaded (pjsip, ARI, pgsql, opus, alaw,
+    ulaw, srtp, bridge media), database connected, TURN secret on the server matches Super Admin's (ends b8c), realm
+    pbx.fullfilio.com, clock synced (NTP), Docker and every container restart on boot, fail2ban and certificate renewal on,
+    no controller errors. A merchant sees Cloud Calling only when its plan includes it (Super Admin's "Cloud Calling in
+    plan" column). Not tried: a real call (no line yet).
 - Call recording and caller tune for Cloud Calling (24 Dec 2026, the owner: "yes add two", then "Publish recording"; published 24 Dec
   2026, live 8cea3ef, its build passed; SQL 65 `20261231005300_pbx_recording_tune.sql`, safe to run again, run after SQL 64, run on the live database by the owner, 24 Dec 2026; the tab said "not
   ready, contact support" until it is run): Cloud Calling → Recording & Tune
