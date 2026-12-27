@@ -276,7 +276,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   no skeleton. Compared side by side with each loaded page on the local copy (AI pages only while set up, Super Admin
   pages from the code).
   Skeleton to page, smoothly (27 Dec 2026, the owner: when the page loads "it comes suddenly … a nice smooth animation";
-  on the work branch, not published; no SQL): when a skeleton gives way to its content, a copy of the skeleton fades
+  published 27 Dec 2026, live ba8c338, its build passed; no SQL): when a skeleton gives way to its content, a copy of the skeleton fades
   out where it stood (280 ms) while the content fades in, the page's sections rising 8 px one after another (340 ms,
   45 ms apart, at most 6 steps); table rows keep their own one-by-one entrance. One MutationObserver on the admin's and
   the Super Admin's main area does it for every page (`src/lib/skeleton-handoff.ts`, useSkeletonHandoff in both
