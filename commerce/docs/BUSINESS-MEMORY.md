@@ -149,8 +149,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 | Founder | free, hidden | none | Everything. This is the original business on the platform. |
 
 - **Two products** (27 Dec 2026, the owner's word; SQL 69 `20261231005700_two_products.sql`, safe to run again, run
-  after SQL 68, handed to the owner as a copy page, to run after the screens are published; built on the work branch,
-  not published yet): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
+  after SQL 68, handed to the owner as a copy page, to run after the screens are published; screens published 27 Dec 2026,
+  live 1fd56bd, its build passed): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
   Replies, Channels) and AI Messaging, each priced on its own:
   - AI Messaging alone (like LazyChat): **AI Messaging Starter ৳5,000 / month (6,600 AI replies)**, **AI Messaging Pro
     ৳7,000 / month (10,000 AI replies)** (plans AI_STARTER, AI_PRO, product AI; no trial, no new-business offer).
@@ -1986,8 +1986,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   2026: a store deleting the platform owner's login from its team on 6 Dec had locked them out of the Super Admin with "This
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
-**Order Management and AI Messaging, two products** (27 Dec 2026, the owner's word; SQL 69; built on the work branch,
-not published yet; prices under Pricing):
+**Order Management and AI Messaging, two products** (27 Dec 2026, the owner's word; SQL 69; screens published 27 Dec
+2026, live 1fd56bd, its build passed; they work before SQL 69 is run, as before; prices under Pricing):
 - What a business sees follows its plan's product (`my_products`, `useMyProducts` in `src/features/billing/use-products.ts`):
   - Order Management without AI Messaging: AI Messaging opens "Add AI Messaging to your plan" with the add-ons and "Add
     to my plan" (owner and settings managers; `billing_addon_buy` raises an invoice for the days left in the current
