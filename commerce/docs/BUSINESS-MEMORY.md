@@ -422,6 +422,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   The check matches each parcel to the order and compares the payout with your records; since 30 Oct 2026 it also
   compares the money received (typed at Mark paid), expects cash paid at the door on a returned parcel (kept as income
   when paid out), and a wrong upload can be deleted until it is verified.
+- Your charges with each courier (24 Dec 2026, the owner: "every shop has its own deal"; SQL 62
+  `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, handed to the owner; the screens wait for
+  it): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
+  for any other place, each extra kg, the weight it covers, a discount (% or ৳), the return charge (none, same as
+  delivery, % or ৳) and the COD %, with a preview line (couriers.config.rates; `src/features/couriers/rate-card*`).
+  A parcel booked on that courier gets the card's delivery and return charge as its estimate (trigger
+  shipments_rate_card); a courier's invoice (Pathao's, Steadfast's) sets each parcel's exact charges as soon as it is
+  read, not only when paid. "Use for parcels already booked" puts the card on the last 180 days' parcels no invoice has
+  charged yet (courier_rates_apply). "Fill from Pathao" reads the store's own Pathao price list (its plan after its
+  discount, and the COD %) through the courier function (action courier_rates) and the return charge from Pathao's
+  invoices (courier_rates_learned); other couriers get "Fill from invoices". Nothing is saved until the person saves.
+  Before SQL 62 is run only the old COD % box shows (`rateCardInstalled` in `src/services/courier-rates.ts`); before the
+  courier function is redeployed on Supabase, Fill from Pathao says reading prices from Pathao is not ready yet.
+  Tests: `rate-card.test.ts`, `rate-card-fill.test.ts`, `courier.test.ts`, `courier-rate-card.test.ts` (8, Postgres).
 
 **Sales channels**
 - Shopify, two-way: orders, fulfilment, status, stock, cost, products, collections, returns.

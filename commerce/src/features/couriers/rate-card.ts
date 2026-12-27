@@ -1,3 +1,4 @@
+import type { CourierPriceList, LearnedRates } from '@/services/courier-rates'
 /**
  * A store's own charges with one courier (SQL 62, 24 Dec 2026): what the courier charges this store per delivery
  * zone, extra kilos, a discount and the return charge. Kept in couriers.config.rates; the database works out each
@@ -49,23 +50,7 @@ export function cleanCard(card: RateCard): RateCard {
   }
 }
 
-/** Pathao's own price for each delivery zone (courier function, courier_rates): its price plan for this store. */
-export interface CourierPriceList {
-  supported: boolean
-  error?: string
-  base_kg?: number
-  cod_percent?: number | null
-  zones?: Record<string, { charge: number; per_kg: number; price?: number; discount?: number; place?: string } | { error: string }>
-}
-/** What this courier charged on its invoices of the last 180 days (courier_rates_learned, SQL 62). */
-export interface LearnedRates {
-  parcels: number
-  since?: string
-  zones?: Record<string, { charge: number; parcels: number }>
-  other?: { charge: number; parcels: number } | null
-  cod_percent?: number | string | null
-  return?: { type: ReturnType; value?: number; parcels: number } | null
-}
+export type { CourierPriceList, LearnedRates } from '@/services/courier-rates'
 
 /**
  * The card filled from what the courier itself says: Pathao's price list first (today's plan, after the store's
