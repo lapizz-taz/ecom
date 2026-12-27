@@ -132,7 +132,7 @@ const PANEL = 'rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgb
 /** The dashboard's four headline cards. */
 export function DashKpisSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-hidden>
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-hidden data-skeleton>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={cn(PANEL, 'px-4 py-3.5 sm:px-5 sm:py-4')}>
           <Skeleton className="h-3 w-16" />
@@ -147,7 +147,7 @@ export function DashKpisSkeleton() {
 /** Business overview's figures: ten small figures, five to a row. */
 export function DashTilesSkeleton({ n = 10 }: { n?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5" aria-hidden>
+    <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5" aria-hidden data-skeleton>
       {Array.from({ length: n }, (_, i) => (
         <div key={i} className="space-y-2 p-2.5">
           <Skeleton className="h-2.5" style={{ width: 60 + ((i * 23) % 40) }} />
@@ -161,13 +161,13 @@ export function DashTilesSkeleton({ n = 10 }: { n?: number }) {
 
 /** A dashboard card's rows (couriers, recent orders, customers). */
 export function DashRowsSkeleton({ n = 3 }: { n?: number }) {
-  return <SkRows n={n} pic="none" lines={1} dense right={48} className="-my-2.5" />
+  return <div className="contents" data-skeleton><SkRows n={n} pic="none" lines={1} dense right={48} className="-my-2.5" /></div>
 }
 
 /** Needs your attention: a dot, the name and a count on each row. */
 export function DashAttentionSkeleton() {
   return (
-    <div className="mt-3 space-y-3.5" aria-hidden>
+    <div className="mt-3 space-y-3.5" aria-hidden data-skeleton>
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-3">
           <Skeleton className="size-1.5 rounded-full" />
@@ -182,7 +182,7 @@ export function DashAttentionSkeleton() {
 /** The dashboard's cards under Orders now (Business overview, couriers, recent orders and customers) while they load. */
 export function DashWidgetsSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-6" aria-hidden>
+    <div className="grid gap-4 lg:grid-cols-6" aria-hidden data-skeleton>
       <div className={cn(PANEL, 'space-y-3 p-4 lg:col-span-6')}><Skeleton className="h-4 w-36" /><DashTilesSkeleton /></div>
       <div className={cn(PANEL, 'space-y-4 p-4 lg:col-span-6')}><Skeleton className="h-4 w-32" /><DashRowsSkeleton /></div>
       <div className={cn(PANEL, 'space-y-4 p-4 lg:col-span-3')}><Skeleton className="h-4 w-28" /><DashRowsSkeleton /></div>
@@ -1471,7 +1471,8 @@ export function hasOwnSkeleton(pathname: string): boolean {
 export function PageSkeleton({ path }: { path?: string }) {
   const { pathname } = useLocation()
   const Shape = adminSkeleton(path ?? pathname)
-  return <Shape />
+  // data-skeleton: when the page's content takes its place, the two crossfade (useSkeletonHandoff in the layout).
+  return <div className="contents" data-skeleton><Shape /></div>
 }
 
 /**

@@ -76,6 +76,7 @@ export function hasOwnPlatformSkeleton(pathname: string): boolean {
 export function PlatformPageSkeleton({ path }: { path?: string }) {
   const { pathname } = useLocation()
   const Shape = platformSkeleton(path ?? pathname)
-  return <Shape />
+  // data-skeleton: when the page's content takes its place, the two crossfade (useSkeletonHandoff in the layout).
+  return <div className="contents" data-skeleton><Shape /></div>
 }
 
