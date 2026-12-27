@@ -2016,7 +2016,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Search data (27 Dec 2026, after SQL 69 made the AI plans public): the home page's structured data lists Order
   Management's plans only, and fullfilio.com/ai-messaging has its own (SoftwareApplication "Fullfilio AI Messaging" with
   the AI plans, priced at /ai-messaging#pricing). The build keeps each plan's product in offers.json; a file without it
-  counts as Order Management (`site-head.ts` AI_PAGE, `worker/storefront.ts`). Tests in `blog-posts.test.ts`.
+  counts as Order Management (`site-head.ts` AI_PAGE, `worker/storefront.ts`). Tests in `blog-posts.test.ts`. Published
+  27 Dec 2026, live d939754, its build passed (built after SQL 69, so the prerendered pages carry the AI plans and add-ons).
 
 **Platform (Super Admin)**
 - An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an
