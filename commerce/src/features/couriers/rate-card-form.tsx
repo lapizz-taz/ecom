@@ -7,10 +7,9 @@ import { Spinner } from '@/components/common/states'
 import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { toUserMessage } from '@/lib/errors'
-import { supabase } from '@/lib/supabase'
+import { applyCourierRates, courierPriceList, courierRatesLearned, rateCardInstalled } from '@/services/courier-rates'
 import { listDeliveryZones } from '@/services/settings'
-import { invokeFunction } from '@/lib/functions'
-import { type CourierPriceList, type DiscountType, fillFromCourier, type LearnedRates, quote, type RateCard, type ReturnType, type ZoneRate } from './rate-card'
+import { type DiscountType, fillFromCourier, quote, type RateCard, type ReturnType, type ZoneRate } from './rate-card'
 
 const num = (v: string) => (v === '' ? null : Math.max(Number(v), 0))
 
@@ -28,11 +27,24 @@ export function RateCardForm({ card, onChange, codPercent, onCodPercent, courier
   courierId?: string | null
   provider?: string | null
 }) {
+  // Until SQL 62 is on the database the charges would reach no parcel: only the COD % box shows, as before.
+  const installed = useQuery({ queryKey: ['courier-rate-card-installed'], queryFn: rateCardInstalled, staleTime: 5 * 60_000 })
   const zones = useQuery({ queryKey: ['delivery-zones'], queryFn: listDeliveryZones, staleTime: 60_000 })
   const active = (zones.data ?? []).filter((z) => z.is_active)
   const setZone = (id: string, patch: ZoneRate) => onChange({ ...card, zones: { ...(card.zones ?? {}), [id]: { ...(card.zones?.[id] ?? {}), ...patch } } })
   const first = active[0]
   const sample = first ? quote({ ...card, on: true }, first.id, null) : quote({ ...card, on: true }, null, null)
+
+  if (installed.data !== true) {
+    return (
+      <label className="block space-y-1 text-sm">
+        <span className="font-medium">COD fee (%)</span>
+        <Input type="number" min={0} max={10} step="0.1" value={codPercent ?? ''} disabled={installed.isLoading}
+          onChange={(e) => onCodPercent(e.target.value === '' ? null : Number(e.target.value))} />
+        <span className="block text-xs text-muted-foreground">Of the cash collected, e.g. 1 for Pathao. Used until a statement shows the real fee.</span>
+      </label>
+    )
+  }
 
   return (
     <div className="space-y-3 rounded-lg border p-3">
@@ -151,11 +163,8 @@ function FillFromCourier({ courierId, provider, card, codPercent, onFilled }: {
   const fill = useMutation({
     mutationFn: async () => {
       const [list, learned] = await Promise.all([
-        pathao
-          ? invokeFunction<CourierPriceList>('courier', { action: 'courier_rates', courier_id: courierId, base_kg: card.base_kg ?? 1 }).catch(() => null)
-          : Promise.resolve(null),
-        supabase.rpc('courier_rates_learned' as never, { p_courier_id: courierId } as never)
-          .then(({ data, error }) => (error ? null : (data as unknown as LearnedRates))),
+        pathao ? courierPriceList(courierId, card.base_kg ?? 1) : Promise.resolve(null),
+        courierRatesLearned(courierId),
       ])
       return { list, learned, ...fillFromCourier(card, codPercent, list, learned) }
     },
@@ -186,11 +195,7 @@ function FillFromCourier({ courierId, provider, card, codPercent, onFilled }: {
 /** Puts the card on this courier's parcels of the last 180 days that no invoice has charged yet. */
 export function ApplyRatesButton({ courierId }: { courierId: string }) {
   const apply = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.rpc('courier_rates_apply' as never, { p_courier_id: courierId } as never)
-      if (error) throw error
-      return data as unknown as { updated: number; kept: number }
-    },
+    mutationFn: () => applyCourierRates(courierId),
     onSuccess: (r) => toast.success(`${r.updated} parcel${r.updated === 1 ? '' : 's'} updated${r.kept ? `; ${r.kept} already charged by the courier kept as they are` : ''}`),
     onError: (e) => toast.error(toUserMessage(e)),
   })
