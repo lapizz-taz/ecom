@@ -160,7 +160,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     running cost) as on their own, and every bundle costs more than either product alone (the cheapest, Starter ৳1,600
     + ৳4,000 = ৳5,600, against ৳5,000 for AI Messaging Starter alone). In SQL 69 (a first copy of SQL 69 made them hidden
     at ৳0; running the new copy prices them and keeps a price set since). Changed in Super Admin → Plans → Add-ons → Edit.
-    The website shows "(20% less)" beside each add-on price and "20% less than on its own" under the plans.
+    The website shows "(20% less)" beside each add-on price and "20% less than on its own" under the plans (published
+    27 Dec 2026, live 601e9f1, its build passed; the prices show once SQL 69 is run).
   - Starter, Growth and Pro no longer include AI Messaging. Stores that had started the AI setup keep it (a store
     exception, reason "Kept: …"; the owner's choice) until the platform team moves them; Founder keeps everything.
   - The reply counts are shown, not counted: AI reply charging stays off as before (Super Admin → Credits → AI replies).
