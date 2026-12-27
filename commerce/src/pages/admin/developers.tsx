@@ -73,7 +73,7 @@ function KeysTab() {
   const [shown, setShown] = useState<string | null>(null)
   const [revoking, setRevoking] = useState<ApiKey | null>(null)
   const edit = can('settings.manage')
-  if (keys.isLoading) return <LoadingState />
+  if (keys.isLoading) return <LoadingState shape="table" />
   if (keys.error) return <ErrorState error={keys.error} onRetry={() => keys.refetch()} />
   const list = keys.data ?? []
   return (
@@ -204,7 +204,7 @@ function CreateKeyDialog({ open, onOpenChange, onCreated }: { open: boolean; onO
 
 function LogsTab() {
   const logs = useQuery({ queryKey: ['api-logs'], queryFn: () => listApiLogs(200), refetchInterval: 30_000 })
-  if (logs.isLoading) return <LoadingState />
+  if (logs.isLoading) return <LoadingState shape="table" />
   if (logs.error) return <ErrorState error={logs.error} onRetry={() => logs.refetch()} />
   const list = logs.data ?? []
   if (!list.length) return <EmptyState icon={<ListTree />} title="No requests yet" description="Every call made with your API keys shows up here." />

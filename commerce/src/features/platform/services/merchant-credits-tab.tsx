@@ -45,7 +45,7 @@ export function MerchantCreditsTab({ detail }: { detail: MerchantDetail }) {
   const [adjust, setAdjust] = useState(false)
   const [limits, setLimits] = useState<Service | null>(null)
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="figures" />
   const d = data.data
   const ref = { id, number: detail.merchant.number, name: detail.merchant.name }
   const override = (service: Service) => d.overrides.find((o) => o.service === service) ?? null

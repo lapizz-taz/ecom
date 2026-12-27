@@ -218,7 +218,7 @@ function Connection({ platform, overview, loading, error }: {
     onSuccess: () => { toast.success('Disconnected'); refresh() },
   })
 
-  if (loading) return <LoadingState />
+  if (loading) return <LoadingState shape="settings" />
   if (error || !overview) return <p className="text-sm text-red-700">{error?.message ?? 'Could not load'}</p>
   const app = overview.app ?? {}
   const accounts = overview.accounts

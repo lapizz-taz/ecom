@@ -124,7 +124,7 @@ export function MerchantBillingTab({ detail }: { detail: MerchantDetail }) {
   const [action, setAction] = useState<{ action: Action; addonId?: string } | null>(null)
   const billing = useQuery({ queryKey: ['platform-merchant-billing', id], queryFn: () => merchantBilling(id) })
   if (billing.error) return <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
-  if (!billing.data) return <LoadingState />
+  if (!billing.data) return <LoadingState shape="figures" />
   const b = billing.data
   const s = b.subscription
   const manage = can('subscriptions', 'manage', id)
@@ -214,7 +214,7 @@ export function MerchantFeaturesTab({ detail }: { detail: MerchantDetail }) {
   const [change, setChange] = useState<{ code: string; feature: Entitlement; to: boolean | null } | null>(null)
   const [expires, setExpires] = useState('')
   if (billing.error) return <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
-  if (!billing.data) return <LoadingState />
+  if (!billing.data) return <LoadingState shape="settings" />
   const edit = can('features', 'edit', id)
   const entries = Object.entries(billing.data.entitlements)
   return (

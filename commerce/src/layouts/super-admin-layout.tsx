@@ -5,8 +5,10 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
 import { clearArriving } from '@/features/auth/sign-out-mark'
 import { useLoaderLabel } from '@/features/auth/signing-in'
-import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/common/states'
+import { PlatformPageSkeleton } from '@/features/platform/page-skeletons'
+import { useDelayed } from '@/lib/use-delayed'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -136,6 +138,8 @@ function Panel() {
   const { signOut, isStaff } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const navigation = useNavigation()
+  const pageLoading = useDelayed(navigation.state === 'loading' && !!navigation.location && navigation.location.pathname !== location.pathname, 120)
   const matches = useMatches()
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
@@ -258,8 +262,10 @@ function Panel() {
             <Button size="sm" variant="ghost" className="h-7" onClick={() => void endSupportSession().then(() => refresh())}>End</Button>
           </div>
         )}
-        <main key={location.pathname} data-stack-tables className="w-full min-w-0 flex-1 px-3 py-5 pb-24 duration-300 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none sm:px-6 sm:py-6">
-          {allowed ? <Outlet /> : <EmptyState icon={<ShieldAlert />} title="Your role does not include this section" description="Ask a Super Admin if you need it." />}
+        {/* A menu click whose page code is still on its way shows that page's skeleton (after 120 ms), as in the admin. */}
+        <main key={pageLoading ? navigation.location?.pathname : location.pathname} data-stack-tables className="w-full min-w-0 flex-1 px-3 py-5 pb-24 duration-300 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none sm:px-6 sm:py-6">
+          {pageLoading ? <PlatformPageSkeleton path={navigation.location?.pathname} />
+            : allowed ? <Outlet /> : <EmptyState icon={<ShieldAlert />} title="Your role does not include this section" description="Ask a Super Admin if you need it." />}
         </main>
         </div>
       </div>

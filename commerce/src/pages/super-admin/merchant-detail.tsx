@@ -7,7 +7,7 @@ import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
+import { EmptyState, ErrorState } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,6 +31,7 @@ import { toast } from '@/lib/toast'
 import { addMerchantNote, getMerchant, listEmployees, type MerchantDetail, setMerchantOwner, updateMerchant } from '@/services/platform'
 import { deleteMerchantUser } from '@/services/platform-data'
 import { merchantBranches } from '@/services/branches'
+import { PlatformPageSkeleton } from '@/features/platform/page-skeletons'
 
 /** Tabs from other modules, shown to employees who can view that module for this merchant. */
 const merchantTabs: Array<{ key: string; label: string; module: string; render: (m: MerchantDetail) => ReactNode }> = [
@@ -145,7 +146,7 @@ export default function MerchantDetailPage() {
   })
 
   if (detail.error) return <ErrorState error={detail.error} onRetry={() => detail.refetch()} />
-  if (!detail.data) return <LoadingState />
+  if (!detail.data) return <PlatformPageSkeleton />
   const d = detail.data
   const m = d.merchant
   const hasOwner = d.staff.some((s) => s.role === 'OWNER' && s.is_active)

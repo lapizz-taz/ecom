@@ -32,6 +32,7 @@ import {
 } from '@/services/channels'
 import { formatMoney } from '@/lib/format'
 import { BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const status = (store: string): Record<string, { label: string; tone: 'ok' | 'warn' | 'muted' }> => ({
   OK: { label: 'In step', tone: 'ok' }, PENDING: { label: 'Updating', tone: 'muted' }, MISMATCH: { label: `Changed in ${store}`, tone: 'warn' },
@@ -61,7 +62,7 @@ export default function StoreSyncPage() {
   const [state, update] = useUrlState({ channel: '', tab: 'activity' })
   const channelId = state.channel || shops[0]?.id || ''
 
-  if (channels.isLoading) return <LoadingState />
+  if (channels.isLoading) return <PageLoading />
   if (channels.error) return <ErrorState error={channels.error} onRetry={() => channels.refetch()} />
   if (!shops.length) {
     return (
@@ -95,7 +96,7 @@ function SyncBody({ channelId, shops, tab, onTab, onChannel }: {
     onError: (e) => toast.error(toUserMessage(e)),
   })
 
-  if (overview.isLoading) return <LoadingState />
+  if (overview.isLoading) return <LoadingState shape="figures" />
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   const o = overview.data!
   const diffs = o.items.filter((i) => i.difference !== null && i.difference !== 0 && i.status !== 'UNTRACKED')

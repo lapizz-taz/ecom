@@ -83,7 +83,7 @@ export default function CreditsPage() {
   const [archiving, setArchiving] = useState<CreditPackage | null>(null)
   const [threshold, setThreshold] = useState<string | null>(null)
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="figures" />
   const d = data.data
   const types = d.types.filter((t) => t.used_by)
   return (

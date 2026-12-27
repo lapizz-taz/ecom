@@ -37,7 +37,7 @@ export function SignupRequests() {
     onError: (e) => toast.error(e),
   })
   if (list.error) return <ErrorState error={list.error} />
-  if (!list.data) return <LoadingState />
+  if (!list.data) return <LoadingState shape="table" />
   const open = list.data.filter((r) => r.status === 'NEW' || r.status === 'CONTACTED')
   const shown = filter === 'open' ? open : list.data
   return (

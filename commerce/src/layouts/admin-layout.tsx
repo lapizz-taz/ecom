@@ -4,7 +4,6 @@ import {
 } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router'
-import { PageSkeleton } from '@/components/common/states'
 import { prefetchPage } from '@/routes/router'
 import { toast } from '@/lib/toast'
 import { BrandLoader, Logo, LogoMark } from '@/components/brand/logo'
@@ -33,6 +32,8 @@ import { AnnouncementBanner, AnnouncementsButton } from '@/features/shell/platfo
 import { MajorUpdateNotice } from '@/features/shell/major-update-notice'
 import { AppOnboarding, InstallAppDialog } from '@/features/shell/install-app'
 import { chingForOrders, orderSoundOn, unlockOrderSound } from '@/lib/order-sound'
+import { PageSkeleton } from '@/features/shell/page-skeletons'
+import { useDelayed } from '@/lib/use-delayed'
 import { WhatsNew } from '@/features/shell/whats-new'
 import { type AdminTheme, setAdminTheme, useAdminTheme, useAdminThemePreference } from '@/hooks/use-admin-theme'
 import { useStoreConfig } from '@/hooks/use-store-config'
@@ -294,17 +295,6 @@ function PermissionDenied() {
   )
 }
 
-/** True once `on` has held for `ms`; false at once when it stops. */
-function useDelayed(on: boolean, ms: number) {
-  const [late, setLate] = useState(false)
-  useEffect(() => {
-    if (!on) { setLate(false); return }
-    const t = setTimeout(() => setLate(true), ms)
-    return () => clearTimeout(t)
-  }, [on, ms])
-  return on && late
-}
-
 /**
  * Loads the code of admin pages before they are clicked: a link under the pointer or a finger (pointerover,
  * touchstart), and, once the app has been quiet for a moment, the menu's own pages one at a time. Code only; no data.
@@ -534,10 +524,11 @@ export default function AdminLayout() {
         <main className={cn('print-area w-full min-w-0 flex-1 p-3 sm:px-6 sm:py-6',
           fullHeight ? 'pb-3 sm:pb-6 in-data-[phone-bar]:pb-24 sm:in-data-[phone-bar]:pb-24' : 'pb-24 sm:pb-24')}>
           {/* Each page fades in when you move between menu items. */}
-          <div key={pageLoading ? 'loading' : location.pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
+          {/* Keyed by the page being opened, so its skeleton and then the page itself fade in once, not twice. */}
+          <div key={pageLoading ? navigation.location?.pathname : location.pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
             {access.access_mode === 'READ_ONLY' && <ReadOnlyBanner demo={access.view_only} />}
             {location.pathname.replace(/\/+$/, '') === '/admin' && !access.view_only && <RenewalBanner />}
-            {pageLoading ? <PageSkeleton /> : allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
+            {pageLoading ? <PageSkeleton path={navigation.location?.pathname} /> : allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
           </div>
         </main>
         </div>

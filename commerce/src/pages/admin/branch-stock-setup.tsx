@@ -6,7 +6,7 @@ import { FormDialog } from '@/components/common/form-dialog'
 import { PageHeader } from '@/components/common/page-header'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
+import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -17,6 +17,7 @@ import { formatNumber } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { type BranchStockRow, branchesOverview, branchStock, setBranchStock, transferStock } from '@/services/branches'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const PAGE = 50
 
@@ -54,7 +55,7 @@ export default function BranchStockSetupPage() {
   })
 
   if (overview.error || rows.error) return <ErrorState error={overview.error ?? rows.error} onRetry={() => { void overview.refetch(); void rows.refetch() }} />
-  if (!overview.data) return <LoadingState />
+  if (!overview.data) return <PageLoading />
   if (!overview.data.enabled) return <EmptyState title="Branch stock is off" description="Turn on Multi Warehouse / Branch Stock in Inventory → Branches first." />
 
   const valueOf = (r: BranchStockRow, branchId: string) => draft[branchId]?.[r.variant_id] ?? r.branches?.[branchId] ?? 0

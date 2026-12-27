@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare, PlugZap } from 'lucide-react'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { ErrorState, LoadingState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/features/auth/auth-context'
@@ -18,6 +18,7 @@ import { useUrlState } from '@/hooks/use-url-state'
 import { cn } from '@/lib/utils'
 import { aiInboxCounts, type AiTab } from '@/services/ai-assistant'
 import { type InboxFilters, type InboxPlatform, inboxOverview } from '@/services/inbox'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const QUEUES: AiTab[] = ['ALL', 'ACTIVE', 'ORDER_REQUEST', 'UNREPLIED', 'TICKET', 'RESOLVED', 'PREORDER', 'PAYMENT', 'SPAM']
 
@@ -91,7 +92,7 @@ export default function InboxPage() {
   const swipe = useSwipeBack(chatPane, () => back(true))
   const sendDraft = (text: string) => { setDraft(text); setMobilePanel(false) }
 
-  if (overview.isLoading) return <LoadingState />
+  if (overview.isLoading) return <PageLoading />
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   const channels = overview.data!.channels.filter((c) => c.status !== 'DISCONNECTED')
   const platforms = [...new Set(channels.map((c) => c.platform))] as InboxPlatform[]

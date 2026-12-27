@@ -37,6 +37,7 @@ import { variantsByIds } from '@/services/catalog'
 import { findCustomerByPhone } from '@/services/customers'
 import { adminQuote, createManualOrder, phoneCustomerRecord, setOrderSource } from '@/services/orders'
 import { BrandLogo, BrandLogoFor, BrandName } from '@/components/brand/brand-logo'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 // Web Orders → Incomplete (selling on Shopify or WooCommerce): a checkout opens on its own page, laid out like a web
 // order's (4 Dec 2026): the call card (Call, WhatsApp, Approve; the status with "What did the customer say?"), the
@@ -56,7 +57,7 @@ export default function IncompleteOrderPage() {
   const { id } = useParams()
   const draft = useQuery({ queryKey: ['abandoned-checkout-draft', id], enabled: !!id, queryFn: () => abandonedCheckoutDraft(id!) })
   if (draft.error) return <ErrorState error={draft.error} onRetry={() => draft.refetch()} />
-  if (!draft.data) return <LoadingState />
+  if (!draft.data) return <PageLoading />
   return <View key={draft.data.id} d={draft.data} />
 }
 

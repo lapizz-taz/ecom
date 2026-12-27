@@ -44,7 +44,7 @@ export function SignupOfferCard() {
     onSuccess: () => { toast.success('Offer saved'); setDraft(null); void queryClient.invalidateQueries({ queryKey: ['platform-settings'] }) },
   })
   if (settings.error) return <ErrorState error={settings.error} />
-  if (!draft) return <LoadingState />
+  if (!draft) return <LoadingState shape="form" />
   const editable = can('subscriptions', 'manage')
   const days = Number(draft.trial_days)
   const period = offerPeriod({ trial_months: Number(draft.trial_months) || 0, trial_days: days, first_price: null, first_periods: 1 })

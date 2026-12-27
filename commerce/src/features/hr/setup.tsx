@@ -56,7 +56,7 @@ export function ShiftManagement() {
   const shifts = useQuery({ queryKey: ['hr', 'shifts'], queryFn: listShifts })
   const employees = useQuery({ queryKey: ['hr', 'employees'], queryFn: listEmployees })
   const [editing, setEditing] = useState<Partial<Shift> | null>(null)
-  if (shifts.isLoading) return <LoadingState />
+  if (shifts.isLoading) return <LoadingState shape="table" />
   if (shifts.error) return <ErrorState error={shifts.error} onRetry={() => shifts.refetch()} />
   const staffOn = (id: string) => (employees.data ?? []).filter((e) => e.shift_id === id).length
   return (
@@ -120,7 +120,7 @@ export function DepartmentsSop() {
   const departments = useQuery({ queryKey: ['hr', 'departments'], queryFn: listDepartments })
   const [editDept, setEditDept] = useState<Partial<Department> | null>(null)
   const [editSop, setEditSop] = useState<Partial<Sop> | null>(null)
-  if (departments.isLoading) return <LoadingState />
+  if (departments.isLoading) return <LoadingState shape="cards" />
   if (departments.error) return <ErrorState error={departments.error} onRetry={() => departments.refetch()} />
   const manage = can('hr.manage')
   return (
@@ -243,7 +243,7 @@ function SopList({ departments, onEdit }: { departments: Department[]; onEdit: (
   const sops = useQuery({ queryKey: ['hr', 'sops'], queryFn: listSops })
   const [dept, setDept] = useState('all')
   const [reading, setReading] = useState<Sop | null>(null)
-  if (sops.isLoading) return <LoadingState />
+  if (sops.isLoading) return <LoadingState shape="list" />
   const list = (sops.data ?? []).filter((s) => dept === 'all' || s.department_id === dept || (dept === 'general' && !s.department_id))
   const deptName = (id: string | null) => departments.find((d) => d.id === id)?.name ?? 'All departments'
   return (
@@ -290,7 +290,7 @@ function SopList({ departments, onEdit }: { departments: Department[]; onEdit: (
 /** Today's checklist completion per checklist and person. */
 function ComplianceView() {
   const comp = useQuery({ queryKey: ['hr', 'compliance'], queryFn: () => checklistCompliance(), refetchInterval: 60_000 })
-  if (comp.isLoading) return <LoadingState />
+  if (comp.isLoading) return <LoadingState shape="table" />
   if (comp.error) return <ErrorState error={comp.error} onRetry={() => comp.refetch()} />
   if (!comp.data?.length) return <EmptyState icon={<CheckCheck />} title="No checklists yet" description="Create an SOP of type Checklist; staff in its department tick it off each day." />
   return (
@@ -532,7 +532,7 @@ export function HrSettingsView() {
   })
   const addHoliday = useMutation({ mutationFn: () => saveHoliday(hDate, hName), onSuccess: () => { toast.success('Holiday added'); setHDate(''); setHName(''); setAddingHoliday(false); invalidate(qc) }, onError })
   const toggleHoliday = useMutation({ mutationFn: (h: { holiday_date: string; name: string; is_active: boolean }) => saveHoliday(h.holiday_date, h.name, !h.is_active), onSuccess: () => invalidate(qc), onError })
-  if (settings.isLoading || !v) return <LoadingState />
+  if (settings.isLoading || !v) return <LoadingState shape="settings" />
   const edit = can('hr.manage')
   const set = (p: Partial<SettingsDraft>) => edit && setV({ ...v, ...p })
   const offDays = [0, 1, 2, 3, 4, 5, 6].filter((d) => !v.work_days.includes(d))

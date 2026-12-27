@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { GraduationCap } from 'lucide-react'
-import { ErrorState, LoadingState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { AiSetup } from '@/features/inbox/ai-setup'
 import { TrainingConfigCard } from '@/features/inbox/training-config'
 import { PublishBar, TrainingVersions } from '@/features/inbox/training-versions'
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import InboxTrainerPage from '@/pages/admin/inbox-trainer'
 import { SettingsTab, TestChat, useMedia } from '@/pages/admin/inbox-assistant'
 import { aiSettingsView, aiSetupView } from '@/services/ai-assistant'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const TABS = [
   ['plan', 'Training plan'],
@@ -28,7 +29,7 @@ export default function AiTrainerPage() {
   const wide = useMedia('(min-width: 1280px)')
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   const setup = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView, retry: false })
-  if (view.isLoading || setup.isLoading) return <LoadingState />
+  if (view.isLoading || setup.isLoading) return <PageLoading />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   const v = view.data!
   const setupDone = !setup.data || !!setup.data.done_at

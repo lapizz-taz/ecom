@@ -34,6 +34,7 @@ import {
 import { importCatalog } from '@/services/channels'
 import { BrandName } from '@/components/brand/brand-logo'
 import { Expand } from '@/components/ui/expand'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const TABS = [['setup', 'Setup'], ['settings', 'Settings'], ['training', 'Training'], ['try', 'Test'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
@@ -71,7 +72,7 @@ export default function InboxAssistantPage() {
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   // The setup (7 Dec 2026): the assistant is turned on only once the store has answered what it needs to know.
   const setup = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView, retry: false })
-  if (view.isLoading || setup.isLoading) return <LoadingState />
+  if (view.isLoading || setup.isLoading) return <PageLoading />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   const v = view.data!
   const setupDone = !setup.data || !!setup.data.done_at
@@ -487,7 +488,7 @@ function ApprovedAnswers({ manage }: { manage: boolean }) {
     onSuccess: () => { toast.success('Approved. It answers customers once you publish the training'); void qc.invalidateQueries({ queryKey: ['ai-examples'] }); void qc.invalidateQueries({ queryKey: ['ai-training'] }) },
     onError: (e) => toast.error(toUserMessage(e)),
   })
-  if (list.isLoading) return <LoadingState />
+  if (list.isLoading) return <LoadingState shape="list" />
   if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
   const items = (list.data ?? []).filter((e) => e.status !== 'SUGGESTED')
   return (
@@ -1013,7 +1014,7 @@ export function ActivityTab() {
   const runs = useQuery({ queryKey: ['ai-runs'], queryFn: () => aiRunsRecent(50), refetchInterval: 15_000 })
   const [open, setOpen] = useState<string | null>(null)
   const items = useMemo(() => (runs.data ?? []).filter((r) => !r.preview), [runs.data])
-  if (runs.isLoading) return <LoadingState />
+  if (runs.isLoading) return <LoadingState shape="list" />
   if (runs.error) return <ErrorState error={runs.error} onRetry={() => runs.refetch()} />
   if (!items.length) return <div className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">Nothing yet. Every answer the assistant gives shows here, with what it looked up.</div>
   return (

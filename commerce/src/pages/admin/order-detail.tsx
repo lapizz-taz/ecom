@@ -13,7 +13,7 @@ import { Can } from '@/components/common/permission-gate'
 import { ActivityTimeline } from '@/components/common/activity-timeline'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Money } from '@/components/common/money'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -62,6 +62,7 @@ import {
 import type { OrderStatus } from '@/types/domain'
 import { useDirectPrint } from '@/features/fulfillment/direct-print'
 import { Expand } from '@/components/ui/expand'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 type DialogName = 'payment' | 'refund' | 'retain' | 'courier' | 'shipment' | 'edit' | 'items' | 'return' | 'partial' | 'exchange' | 'exchange_return' | null
 
@@ -178,7 +179,7 @@ export default function OrderDetailPage() {
     },
   })
 
-  if (order.isLoading) return <LoadingState />
+  if (order.isLoading) return <PageLoading />
   if (order.error) return <ErrorState error={order.error} onRetry={() => order.refetch()} />
   if (!order.data) return <ErrorState error={new Error('NOT_FOUND: Order not found')} />
   const o = order.data

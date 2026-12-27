@@ -38,7 +38,7 @@ function Plans() {
   const [editing, setEditing] = useState<Plan | 'new' | null>(null)
   const [archiving, setArchiving] = useState<Plan | null>(null)
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="cards" />
   const { plans, features } = data.data
   const mrr = plans.reduce((s, p) => s + Number(p.mrr ?? 0), 0)
   const paying = plans.filter((p) => p.price > 0).reduce((s, p) => s + (p.subscribers ?? 0), 0)
@@ -112,7 +112,7 @@ function Addons() {
   const data = useQuery({ queryKey: ['platform-plans'], queryFn: listPlans })
   const [editing, setEditing] = useState<Addon | 'new' | null>(null)
   if (data.error) return <ErrorState error={data.error} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="table" />
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -200,7 +200,7 @@ function Rules() {
     onSuccess: () => { toast.success('Saved'); void queryClient.invalidateQueries({ queryKey: ['platform-settings'] }) },
   })
   if (settings.error) return <ErrorState error={settings.error} />
-  if (!settings.data) return <LoadingState />
+  if (!settings.data) return <LoadingState shape="settings" />
   const b = billing ?? Object.fromEntries(Object.entries(settings.data.billing?.value ?? {}).map(([k, v]) => [k, String(v)]))
   const r = rules ?? (settings.data.access_rules?.value ?? {}) as Record<string, AccessMode>
   const editable = can('settings', 'edit')

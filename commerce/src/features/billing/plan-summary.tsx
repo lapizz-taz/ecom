@@ -214,7 +214,7 @@ export function InvoicesCard({ plan: p }: { plan: MyPlan }) {
 export function PlanSummary({ compact }: { compact?: boolean }) {
   const plan = usePlan()
   if (plan.error) return <ErrorState error={plan.error} onRetry={() => plan.refetch()} />
-  if (!plan.data) return <LoadingState />
+  if (!plan.data) return <LoadingState shape="figures" />
   const p = plan.data
   return (
     <div className="space-y-4">

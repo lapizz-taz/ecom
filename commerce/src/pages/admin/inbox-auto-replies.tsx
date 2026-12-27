@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, FlaskConical, Loader2, Plus, ShieldCheck, Trash2, X, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ErrorState, LoadingState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -23,6 +23,7 @@ import {
   type AutoReplyInput, type AutoReplyRule, deleteAutoReply, inboxActivity, inboxAutomation, type InboxAutomation, inboxOverview,
   saveAutoReply, saveInboxSettings, toggleAutoReply, tryAutoReply,
 } from '@/services/inbox'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const TABS = [['rules', 'Auto Replies'], ['channels', 'Channels'], ['follow-up', 'Auto follow-up'], ['moderation', 'Moderation'], ['activity', 'Activity']] as const
 type Tab = (typeof TABS)[number][0]
@@ -50,7 +51,7 @@ export default function InboxAutoRepliesPage() {
   }, [params, setParams, manage])
 
   const refresh = () => void qc.invalidateQueries({ queryKey: ['inbox-automation'] })
-  if (data.isLoading) return <LoadingState />
+  if (data.isLoading) return <PageLoading />
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
   const a = data.data!
   const tab = s.tab as Tab

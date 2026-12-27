@@ -208,7 +208,7 @@ function LeadWorkspace({ leadId, busy: opening, onDone, onSkip }: { leadId: stri
     onError: (e) => toast.error(e),
   })
   const busy = save.isPending || opening
-  if (lead.isLoading) return <LoadingState />
+  if (lead.isLoading) return <LoadingState shape="form" />
   const l = lead.data
   if (!l) return <p className="text-sm text-muted-foreground">This checkout could not be loaded.</p>
   const items = (Array.isArray(l.items) ? l.items : []) as Array<{ name?: string; variant?: string | null; quantity?: number }>

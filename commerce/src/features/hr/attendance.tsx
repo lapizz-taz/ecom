@@ -47,7 +47,7 @@ export function AttendanceBoard({ date, tz }: { date: string; tz: string }) {
   const board = useQuery({ queryKey: ['hr', 'board', date], queryFn: () => attendanceBoard(date), refetchInterval: 60_000 })
   const rows = useMemo(() => (board.data ?? []).filter((r) => filter === 'all' || r.state === filter || (filter === 'LEAVE' && r.state === 'HOLIDAY')), [board.data, filter])
   const count = (k: BoardState) => (board.data ?? []).filter((r) => r.state === k).length
-  if (board.isLoading) return <LoadingState />
+  if (board.isLoading) return <LoadingState shape="table" />
   if (board.error) return <ErrorState error={board.error} onRetry={() => board.refetch()} />
   return (
     <div className="space-y-3">

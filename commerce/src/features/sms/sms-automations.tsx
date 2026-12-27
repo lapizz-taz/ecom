@@ -50,7 +50,7 @@ export function SmsAutomationsTab() {
     onSuccess: refresh,
   })
 
-  if (rules.isLoading) return <LoadingState />
+  if (rules.isLoading) return <LoadingState shape="settings" />
   const sorted = [...(rules.data ?? [])].sort((a, b) => (ORDER.get(a.event) ?? 99) - (ORDER.get(b.event) ?? 99))
 
   return (

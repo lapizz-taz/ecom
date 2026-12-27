@@ -19,6 +19,7 @@ import {
   autoTrainApprove, autoTrainEdit, autoTrainRun, autoTrainView, type AutoTrainDraft, type AutoTrainResult, type BuilderChange, builderChat,
 } from '@/services/ai-builder'
 import { describeBuilderChange } from '../../../../supabase/functions/_shared/ai/builder-changes.ts'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 /**
  * AI Messaging → AI Agent Builder (12 Dec 2026, at the owner's word): the AI sales agent set up by chatting. The builder
@@ -30,7 +31,7 @@ import { describeBuilderChange } from '../../../../supabase/functions/_shared/ai
 export default function AiBuilderPage() {
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   const setup = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView, retry: false })
-  if (view.isLoading || setup.isLoading) return <LoadingState />
+  if (view.isLoading || setup.isLoading) return <PageLoading />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   const v = view.data!
   const topics = builderTopics(setup.data ?? null, v)

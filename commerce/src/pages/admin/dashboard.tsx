@@ -10,7 +10,8 @@ import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
 import { percentChange } from '@/components/common/stat-card'
 import { StatusBadge } from '@/components/common/status-badge'
-import { CardsSkeleton, ErrorState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
+import { DashAttentionSkeleton, DashKpisSkeleton, DashRowsSkeleton, DashTilesSkeleton, DashWidgetsSkeleton } from '@/features/shell/page-skeletons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -263,7 +264,7 @@ function BusinessDashboard() {
         </div>
       </div>
 
-      {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <CardsSkeleton count={8} /> : (
+      {overview.error ? <ErrorState error={overview.error} onRetry={() => overview.refetch()} /> : !d ? <DashWidgetsSkeleton /> : (
         <>
           {editing && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-4 py-2.5 text-sm text-muted-foreground">
@@ -436,7 +437,7 @@ function NeedsAttention({ actions, loading }: { actions: DashboardOverview['acti
   return (
     <section aria-label="Needs your attention" className={cn(PANEL, 'min-w-0 flex-1 p-4')}>
       <h2 className="text-[15px] font-medium">Needs your attention</h2>
-      {!actions ? <CardsSkeleton count={2} /> : items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is waiting.</p> : (
+      {!actions ? <DashAttentionSkeleton /> : items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is waiting.</p> : (
         <ul className="-mx-2 mt-2">
           {items.map((x) => (
             <li key={x.label}>
@@ -469,7 +470,7 @@ function Tile({ label, value, hint, tone, to, onClick }: { label: string; value:
 }
 
 function BusinessOverview({ d, c, can, onProfit }: Ctx) {
-  if (!c) return <CardsSkeleton count={5} />
+  if (!c) return <DashTilesSkeleton />
   const f = c.finance
   const est = f?.estimate
   const returning = c.period.orders > 0 ? (100 * c.period.returning_orders) / c.period.orders : null
@@ -496,7 +497,7 @@ function BusinessOverview({ d, c, can, onProfit }: Ctx) {
 }
 
 function CourierOverview({ c }: { c: CommandCenter | undefined }) {
-  if (!c) return <CardsSkeleton count={3} />
+  if (!c) return <DashRowsSkeleton />
   if (c.couriers.length === 0) return <Empty>No parcels booked in this period.</Empty>
   const total = c.couriers.reduce((s, x) => s + x.total, 0)
   const stale = c.couriers.reduce((s, x) => s + x.stale, 0)
@@ -543,7 +544,7 @@ function CourierOverview({ c }: { c: CommandCenter | undefined }) {
 }
 
 function MarketingWidget({ c }: { c: CommandCenter | undefined }) {
-  if (!c?.sources) return <CardsSkeleton count={2} />
+  if (!c?.sources) return <DashRowsSkeleton n={2} />
   if (c.sources.length === 0) return <Empty>No orders in this period.</Empty>
   const revenue = c.sources.reduce((s, x) => s + toNumber(x.revenue), 0)
   return (
@@ -565,7 +566,7 @@ function MarketingWidget({ c }: { c: CommandCenter | undefined }) {
 }
 
 function RecentOrders({ c }: { c: CommandCenter | undefined }) {
-  if (!c) return <CardsSkeleton count={3} />
+  if (!c) return <DashRowsSkeleton />
   if (c.recent_orders.length === 0) return <Empty>No orders yet.</Empty>
   return (
     <ul className="divide-y text-sm">
@@ -584,7 +585,7 @@ function RecentOrders({ c }: { c: CommandCenter | undefined }) {
 }
 
 function RecentCustomers({ c }: { c: CommandCenter | undefined }) {
-  if (!c?.recent_customers) return <CardsSkeleton count={3} />
+  if (!c?.recent_customers) return <DashRowsSkeleton />
   if (c.recent_customers.length === 0) return <Empty>No customers yet.</Empty>
   return (
     <ul className="divide-y text-sm">
@@ -604,7 +605,7 @@ function RecentCustomers({ c }: { c: CommandCenter | undefined }) {
 
 /** The headline numbers for the period: one strip of four figures, each with its change against the period before. */
 function KpiStrip({ c, prev, finance, onProfit }: { c: CommandCenter | undefined; prev: CommandCenter | undefined; finance: boolean; onProfit: () => void }) {
-  if (!c) return <CardsSkeleton count={4} />
+  if (!c) return <DashKpisSkeleton />
   const cards: Array<{ label: string; value: string; delta: number | null; fallback: string; to?: string; onClick?: () => void }> = [
     { label: 'Sales', value: formatMoney(c.period.sales), delta: prev ? percentChange(c.period.sales, prev.period.sales) : null, fallback: `${formatMoney(c.today.sales)} today`, to: '/admin/orders' },
     { label: 'Orders', value: formatNumber(c.period.orders), delta: prev ? percentChange(c.period.orders, prev.period.orders) : null, fallback: `${formatNumber(c.today.orders)} today`, to: '/admin/orders/web' },

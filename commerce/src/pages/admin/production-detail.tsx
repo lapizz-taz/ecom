@@ -6,7 +6,7 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { PageHeader } from '@/components/common/page-header'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,6 +19,7 @@ import { formatDateTime, titleCase } from '@/lib/format'
 import { ORDER_STATUS, PRODUCTION_STATUS } from '@/lib/status'
 import { getProduction, updateProduction } from '@/services/production'
 import type { Enums } from '@/types/database'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 export default function ProductionDetailPage() {
   const { id = '' } = useParams()
@@ -35,7 +36,7 @@ export default function ProductionDetailPage() {
     mutationFn: () => updateProduction(id, { assigned_to: form.assigned_to || null, priority: form.priority, deadline: form.deadline || null, notes: form.notes || null }),
     onSuccess: () => { toast.success('Saved'); void queryClient.invalidateQueries({ queryKey: ['production'] }) },
   })
-  if (query.isLoading) return <LoadingState />
+  if (query.isLoading) return <PageLoading />
   if (query.error || !query.data) return <ErrorState error={query.error ?? new Error('NOT_FOUND: Not found')} />
   const p = query.data
   const editable = can('production.manage')

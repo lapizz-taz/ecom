@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { LogoMark } from '@/components/brand/logo'
-import { ErrorState, LoadingState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useUrlState } from '@/hooks/use-url-state'
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { TestChat } from '@/pages/admin/inbox-assistant'
 import { aiSettingsView } from '@/services/ai-assistant'
 import { trainingView, versionsNotInstalled } from '@/services/ai-training'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 /** What an owner tries before publishing: each scenario offers the questions customers ask in it. */
 export const SCENARIOS: Array<{ id: string; label: string; questions: string[] }> = [
@@ -32,7 +33,7 @@ export default function AiChatReplyPage() {
   const [s, update] = useUrlState({ version: 'draft', scenario: 'general' })
   const view = useQuery({ queryKey: ['ai-settings'], queryFn: aiSettingsView })
   const training = useQuery({ queryKey: ['ai-training'], queryFn: trainingView, retry: (n, e) => !versionsNotInstalled(e) && n < 2 })
-  if (view.isLoading) return <LoadingState />
+  if (view.isLoading) return <PageLoading />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   const v = view.data!
   const versions = training.data?.versions ?? []

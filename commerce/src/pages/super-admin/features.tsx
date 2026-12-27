@@ -30,7 +30,7 @@ function Catalogue() {
   const data = useQuery({ queryKey: ['platform-plans'], queryFn: listPlans })
   const [change, setChange] = useState<{ feature: Feature; patch: Partial<Pick<Feature, 'globally_enabled' | 'release_stage'>> } | null>(null)
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="table" />
   const manage = can('features', 'manage')
   const plansWith = (code: string) => data.data.plans.filter((p) => p.status === 'ACTIVE' && p.features[code]).map((p) => p.name)
   return (

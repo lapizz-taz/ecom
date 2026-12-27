@@ -157,7 +157,7 @@ export function TrainingVersions() {
     },
     onError: (e) => toast.error(toUserMessage(e)),
   })
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <LoadingState shape="list" />
   if (q.error || !q.data) {
     return versionsNotInstalled(q.error)
       ? <EmptyState icon={<History />} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />

@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
 import { type ReactNode, useState } from 'react'
-import { LoadingState } from '@/components/common/states'
+
 import { Button } from '@/components/ui/button'
 import { aiAccess, aiSetupView, type AiSetupView } from '@/services/ai-assistant'
 import { AiOnboarding } from './onboarding'
 import { started } from './steps'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 /**
  * Is AI Messaging still waiting to be set up? Until the setup is finished, or the AI was turned on (stores from before
@@ -26,7 +27,7 @@ export function useAiSetupState(enabled = true) {
 export function AiGate({ children }: { children: ReactNode }) {
   const { loading, locked, view } = useAiSetupState()
   const [open, setOpen] = useState(false)
-  if (loading) return <LoadingState />
+  if (loading) return <PageLoading />
   return (
     <>
       {locked && view ? <TurnOn view={view} onStart={() => setOpen(true)} /> : children}

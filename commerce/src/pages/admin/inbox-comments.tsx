@@ -6,7 +6,7 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { BulkBar } from '@/components/common/bulk-bar'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -31,6 +31,7 @@ import {
   inboxAutomation, inboxBulk, inboxOverview, inboxStaff, inboxThread, inboxUpdate, type InboxPlatform, refreshPost,
 } from '@/services/inbox'
 import { Expand } from '@/components/ui/expand'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const STATES: Array<{ value: CommentState; label: string }> = [
   { value: 'all', label: 'All' }, { value: 'awaiting', label: 'Awaiting reply' }, { value: 'replied', label: 'Replied' },
@@ -131,7 +132,7 @@ export default function InboxCommentsPage() {
     else toast.success('Nothing else is waiting here')
   }
 
-  if (overview.isLoading) return <LoadingState />
+  if (overview.isLoading) return <PageLoading />
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   const counts = overview.data!.counts
   const autoOn = (automation.data?.settings.auto_reply_channels.length ?? 0) > 0

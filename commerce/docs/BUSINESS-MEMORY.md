@@ -264,6 +264,17 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (Pathao, Steadfast, RedX, Fullfilio Delivery): each parcel's line appears as its turn comes, newest on top, the rest in
   one "N more waiting to upload" line (`book-courier-dialog.tsx`). First open: the workspace loader, then the skeleton,
   then the page.
+  Each page its own skeleton (27 Dec 2026, the owner: the same skeleton on every page, all at the top, "design a different
+  skeleton for each and every page"; on the work branch, not published; no SQL): every admin, AI Messaging and Super Admin
+  page has a loading screen in its own layout, cut to the real parts (`src/components/common/skeletons.tsx`: the title
+  line, the tab rows with the open tab in its place, the figure strips, tables with their columns, cards, forms, settings
+  rows), put together per page in `src/features/shell/page-skeletons.tsx` and `src/features/platform/page-skeletons.tsx`
+  (computer and phone). The same skeleton shows on the menu click (admin-layout; the Super Admin now too) and while the
+  page's first data loads (PageLoading in 30 pages), keyed by the page so it fades in once. Data tables keep their real
+  column headings while rows load, and loaders inside tabs and cards take the shape of their place (table, figures,
+  cards, form, settings); the dashboard's cards show their own shapes. `page-skeletons.test.ts` fails when a new page has
+  no skeleton. Compared side by side with each loaded page on the local copy (AI pages only while set up, Super Admin
+  pages from the code).
 - Faster app (24 Dec 2026, the owner: "find where Rust can be used and make our software fast"; no SQL needed to publish):
   measured first, nowhere did Rust pay (the waits are the network, the AI model and the database, and the slow spots
   were how the code was written). First page load 391 KB → 275 KB gzipped (the chart library no longer loads with every
