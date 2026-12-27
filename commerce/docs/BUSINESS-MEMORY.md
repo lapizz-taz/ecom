@@ -1962,8 +1962,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     to the Super Admin and its code step as before. No SQL; published 26 Dec 2026, live acd4bc3, its build passed.
   - One screen each way (26 Dec 2026, the owner: after Google "Loading your workspace", then "Loading your Super Admin",
     then the authenticator, then maybe "Loading your workspace" again; "Continue with Google, then the authenticator, then
-    Loading your Super Admin, then it loads"; and two screens with a shift when signing out; no SQL; on the work branch,
-    not published yet):
+    Loading your Super Admin, then it loads"; and two screens with a shift when signing out; no SQL; published 27 Dec
+    2026, live c9bba53, its build passed):
     - Sign-in: Clerk loaded the whole site again after a sign-in while the sign-in page had already moved on. Clerk now
       opens /admin and /super-admin pages in place (routerPush, `clerkInAppPath` in `clerk.tsx`); sign-in pages and any
       other page still load afresh. The admin and the Super Admin share the platform_me answer (same query key), so
