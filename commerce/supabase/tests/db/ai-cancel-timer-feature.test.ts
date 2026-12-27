@@ -267,7 +267,9 @@ describe('AI Messaging is a feature Super Admin switches per store', () => {
       const ownerA = await turnOn(db, [fbA])
       await turnOn(db, [fbB], other)
       await asSystem(db, null)
-      expect(await value<number>(db, `select count(*)::int from public.plans where not coalesce((features ->> 'ai_messaging')::boolean, false)`)).toBe(0)
+      // Since SQL 69 public Order Management plans have it only as an add-on; AI plans and hidden plans include it.
+      expect(await value<number>(db, `select count(*)::int from public.plans
+        where not coalesce((features ->> 'ai_messaging')::boolean, false) and not (product = 'ORDERS' and is_public)`)).toBe(0)
       await asUser(db, ownerA)
       expect(await value<{ allowed: boolean }>(db, `select public.ai_access()`)).toEqual({ allowed: true })
 

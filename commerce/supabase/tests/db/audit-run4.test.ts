@@ -136,7 +136,7 @@ describe('setup fee and plan changes', () => {
       const m = await signUp(db)
       await asSystem(db, null)
       const other = await one<{ code: string; price: number }>(db,
-        `select code, price from public.plans where status = 'ACTIVE' and is_public and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
+        `select code, price from public.plans where status = 'ACTIVE' and is_public and product = 'ORDERS' and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
       await asUser(db, m.id, m.email, m.merchant)
       const pc = await value<{ id: string; total: number }>(db, `select public.billing_choose_plan($1)`, [other.code])
       expect(Number(pc.total)).toBe(Number(other.price) + 1000)

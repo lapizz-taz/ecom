@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 20 Dec 2026.
+Last updated: 27 Dec 2026.
 
 ## What Fullfilio is
 
@@ -148,6 +148,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 | Pro | ৳5,990 | 20 staff · 10 stores · 900 products · 6,000 orders/month | + website API, external API, Cloud Calling (phone system) |
 | Founder | free, hidden | none | Everything. This is the original business on the platform. |
 
+- **Two products** (27 Dec 2026, the owner's word; SQL 69 `20261231005700_two_products.sql`, safe to run again, run
+  after SQL 68, handed to the owner as a copy page, to run after the screens are published; built on the work branch,
+  not published yet): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
+  Replies, Channels) and AI Messaging, each priced on its own:
+  - AI Messaging alone (like LazyChat): **AI Messaging Starter ৳5,000 / month (6,600 AI replies)**, **AI Messaging Pro
+    ৳7,000 / month (10,000 AI replies)** (plans AI_STARTER, AI_PRO, product AI; no trial, no new-business offer).
+  - Added to an Order Management plan: cheaper, as add-ons AI_STARTER_ADDON and AI_PRO_ADDON (the owner's choice). Their
+    prices are the owner's to give: SQL 69 makes them hidden at ৳0; Super Admin → Plans → Add-ons → Edit sets the price
+    and "On sale". Until then the website and Billing show no add-on price.
+  - Starter, Growth and Pro no longer include AI Messaging. Stores that had started the AI setup keep it (a store
+    exception, reason "Kept: …"; the owner's choice) until the platform team moves them; Founder keeps everything.
+  - The reply counts are shown, not counted: AI reply charging stays off as before (Super Admin → Credits → AI replies).
 - **Free trial** (used when the new-business offer is off): 2 days on Starter and Growth, 14 days on Pro.
 - **Product limit**: products added by hand stop at the limit. Products synced from Shopify or
   WooCommerce keep coming in, and the admin then shows an "over the limit" notice with a link to the plans.
@@ -1973,6 +1985,29 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Fullfilio's own staff (platform_staff, the Super Admin) is never switched off by a business's Deactivate or Delete (since 7 Dec
   2026: a store deleting the platform owner's login from its team on 6 Dec had locked them out of the Super Admin with "This
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
+
+**Order Management and AI Messaging, two products** (27 Dec 2026, the owner's word; SQL 69; built on the work branch,
+not published yet; prices under Pricing):
+- What a business sees follows its plan's product (`my_products`, `useMyProducts` in `src/features/billing/use-products.ts`):
+  - Order Management without AI Messaging: AI Messaging opens "Add AI Messaging to your plan" with the add-ons and "Add
+    to my plan" (owner and settings managers; `billing_addon_buy` raises an invoice for the days left in the current
+    period, paid by bKash, PayStation or SSLCommerz; once paid the add-on joins the plan and renews with it as its own
+    invoice line; one AI add-on at a time, changing it is the platform team's). Settings → Billing has an AI Messaging card.
+  - AI Messaging only: the admin is the AI Messaging workspace and nothing else (no main menu, no order buttons or alerts in
+    the top bar; any other page sends it to AI Messaging). Its menu has a "Your store" group: Pages and chats, Shopify or
+    WooCommerce, Products, Team, Plan and billing. Orders the AI takes open from AI Messaging → Orders. Server functions
+    for orders stay available (the AI needs them); courier booking, stock and finance are simply not in its menu.
+  - A plan change stays within the product (Billing lists only that product's plans; moving between them is the
+    platform team's, except before a new business's first payment).
+- Website: the home page's Pricing has a switch, Order Management | AI Messaging, with "Add AI Messaging to any plan" and
+  the add-on prices under the Order Management plans; a new page fullfilio.com/ai-messaging (in the menu and footer,
+  prerendered, in the sitemap and llms.txt): the sky hero with a chat drawn in code, what it does, three steps, the
+  Unified Inbox lists, the AI plans, questions. Sign-up (/start) asks first: Order Management, Order Management + AI, or
+  AI Messaging only; the WhatsApp request names the add-on (signup_requests.ai_addon).
+- Super Admin → Plans: each plan has a product (Order Management or AI Messaging) and AI replies a month; an add-on can
+  switch on AI Messaging and be put on sale.
+- Tests: `two-products.test.ts` (7, Postgres), the plan-change and sweep tests updated; pictures taken on the local copy
+  with sample add-on prices (৳3,500 and ৳5,000, for the pictures only).
 
 **Platform (Super Admin)**
 - An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an

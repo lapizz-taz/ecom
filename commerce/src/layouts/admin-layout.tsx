@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Bell, ClipboardCheck, Globe, LogOut, Menu, Monitor, MonitorSmartphone, Moon, Plus, RefreshCw, ScanBarcode, Search, ShieldAlert, Sun,
+  Bell, ClipboardCheck, Globe, Inbox, LogOut, Menu, Monitor, MonitorSmartphone, Moon, Plus, RefreshCw, ScanBarcode, Search, ShieldAlert, Sun,
 } from 'lucide-react'
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router'
@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { PhoneProvider } from '@/features/voicedrive/phone-context'
 import { CodWalletButton } from '@/features/finance/cod-wallet'
+import { aiOnlyPage, useMyProducts } from '@/features/billing/use-products'
 import { PhoneWidget } from '@/features/voicedrive/phone-widget'
 import { WorkdayLayer, WorkGate } from '@/features/hr/workday'
 import { approvals as ownApprovals, ownDeliverySettings } from '@/services/own-delivery'
@@ -362,8 +363,11 @@ export default function AdminLayout() {
     select: (me) => me != null,
   })
   const loaderLabel = useLoaderLabel('Loading your workspace…')
-  const hearsOrders = Boolean(access && can('orders.view') && !access.support_session)
-  const alerts = useNewOrderAlerts(Boolean(access && can('orders.view')), session?.user.id, hearsOrders)
+  // Order Management or AI Messaging (SQL 69): an AI Messaging business has no order lists, so no order alerts.
+  const products = useMyProducts(Boolean(access))
+  const aiOnly = products.aiOnly
+  const hearsOrders = Boolean(access && can('orders.view') && !access.support_session && !aiOnly)
+  const alerts = useNewOrderAlerts(Boolean(access && can('orders.view') && !aiOnly), session?.user.id, hearsOrders)
   useOrderSound(hearsOrders)
   const counts = useNavCounts(Boolean(access && can('orders.view')), Boolean(access && can('fraud.view')), Boolean(access && can('inbox.view')),
     Boolean(access && can('own_delivery.view')), Boolean(access && can('own_delivery.dispatch')))
@@ -483,6 +487,11 @@ export default function AdminLayout() {
             <Search /> <span className="hidden sm:inline">Search</span>
           </Button>
           {/* From the width of a laptop; on tablets the shortcuts ran past the screen edge (the menu and Search cover them). */}
+          {aiOnly ? (
+            <nav className="hidden items-center gap-0.5 lg:flex [&_[data-slot=button]]:text-foreground/75 [&_[data-slot=button]:hover]:text-foreground" aria-label="Shortcuts">
+              <Button variant="ghost" size="sm" asChild><Link to="/admin/ai/inbox"><Inbox /> Unified Inbox</Link></Button>
+            </nav>
+          ) : (
           <nav className="hidden items-center gap-0.5 lg:flex [&_[data-slot=button]]:text-foreground/75 [&_[data-slot=button]:hover]:text-foreground" aria-label="Shortcuts">
             {can('orders.view') && <Button variant="ghost" size="sm" asChild><Link to="/admin/search"><Search /> Search</Link></Button>}
             {can('orders.create') && <Button variant="ghost" size="sm" asChild><Link to="/admin/orders/new"><Plus /> New Order</Link></Button>}
@@ -490,15 +499,16 @@ export default function AdminLayout() {
             {can('orders.view') && <Button variant="ghost" size="sm" asChild><Link to="/admin/orders/approved"><ClipboardCheck /> Order List</Link></Button>}
             {can('orders.fulfill') && <Button variant="ghost" size="sm" asChild className="hidden xl:inline-flex"><Link to="/admin/scan"><ScanBarcode /> Scan</Link></Button>}
           </nav>
+          )}
           <div className="ml-auto flex items-center gap-0.5 [&>[data-slot=button][data-size=icon]]:rounded-md">
-            {can('orders.create') && (
+            {can('orders.create') && !aiOnly && (
               <Button size="icon" variant="ghost" asChild className="lg:hidden" aria-label="New order"><Link to="/admin/orders/new"><Plus /></Link></Button>
             )}
-            {can('finance.view') && <CodWalletButton />}
+            {can('finance.view') && !aiOnly && <CodWalletButton />}
             <AnnouncementsButton />
             <WhatsNew />
             <MajorUpdateNotice />
-            {can('orders.view') && (
+            {can('orders.view') && !aiOnly && (
               <Button variant="ghost" size="icon" className="relative" aria-label={alerts.unseen ? `${alerts.unseen} new orders` : 'New orders'}
                 onClick={() => { alerts.reset(); navigate('/admin/orders/web') }}>
                 <Bell />
@@ -532,7 +542,9 @@ export default function AdminLayout() {
           <div key={pageLoading ? navigation.location?.pathname : location.pathname} data-page-frame className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none">
             {access.access_mode === 'READ_ONLY' && <ReadOnlyBanner demo={access.view_only} />}
             {location.pathname.replace(/\/+$/, '') === '/admin' && !access.view_only && <RenewalBanner />}
-            {pageLoading ? <PageSkeleton path={navigation.location?.pathname} /> : allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
+            {/* An AI Messaging business opens only its workspace and the pages it sets itself up with (SQL 69). */}
+            {aiOnly && !aiOnlyPage(location.pathname) ? <Navigate to="/admin/ai" replace />
+              : pageLoading ? <PageSkeleton path={navigation.location?.pathname} /> : allowed ? <WorkGate><Outlet /></WorkGate> : <PermissionDenied />}
           </div>
         </main>
         </div>

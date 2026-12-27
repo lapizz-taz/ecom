@@ -30,7 +30,7 @@ describe('choosing a plan in Plan & Billing', () => {
   it('lists the plans, and changes the plan only once the gateway confirms the payment', () =>
     inTx(async (db) => {
       await asSystem(db, null)
-      const other = await value<string>(db, `select code from public.plans where status = 'ACTIVE' and is_public and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
+      const other = await value<string>(db, `select code from public.plans where status = 'ACTIVE' and is_public and product = 'ORDERS' and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
       const price = Number(await value(db, `select price from public.plans where code = $1`, [other]))
       const m = await owner(db)
 

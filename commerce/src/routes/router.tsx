@@ -318,6 +318,7 @@ const marketing: RouteObject[] = [
   { path: '/fullfilio', element: <Navigate to="/" replace /> },
   { path: '/login', element: <Navigate to="/admin/login" replace /> },
   { path: '/contact', errorElement: <RouteError />, ...page(() => import('@/pages/marketing/contact')) },
+  { path: '/ai-messaging', errorElement: <RouteError />, ...page(() => import('@/pages/marketing/ai-messaging')) },
   { path: '/blog', errorElement: <RouteError />, ...page(() => import('@/pages/marketing/blog')) },
   { path: '/blog/:slug', errorElement: <RouteError />, ...page(() => import('@/pages/marketing/blog-post')) },
   ...['/privacy', '/terms', '/data-deletion'].map((path) => ({ path, errorElement: <RouteError />, ...page(() => import('@/pages/marketing/legal')) })),

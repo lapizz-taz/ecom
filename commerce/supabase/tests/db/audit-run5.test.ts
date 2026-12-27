@@ -48,7 +48,7 @@ const feeLines = async (db: Db, merchant: string) => {
 const otherPlan = async (db: Db) => {
   await asSystem(db, null)
   return one<{ code: string; price: number }>(db,
-    `select code, price from public.plans where status = 'ACTIVE' and is_public and price > 0 and code <> 'GROWTH' order by price limit 1`)
+    `select code, price from public.plans where status = 'ACTIVE' and is_public and product = 'ORDERS' and price > 0 and code <> 'GROWTH' order by price limit 1`)
 }
 
 describe('setup fee on a plan change chosen before the renewal', () => {
