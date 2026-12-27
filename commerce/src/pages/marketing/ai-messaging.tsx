@@ -139,7 +139,7 @@ export default function AiMessagingPage() {
   const plans = q.data?.plans ?? []
   const addons = q.data?.addons ?? []
   const aiPlans = plans.filter((p) => p.product === 'AI')
-  useSiteHead('AI Messaging', aiPlans.map((p) => ({ name: p.name, price: Number(p.price), interval: p.billing_interval })))
+  useSiteHead('AI Messaging', aiPlans.map((p) => ({ name: p.name, price: Number(p.price), interval: p.billing_interval, product: 'AI' })))
   const pricing = useRef<HTMLElement>(null)
   useEffect(() => {
     const el = pricing.current

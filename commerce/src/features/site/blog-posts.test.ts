@@ -85,3 +85,34 @@ describe('the home page’s plans', () => {
     expect(app([{ name: 'Founder', price: 0, interval: 'MONTH' }]).offers).toBeUndefined()
   })
 })
+
+describe('two products in the structured data', () => {
+  const both = [
+    { name: 'Starter', price: 1600, interval: 'MONTH', product: 'ORDERS' },
+    { name: 'Pro', price: 5990, interval: 'MONTH', product: 'ORDERS' },
+    { name: 'AI Messaging Starter', price: 5000, interval: 'MONTH', product: 'AI' },
+    { name: 'AI Messaging Pro', price: 7000, interval: 'MONTH', product: 'AI' },
+  ]
+  const software = (path: string) => {
+    const graph = (siteHead(path, 'https://fullfilio.com', both)!.jsonld[0] as { '@graph': Array<Record<string, unknown>> })['@graph']
+    return graph.find((n) => n['@type'] === 'SoftwareApplication') as Record<string, unknown> | undefined
+  }
+
+  it('the home page lists Order Management only', () => {
+    expect(software('/')?.offers).toMatchObject({ lowPrice: 1600, highPrice: 5990, offerCount: 2 })
+  })
+
+  it('the AI Messaging page lists the AI plans, priced on that page', () => {
+    const app = software('/ai-messaging')!
+    expect(app).toMatchObject({ name: 'Fullfilio AI Messaging', url: 'https://fullfilio.com/ai-messaging' })
+    expect(app.offers).toMatchObject({ lowPrice: 5000, highPrice: 7000, offerCount: 2 })
+    const first = (app.offers as { offers: Array<{ url: string }> }).offers[0]
+    expect(first.url).toBe('https://fullfilio.com/ai-messaging#pricing')
+  })
+
+  it('offers from a file built before SQL 69 (no product) count as Order Management', () => {
+    const old = [{ name: 'Starter', price: 1600, interval: 'MONTH' }]
+    const graph = (siteHead('/ai-messaging', 'https://fullfilio.com', old)!.jsonld[0] as { '@graph': Array<Record<string, unknown>> })['@graph']
+    expect((graph.find((n) => n['@type'] === 'SoftwareApplication') as Record<string, unknown>).offers).toBeUndefined()
+  })
+})

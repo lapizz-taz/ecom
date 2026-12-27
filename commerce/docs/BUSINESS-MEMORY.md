@@ -149,8 +149,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 | Founder | free, hidden | none | Everything. This is the original business on the platform. |
 
 - **Two products** (27 Dec 2026, the owner's word; SQL 69 `20261231005700_two_products.sql`, safe to run again, run
-  after SQL 68, handed to the owner as a copy page, to run after the screens are published; screens published 27 Dec 2026,
-  live 1fd56bd, its build passed): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
+  after SQL 68, the copy with the add-on prices run on the live database by the owner, 27 Dec 2026, by their word, not
+  checked from here; screens published 27 Dec 2026, live 1fd56bd, its build passed): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
   Replies, Channels) and AI Messaging, each priced on its own:
   - AI Messaging alone (like LazyChat): **AI Messaging Starter ৳5,000 / month (6,600 AI replies)**, **AI Messaging Pro
     ৳7,000 / month (10,000 AI replies)** (plans AI_STARTER, AI_PRO, product AI; no trial, no new-business offer).
@@ -2012,6 +2012,10 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   switch on AI Messaging and be put on sale.
 - Tests: `two-products.test.ts` (7, Postgres), the plan-change and sweep tests updated; pictures taken on the local copy
   with sample add-on prices (৳3,500 and ৳5,000, for the pictures only).
+- Search data (27 Dec 2026, after SQL 69 made the AI plans public): the home page's structured data lists Order
+  Management's plans only, and fullfilio.com/ai-messaging has its own (SoftwareApplication "Fullfilio AI Messaging" with
+  the AI plans, priced at /ai-messaging#pricing). The build keeps each plan's product in offers.json; a file without it
+  counts as Order Management (`site-head.ts` AI_PAGE, `worker/storefront.ts`). Tests in `blog-posts.test.ts`.
 
 **Platform (Super Admin)**
 - An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an

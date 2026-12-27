@@ -7,6 +7,7 @@
 // addresses answer 301 to the one canonical address; an address the website does not have
 // answers 404. sitemap.xml, robots.txt and llms.txt list the public pages.
 import { siteHead, type SiteHead, type SiteOffer } from '../src/features/site/site-head.ts'
+export { AI_PAGE } from '../src/features/site/site-head.ts'
 import { SITE_NAME, SITE_PAGES, SITE_TAGLINE, siteFile, siteFileMark } from '../src/features/site/site-meta.ts'
 
 interface SiteEnv {
@@ -52,7 +53,7 @@ export function isCanonicalHost(url: URL, env: Pick<SiteEnv, 'PLATFORM_URL'>): b
   return url.hostname.toLowerCase() === platformHostname(env)
 }
 
-/** The page's head, or null when the website has no page at this address. The home page carries the plans' prices. */
+/** The page's head, or null when the website has no page at this address. The home and AI Messaging pages carry their plans' prices. */
 export function pageHead(url: URL, env: Pick<SiteEnv, 'PLATFORM_URL'>, offers?: SiteOffer[] | null): SiteHead | null {
   return siteHead(url.pathname, siteOrigin(env, url), offers ?? undefined)
 }
