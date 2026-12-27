@@ -62,15 +62,19 @@ values
    '{"ai_replies": 10000}'::jsonb, '{"ai_messaging": true, "shopify": true, "woocommerce": true}'::jsonb, 210)
 on conflict (code) do nothing;
 
--- The same two as add-ons to an Order Management plan. Their prices are the owner's to set (Super Admin → Plans →
--- Add-ons): they start hidden at ৳0 and show on the website and in Billing once made public with a price.
+-- The same two as add-ons to an Order Management plan, 20% less than on their own with the same replies (the owner left
+-- the price to us, 27 Dec 2026): ৳4,000 and ৳5,600 a month, on sale. Changed later in Super Admin → Plans → Add-ons.
 insert into public.plan_addons (code, name, description, price, grants, features, product, plan_code, is_public, sort_order, status)
 values
-  ('AI_STARTER_ADDON', 'AI Messaging Starter', 'AI Messaging added to your Order Management plan.', 0,
-   '{"ai_replies": 6600}'::jsonb, '{"ai_messaging": true}'::jsonb, 'AI', 'AI_STARTER', false, 200, 'ACTIVE'),
-  ('AI_PRO_ADDON', 'AI Messaging Pro', 'AI Messaging added to your Order Management plan, for busier pages.', 0,
-   '{"ai_replies": 10000}'::jsonb, '{"ai_messaging": true}'::jsonb, 'AI', 'AI_PRO', false, 210, 'ACTIVE')
+  ('AI_STARTER_ADDON', 'AI Messaging Starter', 'AI Messaging added to your Order Management plan.', 4000,
+   '{"ai_replies": 6600}'::jsonb, '{"ai_messaging": true}'::jsonb, 'AI', 'AI_STARTER', true, 200, 'ACTIVE'),
+  ('AI_PRO_ADDON', 'AI Messaging Pro', 'AI Messaging added to your Order Management plan, for busier pages.', 5600,
+   '{"ai_replies": 10000}'::jsonb, '{"ai_messaging": true}'::jsonb, 'AI', 'AI_PRO', true, 210, 'ACTIVE')
 on conflict (code) do nothing;
+-- The first copy of this SQL made them hidden at ৳0: price those now, unless someone has priced or shown them since.
+update public.plan_addons a set price = v.price, is_public = true
+from (values ('AI_STARTER_ADDON', 4000), ('AI_PRO_ADDON', 5600)) v(code, price)
+where a.code = v.code and a.price = 0 and not a.is_public;
 
 -- ---------------------------------------------------------------- 3. Features from add-ons
 -- merchant_entitlements: a feature an active add-on switches on counts like one the plan includes.

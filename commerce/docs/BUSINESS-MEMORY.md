@@ -149,14 +149,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 | Founder | free, hidden | none | Everything. This is the original business on the platform. |
 
 - **Two products** (27 Dec 2026, the owner's word; SQL 69 `20261231005700_two_products.sql`, safe to run again, run
-  after SQL 68, handed to the owner as a copy page, to run after the screens are published; built on the work branch,
-  not published yet): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
+  after SQL 68, handed to the owner as a copy page, to run after the screens are published; screens published 27 Dec 2026,
+  live 1fd56bd, its build passed): Order Management (Starter, Growth, Pro above, with the normal inbox: Messages, Comments, Auto
   Replies, Channels) and AI Messaging, each priced on its own:
   - AI Messaging alone (like LazyChat): **AI Messaging Starter ৳5,000 / month (6,600 AI replies)**, **AI Messaging Pro
     ৳7,000 / month (10,000 AI replies)** (plans AI_STARTER, AI_PRO, product AI; no trial, no new-business offer).
-  - Added to an Order Management plan: cheaper, as add-ons AI_STARTER_ADDON and AI_PRO_ADDON (the owner's choice). Their
-    prices are the owner's to give: SQL 69 makes them hidden at ৳0; Super Admin → Plans → Add-ons → Edit sets the price
-    and "On sale". Until then the website and Billing show no add-on price.
+  - Added to an Order Management plan: cheaper, as add-ons AI_STARTER_ADDON and AI_PRO_ADDON (the owner's choice), at
+    **৳4,000 / month (6,600 AI replies)** and **৳5,600 / month (10,000 AI replies)**, 20% less than on their own, on sale
+    (27 Dec 2026: the owner left the price to us, "whatever makes us a profit"). Why these: the same replies (the main
+    running cost) as on their own, and every bundle costs more than either product alone (the cheapest, Starter ৳1,600
+    + ৳4,000 = ৳5,600, against ৳5,000 for AI Messaging Starter alone). In SQL 69 (a first copy of SQL 69 made them hidden
+    at ৳0; running the new copy prices them and keeps a price set since). Changed in Super Admin → Plans → Add-ons → Edit.
+    The website shows "(20% less)" beside each add-on price and "20% less than on its own" under the plans.
   - Starter, Growth and Pro no longer include AI Messaging. Stores that had started the AI setup keep it (a store
     exception, reason "Kept: …"; the owner's choice) until the platform team moves them; Founder keeps everything.
   - The reply counts are shown, not counted: AI reply charging stays off as before (Super Admin → Credits → AI replies).
@@ -277,7 +281,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   one "N more waiting to upload" line (`book-courier-dialog.tsx`). First open: the workspace loader, then the skeleton,
   then the page.
   Each page its own skeleton (27 Dec 2026, the owner: the same skeleton on every page, all at the top, "design a different
-  skeleton for each and every page"; on the work branch, not published; no SQL): every admin, AI Messaging and Super Admin
+  skeleton for each and every page"; published 27 Dec 2026, live 4293744, its build passed; no SQL): every admin, AI Messaging and Super Admin
   page has a loading screen in its own layout, cut to the real parts (`src/components/common/skeletons.tsx`: the title
   line, the tab rows with the open tab in its place, the figure strips, tables with their columns, cards, forms, settings
   rows), put together per page in `src/features/shell/page-skeletons.tsx` and `src/features/platform/page-skeletons.tsx`
@@ -288,7 +292,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   no skeleton. Compared side by side with each loaded page on the local copy (AI pages only while set up, Super Admin
   pages from the code).
   Skeleton to page, smoothly (27 Dec 2026, the owner: when the page loads "it comes suddenly … a nice smooth animation";
-  on the work branch, not published; no SQL): when a skeleton gives way to its content, a copy of the skeleton fades
+  published 27 Dec 2026, live ba8c338, its build passed; no SQL): when a skeleton gives way to its content, a copy of the skeleton fades
   out where it stood (280 ms) while the content fades in, the page's sections rising 8 px one after another (340 ms,
   45 ms apart, at most 6 steps); table rows keep their own one-by-one entrance. One MutationObserver on the admin's and
   the Super Admin's main area does it for every page (`src/lib/skeleton-handoff.ts`, useSkeletonHandoff in both
@@ -448,8 +452,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   compares the money received (typed at Mark paid), expects cash paid at the door on a returned parcel (kept as income
   when paid out), and a wrong upload can be deleted until it is verified.
 - Your charges with each courier (24 Dec 2026, the owner: "every shop has its own deal"; SQL 62
-  `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, handed to the owner; the screens wait for
-  it): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
+  `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, run on the live database by the owner,
+  27 Dec 2026, by their word, not checked from here; published 27 Dec 2026, live a740871, its build passed): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
   for any other place, each extra kg, the weight it covers, a discount (% or ৳), the return charge (none, same as
   delivery, % or ৳) and the COD %, with a preview line (couriers.config.rates; `src/features/couriers/rate-card*`).
   A parcel booked on that courier gets the card's delivery and return charge as its estimate (trigger
@@ -1986,8 +1990,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   2026: a store deleting the platform owner's login from its team on 6 Dec had locked them out of the Super Admin with "This
   sign-in is switched off"; the ban was lifted by hand on 7 Dec).
 
-**Order Management and AI Messaging, two products** (27 Dec 2026, the owner's word; SQL 69; built on the work branch,
-not published yet; prices under Pricing):
+**Order Management and AI Messaging, two products** (27 Dec 2026, the owner's word; SQL 69; screens published 27 Dec
+2026, live 1fd56bd, its build passed; they work before SQL 69 is run, as before; prices under Pricing):
 - What a business sees follows its plan's product (`my_products`, `useMyProducts` in `src/features/billing/use-products.ts`):
   - Order Management without AI Messaging: AI Messaging opens "Add AI Messaging to your plan" with the add-ons and "Add
     to my plan" (owner and settings managers; `billing_addon_buy` raises an invoice for the days left in the current
@@ -2011,9 +2015,9 @@ not published yet; prices under Pricing):
 
 **Platform (Super Admin)**
 - An authenticator code for the Super Admin (26 Dec 2026, the owner: "an extra step to log in to the Super Admin: set up an
-  authenticator … must be required to log in … just for the Super Admin"; the screen published 26 Dec 2026, live 4cbd7a4;
-  SQL 68 `20261231005600_super_admin_authenticator.sql`, safe to run again, run after SQL 67, handed to the owner, to be run
-  now that the screen is published; until it is run the Super Admin asks for no code):
+  authenticator … must be required to log in … just for the Super Admin"; the screen published 26 Dec 2026, live 4cbd7a4, its build passed;
+  SQL 68 `20261231005600_super_admin_authenticator.sql`, safe to run again, run after SQL 67, run on the live database by the
+  owner, 26 Dec 2026, checked from outside: platform_staff_mfa_reset answers permission denied to a visitor):
   - Everyone who opens the Super Admin (every platform employee, not only the Super Admin role) enters the 6-digit code from
     an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password) after each sign-in. Store admins are not
     affected. It is Supabase Auth's own TOTP factor: once the code is entered the sign-in's token says aal2.
@@ -2036,7 +2040,7 @@ not published yet; prices under Pricing):
   - One screen each way (26 Dec 2026, the owner: after Google "Loading your workspace", then "Loading your Super Admin",
     then the authenticator, then maybe "Loading your workspace" again; "Continue with Google, then the authenticator, then
     Loading your Super Admin, then it loads"; and two screens with a shift when signing out; no SQL; published 27 Dec
-    2026):
+    2026, live c9bba53, its build passed):
     - Sign-in: Clerk loaded the whole site again after a sign-in while the sign-in page had already moved on. Clerk now
       opens /admin and /super-admin pages in place (routerPush, `clerkInAppPath` in `clerk.tsx`); sign-in pages and any
       other page still load afresh. The admin and the Super Admin share the platform_me answer (same query key), so

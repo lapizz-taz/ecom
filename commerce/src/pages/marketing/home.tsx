@@ -305,7 +305,7 @@ function Pricing() {
           })}
           {(q.isError || (q.isSuccess && !plans.length)) && <p className="text-[13px] text-(--s-muted)">Plans are being updated. <Link to="/start" className="text-(--s-fg) underline">Contact us</Link> to get started.</p>}
         </div>
-        <AiAddonLine addons={addons} />
+        <AiAddonLine addons={addons} plans={all} />
         {q.data?.order_fee && <p className="mt-6 text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
         </>}
       </div>

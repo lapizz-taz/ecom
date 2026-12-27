@@ -25,12 +25,16 @@ async function onPlan(db: Db, code: string) {
   await db.query(`update public.subscription_addons set ended_at = now() where merchant_id = $1 and ended_at is null`, [MERCHANT_1])
 }
 
-/** The add-ons on sale at the owner's prices (they start hidden at ৳0). */
+/** bKash on for paying the add-on's invoice (the add-ons themselves are on sale from SQL 69: ৳4,000 and ৳5,600). */
 async function addonsOnSale(db: Db) {
   await asSystem(db, null)
-  await db.query(`update public.plan_addons set is_public = true, price = 3000 where code = 'AI_STARTER_ADDON'`)
-  await db.query(`update public.plan_addons set is_public = true, price = 4500 where code = 'AI_PRO_ADDON'`)
   await db.query(`update public.platform_settings set value = jsonb_set(value, '{bkash,enabled}', 'true') where key = 'billing_gateways'`)
+}
+
+/** Take both add-ons off sale, as Super Admin's "On sale" switch does. */
+async function addonsHidden(db: Db) {
+  await asSystem(db, null)
+  await db.query(`update public.plan_addons set is_public = false where code in ('AI_STARTER_ADDON', 'AI_PRO_ADDON')`)
 }
 
 async function asOwner(db: Db) {
@@ -58,6 +62,12 @@ describe('two products', () => {
       expect(Number(await value(db, `select price from public.plans where code = 'AI_STARTER'`))).toBe(5000)
       expect(Number(await value(db, `select price from public.plans where code = 'AI_PRO'`))).toBe(7000)
       expect(await value(db, `select (limits ->> 'ai_replies')::int from public.plans where code = 'AI_STARTER'`)).toBe(6600)
+      // As add-ons: 20% less than on their own, same replies, on sale.
+      const addons = await value<Array<{ code: string; price: number; is_public: boolean; replies: number }>>(db,
+        `select jsonb_agg(jsonb_build_object('code', code, 'price', price, 'is_public', is_public, 'replies', (grants ->> 'ai_replies')::int) order by sort_order)
+         from public.plan_addons where code in ('AI_STARTER_ADDON', 'AI_PRO_ADDON')`)
+      expect(addons.map((a) => [a.code, Number(a.price), a.is_public, a.replies])).toEqual([
+        ['AI_STARTER_ADDON', 4000, true, 6600], ['AI_PRO_ADDON', 5600, true, 10000]])
     }))
 
   it('an Order Management store without the add-on has no AI; with a paid add-on it does, and renewals bill it', () =>
@@ -70,10 +80,10 @@ describe('two products', () => {
       expect(before).toMatchObject({ product: 'ORDERS', ai: { allowed: false, source: 'NONE', addon: null } })
       expect(before.offers.addons.map((a) => a.code)).toEqual(['AI_STARTER_ADDON', 'AI_PRO_ADDON'])
 
-      // The invoice covers the twenty days left of the thirty: two thirds of ৳3,000, in whole taka.
+      // The invoice covers the twenty days left of the thirty: two thirds of ৳4,000, in whole taka.
       const inv = await value<{ id: string; total: number }>(db, `select public.billing_addon_buy('ai_starter_addon')`)
-      expect(Number(inv.total)).toBeGreaterThanOrEqual(1999)
-      expect(Number(inv.total)).toBeLessThanOrEqual(2001)
+      expect(Number(inv.total)).toBeGreaterThanOrEqual(2666)
+      expect(Number(inv.total)).toBeLessThanOrEqual(2668)
       expect((await products(db)).pending).toMatchObject({ code: 'AI_STARTER_ADDON' })
       // Nothing changes until it is paid.
       expect(await aiOn(db)).toBe(false)
@@ -97,7 +107,7 @@ describe('two products', () => {
         lateral public._billing_invoice_for(s, s.current_period_end, s.current_period_end + interval '1 month') i
         where s.merchant_id = $1 and s.ended_at is null`, [MERCHANT_1])
       expect(lines.map((l) => l.kind)).toEqual(expect.arrayContaining(['plan', 'addon']))
-      expect(Number(lines.find((l) => l.kind === 'addon')?.amount)).toBe(3000)
+      expect(Number(lines.find((l) => l.kind === 'addon')?.amount)).toBe(4000)
     }))
 
   it('a store the platform team switched off stays off even with the add-on; a kept store has AI without one', () =>
@@ -112,7 +122,7 @@ describe('two products', () => {
       await asSystem(db, null)
       await db.query(`update public.merchant_features set enabled = false, reason = 'Off: test' where merchant_id = $1 and feature_code = 'ai_messaging'`, [MERCHANT_1])
       await db.query(`insert into public.subscription_addons (merchant_id, subscription_id, addon_id, price)
-        select $1, s.id, a.id, 3000 from public.subscriptions s, public.plan_addons a
+        select $1, s.id, a.id, 4000 from public.subscriptions s, public.plan_addons a
         where s.merchant_id = $1 and s.ended_at is null and a.code = 'AI_STARTER_ADDON'`, [MERCHANT_1])
       expect(await aiOn(db)).toBe(false)
       await asOwner(db)
@@ -140,6 +150,11 @@ describe('two products', () => {
   it('only the owner or settings managers buy it; hidden or unpriced add-ons are not sold', () =>
     inTx(async (db) => {
       await onPlan(db, 'GROWTH')
+      await addonsHidden(db)
+      await asOwner(db)
+      await expectError(db, `select public.billing_addon_buy('AI_STARTER_ADDON')`, [], /not available/)
+      await asSystem(db, null)
+      await db.query(`update public.plan_addons set is_public = true, price = 0 where code = 'AI_STARTER_ADDON'`)
       await asOwner(db)
       await expectError(db, `select public.billing_addon_buy('AI_STARTER_ADDON')`, [], /not available/)
       await addonsOnSale(db)
@@ -150,21 +165,22 @@ describe('two products', () => {
       await expectError(db, `select public.my_products()`, [], /permission denied/)
     }))
 
-  it('the website lists both products, the offer on Order Management only, and add-ons once priced', () =>
+  it('the website lists both products, the offer on Order Management only, and add-ons while on sale', () =>
     inTx(async (db) => {
       await asAnon(db)
-      type Options = { plans: Array<{ code: string; product: string; offer: unknown }>; addons: Array<{ code: string; plan_code: string; replies: number }> }
+      type Options = { plans: Array<{ code: string; product: string; offer: unknown }>; addons: Array<{ code: string; plan_code: string; replies: number; price: number }> }
       let o = await value<Options>(db, `select public.public_signup_options()`)
       expect(o.plans.find((p) => p.code === 'AI_STARTER')).toMatchObject({ product: 'AI', offer: null })
       expect(o.plans.find((p) => p.code === 'GROWTH')).toMatchObject({ product: 'ORDERS' })
-      expect(o.addons).toEqual([])
-      await addonsOnSale(db)
-      await asAnon(db)
-      o = await value<Options>(db, `select public.public_signup_options()`)
       expect(o.addons).toEqual([
         expect.objectContaining({ code: 'AI_STARTER_ADDON', plan_code: 'AI_STARTER', replies: 6600 }),
         expect.objectContaining({ code: 'AI_PRO_ADDON', plan_code: 'AI_PRO', replies: 10000 }),
       ])
+      expect(o.addons.map((a) => Number(a.price))).toEqual([4000, 5600])
+      await addonsHidden(db)
+      await asAnon(db)
+      o = await value<Options>(db, `select public.public_signup_options()`)
+      expect(o.addons).toEqual([])
     }))
 
   it('a WhatsApp sign-up request names the AI add-on with an Order Management plan, and ignores it with an AI plan', () =>

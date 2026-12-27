@@ -5,6 +5,13 @@ import type { SignupAddon, SignupPlan } from '@/services/onboarding'
 
 const taka = (n: number) => `৳${Number(n).toLocaleString('en-IN')}`
 
+/** How much less the add-on costs than the same plan on its own, in whole percent (0 when it is not cheaper). */
+export function addonSaving(addonPrice: number, planPrice: number | undefined): number {
+  if (!planPrice || planPrice <= 0) return 0
+  const s = Math.round((1 - Number(addonPrice) / Number(planPrice)) * 100)
+  return s > 0 ? s : 0
+}
+
 /** What every AI Messaging plan does; each line is a feature in the app. */
 export const AI_INCLUDES = [
   'Answers on Messenger, Instagram and WhatsApp',
@@ -39,7 +46,7 @@ export function AiPlanCards({ plans, addons, loading }: { plans: SignupPlan[]; a
             </div>
             <p className="mt-4"><span className="text-[36px] font-medium tracking-tight tabular-nums">{taka(p.price)}</span><span className="text-[13px] text-(--s-muted)"> / month on its own</span></p>
             {addon && (
-              <p className="mt-2 text-[13px] text-(--s-accent)">{taka(addon.price)} / month added to an Order Management plan</p>
+              <p className="mt-2 text-[13px] text-(--s-accent)">{taka(addon.price)} / month added to an Order Management plan{addonSaving(addon.price, p.price) > 0 && ` (${addonSaving(addon.price, p.price)}% less)`}</p>
             )}
             {p.description && <p className="mt-2 text-[13px] text-(--s-muted)">{p.description}</p>}
             <ul className="mt-6 flex-1 space-y-2 text-[13px] text-(--s-fg2)">
@@ -55,13 +62,16 @@ export function AiPlanCards({ plans, addons, loading }: { plans: SignupPlan[]; a
 }
 
 /** One line under the Order Management plans: AI Messaging can be added to any of them. */
-export function AiAddonLine({ addons }: { addons: SignupAddon[] }) {
+export function AiAddonLine({ addons, plans = [] }: { addons: SignupAddon[]; plans?: SignupPlan[] }) {
   const ai = addons.filter((a) => a.product === 'AI')
   if (!ai.length) return null
+  // One figure when every add-on saves the same share against its own plan.
+  const savings = [...new Set(ai.map((a) => addonSaving(a.price, plans.find((p) => p.code === a.plan_code)?.price)))]
+  const saving = savings.length === 1 ? savings[0] : 0
   return (
     <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-(--s-line) bg-(--s-panel) px-5 py-4 sm:flex-row sm:items-center">
       <p className="text-[13px] text-(--s-fg2)">
-        <span className="font-medium text-(--s-fg)">Add AI Messaging to any plan</span>{' '}
+        <span className="font-medium text-(--s-fg)">Add AI Messaging to any plan{saving > 0 && `, ${saving}% less than on its own`}</span>{' '}
         {ai.map((a, i) => <span key={a.code}>{i > 0 && ' · '}{a.name} {taka(a.price)} / month</span>)}
       </p>
       <Link to="/ai-messaging" className="shrink-0 text-[13px] font-medium text-(--s-accent) hover:underline">What AI Messaging does</Link>
