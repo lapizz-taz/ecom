@@ -154,9 +154,13 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   Replies, Channels) and AI Messaging, each priced on its own:
   - AI Messaging alone (like LazyChat): **AI Messaging Starter ৳5,000 / month (6,600 AI replies)**, **AI Messaging Pro
     ৳7,000 / month (10,000 AI replies)** (plans AI_STARTER, AI_PRO, product AI; no trial, no new-business offer).
-  - Added to an Order Management plan: cheaper, as add-ons AI_STARTER_ADDON and AI_PRO_ADDON (the owner's choice). Their
-    prices are the owner's to give: SQL 69 makes them hidden at ৳0; Super Admin → Plans → Add-ons → Edit sets the price
-    and "On sale". Until then the website and Billing show no add-on price.
+  - Added to an Order Management plan: cheaper, as add-ons AI_STARTER_ADDON and AI_PRO_ADDON (the owner's choice), at
+    **৳4,000 / month (6,600 AI replies)** and **৳5,600 / month (10,000 AI replies)**, 20% less than on their own, on sale
+    (27 Dec 2026: the owner left the price to us, "whatever makes us a profit"). Why these: the same replies (the main
+    running cost) as on their own, and every bundle costs more than either product alone (the cheapest, Starter ৳1,600
+    + ৳4,000 = ৳5,600, against ৳5,000 for AI Messaging Starter alone). In SQL 69 (a first copy of SQL 69 made them hidden
+    at ৳0; running the new copy prices them and keeps a price set since). Changed in Super Admin → Plans → Add-ons → Edit.
+    The website shows "(20% less)" beside each add-on price and "20% less than on its own" under the plans.
   - Starter, Growth and Pro no longer include AI Messaging. Stores that had started the AI setup keep it (a store
     exception, reason "Kept: …"; the owner's choice) until the platform team moves them; Founder keeps everything.
   - The reply counts are shown, not counted: AI reply charging stays off as before (Super Admin → Credits → AI replies).
@@ -448,8 +452,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   compares the money received (typed at Mark paid), expects cash paid at the door on a returned parcel (kept as income
   when paid out), and a wrong upload can be deleted until it is verified.
 - Your charges with each courier (24 Dec 2026, the owner: "every shop has its own deal"; SQL 62
-  `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, handed to the owner; the screens wait for
-  it; published 27 Dec 2026, live a740871, its build passed): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
+  `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, run on the live database by the owner,
+  27 Dec 2026, by their word, not checked from here; published 27 Dec 2026, live a740871, its build passed): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
   for any other place, each extra kg, the weight it covers, a discount (% or ৳), the return charge (none, same as
   delivery, % or ৳) and the COD %, with a preview line (couriers.config.rates; `src/features/couriers/rate-card*`).
   A parcel booked on that courier gets the card's delivery and return charge as its estimate (trigger
