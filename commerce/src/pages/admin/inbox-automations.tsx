@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Bot, Clock, Plus, Send, Tag, Trash2, UserRound, UsersRound, Workflow, X } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
-import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -24,6 +24,7 @@ import {
   type ConversationStatus, type FlowConditions, type FlowStep, type FlowsView, type FlowTrigger, type FlowTriggerType, inboxFlowDelete, inboxFlows,
   inboxFlowSave, inboxFlowToggle, inboxOverview, type InboxPlatform,
 } from '@/services/inbox'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const TRIGGERS: Record<FlowTriggerType, string> = {
   NEW_CHAT: 'A new chat starts',
@@ -99,7 +100,7 @@ export default function InboxAutomationsPage() {
     onError: (e) => toast.error(toUserMessage(e)),
   })
 
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <PageLoading />
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const v = q.data
   const head = (

@@ -44,7 +44,7 @@ export function CustomerMessageSettings({ canManage }: { canManage: boolean }) {
     onSuccess: (s) => { toast.success('Saved'); queryClient.setQueryData(['messaging-settings'], s) },
   })
 
-  if (settings.isLoading) return <LoadingState />
+  if (settings.isLoading) return <LoadingState shape="settings" />
   if (settings.error) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />
   const s = settings.data
   if (!s) return null

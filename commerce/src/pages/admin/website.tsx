@@ -75,7 +75,7 @@ function DomainsTab() {
     onError: (e) => toast.error(toUserMessage(e)),
   })
   const edit = can('settings.manage')
-  if (list.isLoading) return <LoadingState />
+  if (list.isLoading) return <LoadingState shape="list" />
   if (list.error) return <ErrorState error={list.error} onRetry={() => list.refetch()} />
   const domains = list.data?.domains ?? []
   const primary = domains.find((d) => d.is_primary)?.domain ?? null

@@ -328,7 +328,7 @@ export function Forecast({ data }: { data: Insights }) {
 }
 
 export function InsightsState({ loading, error, onRetry }: { loading: boolean; error: unknown; onRetry: () => void }) {
-  if (loading) return <LoadingState />
+  if (loading) return <LoadingState shape="table" />
   if (error) return <ErrorState error={error} onRetry={onRetry} />
   return null
 }

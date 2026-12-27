@@ -159,7 +159,7 @@ export function OrderFeePanel() {
   const [topUp, setTopUp] = useState<MerchantRef | null>(null)
   const [pricing, setPricing] = useState<Store | null>(null)
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="settings" />
   const d = data.data
   const canManage = can('credits', 'manage')
   return (

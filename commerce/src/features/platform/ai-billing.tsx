@@ -50,7 +50,7 @@ export function AiBillingPanel() {
   })
   const unlimited = useMutation({ mutationFn: (s: PlatformAiStore) => platformAiUnlimited(s.id, !s.unlimited), onSuccess: (v) => { done(v); toast.success('Saved') }, onError: (e) => toast.error(toUserMessage(e)) })
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
-  if (!q.data) return <LoadingState />
+  if (!q.data) return <LoadingState shape="table" />
   const v = q.data
   const h = health.data ?? null
   const allowed = (id: string) => h?.features[id] !== false

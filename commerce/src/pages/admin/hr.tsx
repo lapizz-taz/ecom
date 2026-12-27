@@ -78,7 +78,7 @@ function DashboardView() {
 function HistoryView() {
   const dash = useQuery({ queryKey: ['hr', 'dashboard'], queryFn: hrDashboard, refetchInterval: 60_000 })
   const me = useMyDay()
-  if (dash.isLoading) return <LoadingState />
+  if (dash.isLoading) return <LoadingState shape="figures" />
   if (dash.error || !dash.data) return <ErrorState error={dash.error} onRetry={() => dash.refetch()} />
   const d = dash.data
   const peak = Math.max(1, ...d.trend.map((x) => x.present + x.late + x.absent + x.leave))

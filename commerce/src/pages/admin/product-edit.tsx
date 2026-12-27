@@ -9,7 +9,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from '@/lib/toast'
 import { z } from 'zod'
 import { Field } from '@/components/common/field'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -26,6 +26,7 @@ import {
   type AdminProduct, addProductImageUrl, deleteProductImage, getAdminProduct, imageUrl, listCategories, reorderProductImages, saveCategory,
   saveProduct, uploadProductImage,
 } from '@/services/catalog'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const optionalNumber = z.union([z.literal(''), z.coerce.number().min(0)]).optional()
 
@@ -164,7 +165,7 @@ export default function ProductEditPage() {
     },
   })
 
-  if (!isNew && product.isLoading) return <LoadingState />
+  if (!isNew && product.isLoading) return <PageLoading />
   if (!isNew && (product.error || !product.data)) return <ErrorState error={product.error ?? new Error('NOT_FOUND: Product not found')} />
   const e = form.formState.errors
   const inventoryByVariant = new Map((product.data?.product_variants ?? []).map((v) => [v.id, v.inventory]))

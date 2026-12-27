@@ -52,7 +52,7 @@ export function GatewaysCard() {
   const [connecting, setConnecting] = useState<Code | null>(null)
   const [disconnecting, setDisconnecting] = useState<Code | null>(null)
   if (data.error) return <ErrorState error={data.error} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="cards" />
   const manage = data.data.can_manage
   return (
     <Card className="lg:col-span-2">

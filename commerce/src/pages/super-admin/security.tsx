@@ -88,7 +88,7 @@ function Approvals() {
 function Refusals() {
   const list = useQuery({ queryKey: ['platform-audit', 'denied'], queryFn: () => listPlatformAudit({ result: 'DENIED' }, 1, 100) })
   if (list.error) return <ErrorState error={list.error} />
-  if (!list.data) return <LoadingState />
+  if (!list.data) return <LoadingState shape="table" />
   if (!list.data.items.length) return <EmptyState title="No refused attempts recorded" />
   return (
     <Card className="gap-0 py-0">

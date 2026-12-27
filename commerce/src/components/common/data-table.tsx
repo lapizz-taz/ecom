@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { EmptyState, ErrorState, TableSkeleton } from './states'
+import { type SkCol, SkPhoneRows, SkTableRows } from './skeletons'
+import { EmptyState, ErrorState } from './states'
 
 export interface Column<T> {
   key: string
@@ -49,6 +50,16 @@ interface DataTableProps<T> {
  */
 const rowIn = (i: number) => ({ '--i': Math.min(i, 14) }) as CSSProperties
 
+/** A grey bar for each column while the rows load, about as wide as what the column shows (the owner, 27 Dec 2026: a
+ *  page's loading has its own shape, so the table keeps its headings and the rows keep their columns). */
+function loadingCols<T>(columns: Column<T>[]): SkCol[] {
+  return columns.map((c, i) => {
+    const words = typeof c.header === 'string' ? c.header.length : 8
+    const first = c.primary || i === 0
+    return { w: first ? 120 : Math.min(110, Math.max(40, words * 7)), right: c.align === 'right', two: first }
+  })
+}
+
 export function DataTable<T>({
   columns, rows, rowKey, loading, error, onRetry, empty, rowHref, onRowClick, selected, onSelectedChange, footer, className, mobileRow, alignTop,
 }: DataTableProps<T>) {
@@ -77,7 +88,25 @@ export function DataTable<T>({
 
   let body: ReactNode
   if (error) body = <ErrorState error={error} onRetry={onRetry} />
-  else if (loading && !rows) body = <TableSkeleton cols={Math.min(columns.length, 6)} />
+  else if (loading && !rows) {
+    body = (
+      <div role="status" aria-label="Loading…" aria-busy="true">
+        <span className="sr-only">Loading…</span>
+        <div className="hidden md:block">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                {selectable && <TableHead className="w-8"><Checkbox disabled aria-hidden tabIndex={-1} /></TableHead>}
+                {columns.map((c) => <TableHead key={c.key} className={cn(align(c.align), c.className)}>{c.header}</TableHead>)}
+              </TableRow>
+            </TableHeader>
+            <SkTableRows cols={loadingCols(columns)} rows={8} tall={alignTop} />
+          </Table>
+        </div>
+        <div className="md:hidden"><SkPhoneRows rows={6} check={selectable} /></div>
+      </div>
+    )
+  }
   else if (!rows?.length) body = empty ?? <EmptyState title="Nothing here yet" />
   else {
     body = (

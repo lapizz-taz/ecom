@@ -149,7 +149,7 @@ export function BuySection() {
   const credits = useMyCredits()
   if (billing.error) return <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
   if (credits.error) return <ErrorState error={credits.error} onRetry={() => credits.refetch()} />
-  if (!billing.data || !credits.data) return <LoadingState />
+  if (!billing.data || !credits.data) return <LoadingState shape="cards" />
   const b = billing.data
   const c = credits.data
   const bal = (code: string) => c.balances.find((x) => x.code === code)?.available ?? 0
@@ -189,7 +189,7 @@ export function PaymentHistory() {
   const billing = useMyBilling()
   const [receipt, setReceipt] = useState<string | null>(null)
   if (billing.error) return <ErrorState error={billing.error} onRetry={() => billing.refetch()} />
-  if (!billing.data) return <LoadingState />
+  if (!billing.data) return <LoadingState shape="table" />
   const rows = billing.data.payments
   return (
     <section>

@@ -6,7 +6,7 @@ import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
-import { LoadingState, Spinner } from '@/components/common/states'
+import { Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/features/auth/auth-context'
 import { formatNumber } from '@/lib/format'
 import { type AutoPickSettings, autoPickOverview, runAutoPick, saveAutoPick } from '@/services/order-tools'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 /** Auto Pick Orders: new web orders go straight to a call agent. */
 export default function AutoPickPage() {
@@ -33,7 +34,7 @@ export default function AutoPickPage() {
   const run = useMutation({ mutationFn: runAutoPick, onSuccess: (n) => { toast.success(n ? `${n} waiting orders assigned` : 'Nothing waiting to assign'); refresh() } })
 
   const o = overview.data
-  if (!o || !draft) return <LoadingState />
+  if (!o || !draft) return <PageLoading />
   const changed = JSON.stringify(draft) !== JSON.stringify(o.settings)
   const toggleAgent = (id: string, on: boolean) => setDraft({ ...draft, agent_ids: on ? [...draft.agent_ids, id] : draft.agent_ids.filter((x) => x !== id) })
 

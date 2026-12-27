@@ -29,7 +29,7 @@ export function RecordingSettings() {
     onError: (e) => toast.error((e as Error).message),
   })
 
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <LoadingState shape="settings" />
   if (q.error) {
     return notReady(q.error)
       ? <EmptyState icon={<Mic />} title="Recording and caller tune are not ready for your line yet" description="Please contact Fullfilio support." />

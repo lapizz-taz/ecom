@@ -181,7 +181,7 @@ function Check1({ ok, children }: { ok: boolean; children: ReactNode }) {
 export function SeoFields({ editor }: { editor: SeoEditorState }) {
   const { can } = useAuth()
   const { item, values, set, problems } = editor
-  if (editor.query.isLoading || (item && !values)) return <LoadingState label="Loading SEO…" className="py-8" />
+  if (editor.query.isLoading || (item && !values)) return <LoadingState shape="form" label="Loading SEO…" className="py-8" />
   if (editor.query.error || !item || !values) return <ErrorState error={editor.query.error ?? new Error('NOT_FOUND: that item does not exist')} onRetry={() => void editor.query.refetch()} className="py-8" />
   const canEdit = item.type === 'page' ? can('settings.manage') : can('products.manage')
   const mode = item.mode

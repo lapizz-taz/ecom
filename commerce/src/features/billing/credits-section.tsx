@@ -53,7 +53,7 @@ export function PayDialog({ title, amount, gateways, start, onClose }: {
 export function CreditBalances() {
   const data = useMyCredits()
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="cards" />
   const d = data.data
   const usage = { SMS: d.usage.sms, COURIER: d.usage.bd_courier }
   if (d.balances.length === 0) return null
@@ -146,7 +146,7 @@ export function CreditPackages({ type }: { type: CreditPackage['credit_type'] })
 export function CreditActivity() {
   const data = useMyCredits()
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="table" />
   const d = data.data
   return (
     <div className="grid gap-4 lg:grid-cols-2">

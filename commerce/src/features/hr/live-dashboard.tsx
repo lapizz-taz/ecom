@@ -26,7 +26,7 @@ export function LiveDashboardView() {
   const [date, setDate] = useState('')
   const [tab, setTab] = useState<'team' | 'timeline' | 'activity'>('team')
   const q = useQuery({ queryKey: ['hr', 'live', date], queryFn: () => liveDashboard(date || undefined), refetchInterval: date ? false : 60_000 })
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <LoadingState shape="figures" />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const d = q.data
   const t = d.tiles

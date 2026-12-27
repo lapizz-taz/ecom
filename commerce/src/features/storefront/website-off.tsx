@@ -4,12 +4,13 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LogoMark } from '@/components/brand/logo'
 import { BrandLogo, BrandLogoFor } from '@/components/brand/brand-logo'
-import { LoadingState } from '@/components/common/states'
+
 import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { cn } from '@/lib/utils'
 import { listChannels, type SalesChannel } from '@/services/channels'
 import type { StoreMode } from '@/types/domain'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 // The website Fullfilio builds (theme, SEO) is only seen when customers buy on it ("Where do customers buy?" in
 // Sales channels = Our store). A business selling on Shopify or WooCommerce, or with no website, has it closed:
@@ -190,7 +191,7 @@ export function WebsiteOffNotice({ page }: { page: Page }) {
 /** The page itself while customers buy on this website; otherwise the notice in its place. */
 export function WebsiteGate({ page, children }: { page: Page; children: ReactNode }) {
   const { own, known } = useWebsiteMode()
-  if (!known) return <LoadingState />
+  if (!known) return <PageLoading />
   if (!own) return <WebsiteOffNotice page={page} />
   return <>{children}</>
 }

@@ -179,7 +179,7 @@ export function ServerHealth() {
   const q = useServerHealth()
   const ago = useAgo(q.data?.last_seen_at)
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
-  if (!q.data) return <LoadingState />
+  if (!q.data) return <LoadingState shape="figures" />
   const d = q.data
   const h = d.health
   const host = h?.host

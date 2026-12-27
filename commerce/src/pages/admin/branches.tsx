@@ -24,6 +24,7 @@ import {
 } from '@/services/branches'
 import { listStaffUsers } from '@/services/users'
 import { isoDate } from '@/lib/dates'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const KIND: Record<BranchKind, { label: string; icon: typeof Store }> = { STORE: { label: 'Store', icon: Store }, WAREHOUSE: { label: 'Warehouse', icon: Warehouse } }
 const isoDay = (d: Date) => isoDate(d)
@@ -50,7 +51,7 @@ export default function BranchesPage() {
   })
 
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
-  if (!overview.data) return <LoadingState />
+  if (!overview.data) return <PageLoading />
   const o = overview.data
   return (
     <div className="space-y-4">

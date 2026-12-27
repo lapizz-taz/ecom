@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { cn } from '@/lib/utils'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
-import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -18,6 +18,7 @@ import { useStoreConfig } from '@/hooks/use-store-config'
 import { formatDateTime } from '@/lib/format'
 import { labelOrders, markLabelsPrinted } from '@/services/orders'
 import { getSettings } from '@/services/settings'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 
 /** Print shipping labels (or invoices) for one or many orders with the builder's design; every label print is recorded. */
@@ -69,7 +70,7 @@ export default function LabelsPage() {
   const start = () => (kind === 'label' && already.length ? setConfirmReprint(true) : print.mutate())
 
   if (!ids.length) return <EmptyState title="No orders selected" description="Select orders in the list and choose Print labels." />
-  if (orders.isLoading || settings.isLoading) return <LoadingState label="Preparing labels…" />
+  if (orders.isLoading || settings.isLoading) return <PageLoading />
   if (orders.error) return <ErrorState error={orders.error} onRetry={() => orders.refetch()} />
   const sheets = paper.sheet ? Math.ceil(printable.length / (paper.sheet.columns * paper.sheet.rows)) : printable.length
 

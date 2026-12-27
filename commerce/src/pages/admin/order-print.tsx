@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ErrorState, LoadingState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { formatDate, formatMoney, toNumber } from '@/lib/format'
 import { PAYMENT_METHOD } from '@/lib/status'
 import { getOrder } from '@/services/orders'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 /** Printable invoice and packing slip (PDF via the browser's print dialog). */
 export default function OrderPrintPage() {
@@ -14,7 +15,7 @@ export default function OrderPrintPage() {
   const packing = useLocation().pathname.endsWith('packing-slip')
   const { data: config } = useStoreConfig()
   const order = useQuery({ queryKey: ['order', id], queryFn: () => getOrder(id) })
-  if (order.isLoading) return <LoadingState />
+  if (order.isLoading) return <PageLoading />
   if (order.error || !order.data) return <ErrorState error={order.error ?? new Error('NOT_FOUND: Order not found')} />
   const o = order.data
   const shipment = o.shipments.find((s) => s.is_active)

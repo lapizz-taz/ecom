@@ -288,7 +288,7 @@ function PermissionMatrix() {
       void queryClient.invalidateQueries({ queryKey: ['my-access'] })
     },
   })
-  if (roles.isLoading || permissions.isLoading) return <LoadingState />
+  if (roles.isLoading || permissions.isLoading) return <LoadingState shape="table" />
   const roleList = roles.data ?? []
   const modules = [...new Set((permissions.data ?? []).map((p) => p.module))]
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Field } from '@/components/common/field'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -31,6 +31,7 @@ import {
   deleteSavedReply, disconnectChannel, type InboxChannel, type InboxPlatform, inboxConfig, inboxOverview, type MetaConnectKind, metaConnectStart, savedReplies,
   connectWhatsAppManually, importOldChats, removeChannel, saveSavedReply, setChannelComments,
 } from '@/services/inbox'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 type Filter = 'ALL' | InboxPlatform
 
@@ -91,7 +92,7 @@ export default function InboxChannelsPage() {
   const begin = (kind: MetaConnectKind) => (kind === 'WHATSAPP' ? setWaOpen(true) : guideSkipped() ? connect(kind) : setGuide(kind))
   const comments = useMutation({ mutationFn: ({ id, on }: { id: string; on: boolean }) => setChannelComments(id, on), onSuccess: refresh, onError })
 
-  if (overview.isLoading || config.isLoading) return <LoadingState />
+  if (overview.isLoading || config.isLoading) return <PageLoading />
   if (overview.error) return <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
   const ready = !!config.data?.ready
   const business = !!config.data?.business

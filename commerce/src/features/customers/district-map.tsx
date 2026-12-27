@@ -49,7 +49,7 @@ export function DistrictMap() {
     onError: (e) => toast.error((e as Error).message),
   })
 
-  if (stats.isLoading) return <LoadingState />
+  if (stats.isLoading) return <LoadingState shape="cards" />
   if (stats.error || !stats.data) return <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
   const t = stats.data.totals
   const sel = picked ? byName.get(picked) : undefined

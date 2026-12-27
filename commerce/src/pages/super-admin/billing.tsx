@@ -66,7 +66,7 @@ function Payments() {
     purpose: purpose === 'all' ? undefined : purpose, review: review || undefined, limit: PAGE, offset: page * PAGE }
   const d = useQuery({ queryKey: ['platform-billing', filters], queryFn: () => billingDashboard(filters), placeholderData: (p) => p })
   if (d.error) return <ErrorState error={d.error} onRetry={() => d.refetch()} />
-  if (!d.data) return <LoadingState />
+  if (!d.data) return <LoadingState shape="figures" />
   const t = d.data.totals
   return (
     <div className="space-y-4">
@@ -394,7 +394,7 @@ function Prices() {
     onError: err,
   })
   if (d.error) return <ErrorState error={d.error} onRetry={() => d.refetch()} />
-  if (!d.data || !form) return <LoadingState />
+  if (!d.data || !form) return <LoadingState shape="form" />
   const can = d.data.can_manage
   const set = (f: (c: BillingControls) => BillingControls) => setForm((c) => (c ? f(structuredClone(c)) : c))
   const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0))

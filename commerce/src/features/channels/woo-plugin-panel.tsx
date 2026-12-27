@@ -106,7 +106,7 @@ export function WooPluginPanel({ channelId }: { channelId: string }) {
   })
   const reveal = useMutation({ mutationFn: () => pluginCode(channelId), onSuccess: (r) => setCode(r.code), onError: (e) => toast.error(toUserMessage(e)) })
 
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <LoadingState shape="settings" />
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const o = q.data!
   const installed = !!o.plugin?.plugin_version

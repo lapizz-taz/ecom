@@ -109,7 +109,7 @@ function initial(v: AiSetupView, examples: AiExample[]): Draft {
 export function AiSetup() {
   const view = useQuery({ queryKey: ['ai-setup'], queryFn: aiSetupView })
   const examples = useQuery({ queryKey: ['ai-examples'], queryFn: aiExamples })
-  if (view.isLoading || examples.isLoading) return <LoadingState />
+  if (view.isLoading || examples.isLoading) return <LoadingState shape="form" />
   if (view.error) return <ErrorState error={view.error} onRetry={() => view.refetch()} />
   if (!view.data) return <p className="text-sm text-muted-foreground">The setup is not available yet.</p>
   return <Wizard v={view.data} examples={examples.data ?? []} />

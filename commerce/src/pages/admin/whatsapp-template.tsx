@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PageHeader } from '@/components/common/page-header'
-import { EmptyState, ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { EmptyState, ErrorState, Spinner } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -21,6 +21,7 @@ import { WhatsappStatusBadge, whatsappState } from '@/features/messaging/whatsap
 import { formatDateTime } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { getMessage, resetMessage, saveMessage, setMessageEnabled, setReplyButtons, submitWhatsapp, testWhatsapp, whatsappSettings } from '@/services/messaging'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const EXAMPLES = Object.fromEntries(WHATSAPP_VARIABLES.map((v) => [v.name, v.example]))
 // The order confirmation's default texts with and without the Confirm / Cancel buttons, in both languages.
@@ -124,7 +125,7 @@ export default function WhatsappTemplatePage() {
     })
   }
 
-  if (message.isLoading) return <LoadingState />
+  if (message.isLoading) return <PageLoading />
   if (message.error) return <ErrorState error={message.error} onRetry={() => message.refetch()} />
   if (!m || m.channel !== 'WHATSAPP') return <EmptyState icon={<MessageCircle className="size-5" />} title="Message not found" />
   const info = EVENT_INFO[m.event as MessageEvent]

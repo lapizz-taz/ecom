@@ -9,7 +9,7 @@ import { Field } from '@/components/common/field'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGroup } from '@/components/common/stat-card'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ import { FRAUD_DECISION, ORDER_STATUS, PAYMENT_CHANNEL, PAYMENT_STATUS, RISK_LEV
 import { customerSummary, getCustomer, updateCustomer } from '@/services/customers'
 import { searchOrders } from '@/services/orders'
 import type { OrderListItem } from '@/types/domain'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 export default function CustomerDetailPage() {
   const { id = '' } = useParams()
@@ -39,7 +40,7 @@ export default function CustomerDetailPage() {
     onSuccess: (_d, v) => { toast.success(v.status === 'BLOCKED' ? 'Customer blocked' : 'Customer unblocked'); refresh() },
   })
 
-  if (customer.isLoading) return <LoadingState />
+  if (customer.isLoading) return <PageLoading />
   if (customer.error || !customer.data) return <ErrorState error={customer.error ?? new Error('NOT_FOUND: Customer not found')} />
   const c = customer.data
   const finished = c.delivered_orders + c.cancelled_orders + c.returned_orders + c.failed_deliveries

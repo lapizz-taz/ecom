@@ -31,6 +31,7 @@ import { useMerchantFeatures } from '@/features/billing/use-features'
 import { ComingSoon } from '@/components/common/coming-soon'
 import { BrandLogo } from '@/components/brand/brand-logo'
 import { RecordingPlay, RecordingSettings } from '@/features/voicedrive/recording-settings'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const tk = (n: number | null | undefined, d = 2) => `${formatNumber(Number(n ?? 0), d)} tk`
 const TABS = ['package', 'agents', 'groups', 'audio', 'setup', 'missed', 'reports', 'admin'] as const
@@ -60,7 +61,7 @@ function VoiceDrivePbxPageContent() {
     void queryClient.invalidateQueries({ queryKey: ['vd-billing'] })
   }, [payment, params, queryClient])
 
-  if (page.isLoading) return <LoadingState />
+  if (page.isLoading) return <PageLoading />
   if (page.error) return <ErrorState error={page.error} onRetry={() => page.refetch()} />
   const ov = page.data?.overview.result
   if (!ov) return <ErrorState error={new Error(page.data?.overview.error?.message ?? 'Cloud Calling is not available')} onRetry={() => page.refetch()} />
@@ -310,7 +311,7 @@ function AgentsTab({ ov }: { ov: Overview }) {
     onError: (e) => toast.error((e as Error).message),
   })
   const remove = useMutation({ mutationFn: pbx.removeAgent, onSuccess: () => { toast.success('Agent removed'); refresh() }, onError: (e) => toast.error((e as Error).message) })
-  if (agents.isLoading) return <LoadingState />
+  if (agents.isLoading) return <LoadingState shape="table" />
   if (agents.error) return <ErrorState error={agents.error} onRetry={() => agents.refetch()} />
   const data = agents.data!
   const groupName = (id: string | null) => groups.data?.find((g) => g.id === id)?.name ?? groups.data?.find((g) => g.isDefault)?.name ?? 'Default'
@@ -535,7 +536,7 @@ function MissedTab() {
   const { dial, canCall } = usePhone()
   const missed = useQuery({ queryKey: ['vd-missed'], queryFn: () => pbx.getRecentMissedInboundCalls(100), refetchInterval: 15_000 })
   const callBack = useMutation({ mutationFn: (c: CallRecord) => dial({ phone: c.customerPhone ?? '', callbackOf: c.id }), onError: (e) => toast.error((e as Error).message) })
-  if (missed.isLoading) return <LoadingState />
+  if (missed.isLoading) return <LoadingState shape="table" />
   if (missed.error) return <ErrorState error={missed.error} onRetry={() => missed.refetch()} />
   const items = missed.data?.items ?? []
   return (

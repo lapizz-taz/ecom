@@ -39,7 +39,7 @@ export default function LiveSellingPage() {
 function Sessions({ onOpen }: { onOpen: (id: string) => void }) {
   const list = useQuery({ queryKey: ['live-list'], queryFn: liveList })
   const [starting, setStarting] = useState(false)
-  if (list.isLoading) return <LoadingState />
+  if (list.isLoading) return <LoadingState shape="cards" />
   if (list.error) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />
   const d = list.data!
   const active = d.sessions.filter((x) => x.status === 'ACTIVE')
@@ -233,7 +233,7 @@ function SessionView({ id }: { id: string }) {
     onError: (e) => toast.error(toUserMessage(e)),
   })
   const shown = useMemo(() => (view.data?.claims ?? []).filter((c) => filter === 'ALL' || c.status === filter), [view.data, filter])
-  if (view.isLoading) return <LoadingState />
+  if (view.isLoading) return <LoadingState shape="figures" />
   if (view.error) return <ErrorState error={view.error} onRetry={() => void view.refetch()} />
   const d = view.data!
   const s = d.session

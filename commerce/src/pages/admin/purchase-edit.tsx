@@ -7,7 +7,7 @@ import { toast } from '@/lib/toast'
 import { Field } from '@/components/common/field'
 import { Money } from '@/components/common/money'
 import { PageHeader } from '@/components/common/page-header'
-import { ErrorState, LoadingState, Spinner } from '@/components/common/states'
+import { ErrorState, Spinner } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,6 +26,7 @@ import { clearPurchasePrefill, inventoryInsights, readPurchasePrefill } from '@/
 import type { Enums } from '@/types/database'
 import { PO_STATUS, SETTLEMENT } from './purchases'
 import { isoDate } from '@/lib/dates'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 interface Line { variant_id: string; label: string; quantity: number; unit_cost: number }
 
@@ -75,7 +76,7 @@ export default function PurchaseEditPage() {
   })
   const setStatus = useMutation({ mutationFn: (s: Enums<'purchase_status'>) => setPurchaseOrderStatus(id!, s), onSuccess: refresh })
 
-  if (!isNew && po.isLoading) return <LoadingState />
+  if (!isNew && po.isLoading) return <PageLoading />
   if (!isNew && (po.error || !po.data)) return <ErrorState error={po.error ?? new Error('NOT_FOUND: Purchase order not found')} />
   const d = po.data
   const editable = can('purchases.manage') && (isNew || ['DRAFT', 'ORDERED'].includes(d!.status)) && !(d?.purchase_order_items.some((i) => i.received_quantity > 0))

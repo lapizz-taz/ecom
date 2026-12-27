@@ -2,13 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/states'
+import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useStoreConfig } from '@/hooks/use-store-config'
 import { formatDateTime, formatMoney, toNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ProductThumb } from '@/components/common/product-thumb'
 import { labelOrders, linePictures } from '@/services/orders'
+import { PageLoading } from '@/features/shell/page-skeletons'
 
 const MAX = 200
 
@@ -44,7 +45,7 @@ export default function OrderSheetsPage() {
   }, [orders.data, pictures.data])
 
   if (!ids.length) return <EmptyState title="Nothing selected" description="Select orders in Approved Orders, then choose Actions → Picking or Sheet." />
-  if (orders.isLoading) return <LoadingState />
+  if (orders.isLoading) return <PageLoading />
   if (orders.error) return <ErrorState error={orders.error} />
   const list = orders.data ?? []
   const units = picking.reduce((s, l) => s + l.qty, 0)

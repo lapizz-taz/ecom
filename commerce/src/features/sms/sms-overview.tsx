@@ -32,7 +32,7 @@ export function SmsOverviewTab() {
   const initial = rangeFor('30d')
   const [state, update] = useUrlState({ from: initial.from, to: initial.to })
   const overview = useSmsOverview(state.from, state.to)
-  if (overview.isLoading) return <LoadingState />
+  if (overview.isLoading) return <LoadingState shape="figures" />
   if (!overview.data) return <EmptyState title="Could not load SMS" description={(overview.error as Error | null)?.message} />
   const { totals, settings } = overview.data
   const reported = totals.delivered + totals.undelivered

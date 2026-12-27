@@ -14,7 +14,7 @@ import { aiBroadcasts, BROADCAST_STATUS, pagesNotInstalled } from '@/services/ai
 /** Every broadcast with how many it reached and how many answered. */
 function BroadcastReport() {
   const q = useQuery({ queryKey: ['ai-broadcasts'], queryFn: aiBroadcasts, retry: false })
-  if (q.isLoading) return <LoadingState />
+  if (q.isLoading) return <LoadingState shape="table" />
   if (q.error) return pagesNotInstalled(q.error) ? <p className="text-sm text-muted-foreground">This page is not ready for your store yet. Please contact Fullfilio support.</p> : <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const sent = q.data!.broadcasts.filter((b) => b.status !== 'DRAFT')
   const sum = (k: 'audience' | 'sent' | 'replied' | 'failed' | 'skipped') => sent.reduce((n, b) => n + b.counts[k], 0)

@@ -43,7 +43,7 @@ export function OnboardingCard() {
     onError: (e) => toast.error(e),
   })
   if (settings.error) return <ErrorState error={settings.error} />
-  if (!draft) return <LoadingState />
+  if (!draft) return <LoadingState shape="form" />
   const editable = can('subscriptions', 'manage')
   const set = (patch: Partial<OnboardingSettings>) => setDraft({ ...draft, ...patch })
   const Option = ({ value, icon: Icon, title, text }: { value: OnboardingSettings['method']; icon: typeof CreditCard | ((p: { className?: string }) => ReactNode); title: string; text: string }) => (
@@ -99,7 +99,7 @@ export function PendingActivations() {
     onError: (e) => toast.error(e),
   })
   if (list.error) return <ErrorState error={list.error} />
-  if (!list.data) return <LoadingState />
+  if (!list.data) return <LoadingState shape="table" />
   return (
     <Card className="lg:col-span-2">
       <CardHeader>

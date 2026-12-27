@@ -187,7 +187,7 @@ export function LabelBuilder() {
   }
 
   if (setting.query.error) return <ErrorState error={setting.query.error} onRetry={() => setting.query.refetch()} />
-  if (!draft) return <LoadingState />
+  if (!draft) return <LoadingState shape="cards" />
   const sel = template.blocks.find((b) => b.uid === selected) ?? null
   const issues = review(template, overflow)
   const canEdit = setting.canEdit

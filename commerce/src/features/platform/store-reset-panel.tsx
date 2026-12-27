@@ -74,7 +74,7 @@ export function StoreResetPanel({ detail }: { detail: MerchantDetail }) {
     },
   })
   if (data.error) return <ErrorState error={data.error} onRetry={() => data.refetch()} />
-  if (!data.data) return <LoadingState />
+  if (!data.data) return <LoadingState shape="settings" />
   const d = data.data
   const exportReady = !!d.export_valid_until && new Date(d.export_valid_until) > new Date()
   const canReset = detail.can.manage

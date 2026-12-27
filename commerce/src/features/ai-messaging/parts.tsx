@@ -22,7 +22,7 @@ export function PageHead({ icon, title, description, children }: { icon: ReactNo
  * `sql` names the database update the page needs, for us only: shops are told to contact support.
  */
 export function Waiting({ loading, error, onRetry, icon }: { loading: boolean; error: unknown; onRetry: () => void; icon: ReactNode; sql?: string }) {
-  if (loading) return <LoadingState />
+  if (loading) return <LoadingState shape="figures" />
   return pagesNotInstalled(error)
     ? <EmptyState icon={icon} title="This page is not ready for your store yet" description="Please contact Fullfilio support." />
     : <ErrorState error={error} onRetry={onRetry} />
