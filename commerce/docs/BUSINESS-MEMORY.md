@@ -424,7 +424,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   when paid out), and a wrong upload can be deleted until it is verified.
 - Your charges with each courier (24 Dec 2026, the owner: "every shop has its own deal"; SQL 62
   `20261231005000_courier_rate_card.sql`, safe to run again, run after SQL 61, handed to the owner; the screens wait for
-  it): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
+  it; published 27 Dec 2026, live a740871, its build passed): Settings → Couriers → edit a courier → "Your charges with this courier": a delivery charge per delivery zone and
   for any other place, each extra kg, the weight it covers, a discount (% or ৳), the return charge (none, same as
   delivery, % or ৳) and the COD %, with a preview line (couriers.config.rates; `src/features/couriers/rate-card*`).
   A parcel booked on that courier gets the card's delivery and return charge as its estimate (trigger
