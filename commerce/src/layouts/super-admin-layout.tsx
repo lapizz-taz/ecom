@@ -8,6 +8,7 @@ import { useLoaderLabel } from '@/features/auth/signing-in'
 import { Link, Navigate, NavLink, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/common/states'
 import { PlatformPageSkeleton } from '@/features/platform/page-skeletons'
+import { useSkeletonHandoff } from '@/lib/skeleton-handoff'
 import { useDelayed } from '@/lib/use-delayed'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -140,6 +141,9 @@ function Panel() {
   const location = useLocation()
   const navigation = useNavigation()
   const pageLoading = useDelayed(navigation.state === 'loading' && !!navigation.location && navigation.location.pathname !== location.pathname, 120)
+  // A page's skeleton and its content crossfade instead of the content cutting in (27 Dec 2026).
+  const [mainArea, setMainArea] = useState<HTMLElement | null>(null)
+  useSkeletonHandoff(mainArea)
   const matches = useMatches()
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
@@ -213,7 +217,7 @@ function Panel() {
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
         <div aria-hidden className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-shell lg:block" />
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-md lg:border lg:shadow-xs">
+        <div ref={setMainArea} className="flex min-h-dvh min-w-0 flex-1 flex-col bg-background lg:min-h-[calc(100dvh-1rem)] lg:rounded-md lg:border lg:shadow-xs">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md sm:px-5 lg:top-2 lg:rounded-t-md">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Menu"><Menu /></Button>
           <LogoMark className="size-7 lg:hidden" />
@@ -263,7 +267,7 @@ function Panel() {
           </div>
         )}
         {/* A menu click whose page code is still on its way shows that page's skeleton (after 120 ms), as in the admin. */}
-        <main key={pageLoading ? navigation.location?.pathname : location.pathname} data-stack-tables className="w-full min-w-0 flex-1 px-3 py-5 pb-24 duration-300 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none sm:px-6 sm:py-6">
+        <main key={pageLoading ? navigation.location?.pathname : location.pathname} data-page-frame data-stack-tables className="w-full min-w-0 flex-1 px-3 py-5 pb-24 duration-300 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none sm:px-6 sm:py-6">
           {pageLoading ? <PlatformPageSkeleton path={navigation.location?.pathname} />
             : allowed ? <Outlet /> : <EmptyState icon={<ShieldAlert />} title="Your role does not include this section" description="Ask a Super Admin if you need it." />}
         </main>

@@ -90,7 +90,7 @@ export function DataTable<T>({
   if (error) body = <ErrorState error={error} onRetry={onRetry} />
   else if (loading && !rows) {
     body = (
-      <div role="status" aria-label="Loading…" aria-busy="true">
+      <div role="status" aria-label="Loading…" aria-busy="true" data-skeleton>
         <span className="sr-only">Loading…</span>
         <div className="hidden md:block">
           <Table>

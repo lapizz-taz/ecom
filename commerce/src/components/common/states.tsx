@@ -20,7 +20,7 @@ export type LoadingShape = 'list' | 'table' | 'cards' | 'figures' | 'form' | 'se
  */
 export function LoadingState({ label = 'Loading…', className, shape = 'list' }: { label?: string; className?: string; shape?: LoadingShape }) {
   return (
-    <div className={cn('py-2', className)} role="status" aria-label={label} aria-busy="true">
+    <div className={cn('py-2', className)} role="status" aria-label={label} aria-busy="true" data-skeleton>
       <span className="sr-only">{label}</span>
       {shape === 'table' ? <SkTable cols={[{ w: 110, two: true }, { w: 'flex' }, { w: 80, chip: true }, { w: 64, right: true }]} rows={6} pager={false} />
         : shape === 'cards' ? <SkTiles n={3} cols={3} pic="none" />
@@ -63,7 +63,7 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
   const shape: SkCol[] = Array.from({ length: Math.max(1, cols) }, (_, i) =>
     i === 0 ? { w: 110, two: true } : i === cols - 1 ? { w: 60, right: true } : i % 3 === 2 ? { w: 70, chip: true } : { w: 'flex' })
   return (
-    <div role="status" aria-label="Loading…" aria-busy="true" className="overflow-hidden">
+    <div role="status" aria-label="Loading…" aria-busy="true" className="overflow-hidden" data-skeleton>
       <span className="sr-only">Loading…</span>
       <table className="w-full">
         <thead className="bg-muted/45"><tr className="border-b">{shape.map((_, i) => <th key={i} className="h-9 px-3 first:pl-4 last:pr-4"><Skeleton className="h-2.5" style={{ width: 36 + ((i * 23) % 30) }} /></th>)}</tr></thead>
@@ -76,7 +76,7 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
 /** Figures loading: cards like the ones that come, each with its label, its number and the line under it. */
 export function CardsSkeleton({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)} role="status" aria-label="Loading…" aria-busy="true">
+    <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)} role="status" aria-label="Loading…" aria-busy="true" data-skeleton>
       <span className="sr-only">Loading…</span>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex min-h-[106px] flex-col gap-2.5 rounded-xl border bg-card px-4 py-4">
