@@ -179,7 +179,7 @@ describe('plan changes after a platform pause', () => {
     return value<Record<string, any>>(db, `select jsonb_build_object('plan', p.code, 'status', s.status)
       from public.subscriptions s join public.plans p on p.id = s.plan_id where s.merchant_id = $1 and s.ended_at is null`, [merchant])
   }
-  const otherPlan = (db: Db) => value<string>(db, `select code from public.plans where status = 'ACTIVE' and is_public and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
+  const otherPlan = (db: Db) => value<string>(db, `select code from public.plans where status = 'ACTIVE' and is_public and product = 'ORDERS' and price > 0 and code <> 'GROWTH' order by price desc limit 1`)
 
   it('pausing voids an open plan-change invoice; checkout of it is refused', () =>
     inTx(async (db) => {

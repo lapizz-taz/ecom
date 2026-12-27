@@ -34,12 +34,50 @@ export function planLimits(p: SignupPlan) {
 
 const INTERVAL: Record<string, string> = { MONTHLY: 'month', MONTH: 'month', QUARTERLY: '3 months', YEARLY: 'year', YEAR: 'year', ANNUAL: 'year' }
 
-/** Plan cards: price, trial, limits and what is included. */
-export function PlanPicker({ options, value, onChange }: { options: SignupOptions; value: string; onChange: (code: string) => void }) {
-  const popular = options.plans.length > 2 ? options.plans[1]?.code : null
+type Need = 'ORDERS' | 'BOTH' | 'AI'
+const NEEDS: Array<[Need, string, string]> = [
+  ['ORDERS', 'Order Management', 'Orders, couriers, stock and the inbox'],
+  ['BOTH', 'Order Management + AI', 'Everything, with an AI that answers your chats'],
+  ['AI', 'AI Messaging only', 'An AI sales agent for your Page'],
+]
+
+/**
+ * Plan cards: price, trial, limits and what is included. Two products since SQL 69: first what the business needs
+ * (Order Management, both, or AI Messaging alone), then the plan, and with both the AI Messaging add-on.
+ */
+export function PlanPicker({ options, value, onChange, addon = '', onAddon }: {
+  options: SignupOptions; value: string; onChange: (code: string) => void; addon?: string; onAddon?: (code: string) => void
+}) {
+  const orderPlans = options.plans.filter((p) => (p.product ?? 'ORDERS') === 'ORDERS')
+  const aiPlans = options.plans.filter((p) => p.product === 'AI')
+  const addons = (options.addons ?? []).filter((a) => a.product === 'AI')
+  const chosen = options.plans.find((p) => p.code === value)
+  const need: Need = chosen?.product === 'AI' ? 'AI' : addon ? 'BOTH' : 'ORDERS'
+  const needs = NEEDS.filter(([n]) => (n === 'AI' ? aiPlans.length > 0 : n === 'BOTH' ? addons.length > 0 && !!onAddon : true))
+  const pick = (n: Need) => {
+    if (n === need) return
+    const list = n === 'AI' ? aiPlans : orderPlans
+    if (!list.some((p) => p.code === value)) onChange((n === 'AI' ? list[0] : list.find((p) => p.code === options.default_plan) ?? list[0])?.code ?? '')
+    onAddon?.(n === 'BOTH' ? (addons.find((a) => a.code === addon) ?? addons[0]).code : '')
+  }
+  const shown = need === 'AI' ? aiPlans : orderPlans
+  const popular = shown.length > 2 ? shown[1]?.code : null
   return (
+    <div className="grid gap-3">
+      {needs.length > 1 && (
+        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="What do you need?">
+          {needs.map(([n, title, text]) => (
+            <button key={n} type="button" role="radio" aria-checked={need === n} onClick={() => pick(n)}
+              className={cn('rounded-[14px] border bg-card p-3 text-left transition-[border-color,box-shadow] hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/25 focus-visible:outline-none',
+                need === n && 'border-brand ring-1 ring-brand hover:border-brand')}>
+              <span className="block text-[13px] font-medium">{title}</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">{text}</span>
+            </button>
+          ))}
+        </div>
+      )}
     <div className="grid gap-3" role="radiogroup" aria-label="Plan">
-      {options.plans.map((p) => {
+      {shown.map((p) => {
         const selected = value === p.code
         return (
           <button key={p.code} type="button" role="radio" aria-checked={selected} onClick={() => onChange(p.code)}
@@ -67,7 +105,9 @@ export function PlanPicker({ options, value, onChange }: { options: SignupOption
               <p className="mt-1.5 text-[11px] text-muted-foreground">To continue after that, {planThenText(p, formatMoney).replace(/^then /, '')}.</p>
             )}
             <ul className="mt-3 grid gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground sm:grid-cols-2">
-              {[...planLimits(p), ...p.features.slice(0, 6)].map((f) => (
+              {(p.product === 'AI'
+                ? [p.limits?.ai_replies ? `${formatNumber(p.limits.ai_replies)} AI replies a month` : 'AI replies', 'Messenger, Instagram and WhatsApp', 'Takes orders in the chat', 'Unified Inbox for your team']
+                : [...planLimits(p), ...p.features.filter((f) => f !== 'AI Messaging').slice(0, 6)]).map((f) => (
                 <li key={f} className="flex items-start gap-2">
                   <span className={cn('mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-muted', selected && 'bg-brand-soft text-brand')}><Check className="size-2.5" strokeWidth={3} /></span>
                   <span>{f}</span>
@@ -78,7 +118,24 @@ export function PlanPicker({ options, value, onChange }: { options: SignupOption
           </button>
         )
       })}
-      {options.order_fee && (
+    </div>
+      {need === 'BOTH' && (
+        <div className="grid gap-2" role="radiogroup" aria-label="AI Messaging">
+          <p className="text-[13px] font-medium">AI Messaging, added to your plan</p>
+          {addons.map((a) => (
+            <button key={a.code} type="button" role="radio" aria-checked={addon === a.code} onClick={() => onAddon?.(a.code)}
+              className={cn('flex items-center justify-between gap-3 rounded-[14px] border bg-card px-4 py-3 text-left transition-[border-color,box-shadow] hover:border-foreground/20',
+                addon === a.code && 'border-brand ring-1 ring-brand hover:border-brand')}>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{a.name}</span>
+                {a.replies ? <span className="block text-[12px] text-muted-foreground">{formatNumber(a.replies)} AI replies a month</span> : null}
+              </span>
+              <span className="shrink-0 text-sm font-medium tabular-nums">+{formatMoney(a.price)}<span className="text-[11px] font-normal text-muted-foreground"> / month</span></span>
+            </button>
+          ))}
+        </div>
+      )}
+      {options.order_fee && need !== 'AI' && (
         <p className="text-xs text-muted-foreground">
           Plus {formatMoney(options.order_fee.fee)} for each order you approve{options.order_fee.free_per_month > 0 ? ` after the first ${formatNumber(options.order_fee.free_per_month)} each month` : ''}, paid from your store balance.
         </p>

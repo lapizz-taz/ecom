@@ -1,5 +1,5 @@
 {
-  "migrations": 302,
-  "last": "20261231005600_super_admin_authenticator.sql",
-  "sha256": "be0e22469bda76f4e2e027e8427b0e0b6c78cef2a4bfb807bc429aa11e81b3fd"
+  "migrations": 303,
+  "last": "20261231005700_two_products.sql",
+  "sha256": "7865f341ebdf837b18f92be08dbab03bbd2500c0c0c154d1c1a26402436467e7"
 }

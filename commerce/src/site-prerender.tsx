@@ -8,6 +8,7 @@ import type { ComponentType } from 'react'
 import { renderToString } from 'react-dom/server'
 import { Route, Routes, StaticRouter } from 'react-router'
 import { SITE_PAGES, siteFile, siteFileMark } from '@/features/site/site-meta'
+import AiMessagingPage from '@/pages/marketing/ai-messaging'
 import BlogPostPage from '@/pages/marketing/blog-post'
 import BlogPage from '@/pages/marketing/blog'
 import ContactPage from '@/pages/marketing/contact'
@@ -18,6 +19,7 @@ import type { SignupOptions } from '@/services/onboarding'
 const PAGES: Array<[string, ComponentType]> = [
   ['/', MarketingHome],
   ['/contact', ContactPage],
+  ['/ai-messaging', AiMessagingPage],
   ['/blog', BlogPage],
   ['/blog/:slug', BlogPostPage],
   ['/privacy', LegalPage],

@@ -63,6 +63,7 @@ function Plans() {
                 <p className="font-mono text-[11px] text-muted-foreground">{p.code}</p>
               </div>
               <div className="flex flex-wrap justify-end gap-1">
+                <Badge variant={p.product === 'AI' ? 'info' : 'neutral'}>{p.product === 'AI' ? 'AI Messaging' : 'Order Management'}</Badge>
                 {p.status === 'ARCHIVED' && <Badge variant="neutral">archived</Badge>}
                 {!p.is_public && p.status === 'ACTIVE' && <Badge variant="violet">hidden</Badge>}
               </div>
@@ -74,6 +75,7 @@ function Plans() {
                 <div key={k} className="flex justify-between"><span className="text-muted-foreground">{LIMIT_LABEL[k]}</span><span>{p.limits[k] != null ? formatNumber(p.limits[k]) : 'No limit'}</span></div>
               ))}
               {p.overage.order_price != null && <div className="flex justify-between"><span className="text-muted-foreground">Each extra order</span><span>{formatMoney(p.overage.order_price)}</span></div>}
+              {(p.limits as { ai_replies?: number }).ai_replies != null && <div className="flex justify-between"><span className="text-muted-foreground">AI replies a month</span><span>{formatNumber((p.limits as { ai_replies?: number }).ai_replies!)}</span></div>}
             </div>
             <div className="flex flex-wrap gap-1">
               {optional.map((f) => <Badge key={f.code} variant={p.features[f.code] ? 'success' : 'neutral'} className={cn(!p.features[f.code] && 'line-through opacity-60')}>{f.name}</Badge>)}
@@ -125,9 +127,12 @@ function Addons() {
             <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm last:border-0">
               <span>
                 <span className="font-medium">{a.name}</span> <span className="text-muted-foreground">· {formatMoney(a.price)} per period</span>
-                <span className="block text-xs text-muted-foreground">Adds {Object.entries(a.grants).map(([k, v]) => `${v} ${LIMIT_LABEL[k as keyof typeof LIMIT_LABEL]?.toLowerCase() ?? k}`).join(', ') || 'nothing to the limits'}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {a.features?.ai_messaging ? 'Switches on AI Messaging' : 'Adds'}{a.features?.ai_messaging ? '' : ' '}{Object.entries(a.grants).map(([k, v]) => `${a.features?.ai_messaging ? ' · ' : ''}${formatNumber(Number(v))} ${k === 'ai_replies' ? 'AI replies a month' : LIMIT_LABEL[k as keyof typeof LIMIT_LABEL]?.toLowerCase() ?? k}`).join(', ') || (a.features?.ai_messaging ? '' : 'nothing to the limits')}
+                </span>
               </span>
               <span className="flex items-center gap-2">
+                {a.features?.ai_messaging && <Badge variant={a.is_public && a.price > 0 ? 'success' : 'neutral'}>{a.is_public && a.price > 0 ? 'on sale' : 'not on sale'}</Badge>}
                 {a.status === 'ARCHIVED' && <Badge variant="neutral">archived</Badge>}
                 {can('subscriptions', 'edit') && <Button size="sm" variant="outline" onClick={() => setEditing(a)}><Pencil /> Edit</Button>}
               </span>

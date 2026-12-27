@@ -119,7 +119,7 @@ describe('billing: an unpaid plan change does not swallow the one-time setup fee
       await pay(db, merchant, first.id, Number(first.total))
 
       await asSystem(db, null)
-      const other = await one<{ code: string }>(db, `select code from public.plans where status = 'ACTIVE' and is_public and price > 0 and code <> 'GROWTH' order by price limit 1`)
+      const other = await one<{ code: string }>(db, `select code from public.plans where status = 'ACTIVE' and is_public and product = 'ORDERS' and price > 0 and code <> 'GROWTH' order by price limit 1`)
       await asUser(db, id, email, merchant)
       const change = await value<{ id: string }>(db, `select public.billing_choose_plan($1)`, [other.code])
       await asSystem(db, null)

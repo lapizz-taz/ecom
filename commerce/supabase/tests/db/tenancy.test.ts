@@ -59,8 +59,10 @@ describe('tenancy: structure', () => {
       // the look-only demo keeps its accounts' sign-in details as they are when Supabase Auth writes them;
       // the assistant's call back for product photos still to send (ai_kick) reads the cron secret, after checking
       // the conversation is the calling store's; the public parcel tracking page (track_parcel) finds an Own Delivery
-      // parcel by its code alone and returns only what the page shows.
-      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(134)
+      // parcel by its code alone and returns only what the page shows; the two products (SQL 69) read the store's own
+      // plan, add-ons and invoices like my_plan (merchant_product, my_products, billing_addon_buy and, on a verified
+      // payment, _billing_apply_addon_change).
+      expect(await value(db, `select count(*)::int from public.tenancy_exempt_functions where name !~ '^_?platform_'`)).toBeLessThan(138)
     }))
 
   it('turns existing data into Merchant #1', () =>

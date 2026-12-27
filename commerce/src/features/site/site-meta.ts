@@ -44,7 +44,7 @@ export interface SitePageMeta {
 
 const LEGAL_UPDATED = '2026-10-17'
 /** The home page's last real change (copy, sections, pricing), for sitemap.xml. */
-const HOME_UPDATED = '2026-12-16'
+const HOME_UPDATED = '2026-12-27'
 const CONTACT_UPDATED = '2026-12-05'
 
 const POST_PAGES: SitePageMeta[] = POSTS.map((p) => ({
@@ -66,6 +66,14 @@ export const SITE_PAGES: SitePageMeta[] = [
     name: 'Fullfilio',
     kind: 'home',
     modified: HOME_UPDATED,
+  },
+  {
+    path: '/ai-messaging',
+    title: 'AI Messaging for Facebook Pages in Bangladesh | Fullfilio',
+    description: 'An AI sales agent for Messenger, Instagram and WhatsApp: replies in Bangla, Banglish or English, shows products with prices, takes the order.',
+    name: 'AI Messaging',
+    kind: 'page',
+    modified: '2026-12-27',
   },
   {
     path: '/blog',

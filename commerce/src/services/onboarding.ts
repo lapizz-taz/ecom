@@ -21,7 +21,12 @@ export interface SignupPlan {
   offer?: { trial_months?: number; trial_days: number; trial_price?: number | null; first_price: number | null; first_periods: number; setup_fee?: number | null } | null
   limits: Record<string, number>
   features: string[]
+  /** Order Management (ORDERS) or AI Messaging on its own (AI); SQL 69. Missing before it: Order Management. */
+  product?: 'ORDERS' | 'AI'
 }
+
+/** AI Messaging added to an Order Management plan (SQL 69): shown once the platform gives it a price. */
+export interface SignupAddon { code: string; name: string; description: string | null; price: number; product: 'ORDERS' | 'AI' | null; plan_code: string | null; replies: number | null }
 
 /** The offer's period: "1 month + 2 days", "2 days", "3 months" ('' without one). */
 export function offerPeriod(offer: SignupPlan['offer'], trialDays = offer?.trial_days ?? 0): string {
@@ -54,6 +59,8 @@ export interface SignupOptions {
   default_plan: string | null
   order_fee: { fee: number; free_per_month: number } | null
   plans: SignupPlan[]
+  /** Add-ons on sale (SQL 69); missing before it. */
+  addons?: SignupAddon[]
   /** How a new business is activated: paid online at once, or by the team after a WhatsApp message. */
   onboarding?: { method: 'online_payment' | 'whatsapp'; whatsapp_number: string | null }
   /** Sign-up by WhatsApp: the details are sent to the team, who open the account. */
@@ -71,6 +78,8 @@ export interface SignupBusiness {
   sells_on: string[]
   orders_per_month: string
   plan_code: string
+  /** AI Messaging added to an Order Management plan (an add-on code), or empty. */
+  ai_addon?: string
 }
 
 export interface SelfOnboardResult {

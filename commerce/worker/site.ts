@@ -136,7 +136,7 @@ export function siteLlms(origin: string): string {
     '',
     '## Pages',
     '',
-    line('/'), line('/contact'), line('/blog'),
+    line('/'), line('/ai-messaging'), line('/contact'), line('/blog'),
     '',
     '## Guides',
     '',

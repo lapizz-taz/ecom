@@ -51,11 +51,11 @@ export function SiteRoot({ children }: { children: ReactNode }) {
 }
 
 const NAV: Array<[string, string]> = [
-  ['Product', '/#product'], ['Features', '/#orders'], ['Pricing', '/#pricing'], ['Changelog', '/#changelog'], ['Blog', '/blog'], ['Contact', '/contact'],
+  ['Product', '/#product'], ['Features', '/#orders'], ['AI Messaging', '/ai-messaging'], ['Pricing', '/#pricing'], ['Changelog', '/#changelog'], ['Blog', '/blog'], ['Contact', '/contact'],
 ]
 
 const FOOTER: Array<[string, Array<[string, string]>]> = [
-  ['Product', [['Orders', '/#orders'], ['Couriers', '/#couriers'], ['Fraud check', '/#fraud'], ['Store', '/#store'], ['Pricing', '/#pricing']]],
+  ['Product', [['Orders', '/#orders'], ['Couriers', '/#couriers'], ['Fraud check', '/#fraud'], ['Store', '/#store'], ['AI Messaging', '/ai-messaging'], ['Pricing', '/#pricing']]],
   ['Features', [['Shopify & WooCommerce', '/#integrations'], ['Theme editor', '/#store'], ['Insights', '/#insights'], ['Changelog', '/#changelog']]],
   ['Guides', [
     ['Order management software', '/blog/best-order-management-software-bangladesh'],
@@ -100,7 +100,7 @@ export function SiteHeader({ overSky = false }: { overSky?: boolean }) {
     <header className={cn('relative z-50 border-b', sky ? 'border-transparent bg-transparent' : 'border-(--s-line) bg-(--s-bg)')}>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
         <Link to="/" aria-label="Fullfilio home" className={cn('shrink-0', sky ? 'text-white' : 'text-(--s-fg)')}><Wordmark className="h-[18px]" /></Link>
-        {/* The six links need the width of a laptop; below that they live in the menu, so nothing wraps. */}
+        {/* The seven links need the width of a laptop; below that they live in the menu, so nothing wraps. */}
         <nav className={cn('ml-auto hidden items-center gap-6 text-[14px] whitespace-nowrap lg:flex', sky ? 'text-white/85' : 'text-(--s-muted)')} aria-label="Main">
           {NAV.map(([l, h]) => <SiteLink key={l} to={h} className={cn('transition-colors', sky ? 'hover:text-white' : 'hover:text-(--s-fg)')}>{l}</SiteLink>)}
         </nav>

@@ -24,11 +24,20 @@ export interface Plan {
   overage: { order_price?: number }
   features: Record<string, boolean>
   sort_order: number
+  /** Since SQL 69 (ORDERS before it). */
+  product?: Product
   subscribers?: number
   mrr?: number
 }
 
-export interface Addon { id: string; code: string; name: string; description: string | null; price: number; grants: Limits; status: 'ACTIVE' | 'ARCHIVED' }
+/** ORDERS: Order Management; AI: AI Messaging on its own (SQL 69). */
+export type Product = 'ORDERS' | 'AI'
+
+export interface Addon {
+  id: string; code: string; name: string; description: string | null; price: number; grants: Limits & { ai_replies?: number }; status: 'ACTIVE' | 'ARCHIVED'
+  /** Since SQL 69: features it switches on, its product, the plan it mirrors, and whether it is on sale. */
+  features?: Record<string, boolean>; product?: Product | null; plan_code?: string | null; is_public?: boolean; sort_order?: number
+}
 
 export interface Feature {
   code: string
@@ -231,4 +240,43 @@ export async function myPlan(): Promise<MyPlan> {
   const { data, error } = await supabase.rpc('my_plan' as never)
   if (error) throw error
   return data as unknown as MyPlan
+}
+
+/**
+ * The business's product and how it has AI Messaging (SQL 69). AI-only businesses see only the AI Messaging workspace;
+ * an Order Management business adds AI Messaging as an add-on. source: PLAN (an AI plan, or a plan that includes it),
+ * ADDON (bought), KEPT (set up before the split, kept by the platform), OFF (switched off by the platform), NONE.
+ */
+export interface MyProducts {
+  product: Product
+  plan: { code: string; name: string; price: number; status: SubscriptionStatus; billing_interval: string; current_period_end: string | null } | null
+  ai: {
+    allowed: boolean
+    source: 'PLAN' | 'ADDON' | 'KEPT' | 'OFF' | 'NONE'
+    addon: { code: string; name: string; price: number; started_at: string; replies: number | null } | null
+    replies: number | null
+  }
+  offers: {
+    addons: Array<{ code: string; name: string; description: string | null; price: number; replies: number | null; plan_code: string | null }>
+    plans: Array<{ code: string; name: string; description: string | null; price: number; billing_interval: string; replies: number | null }>
+  }
+  pending: { invoice_id: string; number: string; total: number; amount_paid: number; code: string; name: string } | null
+  can_pay: boolean
+}
+
+/** Null before SQL 69 is run (the function is missing): everything stays as it was. */
+export async function myProducts(): Promise<MyProducts | null> {
+  const { data, error } = await supabase.rpc('my_products' as never)
+  if (error) {
+    if (error.code === 'PGRST202' || /my_products/.test(error.message ?? '')) return null
+    throw error
+  }
+  return data as unknown as MyProducts
+}
+
+/** Adds AI Messaging to the Order Management plan: returns the invoice for the rest of this period. */
+export async function buyAiAddon(code: string): Promise<{ id: string; number: string; total: number; amount_paid: number; currency: string; status: string }> {
+  const { data, error } = await supabase.rpc('billing_addon_buy' as never, { p_code: code } as never)
+  if (error) throw error
+  return data as unknown as { id: string; number: string; total: number; amount_paid: number; currency: string; status: string }
 }

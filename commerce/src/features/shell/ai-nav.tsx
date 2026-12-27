@@ -1,6 +1,6 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, History, Inbox, LayoutDashboard,
-  MessageCircleReply, Power, Receipt, Send, Settings, ShoppingBag, Target, TrendingUp, UserCheck, Users, UsersRound, Wand2, Workflow,
+  MessageCircleReply, Package, Plug, Power, Receipt, Send, Settings, ShoppingBag, Store, Target, TrendingUp, UserCheck, UserPlus, Users, UsersRound, Wand2, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -118,6 +118,23 @@ export const AI_NAV: AiNavGroup[] = [
   },
 ]
 
+/**
+ * A business on an AI Messaging plan (SQL 69, 27 Dec 2026, the owner's word: "those who take only AI Messaging see only
+ * the AI Messaging dashboard") has no main menu: the pages it needs to set itself up are this group of the workspace.
+ */
+export const AI_ONLY_GROUP: AiNavGroup = {
+  label: 'Your store', icon: <Store />,
+  items: [
+    { label: 'Pages and chats', to: '/admin/inbox/channels', icon: <Plug />, permission: MESSAGING_SETUP },
+    { label: 'Shopify or WooCommerce', to: '/admin/channels', icon: <Store />, permission: 'settings.view' },
+    { label: 'Products', to: '/admin/products', icon: <Package />, permission: 'products.view' },
+    { label: 'Team', to: '/admin/users', icon: <UserPlus />, permission: 'users.manage' },
+    { label: 'Plan and billing', to: '/admin/settings/billing', icon: <Receipt />, permission: 'settings.view' },
+  ],
+}
+
+const groupsFor = (aiOnly: boolean) => (aiOnly ? [...AI_NAV, AI_ONLY_GROUP] : AI_NAV)
+
 /** The whole menu before the AI is set up (12 Dec 2026, at the owner's word): its turn-on page, nothing else. */
 export const AI_LOCKED_GROUP: AiNavGroup = {
   label: 'Fullfilio AI', icon: <LogoMark className="size-4 rounded-[4px] dark:ring-0" />,
@@ -130,18 +147,18 @@ export const AI_ICONS = { orders: <ShoppingBag />, bookings: <CalendarClock />, 
 export const inAiWorkspace = (pathname: string) => pathname === AI_HOME || pathname.startsWith(`${AI_HOME}/`)
 
 /** The workspace menu one person sees: the pages they may open, groups without any left out. */
-export function visibleAiNav(can: (permission: string) => boolean): AiNavGroup[] {
-  return AI_NAV.map((g) => ({ ...g, items: g.items.filter((i) => hasAccess(can, i.permission)) })).filter((g) => g.items.length)
+export function visibleAiNav(can: (permission: string) => boolean, aiOnly = false): AiNavGroup[] {
+  return groupsFor(aiOnly).map((g) => ({ ...g, items: g.items.filter((i) => hasAccess(can, i.permission)) })).filter((g) => g.items.length)
 }
 
 /** The workspace page that is open: the longest link the address starts with. */
-export function currentAiLink(pathname: string): string | null {
-  const links = AI_NAV.flatMap((g) => g.items.map((i) => i.to))
+export function currentAiLink(pathname: string, aiOnly = false): string | null {
+  const links = groupsFor(aiOnly).flatMap((g) => g.items.map((i) => i.to))
   return links.filter((to) => pathname === to || (to !== AI_HOME && pathname.startsWith(`${to}/`))).sort((a, b) => b.length - a.length)[0] ?? null
 }
 
 /** The group the open page is listed in (the group that is open when the menu is first shown). */
-export function currentAiGroup(pathname: string): string | null {
-  const here = currentAiLink(pathname)
-  return here ? AI_NAV.find((g) => g.items.some((i) => i.to === here))?.label ?? null : null
+export function currentAiGroup(pathname: string, aiOnly = false): string | null {
+  const here = currentAiLink(pathname, aiOnly)
+  return here ? groupsFor(aiOnly).find((g) => g.items.some((i) => i.to === here))?.label ?? null : null
 }

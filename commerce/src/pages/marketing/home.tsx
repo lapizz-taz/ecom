@@ -3,6 +3,7 @@ import { Check, MessageCircle, PlayCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BrandLogo } from '@/components/brand/brand-logo'
+import { AiAddonLine, AiPlanCards } from '@/features/site/ai-pricing'
 import { DashboardDemo } from '@/features/site/dashboard-demo'
 import { IntegrationDemo } from '@/features/site/integration-demo'
 import { SiteFooter, SiteHeader, SiteRoot, useSiteHead } from '@/features/site/site-chrome'
@@ -231,9 +232,17 @@ function Feature({ id, n, tag, title, text, subs, tint, children }: { id: string
   )
 }
 
+/**
+ * Two products (SQL 69, 27 Dec 2026, the owner's word): Order Management, which keeps the normal inbox, and AI
+ * Messaging, on its own or added to an Order Management plan. A switch shows one at a time; Order Management first.
+ */
 function Pricing() {
   const q = useQuery({ queryKey: ['signup-options'], queryFn: signupOptions, staleTime: 5 * 60_000 })
-  const plans = q.data?.plans ?? []
+  const [product, setProduct] = useState<'ORDERS' | 'AI'>('ORDERS')
+  const all = q.data?.plans ?? []
+  const plans = all.filter((p) => (p.product ?? 'ORDERS') === 'ORDERS')
+  const hasAi = all.some((p) => p.product === 'AI')
+  const addons = q.data?.addons ?? []
   // A visitor who reached the prices (for "saw pricing" audiences): once per visit to the page.
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -250,8 +259,22 @@ function Pricing() {
   return (
     <section ref={ref} id="pricing">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
-        <SectionHead tag="Pricing" title={<>Plans by orders<br />a month</>} text="Start on a plan that fits today and change it any time from Plan & Billing. Prices are in Bangladeshi taka." />
-        <div className={cn('mt-12 grid gap-4', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+        <SectionHead tag="Pricing" title={<>Two products,<br />take one or both</>}
+          text="Order Management runs orders, couriers and stock, with the inbox for your chats. AI Messaging answers your customers in those chats. Prices are in Bangladeshi taka." />
+        {hasAi && (
+          <div className="mt-10 flex justify-center">
+            <div role="tablist" aria-label="Product" className="inline-flex rounded-full border border-(--s-line) bg-(--s-panel) p-1">
+              {([['ORDERS', 'Order Management'], ['AI', 'AI Messaging']] as const).map(([v, label]) => (
+                <button key={v} type="button" role="tab" aria-selected={product === v} onClick={() => setProduct(v)}
+                  className={cn('h-8 rounded-full px-4 text-[13px] font-medium transition-colors', product === v ? 'bg-(--s-card) text-(--s-fg) shadow-[0_1px_2px_rgb(14_21_37/0.08)]' : 'text-(--s-muted) hover:text-(--s-fg)')}>{label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {product === 'AI' ? (
+          <div className="mt-8"><AiPlanCards plans={all} addons={addons} loading={q.isPending} /></div>
+        ) : <>
+        <div className={cn('grid gap-4', hasAi ? 'mt-8' : 'mt-12', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
           {q.isPending && [0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl border border-(--s-line) bg-(--s-tint)" />)}
           {plans.map((p) => {
             const highlight = p.code === q.data?.default_plan
@@ -272,7 +295,8 @@ function Pricing() {
                 )}
                 {p.description && <p className="mt-2 text-[13px] text-(--s-muted)">{p.description}</p>}
                 <ul className="mt-6 flex-1 space-y-2 text-[13px] text-(--s-fg2)">
-                  {(p.features ?? []).slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-accent)" strokeWidth={1.75} />{f}</li>)}
+                  {/* Every Order Management plan has the inbox; AI Messaging is the add-on below. */}
+                  {['Inbox for Messenger, Instagram and WhatsApp', ...(p.features ?? []).filter((f) => f !== 'AI Messaging')].slice(0, 8).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-(--s-accent)" strokeWidth={1.75} />{f}</li>)}
                 </ul>
                 <Link to={`/start?plan=${encodeURIComponent(p.code)}`}
                   className={cn('mt-6 rounded-[7px] px-4 py-2.5 text-center text-sm font-medium btn-3d', highlight ? 'bg-(--s-cta) text-(--s-cta-fg) hover:bg-(--s-cta-hover) btn-3d-site' : 'border border-(--s-line-strong) text-(--s-fg2) hover:bg-(--s-tint) btn-3d-site-ghost')}>Choose {p.name}</Link>
@@ -281,7 +305,9 @@ function Pricing() {
           })}
           {(q.isError || (q.isSuccess && !plans.length)) && <p className="text-[13px] text-(--s-muted)">Plans are being updated. <Link to="/start" className="text-(--s-fg) underline">Contact us</Link> to get started.</p>}
         </div>
+        <AiAddonLine addons={addons} />
         {q.data?.order_fee && <p className="mt-6 text-[13px] text-(--s-muted)">Plus ৳{q.data.order_fee.fee} per approved order{q.data.order_fee.free_per_month ? ` after the first ${q.data.order_fee.free_per_month} each month` : ''}.</p>}
+        </>}
       </div>
     </section>
   )

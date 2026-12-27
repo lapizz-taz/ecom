@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
 import { normalizePhone, normalizeWhatsapp } from '@/lib/phone'
 import {
-  clearSignupDraft, planOfferText, planThenText, readSignupDraft, saveSignupDraft, selfOnboard, signInOnceConfirmed, type SignupBusiness, signupOptions, signUpOwner, type SignupPlan, signupRequest, type SignupRequestResult, whatsappLink,
+  clearSignupDraft, planOfferText, planThenText, readSignupDraft, saveSignupDraft, selfOnboard, signInOnceConfirmed, type SignupAddon, type SignupBusiness, signupOptions, signUpOwner, type SignupPlan, signupRequest, type SignupRequestResult, whatsappLink,
 } from '@/services/onboarding'
 import { BrandLogo } from '@/components/brand/brand-logo'
 
@@ -63,7 +63,8 @@ export default function StartPage() {
     if (!o || business.plan_code) return
     // A plan picked on the product site comes in as ?plan=CODE.
     const wanted = new URLSearchParams(window.location.search).get('plan')
-    const code = o.plans.find((p) => p.code === wanted)?.code ?? o.plans.find((p) => p.code === o.default_plan)?.code ?? o.plans[0]?.code ?? ''
+    const code = o.plans.find((p) => p.code === wanted)?.code ?? o.plans.find((p) => p.code === o.default_plan)?.code
+      ?? o.plans.find((p) => (p.product ?? 'ORDERS') === 'ORDERS')?.code ?? o.plans[0]?.code ?? ''
     setBusiness((b) => ({ ...b, plan_code: code }))
   }, [options.data, business.plan_code])
 
@@ -184,13 +185,14 @@ export default function StartPage() {
             {step === 0 ? 'Start your business on Fullfilio' : step === 1 ? 'Tell us about your business' : session ? 'Open your business' : 'Create your account'}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {step === 0 ? 'Pick a plan. Every paid plan starts with a free trial, and you can change plans later.'
+            {step === 0 ? 'Choose what you need and a plan. You can change your plan later.'
               : step === 1 ? 'This sets up your store name, invoices and order screens. You can change it later in Settings.'
                 : session ? `You are signed in as ${session.user.email}. Your business opens on this account.` : 'You will use this to sign in. We send one e-mail to confirm the address.'}
           </p>
 
           <div className="mt-7">
-            {step === 0 && <PlanPicker options={options.data} value={business.plan_code} onChange={(plan_code) => setBusiness((b) => ({ ...b, plan_code }))} />}
+            {step === 0 && <PlanPicker options={options.data} value={business.plan_code} onChange={(plan_code) => setBusiness((b) => ({ ...b, plan_code }))}
+              addon={business.ai_addon ?? ''} onAddon={(ai_addon) => setBusiness((b) => ({ ...b, ai_addon }))} />}
             {step === 1 && <BusinessFields value={business} onChange={setBusiness} errors={errors} showErrors={touched} />}
             {step === 2 && !session && (
               <div className="grid gap-4">
@@ -239,11 +241,13 @@ export default function StartPage() {
   )
 }
 
-function planLabel(options: { plans: SignupPlan[] }, business: SignupBusiness) {
+function planLabel(options: { plans: SignupPlan[]; addons?: SignupAddon[] }, business: SignupBusiness) {
   const plan = options.plans.find((p) => p.code === business.plan_code)
   if (!plan) return 'No plan chosen'
   const offer = planOfferText(plan, formatMoney)
-  return `${plan.name} plan${offer ? ` · ${offer} · ${planThenText(plan, formatMoney)}` : ''}`
+  // AI Messaging added to an Order Management plan (SQL 69).
+  const ai = business.ai_addon && plan.product !== 'AI' ? options.addons?.find((a) => a.code === business.ai_addon) : undefined
+  return `${plan.name} plan${offer ? ` · ${offer} · ${planThenText(plan, formatMoney)}` : ''}${ai ? ` + ${ai.name} ${formatMoney(ai.price)} a month` : ''}`
 }
 
 /** Both ways are switched on: the visitor picks one. */

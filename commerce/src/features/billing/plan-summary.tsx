@@ -51,7 +51,7 @@ export function usePlan() {
 
 type Payable = Pick<MyPlan['invoices'][number], 'id' | 'number' | 'total' | 'amount_paid'>
 
-function InvoicePay({ invoice, onClose }: { invoice: Payable; onClose: () => void }) {
+export function InvoicePay({ invoice, onClose }: { invoice: Payable; onClose: () => void }) {
   const credits = useMyCredits()
   if (!credits.data) return null
   return (

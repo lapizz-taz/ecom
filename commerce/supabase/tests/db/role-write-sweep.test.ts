@@ -35,6 +35,14 @@ const OWN: Record<string, string[]> = {
 const PUBLIC_WRITERS = ['submit_contact_message', 'platform_contact_submit', 'public_lead_touch', 'public_signup_request',
   'storefront_cart_sync', 'storefront_cart_restore', 'track_storefront_event', 'track_visit_event', 'storefront_ad_tracking']
 
+/**
+ * Functions that write only through other functions, which check the permission: a config rollback saves the plan,
+ * feature or setting through its own save function (a plan's history has rows since SQL 69, so the sweep reaches it).
+ */
+const DELEGATES: Record<string, string[]> = {
+  platform_config_rollback: ['platform_plan_save', 'platform_feature_save', 'platform_merchant_feature_set', 'platform_setting_save', 'platform_automation_rule_save'],
+}
+
 /** Super Admin roles; each writes only within its platform permissions (module.action, more than "view"). */
 const PLATFORM_ROLES = ['VIEWER', 'SUPPORT_AGENT', 'BILLING_MANAGER', 'TECHNICAL_SUPPORT', 'PBX_ADMIN', 'OPERATIONS_MANAGER']
 
@@ -155,7 +163,7 @@ describe('role write sweep', () => {
           const tables = Object.keys(after).filter((t) => after[t] !== (before[t] ?? 0)).sort()
           if (!tables.length) return
           wrote.add(`${role} ${c.fn}`)
-          const allowed = (named.get(c.fn) ?? []).some(allowedBy)
+          const allowed = [...(named.get(c.fn) ?? []), ...(DELEGATES[c.fn] ?? []).flatMap((d) => named.get(d) ?? [])].some(allowedBy)
             || (c.fn === 'platform_me' && tables.every((t) => t === 'platform_staff')) // the caller's own "last seen"
             || (c.fn === 'log_client_error' && tables.every((t) => OWN.log_client_error.includes(t))) // an error in their own browser
             || tables.every((t) => t === 'platform_audit_logs' || t === 'audit_logs')

@@ -7,6 +7,7 @@ import { BuySection, PaymentHistory, PaymentResultBanner } from '@/features/bill
 import { CreditActivity, CreditBalances, CreditPolicy, useMyCredits } from '@/features/billing/credits-section'
 import { DataDeletionCard } from '@/features/billing/data-deletion-card'
 import { AccessNotice, FeaturesCard, InvoicesCard, PlanCard, UsageCard, usePlan } from '@/features/billing/plan-summary'
+import { AiMessagingCard } from '@/features/billing/ai-addon'
 import { useUrlState } from '@/hooks/use-url-state'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import type { MyPlan } from '@/services/billing'
@@ -77,6 +78,7 @@ export default function PlanBillingPage() {
                 <PlanCard plan={plan.data} />
                 <UsageCard plan={plan.data} />
               </div>
+              <AiMessagingCard />
               <CreditBalances />
               <CreditPolicy />
             </TabsContent>
