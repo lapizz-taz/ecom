@@ -46,7 +46,7 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
 
 export default function MarketingHome() {
   const plans = useQuery({ queryKey: ['signup-options'], queryFn: signupOptions, staleTime: 5 * 60_000 }).data?.plans
-  useSiteHead('Fullfilio', plans?.map((p) => ({ name: p.name, price: Number(p.price), interval: p.billing_interval })))
+  useSiteHead('Fullfilio', plans?.map((p) => ({ name: p.name, price: Number(p.price), interval: p.billing_interval, product: p.product })))
   useEffect(() => {
     // Arriving from another page at /#section: scroll once the section exists.
     const id = window.location.hash.slice(1)

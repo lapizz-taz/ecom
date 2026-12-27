@@ -28,10 +28,17 @@ export interface SiteOffer {
   price: number
   /** "MONTH" or "YEAR". */
   interval: string
+  /** ORDERS (Order Management) or AI (AI Messaging); missing in files built before SQL 69, read as ORDERS. */
+  product?: string
 }
 
-/** The plans as offers (schema.org), or nothing when no plan has a price. */
-function offersOf(offers: SiteOffer[] | undefined, origin: string): Record<string, unknown> | null {
+/** The AI Messaging page, which carries the AI plans' prices as the home page carries Order Management's. */
+export const AI_PAGE = '/ai-messaging'
+
+const isAi = (o: SiteOffer) => String(o.product ?? '').toUpperCase() === 'AI'
+
+/** The plans as offers (schema.org), or nothing when no plan has a price. `at` is the page whose pricing they are on. */
+function offersOf(offers: SiteOffer[] | undefined, origin: string, at = '/'): Record<string, unknown> | null {
   const list = (offers ?? []).filter((o) => o.name && Number.isFinite(Number(o.price)) && Number(o.price) > 0)
   if (!list.length) return null
   const prices = list.map((o) => Number(o.price))
@@ -46,7 +53,7 @@ function offersOf(offers: SiteOffer[] | undefined, origin: string): Record<strin
       name: o.name,
       price: Number(o.price),
       priceCurrency: 'BDT',
-      url: `${origin}/#pricing`,
+      url: `${origin}${at}#pricing`,
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
         price: Number(o.price),
@@ -101,7 +108,8 @@ function graph(meta: SitePageMeta, origin: string, offers?: SiteOffer[]): unknow
     page.breadcrumb = { '@id': `${url}#breadcrumb` }
   }
   if (meta.kind === 'home') {
-    const offer = offersOf(offers, origin)
+    // Order Management's plans only: AI Messaging has its own page and its own offers.
+    const offer = offersOf(offers?.filter((o) => !isAi(o)), origin)
     page.about = { '@id': `${origin}/#software` }
     nodes.push({
       '@type': 'SoftwareApplication',
@@ -122,6 +130,31 @@ function graph(meta: SitePageMeta, origin: string, offers?: SiteOffer[]): unknow
         'Shopify and WooCommerce sync',
         'Online store with your own domain',
         'Profit and loss reports',
+      ],
+      ...(offer ? { offers: offer } : {}),
+    })
+  }
+  if (meta.path === AI_PAGE) {
+    const offer = offersOf(offers?.filter(isAi), origin, AI_PAGE)
+    page.about = { '@id': `${origin}${AI_PAGE}#software` }
+    nodes.push({
+      '@type': 'SoftwareApplication',
+      '@id': `${origin}${AI_PAGE}#software`,
+      name: `${SITE_NAME} AI Messaging`,
+      url: `${origin}${AI_PAGE}`,
+      applicationCategory: 'BusinessApplication',
+      applicationSubCategory: 'AI sales agent for Messenger, Instagram and WhatsApp',
+      operatingSystem: 'Web',
+      description: meta.description,
+      image,
+      publisher: { '@id': org },
+      featureList: [
+        'Answers customers on Messenger, Instagram and WhatsApp',
+        'Replies in Bangla, Banglish or English',
+        'Shows products with photos and prices',
+        'Takes orders in the chat',
+        'Replies to comments and removes bad ones',
+        'Unified Inbox with team takeover',
       ],
       ...(offer ? { offers: offer } : {}),
     })

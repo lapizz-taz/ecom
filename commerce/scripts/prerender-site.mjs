@@ -58,7 +58,7 @@ const signup = await signupOptions()
 rmSync(join(out, '_site'), { recursive: true, force: true })
 mkdirSync(join(out, '_site'), { recursive: true })
 if (signup) {
-  const offers = signup.plans.map((p) => ({ name: String(p.name), price: Number(p.price), interval: String(p.billing_interval ?? 'MONTH') }))
+  const offers = signup.plans.map((p) => ({ name: String(p.name), price: Number(p.price), interval: String(p.billing_interval ?? 'MONTH'), product: String(p.product ?? 'ORDERS') }))
   writeFileSync(join(out, '_site', 'offers.json'), JSON.stringify(offers))
 }
 let made = 0
