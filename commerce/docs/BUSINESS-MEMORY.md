@@ -265,7 +265,7 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   one "N more waiting to upload" line (`book-courier-dialog.tsx`). First open: the workspace loader, then the skeleton,
   then the page.
   Each page its own skeleton (27 Dec 2026, the owner: the same skeleton on every page, all at the top, "design a different
-  skeleton for each and every page"; on the work branch, not published; no SQL): every admin, AI Messaging and Super Admin
+  skeleton for each and every page"; published 27 Dec 2026, live 4293744, its build passed; no SQL): every admin, AI Messaging and Super Admin
   page has a loading screen in its own layout, cut to the real parts (`src/components/common/skeletons.tsx`: the title
   line, the tab rows with the open tab in its place, the figure strips, tables with their columns, cards, forms, settings
   rows), put together per page in `src/features/shell/page-skeletons.tsx` and `src/features/platform/page-skeletons.tsx`
