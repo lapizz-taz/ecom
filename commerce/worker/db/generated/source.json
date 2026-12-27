@@ -1,5 +1,5 @@
 {
-  "migrations": 293,
-  "last": "20261231004700_parcel_stage_follows_order.sql",
-  "sha256": "12d92505e78a2b3007c91cebe24e3ca3b813b6d9b9e944f9cfd35d876609f062"
+  "migrations": 302,
+  "last": "20261231005600_super_admin_authenticator.sql",
+  "sha256": "be0e22469bda76f4e2e027e8427b0e0b6c78cef2a4bfb807bc429aa11e81b3fd"
 }

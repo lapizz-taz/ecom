@@ -1043,10 +1043,14 @@ CREATE TABLE channel_order_imports (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  dismissed_at TEXT CHECK (dismissed_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', dismissed_at) = dismissed_at),
+  dismissed_by TEXT CHECK (dismissed_by IS NULL OR length(dismissed_by) = 36),
+  dismiss_note TEXT,
   PRIMARY KEY (id),
   CONSTRAINT channel_order_imports_received_via_check CHECK (received_via IN ('WEBHOOK', 'SYNC', 'RETRY')),
   CONSTRAINT channel_order_imports_status_check CHECK (status IN ('IMPORTED', 'FAILED', 'SKIPPED')),
   CONSTRAINT channel_order_imports_channel_id_fkey FOREIGN KEY (channel_id) REFERENCES sales_channels (id),
+  CONSTRAINT channel_order_imports_dismissed_by_fkey FOREIGN KEY (dismissed_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT channel_order_imports_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT channel_order_imports_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders (id),
   CONSTRAINT channel_order_imports_channel_id_external_id_key UNIQUE (channel_id, external_id)
@@ -4051,11 +4055,21 @@ CREATE TABLE pbx_businesses (
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  record_calls INTEGER DEFAULT 0 NOT NULL CHECK (record_calls IN (0, 1)),
+  record_keep_days INTEGER DEFAULT 90 NOT NULL,
+  tune_path TEXT,
+  tune_updated_at TEXT CHECK (tune_updated_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', tune_updated_at) = tune_updated_at),
+  notice_path TEXT,
+  notice_updated_at TEXT CHECK (notice_updated_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', notice_updated_at) = notice_updated_at),
+  trunk_auth TEXT DEFAULT 'PASSWORD' NOT NULL,
+  trunk_match TEXT CHECK (trunk_match IS NULL OR json_type(trunk_match) = 'array'),
   PRIMARY KEY (id),
   CONSTRAINT pbx_businesses_code_check CHECK (code >= 1 AND code <= 99999),
   CONSTRAINT pbx_businesses_dial_format_check CHECK (dial_format IN ('LOCAL', 'E164', 'E164_NO_PLUS')),
   CONSTRAINT pbx_businesses_max_call_minutes_check CHECK (max_call_minutes >= 1 AND max_call_minutes <= 120),
   CONSTRAINT pbx_businesses_name_check CHECK (length(trim( name )) >= 1 AND length(trim( name )) <= 120),
+  CONSTRAINT pbx_businesses_record_keep_days_check CHECK (record_keep_days >= 7 AND record_keep_days <= 365),
+  CONSTRAINT pbx_businesses_trunk_auth_check CHECK (trunk_auth IN ('PASSWORD', 'IP')),
   CONSTRAINT pbx_businesses_trunk_port_check CHECK (trunk_port >= 1 AND trunk_port <= 65535),
   CONSTRAINT pbx_businesses_trunk_transport_check CHECK (trunk_transport IN ('udp', 'tcp', 'tls')),
   CONSTRAINT pbx_businesses_trunk_user_check CHECK ((trunk_user is null) or ((length(trunk_user) >= 1) and (length(trunk_user) <= 120))),
@@ -4104,6 +4118,12 @@ CREATE TABLE pbx_call_records (
   created_by TEXT CHECK (created_by IS NULL OR length(created_by) = 36),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  recording_wanted INTEGER DEFAULT 0 NOT NULL CHECK (recording_wanted IN (0, 1)),
+  recording_path TEXT,
+  recording_bytes INTEGER,
+  recording_seconds REAL,
+  recording_at TEXT CHECK (recording_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', recording_at) = recording_at),
+  recording_deleted_at TEXT CHECK (recording_deleted_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', recording_deleted_at) = recording_deleted_at),
   PRIMARY KEY (id),
   CONSTRAINT pbx_call_records_billed_seconds_check CHECK ((billed_seconds is null) or (billed_seconds >= 0)),
   CONSTRAINT pbx_call_records_direction_check CHECK (direction IN ('INBOUND', 'OUTBOUND')),
@@ -4193,6 +4213,9 @@ CREATE TABLE pbx_gateway_status (
   last_seen_at TEXT CHECK (last_seen_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', last_seen_at) = last_seen_at),
   version TEXT,
   detail TEXT DEFAULT '{}' NOT NULL CHECK (json_valid(detail)),
+  health_history TEXT DEFAULT '[]' NOT NULL CHECK (json_valid(health_history)),
+  health_issues TEXT DEFAULT '[]' NOT NULL CHECK (json_valid(health_issues)),
+  history_at TEXT CHECK (history_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', history_at) = history_at),
   PRIMARY KEY (id),
   CONSTRAINT pbx_gateway_status_id_check CHECK (id)
 ) STRICT;
@@ -7021,6 +7044,8 @@ CREATE INDEX pbx_calls_live_idx ON pbx_call_records (business_id, status) WHERE 
 CREATE INDEX pbx_calls_order_idx ON pbx_call_records (order_id, requested_at desc) WHERE (order_id is not null);
 
 CREATE INDEX pbx_calls_phone_idx ON pbx_call_records (business_id, normalized_customer_phone, requested_at desc);
+
+CREATE INDEX pbx_calls_recording_idx ON pbx_call_records (recording_at) WHERE ((recording_path is not null) and (recording_deleted_at is null));
 
 CREATE INDEX pbx_call_telemetry_call_idx ON pbx_call_telemetry (call_id, created_at);
 
