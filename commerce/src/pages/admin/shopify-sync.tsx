@@ -382,8 +382,8 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
     | 'cancel_on_shopify' | 'cancel_email' | 'mark_paid_on_delivery' | 'status_tags' | 'courier_events' | 'update_products' | 'status_sync' | 'import_tag'
     | 'partial_returns' | 'price_sync'
   const row = (label: string, hint: string, key: Key) => (
-    <label className="flex cursor-pointer items-start justify-between gap-3 rounded-lg border px-3 py-2.5">
-      <span><span className="block text-sm font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
+    <label className="flex min-w-0 cursor-pointer items-start justify-between gap-3 rounded-lg border px-3 py-2.5">
+      <span className="min-w-0"><span className="block text-sm font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
       <Switch checked={!!s[key]} disabled={!edit} onCheckedChange={(v) => setS((x) => ({ ...x, [key]: v }))} />
     </label>
   )
@@ -393,8 +393,9 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
         <CardTitle className="text-base">Settings</CardTitle>
         <CardDescription>Web Orders, approval and Ready to ship never touch {store}. Only Shipped does.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 lg:grid-cols-2">
-        <div className="grid content-start gap-2">
+      {/* One column on a phone that never grows past the card: a long choice in a dropdown below stays on one line. */}
+      <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-2">
           <p className="text-xs font-medium text-muted-foreground">Fulfilment</p>
           {o.channel.platform === 'SHOPIFY'
             ? row('Fulfil on Shopify when shipped', 'Creates the fulfilment with courier, tracking number and tracking link', 'fulfill_on_ship')
@@ -426,7 +427,7 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
             </p>
           </>}
         </div>
-        <div className="grid content-start gap-2">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-2">
           <p className="text-xs font-medium text-muted-foreground">Stock</p>
           {row(`Keep ${store} stock in step`, `Your available stock (on hand − reserved) is set on ${store} after every change`, 'inventory_sync')}
           {row(`Import new ${store} products automatically`, `A product added in ${store} comes here with its SKU, prices, cost, images and stock (after the first sync)`, 'auto_import_products')}
@@ -434,13 +435,13 @@ function SettingsCard({ o, channelId, onSaved, store }: { o: SyncOverview; chann
             ? `A price or compare-at price you change here is set on the Shopify variant${o.channel.scopes.includes('write_products') ? '' : '. Shopify has not given this app write_products yet: add it to the app version, release it, then connect again'}`
             : 'A price you change here is set on WooCommerce: the regular price, or on sale (regular = compare-at price, sale = your price) when the compare-at price is higher', 'price_sync')}
           {row(`Update products from ${store}`, `Price, cost, name, description, barcode, weight and images follow ${store}${s.price_sync ? ' (a price you change here goes to the store first and is kept)' : ''}`, 'update_products')}
-          <Field label={`${store} location`}>
+          <Field label={`${store} location`} className="grid-cols-1">
             <Select value={s.location_id ?? ''} onValueChange={(v) => { if (v) setS((x) => ({ ...x, location_id: v })) }} disabled={!edit || !o.channel.locations.length}>
               <SelectTrigger className="w-full"><SelectValue placeholder={o.channel.locations.length ? 'Choose a location' : 'Read the catalog to load locations'} /></SelectTrigger>
               <SelectContent>{o.channel.locations.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}{l.active ? '' : ' (inactive)'}</SelectItem>)}</SelectContent>
             </Select>
           </Field>
-          <Field label={`When stock is changed by hand in ${store}`}>
+          <Field label={`When stock is changed by hand in ${store}`} className="grid-cols-1">
             <Select value={s.external_changes} onValueChange={(v) => setS((x) => ({ ...x, external_changes: v as 'FLAG' | 'SAAS_WINS' | 'TWO_WAY' }))} disabled={!edit}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
