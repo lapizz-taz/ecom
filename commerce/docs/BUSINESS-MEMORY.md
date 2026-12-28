@@ -487,6 +487,12 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   checked in channel_ingest_order); "Import it after all" puts it back under Need fixing, and Fix & import still works and
   clears the mark. orders.create, audit log channel.import_dismiss; nothing deleted. The button shows only once SQL 64 is
   run. Tested in `channel-import-dismiss.test.ts`.
+- Store sync → Settings on a phone (28 Dec 2026, the owner's phone screenshot of the Shopify sync page; no SQL): the
+  Settings card was 443 px wide on every phone, so the page slid sideways and the switches stuck out past the card. The
+  "When stock is changed by hand" dropdown keeps its long choice ("Two-way — apply it to my stock here too
+  (recommended)") on one line, and the Field around it grew its column to fit. The card's columns and both dropdown
+  fields now never grow past the card (`grid-cols-1` in `SettingsCard`, `shopify-sync.tsx`); the long choice is cut off
+  inside its box. Measured in a browser at 360, 390 and 412 px: page width equals the screen. Shopify and WooCommerce alike.
 - WooCommerce, through our WordPress plugin "Fullfilio Connect": order sync, stock, a risk-based
   advance at checkout, first-party ad tracking.
 - Only one channel can be active at a time.
