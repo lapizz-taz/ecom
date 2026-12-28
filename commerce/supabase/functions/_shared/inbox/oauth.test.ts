@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { alreadyConnectedElsewhere, exchangeCode, grantedNumbers, grantedPages, loginUrl, pageFields, readState, signState } from './oauth.ts'
+import { alreadyConnectedElsewhere, exchangeCode, grantedNumbers, grantedPages, loginUrl, pageFields, readState, sdkLaunch, signState, signupExtras } from './oauth.ts'
 
 const app = { app_id: '1653473169830242', app_secret: 'appsecretappsecret123456', login_config_id: '911022668675556', whatsapp_config_id: '555000111' }
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
@@ -103,6 +103,55 @@ describe('Continue with Facebook: Meta calls', () => {
     expect(await grantedNumbers(app, 'BIZ', fetchFn)).toEqual([{ id: 'PH1', waba_id: 'WABA1', display_phone: '+880 1711-000000', name: 'Isolation' }])
     expect(fetchFn).toHaveBeenCalledTimes(2)
     expect(fetchFn.mock.calls[0][1].headers.Authorization).toBe(`Bearer ${app.app_id}|${app.app_secret}`)
+  })
+
+  it('gives Meta\'s JavaScript SDK the same sign-up as the redirect, and exchanges its code with no redirect address', async () => {
+    const launch = sdkLaunch(app, 'ST', true)
+    expect(launch).toMatchObject({ app_id: app.app_id, config_id: app.whatsapp_config_id, state: 'ST', extras: signupExtras(true) })
+    expect(launch.version).toMatch(/^v\d+\.\d$/)
+    expect(sdkLaunch(app, 'ST', false).extras).toEqual(signupExtras(false))
+    // The redirect dialog carries the very same extras.
+    expect(JSON.parse(new URL(loginUrl(app, 'WHATSAPP', 'https://x/cb', 'st', true)).searchParams.get('extras')!)).toEqual(signupExtras(true))
+
+    const once = vi.fn().mockResolvedValueOnce(ok({ access_token: 'BUSINESS' }))
+    expect(await exchangeCode(app, 'CODE', '', false, once)).toBe('BUSINESS')
+    expect(new URL(once.mock.calls[0][0]).searchParams.has('redirect_uri')).toBe(false)
+  })
+
+  it('lists the number Embedded Signup reported even when the token\'s scopes do not name its account yet', async () => {
+    // v5 under Meta's new account model: the scopes name the business's WhatsApp account, which has no
+    // numbers of its own; the Messaging account made for Fullfilio comes from the popup.
+    const fetchFn = vi.fn(async (url: string) => {
+      const u = new URL(url)
+      if (u.pathname.endsWith('/debug_token')) return ok({ data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: ['900000001'] }] } })
+      if (u.pathname.endsWith('/900000001/phone_numbers')) return new Response(JSON.stringify({ error: { message: 'Unsupported get request.', code: 100 } }), { status: 400 })
+      if (u.pathname.endsWith('/900000002/phone_numbers')) return ok({ data: [{ id: '800000001', display_phone_number: '+880 1709-000000', verified_name: 'Shop' }] })
+      throw new Error(`unexpected ${u.pathname}`)
+    })
+    expect(await grantedNumbers(app, 'BIZ', fetchFn, { phone_number_id: '800000001', waba_ids: ['900000002'] }))
+      .toEqual([{ id: '800000001', waba_id: '900000002', display_phone: '+880 1709-000000', name: 'Shop' }])
+  })
+
+  it('reads the reported number on its own when no account lists it, and fails only when nothing is found', async () => {
+    const fetchFn = vi.fn(async (url: string) => {
+      const u = new URL(url)
+      if (u.pathname.endsWith('/debug_token')) return ok({ data: { granular_scopes: [] } })
+      if (u.pathname.endsWith('/900000002/phone_numbers')) return ok({ data: [] })
+      if (u.pathname.endsWith('/800000001')) return ok({ id: '800000001', display_phone_number: '+880 1709-000000' })
+      throw new Error(`unexpected ${u.pathname}`)
+    })
+    expect(await grantedNumbers(app, 'BIZ', fetchFn, { phone_number_id: '800000001', waba_ids: ['900000002'] }))
+      .toEqual([{ id: '800000001', waba_id: '900000002', display_phone: '+880 1709-000000', name: null }])
+
+    const refused = vi.fn(async (url: string) => (new URL(url).pathname.endsWith('/debug_token')
+      ? ok({ data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: ['900000001'] }] } })
+      : new Response(JSON.stringify({ error: { message: 'Missing permission', code: 200 } }), { status: 403 })))
+    await expect(grantedNumbers(app, 'BIZ', refused)).rejects.toThrow(/permission/i)
+    // The same number in two accounts is listed once.
+    const twice = vi.fn(async (url: string) => (new URL(url).pathname.endsWith('/debug_token')
+      ? ok({ data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: ['900000001'] }] } })
+      : ok({ data: [{ id: '800000001', display_phone_number: '+880 1709-000000' }] })))
+    expect(await grantedNumbers(app, 'BIZ', twice, { waba_ids: ['900000001', '900000003'] })).toHaveLength(1)
   })
 
   it('subscribes Page events, with comments only when wanted', () => {

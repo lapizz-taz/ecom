@@ -75,6 +75,30 @@ export async function readState(secret: string, state: string, now = Date.now())
   }
 }
 
+/**
+ * Embedded Signup's extras. v5 (Meta retired v2 and v3 on 15 Oct 2026): connecting a WhatsApp Business
+ * app number (coexistence: it keeps working in the app) is on by default; an API-only connection turns
+ * it off. Meta serves a session as v4 when the version is not taken (an older Login for Business
+ * configuration, v5 not open to the app), and on v4 the app flow is off unless featureType asks for it,
+ * so app numbers show "Ineligible" (seen live, 25 Dec 2026). featureType is sent too: v4 turns the flow
+ * on with it, v5 accepts it alongside (its opt-out still wins).
+ */
+export function signupExtras(coexist: boolean): Record<string, unknown> {
+  return coexist
+    ? { version: 'v5', setup: {}, featureType: 'whatsapp_business_app_onboarding' }
+    : { version: 'v5', setup: {}, features: [{ name: 'whatsapp_business_app_onboarding', enabled: false }] }
+}
+
+/**
+ * What the browser needs to open WhatsApp's Embedded Signup with Meta's JavaScript SDK (FB.login in a popup).
+ * Meta documents Embedded Signup as relying on the SDK: only then does the popup post its session info
+ * (the number, its account, an abandoned step or an error) back to the page, and connecting a WhatsApp
+ * Business app number requires that session logging.
+ */
+export function sdkLaunch(app: MetaInboxApp, state: string, coexist: boolean) {
+  return { app_id: app.app_id ?? '', config_id: app.whatsapp_config_id ?? '', version: graphVersion(), extras: signupExtras(coexist), state }
+}
+
 /** Meta's login dialog for this kind of connection. */
 export function loginUrl(app: MetaInboxApp, kind: OAuthKind, redirectUri: string, state: string, coexist = false): string {
   const configId = kind === 'WHATSAPP' ? app.whatsapp_config_id : kind === 'BUSINESS' ? app.business_config_id : app.login_config_id
@@ -85,17 +109,8 @@ export function loginUrl(app: MetaInboxApp, kind: OAuthKind, redirectUri: string
   u.searchParams.set('config_id', configId ?? '')
   u.searchParams.set('response_type', 'code')
   u.searchParams.set('override_default_response_type', 'true')
-  // Embedded Signup v5 (Meta retired v2 and v3 on 15 Oct 2026). On v5 connecting a WhatsApp Business
-  // app number (coexistence: it keeps working in the app) is on by default; an API-only connection
-  // turns it off. Meta serves a session as v4 when the version is not taken (an older Login for
-  // Business configuration, v5 not open to the app), and on v4 the app flow is off unless featureType
-  // asks for it, so app numbers show "Ineligible" (seen live, 25 Dec 2026). featureType is sent too:
-  // v4 turns the flow on with it, v5 accepts it alongside (its opt-out still wins).
-  if (kind === 'WHATSAPP') {
-    u.searchParams.set('extras', JSON.stringify(coexist
-      ? { version: 'v5', setup: {}, featureType: 'whatsapp_business_app_onboarding' }
-      : { version: 'v5', setup: {}, features: [{ name: 'whatsapp_business_app_onboarding', enabled: false }] }))
-  }
+  // The redirect form of the dialog: kept for Pages and as the fallback when Meta's SDK cannot load.
+  if (kind === 'WHATSAPP') u.searchParams.set('extras', JSON.stringify(signupExtras(coexist)))
   return u.toString()
 }
 
@@ -110,13 +125,15 @@ async function getJson<T>(url: URL, fetchFn: FetchFn): Promise<T> {
 /**
  * The code from the login dialog → an access token. For Pages it is then made
  * long-lived, so the Page tokens taken from it never expire. WhatsApp's
- * Embedded Signup already returns a lasting business token.
+ * Embedded Signup already returns a lasting business token. A code from Meta's
+ * JavaScript SDK (redirectUri '') is exchanged without a redirect address, as Meta
+ * documents for Embedded Signup.
  */
 export async function exchangeCode(app: MetaInboxApp, code: string, redirectUri: string, longLived: boolean, fetchFn: FetchFn = fetch): Promise<string> {
   const u = new URL(`${graphRoot()}/oauth/access_token`)
   u.searchParams.set('client_id', app.app_id ?? '')
   u.searchParams.set('client_secret', app.app_secret ?? '')
-  u.searchParams.set('redirect_uri', redirectUri)
+  if (redirectUri) u.searchParams.set('redirect_uri', redirectUri)
   u.searchParams.set('code', code)
   const short = await getJson<{ access_token?: string }>(u, fetchFn)
   if (!short.access_token) throw new MetaApiError('Meta did not return an access token')
@@ -164,23 +181,60 @@ export async function grantedPages(userToken: string, appSecret: string, fetchFn
 
 export interface GrantedNumber { id: string; waba_id: string; display_phone: string | null; name: string | null }
 
-/** WhatsApp numbers in the WhatsApp Business Accounts shared during Embedded Signup. */
-export async function grantedNumbers(app: MetaInboxApp, businessToken: string, fetchFn: FetchFn = fetch): Promise<GrantedNumber[]> {
+/**
+ * What Embedded Signup's popup said about the session (Meta's JavaScript SDK only): the number added or
+ * picked and its account. On v5 the account is in messaging_account_ids (the per-partner Messaging account
+ * Meta creates under its new account model), on v4 in waba_id / waba_ids.
+ */
+export interface SignupSession { phone_number_id?: string; waba_ids?: string[] }
+
+/**
+ * WhatsApp numbers in the accounts shared during Embedded Signup: the token's granular scopes, plus the
+ * account and number the popup reported. Under Meta's new account model a scope can name a WhatsApp
+ * account (WAAC) rather than a Messaging account, and the Messaging account made for us at the end of the
+ * flow may not be in the scopes yet, so an id that has no phone numbers is skipped instead of failing the
+ * whole list, and the reported number is read on its own when no account lists it.
+ */
+export async function grantedNumbers(
+  app: MetaInboxApp, businessToken: string, fetchFn: FetchFn = fetch, session: SignupSession = {},
+): Promise<GrantedNumber[]> {
   // Which accounts were shared: the token's granular scopes (asked with the app token).
   const appToken = new InboxGraph(`${app.app_id}|${app.app_secret}`, '', fetchFn)
   const debug = await appToken.get<{ data?: { granular_scopes?: Array<{ scope: string; target_ids?: string[] }> } }>('debug_token', { input_token: businessToken })
-  const wabas = new Set<string>()
+  const wabas = new Set<string>(session.waba_ids ?? [])
   for (const s of debug.data?.granular_scopes ?? []) {
     if (s.scope === 'whatsapp_business_management' || s.scope === 'whatsapp_business_messaging') for (const id of s.target_ids ?? []) wabas.add(id)
   }
   const g = new InboxGraph(businessToken, app.app_secret ?? '', fetchFn)
   const numbers: GrantedNumber[] = []
+  const seen = new Set<string>()
+  let firstError: unknown = null
   for (const waba of wabas) {
-    const r = await g.get<{ data?: Array<{ id: string; display_phone_number?: string; verified_name?: string }> }>(`${waba}/phone_numbers`, {
-      fields: 'id,display_phone_number,verified_name',
-    })
-    for (const n of r.data ?? []) numbers.push({ id: n.id, waba_id: waba, display_phone: n.display_phone_number ?? null, name: n.verified_name ?? null })
+    try {
+      const r = await g.get<{ data?: Array<{ id: string; display_phone_number?: string; verified_name?: string }> }>(`${waba}/phone_numbers`, {
+        fields: 'id,display_phone_number,verified_name',
+      })
+      for (const n of r.data ?? []) {
+        if (seen.has(n.id)) continue
+        seen.add(n.id)
+        numbers.push({ id: n.id, waba_id: waba, display_phone: n.display_phone_number ?? null, name: n.verified_name ?? null })
+      }
+    } catch (e) {
+      firstError ??= e
+    }
   }
+  // The number the popup reported, when no shared account listed it (its account is the reported one).
+  const reported = session.phone_number_id
+  const reportedWaba = session.waba_ids?.[0]
+  if (reported && !seen.has(reported) && reportedWaba) {
+    try {
+      const n = await g.get<{ id: string; display_phone_number?: string; verified_name?: string }>(reported, { fields: 'id,display_phone_number,verified_name' })
+      numbers.push({ id: n.id, waba_id: reportedWaba, display_phone: n.display_phone_number ?? null, name: n.verified_name ?? null })
+    } catch (e) {
+      firstError ??= e
+    }
+  }
+  if (!numbers.length && firstError) throw firstError
   return numbers
 }
 

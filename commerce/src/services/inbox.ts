@@ -206,8 +206,31 @@ export type MetaFinish = { kind: 'PAGES' | 'BUSINESS'; pages: MetaPageChoice[] }
 /** coexist: keep the WhatsApp number working in the WhatsApp Business app as well. */
 export const metaConnectStart = (kind: MetaConnectKind, popup = false, coexist = false) =>
   invokeFunction<{ url: string }>('inbox', { action: 'oauth_start', kind, popup, coexist })
-/** The code Meta sent back → the Pages or WhatsApp numbers to choose from. */
-export const metaConnectFinish = (code: string, state: string) => invokeFunction<MetaFinish>('inbox', { action: 'oauth_finish', code, state })
+/** What `oauth_sdk_start` gives the browser to open WhatsApp sign-up with Meta's JavaScript SDK (features/inbox/meta-sdk.ts). */
+export interface SdkLaunch {
+  app_id: string
+  config_id: string
+  /** Graph API version, e.g. "v25.0". */
+  version: string
+  extras: Record<string, unknown>
+  /** Signed by the server; sent back with the code. */
+  state: string
+}
+/** The ids Embedded Signup's popup reported when the flow finished (v5: messaging_account_ids; v4: waba_id / waba_ids). */
+export interface SignupSession {
+  phone_number_id?: string
+  waba_id?: string
+  waba_ids?: string[]
+  messaging_account_ids?: string[]
+}
+/** What Meta's JavaScript SDK needs to open WhatsApp sign-up in its popup (see features/inbox/meta-sdk.ts). */
+export const metaSdkStart = (coexist: boolean) => invokeFunction<SdkLaunch>('inbox', { action: 'oauth_sdk_start', coexist })
+/**
+ * The code Meta sent back → the Pages or WhatsApp numbers to choose from. A code from Meta's SDK comes
+ * with what its popup reported (sdk), so the number just added is listed even before Meta's scopes show it.
+ */
+export const metaConnectFinish = (code: string, state: string, sdk?: { session: SignupSession | null }) =>
+  invokeFunction<MetaFinish>('inbox', { action: 'oauth_finish', code, state, ...(sdk ? { sdk: true, ...(sdk.session ? { session: sdk.session } : {}) } : {}) })
 /** Connects what the owner picked. */
 export const metaConnect = (input: {
   pages?: Array<{ id: string; facebook: boolean; instagram: boolean }>; comments?: boolean

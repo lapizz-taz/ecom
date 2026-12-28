@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { ConnectGuide, guideSkipped } from '@/features/inbox/connect-guide'
 import { listenForMetaAnswer, openMetaWindow } from '@/features/inbox/meta-popup'
+import { keepSignup, launchWhatsAppSignup, loadFacebookSdk, type SdkLaunch, SignupStopped } from '@/features/inbox/meta-sdk'
 import { MessagingTabs } from '@/features/inbox/messaging-tabs'
 import { WebchatCard } from '@/features/inbox/webchat-card'
 import { BrandLogo } from '@/components/brand/brand-logo'
@@ -28,7 +29,7 @@ import { toUserMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import {
-  deleteSavedReply, disconnectChannel, type InboxChannel, type InboxPlatform, inboxConfig, inboxOverview, type MetaConnectKind, metaConnectStart, savedReplies,
+  deleteSavedReply, disconnectChannel, type InboxChannel, type InboxPlatform, inboxConfig, inboxOverview, type MetaConnectKind, metaConnectStart, metaSdkStart, savedReplies,
   connectWhatsAppManually, importOldChats, removeChannel, saveSavedReply, setChannelComments,
 } from '@/services/inbox'
 import { PageLoading } from '@/features/shell/page-skeletons'
@@ -228,7 +229,8 @@ export default function InboxChannelsPage() {
       <ConnectGuide kind={guide} onClose={() => setGuide(null)} onConnect={connect} />
       <WhatsAppTokenDialog open={manualWa} onOpenChange={setManualWa} onDone={refresh} />
       {history && <OldChatsDialog channel={history} onClose={() => setHistory(null)} onDone={() => { refresh(); void qc.invalidateQueries({ queryKey: ['inbox-list'] }); void qc.invalidateQueries({ queryKey: ['inbox-unread'] }) }} />}
-      <WhatsAppConnectDialog open={waOpen} onOpenChange={setWaOpen} busy={busy('WHATSAPP')} onContinue={(coexist) => connect('WHATSAPP', coexist)} />
+      <WhatsAppConnectDialog open={waOpen} onOpenChange={setWaOpen} busy={busy('WHATSAPP')} onContinue={(coexist) => connect('WHATSAPP', coexist)}
+        onSignedUp={() => { setWaOpen(false); navigate('/admin/inbox/meta-callback?via=sdk') }} />
       <ConfirmDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} destructive title={`Disconnect ${removing?.name}?`}
         description="Its access is deleted and new messages stop arriving. Conversations already in the inbox stay." confirmLabel="Disconnect"
         onConfirm={async () => {
@@ -295,13 +297,44 @@ function RemoveChannelDialog({ channel, onClose, onDone, onError }: { channel: I
  * (coexistence: chats keep working on the phone and history is shared) or becomes an API-only number,
  * then Meta's sign-up opens to pick or add the number.
  */
-function WhatsAppConnectDialog({ open, onOpenChange, onContinue, busy }: {
-  open: boolean; onOpenChange: (o: boolean) => void; onContinue: (coexist: boolean) => void; busy: boolean
+function WhatsAppConnectDialog({ open, onOpenChange, onContinue, onSignedUp, busy }: {
+  open: boolean; onOpenChange: (o: boolean) => void; onContinue: (coexist: boolean) => void; onSignedUp: () => void; busy: boolean
 }) {
   const [mode, setMode] = useState<'COEXIST' | 'API'>('COEXIST')
   const [understood, setUnderstood] = useState(false)
   const [ready, setReady] = useState(false)
-  const close = (o: boolean) => { if (!o) { setReady(false); setUnderstood(false) } onOpenChange(o) }
+  // Meta's JavaScript SDK and what it needs, loaded at "Prepare connection" so Continue can open Meta's
+  // popup straight from the click (a popup opened later is blocked). null: not loaded (the redirect is used).
+  const [sdk, setSdk] = useState<{ fb: Awaited<ReturnType<typeof loadFacebookSdk>>; launch: SdkLaunch } | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const [signing, setSigning] = useState(false)
+  const close = (o: boolean) => { if (!o) { setReady(false); setUnderstood(false); setSdk(null) } onOpenChange(o) }
+  const prepare = async () => {
+    setReady(true)
+    setSdk(null)
+    setPreparing(true)
+    try {
+      const launch = await metaSdkStart(mode === 'COEXIST')
+      const fb = await loadFacebookSdk(launch.app_id, launch.version)
+      setSdk({ fb, launch })
+    } catch {
+      // Blocked by an ad blocker, or not set up: Meta's sign-up then opens as before (its redirect form).
+      setSdk(null)
+    } finally {
+      setPreparing(false)
+    }
+  }
+  const go = () => {
+    if (!sdk) { onContinue(mode === 'COEXIST'); return }
+    setSigning(true)
+    launchWhatsAppSignup(sdk.fb, sdk.launch)
+      .then((r) => { keepSignup({ ...r, state: sdk.launch.state }); setReady(false); setSdk(null); onSignedUp() })
+      .catch((e: unknown) => {
+        if (e instanceof SignupStopped && !e.message.startsWith('Meta:')) toast.info(e.message)
+        else toast.error(toUserMessage(e))
+      })
+      .finally(() => setSigning(false))
+  }
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-md">
@@ -334,7 +367,7 @@ function WhatsAppConnectDialog({ open, onOpenChange, onContinue, busy }: {
               </label>
             )}
             <DialogFooter>
-              <Button disabled={mode === 'API' && !understood} onClick={() => setReady(true)}>Prepare connection</Button>
+              <Button disabled={mode === 'API' && !understood} onClick={() => void prepare()}>Prepare connection</Button>
             </DialogFooter>
           </div>
         ) : (
@@ -345,10 +378,16 @@ function WhatsAppConnectDialog({ open, onOpenChange, onContinue, busy }: {
               : 'Pick a number or add a new one; Meta sends a code by SMS or call to verify it.'}</p>
             <DialogFooter className="gap-2 sm:justify-between">
               <Button variant="ghost" onClick={() => setReady(false)}>Back</Button>
-              <Button className="gap-2 bg-[#25D366] text-white hover:bg-[#25D366]/90" disabled={busy} onClick={() => onContinue(mode === 'COEXIST')}>
-                {busy ? <Spinner /> : <BrandLogo brand="meta" size={18} decorative />} Continue with Meta
+              <Button className="gap-2 bg-[#25D366] text-white hover:bg-[#25D366]/90" disabled={busy || preparing || signing} onClick={go}>
+                {busy || preparing || signing ? <Spinner /> : <BrandLogo brand="meta" size={18} decorative />} Continue with Meta
               </Button>
             </DialogFooter>
+            {sdk && (
+              <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" disabled={busy || signing}
+                onClick={() => onContinue(mode === 'COEXIST')}>
+                Meta's window did not open? Continue in this tab instead
+              </button>
+            )}
           </div>
         )}
       </DialogContent>

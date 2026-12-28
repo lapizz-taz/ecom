@@ -5,6 +5,7 @@
 // Staff (POST, signed in):
 //   config         whether stores can connect yet (app saved, WhatsApp signup on)   inbox.view
 //   oauth_start    the Meta login address for Pages + Instagram, or WhatsApp       inbox.manage
+//   oauth_sdk_start what Meta's JavaScript SDK needs to open WhatsApp sign-up      inbox.manage
 //   oauth_finish   the code Meta sent back → the Pages / numbers to pick from       inbox.manage
 //   oauth_connect  connect the picked Pages, Instagram accounts or numbers         inbox.manage
 //   channel        turn comments on/off for a channel                              inbox.manage
@@ -48,7 +49,8 @@ import {
   type CommentAiInput, commentAiInput, type CommentDecision, type CommentFacts, type CommentRules, commentWriter, decideComment, type Removal, SAMPLE_COMMENTS,
 } from '../_shared/inbox/comments.ts'
 import {
-  alreadyConnectedElsewhere, exchangeCode, type GrantedNumber, type GrantedPage, grantedNumbers, grantedPages, loginUrl, META_INBOX_APP_KEY,
+  alreadyConnectedElsewhere, exchangeCode, type GrantedNumber, type GrantedPage, grantedNumbers, grantedPages, loginUrl, META_INBOX_APP_KEY, sdkLaunch,
+  type SignupSession,
   type MetaInboxApp, type OAuthKind, pageFields, readState, signState,
 } from '../_shared/inbox/oauth.ts'
 import { type InboxEvent, insideReplyWindow, parseAccountUpdates, parseWebhook, validSignature } from '../_shared/inbox/parse.ts'
@@ -103,7 +105,7 @@ const PENDING_MINUTES = 30
 /** 10 MB of file, as base64 in the request. */
 const MAX_FILE_BASE64 = 14 * 1024 * 1024
 
-interface Pending { kind: OAuthKind; token: string; user: string; expires_at: string; coexist?: boolean }
+interface Pending { kind: OAuthKind; token: string; user: string; expires_at: string; coexist?: boolean; session?: SignupSession }
 interface Channel {
   id: string; platform: 'FACEBOOK' | 'INSTAGRAM' | 'WHATSAPP' | 'WEB'; external_id: string; page_id: string | null
   name: string; status: string; receive_comments: boolean
@@ -129,13 +131,26 @@ const file = z.object({
   data: z.string().min(1).max(MAX_FILE_BASE64),
 })
 const digits = z.string().trim().regex(/^[0-9]{3,40}$/, 'Use the number shown in Meta')
+/** An id Meta gave (a number, account or business): digits only. */
+const metaId = z.string().trim().regex(/^[0-9]{5,30}$/)
 /** A photo or voice note in the AI preview, as base64. */
 const previewMedia = z.object({ mime: z.string().trim().regex(/^(image|audio|video)\/[a-z0-9.+-]+$/i).max(100), data: z.string().min(1).max(MAX_FILE_BASE64) })
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('config') }),
   z.object({ action: z.literal('oauth_start'), kind: z.enum(['PAGES', 'BUSINESS', 'WHATSAPP']), popup: z.boolean().optional(), coexist: z.boolean().optional() }),
-  z.object({ action: z.literal('oauth_finish'), code: z.string().trim().min(10).max(2000), state: z.string().trim().min(10).max(2000) }),
+  z.object({ action: z.literal('oauth_sdk_start'), coexist: z.boolean().optional() }),
+  z.object({
+    action: z.literal('oauth_finish'), code: z.string().trim().min(10).max(2000), state: z.string().trim().min(10).max(2000),
+    // A code from Meta's JavaScript SDK, with what Embedded Signup's popup reported (ids only).
+    sdk: z.boolean().optional(),
+    session: z.object({
+      phone_number_id: metaId.optional(),
+      waba_id: metaId.optional(),
+      waba_ids: z.array(metaId).max(20).optional(),
+      messaging_account_ids: z.array(metaId).max(20).optional(),
+    }).optional(),
+  }),
   z.object({
     action: z.literal('oauth_connect'),
     pages: z.array(z.object({ id: digits, facebook: z.boolean().default(true), instagram: z.boolean().default(true) })).max(50).default([]),
@@ -1020,6 +1035,16 @@ export default (
         return json(req, { url: loginUrl(app, input.kind, redirectUri(req), state, coexist) })
       }
 
+      case 'oauth_sdk_start': {
+        if (!appReady(app)) throw new HttpError(422, 'Connecting with Facebook is not switched on yet. Ask Fullfilio support.', 'NOT_CONFIGURED')
+        if (!app.whatsapp_config_id) {
+          throw new HttpError(422, 'WhatsApp connection opens once Meta approves Fullfilio as a WhatsApp Tech Provider.', 'NOT_CONFIGURED')
+        }
+        const coexist = !!input.coexist
+        const state = await signState(appSecret, { m: staff.merchantId, u: staff.user.id, k: 'WHATSAPP', ...(coexist ? { c: 1 as const } : {}) })
+        return json(req, sdkLaunch(app, state, coexist))
+      }
+
       case 'oauth_finish': {
         if (!appReady(app)) throw new HttpError(422, 'Connecting with Facebook is not switched on yet.', 'NOT_CONFIGURED')
         const state = await readState(appSecret, input.state)
@@ -1029,13 +1054,25 @@ export default (
         let token: string
         try {
           // A business (system-user) token from "Connect using Business" already lasts; only a person's is extended.
-          token = await exchangeCode(app, input.code, redirectUri(req), state.k === 'PAGES')
+          // A code from Meta's JavaScript SDK is exchanged without a redirect address.
+          token = await exchangeCode(app, input.code, input.sdk ? '' : redirectUri(req), state.k === 'PAGES')
         } catch (e) {
           throw metaError(e)
         }
+        // The number and accounts the popup reported (v5: messaging_account_ids; v4: waba_id / waba_ids). They only
+        // add accounts to look in: the business token from this sign-in decides what can be read.
+        const session: SignupSession | undefined = state.k === 'WHATSAPP' && input.session ? {
+          phone_number_id: input.session.phone_number_id,
+          waba_ids: [...new Set([
+            ...(input.session.messaging_account_ids ?? []), ...(input.session.waba_id ? [input.session.waba_id] : []), ...(input.session.waba_ids ?? []),
+          ])],
+        } : undefined
         await rpc(admin, 'integration_secret_store', {
           p_key: PENDING_KEY,
-          p_value: { kind: state.k, token, user: staff.user.id, coexist: state.c === 1, expires_at: new Date(Date.now() + PENDING_MINUTES * 60_000).toISOString() },
+          p_value: {
+            kind: state.k, token, user: staff.user.id, coexist: state.c === 1, ...(session ? { session } : {}),
+            expires_at: new Date(Date.now() + PENDING_MINUTES * 60_000).toISOString(),
+          },
           p_hint: hint(token), p_actor: staff.user.id,
         })
         const mine = await rpc<Channel[]>(admin, 'inbox_channels_for', { p_id: null, p_platform: null, p_external_id: null })
@@ -1051,7 +1088,7 @@ export default (
               })),
             })
           }
-          const numbers = await grantedNumbers(app, token)
+          const numbers = await grantedNumbers(app, token, fetch, session)
           return json(req, { kind: state.k, coexist: state.c === 1, numbers: numbers.map((n) => ({ ...n, connected: active.has(`WHATSAPP:${n.id}`) })) })
         } catch (e) {
           throw metaError(e)
@@ -1070,7 +1107,7 @@ export default (
               await connectPage(admin, appSecret, staff.user.id, page, pick.facebook, pick.instagram, input.comments, out)
             }
           } else {
-            const granted = new Map((await grantedNumbers(app, pending.token)).map((n) => [n.id, n]))
+            const granted = new Map((await grantedNumbers(app, pending.token, fetch, pending.session)).map((n) => [n.id, n]))
             for (const pick of input.numbers) {
               const number = granted.get(pick.id)
               if (!number) { out.warnings.push(`Number ${pick.id} was not shared with Fullfilio during sign-up.`); continue }

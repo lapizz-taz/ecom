@@ -575,6 +575,24 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   placeholder; contact names (smb_app_state_sync) fill chats with none; account_update (PARTNER_REMOVED) goes to the
   log. The owner turns on account_update, history, smb_app_state_sync and smb_message_echoes in the Meta app's
   WhatsApp webhooks. Phone-app replies do not pause the AI assistant yet. Tests: `coexistence.test.ts`.
+- WhatsApp sign-up through Meta's JavaScript SDK (28 Dec 2026, the owner: "in LazyChat every BD number connects, in ours
+  only Business API numbers show"; no SQL; built, not published): Connect WhatsApp → Prepare connection loads Meta's SDK,
+  and Continue with Meta opens Embedded Signup in Meta's own popup (FB.login with the WhatsApp configuration and the same
+  v5 extras), as Meta documents it and as LazyChat's sign-up does. Before, Fullfilio opened the plain redirect dialog,
+  which has no session logging (Meta requires it for WhatsApp Business app numbers) and reports nothing back. The popup's
+  report (the number added or picked, its Messaging account on v5 or account on v4, the step a person left at, Meta's
+  error) reaches the page (`src/features/inbox/meta-sdk.ts`: only from facebook.com, ids digits only); the code is
+  exchanged without a redirect address (inbox actions `oauth_sdk_start`, `oauth_finish` with sdk and session). The
+  number list also looks in the account the popup reported and reads the reported number itself, and an account the
+  token cannot list no longer fails the whole list (`grantedNumbers`): under Meta's new account model the Messaging
+  account made for Fullfilio may not be in the token's scopes yet, the likely reason only older API numbers showed (not
+  proven live). If Meta's SDK cannot load (an ad blocker) or its window does not open, the old redirect sign-up still
+  works ("Continue in this tab instead"). The owner's step in the Meta app first: Facebook Login for Business →
+  Settings → Login with the JavaScript SDK: Yes, Allowed Domains for the JavaScript SDK: fullfilio.com (empty on
+  28 Dec 2026). The report-only CSP allows www.facebook.com and staticxx.facebook.com frames. A number still on
+  personal WhatsApp cannot be connected either way: it moves to the WhatsApp Business app first (coexistence), or is
+  deleted from WhatsApp and added as a new number (API only, code by SMS or call). Not tried live. Tests:
+  `meta-sdk.test.ts` (7), `oauth.test.ts` (13).
 - One inbox for Facebook, Instagram and WhatsApp, with comments, auto-replies, moderation and follow-ups. Called Unified Inbox since
   6 Dec 2026 (the menu item, the Messaging tab and the list header; it was "Inbox"; there was never an "All Messages").
 - Orders can be created from a chat.

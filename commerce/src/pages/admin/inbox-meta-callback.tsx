@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { handBack, startedInPopup } from '@/features/inbox/meta-popup'
+import { clearSignup, readSignup } from '@/features/inbox/meta-sdk'
 import { PlatformIcon } from '@/features/inbox/ui'
 import { toUserMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
@@ -27,15 +28,21 @@ export default function InboxMetaCallbackPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const code = params.get('code') ?? ''
-  const state = params.get('state') ?? ''
+  // WhatsApp sign-up through Meta's JavaScript SDK: the Channels page kept the code and what the popup reported.
+  const sdk = params.get('via') === 'sdk'
+  const [kept] = useState(() => (sdk ? readSignup() : null))
+  const code = sdk ? kept?.code ?? '' : params.get('code') ?? ''
+  const state = sdk ? kept?.state ?? '' : params.get('state') ?? ''
   const denied = params.get('error') || params.get('error_reason')
   const started = useRef(false)
   // Opened as Meta's popup: hand the answer to the Channels page behind it, then close.
-  const [handing, setHanding] = useState(() => !!state && startedInPopup(state))
+  const [handing, setHanding] = useState(() => !sdk && !!state && startedInPopup(state))
 
   // The code works only once: never send it twice (React runs effects twice in development).
-  const finish = useMutation({ mutationFn: () => metaConnectFinish(code, state) })
+  const finish = useMutation({
+    mutationFn: () => metaConnectFinish(code, state, sdk ? { session: kept?.session ?? null } : undefined),
+    onSettled: () => { if (sdk) clearSignup() },
+  })
   useEffect(() => {
     if (started.current) return
     if (handing) {
