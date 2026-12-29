@@ -169,7 +169,7 @@ export interface CourierPanelAccountStatus {
   login_field: 'email' | 'phone' | 'user'
   accounts: CourierPanelAccount[]
 }
-type PanelLoginInput = { email?: string; phone?: string; user?: string; password: string }
+type PanelLoginInput = { email?: string; phone?: string; user?: string; password?: string; api_key?: string; secret_key?: string }
 export const courierPanelPlatformStatus = () =>
   invokeFunction<{ providers: CourierPanelAccountStatus[] }>('platform-admin', { action: 'courier_panel_status' })
 /** Adds an account, or replaces one when `accountId` is given. The login is proved with a real sign-in first. */

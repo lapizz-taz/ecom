@@ -29,7 +29,7 @@ import { clientIp, handle, HttpError, json, rateLimit, readJson } from '../_shar
 import { COURIER_HISTORY_SERVICES, CourierHistoryProvider } from '../_shared/fraud/courier-history.ts'
 import {
   COURIER_PANEL_LABELS, COURIER_PANEL_LOGIN_FIELD, COURIER_PANEL_PROVIDERS, type CourierPanelCreds,
-  type CourierPanelProviderId, type PanelLogin, panelAccounts, testPanelLogin,
+  completeLogin, type CourierPanelProviderId, mergePanelLogin, type PanelLogin, panelAccounts, testPanelLogin,
 } from '../_shared/fraud/courier-panel.ts'
 import {
   courierHistoryConfig, platformCourierHistorySecret, platformPanelCreds,
@@ -72,6 +72,8 @@ const person = {
 function panelHint(provider: CourierPanelProviderId, login: PanelLogin): string {
   const field = COURIER_PANEL_LOGIN_FIELD[provider]
   const value = String((field === 'email' ? login.email : field === 'phone' ? login.phone : login.user) ?? '')
+  // An account with only Steadfast's API keys: the key's last four characters.
+  if (!value && login.api_key) return `API key …${String(login.api_key).slice(-4)}`
   if (field === 'email') {
     const [u, domain] = value.split('@')
     return domain ? `${u.slice(0, 2)}•••@${domain}` : `${value.slice(0, 2)}•••`
@@ -252,11 +254,15 @@ const schema = z.discriminatedUnion('action', [
     provider: z.enum(COURIER_PANEL_PROVIDERS),
     // Given: replace that account's login. Missing: add a new account.
     account_id: z.string().regex(/^[a-z0-9]{4,32}$/).optional(),
+    // A field left empty keeps what the account had (Change), so the API keys can be added without the password.
     login: z.object({
       email: z.string().trim().max(160).optional(),
       phone: z.string().trim().max(20).optional(),
       user: z.string().trim().max(160).optional(),
-      password: z.string().min(1).max(200),
+      password: z.string().max(200).optional(),
+      // Steadfast only: its merchant API's keys (the sign-in page now asks for a browser check no server can pass).
+      api_key: z.string().trim().max(200).regex(/^[A-Za-z0-9_-]*$/, 'That does not look like a Steadfast API key').optional(),
+      secret_key: z.string().trim().max(200).regex(/^[A-Za-z0-9_-]*$/, 'That does not look like a Steadfast secret key').optional(),
     }),
     test_phone: phoneSchema,
   }),
@@ -860,7 +866,13 @@ export default (
         if (!input.account_id && list.length >= MAX_PANEL_ACCOUNTS) {
           throw new HttpError(422, `Up to ${MAX_PANEL_ACCOUNTS} ${COURIER_PANEL_LABELS[input.provider]} accounts`, 'LIMIT_REACHED')
         }
-        const login: PanelLogin = { ...(input.login as PanelLogin), id: input.account_id ?? crypto.randomUUID().replace(/-/g, '').slice(0, 12) }
+        // Change: what was left empty keeps the saved value. API keys only for Steadfast.
+        const login = mergePanelLogin(input.provider, index >= 0 ? list[index] : null, input.login, input.account_id ?? crypto.randomUUID().replace(/-/g, '').slice(0, 12))
+        if (!completeLogin(login)) {
+          throw new HttpError(422, input.provider === 'steadfast'
+            ? 'Enter the email and password, or the API key and secret key'
+            : 'Enter the login and the password', 'VALIDATION_ERROR')
+        }
         // Sign in (and read the fraud page) to prove the login before saving it.
         const tested = await testPanelLogin(input.provider, login, input.test_phone)
         if (!tested.ok) throw new HttpError(422, tested.message, 'CONNECTION_FAILED')

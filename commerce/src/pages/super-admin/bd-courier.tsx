@@ -116,26 +116,49 @@ function Connection({ status }: { status: ServiceStatus }) {
 function PanelConnectDialog({ courier, accountId, onClose, onDone }: { courier: CourierPanelAccountStatus; accountId?: string; onClose: () => void; onDone: () => void }) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [apiKey, setApiKey] = useState('')
+  const [secretKey, setSecretKey] = useState('')
   const [phone, setPhone] = useState('')
+  // Steadfast's sign-in page asks servers for a browser check now; its own API (the keys) has no sign-in page.
+  const steadfast = courier.provider === 'steadfast'
+  const signIn = !!identifier.trim() && !!password.trim()
+  const keys = steadfast && !!apiKey.trim() && !!secretKey.trim()
+  // Change: a field left empty keeps what the account has.
+  const enough = accountId ? !!(identifier.trim() || password.trim() || apiKey.trim() || secretKey.trim()) : signIn || keys
   const idLabel = courier.login_field === 'email' ? 'Account email' : courier.login_field === 'phone' ? 'Login phone' : 'Username'
   const idPlaceholder = courier.login_field === 'email' ? 'you@company.com' : courier.login_field === 'phone' ? '01XXXXXXXXX' : 'username'
   const connect = useMutation({
     meta: { silent: true },
     mutationFn: () => {
-      const login: { email?: string; phone?: string; user?: string; password: string } = { password: password.trim() }
+      const login: { email?: string; phone?: string; user?: string; password?: string; api_key?: string; secret_key?: string } = { password: password.trim() }
       if (courier.login_field === 'email') login.email = identifier.trim()
       else if (courier.login_field === 'phone') login.phone = identifier.trim()
       else login.user = identifier.trim()
+      if (steadfast) { login.api_key = apiKey.trim(); login.secret_key = secretKey.trim() }
       return connectCourierPanel(courier.provider, login, phone.trim(), accountId)
     },
     onSuccess: (r) => { toast.success(r.message || `${courier.label} connected`); onDone(); onClose() },
   })
   return (
     <FormDialog open onOpenChange={(o) => !o && onClose()} title={accountId ? `Change ${courier.label} login` : `Add a ${courier.label} account`} submitLabel="Test and save"
-      description="A company login for this courier's merchant panel. We sign in and read the fraud page to prove it before saving. The password is stored encrypted and never shown again."
-      busy={connect.isPending} disabled={!identifier.trim() || !password.trim() || !phone.trim()} onSubmit={() => connect.mutate()}>
-      <Field label={idLabel} required><Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder={idPlaceholder} autoComplete="off" /></Field>
-      <Field label="Password" required><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
+      description={steadfast
+        ? "Steadfast's sign-in page now asks servers for a browser check they can't pass, so add the account's API key and secret key: Fullfilio then asks Steadfast's own API, and uses the sign-in only if the API fails. We check before saving. Keys and password are stored encrypted and never shown again."
+        : "A company login for this courier's merchant panel. We sign in and read the fraud page to prove it before saving. The password is stored encrypted and never shown again."}
+      busy={connect.isPending} disabled={!enough || !phone.trim()} onSubmit={() => connect.mutate()}>
+      {steadfast && (
+        <>
+          <Field label="API key" hint="Steadfast merchant panel → API. The same keys a store uses for Steadfast in Settings → Couriers.">
+            <Input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off" placeholder={accountId ? 'Leave empty to keep it' : undefined} />
+          </Field>
+          <Field label="Secret key"><Input type="password" value={secretKey} onChange={(e) => setSecretKey(e.target.value)} autoComplete="off" placeholder={accountId ? 'Leave empty to keep it' : undefined} /></Field>
+        </>
+      )}
+      <Field label={idLabel} required={!steadfast && !accountId} hint={steadfast ? 'Optional with the keys: used only if the API fails' : undefined}>
+        <Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder={accountId ? 'Leave empty to keep it' : idPlaceholder} autoComplete="off" />
+      </Field>
+      <Field label="Password" required={!steadfast && !accountId}>
+        <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder={accountId ? 'Leave empty to keep it' : undefined} />
+      </Field>
       <Field label="Test with this number" required hint="A real customer number, to confirm the courier's fraud page answers"><Input inputMode="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
       {connect.error && <p className="rounded-md bg-red-500/10 p-3 text-sm text-red-500" role="alert">{connect.error.message}</p>}
     </FormDialog>

@@ -37,7 +37,9 @@ const input = z.discriminatedUnion('action', [
     action: z.literal('test'), provider: z.enum(COURIER_PANEL_PROVIDERS), phone,
     login: z.object({
       email: z.string().trim().max(200).optional(), phone: z.string().trim().max(20).optional(),
-      user: z.string().trim().max(200).optional(), password: z.string().min(1).max(200),
+      user: z.string().trim().max(200).optional(), password: z.string().max(200).optional(),
+      // Steadfast's merchant API keys (its sign-in page asks servers for a browser check).
+      api_key: z.string().trim().max(200).optional(), secret_key: z.string().trim().max(200).optional(),
     }),
   }),
 ])
