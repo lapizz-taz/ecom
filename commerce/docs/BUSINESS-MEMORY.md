@@ -416,6 +416,20 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   session: the Supabase connector was not loaded). Not seen on a live check yet: the live database, Steadfast's site and
   the Worker's logs were not reachable from here, so whether Steadfast's sign-in itself also fails is not known. Tests:
   `courier-sources.test.ts`, `courier-panel.test.ts`, `delivery-risk.test.ts` (7 new; 6 fail on the old code).
+  The real failure (29 Dec 2026, the owner's screenshot of Super Admin → BD Courier → Steadfast: "Last test just now:
+  failed — Steadfast sign-in: its firewall asked for a browser check"): Steadfast's merchant panel now answers a
+  server's sign-in with its firewall's browser check (Cloudflare), which no server can pass, so every Steadfast line
+  failed. Not worked around (it is Steadfast's own protection). Now (published 29 Dec 2026, live 9c4ab5c, its build
+  passed; no SQL) the Steadfast account in Super Admin takes the account's API key and secret key (Steadfast merchant
+  panel → API; the same keys a store uses in Settings → Couriers), and the check asks Steadfast's merchant API
+  (portal.packzy.com GET /fraud_check/score/{phone}, the API Fullfilio books with; `steadfastApi` in `courier-panel.ts`)
+  and uses the sign-in only when the API fails (both reasons shown). The Worker asks the API itself beside the relay
+  (`relayed`, `steadfastDirect`), and the login test too, so it does not wait on the relay's version; a redirect is never
+  followed with the keys; Change keeps the fields left empty (`mergePanelLogin`); an account with only the keys counts as
+  connected (its hint "API key …abcd"). Not yet seen live: the owner adds the keys and presses Test. If Steadfast's API
+  also refuses Cloudflare Workers, the test says so ("Could not reach" or "a web page instead of data") and the relay
+  takes over once courier-relay is deployed on Supabase (its schema now takes the keys). Tests: `courier-panel.test.ts`
+  (7 new: the score answer, refusals, keys only, the firewall fallback, through the relay).
 - A risk-based advance (for example ৳55) at checkout, paid by bKash or PayStation.
 - Duplicate-order and IP checks.
 
