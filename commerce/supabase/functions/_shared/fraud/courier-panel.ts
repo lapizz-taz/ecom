@@ -27,13 +27,32 @@ export const COURIER_PANEL_LOGIN_FIELD: Record<CourierPanelProviderId, 'email' |
   steadfast: 'email', pathao: 'email', redx: 'phone', carrybee: 'phone',
 }
 
-export type PanelLogin = { id?: string; email?: string; phone?: string; user?: string; password?: string }
+export type PanelLogin = {
+  id?: string; email?: string; phone?: string; user?: string; password?: string
+  /** Steadfast only: the account's own API key and secret key (its merchant API, no sign-in page). */
+  api_key?: string; secret_key?: string
+}
 /** One login or several per courier (several are rotated to spread the load, and tried in turn if one fails). */
 export type CourierPanelCreds = Partial<Record<CourierPanelProviderId, PanelLogin | PanelLogin[]>>
 
 /** A login has an identifier and a password. */
 export function completeLogin(login: PanelLogin | undefined | null): login is PanelLogin {
-  return !!login && !!String(login.password ?? '').trim() && !!String(login.email ?? login.phone ?? login.user ?? '').trim()
+  return !!login && (hasSignIn(login) || hasApiKeys(login))
+}
+/** A login with an identifier and a password (the merchant panel's sign-in). */
+export const hasSignIn = (login: PanelLogin): boolean =>
+  !!String(login.password ?? '').trim() && !!String(login.email ?? login.phone ?? login.user ?? '').trim()
+/** Steadfast's API key and secret key, both given. */
+export const hasApiKeys = (login: PanelLogin): boolean => !!String(login.api_key ?? '').trim() && !!String(login.secret_key ?? '').trim()
+
+/**
+ * The login saved when Super Admin adds or changes an account: what was typed replaces, what was left empty keeps the
+ * saved value (so the API keys can be added without typing the password again). API keys only for Steadfast.
+ */
+export function mergePanelLogin(provider: CourierPanelProviderId, saved: PanelLogin | null, typed: Record<string, string | undefined>, id: string): PanelLogin {
+  const given = Object.fromEntries(Object.entries(typed).filter(([k, v]) => typeof v === 'string' && v.trim() !== ''
+    && ['email', 'phone', 'user', 'password', ...(provider === 'steadfast' ? ['api_key', 'secret_key'] : [])].includes(k)))
+  return { ...(saved ?? {}), ...given, id }
 }
 
 /** The complete logins saved for one courier, oldest first (a single saved login counts as one). */
@@ -74,6 +93,8 @@ interface PanelStat {
   /** Fraud reports other merchants filed on the number, as the courier counts them. */
   reports?: number
   error?: string
+  /** 'api': Steadfast's own merchant API answered (not the panel's sign-in). */
+  via?: 'api'
 }
 
 // ---- session cache: tokens/cookies kept in memory only, never in KV ----------
@@ -306,7 +327,48 @@ export function parseSteadfast(body: unknown): PanelStat {
   return { ok: false, success: 0, cancel: 0, total: 0, error: `Steadfast's fraud page gave an unexpected answer${message}` }
 }
 
+/**
+ * Steadfast's own merchant API (portal.packzy.com, the API Fullfilio books parcels with): GET /fraud_check/score/{phone}
+ * with the account's API key and secret key. Since late 2026 Steadfast's merchant panel answers a server's sign-in with
+ * its firewall's browser check, which no server can pass; the API has no sign-in page. It gives delivery_ratio,
+ * cancellation_ratio, volume_band / volume_range, total_reports, and exact counts only for accounts that book often.
+ */
+export async function steadfastApi(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
+  const fail = (error: string): PanelStat => ({ ok: false, success: 0, cancel: 0, total: 0, error })
+  if (!hasApiKeys(login)) return fail('No Steadfast API key saved')
+  let res: Response
+  try {
+    // redirect: manual — the keys are headers, and a redirect must never carry them to another address.
+    res = await timedFetch(d.fetchFn, `https://portal.packzy.com/api/v1/fraud_check/score/${phone}`, {
+      redirect: 'manual',
+      headers: { 'Api-Key': text(login.api_key), 'Secret-Key': text(login.secret_key), Accept: 'application/json', 'User-Agent': UA },
+    }, d.timeoutMs)
+  } catch (error) {
+    return fail((error as Error).name === 'AbortError' ? "Steadfast's API did not answer in time" : "Could not reach Steadfast's API")
+  }
+  if (res.status === 401) return fail('Steadfast refused the API key or secret key')
+  if (res.status === 429) return fail('Steadfast: too many checks for now (its limit follows how much the account books)')
+  if (res.status >= 300 && res.status < 400) return fail(`Steadfast's API answered HTTP ${res.status} (a redirect, not followed)`)
+  const raw = await res.text().catch(() => '')
+  if (!res.ok) return fail(`Steadfast's API answered HTTP ${res.status}: ${explainText(raw)}`)
+  let body: unknown = null
+  try { body = JSON.parse(raw) } catch { return fail(`Steadfast's API answered with a web page instead of data: ${explainText(raw)}`) }
+  const inner = (body && typeof body === 'object' ? (body as Record<string, unknown>).status : undefined)
+  if (typeof inner === 'number' && inner >= 400) return fail(`Steadfast's API: ${answerDetail(body) || `status ${inner}`}`)
+  const stat = parseSteadfast(body)
+  return stat.ok ? { ...stat, via: 'api' } : fail(stat.error!.replace("Steadfast's fraud page", "Steadfast's API"))
+}
+
+/** Steadfast: its API when the account's keys are saved, else (or when the API fails) the merchant panel's sign-in. */
 async function steadfast(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
+  if (!hasApiKeys(login)) return steadfastSignIn(login, phone, d)
+  const api = await steadfastApi(login, phone, d)
+  if (api.ok || !hasSignIn(login)) return api
+  const signIn = await steadfastSignIn(login, phone, d)
+  return signIn.ok ? signIn : { ...signIn, error: `API: ${api.error}; sign-in: ${signIn.error}` }
+}
+
+async function steadfastSignIn(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
   const email = text(login.email ?? login.phone), password = text(login.password)
   if (!email || !password) return { ok: false, success: 0, cancel: 0, total: 0, error: 'No Steadfast login saved' }
   const key = await sessionKey('steadfast', login)
@@ -557,34 +619,85 @@ export async function testPanelLogin(provider: CourierPanelProviderId, login: Pa
   const phone = bdMobile(samplePhone)
   if (!phone) return { ok: false, message: 'Enter a Bangladeshi mobile number to test with' }
   if (relay && !isStandIn(d.fetchFn)) {
-    // The relay being unreachable or refusing us is a failed test with its reason, never a crash.
-    return relay.test(provider, login, phone).catch((error) => ({ ok: false, message: redact(String((error as Error).message ?? error), login) }))
+    const viaRelay = () => relay!.test(provider, login, phone)
+      // The relay being unreachable or refusing us is a failed test with its reason, never a crash.
+      .catch((error) => ({ ok: false, message: redact(String((error as Error).message ?? error), login) }))
+    // Steadfast's API has no sign-in page, so it is asked from here first; the relay (its sign-in) only when it fails.
+    if (provider === 'steadfast' && hasApiKeys(login)) {
+      const api = await steadfastApi(login, phone, deps(d))
+      if (api.ok) return { ok: true, message: testMessage(provider, api, phone) }
+      const other = await viaRelay()
+      return other.ok ? other : { ok: false, message: redact(`API: ${api.error}; ${other.message}`, login) }
+    }
+    return viaRelay()
   }
   const dd = deps(d)
   dd.store.drop(await sessionKey(provider, login)) // always a fresh sign-in for a test
   try {
     const r = await RUNNERS[provider](login, phone, dd)
-    const label = COURIER_PANEL_LABELS[provider]
-    if (!r.ok) return { ok: false, message: redact(r.error ?? `${label} did not answer`, login) }
-    const reports = r.reports ? `, ${r.reports} fraud report${r.reports === 1 ? '' : 's'}` : ''
-    if (r.rate_only) {
-      return { ok: true, message: `${label}: signed in — ${r.success_ratio}% delivered${r.parcel_range ? `, volume ${r.parcel_range}` : ''}${reports} for ${phone} (rate only, no parcel counts)` }
-    }
-    if (!r.total) {
-      return { ok: true, message: `${label}: signed in — no parcels on record for ${phone}${reports}. To be sure the lookup reads real data, test once with a number that has ${label} parcels.` }
-    }
-    return { ok: true, message: `${label}: signed in — ${r.success} of ${r.total} parcel${r.total === 1 ? '' : 's'} delivered for ${phone}${reports}` }
+    if (!r.ok) return { ok: false, message: redact(r.error ?? `${COURIER_PANEL_LABELS[provider]} did not answer`, login) }
+    return { ok: true, message: testMessage(provider, r, phone) }
   } catch (error) {
     return { ok: false, message: redact(String((error as Error).message ?? error), login) }
   }
 }
 
+/** What a test that worked shows: what the courier said about the number, and how it was asked. */
+function testMessage(provider: CourierPanelProviderId, r: PanelStat, phone: string): string {
+  const label = COURIER_PANEL_LABELS[provider]
+  const how = r.via === 'api' ? 'its API answered' : 'signed in'
+  const reports = r.reports ? `, ${r.reports} fraud report${r.reports === 1 ? '' : 's'}` : ''
+  if (r.rate_only) {
+    return `${label}: ${how} — ${r.success_ratio}% delivered${r.parcel_range ? `, volume ${r.parcel_range}` : ''}${reports} for ${phone} (rate only, no parcel counts)`
+  }
+  if (!r.total) {
+    return `${label}: ${how} — no parcels on record for ${phone}${reports}. To be sure the lookup reads real data, test once with a number that has ${label} parcels.`
+  }
+  return `${label}: ${how} — ${r.success} of ${r.total} parcel${r.total === 1 ? '' : 's'} delivered for ${phone}${reports}`
+}
+
 function redact(message: string, login: PanelLogin): string {
   let out = message
-  for (const v of [login.password, login.email, login.phone, login.user]) {
+  for (const v of [login.password, login.email, login.phone, login.user, login.api_key, login.secret_key]) {
     if (v && v.length > 2) out = out.split(v).join('[hidden]')
   }
   return out.slice(0, 200)
+}
+
+/** One courier's line in the check from its answer (a failed answer is a notice on the line). */
+function lineOf(id: CourierPanelProviderId, r: PanelStat): CourierLine {
+  return {
+    courier: id,
+    name: COURIER_PANEL_LABELS[id],
+    orders: r.total,
+    cancelled: Math.min(r.cancel, r.total),
+    delivered: r.ok ? Math.max(0, r.total - Math.min(r.cancel, r.total)) : 0,
+    success_ratio: r.ok ? r.success_ratio ?? null : null,
+    notice: r.ok ? null : r.error ?? 'Could not check',
+    source: 'sign_in',
+    ...(r.ok && r.rate_only ? { rate_only: true, parcel_range: r.parcel_range ?? null } : {}),
+    ...(r.ok && r.reports ? { fraud_reports: r.reports } : {}),
+  }
+}
+
+/** The check from the couriers' lines; every courier failing fails the check with each one's reason. */
+function summaryOf(lines: CourierLine[]): CourierHistorySummary {
+  const good = lines.filter((c) => !c.notice)
+  if (!good.length) throw new Error(lines.map((c) => `${c.name ?? c.courier}: ${c.notice}`).join('; '))
+  const total = good.reduce((s, c) => s + c.orders, 0)
+  const cancelled = good.reduce((s, c) => s + Math.min(c.cancelled, c.orders), 0)
+  const delivered = total - cancelled
+  // A courier that reports only a rate and a band ("100+", Steadfast now) still proves that much history, and its
+  // rate is blended with the counted couriers' parcels. Before, it counted only when no courier had parcel counts.
+  const blended = hasRateOnly(lines) ? blendedRate(lines) : null
+  return {
+    couriers: [...lines].sort((a, b) => b.orders - a.orders),
+    total, delivered, cancelled,
+    success_ratio: blended ?? ratio(delivered, total),
+    ratio_source: blended !== null ? 'provider' : 'counts',
+    name_on_record: null,
+    parcel_floor: Math.max(linesFloor(lines), total),
+  }
 }
 
 /**
@@ -636,38 +749,43 @@ export class CourierPanelProvider implements FraudProvider {
     if (!mobile) throw new Error('Not a Bangladeshi mobile number')
     const ids = this.connected
     if (!ids.length) throw new Error('No courier panel logins are connected')
-    if (relay && !this.injected) return relay.lookup(mobile)
+    if (relay && !this.injected) return this.relayed(ids, mobile)
     const results = await Promise.all(ids.map(async (id) => [id, await this.runCourier(id, mobile)] as const))
+    return summaryOf(results.map(([id, r]) => lineOf(id, r)))
+  }
 
-    const couriers: CourierLine[] = results.map(([id, r]) => ({
-      courier: id,
-      name: COURIER_PANEL_LABELS[id],
-      orders: r.total,
-      cancelled: Math.min(r.cancel, r.total),
-      delivered: r.ok ? Math.max(0, r.total - Math.min(r.cancel, r.total)) : 0,
-      success_ratio: r.ok ? r.success_ratio ?? null : null,
-      notice: r.ok ? null : r.error ?? 'Could not check',
-      source: 'sign_in',
-      ...(r.ok && r.rate_only ? { rate_only: true, parcel_range: r.parcel_range ?? null } : {}),
-      ...(r.ok && r.reports ? { fraud_reports: r.reports } : {}),
-    }))
-    const good = results.filter(([, r]) => r.ok)
-    const total = good.reduce((s, [, r]) => s + r.total, 0)
-    const cancelled = good.reduce((s, [, r]) => s + Math.min(r.cancel, r.total), 0)
-    const delivered = total - cancelled
-    const anyOk = good.length > 0
-    if (!anyOk) throw new Error(results.map(([id, r]) => `${COURIER_PANEL_LABELS[id]}: ${r.error}`).join('; '))
-    // A courier that reports only a rate and a band ("100+", Steadfast now) still proves that much history, and its
-    // rate is blended with the counted couriers' parcels. Before, it counted only when no courier had parcel counts.
-    const blended = hasRateOnly(couriers) ? blendedRate(couriers) : null
-    return {
-      couriers: couriers.sort((a, b) => b.orders - a.orders),
-      total, delivered, cancelled,
-      success_ratio: blended ?? ratio(delivered, total),
-      ratio_source: blended !== null ? 'provider' : 'counts',
-      name_on_record: null,
-      parcel_floor: Math.max(linesFloor(couriers), total),
+  /**
+   * Through the relay (the Worker): the relay signs in to the couriers' panels; Steadfast's API, which has no sign-in
+   * page, is asked from here at the same time, and its answer stands for Steadfast whenever it answered.
+   */
+  private async relayed(ids: CourierPanelProviderId[], mobile: string): Promise<CourierHistorySummary> {
+    const keyed = panelAccounts(this.creds, 'steadfast').filter(hasApiKeys)
+    const [fromRelay, direct] = await Promise.all([
+      relay!.lookup(mobile).then((s): CourierHistorySummary | Error => s, (e: unknown): CourierHistorySummary | Error => (e instanceof Error ? e : new Error(String(e)))),
+      keyed.length ? this.steadfastDirect(keyed, mobile) : Promise.resolve(null),
+    ])
+    if (!direct?.ok) {
+      if (fromRelay instanceof Error) throw direct ? new Error(`${fromRelay.message}; Steadfast API: ${direct.error}`) : fromRelay
+      return fromRelay
     }
+    const others = fromRelay instanceof Error
+      ? ids.filter((id) => id !== 'steadfast').map((id) => lineOf(id, { ok: false, success: 0, cancel: 0, total: 0, error: fromRelay.message }))
+      : fromRelay.couriers.filter((c) => c.courier !== 'steadfast')
+    return summaryOf([...others, lineOf('steadfast', direct)])
+  }
+
+  /** Steadfast's API with each account that has its keys, in turn, until one answers. */
+  private async steadfastDirect(accounts: PanelLogin[], mobile: string): Promise<PanelStat> {
+    const start = (rotation.get('steadfast-api') ?? 0) % accounts.length
+    rotation.set('steadfast-api', start + 1)
+    let last: PanelStat = { ok: false, success: 0, cancel: 0, total: 0, error: 'No Steadfast API key saved' }
+    for (let i = 0; i < accounts.length; i++) {
+      const login = accounts[(start + i) % accounts.length]
+      last = await steadfastApi(login, mobile, this.d).catch((error) => ({ ok: false, success: 0, cancel: 0, total: 0, error: String((error as Error).message ?? error) }))
+      if (last.ok) return last
+      last = { ...last, error: redact(last.error ?? 'failed', login) }
+    }
+    return last
   }
 
   async checkCustomer(input: FraudCheckInput): Promise<FraudProviderResult> {

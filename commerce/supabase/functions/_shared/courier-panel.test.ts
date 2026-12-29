@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   answerDetail, COURIER_PANEL_PROVIDERS, CourierPanelProvider, type CourierPanelCreds, panelAccounts, type SessionStore, parseSteadfast, readLoginForm, setPanelRelay,
+  completeLogin, mergePanelLogin, steadfastApi,
   testPanelLogin,
 } from './fraud/courier-panel.ts'
 import { CourierHistoryProvider, setHistoryRelay } from './fraud/courier-history.ts'
@@ -603,5 +604,108 @@ describe('Steadfast since 27 Sep 2026: rates in place of counts (fraud check sta
     // Pathao 5 of 7 parcels; Steadfast 40% over at least 25: (5×100 + 25×40) ÷ 32 = 46.88
     expect(s).toMatchObject({ total: 7, delivered: 5, success_ratio: 46.88, ratio_source: 'provider', parcel_floor: 32 })
     expect(await p.checkCustomer({ phone: '01811111111' })).toMatchObject({ ok: true, courierScore: 46.88, parcelFloor: 32 })
+  })
+})
+
+describe("Steadfast through its own API (its sign-in page asks servers for a browser check)", () => {
+  const keys = { api_key: 'ak123', secret_key: 'sk456' }
+  const score = { status: 200, phone: '01811111111', delivery_ratio: 64, cancellation_ratio: 36, volume_band: 'high', volume_range: '25+', delivered_count: null, cancelled_count: null, total_reports: 2, scoring_disabled: true }
+  const challenge = () => htmlRes('<html><head><title>Just a moment...</title></head><body>cf-chl</body></html>')
+  const apiFetch = (answer: () => Response) => panelFetch({ 'portal.packzy.com/api/v1/fraud_check/score/': answer, 'steadfast.com.bd/login': challenge })
+  const deps = (fetchFn: typeof fetch) => ({ fetchFn, store: freshStore(), timeoutMs: 5000, retryPauseMs: 0 })
+
+  it('asks /fraud_check/score with the keys, never following a redirect, and reads the rate and band', async () => {
+    const fetchFn = apiFetch(() => withCookie(score))
+    expect(await steadfastApi(keys, '01811111111', deps(fetchFn))).toEqual({ ok: true, success: 0, cancel: 0, total: 0, success_ratio: 64, rate_only: true, parcel_range: '25+', reports: 2, via: 'api' })
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://portal.packzy.com/api/v1/fraud_check/score/01811111111')
+    expect(init.redirect).toBe('manual')
+    expect(init.headers).toMatchObject({ 'Api-Key': 'ak123', 'Secret-Key': 'sk456' })
+    // Exact counts when Steadfast gives them.
+    expect(await steadfastApi(keys, '01811111111', deps(apiFetch(() => withCookie({ ...score, delivered_count: 16, cancelled_count: 9 })))))
+      .toMatchObject({ ok: true, success: 16, cancel: 9, total: 25, via: 'api' })
+  })
+
+  it('says plainly when the keys are refused, when it is limited, or when a web page comes back', async () => {
+    expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => withCookie({ message: 'Unauthorized' }, undefined, 401))))).error).toBe('Steadfast refused the API key or secret key')
+    expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => withCookie({ message: 'Too many' }, undefined, 429))))).error).toMatch(/too many checks/)
+    expect((await steadfastApi(keys, '01811111111', deps(apiFetch(challenge)))).error).toMatch(/web page instead of data/)
+    expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => new Response('', { status: 302, headers: new Headers({ location: 'https://elsewhere.example/' }) }))))).error).toMatch(/redirect, not followed/)
+  })
+
+  it('an account with only the keys counts as connected, and its check never opens the sign-in page', async () => {
+    const fetchFn = apiFetch(() => withCookie(score))
+    const p = new CourierPanelProvider({ steadfast: keys }, deps(fetchFn))
+    expect(p.connected).toEqual(['steadfast'])
+    const s = await p.lookup('01811111111')
+    expect(s).toMatchObject({ success_ratio: 64, ratio_source: 'provider', parcel_floor: 25 })
+    expect(fetchFn.mock.calls.some(([u]) => String(u).includes('steadfast.com.bd'))).toBe(false)
+    expect(await testPanelLogin('steadfast', keys, '01811111111', deps(fetchFn)))
+      .toEqual({ ok: true, message: 'Steadfast: its API answered — 64% delivered, volume 25+, 2 fraud reports for 01811111111 (rate only, no parcel counts)' })
+  })
+
+  it('the keys refused: the sign-in is tried, and both reasons are shown when that fails too (the firewall)', async () => {
+    const fetchFn = apiFetch(() => withCookie({ message: 'Unauthorized' }, undefined, 401))
+    const r = await testPanelLogin('steadfast', { ...allCreds.steadfast as object, ...keys }, '01811111111', deps(fetchFn))
+    expect(r.ok).toBe(false)
+    expect(r.message).toBe('API: Steadfast refused the API key or secret key; sign-in: Steadfast sign-in: its firewall asked for a browser check — try again in a minute')
+    expect(r.message).not.toContain('ak123')
+  })
+
+  it('through the relay: the Worker asks Steadfast\'s API itself, and its answer replaces the relay\'s failed Steadfast line', async () => {
+    const lookup = vi.fn(async () => ({
+      couriers: [
+        { courier: 'pathao', name: 'Pathao', orders: 10, delivered: 10, cancelled: 0, success_ratio: null, notice: null, source: 'sign_in' as const },
+        { courier: 'steadfast', name: 'Steadfast', orders: 0, delivered: 0, cancelled: 0, success_ratio: null, notice: 'Steadfast sign-in: its firewall asked for a browser check — try again in a minute', source: 'sign_in' as const },
+      ],
+      total: 10, delivered: 10, cancelled: 0, success_ratio: 100, ratio_source: 'counts' as const, name_on_record: null, parcel_floor: 10,
+    }))
+    const test = vi.fn(async () => ({ ok: false, message: 'Steadfast sign-in: its firewall asked for a browser check — try again in a minute' }))
+    setPanelRelay({ lookup, test })
+    vi.stubGlobal('fetch', apiFetch(() => withCookie(score)))
+    try {
+      const p = new CourierPanelProvider({ pathao: allCreds.pathao, steadfast: { ...allCreds.steadfast as object, ...keys } })
+      const s = await p.lookup('01811111111')
+      expect(lookup).toHaveBeenCalledWith('01811111111')
+      const sf = s.couriers.find((c) => c.courier === 'steadfast')!
+      expect(sf).toMatchObject({ notice: null, rate_only: true, success_ratio: 64, parcel_range: '25+', fraud_reports: 2 })
+      // Pathao 10 of 10, Steadfast 64% over at least 25: (10×100 + 25×64) ÷ 35 = 74.29
+      expect(s).toMatchObject({ total: 10, success_ratio: 74.29, ratio_source: 'provider', parcel_floor: 35 })
+      // The login test asks the API from the Worker too, and needs no relay when it answers.
+      expect(await testPanelLogin('steadfast', { ...allCreds.steadfast as object, ...keys }, '01811111111'))
+        .toMatchObject({ ok: true, message: expect.stringContaining('its API answered') })
+      expect(test).not.toHaveBeenCalled()
+    } finally {
+      setPanelRelay(null)
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('through the relay with the API refused: the relay\'s answer stands, and a login test gives both reasons', async () => {
+    const lookup = vi.fn(async () => ({ couriers: [{ courier: 'pathao', name: 'Pathao', orders: 4, delivered: 3, cancelled: 1, notice: null }], total: 4, delivered: 3, cancelled: 1, success_ratio: 75, ratio_source: 'counts' as const, name_on_record: null, parcel_floor: 4 }))
+    const test = vi.fn(async () => ({ ok: false, message: 'Steadfast sign-in: its firewall asked for a browser check — try again in a minute' }))
+    setPanelRelay({ lookup, test })
+    vi.stubGlobal('fetch', apiFetch(() => withCookie({ message: 'Unauthorized' }, undefined, 401)))
+    try {
+      const p = new CourierPanelProvider({ pathao: allCreds.pathao, steadfast: keys })
+      expect(await p.lookup('01811111111')).toMatchObject({ total: 4, success_ratio: 75 })
+      const r = await testPanelLogin('steadfast', keys, '01811111111')
+      expect(r).toEqual({ ok: false, message: 'API: Steadfast refused the API key or secret key; Steadfast sign-in: its firewall asked for a browser check — try again in a minute' })
+    } finally {
+      setPanelRelay(null)
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe('saving a courier account in Super Admin', () => {
+  it('a field left empty keeps the saved one, so the keys are added without the password; keys only for Steadfast', () => {
+    const saved = { id: 'a1', email: 'shop@x.com', password: 'p1' }
+    const merged = mergePanelLogin('steadfast', saved, { email: '', password: '', api_key: 'ak123', secret_key: 'sk456' }, 'a1')
+    expect(merged).toEqual({ id: 'a1', email: 'shop@x.com', password: 'p1', api_key: 'ak123', secret_key: 'sk456' })
+    expect(completeLogin(merged)).toBe(true)
+    expect(mergePanelLogin('pathao', null, { email: 'p@x.com', password: 'p2', api_key: 'ak' }, 'b1')).toEqual({ id: 'b1', email: 'p@x.com', password: 'p2' })
+    expect(completeLogin(mergePanelLogin('steadfast', null, { api_key: 'ak123', secret_key: '' }, 'c1'))).toBe(false)
+    expect(completeLogin(mergePanelLogin('steadfast', null, { api_key: 'ak123', secret_key: 'sk456' }, 'c1'))).toBe(true)
   })
 })
