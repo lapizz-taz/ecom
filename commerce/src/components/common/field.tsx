@@ -19,7 +19,10 @@ export function Field({ label, htmlFor, error, hint, required, className, childr
   const id = htmlFor ?? ownId ?? (only ? auto : undefined)
   const control = only && !htmlFor && !ownId ? cloneElement(only, { id: auto }) : children
   return (
-    <div className={cn('grid content-start gap-1.5', className)}>
+    // grid-cols-1: one column that never grows past the field's own width. With the grid's default column, a
+    // dropdown whose chosen option is long (it stays on one line) widened the column, and with it the card and
+    // the page, so a phone scrolled sideways (Shopify sync → Settings, 28 Dec 2026).
+    <div className={cn('grid grid-cols-1 content-start gap-1.5', className)}>
       <Label htmlFor={id}>
         {label}
         {required && <span className="text-destructive">*</span>}

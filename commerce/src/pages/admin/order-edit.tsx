@@ -177,7 +177,7 @@ export default function OrderEditPage() {
                     <p className="truncate font-medium">{l.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{l.sku}{l.available !== null ? ` · ${l.available} in stock` : ''}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <Stepper label="Qty" value={l.quantity} min={1} disabled={!editable}
                       onChange={(v) => setLines((ls) => ls.map((x, i) => (i === idx ? { ...x, quantity: v } : x)))} />
                     <Stepper label="Price" value={l.unit_price} min={0} step={10} disabled={!editable || !priceOverride}

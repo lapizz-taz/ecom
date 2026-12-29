@@ -112,7 +112,7 @@ export default function InboxChannelsPage() {
           <h1 className="text-lg font-medium">Channels</h1>
           <p className="text-sm text-muted-foreground">Connect Facebook Pages, Instagram and WhatsApp. Messages and comments arrive in the inbox; replies go out from the same Page, account or number.</p>
         </div>
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="min-w-0 max-w-full">
           {/* One row on a phone too: the four channels scroll sideways rather than wrap. */}
           <TabsList className="flex-nowrap overflow-x-auto">
             <TabsTrigger value="ALL">All</TabsTrigger>

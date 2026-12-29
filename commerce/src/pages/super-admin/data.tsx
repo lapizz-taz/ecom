@@ -267,7 +267,7 @@ function RestoreTests({ d }: { d: DataOverview }) {
     onSuccess: () => { toast.success('Recorded'); setOpen(false); void queryClient.invalidateQueries({ queryKey: ['platform-data'] }) },
   })
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       <Card>
         <CardHeader><CardTitle className="text-base">Restore procedure</CardTitle><CardDescription>Practise it on a copy at least every quarter. Never restore over production to test.</CardDescription></CardHeader>
         <CardContent>
