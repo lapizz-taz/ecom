@@ -137,7 +137,8 @@ function PanelConnectDialog({ courier, accountId, onClose, onDone }: { courier: 
       if (steadfast) { login.api_key = apiKey.trim(); login.secret_key = secretKey.trim() }
       return connectCourierPanel(courier.provider, login, phone.trim(), accountId)
     },
-    onSuccess: (r) => { toast.success(r.message || `${courier.label} connected`); onDone(); onClose() },
+    // Saved at Steadfast's limit: the keys are kept, but no check could run yet, so it is a warning, not a success.
+    onSuccess: (r) => { (r.limited ? toast.warning : toast.success)(r.message || `${courier.label} connected`); onDone(); onClose() },
   })
   return (
     <FormDialog open onOpenChange={(o) => !o && onClose()} title={accountId ? `Change ${courier.label} login` : `Add a ${courier.label} account`} submitLabel="Test and save"

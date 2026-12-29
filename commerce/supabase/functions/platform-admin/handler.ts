@@ -875,14 +875,21 @@ export default (
         }
         // Sign in (and read the fraud page) to prove the login before saving it.
         const tested = await testPanelLogin(input.provider, login, input.test_phone)
-        if (!tested.ok) throw new HttpError(422, tested.message, 'CONNECTION_FAILED')
+        // Steadfast's API answering with its limit (HTTP 429) recognised the keys, and the limit passes by itself:
+        // the keys are saved, with the limit shown as the last test. Any other failure saves nothing.
+        const keptAtLimit = !tested.ok && !!tested.limited && input.provider === 'steadfast'
+        if (!tested.ok && !keptAtLimit) throw new HttpError(422, tested.message, 'CONNECTION_FAILED')
         if (index >= 0) list[index] = login
         else list.push(login)
         await storePanelLogins(admin, logins, user.id)
         await rpc(admin, 'platform_courier_panel_set', {
-          p_provider: input.provider, p_account: login.id, p_hint: panelHint(input.provider, login), p_actor: user.id, p_connected: true, p_test_ok: true, p_error: null,
+          p_provider: input.provider, p_account: login.id, p_hint: panelHint(input.provider, login), p_actor: user.id, p_connected: true,
+          p_test_ok: tested.ok, p_error: tested.ok ? null : tested.message,
         })
-        return json(req, { ok: true, message: tested.message, providers: await courierPanelStatus(admin) })
+        const message = keptAtLimit
+          ? `Saved. Steadfast recognised the keys but takes no more checks for now — ${tested.message.replace(/^Steadfast: /, '')}. Press Test again later.`
+          : tested.message
+        return json(req, { ok: true, limited: keptAtLimit, message, providers: await courierPanelStatus(admin) })
       }
       case 'courier_panel_test': {
         await require(client, 'bd_courier', 'edit')

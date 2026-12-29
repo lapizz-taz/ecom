@@ -174,7 +174,8 @@ export const courierPanelPlatformStatus = () =>
   invokeFunction<{ providers: CourierPanelAccountStatus[] }>('platform-admin', { action: 'courier_panel_status' })
 /** Adds an account, or replaces one when `accountId` is given. The login is proved with a real sign-in first. */
 export const connectCourierPanel = (provider: CourierPanelProvider, login: PanelLoginInput, testPhone: string, accountId?: string) =>
-  invokeFunction<{ ok: boolean; message: string; providers: CourierPanelAccountStatus[] }>('platform-admin', {
+  // limited: Steadfast recognised the API keys but answered with its limit; the account is saved all the same.
+  invokeFunction<{ ok: boolean; limited?: boolean; message: string; providers: CourierPanelAccountStatus[] }>('platform-admin', {
     action: 'courier_panel_connect', provider, login, test_phone: testPhone, account_id: accountId,
   })
 export const testCourierPanel = (provider: CourierPanelProvider, accountId: string, testPhone: string) =>

@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   answerDetail, COURIER_PANEL_PROVIDERS, CourierPanelProvider, type CourierPanelCreds, panelAccounts, type SessionStore, parseSteadfast, readLoginForm, setPanelRelay,
-  completeLogin, mergePanelLogin, steadfastApi,
+  completeLogin, mergePanelLogin, pauseFor, resetSteadfastPauses, steadfastApi,
   testPanelLogin,
 } from './fraud/courier-panel.ts'
 import { CourierHistoryProvider, setHistoryRelay } from './fraud/courier-history.ts'
@@ -613,6 +613,8 @@ describe("Steadfast through its own API (its sign-in page asks servers for a bro
   const challenge = () => htmlRes('<html><head><title>Just a moment...</title></head><body>cf-chl</body></html>')
   const apiFetch = (answer: () => Response) => panelFetch({ 'portal.packzy.com/api/v1/fraud_check/score/': answer, 'steadfast.com.bd/login': challenge })
   const deps = (fetchFn: typeof fetch) => ({ fetchFn, store: freshStore(), timeoutMs: 5000, retryPauseMs: 0 })
+  // An account Steadfast limited is paused for the whole Worker; each test starts with none paused.
+  afterEach(() => resetSteadfastPauses())
 
   it('asks /fraud_check/score with the keys, never following a redirect, and reads the rate and band', async () => {
     const fetchFn = apiFetch(() => withCookie(score))
@@ -629,6 +631,7 @@ describe("Steadfast through its own API (its sign-in page asks servers for a bro
   it('says plainly when the keys are refused, when it is limited, or when a web page comes back', async () => {
     expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => withCookie({ message: 'Unauthorized' }, undefined, 401))))).error).toBe('Steadfast refused the API key or secret key')
     expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => withCookie({ message: 'Too many' }, undefined, 429))))).error).toMatch(/too many checks/)
+    resetSteadfastPauses() // the limit pauses these keys; the next answers are other cases
     expect((await steadfastApi(keys, '01811111111', deps(apiFetch(challenge)))).error).toMatch(/web page instead of data/)
     expect((await steadfastApi(keys, '01811111111', deps(apiFetch(() => new Response('', { status: 302, headers: new Headers({ location: 'https://elsewhere.example/' }) }))))).error).toMatch(/redirect, not followed/)
   })
@@ -695,6 +698,69 @@ describe("Steadfast through its own API (its sign-in page asks servers for a bro
       setPanelRelay(null)
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe("Steadfast's limit (HTTP 429): its own words, a pause, and the keys still saved", () => {
+  const keys = { api_key: 'ak789', secret_key: 'sk012' }
+  const score = { status: 200, delivery_ratio: 80, cancellation_ratio: 20, volume_range: '10+' }
+  const challenge = () => htmlRes('<html><head><title>Just a moment...</title></head><body>cf-chl</body></html>')
+  const limited = (body: unknown, retryAfter?: string) => () =>
+    new Response(JSON.stringify(body), { status: 429, headers: new Headers({ 'content-type': 'application/json', ...(retryAfter ? { 'retry-after': retryAfter } : {}) }) })
+  const apiFetch = (answer: () => Response) => panelFetch({ 'portal.packzy.com/api/v1/fraud_check/score/': answer, 'steadfast.com.bd/login': challenge })
+  const deps = (fetchFn: typeof fetch) => ({ fetchFn, store: freshStore(), timeoutMs: 5000, retryPauseMs: 0 })
+  const apiCalls = (f: ReturnType<typeof vi.fn>) => f.mock.calls.filter(([u]) => String(u).includes('portal.packzy.com')).length
+  afterEach(() => resetSteadfastPauses())
+
+  it('shows Steadfast\'s own words and when the next check goes (no phone number in them)', async () => {
+    const fetchFn = apiFetch(limited({ message: 'Fraud check limit reached for 01811111111. Try later.' }, '120'))
+    const r = await steadfastApi(keys, '01811111111', deps(fetchFn))
+    expect(r).toMatchObject({ ok: false, limited: true })
+    expect(r.error).toBe('Steadfast: too many checks for now: "Fraud check limit reached for …. Try later." — next check in 2 minutes (the limit follows how much the account books)')
+  })
+
+  it('pauses the account: no check is sent with those keys until the wait is over, other keys still go', async () => {
+    const fetchFn = apiFetch(limited({ message: 'Too Many Attempts.' }, '300'))
+    await steadfastApi(keys, '01811111111', deps(fetchFn))
+    const again = await steadfastApi(keys, '01822222222', deps(fetchFn))
+    expect(again).toMatchObject({ ok: false, limited: true, error: expect.stringContaining('next check in 5 minutes') })
+    expect(apiCalls(fetchFn)).toBe(1)
+    const other = apiFetch(() => withCookie(score))
+    expect(await steadfastApi({ api_key: 'ak000', secret_key: 'sk000' }, '01811111111', deps(other))).toMatchObject({ ok: true, success_ratio: 80 })
+  })
+
+  it('a login test at the limit says so with limited, and never opens the sign-in page behind the firewall (relay or not)', async () => {
+    const fetchFn = apiFetch(limited({ message: 'Too Many Attempts.' }))
+    const r = await testPanelLogin('steadfast', keys, '01811111111', deps(fetchFn))
+    expect(r).toMatchObject({ ok: false, limited: true, message: expect.stringContaining('next check in 10 minutes') })
+    resetSteadfastPauses()
+    const test = vi.fn(async () => ({ ok: false, message: 'Steadfast sign-in: its firewall asked for a browser check — try again in a minute' }))
+    setPanelRelay({ lookup: vi.fn(), test })
+    vi.stubGlobal('fetch', apiFetch(limited({ message: 'Too Many Attempts.' })))
+    try {
+      const viaWorker = await testPanelLogin('steadfast', { ...allCreds.steadfast as object, ...keys }, '01811111111')
+      expect(viaWorker).toMatchObject({ ok: false, limited: true })
+      expect(viaWorker.message).not.toContain('ak789')
+      expect(test).not.toHaveBeenCalled()
+    } finally {
+      setPanelRelay(null)
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('a key Steadfast refuses is not "limited" (it is never saved)', async () => {
+    const r = await testPanelLogin('steadfast', keys, '01811111111', deps(apiFetch(() => withCookie({ message: 'Unauthorized' }, undefined, 401))))
+    expect(r.ok).toBe(false)
+    expect(r.limited).toBeUndefined()
+  })
+
+  it('reads Retry-After as seconds or a date, else 10 minutes, never past a day', () => {
+    const now = Date.parse('2026-12-29T22:00:00Z')
+    expect(pauseFor('90', now)).toBe(90_000)
+    expect(pauseFor('Tue, 29 Dec 2026 22:30:00 GMT', now)).toBe(30 * 60_000)
+    expect(pauseFor(null, now)).toBe(10 * 60_000)
+    expect(pauseFor('soon', now)).toBe(10 * 60_000)
+    expect(pauseFor('999999', now)).toBe(24 * 60 * 60_000)
   })
 })
 

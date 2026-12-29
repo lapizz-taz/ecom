@@ -95,6 +95,44 @@ interface PanelStat {
   error?: string
   /** 'api': Steadfast's own merchant API answered (not the panel's sign-in). */
   via?: 'api'
+  /** Steadfast's API answered with its limit (HTTP 429): it recognised the keys, but takes no more checks for now. */
+  limited?: boolean
+}
+
+/**
+ * Steadfast accounts whose API answered with its limit, by a hash of the keys, until when no check is sent with them
+ * (Retry-After, else 10 minutes). Asking again while limited would only be refused, and may keep the limit going.
+ */
+const steadfastPaused = new Map<string, number>()
+const PAUSE_DEFAULT_MS = 10 * 60_000
+const PAUSE_MAX_MS = 24 * 60 * 60_000
+
+async function keysId(login: PanelLogin): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${text(login.api_key)}|${text(login.secret_key)}`))
+  return Array.prototype.map.call(new Uint8Array(buf).slice(0, 8), (b: number) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** How long Steadfast asked us to wait: Retry-After in seconds or as a date, else the default; never past a day. */
+export function pauseFor(retryAfter: string | null, now = Date.now()): number {
+  const raw = (retryAfter ?? '').trim()
+  let ms = NaN
+  if (/^\d+$/.test(raw)) ms = Number(raw) * 1000
+  else if (raw) ms = Date.parse(raw) - now
+  if (!Number.isFinite(ms) || ms <= 0) ms = PAUSE_DEFAULT_MS
+  return Math.min(ms, PAUSE_MAX_MS)
+}
+
+/** "in 10 minutes", "in 2 hours". */
+function inWords(ms: number): string {
+  const min = Math.max(1, Math.ceil(ms / 60_000))
+  if (min < 60) return `in ${min} minute${min === 1 ? '' : 's'}`
+  const h = Math.round(min / 60)
+  return `in about ${h} hour${h === 1 ? '' : 's'}`
+}
+
+/** Test hook: forget the paused accounts. */
+export function resetSteadfastPauses(): void {
+  steadfastPaused.clear()
 }
 
 // ---- session cache: tokens/cookies kept in memory only, never in KV ----------
@@ -336,6 +374,11 @@ export function parseSteadfast(body: unknown): PanelStat {
 export async function steadfastApi(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
   const fail = (error: string): PanelStat => ({ ok: false, success: 0, cancel: 0, total: 0, error })
   if (!hasApiKeys(login)) return fail('No Steadfast API key saved')
+  const id = await keysId(login)
+  const pausedUntil = steadfastPaused.get(id) ?? 0
+  if (pausedUntil > Date.now()) {
+    return { ...fail(`Steadfast: its limit for this account is reached — next check ${inWords(pausedUntil - Date.now())} (the limit follows how much the account books)`), limited: true }
+  }
   let res: Response
   try {
     // redirect: manual — the keys are headers, and a redirect must never carry them to another address.
@@ -347,7 +390,17 @@ export async function steadfastApi(login: PanelLogin, phone: string, d: Required
     return fail((error as Error).name === 'AbortError' ? "Steadfast's API did not answer in time" : "Could not reach Steadfast's API")
   }
   if (res.status === 401) return fail('Steadfast refused the API key or secret key')
-  if (res.status === 429) return fail('Steadfast: too many checks for now (its limit follows how much the account books)')
+  if (res.status === 429) {
+    const wait = pauseFor(res.headers.get('retry-after'))
+    steadfastPaused.set(id, Date.now() + wait)
+    // Steadfast's own words say which limit it is (per minute, per day); phone numbers are taken out.
+    const said = explainText(await res.text().catch(() => ''))
+    const words = said && said !== 'empty answer' ? `: "${said}"` : ''
+    return {
+      ...fail(`Steadfast: too many checks for now${words} — next check ${inWords(wait)} (the limit follows how much the account books)`),
+      limited: true,
+    }
+  }
   if (res.status >= 300 && res.status < 400) return fail(`Steadfast's API answered HTTP ${res.status} (a redirect, not followed)`)
   const raw = await res.text().catch(() => '')
   if (!res.ok) return fail(`Steadfast's API answered HTTP ${res.status}: ${explainText(raw)}`)
@@ -365,7 +418,7 @@ async function steadfast(login: PanelLogin, phone: string, d: Required<PanelDeps
   const api = await steadfastApi(login, phone, d)
   if (api.ok || !hasSignIn(login)) return api
   const signIn = await steadfastSignIn(login, phone, d)
-  return signIn.ok ? signIn : { ...signIn, error: `API: ${api.error}; sign-in: ${signIn.error}` }
+  return signIn.ok ? signIn : { ...signIn, error: `API: ${api.error}; sign-in: ${signIn.error}`, ...(api.limited ? { limited: true } : {}) }
 }
 
 async function steadfastSignIn(login: PanelLogin, phone: string, d: Required<PanelDeps>): Promise<PanelStat> {
@@ -614,8 +667,14 @@ function deps(d: PanelDeps): Required<PanelDeps> {
   return { fetchFn: d.fetchFn ?? fetch, store: d.store ?? defaultStore, timeoutMs: d.timeoutMs ?? 12_000, retryPauseMs: d.retryPauseMs ?? 1_500 }
 }
 
+/**
+ * A login test's outcome. `limited`: Steadfast's API answered with its limit (HTTP 429), so it recognised the keys
+ * but would take no check now; saving such keys is safe (they are used once the limit resets).
+ */
+export interface PanelTestResult { ok: boolean; message: string; limited?: boolean }
+
 /** Check a login works (and that the fraud page answers), without saving anything. */
-export async function testPanelLogin(provider: CourierPanelProviderId, login: PanelLogin, samplePhone: string, d: PanelDeps = {}): Promise<{ ok: boolean; message: string }> {
+export async function testPanelLogin(provider: CourierPanelProviderId, login: PanelLogin, samplePhone: string, d: PanelDeps = {}): Promise<PanelTestResult> {
   const phone = bdMobile(samplePhone)
   if (!phone) return { ok: false, message: 'Enter a Bangladeshi mobile number to test with' }
   if (relay && !isStandIn(d.fetchFn)) {
@@ -626,6 +685,8 @@ export async function testPanelLogin(provider: CourierPanelProviderId, login: Pa
     if (provider === 'steadfast' && hasApiKeys(login)) {
       const api = await steadfastApi(login, phone, deps(d))
       if (api.ok) return { ok: true, message: testMessage(provider, api, phone) }
+      // Limited: the keys are good, and the sign-in (behind Steadfast's firewall) would not answer either.
+      if (api.limited) return { ok: false, limited: true, message: redact(api.error ?? 'Steadfast: too many checks for now', login) }
       const other = await viaRelay()
       return other.ok ? other : { ok: false, message: redact(`API: ${api.error}; ${other.message}`, login) }
     }
@@ -635,7 +696,7 @@ export async function testPanelLogin(provider: CourierPanelProviderId, login: Pa
   dd.store.drop(await sessionKey(provider, login)) // always a fresh sign-in for a test
   try {
     const r = await RUNNERS[provider](login, phone, dd)
-    if (!r.ok) return { ok: false, message: redact(r.error ?? `${COURIER_PANEL_LABELS[provider]} did not answer`, login) }
+    if (!r.ok) return { ok: false, ...(r.limited ? { limited: true } : {}), message: redact(r.error ?? `${COURIER_PANEL_LABELS[provider]} did not answer`, login) }
     return { ok: true, message: testMessage(provider, r, phone) }
   } catch (error) {
     return { ok: false, message: redact(String((error as Error).message ?? error), login) }
