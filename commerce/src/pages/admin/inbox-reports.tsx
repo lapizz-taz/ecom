@@ -95,7 +95,7 @@ export default function InboxReportsPage() {
             </CardContent>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Card className="min-w-0">
               <CardHeader>
                 <CardTitle>By channel</CardTitle>

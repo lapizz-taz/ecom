@@ -14,7 +14,7 @@ export default function PoliciesPage() {
   const keys = [...ORDER.filter((k) => policies[k]), ...Object.keys(policies).filter((k) => !ORDER.includes(k))]
   const active = policy && policies[policy] ? policy : keys[0]
   return (
-    <div className="mx-auto grid max-w-4xl gap-8 px-4 py-10 md:grid-cols-[180px_1fr]">
+    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-[180px_minmax(0,1fr)]">
       <nav className="flex gap-1 overflow-x-auto md:flex-col">
         {keys.map((k) => (
           <NavLink key={k} to={`/policies/${k}`} className={cn('rounded-md px-3 py-2 text-sm whitespace-nowrap hover:bg-accent', k === active && 'bg-accent font-medium')}>

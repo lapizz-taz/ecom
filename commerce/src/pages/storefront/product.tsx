@@ -207,7 +207,7 @@ export default function ProductPage() {
             <Link to="/shop" className="hover:text-foreground">Shop</Link>
             {product.category && <> / <Link to={`/collection/${product.category.slug}`} className="hover:text-foreground">{product.category.name}</Link></>}
           </nav>
-          <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
             <div className="space-y-3">
               <div className={cn('overflow-hidden rounded-lg bg-muted', pp.image_aspect === 'square' ? 'aspect-square' : 'aspect-[4/5]')}>
                 {image && <img src={imageUrl(image.url, 1000)} alt={image.alt} className="size-full object-cover" />}

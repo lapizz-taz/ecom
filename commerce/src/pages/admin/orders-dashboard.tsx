@@ -132,7 +132,7 @@ function ApprovedReport() {
             </CardContent>
           </Card>
 
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Card className="min-w-0">
               <CardHeader><CardTitle className="text-sm">Open orders by courier (right now)</CardTitle></CardHeader>
               <CardContent className="overflow-x-auto">

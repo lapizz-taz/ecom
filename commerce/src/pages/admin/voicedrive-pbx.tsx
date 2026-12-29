@@ -414,7 +414,7 @@ function GroupsTab({ ov }: { ov: Overview }) {
     onError: (e) => toast.error((e as Error).message),
   })
   return (
-    <div className="grid gap-4 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <Card className="xl:col-span-2">
         <CardHeader className="flex flex-row items-start justify-between gap-3">
           <div>
@@ -482,7 +482,7 @@ function SetupTab({ ov }: { ov: Overview }) {
     ...LINE_PROBLEM,
   }
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">My phone</CardTitle>
@@ -583,7 +583,7 @@ function ReportsTab() {
             <StatCard label="Talk time" value={durationLabel(q.data!.totals.talkSeconds)} hint={`${durationLabel(q.data!.totals.billedSeconds)} billed`} />
             <StatCard label="Call charges" value={tk(q.data!.totals.chargedTk)} hint="incl. VAT" />
           </StatGroup>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-base">By agent</CardTitle></CardHeader>
               <CardContent className="overflow-x-auto">

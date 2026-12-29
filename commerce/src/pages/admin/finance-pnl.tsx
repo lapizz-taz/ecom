@@ -348,7 +348,7 @@ function Sales({ r }: { r: OrderFinancials }) {
         <CardHeader><CardTitle className="text-base">Sales by day</CardTitle></CardHeader>
         <CardContent><BarsChart data={r.daily} xKey="day" dateAxis format="money" series={[{ key: 'sales', label: 'Sales', slot: 1 }]} /></CardContent>
       </Card>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle className="text-base">By sales channel</CardTitle><CardDescription>Synced = imported from a connected store</CardDescription></CardHeader>
           <CardContent className="overflow-x-auto">

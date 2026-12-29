@@ -29,6 +29,20 @@ describe('delivery risk label', () => {
     expect(high.reasons.at(-1)).toBe("Below the store's Medium mark of 50%")
   })
 
+  it('with Steadfast\'s rate blended in, the counted parcels keep their own rate and the overall one is its own line', () => {
+    const lines = [
+      { courier: 'pathao', orders: 10, delivered: 10, cancelled: 0, source: 'sign_in' as const },
+      { courier: 'steadfast', orders: 0, delivered: 0, cancelled: 0, success_ratio: 40, rate_only: true, parcel_range: '25+', source: 'sign_in' as const },
+    ]
+    const r = deliveryRisk({ check: check({ rate: 57.14, tier: 'MID', couriers: lines }), policy })
+    expect(r.level).toBe('medium')
+    expect(r.reasons.slice(0, 3)).toEqual([
+      '10 of 10 parcels delivered (100%) — Pathao',
+      'Steadfast reports only its own rate: 40% delivered, volume 25+ (no parcel counts)',
+      'Overall 57.1% delivered, counting Steadfast by its rate',
+    ])
+  })
+
   it('too little history is Insufficient data — never a made-up percentage', () => {
     const none = deliveryRisk({ check: check({ tier: 'NEW', couriers: [{ courier: 'pathao', orders: 0, delivered: 0, cancelled: 0 }] }), policy })
     expect(none).toEqual({ level: 'insufficient', label: 'Insufficient data', reasons: ['No parcels on record with the couriers checked'] })

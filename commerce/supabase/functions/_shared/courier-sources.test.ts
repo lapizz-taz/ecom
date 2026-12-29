@@ -97,3 +97,44 @@ describe('the courier record is on unless the store turned it off', () => {
     expect(r.source_notes).toEqual(['Courier sign-ins: took too long'])
   })
 })
+
+describe('Steadfast gives only a rate: the merged check keeps it', () => {
+  const steadfast = (rate: number, range: string, name = 'Steadfast') =>
+    ({ courier: 'steadfast', name, orders: 0, delivered: 0, cancelled: 0, success_ratio: rate, rate_only: true, parcel_range: range })
+
+  it('a customer whose whole record is Steadfast is not taken for a new customer when both sources answer', async () => {
+    const bdOnly: CourierHistorySummary = {
+      service: 'bdcourier', couriers: [steadfast(88, '50+', 'SteadFast')],
+      total: 0, delivered: 0, cancelled: 0, success_ratio: 88, ratio_source: 'provider', name_on_record: null, parcel_floor: 50,
+    }
+    const signIn: CourierHistorySummary = { couriers: [steadfast(91, '50+')], total: 0, delivered: 0, cancelled: 0, success_ratio: 91, ratio_source: 'provider', name_on_record: null, parcel_floor: 50 }
+    // Before: success_ratio null, ratio_source counts, so the database saw no rate at all.
+    expect(mergeCourierSummaries(bdOnly, signIn)).toMatchObject({ success_ratio: 91, ratio_source: 'provider', parcel_floor: 50 })
+    const both = new CourierSourcesProvider({ name: 'h', lookup: async () => bdOnly }, { name: 'p', lookup: async () => signIn })
+    expect(await both.checkCustomer({ phone: '01711111111' })).toMatchObject({ ok: true, courierScore: 91, parcelFloor: 50 })
+  })
+
+  it('a poor Steadfast rate lowers the score next to good Pathao parcels', () => {
+    const bdBoth: CourierHistorySummary = {
+      service: 'bdcourier',
+      couriers: [{ courier: 'pathao', name: 'Pathao', orders: 10, delivered: 9, cancelled: 1 }, steadfast(40, '25+', 'SteadFast')],
+      total: 10, delivered: 9, cancelled: 1, success_ratio: 65, ratio_source: 'provider', name_on_record: null, parcel_floor: 35,
+    }
+    const signIns: CourierHistorySummary = {
+      couriers: [{ courier: 'pathao', name: 'Pathao', orders: 10, delivered: 10, cancelled: 0, notice: null }, steadfast(40, '25+')],
+      total: 10, delivered: 10, cancelled: 0, success_ratio: 100, ratio_source: 'counts', name_on_record: null, parcel_floor: 35,
+    }
+    // (10 × 100 + 25 × 40) ÷ 35 = 57.14; counting parcels alone said 100.
+    expect(mergeCourierSummaries(bdBoth, signIns)).toMatchObject({ total: 10, delivered: 10, success_ratio: 57.14, ratio_source: 'provider', parcel_floor: 35 })
+  })
+
+  it('the sign-ins alone, as an older relay summed them (counts only), get Steadfast blended in too', async () => {
+    const fromRelay: CourierHistorySummary = {
+      couriers: [{ courier: 'pathao', name: 'Pathao', orders: 10, delivered: 10, cancelled: 0, notice: null }, steadfast(40, '25+')],
+      total: 10, delivered: 10, cancelled: 0, success_ratio: 100, ratio_source: 'counts', name_on_record: null, parcel_floor: 35,
+    }
+    expect(mergeCourierSummaries(null, fromRelay)).toMatchObject({ success_ratio: 57.14, ratio_source: 'provider', parcel_floor: 35 })
+    const p = new CourierSourcesProvider(null, { name: 'p', lookup: async () => fromRelay })
+    expect(await p.checkCustomer({ phone: '01711111111' })).toMatchObject({ ok: true, courierScore: 57.14 })
+  })
+})

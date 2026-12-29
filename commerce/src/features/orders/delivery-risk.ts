@@ -43,12 +43,17 @@ export function deliveryRisk(record: Pick<OrderCustomerRecord, 'check' | 'last_f
   const delivered = counted.reduce((s, c) => s + c.delivered, 0)
   if (parcels > 0) {
     const names = counted.map(nameOf).join(', ')
-    reasons.push(`${delivered} of ${plural(parcels, 'parcel')} delivered${check.rate !== null ? ` (${pct(check.rate)})` : ''} — ${names}`)
+    // With a rate-only courier (Steadfast) the check's rate blends its rate in, so the counted parcels show their own.
+    const shown = rateOnly.length ? (delivered / parcels) * 100 : check.rate
+    reasons.push(`${delivered} of ${plural(parcels, 'parcel')} delivered${shown !== null && shown !== undefined ? ` (${pct(shown)})` : ''} — ${names}`)
     const back = parcels - delivered
     if (back > 0) reasons.push(`${plural(back, 'parcel')} cancelled or returned at the door`)
   }
   for (const c of rateOnly) {
     reasons.push(`${nameOf(c)} reports only its own rate: ${pct(c.success_ratio as number)} delivered${c.parcel_range ? `, volume ${c.parcel_range}` : ''} (no parcel counts)`)
+  }
+  if (parcels > 0 && rateOnly.length && check.rate !== null && check.rate !== undefined) {
+    reasons.push(`Overall ${pct(check.rate)} delivered, counting ${rateOnly.map(nameOf).join(', ')} by its rate`)
   }
   for (const c of lines.filter((l) => l.fraud_reports)) {
     reasons.push(`${nameOf(c)}: ${plural(c.fraud_reports as number, 'fraud report')} by other merchants`)

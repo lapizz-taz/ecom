@@ -571,3 +571,37 @@ describe('Steadfast\'s new fraud answer, firewall retry, couriers\' own error re
     expect(answerDetail(null)).toBe('')
   })
 })
+
+describe('Steadfast since 27 Sep 2026: rates in place of counts (fraud check stayed silent)', () => {
+  it('zero counts next to rates are read as the rates, not as "no parcels"', () => {
+    expect(parseSteadfast({ total_delivered: 0, total_cancelled: 0, delivery_ratio: 64, cancellation_ratio: 36, volume_range: '25+' }))
+      .toEqual({ ok: true, success: 0, cancel: 0, total: 0, success_ratio: 64, rate_only: true, parcel_range: '25+' })
+    // An envelope with success: true is not a count.
+    expect(parseSteadfast({ success: true, data: { delivery_ratio: 81, cancellation_ratio: 19, volume_range: '10+' } }))
+      .toMatchObject({ ok: true, success_ratio: 81, rate_only: true, parcel_range: '10+' })
+  })
+
+  it('all-zero counts with only a notice are no answer (Steadfast\'s notice shown), never a clean record', () => {
+    const r = parseSteadfast({ status: 200, total_delivered: 0, total_cancelled: 0, notice: 'Counts are no longer shown here. Use the score check.' })
+    expect(r).toMatchObject({ ok: false, error: 'Steadfast gave no figures: Counts are no longer shown here. Use the score check.' })
+    // Zero counts without any notice are still a number Steadfast never carried.
+    expect(parseSteadfast({ total_delivered: 0, total_cancelled: 0 })).toMatchObject({ ok: true, total: 0, success_ratio: null })
+  })
+
+  it('exact counts are used when Steadfast gives them with the rates', () => {
+    expect(parseSteadfast({ delivery_ratio: 92, cancellation_ratio: 7, volume_range: '50+', delivered_count: 58, cancelled_count: 5, total_reports: 1 }))
+      .toEqual({ ok: true, success: 58, cancel: 5, total: 63, success_ratio: 92.06, reports: 1 })
+    // null counts mean "not shown": the rate is used.
+    expect(parseSteadfast({ delivery_ratio: 92, cancellation_ratio: 7, volume_range: '50+', delivered_count: null, cancelled_count: null }))
+      .toMatchObject({ ok: true, success_ratio: 92, rate_only: true, parcel_range: '50+' })
+  })
+
+  it('a poor Steadfast rate counts next to another courier\'s parcels (it was left out)', async () => {
+    const fetchFn = panelFetch({ '/user/frauds/check/': () => withCookie({ delivery_ratio: 40, cancellation_ratio: 60, volume_range: '25+' }) })
+    const p = new CourierPanelProvider({ steadfast: allCreds.steadfast, pathao: allCreds.pathao }, { fetchFn, store: freshStore() })
+    const s = await p.lookup('01811111111')
+    // Pathao 5 of 7 parcels; Steadfast 40% over at least 25: (5×100 + 25×40) ÷ 32 = 46.88
+    expect(s).toMatchObject({ total: 7, delivered: 5, success_ratio: 46.88, ratio_source: 'provider', parcel_floor: 32 })
+    expect(await p.checkCustomer({ phone: '01811111111' })).toMatchObject({ ok: true, courierScore: 46.88, parcelFloor: 32 })
+  })
+})

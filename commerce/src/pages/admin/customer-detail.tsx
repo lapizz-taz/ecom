@@ -77,7 +77,7 @@ export default function CustomerDetailPage() {
         <StatCard label="Total spent" value={formatMoney(c.total_spent)} />
         <StatCard label="Avg. order" value={formatMoney(c.average_order_value)} hint={`Last order ${formatDate(c.last_order_at)}`} />
       </StatGroup>
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <DataTable columns={orderColumns} rows={orders.data?.items} rowKey={(o) => o.id} loading={orders.isLoading} error={orders.error} rowHref={(o) => `/admin/orders/${o.id}`} />
           <Card>
