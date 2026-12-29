@@ -10,7 +10,7 @@
 //
 // Ported from the Laravel package Fraud-Checker-BD-Courier (azmolla), adapted to
 // fetch, with session reuse (one login per ~50 min) to avoid courier lockouts.
-import { bdMobile, type CourierHistorySummary, type CourierLine } from './courier-history.ts'
+import { bdMobile, blendedRate, type CourierHistorySummary, type CourierLine, hasRateOnly, linesFloor } from './courier-history.ts'
 import type { FraudCheckInput, FraudProvider, FraudProviderResult } from './types.ts'
 
 type FetchFn = typeof fetch
@@ -263,16 +263,31 @@ export function parseSteadfast(body: unknown): PanelStat {
     return undefined
   }
   const reports = reportCount(pick('total_reports', 'fraud_reports', 'reports', 'frauds'))
+  // The score answer's exact counts, given only to merchants who book often (null = "not shown", not 0).
+  const exactDelivered = num(pick('delivered_count')), exactCancelled = num(pick('cancelled_count'))
+  if (exactDelivered + exactCancelled > 0) {
+    const total = exactDelivered + exactCancelled
+    return { ok: true, success: exactDelivered, cancel: exactCancelled, total, success_ratio: ratio(exactDelivered, total), ...(reports ? { reports } : {}) }
+  }
   const delivered = pick('total_delivered', 'delivered', 'total_delivery', 'success')
   const cancelled = pick('total_cancelled', 'cancelled', 'total_cancel', 'cancel')
-  if (delivered !== undefined || cancelled !== undefined) {
+  const rawDelivery = pick('delivery_ratio', 'success_ratio', 'delivery_rate')
+  const rawCancel = pick('cancellation_ratio', 'cancel_ratio', 'cancellation_rate')
+  const rated = rawDelivery !== undefined || rawCancel !== undefined
+  const counted = num(delivered) + num(cancelled) > 0
+  // Since 27 Sep 2026 Steadfast answers its old fraud check with 0 for every count and a notice saying the
+  // figures moved. Zero counts next to rates are read as rates; zero counts with only a notice are no answer
+  // (shown as Steadfast's notice), never "no parcels on record".
+  const notice = typeof pick('notice') === 'string' ? String(pick('notice')).trim() : ''
+  if (!counted && !rated && notice && (delivered !== undefined || cancelled !== undefined)) {
+    return { ok: false, success: 0, cancel: 0, total: 0, error: `Steadfast gave no figures: ${notice.slice(0, 120)}` }
+  }
+  if ((delivered !== undefined || cancelled !== undefined) && (counted || !rated)) {
     const success = num(delivered), cancel = num(cancelled)
     const total = success + cancel
     return { ok: true, success, cancel, total, success_ratio: ratio(success, total), ...(reports ? { reports } : {}) }
   }
-  const rawDelivery = pick('delivery_ratio', 'success_ratio', 'delivery_rate')
-  const rawCancel = pick('cancellation_ratio', 'cancel_ratio', 'cancellation_rate')
-  if (rawDelivery !== undefined || rawCancel !== undefined) {
+  if (rated) {
     let rate = percent(rawDelivery), cancelRate = percent(rawCancel)
     // Written as fractions (0.92 / 0.08) rather than percentages.
     if (rate !== null && cancelRate !== null && rate <= 1 && cancelRate <= 1 && rate + cancelRate > 0 && Math.abs(rate + cancelRate - 1) <= 0.05) {
@@ -642,20 +657,16 @@ export class CourierPanelProvider implements FraudProvider {
     const delivered = total - cancelled
     const anyOk = good.length > 0
     if (!anyOk) throw new Error(results.map(([id, r]) => `${COURIER_PANEL_LABELS[id]}: ${r.error}`).join('; '))
-    // A courier that reports only a rate and a band ("100+") still proves that much history.
-    const rateOnly = good.filter(([, r]) => r.rate_only && r.success_ratio !== null && r.success_ratio !== undefined)
-    const floor = total + rateOnly.reduce((s, [, r]) => s + (Number(/(\d+)/.exec(r.parcel_range ?? '')?.[1]) || 0), 0)
-    // With no parcel counts at all, the couriers' own rates are the only evidence: use their average.
-    const ownRate = total === 0 && rateOnly.length
-      ? Math.round((rateOnly.reduce((s, [, r]) => s + (r.success_ratio as number), 0) / rateOnly.length) * 100) / 100
-      : null
+    // A courier that reports only a rate and a band ("100+", Steadfast now) still proves that much history, and its
+    // rate is blended with the counted couriers' parcels. Before, it counted only when no courier had parcel counts.
+    const blended = hasRateOnly(couriers) ? blendedRate(couriers) : null
     return {
       couriers: couriers.sort((a, b) => b.orders - a.orders),
       total, delivered, cancelled,
-      success_ratio: ownRate ?? ratio(delivered, total),
-      ratio_source: ownRate !== null ? 'provider' : 'counts',
+      success_ratio: blended ?? ratio(delivered, total),
+      ratio_source: blended !== null ? 'provider' : 'counts',
       name_on_record: null,
-      parcel_floor: floor,
+      parcel_floor: Math.max(linesFloor(couriers), total),
     }
   }
 

@@ -5,7 +5,7 @@
 // one side fails the other still answers. The pair is metered once per check
 // (see providersFromSettings), and is stored as the courier_history result so
 // every screen that shows courier history shows the merged lines.
-import type { CourierHistorySummary, CourierLine } from './courier-history.ts'
+import { blendedRate, type CourierHistorySummary, type CourierLine, hasRateOnly, linesFloor } from './courier-history.ts'
 import type { FraudCheckInput, FraudProvider, FraudProviderResult } from './types.ts'
 
 interface CourierSource {
@@ -24,6 +24,11 @@ const tagged = (s: CourierHistorySummary, source: 'bd_courier' | 'sign_in'): Cou
 export function mergeCourierSummaries(bd: CourierHistorySummary | null, signIns: CourierHistorySummary | null): CourierHistorySummary | null {
   const history = bd && tagged(bd, 'bd_courier')
   const panel = signIns && tagged(signIns, 'sign_in')
+  // The sign-ins alone: their rate-only lines (Steadfast) blended in here too, whatever the relay that read them did.
+  if (!history && panel && panel.ratio_source !== 'provider' && hasRateOnly(panel.couriers)) {
+    const blended = blendedRate(panel.couriers)
+    return blended === null ? panel : { ...panel, success_ratio: blended, ratio_source: 'provider', parcel_floor: Math.max(linesFloor(panel.couriers), panel.total) }
+  }
   if (!history || !panel) return history ?? panel
   const lines = new Map<string, CourierLine>(history.couriers.map((c) => [courierKey(c.courier), c]))
   let { total, delivered, cancelled } = history
@@ -50,15 +55,19 @@ export function mergeCourierSummaries(bd: CourierHistorySummary | null, signIns:
   }
   const couriers = [...lines.values()].sort((a, b) => b.orders - a.orders)
   if (!replaced) return { ...history, couriers }
+  // A courier that gives only a rate (Steadfast) has no parcel counts to add up: blend its rate in, and send the
+  // result as the provider's rate. Counting parcels alone dropped Steadfast from the score and called a customer
+  // whose whole record is Steadfast a new customer.
+  const blended = hasRateOnly(couriers) ? blendedRate(couriers) : null
   return {
     ...history,
     couriers,
     total,
     delivered,
     cancelled,
-    success_ratio: rateOf(delivered, total),
-    ratio_source: 'counts',
-    parcel_floor: Math.max(history.parcel_floor ?? 0, total),
+    success_ratio: blended ?? rateOf(delivered, total),
+    ratio_source: blended !== null ? 'provider' : 'counts',
+    parcel_floor: Math.max(linesFloor(couriers), total),
   }
 }
 

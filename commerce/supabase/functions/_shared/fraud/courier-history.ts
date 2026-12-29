@@ -142,6 +142,37 @@ export function rangeFloor(range: unknown): number {
   return m ? Number(m[1]) : 0
 }
 
+/** True when some courier line that answered gives only a rate (Steadfast now), not parcel counts. */
+export const hasRateOnly = (lines: CourierLine[]): boolean =>
+  lines.some((c) => !c.notice && c.rate_only && c.success_ratio !== null && c.success_ratio !== undefined)
+
+/**
+ * One delivery rate over every courier line that answered, 0–100: a counted courier by its parcels,
+ * a courier that gives only a rate (Steadfast) by the low end of its range ("50+" → 50, at least 1).
+ * Null when no line has history. Without it a rate-only courier counted for nothing once any line
+ * was recounted, and a customer whose record is all Steadfast was taken for a new customer.
+ */
+export function blendedRate(lines: CourierLine[]): number | null {
+  let weight = 0, sum = 0
+  for (const c of lines) {
+    if (c.notice) continue
+    if (c.rate_only) {
+      if (c.success_ratio === null || c.success_ratio === undefined) continue
+      const w = Math.max(rangeFloor(c.parcel_range), 1)
+      weight += w
+      sum += w * c.success_ratio
+    } else if (c.orders > 0) {
+      weight += c.orders
+      sum += Math.min(c.delivered, c.orders) * 100
+    }
+  }
+  return weight > 0 ? Math.round((sum / weight) * 100) / 100 : null
+}
+
+/** Fewest parcels the lines certainly prove: counted parcels plus the low end of each rate-only range. */
+export const linesFloor = (lines: CourierLine[]): number =>
+  lines.filter((c) => !c.notice).reduce((s, c) => s + (c.rate_only ? rangeFloor(c.parcel_range) : c.orders), 0)
+
 /**
  * Reads a BD Courier `/courier-check` answer:
  *   { status: 'success', data: { pathao: { total_parcel, success_parcel, cancelled_parcel, … }, …, summary }, reports: [] }
