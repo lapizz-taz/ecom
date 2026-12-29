@@ -430,6 +430,18 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   also refuses Cloudflare Workers, the test says so ("Could not reach" or "a web page instead of data") and the relay
   takes over once courier-relay is deployed on Supabase (its schema now takes the keys). Tests: `courier-panel.test.ts`
   (7 new: the score answer, refusals, keys only, the firewall fallback, through the relay).
+  Steadfast's limit (29 Dec 2026, the owner's first test with the keys: "API: Steadfast: too many checks for now";
+  live e65d119): our server reaches Steadfast's API (no firewall there), and its first answer was HTTP 429. Change
+  tests before saving, so the keys had been dropped (checked in the database: no keys, no save in the audit log). Now
+  a 429 saves the keys all the same (the limit as the last test, a warning toast: "Saved. Steadfast recognised the
+  keys but takes no more checks for now …"), the message carries Steadfast's own words (phone numbers taken out) and
+  the wait, and those keys send nothing until Retry-After (else 10 minutes, at most a day) has passed
+  (`steadfastPaused`, `pauseFor`), so a limited account is not asked again and again; after a limit the sign-in behind
+  the firewall is not tried. Steadfast says the limit follows how much the account books; which limit it is (per
+  minute or per day) shows in its words on the next test. Live order checks ask BD Courier and the sign-in accounts
+  together; only 5 checks ran in the 8 hours before (so order checks did not use up the limit). courier-relay on
+  Supabase is still the October version (not needed while the Worker reaches the API). Tests: 5 new in
+  `courier-panel.test.ts`.
 - A risk-based advance (for example ৳55) at checkout, paid by bKash or PayStation.
 - Duplicate-order and IP checks.
 
