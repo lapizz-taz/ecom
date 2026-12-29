@@ -1,7 +1,7 @@
 # Fullfilio: business memory
 
 The one page to read before any product, pricing, marketing or sales decision.
-Last updated: 27 Dec 2026.
+Last updated: 29 Dec 2026.
 
 ## What Fullfilio is
 
@@ -399,6 +399,23 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   check runs, a number checked before shows that earlier result at once (order lists: the phone's latest check; order page: the
   Delivery record with "Updating… last checked …"), since 4 Dec 2026. On the order page the customer card's segment "High risk"
   reads "High risk with your shop" (this shop's own record), so it is not taken for the couriers' label in the Delivery record.
+- Steadfast in the check (29 Dec 2026, the owner: "Steadfast fraud checks are not working"; the merge part published 29 Dec
+  2026, live 9c1c0fc, its build passed; no SQL): Steadfast gives only its own delivery rate and a range ("50+"), no parcel
+  counts (its API's old fraud check answers 0 for every count since 27 Sep 2026, and the figures moved to
+  /fraud_check/score/{phone}: delivery_ratio, cancellation_ratio, volume_range, exact counts only for merchants who book
+  often). The database takes such a rate only as the provider's overall rate (provider_courier_score). When the courier
+  sign-ins answered, alone or with BD Courier, the check recounted parcels only and sent no provider rate, so Steadfast
+  never reached the score: a customer whose record is all Steadfast was scored as a new customer, and a poor Steadfast
+  record never raised the risk (BD Courier alone was fine: its own rate averages the couriers). Now the rate is blended in,
+  each counted courier by its parcels and each rate-only courier by the low end of its range (`blendedRate` in
+  `courier-history.ts`, used by `courier-sources.ts` in the Worker and `courier-panel.ts`), and sent as the provider rate;
+  the order page shows the counted parcels' own rate and "Overall …%, counting Steadfast by its rate". Steadfast's answer
+  reader (`parseSteadfast`) also reads zero counts next to rates as the rates, uses exact counts when given, and takes an
+  all-zero answer with only a notice as no answer (Steadfast's notice shown) instead of a clean record; that part runs in
+  the courier-relay function on Supabase and takes effect once courier-relay is deployed there (not done from this
+  session: the Supabase connector was not loaded). Not seen on a live check yet: the live database, Steadfast's site and
+  the Worker's logs were not reachable from here, so whether Steadfast's sign-in itself also fails is not known. Tests:
+  `courier-sources.test.ts`, `courier-panel.test.ts`, `delivery-risk.test.ts` (7 new; 6 fail on the old code).
 - A risk-based advance (for example ৳55) at checkout, paid by bKash or PayStation.
 - Duplicate-order and IP checks.
 
@@ -495,6 +512,15 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   (recommended)") on one line, and the Field around it grew its column to fit. The card's columns and both dropdown
   fields now never grow past the card (`grid-cols-1` in `SettingsCard`, `shopify-sync.tsx`); the long choice is cut off
   inside its box. Measured in a browser at 360, 390 and 412 px: page width equals the screen. Shopify and WooCommerce alike.
+  The same kind of fault on every page (29 Dec 2026, the owner: "check this kind of issue for all pages, fix and push";
+  published 29 Dec 2026, live 9c1c0fc, its build passed; no SQL): a check opens every admin page and each of its tabs at
+  360 px on the local copy with sample data and reports anything past the screen's edge (`scripts/audit/phone-width-e2e.cjs`,
+  `node … 360`). It found Messaging → Channels (the four tabs), Edit order (a product line's Qty, Price and ×) and Cloud
+  Calling (Call groups and Reports); a code scan found ten more grids built the same way (Auto-pick, a customer's page,
+  Profit & loss, Chat reports, Orders Dashboard, Super Admin Data and Usage, a store's product and policy pages). Fixed at
+  the root: every Field's column (`field.tsx`) and those grids never grow past their space (`grid-cols-1`), the Channels
+  tabs shrink and swipe, the order line wraps. After: 108 of 108 pages pass at 360 px (105 before); at 1440 px the 131
+  fields measured keep exactly their width. Super Admin pages and stores' own pages were fixed from the code, not opened.
 - WooCommerce, through our WordPress plugin "Fullfilio Connect": order sync, stock, a risk-based
   advance at checkout, first-party ad tracking.
 - Only one channel can be active at a time.
