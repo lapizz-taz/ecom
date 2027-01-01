@@ -68,6 +68,8 @@ export interface Memory {
   customer?: { name?: string; phone?: string; address?: string }
   /** The customer was asked which product their photo shows (it matched none with confidence): the message id of that photo. A second photo nobody can place goes to the team. */
   photo_asked?: string
+  /** The customer was asked for the ticket's details (photos, order number, mobile, what they want) at this time: asked once, then the ticket opens with what there is. */
+  ticket_asked?: string
   /** Set by the database when the store's hand-over time passed with no answer from the team: the assistant answers again (once). */
   resumed?: string
   /** Set by the database while Meta held the Page and this chat waited (from when): the next answer begins with a short sorry for the wait (once). */
@@ -197,6 +199,13 @@ export interface FindResult { verified_by: string | null; orders: OrderJson[]; n
 export interface PlaceResult { order_id: string; order_number: string; total: number; delivery_charge?: number; status: string; new: boolean; preview?: boolean }
 export interface TicketResult { id: string; number: number | string; kind: string; status?: string; new: boolean }
 
+/** What the customer wants for a reported problem (Tickets, SQL 70). */
+export type TicketWants = 'REFUND' | 'REPLACEMENT' | 'EXCHANGE' | 'RETURN' | 'REPAIR' | 'INFO' | 'OTHER'
+/** The details a ticket carries beside its summary: what the customer wants, their mobile, the product, their photos. */
+export interface TicketDetails { wants?: TicketWants | null; wants_note?: string | null; phone?: string | null; product?: string | null; photo_message_ids?: string[] }
+/** How the shop wants tickets opened (Tickets → How the AI opens tickets): what to collect first and its own instructions. */
+export interface TicketRules { collect: { photos: boolean; order_number: boolean; phone: boolean; wants: boolean }; instructions: string }
+
 /** What the tools reach: the database (live, as the service; or preview, as the staff member) and media. */
 export interface ToolEnv {
   preview: boolean
@@ -214,7 +223,9 @@ export interface ToolEnv {
   /** Cancels an order the customer proved is theirs, while it is pending and never printed (ORDER_LOCKED otherwise). */
   cancelOrder?(orderId: string, words: string): Promise<OrderJson>
   /** Opens a ticket for the team (or adds to this conversation's open one). */
-  createTicket(kind: string, summary: string, orderNumber: string | null): Promise<TicketResult>
+  createTicket(kind: string, summary: string, orderNumber: string | null, details?: TicketDetails): Promise<TicketResult>
+  /** The shop's rules for opening tickets (none on an older database: every detail asked, no instructions). */
+  ticketRules?(): Promise<TicketRules | null>
   /** A product photo, small, for comparing with a customer's photo. */
   image(url: string): Promise<InlineMedia | null>
   /** The photo (or voice note) a customer sent in a message. */

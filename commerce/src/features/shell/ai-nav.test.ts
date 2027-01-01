@@ -4,10 +4,11 @@ import { AI_LOCKED_GROUP, AI_NAV, currentAiGroup, currentAiLink, inAiWorkspace, 
 const can = (...have: string[]) => (p: string) => have.includes(p)
 
 describe('the AI Messaging menu', () => {
-  it('is ten rows: the dashboard, Unified Inbox, AI Agent Builder, AI Controls, Version Control, then five groups that open to show their pages', () => {
+  it('is eleven rows: the dashboard, Unified Inbox, Tickets, AI Agent Builder, AI Controls, Version Control, then five groups that open to show their pages', () => {
     expect(AI_NAV.map((g) => [g.label, g.items.map((i) => i.label)])).toEqual([
       ['Dashboard', ['Dashboard']],
       ['Unified Inbox', ['Unified Inbox']],
+      ['Tickets', ['Tickets']],
       ['AI Agent Builder', ['AI Agent Builder']],
       ['AI Controls', ['AI Controls']],
       ['Version Control', ['Version Control']],
@@ -40,7 +41,7 @@ describe('the AI Messaging menu', () => {
 
   it('gives every page its own address inside the workspace', () => {
     const links = AI_NAV.flatMap((g) => g.items.map((i) => i.to))
-    expect(new Set(links).size).toBe(26)
+    expect(new Set(links).size).toBe(27)
     expect(links.every((to) => inAiWorkspace(to))).toBe(true)
     expect(inAiWorkspace('/admin/inbox')).toBe(false)
     expect(inAiWorkspace('/admin/airports')).toBe(false)
@@ -60,17 +61,17 @@ describe('the AI Messaging menu', () => {
     expect(staff).toContain('AI Trainer')
     expect(staff).not.toContain('Credits')
     expect(staff).not.toContain('Billing')
-    expect(visibleAiNav(can('inbox.view', 'orders.view')).map((g) => g.label)).toEqual(['Dashboard', 'Unified Inbox', 'AI Sales Agent', 'Sales Funnel', 'Growth'])
+    expect(visibleAiNav(can('inbox.view', 'orders.view')).map((g) => g.label)).toEqual(['Dashboard', 'Unified Inbox', 'Tickets', 'AI Sales Agent', 'Sales Funnel', 'Growth'])
     // Growth has one page left for them (Contacts): the menu shows it as a plain link.
     expect(visibleAiNav(can('inbox.view', 'orders.view')).find((g) => g.label === 'Growth')?.items.map((i) => i.label)).toEqual(['Contacts'])
-    expect(visibleAiNav(can('inbox.manage')).flatMap((g) => g.items).length).toBe(26)
+    expect(visibleAiNav(can('inbox.manage')).flatMap((g) => g.items).length).toBe(27)
     // AI Controls (on and off, how it replies, how it shows products) is a manager's page.
     expect(staff).not.toContain('AI Controls')
     // Version Control (publish, the versions, the trash) too; the versions can still be read in AI Trainer → Version history.
     expect(staff).not.toContain('Version Control')
     // The AI Agent Builder saves setup changes: a manager's page too.
     expect(staff).not.toContain('AI Agent Builder')
-    expect(visibleAiNav(can('inbox.manage')).map((g) => g.label).slice(0, 5)).toEqual(['Dashboard', 'Unified Inbox', 'AI Agent Builder', 'AI Controls', 'Version Control'])
+    expect(visibleAiNav(can('inbox.manage')).map((g) => g.label).slice(0, 6)).toEqual(['Dashboard', 'Unified Inbox', 'Tickets', 'AI Agent Builder', 'AI Controls', 'Version Control'])
   })
 
   it('counts beside Unified Inbox what waits for a person, as the main menu does', () => {

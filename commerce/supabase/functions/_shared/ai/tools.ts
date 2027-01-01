@@ -13,9 +13,11 @@ import { fromBanglaDigits, type Lang, taka } from './language.ts'
 import { TICKET_KINDS, type TicketKind } from './routing.ts'
 import { cancelledText, changedConfirmation, changeSummary, confirmingLine, photoAskText, detailsAsk, detailsAsked, droppedText, lockReason, type MissingDetails, noteAddedText, noteOnOrderText, orderSummary, placedConfirmation, statusLine, type Totals } from './summary.ts'
 import { notFoundText, onNumber, phonesIn } from './tracking.ts'
-import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, BriefItem, CatalogHit, InlineMedia, Memory, OrderJson, Outgoing, Pending, PendingItem, ProductCard, Quote, Step, TicketDetails, TicketRules, TicketWants, ToolEnv } from './types.ts'
 import { runServiceTool, SERVICE_TOOLS, serviceNote, takesBookings } from './services.ts'
 import { type GeminiCtx, matchPhoto } from './vision.ts'
+
+export const TICKET_WANTS: TicketWants[] = ['REFUND', 'REPLACEMENT', 'EXCHANGE', 'RETURN', 'REPAIR', 'INFO', 'OTHER']
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, required })
 const str = (description: string) => ({ type: 'string', description })
@@ -63,11 +65,15 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: obj({ confirmation: str('The customer\'s exact words that confirm the change') }, ['confirmation']) },
   { name: 'cancel_order', description: 'The customer asks to cancel an order they placed, or says they do not want the order whose summary is waiting for their yes. Cancels it when it is still pending and its label was never printed, and tells the customer for you; write nothing yourself. An order that is printed, booked or on its way cannot be cancelled here: it says why, and the request goes to the team.',
     parameters: obj({ order_number: str('The order to cancel, if they named one; leave it out for the order made in this chat'), words: str('The customer\'s exact words that ask to cancel') }, ['words']) },
-  { name: 'report_problem', description: 'The customer reports a problem with an order they received or are waiting for: a damaged, broken or defective item, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund. Opens a ticket for the team (more details on the same problem go to the same ticket). Call it even when you have no answer for the problem.',
+  { name: 'report_problem', description: 'The customer reports a problem with an order they received or are waiting for: a damaged, broken or defective item, an item missing, the wrong item, size or colour, a delivery problem, or they want to return it or get a refund. Opens a ticket for the team (more details on the same problem go to the same ticket). Call it even when you have no answer for the problem. The shop may want some details first (photos, the order number, the mobile number, what the customer wants): the result then says what to ask, once.',
     parameters: obj({
       kind: { type: 'string', enum: TICKET_KINDS, description: 'DAMAGED, MISSING_ITEM, WRONG_ITEM, DELIVERY, RETURN_REFUND or OTHER' },
       summary: str('The problem in one or two sentences, in English, for the team (what arrived, what is wrong)'),
       order_number: str('The order number if the customer gave one'),
+      wants: { type: 'string', enum: TICKET_WANTS, description: 'What the customer wants done, if they said: REFUND, REPLACEMENT, EXCHANGE, RETURN, REPAIR, INFO (only an answer) or OTHER' },
+      wants_note: str('What the customer wants, in their words, in English, if it adds to the choice above (for example "a new ring in size 7")'),
+      phone: str('The mobile number the customer wrote for this problem, if they gave one'),
+      product: str('Which product has the problem, by its name, if known'),
     }, ['kind', 'summary']) },
   { name: 'request_preorder', description: 'Pass a pre-order to the team. Only for a product, or the size or colour asked, that is out of stock and that get_product says can be pre-ordered (pre_order: true), once the customer wants it and you have the size or colour, the quantity, their full name, mobile number and full address. The chat goes to the team in AI Management → Pre-orders; they confirm the advance and make the order.',
     parameters: obj({ product_id: str('product_id from get_product'), variant_id: str('variant_id of the size or colour (from get_product), when it has more than one'),
@@ -146,6 +152,10 @@ export interface ToolState {
   handover: string | null
   /** The ticket opened (or added to) in this answer. */
   ticket: { id: string; number: string; kind: string } | null
+  /** The customer was asked for the ticket's details first (the shop's rules): no ticket yet, and no fallback opens one. */
+  ticketAsk?: boolean
+  /** The shop's ticket rules, once read in this answer. */
+  ticketRules?: TicketRules
   /** The booking made in this answer (a store that sells services). */
   booked?: import('./services.ts').BookingJson | null
   orderId: string | null
@@ -936,8 +946,23 @@ const TOOLS: Record<string, Tool> = {
   },
 
   async report_problem(args, deps, state) {
-    return openTicket(deps, state, TICKET_KINDS.includes(args.kind as TicketKind) ? (args.kind as TicketKind) : 'OTHER',
-      String(args.summary ?? '').replace(/\s+/g, ' ').trim(), typeof args.order_number === 'string' && args.order_number.trim() ? args.order_number.trim() : null)
+    const kind = TICKET_KINDS.includes(args.kind as TicketKind) ? (args.kind as TicketKind) : 'OTHER'
+    const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.replace(/\s+/g, ' ').trim().slice(0, max) : null)
+    const orderNumber = text(args.order_number, 40)
+    const details: TicketDetails = {
+      wants: TICKET_WANTS.includes(args.wants as TicketWants) ? (args.wants as TicketWants) : null,
+      wants_note: text(args.wants_note, 500), phone: text(args.phone, 30), product: text(args.product, 300),
+    }
+    const rules = await ticketRules(deps, state)
+    const missing = ticketMissing(deps, state, rules, kind, orderNumber, details)
+    if (missing.length && !state.memory.ticket_asked && deps.context.state.queue !== 'TICKET') {
+      // Asked once; the next report opens the ticket with what there is.
+      state.memory.ticket_asked = deps.now().toISOString()
+      state.ticketAsk = true
+      return { ask_first: missing, ...(rules.instructions ? { shop_instructions: rules.instructions } : {}),
+        advice: 'Before the ticket opens, ask the customer for these in one short, kind message (say sorry for the problem first). Do not promise a refund, a replacement or a date. When they answer, call report_problem again with what they gave; it then opens the ticket whatever is still missing.' }
+    }
+    return openTicket(deps, state, kind, String(args.summary ?? '').replace(/\s+/g, ' ').trim(), orderNumber, details)
   },
 
   async request_preorder(args, deps, state) {
@@ -1001,10 +1026,48 @@ const TOOLS: Record<string, Tool> = {
   },
 }
 
+const DEFAULT_TICKET_RULES: TicketRules = { collect: { photos: true, order_number: true, phone: true, wants: true }, instructions: '' }
+
+/** The shop's ticket rules, read once per answer; an older database or a failed read gives the defaults. */
+async function ticketRules(deps: ToolDeps, state: ToolState): Promise<TicketRules> {
+  if (state.ticketRules) return state.ticketRules
+  // A server without the rules (older callers, practice chats) opens the ticket at once, as before.
+  if (!deps.env.ticketRules) return (state.ticketRules = { collect: { photos: false, order_number: false, phone: false, wants: false }, instructions: '' })
+  const r = await deps.env.ticketRules().catch(() => null)
+  state.ticketRules = r && r.collect ? { collect: { ...DEFAULT_TICKET_RULES.collect, ...r.collect }, instructions: String(r.instructions ?? '').slice(0, 1500) } : DEFAULT_TICKET_RULES
+  return state.ticketRules
+}
+
+/** The customer's photos and videos in the chat's recent messages (the last 3 days), newest last: they go on the ticket. */
+export function ticketPhotoIds(deps: ToolDeps): string[] {
+  const since = deps.now().getTime() - 3 * 86_400_000
+  const seen = new Set<string>()
+  for (const m of [...deps.context.messages, ...deps.unanswered]) {
+    if (m.direction !== 'IN' || !/^[0-9a-f-]{36}$/i.test(m.id) || Date.parse(m.created_at) < since) continue
+    if (m.attachments?.some((a) => a.type === 'image' || a.type === 'video')) seen.add(m.id)
+  }
+  return [...seen].slice(-24)
+}
+
+/** What the shop wants collected that the chat does not have yet, in plain words for the model. */
+function ticketMissing(deps: ToolDeps, state: ToolState, rules: TicketRules, kind: TicketKind, orderNumber: string | null, d: TicketDetails): string[] {
+  const out: string[] = []
+  const photoKind = kind === 'DAMAGED' || kind === 'WRONG_ITEM' || kind === 'MISSING_ITEM'
+  if (rules.collect.photos && photoKind && !ticketPhotoIds(deps).length) out.push('clear photos of the product and the problem (an unboxing video too, if they have one)')
+  const known = orderNumber || deps.context.conversation.linked_order_id || deps.context.state.verified_order_ids?.length || state.memory.last_order
+  if (rules.collect.order_number && !known) out.push('the order number')
+  const phone = d.phone || state.memory.customer?.phone || deps.context.conversation.customer_phone || deps.context.channel.platform === 'WHATSAPP'
+  if (rules.collect.phone && !phone) out.push('the mobile number they ordered with')
+  if (rules.collect.wants && !d.wants && !d.wants_note) out.push('what they would like: a refund, a replacement, an exchange or a return')
+  return out
+}
+
 /** Opens (or adds to) the conversation's ticket; the team then has the conversation. */
-export async function openTicket(deps: ToolDeps, state: ToolState, kind: TicketKind, summary: string, orderNumber: string | null): Promise<Record<string, unknown>> {
+export async function openTicket(deps: ToolDeps, state: ToolState, kind: TicketKind, summary: string, orderNumber: string | null, details: TicketDetails = {}): Promise<Record<string, unknown>> {
   const words = summary || deps.unanswered.map((m) => `${m.body ?? ''} ${m.transcript ?? ''}`.trim()).filter(Boolean).join(' ')
-  const t = await deps.env.createTicket(kind, words.slice(0, 500) || 'The customer reported a problem', orderNumber)
+  const full: TicketDetails = { ...details, phone: details.phone ?? state.memory.customer?.phone ?? null, photo_message_ids: ticketPhotoIds(deps) }
+  const t = await deps.env.createTicket(kind, words.slice(0, 500) || 'The customer reported a problem', orderNumber, full)
+  delete state.memory.ticket_asked
   const number = String(t.number)
   state.ticket = { id: t.id, number, kind }
   state.handover = `Ticket ${number}: ${(words || kind).slice(0, 280)}`

@@ -519,6 +519,40 @@ describe('AI Management: routing by intent', () => {
     expect(r.state.steps[0].note).toBe('Ticket 1001 opened: The ring arrived damaged')
   })
 
+  it('Tickets (SQL 70): the shop wants details first, so the AI asks once, then opens the ticket with what the customer wants, the mobile and their photo', async () => {
+    const details: unknown[] = []
+    const e = store()
+    const base = e.createTicket
+    e.createTicket = async (kind, summary, order, d) => { details.push(d); return base(kind, summary, order, d) }
+    e.ticketRules = async () => ({ collect: { photos: true, order_number: true, phone: true, wants: true }, instructions: 'Ask for an unboxing video' })
+    const ask = fakeGemini([
+      { calls: [{ name: 'report_problem', args: { kind: 'DAMAGED', summary: 'The ring arrived broken' } }] },
+      { text: 'Sorry about that. Please send a photo, your order number, mobile number and tell us if you want a replacement or a refund.' },
+    ])
+    const r1 = await runTurn(context([msg('m1', 'IN', 'Ring ta bhanga ashche', 3)]), { env: e, gemini: gem(ask.f), now: () => now })
+    expect(e.tickets).toEqual([])
+    expect(r1.state.ticket).toBeNull()
+    expect(r1.handoff).toBe(false)
+    expect(r1.state.memory.ticket_asked).toBeTruthy()
+    const result = String(r1.state.steps.find((s) => s.tool === 'report_problem')?.result)
+    expect(result).toContain('ask_first')
+    expect(result).toContain('clear photos')
+    expect(String(ask.requests[1] ? JSON.stringify(ask.requests[1]) : '')).toContain('Ask for an unboxing video')
+    // They answer with a photo, the number and what they want: the ticket opens with all of it.
+    const photoId = '11111111-2222-3333-4444-555555555555'
+    const open = fakeGemini([
+      { calls: [{ name: 'report_problem', args: { kind: 'DAMAGED', summary: 'The ring arrived broken', order_number: '1046', wants: 'REPLACEMENT', phone: '01301734510', product: 'Moon Ring' } }] },
+      { text: 'Sorry again. Your ticket number is 1001.' },
+    ])
+    const r2 = await runTurn(context([msg('m1', 'IN', 'Ring ta bhanga ashche', 60), msg('a1', 'OUT', 'Please send a photo…', 50),
+      msg(photoId, 'IN', '1046, 01301734510, notun ring chai', 3, { attachments: [{ type: 'image', url: 'https://example.com/p.jpg' }] })],
+      { state: { memory: r1.state.memory, pending: null, language: 'BANGLISH', verified_order_ids: [], answered_until: at(50) } }), { env: e, gemini: gem(open.f), now: () => now })
+    expect(e.tickets).toEqual([{ kind: 'DAMAGED', summary: 'The ring arrived broken', order: '1046' }])
+    expect(details[0]).toMatchObject({ wants: 'REPLACEMENT', phone: '01301734510', product: 'Moon Ring', photo_message_ids: [photoId] })
+    expect(r2.state.memory.ticket_asked).toBeUndefined()
+    expect(r2.route.queue).toBe('TICKET')
+  })
+
   it('the model missed the problem: the check opens the ticket anyway, with no trained answer', async () => {
     const e = store()
     const g = fakeGemini([{ text: 'Thank you for your message!' }])

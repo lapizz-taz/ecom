@@ -183,9 +183,11 @@ function QueueLine({ s, reply, busy, onResolve, onNotSpam, onStatus, statusBusy 
       {reply && (
         <Select value={t.status} onValueChange={(v) => onStatus(t.id, v as TicketStatus)} disabled={statusBusy}>
           <SelectTrigger className="h-7 w-[8.5rem] text-xs" aria-label="Ticket status"><SelectValue /></SelectTrigger>
-          <SelectContent>{(Object.keys(TICKET_STATUS_LABEL) as TicketStatus[]).map((x) => <SelectItem key={x} value={x}>{TICKET_STATUS_LABEL[x]}</SelectItem>)}</SelectContent>
+          {/* On hold needs a reason: it is set on the ticket's own page. */}
+          <SelectContent>{(Object.keys(TICKET_STATUS_LABEL) as TicketStatus[]).filter((x) => x !== 'ON_HOLD' || t.status === 'ON_HOLD').map((x) => <SelectItem key={x} value={x} disabled={x === 'ON_HOLD'}>{TICKET_STATUS_LABEL[x]}</SelectItem>)}</SelectContent>
         </Select>
       )}
+      <Button asChild size="sm" variant="outline" className="h-7 shrink-0 px-2 text-xs"><Link to={`/admin/tickets?t=${t.id}`}>Open ticket</Link></Button>
       {resolveButton}
     </>)
   }

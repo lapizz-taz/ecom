@@ -16,18 +16,18 @@ describe('the merged menu', () => {
     // 62 since Messages and Unified Inbox (two views of the one inbox page) are two rows under Messaging, at the owner's word; 63 since Live selling (15 Dec 2026).
     // 65 since Packing (Approved Orders) and Warehouse Map (Inventory), 16 Dec 2026. The Packer's two items (17 Dec 2026)
     // are items of their own with no pages under them.
-    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(65)
+    expect(NAV.flatMap((s) => s.items).reduce((n, i) => n + (i.children?.length ?? 0), 0)).toBeLessThanOrEqual(66)
   })
 
   it('keeps Messaging for chats and comments, and puts SMS, Email and WhatsApp in Marketing Messages, each behind the permission it had', () => {
-    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Live selling', 'Auto Replies', 'Channels'])
-    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Live selling', 'Auto Replies', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'orders.view', 'sms.view', 'notifications.view')).toEqual(['Messages', 'Unified Inbox', 'Tickets', 'Comments', 'Live selling', 'Auto Replies', 'Channels'])
+    expect(pages('Messaging', 'inbox.view', 'inbox.manage')).toEqual(['Messages', 'Unified Inbox', 'Tickets', 'Comments', 'Live selling', 'Auto Replies', 'Channels'])
     // The AI sales agent has a workspace of its own: one row in the main menu, with no pages listed under it.
     expect(item('AI Messaging', 'inbox.view', 'inbox.manage')).toMatchObject({ to: '/admin/ai' })
     expect(item('AI Messaging', 'inbox.view', 'inbox.manage')?.children).toBeUndefined()
     expect(item('AI Messaging', 'inbox.view')).toBeUndefined()
     // A chat-only moderator sees the chats, not the setup or the other channels.
-    expect(pages('Messaging', 'inbox.view')).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Live selling'])
+    expect(pages('Messaging', 'inbox.view')).toEqual(['Messages', 'Unified Inbox', 'Tickets', 'Comments', 'Live selling'])
     expect(item('Marketing Messages', 'inbox.view')).toBeUndefined()
     // Messaging is for people who see the chats: SMS alone no longer shows it.
     expect(item('Messaging', 'sms.view')).toBeUndefined()
@@ -54,10 +54,10 @@ describe('the merged menu', () => {
     const [messages, unified] = kids
     const ai = { enabled: true, ACTIVE: 4, ORDER_REQUEST: 1, UNREPLIED: 1, TICKET: 2, RESOLVED: 9 }
     const shown = (c: Parameters<NonNullable<typeof unified.when>>[0]) => kids.filter((k) => !k.when || k.when(c)).map((k) => k.label)
-    expect(shown({ ai })).toEqual(['Messages', 'Unified Inbox', 'Comments', 'Live selling'])
-    expect(shown({ ai: { ...ai, enabled: false } })).toEqual(['Messages', 'Comments', 'Live selling'])
-    expect(shown({ ai: null })).toEqual(['Messages', 'Comments', 'Live selling'])
-    expect(shown({})).toEqual(['Messages', 'Comments', 'Live selling'])
+    expect(shown({ ai })).toEqual(['Messages', 'Unified Inbox', 'Tickets', 'Comments', 'Live selling'])
+    expect(shown({ ai: { ...ai, enabled: false } })).toEqual(['Messages', 'Tickets', 'Comments', 'Live selling'])
+    expect(shown({ ai: null })).toEqual(['Messages', 'Tickets', 'Comments', 'Live selling'])
+    expect(shown({})).toEqual(['Messages', 'Tickets', 'Comments', 'Live selling'])
     // Unified Inbox counts what waits for a person: order requests, unreplied chats and tickets.
     expect(unified.badge?.({ ai })).toBe(4)
     expect(messages.badge?.({ ai, inbox: { messages: 5, comments: 0 } })).toBe(5)

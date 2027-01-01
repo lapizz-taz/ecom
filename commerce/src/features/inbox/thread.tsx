@@ -376,7 +376,7 @@ const safeMime = (mime: string | undefined) => (mime && PASSIVE_MIME.test(mime.s
 const safeHref = (url: string) => (/^(https:|blob:)/i.test(url) ? url : undefined)
 
 /** WhatsApp files are fetched through the store's token when shown. */
-function useMediaUrl(a: Attachment, channelId: string) {
+export function useMediaUrl(a: Attachment, channelId: string) {
   const q = useQuery({
     queryKey: ['wa-media', a.media_id], enabled: !a.url && !!a.media_id, staleTime: Infinity, retry: false,
     queryFn: async () => {

@@ -616,7 +616,7 @@ export async function runTurn(context: AiContext, deps: TurnDeps): Promise<TurnR
   }
 
   // A customer who says an item came damaged, wrong or short gets a ticket even if the model missed it.
-  if (!state.ticket && !state.orderId) {
+  if (!state.ticket && !state.ticketAsk && !state.orderId) {
     const problem = detectProblem(asked)
     if (problem) {
       const step = { tool: 'report_problem', args: { kind: problem.kind, by: 'the problem check' } as Record<string, unknown>, note: '', result: '' }

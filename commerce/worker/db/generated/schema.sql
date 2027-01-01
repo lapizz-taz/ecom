@@ -2704,15 +2704,39 @@ CREATE TABLE inbox_settings (
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
   comments TEXT CHECK (comments IS NULL OR json_valid(comments)),
   assignment TEXT CHECK (assignment IS NULL OR json_valid(assignment)),
+  tickets TEXT CHECK (tickets IS NULL OR json_valid(tickets)),
   PRIMARY KEY (id),
   CONSTRAINT inbox_settings_auto_reply_channels_check CHECK (json_array_length(auto_reply_channels) <= 50),
   CONSTRAINT inbox_settings_comments_check CHECK ((comments is null) or (json_type(comments) = 'object')),
   CONSTRAINT inbox_settings_follow_up_check CHECK (json_type(follow_up) = 'object'),
   CONSTRAINT inbox_settings_moderation_channels_check CHECK (json_array_length(moderation_channels) <= 50),
   CONSTRAINT inbox_settings_moderation_check CHECK (json_type(moderation) = 'object'),
+  CONSTRAINT inbox_settings_tickets_check CHECK ((tickets is null) or (json_type(tickets) = 'object')),
   CONSTRAINT inbox_settings_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
   CONSTRAINT inbox_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_settings_merchant_id_key UNIQUE (merchant_id)
+) STRICT;
+
+CREATE TABLE inbox_ticket_events (
+  id TEXT DEFAULT ((lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-4'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))))) NOT NULL CHECK (length(id) = 36),
+  merchant_id TEXT NOT NULL CHECK (length(merchant_id) = 36),
+  ticket_id TEXT NOT NULL CHECK (length(ticket_id) = 36),
+  kind TEXT NOT NULL,
+  from_value TEXT,
+  to_value TEXT,
+  body TEXT,
+  source TEXT DEFAULT 'STAFF' NOT NULL,
+  actor TEXT CHECK (actor IS NULL OR length(actor) = 36),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
+  PRIMARY KEY (id),
+  CONSTRAINT inbox_ticket_events_body_check CHECK (length(body) <= 1000),
+  CONSTRAINT inbox_ticket_events_from_value_check CHECK (length(from_value) <= 100),
+  CONSTRAINT inbox_ticket_events_kind_check CHECK (kind IN ('CREATED', 'ADDED', 'STATUS', 'PRIORITY', 'ASSIGNED', 'DETAILS', 'NOTE')),
+  CONSTRAINT inbox_ticket_events_source_check CHECK (source IN ('AI', 'STAFF')),
+  CONSTRAINT inbox_ticket_events_to_value_check CHECK (length(to_value) <= 100),
+  CONSTRAINT inbox_ticket_events_actor_fkey FOREIGN KEY (actor) REFERENCES profiles (id) ON DELETE SET NULL,
+  CONSTRAINT inbox_ticket_events_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
+  CONSTRAINT inbox_ticket_events_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES inbox_tickets (id) ON DELETE CASCADE
 ) STRICT;
 
 CREATE TABLE inbox_tickets (
@@ -2733,15 +2757,32 @@ CREATE TABLE inbox_tickets (
   resolved_at TEXT CHECK (resolved_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', resolved_at) = resolved_at),
   created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', created_at) = created_at),
   updated_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL CHECK (strftime('%Y-%m-%dT%H:%M:%fZ', updated_at) = updated_at),
+  wants TEXT,
+  wants_note TEXT,
+  priority TEXT DEFAULT 'NORMAL' NOT NULL,
+  assigned_to TEXT CHECK (assigned_to IS NULL OR length(assigned_to) = 36),
+  hold_reason TEXT,
+  held_at TEXT CHECK (held_at IS NULL OR strftime('%Y-%m-%dT%H:%M:%fZ', held_at) = held_at),
+  resolution TEXT,
+  product_note TEXT,
+  photo_ids TEXT DEFAULT '[]' NOT NULL CHECK (json_type(photo_ids) = 'array'),
   PRIMARY KEY (id),
   CONSTRAINT inbox_tickets_customer_name_check CHECK (length(customer_name) <= 200),
   CONSTRAINT inbox_tickets_customer_phone_check CHECK (length(customer_phone) <= 30),
+  CONSTRAINT inbox_tickets_hold_reason_check CHECK (length(hold_reason) <= 300),
   CONSTRAINT inbox_tickets_kind_check CHECK (kind IN ('DAMAGED', 'MISSING_ITEM', 'WRONG_ITEM', 'DELIVERY', 'RETURN_REFUND', 'OTHER')),
   CONSTRAINT inbox_tickets_note_check CHECK (length(note) <= 2000),
   CONSTRAINT inbox_tickets_number_check CHECK (number > 0),
+  CONSTRAINT inbox_tickets_photo_ids_check CHECK (json_array_length(photo_ids) <= 24),
+  CONSTRAINT inbox_tickets_priority_check CHECK (priority IN ('LOW', 'NORMAL', 'HIGH', 'URGENT')),
+  CONSTRAINT inbox_tickets_product_note_check CHECK (length(product_note) <= 300),
+  CONSTRAINT inbox_tickets_resolution_check CHECK (length(resolution) <= 1000),
   CONSTRAINT inbox_tickets_source_check CHECK (source IN ('AI', 'STAFF')),
-  CONSTRAINT inbox_tickets_status_check CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED')),
+  CONSTRAINT inbox_tickets_status_check CHECK (status IN ('OPEN', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED')),
   CONSTRAINT inbox_tickets_summary_check CHECK (length(trim(summary)) >= 1 AND length(trim(summary)) <= 1000),
+  CONSTRAINT inbox_tickets_wants_check CHECK (wants IN ('REFUND', 'REPLACEMENT', 'EXCHANGE', 'RETURN', 'REPAIR', 'INFO', 'OTHER')),
+  CONSTRAINT inbox_tickets_wants_note_check CHECK (length(wants_note) <= 500),
+  CONSTRAINT inbox_tickets_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_tickets_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES inbox_conversations (id) ON DELETE SET NULL,
   CONSTRAINT inbox_tickets_created_by_fkey FOREIGN KEY (created_by) REFERENCES profiles (id) ON DELETE SET NULL,
   CONSTRAINT inbox_tickets_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES merchants (id),
@@ -6777,6 +6818,10 @@ CREATE INDEX inbox_notes_thread_idx ON inbox_notes (conversation_id, created_at 
 CREATE INDEX inbox_referral_pending_age_idx ON inbox_referral_pending (received_at);
 
 CREATE INDEX inbox_segments_merchant_idx ON inbox_segments (merchant_id, created_at);
+
+CREATE INDEX inbox_ticket_events_ticket_idx ON inbox_ticket_events (ticket_id, created_at);
+
+CREATE INDEX inbox_tickets_assigned_idx ON inbox_tickets (merchant_id, assigned_to) WHERE (assigned_to is not null);
 
 CREATE INDEX inbox_tickets_conversation_idx ON inbox_tickets (conversation_id) WHERE (conversation_id is not null);
 
