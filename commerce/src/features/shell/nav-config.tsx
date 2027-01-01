@@ -190,6 +190,8 @@ export const NAV: NavSection[] = [
               label: 'Unified Inbox', to: '/admin/inbox?view=ai', when: aiOn,
               badge: (c) => some(c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET),
             },
+            // Tickets (SQL 70, 1 Jan 2027, the owner's word): under Unified Inbox, and in AI Messaging too.
+            { label: 'Tickets', to: '/admin/tickets', badge: (c) => some(c.ai?.TICKET) },
             { label: 'Comments', to: '/admin/inbox/comments', badge: (c) => some(c.inbox?.comments) },
             { label: 'Live selling', to: '/admin/inbox/live' },
             { label: 'Auto Replies', to: '/admin/inbox/auto-replies', permission: MESSAGING_SETUP },

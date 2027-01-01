@@ -1,5 +1,5 @@
 {
-  "migrations": 303,
-  "last": "20261231005700_two_products.sql",
-  "sha256": "899fcefed230c7b91e46c31f6acf2ada8ac192dd3fa8f5246475ad9c70b93260"
+  "migrations": 304,
+  "last": "20261231005800_tickets.sql",
+  "sha256": "4a0cf439d9e7afa8acae94d68f8bb8fa2886afdd7c31ffed372a9a6abc0c9509"
 }

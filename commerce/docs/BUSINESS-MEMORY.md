@@ -675,6 +675,32 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
 - Customer tickets (inbox_tickets, numbered per store from 1001; kind DAMAGED / MISSING_ITEM / WRONG_ITEM / DELIVERY / RETURN_REFUND /
   OTHER; source AI or STAFF; linked to the conversation and, when the customer proved it, the order) live in AI Management → Tickets. They
   are not Support → My Bug Reports (support_tickets), which goes to the Fullfilio team.
+- Tickets, a module of its own (1 Jan 2027, the owner: "a Tickets section under Unified (Inbox) and inside Messaging … product
+  photos, order number, phone number, what the customer wants … release, on hold, fix"; built, not published; SQL 70
+  `20261231005800_tickets.sql`, safe to run again, run after SQL 69, handed to the owner):
+  - Where: Messaging → Tickets (`/admin/tickets`, after Messages) and AI Messaging → Tickets (`/admin/ai/tickets`, right under
+    Unified Inbox), inbox.view, with the count of open tickets. One page (`src/pages/admin/tickets.tsx`).
+  - The list: Active / Open / In progress / On hold / Fixed / All with counts, search by ticket, name, phone (4 digits or more)
+    or order number, Mine; each row with the customer's last photo, kind, High or Urgent, customer, order, what they want, who.
+  - A ticket: Start working, Put on hold (a reason is required, quick reasons offered), Release, Mark fixed (what was done),
+    Reopen; priority (HIGH to start for damaged, wrong or missing items) and who is on it (the store's team); what the
+    customer wants (refund, replacement, exchange, return, repair, an answer, other; with a note); the problem and product;
+    the customer's photos from the chat (those the AI picked, else the chat's photos from 3 days before the ticket, zoom);
+    the order with its products and pictures; the history (who did what) with team comments; the customer with the
+    number (Call, WhatsApp, Copy) and Open the chat; the last chat messages; the team note. The inbox's ticket bar has "Open
+    ticket"; its status select has no On hold (that needs a reason, on the Tickets page).
+  - How the AI opens tickets (the page's second tab, inbox.manage; inbox_settings.tickets): before it opens one the AI asks,
+    once and in the customer's language, for what is missing of: photos (damaged, wrong or missing item), the order number
+    (unless the chat has the order), the mobile number (WhatsApp has it), what they want; all on to start with. If they don't
+    answer, it opens with what there is. Plus the shop's own instructions (up to 1,000 characters), which the AI follows.
+    report_problem carries wants, product, phone; the engine adds the chat's photos (`openTicket` in `tools.ts`).
+  - SQL 70: inbox_tickets gets ON_HOLD, wants, priority, assigned_to, hold_reason, resolution, product_note, photo_ids;
+    inbox_ticket_events (history, older tickets get their CREATED line); ai_create_ticket takes p_details (one function, the
+    old 4-argument call still works); inbox_tickets_list, inbox_ticket_counts, inbox_ticket_view, inbox_ticket_update,
+    inbox_ticket_comment, ai_ticket_rules, inbox_ticket_settings(_save). Before it is run the page says tickets are not ready
+    and the AI opens tickets as before (it asks for nothing).
+  - Tested: `tickets.test.ts` (2, Postgres), `ai-inbox.test.ts` (the Cloudflare copy), `engine.test.ts` (asks once, then opens
+    with the photo), menu tests, pictures on the local copy with sample tickets (computer and phone). Not tried live.
 - Handoff message: AI assistant → Settings → General settings, default "Someone from our team will get back to you as soon as possible."
   (1–500 characters, ai_settings.handoff_message).
 - Training (AI assistant → Training): Products (the connected Shopify or WooCommerce store: its products, the linked ones, stock from the

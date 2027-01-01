@@ -1025,6 +1025,19 @@ function LiveSelling() {
   )
 }
 
+/** Tickets: the title, the two tabs, then the list (chips, search, rows with a photo) beside the open ticket. */
+function Tickets() {
+  return (
+    <SkPage>
+      <SkHeader title={90} desc={420} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        <SkCard title={0}><SkRows n={6} pic="square" right={30} /></SkCard>
+        <div className="space-y-4 max-lg:hidden"><SkCard title={140} sub={220}><SkRows n={2} pic="none" right={0} /></SkCard><SkCard title={120}><SkRows n={3} pic="square" right={50} /></SkCard></div>
+      </div>
+    </SkPage>
+  )
+}
+
 /** A messaging channel page's title line: its logo, the name and its controls on the right. */
 function ChannelHead({ title, actions }: { title: number; actions: number[] }) {
   return (
@@ -1399,10 +1412,12 @@ const PAGES: Array<[string, () => ReactNode]> = [
   ['inbox/channels', () => <InboxChannels />],
   ['inbox/comments', () => <InboxComments />],
   ['inbox/live', () => <LiveSelling />],
+  ['tickets', () => <Tickets />],
   ['inbox/auto-replies', () => <AutoReplies />],
   ['inbox/meta-callback', () => <SkPage className="mx-auto max-w-xl"><SkCard title={180} sub={260}><SkRows n={3} pic="round" right={20} /></SkCard></SkPage>],
   ['ai', () => <AiDashboard />],
   ['ai/inbox', () => <Inbox tabs={false} />],
+  ['ai/tickets', () => <Tickets />],
   ['ai/controls', () => <AiSettingsPage cards={[2, 4, 4]} />],
   ['ai/versions', () => <AiList search={false} cols={[{ w: 120, two: true }, { w: 80, chip: true }, { w: 'flex' }, { w: 90 }, { w: 40 }]} />],
   ['ai/meta-ads', () => <AiFigures strips={[6]} table={[{ w: 'flex', two: true }, 50, 50, 50, { w: 64, right: true }]} />],

@@ -96,12 +96,12 @@ export type AiQueue = 'ACTIVE' | 'ORDER_REQUEST' | 'UNREPLIED' | 'PREORDER' | 'P
 export type AiTab = AiQueue | 'ALL'
 export type AiIntent = 'PRODUCT' | 'ORDER' | 'TRACKING' | 'CHANGE' | 'PROBLEM' | 'OTHER'
 export type TicketKind = 'DAMAGED' | 'MISSING_ITEM' | 'WRONG_ITEM' | 'DELIVERY' | 'RETURN_REFUND' | 'OTHER'
-export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
+export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'ON_HOLD' | 'RESOLVED'
 
 export const TICKET_KIND_LABEL: Record<TicketKind, string> = {
   DAMAGED: 'Damaged', MISSING_ITEM: 'Item missing', WRONG_ITEM: 'Wrong item', DELIVERY: 'Delivery', RETURN_REFUND: 'Return or refund', OTHER: 'Other',
 }
-export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = { OPEN: 'Open', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved' }
+export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = { OPEN: 'Open', IN_PROGRESS: 'In progress', ON_HOLD: 'On hold', RESOLVED: 'Fixed' }
 
 export interface InboxTicket {
   id: string; number: number; kind: TicketKind; summary: string; status: TicketStatus; source: 'AI' | 'STAFF'

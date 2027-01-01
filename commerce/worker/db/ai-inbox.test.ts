@@ -123,6 +123,17 @@ describe('AI Management on the Cloudflare database', () => {
     callRpc(sql, asUser(sql, agent), 'inbox_ticket_update', { p_id: t.id, p: { status: 'RESOLVED' } })
     expect(state(d.conversation_id).queue).toBe('RESOLVED')
     callRpc(sql, asUser(sql, agent), 'inbox_ticket_update', { p_id: t.id, p: { status: 'OPEN' } })
+    // Tickets (SQL 70): on hold needs a reason; the list, the view with its history, and the AI's rules.
+    expect(() => callRpc(sql, asUser(sql, agent), 'inbox_ticket_update', { p_id: t.id, p: { status: 'ON_HOLD' } })).toThrow(/say why/)
+    callRpc(sql, asUser(sql, agent), 'inbox_ticket_update', { p_id: t.id, p: { status: 'ON_HOLD', hold_reason: 'Waiting for the courier' } })
+    const tl = callRpc(sql, asUser(sql, owner), 'inbox_tickets_list', { p: { status: 'ON_HOLD' } }) as { total: number; rows: Array<{ id: string; hold_reason: string }>; counts: Record<string, number> }
+    expect(tl.total).toBe(1)
+    expect(tl.rows[0]).toMatchObject({ id: t.id, hold_reason: 'Waiting for the courier' })
+    const tv = callRpc(sql, asUser(sql, owner), 'inbox_ticket_view', { p_id: t.id }) as { ticket: { status: string }; events: Array<{ kind: string }> }
+    expect(tv.ticket.status).toBe('ON_HOLD')
+    expect(tv.events.some((e) => e.kind === 'STATUS')).toBe(true)
+    callRpc(sql, asUser(sql, agent), 'inbox_ticket_update', { p_id: t.id, p: { status: 'OPEN' } })
+    expect(callRpc(sql, svc(), 'ai_ticket_rules', {})).toMatchObject({ collect: { photos: true, order_number: true, phone: true, wants: true } })
     expect(state(d.conversation_id).queue).toBe('TICKET')
     const resolved = callRpc(sql, asUser(sql, agent), 'ai_resolve', { p_conversation: d.conversation_id, p_ticket: true }) as { queue: string; mode: string; ticket: { status: string } }
     expect(resolved).toMatchObject({ queue: 'RESOLVED', mode: 'AI', ticket: { status: 'RESOLVED' } })

@@ -242,6 +242,8 @@ const shared: RouteObject[] = [
       admin('inbox/comments', () => import('@/pages/admin/inbox-comments'), 'inbox.view'),
       // Facebook Live selling (SQL 33): codes in live comments become claims, then orders.
       admin('inbox/live', () => import('@/pages/admin/live-selling'), 'inbox.view'),
+      // Tickets (SQL 70): problems customers report, with their photos, order, number and what they want.
+      admin('tickets', () => import('@/pages/admin/tickets'), 'inbox.view'),
       admin('inbox/auto-replies', () => import('@/pages/admin/inbox-auto-replies'), MESSAGING_SETUP),
       // The AI sales agent's pages moved to the AI Messaging workspace (9 Dec 2026); their old addresses still open them.
       moved('inbox/assistant', '/admin/ai/trainer', {
@@ -257,6 +259,7 @@ const shared: RouteObject[] = [
       ai('ai', () => import('@/pages/admin/ai/dashboard'), MESSAGING_SETUP),
       // The inbox itself inside the workspace: the AI assistant's lists, filling the page (no Messaging tab row).
       ai('ai/inbox', () => import('@/pages/admin/inbox'), MESSAGING_SETUP),
+      ai('ai/tickets', () => import('@/pages/admin/ai/tickets'), 'inbox.view'),
       ai('ai/controls', () => import('@/pages/admin/ai/controls'), 'inbox.manage'),
       ai('ai/versions', () => import('@/pages/admin/ai/versions'), 'inbox.manage'),
       ai('ai/meta-ads', () => import('@/pages/admin/ai/meta-ads'), MESSAGING_SETUP),

@@ -16,7 +16,7 @@ import { type Lang } from './language.ts'
 import { customerMedia, productImage } from './media.ts'
 import { providerChain, PROVIDERS, savedProviders, storeRows } from './providers.ts'
 import type { DeliveryFacts, SetupKnowledge } from './setup.ts'
-import type { AiContext, AiMessage, BriefItem, ProductSend, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, ToolEnv } from './types.ts'
+import type { AiContext, AiMessage, BriefItem, ProductSend, CatalogHit, FindResult, InlineMedia, OrderJson, Pending, PlaceResult, ProductDetail, Quote, TicketResult, TicketRules, ToolEnv } from './types.ts'
 import { describeProductPhoto, type GeminiCtx } from './vision.ts'
 import { storeSteps } from './store-safe.ts'
 
@@ -140,7 +140,16 @@ export function liveEnv(admin: SupabaseClient, conversationId: string, graph: In
     applyChange: (p) => rpc<OrderJson>(admin, 'ai_apply_order_change', { p_conversation: conversationId, p_pending_id: p.id }),
     addNote: (orderId, note) => rpc<OrderJson>(admin, 'ai_add_order_note', { p_conversation: conversationId, p_order_id: orderId, p_note: note }),
     cancelOrder: (orderId, words) => rpc<OrderJson>(admin, 'ai_cancel_order', { p_conversation: conversationId, p_order: orderId, p_words: words }),
-    createTicket: (kind, summary, orderNumber) => rpc<TicketResult>(admin, 'ai_create_ticket', { p_conversation: conversationId, p_kind: kind, p_summary: summary, p_order_number: orderNumber }),
+    createTicket: async (kind, summary, orderNumber, details) => {
+      const base = { p_conversation: conversationId, p_kind: kind, p_summary: summary, p_order_number: orderNumber }
+      if (!details) return rpc<TicketResult>(admin, 'ai_create_ticket', base)
+      // With the details (SQL 70); a database without them opens the ticket as before.
+      return rpc<TicketResult>(admin, 'ai_create_ticket', { ...base, p_details: details }).catch((e) => {
+        if (MISSING_FUNCTION.test(String((e as Error).message ?? e))) return rpc<TicketResult>(admin, 'ai_create_ticket', base)
+        throw e
+      })
+    },
+    ticketRules: () => rpc<TicketRules | null>(admin, 'ai_ticket_rules', {}),
     image: (url) => productImage(url),
     customerMedia: (m) => customerMedia(m, graph),
     linkedPhotos: (ids) => linkedPhotos(admin, ids),
@@ -1042,6 +1051,7 @@ export async function previewTurn(staff: SupabaseClient, admin: SupabaseClient, 
       return o
     },
     createTicket: async (kind) => ({ id: 'preview', number: 'PREVIEW', kind, status: 'OPEN', new: true }),
+    ticketRules: () => rpc<TicketRules | null>(staff, 'inbox_ticket_settings', {}).catch(() => null),
     image: (url) => productImage(url),
     customerMedia: async (m) => uploads.get(m.id) ?? null,
     linkedPhotos: (ids) => linkedPhotos(staff, ids),

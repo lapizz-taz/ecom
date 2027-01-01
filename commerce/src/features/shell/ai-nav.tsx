@@ -1,6 +1,6 @@
 import {
   BadgeDollarSign, BarChart3, BookOpen, Bot, Boxes, Building2, CalendarClock, ChartNoAxesCombined, Coins, Contact, Filter, GraduationCap, History, Inbox, LayoutDashboard,
-  MessageCircleReply, Package, Plug, Power, Receipt, Send, Settings, ShoppingBag, Store, Target, TrendingUp, UserCheck, UserPlus, Users, UsersRound, Wand2, Workflow,
+  MessageCircleReply, Package, Plug, Power, Receipt, Send, Settings, ShoppingBag, Store, Target, Ticket, TrendingUp, UserCheck, UserPlus, Users, UsersRound, Wand2, Workflow,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Access, hasAccess, MESSAGING_SETUP } from '@/lib/access'
@@ -52,6 +52,11 @@ export const AI_NAV: AiNavGroup[] = [
       label: 'Unified Inbox', to: `${AI_HOME}/inbox`, icon: <Inbox />,
       badge: (c) => (c.ai && c.ai.ORDER_REQUEST + c.ai.UNREPLIED + (c.ai.PREORDER ?? 0) + (c.ai.PAYMENT ?? 0) + c.ai.TICKET) || undefined,
     }],
+  },
+  {
+    // Tickets right under Unified Inbox (1 Jan 2027, the owner's word): problems customers report, worked to fixed.
+    label: 'Tickets', icon: <Ticket />,
+    items: [{ label: 'Tickets', to: `${AI_HOME}/tickets`, icon: <Ticket />, badge: (c) => c.ai?.TICKET || undefined }],
   },
   {
     // The AI sales agent set up by chatting, with Auto-Train from the team's own replies (12 Dec 2026, at the owner's word).
