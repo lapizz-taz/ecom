@@ -748,8 +748,9 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
   OTHER; source AI or STAFF; linked to the conversation and, when the customer proved it, the order) live in AI Management → Tickets. They
   are not Support → My Bug Reports (support_tickets), which goes to the Fullfilio team.
 - Tickets, a module of its own (1 Jan 2027, the owner: "a Tickets section under Unified (Inbox) and inside Messaging … product
-  photos, order number, phone number, what the customer wants … release, on hold, fix"; built, not published; SQL 70
-  `20261231005800_tickets.sql`, safe to run again, run after SQL 69, handed to the owner):
+  photos, order number, phone number, what the customer wants … release, on hold, fix"; published 1 Jan 2027, live 15f8216,
+  its build passed; SQL 70 `20261231005800_tickets.sql`, safe to run again, run after SQL 69, run on the live database by the
+  owner, 1 Jan 2027, checked: the 8 functions, one ai_create_ticket, the history table and the new columns):
   - Where: Messaging → Tickets (`/admin/tickets`, after Messages) and AI Messaging → Tickets (`/admin/ai/tickets`, right under
     Unified Inbox), inbox.view, with the count of open tickets. One page (`src/pages/admin/tickets.tsx`).
   - The list: Active / Open / In progress / On hold / Fixed / All with counts, search by ticket, name, phone (4 digits or more)
@@ -772,7 +773,8 @@ All prices are in BDT, per month. Checked against the live plans on 26 Oct 2026.
     inbox_ticket_comment, ai_ticket_rules, inbox_ticket_settings(_save). Before it is run the page says tickets are not ready
     and the AI opens tickets as before (it asks for nothing).
   - Tested: `tickets.test.ts` (2, Postgres), `ai-inbox.test.ts` (the Cloudflare copy), `engine.test.ts` (asks once, then opens
-    with the photo), menu tests, pictures on the local copy with sample tickets (computer and phone). Not tried live.
+    with the photo), menu tests, pictures on the local copy with sample tickets (computer and phone). Not yet tried on a live
+    chat (no real customer is messaged in tests).
 - Handoff message: AI assistant → Settings → General settings, default "Someone from our team will get back to you as soon as possible."
   (1–500 characters, ai_settings.handoff_message).
 - Training (AI assistant → Training): Products (the connected Shopify or WooCommerce store: its products, the linked ones, stock from the
